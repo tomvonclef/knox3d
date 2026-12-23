@@ -149,11 +149,13 @@ A building has the same ID everywhere: `b0412` in `gis/buildings.geojson` is the
 
 | Part | Licence |
 |---|---|
-| `gis/`, `public/data/`, and the building outlines, roads and places in the scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Credit them, and share changed versions of the data under the same licence |
+| The code and the 3D modelling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed |
+| `gis/`, `public/data/`, and the building outlines, roads and places in the scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same licence |
 | Heights and terrain | USGS 3D Elevation Program, public domain |
 | Colours measured from aerial photos | USDA NAIP, public domain |
 | Ground and roof textures | the CC0 materials listed in [CREDITS.md](CREDITS.md) |
-| The code and the modelling | no licence chosen yet, so all rights are reserved for now |
+
+In short: credit OpenStreetMap, share changes to its data under the same licence, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
 

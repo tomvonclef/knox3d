@@ -3,6 +3,7 @@
 - Update the docs with every commit: check that `README.md`, `CREDITS.md` and this file still match what the commit changes, and put the fixes in the same commit.
 - After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it (README, "Checks").
 - Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modelling from them.
+- The code and modelling are CC0, and the map data is ODbL ([LICENSE.md](LICENSE.md)). Add only work that is your own, CC0 or public domain, and credit it in `CREDITS.md`. If a new file holds data from OpenStreetMap, list it in `LICENSE.md`.
 - Real shops' names and logos stay out. The fronts are blank, and a program that uses the model supplies its own signs.
 - The Sunsphere's glass is level rows of four-sided panes, never triangles.
 - After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
