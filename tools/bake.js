@@ -21,7 +21,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const whole = m => { const b = new T.Box3().setFromObject(m); return Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 260 ? null : [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2]; }, pics = [];
   const kindOf = g => { const a = g.attributes; return a.aW ? 'building' : a.aA && a.aB ? 'paint' : a.aLeaf ? 'tree' : a.aD && !a.aM ? 'deck' : Object.keys(a).every(k => k === 'position' || k === 'normal') ? 'ground' : 'prop'; };
   window.V.scene.traverse(m => {
-    if (!m.isMesh || !m.visible) return; const g = m.geometry, mat = m.material, P = g.attributes.position, kind = kindOf(g), n = g.index ? g.index.count : P.count;
+    if (!m.isMesh || !m.visible) return; const g = m.geometry, mat = m.material, P = g.attributes.position, kind = kindOf(g), n = Math.min(g.index ? g.index.count : P.count, g.drawRange.start + g.drawRange.count); // past the drawn range lie the boxes that only cast shadows
     if (kind === 'tree') { if (!m.isInstancedMesh || m.parent.isInstancedMesh || !m.visible) return; const ids = []; for (let i = 0; i < m.count; i++) { const e = m.instanceMatrix.array; if (inBox(e[i * 16 + 12], e[i * 16 + 14])) ids.push(i); } if (ids.length) trees.push({ m, ids }); return; }
     if (mat.map?.image && g.attributes.uv && !m.isInstancedMesh) { v.setFromMatrixPosition(m.matrixWorld); if (inBox(v.x, v.z)) pics.push(m); return; } // a lettered sign keeps its own picture
     const at = m.isInstancedMesh ? Array.from({ length: m.count }, (_, i) => { m.getMatrixAt(i, M4); return new T.Matrix4().multiplyMatrices(m.matrixWorld, M4); }) : [m.matrixWorld]; const hits = [];
