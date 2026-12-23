@@ -1,0 +1,30 @@
+# Licence
+
+The code and the 3D modelling here are free for any use, with no conditions. The map data comes from OpenStreetMap and keeps its own licence, so **credit OpenStreetMap** when you share something made with it.
+
+## Code and 3D modelling: CC0 1.0
+
+To the extent possible under law, the makers of this repository have waived all copyright and related rights to the code, the documentation and the 3D modelling: [CC0 1.0 Universal](LICENSES/CC0-1.0.txt). You may copy, change and sell it without asking and without credit. A link back is welcome, not required.
+
+Much of this work was made with AI, so parts of it may never have had a copyright. CC0 works either way.
+
+## Map data: ODbL 1.0
+
+These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Open Database License 1.0](LICENSES/ODbL-1.0.txt):
+
+- `gis/` and `public/data/`
+- the map data in `pipeline/*.json` and `src/walk.js`
+- the building outlines, roads and place names inside the files in `scenes/`
+
+You may use it for anything, including commercial work, if you:
+
+- credit it, for example with "© OpenStreetMap contributors" and a link to https://www.openstreetmap.org/copyright
+- share any changed version of the data that you make public under the same licence
+
+## Public domain and CC0 sources
+
+Elevation, LiDAR and aerial photography come from USGS and USDA and are in the public domain. The ground and roof materials are CC0. [CREDITS.md](CREDITS.md) lists them all.
+
+## What no licence here covers
+
+Real buildings, businesses and the Sunsphere may be protected by trademark or other rights of their owners. CC0 gives none of those.
