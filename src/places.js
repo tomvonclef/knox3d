@@ -2,7 +2,7 @@
 import { henley } from './bridge.js';
 import { railBridges } from './railbridge.js';
 import { civic } from './civic.js';
-import { crossover } from './crossover.js'; import { courtBlock } from './courtblock.js';
+import { crossover } from './crossover.js'; import { courtBlock } from './courtblock.js'; import { gayStreet } from './gaystreet.js';
 import { SUMMIT } from './park.js';
 import * as T from 'three';
 import { Geo, clamp } from './common.js';
@@ -77,6 +77,6 @@ function summit(W, add) {
   add(G, 0, 0, 0);
 }
 export function buildPlaces(W, add) {
-  amphitheater(W, add); viaduct(W, add); henley(W, add); railBridges(W, add); civic(W, add); summit(W, add); crossover(W, add); courtBlock(W, add);
+  amphitheater(W, add); viaduct(W, add); henley(W, add); railBridges(W, add); civic(W, add); summit(W, add); crossover(W, add); courtBlock(W, add); gayStreet(W, add);
   { const G = new Geo(); gable(G, [-94, -488], [-79, -456], 9.6, 52, 8.5, '#68716f'); spire(G, -99, W.groundAt(-99, -486) - .5, -484, -.42, 7.6, 28, 17, '#644639', '#5d6668', '#cfc7b8'); add(G, 0, 0, 0); }
 }

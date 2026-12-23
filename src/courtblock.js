@@ -13,10 +13,10 @@ function holed(G, L, y0, y1, rows, paint, d = .3) {
   for (const [a, b, spans] of rows) { strip(y, a); let x = 0; for (const [l, r, s] of [...spans.sort((p, q) => p[0] - q[0]), [L, L, 0]]) { if (l - x > .01) { paint(); G.box((x + l) / 2, (a + b) / 2, -d / 2, l - x, b - a, d); } if (s) { paint(); G.box((l + r) / 2, a + s / 2, -d / 2, r - l, s, d); } x = r; } y = b; } strip(y, y1);
 }
 // a window or a glass door set back in its opening: a dark frame, nx by ny panes, now and then a blind; some are lit at night
-function glazed(G, r, x, y, w, h, nx, ny, { z = -.17, frame = DARK, sill = 0, blind = .3 } = {}) {
+export function glazed(G, r, x, y, w, h, nx, ny, { z = -.17, frame = DARK, sill = 0, blind = .3, cloth = '#cfcabb' } = {}) {
   G.set(frame, .5, .3).box(x, y, z - .03, w, h, .05); const on = r() < .3 ? -.2 : 0, pw = w / nx, ph = h / ny, k = r(), c = on ? '#574b3a' : k < .55 ? '#2a3234' : k < .85 ? '#414d50' : '#5e6a6b', pane = (x0, x1, y0, y1, z) => G.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]);
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const X = x + (i + .5) * pw - w / 2, Y = y + (j + .5) * ph - h / 2; G.set(shade(c, .85 + r() * .3), .1 + r() * .08, .5, on); pane(X - pw / 2 + .045, X + pw / 2 - .045, Y - ph / 2 + .045, Y + ph / 2 - .045, z + .015); }
-  if (r() < blind) { const b = h * (.25 + r() * .6); for (let i = 0; i < nx; i++) { G.set('#cfcabb', .9, 0, on * .6); pane(x + i * pw - w / 2 + .05, x + (i + 1) * pw - w / 2 - .05, y + h / 2 - .05 - b, y + h / 2 - .05, z + .035); } } if (sill) G.set(sill, .8).box(x, y - h / 2 - .03, -.03, w + .12, .07, .16);
+  if (r() < blind) { const b = h * (.25 + r() * .6); for (let i = 0; i < nx; i++) { G.set(cloth, .9, 0, on * .6); pane(x + i * pw - w / 2 + .05, x + (i + 1) * pw - w / 2 - .05, y + h / 2 - .05 - b, y + h / 2 - .05, z + .035); } } if (sill) G.set(sill, .8).box(x, y - h / 2 - .03, -.03, w + .12, .07, .16);
 }
 // a steel balcony with its floor at y; `x0` and `x1` may run past the wall's end to turn a corner, and `ends` says which sides need a rail
 function balcony(G, r, x0, x1, y, d = 1.5, ends = [1, 1]) {
