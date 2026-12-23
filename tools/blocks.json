@@ -1,0 +1,18 @@
+[
+  {"id": "a1", "name": "a1-northwest-edge", "box": [-512, -640, -256, -384], "density": 8, "ground": 2048},
+  {"id": "b1", "name": "b1-tva-towers", "box": [-256, -640, 0, -384], "density": 8, "ground": 2048},
+  {"id": "c1", "name": "c1-summit-hill", "box": [0, -640, 256, -384], "density": 8, "ground": 2048},
+  {"id": "d1", "name": "d1-old-city", "box": [256, -640, 512, -384], "density": 8, "ground": 2048},
+  {"id": "a2", "name": "a2-l-and-n-station", "box": [-512, -384, -256, -128], "density": 8, "ground": 2048},
+  {"id": "b2", "name": "b2-henley-street", "box": [-256, -384, 0, -128], "density": 8, "ground": 2048},
+  {"id": "c2", "name": "c2-market-square", "box": [0, -384, 256, -128]},
+  {"id": "d2", "name": "d2-tennessee-theatre", "box": [256, -384, 512, -128], "density": 8, "ground": 2048},
+  {"id": "a3", "name": "a3-art-museum", "box": [-512, -128, -256, 128], "density": 8, "ground": 2048},
+  {"id": "b3", "name": "b3-sunsphere", "box": [-256, -128, 0, 128], "density": 8, "ground": 2048},
+  {"id": "c3", "name": "c3-locust-and-walnut", "box": [0, -128, 256, 128], "density": 8, "ground": 2048},
+  {"id": "d3", "name": "d3-gay-street", "box": [256, -128, 512, 128], "density": 8, "ground": 2048},
+  {"id": "a4", "name": "a4-worlds-fair-lake", "box": [-512, 128, -256, 384], "density": 8, "ground": 2048},
+  {"id": "b4", "name": "b4-convention-center", "box": [-256, 128, 0, 384], "density": 8, "ground": 2048},
+  {"id": "c4", "name": "c4-post-office", "box": [0, 128, 256, 384], "density": 8, "ground": 2048},
+  {"id": "d4", "name": "d4-courthouse", "box": [256, 128, 512, 384], "density": 8, "ground": 2048}
+]

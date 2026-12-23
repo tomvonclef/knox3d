@@ -1,0 +1,87 @@
+# Working on the Knoxville model
+
+- Update the docs with every commit: check that `README.md`, `CREDITS.md` and this file still match what the commit changes, and put the fixes in the same commit.
+- After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it (README, "Checks").
+- Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modelling from them.
+- Real shops' names and logos stay out. The fronts are blank, and a program that uses the model supplies its own signs.
+- The Sunsphere's glass is level rows of four-sided panes, never triangles.
+- After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
+
+# How the code is laid out
+
+- `facade.js` decides which walls face a street and paints every wall; its `KNOWN` table holds the buildings matched to reference photographs.
+- `decks.js` works out the bridge decks: where two join they narrow to meet, no railing crosses a road, and none stands where the ground is as high as the deck.
+- `crossover.js` builds the Henley Street Crossover with its canopies, and the hotel, tower and conference centre at its ends.
+- `courtblock.js` builds the flats at Church and Henley, which are younger than the LiDAR, and the old state supreme court beside them.
+- `walk.js` lists the footbridge decks and fences that the baked data leaves out, for walking on and bumping into; `node pipeline/2g_walk.mjs` writes it.
+- `land.js` draws the ground from the maps in `public/data`: real edges between road, lot, sidewalk and lawn (`kerb.webp` holds the distance to the road's edge, `land.webp` those to lots and lawns), scanned materials, slab joints, tar, patches, lane paint and parking stalls. `scenery.js` builds the objects, `cars.js` the parked cars (bodies lofted in `carbody.js`, each in a common car paint picked by how light the car is in the aerial photo, or by its colour where the photo shows one), `outskirts.js` everything past the edge of the map.
+- `world.js` reads the map data and answers for heights. `view.js` holds the renderer, sky, sun, shadows and picture finish. `common.js` holds the mesh builder and the shared surface shaders.
+- `sunsphere.js` builds the Sunsphere; `landmarks.js`, `park.js`, `civic.js`, `stadium.js` and `market.js` the other set pieces.
+- `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
+- `pipeline/README.md` covers how the map data is made.
+
+# Map coordinates
+
+One unit is one metre. `x` runs east, `z` runs **south**, `y` runs up. The detailed map is the square from -1024 to 1024 on both axes.
+
+## Exact conversion
+
+The map's frame is UTM zone 17N on NAD83 (`EPSG:26917`), moved so that easting 236623, northing 3983755 is the origin:
+
+```
+x = easting - 236623
+z = 3983755 - northing
+y = elevation - 247.72      (metres, NAVD88; y = 0 is the river's surface)
+```
+
+```python
+from pyproj import Transformer
+to_utm = Transformer.from_crs(4326, 26917, always_xy=True)   # takes longitude first
+e, n = to_utm.transform(lon, lat); x, z = e - 236623, 3983755 - n
+```
+
+The pipeline keeps this origin in `frame.json` in its work folder. `pipeline/osm.py` applies it to every OpenStreetMap node.
+
+## Without pyproj
+
+Good to 0.13 m anywhere on the map:
+
+```
+a = lat - 35.9627,  b = lon + 83.9205
+x = -0.30 +  3324.35 a + 90206.6 b
+z = -0.33 - 110959.0 a +  2702.6 b
+```
+
+```
+lat = 35.9627  - 9.0043e-6 (z + 0.33) + 2.6977e-7 (x + 0.30)
+lon = -83.9205 + 3.3183e-7 (z + 0.33) + 1.10757e-5 (x + 0.30)
+```
+
+Check a conversion against the Sunsphere: 35.96172, -83.92329 is x -255.2, z 100.9.
+
+## Directions
+
+`-z` is grid north, which sits 1.72° west of true north here. For a photo's compass bearing, use `grid = true + 1.72`. Then, with `grid` in radians:
+
+- direction: `dx = sin(grid)`, `dz = -cos(grid)`
+
+Downtown's streets are turned off the grid, so take a street's or building's angle from `city.dat`, never from the axes.
+
+## Heights and grids
+
+Ask `src/world.js` for heights instead of reading the data files:
+
+- `W.groundAt(x, z)`: bare ground
+- `W.surfAt(x, z)`: the top of whatever is there, roofs and bridge decks included
+- `W.walkAt(x, z)`: where a person walks. On a bridge open to walkers, that is the deck. Anywhere closed to them (`W.cost0` is 0 there, such as buildings and the Henley Street Bridge) it is the ground underneath, so use `surfAt` for those decks
+
+Row 0, column 0 of every grid and map image is the north-west corner, `(-1024, -1024)`. To find a pixel, use `column = (x + 1024) / size` and `row = (z + 1024) / size`:
+
+| File in `public/data` | Metres per cell |
+|---|---|
+| `kerb.webp`, `land.webp` | 0.5 |
+| `kind.webp`, `tone.webp` | 1 |
+| `mini.webp`, `shade.webp`, `surf.dat` | 2 |
+| `ground.dat` (values sit on the cell corners, 513 a side), `nav.dat` | 4 |
+
+`far.webp`, `far.dat`, `farb.dat` and `farbr.dat` cover the land outside the square and have their own scales: see `pipeline/3_surround.py`.

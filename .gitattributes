@@ -1,0 +1,6 @@
+# kept out of GitHub's ZIP and of npm's download, which would otherwise be hundreds of megabytes
+scenes/ export-ignore
+scenes/** export-ignore
+*.dat binary
+*.r16 binary
+*.glb binary

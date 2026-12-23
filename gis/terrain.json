@@ -1,0 +1,36 @@
+{
+ "size_m": 2048,
+ "lowest_m": 239.97,
+ "highest_m": 319.45,
+ "range_m": 79.48,
+ "unity": {
+  "file": "terrain_513.r16",
+  "resolution": 513,
+  "depth": "16 bit",
+  "byteOrder": "Windows",
+  "flipVertically": true,
+  "terrainSize": [
+   2048,
+   79.48,
+   2048
+  ]
+ },
+ "unreal": {
+  "file": "terrain_1009.png",
+  "scale": [
+   203.1746,
+   203.1746,
+   15.5234
+  ]
+ },
+ "origin": {
+  "easting": 236623,
+  "northing": 3983755,
+  "elevation": 247.72,
+  "crs": "EPSG:26917",
+  "lonlat": [
+   -83.9204966,
+   35.9626974
+  ]
+ }
+}

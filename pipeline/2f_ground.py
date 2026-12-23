@@ -1,0 +1,32 @@
+"""Medians, planting beds, drives and paving that the learned map in 2b_land.py gets wrong, stamped over it from traced.json. Then every kerb, measured from the outline of the streets itself.
+   python 2f_ground.py <workdir> <out>     (after 2b_land.py, or on the shipped files alone)"""
+import sys, json, gzip, numpy as np, shapely; from PIL import Image; from scipy import ndimage as ndi; from rasterio.features import rasterize; from rasterio.transform import Affine; from shapely.geometry import LineString, Polygon; from shapely.ops import unary_union; from osm import Osm
+W, OUT = sys.argv[1:3]; H = 1024; M = 4096; PAD = 40; J = json.load(open(__file__.rsplit('/', 1)[0] + '/traced.json'))['ground']
+KIND = dict(walk=0, plaza=1, pavers=2); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
+for g in J:                                             # polygons near one another share a window, so their edges are worked out together
+    b = Polygon(g[1]).bounds
+    for q in groups:
+        if b[0] < q[0][2] + 24 and b[2] > q[0][0] - 24 and b[1] < q[0][3] + 24 and b[3] > q[0][1] - 24: q[1].append(g); q[0] = [min(q[0][0], b[0]), min(q[0][1], b[1]), max(q[0][2], b[2]), max(q[0][3], b[3])]; break
+    else: groups.append([list(b), [g]])
+def sdf(m, px, mx, s): return np.clip(ndi.gaussian_filter(np.where(m, ndi.distance_transform_edt(m) - .5, .5 - ndi.distance_transform_edt(~m)).astype(np.float32)*px, s)*127/mx + 128, 0, 255) if m.any() and not m.all() else np.full(m.shape, 255. if m.all() else 0.)
+for b, gs in groups:
+    x0, z0, x1, z1 = (int((v + H)//4)*8 for v in b); x0 -= PAD; z0 -= PAD; x1 += PAD + 8; z1 += PAD + 8; w = np.s_[z0:z1, x0:x1]; h = np.s_[z0//2:z1//2, x0//2:x1//2]
+    road, lot, soft = (L[w][..., i] > 128 for i in range(3)); kd = K[h][..., 1]; kind = np.where(K[h][..., 0] > 128, kd % 16, 0).repeat(2, 0).repeat(2, 1); pale = ((kd % 16) == 10).repeat(2, 0).repeat(2, 1); sk = (kd // 16).repeat(2, 0).repeat(2, 1); done = np.zeros(road.shape, bool)
+    for what, p in gs:
+        m = rasterize([(Polygon(p), 1)], road.shape, transform=Affine(.5, 0, x0/2 - H, 0, .5, z0/2 - H), dtype='uint8') > 0; m &= ~road if what not in ('kerb', 'lawn', 'bed') else m; done |= m
+        if what == 'kerb': road &= ~m
+        lot = np.where(m, what == 'lot', lot); soft = np.where(m, what in ('lawn', 'bed'), soft); kind = np.where(m, KIND.get(what, 0), kind); sk = np.where(m & (what in ('lawn', 'bed')), 1 if what == 'bed' else 0, sk)
+    near = ndi.distance_transform_edt(~done) < 14          # outside this the file keeps what it had
+    for i, (m, s) in enumerate(((road, .9), (lot & ~road, 1), (soft, 1))): L[w][..., i] = np.where(near, sdf(m, .5, 3, s), L[w][..., i])
+    X = sdf((kind > 0) & (kind != 10), .5, 6, 2.4); f = lambda a: a.reshape(a.shape[0]//2, 2, -1, 2).mean((1, 3)); n2 = f(near) > .5; K[h][..., 0] = np.where(n2, np.rint(f(X)), K[h][..., 0])
+    spread = lambda ids, m, r: np.where((d := ndi.distance_transform_edt(~m, return_indices=True))[0] < r, ids[d[1][0], d[1][1]], 0) if m.any() else ids*0
+    k2, r2, s2 = kind[::2, ::2], road[::2, ::2], soft[::2, ::2]; kk = np.where(r2, np.where(pale[::2, ::2], 10, 0), spread(k2, k2 > 0, 9)); K[h][..., 1] = np.where(n2, kk + 16*spread(sk[::2, ::2], s2, 7), kd)
+# ---- kerbs. Worked out from pixels they come out wavy, so measure from each texel to the line itself
+F = json.load(open(f'{W}/frame.json')); O = Osm(f'{W}/osm.xml', F['cx'], F['cy'], F['crs']); C = json.loads(gzip.open(f'{OUT}/city.dat').read())
+street = unary_union([LineString(np.array(r[0]).reshape(-1, 2)/10).buffer(r[1]/20, quad_segs=16) for r in C['roads'] if r[2] <= 4 and not r[4]]).buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16)      # as in 2b_land.py: the inside corners of a junction are rounded
+street = street.difference(unary_union([p for p, t in O.polys(lambda t: t.get('area:highway') == 'traffic_island')] + [Polygon(p) for k, p in J if k == 'kerb'])); shapely.prepare(street)
+R = L[..., 0].astype(np.float32); j, i = np.nonzero(ndi.binary_dilation((R > 2) & (R < 253), iterations=2)); x, z = (i + .5)/2 - H, (j + .5)/2 - H
+ring = [np.array(r.coords) for g in shapely.get_parts(street) for r in (g.exterior, *g.interiors)]; _, d = shapely.STRtree(shapely.linestrings(np.concatenate([np.stack([q[:-1], q[1:]], 1) for q in ring]))).query_nearest(shapely.points(x, z), return_distance=True, all_matches=False)
+d = np.where(shapely.contains_xy(street, x, z), d, -d); ok = np.abs(np.clip(d, -3, 3) - (R[j, i] - 128)*3/127) < .7     # where water or something else cuts a street short, the pixels know better
+R[j[ok], i[ok]] = np.clip(d[ok]*127/3 + 128, 0, 255); R[R < 4] = 0; R[R > 251] = 255; Image.fromarray(np.rint(R).astype('u1')).save(f'{OUT}/kerb.webp', lossless=True, quality=80, method=5); L[..., 0] = L[..., 1]; print('kerbs', len(j), 'texels, kept', int((~ok).sum()))
+Image.fromarray(L).save(f'{OUT}/land.webp', quality=93, method=4); Image.fromarray(K).save(f'{OUT}/kind.webp', lossless=True, quality=70, method=5); print('stamped', len(J), 'shapes in', len(groups), 'places')

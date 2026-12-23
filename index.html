@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Downtown Knoxville</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #9db7cf; overflow: hidden; font: 15px/1.45 system-ui, sans-serif; }
+  #gl { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  #bar { position: fixed; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 10px 14px; background: #14201dd9; color: #f1ead8; }
+  #bar button { font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid transparent; padding: 2px 0; cursor: pointer; }
+  #bar button[aria-pressed=true] { border-color: #e0b045; }
+  #bar button:focus-visible { outline: 2px solid #e0b045; outline-offset: 3px; }
+  #bar a { color: #e0b045; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="bar" role="status">Building the city…</div>
+<script type="module" src="/src/viewer.js"></script>
+</body>
+</html>

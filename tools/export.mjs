@@ -1,0 +1,15 @@
+// node tools/export.mjs market-square 0,-384,256,-128 [--density 16] [--sheet 4096] [--ground 4096] [--out scenes]
+// node tools/export.mjs c2 b3 ... | all : blocks listed in tools/blocks.json, with the settings given there
+// Builds the city in a headless browser, bakes one block at a time, and writes <name>.glb.
+import { mkdirSync, createWriteStream, readFileSync } from 'node:fs'; import { join, resolve } from 'node:path'; import { pipeline } from 'node:stream/promises'; import { open, listen, ROOT } from './browser.mjs';
+const args = process.argv.slice(2), k0 = args.findIndex(a => a.startsWith('--')), rest = k0 < 0 ? [] : args.slice(k0), names = k0 < 0 ? args : args.slice(0, k0), opt = Object.fromEntries(rest.flatMap((a, i) => a.startsWith('--') ? [[a.slice(2), rest[i + 1]]] : [])), out = resolve(opt.out || join(ROOT, 'scenes')), port = +(opt.port || 5399);
+const LIST = JSON.parse(readFileSync(join(ROOT, 'tools/blocks.json'))), BOX = /^-?\d+(,-?\d+){3}$/, jobs = BOX.test(names[1] || '') ? [{ name: names[0], box: names[1].split(',').map(Number) }] : names[0] === 'all' ? LIST : names.map(n => LIST.find(b => b.id === n));
+if (!jobs.length || jobs.some(j => !j || !/^[\w-]+$/.test(j.name))) { console.log('Usage: node tools/export.mjs <name> <west>,<north>,<east>,<south> [--density 16] [--sheet 4096] [--ground 4096] [--out scenes]\n   or: node tools/export.mjs all | <id> ...   ids: ' + LIST.map(b => b.id).join(' ')); process.exit(1); } mkdirSync(out, { recursive: true });
+const save = { name: 'save', configureServer(s) { s.middlewares.use('/__save', async (q, r) => { await pipeline(q, createWriteStream(join(out, new URL(q.url, 'http://x').searchParams.get('f').replace(/[^\w.-]/g, '')))); r.end('ok'); }); } };
+const { b, url, close } = await open(port, { plugins: [save] }); let code = 0;
+for (const job of jobs) try {
+  const p = await b.newPage({ viewport: { width: 64, height: 64 } }), log = listen(p), t0 = Date.now(); await p.goto(url + '?view=78,62,-196,78,52,-250&q=high'); await p.waitForFunction(() => document.title === 'ready', null, { timeout: 150000 }); console.log('city built', ((Date.now() - t0) / 1000).toFixed(1), 's');
+  const rep = await p.evaluate(async o => { const { bakeTile } = await import('/tools/bake.js'); const t = performance.now(), { blob, rep } = await bakeTile(o); await fetch('/__save?f=' + o.name + '.glb', { method: 'POST', body: blob }); rep.seconds = Math.round((performance.now() - t) / 1000); return rep; }, { name: job.name, box: job.box, density: +(opt.density || job.density || 16), sheet: +(opt.sheet || 4096), ground: +(opt.ground || job.ground || 4096), origin: { crs: 'EPSG:26917', easting: 236623, northing: 3983755, elevation: 247.72 } });
+  if (jobs.length < 2) console.log(JSON.stringify(rep, null, 1)); else console.log(job.name, (rep.bytes / 1e6).toFixed(1), 'MB,', rep.triangles, 'triangles,', rep.trees || 0, 'trees,', rep.sheets, 'sheets,', rep.seconds, 's'); if (log.length) console.log(log.join('\n')); await p.close();
+} catch (e) { console.log(job.name, String(e.stack || e).slice(0, 1500)); code = 1; }
+await close(); process.exit(code);
