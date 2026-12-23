@@ -27,6 +27,6 @@ export function railBridges(W, add) {
       G.push(p[0], 0, p[2], 0, turn(s), 0); const m = 5; for (let i = 0; i < m; i++) lay(g + h * i / m, g + h * (i + 1) / m, 1.2 - .2 * i / m, 1.2 - .2 * (i + 1) / m, wet && i === 0 ? '#5a5446' : i % 2 ? STONE : DIM); lay(top - .45, top, 1.08, 1.08, '#aaa08d'); G.pop(); }
     // abutments
     for (const [s, d] of [[0, 1], [L, -1]]) { const p = at(clamp(s, .1, L - .1)), g = Math.min(gnd(clamp(s + d * 3, 0, L)), gnd(clamp(s, 0, L))) - 1.5, h = p[1] - .55 - g; if (h < .8) continue; G.push(p[0], 0, p[2], 0, turn(clamp(s, .1, L - .1)), 0).set(river ? DIM : '#a7a194', .95, 0, 0, river ? 13 : 15).box(-d * 1.2, g + h / 2, 0, 2.6, h, 6.4).box(-d * 1.2, p[1] - .25, 2.95, 2.8, .9, .5).box(-d * 1.2, p[1] - .25, -2.95, 2.8, .9, .5).pop(); }
-    add(G, 0, 0, 0);
+    add(G, 0, 0, 0).name = 'rail_bridges';
   }
 }

@@ -16,6 +16,7 @@
 - `walk.js` lists the footbridge decks and fences that the baked data leaves out, for walking on and bumping into; `node pipeline/2g_walk.mjs` writes it.
 - `land.js` draws the ground from the maps in `public/data`: real edges between road, lot, sidewalk and lawn (`kerb.webp` holds the distance to the road's edge, `land.webp` those to lots and lawns), scanned materials, slab joints, tar, patches, lane paint and parking stalls. `scenery.js` builds the objects, `cars.js` the parked cars (bodies lofted in `carbody.js`, each in a common car paint picked by how light the car is in the aerial photo, or by its colour where the photo shows one), `outskirts.js` everything past the edge of the map.
 - `world.js` reads the map data and answers for heights. `view.js` holds the renderer, sky, sun, shadows and picture finish. `common.js` holds the mesh builder and the shared surface shaders.
+- Give a new building or set piece a `.name` when you add its mesh. The exporter uses it for the node, and keeps anything named and under 260 m whole in one block.
 - `sunsphere.js` builds the Sunsphere; `landmarks.js`, `park.js`, `civic.js`, `stadium.js` and `market.js` the other set pieces.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made.

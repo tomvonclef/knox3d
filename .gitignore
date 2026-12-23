@@ -1,5 +1,7 @@
-node_modules/
+node_modules
 dist/
 out/
 __pycache__/
 *.local
+scenes/*.blend
+scenes/*.usd*

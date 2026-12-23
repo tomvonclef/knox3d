@@ -21,7 +21,7 @@ function station(W, add) {
   // glazed train-side porch wrapping the inner corner, under a dark flat roof
   const porch = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; G.push((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, 0, Math.atan2(-dz, dx)); const g = Math.min(...[a, b].map(p => W.groundAt(p[0] + (-dz) * d, p[1] + dx * d))) - .4; if (24 - g > 2) { G.set('#33353a', .85, 0, 0, 15).box(0, 24, d / 2, l + .8, .3, d + .8).set(WHT, .75).box(0, 23.7, d + .2, l + .8, .5, .24).set('#84483d', .92, 0, 0, 16).box(0, g + (20.4 - g) / 2, d - .5, l, 20.4 - g, .3).set(GLASS, .1, .35, .04).box(0, 22, d - .5, l, 3.2, .12); const n = Math.round(l / 1.25); for (let i = 0; i <= n; i++) { const x = -l / 2 + l * i / n; G.set(WHT, .7).box(x, 22, d - .42, i % 4 ? .09 : .24, 3.2, .16); } G.box(0, 22.7, d - .42, l, .1, .14); } G.pop(); };
   porch([-376, -185.2], [-353.5, -193.2], 9); porch([-353.5, -193.2], [-345.5, -170.5], 7);
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'l_and_n_station';
 }
 function cityHall(W, add) {
   const G = new Geo(), ry = -.122, y0 = 49;
@@ -34,13 +34,13 @@ function cityHall(W, add) {
   G.set(WHT, .82, 0, 0, 15).box(0, 48, 2.6, 21, 2.2, 5.4).box(0, 36.3, 2.8, 21, 1, 5.8); for (let i = 0; i < 6; i++) { const x = -9.4 + i * 3.76; G.set(WHT, .8, 0, 0, 15).cyl(x, 41.8, 4.5, .52, 10, 12, .84).box(x, 46.7, 4.5, 1.4, .4, 1.4).box(x, 37, 4.5, 1.4, .4, 1.4); }
   G.tri([-10.6, 49.1, 5.3], [10.6, 49.1, 5.3], [0, 52, 5.3]).set(TIN, .82, 0, 0, 8).quad([-11, 49, 5.5], [0, 52.2, 5.5], [0, 52.2, -5], [-11, 49, -5]).quad([0, 52.2, 5.5], [11, 49, 5.5], [11, 49, -5], [0, 52.2, -5]);
   const n = 10, st = (36.7 - g) / n; for (let i = 0; i < n; i++) G.set(i & 1 ? '#cfcabd' : '#c5bfb1', .92, 0, 0, 15).box(0, g + (36.7 - g - i * st) / 2, 5.9 + i * .42, 9, 36.7 - g - i * st, .43); for (const x of [-5, 5]) G.set(WHT, .85, 0, 0, 15).box(x, g + (37 - g) / 2, 7.6, 1, 37 - g, 4.2); G.pop();
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'old_city_hall';
 }
 // the Convention Center's little dome, ribbed in grey metal
 function dome(W, add) {
   const G = new Geo(), x = -99.3, z = 200, y = 38.6, R = 5.3, N = 24, P = (i, j) => { const t = i / 6 * 1.45, a = j / N * 6.2832, r = R * Math.cos(t); return [x + Math.cos(a) * r, y + R * .62 * Math.sin(t), z + Math.sin(a) * r]; };
   G.set('#8d9290', .45, .55, 0, 5); for (let i = 0; i < 6; i++) for (let j = 0; j < N; j++) G.quad(P(i, j + 1), P(i, j), P(i + 1, j), P(i + 1, j + 1)); G.set('#6d7270', .5, .5); for (let j = 0; j < N; j += 2) for (let i = 0; i < 6; i++) G.bar(P(i, j), P(i + 1, j), .07, 3);
-  G.set('#7b7f7c', .6, .4).cyl(x, y + R * .62 + .1, z, .8, .4, 10).cyl(x, y, z, R + .25, .35, N); add(G, 0, 0, 0);
+  G.set('#7b7f7c', .6, .4).cyl(x, y + R * .62 + .1, z, .8, .4, 10).cyl(x, y, z, R + .25, .35, N); add(G, 0, 0, 0).name = 'convention_center_dome';
 }
 // the Candy Factory: balconies up both long sides, the stone doorway on Clinch, two stair heads, a fire wall and a field of condensers
 function candy(W, add) {
@@ -58,7 +58,7 @@ function candy(W, add) {
   G.push(-391.4, top, 93, 0, ry); G.set('#7a4034', .92, 0, 0, 16).box(0, 1.9, 0, 4, 4.2, 3.8).set('#2a2826', .7).box(0, 4.05, 0, 4.2, .14, 4).set('#8f8a80', .7).box(1.1, 1.8, 1.93, 1, 1.2, .06).set('#cfcabd', .8).box(-1.2, 2.2, 1.93, .5, 2.4, .05).set('#8b8f90', .4, .5).lathe([[.02, 0], [.3, .08], [.45, .24]], 12, -2.3, 3, 1.6).pop();
   // condensers in rows on sleepers, as the aerial shows them
   for (const [x, z, n, m] of [[-399.5, 76.8, 7, 0], [-398.2, 79.8, 5, 0], [-407.5, 84.4, 3, 1], [-396.8, 89.2, 4, 1], [-393.6, 96.6, 5, 1], [-388.2, 98.4, 5, 1], [-386.6, 103.4, 3, 0], [-393.8, 104.6, 4, 1], [-390.4, 110.2, 5, 0], [-397.4, 111.2, 6, 0]]) { G.push(x, top - .55, z, 0, ry + (m ? Math.PI / 2 : 0)); G.set('#4b3a2b', .95).box((n - 1) * .56, .08, 0, n * 1.12, .14, .5); for (let i = 0; i < n; i++) { if (R() < .1) continue; const q = i * 1.12 + (R() - .5) * .14, h = .78 + R() * .26, c = ['#3a3d3e', '#4a4d4c', '#2f3233', '#8b8f8c'][R() * R() * 4 | 0]; G.set(c, .6, .3, 0, 17).cyl(q, .15 + h / 2, (R() - .5) * .1, .42, h, 10).set('#1c1d1d', .7, .2).cyl(q, .17 + h, 0, .36, .04, 10); } G.pop(); }
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'candy_factory';
 }
 // its lawn, from two photographs and the LiDAR, in the same axes: a brick wall and iron fence round two sides, gate posts of rough stone, steps, cannon, markers and the monuments by Gay Street
 function courtLawn(G, W) {
@@ -121,7 +121,7 @@ function courthouse(W, add) {
   G.pop();
   // two old satellite dishes on the roof of the Andrew Johnson, across the street
   for (const [x, z, y] of [[430.5, 172.8, 93.6], [434.6, 181.6, 92.9]]) G.push(x, y, z, 0, -2.2).set('#5d615f', .6, .5).bar([0, -3.4, 0], [0, -.2, -.3], .16, 5).bar([-1, -3.4, -.8], [0, -.6, -.4], .08, 4).bar([1, -3.4, -.8], [0, -.6, -.4], .08, 4).set('#c9c8c0', .55, .1, 0, 15).cyl(0, 0, 0, 1.75, .5, 18, .35, -1.2).set('#7f8381', .5, .4).bar([0, .1, .2], [0, .75, 1.7], .05, 4).pop();
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'knox_county_courthouse';
 }
 // a clock face on a wall that looks along +z: rim, dial, twelve strokes, hands
 function clock(G, y, z, r, rim = '#3a3d3a') { const Q = Math.PI / 2; G.set(rim, .6, .1).cyl(0, y, z, r * 1.1, .1, 20, 1, Q).set('#efeadb', .5, 0, .12).cyl(0, y, z + .02, r, .1, 20, 1, Q).set('#1d1f1e', .6); for (let h = 0; h < 12; h++) { const a = h * Math.PI / 6; G.box(Math.sin(a) * r * .8, y + Math.cos(a) * r * .8, z + .075, r * .07, r * .21, .02, 0, 0, -a); } G.bar([0, y, z + .09], [r * .44, y + r * .4, z + .09], r * .043).bar([0, y, z + .09], [-r * .25, y + r * .77, z + .09], r * .035); }
@@ -136,7 +136,7 @@ function federal(W, add) {
   G.set('#4b545c', .6, .3).box(0, 66.28, 0, 8, .12, 8);
   br(); prism(G, [[1.6, 72], [1.6, 75.7]], 8); for (let i = 0; i < 8; i++) { G.push(0, 0, 0, 0, i * Q / 2); G.set('#15191c', .6).box(0, 73.4, 1.58, .5, 2.2, .1).cyl(0, 74.5, 1.58, .25, .1, 10, 1, Q).cyl(0, 75.25, 1.58, .22, .1, 10, 1, Q); G.push(0, 0, 0, 0, Q / 4); st().cyl(0, 73.8, 1.9, .22, 3.4, 9, .86).box(0, 72.2, 1.9, .52, .28, .52).box(0, 75.5, 1.9, .5, .2, .5); G.pop(); G.pop(); }
   st(); prism(G, [[2.1, 75.6], [2.12, 76.1], [2.36, 76.35], [2.4, 76.8], [2.2, 77.1], [1.75, 77.25]], 8); G.set('#5b6d7c', .45, .5, 0, 5).lathe([[1.75, 77.2], [1.62, 78], [1.32, 78.7], [.85, 79.2], [.3, 79.5], [.16, 79.7], [.24, 80], [.05, 80.4]], 20); G.set('#3f4c57', .5, .4); for (let i = 0; i < 8; i++) { const a = i * Q / 2, P = (r, y) => [Math.cos(a) * r, y, Math.sin(a) * r]; [[1.75, 77.2], [1.62, 78], [1.32, 78.7], [.85, 79.2], [.3, 79.5]].reduce((p, q) => (G.bar(P(...p), P(...q), .05, 3), q)); } G.set('#c9ccca', .4, .6).bar([0, 80.2, 0], [0, 85.3, 0], .05, 5);
-  G.pop(); add(G, 0, 0, 0);
+  G.pop(); add(G, 0, 0, 0).name = 'federal_courthouse';
 }
 // the hall on Henley with one white roof sloping towards the street, a ribbed fascia and a strip of dark glass
 function shed(W, add) {
@@ -145,7 +145,7 @@ function shed(W, add) {
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]); G.push((A[0] + B[0]) / 2, 0, (A[1] + B[1]) / 2, 0, Math.atan2(-(B[1] - A[1]), B[0] - A[0])); const s = -1; G.set('#b8966a', .7, .15, 0, 5).box(0, 36, s * -.5 , L + 1, 1.5, .3); for (let x = -L / 2; x <= L / 2; x += .55) G.box(x, 36, .72, .07, 1.5, .1); G.set('#151b1c', .1, .5).box(0, 33.3, .06, L - 3, 3.7, .14).set('#2a2c2b', .5, .4); for (let x = -L / 2 + 1.5; x <= L / 2 - 1.4; x += 1.62) G.box(x, 33.3, .12, .07, 3.7, .12); G.box(0, 34.2, .12, L - 3, .07, .12); G.pop();
   // louvred skylight let into the slope
   const at = (u, v, h) => { const x = A[0] + (B[0] - A[0]) * u + (D[0] - A[0]) * v, z = A[1] + (B[1] - A[1]) * u + (D[1] - A[1]) * v; return [x, lo + (hi - lo) * v + h, z]; }; G.set('#3f4746', .3, .5).quad(at(.88, .3, .1), at(.88, .78, .1), at(.58, .78, .1), at(.58, .3, .1)); G.set('#8f8a7a', .6, .3); for (let i = 0; i <= 8; i++) { const u = .58 + .3 * i / 8; G.bar(at(u, .3, .16), at(u, .78, .16), .06, 3); } for (let i = 0; i <= 5; i++) { const v = .3 + .48 * i / 5; G.bar(at(.58, v, .16), at(.88, v, .16), .06, 3); }
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'henley_street_hall';
 }
 // ---- Volunteer Landing: everything is set out along the river, u metres downstream and v metres towards the water, as the LiDAR and a photograph from the walk show it
 const VL = { x: 313.3, z: 438.5, ry: .4353 }, PAT = '#82a596', STL = '#a3beac', RBR = '#9c4a3c', STN = '#b3a48e', ALU = '#c9cbc6', WALK = 3.34, LOW = 3.55, UP = 3.92;
@@ -244,7 +244,7 @@ function landing(W, add) {
   LAMPS.forEach(([u, v], i) => { if (i % 2) return; const y = i < 8 ? WALK : LOW; G.set(i % 4 ? '#efeae0' : '#ff6f16', .9).tri([u, y + 3.3, v - .06], [u, y + 1.7, v - .06], [u + .75, y + 2.9, v - .2]).tri([u, y + 1.7, v - .06], [u + .55, y + 1.55, v - .3], [u + .75, y + 2.9, v - .2]); });
   // the washrooms by the lawn, with the same roof
   G.push(-43.9, 0, -11.5); con(STN).box(0, 3.6, 0, 9.4, 1.4, 9.4); brick().box(0, 4.8, 0, 9.2, 1.4, 9.2); G.set('#7fae97', .6, .2, 0, 5).box(0, 5.5, 0, 9.4, .26, 9.4); con('#cfc6b6').box(0, 5.9, 0, 9.1, .8, 9.1); for (let k = 0; k < 4; k++) { G.push(0, 0, 0, 0, k * Q); for (const x of [-3.2, 0, 3.2]) G.set('#242a2a', .2, .3).box(x, 5.95, 4.55, .8, .36, .08); if (k % 2 === 0) G.set('#4d6a5f', .6, .2, 0, 5).box(1.6, 4.2, 4.64, 1, 2.1, .1); G.pop(); } hip(G, 0, 6.35, 0, 5.7, 5.7, 0, 2.1, PAT, 19, '#7fae97'); G.set('#7fae97', .6, .2).lathe([[.5, 8.3], [.05, 8.6]], 4); G.pop();
-  G.pop(); add(G, 0, 0, 0);
+  G.pop(); add(G, 0, 0, 0).name = 'volunteer_landing';
 }
 // the riverside lamps: along the walk, then on the quay where the LiDAR has them. street.js stands the posts
 const LAMPS = [-124, -111.5, -99, -86.5, -74, -61.5, -49, -38.5].map(u => [u, 4.72]).concat([[-26.2, 11.2], [-20.6, 17.6], [-33.6, 8.2], [14.4, 10.2], [20.2, 17.6], [26, 12.2], [-14.4, 10.2], [33, 8.6], [-9.5, 18.6], [9.5, 18.6]]);
@@ -287,7 +287,7 @@ function terrace(W, add) {
   cols([[-6.35, 11.25, .22, 0], [-1, 11.25, .22, 0], [2.2, 11.25, .22, 0], [5.7, 11.25, .22, 0]], F, 52.32); const top = [[-6.75, 7.9], [-6.75, 11.5], [-3.8, 11.5], [-.4, 11.5], [2.9, 11.5], [6, 11.5], [6, 8.4]]; rails(top, 53.04); posts(top.slice(1), 53.04); rails([[-6.6, 8], [-6.6, 11]], F); rails([[-5.9, 11.3], [-1.4, 11.3]], F); rails([[2.6, 11.3], [5.3, 11.3]], F); rails([[5.9, 11.1], [5.9, 8.4]], F); for (let i = 0; i < 6; i++) G.set('#a79f92', .92, 0, 0, 15).box(.6, F - .17 * (i + 1) - .5, 11.75 + i * .32, 2.7, 1, .34);
   G.set('#8d8a83', .9, 0, 0, 5).box(-10.7, F - .12, 2, 2.9, .24, 6.6); br().box(-10.7, 47.9, 2, 2.7, 1.9, 6.3); wh().box(-11.95, 52.6, 2, .42, .66, 6.9).box(-10.7, 52.6, -1.25, 2.9, .66, .42).box(-10.7, 52.6, 5.25, 2.9, .66, .42); wh('#d6d0c2').box(-10.8, 52.96, 2, 3.2, .1, 7.2); cols([[-11.85, -.95, 0, .22], [-11.85, 4.95, 0, .22]], F, 52.28); rails([[-11.9, 1.2], [-11.9, 4.5]], F); rails([[-11.5, 5.2], [-9.7, 5.2]], F); rails([[-11.5, -1.2], [-10.2, -1.2]], F);
   roofU(-12.5, -7.6, -1.75, 5.75, 52.98, 54.55, 0, 0); wh().tri([-12.2, 53, -1.5], [-12.2, 53, 5.5], [-12.2, 54.42, 2]); wh('#c9c4b6'); for (let v = -.6; v < 4.9; v += .42) { const t = 54.42 - Math.abs(v - 2) / 3.5 * 1.42; if (t > 53.15) G.box(-12.22, (53 + t) / 2, v, .05, t - 53, .05); } for (const y of [53.35, 53.72, 54.05]) G.box(-12.22, y, 2, .05, .05, (54.42 - y) / 1.42 * 7); for (const s of [-1, 1]) wh().bar([-12.42, 52.96, 2 + s * 3.75], [-12.42, 54.56, 2], .1);
-  for (const [u, v] of [[-8.85, -1.98], [-3.72, 5.35], [6.42, 7.9], [-8.95, 2.45]]) wh('#d9d5ca').cyl(u, (47.9 + E) / 2, v, .055, E - 47.9, 6); G.pop(); add(G, 0, 0, 0);
+  for (const [u, v] of [[-8.85, -1.98], [-3.72, 5.35], [6.42, 7.9], [-8.95, 2.45]]) wh('#d9d5ca').cyl(u, (47.9 + E) / 2, v, .055, E - 47.9, 6); G.pop(); add(G, 0, 0, 0).name = 'laurel_terrace';
 }
 // the hotel tower on Church Avenue, from photographs taken across World's Fair Park: a deep concrete grid down both long sides (window type 7 in facade.js, whose bays and floors these fins follow), and blank ends. Its colours are those of the 2024 repaint: a pink west end, pale grey beside it, light ledges over dark window bands
 function gridTower(add) {
@@ -302,6 +302,6 @@ function gridTower(add) {
   // the east end: a proud shaft that rises a storey over the roof, a slot of dark glass beside it
   for (const [i, j] of [[8, 7], [7, 6], [6, 5]]) { const w = wall(i, j); courses(w, GREY, () => 0, () => w.L, .06, Y1 + 3.6); } { const w = wall(7, 6), [x, y, z] = w.at(w.L / 2, Y1 + 1.75, -2.55); G.set(tone(GREY, .95), .93, 0, 0, 15).box(x, y, z, w.L + .06, 3.7, 5).set('#8d8474', .9, 0, 0, 5).box(x, y + 1.9, z, w.L + .3, .16, 5.3); }
   { const w = wall(5, 4); courses(w, GREY, () => 4.4, () => w.L, .08); const [x, y, z] = w.at(2.2, (Y0 + Y1) / 2, .05); G.set('#141b26', .16, .5).box(x, y, z, 4.2, H - .6, .12, 0, w.ry); for (let k = 1; k < 16; k++) { const [a, b, c] = w.at(2.2, Y0 + k * H / 16, .12); G.set('#2b2f36', .5, .4).box(a, b, c, 4.2, .22, .08, 0, w.ry); } for (const t of [.12, 2.2, 4.28]) { const [a, b, c] = w.at(t, (Y0 + Y1) / 2, .12); G.box(a, b, c, .09, H - .6, .08, 0, w.ry); } courses(wall(9, 8), GREY, () => 0, () => wall(9, 8).L, .08); }
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'church_avenue_tower';
 }
 export function civic(W, add) { gridTower(add); terrace(W, add); station(W, add); cityHall(W, add); dome(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }

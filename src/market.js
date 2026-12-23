@@ -158,7 +158,7 @@ export function buildMarket(W, scene, q, kit) {
     for (let i = 0; i < 12; i++) { const p = world(-12 + (i % 6) * 4.2 + R(), 0, i > 5 ? 2.9 : -2.7); G.set('#4a3626', .7).cyl(p[0], p[1] + .74, p[2], .42, .05, 8).set(BK, .6).cyl(p[0], p[1] + .37, p[2], .04, .74, 5); for (let k = 0; k < 3; k++) { const a = R() * 6.28; G.set('#8b3a2a', .7).cyl(p[0] + Math.cos(a) * .7, p[1] + .23, p[2] + Math.sin(a) * .7, .17, .46, 7); } } }
 
   const LAMP = 'if(uNight>.01){ totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(vOb.xz+1024.)/2048.).rgb*uNight*uNight*1.7*exp(-max(vOb.y-36.,0.)*.085); }', mat = propMat({ side: T.DoubleSide, fade: true, fpars: 'uniform sampler2D uLamp;', emis: LAMP }), add = (g, m, sh) => { const o = new T.Mesh(g, m); o.castShadow = sh; o.receiveShadow = true; scene.add(o); return o; };
-  add(G.done(), mat, true); add(flat.done(), mat, false); // flat things throw no shadow
+  add(G.done(), mat, true).name = 'market_square'; add(flat.done(), mat, false).name = 'market_square_paving'; // flat things throw no shadow
   { // panes, with a room behind each: walls, a lit ceiling, shelves or a drawn blind
     const g = new T.BufferGeometry(), A = (k, a, n) => g.setAttribute(k, new T.Float32BufferAttribute(a, n)); A('position', Q.p, 3); A('normal', Q.n, 3); A('aR', Q.r, 4); A('aK', Q.k, 2);
     add(g, patch(new T.MeshStandardMaterial({ roughness: .06, metalness: 0, color: '#ffffff', envMapIntensity: .22 }), { vpars: 'attribute vec4 aR; attribute vec2 aK; varying vec4 vR; varying vec2 vK; varying vec3 vQ,vG;', v: { begin_vertex: 'vR=aR; vK=aK; vQ=position; vG=normal;' }, fpars: 'varying vec4 vR; varying vec2 vK; varying vec3 vQ,vG; float rh(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }', f: { color_fragment: `

@@ -104,4 +104,4 @@ function court(G, W) {
 }
 // walls the street signs may use, as crossoverFronts gives them
 export const blockFronts = W => { const w = (a, b) => [CO[0] + a * Math.cos(CR) + b * Math.sin(CR), CO[1] - a * Math.sin(CR) + b * Math.cos(CR)]; return [[FLATS[1], FLATS[2], LO], [STEP, FLATS[1], LO], [FLATS[10], FLATS[0], HI], [w(0, 21.2), w(29.3, 21.2), 47.7], [w(0, 0), w(0, 21.2), 47.7]].map(([a, b, top]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, at = f => [a[0] + dx * L * f, a[1] + dz * L * f, -dz, dx], [x, z] = at(.5), y = W.groundAt(x - dz, z + dx); return { x, z, nx: -dz, nz: dx, L, y, H: top - y, g0: 4.2, sid: 3, seed: 11, st: 3, at, lk: {} }; }); };
-export function courtBlock(W, add) { for (const f of [flats, court]) { const G = new Geo(); f(G, W); add(G, 0, 0, 0).material = lit(); } }
+export function courtBlock(W, add) { for (const f of [flats, court]) { const G = new Geo(); f(G, W); const m = add(G, 0, 0, 0); m.material = lit(); m.name = f === flats ? 'church_and_henley_flats' : 'old_state_supreme_court'; } }

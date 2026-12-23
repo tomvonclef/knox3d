@@ -40,7 +40,7 @@ function amphitheater(W, add) {
   const f = -.72, sx = -291.5, sz = 150.5; G.push(sx, g0, sz, 0, f); G.set('#d9d2c3', .9, 0, 0, 15).box(3.6, 3.6, 0, 7.4, 7.2, 15).set('#4a4640', .9).box(-.3, 3.4, 0, .5, 5.6, 11.4).set('#b9b2a4', .9, 0, 0, 15).box(-3.4, .5, 0, 7, 1.1, 14.5).set('#cfc8ba', .85, 0, 0, 15).box(1, 6.9, 0, 9.4, .5, 16.4).box(-1.4, 6.3, 0, .3, 1.1, 16); for (const z of [-6.8, 6.8]) G.set('#e4dfd3', .7).box(-1.6, 3.6, z, .45, 6.6, .45); G.set('#23211f', .7).box(-1.2, 5.7, -4, .5, .9, 1.4).box(-1.2, 5.7, 4, .5, .9, 1.4); G.pop();
   // concrete tiers with timber benches, bowed around the stage
   const ox = sx - 5, oz = sz + 5; for (let t = 0; t < 9; t++) { const r = 8.5 + t * 1.9, y = g0 - .1 + t * .36, n = 10; for (let k = 0; k < n; k++) { if (k === 3 || k === 6) continue; const a0 = 1.42 + (k / n) * 2.25, a1 = 1.42 + ((k + .97) / n) * 2.25, am = (a0 + a1) / 2, L = r * (a1 - a0), x = ox + Math.cos(am) * r, z = oz + Math.sin(am) * r; if (W.groundAt(x, z) > g0 + 5) continue; G.push(x, y, z, 0, -am); G.set(t & 1 ? '#aaa396' : '#b3ac9f', .94, 0, 0, 15).box(0, -.7, 0, 1.95, 1.8, L).set('#7a5f45', .85, 0, 0, 3).box(-.25, .62, 0, .42, .07, L * .96).set('#5c5d5b', .6, .5).box(-.25, .4, -L * .3, .08, .4, .08).box(-.25, .4, L * .3, .08, .4, .08); G.pop(); } }
-  add(C, 0, 0, 0).receiveShadow = false; add(G, 0, 0, 0);
+  { const m = add(C, 0, 0, 0); m.receiveShadow = false; m.name = 'tennessee_amphitheater_canopy'; } add(G, 0, 0, 0).name = 'tennessee_amphitheater';
 }
 
 // Clinch Avenue viaduct: concrete arches along both sides, one of them open over the park road
@@ -55,7 +55,7 @@ function viaduct(W, add) {
     // walk, cornice and balustrade on top
     for (let s = 49; s < 200.5; s += 3.03) { const s1 = s + 3.03, p = at(s), q = at(s1), T4 = (o, h, s2) => V(s2, o, at(s2)[1] + h, sd); G.set('#b7ad99', .93, 0, 0, 15); F(T4(hw - .2, -.02, s1), T4(hw - .2, -.02, s), T4(hw + 2.75, -.02, s), T4(hw + 2.75, -.02, s1)); F(T4(hw + 2.75, -.72, s), T4(hw + 2.75, -.72, s1), T4(hw + 2.75, -.02, s1), T4(hw + 2.75, -.02, s)); F(T4(hw + 2.4, -.72, s), T4(hw + 2.4, -.72, s1), T4(hw + 2.75, -.72, s1), T4(hw + 2.75, -.72, s)); const m = T4(hw + 2.5, 0, s), a = Math.atan2(-p[4], p[3]); G.set('#c6bca7', .92, 0, 0, 15).bar(T4(hw + 2.5, 1.02, s), T4(hw + 2.5, 1.02, s1), .17, 4).bar(T4(hw + 2.5, .1, s), T4(hw + 2.5, .1, s1), .14, 4).push(m[0], m[1], m[2], 0, a).box(0, .55, 0, .42, 1.2, .42).pop(); for (let k = 1; k < 7; k++) { const b = T4(hw + 2.5, .55, s + k * 3.03 / 7); G.box(b[0], b[1], b[2], .15, .86, .15, 0, a, 0); } void q; }
   }
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'clinch_avenue_viaduct';
 }
 
 // brick belfry with a slate spire
@@ -74,9 +74,9 @@ function summit(W, add) {
   for (const [x, z, r] of SUMMIT) { const y = Math.min(g(x + r, z), g(x - r, z), g(x, z + r), g(x, z - r)) - .2, h = g(x, z) + .55 - y; con().cyl(x, y + h / 2, z, r, h, 28, 1.02); con('#b9b0a1').tor(x, y + h, z, r - .06, .11, 6, 28, Math.PI / 2); G.set('#2a2019', 1, 0, 0, 0).cyl(x, y + h - .02, z, r - .2, .08, 28); }
   // the stair down to the garage: a dark well, treads, and a parapet on three sides with a steel rail
   { const x = 34, z = -408.6, y = g(x, z), a = .42; G.push(x, 0, z, 0, a); const L = 14.6, w = 4.2; con(); G.box(0, y + .3, -w / 2, L, 1.3, .28).box(0, y + .3, w / 2, L, 1.3, .28).box(L / 2, y + .3, 0, .28, 1.3, w); G.set('#15130f', 1, 0, 0, 0).box(.6, y + .035, 0, L - 1.6, .05, w - .3); for (let i = 0; i < 5; i++) con(i & 1 ? '#8d8578' : '#99907f').box(-L / 2 + .3 + i * .34, y + .16 - i * .028, 0, .34, .05, w - .3); G.set('#3a3f42', .5, .6, 0, 5); for (const s of [-1, 1]) { G.bar([-L / 2, y + 1.35, s * w / 2], [L / 2, y + 1.35, s * w / 2], .045, 6); for (let k = 0; k <= 8; k++) G.bar([-L / 2 + k * L / 8, y + .9, s * w / 2], [-L / 2 + k * L / 8, y + 1.35, s * w / 2], .03, 5); } G.pop(); }
-  add(G, 0, 0, 0);
+  add(G, 0, 0, 0).name = 'summit_hill_plaza';
 }
 export function buildPlaces(W, add) {
   amphitheater(W, add); viaduct(W, add); henley(W, add); railBridges(W, add); civic(W, add); summit(W, add); crossover(W, add); courtBlock(W, add);
-  { const G = new Geo(); gable(G, [-94, -488], [-79, -456], 9.6, 52, 8.5, '#68716f'); spire(G, -99, W.groundAt(-99, -486) - .5, -484, -.42, 7.6, 28, 17, '#644639', '#5d6668', '#cfc7b8'); add(G, 0, 0, 0); }
+  { const G = new Geo(); gable(G, [-94, -488], [-79, -456], 9.6, 52, 8.5, '#68716f'); spire(G, -99, W.groundAt(-99, -486) - .5, -484, -.42, 7.6, 28, 17, '#644639', '#5d6668', '#cfc7b8'); add(G, 0, 0, 0).name = 'immaculate_conception_church'; }
 }

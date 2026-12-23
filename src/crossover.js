@@ -156,10 +156,10 @@ export function crossover(W, add) {
   run(G, F, W, [-214.9, 29.6], [-208.2, 60.2], 5, 28.45, [[.8, -1], [.8, 1], [21.8, -1], [21.8, 1], [30.6, -1], [30.6, 1]]); // over Clinch, from the hotel's door
   run(G, F, W, [-214.4, 75], [-209.1, 85.1], 3.5, 27.05, [[1, -1], [1, 1], [10.4, -1], [10.4, 1]], { deep: .6 }); run(G, F, W, [-206.3, 70], [-200.8, 81.3], 3.5, 27.05, [[1, -1], [1, 1], [11.5, -1], [11.5, 1]], { deep: .6 });
   run(G, F, W, [-53.4, -21.3], [-24, -35.2], 4.4, 36.3, [[1.2, -1], [1.2, 1], [15, -1], [15, 1], [31, -1], [31, 1]].filter(p => p[0] !== 15)); run(G, F, W, [-23.6, -33], [-12.4, -5.6], 3.4, 36.15, [[1, 1], [8, 1], [15, 1], [22, 1], [28.4, 1]], { deep: .5 });
-  const m = add(G, 0, 0, 0); m.material = lit(); // panes and sheets are thin enough to see through
+  const m = add(G, 0, 0, 0); m.name = 'henley_street_crossover'; m.material = lit(); // panes and sheets are thin enough to see through
   const thin = propMat({ side: T.DoubleSide, transparent: true, fade: true, color: `{ float s=dot(vOb.xz-vec2(${BX},${BZ}),vec2(.8236,-.5672)); if(vM.w>30.5){ float g=fbm(vOb.xz*.6); diffuseColor.a=.74+.16*g; diffuseColor.rgb*=.8+.32*g; } else if(vM.w>29.5){
   // a sheet punched full of holes: more of them above a line of hills, fewer below it
   float fl=29.05+.0156*max(s,0.), h=vOb.y-fl, hill=.95+1.05*vn(vec2(s*.17,2.))+.32*vn(vec2(s*.55,8.)), d=mix(.05,.24,smoothstep(-.03,.03,h-hill)); vec2 c=vec2(s,vOb.y)/.045; c.x+=mod(floor(c.y),2.)*.5; float w=fwidth(c.x)+fwidth(c.y), q=length(fract(c)-.5), R=sqrt(d/3.1416); float k=smoothstep(R-w*.35,R+w*.35,q); diffuseColor.a=mix(k,1.-d,clamp(w*1.3-.3,0.,1.)); diffuseColor.rgb*=.86+.2*fbm(vec2(s*.8,vOb.y*.5)); } }`,
     emis: 'if(vM.w>30.5) totalEmissiveRadiance+=diffuseColor.rgb*(uSunCol*.035*max(uSunDir.y,0.)+vec3(.3,.72,.6)*uNight*uNight*.3); else if(vM.w>29.5) totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.62,.72,.5),vec3(.16,.66,.6),smoothstep(.25,.7,vn(vec2((vOb.x*.8236-vOb.z*.567)*.085,3.))))*(.35+1.1*vn(vec2(floor((vOb.x*.8236-vOb.z*.567)/2.1)*3.7,1.)))*(1.25-.13*(vOb.y-29.))*uNight*uNight*.42;' }); thin.depthWrite = false;
-  const f = add(F, 0, 0, 0); f.material = thin; f.castShadow = false; f.renderOrder = 2;
+  const f = add(F, 0, 0, 0); f.name = 'henley_street_crossover_canopies'; f.material = thin; f.castShadow = false; f.renderOrder = 2;
 }

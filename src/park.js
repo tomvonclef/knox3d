@@ -26,7 +26,7 @@ export function court(W, add) {
   { let p0 = null; for (let i = 0; i <= NT; i++) { const k = K - 1, q = R[k][i % NT], t = th(i); if (!q || inFlight(t, q, .4)) { p0 = null; continue; } const p = at(i, q + .15, Y0 + K * DY + .05); G.set('#22302c', .45, .5); if (p0) for (const h of [.45, .75, 1.05]) G.bar([p0[0], p0[1] + h, p0[2]], [p[0], p[1] + h, p[2]], h > 1 ? .032 : .018, h > 1 ? 4 : 3); if (i % 2 === 0) G.bar(p, [p[0], p[1] + 1.05, p[2]], .03, 4); p0 = p; } }
   // the round slab the Sunsphere stands on
   const y = g(0, 0); G.set('#9d968a', .92, 0, 0, 15).cyl(0, y + .12, 0, 8.6, .5, 40).set('#8b8478', .95, 0, 0, 15).cyl(0, y + .42, 0, 7.4, .22, 40);
-  add(G, SITE[0], 0, SITE[1]);
+  add(G, SITE[0], 0, SITE[1]).name = 'sunsphere_plaza';
 }
 // [x, z, height] of every shrub: thick on the terraces, and with `banks` in drifts on the park's steeper banks
 // round planters on the brick plaza on Summit Hill (built in places.js): x, z, radius
