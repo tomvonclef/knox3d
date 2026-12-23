@@ -136,6 +136,7 @@ A building has the same ID everywhere: `b0412` in `gis/buildings.geojson` is the
 
 - **Measured everywhere:** outlines, heights, roof shapes, terrain, bridge decks, trees, and what each patch of ground is made of. The LiDAR is from 2016 and the aerial photo from October 2025.
 - **Matched to photographs:** the Sunsphere, Market Square, the Henley Street Crossover, the bridges, much of Gay Street and Henley Street, and World's Fair Park.
+- **Matched to the aerial photo only:** the flats off Hall of Fame Drive. Blocks, stairs, roofs, paths and lots are measured; doors, windows and the stairs' insides are guessed.
 - **Guessed:** the walls of most other buildings. Their windows and materials are plausible for the building's type and age, not copied from it.
 
 ## What's left out of the scenes

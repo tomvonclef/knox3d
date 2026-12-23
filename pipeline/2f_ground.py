@@ -9,15 +9,20 @@ for g in J:                                             # polygons near one anot
         if b[0] < q[0][2] + 24 and b[2] > q[0][0] - 24 and b[1] < q[0][3] + 24 and b[3] > q[0][1] - 24: q[1].append(g); q[0] = [min(q[0][0], b[0]), min(q[0][1], b[1]), max(q[0][2], b[2]), max(q[0][3], b[3])]; break
     else: groups.append([list(b), [g]])
 def sdf(m, px, mx, s): return np.clip(ndi.gaussian_filter(np.where(m, ndi.distance_transform_edt(m) - .5, .5 - ndi.distance_transform_edt(~m)).astype(np.float32)*px, s)*127/mx + 128, 0, 255) if m.any() and not m.all() else np.full(m.shape, 255. if m.all() else 0.)
+Q = 4                                                    # a path is two or three texels wide, so shapes are drawn four times finer and their edges measured there
+def fine(m, d, inn): return np.where(inn, *(ndi.uniform_filter(ndi.gaussian_filter(np.where(m, ndi.distance_transform_edt(m) - .5, .5 - ndi.distance_transform_edt(~m)).astype(np.float32)*.5/Q, s), Q)[Q//2::Q, Q//2::Q]*127/3 + 128 for s in (1, d*Q))).clip(0, 255) if m.any() and not m.all() else np.full(inn.shape, 255. if m.all() else 0.)
+up = lambda m: m.repeat(Q, 0).repeat(Q, 1)
 for b, gs in groups:
     x0, z0, x1, z1 = (int((v + H)//4)*8 for v in b); x0 -= PAD; z0 -= PAD; x1 += PAD + 8; z1 += PAD + 8; w = np.s_[z0:z1, x0:x1]; h = np.s_[z0//2:z1//2, x0//2:x1//2]
-    road, lot, soft = (L[w][..., i] > 128 for i in range(3)); kd = K[h][..., 1]; kind = np.where(K[h][..., 0] > 128, kd % 16, 0).repeat(2, 0).repeat(2, 1); pale = ((kd % 16) == 10).repeat(2, 0).repeat(2, 1); sk = (kd // 16).repeat(2, 0).repeat(2, 1); done = np.zeros(road.shape, bool)
+    road, lot, soft = (L[w][..., i] > 128 for i in range(3)); kd = K[h][..., 1]; kind = np.where(K[h][..., 0] > 128, kd % 16, 0).repeat(2, 0).repeat(2, 1); pale = ((kd % 16) == 10).repeat(2, 0).repeat(2, 1); sk = (kd // 16).repeat(2, 0).repeat(2, 1); done = np.zeros(road.shape, bool); big = [up(m) for m in (road, lot, soft)]; at = lambda q, k: rasterize([(Polygon(q), 1)], [n*k for n in road.shape], transform=Affine(.5/k, 0, x0/2 - H, 0, .5/k, z0/2 - H), dtype='uint8') > 0
     for what, p in gs:
-        m = rasterize([(Polygon(p), 1)], road.shape, transform=Affine(.5, 0, x0/2 - H, 0, .5, z0/2 - H), dtype='uint8') > 0; m &= ~road if what not in ('kerb', 'lawn', 'bed') else m; done |= m
-        if what == 'kerb': road &= ~m
+        m, M_ = at(p, 1), at(p, Q); m &= ~road if what not in ('kerb', 'lawn', 'bed') else m; done |= m
+        if what == 'kerb': road &= ~m; big[0] &= ~M_
+        big[1] = np.where(M_, what == 'lot', big[1]); big[2] = np.where(M_, what in ('lawn', 'bed'), big[2])
         lot = np.where(m, what == 'lot', lot); soft = np.where(m, what in ('lawn', 'bed'), soft); kind = np.where(m, KIND.get(what, 0), kind); sk = np.where(m & (what in ('lawn', 'bed')), 1 if what == 'bed' else 0, sk)
     near = ndi.distance_transform_edt(~done) < 14          # outside this the file keeps what it had
-    for i, (m, s) in enumerate(((road, .9), (lot & ~road, 1), (soft, 1))): L[w][..., i] = np.where(near, sdf(m, .5, 3, s), L[w][..., i])
+    inn = ndi.distance_transform_edt(done) > 1.5; big[1] &= ~big[0]                                        # within a shape its own edges count, beyond it the learned map's, smoothed
+    for i, (m, s) in enumerate(zip(big, (.9, 1, 1))): L[w][..., i] = np.where(near, fine(m, s, inn), L[w][..., i])
     X = sdf((kind > 0) & (kind != 10), .5, 6, 2.4); f = lambda a: a.reshape(a.shape[0]//2, 2, -1, 2).mean((1, 3)); n2 = f(near) > .5; K[h][..., 0] = np.where(n2, np.rint(f(X)), K[h][..., 0])
     spread = lambda ids, m, r: np.where((d := ndi.distance_transform_edt(~m, return_indices=True))[0] < r, ids[d[1][0], d[1][1]], 0) if m.any() else ids*0
     k2, r2, s2 = kind[::2, ::2], road[::2, ::2], soft[::2, ::2]; kk = np.where(r2, np.where(pale[::2, ::2], 10, 0), spread(k2, k2 > 0, 9)); K[h][..., 1] = np.where(n2, kk + 16*spread(sk[::2, ::2], s2, 7), kd)

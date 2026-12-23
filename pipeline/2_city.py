@@ -207,9 +207,14 @@ for p, t in O.polys(lambda t: t.get('building') not in (None, 'no') or t.get('le
     B.append((next((Polygon(r['p']) for r in TRACE['outlines'] if p.contains(Point(r['at']))), p), t))      # some stand metres away from where the map puts them
 here = __file__.rsplit('/', 1)[0] if '/' in __file__ else '.'
 osmb = rast([p for p, _ in B]) > 0
-for q in json.load(open(here + '/missing.json')):      # houses, wings and sheds the map lacks (1b_missing.py)
-    p = Polygon(q['p']).buffer(0)
-    if p.area > 30: B.append((p, {'building': q['kind']}))
+B = [(p, {**t, 'n': i}) for i, (p, t) in enumerate(B)]; first_ = len(B); n_ = 0    # `n` seeds a building's look: dropping one building must not repaint the others
+for i, q in enumerate(json.load(open(here + '/missing.json'))):      # houses, wings and sheds the map lacks (1b_missing.py)
+    p = Polygon(q['p']).buffer(0); n = first_ + q.get('n', i); B += [None] * (n - max(n_, first_ - 1) - 1); n_ = n      # a gap in the numbers is a place left free
+    if q['kind'] == 'free': B += [None] * 2      # what stood here had two parts
+    elif p.area > 30: B.append((p, {'building': q['kind'], 'n': n}))
+# the flats off Hall of Fame Drive: blocks and the gabled stairs between them, measured on the LiDAR in the buildings' own axes. Drawn by src/hillflats.js
+flat_ = unary_union([Polygon(q['p']) for q in TRACE['flats']]); F_ = [(Polygon(q['p']), {'building': 'flats', 'n': 0, 'y': q['y'], 'ridge': q.get('ridge')}) for q in TRACE['flats']]
+B = [b if b and b[0].intersection(flat_).area < .4 * b[0].area else F_.pop(0) for b in B] + F_        # each takes the place of a building it replaces: a building's number is its place in the list
 log('buildings', len(B), 'sunsphere', sphere.x, sphere.y, 'stadium', stad.centroid.x, stad.centroid.y, stad.area)
 if True:                                               # drop buildings nested in the stadium
     B = [(p, t) for p, t in B if p.intersection(stad).area < .4 * p.area]
@@ -261,7 +266,7 @@ def shadow_h(p):
     h = float(np.percentile(L, 60)*np.tan(EL)) if len(L) >= 7 else 0
     return h if 3 < h < 38 else 0
 new = 0
-for bi, (p, t) in enumerate(B):
+for p, t in B:
     x0, z0, x1, z1 = p.bounds; i0, j0, i1, j1 = int(max(x0+H-3, 0)), int(max(z0+H-3, 0)), int(min(x1+H+4, N)), int(min(z1+H+4, N))
     if i1-i0 < 3 or j1-j0 < 3: continue
     tr = type(TR)(1, 0, i0-H, 0, 1, j0-H); sh = (j1-j0, i1-i0); s = (slice(j0, j1), slice(i0, i1))
@@ -271,7 +276,7 @@ for bi, (p, t) in enumerate(B):
     ring = ndi.binary_dilation(m, iterations=3) & ~m; ring = ring if ring.any() else m; base = float(np.percentile(dtm[s][ring], 12)); low = float(np.percentile(dtm[s][ring], 3)); top = dsm[s]; hh = top - base; v = hh[mi]
     nm = t.get('name', ''); lv = t.get('building:levels', ''); lv = float(lv) if lv.replace('.', '').isdigit() else 0
     want = float(t['height'].split()[0]) if re.match(r'^[\d.]+', t.get('height', '')) else lv*3.5
-    med = float(np.percentile(v, 55)); seed = (bi * 7919) % 997; first = len(parts)
+    med = float(np.percentile(v, 55)); seed = (t['n'] * 7919) % 997; first = len(parts)
     kind = t.get('building')
     rc = colour(s, mi)
     # style
@@ -280,7 +285,6 @@ for bi, (p, t) in enumerate(B):
         if k.lower() in nm.lower() and nm: st = val; break
     house = kind in ('house', 'residential', 'detached', 'semidetached_house', 'terrace', 'garage', 'shed', 'hut') or (kind in ('yes', 'apartments', 'university') and p.area < 330 and p.centroid.x < -330 and 3 < med < 11)
     downtown = -330 < p.centroid.x < 560 and -900 < p.centroid.y < 330
-    if kind == 'unit': st, house = STY['kinds']['unit'][seed % len(STY['kinds']['unit'])], False
     wet_ = float(river[s][m].mean()); circ = 4*np.pi*p.area/p.length**2
     if kind == 'storage_tank' or t.get('man_made') in ('storage_tank', 'silo') or circ > .93 and len(p.exterior.coords) > 8 and med > 9 and kind == 'yes' and p.centroid.x > 900: st, house = [9, '#d8d9d4'], False      # steel tanks
     elif kind in ('roof', 'pavilion', 'tarp', 'boathouse', 'carport') and med < 14: st, house = [8, '#b9bcb8'], False                                                        # a roof on posts
@@ -296,7 +300,9 @@ for bi, (p, t) in enumerate(B):
         cl = t.get('building:colour', '')
         if re.match(r'^#[0-9a-fA-F]{6}$', cl): st = [st[0], cl]
     gone = float((dsm[s][mi] - dtm[s][mi] < 1.5).mean())
-    if med < 2.6 or (gone > .3 and want > 1.6*med) or nm in STY.get('newer', {}):   # built after the 2016 LiDAR flight
+    if kind == 'flats':                                 # one seed: blocks that touch are one building
+        link = t['ridge'] is not None; add(p, min(low, base) - 1.5, t['y'], [10, '#7d5245'], 1973, rc, .05, 1.25 * link, [1, t['ridge'], 0, *rc] if link else None); lvls = [(t['y'] + .6 * link - base, m)]
+    elif med < 2.6 or (gone > .3 and want > 1.6*med) or nm in STY.get('newer', {}):   # built after the 2016 LiDAR flight
         new += 1; h = STY.get('newer', {}).get(nm) or want or shadow_h(p) or (6 if p.area < 200 else 11 + seed % 8); add(p, min(low, base)-1.5, base+h, st, seed, rc); lvls = [(h, m)]
     else:
         # split the roof into real height levels
@@ -308,9 +314,9 @@ for bi, (p, t) in enumerate(B):
             elif hs[k] > hs[int(lv2[-1])]: lv2[-1] = ed[k]+.5
         if not lv2 or house: lv2 = [med]
         gab = 0
-        if house or (kind != 'unit' and p.area < 700 and not downtown and np.percentile(v, 92) - np.percentile(v, 30) > 1.6):
+        if house or (p.area < 700 and not downtown and np.percentile(v, 92) - np.percentile(v, 30) > 1.6):
             eave = max(float(np.percentile(v, 22)), 2.8); gab = float(np.clip(np.percentile(v, 97) - eave, 1.2, 6)); lv2 = [eave]
-        lvls = []; Q = pitched(p, m, hh, i0-H, j0-H, s) if kind not in ('parking', 'unit') and med < 45 and not re.search('garage|sunsphere', nm.lower()) and (st or [0])[0] != 9 else None
+        lvls = []; Q = pitched(p, m, hh, i0-H, j0-H, s) if kind != 'parking' and med < 45 and not re.search('garage|sunsphere', nm.lower()) and (st or [0])[0] != 9 else None
         if Q: gab, lv2 = Q[2], [Q[1]]; rc = Q[4] or Q[0][3:]
         for li, h in enumerate(lv2[:5]):
             sel = m if li == 0 else ndi.binary_opening(m & (hh > (lv2[li-1] + h)/2), iterations=1)

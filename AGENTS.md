@@ -14,13 +14,14 @@
 - `crossover.js` builds the Henley Street Crossover with its canopies, and the hotel, tower and conference centre at its ends.
 - `courtblock.js` builds the flats at Church and Henley, which are younger than the LiDAR, and the old state supreme court beside them.
 - `gaystreet.js` builds the east side of Gay Street across from Krutch Park, the pylons on the park's edge and its pump house.
+- `hillflats.js` builds the brick flats off Hall of Fame Drive and the open stairs between them, from the parts of wall style 10 in `city.dat`.
 - `walk.js` lists the footbridge decks and fences that the baked data leaves out, for walking on and bumping into; `node pipeline/2g_walk.mjs` writes it.
 - `land.js` draws the ground from the maps in `public/data`: real edges between road, lot, sidewalk and lawn (`kerb.webp` holds the distance to the road's edge, `land.webp` those to lots and lawns), scanned materials, slab joints, tar, patches, lane paint and parking stalls. `scenery.js` builds the objects, `cars.js` the parked cars (bodies lofted in `carbody.js`, each in a common car paint picked by how light the car is in the aerial photo, or by its colour where the photo shows one), `outskirts.js` everything past the edge of the map.
 - `world.js` reads the map data and answers for heights. `view.js` holds the renderer, sky, sun, shadows and picture finish. `common.js` holds the mesh builder and the shared surface shaders.
 - Give a new building or set piece a `.name` when you add its mesh. The exporter uses it for the node, and keeps anything named and under 260 m whole in one block.
 - `sunsphere.js` builds the Sunsphere; `landmarks.js`, `park.js`, `civic.js`, `stadium.js` and `market.js` the other set pieces.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
-- `pipeline/README.md` covers how the map data is made.
+- `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 
 # Map coordinates
 

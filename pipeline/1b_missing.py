@@ -14,20 +14,17 @@ out, used = [], np.zeros_like(roof); T = Affine(1, 0, -H, 0, 1, -H)
 for x, z, kind, bb in json.load(open(IN)):
     s = tuple(slice(max(bb[e] + H, 0), min(bb[e+2] + H, 2048)) for e in (1, 0)); i, j = x + H - s[1].start, z + H - s[0].start; m = roof[s] & ~used[s]
     if kind == 'house': m = ndi.binary_opening(m, iterations=2)
-    if kind == 'unit': m = ndi.binary_opening((lum[s] > 182) & (nd[s] > 2.2) & ~known[s] & ~used[s], iterations=1)     # each unit is its own white roof; the links between them stay low
     L, n = ndi.label(m)
     if not n: continue
-    if kind == 'unit': m = L > 0
-    else: d, (jj, ii) = ndi.distance_transform_edt(L == 0, return_indices=True); m = L == L[jj[j, i], ii[j, i]]
+    d, (jj, ii) = ndi.distance_transform_edt(L == 0, return_indices=True); m = L == L[jj[j, i], ii[j, i]]
     used[s] |= ndi.binary_dilation(m); m = ndi.binary_fill_holes(np.pad(m, 2))
     # rows of townhouses touch at the corners: part them where the neck is thin
     core = m; q, c = ndi.label(core if core.any() else m); _, (jj, ii) = ndi.distance_transform_edt(q == 0, return_indices=True); own = np.where(m, q[jj, ii], 0)
     for u in range(1, c + 1):
         o = own == u
-        if o.sum() < 34 or (kind == 'unit' and (np.pad(lum[s], 2)[o] > 175).mean() < .4): continue
+        if o.sum() < 34: continue
         p = max((shape(g) for g, _ in shapes(o.astype('uint8'), o, transform=T * Affine.translation(s[1].start - 2, s[0].start - 2))), key=lambda g: g.area).buffer(.35, join_style=2); r = p.minimum_rotated_rectangle
         if kind == 'house': p = r.buffer(-.3, join_style=2) if 45 < r.area < 420 else p.buffer(-1).buffer(1).minimum_rotated_rectangle
-        elif kind == 'unit': p = r if 34 < r.area < 230 else p.simplify(2)
         elif p.area / r.area > .72: p = r.buffer(-.25, join_style=2) if p.area / r.area < .86 else r
         else: p = p.buffer(1.5, join_style=2).buffer(-1.5, join_style=2).simplify(1.5)
         if isinstance(p, MultiPolygon): p = max(p.geoms, key=lambda g: g.area)
