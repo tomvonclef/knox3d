@@ -219,7 +219,7 @@ log('buildings', len(B), 'sunsphere', sphere.x, sphere.y, 'stadium', stad.centro
 if True:                                               # drop buildings nested in the stadium
     B = [(p, t) for p, t in B if p.intersection(stad).area < .4 * p.area]
 img = np.load(f'{W}/naip4096.npy'); im1 = img.reshape(4, N, 2, N, 2).mean(axis=(2, 4)).astype(np.float32)
-STY = json.load(open(here + '/styles.json')); parts = []; named = []
+STY = json.load(open(here + '/styles.json')); parts = []; named = []; late = []
 bmask = np.zeros((N, N), np.uint8); roofH = np.full((N, N), -99, np.float32)
 def rings(q, tol):
     q = q.simplify(tol).buffer(0); out = []
@@ -350,11 +350,27 @@ for p, t in B:
     for r in TRACE['parts']:                             # wings traced by hand in place of the levels found above
         if not p.contains(Point(r['at'])): continue
         del parts[first:]; lvls = []
-        for q in r['wings']:
+        for i, q in enumerate(r['wings']):
+            if i == r.get('keep'): late += [None]; keep_ = len(parts)     # pieces past the number the building had go to the end of the list, so that no other building is renumbered
             q2 = Polygon(q['p']); add(q2, min(low, base) - 1.5, q['y'], r['st'], seed, q['roof'], .05, q.get('gab', 0), q.get('form')); lvls.append((q['y'] + q.get('gab', 0)*.6 - base, rasterize([(q2, 1)], sh, transform=tr, dtype='uint8') > 0))
+        if late and late[-1] is None: late[-1:] = parts[keep_:]; del parts[keep_:]
     bmask[s] |= m.astype('uint8')
     for h, sel in lvls: a = roofH[s]; a[sel] = np.maximum(a, base+h)[sel]
     if nm: named.append([nm, round(p.centroid.x), round(p.centroid.y), int(max(float(np.max(h)) for h, _ in lvls)+.5), round(p.area)])
+parts += late
+# An upper piece starts at the middle height of the roof below it. Where that roof steps down under its edge the foot would hang in the air: bring it down to the lowest roof, or the ground, just inside the edge.
+from shapely.strtree import STRtree
+GP = [Polygon(np.reshape(q[0][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in q[0][1:]]).buffer(0) for q in parts]; TREE = STRtree(GP); seated = 0
+for i, q in enumerate(parts):
+    if q[3][0] in (8, 9, 10): continue
+    foot = q[1]/10 - 1.5; e = max(getattr(GP[i], 'geoms', [GP[i]]), key=lambda g: g.area).buffer(-.45); e = max(getattr(e, 'geoms', [e]), key=lambda g: g.area).exterior; low_ = []       # city.js draws walls 1.5 m deeper than this
+    for d in np.arange(0, e.length, 1.5):
+        o = e.interpolate(d); t = float(dtm[min(max(int(round(o.y + H)), 0), N-1), min(max(int(round(o.x + H)), 0), N-1)])
+        for j in TREE.query(o):
+            if j != i and parts[j][2] < q[2] and GP[j].contains(o): t = max(t, parts[j][2]/10)
+        low_.append(t)
+    if sum(foot > t + .3 for t in low_) >= max(3, .05*len(low_)): q[1] = round((sorted(low_)[2] - .3 + 1.5)*10); seated += 1       # a corner a step or two long may stay
+log('upper pieces brought down to the roof below', seated)
 log('pitched roofs: gable, cross gable, hip, skirt', shapes_); log('parts', len(parts), 'post-LiDAR buildings', new, 'verts', sum(len(r)//2 for q in parts for r in q[0]))
 for a in sorted(named, key=lambda a: -a[3])[:16]: print('  ', a)
 

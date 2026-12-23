@@ -11,7 +11,7 @@ import { buildTrees } from './trees.js';
 import { grasses, planted, trunkNear } from './plants.js';
 import { buildStadium } from './stadium.js';
 import { Roofs } from './roofs.js';
-import { shrubs } from './park.js';
+import { shrubs } from './park.js'; import { churchBeds } from './church.js';
 import { crossoverFronts } from './crossover.js'; import { blockFronts } from './courtblock.js'; import { parkFront, parkFronts } from './gaystreet.js';
 import { buildMarket, hedges, marketFront, marketLook, spill } from './market.js';
 import { MIRROR, isHenley } from './bridge.js';
@@ -110,10 +110,11 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       const T3 = (a, b, c, col3, st3, w = [0, 0, 1, H], flip) => { const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let nn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const l = Math.hypot(...nn); if (l < 1e-5) return; nn = nn.map(q2 => q2 / l); const pts = [a, b, c]; if (flip(nn)) { pts.reverse(); nn = nn.map(q2 => -q2); } for (const q2 of pts) v(...q2, ...nn, col3, ...(typeof w === 'function' ? w(q2) : w), st3); };
       const upw = nn => nn[1] < 0, dn = nn => nn[1] > 0, Q4 = (a, b, c, d, ...r3) => { T3(a, b, c, ...r3); T3(a, c, d, ...r3); };
       if (ty > 3) { // skirt
-        const w = Math.min(form[2] / 10, hw * .8), ins = ring.map((p, i) => { const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], la = a.distanceTo(p) || 1, lb = p.distanceTo(b) || 1, n0 = [(p.y - a.y) / la, -(p.x - a.x) / la], n1 = [(b.y - p.y) / lb, -(b.x - p.x) / lb], k = 1 / Math.max(.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]); return [(n0[0] + n1[0]) * k, (n0[1] + n1[1]) * k]; }), yt = y1 + rh, ey = y1 - O * rh / w;
-        for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], ia = ins[i], ib = ins[(i + 1) % n], at3 = (p, q2, o, y) => [p.x + q2[0] * o, y, p.y + q2[1] * o], A = at3(a, ia, O, ey), B = at3(b, ib, O, ey), C = at3(b, ib, -w, yt), D = at3(a, ia, -w, yt), out3 = nn => nn[0] * (ia[0] + ib[0]) + nn[2] * (ia[1] + ib[1]) < 0;
-          Q4(A, B, C, D, rcol, 21, rw, upw); Q4(A, B, [B[0], ey - F, B[2]], [A[0], ey - F, A[2]], trim, 23, undefined, out3); Q4([A[0], ey - F, A[2]], [B[0], ey - F, B[2]], at3(b, ib, -.1, ey - F), at3(a, ia, -.1, ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn); }
-        const inr = ring.map((p, i) => new T.Vector2(p.x - ins[i][0] * w, p.y - ins[i][1] * w)); for (const [a, b, c] of T.ShapeUtils.triangulateShape(inr, [])) T3([inr[a].x, yt, inr[a].y], [inr[b].x, yt, inr[b].y], [inr[c].x, yt, inr[c].y], ro, 20, [-ra0, rt, 1, H], upw);
+        const w = Math.min(form[2] / 10, hw * .8), ins = ring.map((p, i) => { const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], la = a.distanceTo(p) || 1, lb = p.distanceTo(b) || 1, n0 = [(p.y - a.y) / la, -(p.x - a.x) / la], n1 = [(b.y - p.y) / lb, -(b.x - p.x) / lb], k = 1 / Math.max(.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]); return [(n0[0] + n1[0]) * k, (n0[1] + n1[1]) * k]; }), ey = y1 - O * rh / w;
+        for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], ia = ins[i], ib = ins[(i + 1) % n], at3 = (p, q2, o, y) => [p.x + q2[0] * o, y, p.y + q2[1] * o], A = at3(a, ia, O, ey), B = at3(b, ib, O, ey), out3 = nn => nn[0] * (ia[0] + ib[0]) + nn[2] * (ia[1] + ib[1]) < 0;
+          Q4(A, B, at3(b, ib, 0, y1), at3(a, ia, 0, y1), rcol, 21, rw, upw); Q4(A, B, [B[0], ey - F, B[2]], [A[0], ey - F, A[2]], trim, 23, undefined, out3); Q4([A[0], ey - F, A[2]], [B[0], ey - F, B[2]], at3(b, ib, -.1, ey - F), at3(a, ia, -.1, ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn); }
+        const { bands, tops } = shrink(ring, w), yh = q2 => y1 + rh * q2 / w; for (const [R1, R2, d1, d2] of bands) R1.forEach((a, i) => { const j = (i + 1) % R1.length, b = R1[j]; Q4([a.x, yh(d1), a.y], [b.x, yh(d1), b.y], [R2[j].x, yh(d2), R2[j].y], [R2[i].x, yh(d2), R2[i].y], rcol, 21, rw, upw); });
+        for (const [inr, d] of tops) for (const [a, b, c] of T.ShapeUtils.triangulateShape(inr, [])) { const yl = yh(d); T3([inr[a].x, yl, inr[a].y], [inr[b].x, yl, inr[b].y], [inr[c].x, yl, inr[c].y], ro, 20, [-ra0, rt, 1, H], upw); }
       } else {
         const pt = (u, w, y) => [u * bd[0] - w * bd[1], y, u * bd[1] + w * bd[0]], UW = p => [p.x * bd[0] + p.y * bd[1], -p.x * bd[1] + p.y * bd[0]], ey = y1 - O * rh / hw, U = hu + O, V2 = hw + O, y2 = y1 + rh, R0 = hr + (gable ? O : 0);
         for (const s2 of [-1, 1]) { const a = pt(um - U, wm + s2 * V2, ey), b = pt(um + U, wm + s2 * V2, ey), c = pt(um + R0, wm, y2), d = pt(um - R0, wm, y2), lo = q2 => [q2[0], q2[1] - F, q2[2]], sd = nn => (nn[0] * -bd[1] + nn[2] * bd[0]) * s2 < 0; Q4(a, b, c, d, rcol, 21, rw, upw); Q4(a, b, lo(b), lo(a), trim, 23, undefined, sd); Q4(lo(a), lo(b), pt(um + U, wm + s2 * (hw - .1), ey - F), pt(um - U, wm + s2 * (hw - .1), ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn);
@@ -126,6 +127,18 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       if (home && ty > 3) dress(home, W, t, sid, col, { ring, y1, rh: 0, bd, col: rcol, w: rw }, q.leaves > 30, beds); }
     // rooftop plant, tanks and vents
     if (flat && par && sid !== 6 && sid !== 7 && !lk.bare) out.roofs.add(P, yr, H, sid, seed, ra0);
+  }
+  // move an outline inwards by w, as the slopes of a skirted roof climb. Every edge that shrinks to nothing on the way is dropped, and a ring that pinches itself carries on as two, so the slopes always meet
+  function shrink(ring, w) {
+    const bands = [], tops = [], todo = [[ring.slice(), 0]];
+    for (let it = 0; it < 90 && todo.length; it++) { const [R, d] = todo.pop(); if (d > w - 1e-3) { tops.push([R, d]); continue; }
+      let ch = true; while (ch && R.length > 2) { ch = false; for (let i = 0; i < R.length; i++) { const p = R[i], a = R[(i + R.length - 1) % R.length], b = R[(i + 1) % R.length], la = p.distanceTo(a), lb = p.distanceTo(b), k = ((p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x)) / (la * lb || 1), f = ((p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y)); if (la < .03 || Math.abs(k) < 1e-3 || Math.abs(k) < .004 && f < 0) { R.splice(i, 1); ch = true; break; } } } if (R.length < 3) continue;
+      const n = R.length, N = R.map((a, i) => { const b = R[(i + 1) % n], l = a.distanceTo(b); return [(b.y - a.y) / l, -(b.x - a.x) / l]; }), V = R.map((_, i) => { const p = N[(i + n - 1) % n], q2 = N[i], k = 1 / Math.max(.02, 1 + p[0] * q2[0] + p[1] * q2[1]); return [-(p[0] + q2[0]) * k, -(p[1] + q2[1]) * k]; });
+      let t = w - d; for (let i = 0; i < n; i++) { const j = (i + 1) % n, e = [-N[i][1], N[i][0]], c = -((V[j][0] - V[i][0]) * e[0] + (V[j][1] - V[i][1]) * e[1]); if (c > 1e-6) t = Math.min(t, R[i].distanceTo(R[j]) / c); }
+      let cut = null; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if (j === i || (j + 1) % n === i) continue; const a = R[j], b = R[(j + 1) % n], m = N[j], gap = (R[i].x - a.x) * m[0] + (R[i].y - a.y) * m[1], sp = V[i][0] * m[0] + V[i][1] * m[1] + 1; if (gap > -1e-4 || sp < 1e-4) continue; const h = -gap / sp; if (h >= t) continue; const x = R[i].x + V[i][0] * h, y = R[i].y + V[i][1] * h, l = a.distanceTo(b), f = ((x - a.x - V[j][0] * h) * -m[1] + (y - a.y - V[j][1] * h) * m[0]), g = ((b.x + V[(j + 1) % n][0] * h - a.x - V[j][0] * h) * -m[1] + (b.y + V[(j + 1) % n][1] * h - a.y - V[j][1] * h) * m[0]); if (l > .05 && f > .02 && f < g - .02) { t = h; cut = [i, j]; } }
+      const Q = R.map((p, i) => new T.Vector2(p.x + V[i][0] * t, p.y + V[i][1] * t)); bands.push([R, Q, d, d + t]); if (cut) { const [i, j] = cut, arc = (a, b) => { const o = []; for (let k = a; ; k = (k + 1) % n) { o.push(Q[k]); if (k === b) return o; } }; todo.push([arc(i, j), d + t], [[Q[i], ...arc((j + 1) % n, (i + n - 1) % n)], d + t]); } else todo.push([Q.slice(), d + t]);
+    }
+    return { bands, tops };
   }
   // what covers a flat roof: 0 white membrane, 1 stone ballast, 2 bitumen rolls, 3 rusty gravel, 4 metal, 5 parking
   // [cap, inner face] of a parapet: glazed tile, stone or folded metal on top; roofing turned up behind, or bare wall
@@ -167,7 +180,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   scene.add(...chunk(roadPaint(W, img, stalls, pip), 700));
   await tick('Painting the lanes', .66);
 
-  buildTrees(planted(W), out, scene, q, inStad, shrubs(W, rix.edge, q.shadow > 1600).concat(q.shadow > 1600 ? beds.concat(terraceBeds, hedges, grasses) : []));
+  buildTrees(planted(W), out, scene, q, inStad, shrubs(W, rix.edge, q.shadow > 1600).concat(q.shadow > 1600 ? beds.concat(terraceBeds, churchBeds, hedges, grasses) : []));
   await tick('Turning the leaves', .72);
 
   // ---- water: the river and the ponds
