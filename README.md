@@ -20,22 +20,22 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 | Block | What's in it | Triangles | MB |
 |---|---|---|---|
-| [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the north-west edge | 138,464 | 13 |
-| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 80,539 | 8 |
-| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 131,958 | 14 |
-| [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 64,243 | 6 |
-| [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 72,815 | 5 |
-| [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 69,917 | 8 |
-| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 376,206 | 48 |
-| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 85,735 | 10 |
-| [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 121,397 | 9 |
-| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 254,989 | 23 |
-| [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 135,045 | 16 |
-| [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 98,160 | 12 |
-| [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 89,062 | 7 |
-| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 70,071 | 6 |
-| [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 99,930 | 11 |
-| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 127,666 | 13 |
+| [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the north-west edge | 137,168 | 13 |
+| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 76,940 | 8 |
+| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 121,112 | 13 |
+| [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 61,211 | 5 |
+| [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 70,655 | 5 |
+| [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 65,942 | 8 |
+| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 367,638 | 46 |
+| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 78,316 | 10 |
+| [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 118,427 | 9 |
+| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 252,210 | 23 |
+| [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 126,130 | 15 |
+| [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 89,603 | 12 |
+| [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 87,077 | 6 |
+| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 68,225 | 6 |
+| [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 94,221 | 10 |
+| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 121,827 | 12 |
 
 `c2` has twice the texture detail of the others.
 
