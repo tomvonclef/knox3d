@@ -16,7 +16,28 @@ Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
 ## Scenes
 
-The blocks are still being exported. They'll be added here next.
+Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Park in the west (`a`) to Gay Street in the east (`d`), and from Summit Hill in the north (`1`) to the courthouse in the south (`4`).
+
+| Block | What's in it | Triangles | MB |
+|---|---|---|---|
+| [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the north-west edge | 138,464 | 13 |
+| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 80,539 | 8 |
+| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 131,958 | 14 |
+| [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 64,243 | 6 |
+| [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 72,815 | 5 |
+| [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 69,917 | 8 |
+| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 376,206 | 48 |
+| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 85,735 | 10 |
+| [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 121,397 | 9 |
+| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 254,989 | 23 |
+| [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 135,045 | 16 |
+| [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 98,160 | 12 |
+| [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 89,062 | 7 |
+| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 70,071 | 6 |
+| [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 99,930 | 11 |
+| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 127,666 | 13 |
+
+`c2` has twice the texture detail of the others.
 
 GitHub's "Download ZIP" leaves `scenes/` out to stay small. Download a block from its own page in the folder, or clone the repository to get them all.
 
@@ -27,7 +48,7 @@ GitHub's "Download ZIP" leaves `scenes/` out to stay small. Download a block fro
 | Unreal Engine | import the `.glb`; terrain from `gis/terrain_1009.png` with the scale in `gis/terrain.json` | not tried yet |
 | Unity | the glTFast package for the `.glb`; terrain from `gis/terrain_513.r16` with the settings in `gis/terrain.json` | not tried yet |
 
-Import several blocks and they line up by themselves: each one carries its place on the map. A building that crosses an edge is kept whole, in one block only.
+Import several blocks and they line up by themselves: each one carries its place on the map. A building that crosses an edge is kept whole, in one block only. Long bridges are split between the blocks they cross.
 
 **Night:** every scene opens in daylight. Lit windows are in each material's emissive texture, switched off. To light them, set the emissive factor to the material's `nightEmissiveFactor` and its strength to `nightEmissiveStrength`. Both are stored in the material's extras.
 
