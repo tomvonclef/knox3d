@@ -1,4 +1,4 @@
-"""Corrections from October 2025 NAIP at Tickle, Basler and Main Street, in decimetres."""
+"""Corrections from October 2025 NAIP in downtown Knoxville, in decimetres."""
 
 # Preserve the order of aerial detections. The viewer uses it for the seeded
 # vehicle models, paint and tent substitutions throughout downtown.
@@ -14,6 +14,10 @@ EDGES = [
     (-2502, 8542), (-2728, 8588),
     # Pale strips on the walk by the courthouse, ramp and tree canopy on Main.
     (3178, 1902), (3242, 2032), (3218, 1942), (2942, 1582), (3072, 1572), (3028, 1578),
+    # Crosswalks, shaded trees, curb and wall edges at Gay and Hill.
+    (4128, 1638), (4148, 1692), (4168, 1742), (4202, 1832), (4358, 1962),
+    (4472, 1478), (4112, 1998), (4302, 2172), (4628, 1978), (4042, 1918),
+    (4108, 2158),
 ]
 
 

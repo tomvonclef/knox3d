@@ -144,6 +144,11 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [-224.17, 760.91, { r: 1, y1: 28.87, st: 0, w: 0, c: 0, pier: 0, top: 0, band: 0, col: '#73372d', trim: '#b7aca2' }],
   [-219.58, 736.46, { r: 1, st: 0, c: 0, col: '#73372d', trim: '#b7aca2' }],
   [-155.7, 811.33, { r: 2, skip: 1 }], // Basler Boathouse and its foundation, both drawn in boathouse.js
+  // Andrew Johnson Building at Gay and Hill.
+  [436.34, 163.03, { r: .6, skip: 1 }],
+  [435.29, 167.63, { r: .6, skip: 1 }],
+  [440, 170.15, { r: .6, skip: 1 }],
+  [439.2, 164.4, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

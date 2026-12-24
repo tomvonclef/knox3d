@@ -40,6 +40,7 @@
 - `tickleWalk()` supplies the walk around the raised lawn and the ledge and wall below it. The small trees around that walk use a separate measured tile in `trees.js`. `world.js` keeps the vertical drops out of the bridge interpolation. If the survey fit changes, regenerate both `walk.js` and the GIS terrain and record any changed cells in `pipeline/README.md`.
 - `pipeline/parking.py` corrects two vehicle positions and supplies the `omit` list in `cars.dat`. `W.parkingArtifact(x, z)` takes map metres. Use it after assigning cars and tents so a rejected detection cannot change the seeded choices for other spots.
 - `tailgates.js` places extra tents, apart from the aerial detections in `scenery.js`. Keep the seeded candidates stable by drawing the angle before testing clearances. Check both ends of the stadium ramp and the river corner of Tickle Engineering.
+- `andrewJohnson.js` replaces the four parts of the Andrew Johnson Building with the recessed west front, north atrium, tower and roof terraces. The name and office plaque are on the south end of the Gay Street frontage. The 2010 microwave dishes are absent from the 2025 roof.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 

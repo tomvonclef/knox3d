@@ -395,8 +395,6 @@ function courthouse(W, add) {
   G.set('#68675f', .85, 0, 0, 8); prism(G, [[3.2, 62.1], [2.75, 62.6], [2.4, 63.4], [2.16, 64.6], [1.92, 65.7], [1.5, 66.7], [.95, 67.5], [.5, 68.2], [.3, 69], [.22, 69.7]], 8); G.set('#4c4a3f', .7, .2); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4, k = 1 / Math.cos(Math.PI / 8), P = (r, y) => [Math.cos(a) * r * k, y, Math.sin(a) * r * k]; [[2.75, 62.6], [2.4, 63.4], [2.16, 64.6], [1.92, 65.7], [1.5, 66.7], [.95, 67.5]].reduce((p, q) => (G.bar(P(...p), P(...q), .06, 3), q)); }
   G.set('#5b5f56', .5, .6).sph(0, 69.9, 0, .42, 10, 6, .75).bar([0, 69.8, 0], [0, 72.6, 0], .045, 5).set('#4a4d4a', .5, .6).box(0, 72.1, 0, 2, .07, .05, 0, .6).push(0, 72.1, 0, 0, .6).tri([.9, .28, 0], [1.5, 0, 0], [.9, -.28, 0]).box(-.85, 0, 0, .5, .42, .04).pop(); G.pop();
   G.pop();
-  // two old satellite dishes on the roof of the Andrew Johnson, across the street
-  for (const [x, z, y] of [[430.5, 172.8, 93.6], [434.6, 181.6, 92.9]]) G.push(x, y, z, 0, -2.2).set('#5d615f', .6, .5).bar([0, -3.4, 0], [0, -.2, -.3], .16, 5).bar([-1, -3.4, -.8], [0, -.6, -.4], .08, 4).bar([1, -3.4, -.8], [0, -.6, -.4], .08, 4).set('#c9c8c0', .55, .1, 0, 15).cyl(0, 0, 0, 1.75, .5, 18, .35, -1.2).set('#7f8381', .5, .4).bar([0, .1, .2], [0, .75, 1.7], .05, 4).pop();
   add(G, 0, 0, 0).name = 'knox_county_courthouse';
 }
 // a clock face on a wall that looks along +z: rim, dial, twelve strokes, hands

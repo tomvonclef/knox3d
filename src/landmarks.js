@@ -1,4 +1,5 @@
 // Set pieces at their real places: the Sunsphere's court, the big basketball, the theatre's blade sign, the river bridges, boats and tailgates.
+import { andrewJohnson } from './andrewJohnson.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -24,6 +25,7 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  andrewJohnson(W, add);
   farragut(add);
   holston(add);
   burwell(add);
