@@ -26,30 +26,56 @@ function slab(G, l, r, n, s, lo, hi) {
   G.box((l + r) / 2, (lo + hi) / 2, (n + s) / 2, r - l, hi - lo, s - n);
 }
 
+// Views 139 and 141 resolve one ring of radial bricks on the top
+// storey and two below. Keep the colour sequence independent of G.r.
+export function collegeArch(G, x, top, upper) {
+  const radius = 1.41, angle = Math.asin(.604 / radius), n = 15;
+  const height = upper ? .113 : .226;
+  const at = (j, rise, z) => {
+    const a = angle * (2 * j / n - 1);
+    return [x + (radius + rise) * Math.sin(a),
+      top + .247 - radius + (radius + rise) * Math.cos(a), z];
+  };
+  const reds = ['#97583b', '#a56849', '#8a4e37', '#a36047'];
+  for (let j = 0; j < n; j++) {
+    const a = at(j, 0, .041), b = at(j + 1, 0, .041);
+    ivory(G).quad([a[0], top, .032], [b[0], top, .032], b, a);
+    G.set('#522f25').quad(a, b, at(j + 1, 0, .089), at(j, 0, .089));
+    G.set('#c9a481').quad(at(j, 0, .082), at(j + 1, 0, .082),
+      at(j + 1, height, .082), at(j, height, .082));
+    for (let r = 0; r < (upper ? 1 : 2); r++) {
+      const lo = r * .113 + .005, hi = lo + .102;
+      const l = j + .064, h = j + .936;
+      G.set(reds[(j + 2 * r + Math.floor(j / 3)) % 4], .91)
+        .quad(at(l, lo, .089), at(h, lo, .089), at(h, hi, .089), at(l, hi, .089));
+    }
+  }
+}
+
 // Small segmental arches above the double-hung windows. Each light
 // is three panes wide, with a deeper meeting rail half way up.
 function window(G, x, y, h = 2.277) {
   const top = y + h / 2;
   pane(ivory(G), x, y, 1.208, h + .181, .026);
-  const arch = (j, r, z) => [x + (j - 4) * .158, top + r - .011 * (j - 4) ** 2, z];
-  for (let i = 0; i < 8; i++) {
-    const a = arch(i, .244, .048), b = arch(i + 1, .244, .048);
-    ivory(G).quad([a[0], top, .032], [b[0], top, .032], b, a);
-    G.set(i % 2 ? '#854c35' : '#ab6848').quad(a, b, arch(i + 1, .462, .045), arch(i, .462, .045));
-  }
+  collegeArch(G, x, top, y > 52);
   const glass = y > 52 ? '#91a6af' : y > 49 ? '#70878b' : '#364949';
   pane(G.set(shade(glass, .49 + G.r() * .894), .19, .31), x, y, 1.023, h, .044);
   for (const d of sides) pane(ivory(G), x + d * .171, y, .029, h, .061);
   for (let j = 1; j < 4; j++) pane(ivory(G), x, y + h * (.25 * j - .5), 1.083, j === 2 ? .077 : .027, .069);
   ivory(G).box(x, y - h / 2 - .092, .039, 1.345, .117, .128);
 }
-function anchor(G, x, y, big) {
-  const r = big ? .179 : .118;
-  G.set('#7a8083', .58, .44).cyl(x, y, .035, r, .061, 8, 1, Q);
+// The lower tie plates have scalloped edges and a raised central bolt.
+// Alternating facet slopes let the highlights move with the sun.
+export function collegeAnchor(G, x, y, big) {
+  G.set('#71777b', .58, .44);
   if (big) {
-    G.box(x, y, .071, .064, .447, .032);
-    G.box(x, y, .089, .281, .063, .021);
-  }
+    const rim = i => {
+      const a = i * Math.PI / 20, r = i % 2 ? .198 : .218;
+      return [x + r * Math.cos(a), y + r * Math.sin(a), i % 2 ? .013 : .039];
+    };
+    for (let i = 0; i < 40; i++) G.tri([x, y, .069], rim(i), rim(i + 1));
+  } else G.cyl(x, y, .069, .118, .105, 12, 1, Q);
+  G.set('#87898b', .52, .48).cyl(x, y, big ? .069 : .126, big ? .039 : .026, .034, 8, 1, Q);
 }
 function trim(G, x, w, eave) {
   brick(G).box(x, eave - .716, .049, w, .121, .12);
@@ -74,10 +100,10 @@ function longFace(G, back) {
     if (back) window(G, t * x, 43.319, 1.625);
   }
   for (const x of [-4.58, -1.994, .21, 2.168, 4.246, 6.841]) {
-    anchor(G, t * x, 55.732);
-    if (x !== .21) anchor(G, t * x, 52.221, x > -4 && x < 6);
+    collegeAnchor(G, t * x, 55.732);
+    if (x !== .21) collegeAnchor(G, t * x, 52.221, x > -4 && x < 6);
   }
-  for (const x of [-3.085, 5.366]) anchor(G, t * x, 48.411);
+  for (const x of [-3.085, 5.366]) collegeAnchor(G, t * x, 48.411);
   G.pop();
   G.push(0, 0, back ? BACK : FRONT, 0, back ? Math.PI : 0);
   for (const k of sides) {
@@ -89,7 +115,7 @@ function longFace(G, back) {
       if (back) window(G, t * u, 43.319, 1.625);
     }
     for (const y of [48.407, 52.215, 55.31]) for (const u of [x, MID + k * 14.488]) {
-      anchor(G, u * t, y, y < 54);
+      collegeAnchor(G, u * t, y, y < 54);
     }
     metal(G).cyl(t * (MID + k * 6.531), 48.319, .13, .071, 14.221, 6);
   }
@@ -111,8 +137,14 @@ function endFace(G, north) {
     G.set('#c1b9a8').box(-1.129, 43.026, .048, 1.013, 2.169, .099);
     metal(G).box(-1.525, 43.048, .13, .131, .055, .064).box(-1.129, 44.307, .12, .366, .168, .244);
   }
-  for (const x of [-5.553, -2.378, .061, 2.372, 5.557]) {
-    for (const y of [48.419, 52.216, 55.339]) anchor(G, x, y, y < 53);
+  if (!north) {
+    // The parking end has four anchors per course. Only the corner
+    // pair lines up with the small disks along the eave.
+    for (const x of [-5.47, -1.28, 1.28, 5.57]) collegeAnchor(G, x, 55.49, false);
+    for (const x of [-5.47, -4.16, -1.39, 5.57])
+      for (const y of [48.29, 52.113]) collegeAnchor(G, x, y, true);
+  } else for (const x of [-5.553, -2.378, .061, 2.372, 5.557]) {
+    for (const y of [48.419, 52.216, 55.339]) collegeAnchor(G, x, y, y < 53);
   }
   G.pop();
 }
@@ -291,6 +323,58 @@ function gardenWalk(G, deck, fence) {
     skirt(x, r, u, q, h, k);
     if (i === 1 || i === 8) skirt(x, l, x, i === 8 ? l0 : r, h, h);
     if (i === paving.length - 1) skirt(u, p, u, q, k, k);
+  }
+}
+
+// Views 139, 141 and 145. Follow the two curb returns independently
+// so the flush entrance between them stays open to the parking stalls.
+export function collegeCurb(G, W) {
+  const p = (x, z, h) => [x, grade(W, x, z) + h, z];
+  function curb(line) {
+    let prev;
+    for (let i = 0; i < line.length; i++) {
+      const [x, z] = line[i], a = line[Math.max(0, i - 1)], b = line[Math.min(i + 1, line.length - 1)];
+      const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+      const row = [[-.082, -.062], [-.082, .093], [-.062, .115],
+        [.062, .115], [.082, .093], [.082, -.062]].map(([r, h]) => p(x - r * dz / len, z + r * dx / len, h));
+      if (prev) for (let j = 0; j < 5; j++) {
+        stone(G, j === 2 ? '#d5cdbb' : '#afa999')
+          .quad(prev[j], prev[j + 1], row[j + 1], row[j]);
+      }
+      if (!i || i === line.length - 1) {
+        const face = i ? row : row.slice().reverse();
+        for (let j = 1; j < 5; j++) stone(G).tri(face[0], face[j], face[j + 1]);
+      }
+      prev = row;
+    }
+  }
+  curb([[21.23, 7.45], [21.92, 7.45], [22.26, 7.39], [22.55, 7.21],
+    [22.79, 6.95], [22.92, 6.63], [22.94, 6.35], [22.89, 5.4], [22.79, 4.3],
+    [22.72, 3.18], [22.58, 2.24], [22.43, 1.86], [22.19, 1.61], [21.85, 1.42]]);
+  curb([[21.43, 10.63], [22.02, 10.63], [22.35, 10.68], [22.66, 10.81],
+    [22.89, 11.05], [23.02, 11.36], [23.04, 11.72], [23.05, 12.55], [23.09, 13.7],
+    [23.14, 14.8], [23.19, 15.9], [23.23, 17.1], [23.25, 17.75]]);
+
+  // Two blue-grey warning plates. Short strips follow the slope, with
+  // a dark seam between the panels. Each stud is a low four-sided cap.
+  for (const z of [8.77, 9.66]) {
+    for (let j = 0; j < 4; j++) {
+      const a = z + .004 + j * .22, b = a + .22;
+      G.set('#8797a1', .62, .32).quad(p(22.44, a, .017), p(22.44, b, .017),
+        p(23.05, b, .017), p(23.05, a, .017));
+    }
+    G.set('#52606a', .57, .35);
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 15; j++) {
+      const x = 22.475 + .06 * i, v = z + .039 + .058 * j, top = p(x, v, .026);
+      const rim = [p(x - .015, v, .016), p(x, v + .015, .016),
+        p(x + .015, v, .016), p(x, v - .015, .016)];
+      for (let k = 0; k < 4; k++) G.tri(rim[k], rim[(k + 1) % 4], top);
+    }
+  }
+  for (const [x, z] of [[23.6, 10.3], [23.74, 9.54]]) {
+    G.set('#655f57', .72, .28);
+    const ring = i => p(x + .158 * Math.cos(i * Q / 4), z - .158 * Math.sin(i * Q / 4), .014);
+    for (let i = 0; i < 16; i++) G.tri(p(x, z, .014), ring(i), ring(i + 1));
   }
 }
 
@@ -481,6 +565,7 @@ export function southCollege(W, add) {
   envelope(G);
   roof(G);
   approaches(W, G);
+  collegeCurb(G, W);
   furniture(G, W);
   signPosts(G, W);
   campusPosts(G, W, collegePosts, X, Z, A);

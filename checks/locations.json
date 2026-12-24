@@ -73,5 +73,15 @@
     "detail": [-0.48, -201.72],
     "source": "Random calibrated photo H7. Antony-22, Daylight Building Knoxville 2025 A and C, April 1, 2025. Rechecked the original facade references in CREDITS.md.",
     "finding": "The roof and arcade corner align. The model exposed brick below the short stone band downhill. Projecting joints onto the Walnut wall gave about 0.98 m between seams and 0.30 m per course. Extended the stone to grade, added a round opening and the red hose connection. The last fitting depth and obscured joints are approximate. Temporary barricades and the full row of bins remain absent."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "South College parking approach",
+    "at": [-443.54, 602.55],
+    "eye": [-454.03, 619.75],
+    "camera": "-454.03,45.89,619.75,-432.39,57.97,569.18@.42@48.2831@-1.5824",
+    "detail": [-446.39, 610.88],
+    "source": "Random calibrated view 139. Rechecked the original 2022 South College photographs 139, 141 and 145 in CREDITS.md. Used the existing ground grid for projection.",
+    "finding": "The two nearest sign bases align within three pixels in view 145 at 600 × 800. Replaced cross-shaped plates with fluted anchors, corrected the parking-end spacing and rebuilt the single and double brick arches. Added the missing curb returns, two tactile panels and round covers. The foliage obscures the lowest anchors. Shrub profiles, small fittings and course counts are approximate."
   }
 ]
