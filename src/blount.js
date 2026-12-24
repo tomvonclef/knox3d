@@ -195,7 +195,40 @@ function gardenBuildings(g) {
 const stepX = 9.64, landing = 22.46, front = 25.03, back = 31.99;
 const porch = [2.24, 11.75, 35.18];
 const stair = [4.63, 8.67, 33.35, 34.65];
+// Hill Avenue turns slightly relative to the house. Six posts in the
+// April 2025 view set the bay lengths and the shallow rise along the walk.
+export function hillRail(W, bay) {
+  const posts = [20.58, 23.14, 26.34, 29.24, 32.30, 35.38];
+  const at = z => {
+    const x = 16.8 + (z - 20) * .1016;
+    return [x, 22.56 + (z - 20.58) * .0115, z, W.groundAt(...world(JACKSON, x, z))];
+  };
+  for (let i = 1; i < posts.length; i++) bay(at(posts[i - 1]), at(posts[i]), i === 1);
+}
+
+function hillGuard(g, W) {
+  hillRail(W, (a, b, first) => {
+    const point = (t, h) => a.slice(0, 3).map((n, i) => n + (b[i] - n) * t + (i === 1 ? h : 0));
+    const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    const low = Math.min(a[3], b[3]) - .16;
+    const edge = (p, d, y) => [p[0] + d, y, p[2] - .1016 * d];
+    const l = edge(a, -.09, a[1]), r = edge(a, .09, a[1]);
+    const u = edge(b, -.09, b[1]), v = edge(b, .09, b[1]);
+    g.set('#766f66', .94).quad(l, u, v, r);
+    for (const [p, q] of [[l, r], [r, v], [v, u], [u, l]]) {
+      g.quad(p, q, [q[0], low, q[2]], [p[0], low, p[2]]);
+    }
+    g.set('#272930', .54, .54);
+    for (const h of [.044, 1.052]) g.bar(point(0, h), point(1, h), .019, 6);
+    if (first) g.bar(point(0, 0), point(0, 1.06), .026, 6);
+    g.bar(point(1, 0), point(1, 1.06), .026, 6);
+    const count = Math.round(length / .136);
+    for (let i = 1; i < count; i++) g.bar(point(i / count, .044), point(i / count, 1.052), .011, 4);
+  });
+}
+
 function jackson(g, W) {
+  hillGuard(g, W);
   house(g, 2.21, 15.63, front, back, 18.95, 20.94, 28.54, 31.09, true);
   for (const x of [4.31, 7.03, stepX, 13.19]) {
     sash(g, x, front, 0, 26.21, 1.38, true, .84);
@@ -482,6 +515,10 @@ export function blountWalk(W) {
   decks.push([...deck(low, W.groundAt(...p(low, mid)), mid), ...deck(high, landing, mid), far - near]);
   fences.push([...p(a, z), ...p(b, z), landing, 1.04]);
   for (const u of [a, b]) fences.push([...p(u, back), ...p(u, z), landing, 1.04]);
+  hillRail(W, (a, b) => {
+    const low = Math.min(a[3], b[3]) - .16;
+    fences.push([...p(a[0], a[2]), ...p(b[0], b[2]), low, Math.max(a[1], b[1]) + 1.071 - low]);
+  });
   const foot = front - 1.56;
   decks.push([...deck(stepX, W.groundAt(...p(stepX, foot)), foot), ...deck(stepX, landing, front), 1.82]);
   for (const u of [stepX - .86, stepX + .86]) fences.push([...p(u, foot), ...p(u, front), landing - .66, 1.57]);
