@@ -47,10 +47,24 @@ function sash(g, r, wall, x, y, front) {
   const w = 1.413, h = 1.913;
   wall.holes.push(hole(x, y, w, h));
   panel(g.set(iron), x, y + h / 2, w + .036, h + .033, -.216);
+  // The two lower courses facing Market are visible in both views.
+  // Keep the tower random sequence independent of the measured panes.
+  const tier = front && (y === 42.038 || y === 45.34);
   const tint = front ? y > 47 ? '#80a4cc' : '#70818b' : '#677887';
-  panel(g.set(shade(tint, .785 + .513 * r()), .129, .477, r() < .16 ? -.128 : 0),
-    x, y + h / 2, w - .115, h - .106, -.198);
-  if (r() < .185) panel(g.set('#928b80', .738), x, y + h - .209, w - .126, .284, -.183);
+  const color = shade(tint, .785 + .513 * r()), lit = r() < .16, blind = r() < .185;
+  if (tier) {
+    const i = bays.indexOf(x);
+    const panes = y < 45 ? ['#6987a1', '#394458', '#36404b', '#625950', '#8c8a7c', '#878374']
+      : ['#6785a1', '#48617a', '#474a4c', '#5e6061', '#958a78', '#969081'];
+    panel(g.set(panes[i], .144, .424), x, y + h / 2, w - .115, h - .106, -.198);
+    const slats = y < 45 ? [0, 31, 12, 35, 0, 0] : [0, 3, 3, 4, 4, 5];
+    for (let j = 0; j < slats[i]; j++) {
+      panel(g.set(shade(panes[i], 1.42), .54, .09), x, y + h - .091 - j * .05, w - .14, .013, -.185);
+    }
+  } else {
+    panel(g.set(color, .129, .477, lit ? -.128 : 0), x, y + h / 2, w - .115, h - .106, -.198);
+    if (blind) panel(g.set('#928b80', .738), x, y + h - .209, w - .126, .284, -.183);
+  }
   // Projecting white sill with a short return into the reveal.
   panel(stone(g, light), x, y - .019, 1.536, .094, .116);
   g.quad([x - .768, y + .028, .116], [x + .768, y + .028, .116],
@@ -124,17 +138,72 @@ function cornices(g) {
   }
 }
 
+// Carved cable seen in the three arch reveals. Follow each groove
+// over the curved front of the shaft, then around the fanlight.
+// The two jambs have the same handedness when viewed from Market.
+function cable(g, x, d) {
+  const turn = !d, length = turn ? Math.PI * 1.272 : 3.017;
+  const count = turn ? 21 : 14, rise = length / count;
+  const point = (u, t, r) => {
+    const a = t * 1.38, across = r * Math.sin(a), z = .045 + r * Math.cos(a);
+    const h = u - rise * t * .49;
+    if (!turn) return [x + across, 35.109 + h, z];
+    const theta = h / 1.272;
+    return [x + (1.272 + across) * Math.cos(theta), spring + (1.272 + across) * Math.sin(theta), z];
+  };
+  if (turn) stone(g, buff).tor(x, spring, .045, 1.272, .082, 8, 48, 0, 0, 0, Math.PI);
+  else stone(g, buff).cyl(x, 36.554, .045, .082, 3.758, 10);
+  for (let i = 0; i < count; i++) {
+    const u = i * rise;
+    for (let j = -3; j < 3; j++) {
+      const t = j / 3, v = (j + 1) / 3;
+      const face = (l, a, h, b, tint) => stone(g, tint).quad(
+        point(u + l * rise, t, a), point(u + l * rise, v, a),
+        point(u + h * rise, v, b), point(u + h * rise, t, b));
+      face(0, .085, .43, .108, '#c4b49f');
+      face(.43, .108, .93, .085, light);
+    }
+  }
+}
+
+// Eight blind arches over the doorway. The two end bays have
+// hanging shields and the middle bay has an uninterrupted row.
+function frieze(g, x, central) {
+  for (let i = 0; i < 8; i++) {
+    const u = x + (i - 3.5) * .257;
+    panel(stone(g, '#a18f78'), u, 37.942, .203, .129, .117);
+    arc(stone(g, '#a18f78'), u, 37.985, .001, .101, .12, 8);
+    arc(stone(g), u, 37.985, .098, .124, .153, 8);
+    panel(stone(g), u - .129, 37.926, .059, .127, .151);
+    panel(stone(g, light), u - .129, 37.866, .098, .04, .161);
+  }
+  for (let i = -10; i <= 10; i++) panel(stone(g), x + i * .094, 37.784, .071, .069, .166);
+  if (!central) {
+    panel(stone(g, light), x, 37.981, .304, .318, .183);
+    arc(stone(g, light), x, 37.826, .001, .152, .183, 10, Math.PI, Math.PI * 2);
+    stone(g).box(x, 38.131, .145, .354, .047, .107);
+  }
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 29; i++) {
+      panel(stone(g, i % 2 ? buff : cream), x + d * (.933 + (i % 2) * .028), 35.242 + i * .086, .069, .081, .127);
+    }
+    arc(stone(g, light), x + d * .588, 37.387, .112, .184, .114, 8,
+      d < 0 ? Q : 0, d < 0 ? Math.PI : Q);
+    stone(g, light).cyl(x + d * .747, 37.398, .092, .042, .107, 8, 1.48);
+  }
+}
+
 const spring = 38.556, arch = 1.196;
 
 // Each outer ring consists of eleven wedge-shaped blocks. The fanlight
 // sits behind a narrow cable moulding, between the spiral jambs.
 function fanlight(g, x) {
-  arc(stone(g, joint), x, spring, 1.344, 1.987, .017, 22);
+  arc(stone(g, joint), x, spring, 1.344, 2.264, .017, 22);
   const da = Math.PI / 11;
   for (let i = 0; i < 11; i++) {
-    arc(stone(g, i % 3 ? cream : '#c8bba7'), x, spring, 1.373, 1.957, .059, 2, i * da + .009, (i + 1) * da - .009);
+    arc(stone(g, i % 3 ? cream : '#c8bba7'), x, spring, 1.373, 2.213, .059, 2, i * da + .009, (i + 1) * da - .009);
   }
-  stone(g, buff).tor(x, spring, .053, 1.272, .096, 6, 22, 0, 0, 0, Math.PI);
+  cable(g, x, 0);
   const p = (a, r, z) => [x + r * Math.cos(a), spring + r * Math.sin(a), z];
   const metal = () => g.set(iron, .505, .27);
   panel(g.set(x < 8 ? '#7593a8' : x > 12 ? '#6d685c' : glass, .152, .415), x, spring - .167, 2.414, .334, -.297);
@@ -142,11 +211,16 @@ function fanlight(g, x) {
     g.tri([x, spring, -.297], p(i * Math.PI / 14, 1.219, -.297),
       p((i + 1) * Math.PI / 14, 1.219, -.297));
   }
-  for (const r of [.431, .831, 1.139]) arc(metal(), x, spring, r, r + .056, -.231, 14);
-  for (let i = 1; i < 6; i++) {
-    const a = i * Math.PI / 6;
-    metal().quad(p(a - .023, .862, -.226), p(a - .018, 1.179, -.226),
-      p(a + .018, 1.179, -.226), p(a + .023, .862, -.226));
+  for (const [r, w] of [[.384, .027], [.739, .085], [1.139, .056]]) {
+    arc(metal(), x, spring, r, r + w, -.231, 24);
+  }
+  for (let i = 1; i <= 4; i++) {
+    const a = i * Math.PI / 5;
+    metal().quad(p(a - .036, .391, -.226), p(a - .014, 1.179, -.226),
+      p(a + .014, 1.179, -.226), p(a + .036, .391, -.226));
+  }
+  for (let j = -2; j <= 2; j++) {
+    panel(metal(), x + j * .389, spring - .168, j % 2 ? .032 : .046, .264, -.228);
   }
   panel(metal(), x, spring, 2.413, .069, -.217);
 }
@@ -155,24 +229,11 @@ function jambs(g, x, central) {
   stone(g, buff).box(x, 37.976, -.135, 2.419, .55, .488);
   stone(g, light).box(x, 38.237, -.126, 2.457, .107, .583)
     .box(x, 37.69, -.113, 1.937, .129, .531);
-  for (let i = 0; i < 8; i++) {
-    const u = x + (i - 3.5) * .251;
-    panel(stone(g, '#917c66'), u, 37.924, .196, .194, .117);
-    arc(stone(g), u, 37.964, .093, .128, .137, 5);
-    panel(stone(g), u - .119, 37.902, .059, .212, .141);
-  }
-  if (!central) {
-    panel(stone(g, light), x, 37.962, .284, .342, .169);
-    g.tri([x, 37.685, .183], [x + .142, 37.791, .169], [x - .142, 37.791, .169]);
-  }
+  frieze(g, x, central);
   for (const d of [-1, 1]) {
     const u = x + 1.278 * d;
-    stone(g, buff).cyl(u, 36.554, .045, .093, 3.758, 9);
-    for (let i = 0; i < 19; i++) {
-      const y = 34.891 + i * .176, l = u - .072, r = u + .072;
-      stone(g, light).quad([l, y + .101, .139], [r, y - .065, .139],
-        [r, y + .012, .139], [l, y + .178, .139]);
-    }
+    cable(g, u, d);
+    for (const y of [35.174, 38.064]) stone(g, light).cyl(u, y, .045, .122, .056, 10);
     stone(g, buff).box(u, 34.951, -.031, .223, .509, .297)
       .box(u, 38.248, .039, .265, .194, .315);
     stone(g).box(x + d * .995, 36.278, -.193, .423, 3.146, .546);
@@ -187,45 +248,82 @@ function entrance(g, wall, x, index) {
   fanlight(g, x);
   jambs(g, x, central);
   const z = central ? -.308 : index === 2 ? -.571 : -.386;
-  panel(g.set('#292326', .48, .186), x, 36.169, 1.714, 3.155, z);
-  panel(g.set('#4a4236', .297, .343), x, 37.327, 1.482, .432, z + .026);
-  for (let i = -3; i <= 3; i++) panel(g.set(iron), x + i * .178, 37.327, .019, .463, z + .041);
+  const frame = () => g.set('#211f21', .47, .274);
+  panel(frame(), x, 36.169, 1.714, 3.155, z);
   if (central) {
-    panel(g.set('#2d3337', .169, .334), x, 36.306, 1.48, 1.383, z + .054);
-    for (let j = -1; j <= 1; j++) {
-      panel(g.set('#ffd49a', .415, .091, -.584), x + j * .084, 36.854 + Math.abs(j) * .037, .048, .114, z + .062);
+    // The middle opening is a single display window. A pendant is
+    // visible left of centre, above the low rail across the glass.
+    panel(g.set('#302d2d', .157, .304), x, 36.607, 1.48, 1.96, z + .054);
+    for (const y of [36.047, 37.131]) panel(frame(), x, y, 1.503, .041, z + .073);
+    for (const d of [-1, 1]) {
+      panel(frame(), x + d * .45, 35.83, .032, .431, z + .074);
+      panel(frame(), x + d * .45, 37.348, .032, .411, z + .074);
+      const u = x - .336 + d * .079;
+      for (const y of [36.489, 36.717]) {
+        panel(g.set('#ffda9e', .415, .091, .847), u, y, .063, .083, z + .075);
+      }
+      frame().bar([u + d * .083, 36.846, z + .098], [u + d * .019, 36.423, z + .098], .012);
     }
     stone(g, buff).box(x, 35.155, .008, 1.59, .821, .13);
-  } else {
+    return;
+  }
+  panel(g.set(index ? '#968772' : '#373738', .297, .343), x, 37.327, 1.482, .432, z + .026);
+  for (let j = -4; j <= 4; j++) {
+    const u = x + j * .161;
+    panel(frame(), u, 37.327, .018, .463, z + .041);
+    panel(frame(), u, 37.327, .035, .052, z + .046);
+  }
+  if (!index) {
+    // South entrance has one leaf with two much narrower sidelights.
     for (const d of [-1, 1]) {
-      panel(g.set(index ? '#282828' : '#283438', .123, .379), x + d * .368, 35.919, .651, 2.055, z + .025);
-      g.set('#82684c', .396, .581).box(x + d * .089, 35.867, z + .075, .027, .435, .104);
+      panel(g.set('#374047', .143, .382), x + d * .621, 36.081, .157, 1.357, z + .026);
+      panel(frame(), x + d * .501, 35.904, .043, 2.154, z + .034);
     }
-    stone(g, '#a9a192').box(x, 34.668, index ? .154 : -.101, 1.813, .195, index ? 1.619 : 1.011);
-    if (index) {
-      for (const d of [-1, 1]) {
-        stone(g, '#c5baaa').box(x + d * 1.178, 34.706, .543, .607, .243, 1.177);
-      }
+    panel(g.set('#283437', .129, .394), x, 36.081, .643, 1.357, z + .025);
+    frame().box(x - .404, 35.895, z + .081, .033, .365, .112);
+  } else {
+    // Recessed north vestibule, with a dark return on the right.
+    panel(g.set('#151314', .43), x, 35.908, 1.55, 2.21, z + .026);
+    for (const d of [-1, 1]) {
+      const u = x - .408 + d * .121;
+      panel(g.set('#504b41', .154, .479), u, 36.226, .203, 1.463, z + .037);
+      frame().box(x - .408 + d * .094, 35.951, z + .106, .023, .226, .04);
+      for (const y of [35.842, 36.061]) frame().box(x - .408 + d * .071, y, z + .082, .061, .026, .085);
+      stone(g, '#c5baaa').box(x + d * 1.178, 34.706, .543, .607, .243, 1.177);
     }
   }
+  stone(g, '#a9a192').box(x, 34.668, index ? .154 : -.101, 1.813, .195, index ? 1.619 : 1.011);
 }
 
 function lantern(g, x) {
-  const metal = () => g.set('#2b2726', .513, .374);
-  const h = 37.476;
-  g.push(x, h, .356);
+  const metal = () => g.set('#252227', .513, .374);
+  g.push(x, 37.327, .356);
   metal().box(0, 0, -.214, .093, .353, .367)
-    .cyl(0, -.412, 0, .06, .177, 8, 1 / .291)
-    .cyl(0, .418, 0, .22, .182, 8, .278)
-    .cyl(0, .538, 0, .035, .189, 6, .52);
-  g.set('#f2d3a5', .379, .169, -.866).cyl(0, 0, 0, .181, .685, 8);
+    .cyl(0, -.375, 0, .223, .081, 8)
+    .cyl(0, .371, 0, .225, .053, 8)
+    .cyl(0, .449, 0, .217, .109, 8, .679)
+    .cyl(0, .527, 0, .148, .048, 8, .312)
+    .cyl(0, .656, 0, .031, .229, 6, .125)
+    .cyl(0, -.579, 0, .023, .394, 6, .643);
+  for (const y of [.571, .641, .705]) metal().cyl(0, y, 0, .032, .033, 6, .616);
+  g.set('#ead4b4', .379, .169, -.866).cyl(0, 0, 0, .204, .685, 8);
   for (let i = 0; i < 8; i++) {
+    g.push(0, 0, 0, 0, i * Math.PI / 4);
+    metal().bar([0, -.372, .212], [0, .464, .237], .013, 4, .67, true)
+      .bar([0, -.404, .218], [0, -.543, .077], .014, 4, 1, true)
+      .bar([0, -.543, .077], [0, -.635, 0], .013, 4, .79, true);
+    g.pop();
     g.push(0, 0, 0, 0, (i + .5) * Math.PI / 4);
-    panel(metal(), 0, 0, .021, .724, .192);
-    for (let j = -1; j <= 1; j++) {
-      const y = j * .214;
-      metal().quad([-.077, y + .045, .189], [-.077, y + .07, .189],
-        [.077, y - .042, .189], [.077, y - .067, .189]);
+    panel(metal(), 0, 0, .014, .724, .203);
+    for (let j = 0; j < 5; j++) {
+      const y = j * .133 - .303;
+      for (const d of [-1, 1]) {
+        const p = (u, h) => [u * d, y + h, .207];
+        const strip = (a, b, c, e) => metal().quad(p(a, b), p(c, e), p(c, e + .014 * d), p(a, b + .014 * d));
+        strip(0, 0, .061, .049);
+        strip(.061, .049, .051, .078);
+        panel(metal(), d * .042, y + .079, .024, .023, .207);
+      }
     }
     g.pop();
   }
@@ -282,7 +380,7 @@ function tablet(g, x) {
   }
 }
 
-function market(g, r) {
+export function generalEntrance(g, r) {
   const wall = rect(0, 33.89, W, 45.082);
   const entries = [5.961, 9.978, 13.977];
   for (const [i, x] of entries.entries()) entrance(g, wall, x, i);
@@ -300,8 +398,8 @@ function market(g, r) {
     const y = 35.519 + .566 * i;
     let openings = [];
     if (y < 38.58) openings.push([1.674, 3.343], [16.55, 18.228]);
-    if (y < 40.658) {
-      const gap = y < spring ? 1.298 : Math.sqrt(1.994 ** 2 - (y - spring) ** 2);
+    if (y < 40.82) {
+      const gap = y < spring ? 1.298 : Math.sqrt(2.26 ** 2 - (y - spring) ** 2);
       for (const x of entries) openings.push([x - gap, x + gap]);
     }
     if (y > 42) openings = bays.map(x => [x - .707, x + .707]);
@@ -592,7 +690,7 @@ export function generalLamps(world) {
 
 export function generalBuilding(world, add) {
   const g = new Geo(), r = rng(625);
-  market(g, r);
+  generalEntrance(g, r);
   tower(g, r, W, bays, true);
   cornices(g);
   g.push(W, 0, 0, 0, Q);
@@ -601,7 +699,20 @@ export function generalBuilding(world, add) {
   g.pop();
   back(g, r);
   rooftop(g);
+  // Enclose the occupied volume behind the reveals. Each occluder
+  // matches an opaque face, inset past the deepest door. The rear
+  // follows only the full-height portion beside the light well.
+  const walls = [
+    [.76, -.76, W - .76, -.76, 34.42, 84.3],
+    [.76, -.76, .76, -D + .76, 34.42, 84.3],
+    [W - .76, -.76, W - .76, -N + .76, 34.42, 84.3],
+    [.76, -D + .76, 11.5, -D + .76, 34.42, 84.3]
+  ];
+  for (const [x, z, u, v, lo, hi] of walls) {
+    g.set('#261f1b').quad([x, lo, z], [u, lo, v], [u, hi, v], [x, hi, z]);
+  }
   const mesh = add(g, X, 0, Z, A);
+  mesh.userData.solidWalls = walls;
   mesh.name = 'general_building';
   mesh.material = lit();
   lettering(mesh);

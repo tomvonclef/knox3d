@@ -6,6 +6,11 @@ import * as T from 'three';
 function wall([x, z, u, v, lo, hi], matrix) {
   const point = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(matrix);
   const p = [point(x, lo, z), point(x, hi, z), point(u, hi, v), point(u, lo, v)];
+  // A nonfinite plane makes every corner comparison false, so one
+  // malformed span can hide the pavement and every sign in town.
+  if (!p.every(q => Number.isFinite(q.lengthSq())) || hi <= lo || (x === u && z === v)) {
+    throw new RangeError('Invalid solid wall coordinates');
+  }
   const middle = p[0].clone().lerp(p[2], .5);
   const depth = new T.Plane().setFromCoplanarPoints(p[0], p[1], p[2]);
   const planes = [...p.map(() => new T.Plane()), depth];
