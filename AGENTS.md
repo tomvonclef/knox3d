@@ -112,4 +112,4 @@ Row 0, column 0 of every grid and map image is the north-west corner, `(-1024, -
 | `mini.webp`, `shade.webp`, `surf.dat` | 2 |
 | `ground.dat` (values sit on the cell corners, 513 a side), `nav.dat` | 4 |
 
-`far.webp`, `far.dat`, `farb.dat` and `farbr.dat` cover the land outside the square and have their own scales: see `pipeline/3_surround.py`.
+`far.webp`, `far.dat`, `farb.dat` and `farbr.dat` cover the land outside the square and have their own scales: see `pipeline/3_surround.py`. `rim.dat` is the ground from 1,024 to 1,216 m out: 305 x 305 heights, 8 m apart, `v / 100 - 20`, from `pipeline/1d_rim.py`. For a height that may lie outside the square call `W.outAt(x, z)`: it equals `groundAt` inside and meets it at the edge. `groundAt` holds on to the edge's own height.

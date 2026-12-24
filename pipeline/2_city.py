@@ -64,14 +64,15 @@ roads = []
 for wid, (nd, t) in O.ways.items():
     hw = t.get('highway')
     if hw not in WID or wid in TRACE['skip_bridges'] or t.get('area') == 'yes' or len(nd) < 2 or t.get('tunnel') in ('yes', 'building_passage'): continue
-    L = LineString(O.line(nd)).intersection(frame.buffer(30))
+    L0 = LineString(O.line(nd)); L = L0.intersection(frame.buffer(30))
     if L.is_empty: continue
+    more = L0.intersection(frame.buffer(150)).difference(frame.buffer(30)) if t.get('bridge') not in (None, 'no') else None
     if hw == 'pedestrian' and L.length < 25: continue
     w = WID[hw]; ln = t.get('lanes', '')
     if ln.isdigit(): w = max(int(ln) * 3.45 + (1.2 if CLS[hw] == 0 else 2.2 if hw in ('tertiary', 'residential', 'secondary') else .6), 4)
     if t.get('width', '').replace('.', '').isdigit(): w = float(t['width'])
     for part in (L.geoms if hasattr(L, 'geoms') else [L]):
-        roads.append(dict(l=part, w=w, c=CLS[hw], n=t.get('name', ''), b=t.get('bridge') not in (None, 'no'), one=t.get('oneway') == 'yes', ln=int(ln) if ln.isdigit() else 0, lay=int(re.sub(r'[^0-9-]', '', t.get('layer', '0')) or 0)))
+        roads.append(dict(l=part, more=more, w=w, c=CLS[hw], n=t.get('name', ''), b=t.get('bridge') not in (None, 'no'), one=t.get('oneway') == 'yes', ln=int(ln) if ln.isdigit() else 0, lay=int(re.sub(r'[^0-9-]', '', t.get('layer', '0')) or 0)))
 for mem, t in O.rels: pass
 walks = [LineString(O.line(nd)) for nd, t in O.ways.values() if t.get('highway') in ('footway', 'cycleway', 'path') and len(nd) > 1 and t.get('bridge') in (None, 'no')]
 footbr = [dict(l=LineString(O.line(nd)), w=4.2, c=6, n=t.get('name', ''), b=True, one=False, ln=0, lay=1) for i, (nd, t) in O.ways.items() if i not in TRACE['skip_bridges'] and t.get('highway') in ('footway', 'cycleway') and t.get('bridge') == 'yes' and len(nd) > 1 and LineString(O.line(nd)).length > 18]
@@ -131,6 +132,11 @@ for r in allb:
             r['hold'][end] = 4; t = r['l'].interpolate(4 if end == 0 else r['l'].length - 4); u = r['l'].interpolate(0 if end == 0 else r['l'].length); v = np.array([u.x - t.x, u.y - t.y]); v /= np.hypot(*v) + 1e-9
             held.append((LineString([(t.x, t.y), tuple(np.array([t.x, t.y]) + v*18)]).buffer(r['w']/2 + 7, cap_style='flat'), at_(dtm, u)))
         elif r['c'] == 6 and at_(bldm, e) > 6: tilt.append((id(r), end))
+for r in allb:                                           # a bridge that ends right on the square's edge has its abutment there
+    for end in (0, 1):
+        u = Point(r['l'].coords[0 if end == 0 else -1]); t = r['l'].interpolate(4 if end == 0 else r['l'].length - 4)
+        if inn(u) or max(abs(u.x), abs(u.y)) > H + 5: continue
+        v = np.array([u.x - t.x, u.y - t.y]); v /= np.hypot(*v) + 1e-9; r['hold'][end] = 4; held.append((LineString([(t.x, t.y), tuple(np.array([t.x, t.y]) + v*18)]).buffer(r['w']/2 + 7, cap_style='flat'), at_(dtm, u)))
 roads = [r for r in roads if r['l'].coords[0][0] < 8e4]; walks = [w for w in walks if w.coords[0][0] < 8e4]
 log('bridges', len(allb), 'carried on to their abutments', nx, 'held', len(held), 'sloped down', len(tilt), 'not bridges', fake)
 # The flight took many bridges for solid ground, so the streets below climbed over humps as high as the deck. Under every bridge, relax the ground
@@ -144,7 +150,10 @@ for q in TRACE['slabs']:
 keep = np.zeros((N, N), bool)                          # abutments and the banks behind them
 if SLAB: keep |= rast([q[2] for q in SLAB]) > 0
 for q, z in held: m = rast([q]) > 0; keep |= m & (dtm > z - 1.2)
-rbm = (rast(under_) > 0) & ~keep; rbm[[0, -1]] = False; rbm[:, [0, -1]] = False; dtm0 = dtm
+RIM = np.load(f'{W}/rim.npz')                             # on the square's last row there is nothing further out to run the ground to: take it from outside
+rbm = (rast(under_) > 0) & ~keep; e_ = np.zeros((N, N), bool); e_[[0, -1]] = e_[:, [0, -1]] = True; jj, ii = np.where(e_ & ~keep & ndi.binary_dilation(rbm, iterations=9)); rg = ndi.map_coordinates(RIM['ground'], [(v + .5 - H + RIM['at'])/RIM['cell'] - .5 for v in (jj, ii)], order=1); hi = dtm[jj, ii] > rg + 1; dtm[jj[hi], ii[hi]] = rg[hi]
+rbm[[0, -1]] = False; rbm[:, [0, -1]] = False; dtm0 = dtm
+def shut(m): return ndi.binary_closing(np.pad(m[1:-1, 1:-1], 7, mode='edge'), iterations=2)[6:-6, 6:-6]      # as if the bridge ran on past the square: closed at the border, it would leave a rim as high as the deck
 def relax(z, m):
     from scipy.sparse import csr_matrix; from scipy.sparse.linalg import spsolve
     idx = np.full(m.shape, -1); idx[m] = np.arange(m.sum()); jj, ii = np.where(m); n = len(jj); rows, cols, vals, rhs = [np.arange(n)], [np.arange(n)], [np.full(n, 4.)], np.zeros(n)
@@ -153,7 +162,7 @@ def relax(z, m):
     out = z.copy(); out[m] = spsolve(csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), (n, n)), rhs); return out
 lo = relax(dtm.astype(float), rbm)
 for _ in range(2):                                                       # decks are wider than their mapped lanes: take in the shoulders and barriers at the same level
-    d_, (nj, ni) = ndi.distance_transform_edt(~rbm, return_indices=True); rbm |= (d_ < 6) & (np.abs(dtm0 - dtm0[nj, ni]) < 1.1) & (lo[nj, ni] < dtm0[nj, ni] - 1.5); rbm = ndi.binary_closing(rbm, iterations=2) & ~keep; rbm[[0, -1]] = False; rbm[:, [0, -1]] = False; lo = relax(dtm0.astype(float), rbm)
+    d_, (nj, ni) = ndi.distance_transform_edt(~rbm, return_indices=True); rbm |= (d_ < 6) & (np.abs(dtm0 - dtm0[nj, ni]) < 1.1) & (lo[nj, ni] < dtm0[nj, ni] - 1.5); rbm = shut(rbm) & ~keep; rbm[[0, -1]] = False; rbm[:, [0, -1]] = False; lo = relax(dtm0.astype(float), rbm)
 dtm = np.where(rbm & (lo < dtm - .3), lo, dtm); rbu = unary_union(under_)
 for r in roads:
     if r['b'] or r['c'] > 5 or not r['l'].intersects(rbu): continue
@@ -165,13 +174,24 @@ for r in roads:
     if not len(jj): continue
     k = np.argmin((ii[:, None] + .5 - H - np.array([a.x for a in q])[None])**2 + (jj[:, None] + .5 - H - np.array([a.y for a in q])[None])**2, 1); g = span[k] & (z2[k] < dtm0[jj, ii] + .5); dtm[jj[g], ii[g]] = z2[k][g]
 dtm = dtm.astype(np.float32); hump = np.where(dtm0 - dtm > .3, dtm0 - dtm, 0); log('ground lowered under bridges, m2', int((hump > 0).sum()), 'most', round(float(hump.max()), 1))
+# a bridge that leaves the square runs on to its far end, at the height 1d_rim.py found there: cut off, it would stop in the air
+def beyond(p):
+    j, i = int((p.y + RIM['at'])//RIM['cell']), int((p.x + RIM['at'])//RIM['cell']); a = RIM['br'][max(j-1, 0):j+2, max(i-1, 0):i+2]; a = a[np.isfinite(a)]
+    return float(np.median(a)) if a.size else np.nan
+def whole(r):
+    c = list(r['l'].coords); m = r.get('more')
+    for g in getattr(m, 'geoms', [m]) if m is not None and not m.is_empty else []:
+        g = list(g.coords)
+        if Point(g[0]).distance(Point(c[-1])) < .1: c += g[1:]
+        elif Point(g[-1]).distance(Point(c[0])) < .1: c = g[:-1] + c
+    return LineString(c)
 decks = []
 for r in roads + footbr:
     if not r['b']: continue
-    r.setdefault('hold', [0, 0]); L = r['l']; n = max(int(L.length / 6), 2); P = [L.interpolate(k / n, normalized=True) for k in range(n + 1)]; zs = []
+    r.setdefault('hold', [0, 0]); L = whole(r); n = max(int(L.length / 6), 2); P = [L.interpolate(k / n, normalized=True) for k in range(n + 1)]; zs = []
     for p in P:
         i, j = int(p.x + H), int(p.y + H); s = (slice(max(j-3, 0), j+4), slice(max(i-3, 0), i+4))
-        if not (3 < i < N-4 and 3 < j < N-4): zs.append(np.nan); continue
+        if not (3 < i < N-4 and 3 < j < N-4): zs.append(beyond(p)); continue
         a = brz[s]; a = a[a > -50]; b = dsm[s]
         zs.append(float(np.median(a)) if a.size > 6 else float(np.percentile(b, 40)))
     zs = np.array(zs); ok = np.isfinite(zs)

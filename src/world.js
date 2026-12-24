@@ -11,7 +11,7 @@ function undelta(b, off, w, h) {
   return out;
 }
 export async function loadWorld(read) {
-  const [city, ground, surf, nav, trees, stad, far, farb, farbr, extra, cars] = await Promise.all(['city', 'ground', 'surf', 'nav', 'trees', 'stadium', 'far', 'farb', 'farbr', 'extra', 'cars'].map(async n => gunzip(await read(`data/${n}.dat`))));
+  const [city, ground, surf, nav, trees, stad, far, farb, farbr, extra, cars, rim] = await Promise.all(['city', 'ground', 'surf', 'nav', 'trees', 'stadium', 'far', 'farb', 'farbr', 'extra', 'cars', 'rim'].map(async n => gunzip(await read(`data/${n}.dat`))));
   const W = { city: JSON.parse(new TextDecoder().decode(city)) };
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
   W.ground = undelta(ground, 0, 513, 513);
@@ -27,6 +27,11 @@ export async function loadWorld(read) {
     const u = Math.min(Math.max((x + HALF) / 4, 0), 511.999), v = Math.min(Math.max((z + HALF) / 4, 0), 511.999), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * 513 + i, g = W.ground;
     return a + b < 1 ? g[k] + (g[k + 1] - g[k]) * a + (g[k + 513] - g[k]) * b : g[k + 514] + (g[k + 513] - g[k + 514]) * (1 - a) + (g[k + 1] - g[k + 514]) * (1 - b);
   };
+  // the land past the edge. farAt: 64 m triangles out to 4 km. outAt: groundAt inside the square, then 192 m of surveyed ground on an 8 m grid, eased into the city's edge and into the coarse land
+  const tri = (H, n, u, v) => { u = Math.min(Math.max(u, 0), n - 1.001); v = Math.min(Math.max(v, 0), n - 1.001); const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i; return a + b < 1 ? H[k] + (H[k + 1] - H[k]) * a + (H[k + n] - H[k]) * b : H[k + n + 1] + (H[k + n] - H[k + n + 1]) * (1 - a) + (H[k + 1] - H[k + n + 1]) * (1 - b); };
+  W.rim = Float32Array.from(new Uint16Array(rim), v => v / 100 - 20); const rimAt = (x, z) => tri(W.rim, 305, (x + 1216) / 8, (z + 1216) / 8), ease = t => { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); };
+  W.farAt = (x, z) => tri(W.farNear, 129, (x + 4096) / 64, (z + 4096) / 64);
+  W.outAt = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)) - HALF; if (d <= 0) return W.groundAt(x, z); const f = W.farAt(x, z); if (d >= 192) return f; const cx = Math.min(Math.max(x, -HALF), HALF), cz = Math.min(Math.max(z, -HALF), HALF), y = rimAt(x, z) + (W.groundAt(cx, cz) - rimAt(cx, cz)) * (1 - ease(d / 40)); return y + (f - y) * ease(d / 64 - 2); };
   // top surface (roofs, decks, ground), 2 m cells
   W.surfAt = (x, z) => { const i = (x + HALF) >> 1, j = (z + HALF) >> 1; return i < 0 || j < 0 || i > 1023 || j > 1023 ? 400 : W.surf[j * 1024 + i]; };
   W.cell = (x, z) => { const i = (x + HALF) >> 2, j = (z + HALF) >> 2; return i < 0 || j < 0 || i > 511 || j > 511 ? -1 : j * 512 + i; };
