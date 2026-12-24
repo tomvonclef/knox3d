@@ -106,7 +106,13 @@ function entrance(g,x) {
   for (const d of sides) for(let i=0;i<4;i++) stone(g).box(d*(1.252+i*.11),floor+.79,.23+i*.036,.11,1.614,.111);
   for(const d of sides) stone(g).box(d*1.438,floor+4.22,.023,.576,.711,.269);
   dark(g).bar([0,floor+3.78,.178],[0,floor+3.5,.747],.052,6);
-  g.set('#e89428',.34,.13,-.39).cyl(0,floor+3.193,.742,.162,.512,8);
+  // This mesh uses the shared landmark material, with additive emission.
+  // Keep the small luminous centre distinct from the four amber panes.
+  g.set('#bb721c',.34,.13,.71).cyl(0,floor+3.193,.742,.168,.512,4,1.235,0,Math.PI/4,0);
+  for (const d of sides) {
+    g.set('#fff3bc',.25,.05,2.1).sph(.134*d,floor+3.212,.742,.037,8,5,1.38);
+    g.sph(0,floor+3.212,.742+.134*d,.037,8,5,1.38);
+  }
   for(const h of [2.914,3.483]) dark(g).cyl(0,floor+h,.742,.196,.072,8);
   dark(g).cyl(0,floor+3.57,.742,.197,.143,4,.25,0,Math.PI/4,0);
   for(const d of sides) {

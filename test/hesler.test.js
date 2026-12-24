@@ -54,6 +54,9 @@ test('Hesler and Austin Peay entrance geometry is finite and joined to the walki
   let bridge;
   hesler({},g=>{bridge=g;return {};});
   assert.ok(bridge.p.every(Number.isFinite));
+  const emission=bridge.m.filter((_,i)=>i%4===2);
+  assert.ok(emission.every(e=>e>=0));
+  assert.ok(emission.includes(.71) && emission.some(e=>e>2));
   assert.ok(bridge.p.some((val,i)=>i%3===0&&
     Math.abs(bridge.p[i+1]-heslerHeight(24.5))<.001 && Math.abs(val+3.74)<.001 && Math.abs(bridge.p[i+2]-24.5)<.001));
 });
