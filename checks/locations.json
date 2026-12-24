@@ -165,7 +165,7 @@
     "reverse": "-683.45,29.13,478.88,-661.04,29.73,470.29@0@58",
     "detail": [-745.1, 502.5],
     "source": "Random street C12. Both directions and three overhead views against USDA NAIP October 2025 and USGS lidar 2570597SE. See CREDITS.md.",
-    "finding": "Shifted the double yellow lines to open left turn pockets. Restored four brick walks and two overhead arms. Removed 45 parked vehicle detections on approaches and in traffic. A follow-up ride revealed lamp bases on the asphalt. Moved four to the campus sidewalk. Lamp stations, signal heads, obscured paint and approach widths are approximate. The eastward view still exceeds the draw budget."
+    "finding": "Shifted the double yellow lines to open left turn pockets. Restored four brick walks and two overhead arms. Removed 45 parked vehicle detections on approaches and in traffic. A follow-up ride revealed lamp bases on the asphalt. Moved four to the campus sidewalk. Lamp stations, signal heads, obscured paint and approach widths are approximate. In a 480 × 300 Low comparison with cars, facade culling reduced the eastward view from 678 calls and 5.82 million triangles to 378 calls and 4.44 million. Six pixels differed. The westward view stayed at 99 calls. The eastward view still exceeds the draw budget."
   },
   {
     "date": "2026-12-24",

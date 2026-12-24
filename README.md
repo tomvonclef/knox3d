@@ -84,6 +84,8 @@ npm run dev
 
 Open the address it prints. Drag to move, right-drag to turn, scroll to zoom. Append `?focus=534.03,-487.4` to open above the basketball courts. Any X,Z point in the detailed area works.
 
+The viewer skips static objects when opaque building fronts cover their full projected bounds. A gap between buildings keeps the object visible. Objects that can still cast a visible shadow stay in the scene. This changes rendering only. Exported meshes retain their detail.
+
 After `npm run build`, run `node tools/spot.mjs --map --viewer > dist/history.html` to add an [inspection map](#random-inspections) with links to the interactive model. Serve `dist` over HTTP and open `/history.html`.
 
 ## Export a block
