@@ -42,6 +42,10 @@ EDGES = [
     (3388, 78), (3522, 442), (3462, 512),
     # The two apparent cars at the State and Jackson crossing.
     (1052, -7612), (1108, -7652),
+    # Tree and curb at the Market Street crossing beside the Customs House.
+    (1668, -1222), (1708, -1258),
+    # Planter shadows and paving on the plaza off Church Avenue.
+    (2518, -752), (2628, -798), (2498, -718),
 ]
 
 

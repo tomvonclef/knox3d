@@ -11,6 +11,11 @@ function area(x, z, angle, rectangles) {
 const areas = [
   // Gay at Cumberland. The marquee lamps are set 43 cm inside the curb.
   area(330.5, 26.3, .424 - Math.PI / 2, [[.75, 22.9, -3.43, 1], [27.7, 44.1, -4.73, 1]]),
+  // Market and Clinch. The west curb is at u=-13.0 beside the sign.
+  // In front of the memorial the opposite corner widens to u=-7.
+  area(171.9, -122.8, .415, [[-19, -13.06, -1.8, 14], [-7, .4, -.75, 3.6]]),
+  // The edge of the brick paving on Church Avenue.
+  area(171.9, -122.8, .415, [[44.35, 84.47, 73.72, 87.16]]),
   // State beside Jackson Ateliers. The step up from the parking lane is
   // at u=9.7 and the far curb at 15.3 (2016 survey tile 2570597NE).
   area(111, -736, .659, [[6.4, 9.7, -20, 20.8], [15.3, 20.8, -20, 20.8]])

@@ -145,6 +145,9 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   // The two tree wells south of the Bijou sit farther out than the
   // marquee lamps. The higher returns reach 44.1 and 43.4 m.
   tile(348, 58, 1, [[346.65, 53.9, 44.1, 3.25], [349.95, 61.13, 43.4, 3.54]], true);
+  // The taller central tree in the Church Avenue plaza is already in
+  // trees.dat. Add the lower crowns over the two ends of the planter.
+  tile(261, -75, 1, [[255.08, -71.7, 50.68, 3.7], [265.61, -79.88, 49.91, 3.9]], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
