@@ -186,6 +186,8 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     [271.24, 144.24, 38.54, 2.12], [286.18, 137.54, 39.35, 2.26],
     [266.23, 123.26, 44.29, 3.23]
   ], true);
+  // The remaining tree at the Methodist side gate is on the grass strip.
+  tile(-8, 359, 0, [[-8, 359, 38, 1.6]], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -226,7 +228,8 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // random samples, so all other trees keep their colours and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (x === 177.8 && z === 168.8 || x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
+      if (x === -15.7 && z === 333.7 || x === -9.1 && z === 341.7 || x === -5.5 && z === 357.4 ||
+          x === 177.8 && z === 168.8 || x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
           x === 551.2 && z === 172.2 || x === 546.5 && z === 168.4 ||
           x === -402.6 && z === 33.5 || x === -418.5 && z === -18.7 ||
           x === -422.1 && z === -29.1 || x === -399.6 && z === 41.6 ||

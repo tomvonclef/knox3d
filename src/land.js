@@ -55,6 +55,13 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L.r=max(L.r,min(min(x,7.-x),min(w.y-13.,26.-w.y)));
    }
  }
+ // Henley at Main. The measured raised island in methodist.js
+ // replaces the strip in the 1 m raster between the carriageways.
+ if(abs(w.x)<31. && w.y>288. && w.y<365.){
+   vec2 d=w-vec2(-19.5,356.);
+   vec2 p=mat2(.912681,.408683,-.408683,.912681)*d;
+   L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
+ }
  L.r=min(L.r,-sidewalk(w));
  // Asphalt continues beneath the stadium ramp. Its shadow and deck
  // obscured this part of the lot in the October 2025 aerial.

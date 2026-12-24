@@ -3,6 +3,7 @@
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
+import { METHODIST_LAMPS } from './methodist.js';
 import { BAKER_LAMPS } from './baker.js';
 import { MAIN_LAMPS } from './firstBaptist.js';
 import { POST_OFFICE_LAMPS } from './postOffice.js';
@@ -123,14 +124,16 @@ export function lampPlan(W, idx) {
     const [x, y, z, , k] = lamp;
     // The steel signal occupies the History Center corner.
     const cabinet = k === 8 && Math.hypot(x - 252.18, z + 157.65) < .1;
-    if (cabinet || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+    // The church steps occupy this position in both street views.
+    const stair = k === 2 && Math.hypot(x + .31, z - 348.53) < .1;
+    if (cabinet || stair || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped++;
       continue;
     }
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...POST_OFFICE_LAMPS, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...POST_OFFICE_LAMPS, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -292,6 +295,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       // The park crossing has a pedestrian signal and an overhead mast.
       if (Math.hypot(px - 112.81, pz + 516.47) < .1 || Math.hypot(px - 106.19, pz + 525.13) < .1 ||
           Math.hypot(px - 115.80, pz + 508.54) < .1) continue;
+      // The arm over the Church Street United Methodist approach is in methodist.js.
+      if (Math.hypot(px + 8.86, pz - 297.96) < .1 || Math.hypot(px + 22.81, pz - 304.85) < .1 ||
+          Math.hypot(px - 4.96, pz - 296.04) < .1 || Math.hypot(px - 2.77, pz - 287.04) < .1 ||
+          Math.hypot(px + 20.56, pz - 273.96) < .1 || Math.hypot(px + 26.06, pz - 271.02) < .1) continue;
       S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the kerb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);

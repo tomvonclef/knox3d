@@ -206,6 +206,13 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [255.42, 86.72, { r: .6, skip: 1 }],
   [193.81, 163, { r: .6, skip: 1 }],
   [253.75, 83.25, { r: .6, skip: 1 }],
+  // Church Street United Methodist Church.
+  [-45.28, 372.12, { r: .6, skip: 1 }],
+  [-35.03, 381.3, { r: .6, skip: 1 }],
+  [-73.78, 401.14, { r: .6, skip: 1 }],
+  [-114.1, 422.95, { r: .6, skip: 1 }],
+  [-38.75, 366.68, { r: .6, skip: 1 }],
+  [-18.11, 356.37, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],
