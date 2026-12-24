@@ -18,8 +18,18 @@ export class Cars {
     this.all = spots.map(([x, z, a, y, rgb]) => {
       const u = r() * e, k = ends.findIndex(v => u < v), sx = Math.sin(a), cz = Math.cos(a), g = (f, s) => W.walkAt(x + sx * f + cz * s, z + cz * f - sx * s);   // stand on the slope of the street
       const c = { x, z, a, y: y ?? (g(1.4, 0) + g(-1.4, 0) + g(0, .8) + g(0, -.8)) / 4, px: y === undefined ? clamp((g(-1.4, 0) - g(1.4, 0)) / 2.8, -.16, .16) : 0, rz: y === undefined ? clamp((g(0, .8) - g(0, -.8)) / 1.6, -.1, .1) : 0, k, col: paintOf(rgb ?? [1, 1, 1].fill(40 + 200 * r2()), r2), dead: false, slot: -1, hm: null, s: .97 + r() * .06 };
-      const q = (x >> 4) + ',' + (z >> 4); if (!this.grid.has(q)) this.grid.set(q, []); this.grid.get(q).push(c); return c;
+      return c;
     });
+    this.part(); for (const c of this.all) { const q = (c.x >> 4) + ',' + (c.z >> 4); if (!this.grid.has(q)) this.grid.set(q, []); this.grid.get(q).push(c); }
+  }
+  // The photo gives a car's middle to half a metre and not its length, so a pickup can come out with its nose in the car ahead. Shorten one of the two, then slide them apart.
+  part() {
+    const near = new Map(), key = (i, j) => i * 4096 + j; for (const c of this.all) { const k = key(c.x >> 3, c.z >> 3); if (!near.has(k)) near.set(k, []); near.get(k).push(c); }
+    const over = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(b.y - a.y) > 1.4 || dx * dx + dz * dz > 36) return null; let m = 1e9, ax = null; for (const c of [a, b]) for (const t of [c.a, c.a + Math.PI / 2]) { const nx = Math.sin(t), nz = Math.cos(t), r = o => { const K = KINDS[o.k]; return Math.abs(Math.sin(o.a) * nx + Math.cos(o.a) * nz) * K.L * .5 * o.s + Math.abs(Math.cos(o.a) * nx - Math.sin(o.a) * nz) * K.W * o.s; }, d = dx * nx + dz * nz, g = r(a) + r(b) + .12 - Math.abs(d); if (g <= 0) return null; if (g < m) { m = g; ax = d < 0 ? [-nx, -nz] : [nx, nz]; } } return [m, ...ax]; };
+    for (let pass = 0; pass < 4; pass++) for (const a of this.all) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const b of near.get(key((a.x >> 3) + i, (a.z >> 3) + j)) || []) {
+      if (a === b || pass && a.x > b.x) continue; const o = over(a, b); if (!o) continue; if (!pass) { const c = KINDS[a.k].L > KINDS[b.k].L ? a : b; if (KINDS[c.k].L > 4.9) c.k = c.k === 3 && o[0] < .6 ? 2 : 1; continue; }
+      const h = Math.min(o[0], .8) / 2; a.x -= o[1] * h; a.z -= o[2] * h; b.x += o[1] * h; b.z += o[2] * h;
+    }
   }
   load(scene) {
     const night = '{ vec3 wp=(vec4(vHz,0.)*viewMatrix).xyz+cameraPosition; totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(wp.xz+1024.)/2048.).rgb*uNight*uNight*1.8; }';
