@@ -43,7 +43,47 @@ function behind({ min, max }, planes) {
   return true;
 }
 
+// Extend the camera frustum towards the sun. A caster outside this
+// volume can't shadow a visible point. Keep the planes facing the
+// light and span each silhouette edge with a plane parallel to the rays.
+function shadowVolume() {
+  const direction = new T.Vector3(), dot = new Float64Array(6);
+  const edges = Array.from({ length: 12 }, () => new T.Plane()), limits = [];
+  function update({ planes }, sun) {
+    direction.subVectors(sun.position, sun.target.position).normalize();
+    limits.length = 0;
+    let count = 0;
+    for (let i = 0; i < 6; i++) {
+      const a = planes[i];
+      dot[i] = a.normal.dot(direction);
+      if (dot[i] >= 0) limits.push(a);
+      // Three stores opposite planes in pairs. Only adjoining planes
+      // of opposite sign have an edge on the silhouette.
+      for (let j = 0; j < (i & ~1); j++) {
+        if (dot[i] * dot[j] >= 0) continue;
+        const b = planes[j], edge = edges[count++];
+        const u = Math.abs(dot[j]), v = Math.abs(dot[i]);
+        edge.normal.copy(a.normal).multiplyScalar(u).addScaledVector(b.normal, v);
+        edge.constant = u * a.constant + v * b.constant;
+        limits.push(edge.normalize());
+      }
+    }
+  }
+  const corner = new T.Vector3();
+  function intersects({ min, max }) {
+    for (const plane of limits) {
+      const n = plane.normal;
+      corner.set(n.x > 0 ? max.x : min.x, n.y > 0 ? max.y : min.y, n.z > 0 ? max.z : min.z);
+      // Allow for the normal bias and the filter's texel footprint.
+      if (plane.distanceToPoint(corner) < -2) return false;
+    }
+    return true;
+  }
+  return { update, intersects };
+}
+
 export function hideBehindWalls(scene, sun, city, landmarks) {
+  const casters = shadowVolume();
   const walls = [], objects = [], active = [], hidden = [];
   for (const root of [city, landmarks]) {
     root.updateMatrixWorld(true);
@@ -70,11 +110,13 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
     active.length = 0;
     for (const update of walls) update(camera.position, near, active);
     view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    casters.update(view, sun);
     sun.shadow.updateMatrices(sun);
     const shadows = sun.shadow.getFrustum();
     for (const { m, box } of objects) {
-      if (!m.visible || !m.layers.isEnabled(0) || m.castShadow && shadows.intersectsBox(box)) continue;
+      if (!m.visible || !m.layers.isEnabled(0)) continue;
       if (view.intersectsBox(box) && !active.some(planes => behind(box, planes))) continue;
+      if (m.castShadow && shadows.intersectsBox(box) && casters.intersects(box)) continue;
       m.layers.disable(0);
       hidden.push(m);
     }

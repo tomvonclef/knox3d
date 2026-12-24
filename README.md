@@ -110,7 +110,7 @@ A block takes about a minute without a graphics card.
 
 | Option | Default | What it sets |
 |---|---|---|
-| `--density` | 16, or the block's own in `tools/blocks.json` | texture pixels per metre on street fronts; sides, back walls and roofs get fewer |
+| `--density` | 16, or the block's own in `tools/blocks.json` | texture pixels per metre on street fronts. Most sides, back walls and roofs get fewer. The fine arches on the old courthouse use up to three times the setting, with the boost capped at 24 pixels per metre. |
 | `--sheet` | 4096 | size of each texture sheet |
 | `--ground` | 4096, or the block's own | size of the ground's texture |
 
@@ -145,7 +145,7 @@ The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points und
 ## How accurate it is
 
 - **Measured everywhere:** outlines, heights, roof shapes, terrain, bridge decks, trees, and what each patch of ground is made of. The LiDAR is from 2016 and the aerial photo from October 2025.
-- **In the web viewer** a wall can hide much of the city behind it. This is particularly useful beside the JFG factory and Jackson Ateliers. The viewer checks the full bounds of each stationary object against the camera view and solid walls. A shadow caster stays in the scene if it can reach the shadow map. The GLB exporter still receives the full scene.
+- **In the web viewer** a wall can hide much of the city behind it. This is particularly useful beside the JFG factory and Jackson Ateliers. The viewer checks the full bounds of each stationary object against the camera view and solid walls. For an offscreen object to cast a visible shadow, it must overlap the shadow map and the volume swept out from the camera view toward the sun. The viewer checks both, allowing room for the shadow filter. The GLB exporter still receives the full scene.
 - **Matched to photographs:** the Sunsphere, Market Square, the Henley Street Crossover, the bridges, much of Gay Street and Henley Street, the front of First Presbyterian Church, World's Fair Park, two of the parking garages (State Street and First Tennessee Plaza), and the Southern Railway station with its freight buildings and the flour mill beyond.
 - **At L&N Station** the roof heights, gables, gallery and terrace follow the survey and street photographs. The ironwork and stone details are simplified. One parked car has moved 1.17 m to clear the gallery.
 - **Across from Krutch Park** the Regal Riviera has a two-sided blade and a lighted 8. The signs for Aveda Institute, The Spice & Tea Exchange, Knox Box Karaoke and DiCarlo’s Pizza follow the street view from April 2025. At 618 S Gay the Arcade Building has a limestone front, copper panels and the signs for Knoxville Office Suites and The Smoky Mountain Angler.

@@ -59,7 +59,18 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const PAD = 3, ax = new T.Vector3(), ay = new T.Vector3();
   for (const c of charts) { if (c.sw) continue; const S = c.S, P = S.a.get('position'), n = c.n3; if (Math.abs(n.y) < .75) { ay.copy(up).addScaledVector(n, -n.y).normalize(); ax.crossVectors(ay, n); } else { let L = 0; for (const t of c.ts) for (let j = 0; j < 3; j++) { const a = (t * 3 + j) * 3, b = (t * 3 + (j + 1) % 3) * 3, d = Math.hypot(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]); if (d > L) { L = d; ax.set(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]).divideScalar(d); } } ax.addScaledVector(n, -ax.dot(n)).normalize(); ay.crossVectors(n, ax); }
     let u0 = 1e9, v0 = 1e9, u1 = -1e9, v1 = -1e9; for (const t of c.ts) for (let j = 0; j < 3; j++) { const a = (t * 3 + j) * 3, u = P[a] * ax.x + P[a + 1] * ax.y + P[a + 2] * ax.z, w = P[a] * ay.x + P[a + 1] * ay.y + P[a + 2] * ay.z; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, w); v1 = Math.max(v1, w); }
-    const st = c.S.kind === 'building' ? Math.floor(c.kd / 4096) : -1, W = S.a.get('aS'), side = W ? Math.round(W[c.ts[0] * 12 + 2]) : 0, k = st >= 0 ? st > 19 ? .42 : side === 2 ? .36 : side ? .75 : 1 : S.kind === 'deck' ? .6 : .8; let d = density * k; const big = Math.max(u1 - u0, v1 - v0); if (big * d > sheet - 16) d = (sheet - 16) / big; Object.assign(c, { ax: ax.toArray(), ay: ay.toArray(), u0, v0, d, w: Math.max(2, Math.ceil((u1 - u0) * d)) + PAD * 2, h: Math.max(2, Math.ceil((v1 - v0) * d)) + PAD * 2 }); }
+    const st = c.S.kind === 'building' ? Math.floor(c.kd / 4096) : -1;
+    const W = S.a.get('aS'), slot = c.ts[0] * 12;
+    const side = W ? Math.round(W[slot + 2]) : 0;
+    const k = st >= 0 ? st > 19 ? .42 : side === 2 ? .36 : side ? .75 : 1 : S.kind === 'deck' ? .6 : .8;
+    let d = density * k;
+    // The old courthouse uses the paired arches in facade.js (st 0,
+    // gt 1) even on the returns. Keep the thin cream surrounds sharp
+    // without increasing the resolution of the rest of the block.
+    if (st === 0 && side !== 2 && (Math.round(W[slot + 3]) >> 11 & 3) === 1) {
+      d = Math.max(d, Math.min(24, density * 3));
+    }
+    const big = Math.max(u1 - u0, v1 - v0); if (big * d > sheet - 16) d = (sheet - 16) / big; Object.assign(c, { ax: ax.toArray(), ay: ay.toArray(), u0, v0, d, w: Math.max(2, Math.ceil((u1 - u0) * d)) + PAD * 2, h: Math.max(2, Math.ceil((v1 - v0) * d)) + PAD * 2 }); }
   const lum = c => c.sw ? c.c[0] * .3 + c.c[1] * .59 + c.c[2] * .11 : 0, order = [...charts].sort((a, b) => b.h - a.h || lum(a) - lum(b)); let pg = 0, X = 0, Y = 0, sh = 0; for (const c of order) { if (X + c.w > sheet) { X = 0; Y += sh; sh = 0; } if (Y + c.h > sheet) { pg++; X = Y = sh = 0; } c.pg = pg; c.x = X; c.y = Y; X += c.w; sh = Math.max(sh, c.h); } const pages = pg + 1, lastH = Y + sh;
   { const by = {}; for (const c of charts) { const k = c.sw ? 'swatch' : c.S.kind + (c.S.a.has('aC') ? ' aC' : c.S.a.has('aM') ? ' aM' + c.S.mat.id : '') + ' p' + (c.S.kind === 'building' ? Math.floor(c.kd / 4096) + 'k' + Math.round(c.S.a.get('aS')[c.ts[0] * 12 + 2]) : c.pat); const o = by[k] ||= [0, 0, 0]; o[0]++; o[1] += c.w * c.h; o[2] += c.ts?.length || 1; } const T0 = performance.now(); rep.space = Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).slice(0, 24).map(([k, o]) => `${k}: ${o[0]} pieces, ${(o[1] / 1e6).toFixed(2)} Mpx, ${o[2]} tris`); }
   rep.charts = charts.length - swatches.size; rep.swatches = swatches.size; rep.sheets = pages; const pageH = p => p < pages - 1 ? sheet : Math.min(sheet, 2 ** Math.ceil(Math.log2(Math.max(lastH, 64))));
