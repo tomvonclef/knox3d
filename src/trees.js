@@ -148,6 +148,21 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   // The taller central tree in the Church Avenue plaza is already in
   // trees.dat. Add the lower crowns over the two ends of the planter.
   tile(261, -75, 1, [[255.08, -71.7, 50.68, 3.7], [265.61, -79.88, 49.91, 3.9]], true);
+  // Main Street. The merged canopy opposite the flagstaff obscures two
+  // trunks in the aerial. Resolve them in the two April 2025 obliques.
+  tile(134, 220, 0, [
+    [115.63, 218.70, 45, 5.4], [123.07, 215.68, 44.2, 4.7], [141.56, 206.99, 46, 5.9]
+  ], true);
+  tile(145, 228, 1, [
+    [132.36, 233.67, 41.99, 3.9], [140.54, 230.33, 40.08, 2.96],
+    [149.11, 226.67, 37.24, 2.15]
+  ], true);
+  // Separate the low crown on the church lawn from the taller
+  // tree by Walnut. The two groups resolve at 40 and 45 m.
+  tile(189, 240, 1, [
+    [188.34, 244.61, 39.98, 3.76], [190.55, 236.50, 44.52, 4.13]
+  ], true);
+  tile(157, 223, 0, [[157.56, 223.16, 37.62, 1.28]], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -176,7 +191,8 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // random samples, so all other trees keep their colours and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (x === 551.2 && z === 172.2 || x === 546.5 && z === 168.4 ||
+      if (x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
+          x === 551.2 && z === 172.2 || x === 546.5 && z === 168.4 ||
           x === -402.6 && z === 33.5 || x === -418.5 && z === -18.7 ||
           x === -422.1 && z === -29.1 || x === -399.6 && z === 41.6 ||
           x === -415.8 && z === -9.9 || x === -428.2 && z === -45.4 ||

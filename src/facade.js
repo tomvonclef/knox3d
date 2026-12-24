@@ -176,6 +176,10 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   // The two stepped brick towers at Gay and Market.
   [248.14, -93.9, { r: .6, skip: 1 }],
   [215.43, -69.52, { r: .6, skip: 1 }],
+  // First Baptist Church.
+  [189.67, 284.16, { r: .6, skip: 1 }],
+  [185.72, 269.42, { r: .6, skip: 1 }],
+  [178.5, 256, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

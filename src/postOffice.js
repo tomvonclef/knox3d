@@ -17,7 +17,7 @@ const BRONZE = '#3c3731', FRAME = '#77868a', REVEAL = '#383633', SILL = '#9a8d85
 const SIDE = 38.04, ENTRY = 28.54, INSET = 22.49, WING = 34.59, END = 23.04;
 const FRONT = 25.16, BACK = -18.71, CAP = 51.11, TOP = 51.79, FLAT = 49.05;
 const LANTERNS = [-17.56, -8.86, 8.86, 17.56];
-// Elbow and bulb coordinates from the 2025 views down Main and Walnut.
+// Elbow and bulb coordinates from the 2025 views down Main and Locust.
 // Both geometry and street lighting use these positions.
 const MASTS = [
   [[-13.69, 42.02, 38.02], [-13.69, 42.43, 40.61]],
@@ -259,7 +259,7 @@ function elevations(G) {
 
 // In the west wall of the service yard, the sliding steel gate separates
 // two lengths of masonry. Outside is a square blue-edged canopy above
-// a pair of unlettered machines, as seen from Walnut Street in 2025.
+// a pair of unlettered machines, as seen from Locust Street in 2025.
 const GATE = -34.62, NORTH = -44.29, LEFT = -35.46, RIGHT = -27.86;
 function yard(G) {
   G.set(STONE, .9, 0, 0, 15);
@@ -380,7 +380,7 @@ function terrace(G, W) {
 const BLUE = '#16436b';
 const SIGNS = [
   ['main_street_directions', 1.56, 35.91, 37.88, -Math.PI / 2],
-  ['walnut_street_directions', -42.4, 35.67, -1.28, Math.PI],
+  ['locust_street_directions', -42.4, 35.67, -1.28, Math.PI],
 ];
 function fixtures(G, W) {
   const post = (x, z, height, r) => {

@@ -7,6 +7,7 @@ import { bijou } from './bijou.js';
 import { jfg } from './jfg.js';
 import { historyCenter } from './historyCenter.js';
 import { gaySouth } from './gaySouth.js';
+import { firstBaptist } from './firstBaptist.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -32,6 +33,7 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  firstBaptist(W, add);
   gaySouth(W, add);
   historyCenter(W, add);
   jfg(W, add);

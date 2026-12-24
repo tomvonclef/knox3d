@@ -3,6 +3,7 @@
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
+import { MAIN_LAMPS } from './firstBaptist.js';
 import { POST_OFFICE_LAMPS } from './postOffice.js';
 import { marketFront, seats } from './market.js';
 import * as T from 'three';
@@ -99,6 +100,8 @@ export function lampPlan(W, idx) {
   // beside a signal arm and in the marked parking area respectively.
   const replaced = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17],
     [341.5, 10.16], [364.77, 62.42],
+    // No twin in front of First Baptist on Main.
+    [197.17, 244.62],
     // The History Center uses single globes at both entrances.
     [175.01, -105.53], [190.49, -132.4], [171.31, -123.84]];
   const lamps = [];
@@ -114,7 +117,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...CLINCH_LAMPS, ...POST_OFFICE_LAMPS, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...POST_OFFICE_LAMPS, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
