@@ -202,7 +202,20 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   // ---- lane paint
   // stalls stand where the photo shows rows of cars; a mapped lot with no rows gets an even pattern, left empty
   const shade = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -60 && u < -30 && v > -18 && v < 21; }; // behind the stage the photo's dark shapes are purple-leaved trees and their shadows, not cars
-  const stalls = [], spots = [], { cars, rows } = W.cars, mids = []; { const L = []; for (let i = 0; i < rows.length; i += 4) { const [X, Z, a, n] = rows.slice(i, i + 4), x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958); for (let k = 0; k <= n; k++) { const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c; L.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]); mids.push([x1, z1]); } } stalls.push(L); }
+  const stalls = [], spots = [], { cars, rows } = W.cars, mids = [];
+  const stripes = [];
+  for (let i = 0; i < rows.length; i += 4) {
+    const [X, Z, a, n] = rows.slice(i, i + 4);
+    const x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958);
+    for (let k = 0; k <= n; k++) {
+      const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c;
+      // A roof edge at Atchley was read as six stalls. Keep the midpoints
+      // to suppress the fallback lot stripes, but omit the false paint.
+      if (X !== 9920 || Z !== 8719) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
+      mids.push([x1, z1]);
+    }
+  }
+  stalls.push(stripes);
   for (let i = 0; i < cars.length; i += 6) {
     const x = cars[i] / 10, z = cars[i + 1] / 10, a = cars[i + 2] / 57.2958;
     // The new wall at Tickle changes the ground clearance beneath a false

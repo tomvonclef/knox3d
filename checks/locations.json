@@ -113,5 +113,16 @@
     "detail": [31.2, -779.4],
     "source": "Random calibrated photo H3. Lee Ann Ratledge, Various Parked Freight Cars, August 18, 2018, and two October 2025 USDA NAIP crops along the tracks. See CREDITS.md.",
     "finding": "Replaced the nearby open cars with covered hoppers and guarded tank cars, cleared the adjacent track, restored ballast and removed 23 false parked vehicles. Hatch dimensions and railcar spacing are estimates. The centre track projects right of the 2018 train, the locomotive is absent and newer development obscures part of the mill."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Atchley Street at Carmichael",
+    "at": [1013.3, 878.05],
+    "eye": [1013.3, 878.05],
+    "camera": "1013.3,27.68,878.05,1023.27,28.28,899.88@0@58",
+    "reverse": "1013.3,27.68,878.05,1003.33,28.28,856.22@0@58",
+    "detail": [988.7, 880.48],
+    "source": "Random street P15. Both directions and overhead compared with October 2025 USDA NAIP. Fitted the missing roof to unclassified 2016 USGS lidar returns on tile 2584589NW. See CREDITS.md.",
+    "finding": "Restored the hipped building with three dormers, porch and rear extension. Removed false parking stripes, ten vehicle detections and unsupported street paint. Wall openings, porch details and finishes are estimates. The detailed model ends 11 m east of the camera."
   }
 ]

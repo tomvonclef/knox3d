@@ -8,6 +8,8 @@
 - The Sunsphere's glass is level rows of four-sided panes, never triangles.
 - After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
 
+Keep the Atchley roof, walking outline and surface grids together in `src/atchleyPlan.js`. The roof returns are unclassified. Check for duplicates if a new footprint import adds the building near (989, 880).
+
 # Spot checks
 
 - During modelling, occasionally run `node tools/spot.mjs` for a random street or `node tools/spot.mjs --photo` for a calibrated reference. Run the printed camera command. Check both directions on a street and add an overhead view. Look for independent public imagery or survey measurements, noting when you are rechecking the model’s own source. Reconstruct visible features from the highest resolution original data available. Use measured lines, colour boundaries and shapes to preserve detail at close range. Record obscured areas and avoid substituting unrelated patterns.
