@@ -9,6 +9,12 @@ function area(x, z, angle, rectangles) {
 }
 
 const areas = [
+  // Market Street, north of Church. Both paved walks extend well
+  // into the mapped road. Leave the lane and both crossings open.
+  area(191.111, -35.514, 1.98955, [
+    [1.1, 40, -.6, 4.73], [40, 76, -.6, 4.85],
+    [1.1, 40, 10.58, 14.3], [40, 88, 10.95, 14.3]
+  ]),
   // Gay and Union. The 2016 ground returns put the Kennedy sidewalk
   // over three metres inside the mapped road. Narrow the approach on
   // both sides and step back from the two rounded corners.

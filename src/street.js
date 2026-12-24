@@ -1,10 +1,12 @@
 import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
 // Small models are stamped into one merged mesh per 256 m tile, so every copy can differ and a tile costs one draw.
+import { generalLamps } from './generalBuilding.js';
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { DAYLIGHT_LAMPS } from './daylight.js';
+import { KRUTCH_LAMPS } from './krutch.js';
 import { ST_JOHNS_LAMPS } from './stJohns.js';
 import { WALNUT_LAMPS } from './walnut.js';
 import { campusLights } from './campusLamps.js';
@@ -158,6 +160,8 @@ export function lampPlan(W, idx) {
     [197.17, 244.62],
     // The stop line and the park crossing on Summit Hill Drive.
     [109.76, -514.04], [104.31, -489.03],
+    // The Market Street globes between Church and the History Center.
+    [189.06, -42.8], [180.48, -61.97], [183.59, -86.37],
     // The History Center uses single globes at both entrances.
     [175.01, -105.53], [190.49, -132.4], [171.31, -123.84]];
   const lamps = [];
@@ -175,7 +179,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...KRUTCH_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -414,6 +418,13 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
+    // The generated row follows the old curb through the stone
+    // window bases, entry steps and the parking lot exit on Market.
+    if (kind === 'bench' && Math.hypot(x - 188.39, z + 43.32) < .1 ||
+        kind === 'planter' && [[180.79, -60.3], [176.99, -68.79], [173.19, -77.28]]
+          .some(([a, b]) => Math.hypot(x - a, z - b) < .1) ||
+        kind === 'meter' && [[182.97, -57.28], [175.12, -74.8], [172.51, -80.64], [167.28, -92.32]]
+          .some(([a, b]) => Math.hypot(x - a, z - b) < .1)) return;
     if (kind === 'post' && Math.hypot(x - 341.92, z - 10.14) < .1 ||
         kind === 'bench' && Math.hypot(x - 335.17, z - 33.42) < .1 ||
         kind === 'meter' && Math.hypot(x - 336.69, z - 34.98) < .1) return;

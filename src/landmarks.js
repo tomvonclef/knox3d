@@ -37,6 +37,8 @@ import { austinPeay } from './austinPeay.js';
 import { ayresHall } from './ayresHall.js';
 import { southCollege } from './southCollege.js';
 import { alumni } from './alumni.js';
+import { generalBuilding } from './generalBuilding.js';
+import { krutch } from './krutch.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -62,6 +64,8 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  krutch(W, add);
+  generalBuilding(W, add);
   alumni(W, add);
   southCollege(W, add);
   ayresHall(W, add);

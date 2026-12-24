@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
-import { crossingSignal } from './fixtures.js';
+import { crossingSignal, marketGlobe } from './fixtures.js';
 import { paintSign } from './signs.js';
 
 const X = 171.9, Z = -122.8, A = .415, C = Math.cos(A), S = Math.sin(A);
@@ -505,12 +505,8 @@ export function historyLamps(W) {
 function marketCorner(G, W) {
   for (const [i, [x, z, h]] of posts.entries()) {
     const base = grade(W, x, z);
-    G.push(x, base, z).set(IRON, .54, .43);
-    G.lathe([[.24, -.18], [.24, .21], [.19, .29], [.16, .54], [.19, .62],
-      [.11, .76], [.077, h - .38], [.145, h - .32], [.14, h - .21]], 10);
-    G.set('#edede3', .36, 0, -.51).lathe([[.121, h - .23], [.216, h - .05],
-      [.213, h + .07], [.157, h + .19], [.109, h + .22]], 10);
-    G.set(IRON, .58, .35).lathe([[.113, h + .21], [.145, h + .24], [.058, h + .29], [.021, h + .42]], 9);
+    G.push(x, base, z);
+    marketGlobe(G, h);
     if (!i) {
       G.cyl(0, h + 1.93, 0, .068, 3.36, 9).cyl(0, h + 3.74, 0, .131, 1.14, 9);
       G.box(.84, 4.1, 0, 1.68, .259, .045).box(0, 4.11, -.8, .045, .26, 1.6);

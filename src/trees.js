@@ -311,6 +311,30 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   collegeBeds(row);
   westAyresBeds(row);
   tile(-530, 595, 4, beds, true);
+
+  // Krutch Park. The tree at Union stands inside OSM bed 1308877350.
+  // The second grows on the raised east bank, visible in the pond
+  // photograph and in the 2016 low branches above that bank. Allow for
+  // the extra reach of the sprays above the last branches.
+  tile(140, -208, 6, [
+    [133.84, -216.52, 51.22, 5.23],
+    [146.50, -198.81, 53.58, 7.38, 37.19]
+  ], true);
+  // Low returns in the two northern beds and either side of the
+  // lamp approach. The land raster already contains the mulch.
+  tile(137, -201, 4, [
+    [129.56, -206.01, 37.64, 0.86],
+    [130.33, -205.66, 37.91, 0.89],
+    [129.11, -208.34, 37.67, 0.81],
+    [130.20, -209.15, 37.42, 0.71],
+    [132.17, -206.65, 37.39, 0.61],
+    [132.07, -215.67, 37.82, 0.84],
+    [132.44, -216.64, 37.56, 0.76],
+    [132.66, -217.25, 37.62, 0.71],
+    [134.45, -217.63, 37.48, 0.83],
+    [144.34, -180.55, 37.06, 0.49],
+    [144.32, -175.92, 36.99, 0.47]
+  ], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -338,6 +362,11 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2)); }
+      // The 2016 crowns reach 49.34 m and 51.77 m respectively.
+      // Move the roots from the paths into the mapped planting beds,
+      // after assigning the existing size, colour and orientation.
+      if (x === 135.4 && z === -209.8) M.setPosition(130.97, W.groundAt(130.97, -207.87) - .1, -207.87);
+      if (x === 144.8 && z === -181.6) M.setPosition(143.15, W.groundAt(143.15, -180.16) - .1, -180.16);
       if (atGroveCrown(x, z)) {
         const [u, , v] = groveTrunk;
         M.setPosition(u, W.groundAt(u, v) - .1, v);

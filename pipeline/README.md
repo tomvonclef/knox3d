@@ -89,3 +89,7 @@ python3 pipeline/2f_ground.py WORKDIR PUBLIC_DATA --overlay 20
 The last 20 rows of `ground` include 12 patches by Austin Peay and eight at the fort. The overlay holds 40 tiles. The base land image stays intact. Only Circle Drive changes the kerb mask. To revise an incremental edit, start from the same base files and count all outstanding rows. A new overlay replaces the previous one.
 
 At the fort, `2_city.py` restores 30 passable cells in the yard. The eight buildings and sharpened palisade have separate collision boundaries in `src/fort.js`. Keep the route from the parking area clear. Three grade corrections below Alumni Memorial and five by South College feed the runtime terrain. Regenerate the stair and fence data with `node pipeline/2g_walk.mjs`, then the terrain grids and tree elevations with `node tools/gis.mjs`.
+
+### Krutch Park crossings
+
+`src/krutchGround.js` lowers the four terrain samples at x = 172 m from z = −180 to −168 m. They keep the channel below the southern crossing. Regenerate the walk mesh data with `node pipeline/2g_walk.mjs` and both terrain grids and ground elevations in the GIS directory with `node tools/gis.mjs`. The bridge decks and barriers are in `src/walk.js`. The base navigation costs and heights remain unchanged. The pond outlines already in `city.dat` continue to supply the three main water levels.

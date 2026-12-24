@@ -50,3 +50,14 @@ export function turningYield() {
     p.moveTo(248, 230); p.lineTo(277, 279); p.stroke();
   }, 0);
 }
+
+// Single globe and iron finial along Market Street.
+export function marketGlobe(G, h) {
+  const IRON = '#282727';
+  G.set(IRON, .54, .43);
+  G.lathe([[.24, -.18], [.24, .21], [.19, .29], [.16, .54], [.19, .62],
+    [.11, .76], [.077, h - .38], [.145, h - .32], [.14, h - .21]], 10);
+  G.set('#edede3', .36, 0, -.51).lathe([[.121, h - .23], [.216, h - .05],
+    [.213, h + .07], [.157, h + .19], [.109, h + .22]], 10);
+  G.set(IRON, .58, .35).lathe([[.113, h + .21], [.145, h + .24], [.058, h + .29], [.021, h + .42]], 9);
+}

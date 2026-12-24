@@ -1,4 +1,5 @@
 // The baked city as plain arrays: heights, nav grid, buildings. No rendering here, so it also runs in node.
+import { lowerKrutchGround } from './krutchGround.js';
 import { lowerAlumniGround } from './alumniGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
@@ -71,6 +72,7 @@ export async function loadWorld(read) {
   lowerNeylandGround(W);
   lowerDuncanGround(W);
   lowerAlumniGround(W);
+  lowerKrutchGround(W);
   // The footpath behind South College lies below the planting bed.
   // Carry the measured elevation beneath its curved curb and brick seat.
   for (const [x, z, h] of [[-456, 556, 41.639], [-456, 560, 41.794],
