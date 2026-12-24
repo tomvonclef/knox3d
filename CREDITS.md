@@ -352,6 +352,10 @@ The [USDA NAIP aerial of October 11, 2025](https://planetarycomputer.microsoft.c
 
 The lower two window courses and the three arches were compared with Antony-22’s April 2025 views [from Market](https://commons.wikimedia.org/wiki/File:General_Building_Knoxville_2025b.jpg) and [up the tower](https://commons.wikimedia.org/wiki/File:General_Building_Knoxville_2025a.jpg). The full 6,240-pixel street view resolves the transom bars, four radial spokes, shield ends, eight small arches in each frieze, narrow side panes, lantern scrolls and the offset pendant inside. The stone relief and depth inside the northern entry are estimates. Window shading approximates the visible blinds and glass. Reflections and the bins beside the south door are omitted.
 
+### Navigation map
+
+The additional marks in `src/surveyMap.js` use the same surveyed coordinates and sources as the Atchley house, Cumberland walks, West Jackson lot and East Summit islands below and elsewhere in these credits. Line weights are adjusted for legibility at two metres per pixel.
+
 ### West Jackson Avenue public lot
 
 [Jackson Avenue](https://commons.wikimedia.org/wiki/File:Jackson_Avenue.jpg) by Col919, April 11, 2020, CC BY-SA 4.0, shows the planters, wall and entrance. USDA NAIP [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236686,3984515,236902,3984659/720x480.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236686,3984515,236902,3984659/720x480.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show the stall lines, vehicle centres and pole shadows. The three pole tops in USGS 3DEP tile 2570597NE are about 32.22, 32.14 and 32.74 m in model coordinates. The lamp heads, planter construction, vehicle types and colours are approximations. No photograph is embedded.

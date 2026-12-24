@@ -8,6 +8,8 @@
 - The Sunsphere's glass is level rows of four-sided panes, never triangles. The window frames stop at the wide metal cap. Keep the angular divisions in `src/sunsphere.js` in step with the weathering in `src/common.js` (patterns 29 and 30). Check the recessed roof from above as well as the silhouette from the park.
 - After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
 
+Keep navigation overlays in `src/surveyMap.js` in city metres. Reuse the site outlines and paint callbacks. Check them against the base map at two metres per pixel and run `node --test test/surveyMap.test.js`.
+
 Keep the Atchley roof, walking outline and surface grids together in `src/atchleyPlan.js`. The roof returns are unclassified. Check for duplicates if a new footprint import adds the building near (989, 880).
 
 For Alumni Memorial, use view 7 for the proportions of the five entrances and view 12 for the depth of the stone and ironwork. The entrance faces north. Its leftmost door in the photograph is east.

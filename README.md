@@ -151,6 +151,8 @@ import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows
 - **Car impacts** accept a contact height as the last argument to `cars.crush(x, z, radius, onHit, y)`. Omit it for the original horizontal radius check.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
 
+For a navigation map in the browser, pass a loaded image or bitmap of `data/mini.webp` to `surveyMap(base)` from `knox3d/surveyMap.js`. Cache the returned 1024 × 1024 canvas. It shows the Atchley house, East Summit median and canopy supports, West Jackson parking rows and four Cumberland crossings. A pixel spans two metres. Map a city point to `[(x + 1024) / 2, (z + 1024) / 2]`.
+
 ## Coordinates
 
 One unit is one metre. `x` is east, `y` is up, `z` is south, and the origin is at 35.9626974, -83.9204966. [AGENTS.md](AGENTS.md) has the exact conversion to latitude, longitude and elevation, and the resolution of every map file.

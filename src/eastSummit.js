@@ -87,10 +87,11 @@ export function summitPaint(bar) {
 
 // The small splitter west of Willow has a low concrete apron and
 // a red inset. A narrow right turn still fits between it and the grass.
-export function willowSplitter(g, W) {
-  const outline = [[-9.65, -11.63], [-9.5, -12.22], [-4.04, -16.37], [-3.56, -16.24],
+export const splitterOutline = [[-9.65, -11.63], [-9.5, -12.22], [-4.04, -16.37], [-3.56, -16.24],
     [-3.02, -13.15], [-3.17, -11.28], [-3.86, -10.39], [-5.09, -9.82],
     [-8.27, -9.71], [-9.21, -10.04]];
+export function willowSplitter(g, W) {
+  const outline = splitterOutline;
   const at = (u, v, h) => {
     const [x, z] = summitPoint(u, v);
     return [x, W.groundAt(x, z) + h, z];
@@ -109,10 +110,12 @@ export function willowSplitter(g, W) {
 // returns separate a flat centre from a much higher perimeter. Three
 // transverse ribs and two clipped corners are visible in the aerial.
 const angle = .185, ca = Math.cos(angle), sa = Math.sin(angle);
-const supports = [5.02, 16.72, 28.13];
+export const supports = [5.02, 16.72, 28.13];
 export const canopyPoint = (u, v) => [514 + ca * u + sa * v, -798.2 - sa * u + ca * v];
 
-const canopyOutline = [[-.49, 1.32], [31.46, 1.32], [34.15, 4.03],
+// The apron also defines the asphalt cutout in land.js.
+export const apron = [[-3.2, -2.3], [36.8, -2.3], [36.8, 13.02], [-3.2, 13.02]];
+export const canopyOutline = [[-.49, 1.32], [31.46, 1.32], [34.15, 4.03],
   [34.15, 9.42], [2.17, 9.42], [-.49, 6.78]];
 
 // Used by walk mode to distinguish pavement in the shadow of the
