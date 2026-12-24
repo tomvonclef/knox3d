@@ -31,14 +31,62 @@ const umbrellas = [[107.854, 30.72, '#75a78b'], [107.844, 33.263, '#936c85'], [1
 
 function light(g, r, wall, x, w, y, h, frame, nx = 1, ny = 2, arch = 0) {
   wall.holes.push(hole(x, y, w, h, arch));
-  glazed(g, r, x, y + h / 2, w, h, nx, ny, { frame, z: -.128, on: .143, blind: .062 });
+  glazed(g, r, x, y + h / 2, w, h, nx, ny, { frame, z: -.128, on: .143, blind: y > 26 ? .062 : 0 });
+}
+
+// Small violet-grey glass blocks, above the gold shopfront only.
+// A continuous bed of pointing shows between the slightly proud faces.
+export function glassBlocks(g, x, y, w, h) {
+  const rows = 13, columns = Math.round(w / .12);
+  const dx = w / columns, dy = h / rows;
+  g.set('#85817b', .74).box(x, y + h / 2, -.083, w, h, .031);
+  for (let i = 0; i < rows; i++) for (let j = 0; j < columns; j++) {
+    const l = x - w / 2 + j * dx + .007, b = y + i * dy + .007;
+    const r = l + dx - .014, t = b + dy - .014;
+    const z = -.061;
+    g.set('#655962', .21, .26, -.064)
+      .quad([l, b, z], [r, b, z], [r, t, z], [l, t, z]);
+    g.set('#857983', .28, .19)
+      .quad([l, t, z], [r, t, z], [r, t + .003, z - .006], [l, t + .003, z - .006]);
+  }
+}
+
+// The white sashes have five tiers, with an arched infill above the
+// square head. The next shop has narrow iron muntins and four tiers.
+function workshopSash(g, r, wall, x, y, w, paleFrame) {
+  const color = paleFrame ? pale : '#302a28', h = paleFrame ? 2.11 : 1.97;
+  const rows = paleFrame ? 5 : 4;
+  light(g, r, wall, x, w, y, h, color, 1, 1, paleFrame ? 1 : 0);
+  iron(g, color);
+  for (const k of [-1, 1]) g.box(x + k * w / 6, y + h / 2, -.079, .032, h, .038);
+  for (let i = 1; i < rows; i++) {
+    g.box(x, y + h * i / rows, -.068, w, i === 2 ? .056 : .027, .053);
+  }
+  if (!paleFrame) {
+    brick(g, rust).box(x, y - .063, .021, w + .164, .117, .218);
+    return;
+  }
+  stone(g, pale).box(x, y - .064, .051, w + .217, .118, .232);
+  for (const k of [-1, 1]) {
+    g.box(x + k * (w / 2 + .042), y + h / 2, .007, .094, h, .142);
+    g.box(x + k * (w / 2 - .026), y + h / 2, .011, .055, h, .078);
+  }
+  g.box(x, y + h - .151, .015, w, .128, .127);
+  const pt = i => [x + (i / 12 - .5) * (w + .178), y + h + .097 * (1 - ((i - 6) / 6) ** 2), .081];
+  for (let i = 0; i < 12; i++) {
+    const a = pt(i), b = pt(i + 1);
+    g.quad([a[0], y + h - .097, .081], [b[0], y + h - .097, .081], b, a);
+  }
 }
 
 function display(g, r, wall, a, b, grade, head, frame, entry, panes, transom = 3) {
   const w = b - a - .183, x = (a + b) / 2;
   const sill = grade + (entry ? .02 : .571), split = head - (transom > 5 ? 1.256 : .829);
   light(g, r, wall, x, w, sill, split - sill, frame, panes, 1);
-  light(g, r, wall, x, w, split + .094, head - split - .094, frame, transom, transom > 5 ? 3 : 1);
+  if (frame === gold && !entry) {
+    wall.holes.push(hole(x, split + .094, w, head - split - .094));
+    glassBlocks(g, x, split + .094, w, head - split - .094);
+  } else light(g, r, wall, x, w, split + .094, head - split - .094, frame, transom, transom > 5 ? 3 : 1);
   iron(g, frame).box(x, split + .043, .025, w + .164, .122, .196);
   for (const k of [-1, 1]) g.box(x + k * (w / 2 + .048), (grade + head) / 2, .029, .12, head - grade, .196);
   if (entry) {
@@ -135,13 +183,16 @@ function workshops(g, r, w, i) {
   const frame = [sage, gold, '#bd9b61'][i];
   for (let j = 0; j < 4; j++) {
     const x = w * (j + .5) / 4;
-    const y = i ? 26.329 : 26.781, width = i ? 1.022 : 1.094;
-    light(g, r, wall, x, width, y, 2.161, [pale, '#352f2c', '#565249'][i], 3, 3, i ? 0 : 1);
-    if (i !== 1) {
-      stone(g, i ? '#b5985e' : pale).box(x, y - .072, .044, width + .193, .126, .192);
-      for (const k of [-1, 1]) g.box(x + k * (width / 2 + .054), y + 1.056, .008, .116, 2.198, .131);
-      g.box(x, y + 2.171, .03, width + .19, .182, .168);
+    const y = i ? 26.329 : 26.781;
+    if (i < 2) {
+      workshopSash(g, r, wall, x, y, i ? .811 : .879, i === 0);
+      continue;
     }
+    const width = 1.022;
+    light(g, r, wall, x, width, y, 2.161, '#565249', 3, 3);
+    stone(g, '#b5985e').box(x, y - .072, .044, width + .193, .126, .192);
+    for (const k of [-1, 1]) g.box(x + k * (width / 2 + .054), y + 1.056, .008, .116, 2.198, .131);
+    g.box(x, y + 2.171, .03, width + .19, .182, .168);
   }
   if (i === 0) {
     display(g, r, wall, .19, 1.628, 21.321, 25.823, sage, true, 1, 2);
@@ -149,7 +200,19 @@ function workshops(g, r, w, i) {
     display(g, r, wall, 5.468, w - .253, 21.321, 25.823, sage, false, 1, 1);
     light(g, r, wall, 4.57, 1.421, 21.374, 3.181, '#314f3b', 1, 2, 2);
     light(g, r, wall, 4.57, 1.469, 24.986, .821, sage, 1, 1);
-    iron(g, '#834831'); ring(g, 4.57, 23.8445, .891, .729, -.067, .241);
+    // Painted spandrels meet the stepped wood moulding around the door.
+    iron(g, sage);
+    const arc = i => [4.57 + .89 * Math.cos(Math.PI * i / 18),
+      23.8445 + .89 * Math.sin(Math.PI * i / 18), .038];
+    for (let i = 0; i < 18; i++) {
+      const a = arc(i), b = arc(i + 1);
+      g.quad(b, a, [a[0], 24.75, .038], [b[0], 24.75, .038]);
+    }
+    for (const [outer, inner, depth, color] of [[.891, .845, .249, '#995738'],
+      [.845, .771, .219, '#773b25'], [.771, .729, .257, '#945136']]) {
+      iron(g, color);
+      ring(g, 4.57, 23.8445, outer, inner, -.067, depth);
+    }
     for (const x of [3.764, 5.376]) g.box(x, 22.577, .069, .142, 2.531, .221);
     g.box(4.57, 24.816, .104, 1.769, .142, .196);
     iron(g, '#31533e').box(4.57, 21.857, -.053, 1.411, 1.023, .123);
@@ -187,6 +250,76 @@ function shell(g, north, south, left, right, high, low, color) {
   g.set('#aba696', .907); up(g, a, b, c, d);
 }
 
+// Remnant pale finish below the projecting brick course on the exposed
+// south wall. Each entry counts coverage in a 23 by 8 cm sample of the
+// calibrated west view. Exclude the foreground parapet and its signs.
+// . exposed, + under half, * over half, # almost complete, X dark stain.
+const finish = [
+  'XXXXX...XXXXXXX..XXXXXX.XX..',
+  '......*XX*X+*X..+.XXXXX.X..+',
+  '..**++.X#.+#*+.*..*.....X.++',
+  '.X.X+++.+.*##.#+#+*+...+.++.',
+  'X..+.+.*####+*###*#++++*.+++',
+  'X.....#++**##.*#*##+.*+*++*.',
+  '..+..+**#*****##*###*+##.+*+',
+  '....+*#######+###.#**++*+*#+',
+  '++.++####+###+##+***++##+#++',
+  '.++++*######*.##+***+*##+*+*',
+  '.+*++#*+#*##**#####+*#*#++#+',
+  '.++++##**####+####***#*#+*#*',
+  '.#+#*#***++##+*##**#**#.+##.',
+  'X+#+**..#.++++**#**++*#++***',
+  '.***#++*.*+#..**.#+*+**+.+#+',
+  '.+.++###**.#*.##*##+++**.*#*',
+  '.#**+#**#*++..+#++*.+**++**+',
+  '.+*++**+*.+##..*+*+..+.+.**+',
+  '.++**+***##+*.*+*+..+++.+##.',
+  'X..**+#*#*+#++.+#++.++++.***',
+  '.+*#++*#+***..++*..++++..*#.',
+  '.+***+++*+*+*++..+++.+++X***',
+  '..***+.**#*+++...+++#*+.*#*.',
+  '.*#+*####**+.',
+  '.*****#***+',
+  '.*+**++.#',
+  '.+*+*++.',
+  '.+*++*',
+  '.***#',
+  '.+***',
+  '+*###',
+  '.*###',
+  '+####',
+];
+
+export function partyWall(g, front, rear) {
+  const [x, z] = front, slope = (rear[0] - x) / (rear[1] - z);
+  const point = (d, y, lift) => [x + (d - z) * slope + lift, y, d];
+  const strip = (a, b, low, high, lift) => {
+    g.quad(point(a, low, lift), point(a, high, lift), point(b, high, lift), point(b, low, lift));
+  };
+  const tones = { '+': '#a27655', '*': '#bb9670', '#': '#d0b996', X: '#59392d' };
+  finish.forEach((line, row) => {
+    const high = 29.64 - row * .08;
+    for (let i = 0; i < line.length; i++) {
+      const color = tones[line[i]];
+      if (!color) continue;
+      const a = 6.92 + (i - .5 * (row % 2)) * .23;
+      brick(g, color);
+      strip(a, a + .23, high - .08, high, .019);
+    }
+  });
+  // Projecting string course and return pier, behind the short roof.
+  brick(g, '#64382b');
+  strip(6.081, 13.52, 29.65, 29.761, .114);
+  for (const h of [29.65, 29.761]) {
+    g.quad(point(6.081, h, 0), point(6.081, h, .114), point(13.52, h, .114), point(13.52, h, 0));
+  }
+  brick(g, '#864731');
+  strip(6.456, 6.869, 26.413, 30.833, .118);
+  for (const d of [6.456, 6.869]) {
+    g.quad(point(d, 26.413, 0), point(d, 26.413, .118), point(d, 30.833, .118), point(d, 30.833, 0));
+  }
+}
+
 function roof(g, W, row) {
   const [a, b, z, top, rear, id, i, j] = row;
   const corner = (n, idx) => {
@@ -196,6 +329,7 @@ function roof(g, W, row) {
   };
   const left = corner(id, i), right = corner(id, j);
   shell(g, [a, z], [b, z], left, right, top, rear, id === 115 ? '#8a5a40' : '#7c4535');
+  if (id === 115) partyWall(g, [b, z], right);
   if (id === 109) {
     const l = corner(108, 3), r = corner(108, 2);
     shell(g, left, right, l, r, 25.213, 24.806, '#814733');
@@ -247,6 +381,51 @@ function court(g, W) {
   g.set('#a99d84', .84).box(113.18, 24.193, 32.521, 6.086, .145, 7.233);
 }
 
+// West curb, looking north from Commerce. Fit the five near crooks in
+// the 2010 view against the curb in NAIP. Keep the more distant post
+// by the green arches in the ordinary street plan.
+const posts = [139.432, 130.874, 123.699, 115.964, 106.281];
+const setback = 3.56, reach = .901, side = .211, bulb = 3.94;
+
+export function centralBulbs(W) {
+  return posts.map(u => {
+    const [x, z] = world(u + reach, setback + side);
+    return [x, W.walkAt(...world(u, setback)) + bulb, z];
+  });
+}
+
+function curbLights(g, W) {
+  for (const u of posts) {
+    const y = W.walkAt(...world(u, setback));
+    g.push(u, y, setback);
+    iron(g, '#212126').lathe([[.172, -.096], [.172, .107], [.123, .178],
+      [.107, .646], [.064, .812], [.049, 4.282]], 9);
+    // Two short banner arms project towards the shops.
+    for (const h of [2.635, 4.016]) {
+      g.cyl(0, h, 0, .082, .113, 8);
+      g.bar([0, h, 0], [0, h, .754], .025, 5);
+    }
+    const arm = j => {
+      const a = Math.PI * j / 14, t = (1 - Math.cos(a)) / 2;
+      return [t * reach, 4.282 + .564 * Math.sin(a), t * side];
+    };
+    for (let i = 0; i < 14; i++) g.bar(arm(i), arm(i + 1), .034, 6, 1, true);
+    g.push(reach, bulb, side);
+    g.lathe([[.265, .065], [.265, .091], [.109, .138], [.103, .181],
+      [.169, .193], [.169, .215], [.078, .246], [.075, .349]], 12);
+    g.set('#d2c4a4', .21, .16, -.36).sph(0, 0, 0, .129, 10, 6, 1.38);
+    iron(g).lathe([[.164, -.067], [.164, -.051]], 12);
+    for (let j = 0; j < 6; j++) {
+      g.push(0, 0, 0, 0, j * Math.PI / 3);
+      g.bar([.16, .078, 0], [.16, -.092, 0], .009, 4)
+        .bar([.16, -.092, 0], [.11, -.185, 0], .009, 4)
+        .bar([.11, -.185, 0], [0, -.236, 0], .009, 4);
+      g.pop();
+    }
+    g.pop(); g.pop();
+  }
+}
+
 export function centralRow(W, add) {
   const g = new Geo(), r = rng(119);
   shop.forEach((row, i) => {
@@ -259,7 +438,7 @@ export function centralRow(W, add) {
     });
     roof(g, W, row);
   });
-  service(g); court(g, W);
+  service(g); court(g, W); curbLights(g, W);
   const mesh = add(g, 207.4, 0, -855.6, yaw);
   mesh.name = 'south_central_west_row'; mesh.material = lit();
 }

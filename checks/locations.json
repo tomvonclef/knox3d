@@ -93,5 +93,15 @@
     "detail": [529.17, 174.24],
     "source": "Random calibrated photo M10. Antony-22, Craighead-Jackson House, April 1, 2025. Compared the original 6240 × 4160 image using the camera in CREDITS.md because the GPS tag is stale.",
     "finding": "Both chimney tops align within about ten pixels vertically at 960 × 640. Replaced equal shutter and door panels with shorter top fields, bevels and a curved door knocker. The front threshold still projects roughly 20 pixels high. Added the five visible Hill Avenue railing bays. Their tops fit the six photo controls within four pixels vertically at 960 wide. Planting beside the steps is still missing. Panel depth and hardware dimensions are estimates."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "South Central Street west storefronts",
+    "at": [235.81, -729.40],
+    "eye": [258.72, -706.37],
+    "camera": "258.72,24.2,-706.37,231.54,26.59,-735.62@0@21.883@.309",
+    "detail": [229, -752.5],
+    "source": "Random calibrated photo J3. Rechecked Brian Stansberry’s west view of South Central, December 5, 2010, at 3592 × 2160. Compared curb and roofs with USDA NAIP, October 11, 2025. See CREDITS.md.",
+    "finding": "The near lamps faced the wrong way. Placed five crooks with matching night lights, measured the exposed finish on the party wall, rebuilt the glass-block transoms and corrected the upper windows and arched doorway. Seasonal decorations, older trees and former banners differ. Lamp reach, hidden brickwork and glass colours remain estimates."
   }
 ]
