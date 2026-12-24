@@ -2,6 +2,7 @@
 // frame, with Walnut Street on the left and Cumberland along the front.
 import * as T from 'three';
 import { Geo, mix, propMat } from './common.js';
+import { turningYield } from './fixtures.js';
 import { paintSign } from './signs.js';
 
 const X = 156.4, Z = 72.3, A = .424, C = Math.cos(A), S = Math.sin(A);
@@ -430,19 +431,7 @@ function lettering(mesh) {
     p.fillText('← Cumberland', 364, 92, 664);
     p.font = 'bold 47px sans-serif'; p.fillText('AVE  SW', 814, 48); p.fillText('500', 815, 117);
   }, 0);
-  const yieldSign = paintSign(302, 311, white, p => {
-    p.fillStyle = '#eab138'; p.fillRect(0, 0, 302, 137);
-    p.fillStyle = black; p.font = 'bold 34px sans-serif'; p.fillText('TURNING', 191, 39); p.fillText('VEHICLES', 191, 94);
-    p.font = 'bold 87px sans-serif'; p.fillText('↰', 53, 69);
-    p.lineWidth = 12; p.strokeStyle = red; p.beginPath(); p.moveTo(22, 174); p.lineTo(117, 174);
-    p.lineTo(69, 257); p.closePath(); p.stroke();
-    p.font = 'bold 29px sans-serif'; p.fillText('TO', 158, 216);
-    p.beginPath(); p.arc(239, 166, 13, 0, Math.PI * 2); p.fill();
-    p.strokeStyle = black; p.beginPath();
-    p.moveTo(203, 218); p.lineTo(246, 186); p.lineTo(280, 214);
-    p.moveTo(236, 195); p.lineTo(248, 230); p.lineTo(216, 278);
-    p.moveTo(248, 230); p.lineTo(277, 279); p.stroke();
-  }, 0);
+  const yieldSign = turningYield();
   const stop = paintSign(244, 330, white, p => {
     p.fillStyle = black;
     ['LEFT TURN', 'ON RED', 'AFTER', 'STOP'].forEach((s, j) => {

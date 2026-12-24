@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
+import { crossingSignal } from './fixtures.js';
 import { paintSign } from './signs.js';
 
 const X = 171.9, Z = -122.8, A = .415, C = Math.cos(A), S = Math.sin(A);
@@ -469,22 +470,7 @@ function memorial(G, W) {
 const SIGNAL = [87.49, .58];
 function gaySignal(G, W) {
   const [x, z] = SIGNAL;
-  G.push(x, grade(W, x, z), z);
-  G.set('#1b2825', .65, .27).box(0, 1.18, 0, .22, 2.64, .22)
-    .box(0, 3.86, 0, .815, 2.84, .815);
-  for (const a of [Math.PI / 2, Math.PI]) {
-    G.push(0, 0, 0, 0, a);
-    G.set('#161c19', .57, .34).box(0, 4.68, .425, .386, 1.05, .05)
-      .box(0, 2.76, .451, .401, .485, .092);
-    for (let j = 0; j < 3; j++) {
-      G.set('#101312', .55, .31).cyl(0, 5.01 - .33 * j, .533, .142, .177, 10, 1, Math.PI / 2, 0, 0, true);
-      const on = j === (a === Math.PI ? 0 : 2);
-      G.set(on ? (j ? '#29f88b' : '#ff3520') : '#211f1b', .26, 0, on ? 1.6 : 0)
-        .cyl(0, 5.01 - .33 * j, .473, .115, .048, 12, 1, Math.PI / 2);
-    }
-    G.pop();
-  }
-  G.pop();
+  crossingSignal(G, x, grade(W, x, z), z, Math.PI / 2, Math.PI);
 }
 
 function signalPlates(W, place) {

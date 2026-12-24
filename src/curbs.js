@@ -9,6 +9,14 @@ function area(x, z, angle, rectangles) {
 }
 
 const areas = [
+  // Gay and Union. The 2016 ground returns put the Kennedy sidewalk
+  // over three metres inside the mapped road. Narrow the approach on
+  // both sides and step back from the two rounded corners.
+  area(215.3, -282.8, -1.153, [
+    [-12.2, -7.49, -46.96, 2.7], [-48, -8.58, -.8, 3.94],
+    [-9, -7.84, 2.49, 3.54], [-.72, 4.5, -46.96, 2.7],
+    [.37, 27.5, -.6, 3.91], [-.36, 1, 2.49, 3.57]
+  ]),
   // Gay at Cumberland. The marquee lamps are set 43 cm inside the curb.
   area(330.5, 26.3, .424 - Math.PI / 2, [[.75, 22.9, -3.43, 1], [27.7, 44.1, -4.73, 1]]),
   // Market and Clinch. The west curb is at u=-13.0 beside the sign.

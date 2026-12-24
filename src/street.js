@@ -96,6 +96,15 @@ export function lampPlan(W, idx) {
   // 2022 views put both posts 3 m from the front of the Lamar House.
   const pairs = [[332.90, 27.37, 335.55, 30.21], [339.02, 41.06, 340.83, 41.9],
     [345.14, 54.76, 350.56, 63.46],
+    // North of Union. Move the post at Woodruff’s 13 cm in from
+    // the measured position to clear the outer edge of the paving.
+    [207.05, -294.70, 206.60, -294.55], [200.99, -308.42, 200.28, -308.93],
+    [194.93, -322.15, 193.79, -322.50],
+    // West side of Gay at Union. The northern post moves 13 cm
+    // towards the shops so the base clears the mapped curb.
+    [193.51, -288.72, 194.06, -288.74], [199.57, -275, 202.45, -269.56],
+    // Bliss. Step back 32 cm from the measured point at the curb.
+    [187.45, -302.45, 187.83, -302.91], [181.40, -316.17, 181.41, -317.11],
     // The lamp beside the park walk on Summit Hill Drive.
     [103.44, -527.99, 102.88, -528.02]];
   for (const [oldX, oldZ, x, z] of pairs) {
@@ -125,6 +134,8 @@ export function lampPlan(W, idx) {
   // beside a signal arm and in the marked parking area respectively.
   const replaced = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17],
     [341.5, 10.16], [364.77, 62.42],
+    // The Union corner has a signal in front of the Miller’s plaque.
+    [205.63, -261.28],
     // St. John's has two crooks and the mast at Cumberland.
     [149.13, 94.77], [140.58, 74.31], [136.65, 97.61],
     // The YWCA has a single high mast and a wayfinding sign on Clinch.
@@ -354,6 +365,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       // The marked crossings at Walnut and Church have no traffic lights.
       if (Math.hypot(px - 113.97, pz - 12.49) < .1 || Math.hypot(px - 110.03, pz - .31) < .1 ||
           Math.hypot(px - 101.34, pz - 15.96) < .1) continue;
+      if (Math.hypot(px - 207.57, pz + 294.09) < .1) continue;
+      // The signal nearest Miller’s is set back from the twin post.
+      if (Math.hypot(px - 194.03, pz + 288.11) < .1) continue;
+      // The three freestanding cabinets opposite the Fidelity Building.
+      if (Math.hypot(px - 213.65, pz + 281.33) < .1) continue;
       // The double arm at Walnut and Main is in baker.js.
       if (Math.hypot(px - 187.64, pz - 192.76) < .1) continue;
       // The park crossing has a pedestrian signal and an overhead mast.
@@ -404,6 +420,17 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // Leave the Walnut Building's lamp and the end of its railing clear.
     if (kind === 'meter' && (Math.hypot(x - 115.70, z - 18.28) < .1 ||
         Math.hypot(x - 123.39, z - 35.88) < .1)) return;
+    // The street clock occupies this spot in front of the awning.
+    if (kind === 'meter' && Math.hypot(x - 202.89, z + 303.25) < .1 ||
+        kind === 'planter' && Math.hypot(x - 204.09, z + 302.41) < .1) return;
+    // Clear the Miller’s signal bases and the two-globe post.
+    if (kind === 'meter' && (Math.hypot(x - 205.51, z + 262.43) < .1 ||
+        Math.hypot(x - 195.17, z + 285.85) < .1 ||
+        Math.hypot(x - 200.34, z + 274.14) < .1) ||
+        kind === 'planter' && Math.hypot(x - 201.08, z + 270.59) < .1) return;
+    // Meter positions underneath the Union Avenue signal and twin posts.
+    if (kind === 'meter' && (Math.hypot(x - 215.82, z + 273.98) < .1 ||
+        Math.hypot(x - 218.41, z + 268.12) < .1 || Math.hypot(x - 221.54, z + 261.03) < .1)) return;
     // The crossing on Walnut is clear in both 2025 cathedral views.
     if (kind === 'meter' && (Math.hypot(x - 132.82, z - 87.63) < .1 ||
         Math.hypot(x - 137.78, z - 103.74) < .1 || Math.hypot(x - 135.38, z - 93.5) < .1) ||

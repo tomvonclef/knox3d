@@ -255,6 +255,19 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [126.95, 20.88, { r: 1, skip: 1 }],
   // Mechanics’ Bank and Trust.
   [300.85, -142.15, { r: 0.8, skip: 1 }],
+  // Fidelity Building.
+  [251.53, -289.47, { r: 1, skip: 1 }],
+  // Miller’s Building at Gay and Union.
+  [172.85, -283, { r: 0.8, skip: 1 }],
+  [180.875, -265.125, { r: 0.8, skip: 1 }],
+  [172.225, -285.025, { r: 0.8, skip: 1 }],
+  [159.68, -273.975, { r: 0.8, skip: 1 }],
+  // The Kennedy, Hope Brothers and Woodruff’s on South Gay.
+  [230.225, -306.2, { r: 0.8, skip: 1 }],
+  [227.625, -314.5, { r: 0.8, skip: 1 }],
+  [222.625, -325.575, { r: 0.8, skip: 1 }],
+  // Bliss north of Miller’s Building.
+  [164.175, -302.45, { r: 1, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

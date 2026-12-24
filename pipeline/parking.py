@@ -85,6 +85,10 @@ EDGES = [
     (3178, -1438), (3052, -1378), (2998, -1352), (2872, -1272), (2772, -1332),
     # False car detections at the two Union Avenue crossings.
     (1092, -2142), (1142, -2128),
+    # Union travel lane and rear lot gates at 502 Gay.
+    (2702, -2788), (2612, -3068), (2672, -3068), (2712, -3072),
+    # Crosswalk at the Union corner of the Miller’s Building.
+    (2062, -2618),
 ]
 
 
@@ -94,6 +98,9 @@ def correct_parking(data):
         (-1818, 8202): [-1796, 8214, 119], (-1738, 8322): [-1756, 8334, 123],
         # The car opposite the Post Office is parallel to the Main Street curb.
         (1368, 2158): [1364, 2155, 158],
+        # On Gay the two cars by Fidelity and Bliss straddle the curb.
+        (2188, -2642): [2180, -2638, 66],
+        (1798, -3222): [1810, -3228, 66],
         # Parallel parking 1.3 m out from the surveyed curb beside JFG.
         (1168, -7478): [1162, -7473, 52],
         (1122, -7532): [1118, -7529, 52],
