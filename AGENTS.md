@@ -26,6 +26,24 @@
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 
+# Matching a place to a photograph
+
+1. **Measure on the LiDAR first**: outline, eaves, ridges, parapets. Work in a frame turned to the building, `u` along its front and `v` across, and read raw points; the 1 m grids blur every edge. For anything built since 2016, use the aerial photo.
+2. **Solve the photo's camera** (README, "How a photograph is measured") from eight or more roof corners. Accept it when each lands within 3 pixels in a photo 1280 wide. One corner that won't fit usually means the building changed between the LiDAR flight and the photo: leave it out and look for what changed.
+3. **Photograph the model from that camera** with `tools/photo.mjs`, before and after, and lay photo, before and after side by side. Take "before" from `git archive HEAD` unpacked in a scratch folder, with its own Vite `cacheDir`. Fix the most glaring difference, and repeat until what's left is weather, season or passing cars.
+4. **Look from places the photo doesn't show**: from above, and at 1.7 m from two or three sides.
+5. **Compare the cost.** `tools/photo.mjs` prints draw calls and triangles. A street view stays under 340 calls and 5 million triangles.
+
+What goes wrong most often:
+
+- **Colours come out lighter and stronger in the sun than their hex.** Start a third darker and greyer than the photo.
+- **Wall tops, piers and brackets poke through a sloping roof**, which shows only from above. Stop them 10 cm under its plane.
+- **Two faces in one plane flicker.** Keep them 2 cm apart.
+- **A `KNOWN` row finds its building by the average of the outline's corners**, not by the centre of its area.
+- **`nav.dat` follows the map's outline**, not the wings traced under `parts` in `traced.json`. Where the walls stand well inside that outline, such as under wide eaves, trace it under `outlines` too. Commit the new `nav.dat` with `city.dat`, and list the cells that changed for whoever routes crowds over it.
+- **Rerunning `2e_cars.py` moves cars all over the city.** Copy only the block you meant to change into the committed `cars.dat`. Do the same with `2f_ground.py` and its images.
+- **OpenStreetMap can be ahead of every photo.** `building=construction` is modelled as if finished, with a guessed height. Take storeys and materials from the city's planning case.
+
 # Map coordinates
 
 One unit is one metre. `x` runs east, `z` runs **south**, `y` runs up. The detailed map is the square from -1024 to 1024 on both axes.

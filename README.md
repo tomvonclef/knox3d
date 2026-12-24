@@ -140,6 +140,14 @@ A building has the same ID everywhere: `b0412` in `gis/buildings.geojson` is the
 - **From a planning document only:** the flats at Central Street and Depot Avenue, approved in 2026. Their windows are guessed.
 - **Guessed:** the walls of most other buildings. Their windows and materials are plausible for the building's type and age, not copied from it.
 
+## How a photograph is measured
+
+A photo says what a building looks like but not how big anything is, and the LiDAR is the other way round: it knows every roof to about 10 centimetres and sees almost nothing of the walls. Together they give both.
+
+The corners of a roof are at known places on the map, so a program can work out where the photographer stood, which way the camera pointed and how far it was zoomed, by finding the one camera that puts all those corners where the photo has them. From then on every pixel is a line of sight. Follow the line through a windowsill to the wall it's in, and you have the sill's height in metres. In the station's photo from the Gay Street viaduct, the corners land, on average, less than 2 pixels from where they should.
+
+The same camera then photographs the model, so photo and model can be laid side by side and the differences fixed, worst first. No part of a photo goes into the model.
+
 ## What's left out of the scenes
 
 - Water, glass panels, cars, and road markings on bridges.
