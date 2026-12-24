@@ -14,6 +14,14 @@ export const bedSpots = BEDS.map(([u, v]) => [u, v]).concat([[52.6, -14.9]]);
 export const grasses = (() => { const o = [], B = [[[-206.4, 2.4], [-203.5, .4], [-196, 5], [-190.8, 16.4], [-192.4, 23], [-199.6, 26]], [[-181.6, 1.4], [-172.4, -3.4], [-168.2, 3.6], [-166.2, 8.4], [-172.9, 15.7], [-181.2, 9]], [[-192.1, 7.8], [-187.9, 10.7], [-188.2, 16.2]], [[-183.4, 15.3], [-176.8, 18.4], [-184.8, 21.9]], [[-231, 61.6], [-227, 59], [-213.4, 53.4], [-212.8, 55.6], [-222, 62], [-228, 63.6]]], inn = (p, x, z) => { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) k = !k; return k; };
   for (let i = -62; i < 24; i++) for (let j = -26; j < 62; j++) { const f = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5) % 1, x = -186 + (.92 * i + .39 * j) * 1.1 + (f - .5) * .4, z = 10 + (.92 * j - .39 * i) * 1.1 + (f * 7 % 1 - .5) * .4; if (f > .07 && B.some(p => inn(p, x, z) && inn(p, x + .4, z) && inn(p, x - .4, z))) o.push([x, z, .5 + f * .45, null, 2]); } return o; })();
 export const streetTrees = Array.from({ length: T6.length / 6 }, (_, i) => { const [x, z, h, r, c, g] = T6.slice(i * 6, i * 6 + 6); return { form: i >= pitted ? 2 : i >= oaks ? 1 : -1, pit: i < pitted, x: x / 10, z: z / 10, h: h / 10, r: r / 10, c: [(c >> 8) * 17 * (.8 + (i * .618 % 1) * .2), (c >> 4 & 15) * 17, (c & 15) * 15], grass: g }; }); // leaves are greener than the camera's flat light shows them
+// Two of the mapped crowns are in traffic. Retain the original
+// list for the seeded street layout, and replace both the pits and
+// the trees at display time using the April 2025 views down Walnut.
+export const replacedOnWalnut = (x, z) => x === 143.8 && z === 80.8 || x === 146.8 && z === 90.2 ||
+  x === 136.2 && z === 91.2 || x === 145.2 && z === 96.2;
+export const cathedralTrees = [
+  [142.59, 78.96, 48.04, 3.65], [148.23, 90.48, 38.71, 1.15], [139.86, 72.14, 45.01, 2.02]
+];
 const near = (x, z, d) => streetTrees.some(t => Math.abs(t.x - x) < d && Math.hypot(t.x - x, t.z - z) < d);
 const grove = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -6 && u < 32 && v > -20 && v < 5 || u > 57 && u < 106 && v > -22 && v < 4 && !(u < 62 && v < -14); };
 export const trunkNear = near;

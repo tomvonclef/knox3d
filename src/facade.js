@@ -213,6 +213,11 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [-114.1, 422.95, { r: .6, skip: 1 }],
   [-38.75, 366.68, { r: .6, skip: 1 }],
   [-18.11, 356.37, { r: .6, skip: 1 }],
+  // St. John’s Episcopal Cathedral.
+  [167.56, 59.6, { r: .6, skip: 1 }],
+  [149.41, 52.17, { r: .6, skip: 1 }],
+  [157.64, 76.01, { r: .6, skip: 1 }],
+  [156.4, 72.3, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

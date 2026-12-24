@@ -14,6 +14,7 @@ import { sterchi } from './sterchi.js';
 import { railWarehouses } from './railwarehouses.js';
 import { baker } from './baker.js';
 import { methodist } from './methodist.js';
+import { stJohns } from './stJohns.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -39,6 +40,7 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  stJohns(W, add);
   methodist(W, add);
   baker(W, add);
   railWarehouses(W, add);

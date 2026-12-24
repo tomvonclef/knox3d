@@ -3,6 +3,7 @@
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
+import { ST_JOHNS_LAMPS } from './stJohns.js';
 import { METHODIST_LAMPS } from './methodist.js';
 import { BAKER_LAMPS } from './baker.js';
 import { MAIN_LAMPS } from './firstBaptist.js';
@@ -13,7 +14,7 @@ import { Geo, propMat, patch, rng, U, DECL, clamp } from './common.js';
 import { deckProfile, isHenley, isGayBridge, HENLEY_LAMPS, GAY_LAMPS, GAY_LAMP_OFFSET } from './bridge.js';
 import { COURT_LAMP, landingLamps } from './civic.js';
 import { cityCountyCrossing } from './land.js';
-import { streetTrees, trunkNear, PITS } from './plants.js'; import { busFront, onStation } from './busstation.js';
+import { streetTrees, trunkNear, PITS, cathedralTrees, replacedOnWalnut } from './plants.js'; import { busFront, onStation } from './busstation.js';
 const HALF = 1024, TS = 256, BK = '#191c1b';
 export const inTown = (x, z) => x > -70 && x < 500 && z > -500 && z < 340 || x > -60 && x < 420 && z <= -500 && z > -960;
 
@@ -110,6 +111,8 @@ export function lampPlan(W, idx) {
   // beside a signal arm and in the marked parking area respectively.
   const replaced = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17],
     [341.5, 10.16], [364.77, 62.42],
+    // St. John's has two crooks and the mast at Cumberland.
+    [149.13, 94.77], [140.58, 74.31], [136.65, 97.61],
     // Walnut and Main. A traffic signal stands here.
     [185.98, 189.75],
     // No twin in front of First Baptist on Main.
@@ -133,7 +136,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -290,6 +293,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       // The double mast and the two signs are part of bijou.js.
       if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;
       if (Math.hypot(px - 251.41, pz + 159.56) < .1) continue;
+      // Walnut and Cumberland, in stJohns.js.
+      if (Math.hypot(px - 137.21, pz - 99.65) < .1 || Math.hypot(px - 135.87, pz - 105.27) < .1 ||
+          Math.hypot(px - 150.39, pz - 97.57) < .1 ||
+          Math.hypot(px - 155.01, pz - 105.63) < .1) continue;
       // The double arm at Walnut and Main is in baker.js.
       if (Math.hypot(px - 187.64, pz - 192.76) < .1) continue;
       // The park crossing has a pedestrian signal and an overhead mast.
@@ -303,7 +310,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // the kerb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
   for (const [x, z] of [[346.65, 53.9], [349.95, 61.13]]) S.put('grate', x, W.walkAt(x, z), z, .424);
-  for (const t of streetTrees) { if (!t.pit) { S.put('fence', t.x, W.walkAt(t.x, t.z), t.z, .4225, 1); continue; } const e = idx.mappedEdge(t.x, t.z), k = t.grass ? 'mulch' : e < .7 ? 'bed' : 'grate'; S.put(k, t.x, W.walkAt(t.x, t.z) - (k === 'bed' ? .02 : 0), t.z, idx.along(t.x, t.z), 1); }
+  for (const [x, z] of cathedralTrees) S.put('grate', x, W.walkAt(x, z), z, .424);
+  for (const t of streetTrees) {
+    if (replacedOnWalnut(t.x, t.z)) continue;
+    if (!t.pit) { S.put('fence', t.x, W.walkAt(t.x, t.z), t.z, .4225, 1); continue; } const e = idx.mappedEdge(t.x, t.z), k = t.grass ? 'mulch' : e < .7 ? 'bed' : 'grate'; S.put(k, t.x, W.walkAt(t.x, t.z) - (k === 'bed' ? .02 : 0), t.z, idx.along(t.x, t.z), 1); }
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
@@ -319,6 +329,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'meter' && Math.hypot(x - 144.89, z + 806.06) < .1 ||
         kind === 'bin' && Math.hypot(x - 138.31, z + 801.45) < .1 ||
         kind === 'post' && Math.hypot(x - 151.89, z + 813.17) < .1) return;
+    // The crossing on Walnut is clear in both 2025 cathedral views.
+    if (kind === 'meter' && (Math.hypot(x - 132.82, z - 87.63) < .1 ||
+        Math.hypot(x - 137.78, z - 103.74) < .1 || Math.hypot(x - 135.38, z - 93.5) < .1) ||
+        kind === 'planter' && Math.hypot(x - 136.96, z - 102.33) < .1) return;
     // There is a clear walk around the courthouse corner on Walnut.
     if (kind === 'planter' && Math.hypot(x - 188.93, z - 194.82) < .1 ||
         kind === 'meter' && (Math.hypot(x - 186.06, z - 190.71) < .1 ||

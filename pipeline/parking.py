@@ -59,6 +59,9 @@ EDGES = [
     (38, 2912), (-302, 3868), (-218, 3782), (-188, 3792), (-312, 3782),
     # Striped pavement and the approach to the steps at the old courthouse.
     (3192, 1468), (3268, 1438),
+    # Walnut sidewalk, east courtyard and cloister at St. John’s.
+    (1492, 972), (1708, 768), (1692, 718), (1738, 762), (1722, 708),
+    (1822, 708), (1722, 592), (1768, 568), (1858, 642), (1788, 722),
 ]
 
 

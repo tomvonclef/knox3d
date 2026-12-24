@@ -1,5 +1,6 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
+import { cathedralTrees, replacedOnWalnut } from './plants.js';
 import { onClinchPromenade } from './clinch.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
@@ -202,6 +203,7 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     [346.45, 152.71, 58.43, 9.75], [332.43, 158.57, 54.95, 7.56],
     [361.64, 142.28, 51.88, 7.4], [375.80, 140.18, 51.21, 7.2]
   ], true);
+  tile(144, 81, 1, cathedralTrees, true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -242,7 +244,7 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // random samples, so all other trees keep their colours and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
+      if (replacedOnWalnut(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
           x === 358.6 && z === 146.1 || x === 378.9 && z === 141.2 ||
           x === -15.7 && z === 333.7 || x === -9.1 && z === 341.7 || x === -5.5 && z === 357.4 ||
           x === 177.8 && z === 168.8 || x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
