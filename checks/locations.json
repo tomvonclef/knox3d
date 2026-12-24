@@ -165,7 +165,7 @@
     "reverse": "-683.45,29.13,478.88,-661.04,29.73,470.29@0@58",
     "detail": [-745.1, 502.5],
     "source": "Random street C12. Both directions and three overhead views against USDA NAIP October 2025 and USGS lidar 2570597SE. See CREDITS.md.",
-    "finding": "Shifted the double yellow lines to open left turn pockets. Restored four brick walks and two overhead arms. Removed 45 parked vehicle detections on approaches and in traffic. Signal heads, obscured paint and approach widths are approximate. The eastward view still exceeds the draw budget."
+    "finding": "Shifted the double yellow lines to open left turn pockets. Restored four brick walks and two overhead arms. Removed 45 parked vehicle detections on approaches and in traffic. A follow-up ride revealed lamp bases on the asphalt. Moved four to the campus sidewalk. Lamp stations, signal heads, obscured paint and approach widths are approximate. The eastward view still exceeds the draw budget."
   },
   {
     "date": "2026-12-24",
@@ -197,5 +197,15 @@
     "detail": [141.12, -840.05],
     "source": "Random reference J2. Compared a separate matched street view with Col919’s Jackson Avenue photograph, two USDA NAIP flights and USGS 3DEP tile 2570597NE. See CREDITS.md.",
     "finding": "Rebuilt two differently angled parking rows and the entrance, aligned 17 vehicles and fitted three lot lights. Added the low wall and four planters beside the driveway. Individual vehicles, lamp fittings and planting are estimates."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "St. John’s Episcopal Cathedral",
+    "at": [160.1, 70.38],
+    "eye": [139.13, 121.23],
+    "camera": "139.13,35.70,121.23,160.10,44.29,70.38@.42@35.69@.93",
+    "detail": [163.91, 89.23],
+    "source": "Random reference J9. Compared both 6240 × 4160 photographs by Antony-22 from Cumberland and Walnut with the calibrated cameras. See CREDITS.md.",
+    "finding": "The rose window had six ellipses instead of seven shaped panes. Recessed the glass and added the seven-lobed centre and two quatrefoils. Set the red tower doors back behind paired stone shafts. Glass colours and hidden depths remain estimates."
   }
 ]

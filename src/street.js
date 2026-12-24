@@ -139,6 +139,16 @@ export function lampPlan(W, idx) {
     const i = out.findIndex(p => p[4] === 4 && Math.hypot(p[0] - oldX, p[2] - oldZ) < .1);
     if (i >= 0) out[i] = [x, W.walkAt(x, z), z, yaw, 4];
   }
+  // The mapped Cumberland centreline does not follow its turn pockets.
+  // Move these four generated bases to the campus side of the surveyed
+  // curb, retaining the pole order and orientation.
+  for (const [oldX, oldZ, u, v] of [[-760.5, 519.6, -20.5, 14.9],
+    [-704, 496.9, 40.3, 12.01], [-664.8, 481.9, 82.3, 11.15], [-625.4, 466.1, 124.8, 10.08]]) {
+    const i = out.findIndex(([x, , z, , k]) => k === 2 && Math.hypot(x - oldX, z - oldZ) < .1);
+    if (i < 0) continue;
+    const [x, z] = campusPoint(u, v);
+    out[i] = [x, W.groundAt(x, z), z, out[i][3], 2];
+  }
   // The viaduct and the Post Office own their fixtures. Replace the old
   // twins with measured bulb centres for both the ground light and the glow.
   // Store the number of skipped random draws on the next post so its banner and

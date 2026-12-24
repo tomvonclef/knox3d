@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { campusMasts, campusPaint, campusPoint, campusSignals } from '../src/cumberland.js';
+import { lampPlan, roadIndex } from '../src/street.js';
 import { Geo } from '../src/common.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
@@ -38,4 +39,18 @@ test('both overhead signal arms clear the pavement and the curb detections stay 
     for (const v of heads) assert.ok(y - 1.41 - W.groundAt(...campusPoint(a, v)) > 4.5);
   }
   for (const [x, z] of [[-689.8, 488.8], [-691.2, 473.8], [-652.2, 481.2], [-770.2, 505.8]]) assert.ok(W.parkingArtifact(x, z));
+});
+
+test('Cumberland lamp bases clear the south edge of the widened turn lanes', () => {
+  const poles = lampPlan(W, roadIndex(W)).filter(p => p[4] === 2);
+  for (const u of [-20.5, 40.3, 82.3, 124.8]) {
+    const v = u < 0 ? 12.45 - .021 * u : 11.45 - .025 * u;
+    const [a, b] = campusPoint(u, v);
+    const near = poles.filter(([x, , z]) => Math.hypot(x - a, z - b) < 4);
+    assert.equal(near.length, 1);
+    const [[x, y, z]] = near;
+    const [e, f] = campusPoint(u, v + 1);
+    assert.ok((x - a) * (e - a) + (z - b) * (f - b) > 1);
+    assert.equal(y, W.groundAt(x, z));
+  }
 });

@@ -66,31 +66,110 @@ function grouped(G, x, y) {
   G.pop();
 }
 
-// Arched tracery above the five panes looking onto Cumberland.
+// The Cumberland window is recessed behind the gable. The two halves
+// of the arch share a spring height and meet at the centre of the ridge.
+const sill = 36.55, spring = 38.68, opening = 2.95;
+// Trace from the left spring (-1) through the apex (0) to the right
+// spring (+1). Keep the two returns centred as the mouldings widen.
+function pointed(t, r, y, height, sweep, z) {
+  const a = (1 - Math.abs(t)) * sweep;
+  return [Math.sign(t) * r * (Math.cos(a) - Math.cos(sweep)) / (1 - Math.cos(sweep)),
+    y + height * Math.sin(a) / Math.sin(sweep), z];
+}
+
+function curve(t, offset, z) {
+  const radius = 4.67 + offset, sweep = Math.acos(1 - (opening + offset) / radius);
+  return pointed(t, opening + offset, spring, radius * Math.sin(sweep), sweep, z);
+}
+
+function gable(G, half, eave, crest, z) {
+  // Return the masonry from the roof pitch to the arch. A separate
+  // backing wall stops half a metre behind the front face.
+  stone(G).box(0, (29 + sill) / 2, z - .25, 2 * half, sill - 29, .5);
+  const high = x => [x, crest - Math.abs(x) * (crest - eave) / half, z];
+  for (const d of sides) {
+    const a = d * opening, b = d * half;
+    stone(G).quad([a, sill, z], [b, sill, z], high(b), high(a));
+    stone(G).quad([b, sill, z - .5], [b, sill, z], high(b), [b, eave, z - .5]);
+    for (let j = 0; j < 16; j++) {
+      const p = curve(d * j / 16, 0, z), q = curve(d * (j + 1) / 16, 0, z);
+      stone(G).quad(p, q, high(q[0]), high(p[0]));
+    }
+  }
+}
+
+// A small dark bevel around each opening separates the glass from
+// the sloping stone edge. The outline is star-shaped about the fan.
+function pane(G, x, y, points, tint, width) {
+  const rim = (p, delta, z) => {
+    const [u, v] = p, k = delta / Math.hypot(u - x, v - y);
+    return [u + k * (u - x), v + k * (v - y), z];
+  };
+  for (let j = 0; j < points.length; j++) {
+    const a = points[j], b = points[(j + 1) % points.length];
+    G.set(tint, .34, .28, -.14).tri([x, y, 0], rim(a, 0, 0), rim(b, 0, 0));
+    G.set('#49454a').quad(rim(a, 0, 0), rim(b, 0, 0), rim(b, .016, .021), rim(a, .016, .021));
+    trim(G).quad(rim(a, .016, .021), rim(b, .016, .021), rim(b, width, .046), rim(a, width, .046));
+  }
+}
+
+function foil(G, x, y, n, radius) {
+  const points = [];
+  for (let j = 0; j < n * 8; j++) {
+    const a = j * 2 * Math.PI / (n * 8), r = radius * (.76 + .24 * Math.cos(n * a));
+    points.push([x + r * Math.sin(a), y - r * Math.cos(a)]);
+  }
+  pane(G, x, y, points, '#635d64', .059);
+}
+
 function rose(G) {
   G.push(-.12, 0, front);
-  arch(G, 0, 36.36, 6.24, 6.88, '#555466', .52, .37);
-  trim(G).box(0, 38.67, .17, 6.38, .16, .22);
-  for (let i = -2.5; i <= 2.5; i++) {
-    G.cyl(i * 1.19, 37.48, .182, .107, 2.27, 7).cyl(i * 1.19, 38.56, .182, .123, .16, 7);
+  // Recess the glass 22 cm. Follow both jambs up to the pointed head.
+  const edge = (d, z) => {
+    const row = [[-opening - d, sill, z]];
+    for (let j = -16; j <= 16; j++) row.push(curve(j / 16, d, z));
+    row.push([opening + d, sill, z]);
+    return row;
+  };
+  let last = edge(0, -.253);
+  for (let i = 1; i < last.length; i++) {
+    G.set(i === 1 || i === last.length - 1 ? '#675e60' : '#868389')
+      .tri([0, spring - .3, -.253], last[i - 1], last[i]);
   }
-  G.box(0, 37.47, .059, 6.07, .05, .04);
-  for (let i = 0; i < 6; i++) {
-    const a = i * Math.PI / 3;
-    G.push(0, 40.38, .12, 0, 0, a);
-    const pt = j => [.6 * Math.sin(j * Math.PI / 8), 1.273 + .96 * Math.cos(j * Math.PI / 8), 0];
-    G.set(i % 2 ? '#726968' : '#565c70', .32, .29, -.13);
-    for (let j = 0; j < 16; j++) G.tri([0, 1.273, 0], pt(j), pt(j + 1));
-    trim(G);
-    for (let j = 0; j < 16; j++) G.bar(pt(j), pt(j + 1), .073, 5, 1, true);
+  G.set('#655f64').tri([0, spring - .3, -.253], last.at(-1), last[0]);
+  for (const [d, z, color] of [[0, -.106, '#625e60'], [.068, -.06, '#a4a09b'],
+    [.085, -.091, '#686262'], [.175, .025, '#8c8884'], [.222, .053, pale],
+    [.269, .013, '#8d8985'], [.42, .081, '#a09993'], [.437, 0, '#797576']]) {
+    const next = edge(d, z);
+    for (let j = 1; j < next.length; j++) {
+      G.set(color).quad(last[j - 1], last[j], next[j], next[j - 1]);
+    }
+    last = next;
+  }
+  G.push(0, 40.68, -.225);
+  const half = [[.19, -.612], [.279, -1.084], [.344, -1.125], [.41, -1.23],
+    [.454, -1.344], [.464, -1.475], [.431, -1.61], [.337, -1.729], [.196, -1.812]];
+  const petal = [[0, -.647], ...half, [0, -1.846], ...half.map(([x, y]) => [-x, y]).reverse()];
+  for (let i = 0; i < 7; i++) {
+    G.push(0, 0, 0, 0, 0, i * 2 * Math.PI / 7);
+    pane(G, 0, -1.31, petal, ['#897974', '#82706d', '#7a7075', '#746e76', '#72707b', '#827779', '#906f67'][i], .069);
     G.pop();
   }
-  trim(G).tor(0, 40.38, .196, .55, .105, 5, 18, 0);
-  for (const d of sides) {
-    G.tor(2.49 * d, 39.22, .138, .471, .086, 5, 15, 0);
-    G.tor(1.85 * d, 39.03, .139, .208, .071, 5, 12, 0);
+  foil(G, 0, 0, 7, .493);
+  trim(G).tor(0, 0, .007, 1.922, .042, 5, 56, 0);
+  for (const d of sides) foil(G, d * 2.24, -1.189, 4, .586);
+  G.pop();
+  G.set('#746f73', .35, .24, -.119).box(0, 37.59, -.229, 5.89, 2.06, .025);
+  trim(G).box(0, spring, -.115, 5.95, .16, .308)
+    .box(0, 37.58, -.184, 5.91, .058, .078).box(0, sill, -.065, 6.47, .13, .38);
+  for (let j = -2.5; j <= 2.5; j++) {
+    const x = j * .943;
+    G.set('#86858b').cyl(x, 37.565, .038, .091, 1.93, 10);
+    for (const [h, r, height, scale] of [[36.595, .154, .103, 1], [36.686, .136, .083, .7],
+      [38.36, .121, .062, 1], [38.476, .104, .17, 1.94], [38.59, .215, .077, 1]]) {
+      trim(G).cyl(x, h, .038, r, height, 10, scale);
+    }
   }
-  arch(G, 0, 44.95, .42, 1.14, '#7e7572');
   G.pop();
 }
 
@@ -107,12 +186,14 @@ function cap(G, x, z, r, eave, apex) {
   finial(G, x, apex, z, 1);
 }
 
-function hall(G, x, z, w, d, eave, crest, angle = 0) {
+function hall(G, x, z, w, d, eave, crest, angle = 0, window = false) {
   G.push(x, 0, z, 0, angle);
-  stone(G).box(0, (29 + eave) / 2, 0, w, eave - 29, d);
+  const inset = window ? .5 : 0;
+  stone(G).box(0, (29 + eave) / 2, -inset / 2, w, eave - 29, d - inset);
   const r = w / 2, l = d / 2;
   for (const t of sides) {
-    stone(G).tri([-r, eave, l * t], [r, eave, l * t], [0, crest, l * t]);
+    if (window && t === 1) gable(G, r, eave, crest, l);
+    else stone(G).tri([-r, eave, l * t], [r, eave, l * t], [0, crest, l * t]);
     tile(G).quad([r * t, eave, l], [r * t, eave, -l], [0, crest, -l], [0, crest, l]);
     G.set('#745747').box(r * t, eave, 0, .16, .128, d);
     for (const k of sides) trim(G).bar([r * t, eave, l * k], [0, crest, l * k], .141);
@@ -164,28 +245,102 @@ function crossing(G) {
   G.pop();
 }
 
+// The paired Walnut views place the red doors behind the face of the
+// tower. Each order returns to its own pair of shafts at the spring.
+function portal(G) {
+  const floor = 35.29, lintel = 37.62, spring = 37.39;
+  const profile = (r, h, z) => Array.from({ length: 25 }, (_, i) =>
+    pointed(i / 12 - 1, r, spring, h - spring, 1.175, z));
+  // Connect successive mouldings from the back of the reveal outward.
+  let last;
+  for (const [r, top, z, col] of [[.85, 38.87, -.59, gray], [.85, 38.87, -.391, '#645f59'],
+    [.923, 38.98, -.327, pale], [.976, 39.073, -.356, '#726b64'],
+    [1.041, 39.178, -.192, '#898581'], [1.11, 39.249, -.129, pale],
+    [1.173, 39.322, -.182, '#575350'], [1.21, 39.384, -.05, '#706a65'],
+    [1.294, 39.514, .042, pale], [1.431, 39.68, 0, '#a3a19e']]) {
+    const row = profile(r, top, z);
+    if (last) {
+      G.set(col);
+      for (let j = 1; j < row.length; j++) G.quad(last[j - 1], last[j], row[j], row[j - 1]);
+      for (const j of [0, row.length - 1]) {
+        const down = ([x, , v]) => [x, floor, v];
+        G.quad(last[j], row[j], down(row[j]), down(last[j]));
+      }
+    } else {
+      for (let j = 1; j < row.length; j++) G.set('#9a948b').tri([0, spring, z], row[j - 1], row[j]);
+    }
+    last = row;
+  }
+  for (let j = 1; j < last.length; j++) {
+    const a = last[j - 1], b = last[j];
+    stone(G).quad(a, b, [b[0], 39.72, 0], [a[0], 39.72, 0]);
+  }
+  const h = (floor + lintel) / 2;
+  G.set('#751615', .55).box(0, h, -.604, 1.70, lintel - floor, .086);
+  G.set('#421618').box(0, h, -.555, .027, lintel - floor, .035);
+  trim(G).box(0, lintel, -.524, 1.755, .076, .172);
+  G.push(0, lintel, -.556);
+  for (const d of sides) {
+    foil(G, .284 * d, .392, 4, .204);
+    trim(G).tor(.284 * d, .392, .01, .252, .034, 5, 18, 0);
+  }
+  foil(G, 0, .806, 4, .172);
+  G.pop();
+  for (const d of sides) {
+    const x = d * .42;
+    G.set('#661514').box(x, h + .418, -.55, .593, .943, .035)
+      .box(x, h - .46, -.55, .593, .533, .035);
+    for (const k of sides) G.set('#501310').bar([x, lintel - .11, -.528],
+      [x + k * .299, lintel - .21, -.528], .022, 4);
+    G.set(iron).box(.074 * d, floor + .941, -.501, .047, .325, .09);
+    for (const [r, z] of [[1.017, -.19], [1.302, -.015]]) {
+      G.set(gray).cyl(d * r, 36.319, z, .112, 2.082, 10);
+      trim(G).cyl(d * r, 35.437, z, .159, .293, 10)
+        .cyl(d * r, 37.306, z, .121, .164, 10, 1.48)
+        .box(d * r, 37.413, z, .341, .079, .33);
+    }
+  }
+  // Copper cap, four dark corner posts and warm glass.
+  G.set(iron).box(0, 40.125, .215, .067, .08, .452);
+  G.push(0, 40.184, .398);
+  G.set('#f0c998', .37, .04, -.78).box(0, 0, 0, .215, .259, .215);
+  for (const x of sides) for (const z of sides) {
+    G.set(iron).box(x * .112, 0, z * .112, .025, .336, .025);
+  }
+  for (const d of sides) G.set(iron).box(0, d * .142, 0, .28, .041, .28);
+  G.set('#426054', .52, .42).cyl(0, .278, 0, .217, .235, 4, .134, 0, Math.PI / 4)
+    .cyl(0, .416, 0, .034, .099, 7);
+  G.pop();
+}
+
 function belfries(G) {
   for (const x of towers) {
     const t = Math.sign(x);
     G.push(x, 0, vTower);
-    stone(G).box(0, 37.226, 0, 2 * radius, 12.55, 2 * radius);
+    // Leave a recess deep enough for the door reveals, without a
+    // second stone wall across the glass or the two leaves.
+    const depth = .68;
+    stone(G).box(-t * depth / 2, 37.226, 0, 2 * radius - depth, 12.55, 2 * radius);
+    G.push(t * (radius - depth / 2), 0, 0, 0, t * Q);
+    stone(G).box(0, (39.72 + 43.501) / 2, 0, 2 * radius, 43.501 - 39.72, depth)
+      .box(0, (30.951 + 35.29) / 2, 0, 2 * radius, 35.29 - 30.951, depth);
+    for (const d of sides) stone(G).box(d * (radius + 1.431) / 2, (35.29 + 39.72) / 2,
+      0, radius - 1.431, 39.72 - 35.29, depth);
+    G.pop();
     cornice(G, radius * 2, 43.51, 3);
     cap(G, 0, 0, 2.08, 43.86, 46.61);
     G.push(0, 0, radius);
     G.set('#484653').cyl(0, 40.37, .07, .46, .08, 20, 1, Q);
     trim(G).tor(0, 40.37, .103, .51, .119, 6, 20, 0);
     G.pop().push(t * radius, 0, 0, 0, t * Q);
-    doorway(G, 35.29, 4.19, 2.02);
+    portal(G);
     for (const k of [-1, 0, 1]) arch(G, k * .593, 41.28, .313, .858, '#444448', .071);
-    G.set(iron).box(0, 40.02, .206, .095, .27, .64)
-      .box(0, 40.13, .478, .328, .59, .29).cyl(0, 40.47, .476, .257, .207, 6, .19);
-    G.set('#f3d4b3', .41, 0, -.91).box(0, 40.13, .481, .331, .341, .318);
     G.pop().pop();
   }
 }
 
-function church(G) {
-  hall(G, -.12, 3.72, 17.32, 30.06, 38.58, 47.32);
+export function church(G) {
+  hall(G, -.12, 3.72, 17.32, 30.06, 38.58, 47.32, 0, true);
   hall(G, -.055, -.05, 16.18, 22.27, 39.51, 47.34, Q);
   crossing(G);
   belfries(G);

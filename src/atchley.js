@@ -59,8 +59,7 @@ export function atchleyRoof(g) {
   }
 }
 
-export function atchley(add) {
-  const g = new Geo();
+export function atchleyHouse(g) {
   atchleyRoof(g);
   for (const [x, z, w, d] of [[-6.84, -.505, 10.14, 9.57], [-13.245, 1.83, 2.67, 4.9]]) {
     g.set('#705644', .9, 0, 0, 16).box(x, 24.533, z, w, 3.036, d);
@@ -83,6 +82,11 @@ export function atchley(add) {
   g.set(trim).box(-1.721, 27.114, -.41, .125, 2.137, 1.164);
   g.set('#54473b').box(-1.639, 27.06, -.41, .084, 2.052, .98);
   g.set('#394648', .28, .27).box(-1.582, 27.55, -.41, .045, .786, .716);
+}
+
+export function atchley(add) {
+  const g = new Geo();
+  atchleyHouse(g);
   const [x, z] = site(0, 0), mesh = add(g, x, 0, z, yaw);
   mesh.name = 'atchley_house';
   mesh.material = lit();
