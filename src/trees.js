@@ -130,6 +130,11 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     [302.47, 172.59, 47.6, 5.3], [286.78, 179.72, 41.6, 3.1],
     [306.28, 180.99, 48.5, 6.3], [290.72, 188.21, 47.8, 6]
   ], true);
+  // Crowns in the sculpture garden beneath the two stepped walls.
+  tile(-418, 46, 2, [
+    [-413.65, 45.16, 37.8, 5.1], [-409.52, 50.54, 37.6, 5.35],
+    [-431.74, 45.07, 37.1, 5.1]
+  ], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -150,7 +155,13 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       }
       // Replace generic crowns only after consuming their original
       // random samples, so all other trees keep their colours and rotations.
-      if (x === 231.3 && z === 212.8 || x === 240.3 && z === 227.5 ||
+      // The two pergolas outside the art museum register as tree crowns.
+      // The two older trees behind Craighead-Jackson are gone by 2025.
+      if (x === 551.2 && z === 172.2 || x === 546.5 && z === 168.4 ||
+          x === -402.6 && z === 33.5 || x === -418.5 && z === -18.7 ||
+          x === -422.1 && z === -29.1 || x === -399.6 && z === 41.6 ||
+          x === -415.8 && z === -9.9 || x === -428.2 && z === -45.4 ||
+          x === 231.3 && z === 212.8 || x === 240.3 && z === 227.5 ||
           x === 305.2 && z === 176.6 || x === 288.5 && z === 186.6 ||
           x === -242.4 && z === 807.5 || x === -252.7 && z === 807.6 || x === -236.9 && z === 812.7) { count--; return; }
       const at = j - (ids.length - count);

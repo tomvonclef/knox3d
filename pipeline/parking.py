@@ -18,6 +18,11 @@ EDGES = [
     (4128, 1638), (4148, 1692), (4168, 1742), (4202, 1832), (4358, 1962),
     (4472, 1478), (4112, 1998), (4302, 2172), (4628, 1978), (4042, 1918),
     (4108, 2158),
+    # Hill Avenue and State Street tree shadows, bushes and the shadow of the Craighead-Jackson House.
+    (5192, 1778), (5282, 1652), (4898, 1838), (5112, 1732), (5298, 2022),
+    (5218, 1832), (5318, 1618),
+    # Museum planters, paving, vestibule and the crossing on Worlds Fair Park Drive.
+    (-4488, 182), (-4442, 282), (-4438, 382), (-4392, 222), (-4632, 318),
 ]
 
 

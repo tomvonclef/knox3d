@@ -41,6 +41,8 @@
 - `pipeline/parking.py` corrects two vehicle positions and supplies the `omit` list in `cars.dat`. `W.parkingArtifact(x, z)` takes map metres. Use it after assigning cars and tents so a rejected detection cannot change the seeded choices for other spots.
 - `tailgates.js` places extra tents, apart from the aerial detections in `scenery.js`. Keep the seeded candidates stable by drawing the angle before testing clearances. Check both ends of the stadium ramp and the river corner of Tickle Engineering.
 - `andrewJohnson.js` replaces the four parts of the Andrew Johnson Building with the recessed west front, north atrium, tower and roof terraces. The name and office plaque are on the south end of the Gay Street frontage. The 2010 microwave dishes are absent from the 2025 roof.
+- `artMuseum.js` builds the Knoxville Museum of Art, including the recessed entrance and the two garden pergolas. Use `artMuseumWalk()` for the forecourt and garden paths, terrace closure and walls. The six matching tree detections in `trees.js` come from the pergolas.
+- `blount.js` uses distinct ridge directions for Blount Mansion and the Craighead-Jackson House. `blountWalk(W)` supplies the garden pickets, the cutout for the basement stair in the rear porch, and approach steps. The blue wayfinding board attaches to the existing pole on State Street.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 

@@ -149,6 +149,14 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [435.29, 167.63, { r: .6, skip: 1 }],
   [440, 170.15, { r: .6, skip: 1 }],
   [439.2, 164.4, { r: .6, skip: 1 }],
+  // Blount Mansion, its dependencies and the Craighead-Jackson House.
+  [510.36, 192.34, { r: .6, skip: 1 }],
+  [525.25, 204.93, { r: .6, skip: 1 }],
+  [533, 172.3, { r: .6, skip: 1 }],
+  [505.95, 202.48, { r: .6, skip: 1 }],
+  [521.15, 197, { r: .6, skip: 1 }],
+  // Knoxville Museum of Art on World’s Fair Park Drive.
+  [-427.83, 14.89, { r: 2, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],
