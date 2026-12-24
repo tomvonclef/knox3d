@@ -11,6 +11,7 @@ function paintOf(rgb, r) {
   const L = PAINTS.find(q => l >= q[0])[1]; let k = u * L.reduce((a, q) => a + q[1], 0); const c = new T.Color(L.find(q => (k -= q[1]) <= 0)?.[0] ?? L[0][0]); return c.r > .55 ? c.multiplyScalar(.9 + .1 * r()) : c.multiplyScalar(v);
 }
 const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3(), Z = new T.Matrix4().makeScale(0, 0, 0), FL = new T.Matrix4();
+const SR = 520; // how far off a parked car still throws a shadow: the shadow map reaches about 380 m, centred up to 115 m ahead
 export class Cars {
   constructor(W, spots, max) {
     this.max = [.2, 1].map(f => KINDS.map(k => Math.ceil(max * f * k.part * 1.25))); this.at = new T.Vector2(1e6, 0); this.grid = new Map(); const r = rng(4), r2 = rng(11), ends = []; let e = 0; for (const k of KINDS) ends.push(e += k.part);
@@ -43,15 +44,22 @@ vec3 cabin(){ vec3 d=normalize(vOb-vEy), i=1./(d+vec3(1e-4)), o=vOb; float b=vM.
     const pl = new T.PlaneGeometry(1, 1); pl.rotateX(-Math.PI / 2); const sh = this.sh = new T.InstancedMesh(pl, patch(new T.MeshBasicMaterial({ color: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -12 }), { vpars: 'varying vec4 vQ;', v: { begin_vertex: 'vec2 z=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz)); vQ=vec4(position.xz*z,z*.5);' }, fpars: 'varying vec4 vQ;', f: { color_fragment: 'vec2 q=max(abs(vQ.xy)-vQ.zw+.62,0.); diffuseColor.a=.86*(1.-smoothstep(.0,.62,length(q)));' } }), this.max.flat().reduce((a, b) => a + b)); sh.count = 0; sh.frustumCulled = false; sh.renderOrder = 2; scene.add(sh);
     this.G = KINDS.map(k => [carGeo(k, 0), carGeo(k, 1)]); const by = new Map(); for (const c of this.all) { const k = c.k + ',' + (c.x >> 9) + ',' + (c.z >> 9); if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
     this.lo = [...by.values()].map(L => {
-      const g = this.G[L[0].k], n = L.length, m = new T.InstancedMesh(g[1], mat, n), s = new T.InstancedMesh(g[0], mat, n); L.forEach((c, i) => { c.lm = m; c.sm = s; c.li = i; m.setMatrixAt(i, this.mat(c)); s.setMatrixAt(i, M); m.setColorAt(i, c.col); }); s.instanceColor = m.instanceColor;
-      m.receiveShadow = true; m.computeBoundingSphere(); s.boundingSphere = m.boundingSphere; s.castShadow = true; s.count = 0; s.onBeforeShadow = () => { s.count = n; }; s.onAfterShadow = () => { s.count = 0; }; m.userData.k = L[0].k; scene.add(m, s); return m;   // the shell throws the shadow whatever is drawn
+      const g = this.G[L[0].k], n = L.length, m = new T.InstancedMesh(g[1], mat, n); L.forEach((c, i) => { c.lm = m; c.li = i; m.setMatrixAt(i, this.mat(c)); m.setColorAt(i, c.col); });
+      m.receiveShadow = true; m.computeBoundingSphere(); m.userData.k = L[0].k; scene.add(m); return m;
     });
+    // The shell throws the shadow whatever is drawn: one mesh for each kind, holding only the cars the shadow map can reach, and empty except while that map is drawn
+    this.cast = KINDS.map((q, k) => { const n = Math.max(1, this.all.filter(c => c.k === k).length), s = new T.InstancedMesh(this.G[k][0], mat, n), u = s.userData; s.instanceColor = new T.InstancedBufferAttribute(new Float32Array(3 * n), 3); u.n = 0; s.frustumCulled = false; s.castShadow = true; s.count = 0; s.onBeforeShadow = () => { s.count = u.n; }; s.onAfterShadow = () => { s.count = 0; }; scene.add(s); return s; }); this.cat = new T.Vector2(1e6, 0);
   }
   far(c, m) { c.lm.setMatrixAt(c.li, m); c.lm.instanceMatrix.needsUpdate = true; }
   mat(c) { return c.dead ? M.compose(P.set(c.x, c.y, c.z), Q.setFromEuler(E.set(.05, c.a + .2, .07, 'YXZ')), S.set(1.18, .3, 1.1)) : M.compose(P.set(c.x, c.y, c.z), Q.setFromEuler(E.set(c.px, c.a, c.rz, 'YXZ')), S.set(c.s, c.s, c.s)); }
-  // swap detail in around the hero whenever they have moved a little
-  update(x, z) {
-    if (!this.lo || Math.hypot(x - this.at.x, z - this.at.y) < 18) return; this.at.set(x, z); const n = KINDS.map(() => 0), near = []; let ns = 0;
+  casters(x, z) {
+    this.cat.set(x, z); for (const s of this.cast) s.userData.n = 0; for (const c of this.all) { if (Math.abs(c.x - x) > SR || Math.abs(c.z - z) > SR || Math.hypot(c.x - x, c.z - z) > SR) { c.si = -1; continue; } const s = this.cast[c.k]; s.setMatrixAt(c.si = s.userData.n++, this.mat(c)); }
+    for (const s of this.cast) { const b = s.instanceMatrix; b.clearUpdateRanges(); b.addUpdateRange(0, s.userData.n * 16); b.needsUpdate = true; }
+  }
+  // swap detail in around the hero whenever they have moved a little. sx, sz: where the shadow map is centred, if that is far from them
+  update(x, z, sx = x, sz = z) {
+    if (!this.lo) return; if (Math.hypot(sx - this.cat.x, sz - this.cat.y) > 60) this.casters(sx, sz);
+    if (Math.hypot(x - this.at.x, z - this.at.y) < 18) return; this.at.set(x, z); const n = KINDS.map(() => 0), near = []; let ns = 0;
     const back = c => { if (c.slot >= 0) { c.slot = -1; c.hm = null; this.far(c, this.mat(c)); } }; n.push(...n);
     for (const c of this.all) { const d = Math.hypot(c.x - x, c.z - z); if (d < 130) near.push([d, c]); else back(c); } near.sort((a, b) => a[0] - b[0]);
     for (const [d, c] of near) { const K = KINDS.length, l = d < 48 && n[c.k] < this.max[0][c.k] ? 0 : 1, i = l * K + c.k; if (n[i] >= this.max[l][c.k]) { back(c); continue; } const m = c.hm = this.hi[l][c.k]; c.slot = n[i]++; m.setMatrixAt(c.slot, this.mat(c)); m.setColorAt(c.slot, c.col); this.sh.setMatrixAt(ns++, this.mat(c).multiply(FL.makeScale(KINDS[c.k].W * 2 + .5, 1, KINDS[c.k].L + .4).setPosition(0, .03, 0))); this.far(c, Z); }
@@ -59,5 +67,5 @@ vec3 cabin(){ vec3 d=normalize(vOb-vEy), i=1./(d+vec3(1e-4)), o=vOb; float b=vM.
     this.hi.flat().forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; });
     for (const m of this.lo) { const b = m.boundingSphere; m.geometry = this.G[m.userData.k][Math.hypot(b.center.x - x, b.center.z - z) - b.radius > 170 ? 0 : 1]; }
   }
-  crush(x, z, R, hit) { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of this.grid.get(((x >> 4) + i) + ',' + ((z >> 4) + j)) || []) if (!c.dead && Math.hypot(c.x - x, c.z - z) < R) { c.dead = true; c.sm.setMatrixAt(c.li, this.mat(c)); c.sm.instanceMatrix.needsUpdate = true; if (c.slot >= 0) { c.hm.setMatrixAt(c.slot, M); c.hm.instanceMatrix.needsUpdate = true; } else this.far(c, M); hit(c); } }
+  crush(x, z, R, hit) { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of this.grid.get(((x >> 4) + i) + ',' + ((z >> 4) + j)) || []) if (!c.dead && Math.hypot(c.x - x, c.z - z) < R) { c.dead = true; this.mat(c); if (c.si >= 0) { const s = this.cast[c.k]; s.setMatrixAt(c.si, M); s.instanceMatrix.needsUpdate = true; } if (c.slot >= 0) { c.hm.setMatrixAt(c.slot, M); c.hm.instanceMatrix.needsUpdate = true; } else this.far(c, M); hit(c); } }
 }
