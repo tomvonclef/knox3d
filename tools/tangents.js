@@ -5,6 +5,26 @@ import { weld } from './glb.js';
 
 const east = [1, 0, 0], up = [0, 1, 0];
 
+// Thin trim at Southern Station can have zero source normals. Recover the
+// face direction before welding so adjacent faces retain their own frames.
+function repairNormals(soup) {
+  const { position, normal } = soup;
+  let fixed;
+  for (let i = 0; i < normal.length; i += 3) {
+    if (normal[i] || normal[i + 1] || normal[i + 2]) continue;
+    fixed ??= normal.slice();
+    const base = i - i % 9;
+    const a = new Vector3().fromArray(position, base);
+    const b = new Vector3().fromArray(position, base + 3);
+    const c = new Vector3().fromArray(position, base + 6);
+    const face = b.sub(a).cross(c.sub(a));
+    // A fully collapsed face has no direction and covers no pixels.
+    if (!face.lengthSq()) face.set(0, 1, 0);
+    face.normalize().toArray(fixed, i);
+  }
+  return fixed ? { ...soup, normal: fixed } : soup;
+}
+
 // One chart U axis per triangle. The ground has a single eastward axis.
 // A null entry is a colour swatch, shared between unrelated surfaces.
 export function weldBaked(soup, axes) {
@@ -16,7 +36,7 @@ export function weldBaked(soup, axes) {
     if (!ids.has(axis)) ids.set(axis, ids.size);
     return ids.get(axis);
   });
-  const g = weld(soup, groups);
+  const g = weld(repairNormals(soup), groups);
   const tangent = new Float32Array(g.normal.length / 3 * 4);
   const n = new Vector3(), t = new Vector3();
   for (let i = 0; i < g.index.length; i++) {

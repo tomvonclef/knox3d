@@ -60,3 +60,19 @@ test('swatches and thin faces parallel to the chart axis get a stable frame', ()
   assert.equal(g.tangent[14], 1);
   assert.throws(() => weldBaked(square, [null]), /axis per triangle/);
 });
+
+test('missing normals follow winding before coincident corners are welded', () => {
+  const position = [0,0,0, 0,0,1, 1,0,0, 0,0,0, 1,0,0, 0,0,1];
+  const normal = new Float32Array(18);
+  const g = weldBaked({ position, normal }, [null, null]);
+  checkFrames(g);
+  assert.deepEqual([...g.index], [0, 1, 2, 3, 4, 5]);
+  for (let i = 0; i < 6; i++) assert.equal(g.normal[3 * i + 1], i < 3 ? 1 : -1);
+  assert.ok(normal.every(x => x === 0));
+});
+
+test('collapsed trim gets a valid frame without changing adjacent authored normals', () => {
+  const g = weldBaked({ position: Array(9).fill(0), normal: [0,0,0, 1,0,0, 0,0,0] });
+  checkFrames(g);
+  assert.deepEqual([...g.normal], [0,1,0, 1,0,0]);
+});

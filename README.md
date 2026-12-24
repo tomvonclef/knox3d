@@ -125,7 +125,7 @@ Allow several minutes per block without a graphics card. Exporting several block
 
 Most of what you see in the browser is painted by shader code as each frame is drawn: bricks, windows, paving, road wear. No other program can read that. The exporter lays every surface out flat on a texture sheet, runs the same code over it once, and saves the result as pictures.
 
-The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. With `--cars` each vehicle belongs to the block containing its centre after parking adjustments. Paint is rounded to five bits per colour channel and windows use dark reflective glass.
+The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. The exporter recovers missing normals on thin trim from the winding of each triangle before merging vertices. With `--cars` each vehicle belongs to the block containing its centre after parking adjustments. Paint is rounded to five bits per colour channel and windows use dark reflective glass.
 
 New exports include separate `lake`, `pond_*` and `river` meshes wherever the block contains these water surfaces. The ripples line up across blocks. The water is still and reflects the lighting you supply. For a section of the Tennessee River, use `node tools/export.mjs riverfront -256,768,0,1024 --density 8 --ground 2048`.
 
