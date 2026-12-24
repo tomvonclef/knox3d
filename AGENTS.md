@@ -50,6 +50,7 @@
 - `jfg.js` draws the JFG factory and Jackson Ateliers on either side of State Street. The track-facing roof letters follow the angle of the survey returns on the steel frame. The ad on the building across Jackson is an overlay. Keep its host wall.
 - `historyCenter.js` builds the Customs House, light well, Gay Street entrance, Burn Memorial, courtyard fixtures and signals. `gaySouth.js` models both stepped buildings and the planter on Church Avenue. Regenerate the walk data after moving their steps and walls. `roadIndex().mappedEdge` preserves the sequence of generated posts around the city. Use `edge` to check clearances after applying surveyed sidewalks.
 - `firstBaptist.js` builds the church and its Main Street lawn. The two flights, intermediate paths and railings come from `firstBaptistWalk(W)`. Keep the six `MAIN_LAMPS` coordinates in sync with the two light arms, gate globes and bronze lamps.
+- `bankOfAmerica.js` builds the curved Main Street office block with its open lobby and the retaining walls from `bankOfAmericaWalk(W)`. `embassy.js` builds the hotel on Gay Street with the double-sided blade, rooftop pool and canopy. Keep the canopy piers clear of the globe lamps.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 

@@ -180,6 +180,15 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [189.67, 284.16, { r: .6, skip: 1 }],
   [185.72, 269.42, { r: .6, skip: 1 }],
   [178.5, 256, { r: .6, skip: 1 }],
+  // Bank of America.
+  [132.77, 265.45, { r: .6, skip: 1 }],
+  [138.08, 267.93, { r: .6, skip: 1 }],
+  [138.18, 255.35, { r: .6, skip: 1 }],
+  // Embassy Suites and the canopy on Gay.
+  [186.58, -227.12, { r: .6, skip: 1 }],
+  [190.29, -229.89, { r: .6, skip: 1 }],
+  [194.85, -219.8, { r: .6, skip: 1 }],
+  [196.83, -237.6, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],
@@ -209,7 +218,7 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   // towers
   [385.7, 35.4, { r: 3, over: 40, st: 3, gt: 1, col: '#7a9bb0' }], [385.7, 35.4, { r: 3, over: 15, lid: 1, st: 3, gt: 3, col: '#7a9bb0' }], [385.6, 35.3, { r: 3, skip: 1 }], [383.3, 41.2, { r: 2, skip: 1 }], [475.9, -2.4, { r: 2, skip: 1 }], [526.8, -.1, { r: 2, st: 0, w: 1, c: 3, sash: 1, band: 1, pier: 0, top: 0, col: '#23262e', trim: '#a3262b' }], [421, 31, { r: 12, st: 6, col: '#b0a48f' }], [432.5, 12, { r: 3, skip: 1 }], [440.9, 42.3, { r: 3, skip: 1 }], [-78.8, -190.6, { r: 2, st: 2, w: 2, col: '#8f9290' }], [-100.5, -229.8, { r: 2, st: 2, w: 2, col: '#8f9290' }],
   [177, -41, { r: 2, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 1, col: '#a08168', trim: '#b9aa96' }], [179.5, -41, { r: 1.5, st: 2, w: 3, col: '#24211f' }], [47, 14, { r: 9, st: 2, w: 7, col: '#6f6562' }], [34, 15, { r: 5, st: 2, w: 6, col: '#b3b0ab' }], [141, -83, { r: 10, st: 2, w: 0, col: '#d3d1cb' }], [121, -85, { r: 8, st: 2, w: 0, col: '#c9c6be' }],
-  [187, -227, { r: 3, st: 2, w: 5, col: '#c6b498' }], [190.5, -230, { r: 2, st: 2, w: 5, col: '#75634f' }], [195, -220, { r: 5, st: 0, w: 6, c: 3, col: '#7d6248' }], [248, -94, { r: 12, st: 2, w: 0, col: '#83503f', gab: 60, roof: [104, 116, 112] }], [444, 115, { r: 24, st: 2, w: 0, gt: 1, col: '#d2c7b4' }], [441, 167, { r: 20, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 0, col: '#643a30', trim: '#d8cfbd' }], [292, 214, { r: 22, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [342, 282, { r: 46, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [352, 186, { r: 14, st: 0, w: 4, c: 1, sash: 0, band: 1, col: '#8a4334', trim: '#ddd5c4' }],
+  [248, -94, { r: 12, st: 2, w: 0, col: '#83503f', gab: 60, roof: [104, 116, 112] }], [444, 115, { r: 24, st: 2, w: 0, gt: 1, col: '#d2c7b4' }], [441, 167, { r: 20, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 0, col: '#643a30', trim: '#d8cfbd' }], [292, 214, { r: 22, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [342, 282, { r: 46, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [352, 186, { r: 14, st: 0, w: 4, c: 1, sash: 0, band: 1, col: '#8a4334', trim: '#ddd5c4' }],
   // the Convention Center: brick and louvred glass, two blank halls and a drum on its roof
   [-181.1, 168.1, { r: 5, st: 0, gt: 3, w: 0, c: 3, pier: 0, band: 0, top: 0, col: '#81503f', trim: '#8c8578', hall: 1 }], [-146.3, 81.9, { r: 2, skip: 1 }], [-202, 131, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-159, 181, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-99.5, 200, { r: 4, st: 2, w: 6, col: '#a9a294' }],
   [-396, 91, { r: 6, st: 0, gt: 2, w: 5, c: 3, sash: 2, band: 0, pier: 0, top: 0, col: '#74362d', trim: '#a99b7c', cor: '#2a2725', hall: 1, bare: 1 }], // the Candy Factory
