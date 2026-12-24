@@ -1,3 +1,4 @@
+import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
 // Small models are stamped into one merged mesh per 256 m tile, so every copy can differ and a tile costs one draw.
 import { historyLamps } from './historyCenter.js';
@@ -10,6 +11,7 @@ import { METHODIST_LAMPS } from './methodist.js';
 import { BAKER_LAMPS } from './baker.js';
 import { MAIN_LAMPS } from './firstBaptist.js';
 import { POST_OFFICE_LAMPS } from './postOffice.js';
+import { atGroveCrown, groveTrunk } from './marketOak.js';
 import { marketFront, seats } from './market.js';
 import * as T from 'three';
 import { Geo, propMat, patch, rng, U, DECL, clamp } from './common.js';
@@ -17,7 +19,7 @@ import { deckProfile, isHenley, isGayBridge, HENLEY_LAMPS, GAY_LAMPS, GAY_LAMP_O
 import { COURT_LAMP, landingLamps } from './civic.js';
 import { jacksonCorner } from './jacksonCrossing.js';
 import { cityCountyCrossing } from './land.js';
-import { streetTrees, trunkNear, PITS, cathedralTrees, replacedOnWalnut } from './plants.js'; import { busFront, onStation } from './busstation.js';
+import { streetTrees, marketTrees, trunkNear, PITS, cathedralTrees, replacedOnWalnut } from './plants.js'; import { busFront, onStation } from './busstation.js';
 const HALF = 1024, TS = 256, BK = '#191c1b';
 export const inTown = (x, z) => x > -70 && x < 500 && z > -500 && z < 340 || x > -60 && x < 420 && z <= -500 && z > -960;
 
@@ -117,7 +119,7 @@ export function lampPlan(W, idx) {
   }
   // The viaduct and the Post Office own their fixtures. Replace the old
   // twins with measured bulb centres for both the ground light and the glow.
-  // Store the count of skipped twins on the next post so its banner and
+  // Store the number of skipped random draws on the next post so its banner and
   // every post after it keep the same random choices.
   // At the opposite curb on Gay the two extra posts would stand
   // beside a signal arm and in the marked parking area respectively.
@@ -147,14 +149,14 @@ export function lampPlan(W, idx) {
     const cabinet = k === 8 && Math.hypot(x - 252.18, z + 157.65) < .1;
     // The church steps occupy this position in both street views.
     const stair = k === 2 && Math.hypot(x + .31, z - 348.53) < .1;
-    if (cabinet || stair || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
-      skipped++;
+    if (cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+      skipped += k === 1 ? 2 : 3;
       continue;
     }
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -226,7 +228,7 @@ M.news = () => { const G = new Geo(); G.part = 1; G.set('#ffffff', .45, .1).box(
 M.post = () => { const G = new Geo(); G.set('#8d9190', .5, .6).cyl(0, 1.3, 0, .028, 2.6, 5).set('#e6e3d8', .55, .1).box(0, 2.3, .04, .32, .46, .012); G.part = 1; G.set('#ffffff', .55, .1).box(0, 2.42, .05, .24, .1, .008).box(0, 2.24, .05, .2, .05, .008); return G; };
 M.bollard = () => { const G = new Geo(); G.set(BK, .5, .5).lathe([[.12, 0], [.12, .1], [.07, .16], [.065, .78], [.1, .82], [.08, .92], [0, .97]], 7); return G; };
 M.table = () => { const G = new Geo(); G.set('#26292a', .45, .6).cyl(0, .72, 0, .42, .03, 10).cyl(0, .36, 0, .03, .72, 5).cyl(0, .02, 0, .22, .03, 8); for (const a of [.4, 2.5, 4.4]) { G.push(Math.cos(a) * .78, 0, Math.sin(a) * .78, 0, -a - Math.PI / 2); G.box(0, .44, 0, .38, .03, .38).box(0, .68, -.18, .38, .26, .03); for (const [x, z] of [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]]) G.box(x, .22, z, .025, .44, .025); G.pop(); } return G; };
-M.fence = () => { const G = new Geo(), a = 2.3, b = 2.3, P = [[-a, -b], [a, -b], [a, b], [-a, b]]; G.set('#16181a', .5, .5); P.forEach((p, i) => { const q = P[(i + 1) % 4], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(L / .24), at = (t, y) => [p[0] + (q[0] - p[0]) * t, y, p[1] + (q[1] - p[1]) * t]; G.box(p[0], .42, p[1], .07, .9, .07).sph(p[0], .9, p[1], .06, 4, 3).bar(at(0, .8), at(1, .8), .022, 3).bar(at(0, .67), at(1, .67), .018, 3).bar(at(0, .1), at(1, .1), .02, 3); for (let k = 1; k < n; k++) G.bar(at(k / n, .1), at(k / n, .8), .012, 3); }); G.set('#3a2a1d', 1, 0, 0, 3).box(0, .02, 0, a * 2 - .1, .1, b * 2 - .1); return G; };
+M.fence = marketFence;
 M.brolly = () => { const G = new Geo(); G.set('#77706a', .5, .4).cyl(0, 1.3, 0, .022, 2.6, 5); G.part = 1; G.set('#ffffff', .9).cyl(0, 2.42, 0, 1.35, .42, 8, .04, 0, 0, 0, true).cyl(0, 2.15, 0, 1.35, .14, 8, 1, 0, 0, 0, true); return G; };
 Object.assign(M, PITS);
 M.box = () => { const G = new Geo(); G.set('#6f7773', .6, .4, 0, 5).box(0, .62, 0, .8, 1.24, .5).set('#5c6461', .6, .4).box(0, 1.27, 0, .86, .05, .56); return G; };
@@ -257,7 +259,7 @@ export class Tiles { // stamps of prototypes, packed small: position f32x3, then
 
 // Market Square's trees: x, z, and whether an iron fence stands round them. pipeline/2g_walk.mjs reads this and fencedPits
 export const squareTrees = W => { const o = []; for (let i = 0; i < W.nTrees; i++) { const x = W.trees.x[i] / 10, z = W.trees.z[i] / 10, u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > -92 && u < 58 && !(u > -6 && u < 32) && Math.abs(v) < 20 && !trunkNear(x, z, 3.6) && Math.hypot(x - 80, z + 322) > 9) o.push([x, z, u >= -22]); } return o; };
-export const fencedPits = () => streetTrees.filter(t => !t.pit).map(t => [t.x, t.z]);
+export const fencedPits = () => streetTrees.filter(t => !t.pit).map(t => [t.x, t.z]).concat(marketTrees.map(([x, z]) => [x, z]));
 // The Main Street mid-block crossing has two bollards and a pedestrian
 // warning sign. Their bases are estimated from the April 2025 view up
 // the entrance walk and the surveyed grade on the City County side.
@@ -304,7 +306,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   const lampRandom = rng(271);
   const bridges = new Set();
   for (const [x, y, z, a, k, skipped = 0] of city.lamps) {
-    for (let i = 0; i < 3 * skipped; i++) lampRandom();
+    for (let i = 0; i < skipped; i++) lampRandom();
     if (k === 9) continue;
     if (k === 6 || k === 7) {
       // Keep the banners elsewhere in place. Each old pair used six random draws.
@@ -369,8 +371,14 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   for (const [x, z] of [[194.67, -851.21], [186.60, -844.25]]) {
     S.put('square', x, W.walkAt(x, z), z, .714 + Math.PI / 2, .8);
   }
+  for (const [x, z] of marketTrees) S.put('fence', x, W.walkAt(x, z), z, .4225);
   for (const t of streetTrees) {
     if (replacedOnWalnut(t.x, t.z)) continue;
+    if (atGroveCrown(t.x, t.z)) {
+      const [x, , z] = groveTrunk;
+      S.put('mulch', x, W.walkAt(x, z), z, .423);
+      continue;
+    }
     if (!t.pit) { S.put('fence', t.x, W.walkAt(t.x, t.z), t.z, .4225, 1); continue; } const e = idx.mappedEdge(t.x, t.z), k = t.grass ? 'mulch' : e < .7 ? 'bed' : 'grate'; S.put(k, t.x, W.walkAt(t.x, t.z) - (k === 'bed' ? .02 : 0), t.z, idx.along(t.x, t.z), 1); }
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.

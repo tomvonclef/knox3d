@@ -3,6 +3,9 @@
 import * as T from 'three';
 import { Geo, propMat, patch, rng } from './common.js';
 import { bedSpots } from './plants.js';
+import { marketFixtures, fountainLettering } from './marketGrove.js';
+import { marketOak } from './marketOak.js';
+import { marketAwnings, marketFinish, marketLettering, marketGlass, cafeEntry } from './marketSquare.js';
 const D = .34, BK = '#17191a', CREAM = '#cfc4a8', STONE = '#b3a88f', NAVY = '#1c2740';
 // a: the front's left end seen from the square, b: its right end. top: parapet. g: height of the shop floor
 // sign: this front's slot for a shop sign, w1 up the west side and e1 down the east
@@ -11,11 +14,16 @@ const S = (a, b, top, o) => ({ a, b, top, g: 4.4, n: 3, k: 16, t: CREAM, wood: '
 const cut = (a, b, n, i) => [[a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n], [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n]];
 const W428 = { c: '#d6d2c8', k: 23, t: '#1d1e20', wood: '#1b1c1f', fas: '#1b1c1f', g: 5.1, f: [[6, 3.25, 1.15, 2, 2], [11.1, 3.05, 1.1, 2, 2]], str: [10.35], cor: 'brk', pier: '#cfcbc1', win: '#17181a' };
 const ROW = [[67.3, -281.5], [80.4, -252.4]], MID = [[58.1, -301.4], [67.3, -281.5]];
+// South of the alley, the old footprints followed the awnings. The
+// backing walls all sit on one straight line in the laser returns.
+const EAST = [[120.005, -260.705], [123.224, -253.556], [129.652, -239.277], [132.612, -232.702]];
 export const FRONTS = [
   // the west side, from the south end up
-  S([97.14, -216], [86.8, -238.1], 52.4, { ...W428, n: 9, shop: 5, aw: ['flat', NAVY, 3.1], pat: [-11, 10.4, 3.7, 'h', '#3f5f96', 'fold', '#5c6da8'], sign: 'w1', oc: [81.5, -219.5] }), S([62.3, -200.8], [97.3, -216.44], 52.4, { ...W428, n: 13, shop: 2 }),
-  S([86.8, -238.1], [83.6, -245.1], 45.4, { c: '#a8432e', t: '#cfc3a6', wood: '#8b8168', fas: '#6e6a5c', g: 4.6, f: [[5.1, 3.1, 1.95, 2, 3]], n: 3, cor: 'brk', loggia: 1, aw: ['shed', '#d9cdb2', 1.5], sign: 'w2', pat: [-3.4, 3.4, 3.2, 'box', BK, 0] }),
-  S([83.6, -245.1], [80.4, -252.4], 50.4, { c: '#8a4430', t: '#e4d9bd', wood: '#5a5a55', fas: '#5d5b54', f: [[5.5, 2.75, 1.5, 0, 0], [9.6, 2.5, 1.5, 0, 0]], n: 3, cor: 'ent', stripe: 1, buff: '#b0935f', aw: ['shed', '#c9a51f', 1.6], sign: 'w3', pat: [-3.6, 3.6, 3.3, 'v', BK, 'open', '#e6e1d4'] }),
+  S([97.14, -216], [87.265, -237.16], 52.4, { ...W428, n: 9, shop: 5, g: 4.96,
+    f: [[5.36, 3.17, 1.27, 2, 2], [9.68, 2.99, 1.21, 2, 2]], str: [9.16],
+    aw: ['flat', NAVY, 3.1], pat: [-11, 10.4, 3.7, 'h', '#3f5f96', 'fold', '#5c6da8'], sign: 'w1', oc: [81.5, -219.5] }), S([62.3, -200.8], [97.3, -216.44], 52.4, { ...W428, n: 13, shop: 2 }),
+  S([87.265, -237.16], [83.97, -244.43], 46.25, { c: '#a8432e', t: '#cfc3a6', wood: '#8b8168', fas: '#6e6a5c', g: 4.6, f: [[5.1, 3.1, 1.95, 2, 3]], n: 3, cor: 'brk', loggia: 1, aw: ['shed', '#d9cdb2', 1.5], sign: 'w2', pat: [-3.4, 3.4, 3.2, 'box', BK, 0] }),
+  S([83.97, -244.43], [80.4, -252.4], 51.44, { c: '#8a4430', t: '#e4d9bd', wood: '#5a5a55', fas: '#5d5b54', f: [[5.5, 2.75, 1.5, 0, 0], [9.6, 2.5, 1.5, 0, 0]], n: 3, cor: 'ent', stripe: 1, buff: '#b0935f', aw: ['shed', '#242629', 1.6], sign: 'w3', pat: [-3.6, 3.6, 3.3, 'v', BK, 'open', '#e6e1d4'] }),
   S(...cut(ROW[1], ROW[0], 4, 0), 46.2, { c: '#7d3a2d', n: 4, f: [[5.3, 2.9, .82, 1, 1]], cor: 'brk', pil: 1, aw: ['shed', '#6e2a22', 1.7], sign: 'w4', t: '#d6cfbf', pat: [-3.4, 3.7, 3.2, 'v', BK, 0] }),
   S(...cut(ROW[1], ROW[0], 4, 1), 46.2, { c: '#86402f', n: 4, f: [[5.3, 2.9, .82, 1, 1]], cor: 'brk', pil: 1, aw: ['post', '#26292b', 3.6], sign: 'w5', t: '#d6cfbf', wood: '#6d3f22', pat: [-3.7, 3.7, 3.8, 'h', '#8a8f91', 0] }),
   S(...cut(ROW[1], ROW[0], 4, 2), 46.2, { c: '#76362b', n: 4, f: [[5.3, 2.9, .82, 1, 1]], cor: 'brk', pil: 1, sign: 'w6', t: '#cfc7b4', wood: '#31493c', fas: '#31493c', aw: ['shed', '#2c4a3c', 1.5] }),
@@ -45,9 +53,17 @@ export const FRONTS = [
   S([108.9, -282.4], [112, -275.6], 41.8, { c: '#5e4a3c', g: 4.7, n: 0, f: [], cor: 'corb', sign: 'e12', wood: '#8a5a2c', fas: '#2a2320', aw: ['post', '#2b2d2e', 3.2], pat: [-3.2, 3.2, 3.5, 'v', BK, 0] }),
   S([112.7, -275.9], [116.14, -268.3], 45.6, { c: '#6b3527', n: 5, f: [[4.9, 3.6, .72, 2, 4]], cor: 'corb', sign: 'e13', wood: '#241f1c', aw: ['shed', '#7d1c2a', 3], pat: [-3.9, 3.8, 3.5, 'v', BK, 'open', '#24292b'], side: '#8c7059' }),
   // the block beyond the alley, under the oaks
-  S([119.6, -260.8], [119, -254.2], 50.4, { c: '#8a6a50', t: '#d5cdb8', n: 2, pair: 1, f: [[5.3, 2.6, 2.1, 0, 5], [9.4, 2.6, 2.1, 0, 5]], cor: 'cap', wood: '#96582c', fas: '#b9ad93', sign: 'e14', g: 4.6 }),
-  S([119, -254.2], [126.1, -239.8], 50.3, { c: '#8a3a2c', t: '#c3bba7', n: 5, pair: 1, f: [[5.9, 2.6, 2, 0, 5], [9.9, 2.6, 2, 0, 5]], cor: 'cap', dia: 1, wood: '#94501f', fas: '#bcb29b', g: 4.9, prism: 1, sign: 'e15', aw: ['shed', '#1d1f22', 3.1], pat: [-7.4, 5.6, 3.7, 'v', BK, 0], shop: 5 }),
-  S([126.1, -239.8], [130.4, -233.1], 48.2, { c: '#7a3527', t: '#c3bba7', n: 2, pair: 1, f: [[5.6, 2.4, 1.9, 0, 5], [9.4, 2.2, 1.9, 0, 5]], cor: 'cap', wood: '#202224', fas: '#202224', sign: 'e16', aw: ['post', '#a01f2a', 3.4], pat: [-3.6, 3.2, 3.8, 'v', '#c8452a', 'open', '#c4232f'] }),
+  S(EAST[0], EAST[1], 51.3, { c: '#84624b', t: '#cabf9e', n: 2, pair: 1, pil: 1,
+    f: [[6.37, 2.5, 2.64, 0, 5], [10.36, 2.62, 2.64, 0, 5]],
+    wood: '#955e46', fas: '#ad997e', sign: 'e14', g: 4.8 }),
+  S(EAST[1], EAST[2], 51.86, { c: '#793c34', t: '#bfb6a9', n: 4, margin: .37, pair: 1, pil: 1,
+    f: [[5.93, 2.64, 2.52, 0, 5], [9.88, 2.65, 2.52, 0, 5]],
+    dia: 1, wood: '#945039', fas: '#c1b7a8', g: 5.69, prism: 1, sign: 'e15', aw: ['shed', '#131416', 3.1],
+    pat: [-7.4, 5.6, 3.7, 'v', BK, 0], shop: 4 }),
+  S(EAST[2], EAST[3], 47.6, { c: '#71312c', t: '#c3bba7', n: 2, pair: 1,
+    f: [[5.27, 2.34, 1.9, 0, 5], [8.31, 1.73, 1.9, 0, 5]],
+    wood: '#202224', fas: '#202224', sign: 'e16', aw: ['post', '#ad1f2a', 3.4],
+    pat: [-3.6, 3.2, 3.8, 'v', '#c8452a', 'open', '#d61a40'] }),
 ];
 for (const s of FRONTS) { const [a, b] = [s.a, s.b]; s.L = Math.hypot(b[0] - a[0], b[1] - a[1]); s.dx = (b[0] - a[0]) / s.L; s.dz = (b[1] - a[1]) / s.L; s.m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
 // light spilling from the shop windows and string lights onto the patios: x, z, strength
@@ -58,7 +74,31 @@ const gateOf = s => s.pat[0] + (s.pat[1] - s.pat[0]) * (.25 + .5 * ((FRONTS.inde
 export const patioRails = () => FRONTS.filter(s => s.pat).flatMap(s => { const P = (x, z) => [s.m[0] + x * s.dx - z * s.dz, s.m[1] + x * s.dz + z * s.dx]; return patio(s).map(([a, b, c, d]) => [...P(a, b), ...P(c, d), s.pat[3] === 'box' ? .8 : 1.08]); });   // x, z, x, z, height: read by pipeline/2g_walk.mjs
 export const marketFront = (x, z) => Math.abs(x - 85) < 60 && FRONTS.some(s => { const u = (x - s.m[0]) * s.dx + (z - s.m[1]) * s.dz, v = -(x - s.m[0]) * s.dz + (z - s.m[1]) * s.dx; return Math.abs(u) < s.L / 2 && Math.abs(v) < .6; });
 // the bricks at the sides and back match the front
-export const marketLook = (lk, ring) => { for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], x = (a.x + b.x) / 2, z = (a.y + b.y) / 2, s = FRONTS.find(f => marketFront(x, z) && Math.abs((x - f.m[0]) * f.dx + (z - f.m[1]) * f.dz) < f.L / 2 + .1 && Math.hypot(x - f.m[0], z - f.m[1]) < f.L); if (s) { const l = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }; return { ...lk, st: 0, w: 0, c: 3, pt: 1, gt: 0, col: l(s.c), side: l(s.side || s.c), mk: 1 }; } } return lk; };
+export const marketLook = (lk, ring) => {
+  // Match the mapped awning edge, then replace just that edge for the
+  // renderer. The back corners, map data and building IDs stay intact.
+  const a = ring[0];
+  let east;
+  if (a.x === 119 && a.y === -254.2) east = [EAST[1], EAST[0]];
+  if (a.x === 126.1 && a.y === -239.8) east = [EAST[2], EAST[1]];
+  if (a.x === 163.9 && a.y === -246.9) east = [[a.x, a.y], EAST[3], EAST[2]];
+  const poly = east && [...east, ...ring.slice(east.length === 2 ? -2 : -1).map(p => [p.x, p.y])];
+  const wall = poly ? poly.map(([x, z]) => new T.Vector2(x, z)) : ring;
+  for (let i = 0; i < wall.length; i++) {
+    const a = wall[i], b = wall[(i + 1) % wall.length], x = (a.x + b.x) / 2, z = (a.y + b.y) / 2;
+    if (!marketFront(x, z)) continue;
+    const s = FRONTS.find(f => Math.abs((x - f.m[0]) * f.dx + (z - f.m[1]) * f.dz) < f.L / 2 + .1 &&
+      Math.hypot(x - f.m[0], z - f.m[1]) < f.L);
+    if (s) {
+      const l = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
+      const out = { ...lk, st: 0, w: 0, c: 3, pt: 1, gt: 0, col: l(s.c), side: l(s.side || s.c), mk: 1 };
+      if (poly) out.poly = poly;
+      if (poly || s.sign === 'w2' || s.sign === 'w3') out.y1 = s.top;
+      return out;
+    }
+  }
+  return lk;
+};
 // along the square (u, southwards) and across it (v, eastwards), to map metres
 const sq = (u, v) => [78 + .41 * u + .912 * v, -326 + .912 * u - .41 * v];
 // the grove: where its path runs, and the hedges beside it
@@ -70,11 +110,32 @@ export const JETS = [95.5, -268.3];
 // an opening or a ring round it: arch 0 flat, 1 shallow, 2 round, always struck from one circle
 // Keep the semicircle endpoints exact so absarc does not insert a sliver at the spring line.
 const arc = (w, ar) => { if (ar > 1) return [w / 2, w / 2, Math.PI / 2]; const rise = w * .16, R = (w * w / 4 + rise * rise) / (2 * rise); return [rise, R, Math.asin(Math.min(1, w / 2 / R))]; };
-export function hole(cx, y, w, h, ar) { const p = new T.Path(); p.moveTo(cx - w / 2, y); p.lineTo(cx + w / 2, y); if (ar) { const [rise, R, th] = arc(w, ar); p.lineTo(cx + w / 2, y + h - rise); p.absarc(cx, y + h - R, R, Math.PI / 2 - th, Math.PI / 2 + th, false); } else { p.lineTo(cx + w / 2, y + h); p.lineTo(cx - w / 2, y + h); } p.closePath(); return p; }
+// Snap both ends of the arch to the opening's jambs. Leaving the
+// endpoint up to absarc produces vertical slivers between storeys.
+export function hole(cx, y, w, h, ar) {
+  const p = new T.Path(), l = cx - w / 2, r = cx + w / 2;
+  p.moveTo(l, y);
+  p.lineTo(r, y);
+  if (ar) {
+    // Same fourteen spans as ExtrudeGeometry with curveSegments = 7.
+    const [rise, R, th] = arc(w, ar), spring = y + h - rise;
+    p.lineTo(r, spring);
+    for (let i = 1; i < 14; i++) {
+      const a = Math.PI / 2 - th + 2 * th * i / 14;
+      p.lineTo(cx + R * Math.cos(a), y + h - R + R * Math.sin(a));
+    }
+    p.lineTo(l, spring);
+  } else {
+    p.lineTo(r, y + h);
+    p.lineTo(l, y + h);
+  }
+  p.closePath();
+  return p;
+}
 export const solid = (G, sh, z, d) => { const g = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 7 }); g.translate(0, 0, z); return G.add(g.index ? g.toNonIndexed() : g); };
 export const rect = (x0, y0, x1, y1) => new T.Shape([[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(q => new T.Vector2(...q)));
 function hood(G, cx, y, w, h, ar, e, leg, z, d) { const [rise, R, th] = arc(w, ar), cy = y + h - R, s = new T.Shape(), n = 9, P = (r, i) => { const a = -th + 2 * th * i / n; return [cx + Math.sin(a) * r, cy + Math.cos(a) * r]; }; s.moveTo(cx - w / 2 - e, y + h - rise - leg); for (let i = 0; i <= n; i++) s.lineTo(...P(R + e, i)); s.lineTo(cx + w / 2 + e, y + h - rise - leg); s.lineTo(cx + w / 2 + .02, y + h - rise - leg); for (let i = n; i >= 0; i--) s.lineTo(...P(R + .02, i)); s.lineTo(cx - w / 2 - .02, y + h - rise - leg); solid(G, s, z, d); }
-const mould = (G, x0, x1, y, p) => { for (let i = 0; i + 1 < p.length; i++) { const [a, b] = p[i], [c, d] = p[i + 1]; G.quad([x0, y + b, a], [x1, y + b, a], [x1, y + d, c], [x0, y + d, c]); } for (const [x, s] of [[x0, 1], [x1, -1]]) for (let i = 1; i + 1 < p.length; i++) { const t = [p[0], p[i], p[i + 1]].map(([z, h]) => [x, y + h, z]); s > 0 ? G.tri(t[0], t[2], t[1]) : G.tri(...t); } };
+const mould = (G, x0, x1, y, p, joined = false) => { for (let i = 0; i + 1 < p.length; i++) { const [a, b] = p[i], [c, d] = p[i + 1]; G.quad([x0, y + b, a], [x1, y + b, a], [x1, y + d, c], [x0, y + d, c]); } for (const [x, s] of joined ? [[x1, -1]] : [[x0, 1], [x1, -1]]) for (let i = 1; i + 1 < p.length; i++) { const t = [p[0], p[i], p[i + 1]].map(([z, h]) => [x, y + h, z]); s > 0 ? G.tri(t[0], t[2], t[1]) : G.tri(...t); } };
 const LEAF = ['#3f5a2a', '#5d7436', '#2f4a2c', '#71853f', '#4a6536'], BLOOM = ['#b8322a', '#d9a52c', '#c2587f', '#ddd4c2', '#7a4c8c'];
 
 export function buildMarket(W, scene, q, kit) {
@@ -82,32 +143,57 @@ export function buildMarket(W, scene, q, kit) {
   const world = (x, y, z) => [F.m[0] + x * F.dx - z * F.dz, F.y + y, F.m[1] + x * F.dz + z * F.dx], gy = (x, z) => { const p = world(x, 0, z); return W.walkAt(p[0], p[2]) - F.y; };
   const mute = (h, g = .3, l = .8) => { const c = new T.Color(h), m = c.r * .3 + c.g * .55 + c.b * .15; return new T.Color((c.r + (m - c.r) * g) * l, (c.g + (m - c.g) * g) * l, (c.b + (m - c.b) * g) * l); };
   // a pane, and where it sits in the room behind it: room width and height, seed, 0 upstairs 1 shop 2 prism glass
-  const pane = (x0, y0, x1, y1, z, rx, ry, rw, rh, seed, kind) => { for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]]) { Q.p.push(...world(x, y, z)); Q.n.push(-F.dz, 0, F.dx); Q.r.push(x - rx, y - ry, rw, rh); Q.k.push(seed, kind); } };
-  const tuft = (x, y, z, r, n = 14, bloom = 0) => { n = fine ? n * 2 : n; for (let i = 0; i < n; i++) { const a = R() * 6.283, e = R() * 1.3, l = r * (.45 + R() * .6), dx = Math.cos(a) * Math.cos(e), dz = Math.sin(a) * Math.cos(e), dy = Math.sin(e), w = l * .2, m = [x + dx * l * .55, y + dy * l * .7, z + dz * l * .55], t = [x + dx * l, y + dy * l * .85 - l * .12, z + dz * l]; G.set(bloom && R() < bloom ? pk(BLOOM) : pk(LEAF), .85).tri([x, y, z], [m[0] - dz * w, m[1], m[2] + dx * w], t).tri([x, y, z], t, [m[0] + dz * w, m[1] + .02, m[2] - dx * w]); } };
+  // A negative seed marks the panes that reflect the south grove.
+  const pane = (x0, y0, x1, y1, z, rx, ry, rw, rh, seed, kind) => { for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]]) { Q.p.push(...world(x, y, z)); Q.n.push(-F.dz, 0, F.dx); Q.r.push(x - rx, y - ry, rw, rh); Q.k.push(F.sign === 'w1' || F.sign === 'e14' || F.sign === 'e15' || F.sign === 'e16' ? -seed : seed, kind); } };
+  const tuft = (x, y, z, r, n = 14, bloom = 0, show = true) => { n = fine ? n * 2 : n; for (let i = 0; i < n; i++) { const a = R() * 6.283, e = R() * 1.3, l = r * (.45 + R() * .6), dx = Math.cos(a) * Math.cos(e), dz = Math.sin(a) * Math.cos(e), dy = Math.sin(e), w = l * .2, m = [x + dx * l * .55, y + dy * l * .7, z + dz * l * .55], t = [x + dx * l, y + dy * l * .85 - l * .12, z + dz * l], col = bloom && R() < bloom ? pk(BLOOM) : pk(LEAF); if (show) G.set(col, .85).tri([x, y, z], [m[0] - dz * w, m[1], m[2] + dx * w], t).tri([x, y, z], t, [m[0] + dz * w, m[1] + .02, m[2] - dx * w]); } };
   const strand = (A, B, sag, step = .52) => { const l = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), n = Math.max(2, Math.round(l / step)); let o = A; for (let i = 1; i <= n; i++) { const t = i / n, p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t - sag * 4 * t * (1 - t), A[2] + (B[2] - A[2]) * t]; if (fine) G.set(BK, .8).bar(o, p, .008, 3, 1, true); if (i < n) bulbs.push(world(p[0], p[1] - .07, p[2])); o = p; } };
   const chair = (x, z, a, c0) => { const y = gy(x, z), c = mute(c0, .35, .75); G.push(x, y, z, 0, a).set(c, .55, .25).box(0, .45, 0, .42, .035, .42).box(0, .74, -.2, .42, .26, .03); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.bar([i * .18, 0, j * .19], [i * .18, j < 0 ? .86 : .45, j * .19], .016, 3); G.pop(); };
   const brolly = (x, z, k, c0) => { const y = gy(x, z), c = mute(c0); G.push(x, y, z, 0, R() * 6).set('#6b5a45', .7).bar([0, 0, 0], [0, 2.55, 0], .028, 5).set(BK, .6, .4).cyl(0, .04, 0, .26, .08, 8); if (k === 'fold') G.set(c, .92, 0, 0, 14).lathe([[.2, 1.05], [.17, 1.5], [.12, 2.1], [.03, 2.62]], 8).set(c, .92).lathe([[.21, 1.06], [.19, 1.22], [.17, 1.24]], 8); else { G.set(c, .9, 0, 0, 14); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283, r = 1.35, P = (t, y2, r2 = r) => [Math.cos(t) * r2, y2, Math.sin(t) * r2]; G.tri([0, 2.62, 0], P(b, 2.12), P(a, 2.12)).quad(P(a, 2.12), P(b, 2.12), P(b, 1.96), P(a, 1.96)); } } G.pop(); };
   const planter = (x, z, r, h, bloom, c = '#8d8578') => { const y = gy(x, z); G.set(c, .95, 0, 0, 15).push(x, y, z).lathe([[r * .72, 0], [r * .92, h * .35], [r, h * .9], [r * 1.04, h], [r * .86, h], [r * .84, h * .9], [.02, h * .88]], 14).pop(); tuft(x, y + h * .85, z, r * 1.1, 34, bloom); };
   function rail(x0, z0, x1, z1, k) { const l = Math.hypot(x1 - x0, z1 - z0); if (l < .3) return; const dx = (x1 - x0) / l, dz = (z1 - z0) / l, n = Math.max(1, Math.round(l / 1.75)), P = (d, h) => { const x = x0 + dx * d, z = z0 + dz * d; return [x, gy(x, z) + h, z]; }; if (k === 'box') { const m = Math.max(1, Math.round(l / 1.15)); for (let i = 0; i < m; i++) { const d = (i + .5) * l / m, p = P(d, 0); G.push(p[0], p[1], p[2], 0, Math.atan2(-dz, dx)).set('#2d3134', .8, .1, 0, 5).box(0, .38, 0, l / m - .12, .78, .42).set('#1b130d', 1).box(0, .775, 0, l / m - .2, .02, .34).pop(); for (let j = -1; j < 2; j++) { const e = P(d + j * .32, .76); tuft(...e, .42, 7, .08); } } return; }
-    for (let i = 0; i <= n; i++) { const p = P(l * i / n, 0); G.set(BK, .55, .5).box(p[0], p[1] + .54, p[2], .06, 1.08, .06); if (i === n) break; const A = l * i / n, B = l * (i + 1) / n; if (k === 'h') { G.set('#6d4a2f', .7, 0, 0, 3).bar(P(A, 1.06), P(B, 1.06), .06, 4).set(BK, .55, .5); for (const h of [.86, .6, .34, .12]) G.bar(P(A, h), P(B, h), .02, 4); } else { G.bar(P(A, 1.02), P(B, 1.02), .026, 4).bar(P(A, .12), P(B, .12), .02, 4); if (fine) { const m = Math.round((B - A) / .125); for (let j = 1; j < m; j++) G.bar(P(A + (B - A) * j / m, .12), P(A + (B - A) * j / m, 1.02), .009, 3, 1, true); } } if (R() < .3) { const e = P((A + B) / 2, 1); G.set('#5a4128', 1).push(e[0], e[1] - .16, e[2]).lathe([[.02, 0], [.17, .06], [.24, .22]], 8).pop(); tuft(e[0], e[1] + .04, e[2], .36, 14, .25); } } }
+    // Side rails finish at the post already placed on the front. The
+    // smaller rails end inside those posts. One wooden rail spans the run.
+    if (k === 'h') G.set('#6d4a2f', .7, 0, 0, 3).bar(P(0, 1.06), P(l, 1.06), .06, 4);
+    for (let i = 0; i <= n; i++) {
+      const p = P(l * i / n, 0);
+      G.set(BK, .55, .5);
+      if (i < n || dx) G.box(p[0], p[1] + .54, p[2], .06, 1.08, .06);
+      if (i === n) break; const A = l * i / n, B = l * (i + 1) / n; if (k === 'h') { for (const h of [.86, .6, .34, .12]) G.bar(P(A, h), P(B, h), .02, 4, 1, true); } else { G.bar(P(A, 1.02), P(B, 1.02), .026, 4, 1, true).bar(P(A, .12), P(B, .12), .02, 4, 1, true); if (fine) { const m = Math.round((B - A) / .125); for (let j = 1; j < m; j++) G.bar(P(A + (B - A) * j / m, .12), P(A + (B - A) * j / m, 1.02), .009, 3, 1, true); } }
+      if (R() < .3) {
+        // Keep the random leaf samples on the Oliver rail. Its longer
+        // baskets are placed at the photographed positions in marketFinish.
+        const e = P((A + B) / 2, 1), show = F.sign !== 'w1';
+        if (show) G.set('#5a4128', 1).push(e[0], e[1] - .16, e[2]).lathe([[.02, 0], [.17, .06], [.24, .22]], 8).pop();
+        tuft(e[0], e[1] + .04, e[2], .36, 14, .25, show);
+      }
+    }
+  }
 
-  function awning(s) { const [kind, c0, d, c3] = s.aw, c = mute(c0), c2 = c3 && mute(c3, .1, .85), w = s.half ? 12 : s.L - .5, y = s.g - .78, G2 = G; if (s.half) { const o = s.half; s.half = 0; G.push(s.L / 2 - 6.3, 0, 0); const m = F.m; F.m = [m[0] + F.dx * (s.L / 2 - 6.3), m[1] + F.dz * (s.L / 2 - 6.3)]; const L0 = s.L; s.L = 12.5; awning(s); s.L = L0; F.m = m; s.half = o; G.pop(); return; } if (kind === 'perg') { const h = y - .5, z1 = D + d; G2.set(c, .7, 0, 0, 5); for (const z of [D + .1, z1 - .1]) G2.box(0, h, z, w, .24, .1); const m = Math.round(w / 1.05); for (let i = 0; i <= m; i++) G2.box(-w / 2 + w * i / m, h + .17, (D + z1) / 2, .09, .18, d + .5); for (let k = 1; k < 4; k++) G2.box(0, h + .28, D + d * k / 4, w + .2, .05, .07); for (const x of [-w / 2 + .15, 0, w / 2 - .15]) { const g = gy(x, z1 - .1); G2.box(x, (h + g) / 2, z1 - .1, .16, h - g, .16); } strand([-w / 2, h - .15, z1 - .2], [w / 2, h - .15, z1 - .2], .14); strand([-w / 2, h - .15, D + .4], [w / 2, h - .15, z1 - .4], .14); return; } if (kind === 'flat') { G2.set(c, .85, 0, 0, 14).box(0, y - .55, d / 2 + D, w, .34, d).set('#2b2c2e', .7).box(0, y - .73, d / 2 + D, w - .1, .03, d - .1); const n = Math.round(w / 4.4); for (let i = 0; i <= n; i++) { const x = -w / 2 + .5 + (w - 1) * i / n; G2.set('#4d5156', .45, .7).bar([x, y + 2.6, D], [x, y - .4, D + d * .86], .04, 6).set(BK, .6, .4).box(x, y + 2.6, D + .03, .24, .34, .08); if (R() < .8) { G2.set('#c08a2c', .5, .5).lathe([[.03, y - .75], [.07, y - .86], [.2, y - .98]], 10, x + .9, 0, D + d * .55); bulbs.push(world(x + .9, y - 1, D + d * .55)); } } strand([-w / 2, y - .8, D + d - .1], [w / 2, y - .8, D + d - .1], .1); return; }
+  function awning(s) {
+    if (marketAwnings(G, s, R, strand, p => bulbs.push(world(...p)))) return;
+    const [kind, c0, d, c3] = s.aw, c = mute(c0), c2 = c3 && mute(c3, .1, .85), w = s.half ? 12 : s.L - .5, y = s.g - .78, G2 = G; if (s.half) { const o = s.half; s.half = 0; G.push(s.L / 2 - 6.3, 0, 0); const m = F.m; F.m = [m[0] + F.dx * (s.L / 2 - 6.3), m[1] + F.dz * (s.L / 2 - 6.3)]; const L0 = s.L; s.L = 12.5; awning(s); s.L = L0; F.m = m; s.half = o; G.pop(); return; } if (kind === 'perg') { const h = y - .5, z1 = D + d; G2.set(c, .7, 0, 0, 5); for (const z of [D + .1, z1 - .1]) G2.box(0, h, z, w, .24, .1); const m = Math.round(w / 1.05); for (let i = 0; i <= m; i++) G2.box(-w / 2 + w * i / m, h + .17, (D + z1) / 2, .09, .18, d + .5); for (let k = 1; k < 4; k++) G2.box(0, h + .28, D + d * k / 4, w + .2, .05, .07); for (const x of [-w / 2 + .15, 0, w / 2 - .15]) { const g = gy(x, z1 - .1); G2.box(x, (h + g) / 2, z1 - .1, .16, h - g, .16); } strand([-w / 2, h - .15, z1 - .2], [w / 2, h - .15, z1 - .2], .14); strand([-w / 2, h - .15, D + .4], [w / 2, h - .15, z1 - .4], .14); return; } if (kind === 'flat') { G2.set(c, .85, 0, 0, 14).box(0, y - .55, d / 2 + D, w, .34, d).set('#2b2c2e', .7).box(0, y - .73, d / 2 + D, w - .1, .03, d - .1); const n = Math.round(w / 4.4); for (let i = 0; i <= n; i++) { const x = -w / 2 + .5 + (w - 1) * i / n; G2.set('#4d5156', .45, .7).bar([x, y + 2.6, D], [x, y - .4, D + d * .86], .04, 6).set(BK, .6, .4).box(x, y + 2.6, D + .03, .24, .34, .08); if (R() < .8) { G2.set('#c08a2c', .5, .5).lathe([[.03, y - .75], [.07, y - .86], [.2, y - .98]], 10, x + .9, 0, D + d * .55); bulbs.push(world(x + .9, y - 1, D + d * .55)); } } strand([-w / 2, y - .8, D + d - .1], [w / 2, y - .8, D + d - .1], .1); return; }
     const dr = kind === 'post' ? .62 : .5 + d * .28, n = kind === 'stripe' ? Math.max(6, Math.round(w / .34)) : Math.max(3, Math.round(w / 1.25)), z0 = D + .02, z1 = D + d; for (let i = 0; i < n; i++) { const a = -w / 2 + w * i / n, b = a + w / n, m = (a + b) / 2, sg = kind === 'stripe' ? 0 : .035; G2.set(kind === 'stripe' && i & 1 ? c2 : c, .93, 0, 0, kind === 'stripe' ? 0 : 14); const T0 = [a, y, z0], T1 = [b, y, z0], M0 = [m, y - dr * .5 - sg, (z0 + z1) / 2], B0 = [a, y - dr, z1], B1 = [b, y - dr, z1]; G2.tri(T0, M0, T1).tri(T0, B0, M0).tri(M0, B0, B1).tri(T1, M0, B1).quad([a, y - dr - .26 - (i & 1 ? .02 : 0), z1 + .01], [b, y - dr - .26 - (i & 1 ? .02 : 0), z1 + .01], B1, B0); }
     G2.set(c, .93, 0, 0, 14).tri([-w / 2, y, z0], [-w / 2, y - dr, z0], [-w / 2, y - dr, z1]).tri([w / 2, y, z0], [w / 2, y - dr, z1], [w / 2, y - dr, z0]); G2.set(BK, .5, .6); for (const x of [-w / 2, w / 2]) G2.bar([x, y - dr, z0], [x, y - dr, z1], .022, 4); G2.bar([-w / 2, y - dr, z1], [w / 2, y - dr, z1], .022, 4);
     if (kind === 'post') { const k = Math.max(2, Math.round(w / 3)); for (let i = 0; i <= k; i++) { const x = -w / 2 + .1 + (w - .2) * i / k, g = gy(x, z1 - .1); G2.set(BK, .55, .5).box(x, (y - dr + g) / 2, z1 - .1, .08, y - dr - g, .08); } } if (d > 1.7) { strand([-w / 2, y - dr - .1, z1 - .1], [0, y - dr - .1, z1 - .1], .16); strand([0, y - dr - .1, z1 - .1], [w / 2, y - dr - .1, z1 - .1], .16); if (d > 2.6) strand([-w / 2 + .3, y - dr * .3, z0 + .2], [w / 2 - .3, y - dr - .08, z1 - .3], .2); } }
 
   function shop(s) { // piers, bulkheads, big panes and doors, a band of small panes over them, the sign board
+    if (s.sign === 'e15') return cafeEntry(G, s, R, pane);
     const L = s.L, g = s.g, pw = s.k === 23 && s.pier ? .8 : .55, sl = s.sl, w = L - pw * 2, n = s.shop || Math.max(1, Math.round(w / 3.6)), uw = w / n, tb = g - 1.72, col = s.pier || s.c, P = (x, w2) => G.set(col, .93, 0, 0, s.k).box(x, (g - .7 - sl) / 2, D / 2, w2, g - .7 + sl, D);
     P(-L / 2 + pw / 2, pw); P(L / 2 - pw / 2, pw); G.set(s.fas, .8, 0, 0, 5).box(0, g - .4, D / 2 + .02, L, .62, D).set(s.t, .8, 0, 0, 15); mould(G, -L / 2, L / 2, g - .1, [[.02, 0], [D + .06, 0], [D + .16, .08], [D + .18, .16], [.02, .22]]); mould(G, -L / 2, L / 2, g - .8, [[.02, 0], [D + .05, 0], [D + .08, .07], [.02, .1]]);
+    let lastStile = -Infinity;
     for (let i = 0; i < n; i++) { const x0 = -w / 2 + uw * i, x1 = x0 + uw, sd = R() * 99, dw = 1.02, f = R(), dx = uw < 2.2 ? x0 + uw / 2 : f < .4 ? x0 + .18 + dw / 2 : f < .8 ? x1 - .18 - dw / 2 : (x0 + x1) / 2; G.set(s.wood, .62, 0, 0, 5); if (i) { s.pier || L > 11 ? P(x0, .5) : G.set(s.wood, .62, 0, 0, 5).box(x0, (tb - sl) / 2, D * .55, .26, tb + sl, D * 1.1); G.set(s.wood, .62, 0, 0, 5); }
       G.box((x0 + x1) / 2, tb + .06, .2, uw, .13, .3); pane(x0, tb + .1, x1, g - .74, .09, x0, 0, uw, g, sd, s.prism ? 2 : 1); if (fine) { const m = Math.max(2, Math.round(uw / .44)); for (let k = 1; k < m; k++) G.box(x0 + uw * k / m, tb + .5, .13, .028, .8, .05); G.box((x0 + x1) / 2, tb + .5, .13, uw, .028, .05); }
-      pane(x0, -.02, x1, tb, .09, x0, 0, uw, g, sd, 1); for (const [a, b] of [[x0, dx - dw / 2], [dx + dw / 2, x1]]) if (b - a > .3) { const m = Math.max(1, Math.round((b - a) / 1.7)); G.box((a + b) / 2, (.55 - sl) / 2, .19, b - a, .55 + sl, .22).box((a + b) / 2, .57, .23, b - a, .06, .3); for (let k = 0; k <= m; k++) G.box(a + (b - a) * k / m, tb / 2, .15, .07, tb, .12); }
+      pane(x0, -.02, x1, tb, .09, x0, 0, uw, g, sd, 1); for (const [a, b] of [[x0, dx - dw / 2], [dx + dw / 2, x1]]) if (b - a > .3) { const m = Math.max(1, Math.round((b - a) / 1.7)); G.box((a + b) / 2, (.55 - sl) / 2, .19, b - a, .55 + sl, .22).box((a + b) / 2, .57, .23, b - a, .06, .3); for (let k = 0; k <= m; k++) {
+        const u = a + (b - a) * k / m;
+        if (u > lastStile + .001) G.box(u, tb / 2, .15, .07, tb, .12);
+        lastStile = u;
+      } }
       G.box(dx, 2.42, .15, dw, .1, .12); for (const e of [-1, 1]) G.box(dx + e * (dw / 2 - .05), 1.2, .17, .13, 2.4, .1); G.box(dx, .16 - sl / 2, .17, dw, .32 + sl, .1).box(dx, 1.02, .19, dw - .1, .07, .05).set('#a5843c', .35, .9).bar([dx + dw / 2 - .15, .85, .27], [dx + dw / 2 - .15, 1.25, .27], .014, 5); } }
 
   for (const s of FRONTS) { F = s; s.wood = mute(s.wood, .25, .6); s.fas = mute(s.fas, .2, .8); const L = s.L, e = [-.46, -.2, 0, .2, .46].map(t => W.walkAt(s.m[0] + s.dx * L * t - s.dz * 1.6, s.m[1] + s.dz * L * t + s.dx * 1.6)).sort((a, b) => a - b); s.y = s.L > 30 ? 35.4 : e[3] + .02; s.sl = Math.min(2.6, s.y - e[0] + .35); const H = s.top - s.y, n = s.n, wall = () => G.set(s.c, .93, 0, 0, s.k), trim = () => G.set(s.t, .82, 0, 0, 15), fr = s.win || (s.k === 23 ? '#3a352c' : pk(['#cdc6b4', '#d5cfc0', '#2b2a28', '#c0b79f'])); G.push(s.m[0], s.y, s.m[1], 0, Math.atan2(-s.dz, s.dx)); shop(s);
-    const mg = Math.min(.5, L * .05), bw = (L - mg * 2) / Math.max(1, n), X = i => -L / 2 + mg + (i + .5) * bw, body = rect(-L / 2, s.g, L / 2, H), z1 = D + .02; for (const [y, h, w, ar] of s.f) for (let i = 0; i < n; i++) body.holes.push(hole(X(i), y, Math.min(w, bw - .3), h, ar)); wall(); solid(G, body, .02, D);
+    const mg = s.margin ?? Math.min(.5, L * .05), bw = (L - mg * 2) / Math.max(1, n), X = i => -L / 2 + mg + (i + .5) * bw, body = rect(-L / 2, s.g, L / 2, H), z1 = D + .02; for (const [y, h, w, ar] of s.f) for (let i = 0; i < n; i++) body.holes.push(hole(X(i), y, Math.min(w, bw - .3), h, ar)); wall(); solid(G, body, .02, D);
     s.f.forEach(([y, h, w0, ar, hd], fi) => { const w = Math.min(w0, bw - .3); for (let i = 0; i < n; i++) { const x = X(i), sd = i * 7.3 + fi * 31 + L * 5 + R() * 9; if (s.loggia) { pane(x - w / 2, y, x + w / 2, y + h, .04, x - w / 2, y, w, h, sd, 1); G.set('#6b6350', .7); for (const e of [-.5, -.18, .18, .5]) G.box(x + e * w, y + h / 2, .08, .06, h, .05); G.box(x, y + h * .62, .08, w, .08, .05).set(BK, .5, .6).bar([x - w / 2, y + 1.02, D - .05], [x + w / 2, y + 1.02, D - .05], .025, 4); for (let k = 1; k < 12; k++) G.bar([x - w / 2 + w * k / 12, y + .05, D - .05], [x - w / 2 + w * k / 12, y + 1.02, D - .05], .01, 3); if (i !== 1) { G.set('#8c4a2c', .95).box(x, y + .92, D + .1, .95, .2, .22); for (let k = -1; k < 2; k++) tuft(x + k * .3, y + 1, D + .1, .34, 16, .4); } trim(); hood(G, x, y, w, h, ar, .17, .04, z1 - .02, .1); G.box(x, y + h + .1, z1 + .04, .24, .42, .2); for (const e of [-1, 1]) G.box(x + e * (w / 2 + .09), y + h - w / 2 - .12, D / 2 + .04, .32, .24, D + .1); continue; }
-        pane(x - w / 2, y, x + w / 2, y + h, .1, x - w / 2 - .4, y - .8, w + .8, Math.max(h + 1.3, 2.4), sd, 0); { const ring = new T.Shape(hole(x, y, w, h, ar).getPoints(7)); ring.holes.push(hole(x, y + .07, w - .14, h - .14, ar)); G.set(fr, .7); solid(G, ring, .1, .1); } if (s.pair) G.box(x, y + h / 2, .17, .15, h, .14); if (hd !== 6) { G.box(x, y + h * .5, .14, w - .1, .07, .07); const m = s.pair ? [-.25, .25] : w > 1.3 ? [0] : []; if (hd === 5) for (const e of m) for (const k of [-.11, 0, .11]) G.box(x + (e + k) * w, y + h * .75, .125, .025, h * .5, .03); else for (const e of m) G.box(x + e * w, y + h / 2, .13, .035, h, .05); } else for (const e of [-.25, .25]) G.bar([x + e * w - w * .2, y + .1, .14], [x + e * w + w * .2, y + h - .1, .14], .014, 3).bar([x + e * w - w * .2, y + h - .1, .14], [x + e * w + w * .2, y + .1, .14], .014, 3);
+        pane(x - w / 2, y, x + w / 2, y + h, .1, x - w / 2 - .4, y - .8, w + .8, Math.max(h + 1.3, 2.4), sd, 0); { const ring = new T.Shape(hole(x, y, w, h, ar).getPoints(7)); ring.holes.push(hole(x, y + .07, w - .14, h - .14, ar)); G.set(s.sign === 'e15' ? '#bcbab0' : fr, .7); solid(G, ring, .1, .1); } if (s.pair) G.box(x, y + h / 2, .17, .15, h, .14); if (hd !== 6) { G.box(x, y + h * .5, .14, w - .1, .07, .07); const m = s.sign === 'e15' ? [] : s.pair ? [-.25, .25] : w > 1.3 ? [0] : []; if (hd === 5) for (const e of m) for (const k of [-.11, 0, .11]) G.box(x + (e + k) * w, y + h * .75, .125, .025, h * .5, .03); else for (const e of m) G.box(x + e * w, y + h / 2, .13, .035, h, .05); } else for (const e of [-.25, .25]) G.bar([x + e * w - w * .2, y + .1, .14], [x + e * w + w * .2, y + h - .1, .14], .014, 3).bar([x + e * w - w * .2, y + h - .1, .14], [x + e * w + w * .2, y + .1, .14], .014, 3);
         trim(); G.box(x, y - .07, z1 + .02, w + .26, .14, .24); if (hd === 1 && ar) { hood(G, x, y, w, h, ar, .2, .16, z1 - .02, .1); G.box(x, y + h + .1, z1 + .03, .16, .26, .14); } else if (hd === 1) G.box(x, y + h + .15, z1 + .02, w + .34, .3, .14).box(x, y + h + .32, z1 + .06, w + .46, .08, .24); else if (hd === 2) { hood(G, x, y, w, h, ar, .23, .42, z1 - .02, .15); hood(G, x, y, w + .46, h + .23, ar, .07, .42, z1 - .02, .22); for (const e of [-1, 1]) G.box(x + e * (w / 2 + .14), y + h - w / 2 - .5, z1 + .06, .3, .16, .24).box(x + e * (w / 2 + .14), y + h - w / 2 - .66, z1 + .03, .2, .18, .16); G.box(x, y + h + .2, z1 + .09, .2, .42, .22); } else if (hd === 4) { wall(); hood(G, x, y, w, h, ar, .24, .02, z1 - .02, .09); hood(G, x, y, w + .5, h + .25, ar, .1, .02, z1 - .02, .15); } else if (hd === 5) { wall().box(x, y + h + .14, z1, w + .3, .27, .05); trim().box(x, y + h + .16, z1 + .02, .2, .36, .1); if (s.dia && fi === 0) G.push(x, y + h + .78, z1 + .01, 0, 0, Math.PI / 4).box(0, 0, 0, .34, .34, .08).pop(); }
         if (s.box) { G.set('#7b4a30', .95).box(x, y - .02, z1 + .18, .9, .2, .24); for (let k = -1; k < 2; k++) tuft(x + k * .28, y + .06, z1 + .18, .32, 14, .45); } } });
     // pilasters, stripes, string courses, wall anchors
@@ -115,10 +201,15 @@ export function buildMarket(W, scene, q, kit) {
     if (s.stripe) { const [y0] = s.f[0], l = s.f.at(-1), yt = l[0] + l[1]; trim(); for (let y = y0; y < yt; y += .62) for (const e of [-1, 1]) G.box(e * (L / 2 - .24), y, z1 + .01, .48, .1, .08); G.set(s.buff || s.t, .9, 0, 0, s.buff ? 16 : 15); for (let i = 1; i < n; i++) G.box(X(i) - bw / 2, (y0 + yt) / 2, z1, .34, yt - y0 + .2, .1); if (s.buff) for (let k = 0; k + 1 < s.f.length; k++) for (let i = 0; i < n; i++) G.box(X(i), (s.f[k][0] + s.f[k][1] + s.f[k + 1][0]) / 2 - .05, z1 - .01, bw - .5, s.f[k + 1][0] - s.f[k][0] - s.f[k][1] - .5, .05); }
     for (const y of s.str || []) { trim(); mould(G, -L / 2, L / 2, y, [[D, 0], [D + .1, .05], [D + .1, .26], [D + .17, .32], [D + .17, .4], [D, .44]]); }
     // what the parapet carries
-    const ct = s.ct || s.t, E = L / 2; if (s.cor === 'brk' || s.cor === 'ped') { G.set(ct, .82, 0, 0, 15); mould(G, -E, E, H - 1.15, [[D, 0], [D + .07, .02], [D + .09, .16], [D + .04, .2], [D + .04, .62], [D + .36, .72], [D + .52, .86], [D + .56, 1.0], [D + .56, 1.12], [.02, 1.2]]); const m = Math.max(3, Math.round(L / .78)); for (let i = 0; i <= m; i++) { const x = -E + .14 + (L - .28) * i / m, big = i === 0 || i === m; G.box(x, H - .74, D + .13, big ? .26 : .13, big ? .8 : .4, .24).box(x, H - .58, D + .26, big ? .26 : .13, .14, .3); } if (s.cor === 'ped') G.tri([-1.8, H + .02, D + .4], [1.8, H + .02, D + .4], [0, H + .95, D + .4]).tri([1.8, H + .02, .1], [-1.8, H + .02, .1], [0, H + .95, .1]).quad([-1.95, H, D + .5], [0, H + 1.05, D + .5], [0, H + 1.05, 0], [-1.95, H, 0]).quad([0, H + 1.05, D + .5], [1.95, H, D + .5], [1.95, H, 0], [0, H + 1.05, 0]); }
+    // Continuous cornices share a single cap at the common end.
+    const previous = FRONTS[FRONTS.indexOf(s) - 1];
+    const joined = previous?.cor === s.cor && previous.top === s.top &&
+      Math.hypot(previous.b[0] - s.a[0], previous.b[1] - s.a[1], previous.dx - s.dx, previous.dz - s.dz) < .00001;
+    const ct = s.ct || s.t, E = L / 2; if (s.cor === 'brk' || s.cor === 'ped') { G.set(ct, .82, 0, 0, 15); mould(G, -E, E, H - 1.15, [[D, 0], [D + .07, .02], [D + .09, .16], [D + .04, .2], [D + .04, .62], [D + .36, .72], [D + .52, .86], [D + .56, 1.0], [D + .56, 1.12], [.02, 1.2]], joined); const m = Math.max(3, Math.round(L / .78)); for (let i = 0; i <= m; i++) { const x = -E + .14 + (L - .28) * i / m, big = i === 0 || i === m; G.box(x, H - .74, D + .13, big ? .26 : .13, big ? .8 : .4, .24).box(x, H - .58, D + .26, big ? .26 : .13, .14, .3); } if (s.cor === 'ped') G.tri([-1.8, H + .02, D + .4], [1.8, H + .02, D + .4], [0, H + .95, D + .4]).tri([1.8, H + .02, .1], [-1.8, H + .02, .1], [0, H + .95, .1]).quad([-1.95, H, D + .5], [0, H + 1.05, D + .5], [0, H + 1.05, 0], [-1.95, H, 0]).quad([0, H + 1.05, D + .5], [1.95, H, D + .5], [1.95, H, 0], [0, H + 1.05, 0]); }
     else if (s.cor === 'ent') { G.set(ct, .8, 0, 0, 15); mould(G, -E, E, H - 1.9, [[D, 0], [D + .12, .04], [D + .14, .22], [D + .08, .28], [D + .08, 1.05], [D + .2, 1.12], [D + .24, 1.3], [D + .52, 1.42], [D + .56, 1.62], [.02, 1.72]]); const m = Math.round(L / .3); for (let i = 0; i < m; i++) G.box(-E + (i + .5) * L / m, H - .68, D + .26, .15, .14, .16); }
-    else if (s.cor === 'corb') { wall(); const m = Math.round(L / .42); for (let i = 0; i < m; i++) { const x = -E + (i + .5) * L / m; G.box(x, H - .72, z1 + .05, .2, .5, .16).box(x, H - .98, z1 + .02, .13, .16, .1); } G.box(0, H - .38, z1 + .07, L, .26, .2); G.set(ct, .82, 0, 0, 15); mould(G, -E, E, H - .25, [[D, 0], [D + .2, .02], [D + .3, .16], [D + .32, .28], [.02, .33]]); }
+    else if (s.cor === 'corb') { wall(); const m = Math.round(L / .42); for (let i = 0; i < m; i++) { const x = -E + (i + .5) * L / m; G.box(x, H - .72, z1 + .05, .2, .5, .16).box(x, H - .98, z1 + .02, .13, .16, .1); } G.box(0, H - .38, z1 + .07, L, .26, .2); G.set(ct, .82, 0, 0, 15); mould(G, -E, E, H - .25, [[D, 0], [D + .2, .02], [D + .3, .16], [D + .32, .28], [.02, .33]], joined); }
     else { G.set(ct, .85, 0, 0, 15).box(0, H - .02, D / 2 + .02, L, .2, D + .14); wall(); for (let i = 0; i < 3; i++) G.box(0, H - .5 - i * .17, z1 - .01 + i * -.01, L - .8, .08, .05); }
+    marketFinish(G, s, gy, R);
     if (s.aw) awning(s); { const w = Math.min(L * .86, 8), [k, , d] = s.aw || [], out = !s.half && { flat: s.g - .72, perg: s.g - .62, post: s.g - 1.36 }[k], y = out || s.g - .4; if (kit && s.sign) { const id = kit.MARKET[s.sign], ar = kit.aspect(kit.signId(id)); signs.push([...world(0, y, D + (out ? d + .13 : .035)), -s.dz, s.dx, w, id]); if (out) { const l = Math.min(w, .8 * ar); G.set('#202224', .6, .3).box(0, y, D + d + .07, l + .08, l / ar + .08, .1); } } // under a deep canopy nobody could read it, so it goes on the front edge
       if (R() < .55 && L < 20 && kit && s.sign) { const x = (R() < .5 ? -1 : 1) * (L / 2 - .7), y2 = s.g + .55; G.set(BK, .5, .6).box(x, y2 + .58, D + .5, .03, .03, 1).box(x, y2, D + .6, .05, .8, .8); signs.push([...world(x, y2, D + .6), -s.dz, s.dx, 0, kit.MARKET[s.sign]]); } }
     if (s.pat) { const [x0, x1, d, k, c, um, uc] = s.pat, gate = gateOf(s); R(); for (const e of patio(s)) rail(...e, k); let row = 0; for (const z of d > 3.05 ? [D + .95, D + 2.55] : [D + 1.5]) { row++; for (let x = x0 + .95; x < x1 - .7; x += 1.95) { if (Math.abs(x - gate) < .9 && row === 1 || R() < .1) continue; const t = x + (R() - .5) * .25, y = gy(t, z), a = (R() - .5) * .3, sq = R() < .6; G.push(t, y, z, 0, a).set(k === 'h' ? '#7a4a2c' : '#24211f', .5, 0, 0, sq && k === 'h' ? 3 : 0); sq ? G.box(0, .74, 0, .72, .04, .72) : G.cyl(0, .74, 0, .4, .04, 12); G.set(BK, .55, .5).bar([0, .03, 0], [0, .72, 0], .035, 5).cyl(0, .02, 0, .24, .04, 8).pop(); const nc = R() < .4 ? 3 : 2; for (let i = 0; i < nc; i++) { const b = a + (i ? Math.PI : 0) + (i > 1 ? 1.57 : 0) + Math.PI / 2; chair(t + Math.sin(b) * (.62 + R() * .12), z + Math.cos(b) * (.62 + R() * .12), b + Math.PI + (R() - .5) * .5, c); } if (um && row === 2 && R() < .8) brolly(t, z + (um === 'fold' ? .35 : 0), um, uc); } }
@@ -159,16 +250,35 @@ export function buildMarket(W, scene, q, kit) {
     for (let i = 0; i < 12; i++) { const p = world(-12 + (i % 6) * 4.2 + R(), 0, i > 5 ? 2.9 : -2.7); G.set('#4a3626', .7).cyl(p[0], p[1] + .74, p[2], .42, .05, 8).set(BK, .6).cyl(p[0], p[1] + .37, p[2], .04, .74, 5); for (let k = 0; k < 3; k++) { const a = R() * 6.28; G.set('#8b3a2a', .7).cyl(p[0] + Math.cos(a) * .7, p[1] + .23, p[2] + Math.sin(a) * .7, .17, .46, 7); } } }
 
   const LAMP = 'if(uNight>.01){ totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(vOb.xz+1024.)/2048.).rgb*uNight*uNight*1.7*exp(-max(vOb.y-36.,0.)*.085); }', mat = propMat({ side: T.DoubleSide, fade: true, fpars: 'uniform sampler2D uLamp;', emis: LAMP }), add = (g, m, sh) => { const o = new T.Mesh(g, m); o.castShadow = sh; o.receiveShadow = true; scene.add(o); return o; };
-  add(G.done(), mat, true).name = 'market_square'; add(flat.done(), mat, false).name = 'market_square_paving'; // flat things throw no shadow
+  marketFixtures(G, W);
+  marketOak(G);
+  const market = add(G.done(), mat, true);
+  market.name = 'market_square';
+  if (!kit) { marketLettering(market, FRONTS); fountainLettering(market, W); }
+  add(flat.done(), mat, false).name = 'market_square_paving'; // flat things throw no shadow
   { // panes, with a room behind each: walls, a lit ceiling, shelves or a drawn blind
     const g = new T.BufferGeometry(), A = (k, a, n) => g.setAttribute(k, new T.Float32BufferAttribute(a, n)); A('position', Q.p, 3); A('normal', Q.n, 3); A('aR', Q.r, 4); A('aK', Q.k, 2);
     add(g, patch(new T.MeshStandardMaterial({ roughness: .06, metalness: 0, color: '#ffffff', envMapIntensity: .22 }), { vpars: 'attribute vec4 aR; attribute vec2 aK; varying vec4 vR; varying vec2 vK; varying vec3 vQ,vG;', v: { begin_vertex: 'vR=aR; vK=aK; vQ=position; vG=normal;' }, fpars: 'varying vec4 vR; varying vec2 vK; varying vec3 vQ,vG; float rh(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }', f: { color_fragment: `
- vec3 V=normalize(vQ-cameraPosition), N=normalize(vG), d=vec3(dot(V,vec3(N.z,0.,-N.x)),V.y,max(-dot(V,N),.04)); d.xy+=step(abs(d.xy),vec2(1e-4))*2e-4; float up=step(vK.y,.5), s=vK.x, Dp=mix(6.,4.,up); vec3 B=vec3(vR.zw,Dp), o=vec3(vR.xy,0.), tt=(step(0.,d)*B-o)/d; float t=min(min(tt.x,tt.y),tt.z); vec3 h=o+d*t;
+ vec3 V=normalize(vQ-cameraPosition), N=normalize(vG), d=vec3(dot(V,vec3(N.z,0.,-N.x)),V.y,max(-dot(V,N),.04)); d.xy+=step(abs(d.xy),vec2(1e-4))*2e-4; float up=step(vK.y,.5), s=abs(vK.x), Dp=mix(6.,4.,up); vec3 B=vec3(vR.zw,Dp), o=vec3(vR.xy,0.), tt=(step(0.,d)*B-o)/d; float t=min(min(tt.x,tt.y),tt.z); vec3 h=o+d*t;
  vec3 wallc=mix(vec3(.52,.44,.33),vec3(.4,.2,.13),rh(floor(s*7.)+3.)); wallc=mix(wallc,vec3(.5,.5,.46),step(.7,rh(floor(s*5.)+1.))); if(up<.5) wallc*=mix(.42,.16,smoothstep(1.1,.9,h.y)); vec3 c; if(t==tt.z){ c=wallc; if(up<.5){ float sh=floor(h.y/.42), it=rh(floor(h.x/.13)+sh*17.+floor(s)); float on=step(.9,h.y)*step(h.y,2.6)*step(.18,fract(h.y/.42))*step(fract(h.y/.42),.35+.6*it)*step(.2,it); c=mix(c,mix(vec3(.5,.3,.12),vec3(.2,.33,.36),rh(it*91.)),on*.8); } } else if(t==tt.y) c=d.y>0.?vec3(.5,.47,.42)*mix(.35,1.,up):vec3(.2,.125,.075)*(.8+.4*step(.5,fract(h.x/.18))); else c=wallc*.8;
  float dayl=exp(-h.z*.55)*mix(.1,.2,up)+.012, lit=up>.5?step(.58,rh(floor(s*3.)+9.)):1.; vec3 warm=vec3(1.,.66,.34), rad=c*(dayl*vec3(.9,1.,1.1)*(1.-uNight*.97)+warm*lit*mix(up>.5?.015:.05,up>.5?.5:.85,uNight)*(.55+.6*h.y/B.y));
  if(up<.5){ float z1=1.7; vec3 q=o+d*(z1/d.z); if(t*d.z>z1){ vec2 e=vec2(abs(fract(q.x/1.35)-.5)*1.35,q.y-(B.y-1.35)); rad+=vec3(1.,.7,.36)*(smoothstep(.13,.07,length(e))*mix(1.1,2.6,uNight)+smoothstep(.9,.0,length(e))*.05); float hh=.75+.5*rh(floor(q.x/.52)+floor(s*11.)); rad*=1.-.72*step(q.y,hh)*step(.12,fract(q.x/.52))*step(.3,rh(floor(q.x/.52)+s)); } if(vK.y>1.5){ vec2 k=fract(vR.xy/.1)-.5; rad=mix(vec3(.13,.14,.13),rad,.25)+vec3(.05)*smoothstep(.3,.5,max(abs(k.x),abs(k.y))); } }
  else { float bl=rh(floor(s*13.)), dn=bl<.5?0.:bl<.85?.3+.35*rh(s):1.; float y=vR.y-.8, hb=B.y-1.3, cv=step(hb*(1.-dn),y); rad=mix(rad,vec3(.46,.44,.39)*(.8+.2*step(.35,fract(y/.06)))*(.26*(1.-uNight*.97)+lit*uNight*.42*vec3(1.,.75,.45)),cv*.92); }
- vec3 rf=reflect(V,N); float gl=vn(vQ.xz*.9+vQ.y*.7), td=min(27./max(dot(rf,N),.06),160.); vec3 hp=vQ+(rf+(gl-.5)*.012)*td; float hu=dot(hp,vec3(N.z,0.,-N.x)), hy=hp.y-36., bk=floor(hu/7.3), bh=9.+4.*rh(bk+3.), dy=1.-uNight*.94; vec3 rc=uHor*1.1; if(hy<bh){ vec3 br=mix(vec3(.2,.085,.055),vec3(.26,.2,.14),step(.62,rh(bk+7.)))*(.7+.5*rh(bk)); vec2 wq=vec2(fract(hu/1.9)-.5,fract(hy/4.1)-.55); br=mix(br,vec3(.045,.05,.055),step(max(abs(wq.x)*2.1,abs(wq.y)*1.7),.5)); if(hy<3.9) br=mix(vec3(.05,.045,.04),mix(vec3(.17,.05,.045),vec3(.09,.13,.18),rh(bk+13.)),step(2.8,hy)); if(hy<.2) br=vec3(.24,.21,.17); rc=br*(uHor*.55+uSunCol*.12); } rc*=dy; float fz=.1+.42*pow(1.-d.z,3.); totalEmissiveRadiance+=rad*(1.-fz)+rc*fz; diffuseColor.rgb=vec3(.006);` } }), false); }
+ if(vK.x<0.&&N.x>0.){
+   if(up>.5){
+     float y=vR.y-.8, roll=rh(s), cover=step((B.y-1.3)*roll*.72,y);
+     float slat=.5+.5*cos(y*90.);
+     vec3 blind=mix(vec3(.13,.21,.24),vec3(.28,.21,.15),rh(s+16.));
+     rad=mix(rad,blind*(.42+.48*slat)*mix(1.,lit*.7,uNight),cover*.72);
+   } else if(vR.y<3.3){
+     vec2 p=vec2(vR.x/B.x,vR.y/3.3);
+     float spot=1.-smoothstep(.05,.63,distance(p,vec2(.55,.6)));
+     rad+=vec3(1.,.53,.20)*(.004+.052*spot)*(.49+.53*rh(s));
+   }
+ }
+ vec3 rf=reflect(V,N); float gl=vn(vQ.xz*.9+vQ.y*.7), td=min(27./max(dot(rf,N),.06),160.); vec3 hp=vQ+(rf+(gl-.5)*.012)*td; float hu=dot(hp,vec3(N.z,0.,-N.x)), hy=hp.y-36., bk=floor(hu/7.3), bh=9.+4.*rh(bk+3.), dy=1.-uNight*.94; vec3 rc=uHor*1.1; if(hy<bh){ vec3 br=mix(vec3(.2,.085,.055),vec3(.26,.2,.14),step(.62,rh(bk+7.)))*(.7+.5*rh(bk)); vec2 wq=vec2(fract(hu/1.9)-.5,fract(hy/4.1)-.55); br=mix(br,vec3(.045,.05,.055),step(max(abs(wq.x)*2.1,abs(wq.y)*1.7),.5)); if(hy<3.9) br=mix(vec3(.05,.045,.04),mix(vec3(.17,.05,.045),vec3(.09,.13,.18),rh(bk+13.)),step(2.8,hy)); if(hy<.2) br=vec3(.24,.21,.17); rc=br*(uHor*.55+uSunCol*.12); } rc*=dy; float fz=.1+.42*pow(1.-d.z,3.);
+ ${marketGlass}
+ totalEmissiveRadiance+=rad*(1.-fz)+rc*fz; diffuseColor.rgb=vec3(.006);` } }), false); }
   if (bulbs.length) { const m = new T.InstancedMesh(new T.IcosahedronGeometry(.038, 0), patch(new T.MeshStandardMaterial({ color: '#ffe2a8', roughness: .3 }), { f: { emissivemap_fragment: 'totalEmissiveRadiance+=vec3(1.,.66,.3)*(.75+uNight*4.6);' } }), bulbs.length), M = new T.Matrix4(); bulbs.forEach((p, i) => m.setMatrixAt(i, M.makeTranslation(...p))); m.computeBoundingSphere(); scene.add(m); }
   if (globalThis.location?.search.includes('dev')) console.log('market', G.p.length / 9 | 0, 'tris', Q.p.length / 9 | 0, 'panes', bulbs.length, 'bulbs');
   return { signs };

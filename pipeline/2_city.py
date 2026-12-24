@@ -469,6 +469,10 @@ cost = np.where(fr_ > .5, 10, np.where(blk(veg.astype(np.float32)) > .5, 17, 13)
 for x, z in [(246, 74), (250, 74), (250, 78), (250, 82), (254, 82),
              (254, 86), (254, 90), (258, 90), (258, 94)]:
     cost[(z + 1024) // 4, (x + 1024) // 4] = 13
+# Market Square's east wall follows the shopfronts behind the awnings.
+# These three cell centres are clear of both walls and patio railings.
+for x, z, value in [(122, -250, 22), (126, -242, 22), (130, -234, 17)]:
+    cost[(z + 1024) // 4, (x + 1024) // 4] = value
 dat('nav.dat', cost.astype('u1'), u16(nh))
 # ---- trees -------------------------------------------------------------------------------------------------------
 can = nd * (bmask == 0) * (rast([q.buffer(1.2) for q, _ in B]) == 0) * (~deckOn) * (~river) * (rast([stad.buffer(3)]) == 0) * (roadm*(nd < 7) == 0)

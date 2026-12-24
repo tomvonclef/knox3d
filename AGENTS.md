@@ -11,7 +11,7 @@
 # How the code is laid out
 
 - `facade.js` decides which walls face a street and paints every wall; its `KNOWN` table holds the buildings matched to reference photographs.
-- The TVA towers are style 2, window type 1, glass 3 (`tva` in `facade.js`): six panes to a slot, six bays to 52 m, and floors counted down from the coping, 4.12 m each. The two lettered roof signs are in `boards` in `civic.js`. The west parapet is lower than the sign seen in 2025. The L&N forecourt rails in this file and the Gay Street Bridge curbs in `bridge.js` feed the walk generator.
+- The TVA towers are style 2, window type 1, glass 3 (`tva` in `facade.js`): six panes to a slot, six bays to 52 m, and floors counted down from the coping, 4.12 m each. The two lettered roof signs are in `boards` in `civic.js`. The west tower has the TVA sign above its parapet. The June 2025 view shows UT on the east cabinet. The L&N forecourt rails in this file and the Gay Street Bridge curbs in `bridge.js` feed the walk generator.
 - `decks.js` works out the bridge decks: where two join they narrow to meet, no railing crosses a road, and none stands where the ground is as high as the deck.
 - `crossover.js` builds the Henley Street Crossover with its canopies, and the hotel, tower and conference centre at its ends.
 - `courtblock.js` builds the flats at Church and Henley, which are younger than the LiDAR, and the old state supreme court beside them.
@@ -61,6 +61,7 @@
 - The old courthouse uses style 0 and the first special ground-floor pattern in `facade.js`. When changing the packed style fields, update the matching arch resolution check in `tools/bake.js`. Verify both wings from the Main Street camera after exporting d4.
 - `railwarehouses.js` places the two boards and the pay station by the east driveway. After moving these barriers regenerate the walk file. The row of pruned trees and the two crooks in `trees.js` and `street.js` sit on the same extension in `curbs.js`. Garage lights run the length of a wall once per visible floor, including levels that first appear on the downhill section.
 - Use `walnutWalk(W)` for the sloped lobby approaches on Walnut. `mechanicsWalk()` closes the gap alongside the measured south wall of the bank, which extends beyond its mapped outline. Keep the lamp in `walnut.js` aligned with its entry in `street.js`.
+- `marketSquare.js` draws signs, dining-room windows and awnings on the measured fronts in `market.js`. Keep patio rails, entrances and the three Union walk cells in `pipeline/2_city.py` aligned. Rebuild walks after moving tree beds in `plants.js`. The two rows of lamps in `marketGrove.js` share their heights with the night lights. `marketOak.js` distinguishes the photographed trunk from its crown centre.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 

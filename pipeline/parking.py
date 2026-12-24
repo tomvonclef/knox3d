@@ -83,6 +83,8 @@ EDGES = [
     (1138, 102), (1332, 342), (1118, 22), (1142, 192),
     # Roof, debris and hoist at Mechanics’ Bank and Trust.
     (3178, -1438), (3052, -1378), (2998, -1352), (2872, -1272), (2772, -1332),
+    # False car detections at the two Union Avenue crossings.
+    (1092, -2142), (1142, -2128),
 ]
 
 

@@ -1,6 +1,7 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
-import { cathedralTrees, replacedOnWalnut } from './plants.js';
+import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
+import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
 import { onClinchPromenade } from './clinch.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
@@ -119,6 +120,13 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   for (const [k, v] of [...by]) { const [kx, kz, kind] = k.split(',').map(Number), o = [kx, kz, Math.floor(h1(kx, kz) * 2.999)].join(); if (kind === 3 && v.length < 9 && by.has(o)) { by.get(o).push(...v); by.delete(k); } }
   low.forEach((s, i) => { const k = [Math.floor(s[0] / 256), Math.floor(s[1] / 256), 4].join(); if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
   const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color(), r = rng(5), hsl = {};
+  // The June 2025 fountain view shows broad, low crowns over the
+  // open rings. Keep the five survey centres and the west fountain
+  // trunk. Their sparse counterparts still seed the rest of the city.
+  const marketCanopy = streetTrees.filter(t => !t.pit)
+    .map(t => [t.x, t.z, W.walkAt(t.x, t.z) + t.h, t.r]);
+  marketCanopy.push([86.7, -271.1, 46.37, 5.57]);
+  const broad = marketCanopy.slice(2);
   const river = rng(318);
   for (const [k, ids] of by) {
     const [kx, kz, kind] = k.split(',').map(Number);
@@ -226,6 +234,12 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   tile(190, -847, 7, [
     [194.67, -851.21, 29.35, 2.86], [186.60, -844.25, 29.86, 3.21]
   ], true);
+  tile(88, -301, 6, marketTrees, true);
+  tile(113, -248, 4, groveFoliage, true);
+  // In the view from the stage the lowest sprays of the first two
+  // west trees sit about 80 cm higher, revealing the hanging baskets.
+  tile(68, -315, 7, marketCanopy.slice(0, 2), true);
+  tile(81, -297, 6, broad, true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -234,6 +248,7 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
       if (kind === 7) col.multiplyScalar(.64);
+      if (ids === broad || ids === marketTrees) col.multiplyScalar(.73);
       for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
     });
     else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);
@@ -246,6 +261,10 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2)); }
+      if (atGroveCrown(x, z)) {
+        const [u, , v] = groveTrunk;
+        M.setPosition(u, W.groundAt(u, v) - .1, v);
+      }
       // The crown north of West Hill runs along the City County walkway.
       // In 2584597SW the branches leave its parapet clear at deck level.
       if (x === 316.8 && z === 242.6) {
@@ -267,7 +286,8 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // random samples, so all other trees keep their colours and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (replacedOnWalnut(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
+      if (marketCanopy.some(([a, b]) => x === a && z === b) ||
+          replacedOnWalnut(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
           x === 358.6 && z === 146.1 || x === 378.9 && z === 141.2 ||
           x === -15.7 && z === 333.7 || x === -9.1 && z === 341.7 || x === -5.5 && z === 357.4 ||
           x === 177.8 && z === 168.8 || x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
