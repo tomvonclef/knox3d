@@ -1,4 +1,4 @@
-# Credits
+# Knox3D credits
 
 ## Map data
 

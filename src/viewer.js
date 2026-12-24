@@ -1,4 +1,4 @@
-// Shows the city in a browser. Plain: fly around it. With ?view=x,y,z,tx,ty,tz it holds one camera still, for photographs and for the exporter.
+// Shows Knox3D in a browser. Plain: fly around it. With ?view=x,y,z,tx,ty,tz it holds one camera still, for photographs and for the exporter.
 // Also: tod=0 to 4 (midday to sunrise), q=low, medium or high, cars to park the cars in a still.
 import * as T from 'three'; import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { hideBehindWalls } from './visibility.js';
@@ -24,4 +24,4 @@ if (still) {
   let tod = TIMES[0][1]; const set = i => { tod = TIMES[i][1]; B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }; set(0); v.time(tod, true); let last = performance.now();
   const frame = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; c.target.x = Math.max(-HALF, Math.min(HALF, c.target.x)); c.target.z = Math.max(-HALF, Math.min(HALF, c.target.z)); c.target.y = Math.max(c.target.y, W.groundAt(c.target.x, c.target.z)); c.update(); const p = v.cam.position; p.y = Math.max(p.y, W.groundAt(p.x, p.z) + 1.7); U.uTime.value += dt; land.update(U.uTime.value); detail(c.target.x, c.target.z); v.time(tod); v.render(dt, near.set(c.target.x, 30, c.target.z), city.far); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
 }
-document.title = still ? 'ready' : 'Downtown Knoxville';
+if (still) document.title = 'ready';

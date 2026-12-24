@@ -1,4 +1,4 @@
-# Working on the Knoxville model
+# Working on Knox3D
 
 - Update the docs with every commit: check that `README.md`, `CREDITS.md` and this file still match what the commit changes, and put the fixes in the same commit.
 - After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it (README, "Checks").

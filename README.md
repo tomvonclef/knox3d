@@ -1,6 +1,6 @@
-# Downtown Knoxville, in 3D
+# Knox3D
 
-A model of downtown Knoxville, Tennessee, at real scale, built from open data: OpenStreetMap, USGS LiDAR and USDA aerial photography. It covers 2 km by 2 km of buildings, streets, bridges, trees, parked cars and the river, with the hills beyond drawn to the horizon.
+Knox3D models downtown Knoxville, Tennessee, at real scale using open data from OpenStreetMap, USGS LiDAR surveys and USDA aerial photography. It covers 2 km by 2 km of buildings, streets, bridges, trees, parked cars and the river, with the hills beyond drawn to the horizon.
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
@@ -121,14 +121,14 @@ Most of what you see in the browser is painted by shader code as each frame is d
 ## Use it in a three.js project
 
 ```bash
-npm install github:tomvonclef/knoxville-model three@0.186
+npm install github:tomvonclef/knox3d three@0.186
 ```
 
 ```js
-import { loadWorld } from 'knoxville-model/world.js';      // heights, buildings, roads and trees as plain arrays; it draws nothing, so it runs in Node too
-import { buildCity } from 'knoxville-model/city.js';
-import { buildLandmarks } from 'knoxville-model/landmarks.js';
-import { View } from 'knoxville-model/view.js';            // renderer, sky, sun, shadows and the picture's finish
+import { loadWorld } from 'knox3d/world.js';      // heights, buildings, roads and trees as plain arrays, also available in Node
+import { buildCity } from 'knox3d/city.js';
+import { buildLandmarks } from 'knox3d/landmarks.js';
+import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows and the picture's finish
 ```
 
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
