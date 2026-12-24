@@ -39,6 +39,8 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
+The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Since then the bus station, First Tennessee Plaza, the Convention Center's Henley Street front and the parked cars have changed. `node tools/export.mjs d3-gay-street` makes a fresh copy of one block.
+
 GitHub's "Download ZIP" leaves `scenes/` out to stay small. Download a block from its own page in the folder, or clone the repository to get them all.
 
 | Program | How | State |
