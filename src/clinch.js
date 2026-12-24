@@ -22,6 +22,59 @@ const terrace = t => 23.23 + .017 * Math.max(0, -t - 16);
 const [edge, bend] = ramp[0], end = 32;
 const marker = [92.78, 10.54];
 
+// Surface reflections in the north end of the lake. Work in station and
+// cross-street metres, shearing each pier back into a rectangle for the
+// ray test. Reuse the two pairs of surveyed ends and adjacent vault colours.
+const paint = i => new T.Color(vault[i]).toArray().map(v => v.toFixed(4)).join(',');
+export const CLINCH_REFLECTION = `
+void clinchPool(vec3 p, vec3 r, vec3 light, inout vec3 sky, inout vec3 deep, inout float glint) {
+  mat2 frame=mat2(${c},${s},${-s},${c});
+  vec2 a=frame*(p.xz-vec2(${X},${Z})), d=frame*r.xz;
+  a.y-=.01296*a.x-1.89;
+  d.y-=.01296*d.x;
+  float reach=1.-smoothstep(18.,40.,abs(a.y));
+  if(reach<=0.) return;
+  const float width=${under};
+  const vec2 south=vec2(${south[3]},${south[4]}), north=vec2(${north[3]},${north[4]});
+  const vec3 blue=vec3(${paint(2)}), green=vec3(${paint(3)}), yellow=vec3(${paint(4)});
+  // Light from the painted sides and shade beneath the deck.
+  vec2 spans=mix(south,north,clamp(.5+.5*a.y/width,0.,1.));
+  vec3 tint=mix(mix(blue,green,smoothstep(spans.x-1.,spans.x+1.,a.x)),yellow,smoothstep(spans.y-1.,spans.y+1.,a.x));
+  float shade=1.-smoothstep(width-1.,width+2.5,abs(a.y));
+  vec3 pool=(vec3(.053,.157,.135)+tint*.048)*(1.-.44*shade);
+  float nearest=1e4;
+  vec3 col=sky;
+  // A plane near the crowns approximates the undersides of the arches.
+  float ceiling=(21.7-p.y)/max(.001,r.y);
+  vec2 roof=a+d*ceiling;
+  if(abs(roof.y)<width && roof.x>94. && roof.x<140.) {
+    vec2 ends=mix(south,north,.5+.5*roof.y/width);
+    col=light*.18*(roof.x<ends.x ? blue : roof.x<ends.y ? green : yellow);
+    nearest=ceiling;
+  }
+  for(int i=0;i<2;i++){
+    float skew=(north[i]-south[i])/(2.*width);
+    vec2 q=vec2(a.x-(north[i]+south[i])*.5-skew*a.y,a.y);
+    vec2 v=vec2(d.x-skew*d.y,d.y);
+    vec2 box=vec2(.82,width);
+    float gap=length(max(abs(q)-box-vec2(.41,.5),0.));
+    pool*=.54+.46*smoothstep(0.,1.25,gap);
+    vec2 inv=mix(vec2(-1.),vec2(1.),step(vec2(0.),v))/max(abs(v),vec2(.0001));
+    vec2 lo=(-box-q)*inv, hi=(box-q)*inv, enter=min(lo,hi), leave=max(lo,hi);
+    float t=max(enter.x,enter.y);
+    if(t<=0. || t>=nearest || t>min(leave.x,leave.y)) continue;
+    float y=p.y+t*r.y;
+    if(y>24.5) continue;
+    vec3 wall=i==0 ? (v.x>0. ? blue : green) : (v.x>0. ? green : yellow);
+    float stone=enter.y>enter.x ? 1. : 1.-smoothstep(14.5,14.8,y)+smoothstep(20.6,21.1,y);
+    col=light*mix(wall*.42,vec3(.34,.31,.26),stone);
+    nearest=t;
+  }
+  if(nearest<1e4) glint*=1.-reach;
+  deep=mix(deep,pool*light,reach);
+  sky=mix(sky,col,reach);
+}`;
+
 // Two short links over Henley share the same street name.
 const isViaduct = ([p, , , name]) => name === 'Clinch Avenue' && station(p.at(-3) / 10, p.at(-2) / 10) > 204;
 

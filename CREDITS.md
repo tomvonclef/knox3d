@@ -8,6 +8,10 @@
 - Elevation, rooftops, bridges, the stadium's shape, tree heights and buildings missing from OpenStreetMap: USGS 3D Elevation Program LiDAR, 2016. Public domain.
 - Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
 
+## Water and screens
+
+The ripple map and the pattern of holes in the Henley Street Crossover screens are original procedural textures released under CC0. The lake and pond outlines come from the existing OpenStreetMap data. River edges follow the model’s terrain. The reflection colours and the shape of the hill pattern in the screens are estimates. See the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view below.
+
 ## Ground and roof materials, from Patch's asset library
 
 - "Asphalt 02" by Rob Tuytel (Poly Haven, https://polyhaven.com/a/asphalt_02), licensed CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Changed by Patch: 1K JPEG maps selected, credit added to each file.

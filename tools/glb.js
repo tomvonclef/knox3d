@@ -6,8 +6,8 @@ export class Glb {
     if (bounds) { a.min = Array(size).fill(Infinity); a.max = Array(size).fill(-Infinity); for (let i = 0; i < arr.length; i++) { const k = i % size; if (arr[i] < a.min[k]) a.min[k] = arr[i]; if (arr[i] > a.max[k]) a.max[k] = arr[i]; } } return this.j.accessors.push(a) - 1; }
   texture(bytes, mimeType, name, repeat = false) { const source = this.j.images.push({ bufferView: this.view(bytes), mimeType, name }) - 1; return this.j.textures.push({ source, sampler: repeat ? 1 : 0, name }) - 1; }
   material(m) { for (const k of Object.keys(m.extensions || {})) this.ext.add(k); return this.j.materials.push(m) - 1; }
-  // prims: [{ position, normal, uv, color, index, material }]
-  mesh(name, prims) { return this.j.meshes.push({ name, primitives: prims.map(p => { const attributes = { POSITION: this.accessor(p.position, 3, 34962, true), NORMAL: this.accessor(p.normal, 3) }; if (p.uv) attributes.TEXCOORD_0 = this.accessor(p.uv, 2); if (p.color) attributes.COLOR_0 = this.accessor(p.color, 3); return { attributes, indices: this.accessor(p.index, 1, 34963), material: p.material }; }) }) - 1; }
+  // prims: [{ position, normal, tangent?, uv, color, index, material }]
+  mesh(name, prims) { return this.j.meshes.push({ name, primitives: prims.map(p => { const attributes = { POSITION: this.accessor(p.position, 3, 34962, true), NORMAL: this.accessor(p.normal, 3) }; if (p.tangent) attributes.TANGENT = this.accessor(p.tangent, 4); if (p.uv) attributes.TEXCOORD_0 = this.accessor(p.uv, 2); if (p.color) attributes.COLOR_0 = this.accessor(p.color, 3); return { attributes, indices: this.accessor(p.index, 1, 34963), material: p.material }; }) }) - 1; }
   node(o, parent) { const i = this.j.nodes.push(o) - 1; if (parent === undefined) this.j.scenes[0].nodes.push(i); else (this.j.nodes[parent].children ||= []).push(i); return i; }
   done() {
     const j = this.j; j.buffers = [{ byteLength: this.n }]; if (this.ext.size) j.extensionsUsed = [...this.ext]; for (const k of ['images', 'textures', 'materials', 'meshes']) if (!j[k].length) delete j[k];

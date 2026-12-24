@@ -1,7 +1,7 @@
 // Downtown Knoxville from the baked data: terrain, facades, bridges, markings, trees, river, ridgelines.
 import * as T from 'three';
 import { U, patch, Geo, propMat, rng, PATTERN, FADE, SKY, DECL, clamp, chunk, chunkInst } from './common.js';
-import { clinchDeck } from './clinch.js';
+import { clinchDeck, CLINCH_REFLECTION } from './clinch.js';
 import { HALF } from './world.js';
 import { LAND, BUMP, loadLand, groundMat, deckMat, roadPaint } from './land.js';
 import { outskirts } from './outskirts.js';
@@ -218,19 +218,30 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   scene.add(...chunk(roadPaint(W, img, stalls, pip), 700));
   await tick('Painting the lanes', .66);
 
-  buildTrees(planted(W), out, scene, q, inStad, shrubs(W, rix.edge, q.shadow > 1600).concat(q.shadow > 1600 ? beds.concat(terraceBeds, churchBeds, hedges, grasses, busBeds) : []));
+  // The same shorelines constrain both the bank plants and the water.
+  // ShapeGeometry uses north-positive Y before it rotates onto the ground.
+  const ponds = W.city.ponds.flatMap(([polys, lvl]) => polys.map(rings => ({
+    lvl, P: rings.map(r => {
+      const points = [];
+      for (let i = 0; i < r.length; i += 2) points.push(new T.Vector2(r[i] / 10, -r[i + 1] / 10));
+      return points;
+    })
+  })));
+  const low = shrubs(W, rix.edge, q.shadow > 1600).concat(q.shadow > 1600 ? beds.concat(terraceBeds, churchBeds, hedges, grasses, busBeds) : []);
+  buildTrees(planted(W), out, scene, q, inStad, low, (x, z) => ponds.some(({ P }) => pip(x, -z, P)));
   await tick('Turning the leaves', .72);
 
   // ---- water: the river and the ponds
   // Reflections in World's Fair Park lake. Both canopy profiles use the
   // amphitheater's local axes from places.js.
-  { const lake = `
-vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep){
+  { const lake = CLINCH_REFLECTION + `
+vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
  vec3 light=uSunCol*max(uSunDir.y,0.)*.12+uZen*.45+uHor*.4;
  deep=vec3(.018,.095,.087)*light;
  // Broken, low tree line around the pond.
  float bank=1.-smoothstep(.06,.23,r.y+.08*(vn(r.xz*29.)-.5));
  vec3 col=mix(sky,vec3(.072,.103,.062)*light,bank);
+ glint*=1.-bank;
  vec2 axis=vec2(.91086,-.41270), side=vec2(-axis.y,axis.x), d=p.xz-vec2(-308.375,160.15);
  vec2 q=vec2(dot(d,axis),dot(d,side)), v=vec2(dot(r.xz,axis),dot(r.xz,side));
  if(v.x<-.05 && q.x>0.){
@@ -238,12 +249,14 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep){
    float roof=30.+5.4*exp(-abs(z-11.75)*.26)-.58*max(z-12.,0.);
    float k=(1.-smoothstep(24.,27.,z))*(1.-smoothstep(roof-.6,roof+.6,y));
    col=mix(col,light*mix(vec3(.026,.027,.022),vec3(.58,.55,.49),smoothstep(roof-6.,roof-4.,y)),k);
+   glint*=1.-k;
    if(q.x>19.){
      t=(19.-q.x)/v.x; z=abs(q.y+t*v.y); y=p.y+r.y*t;
      float bow=sqrt(max(0.,1.-z*z/160.)), lip=17.55+5.15*bow;
      float cover=(1.-smoothstep(12.3,13.,z))*(1.-smoothstep(lip+.3,lip+1.,y));
      vec3 stage=mix(vec3(.22,.19,.15),vec3(.018,.02,.022),smoothstep(15.,16.,y));
      col=mix(col,light*mix(stage,vec3(.63,.61,.57),smoothstep(lip-1.3,lip-.8,y)),cover);
+     glint*=1.-cover;
      deep*=1.-cover*.5;
    }
  }
@@ -255,9 +268,12 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep){
    float t=max(0.,dot(delta,v)/max(dot(v,v),.001)), y=p.y+r.y*t;
    float w=i<2 && y>14.7 ? .145 : .6;
    float hit=1.-smoothstep(w*.7,w+.06+t*.015,length(delta-v*t));
-   col=mix(col,light*(y>14.7 ? .55 : .16),hit*(1.-smoothstep(0.,.2,y-(i<2 ? 24. : 14.8))));
+   hit*=1.-smoothstep(0.,.2,y-(i<2 ? 24. : 14.8));
+   col=mix(col,light*(y>14.7 ? .55 : .16),hit);
+   glint*=1.-hit;
    deep*=.68+.32*smoothstep(.4,2.,length(delta));
  }
+ clinchPool(p,r,light,col,deep,glint);
  return col;
 }`;
     const wm = (o, park = false) => new T.ShaderMaterial({ transparent: true, defines: park ? { FAIR_LAKE: 1 } : {}, uniforms: { ...U, uR: { value: o } }, vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: DECL + SKY + (park ? lake : MIRROR) + `uniform float uR; varying vec3 vP;
@@ -267,14 +283,29 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep){
  g+=wv(p*mat2(6.,-3.,3.,6.),uTime*1.35)*.29*(1.-smoothstep(.06,.32,length(fwidth(p))));
  #endif
  vec3 n=normalize(vec3(g.x,1.,g.y)); vec3 r=reflect(v,n); r.y=abs(r.y)+.01; float f=.03+.97*pow(1.-max(dot(-v,n),0.),5.); r=normalize(r); vec3 sk=skyBase(r); float bk=1.-smoothstep(.015,.16,r.y+(vn(vec2(atan(r.x,r.z)*26.,1.))-.5)*.07); sk=mix(sk,(uHor*.2+uZen*.4)*vec3(.6,.72,.42),bk*.62); vec3 deep=vec3(.05,.052,.026)*(uSunCol*max(uSunDir.y,.05)*.5+uZen*1.6+uHor*.25); float s=max(dot(r,uSunDir),0.); sk=mix(sk,vec3(dot(sk,vec3(.3,.5,.2))),.3)*.92;
+ float glint=(pow(s,1400.)*9.+pow(s,160.)*.35)*(.3+f);
  #ifdef FAIR_LAKE
- sk=fairLake(vP,r,sk,deep);
+ sk=fairLake(vP,r,sk,deep,glint);
  #else
  sk=spans(vP,r,sk);
  #endif
- vec3 c=mix(deep,sk,f)+uSunCol*(pow(s,1400.)*9.+pow(s,160.)*.35)*(.3+f);
+ vec3 c=mix(deep,sk,f)+uSunCol*glint;
  float cl=fbm(p*.012+uTime*.01); c*=.93+.14*cl; vec3 hw=uHero-vec3(0.); float hd=length(p-hw.xz); float ring=(1.-smoothstep(4.,26.,hd))*step(uHero.y,1.)*(.5+.5*sin(hd*1.7-uTime*9.)); c+=ring*.25*(uHor+uSunCol*.1); gl_FragColor=vec4(haze(c,vP,cameraPosition),1.); }` });
-    const g = new T.PlaneGeometry(8192, 8192, 1, 1); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, wm(1)); m.position.y = .15; scene.add(m); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 10, -r[i + 1] / 10)); return o; }); const s = new T.Shape(P[0]); s.holes = P.slice(1).map(h => new T.Path(h)); const G = new T.ShapeGeometry(s); G.rotateX(-Math.PI / 2); const M = new T.Mesh(G, wm(.45, pip(-275, -160, P))); M.position.y = lvl + .12; scene.add(M); } }
+    // Keep the triangulated shores and the water levels available to the
+    // block exporter. The river's outline comes from the terrain above it.
+    const river = new T.Mesh(new T.PlaneGeometry(8192, 8192).rotateX(-Math.PI / 2), wm(1));
+    river.userData.water = 'river';
+    river.position.y = .15;
+    scene.add(river);
+    for (const { P, lvl } of ponds) {
+      const shape = new T.Shape(P[0]), park = pip(-275, -160, P);
+      shape.holes = P.slice(1).map(h => new T.Path(h));
+      const pond = new T.Mesh(new T.ShapeGeometry(shape).rotateX(-Math.PI / 2), wm(.45, park));
+      pond.userData.water = park ? 'lake' : 'pond';
+      pond.position.y = lvl + .12;
+      scene.add(pond);
+    }
+  }
 
   buildStadium(W, scene);
 

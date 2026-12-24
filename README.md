@@ -16,6 +16,8 @@ Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
 ## Scenes
 
+A **GLB** is a single binary glTF file. Each `.glb` here contains the shapes, materials and textures for one 256 m square of the city.
+
 Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Park in the west (`a`) to Gay Street in the east (`d`), and from Summit Hill in the north (`1`) to the courthouse in the south (`4`).
 
 | Block | What's in it | Triangles | MB |
@@ -40,6 +42,8 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 `c2` has twice the texture detail of the others.
 
 The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Sunsphere, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. It also includes the updated stadium, the river crossings, Basler Boathouse, Tickle Engineering and the City County Building. The latest Market Square, General Building and Krutch Park changes are in the source. Use `node tools/export.mjs c2 c3` to update those two blocks, `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
+
+For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. The older files in `scenes/` lack the water and the crossover’s glass and screens.
 
 The Hill lies south of the sixteen downtown blocks. To export all four campus buildings in one file, use `node tools/export.mjs the-hill -664,500,-408,756 --density 12 --ground 2048`. This creates a separate 256 m square suitable for the same checks as the downtown blocks. At this density the brickwork looks smoother up close than in the browser.
 
@@ -108,7 +112,7 @@ For Neyland Stadium, include both ends of the bowl and its south ramp in the sam
 node tools/export.mjs stadium -576,704,-256,1024 --out out
 ```
 
-A block takes about a minute without a graphics card.
+Allow several minutes per block without a graphics card. Exporting several blocks in one command lets the browser finish each block before starting the next.
 
 | Option | Default | What it sets |
 |---|---|---|
@@ -117,6 +121,10 @@ A block takes about a minute without a graphics card.
 | `--ground` | 4096, or the block's own | size of the ground's texture |
 
 Most of what you see in the browser is painted by shader code as each frame is drawn: bricks, windows, paving, road wear. No other program can read that. The exporter lays every surface out flat on a texture sheet, runs the same code over it once, and saves the result as pictures.
+
+New exports include separate `lake`, `pond_*` and `river` meshes wherever the block contains these water surfaces. The ripples line up across blocks. The water is still and reflects the lighting you supply. For a section of the Tennessee River, use `node tools/export.mjs riverfront -256,768,0,1024 --density 8 --ground 2048`.
+
+The Henley Street Crossover’s glass canopy and perforated screens use double-sided materials with alpha blending. Signs with cutout letters, such as the JFG rooftop sign, keep their transparent backgrounds.
 
 ## Use it in a three.js project
 
@@ -185,7 +193,7 @@ The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points und
 - **Campus details** include alternating long and short bricks at Alumni Memorial, darker courses on The Hill and the stone caps at Ayres Hall. Parking and wayfinding arrows are drawn as shapes so they stay visible on devices with limited fonts.
 - **On Market Street** the three arches at 625 lead up to the First Century Bank rooftop sign. The block includes the Roddie Edmonds marker near the History Center and the loading zone by the south entrance. Walk north to Krutch Park to cross two footbridges beside the pond and the planted banks.
 - **On the river** the bridge piers and lamps follow survey distances along the existing mapped decks. Those centerlines can differ from the survey by several metres, especially near the banks. The turn lanes at the north end of Gay Street Bridge follow the October 2025 aerial photograph. The number, designs and positions of the game-day boats are illustrative. From the water off Neyland Stadium the model follows the treeline beyond the detailed map. Aerial shoreline checks keep the channel open where the survey runs out. Submerged heights serve the rendering and give no indication of navigable depths.
-- **In World's Fair Park** the amphitheater roof follows the surveyed canopy. The stage, seating and the part of the bowl hidden from the survey are estimates. The lake shader approximates the rippled reflections of the stage and banks.
+- **In World's Fair Park** the amphitheater roof follows the surveyed canopy. The stage, seating and the part of the bowl hidden from the survey are estimates. The lake reflects the stage and banks. In the browser, look down from the east terrace to see the blue, green and yellow spans of the Clinch Avenue Viaduct reflected in the pool. The reflections use the surveyed pier positions and an approximate arch height.
 - **Mostly measured, one photograph:** the bus station on Church Avenue. The platform, the white canopies and the roofs are measured on the LiDAR. The hall's street front comes from one distant photo. The canopies' masts, the supports under the platform, the back walls and the benches are guessed.
 - **Above Market Square** the west tower carries the blue TVA sign visible in April 2025. The east tower has the orange UT initials photographed in June. The 2016 survey resolves the east sign cabinet, outlines and roof structures. The tower windows and joints follow the measured views. The glass at the base is estimated.
 - **Mostly measured, three photographs:** First Tennessee Plaza and the yellow building on State Street. The tower's outline, the slopes of its two glass roofs and the building's gables are measured on the LiDAR. The slots, the rows of panes, the metal band and the windows in the yellow building's back come from photographs. The glazing at street level, the yellow building's sides and State Street front, and the wall under the plaza's edge are guessed.
@@ -206,7 +214,7 @@ The same camera then photographs the model, so photo and model can be laid side 
 
 ## What's left out of the scenes
 
-- Water, glass panels, cars, and road markings on bridges.
+- Moving water, fountain spray, cars and road markings on bridges.
 - Simpler versions for distant views, and collision shapes.
 - Sharp ground: its texture is 6 to 12 cm to a pixel, so it looks soft from a standing person's height.
 
@@ -215,7 +223,7 @@ The same camera then photographs the model, so photo and model can be laid side 
 | Part | Licence |
 |---|---|
 | The code and the 3D modelling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed |
-| `gis/`, `public/data/`, and the building outlines, roads and places in the scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same licence |
+| `gis/`, `public/data/`, and the building and water outlines, roads and places in exported scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same licence |
 | Heights and terrain | USGS 3D Elevation Program, public domain |
 | Colours measured from aerial photos | USDA NAIP, public domain |
 | Ground and roof textures | the CC0 materials listed in [CREDITS.md](CREDITS.md) |
@@ -223,6 +231,15 @@ The same camera then photographs the model, so photo and model can be laid side 
 In short: credit OpenStreetMap, share changes to its data under the same licence, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
+
+Run the tests with `node --test`. To check the four-block park export above, look across the lake at the amphitheater and up at the crossover from Henley Street.
+
+```bash
+node tools/check.mjs out/park/a4-worlds-fair-lake.glb out/lake_ "-276,18,224,-309,18,158,48" "-262,16.6,146,-308,21,160,45"
+node tools/check.mjs out/park/b3-sunsphere.glb out/henley_ "-124,26.11,46,-139,30.5,23,48" "-124,26.11,46,-139,30.5,23,48@night"
+```
+
+To check a block from `scenes/` in three.js and Blender, run both commands below.
 
 ```bash
 node tools/check.mjs scenes/c2-market-square.glb out/square_ "109,38.5,-221,70,44,-290" "109,38.5,-221,70,44,-290@night"

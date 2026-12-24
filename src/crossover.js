@@ -162,4 +162,9 @@ export function crossover(W, add) {
   float fl=29.05+.0156*max(s,0.), h=vOb.y-fl, hill=.95+1.05*vn(vec2(s*.17,2.))+.32*vn(vec2(s*.55,8.)), d=mix(.05,.24,smoothstep(-.03,.03,h-hill)); vec2 c=vec2(s,vOb.y)/.045; c.x+=mod(floor(c.y),2.)*.5; float w=fwidth(c.x)+fwidth(c.y), q=length(fract(c)-.5), R=sqrt(d/3.1416); float k=smoothstep(R-w*.35,R+w*.35,q); diffuseColor.a=mix(k,1.-d,clamp(w*1.3-.3,0.,1.)); diffuseColor.rgb*=.86+.2*fbm(vec2(s*.8,vOb.y*.5)); } }`,
     emis: 'if(vM.w>30.5) totalEmissiveRadiance+=diffuseColor.rgb*(uSunCol*.035*max(uSunDir.y,0.)+vec3(.3,.72,.6)*uNight*uNight*.3); else if(vM.w>29.5) totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.62,.72,.5),vec3(.16,.66,.6),smoothstep(.25,.7,vn(vec2((vOb.x*.8236-vOb.z*.567)*.085,3.))))*(.35+1.1*vn(vec2(floor((vOb.x*.8236-vOb.z*.567)/2.1)*3.7,1.)))*(1.25-.13*(vOb.y-29.))*uNight*uNight*.42;' }); thin.depthWrite = false;
   const f = add(F, 0, 0, 0); f.name = 'henley_street_crossover_canopies'; f.material = thin; f.castShadow = false; f.renderOrder = 2;
+  // Keep the sheets with the trusses even when a block cuts through
+  // the bridge. The exporter lays out the holes along the rising deck.
+  m.add(f);
+  f.userData.crossoverCanopies = true;
+  f.userData.screenFrame = [BX, BZ, Math.cos(BR), -Math.sin(BR)];
 }
