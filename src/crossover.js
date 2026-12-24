@@ -1,5 +1,5 @@
 // The Henley Street Crossover and what stands around it: the enclosed footbridge, its stair hall and lift tower, the glass canopies that lead
-// to it, the convention centre's glass spine, the conference centre, and the hotel with the tower beside it, at either end. Every size is from the LiDAR and the map; the look is from photographs.
+// to it, the conference centre, and the hotel with the tower beside it, at either end. Every size is from the LiDAR and the map; the look is from photographs.
 import * as T from 'three';
 import { Geo, propMat, rng, clamp } from './common.js';
 // the bridge's own axes: s runs east along Clinch from the stair, v to the south, y is height
@@ -63,17 +63,6 @@ function gallery(G, F, W) {
   G.pop(); F.pop();
 }
 const run = (G, F, W, a, b, w, y, posts, o) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), c = Math.cos(ry), s = Math.sin(ry), h = w / 2 - .2; for (const q of [G, F]) q.push(a[0], 0, a[1], 0, ry); canopy(G, F, L, w, y, posts.map(([x, v]) => [x, v, W.groundAt(a[0] + x * c + v * h * s, a[1] - x * s + v * h * c) - .15]), o); G.pop(); F.pop(); };
-
-// the convention centre's glass spine: a steep roof, a band of upright glass, a second roof over it
-function spine(G) {
-  const L = 73.8, sec = [[-8.6, 32.15], [-5.9, 35.3], [-5.9, 38.5], [-3.6, 41.45], [-1.3, 38.5], [-1.3, 35.3], [1.2, 32.2]], n = 30, b = L / n, r = rng(77); G.push(-156.6, 0, 72.8, 0, Math.atan2(-.41441, -.91009)); // local z points north
-  const V = sec.map(([v, y]) => [-v, y]), gl = () => { const k = r(); G.set(k < .5 ? '#9ab5a9' : k < .8 ? '#8ba79c' : '#a9c1b5', .14 + r() * .1, .45, k < .35 ? -.16 : 0); };
-  for (let j = 0; j + 1 < V.length; j++) { const [z0, y0] = V[j], [z1, y1] = V[j + 1], m = Math.max(1, Math.round(Math.hypot(z1 - z0, y1 - y0) / 1.3)); for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const q = t => [z0 + (z1 - z0) * t, y0 + (y1 - y0) * t], [za, ya] = q(k / m), [zb, yb] = q((k + 1) / m); gl(); G.quad([i * b, ya, za], [i * b + b, ya, za], [i * b + b, yb, zb], [i * b, yb, zb]); }
-    G.set('#c9cfc8', .5, .4, 0, 5); for (let i = 0; i <= n; i++) G.bar([i * b, y0, z0], [i * b, y1, z1], i % 5 ? .045 : .09, 4, 1, true); for (let k = 0; k <= m; k++) { const t = k / m; G.bar([0, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t], [L, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t], k % m ? .035 : .09, 4, 1, true); } }
-  // glazed gables at both ends, down to the roof they stand on
-  for (const x of [0, L]) { const P = V.map(([z, y]) => new T.Vector2(z, y)); G.set('#8ea99e', .16, .45, -.12); for (const [a, c, d] of T.ShapeUtils.triangulateShape(P, [])) G.tri([x, P[a].y, P[a].x], [x, P[c].y, P[c].x], [x, P[d].y, P[d].x]); const top = z => { for (let j = 0; j + 1 < V.length; j++) { const [z0, y0] = V[j], [z1, y1] = V[j + 1]; if (z0 !== z1 && z <= z0 && z >= z1) return y0 + (y1 - y0) * (z - z0) / (z1 - z0); } return 32.2; }; G.set('#c9cfc8', .5, .4, 0, 5); for (let z = -1.2; z < 8.6; z += 1.4) if (top(z) > 32.4) G.box(x, (32.1 + top(z)) / 2, z, .1, top(z) - 32.1, .08); for (const y of [33.4, 35.3, 36.9, 38.5]) { const w = y < 35 ? [-.2, 7.5] : [1.3, 5.9]; G.box(x, y, (w[0] + w[1]) / 2, .1, .09, w[1] - w[0]); } }
-  G.pop();
-}
 
 // a wall from a to b seen from outside, where local x runs along it, z points out of it
 export const face = (G, a, b, f) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); G.push(a[0], 0, a[1], 0, Math.atan2(-dz, dx)); f(L, (x, o = 1.5) => [a[0] + dx / L * x - dz / L * o, a[1] + dz / L * x + dx / L * o]); G.pop(); };
@@ -152,7 +141,7 @@ export function crossoverWalk(W) {
 // one material for all of it: a pane with a negative glow is lit from inside after dark
 let LIT; export const lit = () => LIT ||= propMat({ side: T.DoubleSide, fade: true, emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);' });
 export function crossover(W, add) {
-  const G = new Geo(), F = new Geo(); bridge(G, F, W); gallery(G, F, W); spine(G); conference(G, W); hotel(G, W); tower(G, W);
+  const G = new Geo(), F = new Geo(); bridge(G, F, W); gallery(G, F, W); conference(G, W); hotel(G, W); tower(G, W);
   run(G, F, W, [-214.9, 29.6], [-208.2, 60.2], 5, 28.45, [[.8, -1], [.8, 1], [21.8, -1], [21.8, 1], [30.6, -1], [30.6, 1]]); // over Clinch, from the hotel's door
   run(G, F, W, [-214.4, 75], [-209.1, 85.1], 3.5, 27.05, [[1, -1], [1, 1], [10.4, -1], [10.4, 1]], { deep: .6 }); run(G, F, W, [-206.3, 70], [-200.8, 81.3], 3.5, 27.05, [[1, -1], [1, 1], [11.5, -1], [11.5, 1]], { deep: .6 });
   run(G, F, W, [-53.4, -21.3], [-24, -35.2], 4.4, 36.3, [[1.2, -1], [1.2, 1], [15, -1], [15, 1], [31, -1], [31, 1]].filter(p => p[0] !== 15)); run(G, F, W, [-23.6, -33], [-12.4, -5.6], 3.4, 36.15, [[1, 1], [8, 1], [15, 1], [22, 1], [28.4, 1]], { deep: .5 });
