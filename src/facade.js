@@ -157,6 +157,11 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [521.15, 197, { r: .6, skip: 1 }],
   // Knoxville Museum of Art on World’s Fair Park Drive.
   [-427.83, 14.89, { r: 2, skip: 1 }],
+  // United States Post Office and Court House on Main Street.
+  [116.15, 181.03, { r: .6, skip: 1 }],
+  [147.08, 176.96, { r: .6, skip: 1 }],
+  [137.03, 185.03, { r: .6, skip: 1 }],
+  [109.53, 197.6, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

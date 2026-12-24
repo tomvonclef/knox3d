@@ -1,5 +1,6 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
+import { onClinchPromenade } from './clinch.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
 // left half: a spray of small leaves on twigs; right half: a needle bough, stem along u
@@ -135,6 +136,12 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     [-413.65, 45.16, 37.8, 5.1], [-409.52, 50.54, 37.6, 5.35],
     [-431.74, 45.07, 37.1, 5.1]
   ], true);
+  // The broad clipped crown of the island on World's Fair Park Drive
+  // reaches 20.36 m above datum and spans just over 8 m in the 3DEP tile.
+  tile(-279, 43, 2, Array.from({ length: 7 }, (_, i) => {
+    const a = i * Math.PI / 3, r = i ? 1.48 : 0;
+    return [-278.94 + r * Math.cos(a), 42.98 + r * Math.sin(a), i ? 20.23 : 20.36, 2.42, 16.02];
+  }), true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -144,7 +151,13 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
       for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
     });
-    else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05); for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); } });
+    else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);
+      // Discard false bank shrubs after assigning colour and size so
+      // that the rest of the city keeps its seeded vegetation.
+      if (y === null && onClinchPromenade(x, z)) { count--; return; }
+      const at = j - (ids.length - count);
+      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); }
+    });
     else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2)); }

@@ -1,6 +1,7 @@
 // Downtown Knoxville from the baked data: terrain, facades, bridges, markings, trees, river, ridgelines.
 import * as T from 'three';
 import { U, patch, Geo, propMat, rng, PATTERN, FADE, SKY, DECL, clamp, chunk, chunkInst } from './common.js';
+import { clinchDeck } from './clinch.js';
 import { HALF } from './world.js';
 import { LAND, BUMP, loadLand, groundMat, deckMat, roadPaint } from './land.js';
 import { outskirts } from './outskirts.js';
@@ -30,7 +31,15 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   // ---- street lamps: posts, plus a baked map of their pools of light that the ground and walls both read
   // light adds up linearly and falls off as it does under a real lamp: h^3/(h^2+d^2)^1.5
   const LN = 1024, lm = new Float32Array(LN * LN * 3), up = new Float32Array(LN * LN), pool = (x, z, h, k, c, deck) => { const u = (x + HALF) / 2 - .5, v = (z + HALF) / 2 - .5, r = h * 2; for (let j = Math.max(0, Math.ceil(v - r)); j <= Math.min(LN - 1, v + r); j++) for (let i = Math.max(0, Math.ceil(u - r)); i <= Math.min(LN - 1, u + r); i++) { const d = Math.hypot(i - u, j - v) * 2, e = k * Math.max(0, h * h * h / Math.pow(h * h + d * d, 1.5) - .02), o = (j * LN + i) * 3; for (let q2 = 0; q2 < 3; q2++) lm[o + q2] += e * c[q2]; if (deck) up[j * LN + i] += e; } };
-  const rix = roadIndex(W); out.lamps = lampPlan(W, rix); for (const [x, y, z, a, k] of out.lamps) pool(x + Math.sin(a) * (k === 2 ? 2.8 : k === 4 ? .8 : .3), z + Math.cos(a) * (k === 2 ? 2.8 : k === 4 ? .8 : .3), k === 2 || k === 6 ? 8 : k ? 3.2 : 3.7, k === 2 || k === 6 ? .42 : .72, k === 2 ? [1, .8, .57] : [1, .72, .45], y - W.groundAt(x, z) > 4);
+  const rix = roadIndex(W);
+  out.lamps = lampPlan(W, rix);
+  for (const [x, y, z, a, k] of out.lamps) {
+    const offset = k === 9 ? 0 : k === 2 ? 2.8 : k === 4 ? .8 : .3;
+    const tall = k === 2 || k === 6 || k === 9 && y - W.walkAt(x, z) > 8;
+    const raised = (k === 9 ? W.walkAt(x, z) : y) - W.groundAt(x, z) > 4;
+    pool(x + Math.sin(a) * offset, z + Math.cos(a) * offset, tall ? 8 : k ? 3.2 : 3.7,
+      tall ? .42 : .72, k === 2 ? [1, .8, .57] : [1, .72, .45], raised);
+  }
   for (const [x, z, r] of [[80, -322, 9], [70, -350, 8], [92, -285, 8], [-254, 101, 12], [-310, 175, 10], [262, -150, 8]]) pool(x, z, r, .16, [1, .76, .5]);
   for (const [x, z, k] of spill) pool(x, z, 2.7, k, [1, .66, .36]);
   const ld = new Uint8Array(LN * LN * 4); for (let i = 0; i < LN * LN; i++) { for (let q2 = 0; q2 < 3; q2++) ld[i * 4 + q2] = 255 * Math.pow(Math.min(1, lm[i * 3 + q2]), 1 / 2.2); ld[i * 4 + 3] = 255 * (1 - Math.min(1, up[i] / Math.max(lm[i * 3], .02))); } // alpha: how much of it comes from the ground's own lamps, not a bridge's
@@ -174,9 +183,11 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     for (const dk of shapes.D) {
       if (countyBridge(dk.src)) { nth++; continue; }
+      const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker
       const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
       for (let i = 0; i + 1 < P.length; i++) { const a = at(i, -1, lift), b = at(i, 1, lift), c = at(i + 1, 1, lift), e = at(i + 1, -1, lift); const r2 = run + Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]), A = [a, ac(i, -1), run], B = [b, ac(i, 1), run], C = [c, ac(i + 1, 1), r2], E = [e, ac(i + 1, -1), r2]; run = r2; top(A, B, C, A, C, E);
+        if (viaduct?.(i)) continue; // clinch.js draws the sidewalks, parapets and vaulted underside here
         for (const s of hen ? [] : [-1, 1]) { const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), e0 = at(i, s, 0), e1 = at(i + 1, s, 0), T5 = [0, .25, .5, .75, 1], off = T5.map(t => shapes.on(...mix(e0, e1, t), dk)), lev = T5.map(t => { const q = mix(e0, e1, t), k = 1 + 1.6 / w * Math.sign(s) * s, c = P[i]; return W.groundAt(c[0] + (q[0] - c[0]) * k, c[2] + (q[2] - c[2]) * k) > q[1] - .55; }), up = (q, h) => [q[0], q[1] + h, q[2]];
           if (off.every(v => v) || busFront(...mix(e0, e1, .5).filter((_, k) => k !== 1))) continue; const cuts = off.some(v => v) ? [0, 1, 2, 3].filter(k => !(off[k] && off[k + 1])).map(k => [k / 4, k / 4 + .25]) : [[0, 1]];       // no kerb or railing where another deck carries on
           for (const [f0, f1] of cuts) { const m0 = mix(e0, e1, f0), m1 = mix(e0, e1, f1), t0 = up(m0, .05), t1 = up(m1, .05), b0 = up(m0, -1.5), b1 = up(m1, -1.5); g.set(steel ? '#5d7f74' : '#b9b1a2', .8, 0, 0, 5); if (s > 0) g.quad(t0, t1, b1, b0); else g.quad(t1, t0, b0, b1); if (lev[f0 * 4] && lev[f1 * 4]) continue;      // no railing where the ground outside is as high as the deck

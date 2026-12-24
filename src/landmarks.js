@@ -2,6 +2,7 @@
 import { andrewJohnson } from './andrewJohnson.js';
 import { blount } from './blount.js';
 import { artMuseum } from './artMuseum.js';
+import { postOffice } from './postOffice.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -27,6 +28,7 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  postOffice(W, add);
   artMuseum(W, add);
   blount(W, add);
   andrewJohnson(W, add);

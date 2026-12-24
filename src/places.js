@@ -1,5 +1,6 @@
-// One-off buildings and structures measured from photographs and the LiDAR: the Tennessee Amphitheater, the Clinch Avenue viaduct's arches, church towers.
+// One-off buildings and structures measured from photographs and the LiDAR: the Tennessee Amphitheater and church towers.
 import { cityCountyPortico } from './portico.js';
+import { viaduct } from './clinch.js';
 import { henley } from './bridge.js';
 import { railBridges } from './railbridge.js';
 import { courtyard, cityCountyArc, cityCountyTower } from './courtyard.js';
@@ -230,21 +231,6 @@ function amphitheater(W, add) {
   G.pop(); C.pop();
   add(C, 0, 0, 0).name = 'tennessee_amphitheater_canopy';
   add(G, 0, 0, 0).name = 'tennessee_amphitheater';
-}
-
-// Clinch Avenue viaduct: concrete arches along both sides, one of them open over the park road
-function viaduct(W, add) {
-  const d = W.city.decks.filter(q => /Clinch/.test(q[3] || '')).sort((a, b) => b[0].length - a[0].length)[0]; if (!d) return; const G = new Geo(), P = []; let L = 0; for (let i = 0; i < d[0].length; i += 3) { const q = [d[0][i] / 10, d[0][i + 2] / 10, d[0][i + 1] / 10]; if (i) { const p = P.at(-1); L += Math.hypot(q[0] - p[0], q[2] - p[2]); } P.push([...q, L]); }
-  const at = s => { let i = 0; while (i < P.length - 2 && P[i + 1][3] < s) i++; const a = P[i], b = P[i + 1], t = (s - a[3]) / (b[3] - a[3]), l = b[3] - a[3]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, (b[0] - a[0]) / l, (b[2] - a[2]) / l]; }, hw = d[1] / 20, CON = '#bdb29c', tint = ['#a8733a', '#4a7a74', '#b9ad93', '#9c5a3a', '#4a7a74', '#a8733a', '#b9ad93'];
-  const V = (s, o, y, sd) => { const p = at(s); return [p[0] - p[4] * o * sd, y, p[2] + p[3] * o * sd]; }, piers = [50, 68, 86, 105.5, 141, 160.5, 180, 199.5], open = 3;
-  for (const sd of [1, -1]) {
-    const F = (a, b, c, e) => sd > 0 ? G.quad(a, b, c, e) : G.quad(e, c, b, a);
-    piers.forEach((s, k) => { const p = at(s), y = p[1], o = hw + 1.35, q = V(s, o, 0, sd), gy = Math.min(W.groundAt(q[0], q[2]), W.groundAt(...[V(s, hw + 3.4, 0, sd)].flatMap(v => [v[0], v[2]]))) - .5, a = Math.atan2(-p[4], p[3]); if (y - gy < 3) return; G.set(CON, .93, 0, 0, 15).push(q[0], 0, q[2], 0, a).box(0, (gy + y - 1) / 2, 0, 2.1, y - 1 - gy, 3).box(0, gy + 1, sd * .15, 2.7, 1.9, 3.5).box(0, y - 1.5, sd * .1, 2.5, .45, 3.3).pop(); });
-    for (let k = 0; k + 1 < piers.length; k++) { const a = piers[k], b = piers[k + 1], n = k === open ? 22 : 14, o1 = hw + 2.45, o0 = k === open ? 0 : hw + 1.05; let pv = null; for (let i = 0; i <= n; i++) { const t = i / n, s = a + (b - a) * t, y = at(s)[1], g = (q => W.groundAt(q[0], q[2]))(V(s, hw + 2.6, 0, sd)), sp = Math.max(k === open ? 16.2 : Math.min(g + 2.2, y - 4.2), 14), ya = sp + (y - 2.05 - sp) * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)) ** .9, c = [s, y, ya, g - .6]; if (pv) { const [s0, y0, a0, g1] = pv; G.set(CON, .93, 0, 0, 15); F(V(s0, o1, a0, sd), V(s, o1, ya, sd), V(s, o1, y - .7, sd), V(s0, o1, y0 - .7, sd)); G.set(tint[k], .88, 0, 0, 15); F(V(s0, o0, a0, sd), V(s, o0, ya, sd), V(s, o1, ya, sd), V(s0, o1, a0, sd)); if (k !== open) G.set('#6b6458', .95, 0, 0, 15), F(V(s0, o0, g1, sd), V(s, o0, c[3], sd), V(s, o0, ya, sd), V(s0, o0, a0, sd)); G.set('#cbc1ab', .9, 0, 0, 15).bar(V(s0, o1 + .05, a0, sd), V(s, o1 + .05, ya, sd), .2, 4); } pv = c; } }
-    // walk, cornice and balustrade on top
-    for (let s = 49; s < 200.5; s += 3.03) { const s1 = s + 3.03, p = at(s), q = at(s1), T4 = (o, h, s2) => V(s2, o, at(s2)[1] + h, sd); G.set('#b7ad99', .93, 0, 0, 15); F(T4(hw - .2, -.02, s1), T4(hw - .2, -.02, s), T4(hw + 2.75, -.02, s), T4(hw + 2.75, -.02, s1)); F(T4(hw + 2.75, -.72, s), T4(hw + 2.75, -.72, s1), T4(hw + 2.75, -.02, s1), T4(hw + 2.75, -.02, s)); F(T4(hw + 2.4, -.72, s), T4(hw + 2.4, -.72, s1), T4(hw + 2.75, -.72, s1), T4(hw + 2.75, -.72, s)); const m = T4(hw + 2.5, 0, s), a = Math.atan2(-p[4], p[3]); G.set('#c6bca7', .92, 0, 0, 15).bar(T4(hw + 2.5, 1.02, s), T4(hw + 2.5, 1.02, s1), .17, 4).bar(T4(hw + 2.5, .1, s), T4(hw + 2.5, .1, s1), .14, 4).push(m[0], m[1], m[2], 0, a).box(0, .55, 0, .42, 1.2, .42).pop(); for (let k = 1; k < 7; k++) { const b = T4(hw + 2.5, .55, s + k * 3.03 / 7); G.box(b[0], b[1], b[2], .15, .86, .15, 0, a, 0); } void q; }
-  }
-  add(G, 0, 0, 0).name = 'clinch_avenue_viaduct';
 }
 
 // brick belfry with a slate spire

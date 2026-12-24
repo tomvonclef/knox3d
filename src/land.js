@@ -42,6 +42,17 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L.b=-3.; L.g=3.; kd=0.; sX=-3.;
    }
  }
+ // The surveyed curb is concentric with the planting bed. The mapped
+ // centre line is 1.35 m north of it and omits the wider outer lane.
+ if(w.x<-260.&&w.x>-298.&&w.y>10.&&w.y<62.){
+   float r=distance(w,vec2(-278.94,42.98));
+   if(r<18.) L.r=max(L.r,min(r-6.1,17.04-r));
+   // The east curb of the approach curves back to the circular apron.
+   if(w.y<28.){
+     float z=w.y-16., x=-277.41+z*(.23+.0314*z)-w.x;
+     L.r=max(L.r,min(min(x,7.-x),min(w.y-13.,26.-w.y)));
+   }
+ }
  // Asphalt continues beneath the stadium ramp. Its shadow and deck
  // obscured this part of the lot in the October 2025 aerial.
  if(w.y>944.&&w.x<-345.&&w.x>-430.){
@@ -154,11 +165,15 @@ export function roadPaint(W, u, lots, pip) {
   for (const r of roads) if (r.br) { const a = r.p[0], b = r.p.at(-1); let best = 3; for (const [d] of W.city.decks) { const n = d.length, e = Math.hypot(d[0] / 10 - a[0], d[1] / 10 - a[1]) + Math.hypot(d[n - 3] / 10 - b[0], d[n - 2] / 10 - b[1]); if (e < best) { best = e; r.dk = d; } } }
   const yAt = (r, x, z, s) => { if (!r.br) return W.groundAt(x, z) + .05; if (!r.dk) return W.walkAt(x, z) + .1; const m = r.dk.length / 3 - 1, f = clamp(s / r.L, 0, 1) * m, i = Math.min(m - 1, f | 0); return (r.dk[i * 3 + 2] + (r.dk[i * 3 + 5] - r.dk[i * 3 + 2]) * (f - i)) / 10 + .05; };
   for (const r of roads) {
+    // The loop and its three immediate approaches have no parking bays.
+    // Use a separate bit so the deck, road class and lane count survive.
+    const circle = !r.br && r.cl === 4 && r.p.some(([x, z]) => Math.hypot(x + 278.94, z - 42.98) < 15);
+    const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4); }
       const S = [a[0]]; for (const s of r.s) if (s > a[0] + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = []; for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s]); } return o; });
-      const fl = [hw, r.nl + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0)], lim = [la, lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }
+      const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [la, lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, 0, w / 2, -k], [0, 0, 0, 0]); } } };
   for (const c of painted) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
@@ -195,7 +210,12 @@ void road(){ setW(vXZ); gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(
  }
  if(vA.w<-1.5){ ov(WH,ln(vA.x,.05)*chip*.7); return; } if(vA.w<0.){ ov(WH,ln(vA.x,vA.z-.02)*chip*mix(.95,.6,smoothstep(.5,.7,big))); return; }
  // whole numbers again: interpolation leaves noise in them that the hashes below would turn into speckle
- float x=vA.x, s=vA.y, hw=floor(vA.z*20.+.5)*.05, f=floor(vA.w+.5); if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.); float nl=f-one*16.; float lw=hw*2./nl, li=floor((x+hw)/lw), lx=(x+hw)-(li+.5)*lw; float ea=s-vB.z, eb=vB.w-s, stop=exp(-max(min(ea,eb)-9.,0.)*.06); float end=smoothstep(.0,5.,min(ea,eb)); float sd=floor(hw*20.+.5)*.37+cl;
+ float x=vA.x, s=vA.y, hw=floor(vA.z*20.+.5)*.05, f=floor(vA.w+.5);
+ bool noBays=f>511.5; if(noBays) f-=512.;
+ // Keep the paint centred between the surveyed parapets (see clinch.js).
+ bool clinch=noBays&&f>255.5;
+ if(clinch) x-=(.0126*s-1.75)*smoothstep(0.,46.,s)*(1.-smoothstep(201.,220.,s));
+ if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.); float nl=f-one*16.; float lw=hw*2./nl, li=floor((x+hw)/lw), lx=(x+hw)-(li+.5)*lw; float ea=s-vB.z, eb=vB.w-s, stop=exp(-max(min(ea,eb)-9.,0.)*.06); float end=smoothstep(.0,5.,min(ea,eb)); float sd=floor(hw*20.+.5)*.37+cl;
  // traffic: oil down the middle of each lane, two polished tracks, darker where cars wait
  float n1=fbm(vec2(s*.05,li*9.+x*.9)); ov(vec3(.06,.058,.056),exp(-lx*lx*3.2)*(.13+.3*n1)*(.5+.8*stop)*(.45+.55*end)); ov(vec3(.11,.107,.103),(exp(-pow(abs(lx)-.86,2.)*11.))*(.1+.22*big)*(.5+.5*end)*smoothstep(3.6,3.,nl*0.+1.)); 
  // repairs: cut patches, trenches, sealed cracks
@@ -204,10 +224,14 @@ void road(){ setW(vXZ); gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(
  float wob=(fbm(vec2(s*.45,li*5.))-.5)*.7; ov(vec3(.045,.043,.042),ln(lx-lw*.5+wob*.5+.14,.016)*step(.45,vn(vec2(s*.11,li*3.+sd)))*.7); float cs=s+(fbm(vec2(x*.7,s*.02))-.5)*2.6; float ci=floor(cs/7.3); ov(vec3(.045,.043,.042),ln(mod(cs,7.3)-3.6,.015)*step(.66,h21(vec2(ci,sd+2.)))*.7);
  // manholes
  { float mc=floor(s/41.); vec2 mp=vec2(mod(s,41.)-20.+(h21(vec2(mc,1.+sd))-.5)*24.,x-(h21(vec2(mc,4.+sd))-.5)*hw*1.1); float r=length(mp); if(cl>.5&&r<.6){ float e=gW*.6+.01; ov(vec3(.06,.055,.05),(1.-smoothstep(.4,.4+e,r))*.92); ov(vec3(.015),(1.-smoothstep(.015,.03+e,abs(r-.42)))*.9); ov(vec3(.1,.09,.08),step(.5,fract(mp.x*9.))*step(.5,fract(mp.y*9.))*(1.-step(.36,r))*.5*gD); gR=.55; } }
+ // The one-way loop carries no white lane stripes. Its own curved pair
+ // of yellow lines and raised curb are in the Clinch Avenue mesh.
+ if(noBays&&one>.5) return;
  // paint
- float on=smoothstep(vB.x-.03,vB.x+.03,s)*(1.-smoothstep(vB.y-.03,vB.y+.03,s)); if(on>0.){ float tr=1.-.45*exp(-pow(abs(lx)-.86,2.)*9.); float pk=(cl>2.5&&hw>=4.&&nl<=3.)?1.:0.; float inn=hw-pk*2.35;
-  if(one<.5&&cl<4.) ov(YE,(ln(x-.15,.062)+ln(x+.15,.062))*chip*on); else if(one<.5) ov(YE,ln(x,.06)*step(mod(s,12.),3.6)*chip*on*step(4.,hw)); float dash=smoothstep(0.,.05,mod(s,12.2))*(1.-smoothstep(3.05,3.1,mod(s,12.2))); float k=round((x+hw)/lw); float ox=x+hw-k*lw; if(k>.5&&k<nl-.5&&(one>.5||abs(x)>lw*.4||abs(k*lw-hw)>.4)) ov(WH,ln(ox,.058)*dash*chip*tr*on*(pk>.5?0.:1.));
-  if(pk>.5){ ov(WH,ln(abs(x)-inn,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(inn,abs(x))*step(abs(x),hw-.45)*chip*on*.7); } else if(cl<3.){ ov(WH,ln(x-hw+.75,.06)*chip*on); ov(one>.5?YE:WH,ln(x+hw-.75,.06)*chip*on); } }
+ float on=smoothstep(vB.x-.03,vB.x+.03,s)*(1.-smoothstep(vB.y-.03,vB.y+.03,s)); if(on>0.){ float tr=1.-.45*exp(-pow(abs(lx)-.86,2.)*9.); float pk=(!noBays&&cl>2.5&&hw>=4.&&nl<=3.)?1.:0.; float inn=hw-pk*2.35;
+  if(one<.5&&(cl<4.||noBays)) ov(YE,(ln(x-.15,.062)+ln(x+.15,.062))*chip*on); else if(one<.5) ov(YE,ln(x,.06)*step(mod(s,12.),3.6)*chip*on*step(4.,hw)); float dash=smoothstep(0.,.05,mod(s,12.2))*(1.-smoothstep(3.05,3.1,mod(s,12.2))); float k=round((x+hw)/lw); float ox=x+hw-k*lw; if(k>.5&&k<nl-.5&&(one>.5||abs(x)>lw*.4||abs(k*lw-hw)>.4)) ov(WH,ln(ox,.058)*dash*chip*tr*on*(pk>.5?0.:1.));
+  if(clinch) ov(WH,ln(abs(x)-3.3,.078)*chip*on);
+  else if(pk>.5){ ov(WH,ln(abs(x)-inn,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(inn,abs(x))*step(abs(x),hw-.45)*chip*on*.7); } else if(cl<3.){ ov(WH,ln(x-hw+.75,.06)*chip*on); ov(one>.5?YE:WH,ln(x+hw-.75,.06)*chip*on); } }
 }`, f: { color_fragment: 'road(); if(gO.a<.004) discard; diffuseColor.rgb=gO.rgb/max(gO.a,.001)*mix(1.,1.,gO.a); diffuseColor.a=gO.a*(1.-smoothstep(900.,1700.,length(vHz)));', roughnessmap_fragment: 'float roughnessFactor=gR;', emissivemap_fragment: LIT } }));
   m.receiveShadow = true; m.renderOrder = 1; return m;
 }

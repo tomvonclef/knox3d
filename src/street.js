@@ -1,5 +1,7 @@
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
 // Small models are stamped into one merged mesh per 256 m tile, so every copy can differ and a tile costs one draw.
+import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
+import { POST_OFFICE_LAMPS } from './postOffice.js';
 import { marketFront, seats } from './market.js';
 import * as T from 'three';
 import { Geo, propMat, patch, rng, U, DECL, clamp } from './common.js';
@@ -24,7 +26,7 @@ const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && W.surfAt(x
 function kerbs(W, step, off, pick, f) {
   for (const r of W.city.roads) { const st = typeof step === 'function' ? step(r) : step; if (!st || !pick(r)) continue; const p = r[0]; for (const side of [1, -1]) { let acc = st * .5; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + off) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; f(x, z, Math.atan2(dz * side, -dx * side), acc, r, side); acc += st; } acc -= L; } } }
 }
-// lamps: [x, y, z, bearing, kind]. kind 0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole, 4 the Old City's shepherd's crook, 5 the riverfront's caged globe, 6 Henley parapet mast, 7 Gay Street Bridge lanterns, 8 South Gay Street
+// lamps: [x, y, z, bearing, kind]. kind 0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole, 4 the Old City's shepherd's crook, 5 the riverfront's caged globe, 6 Henley parapet mast, 7 Gay Street Bridge lanterns, 8 South Gay Street, 9 measured bulb on a landmark.
 export function lampPlan(W, idx) {
   const out = [...landingLamps], near = new Map(), ok = (x, z, d) => { const i = x / 12 | 0, j = z / 12 | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of near.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < d) return false; const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); return true; };
   const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && FREE(W, x, z) && idx.edge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
@@ -70,7 +72,24 @@ export function lampPlan(W, idx) {
   for (const [x, z] of [[267.1, -158.84], [273.03, -144.99], [254.02, -153.45], [218.5, -233.41]]) {
     if (out.every(p => Math.hypot(p[0] - x, p[2] - z) > 3)) out.push(clinchPost(x, z));
   }
-  return out;
+  // The viaduct and the Post Office own their fixtures. Replace the old
+  // twins with measured bulb centres for both the ground light and the glow.
+  // Store the count of skipped twins on the next post so its banner and
+  // every post after it keep the same random choices.
+  const walnut = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17]];
+  const lamps = [];
+  let skipped = 0;
+  for (const lamp of out) {
+    const [x, y, z, , k] = lamp;
+    if (!k && (clinchLamp(x, y, z) || walnut.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+      skipped++;
+      continue;
+    }
+    lamps.push(skipped ? [...lamp, skipped] : lamp);
+    skipped = 0;
+  }
+  for (const [x, y, z] of [...CLINCH_LAMPS, ...POST_OFFICE_LAMPS]) lamps.push([x, y, z, 0, 9]);
+  return lamps;
 }
 
 // ---- models, all with +z towards the road and the kerb at the origin
@@ -187,12 +206,14 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // lamps, banners on some of them
   const BN = [['#e8661a', '#f3ead6'], ['#23504a', '#e8b53a'], ['#7c2f1d', '#f0dcae'], ['#2d4a78', '#f1ede0']];
   { // light hangs in the air round every lamp head after dark: one draw of points
-    const p = [], w = []; for (const [x, y, z, a, k] of city.lamps) { if (k === 3) continue; if (k === 0 || k === 7 || k === 8) for (const e of [-.62, .62]) { const o = k === 0 ? e : Math.sign(e) * .34; p.push(x + Math.cos(a) * o, y + (k === 7 ? 5.78 : k === 8 ? 5.15 : 4.45), z - Math.sin(a) * o); w.push(1); } else if (k === 1 || k === 5) p.push(x, y + 3.95, z), w.push(1.1); else if (k === 6) p.push(x + Math.sin(a) * .32, y + 9.03, z + Math.cos(a) * .32), w.push(1.25); else if (k === 4) p.push(x + Math.sin(a) * .8, y + 3.3, z + Math.cos(a) * .8), w.push(1.1); else p.push(x + Math.sin(a) * 2.85, y + 9.7, z + Math.cos(a) * 2.85), w.push(1.7); }
+    const p = [], w = []; for (const [x, y, z, a, k] of city.lamps) { if (k === 3) continue; if (k === 9) { p.push(x, y, z); w.push(1); continue; } if (k === 0 || k === 7 || k === 8) for (const e of [-.62, .62]) { const o = k === 0 ? e : Math.sign(e) * .34; p.push(x + Math.cos(a) * o, y + (k === 7 ? 5.78 : k === 8 ? 5.15 : 4.45), z - Math.sin(a) * o); w.push(1); } else if (k === 1 || k === 5) p.push(x, y + 3.95, z), w.push(1.1); else if (k === 6) p.push(x + Math.sin(a) * .32, y + 9.03, z + Math.cos(a) * .32), w.push(1.25); else if (k === 4) p.push(x + Math.sin(a) * .8, y + 3.3, z + Math.cos(a) * .8), w.push(1.1); else p.push(x + Math.sin(a) * 2.85, y + 9.7, z + Math.cos(a) * 2.85), w.push(1.7); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(w, 1)); const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: U, vertexShader: DECL + 'attribute float aS; varying float vK; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); q.xyz*=1.-.5/max(length(q.xyz),1.); gl_Position=projectionMatrix*q; float d=-q.z; vK=uNight*uNight*exp(-d*.0022)*(1.-exp(-d*.12)); gl_PointSize=vK>.01?min(projectionMatrix[1][1]*aS*900./d,220.):0.; if(vK<.01) gl_Position=vec4(2.,2.,2.,1.); }', fragmentShader: 'varying float vK; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=max(1.-r,0.); gl_FragColor=vec4(vec3(1.,.62,.3)*(a*a*a*.55+a*a*.06)*vK,1.); }' })); m.frustumCulled = false; m.renderOrder = 7; scene.add(m); }
   // Keep light and furniture variation independent. Seed R above is the state after the original lamps.
   const lampRandom = rng(271);
   const bridges = new Set();
-  for (const [x, y, z, a, k] of city.lamps) {
+  for (const [x, y, z, a, k, skipped = 0] of city.lamps) {
+    for (let i = 0; i < 3 * skipped; i++) lampRandom();
+    if (k === 9) continue;
     if (k === 6 || k === 7) {
       // Keep the banners elsewhere in place. Each old pair used six random draws.
       if (!bridges.has(k)) {
@@ -213,6 +234,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) {
     const x = X / 10, z = Z / 10;
+    // The two crossings in the park under Clinch Avenue have no signals.
+    if (X === -2998 && Z === 477 || X === -3376 && Z === 713) continue;
     // The marked crossing to the museum forecourt has no signals.
     if (X === -4618 && Z === 298) continue;
     // Hill at State, beside Craighead-Jackson House, is also unsignalized.
@@ -249,10 +272,16 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     S.geo(G, f.x, f.z); }
   for (const [x, y, z, nx, nz, w, name] of city.market.signs) { const id = signId(name); if (w) { const l = Math.min(w, .8 * aspect(id)); decal([x, y, z], nz, 0, -nx, 0, 1, 0, l, l / aspect(id), boardUV(id), LIT, [nx, 0, nz]); } else for (const s of [-1, 1]) decal([x + nz * .032 * s, y, z - nx * .032 * s], nx * -s, 0, nz * -s, 0, 1, 0, .8, .8, bladeUV(id), LIT, [nz * s, 0, -nx * s]); }
   let gi = 0; for (const w of kit && city.blanks || []) { if (gi > 22) break; if (w.L < 9 || w.h1 - w.h0 < 5 || (w.seed * 13) % 5 > 1) continue; const W2 = Math.min(w.L * .8, 13), H2 = Math.min(W2 / 2, (w.h1 - w.h0) * .75), id = gi++ % 6; decal([w.x + w.nx * .05, w.h1 - H2 / 2 - 1.2, w.z + w.nz * .05], w.nz, 0, -w.nx, 0, 1, 0, H2 * 2, H2, ghostUV(id), [1, 1, 1], [w.nx, 0, w.nz]); }
+  // The park promenade and loop drive have light standards, not utility
+  // poles. Skip these after placement so adjoining wires end at a real post.
+  const parkPoles = [
+    [-330.68, 106.53], [-332.15, 73], [-328.51, 67.58], [-299.21, 53.62],
+    [-289.17, 54.81], [-272.27, 26.97], [-289.88, 21.91], [-274.32, 22.92]
+  ];
   // wooden poles and their wires, away from the centre, never on a median or at a main road's corner, where the signals stand
   { const done = new Set(), main = roadIndex(W, r => !r[2]); for (const r of W.city.roads) { if (r[2] !== 4 && r[2] !== 3 || r[4] || r[1] < 60) continue; const p = r[0]; let acc = 8, last = null; const side = (r[0][0] * 7 + r[0][1]) % 2 ? 1 : -1; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + 1.7) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; acc += 36; if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.edge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); const y = W.walkAt(x, z) - .1, a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // No pole or wire crosses the museum forecourt. Keep both random draws.
-    if (Math.hypot(x + 455.77, z - 28.8) < .5) { last = null; continue; }
+    if (Math.hypot(x + 455.77, z - 28.8) < .5 || parkPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
     S.put('pole', x, y, z, a, 1, tint, s, lean); const cur = { x, z, y: y + 9.85 * s, ux: Math.cos(a), uz: -Math.sin(a) }; if (last && Math.hypot(last.x - x, last.z - z) < 60) { const G = new Geo(); G.set('#1a1b1c', .7, .2); for (const [u, dy, sag] of [[-1.05, 0, .7], [-.4, 0, .8], [.4, 0, .75], [1.05, 0, .7], [0, -1.6, 1]]) { let q0 = null; for (let k2 = 0; k2 <= 5; k2++) { const t = k2 / 5, q2 = [last.x + last.ux * u + (x + cur.ux * u - last.x - last.ux * u) * t, last.y + (cur.y - last.y) * t + dy - sag * 4 * t * (1 - t), last.z + last.uz * u + (z + cur.uz * u - last.z - last.uz * u) * t]; if (q0) { const w = u ? .02 : .032; G.quad([q0[0], q0[1] - w, q0[2]], [q2[0], q2[1] - w, q2[2]], [q2[0], q2[1] + w, q2[2]], [q0[0], q0[1] + w, q0[2]]); } q0 = q2; } } S.geo(G, (x + last.x) / 2, (z + last.z) / 2); } last = cur; } acc -= L; } } }
