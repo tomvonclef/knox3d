@@ -204,7 +204,8 @@ for p, t in O.polys(lambda t: t.get('building') not in (None, 'no') or t.get('le
     if nm == 'Neyland Stadium': stad = Polygon((max(p.geoms, key=lambda q: q.area) if isinstance(p, MultiPolygon) else p).exterior); continue
     if nm == 'Sunsphere': sphere = p.centroid; continue
     if t.get('building:part') and not t.get('building'): continue
-    B.append((next((Polygon(r['p']) for r in TRACE['outlines'] if p.contains(Point(r['at']))), p), t))      # some stand metres away from where the map puts them
+    fit = [unary_union([Polygon(a['p']).buffer(.05, join_style=2) for a in r['wings'] if a.get('st', r['st'])[0] != 8]) for r in TRACE['parts'] if r.get('fit') and p.contains(Point(r['at']))]      # `fit`: its traced wings are the outline
+    B.append(((fit + [Polygon(r['p']) for r in TRACE['outlines'] if p.contains(Point(r['at']))] + [p])[0], t))      # some stand metres away from where the map puts them
 here = __file__.rsplit('/', 1)[0] if '/' in __file__ else '.'
 osmb = rast([p for p, _ in B]) > 0
 B = [(p, {**t, 'n': i}) for i, (p, t) in enumerate(B)]; first_ = len(B); n_ = 0    # `n` seeds a building's look: dropping one building must not repaint the others

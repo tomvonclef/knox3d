@@ -41,7 +41,7 @@ What goes wrong most often:
 - **Wall tops, piers and brackets poke through a sloping roof**, which shows only from above. Stop them 10 cm under its plane.
 - **Two faces in one plane flicker.** Keep them 2 cm apart.
 - **A `KNOWN` row finds its building by the average of the outline's corners**, not by the centre of its area.
-- **`nav.dat` follows the map's outline**, not the wings traced under `parts` in `traced.json`. Where the walls stand well inside that outline, such as under wide eaves, trace it under `outlines` too. Commit the new `nav.dat` with `city.dat`, and list the cells that changed for whoever routes crowds over it.
+- **`nav.dat` follows the map's outline**, not the wings traced under `parts` in `traced.json`. Where the traced wings are the whole building, give the entry `"fit":1` and they become its outline. Where the walls stand well inside the outline, such as under wide eaves, trace it under `outlines`. Commit the new `nav.dat` with `city.dat`, and list the cells that changed for whoever routes crowds over it.
 - **Rerunning `2e_cars.py` moves cars all over the city.** Copy only the block you meant to change into the committed `cars.dat`. Do the same with `2f_ground.py` and its images.
 - **OpenStreetMap can be ahead of every photo.** `building=construction` is modelled as if finished, with a guessed height. Take storeys and materials from the city's planning case.
 
