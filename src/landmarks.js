@@ -15,6 +15,8 @@ import { railWarehouses } from './railwarehouses.js';
 import { baker } from './baker.js';
 import { methodist } from './methodist.js';
 import { stJohns } from './stJohns.js';
+import { ywca } from './ywca.js';
+import { duncan } from './duncan.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -40,6 +42,8 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  duncan(W, add);
+  ywca(W, add);
   stJohns(W, add);
   methodist(W, add);
   baker(W, add);

@@ -4,6 +4,7 @@ import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { ST_JOHNS_LAMPS } from './stJohns.js';
+import { DUNCAN_LAMPS } from './duncan.js';
 import { METHODIST_LAMPS } from './methodist.js';
 import { BAKER_LAMPS } from './baker.js';
 import { MAIN_LAMPS } from './firstBaptist.js';
@@ -113,6 +114,10 @@ export function lampPlan(W, idx) {
     [341.5, 10.16], [364.77, 62.42],
     // St. John's has two crooks and the mast at Cumberland.
     [149.13, 94.77], [140.58, 74.31], [136.65, 97.61],
+    // The YWCA has a single high mast and a wayfinding sign on Clinch.
+    [88.20, -41.39], [79.40, -60.46], [74.98, -81.86],
+    // The Duncan steps have their own measured lamp.
+    [46.15, 136.19], [37.55, 117.03],
     // Walnut and Main. A traffic signal stands here.
     [185.98, 189.75],
     // No twin in front of First Baptist on Main.
@@ -136,7 +141,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -297,6 +302,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       if (Math.hypot(px - 137.21, pz - 99.65) < .1 || Math.hypot(px - 135.87, pz - 105.27) < .1 ||
           Math.hypot(px - 150.39, pz - 97.57) < .1 ||
           Math.hypot(px - 155.01, pz - 105.63) < .1) continue;
+      if (Math.hypot(px - 70.93, pz + 79.66) < .1) continue;
+      // The Locust and Cumberland crossing by the curved federal building.
+      if (Math.hypot(px - 48.84, pz - 142.18) < .1 || Math.hypot(px - 37.16, pz - 147.42) < .1 ||
+          Math.hypot(px - 58.16, pz - 152.02) < .1 || Math.hypot(px - 47.84, pz - 159.58) < .1) continue;
       // The double arm at Walnut and Main is in baker.js.
       if (Math.hypot(px - 187.64, pz - 192.76) < .1) continue;
       // The park crossing has a pedestrian signal and an overhead mast.
@@ -333,6 +342,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'meter' && (Math.hypot(x - 132.82, z - 87.63) < .1 ||
         Math.hypot(x - 137.78, z - 103.74) < .1 || Math.hypot(x - 135.38, z - 93.5) < .1) ||
         kind === 'planter' && Math.hypot(x - 136.96, z - 102.33) < .1) return;
+    if (kind === 'planter' && Math.hypot(x - 43.99, z - 130.41) < .1) return;
     // There is a clear walk around the courthouse corner on Walnut.
     if (kind === 'planter' && Math.hypot(x - 188.93, z - 194.82) < .1 ||
         kind === 'meter' && (Math.hypot(x - 186.06, z - 190.71) < .1 ||

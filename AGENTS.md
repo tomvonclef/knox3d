@@ -56,6 +56,7 @@
 - `methodist.js` builds Church Street United Methodist on Henley, including the signal arms, stairways and tapered median. Keep the surveyed bases of the lanterns aligned with `METHODIST_LAMPS` and regenerate `walk.js` after changing the steps or median. The north wing postdates the laser survey.
 - `courtLawnWalk(W)` in `civic.js` supplies the approaches to the Old Knox County Courthouse. The Main Street wall runs from the foot of the stairs to the corner pavilion. Keep `COURT_LAMP` and the parking sign on separate posts. The slatted bench stands on the sidewalk side of the wall. `trees.js` uses denser leaf clusters for the four large trees here.
 - `stJohns.js` models four parts of the cathedral on Walnut. `stJohnsWalk(W)` defines its ramps, landings and rails. Keep the relocated street trees and grates together in `plants.js`. Replace generic trees and furniture after placement so the random sequence elsewhere stays fixed.
+- `duncanSteps.js` lowers ten ground vertices below the curved stair in `duncan.js`. Regenerate the GIS heightmaps if these change. `duncanWalk()` and `ywcaWalk(W)` supply treads and railings for the two blocks. The YMCA label on the YWCA corner sign is a destination.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 

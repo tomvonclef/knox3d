@@ -1,4 +1,5 @@
 // The baked city as plain arrays: heights, nav grid, buildings. No rendering here, so it also runs in node.
+import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
 
 export const HALF = 1024, SIZE = 2048;
@@ -67,6 +68,7 @@ export async function loadWorld(read) {
   W.surfAt = (x, z) => { const i = (x + HALF) >> 1, j = (z + HALF) >> 1; return i < 0 || j < 0 || i > 1023 || j > 1023 ? 400 : W.surf[j * 1024 + i]; };
   W.cell = (x, z) => { const i = (x + HALF) >> 2, j = (z + HALF) >> 2; return i < 0 || j < 0 || i > 511 || j > 511 ? -1 : j * 512 + i; };
   lowerNeylandGround(W);
+  lowerDuncanGround(W);
   // Here the only raised walks are the strips in tickleWalk(). On the
   // steep grade around them even a cell's centre can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.
