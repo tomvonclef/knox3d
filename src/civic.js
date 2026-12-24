@@ -791,8 +791,8 @@ const vl = (u, v) => { const c = Math.cos(VL.ry), s = Math.sin(VL.ry); return [V
 // half landings at the far end, and two floors that leave a well for the flight coming up
 const TV = .55, FLIGHTS = [[UP, 5.87, -.95, 1], [5.87, 8.22, .95, -1], [8.22, 10.17, -.95, 1], [10.17, 12.57, .95, -1]], HALVES = [5.87, 10.17], FLOORS = [8.22, 12.57];
 // the railings along the water: the walk, and the quay on either side of its steps
-const west = [[-37, 5.6], [-37, 9.3], [-31, 9.3], [-31, 12.6], [-27.2, 12.6], [-27.2, 15.6], [-24.6, 15.6], [-24.6, 18.9], [-20.2, 18.9]], east = [[20.4, 19.2], [24.7, 19.2], [24.7, 16], [27.3, 16], [27.3, 13.1], [31.2, 13.1], [31.2, 9.9], [37, 9.9], [37, 5]], arc = (u, v, r, a, b, n) => [...Array(n + 1)].map((_, i) => { const t = a + (b - a) * i / n; return [u + Math.cos(t) * r, v + Math.sin(t) * r]; });
-const QUAY = [[WALK, [[-130, 5.15], [-40.6, 5.15]]], [LOW, [[-40.6, 5.15], [-36.8, 5.4], ...west.slice(1).map(([u, v]) => [u + .2, v - .2]), ...arc(-16, 20.5, 4.25, Math.PI + .25, .3, 14)]], [LOW, [...arc(16.2, 20.7, 4.25, Math.PI - .3, -.25, 14), ...east.slice(0, -1).map(([u, v]) => [u - .2, v - .2]), [36.8, 5]]]];
+const west = [[-37, 6.42], [-37, 9.3], [-31, 9.3], [-31, 12.6], [-27.2, 12.6], [-27.2, 15.6], [-24.6, 15.6], [-24.6, 18.9], [-20.2, 18.9]], east = [[20.4, 19.2], [24.7, 19.2], [24.7, 16], [27.3, 16], [27.3, 13.1], [31.2, 13.1], [31.2, 9.9], [37, 9.9], [37, 5]], arc = (u, v, r, a, b, n) => [...Array(n + 1)].map((_, i) => { const t = a + (b - a) * i / n; return [u + Math.cos(t) * r, v + Math.sin(t) * r]; });
+const QUAY = [[WALK, [[-130, 5.23], [-40.6, 6.19]]], [LOW, [[-40.6, 6.19], [-36.8, 6.22], ...west.slice(1).map(([u, v]) => [u + .2, v - .2]), ...arc(-16, 20.5, 4.25, Math.PI + .25, .3, 14)]], [LOW, [...arc(16.2, 20.7, 4.25, Math.PI - .3, -.25, 14), ...east.slice(0, -1).map(([u, v]) => [u - .2, v - .2]), [36.8, 5]]]];
 export function landingWalk() {
   const D = [], put = (u0, y0, v0, u1, y1, v1, w) => { const [a, b] = [vl(u0, v0), vl(u1, v1)]; D.push([a[0], y0, a[1], b[0], y1, b[1], w]); };
   for (let i = 0; i + 1 < SPAN.length; i++) put(SMID(SPAN[i][0]), SPAN[i][1], SPAN[i][0], SMID(SPAN[i + 1][0]), SPAN[i + 1][1], SPAN[i + 1][0], 3.9); put(-5.7, 12.44, .6, 5.7, 12.44, .6, 6); put(-24.4, UP, .9, 24.4, UP, .9, 11.2); put(0, UP, 6.4, 0, UP, 11, 18);
@@ -819,7 +819,7 @@ function landing(W, add) {
   G.push(VL.x, 0, VL.z, 0, VL.ry);
   // the quay in its steps, the raised terrace in front of the pavilions, and the walk going west along the bank
   const bw = arc(-16, 20.5, 4.5, Math.PI + .2, .35, 14), be = arc(16.2, 20.7, 4.5, Math.PI - .35, -.2, 14), fas = ['#958c83', .92, 0, 0, 15];
-  slab(G, [[-37, 0], ...west, ...bw, [-12, 19.6], [12.2, 19.6], ...be, ...east, [37, 0]], LOW, .62, pave, fas); slab(G, [[-37, 0], [-40.5, 0], [-40.5, 5.4], [-37, 5.6]], WALK + .09, .6, pave, fas); slab(G, [[-40.5, 1.6], [-131, 1.6], [-131, 5.4], [-40.5, 5.4]], WALK, .6, pave, fas);
+  slab(G, [[-37, 0], ...west, ...bw, [-12, 19.6], [12.2, 19.6], ...be, ...east, [37, 0]], LOW, .62, pave, fas); slab(G, [[-37, 0], [-40.5, 0], [-40.5, 6.39], [-37, 6.42]], WALK + .09, .6, pave, fas); slab(G, [[-40.5, 1.6], [-131, 1.6], [-131, 5.43], [-40.5, 6.39]], WALK, .6, pave, fas);
   // the broad apron beside the walk, traced from the aerial photo round its circular lawn: one paving slab at a time, so that it lies on the ground
   { const A = [[-131, 1.7], [-131, -4.5], [-126.8, -5.5], [-118.6, -6.6], [-111.7, -9.5], [-104.7, -10.4], [-97, -8], [-93.3, -6.4], [-91, -12], [-89, -14.4], [-83.8, -14.9], [-79.8, -11.7], [-76, -8], [-70.6, -8.6], ...arc(-62.1, -4.6, 7.2, Math.PI + .3, -.35, 14), [-54, -9], [-51.4, -7], [-49.5, -1], [-44, 1.7]], cut = (P, k, c, s) => { const o = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = (p[k] - c) * s, b = (q[k] - c) * s; if (a >= 0) o.push(p); if (a * b < 0) { const t = a / (a - b); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); return o; }, y = p => [p[0], gnd(...p) + .07, p[1]];
     const [cu, cv] = [VL.x * .9067 - VL.z * .4217, VL.x * .4217 + VL.z * .9067], SU = 3.05, SV = 2.44; G.set(...pave); for (let i = Math.floor((cu - 131) / SU); i * SU < cu - 44; i++) for (let j = Math.floor((cv - 15) / SV); j * SV < cv + 1.7; j++) { let P = A; for (const [k, c, s] of [[0, i * SU - cu, 1], [0, i * SU - cu + SU, -1], [1, j * SV - cv, 1], [1, j * SV - cv + SV, -1]]) P = P.length ? cut(P, k, c, s) : P; for (let t = 1; t + 1 < P.length; t++) G.tri(y(P[0]), y(P[t + 1]), y(P[t])); } }
@@ -870,14 +870,44 @@ function landing(W, add) {
   const r = rng(77); for (const [u, v, k] of [[-94, .3, 1.5], [-95.6, -.5, 1.1], [-92.6, -.4, .9], [-66, -1.4, 1.2], [-48, .4, 1.3], [-46.6, -.2, .8]]) rock(G, u, gnd(u, v), v, k, r);
   for (const [u, v] of [[-98, -1], [-79.5, -.9], [-54, -.6], [-30, 4.6], [30, 4.4]]) { const g = Math.max(gnd(u, v), Math.abs(u) < 37 ? LOW : 0); con('#a89c8d').lathe([[1.42, 0], [1.42, .34], [1.12, .34], [1.12, .2]], 20, u, g, v); G.set('#4a3c2c', 1).cyl(u, g + .12, v, 1.13, .2, 16).set('#8d7a66', .9, 0, 0, 5); for (let i = 0; i < 5; i++) { const a = i * 1.257 + r(), e = [u + Math.cos(a) * .55, g + 1.7 + r() * .5, v + Math.sin(a) * .55]; G.bar([u + Math.cos(a) * .1, g + .2, v + Math.sin(a) * .1], e, .035, 5, .7, true); for (let j = 0; j < 4; j++) { const b = a + (r() - .5) * 2.2, f = [e[0] + Math.cos(b) * (.3 + r() * .5), e[1] + .5 + r() * .8, e[2] + Math.sin(b) * (.3 + r() * .5)]; G.bar(e, f, .018, 4, .4, true).bar(f, [f[0] + (r() - .5) * .5, f[1] + .4 + r() * .4, f[2] + (r() - .5) * .5], .008, 3, .3, true); } } }
   { const g = gnd(-94, 1.1); G.set('#2b2f36', .5, .5).cyl(-94, g + 4.6, .9, .13, 9.2, 8, .7); for (const [y, s] of [[8.9, -1], [8.9, 1], [7.7, 1]]) G.box(-94, g + y, .9 + s * .3, .42, .3, .34, s * .5); }
-  LAMPS.forEach(([u, v], i) => { if (i % 2) return; const y = i < 8 ? WALK : LOW; G.set(i % 4 ? '#efeae0' : '#ff6f16', .9).tri([u, y + 3.3, v - .06], [u, y + 1.7, v - .06], [u + .75, y + 2.9, v - .2]).tri([u, y + 1.7, v - .06], [u + .55, y + 1.55, v - .3], [u + .75, y + 2.9, v - .2]); });
+  // The white pennant below the bridge folds outward twice, ending in
+  // a narrow curl. The adjacent orange fabric hangs down against its post.
+  LAMPS.forEach(([u, v], i) => {
+    if (i === 9 || i > 10 && i % 2) return;
+    const white = i < 8 ? i % 2 === 0 : i % 4 === 2;
+    const y = landingLevel(u, v) + 3.987;
+    const folds = white ?
+      [[.078, .01, 0, .662], [.219, -.063, -.105, .53], [.382, .021, -.197, .468],
+        [.694, -.045, -.298, .269], [.942, .033, -.486, .142], [1.127, .033, -.705, .125],
+        [1.238, -.08, -.804, .067], [1.375, -.136, -.691, 0]] :
+      [[.072, 0, 0, .71], [.123, .051, -.181, .718], [.186, .109, -.417, .442],
+        [.141, .144, -.679, .372], [.219, .124, -.991, .26], [.202, .225, -1.24, .136], [.312, .226, -1.448, 0]];
+    const pt = ([x, depth, h, width], t) => [u - x, y + h - width * t, v - depth - .075 * Math.sin(t * Math.PI)];
+    G.set('#625c52', .55, .57);
+    for (const dy of [0, -.63]) G.cyl(u, y + dy, v, .079, .025, 8);
+    G.set(white ? '#f0ede6' : '#f67912', .86);
+    for (let j = 1; j < folds.length; j++) for (const t of [0, .5]) {
+      const a = folds[j - 1], b = folds[j];
+      if (b[3] === 0) G.tri(pt(a, t), pt(a, t + .5), pt(b, 0));
+      else G.quad(pt(a, t), pt(a, t + .5), pt(b, t + .5), pt(b, t));
+    }
+  });
   // the washrooms by the lawn, with the same roof
   G.push(-43.9, 0, -11.5); con(STN).box(0, 3.6, 0, 9.4, 1.4, 9.4); brick().box(0, 4.8, 0, 9.2, 1.4, 9.2); G.set('#7fae97', .6, .2, 0, 5).box(0, 5.5, 0, 9.4, .26, 9.4); con('#cfc6b6').box(0, 5.9, 0, 9.1, .8, 9.1); for (let k = 0; k < 4; k++) { G.push(0, 0, 0, 0, k * Q); for (const x of [-3.2, 0, 3.2]) G.set('#242a2a', .2, .3).box(x, 5.95, 4.55, .8, .36, .08); if (k % 2 === 0) G.set('#4d6a5f', .6, .2, 0, 5).box(1.6, 4.2, 4.64, 1, 2.1, .1); G.pop(); } hip(G, 0, 6.35, 0, 5.7, 5.7, 0, 2.1, PAT, 19, '#7fae97'); G.set('#7fae97', .6, .2).lathe([[.5, 8.3], [.05, 8.6]], 4); G.pop();
   G.pop(); add(G, 0, 0, 0).name = 'volunteer_landing';
 }
 // the riverside lamps: along the walk, then on the quay where the LiDAR has them. street.js stands the posts
-const LAMPS = [-124, -111.5, -99, -86.5, -74, -61.5, -49, -38.5].map(u => [u, 4.72]).concat([[-26.2, 11.2], [-20.6, 17.6], [-33.6, 8.2], [14.4, 10.2], [20.2, 17.6], [26, 12.2], [-14.4, 10.2], [33, 8.6], [-9.5, 18.6], [9.5, 18.6]]);
-export const landingLamps = LAMPS.map(([u, v], i) => [VL.x + u * Math.cos(VL.ry) + v * Math.sin(VL.ry), i < 8 ? WALK : Math.hypot(u, v + 3) < 16.7 && v > 6 ? UP : LOW, VL.z - u * Math.sin(VL.ry) + v * Math.cos(VL.ry), VL.ry, 5]);
+// The 2016 survey resolves individual lamp heads at −80, −44,
+// −35 and −25.5 m. Interpolate obscured posts along the railing.
+const LAMPS = [[-117, 4.99], [-105, 5.11], [-92.7, 5.25], [-80.43, 5.39],
+  [-68.72, 5.48], [-56.24, 5.62], [-44.04, 5.76], [-34.92, 5.77],
+  [-25.5, 12.13], [-20.6, 17.6], [-29.15, 8.89], [14.4, 10.2], [20.2, 17.6],
+  [26, 12.2], [-14.4, 10.2], [33, 8.6], [-9.5, 18.6], [9.5, 18.6]];
+const landingLevel = (u, v) => u < -40.5 ? WALK : Math.hypot(u, v + 3) < 16.7 && v > 6 ? UP : LOW;
+export const landingLamps = LAMPS.map(([u, v]) => {
+  const [x, z] = vl(u, v);
+  return [x, landingLevel(u, v), z, VL.ry, 5];
+});
 // shrubs round Laurel Terrace's porches: [x, z, size, ground]
 export const terraceBeds = [[-13.2, -1.5, 1.2], [-13, .2, .8], [-12.9, 3.4, 1.5], [-13.1, 5.2, 1], [-11.4, 6.6, 1.3], [-10.4, 7.8, .9], [-9.4, 8.7, 1.1], [-8.3, 9.7, .8], [-7.8, 11.2, 1.2], [-6.6, 12.7, .9], [-5, 12.9, 1.1], [-3.4, 12.6, 1.6], [-2, 13, .8], [3.4, 12.8, 1.2], [4.8, 12.6, .8], [6.4, 12.4, 1.4], [7.4, 10.8, .9], [7.6, 8.8, 1.2], [-12, -4, 1.4], [-10.6, -6.4, 1.1], [8.6, -1, .9], [8.4, 2.6, 1.1]].map(([u, v, s]) => [-819.7 + u * .9179 + v * .3968, 191.5 - u * .3968 + v * .9179, s, null])
   // and the hollies and laurels on the old courthouse's lawn

@@ -145,5 +145,15 @@
     "detail": [-684.2, -936.1],
     "source": "Random street D1. Both directions and overhead. Compared the deck and mast heights with 2016 USGS tile 2570597NE and the markings with three crops of October 2025 USDA NAIP. See CREDITS.md.",
     "finding": "Fitted the crown, crossfall, raised walks, parapets and three lights. Replaced parking stripes with the actual apron, joints and approach markings. Removed six false parked vehicles and the generated service road signals. Pier spacing, wall profiles and the transition into the street grid remain approximate."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Henley Street Bridge from Volunteer Landing",
+    "at": [240.15, 528.1],
+    "eye": [295.4, 444.74],
+    "camera": "295.4,10.53,444.74,240.15,13.07,528.1@0@51.4",
+    "detail": [121.77, 572.16],
+    "source": "Random calibrated reference J13. Compared Antony-22’s Henley Street Bridge 2025a and 2025b at 6,240 × 4,160 and 2016 USGS lidar around Volunteer Landing. See CREDITS.md.",
+    "finding": "Opened the parapet slots, aligned the mast bases to the posts and added the west maintenance ladder and channel light fittings. Adjusted the west quay, paired shades and pennants. Some lamp spacing is inferred. The quay camera and rail bridge behind the main span still differ from the photographs."
   }
 ]

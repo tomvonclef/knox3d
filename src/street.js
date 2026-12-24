@@ -235,12 +235,22 @@ M.crook = () => {
   G.pop();
   return G;
 };
-M.river = () => { const G = new Geo(); G.set(BK, .55, .4).lathe([[.3, 0], [.28, .1], [.17, .22], [.13, .5], [.13, 1.05], [.16, 1.1], [.09, 1.2], [.075, 3.35], [.13, 3.4], [.13, 3.72], [.2, 3.76]], 8).set('#e6d9ae', .35, 0, .12, 9).lathe([[.19, 3.76], [.2, 4], [.13, 4.18], [.02, 4.24]], 9).set(BK, .5, .5); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); G.bar([c * .23, 3.74, s * .23], [c * .23, 4.05, s * .23], .012, 3).bar([c * .23, 4.05, s * .23], [0, 4.3, 0], .012, 3); } G.lathe([[.5, 3.93], [.24, 4.02], [.23, 3.98]], 14); return G; };
-M.henley = () => {
+M.river = () => {
   const G = new Geo();
-  G.set(BK, .55, .4).box(0, 1.28, 0, .4, .4, .39).cyl(0, 5.25, 0, .095, 7.8, 6, .63, 0, 0, 0, true);
-  for (const h of [5.25, 7.45]) G.box(0, h, .14, .045, .045, .33);
-  G.box(0, 9.11, .24, .2, .13, .57).set('#fff2d8', .4, 0, .12, 9).box(0, 9.03, .32, .17, .04, .34);
+  G.set(BK, .55, .4).lathe([[.273, 0], [.238, .085], [.127, .163], [.119, .81],
+    [.085, .89], [.058, 1.02], [.054, 4.017], [.104, 4.041], [.104, 4.215], [.17, 4.228]], 10);
+  G.set('#e6dcc3', .35, .06, .12, 9).lathe([[.156, 4.226], [.168, 4.49], [.142, 4.576],
+    [.092, 4.648], [.015, 4.676]], 12);
+  G.set(BK, .5, .5);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+    G.bar([c * .177, 4.229, s * .177], [c * .177, 4.511, s * .177], .011, 4)
+      .bar([c * .177, 4.511, s * .177], [c * .105, 4.641, s * .105], .011, 4)
+      .bar([c * .105, 4.641, s * .105], [0, 4.694, 0], .011, 4);
+  }
+  for (const [r, y] of [[.426, 4.384], [.331, 4.469]]) {
+    G.lathe([[r, y], [r, y + .029], [.174, y + .036], [.174, y], [r, y]], 16);
+  }
   return G;
 };
 M.mast = () => { const G = new Geo(); G.set('#8f9391', .55, .55, 0, 5).cyl(0, 4.7, 0, .1, 9.4, 7, .6).cyl(0, .12, 0, .28, .24, 7).bar([0, 9, 0], [0, 9.9, 1.2], .04, 5).bar([0, 9.9, 1.2], [0, 10, 2.5], .035, 5).set('#7d817f', .5, .5).box(0, 9.98, 2.85, .26, .12, .72).set('#fff2d8', .4, 0, .05, 9).box(0, 9.9, 2.9, .18, .04, .44); return G; };
@@ -267,7 +277,6 @@ M.box = () => { const G = new Geo(); G.set('#6f7773', .6, .4, 0, 5).box(0, .62, 
 const SHADE = {
   twin: G => G.box(0, 2.1, 0, .15, 4.2, .15).box(0, .3, 0, .42, .6, .42).box(0, 4.1, 0, 1.3, .1, .1).box(-.62, 4.5, 0, .38, .5, .38).box(.62, 4.5, 0, .38, .5, .38), crook: G => G.box(0, 2, 0, .15, 4, .15).box(0, .3, 0, .42, .6, .42).box(0, 4.2, .4, .07, .1, .85).box(0, 3.4, .8, .34, .5, .34), river: G => G.box(0, 1.8, 0, .16, 3.7, .16).box(0, .3, 0, .42, .6, .42).box(0, 3.98, 0, .5, .5, .5), single: G => G.box(0, 1.8, 0, .15, 3.7, .15).box(0, .3, 0, .42, .6, .42).box(0, 3.98, 0, .4, .55, .4),
   clinch: G => G.box(0, 2.4, 0, .15, 4.8, .15).box(0, 5, 0, 1.02, .62, .25),
-  henley: G => G.box(0, 5.2, 0, .15, 7.9, .15),
   mast: G => G.box(0, 4.9, 0, .15, 9.8, .15).box(0, 9.98, 1.6, .14, .12, 3.2), pole: G => G.box(0, 5.2, 0, .26, 10.4, .26).box(0, 9.7, 0, 2.3, .12, .12).box(.3, 8.5, 0, .36, .75, .36), signal: G => G.box(0, 1.8, 0, .15, 3.6, .15).box(0, 3.35, 0, .5, 1.25, .3),
   hydrant: G => G.box(0, .35, 0, .24, .7, .24), bin: G => G.box(0, .5, 0, .5, 1, .5), planter: G => G.box(0, .28, 0, .8, .56, .8).box(0, .75, 0, .75, .4, .75), meter: () => {}, post: G => G.box(0, 1.3, 0, .09, 2.6, .05).box(0, 2.3, 0, .32, .46, .04),
 };
@@ -339,7 +348,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // lamps, banners on some of them
   const BN = [['#e8661a', '#f3ead6'], ['#23504a', '#e8b53a'], ['#7c2f1d', '#f0dcae'], ['#2d4a78', '#f1ede0']];
   { // light hangs in the air round every lamp head after dark: one draw of points
-    const p = [], w = []; for (const [x, y, z, a, k] of city.lamps) { if (k === 3) continue; if (k === 9) { p.push(x, y, z); w.push(1); continue; } if (k === 0 || k === 7 || k === 8) for (const e of [-.62, .62]) { const o = k === 0 ? e : Math.sign(e) * .34; p.push(x + Math.cos(a) * o, y + (k === 7 ? 5.78 : k === 8 ? 5.15 : 4.45), z - Math.sin(a) * o); w.push(1); } else if (k === 1 || k === 5) p.push(x, y + 3.95, z), w.push(1.1); else if (k === 6) p.push(x + Math.sin(a) * .32, y + 9.03, z + Math.cos(a) * .32), w.push(1.25); else if (k === 4) p.push(x + Math.sin(a) * .8, y + 3.3, z + Math.cos(a) * .8), w.push(1.1); else p.push(x + Math.sin(a) * 2.85, y + 9.7, z + Math.cos(a) * 2.85), w.push(1.7); }
+    const p = [], w = []; for (const [x, y, z, a, k] of city.lamps) { if (k === 3) continue; if (k === 9) { p.push(x, y, z); w.push(1); continue; } if (k === 0 || k === 7 || k === 8) for (const e of [-.62, .62]) { const o = k === 0 ? e : Math.sign(e) * .34; p.push(x + Math.cos(a) * o, y + (k === 7 ? 5.78 : k === 8 ? 5.15 : 4.45), z - Math.sin(a) * o); w.push(1); } else if (k === 1 || k === 5) p.push(x, y + (k === 5 ? 4.4 : 3.95), z), w.push(1.1); else if (k === 6) p.push(x + Math.sin(a) * .32, y + 9.03, z + Math.cos(a) * .32), w.push(1.25); else if (k === 4) p.push(x + Math.sin(a) * .8, y + 3.3, z + Math.cos(a) * .8), w.push(1.1); else p.push(x + Math.sin(a) * 2.85, y + 9.7, z + Math.cos(a) * 2.85), w.push(1.7); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(w, 1)); const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: U, vertexShader: DECL + 'attribute float aS; varying float vK; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); q.xyz*=1.-.5/max(length(q.xyz),1.); gl_Position=projectionMatrix*q; float d=-q.z; vK=uNight*uNight*exp(-d*.0022)*(1.-exp(-d*.12)); gl_PointSize=vK>.01?min(projectionMatrix[1][1]*aS*900./d,220.):0.; if(vK<.01) gl_Position=vec4(2.,2.,2.,1.); }', fragmentShader: 'varying float vK; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=max(1.-r,0.); gl_FragColor=vec4(vec3(1.,.62,.3)*(a*a*a*.55+a*a*.06)*vK,1.); }' })); m.frustumCulled = false; m.renderOrder = 7; scene.add(m); }
   // Keep light and furniture variation independent. Seed R above is the state after the original lamps.
   const lampRandom = rng(271);
@@ -353,8 +362,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
         for (let i = 0; i < (k === 6 ? 25 : 22) * 6; i++) lampRandom();
         bridges.add(k);
       }
-      if (k === 6) S.put('henley', x, y, z, a);
-      else S.put('clinch', x, y + .63, z, a);
+      // Henley masts are part of the parapet mesh.
+      if (k === 7) S.put('clinch', x, y + .63, z, a);
       continue;
     }
     if (k === 8) {
@@ -363,7 +372,13 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       for (let i = 0; i < 3; i++) lampRandom();
       continue;
     }
-    const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : k === 5 ? 'river' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
+    // Keep the hooks at the same height as the fabric in civic.js.
+    if (k === 5) {
+      S.put('river', x, y, z, a);
+      lampRandom(); lampRandom();
+      continue;
+    }
+    const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) {
     const x = X / 10, z = Z / 10;

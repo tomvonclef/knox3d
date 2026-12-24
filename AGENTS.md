@@ -14,6 +14,8 @@ For Alumni Memorial, use view 7 for the proportions of the five entrances and vi
 
 West 5th Avenue uses the 27 deck stations ordered from east to west. Keep the sidewalk, barrier and lighting calculations in `src/fifth.js` in step with that survey profile. Use deck tint −2 for the road surface and keep the regular parking overlay off this span.
 
+On Henley Street Bridge the masts are part of the parapet mesh so they remain visible from across the river. Keep their night lights in `lampPlan` and their positions in `HENLEY_LAMPS`. The west quay at Volunteer Landing uses local coordinates in `civic.js`. Regenerate the walking fences if its edge moves.
+
 # Spot checks
 
 - During modelling, occasionally run `node tools/spot.mjs` for a random street or `node tools/spot.mjs --photo` for a calibrated reference. Run the printed camera command. Check both directions on a street and add an overhead view. Look for independent public imagery or survey measurements, noting when you are rechecking the model’s own source. Reconstruct visible features from the highest resolution original data available. Use measured lines, colour boundaries and shapes to preserve detail at close range. Record obscured areas and avoid substituting unrelated patterns.

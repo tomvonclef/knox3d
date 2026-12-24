@@ -32,6 +32,87 @@ export function deckProfile(W, d) {
   return { L, at, hw, V, gnd, turn };
 }
 
+// Stations in metres from the north end. A wider solid panel crosses
+// each pier, with a lantern on either edge. The 2025 west view shows
+// ten rounded openings between ordinary posts.
+export function henleyPanels(L) {
+  const anchors = [0, ...HENLEY_LAMPS, L];
+  const posts = [];
+  for (let i = 0; i < anchors.length; i++) {
+    const s = anchors[i], width = PIERS.includes(s) ? 3.78 : .684;
+    if (i) {
+      const prev = posts.at(-1);
+      const a = prev.s + prev.width / 2, b = s - width / 2;
+      const n = Math.max(1, Math.round((b - a + .684) / 5.57));
+      for (let k = 1; k < n; k++) posts.push({ s: a - .342 + (b - a + .684) * k / n, width: .684 });
+    }
+    posts.push({ s, width });
+  }
+  return posts;
+}
+
+export function henleyParapet(G, profile) {
+  const { L, at, V, hw, turn } = profile;
+  const posts = henleyPanels(L);
+  for (const side of [-1, 1]) {
+    const pt = (s, y, o) => V(s, side * (hw + o), at(s)[1] + y);
+    for (let i = 0; i < posts.length; i++) {
+      const { s, width } = posts[i], wide = width > 1;
+      G.push(...pt(s, 0, 0), 0, turn(s));
+      G.set('#d2cbbd', .92, 0, 0, 15).box(0, .652, 0, width, 1.17, .56);
+      if (HENLEY_LAMPS.includes(s)) {
+        // Keep the mast in the bridge silhouette beyond street prop
+        // range. Its inward light still uses the shared night plan.
+        G.set('#333339', .54, .46).box(0, 1.424, 0, .388, .44, .38)
+          .cyl(0, 5.343, 0, .098, 7.536, 7, .63, 0, 0, 0, true);
+        for (const h of [5.25, 7.45]) G.box(0, h, -side * .14, .045, .045, .33);
+        G.box(0, 9.11, -side * .24, .2, .13, .57)
+          .set('#fff2d8', .4, 0, -.15).box(0, 9.03, -side * .32, .17, .04, .34);
+      }
+      for (const d of wide ? [-1, 1] : [0]) {
+        G.set('#c1baad', .92, 0, 0, 15).cyl(d * .857, .706, side * .311, .199, .089, 10, 1, Math.PI / 2);
+        if (!d && HENLEY_LAMPS.includes(s)) continue;
+        const x = d * 1.656;
+        G.set('#383737', .54, .42).box(x, 1.37, 0, .395, .301, .333);
+        G.set('#f4ead4', .41, 0, -.46).box(x, 1.356, side * .17, .293, .202, .025);
+      }
+      G.pop();
+      if (!i) continue;
+      const prev = posts[i - 1], a = prev.s + prev.width / 2, b = s - width / 2;
+      // Profile strips follow the longitudinal grade from post to post.
+      const band = (u, v, y, o, h, z) => G.quad(pt(u, y, o), pt(v, y, o), pt(v, h, z), pt(u, h, z));
+      G.set('#c6c1b4', .92, 0, 0, 15);
+      const start = prev.s;
+      band(start, s, -.75, .35, .1, .35);
+      band(start, s, -1.5, -.3, -.75, .35);
+      band(start, s, .1, .35, .1, -.265);
+      band(start, s, -.65, .385, -.57, .385);
+      band(a, b, .1, .16, .345, .16);
+      band(a, b, .1, -.16, .345, -.16);
+      band(a, b, .345, -.16, .345, .16);
+      band(a, b, .963, .2, 1.151, .2);
+      band(a, b, 1.151, .2, 1.151, -.2);
+      band(a, b, 1.151, -.2, .963, -.2);
+      band(a, b, .963, -.2, .963, .2);
+      const n = Math.max(2, Math.round((b - a) / .482)), step = (b - a) / n;
+      for (let j = 0; j < n; j++) {
+        const u = a + j * step, v = u + step, l = u + .235 * step, r = v - .235 * step;
+        for (const o of [-.16, .16]) {
+          band(u, l, .345, o, .963, o);
+          band(r, v, .345, o, .963, o);
+          G.tri(pt(l, .835, o), pt(l, .963, o), pt(l + step * .144, .963, o));
+          G.tri(pt(r, .835, o), pt(r, .963, o), pt(r - step * .144, .963, o));
+        }
+        for (const [x, sign] of [[l, 1], [r, -1]]) {
+          G.quad(pt(x, .345, -.16), pt(x, .345, .16), pt(x, .835, .16), pt(x, .835, -.16));
+          const y = x + sign * step * .144;
+          G.quad(pt(x, .835, -.16), pt(x, .835, .16), pt(y, .963, .16), pt(y, .963, -.16));
+        }
+      }
+    }
+  }
+}
+
 // Henley Street Bridge, six open-spandrel concrete arches on broad piers.
 export function henley(W, add) {
   const d = W.city.decks.find(isHenley); if (!d) return;
@@ -58,16 +139,36 @@ export function henley(W, add) {
       const profile = [[.25, 10.45], [.68, 10.45], [1, 9.75], [1.5, 9.25], [2.2, 8.91], [3.2, 8.72], [top, 8.22]];
       const pt = (i, x, inside) => [x * 1.75, profile[i][0], z * (inside ? 7.7 : profile[i][1])];
       for (let i = 1; i < profile.length; i++) {
-        con().quad(pt(i - 1, -z), pt(i - 1, z), pt(i, z), pt(i, -z));
+        con(i < 3 ? '#8f8069' : CON).quad(pt(i - 1, -z), pt(i - 1, z), pt(i, z), pt(i, -z));
         for (const x of [-1, 1]) {
           const a = x !== z;
           G.quad(pt(i - 1, x, a), pt(i - 1, x, !a), pt(i, x, !a), pt(i, x, a));
         }
       }
+      // The pale pier face has two narrow construction joints. The
+      // foot is darker up to the water stain above the projecting base.
+      const front = y => 8.72 - .5 * (y - 3.2) / (top - 3.2);
+      for (const y of [7.44, 15.18, top - 3.5]) {
+        G.set('#a8a193', .94).box(0, y, z * front(y), 3.49, .025, .024);
+      }
       if (k === 2 || k === 3) {
-        // Red channel lights in recesses on both sides of the main opening.
-        G.set('#231d1b', .7).box(0, 8.45, z * 8.68, .46, .95, .21).cyl(0, 8.92, z * 8.68, .23, .21, 8, 1, Math.PI / 2);
-        G.set('#e53517', .4, .1, 2).box(0, 8.08, z * 8.81, .22, .14, .12);
+        // Arched channel light recess, red lens and projecting shelf.
+        const f = front(8.44);
+        G.set('#201e20', .82).box(0, 8.427, z * f, .444, .824, .054)
+          .cyl(0, 8.839, z * f, .222, .054, 14, 1, Math.PI / 2);
+        G.set('#54504a', .57, .4).box(0, 8.011, z * (f + .102), .485, .044, .271)
+          .box(0, 7.877, z * (f + .092), .059, .257, .163)
+          .cyl(0, 8.087, z * (f + .078), .125, .101, 8);
+        G.set('#e53517', .4, .1, 2).cyl(0, 8.186, z * (f + .078), .099, .1, 10);
+      }
+      // Maintenance ladder visible at the north pier in the west view.
+      if (k === 2 && z === 1) {
+        G.set('#b2ac99', .55, .38);
+        for (const x of [1.856, 2.195]) {
+          G.cyl(x, 2.59, 8.206, .025, 4.68, 6);
+          for (const y of [.69, 2.31, 4.53]) G.box(x, y, 8.078, .048, .05, .294);
+        }
+        for (let i = 0; i < 15; i++) G.cyl(2.025, .51 + i * .3048, 8.207, .019, .341, 5, 1, 0, 0, Math.PI / 2);
       }
     }
     G.pop();
@@ -103,9 +204,7 @@ export function henley(W, add) {
       G.pop();
     }
   }
-  // fascia, slotted parapet and posts
-  const st = 5.4, N = Math.floor((L - 1) / st); for (let i = 0; i < N; i++) for (const z of [-1, 1]) { const s = .5 + i * st, s1 = s + st, y = at(s)[1], y1 = at(s1)[1], F = (o0, h0, o1, h1) => { const A = V(s, z * o0, y + h0), B = V(s1, z * o0, y1 + h0), C = V(s1, z * o1, y1 + h1), D = V(s, z * o1, y + h1); if (z > 0) G.quad(A, B, C, D); else G.quad(D, C, B, A); };
-    con(); F(hw + .35, -.75, hw + .35, .1); F(hw - .3, -1.5, hw + .35, -.75); F(hw + .35, .1, hw + .12, .1); G.set('#cbc4b5', .9, 0, 0, 18); F(hw + .12, .1, hw + .12, 1.02); F(hw - .16, 1.02, hw - .16, .05); con('#cdc6b7'); F(hw + .2, .98, hw + .2, 1.16); F(hw + .2, 1.16, hw - .24, 1.16); F(hw - .24, 1.16, hw - .24, .98); const p = V(s, z * hw, y + .62); G.box(p[0], p[1], p[2], .5, 1.28, .52, 0, turn(s)); }
+  henleyParapet(G, { L, at, V, hw, turn });
   add(G, 0, 0, 0).name = 'henley_street_bridge';
 }
 
