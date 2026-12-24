@@ -10,6 +10,7 @@ import { roadIndex, lampPlan, buildStreet } from './street.js';
 import { buildTrees } from './trees.js';
 import { grasses, planted, trunkNear } from './plants.js'; import { busBeds, busFront, busPaving, onStation } from './busstation.js';
 import { buildStadium } from './stadium.js';
+import { rampBlocksParking } from './neylandRamp.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js';
 import { crossoverFronts } from './crossover.js'; import { blockFronts } from './courtblock.js'; import { parkFront, parkFronts } from './gaystreet.js';
@@ -185,7 +186,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const shade = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -60 && u < -30 && v > -18 && v < 21; }; // behind the stage the photo's dark shapes are purple-leaved trees and their shadows, not cars
   const stalls = [], spots = [], { cars, rows } = W.cars, mids = []; { const L = []; for (let i = 0; i < rows.length; i += 4) { const [X, Z, a, n] = rows.slice(i, i + 4), x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958); for (let k = 0; k <= n; k++) { const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c; L.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]); mids.push([x1, z1]); } } stalls.push(L); }
   for (let i = 0; i < cars.length; i += 6) { const x = cars[i] / 10, z = cars[i + 1] / 10, a = cars[i + 2] / 57.2958; if (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z)) spots.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (R() < .5 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]); }
-  for (let i = spots.length - 1; i >= 0; i--) if (onStation(...spots[i])) spots.splice(i, 1);      // the bus station's platform is for buses
+  const underRamp = rampBlocksParking(W);
+  for (let i = spots.length - 1; i >= 0; i--) if (onStation(...spots[i]) || underRamp(...spots[i])) spots.splice(i, 1);
   for (const l of W.city.lots) { const P = [[]]; for (let i = 0; i < l.length; i += 2) P[0].push(new T.Vector2(l[i] / 10, l[i + 1] / 10)); if (mids.some(([x, z]) => pip(x, z, P))) continue; const bb = new T.Box2().setFromPoints(P[0]), a = -seg0(P[0]), ux = Math.cos(a), uz = Math.sin(a), c = bb.getCenter(new T.Vector2()), D = bb.min.distanceTo(bb.max) / 2, L = []; const ok = (x, z) => pip(x, z, P) && W.surfAt(x, z) - W.groundAt(x, z) < 1.6;
     for (let v = -D, row = 0; v < D; v += row++ % 2 ? 6.2 : 11.5) for (let u = -D; u < D; u += 2.75) { const x = c.x + ux * u - uz * v, z = c.y + uz * u + ux * v; if (!(ok(x, z) && ok(x + uz * 2.4, z - ux * 2.4) && ok(x - uz * 2.4, z + ux * 2.4))) continue; for (const s of [-1.375, 1.375]) if (s < 0 || R() < .5) L.push([x + ux * s + uz * 2.5, z + uz * s - ux * 2.5, x + ux * s - uz * 2.5, z + uz * s + ux * 2.5]); } stalls.push(L); }
   scene.add(...chunk(roadPaint(W, img, stalls, pip), 700));

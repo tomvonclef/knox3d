@@ -34,6 +34,15 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  float id=floor(I.g*255.+.5), kd=mod(id,16.), sk=floor(id/16.), an=I.b*3.2044; float cs=cos(an), sn=sin(an); vec2 q=vec2(cs*w.x+sn*w.y,-sn*w.x+cs*w.y);
  vec2 mu=vec2(dot(w-vec2(78.,-326.),vec2(.41,.912)),dot(w-vec2(78.,-326.),vec2(.912,-.41))); bool mk=mu.x>-58.&&mu.x<111.&&abs(mu.y)<(mu.x<-31.?22.:33.)&&L.r<0.;
  if(mk){ L.g=-3.; kd=2.; sX=3.; if(mu.x>62.){ vec2 e=abs(mu-vec2(85.6,-11.))-vec2(19.4,8.4)+5.; L.b=5.-length(max(e,0.))-min(max(e.x,e.y),0.); sk=mu.y>-9.3+1.5*sin((mu.x-58.)*.085)?1.:0.; S=vec3(.5,.12,.68-.3*smoothstep(.5,.8,vn(w*.6))); } if(L.b>-.02) sX=min(sX,-L.b*4.); }
+ // Asphalt continues beneath the stadium ramp. Its shadow and deck
+ // obscured this part of the lot in the October 2025 aerial.
+ if(w.y>944.&&w.x<-345.&&w.x>-430.){
+   vec2 p=w-vec2(-388.,959.);
+   float west=dot(p,vec2(.852,.524)), north=dot(p,vec2(.302,.953));
+   float east=dot(vec2(41.,-13.)-p,vec2(.907,.422));
+   float edge=min(min(west,north),min(east,dot(vec2(14.,45.)-p,vec2(.69,.724))));
+   if(edge>0.){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
+ }
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  if(kd>10.5&&kRoad<.5){ if(sX>.12) discard; } vec3 c=vec3(0.); vec2 n=vec2(0.); float r=.9; float hard=1.;
  #define LAY(C,K) { gN=vec2(0.); vec3 cc=C; c=mix(c,cc,K); n=mix(n,gN,K); r=mix(r,gR,K); }

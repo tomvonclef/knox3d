@@ -22,3 +22,31 @@ Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `
 ## Tennessee River below Neyland Stadium
 
 The ground survey ends in the channel. Interpolating through the gap raises the bed above the model's 0.15 m water surface. In `1d_rim.py` the 8 m grid uses a submerged floor inside the October 2025 aerial waterline. In `3_surround.py` four elevations on the 64 m grid place its crossings of the same banks near the join. Compare the skyline camera in [the reference views](../CREDITS.md#repeating-the-comparisons) after regenerating either file.
+
+## Neyland Stadium south ramp and City County Building lawn
+
+Run `node pipeline/2g_walk.mjs` to generate the four strips for the inclined span and its landing, 23 rail segments and both runs of the lawn wall. The south ramp rises 11.74 m over 79.83 m in plan and spans 11.5 m across. Ground returns to either side give the slope of the lot beneath. Applying the correction during load keeps `ground.dat`, `nav.dat` and the routing costs unchanged. Run `node tools/gis.mjs` to include the 98 lowered terrain vertices in the heightmaps.
+
+For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinates below give cell centers in map metres. Take every 4 m from the first x through the last at that z. On the ramp use the separate decks in `src/walk.js`.
+
+| z | First x | Last x |
+|---:|---:|---:|
+| 942 | -358 | -358 |
+| 946 | -362 | -350 |
+| 950 | -366 | -346 |
+| 954 | -366 | -350 |
+| 958 | -370 | -354 |
+| 962 | -374 | -358 |
+| 966 | -378 | -362 |
+| 970 | -378 | -366 |
+| 974 | -382 | -370 |
+| 978 | -386 | -370 |
+| 982 | -390 | -374 |
+| 986 | -394 | -378 |
+| 990 | -398 | -382 |
+| 994 | -402 | -386 |
+| 998 | -406 | -390 |
+| 1002 | -406 | -394 |
+| 1006 | -410 | -398 |
+| 1010 | -414 | -402 |
+| 1014 | -410 | -406 |

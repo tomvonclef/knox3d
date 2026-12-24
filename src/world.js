@@ -1,4 +1,6 @@
 // The baked city as plain arrays: heights, nav grid, buildings. No rendering here, so it also runs in node.
+import { lowerNeylandGround } from './neylandRamp.js';
+
 export const HALF = 1024, SIZE = 2048;
 
 async function gunzip(buf) {
@@ -51,6 +53,7 @@ export async function loadWorld(read) {
   // top surface (roofs, decks, ground), 2 m cells
   W.surfAt = (x, z) => { const i = (x + HALF) >> 1, j = (z + HALF) >> 1; return i < 0 || j < 0 || i > 1023 || j > 1023 ? 400 : W.surf[j * 1024 + i]; };
   W.cell = (x, z) => { const i = (x + HALF) >> 2, j = (z + HALF) >> 2; return i < 0 || j < 0 || i > 511 || j > 511 ? -1 : j * 512 + i; };
+  lowerNeylandGround(W);
   // where feet go for people: nav height on decks, terrain elsewhere
   W.walkAt = (x, z) => { const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c]) return g; 
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
