@@ -38,7 +38,15 @@ export function tentSites(W) {
     const angle = R() * 6.28;
     if (clear(x, y, z, angle)) used.push([x, y, z, angle]);
   }
-  return used;
+  // Keep the Austin Peay entrance and side walk open. Filter after
+  // choosing all the sites, preserving the placement elsewhere.
+  // Also keep the flagstaff, the lawn and the paths at Ayres Hall clear.
+  return used.filter(([x, , z]) => {
+    if (Math.hypot(x + 583.3, z - 599.9) < .3 || Math.hypot(x + 565.5, z - 568.8) < .3) return false;
+    const a = x + 511.5, b = z - 561;
+    return Math.abs(.9035 * a - .4287 * b) > 48 ||
+      Math.abs(.4287 * a + .9035 * b - 26) > 54;
+  });
 }
 
 export function tailgates(W, material) {

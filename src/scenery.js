@@ -11,7 +11,7 @@ function court(W, G, cx, cz, R0, jets) {
   G.set('#b3ab9c', .9, 0, 0, 15).cyl(cx, y - .4, cz, R0, .8, 32, 1, 0, 0, 0, true); G.set('#2c2c2a', .6, .4); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, x = cx + Math.cos(a) * R0 * .76, z = cz + Math.sin(a) * R0 * .76; G.box(x, y + .008, z, .5, .012, .12, -a); jets.push([x, y, z, a, [.28, .75, .28]]); }
   for (let i = 0; i < 14; i++) { const a = i * 2.4, r = R0 * .3 * Math.sqrt((i + .5) / 14); jets.push([cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, a, [.42, 1.3 + (i * 7 % 5) * .3, .42]]); }
 }
-export function buildScenery(W, spots) {
+export function buildScenery(W, spots, curbParking = []) {
   const out = new T.Group(), R = rng(311), X = W.extra, M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), up = new T.Vector3(0, 1, 0), S1 = new T.Vector3(1, 1, 1), C = new T.Color(), std = propMat(), two = propMat({ side: T.DoubleSide });
   const add = (g, m = std, cast = true) => { if (!g.p.length) return; const o = new T.Mesh(g.done(), m); o.castShadow = cast; o.receiveShadow = true; out.add(o); };
   const inst = (g, L, m = std) => { if (!L.length) return; const I = new T.InstancedMesh(g.done(), m, L.length); L.forEach(([x, y, z, a, s, c, tilt], i) => { I.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), Q.setFromEuler(E.set(tilt || 0, a, 0, 'YXZ')), Array.isArray(s) ? new T.Vector3(...s) : S1.clone().multiplyScalar(s || 1))); I.setColorAt(i, C.set(c || '#ffffff')); }); I.castShadow = I.receiveShadow = true; I.computeBoundingSphere(); out.add(I); };
@@ -141,8 +141,22 @@ export function buildScenery(W, spots) {
   { const g = new Geo(); for (const [x, z] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) g.set('#cfd2d4', .4, .8).cyl(x, 1.1, z, .035, 2.2, 6); const cloth = new Geo(); cloth.set('#ffffff', .92, 0, 0, 14); for (let i = 0; i < 4; i++) { cloth.push(0, 0, 0, 0, i * Math.PI / 2, 0); for (const e of [-1, 1]) { const q = (x, y, z) => [x * e, y, z], t = (a, b, c) => e > 0 ? cloth.tri(a, b, c) : cloth.tri(a, c, b); t(q(0, 3.2, 0), q(0, 2.5, .95), q(.9, 2.56, .95)); t(q(0, 2.5, .95), q(0, 2.24, 1.53), q(.9, 2.56, .95)); t(q(.9, 2.56, .95), q(0, 2.24, 1.53), q(1.53, 2.29, 1.53)); t(q(0, 2.24, 1.53), q(0, 1.99, 1.55), q(1.53, 2.03, 1.55)); t(q(0, 2.24, 1.53), q(1.53, 2.03, 1.55), q(1.53, 2.29, 1.53)); } cloth.pop(); } g.set('#d9d3c4', .85).box(0, .74, .5, 1.9, .05, .75).set('#8a8a8a', .5, .6).bar([-.8, 0, .5], [-.8, .74, .5], .03).bar([.8, 0, .5], [.8, .74, .5], .03).set('#c94f1c', .6).box(-.5, .93, .5, .5, .32, .35).set('#f2efe6', .6).box(.35, .88, .55, .3, .22, .3); const L = [], st = W.city.stadium;
     // the orange ones stand where the photo, taken on a game day, shows them
     for (let i = 0; i < W.cars.tents.length; i += 3) { const [x, z, a] = W.cars.tents.slice(i, i + 3); if (W.surfAt(x, z) - W.walkAt(x, z) < 2) L.push([x, W.walkAt(x, z), z, -a, 1, R() < .85 ? '#ff7417' : '#ffffff']); }
-    for (let i = spots.length - 1; i >= 0; i--) { const s = spots[i]; if (s[3] !== undefined) continue; const d = Math.hypot(s[0] - st.cx, s[1] - st.cz); if (d < 560 && d > 90 && R() < .07) { L.push([s[0], W.walkAt(s[0], s[1]), s[1], s[2], 1, R() < .5 ? '#ff7417' : R() < .75 ? '#ffffff' : '#8d9296']); spots.splice(i, 1); } }
-    const kept = L.filter(([x, , z]) => !W.parkingArtifact(x, z));
+    for (let i = spots.length - 1; i >= 0; i--) {
+      const s = spots[i];
+      if (s[3] !== undefined) continue;
+      const [x, z] = s, d = Math.hypot(x - st.cx, z - st.cz);
+      if (d < 560 && d > 90 && R() < .07) {
+        const colour = R() < .5 ? '#ff7417' : R() < .75 ? '#ffffff' : '#8d9296';
+        // Keep the parked car opposite Alumni Memorial. Restore it after
+        // the shuffle so every other car keeps its paint and body type.
+        if (x === -551.2 && z === 693.8) curbParking.push(s);
+        else L.push([x, W.walkAt(x, z), z, s[2], 1, colour]);
+        spots.splice(i, 1);
+      }
+    }
+    // The bright patch across Middle Drive is a low utility roof.
+    const kept = L.filter(([x, , z]) => !W.parkingArtifact(x, z) &&
+      !(x === -538.43 && z === 689.55));
     inst(g, kept.map(l => l.slice(0, 5)), two); inst(cloth, kept, two); }
   void U; void DECL; void SKY; return out;
 }

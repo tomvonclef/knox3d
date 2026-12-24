@@ -84,7 +84,15 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  if(kd>10.5&&kRoad<.5){ if(sX>.12) discard; } vec3 c=vec3(0.); vec2 n=vec2(0.); float r=.9; float hard=1.;
  #define LAY(C,K) { gN=vec2(0.); vec3 cc=C; c=mix(c,cc,K); n=mix(n,gN,K); r=mix(r,gR,K); }
- if(kRoad<.999){ if(kLot<.999&&kSoft<.999){ LAY(slabs(w,q,1.52,vec3(.47,.445,.4))*Tn,1.)
+ if(kRoad<.999){ if(kLot<.999&&kSoft<.999){
+   // The main path to Ayres has broad, pale concrete sections.
+   // Align the expansion joints with the centreline of the hall.
+   vec2 hp=w-vec2(-511.7,561.09);
+   vec2 hc=mat2(.90347,.42866,-.42866,.90347)*hp;
+   bool hall=abs(hc.x)<44. && hc.y>12. && hc.y<65.;
+   vec2 paving=hall ? hc+vec2(1.46,0.) : q;
+   vec3 slabTone=hall ? vec3(.555,.548,.514) : vec3(.47,.445,.4)*Tn;
+   LAY(slabs(w,paving,hall ? 2.92 : 1.52,slabTone),1.)
    // Gay Street's walks: rose clay pavers between concrete bands
    if(w.x>-30.&&w.x<400.&&w.y>-700.&&w.y<130.){ float gd=min(min(sgD(w,vec2(-6.,-680.),vec2(73.,-577.)),sgD(w,vec2(73.,-577.),vec2(108.,-499.))),min(sgD(w,vec2(108.,-499.),vec2(214.,-261.)),sgD(w,vec2(214.,-261.),vec2(379.,113.))));
     float k=(1.-smoothstep(12.6,12.9,gd))*smoothstep(-.66,-.72-aa,L.r); if(k>.001) LAY(mix(mb(q,.94,1.2)*mix(vec3(.4,.262,.205),vec3(.385,.29,.235),vn(w*.35))*(.8+.4*fbm(w*.45)),mt(2.,w,3.,.4)*vec3(.45,.425,.385),max(seam(q.x/6.1,.05),seam(q.y/6.1,.05))),k) } }
@@ -131,7 +139,30 @@ vec3 roofTop(vec3 c,vec2 w,float an,float ty,float sd){ setW(w); float cs=cos(an
 export async function loadLand(tex, aniso) {
   const load = async (n, mip, filter, one) => { const t = await tex(`data/${n}.webp`); if (one) t.format = T.RedFormat; t.flipY = false; t.colorSpace = T.NoColorSpace; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.generateMipmaps = mip; t.minFilter = mip ? T.LinearMipmapLinearFilter : filter; t.magFilter = T.LinearFilter; t.anisotropy = mip ? aniso : 1; return t; };
   const strip = async (n, srgb) => { const t = await tex(`data/${n}.webp`), c = document.createElement('canvas'); c.width = PX; c.height = PX * NL; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(t.image, 0, 0); const a = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, PX, PX * NL).data.buffer), PX, PX, NL); a.format = T.RGBAFormat; a.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; a.wrapS = a.wrapT = T.RepeatWrapping; a.magFilter = T.LinearFilter; a.minFilter = T.LinearMipmapLinearFilter; a.generateMipmaps = true; a.anisotropy = aniso; a.needsUpdate = true; t.dispose(); return a; };
-  const [tK, tL, tI, tS, tT, tM, tN] = await Promise.all([load('kerb', true, 0, true), load('land', true), load('kind', false, T.LinearFilter), load('shade', true), load('tone', true), strip('mat_c', true), strip('mat_n', false)]);
+  const [tK, tL, tI, tS, tT, tM, tN, patch] = await Promise.all([load('kerb', true, 0, true), load('land', true), load('kind', false, T.LinearFilter), load('shade', true), load('tone', true), strip('mat_c', true), strip('mat_n', false), tex('data/land-overlay.webp')]);
+  // Incremental 2f_ground runs supply tiles with a one-pixel header
+  // giving the column and row in the original land mask. A full run
+  // already includes them in land.webp and leaves a 1px empty image.
+  const sheet = patch.image;
+  if (sheet.width > 1) {
+    const tile = 32, source = document.createElement('canvas'), land = document.createElement('canvas');
+    source.width = sheet.width; source.height = sheet.height;
+    const src = source.getContext('2d');
+    src.drawImage(sheet, 0, 0);
+    const index = src.getImageData(0, 0, sheet.width, sheet.height).data;
+    land.width = tL.image.width; land.height = tL.image.height;
+    const ctx = land.getContext('2d');
+    ctx.drawImage(tL.image, 0, 0);
+    for (let y = 0; y < sheet.height; y += tile + 1) for (let x = 0; x < sheet.width; x += tile) {
+      const i = (y * sheet.width + x) * 4;
+      if (index[i + 3]) ctx.drawImage(sheet, x, y + 1, tile, tile, tile * index[i], tile * index[i + 1], tile, tile);
+    }
+    tL.image.close?.();
+    tL.image = land;
+    tL.needsUpdate = true;
+  }
+  sheet.close?.();
+  patch.dispose();
   return { tK: { value: tK }, tL: { value: tL }, tI: { value: tI }, tS: { value: tS }, tT: { value: tT }, tM: { value: tM }, tN: { value: tN }, uLamp: U.uLamp };
 }
 const LIT = 'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vXZ)*uNight*uNight*2.6;';
@@ -186,7 +217,8 @@ export function roadPaint(W, u, lots, pip) {
   for (const r of roads) {
     // The loop and its three immediate approaches have no parking bays.
     // Use a separate bit so the deck, road class and lane count survive.
-    const circle = !r.br && r.cl === 4 && r.p.some(([x, z]) => Math.hypot(x + 278.94, z - 42.98) < 15);
+    const circle = !r.br && r.cl === 4 && (r.p.some(([x, z]) => Math.hypot(x + 278.94, z - 42.98) < 15) ||
+      r.one && W.city.roads[r.i][3] === 'Circle Drive' && !W.city.roads[r.i][6]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4); }
@@ -194,8 +226,38 @@ export function roadPaint(W, u, lots, pip) {
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = []; for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s]); } return o; });
       const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [la, lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, 0, w / 2, -k], [0, 0, 0, 0]); } } };
+  // Circle Drive. Keep the full width of the walkway where the
+  // crossing below the north stairs runs diagonally across the drive.
+  function hillCrossing(ax, az, bx, bz, width, count) {
+    const dx = bx - ax, dz = bz - az, s = width / (2 * Math.hypot(dx, dz));
+    for (let i = 0; i < count; i++) {
+      const t = (i + .5) / count, x = ax + dx * t, z = az + dz * t;
+      bar(x + s * dz, z - s * dx, x - s * dz, z + s * dx, .334, null);
+    }
+  }
+  hillCrossing(-580.23, 593.82, -575.51, 591.47, 3, 8);
+  hillCrossing(-591.24, 570.46, -584.51, 572.45, 2.49, 10);
+  hillCrossing(-564.56, 620.25, -559.84, 617.95, 2.54, 8);
+  // Angled parking in front of Austin Peay. In the local frame the
+  // first row of points follows the sidewalk and the second the drive.
+  const mark = (x, z, u, v, w = .13) => {
+    const c = Math.cos(.443), s = Math.sin(.443);
+    const pos = (a, b) => [-604.01 - s * a + c * b, 599.37 - c * a - s * b];
+    bar(...pos(x, z), ...pos(u, v), w, null);
+  };
+  for (const x of [-2.91, -.26, 2.41, 5.05, 7.77, 10.41, 13.08]) {
+    mark(x, 19.35 + .024 * x, x + 2.85, 23.94);
+  }
+  // Hatched aisle beside the last accessible space and the curb ramp.
+  mark(15.93, 23.94, 23.42, 23.31, .153);
+  mark(13.08, 19.66, 21.09, 19.85, .151);
+  mark(21.09, 19.85, 23.42, 23.31, .153);
+  for (let i = 0; i < 5; i++) {
+    mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
+  }
   for (const c of painted) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
+    if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
     if (jacksonPaint(x, z, bar)) continue;
     if (cityCountyCrossing(x, z)) {
       // Main Street has red pavers bordered in white, with a tactile strip
@@ -261,6 +323,8 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
    float u=dot(p,vec2(.7906,-.6123)), v=dot(p,vec2(.6123,.7906));
    if(u>8.&&u<19.&&v> -22.5&&v<25.5) return;
  }
+ // Middle Drive has an unstriped lane by the Alumni Memorial steps.
+ if(one>.5&&w.x> -593.&&w.x< -492.&&w.y>689.&&w.y<707.) return;
  // There are no parking stripes beside the basement on Union.
  if(one>.5&&w.x>206.&&w.x<261.&&w.y> -313.&&w.y< -280.){
    vec2 p=w-vec2(215.3,-282.8);

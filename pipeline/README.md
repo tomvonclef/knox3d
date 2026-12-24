@@ -75,3 +75,17 @@ The circular lawn above the driveway has its own walk, ledge and exposed wall in
 ## Baker courthouse passage
 
 The 2016 surface raster sees the roof over the arch. Keep the roof there. The exception in `2_city.py` sets nine cost cells to 13 for paving, joining the walk from (246, 70) to (258, 98) in model metres. No height sample changes. `bakerWalk(W)` in `src/baker.js` supplies four short decks under the clock, with the sides inset from the arch. Check both approaches after running `node pipeline/2g_walk.mjs`. The nine parking candidates and one tent on the sidewalk and plaza stay in the source arrays, with their locations in `parking.py` so they can be skipped without rearranging other vehicles.
+
+### Updating the grounds on The Hill and at James White’s Fort
+
+A fresh run of `2b_land.py` followed by `2f_ground.py` applies every ground polygon in `traced.json`. It writes the complete land image and a transparent 1 × 1 `land-overlay.webp` to clear any earlier patch. The browser and the block exporter both load the result through `src/land.js`.
+
+To reproduce the smaller update over the files in commit `291f244`, start with that revision’s `city.dat`, `land.webp`, `kind.webp` and `kerb.webp` under `PUBLIC_DATA`. Use the original `frame.json` and the map extract `osm.xml` in `WORKDIR`. Run this version of the ground script.
+
+```sh
+python3 pipeline/2f_ground.py WORKDIR PUBLIC_DATA --overlay 20
+```
+
+The last 20 rows of `ground` include 12 patches by Austin Peay and eight at the fort. The overlay holds 40 tiles. The base land image stays intact. Only Circle Drive changes the kerb mask. To revise an incremental edit, start from the same base files and count all outstanding rows. A new overlay replaces the previous one.
+
+At the fort, `2_city.py` restores 30 passable cells in the yard. The eight cabin roofs and sharpened palisade have separate collision boundaries in `src/fort.js`. Keep the route from the parking area clear. Three grade corrections below Alumni Memorial and five by South College feed the runtime terrain. Regenerate the stair and fence data with `node pipeline/2g_walk.mjs`, then the terrain grids and tree elevations with `node tools/gis.mjs`.

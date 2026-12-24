@@ -272,6 +272,22 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [155.35, -322.4, { r: 1, skip: 1 }],
   // Daylight Building on Union at Walnut.
   [-18.1, -180.55, { r: 1, skip: 1 }],
+  // James White’s Fort.
+  [743.28, 0.275, { r: 1, skip: 1 }],
+  [752.44, 5.36, { r: 1, skip: 1 }],
+  // Austin Peay Memorial Administration Building.
+  [-607.16, 601.31, { r: 1, skip: 1 }],
+  [-610.7, 630.6, { r: 1, skip: 1 }],
+  [-621.95, 575.35, { r: 1, skip: 1 }],
+  // Ayres Hall.
+  [-512.06, 561.13, { r: 1, skip: 1 }],
+  [-514.36, 555.9, { r: 1, skip: 1 }],
+  // South College.
+  [-443.7, 593.99, { r: 1, skip: 1 }],
+  // Alumni Memorial Building.
+  [-553.09, 725.48, { r: 0.85, skip: 1 }],
+  [-559.68, 706.88, { r: 0.85, skip: 1 }],
+  [-528.79, 708.81, { r: 0.85, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

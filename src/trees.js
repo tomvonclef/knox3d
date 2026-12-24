@@ -2,6 +2,10 @@
 import * as T from 'three';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
+import { peayBeds } from './austinPeay.js';
+import { ayresBeds } from './ayresHall.js';
+import { collegeBeds } from './southCollege.js';
+import { fortMyrtles, fortFoliage } from './fort.js';
 import { onClinchPromenade } from './clinch.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
@@ -240,15 +244,87 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   // west trees sit about 80 cm higher, revealing the hanging baskets.
   tile(68, -315, 7, marketCanopy.slice(0, 2), true);
   tile(81, -297, 6, broad, true);
+  // Austin Peay. A tall magnolia stands behind the nearer deciduous
+  // crown. The October 2022 view resolves separate trunks in this row.
+  tile(-594, 587, 6, [
+    [-582.24, 601.16, 50.87, 4.28], [-588.9, 601.59, 55.68, 4.49],
+    [-590, 594.36, 45.33, 1.74], [-590.24, 590.83, 50.02, 3.11],
+    [-592.33, 586.26, 47.03, 2.34], [-594.98, 580.73, 47.93, 2.69],
+    [-597.54, 575.58, 47.26, 2.48], [-600.48, 570.17, 45.06, 2.72]
+  ], true);
+  // Beyond the stair side of the building the 2016 survey separates
+  // a large roadside tree from the smaller crown over the service drive.
+  tile(-623, 561, 6, [
+    [-623.87, 561.3, 51.9, 5.36], [-629.2, 565.5, 49.07, 3.6]
+  ], true);
+  // James White’s Fort. The mapped roof once covered the courtyard.
+  tile(744, -5, 6, [
+    [750.64, 6.89, 43.88, 8.75], [732.44, -9.17, 40, 4.45],
+    ...fortMyrtles
+  ], true);
+  tile(744, -5, 4, fortFoliage(W), true);
+  // October 2022, from the south walk on The Hill. The 2016 scan
+  // puts the tree to the left of the flagstaff at less than 4 m.
+  tile(-498, 591, 6, [
+    [-518.45, 601.93, 62, 6.5],
+    [-510.50, 592.18, 58.66, 6.1],
+    [-488.48, 581.62, 62.54, 5.12],
+    [-475.60, 578.61, 54.51, 3.95]
+  ], true);
+  // South College. The two lawn trees stand outside the corners of
+  // the entrance bed. At the far end the crepe myrtle screens the porch.
+  tile(-452, 591, 6, [
+    [-465.7, 584.94, 55.86, 4.34], [-457.14, 604.1, 57.78, 4.22],
+    [-439.74, 606.01, 49.46, 3.19], [-435.7, 603.1, 51.96, 3.17]
+  ], true);
+
+  // The north walk looks through a high fork to the windows. In the
+  // October photographs the remaining leaves form a thin yellow crown.
+  tile(-453, 564, 0, [[-453.1, 563.5, 55.98, 4.41]], true);
+
+  // North lawn of Ayres Hall. The small tree near the foot of the
+  // hill appeared after 2016. Its shadow in 2025 spans much less than
+  // a full-grown crown. A taller pair flanks the upper flight.
+  tile(-529, 501, 6, [
+    [-529.5, 486.3, 39.6, 2.17], [-518.91, 510.0, 56.94, 6.84],
+    [-543.42, 522.55, 63.31, 11.45]
+  ], true);
+  // Overlapping leaf sprays form the low hedges on The Hill. The
+  // positions come from the same coordinate frames as the doorways.
+  const beds = [], leaf = rng(114);
+  function row(point, u0, v0, u1, v1, height, radius) {
+    const n = Math.ceil(Math.hypot(u1 - u0, v1 - v0) / (radius * .85));
+    for (let i = 0; i <= n; i++) {
+      const t = n ? i / n : 0;
+      const [x, z] = point(u0 + t * (u1 - u0), v0 + t * (v1 - v0));
+      const y = W.groundAt(x, z);
+      for (let j = 0; j < 5; j++) {
+        const a = leaf() * Math.PI * 2, r = j ? radius * (.31 + leaf() * .3) : 0;
+        const h = height * (j ? .56 + leaf() * .38 : .93 + leaf() * .12);
+        beds.push([x + r * Math.cos(a), z + r * Math.sin(a), y + .12 + h,
+          radius * (j ? .62 : .87), y + .094]);
+      }
+    }
+  }
+  peayBeds(row);
+  ayresBeds(row);
+  collegeBeds(row);
+  tile(-530, 595, 4, beds, true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
     if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z)], j) => {
-      const w = radius / reach[kind], h = Math.max(2, top - y);
+      const w = radius / reach[kind], h = Math.max(kind === 4 ? .16 : 2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
       if (kind === 7) col.multiplyScalar(.64);
       if (ids === broad || ids === marketTrees) col.multiplyScalar(.73);
+      // Yellow leaves above the west rail in the north view of Ayres.
+      if (x === -543.42 && z === 522.55) col.setHSL(.103, .764, .201);
+      if (x === -453.1 && z === 563.5) col.setHSL(.115, .66, .243);
+      if (x === -435.7 && z === 603.1 || x === -590 && z === 594.36) col.setHSL(.039, .466, .152);
+      if (x === -582.24 && z === 601.16) col.setHSL(.164, .613, .182);
+      if (x === -588.9 && z === 601.59) col.setHSL(.276, .292, .068);
       for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
     });
     else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);
@@ -274,6 +350,8 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // existing tree and its rotation and colour.
       if (x === 102.5 && z === -558.3) {
         const base = new T.Vector3().setFromMatrixPosition(M);
+          // This crown grows inside the stockade, opposite the office.
+          x === 755.8 && z === -6.1 ||
         M.compose(base, Q, new T.Vector3(5.9 / reach[kind], 49.2 - base.y, 5.9 / reach[kind]));
       }
       // The crown at Carhart sits below the cornice in both street
@@ -286,8 +364,19 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // random samples, so all other trees keep their colours and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
+      if (x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
+          x === -487.6 && z === 581.2 || x === -474.8 && z === 578.3) { count--; return; }
       if (marketCanopy.some(([a, b]) => x === a && z === b) ||
           replacedOnWalnut(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
+          x === -584.4 && z === 605.4 || x === -589.7 && z === 594.1 ||
+          x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
+          // Lawn outside James White’s Fort, clear in the survey and 2025 aerial.
+          x === 744.2 && z === 35.4 || x === 761.3 && z === 32.3 || x === 738.1 && z === 22.1 ||
+          x === -458.2 && z === 603.4 || x === -453.1 && z === 563.5 ||
+          x === -463.2 && z === 585.4 || x === -435.7 && z === 603.1 ||
+          x === -459.1 && z === 570.9 ||
+          x === -529.5 && z === 486.3 || x === -520.7 && z === 510.8 ||
+          x === -546.4 && z === 522.7 ||
           x === 358.6 && z === 146.1 || x === 378.9 && z === 141.2 ||
           x === -15.7 && z === 333.7 || x === -9.1 && z === 341.7 || x === -5.5 && z === 357.4 ||
           x === 177.8 && z === 168.8 || x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||

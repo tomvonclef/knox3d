@@ -7,6 +7,9 @@ import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { DAYLIGHT_LAMPS } from './daylight.js';
 import { ST_JOHNS_LAMPS } from './stJohns.js';
 import { WALNUT_LAMPS } from './walnut.js';
+import { campusLights } from './campusLamps.js';
+import { ALUMNI_LAMPS } from './alumni.js';
+import { AYRES_LAMPS } from './ayresHall.js';
 import { DUNCAN_LAMPS } from './duncan.js';
 import { METHODIST_LAMPS } from './methodist.js';
 import { BAKER_LAMPS } from './baker.js';
@@ -172,7 +175,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -344,6 +347,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) {
     const x = X / 10, z = Z / 10;
+    // The crossing at Alumni Memorial has a single lamp and no signals.
+    if ((X === -5754 && Z === 6962) || (X === -5756 && Z === 6941)) continue;
+    // People cross the one-way loop on The Hill without signals.
+    if (X === -5622 && Z === 6191 || X === -5881 && Z === 5710 ||
+        X === -6449 && Z === 5361) continue;
     // The four approaches to Union and Walnut have stop signs.
     if (Math.hypot(x - 19.52, z + 174.22) < 8) continue;
     // The two crossings in the park under Clinch Avenue have no signals.
@@ -427,6 +435,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // Leave the Walnut Building's lamp and the end of its railing clear.
     if (kind === 'meter' && (Math.hypot(x - 115.70, z - 18.28) < .1 ||
         Math.hypot(x - 123.39, z - 35.88) < .1)) return;
+    // Two angular lamp posts, clear arches and stairs on Middle Drive.
+    if (kind === 'post' && (Math.hypot(x + 584.28, z - 702.28) < .1 ||
+        Math.hypot(x + 547.59, z - 701.59) < .1 || Math.hypot(x + 539.05, z - 702.52) < .1 ||
+        Math.hypot(x + 463.35, z - 703.73) < .1)) return;
     // Avoid the Daylight Building entrance, trash bin and construction fence.
     if (kind === 'meter' && (Math.hypot(x + 2.37, z + 209.95) < .1 ||
         Math.hypot(x + 5.02, z + 215.78) < .1) ||
@@ -501,6 +513,12 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The park promenade and loop drive have light standards, not utility
   // poles. Skip these after placement so adjoining wires end at a real post.
   const absentPoles = [
+    // Middle Drive in front of the Alumni Memorial Building.
+    [-583.3, 702.60], [-547.84, 701.99], [-512.9, 706.48], [-475.73, 706.17],
+    // The unbroken roofline in all four South College views.
+    [-460.86, 639.13], [-428.91, 621.62], [-418.40, 583.90], [-433.64, 550.77],
+    // The two Austin Peay approaches show a clear roofline.
+    [-636.33, 554.28], [-602.50, 564.76], [-585.02, 590.88], [-565.73, 623.61],
     // The measured east row follows the Central storefronts.
     [203.33, -846.66], [199.07, -861.52], [215.22, -849.66], [225.95, -815.30],
     // No overhead line across the Carhart Building in the Jackson view.

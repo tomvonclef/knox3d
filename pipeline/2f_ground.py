@@ -1,8 +1,18 @@
 """Medians, planting beds, drives and paving that the learned map in 2b_land.py gets wrong, stamped over it from traced.json. Then every kerb, measured from the outline of the streets itself.
-   python 2f_ground.py <workdir> <out>     (after 2b_land.py, or on the shipped files alone)"""
+   python 2f_ground.py <workdir> <out>     (after 2b_land.py)
+   Add --overlay N on the shipped files to stamp only the last N ground rows,
+   retaining the exact decoded pixels elsewhere in the lossy land image."""
 import sys, json, gzip, numpy as np, shapely; from PIL import Image; from scipy import ndimage as ndi; from rasterio.features import rasterize; from rasterio.transform import Affine; from shapely.geometry import LineString, Polygon; from shapely.ops import unary_union; from osm import Osm
-W, OUT = sys.argv[1:3]; H = 1024; M = 4096; PAD = 40; J = json.load(open(__file__.rsplit('/', 1)[0] + '/traced.json'))['ground']
-KIND = dict(walk=0, plaza=1, pavers=2); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
+W, OUT = sys.argv[1:3]; H = 1024; M = 4096; PAD = 40
+from pathlib import Path
+all_shapes = json.loads(Path(__file__).with_name('traced.json').read_text())['ground']
+overlay = sys.argv[3:4] == ['--overlay']
+if overlay:
+    count = int(sys.argv[4])
+    if not 1 <= count <= len(all_shapes): raise ValueError('Invalid ground shape count')
+    touched = np.zeros((M, M), bool)
+J = all_shapes[-count:] if overlay else all_shapes
+KIND = dict(walk=0, plaza=1, pavers=2, brick_walk=2); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
 for g in J:                                             # polygons near one another share a window, so their edges are worked out together
     b = Polygon(g[1]).bounds
     for q in groups:
@@ -21,17 +31,56 @@ for b, gs in groups:
         big[1] = np.where(M_, what == 'lot', big[1]); big[2] = np.where(M_, what in ('lawn', 'bed'), big[2])
         lot = np.where(m, what == 'lot', lot); soft = np.where(m, what in ('lawn', 'bed'), soft); kind = np.where(m, KIND.get(what, 0), kind); sk = np.where(m & (what in ('lawn', 'bed')), 1 if what == 'bed' else 0, sk)
     near = ndi.distance_transform_edt(~done) < 14          # outside this the file keeps what it had
+    if overlay: touched[w] |= near
     inn = ndi.distance_transform_edt(done) > 1.5; big[1] &= ~big[0]                                        # within a shape its own edges count, beyond it the learned map's, smoothed
     for i, (m, s) in enumerate(zip(big, (.9, 1, 1))): L[w][..., i] = np.where(near, fine(m, s, inn), L[w][..., i])
-    X = sdf((kind > 0) & (kind != 10), .5, 6, 2.4); f = lambda a: a.reshape(a.shape[0]//2, 2, -1, 2).mean((1, 3)); n2 = f(near) > .5; K[h][..., 0] = np.where(n2, np.rint(f(X)), K[h][..., 0])
+    # The broad plaza filter removes the Fort's metre-wide brick paths.
+    # Use a shorter falloff next to these outlines only.
+    mask = (kind > 0) & (kind != 10)
+    X = sdf(mask, .5, 6, 2.4)
+    narrow = [at(p, 1) for what, p in gs if what == 'brick_walk']
+    if narrow:
+        edge = ndi.binary_dilation(np.logical_or.reduce(narrow), iterations=5)
+        X[edge] = sdf(mask, .5, 6, .44)[edge]
+    f = lambda a: a.reshape(a.shape[0]//2, 2, -1, 2).mean((1, 3)); n2 = f(near) > .5; K[h][..., 0] = np.where(n2, np.rint(f(X)), K[h][..., 0])
     spread = lambda ids, m, r: np.where((d := ndi.distance_transform_edt(~m, return_indices=True))[0] < r, ids[d[1][0], d[1][1]], 0) if m.any() else ids*0
     k2, r2, s2 = kind[::2, ::2], road[::2, ::2], soft[::2, ::2]; kk = np.where(r2, np.where(pale[::2, ::2], 10, 0), spread(k2, k2 > 0, 9)); K[h][..., 1] = np.where(n2, kk + 16*spread(sk[::2, ::2], s2, 7), kd)
 # ---- kerbs. Worked out from pixels they come out wavy, so measure from each texel to the line itself
 F = json.load(open(f'{W}/frame.json')); O = Osm(f'{W}/osm.xml', F['cx'], F['cy'], F['crs']); C = json.loads(gzip.open(f'{OUT}/city.dat').read())
 street = unary_union([LineString(np.array(r[0]).reshape(-1, 2)/10).buffer(r[1]/20, quad_segs=16) for r in C['roads'] if r[2] <= 4 and not r[4]]).buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16)      # as in 2b_land.py: the inside corners of a junction are rounded
-street = street.difference(unary_union([p for p, t in O.polys(lambda t: t.get('area:highway') == 'traffic_island')] + [Polygon(p) for k, p in J if k == 'kerb'])); shapely.prepare(street)
-R = L[..., 0].astype(np.float32); j, i = np.nonzero(ndi.binary_dilation((R > 2) & (R < 253), iterations=2)); x, z = (i + .5)/2 - H, (j + .5)/2 - H
+street = street.difference(unary_union([p for p, t in O.polys(lambda t: t.get('area:highway') == 'traffic_island')] + [Polygon(p) for k, p in all_shapes if k == 'kerb'])); shapely.prepare(street)
+R = L[..., 0].astype(np.float32); j, i = np.nonzero(ndi.binary_dilation((R > 2) & (R < 253), iterations=2))
+if overlay:
+    sel = touched[j, i]
+    i, j = i[sel], j[sel]
+x, z = (i + .5)/2 - H, (j + .5)/2 - H
 ring = [np.array(r.coords) for g in shapely.get_parts(street) for r in (g.exterior, *g.interiors)]; _, d = shapely.STRtree(shapely.linestrings(np.concatenate([np.stack([q[:-1], q[1:]], 1) for q in ring]))).query_nearest(shapely.points(x, z), return_distance=True, all_matches=False)
 d = np.where(shapely.contains_xy(street, x, z), d, -d); ok = np.abs(np.clip(d, -3, 3) - (R[j, i] - 128)*3/127) < .7     # where water or something else cuts a street short, the pixels know better
-R[j[ok], i[ok]] = np.clip(d[ok]*127/3 + 128, 0, 255); R[R < 4] = 0; R[R > 251] = 255; Image.fromarray(np.rint(R).astype('u1')).save(f'{OUT}/kerb.webp', lossless=True, quality=80, method=5); L[..., 0] = L[..., 1]; print('kerbs', len(j), 'texels, kept', int((~ok).sum()))
-Image.fromarray(L).save(f'{OUT}/land.webp', quality=93, method=4); Image.fromarray(K).save(f'{OUT}/kind.webp', lossless=True, quality=70, method=5); print('stamped', len(J), 'shapes in', len(groups), 'places')
+R[j[ok], i[ok]] = np.clip(d[ok]*127/3 + 128, 0, 255)
+where = touched if overlay else True
+R[where & (R < 4)] = 0; R[where & (R > 251)] = 255
+Image.fromarray(np.rint(R).astype('u1')).save(f'{OUT}/kerb.webp', lossless=True, quality=80, method=5); L[..., 0] = L[..., 1]; print('kerbs', len(j), 'texels, kept', int((~ok).sum()))
+# A small lossless tile sheet avoids requantizing all 4096 x 4096 texels
+# on an incremental update. The opaque first pixel of each header row
+# gives the destination tile column and row. Unchanged pixels stay clear.
+tile = 32
+if overlay:
+    old = np.asarray(Image.open(f'{OUT}/land.webp').convert('RGB'))
+    changed = touched & (L[..., 1:] != old[..., 1:]).any(axis=2)
+    rows, cols = np.nonzero(changed.reshape(M//tile, tile, M//tile, tile).any(axis=(1, 3)))
+if overlay and len(rows):
+    stride = 16
+    pixels = np.zeros((((len(rows)+stride-1)//stride)*(tile+1), stride*tile, 4), 'uint8')
+    for n, (j, i) in enumerate(zip(rows, cols)):
+        a, b = (n//stride)*(tile+1), n%stride*tile
+        src = np.s_[j*tile:(j+1)*tile, i*tile:(i+1)*tile]
+        dst = pixels[a+1:a+1+tile, b:b+tile]
+        pixels[a, b] = [i, j, 0, 255]
+        dst[..., :3] = L[src]
+        dst[..., 3] = 255 * changed[src]
+    patch = Image.fromarray(pixels)
+else:
+    if not overlay: Image.fromarray(L).save(f'{OUT}/land.webp', quality=93, method=4)
+    patch = Image.new('RGBA', (1, 1))
+patch.save(f'{OUT}/land-overlay.webp', lossless=True, quality=80)
+Image.fromarray(K).save(f'{OUT}/kind.webp', lossless=True, quality=70, method=5); print('stamped', len(J), 'shapes in', len(groups), 'places')

@@ -1,4 +1,5 @@
 // The baked city as plain arrays: heights, nav grid, buildings. No rendering here, so it also runs in node.
+import { lowerAlumniGround } from './alumniGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
 
@@ -69,6 +70,14 @@ export async function loadWorld(read) {
   W.cell = (x, z) => { const i = (x + HALF) >> 2, j = (z + HALF) >> 2; return i < 0 || j < 0 || i > 511 || j > 511 ? -1 : j * 512 + i; };
   lowerNeylandGround(W);
   lowerDuncanGround(W);
+  lowerAlumniGround(W);
+  // The footpath behind South College lies below the planting bed.
+  // Carry the measured elevation beneath its curved curb and brick seat.
+  for (const [x, z, h] of [[-456, 556, 41.639], [-456, 560, 41.794],
+    [-452, 560, 41.523], [-452, 564, 41.712], [-448, 564, 41.639]]) {
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.min(W.ground[k], h);
+  }
   // Here the only raised walks are the strips in tickleWalk(). On the
   // steep grade around them even a cell's centre can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.

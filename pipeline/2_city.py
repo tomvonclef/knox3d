@@ -473,6 +473,14 @@ for x, z in [(246, 74), (250, 74), (250, 78), (250, 82), (254, 82),
 # These three cell centres are clear of both walls and patio railings.
 for x, z, value in [(122, -250, 22), (126, -242, 22), (130, -234, 17)]:
     cost[(z + 1024) // 4, (x + 1024) // 4] = value
+# The outline of James White’s Fort encloses an open courtyard.
+# Use the same paving cost as the east gate approach. Cabin walls
+# and stockade panels are separate walk barriers in src/fort.js.
+for z, first, last in [(-14, 738, 742), (-10, 734, 742), (-6, 734, 746),
+                       (-2, 738, 754), (2, 738, 750), (6, 742, 754),
+                       (10, 746, 754), (14, 750, 758), (18, 750, 754)]:
+    for x in range(first, last + 1, 4):
+        cost[(z + 1024) // 4, (x + 1024) // 4] = 13
 dat('nav.dat', cost.astype('u1'), u16(nh))
 # ---- trees -------------------------------------------------------------------------------------------------------
 can = nd * (bmask == 0) * (rast([q.buffer(1.2) for q, _ in B]) == 0) * (~deckOn) * (~river) * (rast([stad.buffer(3)]) == 0) * (roadm*(nd < 7) == 0)
