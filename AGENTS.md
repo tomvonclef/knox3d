@@ -1,5 +1,13 @@
 # Working on Knox3D
 
+## Master model and application detail
+
+- Preserve the highest source-supported detail in the master. Model visible recesses, mouldings, stairs, handrails and ground connections in three dimensions. Keep the original measurements, colours and image provenance. Distinguish estimates from observed features.
+- Apply game-specific triangle, texture and draw-call budgets in the consuming application or an opt-in export preset. Derive reduced meshes from the master and keep the originals available. Keep application-specific reductions reversible.
+- Compare reduced views with the full-detail model at the same camera. Test approach and retreat through each detail transition for disappearing objects, holes, altered silhouettes and changes to ground contact. Check walking surfaces and collisions independently.
+
+## Working practices
+
 - Update the docs with every commit: check that `README.md`, `CREDITS.md` and this file still match what the commit changes, and put the fixes in the same commit.
 - After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it (README, "Checks").
 - Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modelling from them.

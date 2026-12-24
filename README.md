@@ -4,6 +4,8 @@ Knox3D models downtown Knoxville, Tennessee, at real scale using open data from 
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
+The master model preserves the best detail supported by the source material. Games and other applications can derive lighter versions for their own rendering budgets. Keep those choices in the application or a separate export preset so the full model remains available.
+
 ## What's here
 
 | Folder | What it holds | Who it's for |

@@ -228,6 +228,6 @@
     "aspect": "3:4",
     "detail": [-566.35, 648.11],
     "source": "Random reference D13. Warren LeMay’s October 2022 views of Austin Peay (29, 32, 34, 36) and nine views of Hesler. Checked 2025 NAIP and the 2016 lidar. See CREDITS.md for the bridge camera.",
-    "finding": "Adjusted the Austin Peay lamp, doors, threshold and branches. Followed the wall flags to Hesler, joined the lower and upper outlines and rebuilt both approaches, the arch under the bridge and the stairs. The step count is inferred. The apron now meets the terrain. Hidden supports and dormers remain approximate. Austin Peay survey area at −638.97, 622.77 had 70,438 triangles, 48 wall edges, 4 paired views. Hesler had 116,510 triangles, 62 wall edges, 4 paired views. No collapsed or nonfinite triangles or significant wall-culling changes."
+    "finding": "Adjusted the Austin Peay lamp, doors, threshold and branches. Followed the wall flags to Hesler, joined the lower and upper outlines and rebuilt both approaches, the arch under the bridge and the stairs. The step count is inferred. The apron now meets the terrain. Hidden supports and dormers remain approximate. Austin Peay survey area at −638.97, 622.77 had 70,438 triangles, 48 wall edges, 4 paired views. Hesler had 117,362 triangles, 62 wall edges, 4 paired views. No collapsed or nonfinite triangles or significant wall-culling changes."
   }
 ]

@@ -1,5 +1,7 @@
 # Knox3D credits
 
+Derived game meshes and lower-detail exports retain the source attribution of the master. Include the relevant credits and licence notices when sharing them.
+
 ## Map data
 
 - Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the Open Database License (https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same licence.
