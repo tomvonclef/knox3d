@@ -3,6 +3,7 @@ import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
 import { JETS } from './market.js'; import { heldSiding, lostTrack } from './depot.js';
 import { HALF } from './world.js';
+import { yardStock, freightBody } from './freight.js';
 import { cruiser } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
@@ -23,7 +24,7 @@ export function buildScenery(W, spots, curbParking = []) {
   { const g = new Geo(); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = ring(rings[0]), urban = lvl < 14 && P[0][0] < 0 || lvl > 30; g.set(urban ? '#b3aa98' : '#7f7768', .92, 0, 0, 5); wall(g, P, lvl - 1.2, (x, z) => Math.max(W.groundAt(x, z) + .12, lvl + .35), urban ? .55 : .9); } add(g, two); }
 
   // ---- railway: rails as steel, sleepers cut into a ribbon, freight standing in the yard
-  { const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = [];
+  { const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = [], freight = new Map();
     // The ground grid slopes into Second Creek at both abutments beside the
     // boathouse. Meet the rail centres from railbridge.js at the survey heights.
     const creek = X.railbridges?.find(b => b[0][0] === -1564 && b[0][1] === 7898);
@@ -72,13 +73,26 @@ export function buildScenery(W, spots, curbParking = []) {
         }
         last = row;
       }
-      if (yard && L > 70) { const road = q => { const [x, z] = at(Math.max(0, Math.min(L, q))), c = W.cell(x, z); return c >= 0 && W.cost0[c] && W.cost0[c] < 13; }; /* no car stands across a street */ let d = 12 + R() * 40; while (d < L - 20) { const run = 3 + (R() * 11 | 0), kind = (R() * 3) | 0; for (let k = 0; k < run && d < L - 14; k++, d += 16.6) { const a = at(d), b = at(d + 11); const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = W.cell(x, z); if (c < 0 || W.surfAt(x, z) - W.groundAt(x, z) > 2.5 || (W.cost0[c] && W.cost0[c] < 13) || [-3, 1, 9, 14].some(q => road(d + q)) || Math.hypot(x - 80, z + 322) < 260 || used.some(u => Math.hypot(u[0] - x, u[1] - z) < 4)) continue; used.push([x, z]); const held = heldSiding(x, z), y = W.groundAt(x, z), t = R() < .8 ? kind : (R() * 3) | 0; (held ? [] : cars[t]).push([x, y + .3, z, Math.atan2(b[0] - a[0], b[1] - a[1]), 1, t === 2 ? ['#1d1e20', '#d9d6cc', '#2c2a28'][R() * 3 | 0] : t ? ['#8d8f8c', '#a39b8a', '#6d7173', '#b8b2a2'][R() * 4 | 0] : ['#54291f', '#613225', '#33473c', '#94703a', '#34435a', '#642d23'][R() * 6 | 0]]);
-              if (held) continue; const ux = b[0] - a[0], uz = b[1] - a[1], l = Math.hypot(ux, uz); for (let q = -7; q <= 7; q += 1) for (const o of [-1.2, 0, 1.2]) { const i = (x + ux / l * q - uz / l * o + HALF) >> 1, j = (z + uz / l * q + ux / l * o + HALF) >> 1; if (i >= 0 && j >= 0 && i < 1024 && j < 1024) W.surf[j * 1024 + i] = Math.max(W.surf[j * 1024 + i], y + 4.2); } } d += 30 + R() * 120; } } }
+      if (yard && L > 70) { const road = q => { const [x, z] = at(Math.max(0, Math.min(L, q))), c = W.cell(x, z); return c >= 0 && W.cost0[c] && W.cost0[c] < 13; }; /* no car stands across a street */ let d = 12 + R() * 40; while (d < L - 20) { const run = 3 + (R() * 11 | 0), kind = (R() * 3) | 0; for (let k = 0; k < run && d < L - 14; k++, d += 16.6) { const a = at(d), b = at(d + 11); const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = W.cell(x, z); if (c < 0 || W.surfAt(x, z) - W.groundAt(x, z) > 2.5 || (W.cost0[c] && W.cost0[c] < 13) || [-3, 1, 9, 14].some(q => road(d + q)) || Math.hypot(x - 80, z + 322) < 260 || used.some(u => Math.hypot(u[0] - x, u[1] - z) < 4)) continue; used.push([x, z]); const held = heldSiding(x, z), y = W.groundAt(x, z), t = R() < .8 ? kind : (R() * 3) | 0;
+              // Draw the original tint even when replacing a car so the
+              // rest of the yard and the marina retain their seeded layout.
+              const tint = t === 2 ? ['#1d1e20', '#d9d6cc', '#2c2a28'][R() * 3 | 0] : t ? ['#8d8f8c', '#a39b8a', '#6d7173', '#b8b2a2'][R() * 4 | 0] : ['#54291f', '#613225', '#33473c', '#94703a', '#34435a', '#642d23'][R() * 6 | 0];
+              if (held) continue;
+              const kindAtSite = yardStock(x, z);
+              if (kindAtSite === null) continue;
+              const pose = [x, y + .3, z, Math.atan2(b[0] - a[0], b[1] - a[1]), 1];
+              if (kindAtSite) {
+                if (!freight.has(kindAtSite)) freight.set(kindAtSite, []);
+                freight.get(kindAtSite).push(pose);
+              } else cars[t].push([...pose, tint]);
+              const ux = b[0] - a[0], uz = b[1] - a[1], l = Math.hypot(ux, uz); for (let q = -7; q <= 7; q += 1) for (const o of [-1.2, 0, 1.2]) { const i = (x + ux / l * q - uz / l * o + HALF) >> 1, j = (z + uz / l * q + ux / l * o + HALF) >> 1; if (i >= 0 && j >= 0 && i < 1024 && j < 1024) W.surf[j * 1024 + i] = Math.max(W.surf[j * 1024 + i], y + (kindAtSite ? 4.8 : 4.2)); } } d += 30 + R() * 120; } } }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('aT', new T.Float32BufferAttribute(uv, 2)); const nn = new Float32Array(p.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; G.setAttribute('normal', new T.BufferAttribute(nn, 3)); const m = new T.Mesh(G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { vpars: 'attribute vec2 aT; varying vec2 vT;', v: { begin_vertex: 'vT=aT;' }, fpars: 'varying vec2 vT;', f: { color_fragment: 'float i=floor(vT.y/.62); float h=h21(vec2(i,3.)); float e=fwidth(vT.y); float a=(1.-smoothstep(.12,.135+e,abs(mod(vT.y,.62)-.31)))*step(abs(vT.x+(h-.5)*.12),1.27); a=mix(a,.42,smoothstep(.12,.4,e)); diffuseColor.rgb=vec3(.085,.062,.046)*(.6+.9*h)*(.7+.6*vn(vT*vec2(9.,30.))); diffuseColor.a=a*(1.-.8*smoothstep(.93,1.,h)*step(e,.2));' } })); m.receiveShadow = true; m.renderOrder = 1; out.add(m); add(g);
     const truck = g2 => { for (const z of [-5, 5]) { g2.set('#2a2624', .8, .4).box(0, .55, z, 1.9, .3, 2.6); for (const d of [-.85, .85]) for (const x of [-.75, .75]) g2.set('#4b3a2e', .6, .6).cyl(x, .48, z + d, .46, .12, 12, 1, 0, 0, Math.PI / 2); } return g2.set('#2a2624', .8, .4).box(0, .95, 0, 1.1, .3, 14.6).box(0, .9, 7.7, .3, .25, .9).box(0, .9, -7.7, .3, .25, .9); };
     const bx = truck(new Geo()); bx.set('#ffffff', .78, .15, 0, 5).box(0, 2.65, 0, 2.9, 3.1, 14.4).set('#cfcfcf', .7, .3, 0, 5); for (let i = -9; i <= 9; i++) if (Math.abs(i) > 1) for (const s of [-1, 1]) bx.box(s * 1.48, 2.65, i * .76, .08, 2.9, .1); for (const s of [-1, 1]) bx.set('#e6e6e6', .75, .2, 0, 5).box(s * 1.5, 2.55, 0, .1, 2.7, 2.3).set('#bbbbbb', .5, .7).box(s * 1.57, 2.55, .9, .05, 2.5, .08); bx.set('#b7b7b7', .6, .5, 0, 5).box(0, 4.24, 0, 3, .1, 14.5); inst(bx, cars[0]);
     const hp = truck(new Geo()); for (const s of [-1, 1]) hp.set('#ffffff', .75, .2, 0, 5).box(s * 1.35, 2.9, 0, .16, 2.4, 13.6); hp.set('#dddddd', .8, .2, 0, 5).box(0, 2.9, 6.7, 2.7, 2.3, .16).box(0, 2.9, -6.7, 2.7, 2.3, .16).box(0, 1.5, 0, 1.6, .9, 11).set('#1c1a18', 1, 0, 0, 5).box(0, 3.75, 0, 2.6, .5, 13.2); for (let i = -5; i <= 5; i++) for (const s of [-1, 1]) hp.set('#cccccc', .7, .3).box(s * 1.47, 2.9, i * 1.25, .1, 2.3, .14); inst(hp, cars[1]);
-    const tk = truck(new Geo()); tk.set('#ffffff', .78, .1, 0, 5).cyl(0, 2.6, 0, 1.42, 12.4, 18, 1, Math.PI / 2).sph(0, 2.6, 6.2, 1.42, 16, 8, 1).sph(0, 2.6, -6.2, 1.42, 16, 8, 1).set('#9a9a9a', .5, .6).cyl(0, 4.1, 0, .55, .5, 10).box(0, 4.05, 0, 1.1, .06, 3.2); inst(tk, cars[2]); }
+    const tk = truck(new Geo()); tk.set('#ffffff', .78, .1, 0, 5).cyl(0, 2.6, 0, 1.42, 12.4, 18, 1, Math.PI / 2).sph(0, 2.6, 6.2, 1.42, 16, 8, 1).sph(0, 2.6, -6.2, 1.42, 16, 8, 1).set('#9a9a9a', .5, .6).cyl(0, 4.1, 0, .55, .5, 10).box(0, 4.05, 0, 1.1, .06, 3.2); inst(tk, cars[2]);
+    for (const [kind, poses] of freight) inst(freightBody(truck(new Geo()), kind), poses);
+  }
 
   // ---- marina: the white hulls the photo caught, and the piers they lie at
   {

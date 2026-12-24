@@ -95,6 +95,14 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    float edge=min(min(west,north),min(east,dot(vec2(14.,45.)-p,vec2(.69,.724))));
    if(edge>0.){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
  }
+ // The track fan under Gay has continuous ballast out to the edge
+ // of the Jackson sheds. Stop before the paved crossing by Central.
+ if(w.x> -73.&&w.x<123.&&w.y< -713.&&w.y> -881.){
+   vec2 p=w-vec2(-42.,-735.);
+   float along=dot(p,vec2(.785,-.62)), across=dot(p,vec2(.62,.785));
+   float edge=min(min(along+17.,185.-along),min(across+18.2,12.1+.012*along-across));
+   if(edge>0.){ L=vec3(-3.); kd=4.; sX=max(sX,edge); }
+ }
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  if(kd>10.5&&kRoad<.5){ if(sX>.12) discard; } vec3 c=vec3(0.); vec2 n=vec2(0.); float r=.9; float hard=1.;
  #define LAY(C,K) { gN=vec2(0.); vec3 cc=C; c=mix(c,cc,K); n=mix(n,gN,K); r=mix(r,gR,K); }
