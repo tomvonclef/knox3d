@@ -198,6 +198,8 @@ for d in decks:
         t = np.clip(((ii+.5-H-a.x)*dx + (jj+.5-H-a.y)*dz)/L2, 0, 1); h = d['z'][k]*(1-t) + d['z'][k+1]*t
         s = deckH[j0:j1, i0:i1]; s[m] = np.maximum(s[m], h[m])
         if d['c'] >= 1 and d['w'] > 6: navdeck[j0:j1, i0:i1] |= m             # crowds keep to the street below a footbridge
+for q in TRACE['fill']:
+    c_, s_ = np.cos(np.radians(q['deg'])), np.sin(np.radians(q['deg'])); jj, ii = np.nonzero(rast([Polygon([(q['at'][0] + u*c_ - v*s_, q['at'][1] + u*s_ + v*c_) for u, v in q['p']])])); dtm[jj, ii] = np.interp((ii + .5 - H - q['at'][0])*c_ + (jj + .5 - H - q['at'][1])*s_, *zip(*q['y']))
 for p, _, _, hole, (at0, c_, s_, us, ys), dig in SLAB:
     if dig: jj, ii = np.nonzero(rast([dig])); dtm[jj, ii] = np.minimum(dtm[jj, ii], np.interp((ii + .5 - H - at0[0])*c_ + (jj + .5 - H - at0[1])*s_, us, ys) - .12)
     jj, ii = np.nonzero(rast([p], at=True)); h = np.interp((ii + .5 - H - at0[0])*c_ + (jj + .5 - H - at0[1])*s_, us, ys); deckH[jj, ii] = np.maximum(deckH[jj, ii], h); navdeck[jj, ii] = True
@@ -362,7 +364,7 @@ for p, t in B:
         del parts[first:]; lvls = []
         for i, q in enumerate(r['wings']):
             if i == r.get('keep'): late += [None]; keep_ = len(parts)     # pieces past the number the building had go to the end of the list, so that no other building is renumbered
-            q2 = Polygon(q['p']); add(q2, min(low, base) - 1.5, q['y'], q.get('st', r['st']), seed, q['roof'], .05, q.get('gab', 0), q.get('form')); lvls.append((q['y'] + q.get('gab', 0)*.6 - base, rasterize([(q2, 1)], sh, transform=tr, dtype='uint8') > 0))
+            q2 = Polygon(q['p']); add(q2, q['b'] + 1.5 if 'b' in q else min(low, base) - 1.5, q['y'], q.get('st', r['st']), seed, q['roof'], .05, q.get('gab', 0), q.get('form')); lvls.append((q['y'] + q.get('gab', 0)*.6 - base, rasterize([(q2, 1)], sh, transform=tr, dtype='uint8') > 0))
         if late and late[-1] is None: late[-1:] = parts[keep_:]; del parts[keep_:]
     bmask[s] |= m.astype('uint8')
     for h, sel in lvls: a = roofH[s]; a[sel] = np.maximum(a, base+h)[sel]
@@ -370,9 +372,9 @@ for p, t in B:
 parts += late
 # An upper piece starts at the middle height of the roof below it. Where that roof steps down under its edge the foot would hang in the air: bring it down to the lowest roof, or the ground, just inside the edge.
 from shapely.strtree import STRtree
-GP = [Polygon(np.reshape(q[0][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in q[0][1:]]).buffer(0) for q in parts]; TREE = STRtree(GP); seated = 0
+GP = [Polygon(np.reshape(q[0][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in q[0][1:]]).buffer(0) for q in parts]; TREE = STRtree(GP); seated = 0; FEET = {w['b'] for r in TRACE['parts'] for w in r['wings'] if 'b' in w}
 for i, q in enumerate(parts):
-    if q[3][0] in (8, 9, 10): continue
+    if q[3][0] in (8, 9, 10) or round(q[1]/10 - 1.5, 1) in FEET: continue
     foot = q[1]/10 - 1.5; e = max(getattr(GP[i], 'geoms', [GP[i]]), key=lambda g: g.area).buffer(-.45); e = max(getattr(e, 'geoms', [e]), key=lambda g: g.area).exterior; low_ = []       # city.js draws walls 1.5 m deeper than this
     for d in np.arange(0, e.length, 1.5):
         o = e.interpolate(d); t = float(dtm[min(max(int(round(o.y + H)), 0), N-1), min(max(int(round(o.x + H)), 0), N-1)])

@@ -1,0 +1,92 @@
+// First Tennessee Plaza's foot and roof, and the low buildings behind it. The shaft itself is facade.js's glass wall on the outline in traced.json: two notched
+// ends and, for its first fifteen rows of panes, slots in its long sides. Heights and outlines are from the LiDAR (2016); the slots, the bands and the glass
+// roofs' ends from photographs. The glazing at street level, the connector to the garage and the yellow building's sides and State Street front are guesses.
+import * as T from 'three';
+import { Geo, rng } from './common.js';
+import { face, lit, shade } from './crossover.js'; import { glazed } from './courtblock.js';
+const DECK = [[4, 42], [46, 53.3]], WALL = [[507.6, 26.9, 494.6, .5], [480.8, 44.4, 507.6, 26.9]], RY = .4217, BAND = '#4a4b4d', RAIL = '#2b2f33', ROW = 1.848, BAY = 1.553;
+
+// a wall of mirror glass from `a` to `b`: panes in the shaft's own grid. y0 and y1 may be functions of the way along, for a wall under a slope
+function glassWall(G, r, a, b, y0, y1, { col = '#4e6068', top = 38.5, back = 0, dark = 0 } = {}) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / BAY)), lo = typeof y0 === 'function' ? y0 : () => y0, hi = typeof y1 === 'function' ? y1 : () => y1;
+  face(G, a, b, () => {
+    for (let i = 0; i < n; i++) {
+      const x0 = L * i / n, x1 = L * (i + 1) / n, b0 = lo(x0), b1 = lo(x1), t0 = hi(x0), t1 = hi(x1), low = Math.min(b0, b1), high = Math.max(t0, t1);
+      for (let k = Math.floor((low - top) / ROW); top + k * ROW < high; k++) {
+        const s0 = top + k * ROW, s1 = s0 + ROW, c = (x, s, l, h) => [x, Math.min(Math.max(s, l), h), -back], A = c(x0, s0, b0, t0), B = c(x1, s0, b1, t1), C = c(x1, s1, b1, t1), E = c(x0, s1, b0, t0); if (C[1] - B[1] < .02 && E[1] - A[1] < .02) continue;
+        G.set(shade(dark ? '#1c2124' : col, .84 + r() * .3), .05 + r() * .03, dark ? .6 : .92).quad(A, B, C, E);
+        if (s0 > Math.max(b0, b1) + .05 && s0 < Math.min(t0, t1)) G.set(RAIL, .4, .6).box((x0 + x1) / 2, s0, .015 - back, x1 - x0, .07, .05);
+      }
+    }
+    for (let i = 0; i <= n; i++) { const x = L * i / n, h = hi(x) - lo(x); if (h > .1) G.set(RAIL, .4, .6).box(Math.min(Math.max(x, .04), L - .04), lo(x) + h / 2, .02 - back, .075, h, .07); }
+  });
+}
+// the dark metal band that runs round under the shaft's glass
+const band = (G, a, b, y0 = 36.45, y1 = 38.5) => face(G, a, b, L => { G.set(BAND, .42, .55, 0, 5).box(L / 2, (y0 + y1) / 2, .06, L + .12, y1 - y0, .14).set(shade(BAND, .7), .4, .6).box(L / 2, y1 - .05, .1, L + .2, .12, .24).box(L / 2, y0 + .05, .1, L + .2, .1, .22); });
+// a glass roof leaning on the shaft: from height h1 at its wall (v1) to h0 at v0, with a metal band across it, and a wall of glass under each end
+function lean(G, r, u0, u1, v1, h1, v0, h0, foot, { bands = [], south = 1 } = {}) {
+  const n = Math.round((u1 - u0) / BAY), len = Math.hypot(v0 - v1, h1 - h0), m = Math.max(2, Math.round(len / 2.45)), P = (u, t, o = 0) => { const k = o / len, dv = v0 - v1, dh = h0 - h1; return [u, h1 + dh * t + Math.abs(dv) * k, v1 + dv * t + (h1 - h0) * Math.sign(dv) * k]; };
+  const quad = (a, b, c, d) => south > 0 ? G.quad(a, b, c, d) : G.quad(b, a, d, c), cut = [0, 1, ...bands.flat()].concat(Array.from({ length: m - 1 }, (_, i) => (i + 1) / m).filter(t => !bands.some(([a, b]) => t > a - .06 && t < b + .06))).sort((a, b) => a - b);
+  for (let j = 0; j + 1 < cut.length; j++) {
+    const t0 = cut[j], t1 = cut[j + 1], solid = bands.some(([a, b]) => (t0 + t1) / 2 > a && (t0 + t1) / 2 < b);
+    for (let i = 0; i < n; i++) { const a = u0 + (u1 - u0) * i / n, b = u0 + (u1 - u0) * (i + 1) / n; if (solid) G.set(shade(BAND, .95 + r() * .1), .42, .55, 0, 5); else G.set(shade('#4e6068', .8 + r() * .3), .05 + r() * .04, .9); quad(P(a, t1), P(b, t1), P(b, t0), P(a, t0)); }
+    if (j) G.set(RAIL, .4, .6).bar(P(u0, t0, .03), P(u1, t0, .03), .05, 4);
+  }
+  for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n, w = i === 0 || i === n ? .13 : .05; G.set(RAIL, .4, .6).bar(P(u, 0, .03), P(u, 1, .03), w, 4); }
+  const V = Math.abs(v0 - v1), a = [u1, south > 0 ? v0 : v1], b = [u1, south > 0 ? v1 : v0], c = [u0, a[1]], d = [u0, b[1]], y = south > 0 ? s => h0 + (h1 - h0) * s / V : s => h1 + (h0 - h1) * s / V;
+  glassWall(G, r, a, b, foot, y); glassWall(G, r, d, c, foot, s => y(V - s));
+}
+function tower(G, W) {
+  const r = rng(27), h = (u, v) => W.groundAt(355.5 + u * Math.cos(RY) + v * Math.sin(RY), 30.3 - u * Math.sin(RY) + v * Math.cos(RY));
+  // the plan at street level, walked with the outside on the left hand of `face`: west end with its notch, the sides with their slots
+  const W1 = [[.6, .8], [.6, 10.5], [6.8, 15.78], [6.8, 18.32], [.6, 23.6], [.6, 33.3]], S1 = [[.6, 33.3], [2.65, 33.3], [4.14, 32.47], [5.65, 32.47]], S2 = [[45.25, 32.47], [46.76, 32.47], [48.25, 33.3], [50.3, 33.3]], E1 = [[50.3, 33.3], [50.3, 23.6]], E2 = [[50.3, 10.5], [50.3, .8]], N1 = [[50.3, .8], [48.25, .8], [46.76, 1.63], [45.25, 1.63]], N2 = [[5.65, 1.63], [4.14, 1.63], [2.65, .8], [.6, .8]];
+  const low = (a, b) => Math.min(h(...a), h(...b), h((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) - .3;
+  for (const run of [W1, S1, S2, E1, E2, N1, N2]) for (let i = 0; i + 1 < run.length; i++) { const a = run[i], b = run[i + 1]; band(G, a, b); glassWall(G, r, a, b, run === E1 || run === E2 || run === N1 ? 31.6 : low(a, b), 36.5, { dark: 1, top: 36.5, back: .05 }); }
+  // the slots end under a slope of glass, one row high
+  for (const [q, s] of [[[2.65, 5.65, 4.14, 5.65], -1], [[45.25, 48.25, 45.25, 46.76], -1], [[2.65, 5.65, 4.14, 5.65], 1], [[45.25, 48.25, 45.25, 46.76], 1]]) { const v = s < 0 ? .8 : 33.3, w = s < 0 ? 1.63 : 32.47; G.set('#4e6068', .05, .92).quad([q[0], 66.2, v], [q[1], 66.2, v], [q[3], 66.2 - ROW, w], [q[2], 66.2 - ROW, w]); }
+  // the two glass roofs: a small one over Church Avenue's side, a great one to the south
+  lean(G, r, 5.7, 45.2, .8, 43.25, -8.2, 34.45, 31.6, { bands: [[.6, .78]], south: -1 }); lean(G, r, 5.7, 45.2, 33.3, 54.3, 51.3, 36.9, 31.2);
+  glassWall(G, r, [45.2, -8.2], [5.7, -8.2], 23, 34.45, { dark: 1, top: 34.45 }); glassWall(G, r, [5.7, -8.2], [5.7, .8], 27, 31.6, { dark: 1, top: 34.45 });
+  band(G, [5.7, 51.3], [45.2, 51.3], 35, 36.9); glassWall(G, r, [5.7, 51.3], [45.2, 51.3], 31, 35.05, { dark: 1, top: 35 });
+  // the terrace at the east corner and the link to the garage
+  G.set('#a39a88', .9, 0, 0, 15).box(48.9, 27.2, 9, 7.4, 8.8, 34.6); face(G, [52.6, -8.3], [45.2, -8.3], L => { G.set('#a39a88', .9, 0, 0, 15).box(L / 2, 31.9, -.1, L, 1.7, .3); for (let i = 0; i < 3; i++) G.set('#1c2124', .1, .5).box(1.35 + i * 2.4, 28, .02, 2, 4.6, .08); });
+  G.set('#a39a88', .9, 0, 0, 15).box(52.6, 35.3, 16.4, 6, 7.6, 11.4).box(52.6, 34, 24, 6, 4.8, 4).set('#8e8b84', .92).box(50.5, 39.13, 16.4, 12.4, .06, 11.2);
+  // a white space frame over the west door, two layers of tube a pyramid deep
+  const inside = (u, v) => u > .1 && u < 6.6 - Math.max(0, Math.abs(v - 17.05) - 1.27) * 1.176, K = '#eceae4', y0 = 38.2, y1 = 39.7, lo = [], hi = [], g = 1.32;
+  for (let i = 0; i < 6; i++) for (let j = -5; j <= 5; j++) { const u = .25 + i * g, v = 17.05 + j * g; if (inside(u, v)) lo.push([u, y0, v]); if (inside(u + g / 2, v + g / 2) && inside(u + g / 2 - .5, v + g / 2)) hi.push([u + g / 2, y1, v + g / 2]); } G.set(K, .5, .1);
+  for (const S of [lo, hi]) for (const a of S) for (const [p, q] of [[g, 0], [0, g]]) { const b = S.find(k => Math.abs(k[0] - a[0] - p) < .1 && Math.abs(k[2] - a[2] - q) < .1); if (b) G.bar(a, b, .05, 4); } for (const a of hi) for (const b of lo) if (Math.abs(Math.hypot(a[0] - b[0], a[2] - b[2]) - g * .707) < .1) G.bar(a, b, .035, 3); G.set('#dfe3e2', .3, .05); for (const a of hi) for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.tri([a[0] + p * g / 2, y1 + .05, a[2] + q * g / 2], [a[0], y1 + .6, a[2]], [a[0] - q * g / 2, y1 + .05, a[2] + p * g / 2]);
+  // the plaza south of it is a deck: its edge over the street, with a gap in the rail for the footbridge
+  face(G, [4, 77.1], [53.4, 77.1], L => { G.set('#a39d90', .92, 0, 0, 15).box(L / 2, 27.2, -.65, L, 9.1, 1.3).set('#6f6b63', .95); for (let i = 1; i < 8; i++) G.box(i * L / 8, 27.2, .005, .05, 9.1, .02); G.set('#8d887c', .9, 0, 0, 15).box(L / 2, 31.62, -.6, L + .1, .3, 1.5); });
+  for (const [a, b] of DECK) { G.set('#3a3d40', .5, .5); const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) G.box(a + (b - a) * i / n, 32.3, 76.5, .05, 1.1, .05); for (const y of [32.05, 32.4, 32.83]) G.box((a + b) / 2, y, 76.5, b - a, .045, .045); }
+  // on the roof: a drum for the lifts and a grey box
+  G.set('#55585b', .7, .2, 0, 5).cyl(25.4, 128.4, 17, 8.4, 3.2, 8, 1, 0, Math.PI / 8).set('#8d9092', .8).box(25.4, 130.1, 17, 12.6, .2, 12.6);
+  for (const [a, b] of [[[20.4, 11.9], [20.4, 21.9]], [[20.4, 21.9], [30.4, 21.9]], [[30.4, 21.9], [30.4, 11.9]], [[30.4, 11.9], [20.4, 11.9]]]) face(G, a, b, L => { G.set('#aeb2b4', .5, .35, 0, 5).box(L / 2, 133, -.1, L, 5.4, .2).set('#6f7376', .5, .4); for (let i = 1; i < 6; i++) G.box(L * i / 6, 133, .005, .04, 5.4, .02); G.box(L / 2, 133, .005, L, .04, .02).box(L / 2, 135.6, 0, L + .1, .2, .3); }); G.set('#8d9092', .85).box(25.4, 135.55, 17, 9.8, .1, 9.8); G.set('#8d9092', .5, .5).bar([22, 135.6, 14], [22, 139, 14], .05, 5);
+}
+// The yellow building on State Street: painted render over two storeys at the front and three at the back, a stepped gable at each end, a low roof between
+function yellow(G, W) {
+  const r = rng(804), Y = '#d6c196', TRIM = '#8a6a4c', DK = '#3a3a38', h = (u, v) => W.groundAt(462.6 + u * .9167 + v * .3996, 14.3 - u * .3996 + v * .9167), lowest = 13.5, wall = (a, b, y1, f) => face(G, a, b, L => { G.set(Y, .92, 0, 0, 15).box(L / 2, (y1 + lowest) / 2, -.15, L, y1 - lowest, .3); f?.(L); }), win = (x, y, w, t, nx = 1, ny = 2) => glazed(G, r, x, y, w, t, nx, ny, { z: .02, frame: '#5a4a3a', sill: '#b89f74', blind: .25 });
+  // the back, measured square on in a photograph: x runs from its south corner
+  const steps = [[0, 1.95, 24.2], [1.95, 3.95, 25.1], [3.95, 11, 25.7], [11, 13.6, 25.05]];
+  face(G, [34, .5], [34, -13.1], () => { for (const [a, b, t] of steps) { G.set(Y, .92, 0, 0, 15).box((a + b) / 2, (t + lowest) / 2, -.15, b - a, t - lowest, .3); G.set(shade(Y, .82), .85).box((a + b) / 2, t + .03, -.15, b - a + .1, .09, .42); }
+    win(3.28, 21.5, 1.3, 2.6); win(10.15, 21.5, 1.25, 2.6); win(6.7, 20.85, 1.2, 1.3, 2, 1); win(7.85, 23.75, 1.2, 1.3, 1, 2); const g = h(34.5, -5) - .1; G.set('#4a3c30', .8, 0, 0, 5).box(5, (17.9 + g) / 2, .02, 2.8, 17.9 - g, .1).set('#5d4a39', .8); for (let i = 1; i < 6; i++) G.box(5, g + (17.9 - g) * i / 6, .08, 2.7, .03, .03); G.set('#2f2b28', .7).box(8.15, (17.1 + g) / 2, .03, .95, 17.1 - g, .1).set(shade(Y, .7), .9).box(5, 18, .05, 3.1, .16, .16); G.set('#a79878', .6, .2).bar([12.9, g, .1], [12.9, 24.6, .1], .06, 6); });
+  // the long sides under the eaves, and the short wall where the building steps in by a parking bay
+  wall([0, .5], [34, .5], 24.35, L => { for (const x of [7, 12.4, 17.8, 23.2, 28.6]) win(x, 21.7, 1.25, 1.9); G.set('#8b8478', .5, .4).box(L / 2, 24.33, .12, L, .14, .2); for (const x of [9.8, 24.2]) G.bar([x, 19.4, .1], [x, 24.3, .1], .05, 6); }); wall([34, -13.1], [23.6, -13.1], 24.8, () => { for (const x of [2.4, 6.4]) win(x, 21.4, 1.25, 2.2); }); wall([23.6, -13.1], [23.6, -15.2], 24.8); wall([23.6, -15.2], [0, -15.2], 24.8, () => { for (const x of [3, 7.6, 12.2, 16.8, 21]) win(x, 21.9, 1.25, 2); });
+  // the front on State Street
+  wall([0, -15.2], [0, .5], 25.85, L => { const g = h(-1, -7); G.set(shade(Y, .82), .85).box(L / 2, 25.88, -.1, L + .1, .1, .5).set(TRIM, .8, 0, 0, 5).box(L / 2, 23.05, .06, L, .34, .12); for (const x of [2, 5.95, 9.85, 13.8]) win(x, 24.2, 1.5, 1.35, 2, 1); for (const x of [2.3, 6, 13.3]) glazed(G, r, x, g + 1.75, 2.9, 2.3, 3, 1, { z: .02, frame: '#4a3c30', blind: 0 }); G.set('#3b2f28', .6).box(9.65, g + 1.3, .03, 1.9, 2.6, .1).set('#24282a', .1, .4).box(9.65, g + 1.5, .08, 1.5, 1.7, .03); });
+  // dark roll roofing in two low slopes, behind parapets whose backs are bare brick
+  const R = (a, b, c, d) => G.set('#3d3c3b', .95, 0, 0, 15).quad(a, b, c, d); R([.3, 24.05, .3], [33.8, 24.05, .3], [33.8, 25.4, -7], [.3, 25.4, -7]); R([33.8, 24.2, -13], [.3, 24.2, -13], [.3, 25.4, -7], [33.8, 25.4, -7]); G.set('#3d3c3b', .95, 0, 0, 15).box(11.9, 24, -14, 23.2, .1, 2.1);
+  G.set('#7a4737', .92, 0, 0, 16).box(.38, 25.05, -7.3, .12, 1.5, 15.2).box(33.62, 24.9, -7, .1, 1.3, 7).box(24.9, 25.2, -12.6, 1.3, 1.9, .9).set(DK, .8).box(24.9, 26.2, -12.6, 1.5, .1, 1.1);
+}
+// the wall that holds the car park south of it up over the lower one: a kerb a metre wide on top, as the ground under it takes two to fall
+function retaining(G) { for (const [a, b, t0, t1] of [[[507.6, 26.9], [494.6, .5], 19, 19.95], [[480.8, 44.4], [507.6, 26.9], 19.2, 19]]) face(G, a, b, L => { G.set('#9a958a', .92, 0, 0, 15); const q = (z, k) => k > 0 ? G.quad([0, 12, z], [L, 12, z], [L, t1, z], [0, t0, z]) : G.quad([L, 12, z], [0, 12, z], [0, t0, z], [L, t1, z]); q(.3, 1); q(-1.2, -1); G.quad([0, t0, .3], [L, t1, .3], [L, t1, -1.2], [0, t0, -1.2]).quad([0, 12, -1.2], [0, 12, .3], [0, t0, .3], [0, t0, -1.2]).quad([L, 12, .3], [L, 12, -1.2], [L, t1, -1.2], [L, t1, .3]); for (let i = 1; i < Math.floor(L / 4.6); i++) G.set('#6f6b63', .95).box(i * L / Math.floor(L / 4.6), 15.6, .3, .04, 6.6, .02); }); }
+// a hoarding on one steel post, in the car park below the yellow building; its two posters are plain colour
+function hoarding(G, W) {
+  const g = W.groundAt(513.3, -22) - .3; G.push(513.3, 0, -22, 0, -.025).set('#5b4033', .75, .2, 0, 5).cyl(0, (g + 23.4) / 2, 0, .55, 23.4 - g, 14).box(0, 23.7, 0, 14.4, .55, .5).set('#4a4d50', .6, .4).box(0, 23.25, 1.5, 14.8, .06, .8).box(0, 23.25, -1.5, 14.8, .06, .8);
+  for (const s of [1, -1]) { G.push(0, 0, 0, 0, s > 0 ? 0 : Math.PI).set('#c9ccca', .6).box(0, 26.2, .45, 14.7, 4.5, .1).set(s > 0 ? '#43678c' : '#b9b3a2', .75, 0, 0, 5).box(0, 26.2, .52, 14.4, 4.2, .04).set(s > 0 ? '#7d9ab3' : '#7f8f7a', .75, 0, 0, 5).box(0, 24.9, .545, 14.4, 1.2, .02); for (let i = -3; i <= 3; i++) G.set('#4a4d50', .6, .4).bar([i * 2.2, 23.3, .4], [i * 2.2, 23.3, 1.9], .04, 4).bar([i * 2.2, 23.6, .25], [i * 2.2, 28.3, .25], .06, 4); G.pop(); } G.pop();
+}
+export function plaza(W, add) {
+  const G = new Geo(), Q = new Geo(); tower(G, W); const m = add(G, 355.5, 0, 30.3, RY); m.material = lit(); m.name = 'plaza_foot';
+  Q.push(462.6, 0, 14.3, 0, .4111); yellow(Q, W); Q.pop(); retaining(Q); hoarding(Q, W); const n = add(Q, 0, 0, 0); n.material = lit(); n.name = 'state_street_yellow_building';
+}
+// what a walker cannot step over here, for pipeline/2g_walk.mjs: [x0, z0, x1, z1, foot, height]
+export const plazaWalk = () => [...DECK.map(q => [...q.flatMap(u => [355.5 + u * Math.cos(RY) + 76.5 * Math.sin(RY), 30.3 - u * Math.sin(RY) + 76.5 * Math.cos(RY)]), 31.7, 1.1]), ...WALL.map(q => [...q, 18.9, 1.1])];

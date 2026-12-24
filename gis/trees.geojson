@@ -1864,7 +1864,7 @@
 {"type":"Feature","properties":{"height_m":9,"crown_m":9.7,"ground_m":274.5},"geometry":{"type":"Point","coordinates":[-83.911664,35.9629527]}},
 {"type":"Feature","properties":{"height_m":9.9,"crown_m":10.6,"ground_m":282.4},"geometry":{"type":"Point","coordinates":[-83.9272773,35.9574356]}},
 {"type":"Feature","properties":{"height_m":5.1,"crown_m":6.4,"ground_m":265.1},"geometry":{"type":"Point","coordinates":[-83.9124631,35.9640617]}},
-{"type":"Feature","properties":{"height_m":12.7,"crown_m":8.2,"ground_m":278.8},"geometry":{"type":"Point","coordinates":[-83.9163346,35.9621732]}},
+{"type":"Feature","properties":{"height_m":12.7,"crown_m":8.2,"ground_m":278.9},"geometry":{"type":"Point","coordinates":[-83.9163346,35.9621732]}},
 {"type":"Feature","properties":{"height_m":13.6,"crown_m":9,"ground_m":269.4},"geometry":{"type":"Point","coordinates":[-83.9118851,35.9715614]}},
 {"type":"Feature","properties":{"height_m":6.4,"crown_m":7.9,"ground_m":288.9},"geometry":{"type":"Point","coordinates":[-83.9310818,35.9552797]}},
 {"type":"Feature","properties":{"height_m":7.6,"crown_m":9.4,"ground_m":251.6},"geometry":{"type":"Point","coordinates":[-83.9131492,35.9605022]}},
