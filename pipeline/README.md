@@ -51,6 +51,12 @@ For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinate
 | 1010 | -414 | -402 |
 | 1014 | -410 | -406 |
 
+## City County Building entrance and walk over West Hill Avenue
+
+The generic footbridge from the map rose to 38.3 m at the tower. `countyBridge()` identifies it so that `porticoWalk()` can supply the surveyed level route, the switchback stair and the entrance instead. The mapped building outlines, terrain and routing grid remain intact. Regenerate `src/walk.js` with `node pipeline/2g_walk.mjs` after changing `src/mainSteps.js` or `src/portico.js`. The local axes start at map x = 298.75, z = 185.9, rotated 0.424 radians around y. The walk runs along positive local z. Check the side passage and roadway underneath as well as the parapets upstairs.
+
+The six entries for Main Street and the courthouse in `parking.py` cover paving and shadows. The parking row south of the courthouse remains in place.
+
 ## Tickle Engineering and the boathouse
 
 `2e_cars.py` calls `correct_parking` in `parking.py` after fitting rows. The two corrections are recorded in decimetres with the vehicle axis in degrees. The `omit` pairs identify false detections by their map positions in decimetres. Leave them in the candidate sequence so the random draws for the other cars and tents remain stable. The viewer applies the exclusions after choosing models, paints and tents. The 2025 aerial controls those pairs, so compare them again when the input photograph changes.

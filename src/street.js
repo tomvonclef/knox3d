@@ -5,6 +5,7 @@ import * as T from 'three';
 import { Geo, propMat, patch, rng, U, DECL, clamp } from './common.js';
 import { deckProfile, isHenley, isGayBridge, HENLEY_LAMPS, GAY_LAMPS, GAY_LAMP_OFFSET } from './bridge.js';
 import { landingLamps } from './civic.js';
+import { cityCountyCrossing } from './land.js';
 import { streetTrees, trunkNear, PITS } from './plants.js'; import { busFront, onStation } from './busstation.js';
 const HALF = 1024, TS = 256, BK = '#191c1b';
 export const inTown = (x, z) => x > -70 && x < 500 && z > -500 && z < 340 || x > -60 && x < 420 && z <= -500 && z > -960;
@@ -144,6 +145,39 @@ export class Tiles { // stamps of prototypes, packed small: position f32x3, then
 // Market Square's trees: x, z, and whether an iron fence stands round them. pipeline/2g_walk.mjs reads this and fencedPits
 export const squareTrees = W => { const o = []; for (let i = 0; i < W.nTrees; i++) { const x = W.trees.x[i] / 10, z = W.trees.z[i] / 10, u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > -92 && u < 58 && !(u > -6 && u < 32) && Math.abs(v) < 20 && !trunkNear(x, z, 3.6) && Math.hypot(x - 80, z + 322) > 9) o.push([x, z, u >= -22]); } return o; };
 export const fencedPits = () => streetTrees.filter(t => !t.pit).map(t => [t.x, t.z]);
+// The Main Street mid-block crossing has two bollards and a pedestrian
+// warning sign. Their bases are estimated from the April 2025 view up
+// the entrance walk and the surveyed grade on the City County side.
+function entrancePosts(W, S) {
+  const G = new Geo();
+  for (const [x, z] of [[290.35, 161.99], [287.68, 163.2]]) {
+    G.push(x, W.walkAt(x, z), z).set('#454647', .67, .38)
+      .cyl(0, .485, 0, .061, 1.07, 10).cyl(0, .006, 0, .108, .038, 10)
+      .set('#797c79', .48, .51).cyl(0, 1.023, 0, .063, .016, 10).pop();
+  }
+  // The photo shows the galvanized back of the sign. Its traffic-facing
+  // side uses a conventional pedestrian symbol and arrow.
+  const x = 284.85, z = 161.42;
+  G.push(x, W.walkAt(x, z), z, 0, .424).set('#999c99', .55, .55)
+    .box(0, 1.64, 0, .064, 3.39, .066).box(0, .012, 0, .16, .055, .16)
+    .box(-.043, 3.27, 0, .022, .8, .8, Math.PI / 4)
+    .box(-.043, 2.49, 0, .022, .265, .59)
+    .set('#e5c639', .54).box(-.057, 3.27, 0, .008, .775, .775, Math.PI / 4)
+    .box(-.057, 2.49, 0, .008, .24, .565);
+  G.set('#252523', .64).cyl(-.064, 3.475, 0, .056, .008, 8, 1, 0, 0, Math.PI / 2);
+  const stroke = (y, z, h, d, w) => G.box(-.064, (y + h) / 2, (z + d) / 2, .008, Math.hypot(h - y, d - z), 2 * w, Math.atan2(d - z, h - y));
+  stroke(3.41, 0, 3.21, -.048, .044);
+  stroke(3.34, -.014, 3.24, .118, .021);
+  stroke(3.34, -.014, 3.26, -.148, .021);
+  stroke(3.22, -.04, 3.035, .084, .03);
+  stroke(3.22, -.04, 3.035, -.163, .03);
+  stroke(2.55, .17, 2.43, -.16, .026);
+  stroke(2.43, -.16, 2.535, -.107, .025);
+  stroke(2.43, -.16, 2.43, -.045, .025);
+  G.pop();
+  S.geo(G, x, z);
+}
+
 // kit: a set of shop signs from whoever uses the city (README, "Shop signs"). Without one the fronts stay blank
 export function buildStreet(W, city, scene, q, idx, kit) {
   const { FILL, aspect, GLOW, SIGNS, bladeUV, boardUV, ghostUV, hangSigns, signAtlas, signId } = kit || {};
@@ -175,7 +209,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     }
     const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : k === 5 ? 'river' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
   // signals stand at the ends of crosswalks on the bigger streets
-  { const used = []; for (const [X, Z] of W.city.cross) { const x = X / 10, z = Z / 10; let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.edge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]); S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
+  { const used = []; for (const [X, Z] of W.city.cross) {
+    const x = X / 10, z = Z / 10;
+    if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
+    let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.edge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]); S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the kerb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.edge(x, z) > e && !trunkNear(x, z, 1.5);
   for (const t of streetTrees) { if (!t.pit) { S.put('fence', t.x, W.walkAt(t.x, t.z), t.z, .4225, 1); continue; } const e = idx.edge(t.x, t.z), k = t.grass ? 'mulch' : e < .7 ? 'bed' : 'grate'; S.put(k, t.x, W.walkAt(t.x, t.z) - (k === 'bed' ? .02 : 0), t.z, idx.along(t.x, t.z), 1); }

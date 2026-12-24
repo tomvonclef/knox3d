@@ -135,6 +135,9 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
  }
  float wk=smoothstep(.02,-.02,curb)*step(4.5,vD.z); c=mix(c,slabs(vXZ,q,1.5,vec3(.33,.31,.28)),wk); c*=1.-.55*(1.-smoothstep(.02,.07+gW,abs(curb)))*step(4.5,vD.z); c*=mix(.62,1.,smoothstep(0.,.5,e))*mix(vec3(1.),toneAt(vXZ),.8); diffuseColor.rgb=c; }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT } });
 
+// Unsignalized crossing between the City County Building and the courthouse.
+export const cityCountyCrossing = (x, z) => x === 285.5 && z === 156.1;
+
 // ---- everything on the roads: ribbons that carry wear, patches, tar and lane paint, plus crosswalk bars, stop lines and parking stalls
 export function roadPaint(W, u, lots, pip) {
   const P = [], A = [], B = [], X = [], roads = W.city.roads.map((r, i) => { const [pt, w10, cl, name, br, one, lanes] = r, p = [], s = [0]; for (let k = 0; k < pt.length; k += 2) { p.push([pt[k] / 10, pt[k + 1] / 10]); if (k) s.push(s[s.length - 1] + Math.hypot(p[p.length - 1][0] - p[p.length - 2][0], p[p.length - 1][1] - p[p.length - 2][1])); } return { i, p, s, L: s[s.length - 1], w: w10 / 10, cl, br: !!br, one: !!one, nl: Math.max(one ? 1 : 2, lanes || Math.round(w10 / 34)), J: [], C: [] }; }).filter(r => r.cl <= 4 && r.L > 2);
@@ -157,7 +160,18 @@ export function roadPaint(W, u, lots, pip) {
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = []; for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s]); } return o; });
       const fl = [hw, r.nl + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0)], lim = [la, lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, 0, w / 2, -k], [0, 0, 0, 0]); } } };
-  for (const c of painted) { const { r, dx, dz, x, z } = c, hw = r.w / 2; for (let o = -hw + .55; o < hw - .2; o += 1.2) bar(x - dz * o - dx * 1.45, z + dx * o - dz * 1.45, x - dz * o + dx * 1.45, z + dx * o + dz * 1.45, .58, r, 1, c.s);
+  for (const c of painted) {
+    const { r, dx, dz, x, z } = c, hw = r.w / 2;
+    if (cityCountyCrossing(x, z)) {
+      // Main Street has red pavers bordered in white, with a tactile strip
+      // on the south curb ramp. Centre the crossing between the bollards.
+      const X = x + .62 * dx, Z = z + .62 * dz;
+      const strip = (a, b, width, kind) => bar(X - dz * a, Z + dx * a, X - dz * b, Z + dx * b, width, r, kind, c.s);
+      strip(-hw - c.d, hw - c.d, 5.94, 3);
+      strip(hw - c.d + .32, hw - c.d + .91, 2.57, 4);
+      continue;
+    }
+    for (let o = -hw + .55; o < hw - .2; o += 1.2) bar(x - dz * o - dx * 1.45, z + dx * o - dz * 1.45, x - dz * o + dx * 1.45, z + dx * o + dz * 1.45, .58, r, 1, c.s);
     let j = null; for (const q of r.J) if (Math.abs(q[0] - c.s) < 26 && (!j || Math.abs(q[0] - c.s) < Math.abs(j[0] - c.s))) j = q; if (!j) continue; const d = j[0] > c.s ? 1 : -1; if (r.one && d < 0) continue; const X = x - dx * d * 3.1, Z = z - dz * d * 3.1, o0 = r.one ? -hw + .5 : .3, o1 = hw - .5; bar(X - dz * d * o0, Z + dx * d * o0, X - dz * d * o1, Z + dx * d * o1, .5, r, 1, c.s - d * 3.1); }
   for (const l of lots) for (const [ax, az, bx, bz] of l) bar(ax, az, bx, bz, .1, false, 2);
   // paint that runs off a deck's edge would hang down to the river: leave out whatever is steeper than any street
@@ -167,6 +181,18 @@ export function roadPaint(W, u, lots, pip) {
 void ov(vec3 c,float a){ a=clamp(a,0.,1.); gO.rgb=mix(gO.rgb,c,a); gO.a=gO.a+a*(1.-gO.a); }
 float ln(float x,float w){ float e=gW*.75+.012; return (1.-smoothstep(w-e*.5,w+e,abs(x)))*clamp(w*2.4/e,0.,1.); }
 void road(){ setW(vXZ); gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8;
+ if(vA.w<-2.5){
+   vec2 p=mat2(.91146,.41139,-.41139,.91146)*w;
+   if(vA.w<-3.5){
+     float dotR=length(fract(p/.06)-.5);
+     float dots=(1.-smoothstep(.15,.24,dotR))*(1.-smoothstep(.017,.055,gW));
+     ov(vec3(.84,.55,.093)*(.83+.14*wear+.28*dots),1.);
+   }else{
+     ov(mb(p,.93,0.)*vec3(.245,.092,.052),1.);
+     ov(WH,ln(abs(vA.x)-vA.z+.128,.126)*(.55+.45*chip));
+   }
+   return;
+ }
  if(vA.w<-1.5){ ov(WH,ln(vA.x,.05)*chip*.7); return; } if(vA.w<0.){ ov(WH,ln(vA.x,vA.z-.02)*chip*mix(.95,.6,smoothstep(.5,.7,big))); return; }
  // whole numbers again: interpolation leaves noise in them that the hashes below would turn into speckle
  float x=vA.x, s=vA.y, hw=floor(vA.z*20.+.5)*.05, f=floor(vA.w+.5); if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.); float nl=f-one*16.; float lw=hw*2./nl, li=floor((x+hw)/lw), lx=(x+hw)-(li+.5)*lw; float ea=s-vB.z, eb=vB.w-s, stop=exp(-max(min(ea,eb)-9.,0.)*.06); float end=smoothstep(.0,5.,min(ea,eb)); float sd=floor(hw*20.+.5)*.37+cl;

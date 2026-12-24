@@ -67,6 +67,7 @@ The first pair of numbers below gives the recorded GPS position converted to map
 | City-County Building 2025a | 310.2, 460.6 | 3:2 | `312.6,16.95,423.3,328,27.12,337.37@0@46.473` |
 | City-County Building 2025b | 237.4, 294.5 | 3:2 | `221.02,31.82,292.48,310.17,48.94,304.77@.5@51.101` |
 | City-County Building 2025c | 211.1, 252.6 | 3:2 | `186.26,34.36,218.54,268.27,45.48,255.61@.5@36.194` |
+| City-County Building 2025d | 285.8, 148.6 | 3:2 | `283.93,33.05,150.13,299.19,34.93,187.12@0@37.85` |
 
 The GPS timestamps in Gay Street 2025b and 2025e precede the shutter times by about 25 minutes. The Arcade camera uses the stepped parapet. The Krutch Park view is approximate. The cornices and lintels along the block disagree by up to 14 pixels at 1280 pixels wide, so the survey controls the dimensions. The October 11, 2025 NAIP frame `tn_m_3508301_ne_17_030_20251011` gives the north turn lanes on Gay Street Bridge.
 
@@ -77,6 +78,10 @@ The February 24, 2026 aerial view has GPS coordinates without a GPS timestamp. T
 The lawn wall in Downtown Knoxville 2025a uses the 2016 crest returns and the 2025 aerial for its corner. Its panel joints follow the street photograph.
 
 The four April 1, 2025 City-County Building files have GPS fixes 24 to 33 minutes older than the shutter times. The views above use the surveyed corners. In 2025a the initial alignment at `308.69,16.90,425.34` put a girder in front of the camera. The comparison camera moves to a clear line of sight on the bridge. The office parapet reaches 61.06 m in the survey. The glass and outer panels on the west arc have radii of about 25.0 and 25.7 m. The trees use positions from the 2016 returns and crown dimensions estimated from the 2025 views.
+
+At 400 Main Street, the 2025d GPS time precedes the shutter by 24 minutes and 36 seconds. The comparison uses the arch and the two bollards to refine the camera. In USGS tile `2584597SW` the curved roof fits a radius of 5.97 m and reaches 42.88 m above river level. The building name, address, notices, six tree positions and the brick crossing follow the photograph and survey. The street sign faces away from the camera, so its pedestrian symbol is inferred. The directory uses the model’s own street and river data for a small schematic map. The curb follows the mapped road edge, which appears slightly farther away in the comparison view. Pale paving and tree shadows account for six false vehicle detections in the October 2025 aerial.
+
+The walk across West Hill Avenue has an upper surface near 35.1 m in the survey, with a parapet at 36.15 m. The lower concrete band and glazing are visible from the west in 2025b. The column spacing, blinds, glazing on the east and the details beneath the walk are estimates. The first flight starts at 31.61 m to meet the local ground grid, about half a metre above the surveyed plaza.
 
 The 2020 river skyline photo also shows the south and east faces of Tickle Engineering and the water side of Basler Boathouse. Their roofs, walls and the rail approaches at Second Creek use USGS tile `2570589NE`. The engineering building stands below the Sunsphere in this view. To inspect that part of the skyline with a narrower field of view, use `-194.16,1.7,1255.99,-213.18,18.7,784@0@6.8@.845` at 16:9.
 

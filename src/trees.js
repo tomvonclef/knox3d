@@ -122,6 +122,14 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     const a = angle * Math.PI / 180;
     return [-247.06 + 13.38 * Math.cos(a), 803.65 + 13.38 * Math.sin(a), top, 1.24, angle < 120 ? 9.54 : 9.25];
   }), true);
+  // Main Street entrance of the City County Building. The April 2025
+  // photograph and low returns in 2584597SW show three pairs of trunks
+  // under joined crowns. The near east trunk is already in trees.dat.
+  tile(296, 176, 0, [
+    [286.57, 168.52, 45, 6.9],
+    [302.47, 172.59, 47.6, 5.3], [286.78, 179.72, 41.6, 3.1],
+    [306.28, 180.99, 48.5, 6.3], [290.72, 188.21, 47.8, 6]
+  ], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -135,9 +143,15 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2)); }
+      // The crown north of West Hill runs along the City County walkway.
+      // In 2584597SW the branches leave its parapet clear at deck level.
+      if (x === 316.8 && z === 242.6) {
+        M.compose(new T.Vector3().setFromMatrixPosition(M), Q.setFromAxisAngle(up, .424 + Math.PI), new T.Vector3(6.8, h, 13.2));
+      }
       // Replace generic crowns only after consuming their original
       // random samples, so all other trees keep their colours and rotations.
       if (x === 231.3 && z === 212.8 || x === 240.3 && z === 227.5 ||
+          x === 305.2 && z === 176.6 || x === 288.5 && z === 186.6 ||
           x === -242.4 && z === 807.5 || x === -252.7 && z === 807.6 || x === -236.9 && z === 812.7) { count--; return; }
       const at = j - (ids.length - count);
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } });

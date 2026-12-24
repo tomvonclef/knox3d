@@ -1,4 +1,4 @@
-"""Corrections from October 2025 NAIP outside Tickle and Basler, in decimetres."""
+"""Corrections from October 2025 NAIP at Tickle, Basler and Main Street, in decimetres."""
 
 # Preserve the order of aerial detections. The viewer uses it for the seeded
 # vehicle models, paint and tent substitutions throughout downtown.
@@ -12,6 +12,8 @@ EDGES = [
     (-2378, 8002), (-2282, 8052), (-2628, 8058), (-2302, 8098), (-2612, 8112),
     (-2082, 8122), (-2132, 8158), (-2112, 8172), (-2548, 8278), (-2522, 8288),
     (-2502, 8542), (-2728, 8588),
+    # Pale strips on the walk by the courthouse, ramp and tree canopy on Main.
+    (3178, 1902), (3242, 2032), (3218, 1942), (2942, 1582), (3072, 1572), (3028, 1578),
 ]
 
 
