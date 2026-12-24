@@ -88,6 +88,22 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   // its large limbs in front of the tower, even at low detail.
   hi.push(grow(1, n * 18, .115, true));
   lo.push(grow(1, 84, .198, false));
+  // Two street trees on Jackson, pruned above head height. Lengthen
+  // the trunk below the lowest fork and preserve the top of the oval.
+  function pruned(cards, size, wood) {
+    const g = grow(1, cards, size, wood);
+    const p = g.attributes.position, normal = g.attributes.normal;
+    const v = new T.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), scale = y < .19 ? 2 : .62 / .81;
+      p.setY(i, y < .19 ? y * scale : 1 - (1 - y) * scale);
+      v.fromBufferAttribute(normal, i); v.y /= scale; v.normalize();
+      normal.setXYZ(i, v.x, v.y, v.z);
+    }
+    return g;
+  }
+  hi.push(pruned(n * 14, .107, true));
+  lo.push(pruned(68, .154, false));
   const VP = 'attribute vec2 aLeaf; varying vec2 vL; varying float vTop; varying vec2 vXZ;', BV = `{ vec3 o=instanceMatrix[3].xyz; float s=length(instanceMatrix[1].xyz), sd=fract(o.x*.137+o.z*.311)*6.283; float cr=smoothstep(.2,.5,position.y); if(aLeaf.x<.05) transformed.xz*=mix(min(1.,.82*s/length(instanceMatrix[0].xyz)),1.,smoothstep(.16,.45,position.y)); transformed.xz*=1.+cr*(.15*sin(position.y*8.+sd*2.)+.12*sin(atan(position.z,position.x)*2.+sd)); transformed.y+=cr*.05*sin(position.x*9.+sd*3.); transformed.xz+=vec2(cos(sd),sin(sd))*.07*position.y*position.y; float w=max(position.y-.15,0.); vec2 wd=vec2(sin(uTime*1.3+o.x*.06+position.y*3.),cos(uTime*1.05+o.z*.07+position.x*4.))*.022*w*uWind; transformed.xz+=wd; vec2 aw=o.xz-uHero.xz; float d=length(aw); float k=(1.-smoothstep(3.,11.,d))*step(uHero.y-6.,o.y+s); transformed.xz+=(d>.01?aw/d:vec2(1.,0.))*k*w*.75; transformed.y-=k*w*.35; vL=aLeaf; if(aLeaf.x<.05) vL.y=length(instanceMatrix[0].xyz); vTop=position.y; vXZ=o.xz; }`;
   // far mips of an alpha-tested spray thin out to nothing, so the cut-off follows the mip level
   const CUT = 'float lod=max(0.,log2(max(length(dFdx(vMapUv)*vec2(2.,1.)),length(dFdy(vMapUv)*vec2(2.,1.)))*512.)); lf.a*=1.+lod*.13;';
@@ -204,6 +220,12 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     [361.64, 142.28, 51.88, 7.4], [375.80, 140.18, 51.21, 7.2]
   ], true);
   tile(144, 81, 1, cathedralTrees, true);
+  // Jackson at Central. The two crowns next to the parking entrance
+  // appear in both 2023 and 2025. The 2020 view separates the trunks
+  // from the lamps at the two outer ends of the planting strip.
+  tile(190, -847, 7, [
+    [194.67, -851.21, 29.35, 2.86], [186.60, -844.25, 29.86, 3.21]
+  ], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -211,6 +233,7 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       const w = radius / reach[kind], h = Math.max(2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
+      if (kind === 7) col.multiplyScalar(.64);
       for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
     });
     else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);

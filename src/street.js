@@ -102,6 +102,8 @@ export function lampPlan(W, idx) {
   // The shepherd's crooks follow the planted curb by the Carhart
   // Building and the corners of the four-way stop on Jackson.
   for (const [oldX, oldZ, x, z, yaw] of [
+    [195.86, -854.59, 196.65, -852.905, Math.PI + .714],
+    [179.54, -839.6, 183.835, -841.69, Math.PI + .714],
     [149.56, -810.59, 148.022, -806.388, Math.PI + .659],
     [208.58, -866.81, 216.37, -868.78, -.900796],
     [218.67, -858.30, 217.97, -856.94, .67],
@@ -171,7 +173,33 @@ M.clinch = () => {
   return G;
 };
 M.single = () => { const G = new Geo(); post(G, 3.7); globe(G, 0, 3.7, 0, 1.1); return G; };
-M.crook = () => { const G = new Geo(), r = .4, P = i => { const t = Math.PI * i / 7; return [0, 3.9 + Math.sin(t) * r, r - Math.cos(t) * r]; }; post(G, 3.9); for (let i = 0; i < 7; i++) G.bar(P(i), P(i + 1), .035, 5); G.bar([0, 3.1, 0], [0, 3.1, .62], .018, 4).bar(P(7), [0, 3.7, r * 2], .03, 5).lathe([[.03, .3], [.09, .24], [.12, .1], [.26, 0], [.25, -.03]], 9, 0, 3.42, r * 2).set('#e9e4d4', .3, 0, .12, 9).lathe([[.02, -.3], [.12, -.24], [.17, -.1], [.16, 0]], 9, 0, 3.42, r * 2).set(BK, .5, .5).cyl(0, 3.1, r * 2, .025, .06, 5); return G; };
+// Old City shepherd’s crook. Two black rims and a shallow skirt
+// surround the glass. A wire cage continues below the bottom rim.
+M.crook = () => {
+  const G = new Geo(), r = .4;
+  const P = i => {
+    const t = Math.PI * i / 11;
+    return [0, 3.9 + Math.sin(t) * r, r - Math.cos(t) * r];
+  };
+  post(G, 3.9);
+  for (let i = 0; i < 11; i++) G.bar(P(i), P(i + 1), .032, 6, 1, true);
+  G.bar(P(11), [0, 3.69, r * 2], .03, 5, 1, true);
+  G.push(0, 3.42, r * 2);
+  G.lathe([[.258, -.021], [.265, .018], [.177, .056], [.069, .07],
+    [.066, .148], [.15, .162], [.166, .195], [.084, .237], [.073, .332], [.03, .372]], 10);
+  G.set('#b6b3a6', .29, .17, .12, 9).lathe([[.019, -.222], [.079, -.192],
+    [.115, -.111], [.118, .045], [.134, .063], [.129, .162]], 10);
+  G.set(BK, .5, .5).lathe([[.164, -.104], [.164, -.088]], 10);
+  for (let i = 0; i < 6; i++) {
+    G.push(0, 0, 0, 0, i * Math.PI / 3);
+    const path = [[.151, .175], [.157, -.113], [.112, -.207], [.013, -.265]];
+    for (let j = 1; j < path.length; j++) G.bar([...path[j - 1], 0], [...path[j], 0], .008, 3, 1, true);
+    G.pop();
+  }
+  G.cyl(0, -.268, 0, .019, .037, 6);
+  G.pop();
+  return G;
+};
 M.river = () => { const G = new Geo(); G.set(BK, .55, .4).lathe([[.3, 0], [.28, .1], [.17, .22], [.13, .5], [.13, 1.05], [.16, 1.1], [.09, 1.2], [.075, 3.35], [.13, 3.4], [.13, 3.72], [.2, 3.76]], 8).set('#e6d9ae', .35, 0, .12, 9).lathe([[.19, 3.76], [.2, 4], [.13, 4.18], [.02, 4.24]], 9).set(BK, .5, .5); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); G.bar([c * .23, 3.74, s * .23], [c * .23, 4.05, s * .23], .012, 3).bar([c * .23, 4.05, s * .23], [0, 4.3, 0], .012, 3); } G.lathe([[.5, 3.93], [.24, 4.02], [.23, 3.98]], 14); return G; };
 M.henley = () => {
   const G = new Geo();
@@ -332,6 +360,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
   for (const [x, z] of [[346.65, 53.9], [349.95, 61.13]]) S.put('grate', x, W.walkAt(x, z), z, .424);
   for (const [x, z] of cathedralTrees) S.put('grate', x, W.walkAt(x, z), z, .424);
+  for (const [x, z] of [[194.67, -851.21], [186.60, -844.25]]) {
+    S.put('square', x, W.walkAt(x, z), z, .714 + Math.PI / 2, .8);
+  }
   for (const t of streetTrees) {
     if (replacedOnWalnut(t.x, t.z)) continue;
     if (!t.pit) { S.put('fence', t.x, W.walkAt(t.x, t.z), t.z, .4225, 1); continue; } const e = idx.mappedEdge(t.x, t.z), k = t.grass ? 'mulch' : e < .7 ? 'bed' : 'grate'; S.put(k, t.x, W.walkAt(t.x, t.z) - (k === 'bed' ? .02 : 0), t.z, idx.along(t.x, t.z), 1); }
@@ -346,6 +377,12 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'bin' && Math.hypot(x - 105.13, z + 525.31) < .1) {
       x = 101.70; z = -530.69; y = W.walkAt(x, z);
     }
+    // The public lot has its own payment station. Keep the apron and
+    // the pavement between the two planting beds clear.
+    if (kind === 'meter' && [[163.40, -823.36], [172.56, -832.30], [177.14, -836.77],
+          [181.72, -841.24], [190.88, -850.17]].some(([u, v]) => Math.hypot(x - u, z - v) < .1) ||
+        kind === 'hydrant' && Math.hypot(x - 185.17, z + 845.65) < .1 ||
+        kind === 'post' && Math.hypot(x - 191.83, z + 852.14) < .1) return;
     // Jackson's raised bed, hydrant and driveway are clear of meters.
     if (kind === 'meter' && Math.hypot(x - 144.89, z + 806.06) < .1 ||
         kind === 'bin' && Math.hypot(x - 138.31, z + 801.45) < .1 ||

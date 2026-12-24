@@ -74,7 +74,6 @@ function build(G, W, q, P, r, part) {
   const long = E.filter(e => e.L > 6), IN = Math.min(8, Math.min(...long.map(e => e.L)) * .5), off = e => [e.a[0] - e.N[0] * IN, e.a[1] - e.N[1] * IN]; if (long.length < 3) return;
   for (let i = 0; i < E.length; i++) { const e = E[i]; if (e.L <= 6) continue; for (const s of [-1, 1]) { let j = i; do j = (j + s + n) % n; while (E[j].L <= 6); const f = E[j], x = e.d[0] * f.d[1] - e.d[1] * f.d[0], o = off(e); let t = s < 0 ? 0 : e.L; if (Math.abs(x) > .3) { const g = off(f); t = ((g[0] - o[0]) * f.d[1] - (g[1] - o[1]) * f.d[0]) / x; } e[s < 0 ? 'i0' : 'i1'] = [o[0] + e.d[0] * t, o[1] + e.d[1] * t]; } }
   E.forEach((e, i) => { if (e.L > 6) return; let j = i, k = i; do j = (j - 1 + n) % n; while (E[j].L <= 6); do k = (k + 1) % n; while (E[k].L <= 6); e.i0 = E[j].i1; e.i1 = E[k].i0; });
-  const lamp = [];
   for (const e of E) if (!q.none?.[e.side]) face(G, e.a, e.b, (L, at) => {
     const xOf = c => (c - e.c0) / (e.c1 - e.c0) * L, rise = x => { if (!deck.split || L < 1) return 0; x = clamp(x, .4, L - .4); for (const d of [1.2, 2.5]) { const y = deck.at(...at(x, -d)); if (y !== y1) return y - y1; } return 0; }, tk = (x, k) => top + rise(x) - (q.rows ? q.rows[k] ?? 99 : k * pitch), gs = x => Math.max(W.groundAt(...at(x, 1.2)), -3), lo = Math.min(gs(.3), gs(L / 2), gs(L - .3)) - .9, bay = q.bays?.[e.side] || q.bay, IX = p => (p[0] - e.a[0]) * e.d[0] + (p[1] - e.a[1]) * e.d[1], x0 = IX(e.i0), x1 = IX(e.i1);
     // where the roof's edge bends or steps
@@ -103,9 +102,16 @@ function build(G, W, q, P, r, part) {
     }
     for (const [t, b] of q.bands || []) for (const [a, c] of runs.length ? [[runs[0][0], runs.at(-1)[1]]] : []) { con(q.pier || col, .02); const d = rise(a), f = rise(c); bar(G, a, c, b + d, t + .05 + d, b + f, t + .05 + f, -.2, Math.max(po, 0) + .06); }
     // floors and ceilings fade to black over the first bay; behind that nobody can see
+    // The lights span the whole wall. A later ramp segment can expose
+    // another storey below the first one, so track floors lit on this wall.
+    let litFloors = 0;
     const H = [[0, .5], [.4, .2], [1, .05]]; for (let bi = 0; bi + 1 < bend.length; bi++) for (let k = 0; k < 14; k++) { const u0 = bend[bi] / L, u1 = bend[bi + 1] / L, pt = (f, y0, y1) => { const a = x0 * f, b = L + (x1 - L) * f; return [[a + (b - a) * u0, y0, -IN * f], [a + (b - a) * u1, y1, -IN * f]]; }, fa = tk(bend[bi] + .01, k) - up, fb = tk(bend[bi + 1] - .01, k) - up; if (Math.max(fa, fb) < lo) break; for (let h = 0; h < 2; h++) { const [f0, k0] = H[h], [f1, k1] = H[h + 1], s = Math.max(f0, .03);
         for (const [dy, j, c] of k ? [[0, 1, '#8b8881'], [-.32, .72, '#a7a398']] : [[-.32, .72, '#a7a398']]) { const [A0, B0] = pt(s, fa + dy, fb + dy), [A1, B1] = pt(f1, fa + dy, fb + dy); G.set(c, .95, 0, 0, 15); dy ? fade(G, [A1, B1, B0, A0], [k1 * j, k1 * j, k0 * j, k0 * j]) : fade(G, [A0, B0, B1, A1], [k0 * j, k0 * j, k1 * j, k1 * j]); } }
-      if (L > 14) for (let c = 5; c < L - 4; c += 9.5) G.set('#e8dcc0', .7, 0, -.35).box(c, tk(c, k) - up - .42, -3.6, 1.2, .07, .14); }
+      if (L > 14 && k >= litFloors) {
+        litFloors = k + 1;
+        for (let c = 5; c < L - 4; c += 9.5) G.set('#e8dcc0', .7, 0, -.35).box(c, tk(c, k) - up - .42, -3.6, 1.2, .07, .14);
+      }
+    }
     G.set(col, .95); if (x1 - x0 > .1) { const t = Math.min(...bend.map(x => tk(x, 0))) - up - .3; fade(G, [[x0, lo - 1, -IN], [x1, lo - 1, -IN], [x1, t, -IN], [x0, t, -IN]], [.045, .045, .06, .06]); }
     if (L > 14) { const m = Math.round(L / 8.5); G.set(shade(col, .16), .95); for (let i = 1; i < m; i++) { const X = L * i / m; if (X > x0 && X < x1) { const t = deck.at(...at(X, -IN + .6)) - .4; G.box(X, (lo + t) / 2, -IN + .6, .55, t - lo, .55); } } }
   });

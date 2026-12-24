@@ -408,6 +408,11 @@ function loading(g) {
 // The widened curb in the 2019 view is also visible in the 2025 aerial.
 // The hydrant stands near the west end of the planted strip.
 const lamp = [72.37, -32.98], meter = [55.51, -34.68], lot = [75.64, -37.11];
+// The other entrance, farther east in the 2020 view. Two notice
+// boards stand on either side of the drive. The pay box is behind the
+// nearer one and the arrow marks the machine beside the far one.
+const eastLot = [[105.85, -38.42, 1.03], [114.48, -40.52, 1.55]];
+const payPost = [104.92, -38.76, 1.52];
 const map = (u, v) => [111 + u * Math.cos(turn) + v * Math.sin(turn), -736 - u * Math.sin(turn) + v * Math.cos(turn)];
 
 // Both shop doors reached by the three-riser flights in the 2019 view.
@@ -463,10 +468,22 @@ function forecourt(g, W) {
   g.push(lamp[0], grade(...lamp) + 2.41, lamp[1], 0, 1.17);
   g.set('#b3b2ae', .57, .26).box(0, 0, .104, .326, .488, .038);
   g.pop();
-  g.push(lot[0], grade(...lot), lot[1], 0, 1.21);
-  iron(g).box(0, .908, 0, .742, 1.48, .077);
-  for (const s of [-1, 1]) g.box(.364 * s, .84, 0, .044, 1.72, .121)
-    .box(.364 * s, .038, 0, .094, .09, .696);
+  for (const [u, v, yaw] of [[...lot, 1.21], ...eastLot]) {
+    g.push(u, grade(u, v), v, 0, yaw);
+    iron(g).box(0, .908, 0, .742, 1.48, .077);
+    for (const sign of [-1, 1]) g.box(.364 * sign, .84, 0, .044, 1.72, .121)
+      .box(.364 * sign, .038, 0, .094, .09, .696);
+    g.pop();
+  }
+  g.push(payPost[0], grade(...payPost), payPost[1], 0, payPost[2]);
+  iron(g).box(0, 1.255, 0, .079, 2.62, .079);
+  stone(g, '#dedcd3').box(0, 2.105, .085, .67, .936, .062);
+  g.pop();
+  g.push(113.49, grade(113.49, -41.05), -41.05, 0, 1.59);
+  iron(g).box(0, .49, 0, .437, 1.05, .309);
+  g.set('#96212b', .62, .23).box(0, 1.174, 0, .429, .744, .302)
+    .cyl(0, 1.544, 0, .216, .301, 14, 1, Q);
+  iron(g).box(0, 1.468, .156, .226, .142, .044).box(0, 1.14, .154, .24, .048, .029);
   g.pop();
   const h = grade(73.04, -38.09);
   brick(g).box(73.04, h + .252, -38.09, 4.73, .586, .282);
@@ -507,6 +524,22 @@ function parkingSigns(panel, W) {
   }, .03);
   panel('west_jackson_public_parking', lot[0] + .041 * Math.sin(1.21), y(lot) + .908,
     lot[1] + .041 * Math.cos(1.21), 1.21, .683, 1.434, instructions);
+  eastLot.forEach(([u, v, a], i) => {
+    panel('jackson_lot_rules_' + i, u + .041 * Math.sin(a), y([u, v]) + .908,
+      v + .041 * Math.cos(a), a, .683, 1.434, instructions);
+  });
+  const pay = paintSign(420, 590, '#f2f0de', p => {
+    p.fillStyle = '#a62035'; p.fillRect(14, 14, 392, 334);
+    p.fillStyle = '#171a1f'; p.fillRect(14, 348, 392, 228);
+    p.fillStyle = '#f2f0de'; p.font = 'bold 68px sans-serif';
+    ['PAY HERE', 'IN', 'ADVANCE'].forEach((line, i) => p.fillText(line, 210, 87 + i * 95, 349));
+    p.fillRect(191, 380, 38, 108);
+    p.strokeStyle = '#f2f0de'; p.lineWidth = 35;
+    p.beginPath(); p.moveTo(135, 453); p.lineTo(210, 527); p.lineTo(285, 453); p.stroke();
+  }, .03);
+  const [u, v, a] = payPost;
+  panel('jackson_lot_pay_here', u + .119 * Math.sin(a), y(payPost) + 2.105,
+    v + .119 * Math.cos(a), a, .663, .929, pay);
 }
 
 function lettering(mesh, W) {
@@ -577,6 +610,11 @@ export function railWarehouseWalk(W) {
   fences.push([...world(70.68, -38.09), ...world(75.44, -38.09), 23.1, .75],
     [...world(75.51, -36.79), ...world(75.77, -37.43), 23.04, 1.81],
     [...world(63.57, -33.24), ...world(63.81, -33.24), 23.14, .99]);
+  for (const [u, v, a] of eastLot) {
+    const dx = .365 * Math.cos(a), dz = .365 * Math.sin(a);
+    fences.push([...world(u - dx, v + dz), ...world(u + dx, v - dz), W.groundAt(...map(u, v)), 1.73]);
+  }
+  fences.push([...world(113.48, -40.84), ...world(113.5, -41.26), W.groundAt(...map(113.49, -41.05)), 1.76]);
   const center = v => { const [x, z] = world((dock.a + dock.b) / 2, v); return [x, dock.y, z]; };
   for (const v of [-74.93, -73.99]) fences.push([...world(17.3, v), ...world(18.42, v), dock.y, 3.83]);
   const ramp = (v, h) => { const [x, z] = world((dock.a + dock.edge) / 2, v); return [x, h, z]; };

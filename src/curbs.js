@@ -19,6 +19,9 @@ const areas = [
   // The pedestrian signal stands on the far curb of the Summit Hill
   // crossing. The diagonal stripes stop a metre before the post.
   area(111.01, -525.86, .413, [[-5.4, 2.55, -5.3, .93]]),
+  // The north curb projects towards Jackson on the east side of
+  // the driveway, with two tree beds and two shepherd's crooks.
+  area(189.355, -846.648, .714, [[-9.38, 10.54, -2.73, .74]]),
   // No parking in the wider tree bed on Jackson in front of the
   // Carhart Building. Keep the entrance to the lot beside it open.
   area(111, -736, .659, [[62.24, 72.98, -37.9, -32.11], [72.98, 73.57, -37.8, -32.73]]),

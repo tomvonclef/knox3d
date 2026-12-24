@@ -60,6 +60,7 @@ The following photographs were used for visual checks. No photograph or part of 
 - Ɱ, CC BY-SA 4.0, [Old City downtown](https://commons.wikimedia.org/wiki/File:Old_City_downtown.jpg), May 16, 2019. allen, CC BY-SA 4.0, [South Central Street, Mapillary](https://commons.wikimedia.org/wiki/File:South_Central_Street,_Knoxville_-_Mapillary_%28i4uGB5sGVBtsmZE_ESfiAA%29.jpg), June 23, 2015.
 - Brian Stansberry, CC BY 3.0, [Sullivan’s saloon](https://commons.wikimedia.org/wiki/File:Sullivans-saloon-knoxville-tn1.jpg), South Central Street [east](https://commons.wikimedia.org/wiki/File:Knoxville-old-city-s-central-tn1.jpg) and [west](https://commons.wikimedia.org/wiki/File:Knoxville-old-city-s-central-tn2.jpg), and [Jackson warehouses](https://commons.wikimedia.org/wiki/File:Jackson-avenue-warehouses-tn2.jpg), December 5, 2010. Sharpkj, CC BY-SA 3.0, [warehouse backs](https://commons.wikimedia.org/wiki/File:Knoxville_building.jpg), 2007.
 - Historic American Buildings Survey, Library of Congress, public domain, Sullivan’s saloon [from the corner](https://commons.wikimedia.org/wiki/File:Sullivans-saloon-knox-habs-tn8.jpg) and [from Jackson](https://commons.wikimedia.org/wiki/File:Sullivans-south-side-habs-tn9.jpg), and Jack Boucher’s [West Jackson warehouses](https://commons.wikimedia.org/wiki/File:Jackson-avenue-knoxville-habs-tn7.jpg), 1976.
+- USDA NAIP imagery from April 11, 2023 and October 11, 2025. The two tree crowns by the public parking entrance on West Jackson are visible in both years. The Col919 photograph listed above resolves the trunks, lamp heads and signs.
 - University of Tennessee Athletics, [Wayne G. Basler Boathouse](https://utsports.com/facilities/wayne-g-basler-boathouse/17), for the facility name and the wood siding, gable windows and ROWING lettering. The exterior view did not have location metadata.
 
 ### Repeating the comparisons
@@ -90,6 +91,7 @@ The first pair of numbers below gives the recorded GPS position converted to map
 | City-County Building 2025b | 237.4, 294.5 | 3:2 | `221.02,31.82,292.48,310.17,48.94,304.77@.5@51.101` |
 | City-County Building 2025c | 211.1, 252.6 | 3:2 | `186.26,34.36,218.54,268.27,45.48,255.61@.5@36.194` |
 | City-County Building 2025d | 285.8, 148.6 | 3:2 | `283.93,33.05,150.13,299.19,34.93,187.12@0@37.85` |
+| Public lot looking west along Jackson | — | 3:2 | `184.1,24.6,-835,171,24.21,-832@0@49` |
 | Sullivan’s saloon 2019 | — | 6000:3698 | `200.28,25.05,-843.47,218.54,30.93,-878.58@0@43.946@-.401` |
 | South Central Street 2015 | 208.94, −849.18 (published) | 1813:1314 | `209.67,23.84,-848.38,221.14,34.30,-811.51@0@48.863@-2.612` |
 | South Central east 2010 | — | 3657:2160 | `196.07,25.21,-856.87,222.58,27.94,-827.05@0@18.709@.615` |
@@ -203,6 +205,8 @@ The Duncan fix at 35.961323, −83.920120 predates the shutter by 24 min 29 s. T
 The 2025 aerial shows the three marked arms at Willow. The mapped pedestrian crossings there have no traffic signals. The South Central view has a published camera position of 35.970400, −83.918464 and heading of 159°. The JPEG has no GPS tags. The fitted eye moved 1.1 m. Eleven controls miss by up to 9.3 pixels at 960 × 696. The other Old City views here have no embedded positions. For Sullivan’s, the 2019 fit clears the foreground pole. The finial and main corners fit within eight pixels at 960 wide. A distant pole is 24 pixels off. The earlier views and 2016 scan supply the side bays, dormers and chimneys. The signs follow the more recent photographs where the businesses changed.
 
 Of the two 2010 Central Street views, fourteen controls on the east side miss by at most nine pixels at 960 wide. Most of eleven on the west side fit within twelve at 1290 wide, with a 31 pixel miss on the near cornice. The West Jackson fit uses a standing eye with eleven controls within fourteen pixels at 513 × 870. The 2020 Jackson Avenue photograph helps check the restoration. Warehouse backs, blinds and courtyard details are approximate. The 2007 fire escape is absent in the scan and was left out.
+
+On West Jackson the April 2023 and October 2025 crowns share a gap above the driveway. At 960 pixels wide in the 2020 view, the trunk centres fall at columns 668 and 582, with the lamp posts at 702 and 556. The notice boards repeat the license plate and ticket instructions. The smaller footer, dates and prices are omitted. Their depth along the drive is approximate. The second lot camera is an inspection view.
 
 The 2020 river skyline photo also shows the south and east faces of Tickle Engineering and the water side of Basler Boathouse. Their roofs, walls and the rail approaches at Second Creek use USGS tile `2570589NE`. The engineering building stands below the Sunsphere in this view. To inspect that part of the skyline with a narrower field of view, use `-194.16,1.7,1255.99,-213.18,18.7,784@0@6.8@.845` at 16:9.
 
