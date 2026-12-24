@@ -23,8 +23,55 @@ export function buildScenery(W, spots) {
   { const g = new Geo(); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = ring(rings[0]), urban = lvl < 14 && P[0][0] < 0 || lvl > 30; g.set(urban ? '#b3aa98' : '#7f7768', .92, 0, 0, 5); wall(g, P, lvl - 1.2, (x, z) => Math.max(W.groundAt(x, z) + .12, lvl + .35), urban ? .55 : .9); } add(g, two); }
 
   // ---- railway: rails as steel, sleepers cut into a ribbon, freight standing in the yard
-  { const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = []; for (const [pts, dead, yard] of X.rails) { const P = ring(pts), s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = s[s.length - 1], at = d => { let k = 0; while (k < s.length - 2 && s[k + 1] < d) k++; const l = s[k + 1] - s[k] || 1, t = (d - s[k]) / l; return [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, (P[k + 1][0] - P[k][0]) / l, (P[k + 1][1] - P[k][1]) / l]; };
-      const n = Math.max(1, Math.ceil(L / 6)); let last = null; for (let i = 0; i <= n; i++) { const d = L * i / n, [x, z, dx, dz] = at(d), h = (o) => W.groundAt(x - dz * o, z + dx * o), row = [x, z, dx, dz, d]; row.h = h; if (last && !lostTrack(x, z)) { const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); }; v(last, -1.4); v(last, 1.4); v(row, 1.4); v(last, -1.4); v(row, 1.4); v(row, -1.4); g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85); for (const o of [-.75, .75]) { const a = [last[0] - last[3] * o, last.h(o) + .26, last[1] + last[2] * o], b = [row[0] - row[3] * o, row.h(o) + .26, row[1] + row[2] * o]; g.bar(a, b, .065); } } last = row; }
+  { const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = [];
+    // The ground grid slopes into Second Creek at both abutments beside the
+    // boathouse. Meet the rail centres from railbridge.js at the survey heights.
+    const creek = X.railbridges?.find(b => b[0][0] === -1564 && b[0][1] === 7898);
+    function meetCreekBridge(row) {
+      if (!creek) return;
+      for (const i of [0, creek.length - 1]) {
+        const [x, z, y] = creek[i];
+        if (Math.hypot(row[0] - x / 10, row[1] - z / 10) > .01) continue;
+        const q = creek[i ? i - 1 : 1], dx = q[0] - x, dz = q[1] - z;
+        const l = Math.hypot(dx, dz) * (dx * row[2] + dz * row[3] < 0 ? -1 : 1);
+        row[2] = dx / l; row[3] = dz / l;
+        row.h = () => y / 10 - .02 - .26;
+        row.joint = true;
+      }
+    }
+    function fillBallast(a, b) {
+      const edge = (r, o, base) => {
+        const x = r[0] - r[3] * o, z = r[1] + r[2] * o;
+        return [x, base ? Math.min(r.h(o), W.groundAt(x, z)) - .08 : r.h(o) + .06, z];
+      };
+      g.set('#685e51', .98, 0, 0, 15).quad(edge(a, -1.36), edge(a, 1.36), edge(b, 1.36), edge(b, -1.36));
+      for (const o of [-1.36, 1.36]) {
+        const [p, q] = o < 0 ? [a, b] : [b, a];
+        g.quad(edge(p, o), edge(q, o), edge(q, o, true), edge(p, o, true));
+      }
+    }
+    for (const [pts, dead, yard] of X.rails) { const P = ring(pts), s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = s[s.length - 1], at = d => { let k = 0; while (k < s.length - 2 && s[k + 1] < d) k++; const l = s[k + 1] - s[k] || 1, t = (d - s[k]) / l; return [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, (P[k + 1][0] - P[k][0]) / l, (P[k + 1][1] - P[k][1]) / l]; };
+      const n = Math.max(1, Math.ceil(L / 6)), south = creek && pts.at(-2) === creek[0][0] && pts.at(-1) === creek[0][1];
+      let last = null;
+      for (let i = 0; i <= n + (south ? 1 : 0); i++) {
+        // Keep the last 2.6 m below the corner of the adjacent footbridge.
+        const d = south && i >= n ? (i === n ? L - 2.6 : L) : L * i / n;
+        const [x, z, dx, dz] = at(d), row = [x, z, dx, dz, d];
+        row.h = o => W.groundAt(x - dz * o, z + dx * o);
+        if (south && i === n) row.h = () => 3.05;
+        else if (i === 0 || i >= n) meetCreekBridge(row);
+        if (last && !lostTrack(x, z)) {
+          const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); };
+          v(last, -1.4); v(last, 1.4); v(row, 1.4); v(last, -1.4); v(row, 1.4); v(row, -1.4);
+          g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85);
+          for (const o of [-.75, .75]) {
+            const a = [last[0] - last[3] * o, last.h(o) + .26, last[1] + last[2] * o], b = [row[0] - row[3] * o, row.h(o) + .26, row[1] + row[2] * o];
+            g.bar(a, b, .065);
+          }
+          if (last.joint || row.joint) fillBallast(last, row);
+        }
+        last = row;
+      }
       if (yard && L > 70) { const road = q => { const [x, z] = at(Math.max(0, Math.min(L, q))), c = W.cell(x, z); return c >= 0 && W.cost0[c] && W.cost0[c] < 13; }; /* no car stands across a street */ let d = 12 + R() * 40; while (d < L - 20) { const run = 3 + (R() * 11 | 0), kind = (R() * 3) | 0; for (let k = 0; k < run && d < L - 14; k++, d += 16.6) { const a = at(d), b = at(d + 11); const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = W.cell(x, z); if (c < 0 || W.surfAt(x, z) - W.groundAt(x, z) > 2.5 || (W.cost0[c] && W.cost0[c] < 13) || [-3, 1, 9, 14].some(q => road(d + q)) || Math.hypot(x - 80, z + 322) < 260 || used.some(u => Math.hypot(u[0] - x, u[1] - z) < 4)) continue; used.push([x, z]); const held = heldSiding(x, z), y = W.groundAt(x, z), t = R() < .8 ? kind : (R() * 3) | 0; (held ? [] : cars[t]).push([x, y + .3, z, Math.atan2(b[0] - a[0], b[1] - a[1]), 1, t === 2 ? ['#1d1e20', '#d9d6cc', '#2c2a28'][R() * 3 | 0] : t ? ['#8d8f8c', '#a39b8a', '#6d7173', '#b8b2a2'][R() * 4 | 0] : ['#54291f', '#613225', '#33473c', '#94703a', '#34435a', '#642d23'][R() * 6 | 0]]);
               if (held) continue; const ux = b[0] - a[0], uz = b[1] - a[1], l = Math.hypot(ux, uz); for (let q = -7; q <= 7; q += 1) for (const o of [-1.2, 0, 1.2]) { const i = (x + ux / l * q - uz / l * o + HALF) >> 1, j = (z + uz / l * q + ux / l * o + HALF) >> 1; if (i >= 0 && j >= 0 && i < 1024 && j < 1024) W.surf[j * 1024 + i] = Math.max(W.surf[j * 1024 + i], y + 4.2); } } d += 30 + R() * 120; } } }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('aT', new T.Float32BufferAttribute(uv, 2)); const nn = new Float32Array(p.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; G.setAttribute('normal', new T.BufferAttribute(nn, 3)); const m = new T.Mesh(G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { vpars: 'attribute vec2 aT; varying vec2 vT;', v: { begin_vertex: 'vT=aT;' }, fpars: 'varying vec2 vT;', f: { color_fragment: 'float i=floor(vT.y/.62); float h=h21(vec2(i,3.)); float e=fwidth(vT.y); float a=(1.-smoothstep(.12,.135+e,abs(mod(vT.y,.62)-.31)))*step(abs(vT.x+(h-.5)*.12),1.27); a=mix(a,.42,smoothstep(.12,.4,e)); diffuseColor.rgb=vec3(.085,.062,.046)*(.6+.9*h)*(.7+.6*vn(vT*vec2(9.,30.))); diffuseColor.a=a*(1.-.8*smoothstep(.93,1.,h)*step(e,.2));' } })); m.receiveShadow = true; m.renderOrder = 1; out.add(m); add(g);

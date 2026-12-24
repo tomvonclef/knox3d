@@ -140,6 +140,15 @@ const PROF = [
 ];
 // Buildings that a photograph pins down: [x, z, {r: reach in metres, st: style, w: window type, top, pier, band, sash, c: cornice, gt: glass tint, col, trim, side, skip: modelled elsewhere}]
 const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f3626', trim: '#d9d0bd' }, YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c', trim: '#d6cbb4', hall: 1, bare: 1 }, KNOWN = [
+  // Tickle Engineering. The two faces above Neyland Drive are in tickle.js.
+  [-224.17, 760.91, { r: 1, y1: 28.87, st: 0, w: 0, c: 0, pier: 0, top: 0, band: 0, col: '#73372d', trim: '#b7aca2' }],
+  [-219.58, 736.46, { r: 1, st: 0, c: 0, col: '#73372d', trim: '#b7aca2' }],
+  [-155.7, 811.33, { r: 2, skip: 1 }], // Basler Boathouse and its foundation, both drawn in boathouse.js
+  // City County Building tower, terrace and lower garage.
+  [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
+  [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],
+  // The west arc of the City County Building has its own curved panels and recessed glazing.
+  [292.62, 211.95, { r: .6, omit: [28, 37] }], [290.77, 212.62, { r: .6, omit: [0, 4] }],
   [-821, 190, { r: 4, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7a2e23', trim: '#cbbfae', hall: 1, bare: 1, lid: 1, fl: 48.95, y1: 57.5, poly: [[-831.15, 187.19], [-824.45, 184.29], [-826.23, 180.16], [-820.45, 177.66], [-818.23, 182.8], [-816.85, 182.21], [-815.82, 184.59], [-814.24, 185.22], [-812.82, 188.52], [-813.36, 190.29], [-810.66, 196.53], [-819.75, 200.46], [-820.94, 197.7], [-821.17, 198.69], [-821.99, 200.77], [-824.04, 201.66], [-826.12, 200.83], [-827.01, 198.78], [-826.65, 197.34], [-828.03, 197.93], [-829.82, 193.8], [-829.87, 189.9]] }], // Laurel Terrace: its roofs, tower and porches are in civic.js
   [401.6, -164.6, { r: 1.5, skip: 1 }], [434.0, -183.8, { r: 3, st: 0, w: 1, c: 0, sash: 1, band: 1, pier: 0, top: 0, col: '#9d8e69', trim: '#aca69b' }], [418.9, -172.5, { r: 1.5, skip: 1 }], [405.3, -189.9, { r: 1.5, skip: 1 }], [423.2, -150.3, { r: 1.5, skip: 1 }], [407.1, -140.9, { r: 1.5, skip: 1 }], [397.3, -146.7, { r: 1.5, skip: 1 }], [402.8, -149.2, { r: 1.5, skip: 1 }], [409.9, -181.7, { r: 1.5, skip: 1 }], [419.4, -159.2, { r: 1.5, skip: 1 }], [415.6, -189.0, { r: 1.5, skip: 1 }], [417.3, -183.2, { r: 1.5, skip: 1 }], // First Presbyterian Church: in church.js, but for the plain block at the back
   [297.2, 446, { r: 3, skip: 1 }], [329.4, 431, { r: 3, skip: 1 }], [268.6, 446.6, { r: 3, skip: 1 }], // Volunteer Landing's pavilions and washrooms: in civic.js

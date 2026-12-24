@@ -34,7 +34,9 @@
 - `sunsphere.js` builds the Sunsphere; `landmarks.js`, `park.js`, `civic.js`, `stadium.js` and `market.js` the other set pieces.
 - `stadium.js` uses field coordinates for the bowl and the open steelwork. `neyland.js` draws the boards and lettering. `neylandRamp.js` shares the ramp dimensions between the mesh, the lower lot in `world.js` and the walking surfaces. Keep the lot at ground level in `W.walkAt` and use the decks in `walk.js` for the ramp above. Regenerate the walk data and GIS heights together after changing the grade.
 - `tools/bake.js` uses `material.userData.bakeTop` for the seating and turf at Neyland. Only use it when a vertical line hits the surface once. The field's UVs preserve its local coordinates in metres after the exporter applies the world transform. Check the checkerboards in both the browser and an exported GLB.
-- `courtyard.js` uses the same two surveyed wall segments for the exposed concrete by the City County Building and its collision spans.
+- `courtyard.js` builds the City County Building, the curved lobby and the two runs of the lawn wall. The city keeps its mapped outlines. The render uses `omit` on the lobby and `skip` on the tower and podium in `facade.js`. The five trees by the wall are in `trees.js`.
+- `boathouse.js` replaces both the riverside boathouse and its foundation. `tickle.js` draws two faces over the existing engineering building. When adjusting the two track ends at Second Creek in `scenery.js`, check both rail heights against `railbridge.js` and the adjacent pedestrian deck.
+- `tailgates.js` places extra tents, apart from the aerial detections in `scenery.js`. Keep the seeded candidates stable by drawing the angle before testing clearances. Check both ends of the stadium ramp and the river corner of Tickle Engineering.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 

@@ -37,6 +37,8 @@ The following photographs were used for visual checks. No photograph or part of 
 - w_lemay, [The Sunsphere](https://commons.wikimedia.org/wiki/File:The_Sunsphere,_Knoxville,_TN_-_52473764359.jpg), [the L&N sign](https://commons.wikimedia.org/wiki/File:L%26N_Sign,_Old_Louisville_and_Nashville_Railroad_Passenger_Station,_Henley_Street_and_Western_Avenue,_Knoxville,_TN.jpg) and [the L&N passenger station](https://commons.wikimedia.org/wiki/File:Old_Louisville_and_Nashville_Railroad_Passenger_Station,_Henley_Street_and_Western_Avenue,_Knoxville,_TN_-_52472990762.jpg), and Doug Kerr, [Sunsphere](https://commons.wikimedia.org/wiki/File:Sunsphere_-_Knoxville,_Tennessee_(14670635981).jpg), all CC BY-SA 2.0. WeaponizingArchitecture, [Knoxville in 2024](https://commons.wikimedia.org/wiki/File:Knoxville,_Tennessee_(2024).jpg), CC BY 4.0.
 - Quintin Soloviev, CC BY 4.0, [Aerial view of Neyland Stadium, home of Tennessee Volunteers](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Neyland_Stadium,_home_of_Tennessee_Volunteers.jpg). Nascarking, CC BY-SA 3.0, [Neyland Stadium south end](https://commons.wikimedia.org/wiki/File:Neyland_Stadium_south_end.jpg).
 - CaptainTeebs, CC0, [Neyland Stadium Checkered, 2024](https://commons.wikimedia.org/wiki/File:Neyland_Stadium_Checkered,_2024.jpg). Neomrbungle, CC BY-SA 4.0, [Neyland aerial view of checkerboard](https://commons.wikimedia.org/wiki/File:Neyland_aerial_view_of_checkerboard.jpg).
+- Antony-22, CC BY-SA 4.0, Knoxville City-County Building [from the river side](https://commons.wikimedia.org/wiki/File:Knoxville_City-County_Building_2025a.jpg), [from the west](https://commons.wikimedia.org/wiki/File:Knoxville_City-County_Building_2025b.jpg), [across the lawn](https://commons.wikimedia.org/wiki/File:Knoxville_City-County_Building_2025c.jpg) and [at the entrance](https://commons.wikimedia.org/wiki/File:Knoxville_City-County_Building_2025d.jpg).
+- University of Tennessee Athletics, [Wayne G. Basler Boathouse](https://utsports.com/facilities/wayne-g-basler-boathouse/17), for the facility name and the wood siding, gable windows and ROWING lettering. The exterior view did not have location metadata.
 
 ### Repeating the comparisons
 
@@ -62,6 +64,9 @@ The first pair of numbers below gives the recorded GPS position converted to map
 | Skyline from the river | −196.1, 1261.7 | 16:9 | `-194.16,1.7,1255.99,-183.63,14.97,1156.54@0@39.66@.845` |
 | Neyland Stadium aerial, February 2026 | −306.8, 1021.3 | 7:5 | `-306.91,194.38,1021.00,-386.30,78.14,908.82@0@42.135` |
 | Neyland Stadium south end, October 2013 | −347.9, 1085.4 | 627:840 | `-338.69,21.28,1089.68,-359.64,45.61,974.05@0@45.221` |
+| City-County Building 2025a | 310.2, 460.6 | 3:2 | `312.6,16.95,423.3,328,27.12,337.37@0@46.473` |
+| City-County Building 2025b | 237.4, 294.5 | 3:2 | `221.02,31.82,292.48,310.17,48.94,304.77@.5@51.101` |
+| City-County Building 2025c | 211.1, 252.6 | 3:2 | `186.26,34.36,218.54,268.27,45.48,255.61@.5@36.194` |
 
 The GPS timestamps in Gay Street 2025b and 2025e precede the shutter times by about 25 minutes. The Arcade camera uses the stepped parapet. The Krutch Park view is approximate. The cornices and lintels along the block disagree by up to 14 pixels at 1280 pixels wide, so the survey controls the dimensions. The October 11, 2025 NAIP frame `tn_m_3508301_ne_17_030_20251011` gives the north turn lanes on Gay Street Bridge.
 
@@ -70,3 +75,7 @@ The skyline photograph dates to August 2, 2020. The canopy on the Neyland Drive 
 The February 24, 2026 aerial view has GPS coordinates without a GPS timestamp. The October 3, 2013 south view has a GPS fix one second before exposure. Both heights were adjusted using the stadium structure. The south camera is approximate. USGS tile `2570589NE` resolves the ramp and the 39.96 m wide south board. The north display and terrace postdate that survey. The 2026 photograph supplies the jersey numbers and sponsor names on the river side. The checkerboard crowd follows the earlier game-day photos. The exported field and seating textures are renders of the same code used in the browser.
 
 The lawn wall in Downtown Knoxville 2025a uses the 2016 crest returns and the 2025 aerial for its corner. Its panel joints follow the street photograph.
+
+The four April 1, 2025 City-County Building files have GPS fixes 24 to 33 minutes older than the shutter times. The views above use the surveyed corners. In 2025a the initial alignment at `308.69,16.90,425.34` put a girder in front of the camera. The comparison camera moves to a clear line of sight on the bridge. The office parapet reaches 61.06 m in the survey. The glass and outer panels on the west arc have radii of about 25.0 and 25.7 m. The trees use positions from the 2016 returns and crown dimensions estimated from the 2025 views.
+
+The 2020 river skyline photo also shows the south and east faces of Tickle Engineering and the water side of Basler Boathouse. Their roofs, walls and the rail approaches at Second Creek use USGS tile `2570589NE`. The engineering building’s two upper corners line up beneath the Sunsphere. To inspect that part of the skyline with a narrower field of view, use `-194.16,1.7,1255.99,-213.18,18.7,784@0@6.8@.845` at 16:9.

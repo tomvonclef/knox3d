@@ -1,4 +1,4 @@
-// Trees: limbs and twig sprays in four growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
+// Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
@@ -11,12 +11,35 @@ export function leafSheet() {
   const im = x.getImageData(0, 0, 1024, 512); for (let i = 0; i < im.data.length; i += 4) if (im.data[i + 3] < 8) im.data[i] = im.data[i + 1] = im.data[i + 2] = 165; x.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t;
 }
 
-// one tree, a metre tall. kind 0 vase, 1 oval, 2 spreading, 3 pine; aLeaf = (0 bark or light reaching the leaf, random per spray)
+// one tree, a metre tall. kind 0 vase, 1 oval, 2 spreading, 3 pine, 4 shrub, 5 narrow oval; aLeaf = (0 bark or light reaching the leaf, random per spray)
 export function grow(kind, cards, size, wood) {
   const g = { p: [], n: [], u: [], l: [], i: [] }, r = rng(77 + kind * 31), V = (...a) => new T.Vector3(...a); let k = 0;
   const limb = (a, b, ra, rb, seg = 4) => { const d = V(...b).sub(V(...a)).normalize(), s = d.clone().cross(Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), t = s.clone().cross(d); for (let j = 0; j <= seg; j++) { const q = j / seg * 6.283, n = s.clone().multiplyScalar(Math.cos(q)).addScaledVector(t, Math.sin(q)); for (const [e, w, v] of [[a, ra, 0], [b, rb, 1]]) { g.p.push(e[0] + n.x * w, e[1] + n.y * w, e[2] + n.z * w); g.n.push(n.x, n.y, n.z); g.u.push(j / seg, v); g.l.push(0, .5); } if (j < seg) g.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); k += 2; } };
   const card = (c, t1, t2, S, nor, sh, pine) => { const w = r(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const P = V(...c).addScaledVector(t1, a * S).addScaledVector(t2, b * S * (pine ? .8 : 1)); g.p.push(P.x, P.y, P.z); g.n.push(nor.x, nor.y, nor.z); g.u.push((pine ? .505 : .005) + (a * .5 + .5) * .49, b * .5 + .5); g.l.push(sh, w); } g.i.push(k, k + 1, k + 2, k, k + 2, k + 3); k += 4; };
   if (kind === 4) { for (let i = 0; i < cards; i++) { const y = 1 - (i + .5) / cards, a = i * 2.39996 + r() * .7, q = Math.sqrt(1 - y * y), d = V(Math.cos(a) * q, y, Math.sin(a) * q), rad = .7 + .3 * r(), c = [d.x * .56 * rad, .1 + d.y * .72 * rad, d.z * .56 * rad], nn = d.clone().add(V((r() - .5) * .8, r() * .6, (r() - .5) * .8)).normalize(), t1 = nn.clone().cross(V(r() - .5, r() - .5, r() - .5)).normalize(); card(c, t1, nn.clone().cross(t1), size * (.8 + .5 * r()), V(d.x, d.y + .5, d.z).normalize(), clamp(.42 + y * .55 + r() * .15, .3, 1), false); } }
+  else if (kind === 5) {
+    // A low fork and ascending limbs under the long, narrow crowns on the lawn.
+    const radius = f => .24 * Math.sin(Math.PI * f) ** .55 * (1.13 - .32 * f);
+    if (wood) {
+      limb([0, -.03, 0], [0, .06, 0], .021, .014, 8);
+      limb([0, .06, 0], [0, .93, 0], .014, .002, 7);
+      for (let i = 0; i < 36; i++) {
+        const f = (i + .5) / 36, a = i * 2.4, x = Math.cos(a) * radius(f), z = Math.sin(a) * radius(f);
+        const y = .04 + f * .64, joint = [x * .59, y + .035 + f * .09, z * .59];
+        limb([0, y, 0], joint, .0065, .0035);
+        limb(joint, [x, .14 + f * .8, z], .0035, .001);
+      }
+    }
+    for (let i = 0; i < cards; i++) {
+      const f = (i + .5) / cards, a = i * 2.39996 + r() * .7;
+      const d = V(Math.cos(a), 0, Math.sin(a)), reach = radius(f) * (.45 + r() * .54);
+      const normal = d.clone().add(V(r() - .5, r() - .4, r() - .5)).normalize();
+      const axis = normal.clone().cross(V(r() - .5, r() - .5, r() - .5)).normalize();
+      const c = [d.x * reach, .096 + f * .84, d.z * reach];
+      card(c, axis, normal.clone().cross(axis), size * (.8 + .35 * r()),
+        d.setY(f - .25).normalize(), .46 + .37 * f + .16 * r(), false);
+    }
+  }
   else if (kind === 3) {
     if (wood) limb([0, -.03, 0], [0, .06, 0], .024, .017, 8), limb([0, .06, 0], [0, .5, 0], .017, .01, 7), limb([0, .5, 0], [.004, .97, 0], .01, .002, 4);
     for (let i = 0; i < cards; i++) { const f = (i + .5) / cards, tier = Math.floor(f * 15) / 15, y = .1 + .87 * (tier * .75 + f * .25) ** .92, a = i * 2.39996 + r() * .9, R = (.235 * (1 - f) ** .8 + .022) * (.62 + r() * .45), S = clamp(R * .55, .03, size * 1.05), d = V(Math.cos(a), .2 - .55 * (1 - f) + (r() - .5) * .4, Math.sin(a)).normalize(), t2 = d.clone().cross(V(0, 1, 0)).normalize().applyAxisAngle(d, r() * 3.14), o = Math.max(0, (i % 3 ? R : R * .5) - S), c = [d.x * o, y + d.y * o, d.z * o]; card(c, d, t2, S, V(d.x, .75, d.z).normalize(), clamp(.42 + R * 2.4 + r() * .25, .3, 1), true); }
@@ -47,8 +70,17 @@ const BANK = [
   [-284, 1091, 6.6, 3.1], [-287, 1100, 5.8, 3], [-291, 1112, 9.8, 4.1],
 ];
 const PINES = [[-345, 190, 34], [-365, 215, 26], [-120, -430, 34]]; // stands of evergreens seen in photographs
+// The tall tree and the four smaller ones just inside the City County
+// Building wall. Centres from the scan, heights and radii in April 2025.
+const LAWN = [
+  [231.3, 212.8, 61.3, 6.7], [222.43, 215.03, 39.57, 1.9], [226.38, 218.23, 38.56, 1.78],
+  [237.21, 226.98, 39.83, 2.02], [241.42, 230.39, 38.77, 1.76]
+];
+
 export function buildTrees(W, out, scene, q, inStad, low = []) {
   const map = leafSheet(), n = q.leaves, hi = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 15, .3, false) : grow(k, Math.round(n * (k === 3 ? 3 : 1.75)), k === 3 ? .07 : .098, true)), lo = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 6, .46, false) : grow(k, k === 3 ? 26 : 24, k === 3 ? .12 : .185, false));
+  hi.push(grow(5, n * 10, .079, true));
+  lo.push(grow(5, 61, .155, false));
   const VP = 'attribute vec2 aLeaf; varying vec2 vL; varying float vTop; varying vec2 vXZ;', BV = `{ vec3 o=instanceMatrix[3].xyz; float s=length(instanceMatrix[1].xyz), sd=fract(o.x*.137+o.z*.311)*6.283; float cr=smoothstep(.2,.5,position.y); if(aLeaf.x<.05) transformed.xz*=mix(min(1.,.82*s/length(instanceMatrix[0].xyz)),1.,smoothstep(.16,.45,position.y)); transformed.xz*=1.+cr*(.15*sin(position.y*8.+sd*2.)+.12*sin(atan(position.z,position.x)*2.+sd)); transformed.y+=cr*.05*sin(position.x*9.+sd*3.); transformed.xz+=vec2(cos(sd),sin(sd))*.07*position.y*position.y; float w=max(position.y-.15,0.); vec2 wd=vec2(sin(uTime*1.3+o.x*.06+position.y*3.),cos(uTime*1.05+o.z*.07+position.x*4.))*.022*w*uWind; transformed.xz+=wd; vec2 aw=o.xz-uHero.xz; float d=length(aw); float k=(1.-smoothstep(3.,11.,d))*step(uHero.y-6.,o.y+s); transformed.xz+=(d>.01?aw/d:vec2(1.,0.))*k*w*.75; transformed.y-=k*w*.35; vL=aLeaf; if(aLeaf.x<.05) vL.y=length(instanceMatrix[0].xyz); vTop=position.y; vXZ=o.xz; }`;
   // far mips of an alpha-tested spray thin out to nothing, so the cut-off follows the mip level
   const CUT = 'float lod=max(0.,log2(max(length(dFdx(vMapUv)*vec2(2.,1.)),length(dFdy(vMapUv)*vec2(2.,1.)))*512.)); lf.a*=1.+lod*.13;';
@@ -82,9 +114,11 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   }
   tile(-240, 982, 1, BANK, true);
   tile(-240, 982, 4, brush, true);
-  function tile(cx, cz, kind, ids, bank = false) {
+  tile(232, 223, 5, LAWN, true);
+  function tile(cx, cz, kind, ids, measured = false) {
+    let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
-    if (bank) ids.forEach(([x, z, top, radius], j) => {
+    if (measured) ids.forEach(([x, z, top, radius], j) => {
       const y = W.outAt(x, z), w = radius / reach[kind], h = Math.max(2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
@@ -94,10 +128,15 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2)); }
-      for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); } });
-    if (kind === 4 && !bank) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance
+      // Replace two generic crowns only after consuming their original
+      // random samples, so all other trees keep their colours and rotations.
+      if (x === 231.3 && z === 212.8 || x === 240.3 && z === 227.5) { count--; return; }
+      const at = j - (ids.length - count);
+      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } });
+    for (const m of mesh) m.count = count;
+    if (kind === 4 && !measured) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance
     for (const m of mesh) if (m.isMesh) { m.computeBoundingSphere(); m.boundingSphere.radius += 6; scene.add(m); } { // the light tree throws the near trees' shadows: it has instances only while the shadow map is drawn
-      const s = new T.InstancedMesh(lo[kind], tm, ids.length); s.instanceMatrix = mesh[0].instanceMatrix; s.instanceColor = mesh[0].instanceColor; s.customDepthMaterial = dmat; s.castShadow = true; s.boundingSphere = mesh[0].boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = ids.length; }; s.onAfterShadow = () => { s.count = 0; }; mesh[0].add(s); }
+      const s = new T.InstancedMesh(lo[kind], tm, ids.length); s.instanceMatrix = mesh[0].instanceMatrix; s.instanceColor = mesh[0].instanceColor; s.customDepthMaterial = dmat; s.castShadow = true; s.boundingSphere = mesh[0].boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = count; }; s.onAfterShadow = () => { s.count = 0; }; mesh[0].add(s); }
     out.trees.push({ x: cx, z: cz, hi: mesh[0], lo: mesh[1] });
   }
 }
