@@ -9,15 +9,26 @@ function wall([x, z, u, v, lo, hi], matrix) {
   const middle = p[0].clone().lerp(p[2], .5);
   const depth = new T.Plane().setFromCoplanarPoints(p[0], p[1], p[2]);
   const planes = [...p.map(() => new T.Plane()), depth];
+  const clipped = p.map(q => q.clone()), centre = new T.Vector3();
   return (eye, near, active) => {
-    // Skip edge-on, distant and near-clipped walls. A clipped face can
-    // reveal a sliver of the object even if all eight corners are behind it.
-    if (eye.distanceToSquared(middle) > 120 ** 2 || Math.abs(depth.distanceToPoint(eye)) < 2 ||
-        p.some(q => near.distanceToPoint(q) < .2)) return;
+    if (eye.distanceToSquared(middle) > 120 ** 2 || Math.abs(depth.distanceToPoint(eye)) < 2) return;
+    // A near-clipped facade can expose objects behind it. Keep only
+    // the full-height span at least 20 cm in front of the near plane.
+    const a = Math.min(near.distanceToPoint(p[0]), near.distanceToPoint(p[1]));
+    const b = Math.min(near.distanceToPoint(p[2]), near.distanceToPoint(p[3]));
+    if (Math.max(a, b) <= .2) return;
+    const left = a < .2 ? (.2 - a) / (b - a) : 0;
+    const right = b < .2 ? (.2 - b) / (a - b) : 0;
+    if (left + right > .99) return;
+    clipped[0].lerpVectors(p[0], p[3], left);
+    clipped[1].lerpVectors(p[1], p[2], left);
+    clipped[2].lerpVectors(p[2], p[1], right);
+    clipped[3].lerpVectors(p[3], p[0], right);
+    centre.lerpVectors(clipped[0], clipped[2], .5);
     if (depth.distanceToPoint(eye) > 0) depth.negate();
     for (let i = 0; i < 4; i++) {
-      const side = planes[i].setFromCoplanarPoints(eye, p[i], p[(i + 1) % 4]);
-      if (side.distanceToPoint(middle) < 0) side.negate();
+      const side = planes[i].setFromCoplanarPoints(eye, clipped[i], clipped[(i + 1) % 4]);
+      if (side.distanceToPoint(centre) < 0) side.negate();
     }
     active.push(planes);
   };
@@ -58,7 +69,6 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
     near.constant -= camera.near;
     active.length = 0;
     for (const update of walls) update(camera.position, near, active);
-    if (!active.length) return;
     view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     sun.shadow.updateMatrices(sun);
     const shadows = sun.shadow.getFrustum();

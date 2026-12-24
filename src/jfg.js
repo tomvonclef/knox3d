@@ -199,6 +199,10 @@ function factory(add) {
   for (const x of [-5.52, -2.28, 1.44, 4.69]) wall(g).box(x, 45.45, 21.7, .107, 6.14, .149);
   wall(g).box(-.41, 45.81, 21.48, 15.53, .16, .33);
   const mesh = add(g, 111, 0, -736, angle);
+  mesh.userData.solidWalls = [
+    [-8.12, -21.2, -8.12, 21.2, 20.4, 46.16], [7.3, -21.2, 7.3, 21.2, 20.4, 46.16],
+    [-8.12, -21.2, 7.3, -21.2, 20.4, 46.16], [-8.12, 21.2, 7.3, 21.2, 20.4, 46.16]
+  ];
   mesh.name = 'jfg_coffee_factory'; mesh.material = lit();
   const block = paintSign(1024, 264, slate, p => {
     p.fillStyle = '#d0d2c9'; p.font = '900 232px sans-serif';
@@ -262,6 +266,10 @@ function ateliers(add) {
   }
   g.pop();
   const mesh = add(g, 111, 0, -736, angle);
+  mesh.userData.solidWalls = [
+    [l + .08, b + .08, l + .08, f - .08, 20.4, 39.2], [l + w - .08, b + .08, l + w - .08, f - .08, 20.4, 39.2],
+    [l + .08, b + .08, l + w - .08, b + .08, 20.4, 39.2], [l + .08, f - .08, l + w - .08, f - .08, 20.4, 40.98]
+  ];
   mesh.name = 'jackson_ateliers'; mesh.material = lit();
   panel(mesh, 'jackson_ateliers_ghost_sign', x, 40.78, f + .032, 15.39, .96,
     stripe('KNOXVILLE’S MILLION DOLLAR SHOE HOUSE', '#60372f', '#aa9480'));
