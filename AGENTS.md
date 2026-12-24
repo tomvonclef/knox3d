@@ -42,6 +42,8 @@
 What goes wrong most often:
 
 - **Colours come out lighter and stronger in the sun than their hex.** Start a third darker and greyer than the photo.
+- **Red brick is the exception.** `fired` in `common.js` already turns its hex into a real brick's colour, about 40% lighter and more orange, so give it the hex you read off the photo. Walls use it through `facade.js`, hand-built fronts through pattern 16. `facade.js` holds a copy in JavaScript for trim: change both together.
+- **Compare at the photo's time of day.** A photo from the east at dawn shows sunlit walls that stand in shade in our midday, and no wall colour can make up for that. The exposure, the lift in the shadows by day and the colour of the sky's light are in `view.js`, the sun's in `LOOK` in `common.js`. After changing any of them, look at midday, late sun, dusk, night and sunrise.
 - **Wall tops, piers and brackets poke through a sloping roof**, which shows only from above. Stop them 10 cm under its plane.
 - **Two faces in one plane flicker.** Keep them 2 cm apart.
 - **A `KNOWN` row finds its building by the average of the outline's corners**, not by the centre of its area.

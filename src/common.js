@@ -11,7 +11,7 @@ const LOOK = [
   { sun: [248, 13], sc: [5.2, 2.75, 1.15], zen: [.1, .19, .43], hor: [.74, .47, .31], glow: [1.75, .7, .2], cloud: [1.5, .8, .5], amb: .92, fog: .85, night: .22, exp: 1.02, stars: 0, ca: .56 },
   { sun: [256, 5.5], sc: [3.1, 1.15, .5], zen: [.075, .085, .25], hor: [.6, .25, .27], glow: [1.7, .44, .13], cloud: [1.05, .38, .32], amb: .8, fog: 1.4, night: .72, exp: 1.18, stars: .35, ca: .6 },
   { sun: [148, 42], sc: [.42, .56, .95], zen: [.012, .021, .058], hor: [.055, .07, .125], glow: [.075, .095, .15], cloud: [.05, .062, .1], amb: .62, fog: 1.1, night: 1, exp: 1.5, stars: 1, ca: .42 },
-  { sun: [98, 9], sc: [5.4, 3.0, 1.5], zen: [.12, .26, .5], hor: [.62, .6, .56], glow: [1.8, .85, .32], cloud: [1.5, 1.02, .78], amb: 1, fog: .72, night: .1, exp: 1.04, stars: 0, ca: .5 },
+  { sun: [98, 9], sc: [6.9, 4.2, 2.3], zen: [.12, .26, .5], hor: [.62, .6, .56], glow: [1.8, .85, .32], cloud: [1.5, 1.02, .78], amb: 1, fog: .72, night: .1, exp: 1.04, stars: 0, ca: .5 },
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
 export const look = { amb: 1, exp: 1, tod: 0 };
@@ -43,7 +43,11 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 }
 #endif`;
 // Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick
-export const PATTERN = `
+export const FIRED = `
+// a brick's own colour from the hex it is given: real red brick reflects about a fifth of the light, twice what a photo taken in the shade suggests, and leans to orange, not maroon. Black, brown and buff ones keep to their hex
+vec3 fired(vec3 c){ float l=dot(c,vec3(.36,.5,.14)), r=smoothstep(1.5,2.6,c.r/max(c.g,.001)); return mix(vec3(l),c,.54+.05*r)*mix(vec3(1.,.96,.92),vec3(1.,1.,.85),r)*mix(mix(1.25,.9,clamp(l*6.,0.,1.)),mix(1.2,1.42,smoothstep(.03,.1,l))*mix(1.,.68,smoothstep(.13,.4,l)),r); }
+`;
+export const PATTERN = FIRED + `
 // asphalt shingles: 14 cm courses of tabs in mixed shades, a shadow under each butt. q runs across and down the slope, w is the size of a pixel
 float asphalt(vec2 q,float w){ float y=q.y/.143, r=floor(y), x=q.x/.31+r*.5+h21(vec2(r,7.))*.35, k=clamp(1.25-w*9.,0.,1.); float t=h21(vec2(floor(x),r)), b=h21(vec2(floor(x*.41+r*1.7),r+3.)); float sh=(1.-smoothstep(.0,.2+w*3.,fract(y)))*k, sl=smoothstep(.46-w,.495,abs(fract(x)-.5))*k; return mix(1.,.74+.34*t+.2*b,clamp(1.2-w*4.,0.,1.))*(1.-.42*sh)*(1.-.22*sl); }
 vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec2 q=a.y>max(a.x,a.z)?p.xz:(a.x>a.z?p.zy:p.xy); float fw=max(fwidth(q.x),fwidth(q.y));
@@ -57,7 +61,7 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  if(id>12.5&&id<13.5){ vec2 k=q/vec2(1.5,.62); float r=floor(k.y); k.x+=h21(vec2(r,3.))*.7; vec2 i=floor(k), f=abs(fract(k)-.5); float j=max(smoothstep(.42-fw*.5,.5,f.y),smoothstep(.46-fw*.3,.5,f.x)); return c*(.6+.6*h21(i+7.))*(.75+.5*vn(q*3.1))*(1.-.6*j); }
  if(id>13.5&&id<14.5){ float g=fbm(p.xz*.35), s=fbm(vec2(atan(p.x,p.z)*300.,p.y*.3)); return c*(.84+.2*g)*mix(vec3(1.),vec3(.86,.84,.77),smoothstep(.45,.8,s)*.7); }
  if(id>14.5&&id<15.5){ float v=1.-a.y, s=fbm(vec2(q.x*1.9,q.y*.16)), g=fbm(q*.45), l=abs(fract(q.y/1.25)-.5); c*=(.8+.34*g)*(.9+.2*vn(q*4.7)); c=mix(c,c*vec3(.5,.47,.42),smoothstep(.46,.82,s)*.75*v); return c*(1.-.22*v*smoothstep(.49-fw*.4,.5,l)*clamp(1.-fw*3.,0.,1.)); }
- if(id>15.5&&id<16.5){ vec2 k=q/vec2(.24,.08); float r=floor(k.y); k.x+=r*.5; vec2 f=abs(fract(k)-.5); float e=clamp(1.3-fw*32.,0.,1.), j=max(smoothstep(.4,.46,f.y),smoothstep(.45,.485,f.x))*e; { float l=dot(c,vec3(.36,.5,.14)); c=mix(vec3(l),c,.54)*vec3(1.,.96,.92)*mix(1.25,.9,clamp(l*6.,0.,1.)); } return mix(c*mix(.97,.72+.5*h21(vec2(floor(k.x),r)),e)*(.8+.35*fbm(q*.5)),vec3(.42,.38,.33),mix(.14,j*.6,e)); }
+ if(id>15.5&&id<16.5){ vec2 k=q/vec2(.24,.08); float r=floor(k.y); k.x+=r*.5; vec2 f=abs(fract(k)-.5); float e=clamp(1.3-fw*32.,0.,1.), j=max(smoothstep(.4,.46,f.y),smoothstep(.45,.485,f.x))*e; c=fired(c); return mix(c*mix(.97,.72+.5*h21(vec2(floor(k.x),r)),e)*(.8+.35*fbm(q*.5)),vec3(.42,.38,.33),mix(.14,j*.6,e)); }
  if(id>16.5&&id<17.5){ float l=fract(p.y/.11); return a.y>.7?c:c*mix(1.,.45+.75*smoothstep(.1,.75,l),clamp(1.4-fwidth(p.y)*12.,0.,1.))*(.8+.35*vn(q*2.)); }
  if(id>17.5&&id<18.5){ float u=dot(p.xz,normalize(vec2(-n.z,n.x)+1e-5))/.44, f=abs(fract(u)-.5), k=fwidth(u), o=mix(smoothstep(.3-k,.3+k,f),.6,clamp(k*2.5-.5,0.,1.)); return c*(.85+.25*fbm(q*.6))*mix(.2,1.,o); }
  if(id>18.5&&id<19.5){ vec2 t=normalize(vec2(-n.z,n.x)+1e-5); float u=dot(p.xz,t)/.52, k=fwidth(u), f=abs(fract(u)-.5), s=fbm(vec2(u*1.3,p.y*.35)), g=fbm(p.xz*.23); c*=(.78+.36*g)*(.92+.16*h21(vec2(floor(u),5.))); c=mix(c,c*vec3(.55,.42,.32),smoothstep(.6,.9,s)*.5); c=mix(c,vec3(dot(c,vec3(.33)))*1.25,smoothstep(.55,.8,vn(vec2(u*2.1,p.y*.8)))*.3); return c*(1.-.42*smoothstep(.43-k,.49,f)*clamp(1.3-k*2.2,.12,1.)); }

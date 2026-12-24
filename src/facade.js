@@ -7,7 +7,6 @@ export const WALL = `
 vec2 gTl; float gFl;
 float sdB(vec2 p, vec2 b){ vec2 q=abs(p)-b; return max(q.x,q.y); }
 float sdO(vec2 p, vec2 b, float ar){ float d=sdB(p,b); if(ar>.5){ float r=ar>1.5?b.x:b.x*1.9; vec2 q=p-vec2(0.,b.y-r); if(q.y>0.) d=max(d,length(q)-r); } return d; }
-vec3 brick(vec3 c){ float l=dot(c,vec3(.36,.5,.14)); return mix(vec3(l),c,.54)*vec3(1.,.96,.92)*mix(1.25,.9,clamp(l*6.,0.,1.)); }
 float cov(float d, float a){ return 1.-smoothstep(-a,a,d); }
 float ln(float q, float w, float a){ return clamp((min(q+a,w)-max(q-a,-w))/(2.*a),0.,1.); }
 // how much open sky a reflected ray sees over the buildings across the street
@@ -17,13 +16,13 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
  float wt=mod(rc,8.), tp=mod(floor(rc/8.),4.), pr=mod(floor(rc/32.),2.), bd=mod(floor(rc/64.),4.), sc=mod(floor(rc/256.),4.), nw=mod(floor(rc/1024.),2.), gt=mod(floor(rc/2048.),4.); float h0=fract(sd*.6180), h1=fract(sd*.3719), h2=fract(sd*.7548); bool tva=st>1.5&&st<2.5&&wt>.5&&wt<1.5&&gt>2.5; if(tva) h1=0.;
  float fu=fwidth(u)+1e-4, fv=fwidth(v)+1e-4, aa=max(fu,fv), near=1.-smoothstep(.012,.05,aa), mid=1.-smoothstep(.05,.35,aa);
  // ---- the wall itself
- bool br=st<.5||(st<1.5&&kd>.5&&kd<2.5)||(st>4.5&&st<5.5&&c.r>c.b*1.6); vec3 w=c; if(br) w=brick(c); float big=fbm(vec2(u*.33+sd*1.3,v*.21)), streak=vn(vec2(u*1.7+sd*3.1,v*.13)), fine=vn(vec2(u*5.3+sd,v*2.9));
+ bool br=st<.5||(st<1.5&&kd>.5&&kd<2.5)||(st>4.5&&st<5.5&&c.r>c.b*1.6); vec3 w=c; if(br) w=fired(c); float big=fbm(vec2(u*.33+sd*1.3,v*.21)), streak=vn(vec2(u*1.7+sd*3.1,v*.13)), fine=vn(vec2(u*5.3+sd,v*2.9));
  if(br){ vec2 k=vec2(u/.215,v/.074); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 id=floor(k), q=fract(k)-.5; float b=h21(mod(id,vec2(311.,197.))+h0*17.); float mo=max(smoothstep(.34,.45,abs(q.y)),smoothstep(.45,.49,abs(q.x)));
   w*=mix(1.,.7+.55*b+.25*step(.93,b),near); w=mix(w,mix(vec3(.42,.38,.33),w*1.25,.35),mix(.2,mo,near)*.6); gTl.y-=sign(q.y)*smoothstep(.3,.42,abs(q.y))*near*.35; 
   float cl=fbm(vec2(u*.9,v*1.15)+sd*1.7); w*=.8+.4*cl; float hd=1.-smoothstep(.1,.3,abs(fract(r/7.)*7.-3.)); w*=1.-.05*hd*(1.-smoothstep(.02,.08,aa)); }
  else if(st<1.5||st>6.5){ vec2 k=vec2(u/1.15,v/.56); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 id=floor(k), q=fract(k)-.5; float b=h21(mod(id,97.)+h0*9.); float jx=smoothstep(.485-fu*.4,.5,abs(q.x)), jy=smoothstep(.47-fv*.8,.495,abs(q.y)); w*=.9+.18*b; w*=1.-.3*mid*max(jx,jy); gTl+=vec2(-sign(q.x)*jx,-sign(q.y)*jy)*.3*near; }
  else if(st>3.5&&st<4.5){ float lap=1.-smoothstep(.045,.1,fv);
-  if(v<-.06){ vec2 k=vec2(u/.215,v/.074); k.x+=mod(floor(k.y),2.)*.5; vec2 f=abs(fract(k)-.5); float h=h21(mod(floor(k),97.)+h0*9.); w=h1<.62?brick(mix(vec3(.23,.085,.06),vec3(.33,.15,.1),h2))*(.75+.5*h):vec3(.36,.35,.32)*(.85+.3*h); w=mix(w,vec3(.36,.33,.29),max(smoothstep(.36,.46,f.y),smoothstep(.45,.49,f.x))*near*.7); }
+  if(v<-.06){ vec2 k=vec2(u/.215,v/.074); k.x+=mod(floor(k.y),2.)*.5; vec2 f=abs(fract(k)-.5); float h=h21(mod(floor(k),97.)+h0*9.); w=h1<.62?fired(mix(vec3(.23,.085,.06),vec3(.33,.15,.1),h2))*(.75+.5*h):vec3(.36,.35,.32)*(.85+.3*h); w=mix(w,vec3(.36,.33,.29),max(smoothstep(.36,.46,f.y),smoothstep(.45,.49,f.x))*near*.7); }
   else if(wt>1.5&&wt<2.5){ vec2 k=vec2(u/.17,v/.14); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 f=fract(k)-vec2(.5,0.); float a=length(vec2(f.x,min(f.y-.5,0.))); w*=(.86+.24*h21(mod(vec2(floor(k.x),r),97.)))*(1.-.4*lap*smoothstep(.4,.52,a)); } // fish-scale shingles in a gable
   else { float q=fract(v/.115); w*=1.-.3*lap*smoothstep(.72,1.,q); w*=.95+.09*h11(floor(v/.115)+sd); gTl.y-=.22*lap*smoothstep(.0,.8,q); } }
  else if(st>4.5&&st<5.5){ float q=fract(u/.3); gTl.x+=cos(q*6.283)*.5*mid; w*=.94+.06*sin(q*6.283)*mid; gRo=.6; }
@@ -128,8 +127,8 @@ export const BUMP = '#ifdef USE_FOG\n if(vS.x<19.5){ vec3 tq=normalize(vec3(-vN.
 const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 const SIDE = ['#8a4030', '#a35a3c', '#6b382c', '#a8704c', '#7a5546', '#94785a', '#7d2f26', '#5c3f36'].map(lin), PAINT = ['#d9d4c6', '#cfc8b6', '#b9b6ad', '#8f918d', '#4b4744', '#e4dfd2', '#a99f8c', '#6d746f'].map(lin);
 // clay and firing: plain red, orange, deep red, plum, brown, buff
-// the same calming the wall shader gives brick, for trim cut to match
-const fired = c => { const l = c[0] * .36 + c[1] * .5 + c[2] * .14, k = 1.25 - .35 * Math.min(1, l * 6); return [1, .96, .92].map((m, i) => (l + (c[i] - l) * .54) * m * k); };
+// the shader's `fired`, for trim cut to match
+const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, fired = c => { const l = c[0] * .36 + c[1] * .5 + c[2] * .14, r = ss(1.5, 2.6, c[0] / Math.max(c[1], .001)), k0 = 1.25 - .35 * Math.min(1, l * 6), k = k0 + ((1.2 + .22 * ss(.03, .1, l)) * (1 - .32 * ss(.13, .4, l)) - k0) * r; return [1, .96 + .04 * r, .92 - .07 * r].map((m, i) => (l + (c[i] - l) * (.54 + .05 * r)) * m * k); };
 const KILN = [[1, 1, 1], [1.16, 1.18, .82], [1.1, .74, .72], [.8, .78, .95], [.82, 1.12, 1.1], [1.25, 1.9, 1.7], [1, 1, 1]];
 const TRIM = ['#cbbfa6', '#ddd6c6', '#b3a78f', '#57503f', '#4a332a', '#3f5048', '#2f2d2b', '#a8a396'].map(lin);
 // profiles run up the wall: [out, up from the wall top]
@@ -160,7 +159,7 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   // towers
   [385.7, 35.4, { r: 3, over: 40, st: 3, gt: 1, col: '#7a9bb0' }], [385.7, 35.4, { r: 3, over: 15, lid: 1, st: 3, gt: 3, col: '#7a9bb0' }], [385.6, 35.3, { r: 3, skip: 1 }], [383.3, 41.2, { r: 2, skip: 1 }], [475.9, -2.4, { r: 2, skip: 1 }], [526.8, -.1, { r: 2, st: 0, w: 1, c: 3, sash: 1, band: 1, pier: 0, top: 0, col: '#23262e', trim: '#a3262b' }], [421, 31, { r: 12, st: 6, col: '#b0a48f' }], [432.5, 12, { r: 3, skip: 1 }], [440.9, 42.3, { r: 3, skip: 1 }], [-78.8, -190.6, { r: 2, st: 2, w: 2, col: '#8f9290' }], [-100.5, -229.8, { r: 2, st: 2, w: 2, col: '#8f9290' }],
   [177, -41, { r: 2, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 1, col: '#a08168', trim: '#b9aa96' }], [179.5, -41, { r: 1.5, st: 2, w: 3, col: '#24211f' }], [47, 14, { r: 9, st: 2, w: 7, col: '#6f6562' }], [34, 15, { r: 5, st: 2, w: 6, col: '#b3b0ab' }], [141, -83, { r: 10, st: 2, w: 0, col: '#d3d1cb' }], [121, -85, { r: 8, st: 2, w: 0, col: '#c9c6be' }],
-  [187, -227, { r: 3, st: 2, w: 5, col: '#c6b498' }], [190.5, -230, { r: 2, st: 2, w: 5, col: '#75634f' }], [195, -220, { r: 5, st: 2, w: 5, col: '#75634f' }], [248, -94, { r: 12, st: 2, w: 0, col: '#83503f', gab: 60, roof: [104, 116, 112] }], [444, 115, { r: 24, st: 2, w: 0, gt: 1, col: '#d2c7b4' }], [441, 167, { r: 20, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 0, col: '#643a30', trim: '#d8cfbd' }], [292, 214, { r: 22, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [342, 282, { r: 46, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [352, 186, { r: 14, st: 0, w: 4, c: 1, sash: 0, band: 1, col: '#8a4334', trim: '#ddd5c4' }],
+  [187, -227, { r: 3, st: 2, w: 5, col: '#c6b498' }], [190.5, -230, { r: 2, st: 2, w: 5, col: '#75634f' }], [195, -220, { r: 5, st: 0, w: 6, c: 3, col: '#7d6248' }], [248, -94, { r: 12, st: 2, w: 0, col: '#83503f', gab: 60, roof: [104, 116, 112] }], [444, 115, { r: 24, st: 2, w: 0, gt: 1, col: '#d2c7b4' }], [441, 167, { r: 20, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 0, col: '#643a30', trim: '#d8cfbd' }], [292, 214, { r: 22, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [342, 282, { r: 46, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [352, 186, { r: 14, st: 0, w: 4, c: 1, sash: 0, band: 1, col: '#8a4334', trim: '#ddd5c4' }],
   // the Convention Center: brick and louvred glass, two blank halls and a drum on its roof
   [-181.1, 168.1, { r: 5, st: 0, gt: 3, w: 0, c: 3, pier: 0, band: 0, top: 0, col: '#81503f', trim: '#8c8578', hall: 1 }], [-146.3, 81.9, { r: 2, skip: 1 }], [-202, 131, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-159, 181, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-99.5, 200, { r: 4, st: 2, w: 6, col: '#a9a294' }],
   [-396, 91, { r: 6, st: 0, gt: 2, w: 5, c: 3, sash: 2, band: 0, pier: 0, top: 0, col: '#74362d', trim: '#a99b7c', cor: '#2a2725', hall: 1, bare: 1 }], // the Candy Factory
