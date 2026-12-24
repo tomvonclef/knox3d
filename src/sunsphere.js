@@ -3,7 +3,7 @@
 import { Geo, rng } from './common.js';
 export const TOP = 81.1, BALL = 11.43;
 export function sunsphereGeo() {
-  const G = new Geo(), r = rng(1982), TAU = Math.PI * 2, C = TOP - BALL, phase = .108, R = 5.36, BLUE = '#0f4c81', DARK = '#0e3964';
+  const G = new Geo(), r = rng(1982), TAU = Math.PI * 2, C = TOP - BALL, phase = .108, R = 5.36, BLUE = '#194484', DARK = '#123465';
   // The centre of the glass is (-253.15, 85.18, 101.62), slightly off the centre of the round court.
   G.push(.85, -.32, .62);
   const point = (a, y, d) => [Math.cos(a) * d, y, Math.sin(a) * d], at = (k, y, d = R) => point(phase + k * TAU / 6, y, d);
@@ -17,7 +17,11 @@ export function sunsphereGeo() {
     G.push(f[0], 0, f[2], 0, -phase - k * TAU / 6).set('#aaa395', .92, 0, 0, 15).box(0, .05, 0, 1.8, 1.2, 1.6).set('#4b4f4d', .55, .6, 0, 5).box(0, .7, 0, 1.4, .1, 1.2);
     for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.cyl(u * .55, .8, v * .45, .06, .2, 6);
     G.pop();
-    G.set(BLUE, .5, .35, 0, 5).bar(at(k, .5), at(k, neck), .27);
+    G.push(...at(k, neck / 2), 0, -phase - k * TAU / 6);
+    G.set(DARK, .5, .35, 0, 5).box(0,0,0,.48,neck,.21);
+    for (const side of [-1,1]) G.set(BLUE,.5,.35,0,5).box(side*.218,0,0,.078,neck,.425);
+    G.pop();
+    G.set(BLUE,.5,.35,0,5);
     for (let i = 1; i < flare.length; i++) {
       const [y, d] = flare[i], tip = at(k, y, d);
       G.bar(at(k, ...flare[i - 1]), tip, .24);
@@ -27,8 +31,16 @@ export function sunsphereGeo() {
     for (let i = 0; i < levels.length; i++) {
       const y = levels[i], apex = at(k + .5, y, R * Math.cos(TAU / 12));
       G.set(BLUE, .5, .35, 0, 5).bar(at(k, y), at(k + 1, y), i === levels.length - 1 ? .54 : .21).bar(at(k, y), at(k, y, 4.25), .1);
-      if (i > 0) G.set(DARK, .55, .35, 0, 5).bar(at(k, levels[i - 1]), apex, .091).bar(at(k + 1, levels[i - 1]), apex, .091);
+      if (i > 0) G.set(k === 0 || k === 3 ? '#abafa9' : DARK, .55, .35, 0, 5).bar(at(k, levels[i - 1]), apex, .091).bar(at(k + 1, levels[i - 1]), apex, .091);
     }
+  }
+  // Blue box girder beneath the glazing and a projecting return on each flange.
+  for (let k=0; k<6; k++) {
+    const a = phase + (k+.5)*TAU/6;
+    G.push(...at(k+.5,neck-.05,R*Math.cos(TAU/12)),0,-a);
+    G.set(DARK,.53,.3,0,5).box(0,0,0,.5,1.03,R);
+    for (const y of [-.51,.51]) G.set(BLUE,.46,.35,0,5).box(0,y,0,.74,.095,R+.06);
+    G.pop();
   }
   // A ribbed lift shaft with stair flights in the two recessed faces. The backing closes the gaps between ribs.
   for (let k = 0; k < 6; k++) {
@@ -53,16 +65,98 @@ export function sunsphereGeo() {
     const foot = at(i / 5, neck + .3, 5.65), tip = rim(i);
     G.set(BLUE, .5, .35, 0, 5).bar(foot, tip, .083).bar(foot, rim(i + 1), .071).bar(tip, rim(i + 1), .088);
   }
-  // Thirty panes round a latitude. The photograph gives nearly 9 degrees between rows.
-  // Every pane is flat and set a hair off true, which is what breaks up the reflections.
-  G.set('#77695e', .48, .5).sph(0, C, 0, BALL - .17, 48, 32);
-  // The environment map has no buildings or trees. Vary the underside more to suggest the darker park reflections.
-  const n = 30, sky = ['#ccae69', '#caab66', '#d0b16c', '#c6a763', '#cdae68'], park = ['#c8a157', '#83622f', '#af8643', '#745635', '#9c7935'];
-  for (let j = 0; j < 15; j++) {
-    const p0 = (-55 + 9 * j) * TAU / 360, p1 = p0 + TAU / 40, mid = Math.abs((p0 + p1) / 2);
-    for (let i = 0; i < n; i++) { const a0 = phase + i / n * TAU, a1 = phase + (i + 1) / n * TAU, da = .09 / (BALL * Math.cos(mid)), dp = .08 / BALL, e = Math.min(p1 - dp, Math.PI / 2 - .004), ca = (a0 + a1) / 2, cp = (p0 + p1) / 2, dir = (a, p) => [Math.cos(p) * Math.cos(a), Math.sin(p), Math.cos(p) * Math.sin(a)], n0 = dir(ca + (r() - .5) * .03, cp + (r() - .5) * .03), c0 = dir(ca, cp), D = (n0[0] * c0[0] + n0[1] * c0[1] + n0[2] * c0[2]) * BALL * Math.min(...[p0, p1].map(p => { const d = dir(a0, p); return d[0] * c0[0] + d[1] * c0[1] + d[2] * c0[2]; })),
-        Q = (a, p) => { const d = dir(a, p), R = D / (d[0] * n0[0] + d[1] * n0[1] + d[2] * n0[2]); return [d[0] * R, C + d[1] * R, d[2] * R]; }; // the four corners lie in one plane, so no pane shows a fold
-      G.set((j < 5 ? park : sky)[(r() * 5) | 0], .09 + r() * .07, 1); G.quad(Q(a1 - da, p0 + dp), Q(a0 + da, p0 + dp), Q(a0 + da, e), Q(a1 - da, e)); } }
-  G.set('#6f7472', .5, .6).cyl(0, TOP - .13, 0, 1.98, .22, 30).cyl(.7, TOP + .3, .3, .035, .7, 5);
-  G.pop(); return G;
+  // The visible glass stops at the broad, dull cap. Twelve bands and 30 divisions
+  // are counts from the photographs, not a manufacturer's schedule.
+  const step = TAU / 30, deg = TAU / 360, seam = 54, rows = 12;
+  const skin = (i, lat, d = BALL) => point(phase + i * step, C + d * Math.sin(lat * deg), d * Math.cos(lat * deg));
+  const mix = (a, b, t) => a.map((x, i) => x + t * (b[i] - x));
+  // All four vertices lie on two parallel chords. Interpolate on that plane so
+  // the frame meets both neighbours at the same edge, even in the short top row.
+  function panel(i, lo, hi, d) {
+    const a = skin(i, lo, d), b = skin(i + 1, lo, d), c = skin(i, hi, d), e = skin(i + 1, hi, d);
+    return (u, v) => mix(mix(a, b, u), mix(c, e, u), v);
+  }
+  const face = (P, left, bottom, right, top) =>
+    G.quad(P(right, bottom), P(left, bottom), P(left, top), P(right, top));
+  // A shallow channel with a folded lip on each side. The upright has a dark
+  // central groove and laps over the ends of the horizontal rails.
+  function rail(a, b, width, depth, upright) {
+    const up = p => [p[0], p[1] - C, p[2]];
+    const unit = v => v.map(x => x / Math.hypot(...v));
+    const axis = unit(b.map((x, j) => x - a[j])), [x,y,z] = axis;
+    const [u,v,w] = unit(up(mix(a,b,.5)));
+    const side = unit([y*w-z*v, z*u-x*w, x*v-y*u]);
+    const normal = [side[1]*z-side[2]*y, side[2]*x-side[0]*z, side[0]*y-side[1]*x];
+    const pt = (p, s, h) => p.map((q,k) => q + width * side[k] * s + normal[k] * (depth + h));
+    const strip = (s,h,t,j,colour) => G.set(colour,.48,.48).quad(pt(a,t,j),pt(b,t,j),pt(b,s,h),pt(a,s,h));
+    strip(-.5,-.058,-.5,-.012,'#372e27');
+    strip(-.5,-.012,-.42,0,'#b4a181');
+    if (upright) {
+      strip(-.42,0,-.065,0,'#9e907c');
+      strip(-.065,0,.065,0,'#4e4234');
+      strip(.065,0,.42,0,'#978671');
+    } else strip(-.42,0,.42,0,'#998a74');
+    strip(.42,0,.5,-.012,'#b4a589');
+    strip(.5,-.012,.5,-.058,'#44362a');
+  }
+  const lat = j => -55 + j * (seam + 55) / rows;
+  // The reveal behind the glass prevents sky leaking between the pressure plates.
+  for (let j = 0; j < rows; j++) for (let i = 0; i < 30; i++) {
+    G.set('#302923',.67,.18);
+    face(panel(i,lat(j),lat(j+1),BALL-.06), 0,0,1,1);
+    rail(skin(i,lat(j)),skin(i,lat(j+1)),.238,.051,true);
+    rail(skin(i,lat(j)),skin(i+1,lat(j)),.196,.027,false);
+    if (j === rows-1) rail(skin(i, seam),skin(i+1,seam),.15,.034,false);
+  }
+  // Keep the glazing in row order. A slight twist of the normal per window
+  // breaks up the reflected skyline without twisting the plane of the glass.
+  for (let j = 0; j < rows; j++) for (let i = 0; i < 30; i++) {
+    const lo = lat(j), hi = lat(j+1), a = panel(i, lo, hi, BALL);
+    const inset = y => .087 / (2 * BALL * Math.cos(y * deg) * Math.sin(step / 2));
+    const l = inset(lo), h = inset(hi), edge = .038;
+    const first = G.n.length;
+    const light = .86 + .14 * r();
+    G.set(j < 6 ? '#d0a355' : '#d6b673', .104 + r()*.05, .95, 0, 29);
+    G.col = G.col.map(c => c * light);
+    G.quad(a(1-l,edge),a(l,edge),a(h,1-edge),a(1-h,1-edge));
+    const tilt = (r()-.5) * .024, yaw = (r()-.5) * .034;
+    const p = skin(i+.5,(lo+hi)*.5 + tilt/deg,1);
+    for (let t=first; t<G.n.length; t+=3) {
+      G.n[t] = p[0]*Math.cos(yaw) - p[2]*Math.sin(yaw);
+      G.n[t+1] = p[1]-C;
+      G.n[t+2] = p[2]*Math.cos(yaw) + p[0]*Math.sin(yaw);
+    }
+  }
+  // Three courses of weathered sheet metal, with much finer joints than the
+  // glazing. The circular opening is real: no hidden sphere spans the well.
+  const cap = [seam, 63.1, 72.2, 81.35];
+  for (let j = 0; j < cap.length-1; j++) for (let i = 0; i < 30; i++) {
+    const lo = cap[j], hi = cap[j+1];
+    const q = panel(i,lo,hi,BALL);
+    G.set('#7c6951',.69,.24);
+    face(q,0,0,1,1);
+    G.set('#b39a78',.61+.08*r(),.29,0,30);
+    const stain = .91+r()*.09;
+    G.col = G.col.map(c => c * stain);
+    face(panel(i,lo,hi,BALL+.015),.007,.004,.993,.996);
+  }
+  // The USGS points drop about 90 cm inside the rim, then rise again in
+  // the middle. Fit the assembly to that profile. Small hardware is approximate.
+  const deck = C + 10.30, lip = C + 11.25;
+  G.set('#393631',.77,.17).cyl(0,deck-.06,0,1.76,.12,48);
+  G.set('#554739',.63,.35).cyl(0,(lip+deck)/2,0,1.675,lip-deck,48,1,0,0,0,true);
+  G.set('#b49f7f',.45,.54).tor(0,lip,0,1.72,.065,6,60);
+  G.set('#72736e',.59,.45).cyl(0,deck+.23,0,.78,.46,32,.91);
+  G.set('#b9b6a8',.42,.45).cyl(0,deck+.56,0,.685,.22,32,.83)
+    .cyl(0,deck+.67,0,.63,.055,32).cyl(0,deck+.8,0,.45,.23,32,.83);
+  G.set('#85847e',.51,.45).cyl(0,deck+.95,0,.38,.08,32);
+  for (let i=0; i<3; i++) {
+    const [x,,z] = at(i*2+.35,0,1.66);
+    G.set('#79736a',.38,.64).cyl(x,lip+.094,z,.04,.32,8);
+    G.set('#e3dfcf',.34,.26).cyl(x,lip+.29,z,.12,.14,12).dome(x,lip+.36,z,.118,12,4,.68);
+  }
+  G.set('#595b58',.46,.56).cyl(-.37,lip+.34,.12,.021,1.13,6)
+    .cyl(1.42,lip+.86,-.62,.023,2.08,6).cyl(1.42,lip+.1,-.62,.062,.25,8);
+  G.pop();
+  return G;
 }

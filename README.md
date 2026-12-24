@@ -1,6 +1,6 @@
-# Downtown Knoxville, in 3D
+# Knox3D
 
-A model of downtown Knoxville, Tennessee, at real scale, built from open data: OpenStreetMap, USGS LiDAR and USDA aerial photography. It covers 2 km by 2 km of buildings, streets, bridges, trees, parked cars and the river, with the hills beyond drawn to the horizon.
+Knox3D models downtown Knoxville, Tennessee, at real scale using open data from OpenStreetMap, USGS LiDAR surveys and USDA aerial photography. It covers 2 km by 2 km of buildings, streets, bridges, trees, parked cars and the river, with the hills beyond drawn to the horizon.
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
@@ -31,7 +31,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 378,304 | 48 |
 | [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 216,449 | 22 |
 | [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 117,954 | 8 |
-| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 261,426 | 24 |
+| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 274,156 | 25 |
 | [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 133,193 | 16 |
 | [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 94,016 | 12 |
 | [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 101,715 | 8 |
@@ -41,7 +41,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
-The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Sunsphere, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. It also includes the updated stadium, the river crossings, Basler Boathouse, Tickle Engineering and the City County Building. The latest Market Square, General Building and Krutch Park changes are in the source. Use `node tools/export.mjs c2 c3` to update those two blocks, `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
+The sixteen scenes were exported from commit `656ab38`. The Sunsphere mesh in B3 has since been updated with individual window frames, a wider roof and a recessed service deck. Its geometry and base materials travel with the GLB. The viewer adds streaks and grime in a shader. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. It also includes the updated stadium, the river crossings, Basler Boathouse, Tickle Engineering and the City County Building. The latest Market Square, General Building and Krutch Park changes are in the source. Use `node tools/export.mjs c2 c3` to update those two blocks, `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
 
 For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --cars --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. New exports also show the Candy Factory’s recessed glass front, parked cars with `--cars` and lane markings on Clinch Avenue. The older files in `scenes/` lack those changes, the water and the crossover’s glass and screens.
 
@@ -134,14 +134,14 @@ The Henley Street Crossover’s glass canopy and perforated screens use double-s
 ## Use it in a three.js project
 
 ```bash
-npm install github:tomvonclef/knoxville-model three@0.186
+npm install github:tomvonclef/knox3d three@0.186
 ```
 
 ```js
-import { loadWorld } from 'knoxville-model/world.js';      // heights, buildings, roads and trees as plain arrays; it draws nothing, so it runs in Node too
-import { buildCity } from 'knoxville-model/city.js';
-import { buildLandmarks } from 'knoxville-model/landmarks.js';
-import { View } from 'knoxville-model/view.js';            // renderer, sky, sun, shadows and the picture's finish
+import { loadWorld } from 'knox3d/world.js';      // heights, buildings, roads and trees as plain arrays, also available in Node
+import { buildCity } from 'knox3d/city.js';
+import { buildLandmarks } from 'knox3d/landmarks.js';
+import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows and the picture's finish
 ```
 
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
