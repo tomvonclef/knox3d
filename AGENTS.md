@@ -12,6 +12,8 @@ Keep the Atchley roof, walking outline and surface grids together in `src/atchle
 
 For Alumni Memorial, use view 7 for the proportions of the five entrances and view 12 for the depth of the stone and ironwork. The entrance faces north. Its leftmost door in the photograph is east.
 
+West 5th Avenue uses the 27 deck stations ordered from east to west. Keep the sidewalk, barrier and lighting calculations in `src/fifth.js` in step with that survey profile. Use deck tint −2 for the road surface and keep the regular parking overlay off this span.
+
 # Spot checks
 
 - During modelling, occasionally run `node tools/spot.mjs` for a random street or `node tools/spot.mjs --photo` for a calibrated reference. Run the printed camera command. Check both directions on a street and add an overhead view. Look for independent public imagery or survey measurements, noting when you are rechecking the model’s own source. Reconstruct visible features from the highest resolution original data available. Use measured lines, colour boundaries and shapes to preserve detail at close range. Record obscured areas and avoid substituting unrelated patterns.

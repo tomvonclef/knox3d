@@ -134,5 +134,16 @@
     "detail": [-536.23, 705.78],
     "source": "Random calibrated photograph D14. Rechecked the original 2022 Commons photographs 12, 7 and 24 linked in CREDITS.md.",
     "finding": "Removed the extra centre stile from the single east door, moved the wall switch, rebuilt the other four pairs and flared the limestone reveals. Fitted fifteen trefoil window heads and five lanterns. Relief depths and ironwork remain estimates. The tower windows and some bike racks still differ from view 24."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "West 5th Avenue rail overpass",
+    "at": [-612.78, -957.8],
+    "eye": [-612.78, -957.8],
+    "camera": "-612.78,29.12,-957.8,-633.35,29.72,-945.43@0@58",
+    "reverse": "-612.78,29.12,-957.8,-592.22,29.72,-970.17@0@58",
+    "detail": [-684.2, -936.1],
+    "source": "Random street D1. Both directions and overhead. Compared the deck and mast heights with 2016 USGS tile 2570597NE and the markings with three crops of October 2025 USDA NAIP. See CREDITS.md.",
+    "finding": "Fitted the crown, crossfall, raised walks, parapets and three lights. Replaced parking stripes with the actual apron, joints and approach markings. Removed six false parked vehicles and the generated service road signals. Pier spacing, wall profiles and the transition into the street grid remain approximate."
   }
 ]

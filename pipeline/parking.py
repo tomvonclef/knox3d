@@ -129,6 +129,9 @@ EDGES = [
     # of the lot entrance. Retain the red work vehicles farther west.
     (9862, 8402), (9882, 8422), (9758, 8748), (9912, 8698), (9962, 8678),
     (9902, 8628), (9882, 8728), (9818, 8732), (9928, 8732), (9898, 8658),
+    # West 5th at Van: empty curb cuts, lane paint and service road nose.
+    (-6412, -9322), (-6802, -9478), (-7038, -9508), (-7122, -9508),
+    (-6432, -9352), (-7178, -9518),
 ]
 
 

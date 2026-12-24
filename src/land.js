@@ -1,3 +1,4 @@
+import { fifthPaint } from './fifth.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
 // The aerial photo was only ever evidence for those maps: nothing here samples it.
 import * as T from 'three';
@@ -197,9 +198,29 @@ export const groundMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, m
   if(bk>.01){ float sz=mix(.5,.95,smoothstep(.35,.65,vn(q*.31+3.))); vec2 v=q/vec2(.8,.62)*1.25+vec2(vn(q*2.3),vn(q*2.3+9.))*.55, i=floor(v), pp=vec2(0.); float d1=9.,d2=9.,hh=0.; for(int a=-1;a<2;a++) for(int e=-1;e<2;e++){ vec2 o=vec2(a,e), p=o+vec2(h21(i+o),h21(i+o+9.))-fract(v); float d=dot(p,p); d*=.55+h21(i+o+5.); if(d<d1){ d2=d1; d1=d; hh=h21(i+o+3.); pp=p; } else if(d<d2) d2=d; } float gp=smoothstep(-.02,.2,sqrt(d2)-sqrt(d1)+(vn(q*9.)-.5)*.12); gp=mix(.8,gp,gD); float rd=smoothstep(.75,.1,sqrt(d1)); vec2 tl=clamp(pp*1.5,-1.,1.)*gD*.75; vec3 rr=mt(2.,q,1.7,1.4)*mix(vec3(.25,.235,.205),vec3(.36,.34,.3),hh)*(.6+.6*hh)*mix(.7,1.08,rd)*mix(.42,1.,gp)*(.8+.4*sz);
    vec3 ea=mix(mt(8.,q,2.1,1.4)*vec3(.17,.125,.08),mt(6.,q,2.4,1.2)*vec3(.15,.1,.05),smoothstep(.4,.6,b))*(.6+.7*f); vec3 sc=mix(mt(5.,q,1.7,1.6)*vec3(.17,.17,.085),mt(4.,q,1.5,1.6)*vec3(.075,.11,.04),smoothstep(.35,.65,fbm(q*.4+5.)))*(.6+.7*b); float up=vS.w+(fbm(q*.33+2.)-.5)*4.2; vec3 bc=mix(rr,ea,max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85)); bc=mix(bc,sc,smoothstep(1.5,2.5,up+(vn(q*1.9)-.5)*.8)); bc*=mix(.42,1.,smoothstep(.25,.85,vS.w+(b-.5)*.5)); c=mix(c,bc,bk); tl*=1.-max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85); bn=(ax?vec2(n.x*-tl.y,-tl.x):vec2(-tl.x,n.z*-tl.y))*bk; }
   diffuseColor.rgb=mix(diffuseColor.rgb,c,k); gN=mix(g0,bn,k); gR=mix(gR,.95,k); } }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT.replace('*2.6;', '*2.6*texture2D(uLamp,(vXZ+1024.)/2048.).a;') } });
-// bridge decks: aD = metres across from the middle, metres along, half width, tint: -1 Gay Street, 0 grey to 1 tan, and 2 more for concrete that is new and pale
+// bridge decks: aD = metres across from the middle, metres along, half width, tint: -2 West 5th Avenue, -1 Gay Street, 0 grey to 1 tan, and 2 more for concrete that is new and pale
 export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: `setW(vXZ); { vec2 q=vD.yx; float g=fbm(vXZ*.12), e=vD.z-abs(vD.x), pale=step(1.5,vD.w); vec3 c=mt(2.,vXZ,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,vD.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(vD.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(vXZ*.5))*.6); float curb=e-1.3;
- if(vD.w<-.5) {
+ if(vD.w < -1.5) {
+  // Fifth Avenue, measured west from the east end. Two skew joints
+  // cross the tracks. The last 19 m of the mapped deck are asphalt.
+  float s=vD.y, x=vD.x, d=abs(x), w=max(.012,.5*fwidth(x));
+  float endJoint=min(abs(s-4.65),abs(s-135.55));
+  float skew=min(abs(s+.266*x-92.25),abs(s+.146*x-45.56));
+  float joint=min(endJoint,skew);
+  float strip=min(abs(s-13.6),abs(s-126.55));
+  float width=max(.014,.5*fwidth(s));
+  float fade=min(1.,.075/w);
+  float asphalt=smoothstep(138.84-width,138.84+width,s);
+  vec3 base=mt(2.,vXZ,3.4,.6)*(.73+.54*g);
+  c=base*mix(vec3(.52,.496,.44),vec3(.235,.224,.216),asphalt);
+  c*=1.-.52*(1.-smoothstep(.037-width,.037+width,joint))*min(1.,.06/width);
+  c*=1.-.25*(1.-smoothstep(.026-width,.026+width,strip))*min(1.,.05/width);
+  c*=1.-.125*exp(-3.1*pow(abs(abs(d-2.13)-.87),2.));
+  float yellow=abs(d-.124), white=abs(d-4.42);
+  c=mix(c,vec3(.84,.53,.104),(.56+.33*asphalt)*fade*(1.-smoothstep(.059-w,.059+w,yellow)));
+  c=mix(c,vec3(.85,.835,.747),.81*fade*(1.-smoothstep(.065-w,.065+w,white)));
+  curb=6.06-d;
+ } else if(vD.w<-.5) {
   // Northbound traffic splits into two turn lanes. In the NAIP photo the
   // divider ends about 43 m from the north end and the edge lines resume at 73 m.
   float x=vD.x, s=vD.y, d=abs(x), w=max(.012,.5*fwidth(x));
@@ -240,6 +261,8 @@ export function roadPaint(W, u, lots, pip) {
   for (const r of roads) if (r.br) { const a = r.p[0], b = r.p.at(-1); let best = 3; for (const [d] of W.city.decks) { const n = d.length, e = Math.hypot(d[0] / 10 - a[0], d[1] / 10 - a[1]) + Math.hypot(d[n - 3] / 10 - b[0], d[n - 2] / 10 - b[1]); if (e < best) { best = e; r.dk = d; } } }
   const yAt = (r, x, z, s) => { if (!r.br) return W.groundAt(x, z) + .05; if (!r.dk) return W.walkAt(x, z) + .1; const m = r.dk.length / 3 - 1, f = clamp(s / r.L, 0, 1) * m, i = Math.min(m - 1, f | 0); return (r.dk[i * 3 + 2] + (r.dk[i * 3 + 5] - r.dk[i * 3 + 2]) * (f - i)) / 10 + .05; };
   for (const r of roads) {
+    // The Fifth Avenue deck carries its own wheel tracks and paint.
+    if (r.br && W.city.roads[r.i][3] === 'West 5th Avenue') continue;
     // The loop and its three immediate approaches have no parking bays.
     // Use a separate bit so the deck, road class and lane count survive.
     const circle = !r.br && r.cl === 4 && (r.p.some(([x, z]) => Math.hypot(x + 278.94, z - 42.98) < 15) ||
@@ -247,13 +270,14 @@ export function roadPaint(W, u, lots, pip) {
     // The two visible ends of Carmichael and the full length of
     // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
     const unmarked = !r.br && r.cl === 4 &&
-      ['Atchley Street', 'Carmichael Street'].includes(W.city.roads[r.i][3]);
+      ['Atchley Street', 'Carmichael Street', 'West 5th Avenue'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
+    const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4); }
       const S = [a[0]]; for (const s of r.s) if (s > a[0] + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = []; for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s]); } return o; });
-      const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [la, unmarked ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }
+      const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [fifth ? Math.max(la, 73.54) : la, unmarked ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, 0, w / 2, -k], [0, 0, 0, 0]); } } };
   // Circle Drive. Keep the full width of the walkway where the
   // crossing below the north stairs runs diagonally across the drive.
@@ -284,9 +308,11 @@ export function roadPaint(W, u, lots, pip) {
   for (let i = 0; i < 5; i++) {
     mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
   }
+  if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
   for (const c of painted) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
     if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
+    if (x === -650.8 && z === -928.6) continue;
     if (jacksonPaint(x, z, bar)) continue;
     if (cityCountyCrossing(x, z)) {
       // Main Street has red pavers bordered in white, with a tactile strip
@@ -317,6 +343,7 @@ export function roadPaint(W, u, lots, pip) {
 void ov(vec3 c,float a){ a=clamp(a,0.,1.); gO.rgb=mix(gO.rgb,c,a); gO.a=gO.a+a*(1.-gO.a); }
 float ln(float x,float w){ float e=gW*.75+.012; return (1.-smoothstep(w-e*.5,w+e,abs(x)))*clamp(w*2.4/e,0.,1.); }
 void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8;
+ if(vA.w<-4.5){ ov(YE,ln(vA.x,vA.z-.02)*chip); return; }
  if(vA.w<-2.5){
    vec2 p=mat2(.91146,.41139,-.41139,.91146)*w;
    if(vA.w<-3.5){
