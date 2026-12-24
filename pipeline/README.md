@@ -18,3 +18,7 @@ Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `
 - `roofs.py` fits a gable, cross gable, hip or skirt to each building's LiDAR, and `2_city.py` gives it the colour seen in the photo. The river's edge comes from the photo's infrared band.
 - `2d_tone.py` measures how light or dark each stretch of paving is. `2e_cars.py` finds the parked cars, the rows of stalls they stand in and the orange tailgate tents. It leaves alone the lawns and beds in `traced.json`. A car counts only in a lot, along the kerb of a street or in a wide open yard: elsewhere it is a planter, a railing or a strip of white sidewalk.
 - `2g_walk.mjs` writes `src/walk.js` from the model itself: the footbridges, stairs, rails and fences that the map data leaves out, for a walker to stand on or bump into. This includes the Hall of Fame terrace and stairs and the paths beside the Tennessee Amphitheater. The local terrain corrections for these two places are applied in `src/world.js` when the grid is loaded. Run `node tools/gis.mjs` if those heights change.
+
+## Tennessee River below Neyland Stadium
+
+The ground survey ends in the channel. Interpolating through the gap raises the bed above the model's 0.15 m water surface. In `1d_rim.py` the 8 m grid uses a submerged floor inside the October 2025 aerial waterline. In `3_surround.py` four elevations on the 64 m grid place its crossings of the same banks near the join. Compare the skyline camera in [the reference views](../CREDITS.md#repeating-the-comparisons) after regenerating either file.

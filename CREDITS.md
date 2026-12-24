@@ -57,6 +57,8 @@ The first pair of numbers below gives the recorded GPS position converted to map
 | L&N Station 2025c | −311.5, −260.1 | 4:3 | `-310.37,29.95,-262.95,-332.17,35.67,-229.91@0@52.428` |
 | The Holston 2025d | 242.7, −210.2 | 2:3 | `242.72,37.76,-210.98,227.38,65.99,-163.39@.6@70.66` |
 | Downtown Knoxville 2025a | 211.1, 252.5 | 3:2 | `212.02,34.95,252.62,352.82,71.62,110.58@.5@52.601` |
-| Skyline from the river | −196.1, 1261.7 | 16:9 | `-194.16,1.7,1255.99,-183.63,14.97,1156.54@0@39.66` |
+| Skyline from the river | −196.1, 1261.7 | 16:9 | `-194.16,1.7,1255.99,-183.63,14.97,1156.54@0@39.66@.845` |
 
 The GPS timestamps in Gay Street 2025b and 2025e precede the shutter times by about 25 minutes. The Arcade camera uses the stepped parapet. The Krutch Park view is approximate. The cornices and lintels along the block disagree by up to 14 pixels at 1280 pixels wide, so the survey controls the dimensions. The October 11, 2025 NAIP frame `tn_m_3508301_ne_17_030_20251011` gives the north turn lanes on Gay Street Bridge.
+
+The skyline photograph dates to August 2, 2020. The canopy on the Neyland Drive bank uses USGS tile `2570589NE` and the October 2025 NAIP frame above. The aerial also shows open water across the gap in survey coverage south of the stadium. The model follows the banks there and estimates the bed below the water.

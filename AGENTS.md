@@ -30,6 +30,7 @@
 - `basketball.js` builds the Women's Basketball Hall of Fame, its north stair and hoop, its south terrace and its lettering. Its `hallWalk()` and the `amphitheaterWalk()` function in `places.js` provide the extra walks and rails for `pipeline/2g_walk.mjs`. After changing the seating or the Hall of Fame steps, check the ground corrections in `world.js` and regenerate the GIS exports.
 - `burwell.js`, `theatre.js`, `farragut.js` and `holston.js` share the street grid at Gay and Clinch. The theatre blade sits on the Burwell's south pier. Its two faces have opposite normals so both are readable. `signs.js` paints the lettering for these buildings on canvases that the block exporter can keep.
 - `bridge.js` places the piers, arches and lamps along the mapped Henley and Gay Street decks. `railbridge.js` builds the railroad trusses. `flotilla.js` supplies the game-day boats and hulls for the berths in `scenery.js`.
+- `trees.js` extends the Neyland Drive tree line onto the outer terrain. Use `W.outAt` for the trunks beyond the detailed map. Keep the waterline in `pipeline/1d_rim.py` and `pipeline/3_surround.py` aligned at z = 1216 m.
 - `sunsphere.js` builds the Sunsphere; `landmarks.js`, `park.js`, `civic.js`, `stadium.js` and `market.js` the other set pieces.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.

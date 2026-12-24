@@ -33,6 +33,19 @@ export function grow(kind, cards, size, wood) {
   const G = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); G.setAttribute('position', F(g.p, 3)); G.setAttribute('normal', F(g.n, 3)); G.setAttribute('uv', F(g.u, 2)); G.setAttribute('aLeaf', F(g.l, 2)); G.setIndex(g.i); return G;
 }
 
+// Between Neyland Drive and the river, overlapping crowns read as a single tree
+// in places. LiDAR (2570589NE) and the Oct 2025 aerial show the strip continuing
+// past the edge of trees.dat onto the terrain rim. x, z, top above water, radius.
+const BANK = [
+  [-189, 853, 10.4, 4], [-193, 865, 10, 4], [-201, 876, 10, 4.7],
+  [-208, 889, 9.5, 4.4], [-215, 901, 8.1, 4.1], [-220, 906, 7.8, 3.8],
+  [-220, 919, 10, 4.6], [-229, 931, 10.5, 4.5], [-235, 939, 16.5, 6.3],
+  [-238, 962, 12.4, 5.3], [-244, 979, 16, 6.8], [-251, 995, 15, 6.5],
+  [-257, 1008, 12.2, 5], [-262, 1015, 15.8, 5.3], [-262, 1027, 16, 5.8],
+  [-268, 1035, 16.1, 6.3], [-269, 1043, 14.6, 5.5], [-273, 1055, 17.7, 6],
+  [-277, 1064, 17.6, 6.3], [-278, 1072, 13.6, 4.3], [-282, 1081, 7.6, 3.3],
+  [-284, 1091, 6.6, 3.1], [-287, 1100, 5.8, 3], [-291, 1112, 9.8, 4.1],
+];
 const PINES = [[-345, 190, 34], [-365, 215, 26], [-120, -430, 34]]; // stands of evergreens seen in photographs
 export function buildTrees(W, out, scene, q, inStad, low = []) {
   const map = leafSheet(), n = q.leaves, hi = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 15, .3, false) : grow(k, Math.round(n * (k === 3 ? 3 : 1.75)), k === 3 ? .07 : .098, true)), lo = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 6, .46, false) : grow(k, k === 3 ? 26 : 24, k === 3 ? .12 : .185, false));
@@ -51,16 +64,40 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   for (const [k, v] of [...by]) { const [kx, kz, kind] = k.split(',').map(Number), o = [kx, kz, Math.floor(h1(kx, kz) * 2.999)].join(); if (kind === 3 && v.length < 9 && by.has(o)) { by.get(o).push(...v); by.delete(k); } }
   low.forEach((s, i) => { const k = [Math.floor(s[0] / 256), Math.floor(s[1] / 256), 4].join(); if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
   const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color(), r = rng(5), hsl = {};
+  const river = rng(318);
   for (const [k, ids] of by) {
-    const [kx, kz, kind] = k.split(',').map(Number), mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
-    if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05); for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); } });
+    const [kx, kz, kind] = k.split(',').map(Number);
+    tile(kx * 256 + 128, kz * 256 + 128, kind, ids);
+  }
+  // Add the bank last so the random rotations and colours elsewhere stay fixed.
+  // The low growth follows the water side of the crowns, down the steep slope.
+  const brush = [];
+  for (let i = 1; i < BANK.length; i++) {
+    const [x, z, top] = BANK[i - 1], [x1, z1, top1] = BANK[i];
+    const n = Math.ceil(Math.hypot(x1 - x, z1 - z) / 4.5);
+    for (let j = 0; j < n; j++) {
+      const t = (j + .5) / n, a = x + (x1 - x) * t + 1 + river() * 2, b = z + (z1 - z) * t;
+      if (W.outAt(a, b) > 0) brush.push([a, b, (top + (top1 - top) * t) * (.44 + river() * .18), 3 + river() * 1.6]);
+    }
+  }
+  tile(-240, 982, 1, BANK, true);
+  tile(-240, 982, 4, brush, true);
+  function tile(cx, cz, kind, ids, bank = false) {
+    const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
+    if (bank) ids.forEach(([x, z, top, radius], j) => {
+      const y = W.outAt(x, z), w = radius / reach[kind], h = Math.max(2, top - y);
+      M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
+      col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
+      for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
+    });
+    else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05); for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); } });
     else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2)); }
       for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); } });
-    if (kind === 4) mesh[1] = new T.Object3D(); // far shrubs are a pixel or two
+    if (kind === 4 && !bank) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance
     for (const m of mesh) if (m.isMesh) { m.computeBoundingSphere(); m.boundingSphere.radius += 6; scene.add(m); } { // the light tree throws the near trees' shadows: it has instances only while the shadow map is drawn
       const s = new T.InstancedMesh(lo[kind], tm, ids.length); s.instanceMatrix = mesh[0].instanceMatrix; s.instanceColor = mesh[0].instanceColor; s.customDepthMaterial = dmat; s.castShadow = true; s.boundingSphere = mesh[0].boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = ids.length; }; s.onAfterShadow = () => { s.count = 0; }; mesh[0].add(s); }
-    out.trees.push({ x: kx * 256 + 128, z: kz * 256 + 128, hi: mesh[0], lo: mesh[1] });
+    out.trees.push({ x: cx, z: cz, hi: mesh[0], lo: mesh[1] });
   }
 }

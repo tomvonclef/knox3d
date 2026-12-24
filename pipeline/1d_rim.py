@@ -19,5 +19,11 @@ if __name__ == '__main__':
     for _ in range(80): G = np.where(bad, ndi.uniform_filter(G, 3), G)     # under a building or a bridge the ground runs straight across
     river = ndi.binary_opening(G < .55, iterations=2); G = np.where(river, -2.5, G)
     v = (np.arange(0, 2*R + 1, 8) + PAD)/C - .5; a, b = np.meshgrid(v, v, indexing='ij'); g = ndi.map_coordinates(ndi.gaussian_filter(G, .7), [a, b], order=1); e = np.abs(np.arange(-R, R + 1, 8)); e = np.maximum(e[:, None], e[None])
+    # The LiDAR void extends beyond the last tile below Neyland Stadium.
+    # Interpolation from shore otherwise leaves a ridge across open water.
+    # Keep this part of the channel inside the October 2025 NAIP waterline.
+    x, z = np.meshgrid(np.arange(-R, R + 1, 8), np.arange(-R, R + 1, 8))
+    channel = (z >= 1136) & (x >= -256) & (x <= -64 - .6 * (z - 1136))
+    g[channel] = -2.5
     d = gzip.compress(np.where(e < 1016, 0, np.clip((g + 20)*100, 0, 65535)).astype('<u2').tobytes(), 9); open(f'{OUT}/rim.dat', 'wb').write(d); np.savez_compressed(f'{W}/rim.npz', br=np.where(deck, bs/np.maximum(bn, 1) - Y0, np.nan).astype(np.float32), ground=G.astype(np.float32), at=R + PAD, cell=C)
     print(g.shape, 'bytes', len(d), 'heights', g[e >= 1016].min().round(1), g[e >= 1016].max().round(1), 'river cells', int(river.sum()), 'bridge cells', int(deck.sum()))

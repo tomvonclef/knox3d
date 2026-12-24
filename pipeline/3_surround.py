@@ -51,6 +51,12 @@ def dem(z, E, N):
     L = [(i, j) for i in range(x0, x1+1) for j in range(y0, y1+1)]; print('tiles', len(L)); list(TP(8).map(one, L))
     return ndi.map_coordinates(ndi.gaussian_filter(A, .8), [(y-y0)*256-.5, (x-x0)*256-.5], order=1, mode='nearest') - Y0
 v = np.linspace(-R, R, 129); X, Z = np.meshgrid(v, v); near = dem(13, CX+X, CY-Z)
+# Join the 8 m rim at the Tennessee River. The coarse DEM puts a spit
+# out into the channel. These levels put the .15 m waterline at about
+# x = -316 and -104 at z = 1216, then -333 on the west at z = 1280.
+# The October 2025 aerial gives the banks. Bed depths are for rendering.
+for x, z, level in [(-320, 1216, .35), (-256, 1216, -2.5), (-128, 1216, -2.28), (-320, 1280, -1.85)]:
+    near[(z + R) // 64, (x + R) // 64] = level
 az = np.radians(np.arange(0, 360, .75)); rad = np.geomspace(3600, 85000, 34); A_, R_ = np.meshgrid(az, rad)
 far = dem(10, CX+np.sin(A_)*R_, CY+np.cos(A_)*R_) - R_**2/(2*6.371e6)*.87
 k = np.unravel_index(np.argmax(np.where(R_ > 25000, far/R_, -9)), far.shape); print('highest skyline', math.degrees(A_[k]), R_[k]/1000, far[k]+Y0)
