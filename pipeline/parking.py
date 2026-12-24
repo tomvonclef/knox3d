@@ -89,6 +89,12 @@ EDGES = [
     (2702, -2788), (2612, -3068), (2672, -3068), (2712, -3072),
     # Crosswalk at the Union corner of the Miller’s Building.
     (2062, -2618),
+    # Walnut crossing, Union driveways and construction behind the Daylight Building.
+    (-108, -2068), (-532, -1942), (-468, -1922), (-452, -1482), (-102, -2022),
+    (-538, -1808), (-368, -1522), (-482, -1832), (-232, -1988), (-302, -1558),
+    (-82, -2082), (-272, -1948), (118, -1822), (172, -1838), (-398, -1888),
+    (-228, -2148), (-152, -2158), (-162, -2108), (-508, -1952), (-48, -2102),
+    (-388, -1998), (-322, -1922), (-608, -1958), (-572, -1858), (-468, -1882),
 ]
 
 
@@ -98,6 +104,8 @@ def correct_parking(data):
         (-1818, 8202): [-1796, 8214, 119], (-1738, 8322): [-1756, 8334, 123],
         # The car opposite the Post Office is parallel to the Main Street curb.
         (1368, 2158): [1364, 2155, 158],
+        # Centre the car opposite the Daylight Building 1.4 m from the curb.
+        (-458, -1408): [-467, -1395, 155],
         # On Gay the two cars by Fidelity and Bliss straddle the curb.
         (2188, -2642): [2180, -2638, 66],
         (1798, -3222): [1810, -3228, 66],

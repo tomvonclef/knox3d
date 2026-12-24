@@ -30,6 +30,8 @@ import { fidelity } from './fidelity.js';
 import { millers } from './millers.js';
 import { gayUnion } from './gayUnion.js';
 import { bliss } from './bliss.js';
+import { kress } from './kress.js';
+import { daylight } from './daylight.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -55,6 +57,8 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  daylight(W, add);
+  kress(W, add);
   bliss(W, add);
   gayUnion(W, add);
   millers(W, add);

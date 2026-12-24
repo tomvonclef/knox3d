@@ -208,7 +208,17 @@ export function roadPaint(W, u, lots, pip) {
     }
     for (let o = -hw + .55; o < hw - .2; o += 1.2) bar(x - dz * o - dx * 1.45, z + dx * o - dz * 1.45, x - dz * o + dx * 1.45, z + dx * o + dz * 1.45, .58, r, 1, c.s);
     let j = null; for (const q of r.J) if (Math.abs(q[0] - c.s) < 26 && (!j || Math.abs(q[0] - c.s) < Math.abs(j[0] - c.s))) j = q; if (!j) continue; const d = j[0] > c.s ? 1 : -1; if (r.one && d < 0) continue; const X = x - dx * d * 3.1, Z = z - dz * d * 3.1, o0 = r.one ? -hw + .5 : .3, o1 = hw - .5; bar(X - dz * d * o0, Z + dx * d * o0, X - dz * d * o1, Z + dx * d * o1, .5, r, 1, c.s - d * 3.1); }
-  for (const l of lots) for (const [ax, az, bx, bz] of l) bar(ax, az, bx, bz, .1, false, 2);
+  for (const l of lots) for (const [ax, az, bx, bz] of l) {
+    // The east end of the old parking row is inside the excavation
+    // behind the Daylight Building. Keep the lines west of the fence.
+    const x = (ax + bx) / 2, z = (az + bz) / 2;
+    if (x > -66 && x < 21 && z > -222 && z < -135) {
+      const u = (x - 10.3) * .908966 - (z + 176.3) * .416871;
+      const v = (x - 10.3) * .416871 + (z + 176.3) * .908966;
+      if (u > -60 && u < 3 && v > -49 && v < -30) continue;
+    }
+    bar(ax, az, bx, bz, .1, false, 2);
+  }
   // paint that runs off a deck's edge would hang down to the river: leave out whatever is steeper than any street
   { let o = 0; const cp = (a, n, i) => { for (let k = 0; k < n * 3; k++) a[o * n * 3 + k] = a[i * n * 3 + k]; }; for (let i = 0; i * 9 < P.length; i++) { const j = i * 9, y0 = Math.min(P[j + 1], P[j + 4], P[j + 7]), y1 = Math.max(P[j + 1], P[j + 4], P[j + 7]), l = Math.max(Math.hypot(P[j] - P[j + 3], P[j + 2] - P[j + 5]), Math.hypot(P[j] - P[j + 6], P[j + 2] - P[j + 8])); if (y1 - y0 > .6 + l * .3) continue; cp(P, 3, i); cp(A, 4, i); cp(B, 4, i); o++; } P.length = o * 9; A.length = B.length = o * 12; }
   const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(P, 3)); const nn = new Float32Array(P.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('aA', F(A, 4)); g.setAttribute('aB', F(B, 4)); void X; void pip;
@@ -250,6 +260,12 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
    vec2 p=w-vec2(111.,-736.);
    float u=dot(p,vec2(.7906,-.6123)), v=dot(p,vec2(.6123,.7906));
    if(u>8.&&u<19.&&v> -22.5&&v<25.5) return;
+ }
+ // There are no parking stripes beside the basement on Union.
+ if(one>.5&&w.x>206.&&w.x<261.&&w.y> -313.&&w.y< -280.){
+   vec2 p=w-vec2(215.3,-282.8);
+   float u=dot(p,vec2(.40576,.91398)), v=dot(p,vec2(-.91398,.40576));
+   if(u> -10.&&u<2.&&v> -47.&&v<3.94) return;
  }
  // The one-way loop carries no white lane stripes. Its own curved pair
  // of yellow lines and raised curb are in the Clinch Avenue mesh.

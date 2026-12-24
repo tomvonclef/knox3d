@@ -4,6 +4,7 @@ import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
+import { DAYLIGHT_LAMPS } from './daylight.js';
 import { ST_JOHNS_LAMPS } from './stJohns.js';
 import { WALNUT_LAMPS } from './walnut.js';
 import { DUNCAN_LAMPS } from './duncan.js';
@@ -105,6 +106,8 @@ export function lampPlan(W, idx) {
     [193.51, -288.72, 194.06, -288.74], [199.57, -275, 202.45, -269.56],
     // Bliss. Step back 32 cm from the measured point at the curb.
     [187.45, -302.45, 187.83, -302.91], [181.40, -316.17, 181.41, -317.11],
+    // The two posts outside Kress.
+    [175.34, -329.89, 175.11, -331], [169.28, -343.61, 168.79, -345.08],
     // The lamp beside the park walk on Summit Hill Drive.
     [103.44, -527.99, 102.88, -528.02]];
   for (const [oldX, oldZ, x, z] of pairs) {
@@ -134,6 +137,8 @@ export function lampPlan(W, idx) {
   // beside a signal arm and in the marked parking area respectively.
   const replaced = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17],
     [341.5, 10.16], [364.77, 62.42],
+    // The Daylight Building mast and street sign face Union.
+    [10.19, -181.5],
     // The Union corner has a signal in front of the Miller’s plaque.
     [205.63, -261.28],
     // St. John's has two crooks and the mast at Cumberland.
@@ -167,7 +172,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -339,6 +344,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) {
     const x = X / 10, z = Z / 10;
+    // The four approaches to Union and Walnut have stop signs.
+    if (Math.hypot(x - 19.52, z + 174.22) < 8) continue;
     // The two crossings in the park under Clinch Avenue have no signals.
     if (X === -2998 && Z === 477 || X === -3376 && Z === 713) continue;
     // The marked crossing to the museum forecourt has no signals.
@@ -420,6 +427,12 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // Leave the Walnut Building's lamp and the end of its railing clear.
     if (kind === 'meter' && (Math.hypot(x - 115.70, z - 18.28) < .1 ||
         Math.hypot(x - 123.39, z - 35.88) < .1)) return;
+    // Avoid the Daylight Building entrance, trash bin and construction fence.
+    if (kind === 'meter' && (Math.hypot(x + 2.37, z + 209.95) < .1 ||
+        Math.hypot(x + 5.02, z + 215.78) < .1) ||
+        kind === 'box' && (Math.hypot(x - 8.4, z + 184.48) < .1 || Math.hypot(x - .7, z + 201.41) < .1) ||
+        kind === 'post' && (Math.hypot(x + 38.38, z + 155.38) < .1 ||
+        Math.hypot(x + 7.01, z + 218.34) < .1)) return;
     // The street clock occupies this spot in front of the awning.
     if (kind === 'meter' && Math.hypot(x - 202.89, z + 303.25) < .1 ||
         kind === 'planter' && Math.hypot(x - 204.09, z + 302.41) < .1) return;

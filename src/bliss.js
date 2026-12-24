@@ -21,26 +21,31 @@ function front(g, r) {
   const wall = rect(0, 33.127, width, 67.604);
   for (const c of centers) {
     wall.holes.push(hole(c, 35.131, 3.742, 5.577));
+    // Continuous metal sash fills the whole recess. No horizontal
+    // strips of limestone separate the panes from the silver panels.
+    wall.holes.push(hole(c, 41.013, 3.711, 22.23));
+    panel(g.set('#676c6b', .53, .315), c, 52.141, 3.776, 22.291, -.424);
     for (const y of [42.337, 46.874, 51.358, 55.878, 60.364]) {
       for (const dx of [-1.256, 0, 1.256]) {
-        const x = c + dx, h = 2.876;
-        wall.holes.push(hole(x, y, 1.121, h));
-        panel(g.set('#7b8180', .53, .315), x, y + h / 2, 1.208, h + .082, -.424);
+        const x = c + dx;
         panel(g.set('#647784', .129, .467, r() < .19 ? -.128 : 0), x, y + .767, 1.006, 1.427, -.409);
-        panel(g.set(shade('#92a3ab', .731 + .434 * r()), .183, .401), x, y + 2.168, 1.008, 1.328, -.397);
+        panel(g.set(shade('#b7c8ce', .612 + .511 * r()), .183, .401), x, y + 2.168, 1.008, 1.328, -.397);
         panel(g.set('#bdc5be', .471, .236), x, y + 1.497, 1.104, .064, -.375);
       }
       // The silver spandrels run into vertical dark flutes between
       // the three windows of each stack. The lowest rests on a ledge.
-      panel(g.set('#898887', .641, .253), c, y - .765, 3.828, 1.496, .009);
-      for (const s of [-1, 1]) {
-        panel(g.set('#a9a5a1', .627, .256), c + s * 1.249, y - .771, 1.076, 1.458, .016);
+      panel(g.set('#838787', .641, .253), c, y - .798, 3.741, 1.631, -.379);
+      for (const s of [-1, 0, 1]) {
+        const x = c + s * 1.249;
+        panel(g.set('#c3c7c7', .563, .192), x, y - .771, 1.076, 1.458, -.361);
+        const a = y - .771;
+        g.set('#969695', .524, .226).quad([x - .117, a, -.352], [x, a - .117, -.352],
+          [x + .117, a, -.352], [x, a + .117, -.352]);
       }
-      panel(g.set('#b2afac', .602, .247), c, y - .771, 1.069, 1.458, .016);
     }
-    for (const dx of [-1.913, -.629, .629, 1.913]) {
-      g.set('#716e6b', .612, .161).box(c + dx, 52.168, -.038, .119, 22.274, .199);
-      panel(g.set('#b9b5ad', .456, .26), c + dx, 52.151, .041, 22.269, .066);
+    for (const dx of [-1.817, -.629, .629, 1.817]) {
+      g.set('#716e6b', .612, .161).box(c + dx, 52.168, -.268, .122, 22.274, .395);
+      panel(g.set('#b9b5ad', .456, .26), c + dx, 52.151, .041, 22.269, -.066);
     }
     stone(g, '#998a76').box(c, 63.342, -.035, 3.958, .149, .295);
     stone(g).box(c, 63.557, .036, 4.076, .256, .434);
