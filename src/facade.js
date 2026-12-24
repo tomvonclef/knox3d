@@ -14,7 +14,7 @@ float ln(float q, float w, float a){ return clamp((min(q+a,w)-max(q-a,-w))/(2.*a
 float skyVis(vec3 r, float v){ float az=atan(r.x,r.z)*7.; float k=floor(az), sk=(.5+.75*h11(k+41.))*max(1.-v/46.,0.)-.03; float el=r.y/max(length(r.xz),.05); return smoothstep(sk-.03,sk+.05,el); }
 vec3 lampOn(vec3 w, float v){ return w*lampAt(vP.xz)*uNight*uNight*1.7*exp(-v*.085); }
 vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=floor(vS.w+.5), u=vW.x, v=vW.y, L=vW.z, H=vW.w; gRo=.92; gMe=0.; gEm=vec3(0.); gTl=vec2(0.); gFl=1.;
- float wt=mod(rc,8.), tp=mod(floor(rc/8.),4.), pr=mod(floor(rc/32.),2.), bd=mod(floor(rc/64.),4.), sc=mod(floor(rc/256.),4.), nw=mod(floor(rc/1024.),2.), gt=mod(floor(rc/2048.),4.); float h0=fract(sd*.6180), h1=fract(sd*.3719), h2=fract(sd*.7548);
+ float wt=mod(rc,8.), tp=mod(floor(rc/8.),4.), pr=mod(floor(rc/32.),2.), bd=mod(floor(rc/64.),4.), sc=mod(floor(rc/256.),4.), nw=mod(floor(rc/1024.),2.), gt=mod(floor(rc/2048.),4.); float h0=fract(sd*.6180), h1=fract(sd*.3719), h2=fract(sd*.7548); bool tva=st>1.5&&st<2.5&&wt>.5&&wt<1.5&&gt>2.5; if(tva) h1=0.;
  float fu=fwidth(u)+1e-4, fv=fwidth(v)+1e-4, aa=max(fu,fv), near=1.-smoothstep(.012,.05,aa), mid=1.-smoothstep(.05,.35,aa);
  // ---- the wall itself
  bool br=st<.5||(st<1.5&&kd>.5&&kd<2.5)||(st>4.5&&st<5.5&&c.r>c.b*1.6); vec3 w=c; if(br) w=brick(c); float big=fbm(vec2(u*.33+sd*1.3,v*.21)), streak=vn(vec2(u*1.7+sd*3.1,v*.13)), fine=vn(vec2(u*5.3+sd,v*2.9));
@@ -28,7 +28,7 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
   else { float q=fract(v/.115); w*=1.-.3*lap*smoothstep(.72,1.,q); w*=.95+.09*h11(floor(v/.115)+sd); gTl.y-=.22*lap*smoothstep(.0,.8,q); } }
  else if(st>4.5&&st<5.5){ float q=fract(u/.3); gTl.x+=cos(q*6.283)*.5*mid; w*=.94+.06*sin(q*6.283)*mid; gRo=.6; }
  else { w*=.93+.14*fine*mid; }
- float dirt=(.35+.65*h1); w*=mix(1.,.62+.72*big,.75*dirt+.2); w*=1.-.2*dirt*smoothstep(.45,.85,streak)*(.4+.6*smoothstep(H*.3,H,v)); w=mix(w,w*vec3(.72,.7,.66),(1.-smoothstep(.0,1.5,v+big*1.4-.5))*.75*step(-.5,v)); if(v<.0) w*=.86; w*=1.-.28*smoothstep(H-2.6,H-1.2,v)*(1.-smoothstep(H-.9,H-.5,v))*step(.5,streak+.2); gRo-=.1*fine;
+ float dirt=(.35+.65*h1); w*=mix(1.,.62+.72*big,.75*dirt+.2); if(tva) dirt=.16; w*=1.-.2*dirt*smoothstep(.45,.85,streak)*(.4+.6*smoothstep(H*.3,H,v)); w=mix(w,w*vec3(.72,.7,.66),(1.-smoothstep(.0,1.5,v+big*1.4-.5))*.75*step(-.5,v)); if(v<.0) w*=.86; w*=1.-(tva?.05:.28)*smoothstep(H-2.6,H-1.2,v)*(1.-smoothstep(H-.9,H-.5,v))*step(.5,streak+.2); gRo-=.1*fine;
  if(st>1.5&&st<2.5&&wt>5.5&&(wt<6.5||L<20.)){ // blank precast hall: tall panels, a drip joint two thirds up
   float j=max(1.-smoothstep(.012,.03+fu,abs(fract(u/3.1)-.5)*3.1),1.-smoothstep(.012,.035+fv,abs(v-H*.68))); w*=1.-.38*j*mix(.25,1.,mid); w*=.94+.1*h11(floor(u/3.1+.5)+sd); gEm=lampOn(w,v); return w; }
  if(st<.5&&gt>2.5){ // exhibition hall: louvred glass bays between brick piers on limestone footings
@@ -79,8 +79,13 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
  if(st<.5&&gt>.5&&gt<1.5){ // the old courthouse: a low basement, then two tall storeys of arched sash in pairs between brick pilasters, on cream courses
   gt=0.; shop=false; door=0.; iy=v<6.2?0.:v<12.4?1.:2.; ar=iy<.5?0.:2.; b=vec2(L<3.4?-1.:.56,iy<.5?.42:iy<1.5?1.5:1.8); px+=(mod(ix,2.)<.5?-1.:1.)*cw*.09; p=vec2(px,v-(iy<.5?5.45:iy<1.5?8.95:14.6)); cell=vec2(cw,6.); hs=h11(ix*17.13+iy*91.7+sd*3.31);
   float m2=mod(u,2.*cw), e=min(m2,2.*cw-m2), i=cov(e-.36,fu); w*=1.+.09*i; w*=1.-.32*mid*(1.-smoothstep(.36,.6,e))*(1.-i); float yl=max(max(cov(abs(v-6.95)-.13,fv),cov(abs(v-12.45)-.13,fv)),cov(abs(v-9.85)-.07,fv)*.8); w*=1.-.35*mid*(1.-smoothstep(0.,.2,min(abs(v-6.75),abs(v-12.25)))); w=mix(w,trim,yl); w*=1.-.25*cov(abs(v-17.6)-.25,fv)*step(.5,fract(u/.5)); }
+ if(tva){ // the TVA towers: white precast, a slot of six panes to a bay, floors counted down from the coping
+  float t=H-v-3.36, k=floor(t/4.12), y=t-k*4.12, nb=max(1.,floor(L/8.62+.5)); cw=(L-.68)/nb; ix=clamp(floor((u-.34)/cw),0.,nb-1.); px=u-.34-(ix+.5)*cw; shop=false; door=0.; iy=-k; b=vec2(cw*.5-.47,t<0.?-1.:.765); p=vec2(px,.765-y); cell=vec2(cw,4.12); gt=4.; dp=.2; pr=0.;
+  float lo=step(43.9,t); if(lo>.5){ b=vec2(cw*.5-1.1,2.25); p=vec2(px,47.15-t); cell=vec2(cw,8.); iy=9.; } if(b.y<0.) b.x=-1.;   // the ground floor, level with the plaza: tall glass between the columns
+  hs=h11(ix*17.13+iy*91.7+sd*3.31); float e=cw*.5-abs(px), sp=step(0.,t)*(1.-lo), jn=cov(e-.012,fu)*(1.-sp*step(y,2.3))+sp*cov(abs(e-.47)-.012,fu)*step(1.53,y)*step(y,2.3)+sp*cov(abs(y-2.3)-.012,fv)*step(e,.47);
+  w*=1.-.4*jn*(1.-smoothstep(.04,.4,aa)); w*=1.+.05*sp*step(e,.47)*step(y,2.3)*mid; w*=.97+.05*h11(ix*3.7+iy*11.3+sd); }
  // ---- the opening, seen through a real recess
- float dfx=smoothstep(.22,.7,fu/cell.x), dfy=smoothstep(.22,.7,fv/cell.y), df=max(dfx,dfy); float m=mix(cov(abs(p.x)-b.x,fu*.6),clamp(2.*b.x/cell.x,0.,1.),dfx)*mix(cov(abs(p.y)-b.y,fv*.6),clamp(2.*b.y/cell.y,0.,1.),dfy); if(ar>.5) m=min(m,mix(cov(sdO(p,b,ar),aa*.6),1.,df)); if(b.x<0.) m=0.; if(st>1.5&&st<2.5&&wt<2.5) m*=cov(abs(u-L*.5)-L*.5+.4,fu);
+ float dfx=smoothstep(.22,.7,fu/cell.x), dfy=smoothstep(.22,.7,fv/cell.y), df=max(dfx,dfy); float m=mix(cov(abs(p.x)-b.x,fu*.6),clamp(2.*b.x/cell.x,0.,1.),dfx)*mix(cov(abs(p.y)-b.y,fv*.6),clamp(2.*b.y/cell.y,0.,1.),dfy); if(ar>.5) m=min(m,mix(cov(sdO(p,b,ar),aa*.6),1.,df)); if(b.x<0.) m=0.; if(st>1.5&&st<2.5&&wt<2.5&&!tva) m*=cov(abs(u-L*.5)-L*.5+.4,fu);
  float cs=(1.-df)*(b.x>0.?1.:0.); if(st<1.5&&!shop&&cs>0.){ // sill, lintel or arch hood, with the shadow they throw
   float sl=cov(sdB(p-vec2(0.,-b.y-.08),vec2(b.x+.14,.08)),aa*.6); float li=ar>.5?cov(sdO(p,b,ar)-.24,aa*.6)*step(b.y-b.x*(ar>1.5?1.:.4),p.y):cov(sdB(p-vec2(0.,b.y+.15),vec2(b.x+.14,.15)),aa*.6); if(sc>.5&&sc<1.5&&ar<.5) li*=.35; if(gt>1.5) li*=.0; float t=clamp(max(sl,li),0.,1.)*cs*(1.-m); float un=cs*(1.-smoothstep(0.,.35,-b.y-.16-p.y))*step(p.y,-b.y-.16)*step(abs(p.x),b.x+.14); w=mix(w*(1.-.34*un*mid),trim,t); float rn=cs*step(p.y,-b.y-.16)*step(abs(p.x),b.x+.1)*smoothstep(1.8,0.,-b.y-p.y)*smoothstep(.45,.8,vn(vec2(u*6.,sd+iy))); w*=1.-.22*rn; gTl.y+=(1.-smoothstep(0.,.03+fv,abs(p.y+b.y+.01)))*.5*sl*mid; }
  if(st>3.5&&st<4.5&&cs>0.&&v>0.){ // painted casing, a cap over it and the shadow of the sill
@@ -94,7 +99,7 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
    else if(st<1.5&&wt>4.5&&wt<5.5){ vec2 q=abs(fract(g/vec2(.44,.52)+.5)-.5)*vec2(.44,.52); pane=max(pane,.9*ln(min(q.x,q.y),.02,aa*.5)); }
    else { if(b.x>.9){ pane=max(pane,ln(abs(g.x),.09,aa*.5)); pid.x+=step(0.,g.x)*.5; } pane=max(pane,ln(abs(g.y),.035,aa*.5)); float hx=b.x>.9?abs(abs(g.x)-b.x*.52):abs(g.x); if(h2>.35) pane=max(pane,.85*ln(hx,.016,aa*.5)); if(h2>.75&&g.y>0.) pane=max(pane,.85*ln(abs(g.y-b.y*.5),.016,aa*.5)); } }
   else if(shop){ if(door<.5){ float q=abs(fract(g.x/mu.x+.5)-.5)*mu.x; pane=max(ln(q,.025,aa*.5),ln(abs(v-g0+1.95),.035,aa*.5)); } else pane=cov(abs(abs(px-(h11(floor(u/cell.x)*3.1+sd*1.7)-.5)*cell.x*.3)-.55)-.05,aa*.6); } else pane=ln(abs(g.x),.04,aa*.5); }
- else if(st<2.5){ float q=abs(fract((u+slope.x*dp)/1.5)-.5)*1.5; if(wt<2.5) pane=ln(.75-q,.03,aa*.5); else pane=ln(abs(g.x),.03,aa*.5); }
+ else if(st<2.5){ float q=abs(fract((u+slope.x*dp)/1.5)-.5)*1.5; if(tva){ float s=b.x/3.; pane=ln(abs(fract(g.x/s+.5)-.5)*s,.03,aa*.5); } else if(wt<2.5) pane=ln(.75-q,.03,aa*.5); else pane=ln(abs(g.x),.03,aa*.5); }
  else if(st<3.5&&gt>.5&&gt<1.5) pane=.85*ln(abs(abs(g.y)-b.y*.34),.028,aa*.5);
  else if(st>4.5&&st<5.5){ vec2 q=abs(fract(g/vec2(.5,.5)+.5)-.5)*.5; pane=.9*ln(min(q.x,q.y),.02,aa*.5); }
  fr=max(fr,pane)*(1.-df*.7)*(1.-ga);
@@ -102,7 +107,7 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
  // ---- glass: sky over rooftops in the reflection, blinds and rooms behind it
  float on=step(1.-lit*mix(.25,1.,uNight),hs)*smoothstep(.12,.5,uNight); if(shop) on=max(.035+.05*step(.6,hs),step(.22,hs)*smoothstep(.05,.4,uNight));
  bool cur=st>2.5&&st<3.5; float hp1=h11(pid.x*13.7+pid.y*57.3+sd); vec2 wob=(vec2(h11(hp1*91.),h11(hp1*37.))-.5)*(cur?.03:.05)+(vec2(vn(vP.xy*.9+vP.z),vn(vP.zy*.8+vP.x+9.))-.5)*(cur?.025:.035); float nd=abs(u-L*.5); vec3 nn=normalize(vN+tn*wob.x+vec3(0.,wob.y,0.)); vec3 rf=reflect(e,nn); float vis=skyVis(rf,v); if(cur&&gt>.5) vis=max(vis,.5);
- vec3 gl=cur?c*(.84+.24*hp1):(gt<.5?vec3(.2,.225,.235):gt<1.5?vec3(.42,.66,.64):gt<2.5?vec3(.3,.29,.28):vec3(.36,.46,.54))*(.7+.5*hp1); if(cur&&gt>.5&&L<3.&&L>2.) gl*=.16;
+ vec3 gl=cur?c*(.84+.24*hp1):(gt<.5?vec3(.2,.225,.235):gt<1.5?vec3(.42,.66,.64):gt<2.5?vec3(.3,.29,.28):gt<3.5?vec3(.36,.46,.54):vec3(.105,.125,.15))*(.7+.5*hp1); if(cur&&gt>.5&&L<3.&&L>2.) gl*=.16;
  float bl=0.; if(!shop&&!cur&&ga<.5&&door<.5&&gt<.5){ float hb=h11(hp1*77.+pid.x); float dn=h11(hp1*31.)*1.7-.35; bl=step(.5,hb)*step(h11(pid.y*3.+sd),.93)*step(b.y-2.*b.y*clamp(dn,0.,1.),g.y); } vec3 bc=h11(hp1*19.)<.7?vec3(.52,.49,.42):vec3(.3,.27,.23); bc*=.86+.14*step(.5,fract(g.y/.07))*near; bc*=mix(1.,.5,sh*step(.02,sn.z));
  vec3 room=vec3(0.); { vec3 rp=vec3((g+b)/max(2.*b,vec2(.1)),0.), dd=rd/vec3(max(2.*b,vec2(.1)),shop?7.:4.5); vec3 tt=max((step(0.,dd)-rp)/(dd+vec3(1e-5)),0.); float tm=min(tt.z<=0.?9.:tt.z,min(tt.x<=0.?9.:tt.x,tt.y<=0.?9.:tt.y)); vec3 hp=rp+dd*tm; vec3 lc=ga>.5?vec3(1.,.86,.6):mix(vec3(1.,.72,.42),vec3(.85,.92,1.),step(.72,h11(hs*13.7))); vec3 wc=mix(vec3(.55,.45,.34),vec3(.8,.76,.68),h11(hs*5.)); float s2=tm==tt.y?(dd.y>0.?1.5:.32):tm==tt.z?.8-.45*step(hp.y,.38)*step(.4,vn(vec2(hp.x*6.,hs*50.))):.6; room=lc*wc*s2*mix(1.1,.45,clamp(hp.z,0.,1.)); 
   if(shop&&ga<.5&&mid>.02){ // stock on shelves round the walls, tube lights, and things standing in the window
@@ -147,6 +152,9 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [286, -199, { r: 16, st: 0, w: 0, c: 0, band: 2, sash: 2, pier: 0, col: '#4d3027', trim: '#ddd6c6' }], [281, -165, { st: 1, w: 1, c: 0, band: 1, sash: 2, pier: 1, col: '#a99a80', trim: '#6c8c7a', side: '#85472f' }], [270, -153, { r: 4, skip: 1 }], [301, -142, { st: 1, w: 3, c: 1, band: 2, sash: 0, pier: 1, col: '#d9d2c2', trim: '#e4dece' }],
   // west side
   [219, -166, { r: 14, st: 1, w: 1, c: 0, band: 2, sash: 2, pier: 0, top: 2, col: '#cbbb97', trim: '#4d483e' }], [164, -302, { r: 11, st: 1, w: 2, c: 1, band: 3, sash: 0, pier: 1, col: '#dcd5c4', trim: '#e6e0d2' }], [155, -322, { r: 8, st: 1, w: 2, c: 1, band: 2, sash: 0, pier: 1, col: '#ddd6c2', trim: '#cfc7b2' }], [176, -276, { r: 14, st: 1, w: 7, c: 3, band: 0, sash: 0, pier: 1, col: '#c9c6bd', trim: '#dad7ce' }],
+  // the TVA towers and the boxes on their roofs; the hotel behind them, white bands with a blank shaft
+  [-6.3, -391.7, { r: 1, over: 40, st: 2, w: 1, gt: 3, y1: 97.1, hall: 1, col: '#d9d5cb' }], [63.8, -423.1, { r: 1, over: 40, st: 2, w: 1, gt: 3, y1: 97.1, hall: 1, col: '#d9d5cb' }], [-5, -392, { r: 5, over: 5, st: 2, w: 6, y1: 103.6, hall: 1, col: '#cfccc3' }], [63.6, -423.1, { r: 3, st: 2, w: 6, y1: 103.6, hall: 1, col: '#cfccc3' }], [-18.3, -373.2, { r: 2, st: 2, w: 0, col: '#d9d5cb' }], [11.1, -367.6, { r: 2, st: 3, col: '#5d837c' }],
+  [-7, -490, { r: 3, st: 2, w: 0, hall: 1, col: '#cdc9c0' }], [-10, -496.9, { r: 3, st: 2, w: 0, col: '#cdc9c0' }], [-26.4, -480.2, { r: 3, st: 2, w: 6, hall: 1, col: '#cdb496' }],
   // the community building by the flats off Hall of Fame Drive
   [620.85, -603, { r: 2, st: 0, w: 1, c: 0, sash: 1, band: 0, pier: 0, col: '#6d5045', trim: '#c9c5ba' }], [624.6, -588.1, { r: 2, st: 0, w: 1, c: 0, sash: 1, band: 0, pier: 0, col: '#6d5045', trim: '#c9c5ba' }],
   // towers
@@ -168,7 +176,7 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   // the Y on Clinch: dark brick and cream stone under red tile
   [-106.7, -24.5, { r: 1.5, st: 2, w: 1, c: 3, col: '#6b4a3e' }], [-112.5, -38.1, { r: 1.5, ...YM, w: 0, c: 3, band: 0 }], ...[[-102.9, -57.2], [-93.5, -36.2], [-68.3, -63.9], [-58.6, -56.3], [-66.3, -41.9], [-87.2, -56], [-85, -45]].map(([x, z]) => [x, z, { r: 1.5, ...YM }]),
   // around World's Fair Park and Summit Hill
-  [-307, 161, { r: 12, skip: 1 }], [-113, -276, { r: 16, st: 2, w: 0, gt: 3, col: '#e2e0da' }], [-8, -388, { r: 20, st: 2, w: 0, gt: 3, col: '#e2e0da' }], [63, -424, { r: 20, st: 2, w: 0, gt: 3, col: '#e2e0da' }], [-90, -482, { r: 12, y1: 52, col: '#8a5644' }],
+  [-307, 161, { r: 12, skip: 1 }], [-113, -276, { r: 16, st: 2, w: 0, gt: 3, col: '#e2e0da' }], [-90, -482, { r: 12, y1: 52, col: '#8a5644' }],
   // the old L&N Station and its depot, old City Hall, Summit Towers
   [-360.5, -202, { r: 9, y1: 36.2, st: 0, w: 1, c: 3, sash: 0, band: 0, pier: 0, col: '#84483d', trim: '#d9ccb0' }], [-362, -196.5, { r: 9, skip: 1 }], [-423, -150, { st: 0, w: 4, c: 2, sash: 0, band: 1, col: '#84483d', trim: '#d9ccb0' }],
   [-221, -323, { r: 8, st: 0, w: 0, c: 1, sash: 0, band: 2, pier: 0, col: '#7f473d', trim: '#ded8ca' }], [-238, -334, { r: 6, skip: 1 }], [-203, -325, { r: 6, skip: 1 }], [-229, -293, { r: 6, skip: 1 }], [-288, -333, { st: 0, w: 1, c: 1, sash: 0, band: 2, pier: 0, col: '#83463d', trim: '#e2dccd' }], [-226, -387, { r: 14, st: 2, w: 5, gt: 2, col: '#83705f' }], [-240, -381, { r: 6, st: 2, w: 0, col: '#83705f' }],

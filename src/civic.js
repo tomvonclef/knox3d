@@ -304,4 +304,6 @@ function gridTower(add) {
   { const w = wall(5, 4); courses(w, GREY, () => 4.4, () => w.L, .08); const [x, y, z] = w.at(2.2, (Y0 + Y1) / 2, .05); G.set('#141b26', .16, .5).box(x, y, z, 4.2, H - .6, .12, 0, w.ry); for (let k = 1; k < 16; k++) { const [a, b, c] = w.at(2.2, Y0 + k * H / 16, .12); G.set('#2b2f36', .5, .4).box(a, b, c, 4.2, .22, .08, 0, w.ry); } for (const t of [.12, 2.2, 4.28]) { const [a, b, c] = w.at(t, (Y0 + Y1) / 2, .12); G.box(a, b, c, .09, H - .6, .08, 0, w.ry); } courses(wall(9, 8), GREY, () => 0, () => wall(9, 8).L, .08); }
   add(G, 0, 0, 0).name = 'church_avenue_tower';
 }
-export function civic(W, add) { gridTower(add); terrace(W, add); station(W, add); cityHall(W, add); dome(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }
+// the sign boards on the TVA towers' roof boxes, left blank: [corner of the tower, metres along its front]
+function boards(add) { const G = new Geo(), t = 24.3 / 57.2958, c = Math.cos(t), s = Math.sin(t); for (const [x, z, u] of [[-19.35, -357, 26.2], [58.45, -391.95, 16.8]]) G.push(x + u * c - 8 * s, 101.7, z - u * s - 8 * c, 0, t).set('#d8d6cf', .5, .1).box(0, 0, 0, 6.8, 6.8, .7).set('#1f2f55', .45, .1).box(0, .1, .36, 5.6, 5.6, .06).pop(); const m = add(G, 0, 0, 0); m.name = 'tower_boards'; }
+export function civic(W, add) { gridTower(add); boards(add); terrace(W, add); station(W, add); cityHall(W, add); dome(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }

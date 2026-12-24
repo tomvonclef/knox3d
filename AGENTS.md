@@ -11,6 +11,7 @@
 # How the code is laid out
 
 - `facade.js` decides which walls face a street and paints every wall; its `KNOWN` table holds the buildings matched to reference photographs.
+- The TVA towers are style 2, window type 1, glass 3 (`tva` in `facade.js`): six panes to a slot, six bays to 52 m, and floors counted down from the coping, 4.12 m each. The boards on their roof boxes are `boards` in `civic.js`.
 - `decks.js` works out the bridge decks: where two join they narrow to meet, no railing crosses a road, and none stands where the ground is as high as the deck.
 - `crossover.js` builds the Henley Street Crossover with its canopies, and the hotel, tower and conference centre at its ends.
 - `courtblock.js` builds the flats at Church and Henley, which are younger than the LiDAR, and the old state supreme court beside them.
