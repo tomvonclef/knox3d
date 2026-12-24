@@ -39,7 +39,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
-The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Sunsphere, the Tennessee Amphitheater and the buildings at Gay and Clinch. Use `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
+The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Sunsphere, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. Use `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
 
 GitHub's "Download ZIP" leaves `scenes/` out to stay small. Download a block from its own page in the folder, or clone the repository to get them all.
 
@@ -125,7 +125,7 @@ import { View } from 'knoxville-model/view.js';            // renderer, sky, sun
 
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
 
-- **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. The individually modeled buildings at Gay and Clinch have their own lettering from 2025 photographs. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
+- **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. The individually modeled buildings along Gay have their own lettering from 2025 photographs. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
 
 ## Coordinates
@@ -141,9 +141,10 @@ The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points und
 - **Measured everywhere:** outlines, heights, roof shapes, terrain, bridge decks, trees, and what each patch of ground is made of. The LiDAR is from 2016 and the aerial photo from October 2025.
 - **Matched to photographs:** the Sunsphere, Market Square, the Henley Street Crossover, the bridges, much of Gay Street and Henley Street, the front of First Presbyterian Church, World's Fair Park, two of the parking garages (State Street and First Tennessee Plaza), and the Southern Railway station with its freight buildings and the flour mill beyond.
 - **At L&N Station** the roof heights, gables, gallery and terrace follow the survey and street photographs. The ironwork and stone details are simplified. One parked car has moved 1.17 m to clear the gallery.
-- **At Gay and Clinch** the model includes the Burwell, the Tennessee Theatre entrance and box office, the Farragut Hotel and the Holston. The upper façades and projecting signs are based on the survey and street photographs. Further south, the tower signs use First Horizon and Truist lettering. Recess depths, rear windows, trim and lighting are approximate.
+- **Across from Krutch Park** the Regal Riviera has a two-sided blade and a lighted 8. The signs for Aveda Institute, The Spice & Tea Exchange, Knox Box Karaoke and DiCarlo’s Pizza follow the street view from April 2025. At 618 S Gay the Arcade Building has a limestone front, copper panels and the signs for Knoxville Office Suites and The Smoky Mountain Angler.
+- **At Gay and Clinch** the model includes the Burwell, the Tennessee Theatre entrance and box office, the Farragut Hotel and the Holston. The upper façades and projecting signs are based on the survey and street photographs. Further south, First Horizon sits above the glass roofs of First Tennessee Plaza. Riverview Tower has four setbacks, rounded ends, a curved Truist sign and a CGI sign on the west balcony. The lower floors repeat the spacing measured above. Recess depths, rear windows, trim and lighting are approximate.
 - **At the Women's Basketball Hall of Fame** the ball sits over the glass stair at the north end. The survey gives a center of `(846.31, 42.01, -70.01)` and radius of 4.28 m. The lettering on the ball follows the 2010 photograph. The south entrance carries the museum's name and motto. Interior details and some of the back walls are estimated.
-- **On the river** the bridge piers and lamps follow survey distances along the existing mapped decks. Those centerlines can differ from the survey by several metres, especially near the banks. The number, designs and positions of the game-day boats are illustrative.
+- **On the river** the bridge piers and lamps follow survey distances along the existing mapped decks. Those centerlines can differ from the survey by several metres, especially near the banks. The turn lanes at the north end of Gay Street Bridge follow the October 2025 aerial photograph. The number, designs and positions of the game-day boats are illustrative.
 - **In World's Fair Park** the amphitheater roof follows the surveyed canopy. The stage, seating and the part of the bowl hidden from the survey are estimates. The lake shader approximates the rippled reflections of the stage and banks.
 - **Mostly measured, one photograph:** the bus station on Church Avenue. The platform, the white canopies and the roofs are measured on the LiDAR. The hall's street front comes from one distant photo. The canopies' masts, the supports under the platform, the back walls and the benches are guessed.
 - **Mostly measured, two photographs:** the TVA towers. Their outlines, roofs and roof boxes are measured on the LiDAR; the bays, the rows of windows and the joints between the panels are read off a photo whose camera was solved. The glass at the foot is estimated. The 2016 survey resolves the east rooftop sign. The 2025 view from Market Square shows the matching sign above the west parapet.
@@ -191,4 +192,10 @@ node tools/check.mjs scenes/c2-market-square.glb out/square_ "109,38.5,-221,70,4
 python tools/check_blender.py scenes/c2-market-square.glb square.png
 ```
 
-The first loads a scene with stock three.js and photographs it from the points you give. The second does the same in Blender and prints its size and part counts. `node tools/photo.mjs` photographs the browser version.
+The first loads a scene with stock three.js and photographs it from the points you give. The second does the same in Blender and prints its size and part counts. `node tools/photo.mjs` photographs the browser version. For example, this view shows the shops opposite Krutch Park.
+
+```bash
+node tools/photo.mjs out/krutch_ 960x640 "233.433,38.400,-187.923,243.581,40.721,-205.157@.1@49.191@-2.19"
+```
+
+After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](CREDITS.md#repeating-the-comparisons).

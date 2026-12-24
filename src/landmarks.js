@@ -5,6 +5,7 @@ import { court, SITE } from './park.js';
 import { sunsphereGeo } from './sunsphere.js';
 import { farragut } from './farragut.js';
 import { holston } from './holston.js';
+import { arcade } from './arcade.js';
 import { burwell } from './burwell.js';
 import { theatre } from './theatre.js';
 import { basketballHall } from './basketball.js';
@@ -21,6 +22,7 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   farragut(add);
   holston(add);
   burwell(add);
+  arcade(add);
   out.sign = theatre(g, mat);
   gayBridge(W, add);
   flotilla(W, out, mat);

@@ -1,6 +1,7 @@
 // The east side of Gay Street across from Krutch Park, from the cinema to the alley by the old hotel, and the two brick pylons and the pump house in the park.
-// Widths, depths and heights are from the LiDAR; what fills them is read from two photographs, square on (2010) and up the street (2025). Shop signs are left blank.
+// Widths, depths and heights are from the LiDAR; what fills them is read from two photographs, square on (2010) and up the street (2025).
 import * as T from 'three';
+import { paintSign } from './signs.js';
 import { Geo, rng } from './common.js';
 import { face, shade, lit } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 // metres along the front from the cinema's north end, and metres back from it
@@ -46,14 +47,149 @@ function cinema(G, r, g) {
   G.set('#5b4a38', .5, .4); for (let i = 0; i <= 4; i++) { const x = -2.75 + i * 1.375, h = Math.sqrt(Math.max(0, 2.75 ** 2 - x * x)); G.box(M + x, (40.4 + cy + h) / 2, -3.2, .07, cy + h - 40.4, .08); } for (let j = 1; j < 7; j++) { const y = 40.4 + j * 1.05, w = y > cy ? 2 * Math.sqrt(Math.max(.1, 2.75 ** 2 - (y - cy) ** 2)) : 5.5; G.box(M, y, -3.2, w, .06, .08); } for (const R of [1.35, 2.72]) G.tor(M, cy, -3.2, R, .04, 4, 18, 0, 0, 0, Math.PI);
   // the marquee: olive panels between two rows of lamps, a flat roof inside its rim, a lamp-lit soffit
   const Q = [[19.5, 1.5], [20.5, -2.3], [32.7, -2.3], [33.6, 1.5]], top = Q.map(([t, d]) => [t, 39.95, -d]), bot = Q.map(([t, d]) => [t, 37.95, -d]); G.set('#4b4a45', .95).quad(top[0], top[1], top[2], top[3]); G.set('#c9b98d', .8, 0, -.22).quad(bot[0], bot[3], bot[2], bot[1]); for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) { G.set('#ffe2ac', .4, 0, -1).sph(21.1 + i * 1.02, 37.93, 2 - j * .95, .05, 5, 3); }
-  for (let i = 0; i < 3; i++) { G.pop(); face(G, at(...Q[i]), at(...Q[i + 1]), L => { G.set(OLIVE, .6, .25, 0, 5).box(L / 2, 39.2, -.08, L, 1.9, .16).set(shade(OLIVE, .85), .5, .35, 0, 5).box(L / 2, 40.42, .04, L + .2, .16, .4).box(L / 2, 40.14, .02, L + .1, .4, .24).box(L / 2, 38.18, .03, L + .12, .46, .28).set(shade(OLIVE, 1.2), .4, .5).box(L / 2, 39.9, .12, L + .14, .05, .1).box(L / 2, 38.44, .12, L + .14, .05, .1).box(L / 2, 37.95, .1, L + .14, .06, .16); const s = i === 1 ? .32 : .42; bulbs(G, .15, L - .15, 40.12, .17, s); bulbs(G, .15, L - .15, 38.18, .2, s); }); G.push(O[0], 0, O[1], 0, Math.atan2(-U[1], U[0])); }
-  // the upright sign, blank, held off the wall on rods
-  G.push(26.5, 0, -1.05); const pl = (w, y0, y1, t, c, ro = .6, me = .2, em = 0) => G.set(c, ro, me, em).box(0, (y0 + y1) / 2, 0, t, y1 - y0, w); pl(1.15, 42, 47.9, .42, '#4e4020', .6, .3); pl(1.6, 47.3, 48.35, .46, '#4e4020', .6, .3); pl(1.1, 48.3, 48.75, .46, '#4e4020', .6, .3); pl(1.45, 41.5, 42.3, .46, '#4e4020', .6, .3); G.cyl(0, 48.72, 0, .36, .5, 14, 1, 0, 0, Math.PI / 2); for (const e of [-1, 1]) { G.set('#241d14', .8).box(e * .22, 44.95, 0, .02, 5.2, .72); G.set('#ff3a22', .4, 0, -1.3); for (const z of [-.52, .52]) G.box(e * .235, 44.9, z, .035, 5, .035); for (const z of [-.74, .74]) G.box(e * .25, 47.8, z, .035, .95, .035).box(e * .25, 41.9, z * .92, .035, .7, .035); G.box(e * .25, 41.55, 0, .035, .035, 1.3); } G.set('#3a3a38', .6, .4); for (const y of [43, 44.6, 46.2, 47.7]) for (const e of [-1, 1]) G.bar([0, y, -.5], [e * 1.1, y + .3, -1.6], .025, 4); G.pop();
+  for (let i = 0; i < 3; i++) { G.pop(); face(G, at(...Q[i]), at(...Q[i + 1]), L => { G.set(OLIVE, .6, .25, 0, 5).box(L / 2, 39.2, -.08, L, 1.9, .16).set(shade(OLIVE, .85), .5, .35, 0, 5).box(L / 2, 40.42, .04, L + .2, .16, .4).box(L / 2, 40.14, .02, L + .1, .4, .24).box(L / 2, 38.18, .03, L + .12, .46, .28).set(shade(OLIVE, 1.2), .4, .5).box(L / 2, 39.9, .12, L + .14, .05, .1).box(L / 2, 38.44, .12, L + .14, .05, .1).box(L / 2, 37.95, .1, L + .14, .06, .16); const s = i === 1 ? .32 : .42, n = Math.round((L - .3) / s);
+    G.set('#794227', .52, .44);
+    for (let j = 0; j <= n; j++) {
+      const x = .15 + j * (L - .3) / n;
+      G.box(x, 40.12, .16, .18, .18, .06, 0, 0, Math.PI / 4).box(x, 38.18, .2, .22, .21, .06);
+    }
+    bulbs(G, .15, L - .15, 40.12, .217, s); bulbs(G, .15, L - .15, 38.18, .256, s); }); G.push(O[0], 0, O[1], 0, Math.atan2(-U[1], U[0])); }
 }
+// The Riviera blade is supported from the recessed window, completely behind the marquee lip.
+function riviera(G, pair) {
+  const bronze = '#764734', neon = '#fb3025', t = 26.8, z = -.94;
+  G.push(t, 0, z);
+  G.set(bronze, .55, .42).box(0, 45.18, 0, .5, 5.44, 1.09)
+    .cyl(0, 47.87, 0, .82, .52, 24, 1, 0, 0, Math.PI / 2)
+    .cyl(0, 48.77, 0, .33, .57, 20, 1, 0, 0, Math.PI / 2)
+    .cyl(0, 41.94, 0, .52, .5, 24, 1, 0, 0, Math.PI / 2);
+  for (const s of [-1, 1]) {
+    const a = s * .265;
+    G.set(neon, .38, 0, -1.75).tor(a, 41.94, 0, .49, .021, 4, 24, 0, Math.PI / 2)
+      .tor(a, 47.87, 0, .8, .022, 4, 20, 0, Math.PI / 2, 0, Math.PI);
+    for (const side of [-1, 1]) {
+      G.box(a, 44.94, side * .52, .032, 4.92, .032);
+      G.bar([a, 47.4, side * .52], [a, 47.87, side * .8], .02);
+    }
+    G.set('#392e27', .58, .5);
+    for (const y of [42.8, 44.05, 45.3, 46.55, 47.8]) G.bar([0, y, -.48], [s * 1.18, y + .3, -2.3], .025);
+  }
+  G.pop();
+  const blade = paintSign(196, 1024, bronze, p => {
+    p.fillStyle = '#4e2c21'; p.fillRect(23, 0, 150, 1024);
+    for (const x of [10, 186]) for (let y = 11; y < 1024; y += 25) {
+      p.fillStyle = '#e7bc74'; p.beginPath(); p.arc(x, y, 4, 0, 2 * Math.PI); p.fill();
+    }
+    p.font = 'bold 170px Georgia,serif'; p.lineWidth = 9; p.strokeStyle = '#93231b'; p.fillStyle = neon;
+    [...'RIVIERA'].forEach((c, i) => {
+      p.strokeText(c, 98, 79 + 145 * i, 122); p.fillText(c, 98, 79 + 145 * i, 122);
+    });
+  }, 1.6);
+  pair('riviera', blade, t, 44.93, z, .271, .96, 4.91);
+  const regal = paintSign(320, 128, bronze, p => {
+    p.fillStyle = neon; p.font = '900 96px sans-serif';
+    [...'REGAL'].forEach((c, i) => p.fillText(c, 42 + i * 59, 59 + 5 * (i - 2) ** 2, 55));
+  }, 1.6);
+  pair('regal', regal, t, 47.95, z, .281, 1.31, .525);
+  const crest = paintSign(128, 128, '#233e69', p => {
+    function wedge(colour, x, y) {
+      p.fillStyle = colour; p.beginPath(); p.moveTo(54, 102); p.lineTo(x, y); p.lineTo(76, 102); p.fill();
+    }
+    wedge('#c22927', 124, 59); wedge('#ecf1ed', 104, 15); wedge('#e0c7a2', 54, 0);
+    wedge('#efe8d2', 12, 24); wedge('#1c1a26', 64, 51);
+  }, .7);
+  pair('regal_crest', crest, t, 48.77, z, .306, .59);
+  const eight = paintSign(192, 192, '#51291c', p => {
+    p.fillStyle = neon; p.font = 'bold 194px Georgia,serif'; p.fillText('8', 96, 105, 106);
+  }, 1.6);
+  pair('riviera_8', eight, t, 41.94, z, .271, .88);
+}
+
+// Lettering from the April 2025 view up Gay. Positive z projects into the street.
+// Build the two readable faces separately, and keep them with the named fronts on export.
+function streetSigns(G) {
+  const plates = [], face = (name, mat, t, y, z, w, h, side = 0) => {
+    const [x, Z] = at(t, -z);
+    const mesh = new T.Mesh(h ? new T.PlaneGeometry(w, h) : new T.CircleGeometry(w / 2, 24), mat);
+    mesh.name = name; mesh.position.set(x, y, Z);
+    mesh.rotation.y = Math.atan2(-U[1], U[0]) + side * Math.PI / 2;
+    plates.push(mesh);
+  };
+  const pair = (name, mat, t, y, z, offset, w, h) => {
+    for (const side of [-1, 1]) face(name, mat, t + side * offset, y, z, w, h, side);
+  };
+  riviera(G, pair);
+
+  // The Institute's black blade extends more than a metre beyond the canopy.
+  const t = 45.14, y = 40.94, z = 1.8;
+  G.set(BLACK, .4, .3).box(t, y, z, .31, 1.86, 3.26).cyl(t, y, 3.43, .155, 1.86, 12);
+  for (const s of [-1, 1]) {
+    G.set('#a09d99', .25, .7).box(t, y + s * .9, z, .34, .09, 3.29).cyl(t, y + s * .9, 3.44, .17, .09, 12);
+    G.set(BLACK, .6).box(t, y + s * .66, 0, .21, .14, .5);
+  }
+  const aveda = paintSign(640, 336, '#17171a', p => {
+    p.fillStyle = '#c0d090'; p.beginPath(); p.arc(320, 102, 65, 0, 2 * Math.PI); p.fill();
+    p.fillStyle = '#f7f4e8'; p.lineWidth = 13; p.strokeStyle = p.fillStyle;
+    p.beginPath(); p.moveTo(282, 131); p.lineTo(320, 62); p.lineTo(358, 131); p.stroke();
+    p.beginPath(); p.arc(320, 113, 8, 0, 2 * Math.PI); p.fill();
+    p.font = 'bold 32px sans-serif'; p.fillText('AVEDA INSTITUTE', 320, 207, 313);
+    p.font = 'italic 26px cursive'; p.fillText('Douglas J', 323, 252, 112);
+    p.font = '22px sans-serif'; p.fillText('knoxville', 429, 252, 92);
+    for (const row of [11, 26, 308, 323]) p.fillRect(0, row, 640, 3);
+  }, .82);
+  pair('aveda_institute', aveda, t, y, z, .176, 3.23, 1.69);
+
+  const spice = paintSign(896, 80, BLACK, p => {
+    p.fillStyle = '#fef5e7'; p.font = '64px Georgia,serif'; p.fillText('The Spice & Tea Exchange®', 448, 44, 852);
+  }, .68);
+  face('spice_and_tea', spice, 56.175, 38.7, .121, 4.13, .37);
+  G.set(BLACK, .65, .32).box(56.14, 40.26, .49, .08, .08, 1.07)
+    .cyl(56.14, 39.7, .68, .53, .13, 24, 1, 0, 0, Math.PI / 2);
+  const badge = paintSign(192, 192, BLACK, p => {
+    p.translate(96, 107);
+    p.fillStyle = '#eae4d6'; p.beginPath(); p.arc(0, 0, 48, 0, Math.PI * 2); p.fill();
+    p.font = 'bold 14px Georgia,serif';
+    [...'The Spice & Tea Exchange'].forEach((c, i, a) => {
+      p.save(); p.rotate((i / (a.length - 1) - .5) * 3.65); p.fillText(c, 0, -65); p.restore();
+    });
+    for (let i = 0; i < 16; i++) {
+      p.fillStyle = i % 2 ? '#774328' : '#bc9551';
+      p.beginPath(); p.moveTo(-9, -3); p.lineTo(0, i % 2 ? -28 : -47); p.lineTo(9, -3); p.fill();
+      p.rotate(Math.PI / 8);
+    }
+    p.fillRect(-70, 37, 140, 8);
+  }, .4);
+  pair('spice_badge', badge, 56.14, 39.7, .68, .086, 1);
+
+  G.set(BLACK, .6, .35).box(59.05, 40.31, .65, .085, .065, 1.37)
+    .box(59.05, 39.65, .75, .19, .94, 1.19);
+  for (const q of [.33, 1.13]) G.box(59.05, 40.2, q, .025, .22, .025);
+  const karaoke = paintSign(352, 272, '#19141f', p => {
+    p.fillStyle = '#dc2467'; p.font = 'bold 166px sans-serif'; p.fillText('KNOX BOX', 176, 105, 320);
+    p.fillStyle = '#66d7da'; p.fillRect(58, 189, 236, 50);
+    p.fillStyle = BLACK; p.font = 'bold 31px sans-serif'; p.fillText('K A R A O K E', 176, 217, 220);
+  }, 1);
+  pair('knox_box_karaoke', karaoke, 59.05, 39.65, .75, .116, 1.16, .9);
+
+  G.set(BLACK, .5, .45).box(66.48, 40, .6, .075, .07, 1.35).box(66.48, 39.36, .79, .12, 1.32, .11);
+  for (const [row, label, bg, color] of [[.4, 'DiCarlo’s', '#13483e', '#6bfa99'], [0, 'ORIGINAL', '#151c1a', '#fff1d7'], [-.4, 'PIZZA', '#50302a', '#ff4428']]) {
+    const h = row ? .37 : .21;
+    G.set('#20423c', .44, .42).box(66.48, 39.27 + row, .79, .29, h, 1.17);
+    const mat = paintSign(404, row ? 128 : 72, bg, p => {
+      p.strokeStyle = color; p.lineWidth = 6; p.fillStyle = color;
+      if (row) p.strokeRect(5, 5, 394, 118);
+      p.font = row > 0 ? 'italic bold 100px Georgia,serif' : row ? 'bold 118px sans-serif' : 'bold 67px sans-serif';
+      p.fillText(label, 202, row ? 69 : 39, 368);
+    }, 2);
+    pair('dicarlos_pizza', mat, 66.48, 39.27 + row, .79, .166, 1.15, h - .01);
+  }
+  return plates;
+}
+
 // the low wing north of it: three round-headed windows under dark hoods and a metal awning over the walk
 function wing(G, r, g) {
   const lo = g - .6, a = 4.3, b = 14.95, s = rect(a, lo, b, 42.3), X = [6.4, 9.6, 12.8]; for (const x of X) s.holes.push(hole(x, 38.95, 1.6, 2.75, 2)); s.holes.push(new T.Path([[a + .5, g - .1], [b - .5, g - .1], [b - .5, 38], [a + .5, 38]].map(p => new T.Vector2(...p)))); stucco(G, CLAY); solid(G, s, -.3, .3); stucco(G, BUFF); G.box((a + b) / 2, 43.35, -.13, b - a, 2.1, .34).box((a + b) / 2, 44.42, -.15, b - a + .1, .12, .5).box((a + b) / 2, 42.32, -.1, b - a, .12, .42);
-  for (const x of X) { stucco(G, shade(BUFF, 1.05)); ring(G, x, 38.95, 1.92, 2.92, 1.6, 2.75, -.05, .1); G.box(x, 38.9, 0, 2.05, .12, .28); glazed(G, r, x, 40.2, 1.6, 2.5, 4, 3, { z: -.2, blind: 0, frame: '#262a30' }); G.set('#2d333d', .85, 0, 0, 14).push(x, 40.75, 0); for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const f = (u, v) => [-Math.cos(u) * Math.cos(v) * .82, Math.sin(v) * .92, Math.sin(u) * Math.cos(v) * .8], u0 = i * Math.PI / 8, u1 = u0 + Math.PI / 8, v0 = j * Math.PI / 8, v1 = v0 + Math.PI / 8; G.quad(f(u0, v0), f(u1, v0), f(u1, v1), f(u0, v1)); if (!j) G.quad([f(u0, 0)[0], -.22, f(u0, 0)[2]], [f(u1, 0)[0], -.22, f(u1, 0)[2]], f(u1, 0), f(u0, 0)); } G.pop(); }
+  for (const x of X) { stucco(G, shade(BUFF, 1.05)); ring(G, x, 38.95, 1.92, 2.92, 1.6, 2.75, -.05, .1); G.box(x, 38.9, 0, 2.05, .12, .28); glazed(G, r, x, 40.2, 1.6, 2.5, 4, 3, { z: -.2, blind: 0, frame: '#262a30' }); G.set('#2d333d', .85, 0, 0, 14).push(x, 40.75, 0); for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const f = (u, v) => [-Math.cos(u) * Math.cos(v) * .82, Math.sin(v) * .92, Math.sin(u) * Math.cos(v) * .8], u0 = i * Math.PI / 8, u1 = u0 + Math.PI / 8, v0 = j * Math.PI / 8, v1 = v0 + Math.PI / 8; if (j === 3) G.tri(f(u0, v0), f(u1, v0), f(u1, v1)); else G.quad(f(u0, v0), f(u1, v0), f(u1, v1), f(u0, v1)); if (!j) G.quad([f(u0, 0)[0], -.22, f(u0, 0)[2]], [f(u1, 0)[0], -.22, f(u1, 0)[2]], f(u1, 0), f(u0, 0)); } G.pop(); }
   G.set('#241d1a', .8).box((a + b) / 2, (lo + 38) / 2, -.27, b - a - 1, 38 - lo, .03); for (const [x0, x1] of [[4.85, 7.5], [9, 11.6], [11.75, 14.4]]) { G.set('#31231c', .7).box((x0 + x1) / 2, g + .25, -.22, x1 - x0, .7, .12); shop(G, r, x0, x1, g + .6, 38, -.2); } for (const x of [7.8, 8.7]) door(G, r, x, g + .02, -.24, .88, 2.6); G.set(BLACK, .6, .2).box(8.25, g + 2.72, -.2, 1.9, .1, .1);
   G.set('#33373a', .55, .45, 0, 19).quad([a + .3, 38.5, .02], [a + .3, 38.1, 2.6], [b - .3, 38.1, 2.6], [b - .3, 38.5, .02]).set('#26282b', .7, .2).box((a + b) / 2, 38.05, 2.6, b - a - .5, .16, .07); for (let i = 0; i < 5; i++) { const x = a + .45 + i * (b - a - .9) / 4; G.bar([x, 38.42, 0], [x, 38.03, 2.6], .035, 4).box(x, (g + 38) / 2, 2.52, .07, 38 - g, .07); }
 }
@@ -64,14 +200,14 @@ function terracotta(G, r, g) {
   for (const [p, q] of [[40.35, w0], [w1, 51.15]]) { const n = Math.round((q - p) / .24), m = 24, dx = (q - p) / n, dy = (44.4 - 38.6) / m; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x0 = p + i * dx, x1 = x0 + dx, y0 = 38.6 + j * dy, y1 = y0 + dy, c = [(x0 + x1) / 2, (y0 + y1) / 2, .035], z = -.03, k = [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]; G.set(dim(r, '#a99b7e', .12), .38); for (let e = 0; e < 4; e++) G.tri(k[e], k[(e + 1) % 4], c); } G.set(TEAL, .4).box((p + q) / 2, 44.52, .01, q - p, .3, .1).set(shade(TEAL, .7), .5).box((p + q) / 2, 44.52, .065, q - p, .03, .02).box((p + q) / 2, 44.42, .065, q - p, .03, .02); }
   G.set(TEAL, .45).box((a + b) / 2, 47.72, .02, b - a + .06, .26, .3).box((a + b) / 2, 47.88, 0, b - a + .12, .09, .44); G.set(GOLD, .45, .5); for (let i = 0; i < 11; i++) G.box(a + .7 + i * (b - a - 1.4) / 10, 47.72, .18, .2, .16, .04);
   // the recess: window, scalloped head, grille
-  const m = (w0 + w1) / 2, W = w1 - w0; G.set('#3a2a1d', .8).box(m, 41.6, -.06, W, 6, .1); glazed(G, r, m, 43.45, W - .1, 1.55, 6, 2, { z: .01, blind: 0, frame: '#23211f' }); G.set(shade(TEAL, .8), .5).box(m, 44.42, .06, W, .32, .16); G.set(GOLD, .4, .55); for (let i = 0; i < 9; i++) G.cyl(w0 + (i + .5) * W / 9, 44.32, .14, .13, .05, 8, 1, Math.PI / 2); const nx = 9, ny = 7, cw = W / nx, ch = (42.6 - 38.7) / ny; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < 5; k++) { const x = w0 + (i + .5) * cw, y = 38.7 + (j + .5) * ch, q = (k - 2) * .2; G.set(dim(r, '#8b754a', .25), .45, .45); (i + j) % 2 ? G.box(x + q * cw, y, .03, .05, ch * .96, .07) : G.box(x, y + q * ch, .03, cw * .96, .05, .07); }
+  const m = (w0 + w1) / 2, W = w1 - w0; G.set('#3a2a1d', .8).box(m, 41.6, -.06, W, 6, .1); glazed(G, r, m, 43.45, W - .1, 1.55, 6, 2, { z: .01, blind: 0, frame: '#23211f' }); G.set(shade(TEAL, .8), .5).box(m, 44.42, .06, W, .32, .16); G.set(GOLD, .4, .55); for (let i = 0; i < 9; i++) G.cyl(w0 + (i + .5) * W / 9, 44.32, .14, .13, .05, 8, 1, Math.PI / 2); const nx = 9, ny = 7, cw = W / nx, ch = (42.6 - 38.7) / ny; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < 5; k++) { const x = w0 + (i + .5) * cw, y = 38.7 + (j + .5) * ch, q = (k - 2) * .2; G.set(dim(r, '#75644a', .25), .45, .45); (i + j) % 2 ? G.box(x + q * cw, y, .03, .05, ch * .96, .07) : G.box(x, y + q * ch, .03, cw * .96, .05, .07); }
   // the canopy and the dark shopfront beneath
   G.set('#141517', .35, .4).box((a + b) / 2 - .05, 38.4, .88, b - a, .38, 1.76).set('#b9bbb8', .3, .8).box((a + b) / 2 - .05, 38.5, 1.775, b - a, .035, .02).box((a + b) / 2 - .05, 38.38, 1.775, b - a, .035, .02).set('#cfc7b2', .8, 0, -.15).box((a + b) / 2, 38.2, .85, b - a - .3, .02, 1.5); bulbs(G, a + .3, b - .4, 38.16, 1.6, .55, .04);
   G.set(BLACK, .5, .1).box((a + b) / 2, 38, -.03, b - a, .5, .12); for (const x of [a + .25, b - .22]) G.set('#5a2f25', .9, 0, 0, 16).box(x, (lo + 38.2) / 2, .02, .5, 38.2 - lo, .16); G.set('#232021', .35, .1).box(45.2, g + .1, .02, 11.8, 1.1, .1); for (const [p, q] of [[39.35, 41.9], [42.1, 45.1], [45.3, 47.8]]) shop(G, r, p, q, g + .65, 37.75, .06); G.set(BLACK, .5, .2).box(49.7, (g + 37.75) / 2, .02, 3.4, 37.75 - g, .1); for (const x of [48.7, 49.7]) door(G, r, x, g + .02, .1, .95, 2.4); shop(G, r, 50.4, 51.7, g + .65, 37.75, .08);
 }
 // the red front: painted brick, two wide windows joined by a stone head with a stepped keystone, glass block over the shop
 function redfront(G, r, g) {
-  const a = 52.45, b = 59.9, m = (a + b) / 2, lo = g - .6, WX = [54.75, 57.75], s = rect(a, lo, b, 46.55); for (const x of WX) s.holes.push(hole(x, 41.1, 2.25, 2.35, 0)); s.holes.push(hole(m, g - .2, b - a - .8, 39.95 - g + .2, 0)); G.set('#6f2c27', .85, 0, 0, 23); solid(G, s, -.3, .3);
+  const a = 52.45, b = 59.9, m = (a + b) / 2, lo = g - .6, WX = [54.75, 57.75], s = rect(a, lo, b, 46.55); for (const x of WX) s.holes.push(hole(x, 41.1, 2.25, 2.35, 0)); s.holes.push(hole(m, g - .2, b - a - .8, 39.95 - g + .2, 0)); G.set('#59262a', .85, 0, 0, 23); solid(G, s, -.3, .3);
   G.set('#c3beb2', .8).box(m, 46.62, .06, b - a, .2, .5).box(m, 46.76, .06, b - a + .04, .1, .68); dentils(G, a + .1, b - .1, 46.44, .1, .15, .2, .2); G.set('#66302a', .9, 0, 0, 23); for (let i = 0; i < 22; i++) G.box(a + .6 + i * (b - a - 1.2) / 21, 45.2 + (i % 2) * .1, .03, .15, .1, .06); G.box(m, 45.42, .03, b - a - .8, .07, .06).box(m, 45.02, .02, b - a - .8, .05, .04);
   const st = () => G.set(dim(r, '#bbb5a6', .06), .85); for (const x of WX) { st(); G.box(x, 43.58, .02, 2.75, .3, .1).box(x, 41.05, .04, 2.45, .12, .2); glazed(G, r, x, 42.275, 2.25, 2.35, 3, 2, { z: -.18, frame: '#1d1f22', blind: .4, cloth: '#8f8b7f' }); } st(); G.box(m, 43.62, .06, .8, 1.15, .16).box(m, 44.2, .07, 1, .12, .2).box(m, 43.02, .05, .5, .2, .14); for (const x of [a + .35, b - .35]) { st(); G.box(x, 43.4, .02, .7, .3, .08); } G.set('#5c2521', .8).cyl(b - .5, 41.1, .02, .26, .08, 12, 1, Math.PI / 2);
   G.set(BLACK, .45, .15).box(m, 39.85, .02, b - a - .5, .22, .2).box(m, 38.7, .02, b - a - .5, .42, .16); for (let i = 0; i < 30; i++) for (let j = 0; j < 4; j++) { G.set(dim(r, '#5c6a6e', .5), .3, .1).box(a + .5 + (i + .5) * (b - a - 1) / 30, 38.99 + (j + .5) * .19, -.06, .19, .165, .06); } G.set(BLACK, .5, .1).box(m, 39.35, -.1, b - a - .8, .8, .04);
@@ -104,6 +240,7 @@ function pumpHouse(G, r, W) {
   G.set('#55524c', .95, 0, 0, 15); const [a, b, c, d] = HOUSE.map(p => [p[0], top - .25, p[1]]); G.quad(a, b, c, d); G.set('#8f918c', .6, .4, 0, 5).box(177.6, top + .1, -187.7, 1, .7, 1.2, 0, .42, 0);
 }
 export function gayStreet(W, add) {
-  const G = new Geo(), r = rng(41), g = t => W.walkAt(...at(t, -1)); G.push(O[0], 0, O[1], 0, Math.atan2(-U[1], U[0])); wing(G, r, g(9)); cinema(G, r, g(26)); terracotta(G, r, g(45)); redfront(G, r, g(56)); ivory(G, r, g(63.5)); G.pop();
-  for (const [x, z] of [[224.03, -202.09], [228.81, -191.32]]) pylon(G, r, x, z, W.groundAt(x, z)); pumpHouse(G, r, W); const m = add(G, 0, 0, 0); m.name = 'gay_street_fronts'; m.material = lit();
+  const G = new Geo(), r = rng(41), g = t => W.walkAt(...at(t, -1)); G.push(O[0], 0, O[1], 0, Math.atan2(-U[1], U[0])); wing(G, r, g(9)); cinema(G, r, g(26)); terracotta(G, r, g(45)); redfront(G, r, g(56)); ivory(G, r, g(63.5));
+  const signs = streetSigns(G); G.pop();
+  for (const [x, z] of [[224.03, -202.09], [228.81, -191.32]]) pylon(G, r, x, z, W.groundAt(x, z)); pumpHouse(G, r, W); const m = add(G, 0, 0, 0); m.name = 'gay_street_fronts'; m.material = lit(); m.add(...signs);
 }

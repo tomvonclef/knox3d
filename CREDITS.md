@@ -29,6 +29,7 @@
 The following photographs were used for visual checks. No photograph or part of one ships in the model. The model's lettering, geometry and materials are drawn in code.
 
 - Antony-22, CC BY-SA 4.0, photographed [the Burwell from Clinch](https://commons.wikimedia.org/wiki/File:The_Burwell_2025a.jpg), [the view along Gay](https://commons.wikimedia.org/wiki/File:The_Burwell_2025b.jpg), [the Holston](https://commons.wikimedia.org/wiki/File:The_Holston_2025d.jpg) (also views a–c and e), [Downtown Knoxville](https://commons.wikimedia.org/wiki/File:Downtown_Knoxville_2025a.jpg) (also b), [TVA Headquarters](https://commons.wikimedia.org/wiki/File:TVA_Headquarters_2025.jpg) and [Knoxville L&N Station](https://commons.wikimedia.org/wiki/File:Knoxville_L%26N_Station_2025a.jpg) (also b–d) in 2025.
+- Antony-22, CC BY-SA 4.0, [the Arcade Building](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025b.jpg) and [Gay Street opposite Krutch Park](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025e.jpg). Brian Stansberry, CC BY 3.0, [the Riviera](https://commons.wikimedia.org/wiki/File:Riviera-theatre-knoxville-tn1.jpg) and [the block from the park](https://commons.wikimedia.org/wiki/File:Gay-street-opposite-krutch-tn1.jpg). The [Downtown Knoxville directory](https://www.downtownknoxville.org/dicarlos-pizza/) identifies DiCarlo’s at 524 S Gay.
 - Antony-22, CC BY-SA 4.0, [Henley Street Bridge](https://commons.wikimedia.org/wiki/File:Henley_Street_Bridge_2025a.jpg) (also b) and [Gay Street Bridge](https://commons.wikimedia.org/wiki/File:Gay_Street_Bridge_Knoxville_2025c.jpg) (also a, b and d–g). AppalachianCentrist, CC BY-SA 4.0, [Knoxville skyline from Tennessee River](https://commons.wikimedia.org/wiki/File:Knoxville_skyline_from_Tennessee_River.jpg). The [University of Tennessee](https://utsports.com/sports/2017/6/14/history-traditions-html.aspx) describes the game-day boats.
 - Wikionright, [Tennessee Theatre 2019](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_2019.png), and Michaelkaplan22, [Tennessee Theatre Vertical Sign](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_Vertical_Sign.jpg), both CC BY-SA 4.0. Robbielc3, [Tennessee Theatre 2012](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_2012.JPG), CC BY-SA 3.0.
 - Brian Stansberry, CC BY 3.0, [the theatre entrance](https://commons.wikimedia.org/wiki/File:Tennessee-theatre-entrance-knoxville-tn1.jpg), [Farragut Hotel](https://commons.wikimedia.org/wiki/File:Farragut-hotel-knoxville-tn1.jpg), [its façade](https://commons.wikimedia.org/wiki/File:Farragut-building-knoxville-tn2.jpg), [the TVA towers](https://commons.wikimedia.org/wiki/File:TVA-towers-tennessee-river-tn1.jpg), [L&N Station](https://commons.wikimedia.org/wiki/File:Louisville-and-nashville-station-knoxville-tn1.jpg) and [the Hall of Fame](https://commons.wikimedia.org/wiki/File:Womens-basketball-hall-of-fame-tn1.jpg). The [Farragut floor plan](https://commons.wikimedia.org/wiki/File:Farragut_Hotel_typical_floor_plan.png) dates to 1919. The Women's Basketball Hall of Fame's [about](https://wbhof.com/about) and [visit](https://wbhof.com/visit) pages show the current entrance. Its [home page](https://wbhof.com/) confirms the motto.
@@ -37,10 +38,12 @@ The following photographs were used for visual checks. No photograph or part of 
 
 ### Repeating the comparisons
 
-The first pair of numbers below gives the recorded GPS position converted to map `x,z` in metres. For the last column use the argument as written with `node tools/photo.mjs` and the indicated aspect ratio. These are working views, with roll omitted. The location stored in the file can differ from the location that matches the buildings or piers. The Sunsphere view is on the upper deck. The Henley view moves a few metres from the fitted position to clear tree branches.
+The first pair of numbers below gives the recorded GPS position converted to map `x,z` in metres. For the last column use the argument as written with `node tools/photo.mjs` and the indicated aspect ratio. These are working views. A fourth field after the last `@` gives roll when available. The location stored in the file can differ from the location that matches the buildings or piers. The Sunsphere view is on the upper deck. The Henley view moves a few metres from the fitted position to clear tree branches.
 
 | View | GPS x,z | Aspect | Camera argument |
 |---|---:|---:|---|
+| Gay Street 2025b, Arcade | 280.2, −125.7 | 3:2 | `277.49,36.00,-110.11,295.28,39.81,-118.42@0@53.040` |
+| Gay Street 2025e, Krutch Park | 240.3, −194.3 | 3:2 | `233.433,38.400,-187.923,243.581,40.721,-205.157@.1@49.191@-2.19` |
 | The Burwell 2025a | 258.9, −170.9 | 2:3 | `241.68,37.3,-170.13,265.99,49.86,-164.32@0@69.69` |
 | The Burwell 2025b | 243.2, −200.6 | 4:3 | `230.54,37.37,-204.4,264.01,47.02,-167.26@.3@53.37` |
 | TVA Headquarters 2025 | 82.5, −286.0 | 3:2 | `92.06,38.9,-287.121,20.488,64.635,-356.959@0@39.561` |
@@ -52,6 +55,8 @@ The first pair of numbers below gives the recorded GPS position converted to map
 | L&N Station 2025a | −362.6, −238.2 | 4:3 | `-361.57,27.97,-236.89,-358.52,31.41,-197.16@0@84.478` |
 | L&N Station 2025b | −339.0, −238.7 | 4:3 | `-336.48,28.96,-239.54,-353.03,36.26,-203.86@0@51.464` |
 | L&N Station 2025c | −311.5, −260.1 | 4:3 | `-310.37,29.95,-262.95,-332.17,35.67,-229.91@0@52.428` |
-| The Holston 2025d | 242.7, −210.2 | 2:3 | `248.16,37.08,-222.16,230.26,60.28,-175.48@.6@62.43` |
-| Downtown Knoxville 2025a | 211.1, 252.5 | 3:2 | `209.85,33.07,254.18,351.06,69.94,112.55@.5@52.48` |
+| The Holston 2025d | 242.7, −210.2 | 2:3 | `242.72,37.76,-210.98,227.38,65.99,-163.39@.6@70.66` |
+| Downtown Knoxville 2025a | 211.1, 252.5 | 3:2 | `212.02,34.95,252.62,352.82,71.62,110.58@.5@52.601` |
 | Skyline from the river | −196.1, 1261.7 | 16:9 | `-194.16,1.7,1255.99,-183.63,14.97,1156.54@0@39.66` |
+
+The GPS timestamps in Gay Street 2025b and 2025e precede the shutter times by about 25 minutes. The Arcade camera uses the stepped parapet. The Krutch Park view is approximate. The cornices and lintels along the block disagree by up to 14 pixels at 1280 pixels wide, so the survey controls the dimensions. The October 11, 2025 NAIP frame `tn_m_3508301_ne_17_030_20251011` gives the north turn lanes on Gay Street Bridge.

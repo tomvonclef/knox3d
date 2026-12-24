@@ -23,7 +23,7 @@ const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && W.surfAt(x
 function kerbs(W, step, off, pick, f) {
   for (const r of W.city.roads) { const st = typeof step === 'function' ? step(r) : step; if (!st || !pick(r)) continue; const p = r[0]; for (const side of [1, -1]) { let acc = st * .5; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + off) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; f(x, z, Math.atan2(dz * side, -dx * side), acc, r, side); acc += st; } acc -= L; } } }
 }
-// lamps: [x, y, z, bearing, kind]. kind 0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole, 4 the Old City's shepherd's crook, 5 the riverfront's caged globe, 6 Henley parapet mast, 7 Gay Street Bridge lanterns, 8 Gay at Clinch
+// lamps: [x, y, z, bearing, kind]. kind 0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole, 4 the Old City's shepherd's crook, 5 the riverfront's caged globe, 6 Henley parapet mast, 7 Gay Street Bridge lanterns, 8 South Gay Street
 export function lampPlan(W, idx) {
   const out = [...landingLamps], near = new Map(), ok = (x, z, d) => { const i = x / 12 | 0, j = z / 12 | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of near.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < d) return false; const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); return true; };
   const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && FREE(W, x, z) && idx.edge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
@@ -43,15 +43,31 @@ export function lampPlan(W, idx) {
   kerbs(W, 21, .9, r => r[2] <= 4 && r[2] > 1 && !gay(r) && r[1] >= 65, (x, z, a, d, r) => { if (inTown(x, z)) put(x, z, a, r[2] === 4 ? 1 : 0, 11); });
   kerbs(W, 12, 5.5, r => r[2] === 6, (x, z, a) => put(x, z, a, 1, 11));
   kerbs(W, r => r[2] < 3 ? 42 : 0, 1.5, () => true, (x, z, a) => { if (!inTown(x, z)) put(x, z, a, 2, 24); });
-  // Around Clinch the twin globes face along Gay, so the arms cross the
-  // kerb. The three closest posts are located from the 2025 street view.
-  for (const p of out) {
-    const [x, , z, , k] = p, u = (x - 271.2) * .9132 - (z + 152.4) * .4075,
+  // The twin globes on Gay cross the kerb. Match the old posts by station
+  // along Gay and side, so opposite kerbs never get the same replacement.
+  // Centres are from the paired LiDAR returns and the 2025 Clinch views.
+  // Round back onto the sidewalk where the mapped road is wider.
+  const east = [
+    [-141, 215.9, -274.71], [-126, 219.37, -266.72], [-115, 224.75, -253.78],
+    [-100, 230.98, -239.29], [-85, 237.5, -224.76], [-70, 244.48, -210.56],
+    [-55, 250.67, -195.71], [-40, 256.55, -181.67], [-14, 264.85, -163.54],
+    [16, 279.19, -131.96], [31, 284.81, -118.6], [46, 291.08, -104.77]
+  ], west = [
+    [-85, 224.8, -219.23], [-70, 231.17, -204.49], [-55, 236.97, -191.21],
+    [-40, 243.31, -177.06], [-14, 252.18, -157.65], [1, 260.27, -139.5],
+    [16, 266.28, -126.26], [31, 272.28, -113.07], [46, 278.23, -99.24]
+  ];
+  const clinchPost = (x, z) => [x, W.walkAt(x, z), z, Math.atan2(.4075, .9132), 8];
+  for (let i = 0; i < out.length; i++) {
+    const [x, , z, , k] = out[i], u = (x - 271.2) * .9132 - (z + 152.4) * .4075,
       v = (x - 271.2) * .4075 + (z + 152.4) * .9132;
-    if (k || v < -56 || v > 33 || Math.min(Math.abs(u + 15.7), Math.abs(u + .9)) > .9) continue;
-    const at = v < -51 ? [236.97, -191.21] : v < -36 ? (u < -8 ? [243.31, -177.06] : [250.67, -195.71]) : null;
-    if (at) { p[0] = at[0]; p[2] = at[1]; p[1] = W.walkAt(...at); }
-    p[3] = Math.atan2(.4075, .9132); p[4] = 8;
+    if (k || v < -143 || v > 48 || Math.min(Math.abs(u + 15.7), Math.abs(u + .9)) > .9) continue;
+    const at = (u < -8 ? west : east).find(([s]) => Math.abs(v - s) < 1);
+    if (at) out[i] = clinchPost(at[1], at[2]);
+  }
+  // Additional pairs by the Tennessee Theatre, the Farragut and Krutch Park.
+  for (const [x, z] of [[267.1, -158.84], [273.03, -144.99], [254.02, -153.45], [218.5, -233.41]]) {
+    if (out.every(p => Math.hypot(p[0] - x, p[2] - z) > 3)) out.push(clinchPost(x, z));
   }
   return out;
 }

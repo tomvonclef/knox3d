@@ -97,10 +97,23 @@ export const groundMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, m
 // bridge decks: aD = metres across from the middle, metres along, half width, tint: -1 Gay Street, 0 grey to 1 tan, and 2 more for concrete that is new and pale
 export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: `setW(vXZ); { vec2 q=vD.yx; float g=fbm(vXZ*.12), e=vD.z-abs(vD.x), pale=step(1.5,vD.w); vec3 c=mt(2.,vXZ,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,vD.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(vD.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(vXZ*.5))*.6); float curb=e-1.3;
  if(vD.w<-.5) {
-  // Gay Street has twin yellow lines and white edge stripes inside the lamp posts.
-  float d=abs(vD.x), w=max(.012,.5*fwidth(d)), fade=min(1.,.075/w)*smoothstep(1.,3.,vD.y)*(1.-smoothstep(468.,471.,vD.y));
-  c=mix(c,vec3(.85,.53,.085),fade*(1.-smoothstep(.057-w,.057+w,abs(d-.115))));
-  c=mix(c,vec3(.83,.82,.74),fade*(1.-smoothstep(.065-w,.065+w,abs(d-3.35))));
+  // Northbound traffic splits into two turn lanes. In the NAIP photo the
+  // divider ends about 43 m from the north end and the edge lines resume at 73 m.
+  float x=vD.x, s=vD.y, d=abs(x), w=max(.012,.5*fwidth(x));
+  float fade=min(1.,.075/w)*(1.-smoothstep(468.,471.,s));
+  float centre=1.4*(1.-smoothstep(40.,65.,s));
+  float yellow=abs(abs(x-centre)-.115);
+  float white=min(abs(x+1.35)+max(0.,s-43.),abs(d-3.35)+max(0.,73.-s));
+  // Paired left and right arrows, mirrored across the white line.
+  if(s>20. && s<25.) {
+   vec2 p=vec2(abs(x+1.35)-1.47,s-22.5);
+   float bend=abs(length(min(p,vec2(0.)))-.48)-.13;
+   float stem=max(bend,max(p.y-1.22,p.x-.18));
+   float tip=max(.04-p.x,p.x+1.35*abs(p.y+.48)-.88);
+   white=min(white,min(stem,tip)+.065);
+  }
+  c=mix(c,vec3(.85,.53,.085),fade*(1.-smoothstep(.057-w,.057+w,yellow)));
+  c=mix(c,vec3(.83,.82,.74),fade*(1.-smoothstep(.065-w,.065+w,white)));
   curb=4.86-d;
  }
  float wk=smoothstep(.02,-.02,curb)*step(4.5,vD.z); c=mix(c,slabs(vXZ,q,1.5,vec3(.33,.31,.28)),wk); c*=1.-.55*(1.-smoothstep(.02,.07+gW,abs(curb)))*step(4.5,vD.z); c*=mix(.62,1.,smoothstep(0.,.5,e))*mix(vec3(1.),toneAt(vXZ),.8); diffuseColor.rgb=c; }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT } });

@@ -58,13 +58,32 @@ function tower(G, W) {
   // a white space frame over the west door, two layers of tube a pyramid deep
   const inside = (u, v) => u > .1 && u < 6.6 - Math.max(0, Math.abs(v - 17.05) - 1.27) * 1.176, K = '#eceae4', y0 = 38.2, y1 = 39.7, lo = [], hi = [], g = 1.32;
   for (let i = 0; i < 6; i++) for (let j = -5; j <= 5; j++) { const u = .25 + i * g, v = 17.05 + j * g; if (inside(u, v)) lo.push([u, y0, v]); if (inside(u + g / 2, v + g / 2) && inside(u + g / 2 - .5, v + g / 2)) hi.push([u + g / 2, y1, v + g / 2]); } G.set(K, .5, .1);
-  for (const S of [lo, hi]) for (const a of S) for (const [p, q] of [[g, 0], [0, g]]) { const b = S.find(k => Math.abs(k[0] - a[0] - p) < .1 && Math.abs(k[2] - a[2] - q) < .1); if (b) G.bar(a, b, .05, 4); } for (const a of hi) for (const b of lo) if (Math.abs(Math.hypot(a[0] - b[0], a[2] - b[2]) - g * .707) < .1) G.bar(a, b, .035, 3); G.set('#dfe3e2', .3, .05); for (const a of hi) for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.tri([a[0] + p * g / 2, y1 + .05, a[2] + q * g / 2], [a[0], y1 + .6, a[2]], [a[0] - q * g / 2, y1 + .05, a[2] + p * g / 2]);
+  // Each clipped grid row is continuous and its nodes are in order. One
+  // tube per row avoids pairs of coincident end caps at the internal nodes.
+  for (const layer of [lo, hi]) for (const axis of [0, 2]) {
+    const rows = new Map();
+    for (const point of layer) {
+      const row = rows.get(point[axis]);
+      if (row) row[1] = point; else rows.set(point[axis], [point]);
+    }
+    for (const [a, b] of rows.values()) if (b) G.bar(a, b, .05, 4);
+  }
+  for (const a of hi) for (const b of lo) if (Math.abs(Math.hypot(a[0] - b[0], a[2] - b[2]) - g * .707) < .1) G.bar(a, b, .035, 3); G.set('#dfe3e2', .3, .05); for (const a of hi) for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.tri([a[0] + p * g / 2, y1 + .05, a[2] + q * g / 2], [a[0], y1 + .6, a[2]], [a[0] - q * g / 2, y1 + .05, a[2] + p * g / 2]);
   // the plaza south of it is a deck: its edge over the street, with a gap in the rail for the footbridge
   face(G, [4, 77.1], [53.4, 77.1], L => { G.set('#a39d90', .92, 0, 0, 15).box(L / 2, 27.2, -.65, L, 9.1, 1.3).set('#6f6b63', .95); for (let i = 1; i < 8; i++) G.box(i * L / 8, 27.2, .005, .05, 9.1, .02); G.set('#8d887c', .9, 0, 0, 15).box(L / 2, 31.62, -.6, L + .1, .3, 1.5); });
   for (const [a, b] of DECK) { G.set('#3a3d40', .5, .5); const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) G.box(a + (b - a) * i / n, 32.3, 76.5, .05, 1.1, .05); for (const y of [32.05, 32.4, 32.83]) G.box((a + b) / 2, y, 76.5, b - a, .045, .045); }
   // on the roof: a drum for the lifts and a grey box
   G.set('#55585b', .7, .2, 0, 5).cyl(25.4, 128.4, 17, 8.4, 3.2, 8, 1, 0, Math.PI / 8).set('#8d9092', .8).box(25.4, 130.1, 17, 12.6, .2, 12.6);
-  for (const [a, b] of [[[20.4, 11.9], [20.4, 21.9]], [[20.4, 21.9], [30.4, 21.9]], [[30.4, 21.9], [30.4, 11.9]], [[30.4, 11.9], [20.4, 11.9]]]) face(G, a, b, L => { G.set('#aeb2b4', .5, .35, 0, 5).box(L / 2, 133, -.1, L, 5.4, .2).set('#6f7376', .5, .4); for (let i = 1; i < 6; i++) G.box(L * i / 6, 133, .005, .04, 5.4, .02); G.box(L / 2, 133, .005, L, .04, .02).box(L / 2, 135.6, 0, L + .1, .2, .3); }); G.set('#8d9092', .85).box(25.4, 135.55, 17, 9.8, .1, 9.8); G.set('#8d9092', .5, .5).bar([22, 135.6, 14], [22, 139, 14], .05, 5);
+  // The 2016 lift box is 10 m square with its roof at 135.75. The larger
+  // white sign screen in the 2025 photos rises to 139 m on its 12 m plinth.
+  G.set('#8d9092', .85).box(25.4, 132.96, 16.9, 10, 5.52, 10);
+  for (let i = 0; i < 4; i++) {
+    G.push(25.4, 0, 16.9, 0, i * Math.PI / 2);
+    G.set('#d6d8d9', .6, .14).box(0, 134.53, 5.91, 11.78, 8.66, .16);
+    G.set('#9a9da0', .55, .3).box(0, 138.93, 5.91, 12.04, .14, .25);
+    for (const x of [-4, -2, 0, 2, 4]) G.box(x, 134.53, 6, .035, 8.66, .04);
+    G.pop();
+  }
 }
 // The yellow building on State Street: painted render over two storeys at the front and three at the back, a stepped gable at each end, a low roof between
 function yellow(G, W) {
@@ -106,32 +125,126 @@ function towerSigns(plaza) {
     p.fillText('FIRST', 192, 278); p.fillText('HORIZON', 192, 347, 348);
   }, .8);
   for (let i = 0; i < 4; i++) {
-    const a = i * Math.PI / 2, sign = new T.Mesh(new T.PlaneGeometry(5.23, 5.23), horizon);
-    sign.position.set(25.4 + Math.sin(a) * 5.12, 132.95, 16.9 + Math.cos(a) * 5.12);
+    const a = i * Math.PI / 2, sign = new T.Mesh(new T.PlaneGeometry(6.52, 6.52), horizon);
+    sign.position.set(25.4 + Math.sin(a) * 6.06, 135.25, 16.9 + Math.cos(a) * 6.06);
     sign.rotation.y = a; sign.name = 'first_horizon'; plaza.add(sign);
   }
+}
+
+// Riverview Tower. The scan picks out the silver spandrels every 3.81 m,
+// three balconies at each end and four terraces on alternate long sides.
+// The lowest rows extend the rhythm down to the street by eye.
+function riverview(add) {
+  const G = new Geo(), r = rng(602), radius = 9.5;
+  function outline(north, south) {
+    const edge = [];
+    for (const s of [-1, 1]) {
+      const a = s < 0 ? north : south, b = s < 0 ? south : north;
+      edge.push([s * (33 - a), s * a]);
+      for (let i = -4; i <= 4; i++) {
+        const t = i * Math.PI / 16;
+        edge.push([s * (20.56 + radius * Math.cos(t)), -s * radius * Math.sin(t)]);
+      }
+      edge.push([s * (33 - b), -s * b]);
+    }
+    return edge;
+  }
+  const edge = outline(12.4, 12.4);
+  const wall = (x, z, u, v, lo, hi) => G.quad([x, lo, z], [u, lo, v], [u, hi, v], [x, hi, z]);
+  for (let k = -4; k <= 16; k++) {
+    // First band centred at 46.86. The terrace parapets reach the tops of the bands.
+    const y = 46.86 + k * 3.81 - .665, top = k === 16 ? 111.2 : y + 3.81;
+    const north = k < 14 ? 16.55 : k < 16 ? 14.52 : 12.4;
+    const south = k < 13 ? 16.55 : k < 15 ? 14.52 : 12.4;
+    const ring = outline(north, south);
+    for (let i = 0; i < ring.length; i++) {
+      const [x, z] = ring[i], [u, v] = ring[(i + 1) % ring.length];
+      const round = Math.min(Math.abs(x), Math.abs(u)) > 26;
+      const balcony = round && (x < 0 ? k >= 9 && k <= 11 : k >= 6 && k <= 8);
+      if (k === -4) {
+        G.set('#555963', .7, .23, 0, 5);
+        wall(x, z, u, v, 20.3, y);
+      }
+      G.set(balcony ? '#9ca2ac' : '#78808c', .23, .65);
+      wall(x, z, u, v, y, y + (balcony ? 2.1 : 1.33));
+      if (balcony) {
+        G.set('#88aeb5', .12, .4);
+        wall(x, z, u, v, y + 2.1, y + 2.83);
+        G.set('#1b242e', .7, .2);
+        wall(x, z, u, v, y + 2.83, top);
+      } else {
+        const n = Math.max(1, Math.round(Math.hypot(u - x, v - z) / 1.55));
+        const dx = (u - x) / n, dz = (v - z) / n;
+        for (let j = 0; j < n; j++) {
+          G.set(shade(round ? '#416272' : '#263744', .87 + r() * .25), .12, .8, r() < .12 ? -.32 : 0);
+          wall(x + dx * j, z + dz * j, x + dx * (j + 1), z + dz * (j + 1), y + 1.33, top);
+        }
+      }
+    }
+    if (k >= 12 && k <= 15) {
+      const s = k % 2 ? -1 : 1, z = s < 0 ? north : south;
+      const b = 33 - z, d = k < 14 ? 14.52 : 12.4;
+      G.set('#787d80').quad([-s * b, top, s * z], [s * b, top, s * z], [s * (33 - d), top, s * d], [s * (d - 33), top, s * d]);
+      G.set('#737781', .36, .48);
+      wall(-s * b, s * z, s * b, s * z, top, top + 1.33);
+      for (const side of [-1, 1]) wall(side * b, s * z, side * (33 - d), s * d, top, top + 1.33);
+    }
+  }
+  for (let i = 0; i < edge.length; i++) {
+    const [x, z] = edge[i], [u, v] = edge[(i + 1) % edge.length];
+    G.set('#737781', .49, .35, 0, 5);
+    wall(x, z, u, v, 111.2, 115.25);
+    G.set('#98958b').tri([x, 115.25, z], [u, 115.25, v], [0, 115.25, 0]);
+  }
+  G.set('#868786', .83, 0, 0, 5).box(0, 116.31, 0, 22.4, 2.16, 18.19);
+  G.set('#afa99b').box(0, 117.42, 0, 22.65, .16, 18.43).cyl(-6.32, 124.05, .45, .11, 13.35, 6, .37);
+  const m = add(G, 444.66, 0, 116.1, .431);
+  m.name = 'riverview_tower'; m.material = lit();
+  const group = new T.Group();
+  group.name = 'riverview_tower_signs'; group.position.copy(m.position); group.rotation.copy(m.rotation);
+  m.parent.add(group);
   const truist = paintSign(736, 220, '#281f35', p => {
     p.fillStyle = '#f4eee9'; p.font = 'bold 134px Arial, sans-serif';
     p.fillText('TRUIST', 270, 117, 488);
-    p.strokeStyle = p.fillStyle; p.lineWidth = 10;
-    p.strokeRect(547, 29, 162, 162); p.font = 'bold 72px Arial, sans-serif';
-    p.fillText('T T', 628, 115, 122);
+    // The two T stems run inward from the frame.
+    p.strokeStyle = p.fillStyle; p.lineWidth = 17;
+    p.strokeRect(551, 33, 154, 154);
+    for (const x of [609, 647]) {
+      p.fillRect(x - 9, 57, 18, 106);
+      p.fillRect(x < 628 ? 551 : x, 101, 58, 18);
+    }
   }, 1.5);
-  // Riverview Tower's rooftop room is a rectangle in the tower's axes.
-  const group = new T.Group();
-  group.name = 'riverview_tower_signs'; group.position.set(444.4, 115.03, 116.02);
-  plaza.parent.add(group);
-  for (const [a, b] of [[[427.1, 109.1], [438.4, 133.7]], [[438.4, 133.7], [461.7, 122.9]], [[461.7, 122.9], [450.4, 98.4]]]) {
-    const yaw = Math.atan2(a[1] - b[1], b[0] - a[0]), sign = new T.Mesh(new T.PlaneGeometry(10.8, 3.23), truist);
-    sign.position.set((a[0] + b[0]) / 2 + .22 * Math.sin(yaw), group.position.y, (a[1] + b[1]) / 2 + .22 * Math.cos(yaw)).sub(group.position);
-    sign.rotation.y = yaw; sign.name = 'truist'; group.add(sign);
+  // Wrap the signs around the screen and the top west balcony.
+  function curved(w, h) {
+    const curve = new T.PlaneGeometry(w, h, 16), pos = curve.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const a = pos.getX(i) / radius;
+      pos.setXYZ(i, (radius + .13) * Math.sin(a), pos.getY(i), (radius + .13) * Math.cos(a));
+    }
+    curve.computeVertexNormals();
+    return curve;
   }
+  const cgi = paintSign(256, 112, '#777c86', p => {
+    p.fillStyle = '#c31831'; p.font = 'bold 107px Arial, sans-serif'; p.fillText('CGI', 128, 58, 247);
+  }, .33);
+  const mark = new T.Mesh(curved(3.05, 1.38), cgi);
+  mark.position.set(-20.56, 89.15, 0); mark.rotation.y = -Math.PI / 2;
+  mark.name = 'cgi'; group.add(mark);
+  const curve = curved(10.8, 3.85);
+  for (const s of [-1, 1]) {
+    const sign = new T.Mesh(curve, truist);
+    sign.position.set(20.56 * s, 113.24, 0); sign.rotation.y = s * Math.PI / 2;
+    sign.name = 'truist'; group.add(sign);
+  }
+  const south = new T.Mesh(new T.PlaneGeometry(10.8, 3.85), truist);
+  south.position.set(0, 113.24, 12.52);
+  south.name = 'truist'; group.add(south);
 }
 
 export function plaza(W, add) {
   const G = new Geo(), Q = new Geo(); tower(G, W); const m = add(G, 355.5, 0, 30.3, RY); m.material = lit(); m.name = 'plaza_foot';
   Q.push(462.6, 0, 14.3, 0, .4111); yellow(Q, W); Q.pop(); retaining(Q); hoarding(Q, W); const n = add(Q, 0, 0, 0); n.material = lit(); n.name = 'state_street_yellow_building';
-  towerSigns(m);
+  towerSigns(m); riverview(add);
 }
 // what a walker cannot step over here, for pipeline/2g_walk.mjs: [x0, z0, x1, z1, foot, height]
 export const plazaWalk = () => [...DECK.map(q => [...q.flatMap(u => [355.5 + u * Math.cos(RY) + 76.5 * Math.sin(RY), 30.3 - u * Math.sin(RY) + 76.5 * Math.cos(RY)]), 31.7, 1.1]), ...WALL.map(q => [...q, 18.9, 1.1])];

@@ -68,7 +68,8 @@ export const seats = [[65, -14.5, 1], [65, -4.6, 1], [106.4, -13, 0], [80, -20.8
 export const JETS = [95.5, -268.3];
 
 // an opening or a ring round it: arch 0 flat, 1 shallow, 2 round, always struck from one circle
-const arc = (w, ar) => { const rise = ar > 1 ? w / 2 : w * .16, R = (w * w / 4 + rise * rise) / (2 * rise); return [rise, R, Math.asin(Math.min(1, w / 2 / R))]; };
+// Keep the semicircle endpoints exact so absarc does not insert a sliver at the spring line.
+const arc = (w, ar) => { if (ar > 1) return [w / 2, w / 2, Math.PI / 2]; const rise = w * .16, R = (w * w / 4 + rise * rise) / (2 * rise); return [rise, R, Math.asin(Math.min(1, w / 2 / R))]; };
 export function hole(cx, y, w, h, ar) { const p = new T.Path(); p.moveTo(cx - w / 2, y); p.lineTo(cx + w / 2, y); if (ar) { const [rise, R, th] = arc(w, ar); p.lineTo(cx + w / 2, y + h - rise); p.absarc(cx, y + h - R, R, Math.PI / 2 - th, Math.PI / 2 + th, false); } else { p.lineTo(cx + w / 2, y + h); p.lineTo(cx - w / 2, y + h); } p.closePath(); return p; }
 export const solid = (G, sh, z, d) => { const g = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 7 }); g.translate(0, 0, z); return G.add(g.index ? g.toNonIndexed() : g); };
 export const rect = (x0, y0, x1, y1) => new T.Shape([[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(q => new T.Vector2(...q)));

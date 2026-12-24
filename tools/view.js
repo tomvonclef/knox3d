@@ -1,7 +1,7 @@
 // Shows an exported tile with stock three.js and nothing else: what any other program will get from the file.
 import * as T from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 export async function open(url, canvas, w, h) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); r.toneMapping = T.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  const r = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); r.toneMapping = T.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
   const gltf = await new GLTFLoader().loadAsync(url), s = new T.Scene(); s.add(gltf.scene); const pm = new T.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), .04).texture; const sun = new T.DirectionalLight('#fff1dc', 3.2); s.add(sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, near: 10, far: 900 }); sun.shadow.normalBias = .15; sun.shadow.bias = -.0004;
   let tris = 0, meshes = 0; const mats = new Set(); gltf.scene.traverse(m => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; meshes++; tris += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; mats.add(m.material); if (m.material.map) m.material.map.anisotropy = 8; });
   const cam = new T.PerspectiveCamera(60, w / h, .2, 2000);

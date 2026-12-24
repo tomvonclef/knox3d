@@ -17,14 +17,33 @@ export function holston(add) {
     panel(x - w / 2 + .086, x + w / 2 - .086, y + .1, h - .2, .066);
     G.set(DARK); panel(x - w / 2, x + w / 2, y + h * .67, .087, .083);
   }
+  // The Gay Street shafts are fluted, with the back third buried in the wall.
+  function shaft(x) {
+    const at = (i, y) => {
+      const a = i * Math.PI / 24, r = .43 - (y - 35.7) * .006 - (i & 1) * .016;
+      return [x + r * Math.sin(a), y, .21 + r * Math.cos(a)];
+    };
+    for (let i = -17; i < 17; i++) {
+      G.set(i & 1 ? STONE : '#b2a995').quad(at(i, 35.7), at(i + 1, 35.7), at(i + 1, 43.8), at(i, 43.8));
+    }
+    G.set(HIGH).cyl(x, 35.88, .21, .48, .19, 16, .91).cyl(x, 43.55, .21, .43, .23, 16);
+  }
   // Eight regular floors, then three smaller ones above the green band.
   function street(a, b, windows, front) {
     G.set(BRICK, .85, 0, 0, 23); panel(a, b, 48.41, 39.72);
     G.set(STONE); panel(a, b, 31, 17.41);
+    G.set('#958b7c');
+    for (let y = 35.75; y < 48.3; y += .43) panel(a, b, y, .023, .022);
     for (let i = 0; i < 11; i++) for (const x of windows) {
       const y = i < 8 ? 48.94 + i * 3.45 : 76.92 + (i - 8) * 3.48;
       sash(x, y, 1.28, i === 10 ? 1.66 : 2.17);
-      if (front) G.set(STONE).box(x, y - .044, .081, 1.51, .088, .21);
+      if (front) {
+        G.set(STONE).box(x, y - .044, .081, 1.51, .088, .21);
+        if (i > 0 && i < 8) {
+          G.set('#8e806d'); panel(x - .46, x + .46, y - .45, .3, .039);
+          G.set(BRICK); panel(x - .42, x + .42, y - .45, .23, .062);
+        }
+      }
     }
     for (const x of front ? [27.16, 30.34, 34.84, 38.15] : [-62.8, -59.06, -23.82, -19.8]) {
       G.set(BRICK, .85, 0, 0, 23).box(x, 67.81, .066, .48, 38.78, .21);
@@ -41,13 +60,18 @@ export function holston(add) {
     for (const x of front ? [28.84, 32.64, 36.44] : windows) {
       const center = front && x === 32.64, w = center ? 2.49 : 1.53;
       sash(x, 45.64, w, 2.47);
-      if (center) G.set(DARK).box(x, 46.87, .09, .11, 2.45, .14);
-      sash(x, front && !center ? 41.21 : 37.14, w, front && !center ? 2.6 : 6.66, true);
-      if (front && !center) sash(x, 36.83, 1.16, 2.85, true);
+      sash(x, front ? 41.21 : 37.14, w, front ? 2.6 : 6.66, true);
+      if (center) for (const y of [42.51, 46.87]) G.set(DARK).box(x, y, .09, .11, 2.45, .14);
+      if (front && !center) {
+        const door = x < 32;
+        sash(x, door ? 35.69 : 37.32, 1.16, door ? 4.15 : 2.52, true);
+        if (!door) sash(x, 35.8, 1.16, .92, true);
+        G.set(HIGH).box(x, 39.91, .07, 1.47, .16, .22);
+      }
     }
     const piers = front ? [27.32, 30.63, 34.65, 37.96] : [-62.37, -56.61, -51, -45.39, -39.78, -34.17, -28.56, -22.95, -19.6];
     for (const x of piers) {
-      G.set(STONE).cyl(x, 39.76, .21, .43, 8.15, 12, .88);
+      if (front) shaft(x); else G.set(STONE).cyl(x, 39.76, .21, .43, 8.15, 12, .88);
       G.set(HIGH).cyl(x, 35.71, .21, .53, .19, 12).box(x, 43.84, .23, 1.03, .24, .97);
       for (const s of [-1, 1]) G.cyl(x + s * .34, 43.65, .62, .17, .26, 8, 1, Math.PI / 2);
     }
@@ -59,6 +83,7 @@ export function holston(add) {
     G.set('#141c21', .21, .32, -.08); panel(x - .45, x + .45, 35.98, 3.26, .16);
     G.set('#b09055', .27, .69).box(x, 37.27, .22, .047, .54, .18);
   }
+  G.set(STONE).tri([31.01, 40.19, .22], [34.27, 40.19, .22], [32.64, 40.86, .22]);
   G.set(HIGH).box(32.64, 40.07, .23, 3.26, .42, .62);
   for (const s of [-1, 1]) G.box(32.64 + s * .79, 40.56, .21, 1.87, .15, .56, 0, 0, -s * .34);
   G.pop();
