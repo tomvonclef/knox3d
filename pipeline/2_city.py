@@ -63,7 +63,7 @@ CLS = dict(motorway=0, trunk=0, motorway_link=0, trunk_link=0, primary=1, primar
 roads = []
 for wid, (nd, t) in O.ways.items():
     hw = t.get('highway')
-    if hw not in WID or t.get('area') == 'yes' or len(nd) < 2 or t.get('tunnel') in ('yes', 'building_passage'): continue
+    if hw not in WID or wid in TRACE['skip_bridges'] or t.get('area') == 'yes' or len(nd) < 2 or t.get('tunnel') in ('yes', 'building_passage'): continue
     L = LineString(O.line(nd)).intersection(frame.buffer(30))
     if L.is_empty: continue
     if hw == 'pedestrian' and L.length < 25: continue
@@ -137,7 +137,12 @@ log('bridges', len(allb), 'carried on to their abutments', nx, 'held', len(held)
 # from what lies beside it, then carry each street straight through at its own level.
 clear = lambda r: substring(r['l'], r['hold'][0], r['l'].length - r['hold'][1])
 under_ = [LineString(O.line(nd)).buffer(5, cap_style='flat') for nd, t in O.ways.values() if (t.get('railway') or t.get('highway') in ('path', 'pedestrian') or t.get('highway') in ('footway', 'cycleway') and LineString(O.line(nd)).length <= 18) and t.get('bridge') not in (None, 'no') and len(nd) > 1] + [clear(r).buffer(5, cap_style='flat') for r in footbr] + [clear(r).buffer(r['w']/2 + 3.5, cap_style='flat') for r in roads if r['b']]
+SLAB = []                                              # decks wider than a road: outline, the stretch with streets below, the solid rest, heights
+for q in TRACE['slabs']:
+    c_, s_ = np.cos(np.radians(q['deg'])), np.sin(np.radians(q['deg'])); xz = lambda P, q=q, c_=c_, s_=s_: Polygon([(q['at'][0] + u*c_ - v*s_, q['at'][1] + u*s_ + v*c_) for u, v in P]); a, b = q['clear']; box_ = lambda a, b: xz([(a, -99), (b, -99), (b, 99), (a, 99)])
+    SLAB.append((xz(q['p']), xz(q['p']).intersection(box_(a, b)), xz(q['p']).buffer(6).intersection(box_(b, 999)), xz(q['hole']) if 'hole' in q else None, (q['at'], c_, s_, *zip(*q['y'])), xz(q['dig']) if 'dig' in q else None)); under_.append(SLAB[-1][1])
 keep = np.zeros((N, N), bool)                          # abutments and the banks behind them
+if SLAB: keep |= rast([q[2] for q in SLAB]) > 0
 for q, z in held: m = rast([q]) > 0; keep |= m & (dtm > z - 1.2)
 rbm = (rast(under_) > 0) & ~keep; rbm[[0, -1]] = False; rbm[:, [0, -1]] = False; dtm0 = dtm
 def relax(z, m):
@@ -193,6 +198,10 @@ for d in decks:
         t = np.clip(((ii+.5-H-a.x)*dx + (jj+.5-H-a.y)*dz)/L2, 0, 1); h = d['z'][k]*(1-t) + d['z'][k+1]*t
         s = deckH[j0:j1, i0:i1]; s[m] = np.maximum(s[m], h[m])
         if d['c'] >= 1 and d['w'] > 6: navdeck[j0:j1, i0:i1] |= m             # crowds keep to the street below a footbridge
+for p, _, _, hole, (at0, c_, s_, us, ys), dig in SLAB:
+    if dig: jj, ii = np.nonzero(rast([dig])); dtm[jj, ii] = np.minimum(dtm[jj, ii], np.interp((ii + .5 - H - at0[0])*c_ + (jj + .5 - H - at0[1])*s_, us, ys) - .12)
+    jj, ii = np.nonzero(rast([p], at=True)); h = np.interp((ii + .5 - H - at0[0])*c_ + (jj + .5 - H - at0[1])*s_, us, ys); deckH[jj, ii] = np.maximum(deckH[jj, ii], h); navdeck[jj, ii] = True
+    if hole: navdeck &= rast([hole]) == 0
 deckOn = deckH > dtm + 1.2; navdeck &= deckOn
 
 # ---- buildings --------------------------------------------------------------------------------------
@@ -409,6 +418,7 @@ G = ndi.gaussian_filter(dtm, 1.2); G = np.where(ndi.gaussian_filter(river.astype
 for p, q, _ in ponds: m = ndi.binary_erosion(rast([p]) > 0, iterations=1); G = np.where(m, q-1.8, G)
 G = np.where(ndi.binary_erosion(rast([stad]) > 0, iterations=7), np.minimum(G, fy - 1.5), G)       # the stands are modelled: no hillside inside them
 # Inside a building the ground is never seen, but its 4 m mesh reaches out through the walls: carry the level at the foot of the nearest wall inwards
+for p, _, _, _, (at0, c_, s_, us, ys), _ in SLAB: jj, ii = np.nonzero(rast([p])); G[jj, ii] = np.minimum(G[jj, ii], np.interp((ii + .5 - H - at0[0])*c_ + (jj + .5 - H - at0[1])*s_, us, ys) - .12)      # under the paving, not through it
 inb = ndi.binary_dilation(bmask > 0, iterations=1) & ~(rast([stad]) > 0); _, (jj, ii) = ndi.distance_transform_edt(inb, return_indices=True); G = np.where(inb, G[jj, ii], G)
 # the landing's steps go down to the water where the LiDAR has a bank: keep the ground under them (frame and level as in src/civic.js)
 XX, ZZ = np.meshgrid(np.arange(N) + .5 - H, np.arange(N) + .5 - H); lu, lv = (XX - 313.3)*np.cos(.4353) - (ZZ - 438.5)*np.sin(.4353), (XX - 313.3)*np.sin(.4353) + (ZZ - 438.5)*np.cos(.4353)

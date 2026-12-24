@@ -13,7 +13,7 @@ Much of this work was made with AI, so parts of it may never have had a copyrigh
 These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Open Database License 1.0](LICENSES/ODbL-1.0.txt):
 
 - `gis/` and `public/data/`
-- the map data in `pipeline/*.json` and `src/walk.js`, and the entrances (`GATES`) in `src/garages.js`
+- the map data in `pipeline/*.json` and `src/walk.js`, the entrances (`GATES`) in `src/garages.js`, and the path (`PATH`) in `src/busstation.js`
 - the building outlines, roads and place names inside the files in `scenes/`
 
 You may use it for anything, including commercial work, if you:
