@@ -4,6 +4,7 @@ import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { ST_JOHNS_LAMPS } from './stJohns.js';
+import { WALNUT_LAMPS } from './walnut.js';
 import { DUNCAN_LAMPS } from './duncan.js';
 import { METHODIST_LAMPS } from './methodist.js';
 import { BAKER_LAMPS } from './baker.js';
@@ -128,6 +129,8 @@ export function lampPlan(W, idx) {
     [88.20, -41.39], [79.40, -60.46], [74.98, -81.86],
     // The Duncan steps have their own measured lamp.
     [46.15, 136.19], [37.55, 117.03],
+    // The Walnut Building has a single long arm beside the stairs.
+    [115.33, 16.59], [123.75, 35.83],
     // Walnut and Main. A traffic signal stands here.
     [185.98, 189.75],
     // No twin in front of First Baptist on Main.
@@ -151,7 +154,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -346,6 +349,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       // The Locust and Cumberland crossing by the curved federal building.
       if (Math.hypot(px - 48.84, pz - 142.18) < .1 || Math.hypot(px - 37.16, pz - 147.42) < .1 ||
           Math.hypot(px - 58.16, pz - 152.02) < .1 || Math.hypot(px - 47.84, pz - 159.58) < .1) continue;
+      // The marked crossings at Walnut and Church have no traffic lights.
+      if (Math.hypot(px - 113.97, pz - 12.49) < .1 || Math.hypot(px - 110.03, pz - .31) < .1 ||
+          Math.hypot(px - 101.34, pz - 15.96) < .1) continue;
       // The double arm at Walnut and Main is in baker.js.
       if (Math.hypot(px - 187.64, pz - 192.76) < .1) continue;
       // The park crossing has a pedestrian signal and an overhead mast.
@@ -387,6 +393,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'meter' && Math.hypot(x - 144.89, z + 806.06) < .1 ||
         kind === 'bin' && Math.hypot(x - 138.31, z + 801.45) < .1 ||
         kind === 'post' && Math.hypot(x - 151.89, z + 813.17) < .1) return;
+    // Leave the Walnut Building's lamp and the end of its railing clear.
+    if (kind === 'meter' && (Math.hypot(x - 115.70, z - 18.28) < .1 ||
+        Math.hypot(x - 123.39, z - 35.88) < .1)) return;
     // The crossing on Walnut is clear in both 2025 cathedral views.
     if (kind === 'meter' && (Math.hypot(x - 132.82, z - 87.63) < .1 ||
         Math.hypot(x - 137.78, z - 103.74) < .1 || Math.hypot(x - 135.38, z - 93.5) < .1) ||

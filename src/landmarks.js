@@ -24,6 +24,8 @@ import { centralWest } from './centralWest.js';
 import { centralCorner } from './centralCorner.js';
 import { jacksonSouth } from './jacksonSouth.js';
 import { centralRow } from './centralRow.js';
+import { walnut } from './walnut.js';
+import { mechanics } from './mechanics.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -49,6 +51,8 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  mechanics(W, add);
+  walnut(W, add);
   centralRow(W, add);
   jacksonSouth(W, add);
   centralCorner(W, add);
