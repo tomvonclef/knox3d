@@ -39,7 +39,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
-The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Since then the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and the color of all brick have changed. `node tools/export.mjs d3-gay-street` makes a fresh copy of one block.
+The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Sunsphere, the Tennessee Amphitheater and the buildings at Gay and Clinch. Use `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
 
 GitHub's "Download ZIP" leaves `scenes/` out to stay small. Download a block from its own page in the folder, or clone the repository to get them all.
 
@@ -50,7 +50,7 @@ GitHub's "Download ZIP" leaves `scenes/` out to stay small. Download a block fro
 | Unreal Engine | import the `.glb`; terrain from `gis/terrain_1009.png` with the scale in `gis/terrain.json` | not tried yet |
 | Unity | the glTFast package for the `.glb`; terrain from `gis/terrain_513.r16` with the settings in `gis/terrain.json` | not tried yet |
 
-Import several blocks and they line up by themselves: each one carries its place on the map. A building that crosses an edge is kept whole, in one block only. Long bridges are split between the blocks they cross.
+Import several blocks and they line up by themselves: each one carries its place on the map. A building that crosses an edge is kept whole, in one block only. A projecting sign attached to a named building stays with it, including both faces when the sign crosses an edge. Long bridges are split between the blocks they cross.
 
 **Night:** every scene opens in daylight. Lit windows are in each material's emissive texture, switched off. To light them, set the emissive factor to the material's `nightEmissiveFactor` and its strength to `nightEmissiveStrength`. Both are stored in the material's extras.
 
@@ -125,7 +125,7 @@ import { View } from 'knoxville-model/view.js';            // renderer, sky, sun
 
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
 
-- **Shop signs:** fronts are blank. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply; `src/street.js` and `src/market.js` show what it calls.
+- **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. The individually modeled buildings at Gay and Clinch have their own lettering from 2025 photographs. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
 
 ## Coordinates
@@ -134,12 +134,19 @@ One unit is one metre. `x` is east, `y` is up, `z` is south, and the origin is a
 
 A building has the same ID everywhere: `b0412` in `gis/buildings.geojson` is the node `building_b0412` in a scene.
 
+The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points under the covered amphitheater seats and four under the Hall of Fame steps so the 4 m terrain stays below those surfaces. One tree below the terrace changes ground elevation by 0.1 m in `gis/trees.geojson`. The original `ground.dat` grid and `nav.dat` stay unchanged. The additional walkable surfaces and barriers are in `src/walk.js`.
+
 ## How accurate it is
 
 - **Measured everywhere:** outlines, heights, roof shapes, terrain, bridge decks, trees, and what each patch of ground is made of. The LiDAR is from 2016 and the aerial photo from October 2025.
 - **Matched to photographs:** the Sunsphere, Market Square, the Henley Street Crossover, the bridges, much of Gay Street and Henley Street, the front of First Presbyterian Church, World's Fair Park, two of the parking garages (State Street and First Tennessee Plaza), and the Southern Railway station with its freight buildings and the flour mill beyond.
+- **At L&N Station** the roof heights, gables, gallery and terrace follow the survey and street photographs. The ironwork and stone details are simplified. One parked car has moved 1.17 m to clear the gallery.
+- **At Gay and Clinch** the model includes the Burwell, the Tennessee Theatre entrance and box office, the Farragut Hotel and the Holston. The upper façades and projecting signs are based on the survey and street photographs. Further south, the tower signs use First Horizon and Truist lettering. Recess depths, rear windows, trim and lighting are approximate.
+- **At the Women's Basketball Hall of Fame** the ball sits over the glass stair at the north end. The survey gives a center of `(846.31, 42.01, -70.01)` and radius of 4.28 m. The lettering on the ball follows the 2010 photograph. The south entrance carries the museum's name and motto. Interior details and some of the back walls are estimated.
+- **On the river** the bridge piers and lamps follow survey distances along the existing mapped decks. Those centerlines can differ from the survey by several metres, especially near the banks. The number, designs and positions of the game-day boats are illustrative.
+- **In World's Fair Park** the amphitheater roof follows the surveyed canopy. The stage, seating and the part of the bowl hidden from the survey are estimates. The lake shader approximates the rippled reflections of the stage and banks.
 - **Mostly measured, one photograph:** the bus station on Church Avenue. The platform, the white canopies and the roofs are measured on the LiDAR. The hall's street front comes from one distant photo. The canopies' masts, the supports under the platform, the back walls and the benches are guessed.
-- **Mostly measured, two photographs:** the TVA towers. Their outlines, roofs and roof boxes are measured on the LiDAR; the bays, the rows of windows and the joints between the panels are read off a photo whose camera was solved. The glass at the foot is guessed, and the sign boards on the roofs are blank.
+- **Mostly measured, two photographs:** the TVA towers. Their outlines, roofs and roof boxes are measured on the LiDAR; the bays, the rows of windows and the joints between the panels are read off a photo whose camera was solved. The glass at the foot is estimated. The 2016 survey resolves the east rooftop sign. The 2025 view from Market Square shows the matching sign above the west parapet.
 - **Mostly measured, three photographs:** First Tennessee Plaza and the yellow building on State Street. The tower's outline, the slopes of its two glass roofs and the building's gables are measured on the LiDAR. The slots, the rows of panes, the metal band and the windows in the yellow building's back come from photographs. The glazing at street level, the yellow building's sides and State Street front, and the wall under the plaza's edge are guessed.
 - **Matched to the aerial photo only:** the flats off Hall of Fame Drive. Blocks, stairs, roofs, paths and lots are measured; doors, windows and the stairs' insides are guessed. The community building beside them is younger than the LiDAR, so its heights and the wall behind it are estimated from their shadows.
 - **Measured without a photograph:** the other parking garages downtown. Floors, ramps, towers and blank panels are read off the LiDAR and the aerial photo, and the brick of the one on Walnut Street comes from its planning case. Colours and small details are guessed.
@@ -151,6 +158,8 @@ A building has the same ID everywhere: `b0412` in `gis/buildings.geojson` is the
 A photo says what a building looks like but not how big anything is, and the LiDAR is the other way round: it knows every roof to about 10 centimetres and sees almost nothing of the walls. Together they give both.
 
 The corners of a roof are at known places on the map, so a program can work out where the photographer stood, which way the camera pointed and how far it was zoomed, by finding the one camera that puts all those corners where the photo has them. From then on every pixel is a line of sight. Follow the line through a windowsill to the wall it's in, and you have the sill's height in metres. In the station's photo from the Gay Street viaduct, the corners land, on average, less than 2 pixels from where they should.
+
+When a photograph has GPS coordinates, convert them with [the map frame](AGENTS.md#map-coordinates) first. An old GPS fix, a nearby building or the wrong deck can put the camera several metres away. For example, the Gay Street Bridge view from Volunteer Landing in [the comparison notes](CREDITS.md#reference-views) uses the piers to check the recorded position.
 
 The same camera then photographs the model, so photo and model can be laid side by side and the differences fixed, worst first. No part of a photo goes into the model.
 

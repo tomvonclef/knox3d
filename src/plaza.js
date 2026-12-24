@@ -3,6 +3,7 @@
 // roofs' ends from photographs. The glazing at street level, the connector to the garage and the yellow building's sides and State Street front are guesses.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
+import { paintSign } from './signs.js';
 import { face, lit, shade } from './crossover.js'; import { glazed } from './courtblock.js';
 const DECK = [[4, 42], [46, 53.3]], WALL = [[507.6, 26.9, 494.6, .5], [480.8, 44.4, 507.6, 26.9]], RY = .4217, BAND = '#4a4b4d', RAIL = '#2b2f33', ROW = 1.848, BAY = 1.553;
 
@@ -14,7 +15,10 @@ function glassWall(G, r, a, b, y0, y1, { col = '#4e6068', top = 38.5, back = 0, 
       const x0 = L * i / n, x1 = L * (i + 1) / n, b0 = lo(x0), b1 = lo(x1), t0 = hi(x0), t1 = hi(x1), low = Math.min(b0, b1), high = Math.max(t0, t1);
       for (let k = Math.floor((low - top) / ROW); top + k * ROW < high; k++) {
         const s0 = top + k * ROW, s1 = s0 + ROW, c = (x, s, l, h) => [x, Math.min(Math.max(s, l), h), -back], A = c(x0, s0, b0, t0), B = c(x1, s0, b1, t1), C = c(x1, s1, b1, t1), E = c(x0, s1, b0, t0); if (C[1] - B[1] < .02 && E[1] - A[1] < .02) continue;
-        G.set(shade(dark ? '#1c2124' : col, .84 + r() * .3), .05 + r() * .03, dark ? .6 : .92).quad(A, B, C, E);
+        // A pane cut by a sloping eave can end in a point on either side.
+        G.set(shade(dark ? '#1c2124' : col, .84 + r() * .3), .05 + r() * .03, dark ? .6 : .92);
+        if (C[1] > B[1]) G.tri(A, B, C);
+        if (E[1] > A[1]) G.tri(A, C, E);
         if (s0 > Math.max(b0, b1) + .05 && s0 < Math.min(t0, t1)) G.set(RAIL, .4, .6).box((x0 + x1) / 2, s0, .015 - back, x1 - x0, .07, .05);
       }
     }
@@ -84,9 +88,50 @@ function hoarding(G, W) {
   const g = W.groundAt(513.3, -22) - .3; G.push(513.3, 0, -22, 0, -.025).set('#5b4033', .75, .2, 0, 5).cyl(0, (g + 23.4) / 2, 0, .55, 23.4 - g, 14).box(0, 23.7, 0, 14.4, .55, .5).set('#4a4d50', .6, .4).box(0, 23.25, 1.5, 14.8, .06, .8).box(0, 23.25, -1.5, 14.8, .06, .8);
   for (const s of [1, -1]) { G.push(0, 0, 0, 0, s > 0 ? 0 : Math.PI).set('#c9ccca', .6).box(0, 26.2, .45, 14.7, 4.5, .1).set(s > 0 ? '#43678c' : '#b9b3a2', .75, 0, 0, 5).box(0, 26.2, .52, 14.4, 4.2, .04).set(s > 0 ? '#7d9ab3' : '#7f8f7a', .75, 0, 0, 5).box(0, 24.9, .545, 14.4, 1.2, .02); for (let i = -3; i <= 3; i++) G.set('#4a4d50', .6, .4).bar([i * 2.2, 23.3, .4], [i * 2.2, 23.3, 1.9], .04, 4).bar([i * 2.2, 23.6, .25], [i * 2.2, 28.3, .25], .06, 4); G.pop(); } G.pop();
 }
+// Lettering visible from Gay Street, the courthouse lawn and the far side of the river in 2025.
+function towerSigns(plaza) {
+  const horizon = paintSign(384, 384, '#d6d8d9', p => {
+    p.fillStyle = '#00539a'; p.fillRect(79, 8, 226, 226);
+    p.fillStyle = '#bc2d3c'; p.beginPath(); p.moveTo(141, 8);
+    p.quadraticCurveTo(249, 28, 305, 188); p.lineTo(305, 8); p.fill();
+    p.beginPath(); p.moveTo(141, 8); p.quadraticCurveTo(249, 28, 305, 188);
+    p.strokeStyle = 'white'; p.lineWidth = 15; p.stroke();
+    p.fillStyle = 'white'; p.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 27 : 68, a = i * Math.PI / 5;
+      p.lineTo(168 + Math.sin(a) * r, 145 - Math.cos(a) * r);
+    }
+    p.fill();
+    p.fillStyle = '#074980'; p.font = 'bold 70px Arial, sans-serif';
+    p.fillText('FIRST', 192, 278); p.fillText('HORIZON', 192, 347, 348);
+  }, .8);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2, sign = new T.Mesh(new T.PlaneGeometry(5.23, 5.23), horizon);
+    sign.position.set(25.4 + Math.sin(a) * 5.12, 132.95, 16.9 + Math.cos(a) * 5.12);
+    sign.rotation.y = a; sign.name = 'first_horizon'; plaza.add(sign);
+  }
+  const truist = paintSign(736, 220, '#281f35', p => {
+    p.fillStyle = '#f4eee9'; p.font = 'bold 134px Arial, sans-serif';
+    p.fillText('TRUIST', 270, 117, 488);
+    p.strokeStyle = p.fillStyle; p.lineWidth = 10;
+    p.strokeRect(547, 29, 162, 162); p.font = 'bold 72px Arial, sans-serif';
+    p.fillText('T T', 628, 115, 122);
+  }, 1.5);
+  // Riverview Tower's rooftop room is a rectangle in the tower's axes.
+  const group = new T.Group();
+  group.name = 'riverview_tower_signs'; group.position.set(444.4, 115.03, 116.02);
+  plaza.parent.add(group);
+  for (const [a, b] of [[[427.1, 109.1], [438.4, 133.7]], [[438.4, 133.7], [461.7, 122.9]], [[461.7, 122.9], [450.4, 98.4]]]) {
+    const yaw = Math.atan2(a[1] - b[1], b[0] - a[0]), sign = new T.Mesh(new T.PlaneGeometry(10.8, 3.23), truist);
+    sign.position.set((a[0] + b[0]) / 2 + .22 * Math.sin(yaw), group.position.y, (a[1] + b[1]) / 2 + .22 * Math.cos(yaw)).sub(group.position);
+    sign.rotation.y = yaw; sign.name = 'truist'; group.add(sign);
+  }
+}
+
 export function plaza(W, add) {
   const G = new Geo(), Q = new Geo(); tower(G, W); const m = add(G, 355.5, 0, 30.3, RY); m.material = lit(); m.name = 'plaza_foot';
   Q.push(462.6, 0, 14.3, 0, .4111); yellow(Q, W); Q.pop(); retaining(Q); hoarding(Q, W); const n = add(Q, 0, 0, 0); n.material = lit(); n.name = 'state_street_yellow_building';
+  towerSigns(m);
 }
 // what a walker cannot step over here, for pipeline/2g_walk.mjs: [x0, z0, x1, z1, foot, height]
 export const plazaWalk = () => [...DECK.map(q => [...q.flatMap(u => [355.5 + u * Math.cos(RY) + 76.5 * Math.sin(RY), 30.3 - u * Math.sin(RY) + 76.5 * Math.cos(RY)]), 31.7, 1.1]), ...WALL.map(q => [...q, 18.9, 1.1])];

@@ -17,6 +17,22 @@ export async function loadWorld(read) {
   W.ground = undelta(ground, 0, 513, 513);
   W.surf = undelta(surf, 0, 1024, 1024);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
+  // The survey sees the rim and the apron of the Tennessee Amphitheater,
+  // but the canopy hides the bowl. Lower only the fill beneath the seating
+  // in places.js. Keep the measured ground at the back and beside the pond.
+  for (let z = 132; z <= 180; z += 4) for (let x = -324; x <= -284; x += 4) {
+    const dx = x + 298.6, dz = z - 155.72, r = Math.hypot(dx, dz);
+    if (r > 24 || dx * 21.85 > dz * 9.9) continue;
+    const i = (x + HALF) / 4, j = (z + HALF) / 4, k = j * 513 + i, n = j * 512 + i;
+    if (W.cost0[n] || W.cost0[n - 1] || W.cost0[n - 512] || W.cost0[n - 513]) continue;
+    W.ground[k] = Math.min(W.ground[k], 14.8 + Math.max(0, r - 11.7) * .36);
+  }
+  // The 4 m grid averages the planters and the lower landing together.
+  // Keep the surface just below the Hall of Fame steps in basketball.js.
+  for (const [x, z, h] of [[844, 16, 30.02], [848, 16, 30.16], [844, 20, 28.49], [848, 20, 29.02]]) {
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.min(W.ground[k], h);
+  }
   const nh = new Uint16Array(nav.slice(512 * 512)); W.navH = Float32Array.from(nh, v => v / 100 - 20);
   const n = trees.byteLength / 11; W.nTrees = n;
   W.trees = { x: new Int16Array(trees.slice(0, 2 * n)), z: new Int16Array(trees.slice(2 * n, 4 * n)), y: new Uint16Array(trees.slice(4 * n, 6 * n)), h: new Uint8Array(trees.slice(6 * n, 7 * n)), r: new Uint8Array(trees.slice(7 * n, 8 * n)), c: new Uint8Array(trees.slice(8 * n)) };   // r: crown radius x 20

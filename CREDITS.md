@@ -23,3 +23,35 @@
 - "Rocky Gravel" by Dario Barresi and Dimitrios Savva (Poly Haven, https://polyhaven.com/a/rocky_gravel), licensed CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). Changed by Patch: 1K JPEG maps selected, credit added to each file.
 
 `pipeline/2c_mats.py` packs these at 512 px into two images, recolours them, and blends them with its own wear, stains, joints and paint.
+
+## Reference views
+
+The following photographs were used for visual checks. No photograph or part of one ships in the model. The model's lettering, geometry and materials are drawn in code.
+
+- Antony-22, CC BY-SA 4.0, photographed [the Burwell from Clinch](https://commons.wikimedia.org/wiki/File:The_Burwell_2025a.jpg), [the view along Gay](https://commons.wikimedia.org/wiki/File:The_Burwell_2025b.jpg), [the Holston](https://commons.wikimedia.org/wiki/File:The_Holston_2025d.jpg) (also views a–c and e), [Downtown Knoxville](https://commons.wikimedia.org/wiki/File:Downtown_Knoxville_2025a.jpg) (also b), [TVA Headquarters](https://commons.wikimedia.org/wiki/File:TVA_Headquarters_2025.jpg) and [Knoxville L&N Station](https://commons.wikimedia.org/wiki/File:Knoxville_L%26N_Station_2025a.jpg) (also b–d) in 2025.
+- Antony-22, CC BY-SA 4.0, [Henley Street Bridge](https://commons.wikimedia.org/wiki/File:Henley_Street_Bridge_2025a.jpg) (also b) and [Gay Street Bridge](https://commons.wikimedia.org/wiki/File:Gay_Street_Bridge_Knoxville_2025c.jpg) (also a, b and d–g). AppalachianCentrist, CC BY-SA 4.0, [Knoxville skyline from Tennessee River](https://commons.wikimedia.org/wiki/File:Knoxville_skyline_from_Tennessee_River.jpg). The [University of Tennessee](https://utsports.com/sports/2017/6/14/history-traditions-html.aspx) describes the game-day boats.
+- Wikionright, [Tennessee Theatre 2019](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_2019.png), and Michaelkaplan22, [Tennessee Theatre Vertical Sign](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_Vertical_Sign.jpg), both CC BY-SA 4.0. Robbielc3, [Tennessee Theatre 2012](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_2012.JPG), CC BY-SA 3.0.
+- Brian Stansberry, CC BY 3.0, [the theatre entrance](https://commons.wikimedia.org/wiki/File:Tennessee-theatre-entrance-knoxville-tn1.jpg), [Farragut Hotel](https://commons.wikimedia.org/wiki/File:Farragut-hotel-knoxville-tn1.jpg), [its façade](https://commons.wikimedia.org/wiki/File:Farragut-building-knoxville-tn2.jpg), [the TVA towers](https://commons.wikimedia.org/wiki/File:TVA-towers-tennessee-river-tn1.jpg), [L&N Station](https://commons.wikimedia.org/wiki/File:Louisville-and-nashville-station-knoxville-tn1.jpg) and [the Hall of Fame](https://commons.wikimedia.org/wiki/File:Womens-basketball-hall-of-fame-tn1.jpg). The [Farragut floor plan](https://commons.wikimedia.org/wiki/File:Farragut_Hotel_typical_floor_plan.png) dates to 1919. The Women's Basketball Hall of Fame's [about](https://wbhof.com/about) and [visit](https://wbhof.com/visit) pages show the current entrance. Its [home page](https://wbhof.com/) confirms the motto.
+- Ɱ, CC BY-SA 4.0, [Sunsphere 01](https://commons.wikimedia.org/wiki/File:Sunsphere_01.jpg), [Knoxville Amphitheater](https://commons.wikimedia.org/wiki/File:Knoxville_Amphitheater.jpg) and [L&N Station](https://commons.wikimedia.org/wiki/File:L%26N_Station_(Knoxville).jpg). Burdettekevin, CC BY-SA 4.0, [Tennessee Amphitheater 1](https://commons.wikimedia.org/wiki/File:TN_ampitheater_1.jpg) and [2](https://commons.wikimedia.org/wiki/File:TN_ampitheater_2.jpg). Bigmacthealmanac, [Tennessee Amphitheater in Knoxville, 2015](https://commons.wikimedia.org/wiki/File:Tennessee_Amphitheater_in_Knoxville,_2015.jpg). Gary Todd, [Tennessee Ampitheatre](https://commons.wikimedia.org/wiki/File:Tennessee_Ampitheatre.jpg), CC0.
+- w_lemay, [The Sunsphere](https://commons.wikimedia.org/wiki/File:The_Sunsphere,_Knoxville,_TN_-_52473764359.jpg), [the L&N sign](https://commons.wikimedia.org/wiki/File:L%26N_Sign,_Old_Louisville_and_Nashville_Railroad_Passenger_Station,_Henley_Street_and_Western_Avenue,_Knoxville,_TN.jpg) and [the L&N passenger station](https://commons.wikimedia.org/wiki/File:Old_Louisville_and_Nashville_Railroad_Passenger_Station,_Henley_Street_and_Western_Avenue,_Knoxville,_TN_-_52472990762.jpg), and Doug Kerr, [Sunsphere](https://commons.wikimedia.org/wiki/File:Sunsphere_-_Knoxville,_Tennessee_(14670635981).jpg), all CC BY-SA 2.0. WeaponizingArchitecture, [Knoxville in 2024](https://commons.wikimedia.org/wiki/File:Knoxville,_Tennessee_(2024).jpg), CC BY 4.0.
+
+### Repeating the comparisons
+
+The first pair of numbers below gives the recorded GPS position converted to map `x,z` in metres. For the last column use the argument as written with `node tools/photo.mjs` and the indicated aspect ratio. These are working views, with roll omitted. The location stored in the file can differ from the location that matches the buildings or piers. The Sunsphere view is on the upper deck. The Henley view moves a few metres from the fitted position to clear tree branches.
+
+| View | GPS x,z | Aspect | Camera argument |
+|---|---:|---:|---|
+| The Burwell 2025a | 258.9, −170.9 | 2:3 | `241.68,37.3,-170.13,265.99,49.86,-164.32@0@69.69` |
+| The Burwell 2025b | 243.2, −200.6 | 4:3 | `230.54,37.37,-204.4,264.01,47.02,-167.26@.3@53.37` |
+| TVA Headquarters 2025 | 82.5, −286.0 | 3:2 | `92.06,38.9,-287.121,20.488,64.635,-356.959@0@39.561` |
+| The Sunsphere | −186.9, 42.5 | 4:3 | `-178.93,31.10,53.875,-254.57,57.02,100.78@.5@49.15` |
+| Tennessee Amphitheater 2 | −328.7, 103.7 | 3:2 | `-324.9,25.04,103.82,-316.6,22.55,150.25@0@42.95` |
+| Gay Street Bridge 2025c | 381.1, 438.4 | 3:2 | `374.73,2.74,433.96,470.85,8.70,461.55@0@48.75` |
+| Henley Street Bridge 2025a | 307.4, 436.8 | 3:2 | `295.4,10.53,444.74,240.15,13.07,528.1@0@51.4` |
+| Hall of Fame, west side | no GPS | 1280:623 | `422.028,34.125,-47.232,822.022,35.935,-44.962@.6@5.84` |
+| L&N Station 2025a | −362.6, −238.2 | 4:3 | `-361.57,27.97,-236.89,-358.52,31.41,-197.16@0@84.478` |
+| L&N Station 2025b | −339.0, −238.7 | 4:3 | `-336.48,28.96,-239.54,-353.03,36.26,-203.86@0@51.464` |
+| L&N Station 2025c | −311.5, −260.1 | 4:3 | `-310.37,29.95,-262.95,-332.17,35.67,-229.91@0@52.428` |
+| The Holston 2025d | 242.7, −210.2 | 2:3 | `248.16,37.08,-222.16,230.26,60.28,-175.48@.6@62.43` |
+| Downtown Knoxville 2025a | 211.1, 252.5 | 3:2 | `209.85,33.07,254.18,351.06,69.94,112.55@.5@52.48` |
+| Skyline from the river | −196.1, 1261.7 | 16:9 | `-194.16,1.7,1255.99,-183.63,14.97,1156.54@0@39.66` |

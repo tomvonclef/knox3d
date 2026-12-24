@@ -14,33 +14,220 @@ function girder(G, a, b, w, n, t = .09) {
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { G.bar(P(k, i), P(k, i + 1), t, 4); if (i) G.bar(P(k, i), P(k + 1, i), t * .55, 3); G.bar(P(k + (i & 1), i), P(k + 1 - (i & 1), i + 1), t * .55, 3); }
 }
 
-// The Tennessee Amphitheater: a scalloped membrane hung from two leaning A-frames over tiers of seats and a stage house
-function amphitheater(W, add) {
-  const G = new Geo(), C = new Geo(), WHT = '#f4f1e8', g0 = W.groundAt(-305, 160);
-  const cusps = [[-331.5, 143, 4.2], [-316.2, 127, 5], [-290.2, 137.6, 9.4], [-279, 159.2, 8.6], [-289, 187.6, 3.4], [-312.7, 188.5, 4.2], [-327, 169.4, 3.6], [-328.3, 165.4, 4.2]], peaks = [[-314.3, 149, 17.2, 1.25], [-303.6, 170, 16.6, 1.7]], mid = [-308.5, 159.5];
-  // the edge sags inwards between anchors like a cable
-  const edge = []; for (let i = 0; i < cusps.length; i++) { const a = cusps[i], b = cusps[(i + 1) % cusps.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(3, Math.round(L / 1.7)), nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L, out = nx * ((a[0] + b[0]) / 2 - mid[0]) + nz * ((a[1] + b[1]) / 2 - mid[1]) > 0 ? -1 : 1; for (let k = 0; k < n; k++) { const t = k / n, s = 4 * t * (1 - t); edge.push([a[0] + (b[0] - a[0]) * t + nx * out * s * L * .17, a[1] + (b[1] - a[1]) * t + nz * out * s * L * .17, a[2] + (b[2] - a[2]) * t + s * Math.min(2.6, L * .09)]); } }
-  // each peak owns the half of the cloth nearest to it; the halves meet along a low valley
-  const dx = peaks[1][0] - peaks[0][0], dz = peaks[1][1] - peaks[0][1], cx = (peaks[0][0] + peaks[1][0]) / 2, cz = (peaks[0][1] + peaks[1][1]) / 2, sd = p => (p[0] - cx) * dx + (p[1] - cz) * dz;
-  for (let h = 0; h < 2; h++) {
-    const sg = h ? 1 : -1, poly = []; edge.forEach((p, i) => { const q = edge[(i + 1) % edge.length], a = sd(p) * sg, b = sd(q) * sg; if (a >= 0) poly.push(p); if (a * b < 0) { const t = a / (a - b); poly.push([0, 1, 2].map(k => p[k] + (q[k] - p[k]) * t).concat(1)); } });
-    const cut = poly.findIndex((p, i) => p[3] && poly[(i + 1) % poly.length][3]); if (cut >= 0) { const a = poly[cut], b = poly[(cut + 1) % poly.length], v = []; for (let k = 1; k < 12; k++) { const t = k / 12, s = 4 * t * (1 - t); v.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + (12.2 - (a[2] + b[2]) / 2) * s ** .8, 1]); } poly.splice(cut + 1, 0, ...v); }
-    const [px, pz, py, pr] = peaks[h], m = 11, V = (p, j) => { const f = j / m, d = Math.hypot(p[0] - px, p[1] - pz) || 1, r = pr + (d - pr) * f ** 1.35, e = (r - pr) / Math.max(d - pr, .1); return [px + (p[0] - px) / d * r, g0 + p[2] + (py - p[2]) * (1 - e) ** 2.7 + (py - p[2]) * .16 * (1 - e) * e, pz + (p[1] - pz) / d * r]; };
-    const pos = [], idx = []; poly.forEach(p => { for (let j = 0; j <= m; j++) pos.push(...V(p, j)); }); const n = poly.length; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = ((i + 1) % n) * (m + 1) + j; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-    const B = new T.BufferGeometry(); B.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); B.setIndex(idx); B.computeVertexNormals(); C.set(WHT, .72, 0, .3, 14).add(B.toNonIndexed()); if (h) poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length]; if (p[3] && q[3]) G.set('#e2dfd5', .7).bar([p[0], g0 + p[2], p[1]], [q[0], g0 + q[2], q[1]], .16, 4); });
-    // the ring at the top, and its hangers
-    G.set('#dcd9cf', .5, .2).tor(px, g0 + py, pz, pr, .13, 5, 20).cyl(px, g0 + py + .22, pz, pr * 1.05, .28, 18);
-    const ap = [[-314.6, 21.4, 148.6], [-303.2, 21.6, 171]][h]; ap[1] += g0; for (let k = 0; k < 6; k++) { const a = k * 1.047; G.set('#8f9290', .4, .7).bar([px + Math.cos(a) * pr, g0 + py + .2, pz + Math.sin(a) * pr], ap, .035, 3); }
-    for (const [fx, fz] of [[[-316.3, 126.4], [-327.8, 165]], [[-327.6, 169.6], [-288.4, 188.2]]][h]) { const fy = W.groundAt(fx, fz); G.set('#e9e7df', .5, .25); girder(G, [fx, fy + .9, fz], ap, .85, 15, .1); G.set('#a9a498', .92, 0, 0, 15).box(fx, fy + .3, fz, 2.4, 1.6, 2.4, 0, .5, 0); }
-    G.set('#c9c7bf', .45, .4).box(ap[0], ap[1], ap[2], .9, .5, .9);
+// Tennessee Amphitheater. The local x axis runs down the stage towards the pond, z along
+// the line between the two masts. Heights below are in map metres, measured on the 2016 LiDAR.
+const theater = { ox: -308.375, oz: 160.15, az: Math.atan2(9.9, 21.85) };
+const lip = s => s > 0 ? [[12.7, 20.5], [15, 17], [20, 17.95], [25, 18.1], [31, 17.5], [36, 15.5], [41, 12.4]]
+  : [[12.7, 20.5], [15, 20.8], [18.7, 17.1], [22, 19.35], [26, 22.1], [31, 24.8], [36, 26.8], [40, 28.1]];
+
+// The paving carries on out over sloping ground. Give pipeline/2g_walk.mjs the
+// walk and its two low treads, and the side walls and piers of the stage.
+export function amphitheaterWalk() {
+  const { ox, oz, az } = theater, c = Math.cos(az), q = Math.sin(az), decks = [], walls = [];
+  const at = (u, v) => [ox + u * c + v * q, oz - u * q + v * c];
+  for (const s of [-1, 1]) {
+    const shore = lip(s);
+    for (let i = 1; i < shore.length; i++) {
+      const [v0, u0] = shore[i - 1], [v1, u1] = shore[i], length = Math.hypot(v1 - v0, u1 - u0);
+      const dx = (u1 - u0) / length, dz = (v1 - v0) / length;
+      // The measured offset is along local x. Project it onto the line
+      // normal to this stretch of shoreline. Overlap the edges by a centimetre
+      // so rounding in walk.js won't leave gaps.
+      const strip = (lo, hi, y) => {
+        const d = (lo + hi) / 2, e = Math.abs(dx) * (hi - lo) / 2 + .01;
+        const p = at(u0 - d - dx * e, s * (v0 - dz * e)), r = at(u1 - d + dx * e, s * (v1 + dz * e));
+        decks.push([p[0], y, p[1], r[0], y, r[1], (hi - lo) * dz + .02]);
+      };
+      strip(0, .42, 14.77); strip(.42, .85, 14.94); strip(.85, 7.5, 15.11);
+    }
+    walls.push([...at(8.07, s * 13.15), ...at(18.15, s * 13.15), 13.35, 2.3],
+      [...at(18.15, s * 13.35), ...at(20.75, s * 13.35), 12.9, 4.7]);
   }
-  for (const [x, z, h] of cusps) { const d = Math.hypot(x - mid[0], z - mid[1]), ox = (x - mid[0]) / d, oz = (z - mid[1]) / d, gy = W.groundAt(x, z), e = [x + ox * 4, W.groundAt(x + ox * 4, z + oz * 4), z + oz * 4]; G.set('#dfddd4', .5, .3).bar([x + ox * .4, gy - .2, z + oz * .4], [x, g0 + h, z], .13, 6).set('#7f8280', .4, .7).bar([x, g0 + h, z], e, .04, 3).set('#a9a498', .92, 0, 0, 15).box(e[0], e[1] + .15, e[2], 1.1, .7, 1.1); }
-  edge.forEach((p, i) => { const q = edge[(i + 1) % edge.length]; G.set('#cfccc2', .6, .2).bar([p[0], g0 + p[2], p[1]], [q[0], g0 + q[2], q[1]], .06, 3); });
-  // stage house under the north-east side, opening south-west onto the seats
-  const f = -.72, sx = -291.5, sz = 150.5; G.push(sx, g0, sz, 0, f); G.set('#d9d2c3', .9, 0, 0, 15).box(3.6, 3.6, 0, 7.4, 7.2, 15).set('#4a4640', .9).box(-.3, 3.4, 0, .5, 5.6, 11.4).set('#b9b2a4', .9, 0, 0, 15).box(-3.4, .5, 0, 7, 1.1, 14.5).set('#cfc8ba', .85, 0, 0, 15).box(1, 6.9, 0, 9.4, .5, 16.4).box(-1.4, 6.3, 0, .3, 1.1, 16); for (const z of [-6.8, 6.8]) G.set('#e4dfd3', .7).box(-1.6, 3.6, z, .45, 6.6, .45); G.set('#23211f', .7).box(-1.2, 5.7, -4, .5, .9, 1.4).box(-1.2, 5.7, 4, .5, .9, 1.4); G.pop();
-  // concrete tiers with timber benches, bowed around the stage
-  const ox = sx - 5, oz = sz + 5; for (let t = 0; t < 9; t++) { const r = 8.5 + t * 1.9, y = g0 - .1 + t * .36, n = 10; for (let k = 0; k < n; k++) { if (k === 3 || k === 6) continue; const a0 = 1.42 + (k / n) * 2.25, a1 = 1.42 + ((k + .97) / n) * 2.25, am = (a0 + a1) / 2, L = r * (a1 - a0), x = ox + Math.cos(am) * r, z = oz + Math.sin(am) * r; if (W.groundAt(x, z) > g0 + 5) continue; G.push(x, y, z, 0, -am); G.set(t & 1 ? '#aaa396' : '#b3ac9f', .94, 0, 0, 15).box(0, -.7, 0, 1.95, 1.8, L).set('#7a5f45', .85, 0, 0, 3).box(-.25, .62, 0, .42, .07, L * .96).set('#5c5d5b', .6, .5).box(-.25, .4, -L * .3, .08, .4, .08).box(-.25, .4, L * .3, .08, .4, .08); G.pop(); } }
-  { const m = add(C, 0, 0, 0); m.receiveShadow = false; m.name = 'tennessee_amphitheater_canopy'; } add(G, 0, 0, 0).name = 'tennessee_amphitheater';
+  return [decks, walls];
+}
+
+function amphitheater(W, add) {
+  const G = new Geo(), C = new Geo(), { az, ox, oz } = theater;
+  const ground = (x, z) => W.groundAt(ox + x * Math.cos(az) + z * Math.sin(az), oz - x * Math.sin(az) + z * Math.cos(az));
+  const cloth = ['#faf9f6', .72, 0, .135, 14], steel = ['#e9e7df', .5, .25], stone = ['#aba698', .92, 0, 0, 15], wet = ['#4e5552', .66, 0, 0, 15];
+  G.push(ox, 0, oz, 0, az); C.push(ox, 0, oz, 0, az);
+  // Cloth is smooth between supports. Keep separate normals either side of the tension cables.
+  function skin(n, m, point) {
+    const pos = [], idx = [];
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+      pos.push(...point(i, j / m));
+      if (i < n && j < m) { const a = i * (m + 1) + j, b = a + m + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    }
+    const B = new T.BufferGeometry(); B.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); B.setIndex(idx); B.computeVertexNormals();
+    C.set(...cloth).add(B.toNonIndexed());
+  }
+
+  // Radial sections of one tent. Each row gives the edge (x, z, height) and the
+  // heights a quarter, half and three quarters of the way out from its collar.
+  const edge = [
+    [8.2, 0, 28.7, 32, 30.8, 29.6], [9.2, 2.8, 28.5, 32.4, 30.8, 29.6], [10.5, 4.3, 28.1, 32.4, 30.7, 29.5],
+    [12.1, 6.1, 27.5, 32.1, 30.4, 29], [15.2, 8.3, 26.7, 31.4, 29.4, 27.8], [19.7, 10.1, 25.3, 30.5, 28.1, 26.5],
+    [23.2, 11.4, 24.6, 29.8, 27.1, 25.5], [26.8, 12.3, 24, 29.4, 26.5, 24.8],
+    [21, 13.7, 24.3, 29.7, 27, 25], [16, 15.6, 24.5, 30, 27.5, 25.5], [12.5, 17.8, 24.4, 30, 27.5, 25.7],
+    [9.5, 20.6, 23.5, 29.9, 27, 25], [7, 24, 22, 29, 26, 23.8], [5.1, 28, 20.5, 28, 25, 22.7],
+    [2.3, 25.7, 21.7, 28.7, 25.8, 23.5], [0, 24.5, 22.3, 29.1, 26.2, 23.8], [-3.2, 23.6, 22.8, 29.5, 26.5, 24.1],
+    [-6.5, 23.2, 22.9, 29.4, 26.3, 24.2], [-11, 23.6, 22.4, 28.8, 25.6, 23.5], [-15.3, 25, 21.8, 27.8, 24.6, 22.9],
+    [-12.5, 19.5, 23.3, 29.6, 26.8, 24.7], [-12, 15.5, 24.1, 30.5, 27.8, 25.7], [-12.2, 12, 24.8, 30.9, 28.3, 26.2],
+    [-13, 9, 24.8, 31, 28.6, 26.8], [-15.8, 5.8, 24.1, 30.8, 28.1, 25.6], [-19.5, 1.8, 22.4, 29.9, 27, 24.8],
+    [-18.7, 0, 22.8, 29.9, 27, 24.6], [-14, 0, 24.8, 30.7, 28.2, 26.4], [-10, 0, 26.6, 31.5, 29.5, 27.7],
+    [-6, 0, 28.3, 31.9, 30.5, 29.2], [-1, 0, 29.8, 32.5, 31.2, 30.2], [4, 0, 29.7, 32.5, 31.1, 30.2]
+  ];
+  for (const s of [-1, 1]) {
+    const z = s * 11.75, apex = [0, 38.45, z], ring = 1.48;
+    const sections = edge.map(([x, v, y, h1, h2, h3]) => {
+      const d = Math.hypot(x, v - 11.75), r = ring / d;
+      const section = [35.25, h1, h2, h3, y].map((h, j) => { const t = r + (1 - r) * j / 4; return new T.Vector3(x * t, h, z + (s * v - z) * t); });
+      return new T.CatmullRomCurve3(section);
+    });
+    skin(edge.length, 12, (i, t) => sections[i % edge.length].getPoint(t).toArray());
+    for (let i = 0; i < sections.length; i++) {
+      const p = sections[i].getPoint(1), q = sections[(i + 1) % sections.length].getPoint(1);
+      if (s > 0 || p.z || q.z) G.set('#bcbab3', .6, .2).bar(p.toArray(), q.toArray(), .07, 4, 1, true);
+    }
+    G.set('#dcd9cf', .5, .2).tor(0, 35.23, z, ring, .09, 5, 24).cyl(0, 35.4, z, ring + .05, .32, 24);
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      G.set('#6c6a65', .4, .7).bar([Math.cos(a) * ring * .75, 35.5, z + Math.sin(a) * ring * .75], apex, .035, 4);
+    }
+    for (const [x, v] of [[5.9, 31.5], [-22.35, .95]]) {
+      const y = ground(x, v * s), foot = [x, y + 1.1, v * s];
+      const along = t => foot.map((p, i) => p + (apex[i] - p) * t);
+      girder(G.set(...steel), foot, apex, .68, 17, .085);
+      G.bar(foot, along(.15), .34, 3, 1.95).bar(apex, along(.85), .31, 3, 2.1);
+      G.set(...stone).box(x, y + .35, v * s, 1.65, 2, 1.5);
+    }
+    G.set('#c9c7bf', .45, .4).box(0, 38.45, z, .5, .35, .45);
+    // The lake poles stand on separate concrete pads. Two stays from each run out into the water.
+    const pole = [26.8, 24, s * 12.3];
+    G.set(...wet).box(26.8, 13.62, pole[2], 1.44, .92, 1.44).set(...stone).box(26.8, 14.31, pole[2], 1, .53, 1);
+    G.set(...steel).box(26.8, 14.6, pole[2], .5, .08, .5).bar([26.8, 14.6, pole[2]], pole, .145, 8);
+    for (const v of [7.6, 16.4]) {
+      const foot = [35, 14.72, v * s], stay = t => foot.map((p, i) => p + (pole[i] - p) * t);
+      G.set(...stone).cyl(35, 13.98, v * s, .68, 1.78, 10, .65);
+      G.set('#929796', .4, .7).bar(pole, foot, .026, 4).bar(foot, stay(.05), .11, 6).bar(stay(.07), stay(.112), .09, 6);
+      G.set(...steel).bar(pole, stay(.945), .075, 5);
+    }
+    const back = [-15.3, 21.8, s * 25];
+    G.set(...steel).bar([-15.3, ground(-15.3, s * 25), s * 25], back, .12, 6);
+  }
+  // The stage is open to the lake. A second, lower membrane stretches between
+  // the inclined arch and the curved white fascia above the water steps.
+  const N = 36, arc = (i, t, dy = 0) => {
+    const a = Math.PI * (i / N - .5), c = Math.cos(a);
+    const x = 18.9 - 12.4 * c + t * (1.2 + 17.5 * c);
+    const y = 17.55 + c * (9.4 - 4.25 * t - 6.1 * t * (1 - t));
+    return [x, y + dy, 12.65 * Math.sin(a)];
+  };
+  skin(N, 14, arc);
+  // The arch's outer chord stands clear of the cloth, also where it turns down at each end.
+  const outside = k => {
+    const [x, y, z] = arc(k, 0), a = Math.PI * (k / N - .5);
+    return [x - .25, y + .53 * Math.cos(a), z + .54 * Math.sin(a)];
+  };
+  for (let i = 0; i < N; i++) {
+    const a = arc(i, 1), b = arc(i + 1, 1), d = arc(i, 1, -1.04), e = arc(i + 1, 1, -1.04);
+    C.set(...cloth).quad(a, b, e, d);
+    G.set(...steel).bar(a, b, .06, 4, 1, true).bar(d, e, .06, 4, 1, true);
+    if (i % 3 === 0 && i > 0) {
+      const k = 14.59 / Math.hypot(d[0] - 10.73, d[2]), foot = [10.73 + (d[0] - 10.73) * k, 15.65, d[2] * k];
+      G.set('#69665c', .55, .45).bar(d, foot, .012, 3).cyl(foot[0], 15.68, foot[2], .085, .06, 6);
+    }
+    const p = arc(i, 0), q = arc(i + 1, 0), r = outside(i), t = outside(i + 1);
+    G.set('#6f6d64', .55, .45).bar(p, q, .115, 5, 1, true).bar(r, t, .095, 5, 1, true).bar(i & 1 ? r : p, i & 1 ? q : t, .055, 4);
+  }
+  for (const s of [-1, 1]) {
+    G.set(...stone).box(19.45, 15.25, 12.65 * s, 2.6, 4.7, 1.4);
+    G.set(...cloth).box(20.3, 16.63, 12.3 * s, .5, 2.15, 1);
+  }
+  // The lighting bridge hangs behind the stage arch.
+  G.set('#4c4942', .62, .4);
+  for (const y of [26.4, 27.65]) G.box(5.4, y, 0, .16, .12, 17.6);
+  for (let k = -8; k <= 8; k++) {
+    G.box(5.4, 27, k * 1.09, .11, 1.3, .09);
+    if (!(k % 4)) G.bar([5.4, 27.65, k * 1.09], [5.4, [29.37, 30.27, 31.09][Math.abs(k) / 4], k * 1.09], .045);
+    if (k < 8) G.cyl(5.4, 26.98, (k + .5) * 1.09, .15, .47, 6, 1, 0, 0, 1.1);
+  }
+
+  // The apron and its five concentric steps share a centre. At y=15.5
+  // the measured radius is 14.97 m and each 17 cm drop adds about 32 cm.
+  const edgeOf = (r, a, y) => [10.73 + r * Math.cos(a), y, r * Math.sin(a)];
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40 - .5) * 2.1, b = ((i + 1) / 40 - .5) * 2.1;
+    G.set('#8b6c4b', .88, 0, 0, 5).tri([10.73, 15.65, 0], edgeOf(14.72, b, 15.65), edgeOf(14.72, a, 15.65));
+    for (let k = 0; k < 6; k++) {
+      const y = 15.65 - .175 * k, h = k === 5 ? 12.8 : y - .175, r = 14.72 + .33 * k;
+      G.set(...(k === 5 ? wet : stone)).quad(edgeOf(r, a, y), edgeOf(r, b, y), edgeOf(r, b, h), edgeOf(r, a, h));
+      if (k < 5) G.quad(edgeOf(r, a, h), edgeOf(r, b, h), edgeOf(r + .33, b, h), edgeOf(r + .33, a, h));
+    }
+  }
+  const xb = 10.73 + 14.72 * Math.cos(1.05), zb = 14.72 * Math.sin(1.05);
+  G.set('#8b6c4b', .88, 0, 0, 5).box(9.4, 15.2, 0, 2.66, .9, 2 * zb);
+  for (const s of [-1, 1]) {
+    G.tri([10.73, 15.65, 0], [10.73, 15.65, s * zb], [xb, 15.65, s * zb]);
+    G.set(...stone).box((xb + 8.07) / 2, 14.5, s * (zb + .2), xb - 8.07, 2.3, .4).set('#8b6c4b', .88, 0, 0, 5);
+  }
+
+  // Level paths either side of the stage. The terrain grid slopes into the
+  // pond here. Carry the paving out to the surveyed lip with two shallow steps.
+  for (const s of [-1, 1]) {
+    const shore = lip(s);
+    const pt = (i, d, y) => [shore[i][1] - d, y, s * shore[i][0]];
+    for (let i = 1; i < shore.length; i++) {
+      const strip = (d, y, u, h) => G.quad(pt(i - 1, d, y), pt(i, d, y), pt(i, u, h), pt(i - 1, u, h));
+      G.set(...wet); strip(0, 12.8, 0, 14.77); G.set(...stone); strip(0, 14.77, .42, 14.77);
+      strip(.42, 14.77, .42, 14.94); strip(.42, 14.94, .85, 14.94); strip(.85, 14.94, .85, 15.11);
+      G.set('#b6ac9c', .91, 0, 0, 15); strip(.85, 15.11, 7.5, 15.11); strip(7.5, 15.11, 7.5, 13);
+      if (i === shore.length - 1 || i === 1) {
+        const k = i === 1 ? 0 : i;
+        G.quad(pt(k, .85, 13), pt(k, .85, 15.11), pt(k, 7.5, 15.11), pt(k, 7.5, 13));
+      }
+      if (i < shore.length - 1) {
+        const [x, y, z] = pt(i, 1.36, 15.11);
+        G.set('#272a27', .5, .4).cyl(x, y + .41, z, .115, .82, 6).dome(x, y + .9, z, .11, 6, 3);
+        G.set('#deded6', .42, 0, .18).cyl(x, y + .86, z, .1, .08, 6);
+      }
+    }
+  }
+
+  // Curved dark seat banks with four radial aisles. The membrane hides the exact
+  // layout from the survey, so the rows follow the rise between the pit and rim.
+  const rows = 15, seat = (r, a, y) => [10.73 - r * Math.cos(a), y, r * Math.sin(a)];
+  for (let k = 0; k < rows; k++) {
+    const r = 10.1 + k * .93, y = 15.2 + k * .34;
+    for (let j = 0; j < 30; j++) {
+      const a = (j - 15) * .076, b = a + .076;
+      G.set(...stone).quad(seat(r, a, y), seat(r + .93, a, y), seat(r + .93, b, y), seat(r, b, y))
+        .quad(seat(r, a, y - .4), seat(r, a, y), seat(r, b, y), seat(r, b, y - .4));
+      if (k === rows - 1) G.quad(seat(r + .93, a, y), seat(r + .93, a, y - 3), seat(r + .93, b, y - 3), seat(r + .93, b, y));
+      if (j === 0 || j === 29) {
+        const e = j === 0 ? a : b;
+        G.quad(seat(r, e, y), seat(r + .93, e, y), seat(r + .93, e, y - 3), seat(r, e, y - 3));
+      }
+    }
+    for (let j = 0; j < 5; j++) {
+      const lo = (j - 2.5) * .456 + .66 / r, hi = (j - 1.5) * .456 - .66 / r;
+      const count = Math.round(r * (hi - lo) / .53), step = (hi - lo) / count;
+      G.set('#282f31', .6, .15);
+      for (let i = 0; i < count; i++) {
+        const a = lo + step * i, b = a + .94 * step;
+        G.quad(seat(r + .62, a, y), seat(r + .76, a, y + .86), seat(r + .76, b, y + .86), seat(r + .62, b, y))
+          .quad(seat(r + .3, a, y + .42), seat(r + .7, a, y + .42), seat(r + .7, b, y + .42), seat(r + .3, b, y + .42));
+      }
+      if (j && !(k % 2)) {
+        const a = lo - .66 / r;
+        G.set('#414449', .5, .6).bar(seat(r, a, y), seat(r, a, y + .95), .038);
+        if (k + 2 < rows) G.bar(seat(r, a, y + .95), seat(r + 1.86, a, y + 1.63), .04, 4, 1, true);
+      }
+    }
+  }
+  G.pop(); C.pop();
+  add(C, 0, 0, 0).name = 'tennessee_amphitheater_canopy';
+  add(G, 0, 0, 0).name = 'tennessee_amphitheater';
 }
 
 // Clinch Avenue viaduct: concrete arches along both sides, one of them open over the park road

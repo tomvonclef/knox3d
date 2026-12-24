@@ -3,6 +3,7 @@
 import { marketFront, seats } from './market.js';
 import * as T from 'three';
 import { Geo, propMat, patch, rng, U, DECL, clamp } from './common.js';
+import { deckProfile, isHenley, isGayBridge, HENLEY_LAMPS, GAY_LAMPS, GAY_LAMP_OFFSET } from './bridge.js';
 import { landingLamps } from './civic.js';
 import { streetTrees, trunkNear, PITS } from './plants.js'; import { busFront, onStation } from './busstation.js';
 const HALF = 1024, TS = 256, BK = '#191c1b';
@@ -22,16 +23,36 @@ const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && W.surfAt(x
 function kerbs(W, step, off, pick, f) {
   for (const r of W.city.roads) { const st = typeof step === 'function' ? step(r) : step; if (!st || !pick(r)) continue; const p = r[0]; for (const side of [1, -1]) { let acc = st * .5; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + off) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; f(x, z, Math.atan2(dz * side, -dx * side), acc, r, side); acc += st; } acc -= L; } } }
 }
-// lamps: [x, y, z, bearing, kind]. kind 0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole, 4 the Old City's shepherd's crook, 5 the riverfront's caged globe
+// lamps: [x, y, z, bearing, kind]. kind 0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole, 4 the Old City's shepherd's crook, 5 the riverfront's caged globe, 6 Henley parapet mast, 7 Gay Street Bridge lanterns, 8 Gay at Clinch
 export function lampPlan(W, idx) {
   const out = [...landingLamps], near = new Map(), ok = (x, z, d) => { const i = x / 12 | 0, j = z / 12 | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of near.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < d) return false; const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); return true; };
   const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && FREE(W, x, z) && idx.edge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
   // bridges carry theirs on the rail, whatever the ground is doing underneath
-  for (const d of W.city.decks) { if (d[1] < 80 || !d[3] && d[1] > 100) continue; const p = d[0], tw = /South Gay|Henley|Clinch|Church/.test(d[3]), st = tw ? 21 : 36; let acc = st * .4, n = 0; for (let i = 0; i + 5 < p.length; i += 3) { const ax = p[i] / 10, az = p[i + 1] / 10, ay = p[i + 2] / 10, L = Math.hypot(p[i + 3] / 10 - ax, p[i + 4] / 10 - az); if (!L) continue; const dx = (p[i + 3] / 10 - ax) / L, dz = (p[i + 4] / 10 - az) / L; while (acc < L) { const y = ay + (p[i + 5] / 10 - ay) * acc / L; for (const sd of tw ? [1, -1] : [n % 2 ? 1 : -1]) { const o = (d[1] / 20 + .3) * sd, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; if (Math.abs(x) < 1010 && Math.abs(z) < 1010 && y - W.groundAt(x, z) > 2 && W.surfAt(x, z) < y + 2.5 && ok(x, z, 9)) out.push([x, y, z, Math.atan2(dz * sd, -dx * sd), tw ? 0 : 2]); } acc += st; n++; } acc -= L; } }
+  for (const d of W.city.decks) {
+    if (isHenley(d) || isGayBridge(d)) {
+      const { at, hw, V } = deckProfile(W, d), hen = isHenley(d);
+      for (const s of hen ? HENLEY_LAMPS : GAY_LAMPS) for (const sd of [-1, 1]) {
+        // On Gay Street the lanterns stand at the inside edge of the sidewalk.
+        const p = at(s), [x, y, z] = V(s, (hen ? hw : GAY_LAMP_OFFSET) * sd, p[1]);
+        if (ok(x, z, 9)) out.push([x, y, z, Math.atan2(p[4] * sd, -p[3] * sd) + (hen ? 0 : Math.PI / 2), hen ? 6 : 7]);
+      }
+      continue;
+    }
+    if (d[1] < 80 || !d[3] && d[1] > 100) continue; const p = d[0], tw = /South Gay|Henley|Clinch|Church/.test(d[3]), st = tw ? 21 : 36; let acc = st * .4, n = 0; for (let i = 0; i + 5 < p.length; i += 3) { const ax = p[i] / 10, az = p[i + 1] / 10, ay = p[i + 2] / 10, L = Math.hypot(p[i + 3] / 10 - ax, p[i + 4] / 10 - az); if (!L) continue; const dx = (p[i + 3] / 10 - ax) / L, dz = (p[i + 4] / 10 - az) / L; while (acc < L) { const y = ay + (p[i + 5] / 10 - ay) * acc / L; for (const sd of tw ? [1, -1] : [n % 2 ? 1 : -1]) { const o = (d[1] / 20 + .3) * sd, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; if (Math.abs(x) < 1010 && Math.abs(z) < 1010 && y - W.groundAt(x, z) > 2 && W.surfAt(x, z) < y + 2.5 && ok(x, z, 9)) out.push([x, y, z, Math.atan2(dz * sd, -dx * sd), tw ? 0 : 2]); } acc += st; n++; } acc -= L; } }
   kerbs(W, 15, .9, r => gay(r) && !r[4], (x, z, a) => put(x, z, a, 0, 9));
   kerbs(W, 21, .9, r => r[2] <= 4 && r[2] > 1 && !gay(r) && r[1] >= 65, (x, z, a, d, r) => { if (inTown(x, z)) put(x, z, a, r[2] === 4 ? 1 : 0, 11); });
   kerbs(W, 12, 5.5, r => r[2] === 6, (x, z, a) => put(x, z, a, 1, 11));
   kerbs(W, r => r[2] < 3 ? 42 : 0, 1.5, () => true, (x, z, a) => { if (!inTown(x, z)) put(x, z, a, 2, 24); });
+  // Around Clinch the twin globes face along Gay, so the arms cross the
+  // kerb. The three closest posts are located from the 2025 street view.
+  for (const p of out) {
+    const [x, , z, , k] = p, u = (x - 271.2) * .9132 - (z + 152.4) * .4075,
+      v = (x - 271.2) * .4075 + (z + 152.4) * .9132;
+    if (k || v < -56 || v > 33 || Math.min(Math.abs(u + 15.7), Math.abs(u + .9)) > .9) continue;
+    const at = v < -51 ? [236.97, -191.21] : v < -36 ? (u < -8 ? [243.31, -177.06] : [250.67, -195.71]) : null;
+    if (at) { p[0] = at[0]; p[2] = at[1]; p[1] = W.walkAt(...at); }
+    p[3] = Math.atan2(.4075, .9132); p[4] = 8;
+  }
   return out;
 }
 
@@ -40,9 +61,28 @@ const M = {};
 const globe = (G, x, y, z, s = 1) => G.set('#e9e4d4', .35, 0, .12, 9).lathe([[.07, 0], [.21, .13], [.2, .38], [.09, .55]].map(([a, b]) => [a * s, b * s]), 7, x, y, z).set(BK, .5, .5).lathe([[.13 * s, .52 * s], [.02, .78 * s]], 5, x, y, z);
 const post = (G, h) => G.set(BK, .55, .4).lathe([[.27, 0], [.26, .18], [.17, .26], [.17, .66], [.09, .82], [.055, h]], 6);
 M.twin = () => { const G = new Geo(); post(G, 4.4); G.box(0, 4.05, 0, 1.36, .07, .07).box(0, 4.22, 0, .1, .5, .1); for (const s of [-1, 1]) { G.cyl(s * .62, 4.15, 0, .1, .16, 5, .7, 0, 0, 0, true).quad([s * .56, 4.02, .02], [s * .5, 4.02, .02], [s * .06, 3.5, .02], [s * .06, 3.6, .02]); globe(G, s * .62, 4.22, 0); } return G; };
+M.clinch = () => {
+  const G = new Geo();
+  post(G, 4.81);
+  G.box(0, 4.67, 0, .86, .13, .14).cyl(0, 4.85, 0, .056, .38, 8);
+  for (const x of [-.34, .34]) {
+    G.bar([0, 4.48, 0], [x, 4.63, 0], .041)
+      .lathe([[.025, 4.34], [.078, 4.43], [.07, 4.78], [.123, 4.86], [.111, 4.94]], 8, x);
+    G.set('#e3e2d7', .28, 0, .12, 9).lathe([[.1, 4.91], [.19, 5.08], [.2, 5.23], [.138, 5.38]], 10, x)
+      .set(BK, .52, .43).lathe([[.196, 5.31], [.135, 5.39], [.07, 5.46], [.019, 5.66]], 8, x);
+  }
+  return G;
+};
 M.single = () => { const G = new Geo(); post(G, 3.7); globe(G, 0, 3.7, 0, 1.1); return G; };
 M.crook = () => { const G = new Geo(), r = .4, P = i => { const t = Math.PI * i / 7; return [0, 3.9 + Math.sin(t) * r, r - Math.cos(t) * r]; }; post(G, 3.9); for (let i = 0; i < 7; i++) G.bar(P(i), P(i + 1), .035, 5); G.bar([0, 3.1, 0], [0, 3.1, .62], .018, 4).bar(P(7), [0, 3.7, r * 2], .03, 5).lathe([[.03, .3], [.09, .24], [.12, .1], [.26, 0], [.25, -.03]], 9, 0, 3.42, r * 2).set('#e9e4d4', .3, 0, .12, 9).lathe([[.02, -.3], [.12, -.24], [.17, -.1], [.16, 0]], 9, 0, 3.42, r * 2).set(BK, .5, .5).cyl(0, 3.1, r * 2, .025, .06, 5); return G; };
 M.river = () => { const G = new Geo(); G.set(BK, .55, .4).lathe([[.3, 0], [.28, .1], [.17, .22], [.13, .5], [.13, 1.05], [.16, 1.1], [.09, 1.2], [.075, 3.35], [.13, 3.4], [.13, 3.72], [.2, 3.76]], 8).set('#e6d9ae', .35, 0, .12, 9).lathe([[.19, 3.76], [.2, 4], [.13, 4.18], [.02, 4.24]], 9).set(BK, .5, .5); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); G.bar([c * .23, 3.74, s * .23], [c * .23, 4.05, s * .23], .012, 3).bar([c * .23, 4.05, s * .23], [0, 4.3, 0], .012, 3); } G.lathe([[.5, 3.93], [.24, 4.02], [.23, 3.98]], 14); return G; };
+M.henley = () => {
+  const G = new Geo();
+  G.set(BK, .55, .4).box(0, 1.28, 0, .4, .4, .39).cyl(0, 5.25, 0, .095, 7.8, 6, .63, 0, 0, 0, true);
+  for (const h of [5.25, 7.45]) G.box(0, h, .14, .045, .045, .33);
+  G.box(0, 9.11, .24, .2, .13, .57).set('#fff2d8', .4, 0, .12, 9).box(0, 9.03, .32, .17, .04, .34);
+  return G;
+};
 M.mast = () => { const G = new Geo(); G.set('#8f9391', .55, .55, 0, 5).cyl(0, 4.7, 0, .1, 9.4, 7, .6).cyl(0, .12, 0, .28, .24, 7).bar([0, 9, 0], [0, 9.9, 1.2], .04, 5).bar([0, 9.9, 1.2], [0, 10, 2.5], .035, 5).set('#7d817f', .5, .5).box(0, 9.98, 2.85, .26, .12, .72).set('#fff2d8', .4, 0, .05, 9).box(0, 9.9, 2.9, .18, .04, .44); return G; };
 M.pole = () => { const G = new Geo(); G.set('#5b4a3b', .95, 0, 0, 5).cyl(0, 5.2, 0, .17, 10.4, 6, .7, 0, 0, 0, true).set('#6a5949', .95).box(0, 9.7, 0, 2.3, .1, .1).set('#3b3f41', .5, .3); for (const x of [-1.05, -.4, .4, 1.05]) G.cyl(x, 9.83, 0, .045, .16, 4, .3, 0, 0, 0, true); G.set('#7b807f', .5, .5).cyl(.3, 8.5, 0, .2, .75, 7); return G; };
 const head = (G, y, z, ry) => { G.push(0, y, z, 0, ry); G.set('#101211', .6, .2).box(0, 0, 0, .56, 1.28, .05).box(0, 0, .12, .34, 1.06, .2); ['#ff2a16', '#ffae1a', '#21f58a'].forEach((c, i) => { const yy = .34 - i * .34; G.set(c, .35, 0, 0, 10 + i).quad([-.1, yy - .1, .225], [.1, yy - .1, .225], [.1, yy + .1, .225], [-.1, yy + .1, .225]).set('#0c0e0d', .7).quad([-.14, yy + .04, .22], [-.09, yy + .15, .22], [-.09, yy + .15, .42], [-.14, yy + .04, .4]).quad([-.09, yy + .15, .22], [.09, yy + .15, .22], [.09, yy + .15, .42], [-.09, yy + .15, .42]).quad([.14, yy + .04, .22], [.09, yy + .15, .22], [.09, yy + .15, .42], [.14, yy + .04, .4]); }); G.pop(); return G; };
@@ -64,6 +104,8 @@ M.box = () => { const G = new Geo(); G.set('#6f7773', .6, .4, 0, 5).box(0, .62, 
 // what these throw in the shadow map, whose texels are 13 cm wide: a few boxes each, or nothing for the thinnest
 const SHADE = {
   twin: G => G.box(0, 2.1, 0, .15, 4.2, .15).box(0, .3, 0, .42, .6, .42).box(0, 4.1, 0, 1.3, .1, .1).box(-.62, 4.5, 0, .38, .5, .38).box(.62, 4.5, 0, .38, .5, .38), crook: G => G.box(0, 2, 0, .15, 4, .15).box(0, .3, 0, .42, .6, .42).box(0, 4.2, .4, .07, .1, .85).box(0, 3.4, .8, .34, .5, .34), river: G => G.box(0, 1.8, 0, .16, 3.7, .16).box(0, .3, 0, .42, .6, .42).box(0, 3.98, 0, .5, .5, .5), single: G => G.box(0, 1.8, 0, .15, 3.7, .15).box(0, .3, 0, .42, .6, .42).box(0, 3.98, 0, .4, .55, .4),
+  clinch: G => G.box(0, 2.4, 0, .15, 4.8, .15).box(0, 5, 0, 1.02, .62, .25),
+  henley: G => G.box(0, 5.2, 0, .15, 7.9, .15),
   mast: G => G.box(0, 4.9, 0, .15, 9.8, .15).box(0, 9.98, 1.6, .14, .12, 3.2), pole: G => G.box(0, 5.2, 0, .26, 10.4, .26).box(0, 9.7, 0, 2.3, .12, .12).box(.3, 8.5, 0, .36, .75, .36), signal: G => G.box(0, 1.8, 0, .15, 3.6, .15).box(0, 3.35, 0, .5, 1.25, .3),
   hydrant: G => G.box(0, .35, 0, .24, .7, .24), bin: G => G.box(0, .5, 0, .5, 1, .5), planter: G => G.box(0, .28, 0, .8, .56, .8).box(0, .75, 0, .75, .4, .75), meter: () => {}, post: G => G.box(0, 1.3, 0, .09, 2.6, .05).box(0, 2.3, 0, .32, .46, .04),
 };
@@ -89,13 +131,33 @@ export const fencedPits = () => streetTrees.filter(t => !t.pit).map(t => [t.x, t
 // kit: a set of shop signs from whoever uses the city (README, "Shop signs"). Without one the fronts stay blank
 export function buildStreet(W, city, scene, q, idx, kit) {
   const { FILL, aspect, GLOW, SIGNS, bladeUV, boardUV, ghostUV, hangSigns, signAtlas, signId } = kit || {};
-  const S = new Tiles(), R = rng(271), pick = a => a[(R() * a.length) | 0], n0 = performance.now(); const HY = ['#c9a21a', '#b3261c', '#c9a21a', '#d8d4c8'].map(lin), NB = ['#24548c', '#a02a1c', '#2d6b46', '#c88d1e', '#d9d5ca'].map(lin), FL = ['#b8452a', '#c79a2c', '#8a3f6a', '#d9d0c0', '#5d7a36'].map(lin);
+  const S = new Tiles(), R = rng(108961731), pick = a => a[(R() * a.length) | 0], n0 = performance.now(); const HY = ['#c9a21a', '#b3261c', '#c9a21a', '#d8d4c8'].map(lin), NB = ['#24548c', '#a02a1c', '#2d6b46', '#c88d1e', '#d9d5ca'].map(lin), FL = ['#b8452a', '#c79a2c', '#8a3f6a', '#d9d0c0', '#5d7a36'].map(lin);
   // lamps, banners on some of them
   const BN = [['#e8661a', '#f3ead6'], ['#23504a', '#e8b53a'], ['#7c2f1d', '#f0dcae'], ['#2d4a78', '#f1ede0']];
   { // light hangs in the air round every lamp head after dark: one draw of points
-    const p = [], w = []; for (const [x, y, z, a, k] of city.lamps) { if (k === 3) continue; if (k === 0) for (const e of [-.62, .62]) p.push(x + Math.cos(a) * e, y + 4.45, z - Math.sin(a) * e), w.push(1); else if (k === 1 || k === 5) p.push(x, y + 3.95, z), w.push(1.1); else if (k === 4) p.push(x + Math.sin(a) * .8, y + 3.3, z + Math.cos(a) * .8), w.push(1.1); else p.push(x + Math.sin(a) * 2.85, y + 9.7, z + Math.cos(a) * 2.85), w.push(1.7); }
+    const p = [], w = []; for (const [x, y, z, a, k] of city.lamps) { if (k === 3) continue; if (k === 0 || k === 7 || k === 8) for (const e of [-.62, .62]) { const o = k === 0 ? e : Math.sign(e) * .34; p.push(x + Math.cos(a) * o, y + (k === 7 ? 5.78 : k === 8 ? 5.15 : 4.45), z - Math.sin(a) * o); w.push(1); } else if (k === 1 || k === 5) p.push(x, y + 3.95, z), w.push(1.1); else if (k === 6) p.push(x + Math.sin(a) * .32, y + 9.03, z + Math.cos(a) * .32), w.push(1.25); else if (k === 4) p.push(x + Math.sin(a) * .8, y + 3.3, z + Math.cos(a) * .8), w.push(1.1); else p.push(x + Math.sin(a) * 2.85, y + 9.7, z + Math.cos(a) * 2.85), w.push(1.7); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(w, 1)); const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: U, vertexShader: DECL + 'attribute float aS; varying float vK; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); q.xyz*=1.-.5/max(length(q.xyz),1.); gl_Position=projectionMatrix*q; float d=-q.z; vK=uNight*uNight*exp(-d*.0022)*(1.-exp(-d*.12)); gl_PointSize=vK>.01?min(projectionMatrix[1][1]*aS*900./d,220.):0.; if(vK<.01) gl_Position=vec4(2.,2.,2.,1.); }', fragmentShader: 'varying float vK; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=max(1.-r,0.); gl_FragColor=vec4(vec3(1.,.62,.3)*(a*a*a*.55+a*a*.06)*vK,1.); }' })); m.frustumCulled = false; m.renderOrder = 7; scene.add(m); }
-  for (const [x, y, z, a, k] of city.lamps) { const s = .97 + R() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : k === 5 ? 'river' : 'mast', x, y - .05, z, a, s, null, s, (R() - .5) * .012); if (k === 0 && R() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
+  // Keep light and furniture variation independent. Seed R above is the state after the original lamps.
+  const lampRandom = rng(271);
+  const bridges = new Set();
+  for (const [x, y, z, a, k] of city.lamps) {
+    if (k === 6 || k === 7) {
+      // Keep the banners elsewhere in place. Each old pair used six random draws.
+      if (!bridges.has(k)) {
+        for (let i = 0; i < (k === 6 ? 25 : 22) * 6; i++) lampRandom();
+        bridges.add(k);
+      }
+      if (k === 6) S.put('henley', x, y, z, a);
+      else S.put('clinch', x, y + .63, z, a);
+      continue;
+    }
+    if (k === 8) {
+      S.put('clinch', x, y, z, a);
+      // These replace twins. Preserve the sequence of banner choices elsewhere.
+      for (let i = 0; i < 3; i++) lampRandom();
+      continue;
+    }
+    const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : k === 5 ? 'river' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) { const x = X / 10, z = Z / 10; let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.edge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]); S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the kerb line downtown

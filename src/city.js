@@ -28,7 +28,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   // ---- street lamps: posts, plus a baked map of their pools of light that the ground and walls both read
   // light adds up linearly and falls off as it does under a real lamp: h^3/(h^2+d^2)^1.5
   const LN = 1024, lm = new Float32Array(LN * LN * 3), up = new Float32Array(LN * LN), pool = (x, z, h, k, c, deck) => { const u = (x + HALF) / 2 - .5, v = (z + HALF) / 2 - .5, r = h * 2; for (let j = Math.max(0, Math.ceil(v - r)); j <= Math.min(LN - 1, v + r); j++) for (let i = Math.max(0, Math.ceil(u - r)); i <= Math.min(LN - 1, u + r); i++) { const d = Math.hypot(i - u, j - v) * 2, e = k * Math.max(0, h * h * h / Math.pow(h * h + d * d, 1.5) - .02), o = (j * LN + i) * 3; for (let q2 = 0; q2 < 3; q2++) lm[o + q2] += e * c[q2]; if (deck) up[j * LN + i] += e; } };
-  const rix = roadIndex(W); out.lamps = lampPlan(W, rix); for (const [x, y, z, a, k] of out.lamps) pool(x + Math.sin(a) * (k === 2 ? 2.8 : k === 4 ? .8 : .3), z + Math.cos(a) * (k === 2 ? 2.8 : k === 4 ? .8 : .3), k === 2 ? 8 : k ? 3.2 : 3.7, k === 2 ? .42 : .72, k === 2 ? [1, .8, .57] : [1, .72, .45], y - W.groundAt(x, z) > 4);
+  const rix = roadIndex(W); out.lamps = lampPlan(W, rix); for (const [x, y, z, a, k] of out.lamps) pool(x + Math.sin(a) * (k === 2 ? 2.8 : k === 4 ? .8 : .3), z + Math.cos(a) * (k === 2 ? 2.8 : k === 4 ? .8 : .3), k === 2 || k === 6 ? 8 : k ? 3.2 : 3.7, k === 2 || k === 6 ? .42 : .72, k === 2 ? [1, .8, .57] : [1, .72, .45], y - W.groundAt(x, z) > 4);
   for (const [x, z, r] of [[80, -322, 9], [70, -350, 8], [92, -285, 8], [-254, 101, 12], [-310, 175, 10], [262, -150, 8]]) pool(x, z, r, .16, [1, .76, .5]);
   for (const [x, z, k] of spill) pool(x, z, 2.7, k, [1, .66, .36]);
   const ld = new Uint8Array(LN * LN * 4); for (let i = 0; i < LN * LN; i++) { for (let q2 = 0; q2 < 3; q2++) ld[i * 4 + q2] = 255 * Math.pow(Math.min(1, lm[i * 3 + q2]), 1 / 2.2); ld[i * 4 + 3] = 255 * (1 - Math.min(1, up[i] / Math.max(lm[i * 3], .02))); } // alpha: how much of it comes from the ground's own lamps, not a bridge's
@@ -167,7 +167,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   { const p = [], nn = [], dd = [], g = new Geo(), wide = W.city.decks.filter(d => d[1] > 90), near = d => { let hit = 0, n = 0; for (let i = 0; i < d.length; i += 9) { n++; for (const w of wide) { let ok = false; for (let j = 0; j < w[0].length; j += 3) if (Math.hypot(d[i] - w[0][j], d[i + 1] - w[0][j + 1]) < w[1] / 2 + 35) { ok = true; break; } if (ok) { hit++; break; } } } return hit > n * .6; };
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     for (const dk of shapes.D) { const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker
-      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const tint = /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, w, tint); } }; let acc = 20, arch = null; const steel = /South Gay/.test(name || ''), hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
+      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
       for (let i = 0; i + 1 < P.length; i++) { const a = at(i, -1, lift), b = at(i, 1, lift), c = at(i + 1, 1, lift), e = at(i + 1, -1, lift); const r2 = run + Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]), A = [a, ac(i, -1), run], B = [b, ac(i, 1), run], C = [c, ac(i + 1, 1), r2], E = [e, ac(i + 1, -1), r2]; run = r2; top(A, B, C, A, C, E);
         for (const s of hen ? [] : [-1, 1]) { const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), e0 = at(i, s, 0), e1 = at(i + 1, s, 0), T5 = [0, .25, .5, .75, 1], off = T5.map(t => shapes.on(...mix(e0, e1, t), dk)), lev = T5.map(t => { const q = mix(e0, e1, t), k = 1 + 1.6 / w * Math.sign(s) * s, c = P[i]; return W.groundAt(c[0] + (q[0] - c[0]) * k, c[2] + (q[2] - c[2]) * k) > q[1] - .55; }), up = (q, h) => [q[0], q[1] + h, q[2]];
           if (off.every(v => v) || busFront(...mix(e0, e1, .5).filter((_, k) => k !== 1))) continue; const cuts = off.some(v => v) ? [0, 1, 2, 3].filter(k => !(off[k] && off[k + 1])).map(k => [k / 4, k / 4 + .25]) : [[0, 1]];       // no kerb or railing where another deck carries on
@@ -195,11 +195,59 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   await tick('Turning the leaves', .72);
 
   // ---- water: the river and the ponds
-  { const wm = o => new T.ShaderMaterial({ transparent: true, uniforms: { ...U, uR: { value: o } }, vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: DECL + SKY + MIRROR + `uniform float uR; varying vec3 vP;
+  // Reflections in World's Fair Park lake. Both canopy profiles use the
+  // amphitheater's local axes from places.js.
+  { const lake = `
+vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep){
+ vec3 light=uSunCol*max(uSunDir.y,0.)*.12+uZen*.45+uHor*.4;
+ deep=vec3(.018,.095,.087)*light;
+ // Broken, low tree line around the pond.
+ float bank=1.-smoothstep(.06,.23,r.y+.08*(vn(r.xz*29.)-.5));
+ vec3 col=mix(sky,vec3(.072,.103,.062)*light,bank);
+ vec2 axis=vec2(.91086,-.41270), side=vec2(-axis.y,axis.x), d=p.xz-vec2(-308.375,160.15);
+ vec2 q=vec2(dot(d,axis),dot(d,side)), v=vec2(dot(r.xz,axis),dot(r.xz,side));
+ if(v.x<-.05 && q.x>0.){
+   float t=-q.x/v.x, z=abs(q.y+t*v.y), y=p.y+r.y*t;
+   float roof=30.+5.4*exp(-abs(z-11.75)*.26)-.58*max(z-12.,0.);
+   float k=(1.-smoothstep(24.,27.,z))*(1.-smoothstep(roof-.6,roof+.6,y));
+   col=mix(col,light*mix(vec3(.026,.027,.022),vec3(.58,.55,.49),smoothstep(roof-6.,roof-4.,y)),k);
+   if(q.x>19.){
+     t=(19.-q.x)/v.x; z=abs(q.y+t*v.y); y=p.y+r.y*t;
+     float bow=sqrt(max(0.,1.-z*z/160.)), lip=17.55+5.15*bow;
+     float cover=(1.-smoothstep(12.3,13.,z))*(1.-smoothstep(lip+.3,lip+1.,y));
+     vec3 stage=mix(vec3(.22,.19,.15),vec3(.018,.02,.022),smoothstep(15.,16.,y));
+     col=mix(col,light*mix(stage,vec3(.63,.61,.57),smoothstep(lip-1.3,lip-.8,y)),cover);
+     deep*=1.-cover*.5;
+   }
+ }
+ // Lake poles and the concrete footings at the ends of the stays.
+ for(int i=0;i<6;i++){
+   vec2 a=i<2 ? vec2(26.8,12.3) : vec2(35.,i<4 ? 7.6 : 16.4);
+   a.y*=i%2==0 ? 1. : -1.;
+   vec2 delta=a-q;
+   float t=max(0.,dot(delta,v)/max(dot(v,v),.001)), y=p.y+r.y*t;
+   float w=i<2 && y>14.7 ? .145 : .6;
+   float hit=1.-smoothstep(w*.7,w+.06+t*.015,length(delta-v*t));
+   col=mix(col,light*(y>14.7 ? .55 : .16),hit*(1.-smoothstep(0.,.2,y-(i<2 ? 24. : 14.8))));
+   deep*=.68+.32*smoothstep(.4,2.,length(delta));
+ }
+ return col;
+}`;
+    const wm = (o, park = false) => new T.ShaderMaterial({ transparent: true, defines: park ? { FAIR_LAKE: 1 } : {}, uniforms: { ...U, uR: { value: o } }, vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: DECL + SKY + (park ? lake : MIRROR) + `uniform float uR; varying vec3 vP;
  vec2 wv(vec2 p,float t){ return vec2(vn(p+vec2(t,t*.6))-vn(p+vec2(.35+t,t*.6)),vn(p+vec2(t,t*.6))-vn(p+vec2(t,.35+t*.6))); }
- void main(){ vec3 v=vP-cameraPosition; float L=length(v); v/=L; vec2 p=vP.xz; float k=1./(1.+L*.004); float cat=smoothstep(.38,.62,fbm(p*vec2(.011,.017)+uTime*.006)); vec2 g=(wv(p*.23,uTime*.16)*.34+wv(p*.8+7.,-uTime*.42)*.4*k+wv(p*mat2(2.6,1.,-1.,2.6),uTime*.8)*.42*k*k)*uR*(.12+.42*cat); vec3 n=normalize(vec3(g.x,1.,g.y)); vec3 r=reflect(v,n); r.y=abs(r.y)+.01; float f=.03+.97*pow(1.-max(dot(-v,n),0.),5.); r=normalize(r); vec3 sk=skyBase(r); float bk=1.-smoothstep(.015,.16,r.y+(vn(vec2(atan(r.x,r.z)*26.,1.))-.5)*.07); sk=mix(sk,(uHor*.2+uZen*.4)*vec3(.6,.72,.42),bk*.62); vec3 deep=vec3(.05,.052,.026)*(uSunCol*max(uSunDir.y,.05)*.5+uZen*1.6+uHor*.25); float s=max(dot(r,uSunDir),0.); sk=mix(sk,vec3(dot(sk,vec3(.3,.5,.2))),.3)*.92; sk=spans(vP,r,sk); vec3 c=mix(deep,sk,f)+uSunCol*(pow(s,1400.)*9.+pow(s,160.)*.35)*(.3+f); 
+ void main(){ vec3 v=vP-cameraPosition; float L=length(v); v/=L; vec2 p=vP.xz; float k=1./(1.+L*.004); float cat=smoothstep(.38,.62,fbm(p*vec2(.011,.017)+uTime*.006)); vec2 g=(wv(p*.23,uTime*.16)*.34+wv(p*.8+7.,-uTime*.42)*.4*k+wv(p*mat2(2.6,1.,-1.,2.6),uTime*.8)*.42*k*k)*uR*(.12+.42*cat);
+ #ifdef FAIR_LAKE
+ g+=wv(p*mat2(6.,-3.,3.,6.),uTime*1.35)*.29*(1.-smoothstep(.06,.32,length(fwidth(p))));
+ #endif
+ vec3 n=normalize(vec3(g.x,1.,g.y)); vec3 r=reflect(v,n); r.y=abs(r.y)+.01; float f=.03+.97*pow(1.-max(dot(-v,n),0.),5.); r=normalize(r); vec3 sk=skyBase(r); float bk=1.-smoothstep(.015,.16,r.y+(vn(vec2(atan(r.x,r.z)*26.,1.))-.5)*.07); sk=mix(sk,(uHor*.2+uZen*.4)*vec3(.6,.72,.42),bk*.62); vec3 deep=vec3(.05,.052,.026)*(uSunCol*max(uSunDir.y,.05)*.5+uZen*1.6+uHor*.25); float s=max(dot(r,uSunDir),0.); sk=mix(sk,vec3(dot(sk,vec3(.3,.5,.2))),.3)*.92;
+ #ifdef FAIR_LAKE
+ sk=fairLake(vP,r,sk,deep);
+ #else
+ sk=spans(vP,r,sk);
+ #endif
+ vec3 c=mix(deep,sk,f)+uSunCol*(pow(s,1400.)*9.+pow(s,160.)*.35)*(.3+f);
  float cl=fbm(p*.012+uTime*.01); c*=.93+.14*cl; vec3 hw=uHero-vec3(0.); float hd=length(p-hw.xz); float ring=(1.-smoothstep(4.,26.,hd))*step(uHero.y,1.)*(.5+.5*sin(hd*1.7-uTime*9.)); c+=ring*.25*(uHor+uSunCol*.1); gl_FragColor=vec4(haze(c,vP,cameraPosition),1.); }` });
-    const g = new T.PlaneGeometry(8192, 8192, 1, 1); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, wm(1)); m.position.y = .15; scene.add(m); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 10, -r[i + 1] / 10)); return o; }); const s = new T.Shape(P[0]); s.holes = P.slice(1).map(h => new T.Path(h)); const G = new T.ShapeGeometry(s); G.rotateX(-Math.PI / 2); const M = new T.Mesh(G, wm(.45)); M.position.y = lvl + .12; scene.add(M); } }
+    const g = new T.PlaneGeometry(8192, 8192, 1, 1); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, wm(1)); m.position.y = .15; scene.add(m); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 10, -r[i + 1] / 10)); return o; }); const s = new T.Shape(P[0]); s.holes = P.slice(1).map(h => new T.Path(h)); const G = new T.ShapeGeometry(s); G.rotateX(-Math.PI / 2); const M = new T.Mesh(G, wm(.45, pip(-275, -160, P))); M.position.y = lvl + .12; scene.add(M); } }
 
   buildStadium(W, scene);
 

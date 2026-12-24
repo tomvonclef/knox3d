@@ -55,7 +55,17 @@ function bar(G, x0, x1, b0, t0, b1, t1, z0, z1, ends = 1) {
   if (ends) G.quad([x0, b0, z0], [x0, b0, z1], [x0, t0, z1], [x0, t0, z0]).quad([x1, b1, z1], [x1, b1, z0], [x1, t1, z0], [x1, t1, z1]);
 }
 // a patch whose corners each have their own share of the colour: how daylight dies away inside
-function fade(G, q, k) { const n = G.c.length, o = [0, 1, 2, 0, 2, 3]; G.quad(...q); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) G.c[n + i * 3 + j] *= k[o[i]]; }
+function fade(G, q, k) {
+  // At a clipped corner the two ends of the inner edge can meet. Keep only
+  // the half of the patch with area, retaining each vertex's original shade.
+  const wide = (a, b) => Math.abs(a[0] - b[0]) > .0001 || Math.abs(a[1] - b[1]) > .0001;
+  for (let i = 1; i <= 2; i++) {
+    if (i === 1 ? !wide(q[0], q[1]) : !wide(q[2], q[3])) continue;
+    let n = G.c.length;
+    G.tri(q[0], q[i], q[i + 1]);
+    for (const corner of [0, i, i + 1]) for (let j = 0; j < 3; j++) G.c[n++] *= k[corner];
+  }
+}
 
 function build(G, W, q, P, r, part) {
   const deck = deckOf(part), y1 = part[2] / 10, top = q.top || y1 + 1.07, { pitch, sp, po, col } = q, up = top - y1, U = [D[0], D[1]], V = [-D[1], D[0]], loc = p => [(p[0] - q.at[0]) * U[0] + (p[1] - q.at[1]) * U[1], (p[0] - q.at[0]) * V[0] + (p[1] - q.at[1]) * V[1]], n = P.length, pier = q.pier || shade(col, .97), con = (c = col, k = .05) => G.set(shade(c, 1 - k + r() * k * 2), .9, 0, 0, c === BRICK || c === '#81493a' ? 16 : 15);

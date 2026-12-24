@@ -4,14 +4,14 @@
 - After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it (README, "Checks").
 - Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modelling from them.
 - The code and modelling are CC0, and the map data is ODbL ([LICENSE.md](LICENSE.md)). Add only work that is your own, CC0 or public domain, and credit it in `CREDITS.md`. If a new file holds data from OpenStreetMap, list it in `LICENSE.md`.
-- Real shops' names and logos stay out. The fronts are blank, and a program that uses the model supplies its own signs.
+- Generic storefronts stay blank for the caller's signs. On individually modeled landmarks, reproduce lettering verified in dated photographs when requested. Draw it in code. Keep the photographs and downloaded artwork out of the model.
 - The Sunsphere's glass is level rows of four-sided panes, never triangles.
 - After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
 
 # How the code is laid out
 
 - `facade.js` decides which walls face a street and paints every wall; its `KNOWN` table holds the buildings matched to reference photographs.
-- The TVA towers are style 2, window type 1, glass 3 (`tva` in `facade.js`): six panes to a slot, six bays to 52 m, and floors counted down from the coping, 4.12 m each. The boards on their roof boxes are `boards` in `civic.js`.
+- The TVA towers are style 2, window type 1, glass 3 (`tva` in `facade.js`): six panes to a slot, six bays to 52 m, and floors counted down from the coping, 4.12 m each. The two lettered roof signs are in `boards` in `civic.js`. The west parapet is lower than the sign seen in 2025. The L&N forecourt rails in this file and the Gay Street Bridge curbs in `bridge.js` feed the walk generator.
 - `decks.js` works out the bridge decks: where two join they narrow to meet, no railing crosses a road, and none stands where the ground is as high as the deck.
 - `crossover.js` builds the Henley Street Crossover with its canopies, and the hotel, tower and conference centre at its ends.
 - `courtblock.js` builds the flats at Church and Henley, which are younger than the LiDAR, and the old state supreme court beside them.
@@ -26,12 +26,17 @@
 - `walk.js` lists the footbridge decks and fences that the baked data leaves out, for walking on and bumping into; `node pipeline/2g_walk.mjs` writes it.
 - `land.js` draws the ground from the maps in `public/data`: real edges between road, lot, sidewalk and lawn (`kerb.webp` holds the distance to the road's edge, `land.webp` those to lots and lawns), scanned materials, slab joints, tar, patches, lane paint and parking stalls. `scenery.js` builds the objects, `cars.js` the parked cars (bodies lofted in `carbody.js`, each in a common car paint picked by how light the car is in the aerial photo, or by its colour where the photo shows one; `part` shortens and slides any two that would run into each other), `outskirts.js` everything past the edge of the map.
 - `world.js` reads the map data and answers for heights. `view.js` holds the renderer, sky, sun, shadows and picture finish. `common.js` holds the mesh builder and the shared surface shaders.
-- Give a new building or set piece a `.name` when you add its mesh. The exporter uses it for the node, and keeps anything named and under 260 m whole in one block.
+- Give a new building or set piece a `.name` when you add its mesh. The exporter uses it for the node, and keeps anything named and under 260 m whole in one block. Parent each sign face to its named building or sign group so it follows the owner into that block.
+- `basketball.js` builds the Women's Basketball Hall of Fame, its north stair and hoop, its south terrace and its lettering. Its `hallWalk()` and the `amphitheaterWalk()` function in `places.js` provide the extra walks and rails for `pipeline/2g_walk.mjs`. After changing the seating or the Hall of Fame steps, check the ground corrections in `world.js` and regenerate the GIS exports.
+- `burwell.js`, `theatre.js`, `farragut.js` and `holston.js` share the street grid at Gay and Clinch. The theatre blade sits on the Burwell's south pier. Its two faces have opposite normals so both are readable. `signs.js` paints the lettering for these buildings on canvases that the block exporter can keep.
+- `bridge.js` places the piers, arches and lamps along the mapped Henley and Gay Street decks. `railbridge.js` builds the railroad trusses. `flotilla.js` supplies the game-day boats and hulls for the berths in `scenery.js`.
 - `sunsphere.js` builds the Sunsphere; `landmarks.js`, `park.js`, `civic.js`, `stadium.js` and `market.js` the other set pieces.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
 
 # Matching a place to a photograph
+
+Start from the original file's EXIF latitude and longitude where available. Check the GPS timestamp and use the conversion below. GPS altitude can differ from the height datum of the model. Compare the resulting position with the ground, the relevant deck and clear lines of sight. Refine it using fixed features. Keep the GPS position and the fitted camera separate in the record.
 
 1. **Measure on the LiDAR first**: outline, eaves, ridges, parapets. Work in a frame turned to the building, `u` along its front and `v` across, and read raw points; the 1 m grids blur every edge. For anything built since 2016, use the aerial photo.
 2. **Solve the photo's camera** (README, "How a photograph is measured") from eight or more roof corners. Accept it when each lands within 3 pixels in a photo 1280 wide. One corner that won't fit usually means the building changed between the LiDAR flight and the photo: leave it out and look for what changed.

@@ -109,4 +109,7 @@ for g in sorted(gr.values(), key=len, reverse=True):
         if len(run) > 1: x0, z0 = at((run[0] + run[-1])/2); rows.append([round(x0*10), round(z0*10), round(np.degrees(a), 1), len(run)]); [used.__setitem__(cells(*at(q_), a, 1.3), True) for q_ in run]
         run = []
 log('rows', len(rows), 'stalls', sum(r_[3] for r_ in rows)); np.save(f'{W}/cars_raw.npy', P)
+# At L&N the edge of the glass veranda is outside the footprint in the aerial
+# survey. Slide that one car away from the glass after fitting the row.
+P[np.all(np.rint(P[:, :2]*10) == [-3482, -1732], axis=1), :2] = [-349.3, -172.8]
 o = dict(cars=[v for (x0, z0, a, _), c in zip(P, cols) for v in (round(x0*10), round(z0*10), round(np.degrees(a)) % 360, *c)], rows=[v for r_ in rows for v in r_], tents=[round(v, 2) for t in tents for v in t]); b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9); open(f'{OUT}/cars.dat', 'wb').write(b); log('cars.dat', len(b))

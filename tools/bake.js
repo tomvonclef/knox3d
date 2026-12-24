@@ -23,7 +23,14 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   window.V.scene.traverse(m => {
     if (!m.isMesh || !m.visible) return; const g = m.geometry, mat = m.material, P = g.attributes.position, kind = kindOf(g), n = Math.min(g.index ? g.index.count : P.count, g.drawRange.start + g.drawRange.count); // past the drawn range lie the boxes that only cast shadows
     if (kind === 'tree') { if (!m.isInstancedMesh || m.parent.isInstancedMesh || !m.visible) return; const ids = []; for (let i = 0; i < m.count; i++) { const e = m.instanceMatrix.array; if (inBox(e[i * 16 + 12], e[i * 16 + 14])) ids.push(i); } if (ids.length) trees.push({ m, ids }); return; }
-    if (mat.map?.image && g.attributes.uv && !m.isInstancedMesh) { v.setFromMatrixPosition(m.matrixWorld); if (inBox(v.x, v.z)) pics.push(m); return; } // a lettered sign keeps its own picture
+    if (mat.map?.image && g.attributes.uv && !m.isInstancedMesh) {
+      // A projecting sign can reach the next block. Keep both faces with
+      // the named building or sign assembly that owns them, e.g. the Farragut.
+      const owner = m.parent?.name && (m.parent.isMesh || m.parent.isGroup) ? whole(m.parent) : null;
+      v.setFromMatrixPosition(m.matrixWorld);
+      if (owner ? inBox(...owner) : inBox(v.x, v.z)) pics.push(m);
+      return;
+    }
     const at = m.isInstancedMesh ? Array.from({ length: m.count }, (_, i) => { m.getMatrixAt(i, M4); return new T.Matrix4().multiplyMatrices(m.matrixWorld, M4); }) : [m.matrixWorld]; const hits = [];
     at.forEach((W, k) => { if (m.isInstancedMesh) { if (!inBox(W.elements[12], W.elements[14])) return; hits.push([W, k, null]); return; } const one = m.name && kind === 'prop' ? whole(m) : null /* a set piece kept in one block, the one its middle is in */, t = [], sd = kind === 'building' ? g.attributes.aS : null, reach = kind === 'building' || kind === 'prop' ? 130 : 0; for (let i = 0; i < n; i += 3) { let X = 0, Y = 0, Z = 0; for (let j = 0; j < 3; j++) { v.fromBufferAttribute(P, g.index ? g.index.getX(i + j) : i + j).applyMatrix4(W); X += v.x / 3; Y += v.y / 3; Z += v.z / 3; } if (X < x0 - reach || X > x1 + reach || Z < z0 - reach || Z > z1 + reach) continue; if (one ? inBox(...one) : reach ? mine(X, Y, Z, sd ? Math.round(sd.getY(g.index ? g.index.getX(i) : i)) : undefined) : inBox(X, Z)) t.push(i); } if (t.length) hits.push([W, k, t]); }); if (!hits.length) return;
     const tris = hits.reduce((s, h) => s + (h[2] ? h[2].length : n / 3), 0); if (!mat.isMeshStandardMaterial) return skip('effects drawn only in the browser', tris); if (mat.transparent && kind !== 'paint') return skip(g.attributes.aD ? 'moving water' : g.attributes.color ? 'signs' : 'glass and water', tris);

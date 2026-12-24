@@ -3,6 +3,7 @@ import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
 import { JETS } from './market.js'; import { heldSiding, lostTrack } from './depot.js';
 import { HALF } from './world.js';
+import { cruiser } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
   let y = -99; for (let i = 0; i < 16; i++) y = Math.max(y, W.walkAt(cx + Math.cos(i * .3927) * R0, cz + Math.sin(i * .3927) * R0)); y += .05; const N = 32, ring = (r0, r1, f) => { for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P = (r, t) => [cx + Math.cos(t) * r, y, cz + Math.sin(t) * r]; f(i); G.quad(P(r0, b), P(r1, b), P(r1, a), P(r0, a)); } };
@@ -33,9 +34,43 @@ export function buildScenery(W, spots) {
     const tk = truck(new Geo()); tk.set('#ffffff', .78, .1, 0, 5).cyl(0, 2.6, 0, 1.42, 12.4, 18, 1, Math.PI / 2).sph(0, 2.6, 6.2, 1.42, 16, 8, 1).sph(0, 2.6, -6.2, 1.42, 16, 8, 1).set('#9a9a9a', .5, .6).cyl(0, 4.1, 0, .55, .5, 10).box(0, 4.05, 0, 1.1, .06, 3.2); inst(tk, cars[2]); }
 
   // ---- marina: the white hulls the photo caught, and the piers they lie at
-  { const cr = new Geo(), pt = new Geo(), L = [[], []]; const hull = [[-.5, 0], [-.5, .62], [.18, .62], [.42, .8], [.56, .84], [.4, 0]]; cr.push(0, 0, 0, 0, Math.PI / 2, 0).set('#f1efe8', .35, .05).plate(hull.map(([a, b]) => [a * 10, b * 1.9]), 3, .25, 0, -.35, 0).pop(); cr.set('#e9e6dd', .4, .05).box(0, 1.55, .4, 2.3, 1.1, 4.6).set('#1a2228', .12, .6).box(0, 1.65, .4, 2.36, .5, 4.2).box(0, 1.7, -1.92, 2, .55, .1).set('#f4f2ea', .4, .05).box(0, 2.15, .5, 2.5, .12, 5).set('#ffffff', .8, 0).box(0, 3.35, 1.1, 2.3, .1, 3).set('#c9ccd0', .3, .9); for (const x of [-1, 1]) for (const z of [-.2, 2.4]) cr.bar([x, 2.2, z], [x, 3.35, z], .035); cr.set('#7a4f2f', .7).box(0, .86, 3.6, 2.5, .06, 2); 
-    for (const x of [-.95, .95]) pt.set('#aeb4b8', .3, .85).cyl(x, .25, 0, .38, 7, 10, 1, Math.PI / 2); pt.set('#d8d3c6', .8).box(0, .72, 0, 2.6, .12, 7.2).set('#c9ccd0', .35, .8).box(1.28, 1.15, 0, .05, .7, 6.6).box(-1.28, 1.15, 0, .05, .7, 6.6).set('#e6dfcf', .8).box(-.8, 1.1, 1.8, .8, .5, 2.6).box(.8, 1.1, 1.8, .8, .5, 2.6).set('#ffffff', .85).box(0, 2.75, .8, 2.7, .09, 4).set('#c9ccd0', .3, .9); for (const x of [-1.2, 1.2]) for (const z of [-1, 2.6]) pt.bar([x, .8, z], [x, 2.75, z], .035);
-    for (const [x, z, a, l, w] of X.boats) { const len = clamp(l / 10, 5.5, 17), wd = clamp(w / 10, 1.9, 5.2), t = len < 8.5 && R() < .55 ? 1 : 0; if (w > 70) continue; const an = Math.PI / 2 - a / 100 + (R() < .5 ? Math.PI : 0), k = t ? len / 7.2 : len / 10; L[t].push([x / 10, .12, z / 10, an, [clamp(wd / (t ? 2.7 : 3), .75, 1.35) * (t ? 1 : 1), t ? 1 : clamp(k, .8, 1.35), k], ['#ff7a1f', '#ffffff', '#ffffff', '#31435c', '#ff8a35', '#e9e4d6'][R() * 6 | 0]]); } inst(cr, L[0]); inst(pt, L[1]);
+  {
+    const pt = new Geo(), L = [[], []];
+    for (const x of [-.95, .95]) {
+      pt.set('#aeb4b8', .3, .85).cyl(x, .03, 0, .38, 6.55, 10, 1, Math.PI / 2)
+        .cyl(x, .12, 3.48, .38, .61, 10, .22, Math.PI / 2 + .32);
+    }
+    pt.set('#d8d3c6', .8).box(0, .48, 0, 2.6, .18, 7.2);
+    for (const d of [-1, 1]) {
+      pt.set('#6b8188', .55, .3).box(d * 1.24, .94, 0, .08, .74, 6.4);
+      pt.set('#c9ccd0', .35, .8).box(d * 1.24, 1.31, 0, .12, .08, 6.45);
+      for (const z of [-1.65, 1.93]) pt.box(d * .79, .84, z, .81, .55, 2.07);
+      for (const z of [-1, 1]) pt.bar([d * 1.21, 1.29, z * 1.76 - .5], [d * 1.14, 2.61, z * 1.23 - .5], .066);
+      pt.set('#405a65', .8).quad([0, 2.82, -2.46], [0, 2.82, 1.46], [d * 1.34, 2.57, 1.46], [d * 1.34, 2.57, -2.46]);
+    }
+    // Bright patches checked against the 2025-10-11 NAIP image. Key by the baked
+    // decimetre centres so a boat tied up next to a pier can still be drawn.
+    const fixedStructures = new Set([
+      '-45,7833', '507,8381', '617,8425', '1144,9028', // rail bridge
+      '5584,5696', '5653,5892', '5698,6015', '2589,7567', '2648,7669', // Gay & Henley
+      '3939,4345', '4096,4271', '4379,4145', // Volunteer Landing dock
+      '7557,2483', '8076,2299', '8152,2270', '8959,1795', '9165,1890', // marina slips & roof
+      '6335,3145', '6271,3144', '6206,3175', // landing and gangway
+      '-744,7253', '-972,7484', '-1062,7573', // riverside boardwalk
+      '-1456,8141', '-1553,8288', '-1673,8417', // boathouse & dock
+      '9515,3233', '432,9639', '-143,10217', // south bank pier and slips
+    ]);
+    for (const [x, z, a, l, w] of X.boats) {
+      const len = clamp(l / 10, 5.5, 17), wd = clamp(w / 10, 1.9, 5.2), t = len < 8.5 && R() < .55 ? 1 : 0;
+      if (w > 70) continue;
+      const an = Math.PI / 2 - a / 100 + (R() < .5 ? Math.PI : 0), k = len / (t ? 7.2 : 10.4);
+      const tint = ['#ffe6cf', '#ffffff', '#ffffff', '#b8c8d6', '#f2e6d9', '#e9e4d6'][R() * 6 | 0];
+      // Filter after the random draws to keep the rest of the scenery stable.
+      if (fixedStructures.has(x + ',' + z)) continue;
+      L[t].push([x / 10, 0, z / 10, an, [clamp(wd / (t ? 2.6 : 3.3), .74, 1.35), t ? 1 : clamp(k, .8, 1.35), k], tint]);
+    }
+    inst(cruiser(0, false), L[0], two);
+    inst(pt, L[1], two);
     const g = new Geo(); for (const r of X.piers) { const P = ring(r); if (P.length < 3) continue; const [cx, cz] = mid(P), y = W.groundAt(cx, cz) > 2.5 ? W.groundAt(cx, cz) + .15 : 1.05, f = flat(P, y); g.set('#8f7a5f', .85, 0, 0, 3).add(f.toNonIndexed()); g.set('#5d4b3a', .9); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); g.quad([a[0], y, a[1]], [a[0], y - .5, a[1]], [b[0], y - .5, b[1]], [b[0], y, b[1]]); for (let d = 1.5; d < l; d += 5) { const t = d / l; g.cyl(a[0] + (b[0] - a[0]) * t, y - .4, a[1] + (b[1] - a[1]) * t, .16, 3, 7); } } } add(g, two); }
 
   // ---- pools and fountains
