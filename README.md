@@ -134,6 +134,8 @@ import { View } from 'knoxville-model/view.js';            // renderer, sky, sun
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
 
 - **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. The individually modeled buildings along Gay have their own lettering from 2025 photographs. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
+- **Rooftop cooling equipment** stays in the existing meshes. Each entry in `geometry.userData.roofUnits` identifies one unit by `start` and `count` in vertices. On tiled roofs, update its `shadowStart` and `shadowCount` range too. Landmarks use their visible geometry for shadows.
+- **Car impacts** accept a contact height as the last argument to `cars.crush(x, z, radius, onHit, y)`. Omit it for the original horizontal radius check.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
 
 ## Coordinates

@@ -397,8 +397,10 @@ function eastWing(G) {
     G.set('#807971', .7).box(x, h + .16, z, 7.94, .39, 6.34);
     for (const s of [-1, 1]) for (const d of [-1, 1]) {
       const u = x + s * 1.79, v = z + d * 1.42;
-      G.set('#aaa89f').box(u, h + .92, v, 2.79, 1.19, 2.22);
-      G.set('#444547', .71, .15).cyl(u, h + 1.54, v, .87, .07, 8);
+      G.roofUnit(() => {
+        G.set('#aaa89f').box(u, h + .92, v, 2.79, 1.19, 2.22);
+        G.set('#444547', .71, .15).cyl(u, h + 1.54, v, .87, .07, 8);
+      });
     }
   }
 }

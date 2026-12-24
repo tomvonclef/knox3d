@@ -189,8 +189,10 @@ function roof(G, market, random) {
   box(G, 3.25, 8.94, 12.61, 13.02, 60.33, 63.91);
   box(G, 8.6, 8.94, 8.2, 12.61, 60.33, 63.91);
   for (const [u, v, width, h] of [[6.49, 10.37, 3.31, 61.98], [-5.7, 10.9, 4.2, 61.42]]) {
-    G.set('#777b7b', .58, .3).box(u, (60.34 + h) / 2, v, width, h - 60.34, 2.61);
-    G.set('#505659').box(u, h + .035, v, width - .22, .09, 2.33);
+    G.roofUnit(() => {
+      G.set('#777b7b', .58, .3).box(u, (60.34 + h) / 2, v, width, h - 60.34, 2.61);
+      G.set('#505659').box(u, h + .035, v, width - .22, .09, 2.33);
+    });
   }
   if (market) {
     // Gaps around the vents, end strip and central access in the 2025 aerial.

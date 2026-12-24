@@ -77,5 +77,7 @@ vec3 cabin(){ vec3 d=normalize(vOb-vEy), i=1./(d+vec3(1e-4)), o=vOb; float b=vM.
     this.hi.flat().forEach((m, i) => { m.count = n[i]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; });
     for (const m of this.lo) { const b = m.boundingSphere; m.geometry = this.G[m.userData.k][Math.hypot(b.center.x - x, b.center.z - z) - b.radius > 170 ? 0 : 1]; }
   }
-  crush(x, z, R, hit) { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of this.grid.get(((x >> 4) + i) + ',' + ((z >> 4) + j)) || []) if (!c.dead && Math.hypot(c.x - x, c.z - z) < R) { c.dead = true; this.mat(c); if (c.si >= 0) { const s = this.cast[c.k]; s.setMatrixAt(c.si, M); s.instanceMatrix.needsUpdate = true; } if (c.slot >= 0) { c.hm.setMatrixAt(c.slot, M); c.hm.instanceMatrix.needsUpdate = true; } else this.far(c, M); hit(c); } }
+  // A height-aware caller can avoid damaging other levels of a parking
+  // garage or cars in the street below a rooftop impact.
+  crush(x, z, R, hit, y) { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of this.grid.get(((x >> 4) + i) + ',' + ((z >> 4) + j)) || []) if (!c.dead && (y === undefined || Math.abs(c.y - y) <= 2) && Math.hypot(c.x - x, c.z - z) < R) { c.dead = true; this.mat(c); if (c.si >= 0) { const s = this.cast[c.k]; s.setMatrixAt(c.si, M); s.instanceMatrix.needsUpdate = true; } if (c.slot >= 0) { c.hm.setMatrixAt(c.slot, M); c.hm.instanceMatrix.needsUpdate = true; } else this.far(c, M); hit(c); } }
 }

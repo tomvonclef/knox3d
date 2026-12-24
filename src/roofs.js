@@ -38,6 +38,8 @@ export class Roofs {
   // small: the street's own tiles. Returns the tiles that hold the big pieces.
   build(small, pip, q) {
     const big = new Tiles(M, 512, SH), sm = Object.fromEntries(['cond', 'stack', 'mush', 'goose', 'hatch', 'dish', 'aerial'].map(k => [k, big.proto(k)])), lin = this.lin, tanks = [[80, -322]]; let nu = 0;
+    // Small condensers share their prototype with the street tiles.
+    for (const k of ['cond', 'rtuS', 'rtuM', 'rtuL', 'tower']) big.proto(k).roofUnit = true;
     for (const [P, y, H, sid, seed, an, col] of this.l) { const ux = Math.cos(an), uz = -Math.sin(an), R = rng((seed * 7919 | 0) + 13); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, A = 0; const r = P[0]; for (let i = 0; i < r.length; i++) { const p = r[i], b = r[(i + 1) % r.length], u = p.x * ux + p.y * uz, v = -p.x * uz + p.y * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); A += p.x * b.y - b.x * p.y; } A = Math.abs(A / 2); if (A < 45) continue;
       const at = (u, v) => [u * ux - v * uz, u * uz + v * ux], used = [], pick = a => a[(R() * a.length) | 0];
       const fits = (u, v, w, d, m = .75) => { for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const [x, z] = at(u + i * (w / 2 + m), v + j * (d / 2 + m)); if (!pip(x, z, P)) return false; } return !used.some(([a, b, c, e]) => Math.abs(a - u) < (c + w) / 2 + .35 && Math.abs(b - v) < (e + d) / 2 + .35); };

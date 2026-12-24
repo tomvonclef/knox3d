@@ -253,10 +253,15 @@ function back(g) {
     [-68.958, 54.87, 2.798, 4.367, 52.776], [-62.554, 56.4, 1.057, 1.634, 52.87],
     [-51.273, 54.816, 3.459, 4.449, 52.649]]) {
     const x = S - u, z = F - v;
-    if (y > 52) brick();
-    else g.set('#8c867c', .684, .216);
-    g.box(x, (48.915 + y) / 2, z, w, y - 48.915, d);
-    g.set('#ada596', .663, .185).box(x, y, z, w + .111, .105, d + .107);
+    const masonry = y > 52;
+    const draw = () => {
+      if (masonry) brick();
+      else g.set('#8c867c', .684, .216);
+      g.box(x, (48.915 + y) / 2, z, w, y - 48.915, d);
+      g.set('#ada596', .663, .185).box(x, y, z, w + .111, .105, d + .107);
+    };
+    if (masonry) draw();
+    else g.roofUnit(draw);
   }
 }
 

@@ -173,7 +173,18 @@ export class Geo {
   // chamfered armour plate: a polygon in XY, d thick, centred on z
   plate(pts, d, b = .07, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1) { const s = new T.Shape(pts.map(q => new T.Vector2(q[0], q[1]))), g = new T.ExtrudeGeometry(s, { depth: Math.max(d - b * 2, .01), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 1, steps: 1, curveSegments: 1 }); g.translate(0, 0, -d / 2 + b); return this.add(g.index ? g.toNonIndexed() : g, this.tf(x, y, z, sx, sy, 1, rx, ry, rz)); }
   hose(pts, r, n = 12, seg = 6) { const g = new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q => new V3(...q))), n, r, seg).toNonIndexed(); return this.add(g); }
-  done(parts = false) { const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(this.p, 3)); g.setAttribute('normal', F(this.n, 3)); g.setAttribute('color', F(this.c, 3)); g.setAttribute('aM', F(this.m, 4)); if (parts) g.setAttribute('aPart', F(this.x, 1)); return g; }
+  // Keep a landmark's equipment in its original mesh, with one vertex
+  // range for each unit. These meshes cast their own shadows.
+  roofUnit(draw) {
+    const start = this.p.length / 3;
+    draw();
+    const count = this.p.length / 3 - start;
+    if (count) (this.roofUnits ??= []).push({ start, count });
+    return this;
+  }
+  done(parts = false) { const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(this.p, 3)); g.setAttribute('normal', F(this.n, 3)); g.setAttribute('color', F(this.c, 3)); g.setAttribute('aM', F(this.m, 4)); if (parts) g.setAttribute('aPart', F(this.x, 1));
+    if (this.roofUnits) g.userData.roofUnits = this.roofUnits;
+    return g; }
 }
 export const rng = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = lerp, damp = (a, b, r, dt) => a + (b - a) * (1 - Math.exp(-r * dt));

@@ -63,7 +63,17 @@ function flats(G, W) {
   const cap = (Q, y) => { roofTop(G, Q, y, '#d3d3cd'); }; cap([P0, STEP, YARD[7], YARD[0], YARD[1], YARD[2], YARD[3], P9, P10], HI - .85); cap([STEP, P1, P2, P3, P4, P5, P6, P7, P8, P9, YARD[3], YARD[4], YARD[5], YARD[6], YARD[7]], LO - .85);
   // on the white roofs: racks of condensers, one to a flat, set out as the aerial shows them, and the stair heads
   const ry = Math.atan2(33.5, 75); for (const [a, b, n, y] of [[[-39, 89], [-4, 73.6], 9, HI], [[-35, 93.4], [-7, 81], 7, HI], [[1.4, 81], [9.4, 103], 5, HI], [[-4.4, 87.4], [3.4, 104], 4, HI], [[4, 111], [14, 108.4], 3, HI], [[-65.4, 106], [-45, 151.6], 10, LO], [[-57.6, 109], [-44, 139.6], 6, LO], [[-36.4, 134.6], [-15, 125.4], 5, LO], [[-62, 101.4], [-52, 97], 3, LO], [[-42.4, 153], [-36, 149.6], 2, LO]]) for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0, m = 3 + ((r() * 4) | 0); G.push(a[0] + (b[0] - a[0]) * t, y - .85, a[1] + (b[1] - a[1]) * t, 0, ry + (r() < .3 ? Math.PI / 2 : 0));
-    const cols = (m + 1) >> 1; G.set('#77756f', .8).box(0, .16, 0, cols * 1.15 + .1, .08, 1.9); for (let j = 0; j < m; j++) { const x = ((j >> 1) - (cols - 1) / 2) * 1.15, z = j & 1 ? .5 : -.5, h = .75 + r() * .2; G.set(shade('#9a9c97', .85 + r() * .25), .6, .3).box(x, .2 + h / 2, z, .78, h, .78).set('#33383a', .7, .3).cyl(x, .21 + h, z, .3, .04, 8); } G.pop(); }
+    const cols = (m + 1) >> 1;
+    G.set('#77756f', .8).box(0, .16, 0, cols * 1.15 + .1, .08, 1.9);
+    for (let j = 0; j < m; j++) {
+      const x = ((j >> 1) - (cols - 1) / 2) * 1.15, z = j & 1 ? .5 : -.5, h = .75 + r() * .2;
+      G.roofUnit(() => {
+        G.set(shade('#9a9c97', .85 + r() * .25), .6, .3).box(x, .2 + h / 2, z, .78, h, .78)
+          .set('#33383a', .7, .3).cyl(x, .21 + h, z, .3, .04, 8);
+      });
+    }
+    G.pop();
+  }
   for (const [x, z, y] of [[-49.4, 95, HI], [-50, 149, LO], [-66, 101.5, LO], [2.6, 76, HI]]) G.push(x, y - .85, z, 0, ry).set('#c9c6bb', .85, 0, 0, 5).box(0, 1.25, 0, 3.4, 2.5, 2.6).set('#4b4a47', .6, .3).box(1.72, 1.1, 0, .04, 2.05, .95).set('#a5a49e', .7).box(0, 2.54, 0, 3.6, .1, 2.8).pop();
   // the courtyard on the garage roof: paving, a pool, a hot tub, beds and loungers
   { roofTop(G, YARD, 33.9, '#8f8a81'); G.push(-20.6, 33.9, 107.8, 0, ry); G.set('#d6d2c6', .8).box(0, .06, 0, 11.6, .14, 5.4).set('#3f9fb4', .06, .1, -.12).box(0, .1, 0, 10.6, .1, 4.4); for (let i = 0; i < 9; i++) G.set('#e6e3da', .8).box(-5 + i * 1.25, .32, -3.9, .62, .12, 1.7).box(-5 + i * 1.25, .56, -4.6, .62, .5, .1, -.5); G.set('#7f7466', .85, 0, 0, 3).box(-15.6, .3, .6, 4.4, .6, 4.2).set('#357f92', .06, .1, -.12).box(-15.6, .62, .6, 2.6, .06, 2.4);

@@ -176,8 +176,10 @@ function rooftop(G) {
     G.set(roof).box(-1.72, 40, s * 3, 13.14, .54, .16).box(-1.72 + s * 6.49, 40.01, 0, .18, .54, 5.91);
     // Pair of dark rooftop plant cabinets behind the screen.
     const u = -1.72 + 2.44 * s;
-    G.set('#595a5b', .65, .2, 0, 5).box(u, 40.16, 0, 4.37, .78, 2.4);
-    for (let j = 0; j < 4; j++) G.set('#373b3f').box(u, 40 + j * .14, 1.21, 4.06, .057, .07);
+    G.roofUnit(() => {
+      G.set('#595a5b', .65, .2, 0, 5).box(u, 40.16, 0, 4.37, .78, 2.4);
+      for (let j = 0; j < 4; j++) G.set('#373b3f').box(u, 40 + j * .14, 1.21, 4.06, .057, .07);
+    });
   }
 }
 
