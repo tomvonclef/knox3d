@@ -106,23 +106,123 @@ function lamp(G, u) {
       .box(.326 * d, 2.107, .033, .061, .065, .042);
   }
   G.tor(0, .715, .367, .176, .02, 3, 7, 0, Q);
-  G.set('#cea455', .55, .31, -.314).cyl(0, 1.377, .799, .23, .682, 6);
+  // Warm glass behind a pointed canopy and three tiers of paired
+  // scrolls. Align each pair with a flat of the hexagon.
+  G.set('#967944', .55, .31, -.314).cyl(0, 1.377, .799, .23, .682, 6);
   metal(G).cyl(0, .995, .799, .272, .083, 6)
-    .cyl(0, 1.806, .799, .256, .184, 6, .276);
+    .cyl(0, 1.725, .799, .252, .044, 6)
+    .cyl(0, 1.964, .799, .035, .097, 5);
+  G.set('#b2a078', .63, .41).cyl(0, 1.83, .799, .237, .201, 6, .077);
   for (let j = 0; j < 6; j++) {
-    G.push(0, 0, .799, 0, j * Q * 2 / 3);
+    G.push(0, 0, .799, 0, j * Math.PI / 3);
     metal(G).cyl(0, 1.393, .23, .016, .802, 4);
-    for (const h of [1.17, 1.567]) G.tor(0, h, .228, .065, .013, 3, 7, 0);
+    G.push(0, 0, 0, 0, Math.PI / 6);
+    for (const h of [1.131, 1.353, 1.575]) {
+      for (const d of sides) {
+        G.tor(d * .061, h, .218, .057, .013, 3, 8, 0, 0, d > 0 ? -Q : 0, 3 * Q);
+        stroke(G, d * .061, h - .057, 0, h - .096, .218, .02, .024);
+      }
+      G.box(0, h + .01, .219, .058, .058, .033, 0, 0, Q / 2);
+    }
+    G.pop();
     G.pop();
   }
   G.pop();
 }
+// The five groups over the portals have recessed trefoil heads. Trace
+// the three lobes over the lead, leaving the lead visible through them.
+function portalWindows(G, x) {
+  const y = 36.064, sill = 35.375, bar = 36.423;
+  pane(stone(G), x, y, 2.135, 1.817, .014);
+  const bevel = (w, h, z) => [[x - w, y - h, z], [x + w, y - h, z], [x + w, y + h, z], [x - w, y + h, z]];
+  const inner = bevel(.907, .751, .042), outer = bevel(1.034, .881, .182);
+  for (let i = 0; i < 4; i++) {
+    const k = (i + 1) % 4;
+    stone(G).quad(inner[i], inner[k], outer[k], outer[i]);
+  }
+  for (const d of sides) {
+    stone(G).box(x + d * 1.052, y, .098, .054, 1.817, .176)
+      .box(x + d * .296, y, .088, .073, 1.512, .128)
+      .box(x, y + d * .893, .098, 2.119, .047, .176);
+  }
+  for (const offset of [-.592, 0, .592]) {
+    const u = x + offset, h = 1.438;
+    pane(metal(G), u, sill + h / 2, .478, h, .05);
+    pane(G.set(shade('#50647d', .42 + .93 * G.r()), .18, .27), u, sill + h / 2, .438, h, .064);
+    lead(G, u, sill + h / 2, .438, h);
+    metal(G).box(u, bar, .113, .483, .037, .042);
+    for (const d of sides) G.box(u + d * .228, bar - .513, .104, .019, 1.058, .031);
+    // The inner silhouette and the shallow outer arch share a spring.
+    const profile = (t, mid) => {
+      const a = Math.abs(t);
+      const r = mid ? .108 : .065;
+      const rise = Math.sqrt(Math.max(0, r * r - (mid ? a : a - .173) ** 2));
+      return [u + t, bar + .101 + (mid ? .078 : .014) + rise, .135];
+    };
+    const half = [-.238, -.22, -.194, -.173, -.15, -.125, -.108].map(t => profile(t, false));
+    for (const t of [-.108, -.093, -.065, -.031]) half.push(profile(t, true));
+    const head = [...half, profile(0, true), ...half.reverse().map(([p, q, z]) => [2 * u - p, q, z])];
+    for (let i = 1; i < head.length; i++) {
+      const a = head[i - 1], b = head[i];
+      const top = p => [p[0], sill + h + .005, .132];
+      if (a[0] !== b[0]) stone(G).quad(a, b, top(b), top(a));
+      stone(G, '#aa987a').quad(a, b, [b[0], b[1], .063], [a[0], a[1], .063]);
+    }
+    stone(G).tor(u, bar + .088, .147, .282, .015, 4, 14, 0, 0, 0, Math.PI);
+  }
+}
+
+// The jambs finish at the stone opening. Dark metal liners reduce
+// the clear width to about 1.7 m in the frontal Middle Drive view.
+function doors(G, single, spring) {
+  const frame = () => G.set(single ? '#182134' : '#352f31', .52, .51);
+  const glass = shade('#4e5b61', .881 + .451 * G.r());
+  const arc = (i, r, z) => [r * Math.cos(i * Math.PI / 20), spring + r * Math.sin(i * Math.PI / 20), z];
+  for (let i = 0; i < 20; i++) {
+    G.set(glass, .18, .32).tri([0, spring, -.813], arc(i, .874, -.813), arc(i + 1, .874, -.813));
+    frame().quad(arc(i, .866, -.763), arc(i + 1, .866, -.763), arc(i + 1, 1.119, -.763), arc(i, 1.119, -.763));
+    G.quad(arc(i, .866, -.763), arc(i + 1, .866, -.763), arc(i + 1, .866, -.818), arc(i, .866, -.818));
+  }
+  pane(G.set(glass, .18, .32), 0, (spring + SILL) / 2, 1.76, spring - SILL, -.813);
+  const height = spring - SILL;
+  for (const d of sides) {
+    frame().box(.986 * d, SILL + height / 2, -.779, .243, height, .088);
+    const u = single ? .48 : .43;
+    const h = height + Math.sqrt(.866 ** 2 - u ** 2) - .008;
+    pane(G.set('#938e7f', .43, .58), d * u, SILL + h / 2, .019, h, -.802);
+  }
+  for (let j = 0; j < 4; j++) {
+    const y = 28.354 + j * .46;
+    const w = 2 * Math.sqrt(.866 ** 2 - Math.max(0, y - spring) ** 2);
+    pane(G.set('#938e7f', .43, .58), 0, y, w, .018, -.799);
+  }
+  frame().box(0, SILL + .097, -.766, 1.76, .182, .115);
+  if (single) {
+    // One leaf, a transom and two sidelights. The fine divisions in
+    // the glass pass behind the circular automatic door decal.
+    G.box(0, 29.938, -.739, 1.638, .197, .101);
+    for (const d of sides) G.box(d * .536, 28.942, -.742, .212, 2.125, .113);
+    pane(G.set('#928d82', .46, .51), 0, 29.123, .013, 2.489, -.795);
+    G.set('#e6d59c', .68).cyl(0, 29.219, -.767, .093, .015, 18, 1, Q);
+    metal(G).box(0, 29.219, -.755, .151, .021, .009)
+      .box(.579, 28.951, -.644, .038, 1.892, .04)
+      .box(1.49, 28.88, .063, .162, .173, .065);
+    G.set('#a99e8f', .47, .59).cyl(1.49, 28.88, .107, .063, .028, 12, 1, Q);
+  } else {
+    for (const d of sides) {
+      frame().box(.054 * d, 29.122, -.766, .097, 2.508, .13);
+      metal(G).box(.078 * d, 28.971, -.657, .028, 2.054, .044);
+      for (const y of [28.121, 29.83]) G.box(.078 * d, y, -.69, .03, .034, .081);
+    }
+  }
+}
+
 function portal(G, x) {
   const spring = 29.529, r = 1.661;
   G.push(x);
   wall(G, -GAP / 2, GAP / 2, SILL + 3.41, 37.022);
   // The semicircular reveals step inward across five concentric
-  // stone moldings to a pair of glazed doors behind the wall.
+  // stone moldings to the glazed doors behind the wall.
   const arch = (i, rad, z) => [rad * Math.cos(i * Math.PI / 16), spring + rad * Math.sin(i * Math.PI / 16), z];
   const sections = [[1.105, -.812], [1.138, -.546], [1.186, -.529], [1.269, -.323], [1.332, -.304],
     [1.393, -.175], [1.447, -.149], [1.512, -.061], [1.562, -.038], [1.585, .063], [r, .039]];
@@ -135,40 +235,50 @@ function portal(G, x) {
       if (j + 1 === sections.length) {
         const top = SILL + 3.41;
         brick(G).quad(p, q, [q[0], top, 0], [p[0], top, 0]);
+        stone(G, '#b8a688');
       }
     }
   }
   for (const d of sides) {
     const x = d * (r + GAP / 2) / 2;
     pane(brick(G), x, (spring + SILL + 3.41) * .5, GAP / 2 - r, SILL + 3.41 - spring, 0);
-    stone(G).box(d * 1.416, (spring + SILL) / 2, -.351, .623, spring - SILL, .771)
-      .box(d * 1.673, spring - .043, .087, .169, .155, .152)
-      .box(d * 1.802, 28.318, -.013, .206, .911, .173);
-    G.tor(d * 1.677, spring - .042, .172, .098, .027, 4, 7, 0);
-    for (const y of [28.646, 28.773]) stone(G).box(d * 1.791, y, .091, .229, .076, .136);
-    pane(stone(G), d * 1.801, 29.105, .207, .889, -.001);
+    // The sides splay from the door to the face of the pier. Carry
+    // the three bed joints across the change of plane.
+    const levels = [SILL, 28.266, 28.627, 29.087, spring];
+    const courses = [[1.105, -.812], [1.591, .039], [GAP / 2, .039]];
+    for (let j = 1; j < courses.length; j++) {
+      const [a, z] = courses[j - 1], [b, v] = courses[j];
+      const strip = (lo, hi) => G.quad([d * a, lo, z], [d * b, lo, v], [d * b, hi, v], [d * a, hi, z]);
+      for (let k = 1; k < levels.length; k++) {
+        const lo = levels[k - 1], hi = levels[k];
+        stone(G, k % 2 ? '#e1d2b7' : '#e6d7bc');
+        strip(lo, hi - .009);
+        G.set('#988874');
+        strip(hi - .009, hi);
+      }
+    }
+    // Close the shelf between the curved mouldings and straight jamb.
+    const shelf = sections.map(([u, z]) => [d * u, spring, z]);
+    for (let k = 1; k < shelf.length; k++) {
+      const foot = ([u, y, z]) => [d * (1.105 + .486 * (z + .812) / .851), y, z];
+      const a = shelf[k - 1], b = shelf[k];
+      if (k === 1) stone(G).tri(a, b, foot(b));
+      else stone(G).quad(a, b, foot(b), foot(a));
+    }
+    stone(G).box(d * 1.673, spring - .078, .091, .197, .166, .141)
+      .box(d * 1.749, 28.251, .081, .312, .766, .096)
+      .box(d * 1.728, 28.645, .123, .354, .061, .183)
+      .box(d * 1.749, 28.713, .09, .312, .063, .144);
+    G.tor(d * 1.677, spring - .082, .172, .069, .024, 4, 9, 0);
+    G.sph(d * 1.677, spring - .082, .177, .032, 5, 4);
   }
-  const color = shade('#526670', .881 + .451 * G.r());
-  for (let i = 0; i < 16; i++) G.set(color, .18, .32).tri([0, spring, -.813], arch(i, 1.117, -.813), arch(i + 1, 1.117, -.813));
-  pane(G, 0, (spring + SILL) / 2, 2.24, spring - SILL, -.813);
-  metal(G).box(0, 29.081, -.765, .112, 2.52, .132);
-  for (const d of sides) {
-    G.box(.651 * d, 28.971, -.762, .049, 2.183, .084)
-      .box(.108 * d, 28.936, -.656, .041, .433, .052);
-  }
-  if (x === -2 * GAP) {
-    // The east door has one wide leaf, sidelights and a transom.
-    G.box(0, 29.974, -.717, 1.937, .128, .083);
-    G.set('#bbab87', .49, .474).cyl(0, 29.232, -.677, .086, .023, 12, 1, Q);
-    metal(G).box(-1.525, 28.89, .056, .092, .174, .054);
-  }
-  for (let j = 0; j < 3; j++) pane(metal(G), 0, 28.556 + j * .686, 2.219, .019, -.777);
+  doors(G, x === -2 * GAP, spring);
   slab(stone(G), -1.131, 1.131, -.874, .117, SILL - .112, SILL + .003);
   G.pop();
   lamp(G, x);
-  windows(G, x, 36.064, 3, 1.687, true);
+  portalWindows(G, x);
 }
-function entrance(G) {
+export function alumniEntrance(G) {
   const w = 2 * (TOWER - 3.171);
   G.push(M, 0, FRONT, 0, Math.PI);
   for (let j = -2; j <= 2; j++) portal(G, j * GAP);
@@ -558,7 +668,7 @@ export function alumni(W, add) {
     p = x + 1.591;
   }
   trace(p, 0, 12.073, 0);
-  entrance(G);
+  alumniEntrance(G);
   for (const d of sides) {
     tower(G, walls, d);
     auditorium(G, walls, d);

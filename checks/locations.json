@@ -124,5 +124,15 @@
     "detail": [988.7, 880.48],
     "source": "Random street P15. Both directions and overhead compared with October 2025 USDA NAIP. Fitted the missing roof to unclassified 2016 USGS lidar returns on tile 2584589NW. See CREDITS.md.",
     "finding": "Restored the hipped building with three dormers, porch and rear extension. Removed false parking stripes, ten vehicle detections and unsupported street paint. Wall openings, porch details and finishes are estimates. The detailed model ends 11 m east of the camera."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Alumni Memorial on Middle Drive",
+    "at": [-564.41, 734.69],
+    "eye": [-529.98, 691.8],
+    "camera": "-529.98,29.78,691.8,-564.41,42.17,734.69@.42@41.5847@1.4617",
+    "detail": [-536.23, 705.78],
+    "source": "Random calibrated photograph D14. Rechecked the original 2022 Commons photographs 12, 7 and 24 linked in CREDITS.md.",
+    "finding": "Removed the extra centre stile from the single east door, moved the wall switch, rebuilt the other four pairs and flared the limestone reveals. Fitted fifteen trefoil window heads and five lanterns. Relief depths and ironwork remain estimates. The tower windows and some bike racks still differ from view 24."
   }
 ]
