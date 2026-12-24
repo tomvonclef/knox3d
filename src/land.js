@@ -1,3 +1,4 @@
+import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { fifthPaint } from './fifth.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
@@ -80,6 +81,27 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    d=min(d,abs(t.x+.36)-1.4);
    if(d>0.){ L=vec3(-3.,-3.,d); sk=4.; sX=-3.; kd=0.; }
  }
+ // The 2025 aerial shows a short slip lane at Willow with a small
+ // triangular splitter. The earlier diagonal extended into the grass.
+ if(w.x>541.&&w.x<618.&&w.y> -851.&&w.y< -785.){
+   vec2 p=w-vec2(590.2,-781.55);
+   float u=dot(p,vec2(.991477,-.13028)), v=dot(p,vec2(.13028,.991477));
+   vec2 t=vec2(u,v);
+   if(u> -37.&&u< -3.&&v< -9.6&&v> -52.){
+     float verge=min(-v-9.6,25.4+.45*(u+28.)+v);
+     verge=min(verge,22.4-length(max(vec2(0.),t-vec2(-26.7,-31.9))));
+     verge=min(verge,u+36.2);
+     if(verge>0.){ L=vec3(-verge,-3.,verge); sk=4.; sX=-3.; kd=0.; }
+     else if(u< -5.&&u> -31.&&v< -17.&&v> -49.){
+       L=vec3(-3.,3.,-3.); sX=-3.; kd=0.;
+     }
+     float turn=2.33-sgD(t,vec2(-3.05,-20.24),vec2(-13.82,-10.16));
+     if(turn>0.) L=vec3(turn,-3.,-turn);
+   }
+   // Stop the old road paint and continue the actual main approach.
+   float willow=4.92-sgD(t,vec2(.18,-10.),vec2(1.1,-39.));
+   if(willow>0.) L=vec3(willow,-3.,-willow);
+ }
  // The campus side of Cumberland widens at both turn pockets.
  // Measurements share the James Agee origin used for the line work.
  if(w.x > -842. && w.x < -606. && w.y > 434. && w.y < 558.){
@@ -98,6 +120,12 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
  L.r=min(L.r,-sidewalk(w));
+ // Paving continues below the open canopy on East Summit Hill.
+ if(w.x>506.&&w.x<555.&&w.y> -810.&&w.y< -781.){
+   vec2 d=w-vec2(514.,-798.2);
+   float u=dot(d,vec2(.982936,-.183947)), v=dot(d,vec2(.183947,.982936));
+   if(abs(u-16.8)<20.&&abs(v-5.36)<7.66){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
+ }
  // Asphalt continues beneath the stadium ramp. Its shadow and deck
  // obscured this part of the lot in the October 2025 aerial.
  if(w.y>944.&&w.x<-345.&&w.x>-430.){
@@ -324,11 +352,13 @@ export function roadPaint(W, u, lots, pip) {
   for (let i = 0; i < 5; i++) {
     mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
   }
+  if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
   for (const c of painted) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
     if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
+    if (x === 588.9 && z === -793.2 || x === 575.4 && z === -791.7 || x === 696.5 && z === -783.5) continue;
     if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;
     if (jacksonPaint(x, z, bar)) continue;
@@ -396,6 +426,14 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
    vec2 p=w-vec2(111.,-736.);
    float u=dot(p,vec2(.7906,-.6123)), v=dot(p,vec2(.6123,.7906));
    if(u>8.&&u<19.&&v> -22.5&&v<25.5) return;
+ }
+ // Follow the island offsets at Willow Avenue, including the
+ // turn lanes that shift across the mapped road axis.
+ if(w.x>483.&&w.x<765.&&w.y> -851.&&w.y< -738.){
+   vec2 p=w-vec2(590.2,-781.55);
+   float u=dot(p,vec2(.991477,-.13028)), v=dot(p,vec2(.13028,.991477));
+   if(u> -104.&&u<172.2&&abs(v)<15.) return;
+   if(u> -30.&&u<8.&&v> -59.&&v< -9.5) return;
  }
  // Middle Drive has an unstriped lane by the Alumni Memorial steps.
  if(one>.5&&w.x> -593.&&w.x< -492.&&w.y>689.&&w.y<707.) return;

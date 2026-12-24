@@ -146,6 +146,9 @@ EDGES = [
     (-6072, 4762),
     # Through traffic at James Agee and Phillip Fulmer Way.
     (-7452, 4878), (-7418, 5268), (-7398, 5322), (-7368, 5392),
+    # Traffic and sidewalk detections at Town View and East Summit Hill.
+    (6262, -7738), (6858, -7822), (6912, -7822), (6898, -8052),
+    (7052, -7848), (7418, -7902), (7492, -7902), (7548, -7908), (7592, -7918),
 ]
 
 

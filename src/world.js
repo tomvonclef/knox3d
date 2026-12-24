@@ -1,3 +1,4 @@
+import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
 // The baked city as plain arrays: heights, nav grid, buildings. No rendering here, so it also runs in node.
 import { lowerCourtGround } from './courtGround.js';
@@ -83,6 +84,7 @@ export async function loadWorld(read) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
+  openForecourt(W);
   // Here the only raised walks are the strips in tickleWalk(). On the
   // steep grade around them even a cell's centre can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.

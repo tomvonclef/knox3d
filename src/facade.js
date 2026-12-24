@@ -142,6 +142,7 @@ const PROF = [
 ];
 // Buildings that a photograph pins down: [x, z, {r: reach in metres, st: style, w: window type, top, pier, band, sash, c: cornice, gt: glass tint, col, trim, side, skip: modelled elsewhere}]
 const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c', trim: '#d6cbb4', hall: 1, bare: 1 }, KNOWN = [
+  [531.15, -796.85, { r: .52, skip: 1 }], // Open forecourt in eastSummit.js
   // Tickle Engineering. The two faces above Neyland Drive are in tickle.js.
   [-224.17, 760.91, { r: 1, y1: 28.87, st: 0, w: 0, c: 0, pier: 0, top: 0, band: 0, col: '#73372d', trim: '#b7aca2' }],
   [-219.58, 736.46, { r: 1, st: 0, c: 0, col: '#73372d', trim: '#b7aca2' }],

@@ -1,0 +1,175 @@
+// East Summit Hill Drive. Stations increase east from Willow Avenue,
+// positive offsets point toward Town View. The aerial shows a raised
+// red strip running out to rounded noses on either side of each turn.
+const c = 1 / Math.hypot(1, .1314), s = .1314 * c;
+export const summitPoint = (u, v) => [590.2 + c * u + s * v, -781.55 - s * u + c * v];
+export const summitIslands = [
+  [[-104.14, 5.18], [-98, 4.33], [-91.24, 3.68], [-71.74, 1.88], [-54.94, 1.88],
+    [-49.24, 1.28], [-40.84, -.52], [-35.14, -1.42], [-28.84, -1.87], [-10.24, -1.72]],
+  [[13.76, -1.72], [37.16, -1.57], [43.16, -1.42], [50.06, -.52],
+    [58.16, 1.28], [65.06, 1.88], [72.86, 2.03], [92.36, 2.18]],
+  [[119.66, 2.18], [158.66, 2.18], [164.96, 2.18], [172.16, 1.28]]
+];
+
+export function summitMedians(g, W) {
+  const grey = '#b6aea1', edge = '#ded6c3', paver = '#a56654';
+  // At five transects the red centre sits 16–22 cm above the
+  // flanking gutters. Follow the changing grade at metre intervals.
+  function section(u, v, scale) {
+    const sectionPoint = (offset, rise) => {
+      const [x, z] = summitPoint(u, v + scale * offset);
+      return [x, W.groundAt(x, z) + rise, z];
+    };
+    return [[-1.02, -.08], [-1.02, .047], [-.744, .065], [-.659, .207],
+      [-.522, .214], [.522, .214], [.659, .207], [.744, .065], [1.02, .047], [1.02, -.08]]
+      .map(([b, h]) => sectionPoint(b, h));
+  }
+  for (const [index, island] of summitIslands.entries()) {
+    let last;
+    function row(u, v, scale = 1) {
+      const next = section(u, v, scale);
+      if (last) {
+        for (let i = 0; i < next.length - 1; i++) {
+          const fill = i === 4 && scale > .8;
+          const tint = fill ? paver : i === 3 || i === 5 ? edge : grey;
+          g.set(tint, .91, 0, 0, fill ? 16 : 15).quad(last[i], last[i + 1], next[i + 1], next[i]);
+        }
+      }
+      last = next;
+    }
+    function nose(a, b, d) {
+      for (let j = 1; j <= 7; j++) {
+        const t = (d < 0 ? 8 - j : j) * Math.PI / 14;
+        row(a + d * Math.sin(t), b, Math.max(.001, Math.cos(t)));
+      }
+    }
+    if (index) nose(...island[0], -1);
+    row(...island[0]);
+    for (let i = 1; i < island.length; i++) {
+      const [a, b] = island[i - 1], [x, z] = island[i], n = Math.ceil(x - a);
+      for (let j = 1; j <= n; j++) row(a + (x - a) * j / n, b + (z - b) * j / n);
+    }
+    if (index !== summitIslands.length - 1) nose(...island.at(-1), 1);
+  }
+}
+
+// Solid white lines open the eastbound turn pocket at Willow and the
+// westbound pocket at Town View. Leave the middle of the junctions bare.
+export function summitPaint(bar) {
+  function line(a, b, u, v, width = .14) {
+    bar(...summitPoint(a, b), ...summitPoint(u, v), width, null, 1);
+  }
+  function broken(a, b, n, drift = 0) {
+    for (let j = 0; j < n; j++) {
+      const x = a + j * 12.21, z = b + j * drift;
+      line(x - 1.65, z, x + 1.65, z);
+    }
+  }
+  broken(-72.98, -5.77, 6, -.024);
+  broken(14.84, -5.93, 13, .018);
+  broken(-73.73, 6.19, 6, .028);
+  broken(-.34, 6.35, 8, .034);
+  broken(114.22, 6.58, 5, .03);
+  line(-28.96, 3.04, -10.18, 3.14);
+  line(14.34, 3.14, 36.99, 3.25);
+  line(68.9, -2.53, 92.46, -2.42);
+  line(119.55, -2.36, 164.42, -2.33);
+  line(-72.22, -2.71, -56.2, -2.84);
+  // Stop bar just east of the large striped crossing at the west end.
+  line(-104.14, -7.78, -102.68, 3.84, .54);
+  // Town View mouth. Narrow, closely spaced bars run along the side street.
+  for (let i = 0; i < 28; i++) {
+    const u = 91.44 + i * .875;
+    line(u, 11.34, u + .18, 14.04, .39);
+  }
+  line(106.2, 15.69, 112.76, 15.69, .43);
+}
+
+// The small splitter west of Willow has a low concrete apron and
+// a red inset. A narrow right turn still fits between it and the grass.
+export function willowSplitter(g, W) {
+  const outline = [[-9.65, -11.63], [-9.5, -12.22], [-4.04, -16.37], [-3.56, -16.24],
+    [-3.02, -13.15], [-3.17, -11.28], [-3.86, -10.39], [-5.09, -9.82],
+    [-8.27, -9.71], [-9.21, -10.04]];
+  const at = (u, v, h) => {
+    const [x, z] = summitPoint(u, v);
+    return [x, W.groundAt(x, z) + h, z];
+  };
+  const centre = at(-5.89, -12.62, .163);
+  const ring = outline.map(([u, v]) => [at(u, v, -.051), at(u, v, .134),
+    at(.72 * u - 5.89 * .28, .72 * v - 12.62 * .28, .163)]);
+  for (let i = 0; i < ring.length; i++) {
+    const [a, b, c] = ring[i], [d, e, f] = ring[(i + 1) % ring.length];
+    g.set('#c9bdab', .87, 0, 0, 15).quad(a, b, e, d).quad(b, c, f, e);
+    g.set('#ae7159', .9, 0, 0, 16).tri(centre, f, c);
+  }
+}
+
+// The long roof west of Willow is open below the deck. The 2016
+// returns separate a flat centre from a much higher perimeter. Three
+// transverse ribs and two clipped corners are visible in the aerial.
+const angle = .185, ca = Math.cos(angle), sa = Math.sin(angle);
+const supports = [5.02, 16.72, 28.13];
+export const canopyPoint = (u, v) => [514 + ca * u + sa * v, -798.2 - sa * u + ca * v];
+
+export function openForecourt(W) {
+  // Reopen the 4 m cells occupied by the old solid block, keeping
+  // the cell containing each column and its protective base closed.
+  const bases = new Set(supports.map(u => W.cell(...canopyPoint(u, 5.36))));
+  for (let z = -806; z <= -790; z += 4) {
+    for (let x = 514; x <= 550; x += 4) {
+      const k = W.cell(x, z);
+      const u = (x - 514) * ca - (z + 798.2) * sa;
+      const v = (x - 514) * sa + (z + 798.2) * ca;
+      if (u < -2 || u > 36 || v < -2 || v > 11) continue;
+      if (bases.has(k)) W.cost0[k] = 0;
+      else if (!W.cost0[k]) {
+        W.cost0[k] = 13;
+        W.navH[k] = W.groundAt(x, z);
+      }
+    }
+  }
+}
+
+export function forecourt(g, W) {
+  const rim = 41.987, deck = 40.661;
+  const outline = [[-.49, 1.32], [31.46, 1.32], [34.15, 4.03],
+    [34.15, 9.42], [2.17, 9.42], [-.49, 6.78]];
+  const rust = '#955339', pale = '#e0dfd0', steel = '#aeaca0';
+  g.push(514, 0, -798.2, 0, angle);
+  for (let i = 0; i < outline.length; i++) {
+    const [a, b] = outline[i], [x, z] = outline[(i + 1) % outline.length];
+    const length = Math.hypot(x - a, z - b);
+    g.set(pale, .73, .21).tri([16.72, deck, 5.36], [x, deck, z], [a, deck, b]);
+    g.set('#a6a399', .74, .21).tri([16.72, 40.52, 5.36], [a, 40.52, b], [x, 40.52, z]);
+    g.push((a + x) / 2, 0, (b + z) / 2, 0, Math.atan2(b - z, x - a));
+    g.set('#c9b9a0', .63, .18).box(0, 41.21, 0, length, 1.45, .176);
+    g.set(rust, .63, .25).box(0, rim - .057, 0, length + .036, .114, .269)
+      .box(0, 40.548, 0, length + .017, .221, .219);
+    for (let j = 1; j < length / 1.22; j++) {
+      g.set('#a59682', .7, .16).box(j * 1.22 - length / 2, 41.26, -.094, .023, 1.19, .026);
+    }
+    g.pop();
+  }
+  for (const v of [4.05, 6.71]) {
+    g.set('#ad895c', .64, .27).box(16.81, deck + .042, v, 34.43, .093, .21);
+    g.set(steel, .56, .34).box(16.81, 40.407, v, 34.41, .228, .186);
+  }
+  for (const u of supports) {
+    const h = W.groundAt(...canopyPoint(u, 5.36));
+    g.set('#b39a74', .62, .26).box(u, deck + .073, 5.36, .203, .149, 7.99);
+    g.set(steel, .54, .46).box(u, 40.276, 5.36, .338, .349, 7.991)
+      .box(u, (40.29 + h) / 2, 5.36, .487, 40.29 - h, .48);
+    g.set('#c8c1ae', .87, .02, 0, 15).box(u, h, 5.36, 1.04, .39, 4.91);
+    for (const d of [-1, 1]) {
+      g.set('#a19b8e', .56, .29).box(u, h + .81, 5.36 + 1.36 * d, .749, 1.276, .907);
+      g.set(rust, .61, .293).box(u, h + 1.525, 5.36 + 1.36 * d, .796, .178, .936);
+      g.set('#564f44', .34, .39).box(u, h + 1.225, 5.36 + 1.36 * d, .757, .27, .58);
+      g.set('#c29850', .77, .1).cyl(u, h + .478, 5.36 + 2.194 * d, .079, 1.125, 8);
+      for (const k of [-1, 1]) {
+        g.set('#f3e3bf', .32, .25, -.436).box(u + 2.17 * k, 40.467, 5.36 + d * 2.416, .44, .115, .437);
+      }
+    }
+  }
+  g.pop();
+}

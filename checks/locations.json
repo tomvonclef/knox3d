@@ -176,5 +176,16 @@
     "detail": [186.07, -46.84],
     "source": "Random calibrated reference J8. Compared Antony-22’s General Building 2025b and 2025a, including full-resolution crops of the Market Street entrances and first two window courses. See CREDITS.md.",
     "finding": "Restored the single south leaf, side panes, recessed north entry, pendant, shields, radial glazing bars, carved cables and four lanterns. Five camera pairs tested hidden surfaces. The depth of the vestibule and small mouldings is estimated. Temporary bins and reflected buildings are omitted."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "East Summit Hill Drive at Willow Avenue",
+    "at": [610.3, -777.55],
+    "eye": [610.3, -777.55],
+    "camera": "610.3,39.54,-777.55,634.09,40.14,-780.71@0@58",
+    "reverse": "610.3,39.54,-777.55,586.51,40.14,-774.39@0@58",
+    "detail": [531.15, -796.85],
+    "source": "Random street M2. Compared both directions, three overhead road views and the forecourt with USDA NAIP 2012–2025 and USGS 3DEP 2584597NW. See CREDITS.md.",
+    "finding": "Fitted three raised median sections and the Willow splitter. Shifted the turn lines, corrected Town View crossing bars and removed nine curb detections. Replaced a solid storefront with an open canopy and restored access beneath. The equipment under the roof, exact curb profiles and stripe widths are inferred."
   }
 ]

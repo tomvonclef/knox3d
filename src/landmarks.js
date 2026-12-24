@@ -1,3 +1,4 @@
+import { forecourt } from './eastSummit.js';
 import { atchley } from './atchley.js';
 // Set pieces at their real places: the Sunsphere's court, the big basketball, the theatre's blade sign, the river bridges, boats and tailgates.
 import { andrewJohnson } from './andrewJohnson.js';
@@ -44,7 +45,7 @@ import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
 import { tailgates } from './tailgates.js';
-import { propMat } from './common.js';
+import { Geo, propMat } from './common.js';
 import { court, SITE } from './park.js';
 import { sunsphereGeo } from './sunsphere.js';
 import { farragut } from './farragut.js';
@@ -68,6 +69,9 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   tickleLawn(W, add);
   krutch(W, add);
   generalBuilding(W, add);
+  const filling = new Geo();
+  forecourt(filling, W);
+  add(filling, 0, 0, 0).name = 'summit_forecourt';
   alumni(W, add);
   southCollege(W, add);
   ayresHall(W, add);
