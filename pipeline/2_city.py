@@ -441,10 +441,10 @@ for i, t in O.ntags.items():
     if t.get('highway') in ('crossing', 'traffic_signals'):
         x, z = O.nodes[i]
         if abs(x) < H-5 and abs(z) < H-5 and not any(abs(x - a) + abs(z - b) < 1 for a, b in TRACE['skip_cross']): cross.append([round(x*10), round(z*10), 1 if t['highway'] == 'crossing' else 2])
-sq = []
+sq = []                                                  # car parks for the city to rule into stalls; one whose beds are traced by hand has none to rule
 for p, t in O.polys(lambda t: t.get('amenity') == 'parking' and t.get('parking', 'surface') == 'surface'):
     p = p.intersection(frame)
-    if p.area > 250: sq += [r[0] for r in rings(p, 1)]
+    if p.area > 250 and not any(g[0] == 'bed' and p.contains(Polygon(g[1]).centroid) for g in TRACE['ground']): sq += [r[0] for r in rings(p, 1)]
 J = dict(size=2048, sphere=[round(sphere.x, 1), round(sphere.y, 1)], parts=parts, roads=[[pl(r['l']), round(r['w']*10), r['c'], r['n'], int(r['b']), int(r['one']), r['ln']] for r in roads if r['c'] <= 6],
     decks=[[[round(v*10) for p, z in zip(d['p'], d['z']) for v in (p.x, p.y, z)], round(d['w']*10), d['c'], d['n']] for d in decks],
     ponds=[[rings(p, .5), round(q, 2)] for p, q, _ in ponds], cross=cross, lots=sq, stadium=dict(x=x0, z=z0, w=w2, h=h2, cx=round(float(ctr[0]), 1), cz=round(float(ctr[1]), 1), a=round(fa, 4), y=round(fy, 2)), named=named, core=[-400, -650, 1024])

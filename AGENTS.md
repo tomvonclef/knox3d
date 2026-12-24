@@ -16,6 +16,7 @@
 - `courtblock.js` builds the flats at Church and Henley, which are younger than the LiDAR, and the old state supreme court beside them.
 - `gaystreet.js` builds the east side of Gay Street across from Krutch Park, the pylons on the park's edge and its pump house.
 - `church.js` builds First Presbyterian Church on State Street and its halls, but for the plain block at the back.
+- `depot.js` builds the Southern Railway's station, platform roof, freight office and freight shed, the coaches parked beside them, and the front and silos of the old flour mill on Central Street.
 - `hillflats.js` builds the brick flats off Hall of Fame Drive and the open stairs between them, from the parts of wall style 10 in `city.dat`.
 - `walk.js` lists the footbridge decks and fences that the baked data leaves out, for walking on and bumping into; `node pipeline/2g_walk.mjs` writes it.
 - `land.js` draws the ground from the maps in `public/data`: real edges between road, lot, sidewalk and lawn (`kerb.webp` holds the distance to the road's edge, `land.webp` those to lots and lawns), scanned materials, slab joints, tar, patches, lane paint and parking stalls. `scenery.js` builds the objects, `cars.js` the parked cars (bodies lofted in `carbody.js`, each in a common car paint picked by how light the car is in the aerial photo, or by its colour where the photo shows one), `outskirts.js` everything past the edge of the map.

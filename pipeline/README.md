@@ -15,5 +15,5 @@ Run them in this order: `2_city.py`, `1c_lean.py`, `2_city.py` again, `2a_trees.
 - `1c_lean.py` straightens the aerial photo, in which tall things lean east. It needs a first run of `2_city.py`; everything after it reads the straightened photo.
 - A roof on posts starts at its eaves in `city.dat`, so a person can walk under it.
 - `roofs.py` fits a gable, cross gable, hip or skirt to each building's LiDAR, and `2_city.py` gives it the colour seen in the photo. The river's edge comes from the photo's infrared band.
-- `2d_tone.py` measures how light or dark each stretch of paving is. `2e_cars.py` finds the parked cars, the rows of stalls they stand in and the orange tailgate tents. A car counts only in a lot, along the kerb of a street or in a wide open yard: elsewhere it is a planter, a railing or a strip of white sidewalk.
+- `2d_tone.py` measures how light or dark each stretch of paving is. `2e_cars.py` finds the parked cars, the rows of stalls they stand in and the orange tailgate tents. It leaves alone the lawns and beds in `traced.json`. A car counts only in a lot, along the kerb of a street or in a wide open yard: elsewhere it is a planter, a railing or a strip of white sidewalk.
 - `2g_walk.mjs` writes `src/walk.js` from the model itself: the footbridges, stairs, rails and fences that the map data leaves out, for a walker to stand on or bump into.

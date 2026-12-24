@@ -1,4 +1,4 @@
-// First Presbyterian Church on State Street, built in 1903, with the halls behind and beside it.
+// First Presbyterian Church on State Street, with the halls behind and beside it.
 // Roof planes, eaves and outlines are measured on the LiDAR. The front, the glazed link and the corner of the hall are read off two photographs taken in 2025; the sides, the backs and the halls' lower windows no photograph shows are a guess in the same manner.
 // Set out in its own frame: u runs in from State Street, v along it to the south-east, both in metres.
 import * as T from 'three';
@@ -6,7 +6,8 @@ import { Geo, rng } from './common.js';
 import { shade, lit } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 const O = [382, -168.2], U = [.9092, -.4163], at = (u, v) => [O[0] + u * U[0] - v * U[1], O[1] + u * U[1] + v * U[0]], Q = Math.PI / 2;
 const TAN = '#7a7265', YELLOW = '#9d8e69', STONE = '#aca69b', ROUGH = '#a6a297', DARK = '#57544d', DOOR = '#17372e', SLATE = '#565d60', WHITE = '#bdbab1', IRON = '#1f2122', PANEL = '#a89e8b';
-const brick = (G, c, k = 1) => G.set(shade(c, k), .93, 0, 0, 16), stone = (G, k = 1) => G.set(shade(STONE, k), .88, 0, 0, 15), poly = pts => new T.Shape(pts.map(p => new T.Vector2(...p)));
+const brick = (G, c, k = 1) => G.set(shade(c, k), .93, 0, 0, 16), stone = (G, k = 1) => G.set(shade(STONE, k), .88, 0, 0, 15);
+export const poly = pts => new T.Shape(pts.map(p => new T.Vector2(...p)));
 // shrubs by the steps, in the planter and in the court: x, z, size, ground
 export const churchBeds = [[-1.7, 31.6, 1.5], [-2, 33.3, 1.8], [-1.6, 35, 1.3], [-3.6, 18.3, .8], [-3.4, 20.8, .9], [-3.8, 1.6, .8], [15.5, 24, 1.1], [18, 27.4, 1.4], [21, 24.2, .9], [16.4, 28.4, .8]].map(([u, v, s]) => [...at(u, v), s, null]);
 // what people walk on in front of the doors, and what stops them: the flight, the porch floor, and the cheek walls. pipeline/2g_walk.mjs writes them to walk.js
@@ -14,13 +15,13 @@ const FLOOR = 32.3, STEPS = 14, RISE = .165, TREAD = .3, FRONT = -1.42, V0 = 7.1
 export const churchWalk = () => { const p = (u, v, y) => { const [x, z] = at(u, v); return [x, y, z]; }, m = (V0 + V1) / 2; return [[[...p(FRONT - STEPS * TREAD, m, FLOOR - STEPS * RISE), ...p(FRONT, m, FLOOR), V1 - V0], [...p(FRONT, m, FLOOR), ...p(.45, m, FLOOR), 11]], [[-5.75, 5.99, FRONT, 5.99], [-5.75, V0, FRONT, V0], [-5.75, 5.99, -5.75, V0], [-5.75, V1, FRONT, V1], [-5.75, 16.95, FRONT, 16.95], [-5.75, V1, -5.75, 16.95]].map(([a, b, c, d]) => [...at(a, b), ...at(c, d), 29.6, 2.7])]; };
 
 // a wall seen from outside: 0 the street side (x runs along v), 1 the far side, 2 the north-west (-v), 3 the south-east (+v), where x runs along u. f gets x's sign, so that f(s) can place things by u or v
-const side = (G, k, plane, f) => { G.push(...[[plane, 0, 0, 0, -Q], [plane, 0, 0, 0, Q], [0, 0, plane, 0, Math.PI], [0, 0, plane]][k]); f([1, -1, -1, 1][k]); G.pop(); };
-const up = (G, ...p) => { const [a, b, c] = p; if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) p.reverse(); G.tri(p[0], p[1], p[2]); if (p[3]) G.tri(p[0], p[2], p[3]); };
-const belt = (G, u0, u1, v0, v1, y0, y1, e) => G.box((u0 + u1) / 2, (y0 + y1) / 2, (v0 + v1) / 2, u1 - u0 + 2 * e, y1 - y0, v1 - v0 + 2 * e);
+export const side = (G, k, plane, f) => { G.push(...[[plane, 0, 0, 0, -Q], [plane, 0, 0, 0, Q], [0, 0, plane, 0, Math.PI], [0, 0, plane]][k]); f([1, -1, -1, 1][k]); G.pop(); };
+export const up = (G, ...p) => { const [a, b, c] = p; if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) p.reverse(); G.tri(p[0], p[1], p[2]); if (p[3]) G.tri(p[0], p[2], p[3]); };
+export const belt = (G, u0, u1, v0, v1, y0, y1, e) => G.box((u0 + u1) / 2, (y0 + y1) / 2, (v0 + v1) / 2, u1 - u0 + 2 * e, y1 - y0, v1 - v0 + 2 * e);
 const slate = G => G.set(SLATE, .85, 0, 0, 21);
-const teeth = (G, a, b, y, z, step, w, h, d) => { const n = Math.max(1, Math.round((b - a) / step)); for (let i = 0; i < n; i++) G.box(a + (i + .5) * (b - a) / n, y, z, w, h, d); };
-const ring = (G, x, y, R, r, z, d) => { const o = q => Array.from({ length: 17 }, (_, i) => [x + q * Math.cos(i / 16 * Math.PI), y + q * Math.sin(i / 16 * Math.PI)]); solid(G, poly([...o(R), ...o(r).reverse()]), z, d); };
-const disc = (G, x, y, r, z, d) => solid(G, poly(Array.from({ length: 17 }, (_, i) => [x + r * Math.cos(i / 16 * Math.PI), y + r * Math.sin(i / 16 * Math.PI)])), z, d);
+export const teeth = (G, a, b, y, z, step, w, h, d) => { const n = Math.max(1, Math.round((b - a) / step)); for (let i = 0; i < n; i++) G.box(a + (i + .5) * (b - a) / n, y, z, w, h, d); };
+export const ring = (G, x, y, R, r, z, d) => { const o = q => Array.from({ length: 17 }, (_, i) => [x + q * Math.cos(i / 16 * Math.PI), y + q * Math.sin(i / 16 * Math.PI)]); solid(G, poly([...o(R), ...o(r).reverse()]), z, d); };
+export const disc = (G, x, y, r, z, d) => solid(G, poly(Array.from({ length: 17 }, (_, i) => [x + r * Math.cos(i / 16 * Math.PI), y + r * Math.sin(i / 16 * Math.PI)])), z, d);
 // a round-headed window: sash panes below the spring, a fan of bars above it, all behind a hole cut by the caller
 function arched(G, r, x, y, w, h, z, { frame = '#c4beb0', glass = '#2c3537', nx = 3, ny = 3 } = {}) {
   const R = w / 2, s = y + h - R, on = r() < .25 ? -.22 : 0; G.set(shade(glass, .8 + r() * .4), .12 + r() * .08, .45, on).box(x, (y + s) / 2, z - .02, w, s - y, .03); disc(G, x, s, R, z - .035, .03); G.set(frame, .6);
@@ -30,7 +31,7 @@ function arched(G, r, x, y, w, h, z, { frame = '#c4beb0', glass = '#2c3537', nx 
 // a wall cut round its windows. holes are [x, y, w, h, arched]
 const pierced = (G, x0, x1, y0, y1, holes, d = .34) => { const s = rect(Math.min(x0, x1), y0, Math.max(x0, x1), y1); for (const [x, y, w, h, a] of holes) s.holes.push(hole(x, y, w, h, a ? 2 : 0)); solid(G, s, -d, d); };
 // rock-faced stones in uneven courses, each a little proud or shy of the next, over a bed of mortar
-function rubble(G, r, x0, x1, y0, y1, col, z = 0) {
+export function rubble(G, r, x0, x1, y0, y1, col, z = 0) {
   G.set(shade(col, .55), .97).box((x0 + x1) / 2, (y0 + y1) / 2, z - .1, x1 - x0, y1 - y0, .2); for (let y = y0; y < y1 - .05;) { let h = Math.min(.15 + r() * .2, y1 - y); if (y1 - y - h < .12) h = y1 - y; for (let x = x0; x < x1 - .02;) { let w = Math.min(.24 + r() * r() * .85, x1 - x); if (x1 - x - w < .2) w = x1 - x; const o = r() * .05, k = .84 + r() * .26; G.set(shade(col, k), .95, 0, 0, 15).box(x + w / 2, y + h / 2, z + o / 2 - .02, w - .016, h - .016, .1 + o, (r() - .5) * .05, (r() - .5) * .04, 0); x += w; } y += h; }
 }
 // a clipped round bush: a dark ball under small leaves set at every angle
@@ -91,7 +92,7 @@ function porch(G, W, r) {
   for (const [v, y] of [[19.5, 30.95], [3.45, 31.35]]) ball(G, r, -2.1, y, v, 1.12);
   G.set(IRON, .5, .4); for (const v of [7.32, 10.23, 12.72, 15.47]) { const y = i => FLOOR - i * RISE, p = [[-.9, FLOOR + .9, v], [FRONT - .05, FLOOR + .9, v], [FRONT - STEPS * TREAD + .1, y(STEPS) + 1.05, v], [FRONT - STEPS * TREAD - .15, y(STEPS) + 1, v]]; for (let i = 0; i < 3; i++) G.bar(p[i], p[i + 1], .026, 6); for (const [u, i] of [[-.95, 0], [FRONT - .1, 0], [FRONT - 7 * TREAD, 7], [FRONT - STEPS * TREAD + .1, STEPS]]) G.bar([u, y(i) - .05, v], [u, y(i) + (i ? 1 : .9), v], .022, 6); }
 }
-// the glazed link of about 2020 between church and hall: three round-headed windows over three pairs of doors in a sunk yard, slate above with a stone cross on it
+// the glazed link between church and hall, newer than the LiDAR of 2016: three round-headed windows over three pairs of doors in a sunk yard, slate above with a stone cross on it
 function link(G, W, r) {
   const u0 = .9, v0 = 22, v1 = 29.85, X = [23.58, 26.1, 28.62], D = [23.62, 26.14, 28.69], g = 28.74; side(G, 0, u0, () => { brick(G, YELLOW, 1.08); pierced(G, v0, v1, 27, 35.4, [...X.map(x => [x, 32.18, 1.9, 2.85, 1]), ...D.map(x => [x, g, 1.8, 2.02])]);
     for (const x of X) { arched(G, r, x, 32.18, 1.9, 2.85, -.16, { frame: '#cfc9bb', nx: 3, ny: 2 }); brick(G, YELLOW, .93); ring(G, x, 34.08, 1.22, .95, -.02, .05); stone(G).box(x, 32.12, .04, 2.1, .12, .2); }

@@ -6,13 +6,14 @@ from scipy import ndimage as ndi
 from scipy.signal import fftconvolve
 from rasterio.features import rasterize
 from affine import Affine
-from shapely.geometry import LineString
+from pathlib import Path
+from shapely.geometry import LineString, Polygon
 W, OUT = sys.argv[1:3]; T0 = time.time(); H, N, M = 1024, 2048, 4096; TH = .13
 def log(*a): print(f'[{time.time()-T0:5.1f}s]', *a, flush=True)
 C = np.load(f'{W}/city.npz'); Q = np.load(f'{W}/land.npz'); J = json.loads(gzip.open(f'{OUT}/city.dat').read()); up = lambda a: a.repeat(2, 0).repeat(2, 1)
 raw = np.load(f'{W}/naip4096.npy').astype(np.float32); ndvi = ndi.gaussian_filter((raw[3] - raw[0])/(raw[3] + raw[0] + 1), 1); im = raw[:3]; lum = im.mean(0); bld = up(C['bmask'] > 0); wet = up(C['river'] | C['pond']); lot, road = Q['lot'], Q['road']; ras_ = lambda f: rasterize([(LineString(np.array(r_[0]).reshape(-1, 2)/10).buffer(r_[1]/20 + 1), 1) for r_ in J['roads'] if f(r_)], (M, M), transform=Affine(.5, 0, -H, 0, .5, -H), dtype='uint8') > 0; big_ = ras_(lambda r_: r_[2] <= 2)
 # moving traffic is left out: no cars on highways and primary roads, and only the strip along the kerb elsewhere
-road = road & ~ras_(lambda r_: r_[2] <= 1) & (ndi.distance_transform_edt(Q['road']) < 6.4); hard_ = ~(Q['soft'] | Q['foot'] | bld | wet | Q['road'] | (Q['kind'] > 0)); hard_ = ndi.distance_transform_edt(~(ndi.distance_transform_edt(hard_) > 7)) < 8; lot = (lot | hard_) & ~bld & ~wet & ~big_; deck = up(C['deckOn'])
+road = road & ~ras_(lambda r_: r_[2] <= 1) & (ndi.distance_transform_edt(Q['road']) < 6.4); hard_ = ~(Q['soft'] | Q['foot'] | bld | wet | Q['road'] | (Q['kind'] > 0)); hard_ = ndi.distance_transform_edt(~(ndi.distance_transform_edt(hard_) > 7)) < 8; lot = (lot | hard_) & ~bld & ~wet & ~big_ & ~(rasterize([(Polygon(g[1]), g[0] in ('lawn', 'bed')) for g in json.load(open(Path(__file__).with_name('traced.json')))['ground']], (M, M), transform=Affine(.5, 0, -H, 0, .5, -H), dtype='uint8') > 0); deck = up(C['deckOn'])
 dom = (lot | road) & ~bld & ~wet & ~deck; leaf = ndi.binary_dilation(ndi.binary_opening((ndvi > .12) & Q['canopy'], iterations=2), iterations=1)
 # what stands out from the paving around it: lighter or coloured, and darker, kept apart so that a white car and its shadow don't pass for one
 big = ndi.percentile_filter(lum[::4, ::4], 50, 17); sh = ndi.zoom(ndi.gaussian_filter((ndi.percentile_filter(lum[::4, ::4], 70, 7) < 78).astype(np.float32), .7), 4, order=1) > .5; sh |= up(C['S'] > .45) & (ndi.zoom(ndi.percentile_filter(lum[::4, ::4], 60, 5), 4, order=1) < 112)     # deep shade

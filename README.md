@@ -135,8 +135,9 @@ A building has the same ID everywhere: `b0412` in `gis/buildings.geojson` is the
 ## How accurate it is
 
 - **Measured everywhere:** outlines, heights, roof shapes, terrain, bridge decks, trees, and what each patch of ground is made of. The LiDAR is from 2016 and the aerial photo from October 2025.
-- **Matched to photographs:** the Sunsphere, Market Square, the Henley Street Crossover, the bridges, much of Gay Street and Henley Street, the front of First Presbyterian Church, and World's Fair Park.
+- **Matched to photographs:** the Sunsphere, Market Square, the Henley Street Crossover, the bridges, much of Gay Street and Henley Street, the front of First Presbyterian Church, World's Fair Park, and the Southern Railway station with its freight buildings and the flour mill beyond.
 - **Matched to the aerial photo only:** the flats off Hall of Fame Drive. Blocks, stairs, roofs, paths and lots are measured; doors, windows and the stairs' insides are guessed.
+- **From a planning document only:** the flats at Central Street and Depot Avenue, approved in 2026. Their windows are guessed.
 - **Guessed:** the walls of most other buildings. Their windows and materials are plausible for the building's type and age, not copied from it.
 
 ## What's left out of the scenes

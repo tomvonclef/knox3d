@@ -55,7 +55,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
     gR=rw; }
    else if(kd<2.5){ g=mb(q,.94,1.2)*mix(vec3(.29,.175,.128),vec3(.31,.225,.175),vn(w*.4))*(.8+.4*fbm(w*.5)); float bd=max(seam(q.x/6.6,.05),seam(q.y/6.6,.05)); g=mix(g,vec3(.33,.3,.26)*mt(2.,w,3.,.4),bd); }
    else if(kd<3.5){ g=mix(mt(8.,w,2.3,1.6),mt(6.,w,4.,1.),.25)*vec3(.25,.178,.112)*(.72+.56*fbm(w*.4)); gR=1.; }
-   else if(kd<4.5){ g=mt(7.,w,1.9,2.2)*mix(vec3(.17,.155,.142),vec3(.16,.115,.085),fbm(w*.15))*(.8+.4*vn(w*.6)); gR=.97; }
+   else if(kd<4.5){ g=mt(7.,w,1.9,2.2)*mix(vec3(.29,.272,.25),vec3(.2,.155,.12),smoothstep(.3,.75,fbm(w*.15)))*(.8+.4*vn(w*.6)); gR=.97; }
    else if(kd<5.5) g=mt(2.,w,3.,.3)*vec3(.045,.12,.095)*(.85+.3*fbm(w*.6)); else if(kd<6.5) g=mt(8.,w,2.,1.)*vec3(.42,.33,.21);
    else if(kd<7.5) g=mt(10.,w,1.6,1.4)*vec3(.19,.1,.055); else if(kd<8.5) g=slabs(w,q,.7,vec3(.42,.4,.36));
    else { vec2 v=w*.62+vn(w*.8)*.6; vec2 i=floor(v); float d1=9.,hh=0.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 o=vec2(a,b); vec2 p=o+vec2(h21(i+o),h21(i+o+9.))-fract(v); float d=dot(p,p); if(d<d1){ d1=d; hh=h21(i+o+3.); } } g=mt(2.,w,2.,1.)*vec3(.3,.285,.26)*(.55+.7*hh)*mix(1.,.3,smoothstep(.12,.6,d1)); }
