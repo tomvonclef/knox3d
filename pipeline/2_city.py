@@ -352,7 +352,7 @@ for p, t in B:
         del parts[first:]; lvls = []
         for i, q in enumerate(r['wings']):
             if i == r.get('keep'): late += [None]; keep_ = len(parts)     # pieces past the number the building had go to the end of the list, so that no other building is renumbered
-            q2 = Polygon(q['p']); add(q2, min(low, base) - 1.5, q['y'], r['st'], seed, q['roof'], .05, q.get('gab', 0), q.get('form')); lvls.append((q['y'] + q.get('gab', 0)*.6 - base, rasterize([(q2, 1)], sh, transform=tr, dtype='uint8') > 0))
+            q2 = Polygon(q['p']); add(q2, min(low, base) - 1.5, q['y'], q.get('st', r['st']), seed, q['roof'], .05, q.get('gab', 0), q.get('form')); lvls.append((q['y'] + q.get('gab', 0)*.6 - base, rasterize([(q2, 1)], sh, transform=tr, dtype='uint8') > 0))
         if late and late[-1] is None: late[-1:] = parts[keep_:]; del parts[keep_:]
     bmask[s] |= m.astype('uint8')
     for h, sel in lvls: a = roofH[s]; a[sel] = np.maximum(a, base+h)[sel]
@@ -373,6 +373,14 @@ for i, q in enumerate(parts):
 log('upper pieces brought down to the roof below', seated)
 log('pitched roofs: gable, cross gable, hip, skirt', shapes_); log('parts', len(parts), 'post-LiDAR buildings', new, 'verts', sum(len(r)//2 for q in parts for r in q[0]))
 for a in sorted(named, key=lambda a: -a[3])[:16]: print('  ', a)
+
+# Garage roofs with ramps, traced in traced.json along the downtown grid: [e0, e1, s0, s1, height at s0 (or e0), at s1 (or e1)]. A part that has some carries its deck in pieces, each a flat or sloping plane y = a + b*x + c*z.
+for g in TRACE['ramps']:
+    at_ = lambda e, s: (g['at'][0] + .9125*e + .409*s, g['at'][1] - .409*e + .9125*s); i = min((k for k in range(len(parts)) if parts[k][2] > 200 and GP[k].distance(Point(g['at'])) < 1 and GP[k].area > 500), key=lambda k: -parts[k][2]); rest = GP[i]; out = []
+    for e0, e1, s0, s1, ya, yb, *al in g['ramps']:
+        q2 = Polygon([at_(e0, s0), at_(e1, s0), at_(e1, s1), at_(e0, s1)]).intersection(GP[i]); rest = rest.difference(q2.buffer(.02, join_style=2)); k = (yb - ya) / ((e1 - e0) if al else (s1 - s0)); b, c = (k*.9125, -k*.409) if al else (k*.409, k*.9125); X, Z = at_(e0, s0); a = ya - b*X - c*Z
+        out += [[r, round(a, 3), round(b, 5), round(c, 5)] for r in [rings(q2, .1)]]; m = rast([q2]) > 0; jj, ii = np.nonzero(m); roofH[m] = a + b*(ii - H + .5) + c*(jj - H + .5)
+    parts[i][:] = (parts[i] + [None])[:8] + [[[rings(q2, .1), parts[i][2]/10, 0, 0] for q2 in getattr(rest, 'geoms', [rest]) if q2.area > 3] + out]
 
 # ---- shadow removal: replay the photo's sun over the LiDAR surface -------------------------------------
 S = shade(np.maximum(dsm, np.where(bmask > 0, roofH, -99)))

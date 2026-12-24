@@ -77,7 +77,7 @@ vec3 roofTop(vec3 c,vec2 w,float an,float ty,float sd){ setW(w); float cs=cos(an
  else if(ty<2.5){ o=mt(2.,w,2.4,.8)*mix(vec3(l),c,.7)*(.72+.6*g); o*=1.-.35*seam(q.x/1.02,.02); o*=.9+.2*cell(vec2(floor(q.x/1.02),floor(q.y/9.)),1.); o=mix(o,o*1.45,smoothstep(.6,.72,g2)*.5); gR=.84; }
  else if(ty<3.5){ o=mt(8.,w,2.3,1.6)*mix(vec3(l),c,.95)*(.68+.62*g); o=mix(o,vec3(.3,.29,.27),smoothstep(.66,.7,g2)*.45); gR=.97; }
  else if(ty<4.5){ float s=seam(q.x/.46,.05); o=c*(.8+.35*g)*(1.-.45*s); gN.x+=0.; gR=.5+.2*g; }
- else { vec2 s=q/vec2(9.2,9.2); o=mt(2.,w,3.6,.5)*vec3(.3,.288,.265)*(.66+.6*g); o=mix(o,o*.6,smoothstep(.62,.74,g2)); o*=1.-.45*max(seam(s.x,.004),seam(s.y,.004)); float row=mod(q.y,17.), st=row<11.?0.:1.; float ln=(1.-smoothstep(.045,.06+gW,abs(mod(q.x,2.72)-1.36)))*clamp(.12/gW,.15,1.); o=mix(o,vec3(.62,.61,.57),ln*st*.7*smoothstep(.3,.5,g2+.15)); gR=.88; }
+ else { vec2 s=q/vec2(9.2,9.2); o=mt(2.,w,3.6,.5)*c*.71*(.66+.6*g); o=mix(o,o*.6,smoothstep(.62,.74,g2)); o*=1.-.45*max(seam(s.x,.004),seam(s.y,.004)); float row=mod(q.y,17.), st=row<6.6?0.:1.; float ln=(1.-smoothstep(.045,.06+gW,abs(mod(q.x,2.72)-1.36)))*clamp(.12/gW,.15,1.); ln=max(ln*st,(1.-smoothstep(.045,.06+gW,abs(row-11.8)))*clamp(.12/gW,.15,1.)); o=mix(o,vec3(.62,.61,.57),ln*.7*smoothstep(.3,.5,g2+.15)); o*=1.-.3*st*smoothstep(.55,.8,fbm(vec2(q.x*.9,q.y*.5)+sd)); gR=.88; }
  return o; }
 `;
 
