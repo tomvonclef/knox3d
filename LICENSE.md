@@ -15,6 +15,7 @@ These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Op
 - `gis/` and `public/data/`
 - the map data in `pipeline/*.json` and `src/walk.js`, the shoreline (`shore`) in `src/clinch.js`, the entrances (`GATES`) in `src/garages.js`, and the path (`PATH`) in `src/busstation.js`
 - the nave outline (`outline`) in `src/firstBaptist.js`
+- the two map coordinates at the start of each row of `crossings` in `src/jacksonCrossing.js`
 - the building outlines, roads and place names inside the files in `scenes/`
 
 You may use it for anything, including commercial work, if you:

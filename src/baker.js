@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
+import { hydrant } from './fixtures.js';
 import { paintSign } from './signs.js';
 
 const X = 252.5, Z = 82.5, A = .4215, C = Math.cos(A), S = Math.sin(A);
@@ -635,13 +636,7 @@ function landscaping(G, W) {
         .sph(x - G.r() * .23, y + h * .75, z + G.r() * .22, .31, 5, 3, .85);
     }
   }
-  G.push(HYDRANT[0], grade(W, ...HYDRANT), HYDRANT[1]);
-  G.set('#e5b521', .54, .34).lathe([[.186, -.04], [.186, .107], [.123, .136],
-    [.123, .483], [.173, .526], [.17, .652]], 10);
-  G.cyl(0, .48, 0, .073, .46, 8, 1, 0, 0, Q).cyl(0, .46, .163, .091, .15, 8, 1, Q);
-  G.set('#23609e', .53, .4).lathe([[.213, .647], [.213, .712], [.152, .742],
-    [.109, .833], [.049, .85]], 10).cyl(0, .884, 0, .049, .08, 6);
-  G.pop();
+  hydrant(G, HYDRANT[0], grade(W, ...HYDRANT), HYDRANT[1]);
 
   // Fluorescent pedestrian warning facing traffic from Walnut.
   G.push(CROSSING[0], grade(W, ...CROSSING), CROSSING[1], 0, -Q);

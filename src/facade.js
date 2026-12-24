@@ -224,6 +224,33 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [71.13, 103.12, { r: .6, skip: 1 }],
   [64.22, 103.19, { r: .6, skip: 1 }],
   [82.5, 117.5, { r: .6, skip: 1 }],
+  // Patrick Sullivan’s saloon.
+  [215.586, -874.986, { r: 0.75, skip: 1 }],
+  [215.65, -889.033, { r: 0.75, skip: 1 }],
+  // South Central Street. Keep the party walls and the roofs behind the shopfronts.
+  [229.675, -844.2, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#8a4835', y1: 31.78 }],
+  [249.85, -833.517, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#733a2b' }],
+  [247.4, -837, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#733a2b', y1: 31.84 }],
+  [235.025, -819.175, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#924e39', y1: 31.9 }],
+  [240.05, -812.925, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#5a342c', y1: 36.18 }],
+  // Boyd’s Jig & Reel.
+  [201.52, -824.1, { r: 0.75, skip: 1 }],
+  // West side of South Central by Commerce.
+  [204.6, -794.7, { r: 0.8, skip: 1 }],
+  [205.38, -785.2, { r: 0.8, skip: 1 }],
+  // West Jackson Avenue south side.
+  [160.825, -772.225, { r: 0.8, skip: 1 }],
+  [173.125, -782.25, { r: 0.8, skip: 1 }],
+  [166.95, -787.75, { r: 0.8, skip: 1 }],
+  [182.4, -802.275, { r: 0.8, skip: 1 }],
+  // 119–135 South Central.
+  [217.25, -767.15, { r: 0.8, skip: 1 }],
+  [214.62, -756.78, { r: 0.8, skip: 1 }],
+  [219.3, -744.05, { r: 0.8, skip: 1 }],
+  [218.85, -729.75, { r: 0.8, skip: 1 }],
+  [225.575, -731.5, { r: 0.8, skip: 1 }],
+  [218.75, -721.725, { r: 0.8, skip: 1 }],
+  [222.1, -714.625, { r: 0.8, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

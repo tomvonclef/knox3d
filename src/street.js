@@ -14,6 +14,7 @@ import * as T from 'three';
 import { Geo, propMat, patch, rng, U, DECL, clamp } from './common.js';
 import { deckProfile, isHenley, isGayBridge, HENLEY_LAMPS, GAY_LAMPS, GAY_LAMP_OFFSET } from './bridge.js';
 import { COURT_LAMP, landingLamps } from './civic.js';
+import { jacksonCorner } from './jacksonCrossing.js';
 import { cityCountyCrossing } from './land.js';
 import { streetTrees, trunkNear, PITS, cathedralTrees, replacedOnWalnut } from './plants.js'; import { busFront, onStation } from './busstation.js';
 const HALF = 1024, TS = 256, BK = '#191c1b';
@@ -98,11 +99,18 @@ export function lampPlan(W, idx) {
     const i = out.findIndex(p => !p[4] && Math.hypot(p[0] - oldX, p[2] - oldZ) < .1);
     if (i >= 0) out[i] = clinchPost(x, z);
   }
-  // The shepherd's crook at the tree bed faces back over the sidewalk.
-  const carhart = out.find(p => p[4] === 4 && Math.hypot(p[0] - 149.56, p[2] + 810.59) < .1);
-  if (carhart) {
-    carhart[0] = 148.022; carhart[2] = -806.388;
-    carhart[1] = W.walkAt(carhart[0], carhart[2]); carhart[3] = Math.PI + .659;
+  // The shepherd's crooks follow the planted curb by the Carhart
+  // Building and the corners of the four-way stop on Jackson.
+  for (const [oldX, oldZ, x, z, yaw] of [
+    [149.56, -810.59, 148.022, -806.388, Math.PI + .659],
+    [208.58, -866.81, 216.37, -868.78, -.900796],
+    [218.67, -858.30, 217.97, -856.94, .67],
+    [202.85, -887.02, 205.12, -883.35, .27152],
+    [205.85, -844.12, 215.937, -845.219, .27152],
+    [212.11, -824.07, 210.582, -826.124, -2.87007]
+  ]) {
+    const i = out.findIndex(p => p[4] === 4 && Math.hypot(p[0] - oldX, p[2] - oldZ) < .1);
+    if (i >= 0) out[i] = [x, W.walkAt(x, z), z, yaw, 4];
   }
   // The viaduct and the Post Office own their fixtures. Replace the old
   // twins with measured bulb centres for both the ground light and the glow.
@@ -293,6 +301,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (X === -4618 && Z === 298) continue;
     // Hill at State, beside Craighead-Jackson House, is also unsignalized.
     if (X === 5221 && Z === 1617) continue;
+    // The three brick crossings at Willow are unsignalized. A generic
+    // mast here would intersect the lamp beside the corner balcony.
+    if (Math.hypot(x - 240, z + 756) < 13) continue;
+    if (jacksonCorner(x, z)) continue;
     if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
     let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.mappedEdge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]);
       // The double mast and the two signs are part of bijou.js.
@@ -343,6 +355,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
         Math.hypot(x - 137.78, z - 103.74) < .1 || Math.hypot(x - 135.38, z - 93.5) < .1) ||
         kind === 'planter' && Math.hypot(x - 136.96, z - 102.33) < .1) return;
     if (kind === 'planter' && Math.hypot(x - 43.99, z - 130.41) < .1) return;
+    // The northwest ramp at Jackson is clear. Two generated bins
+    // overlapped one another on the bricks beside the stop.
+    if (kind === 'bin' && Math.hypot(x - 200.74, z + 857.92) < .15) return;
+    // The covered walk at Hanna’s has a balcony post here.
+    if (kind === 'meter' && Math.hypot(x - 220.32, z + 829.46) < .1) return;
     // There is a clear walk around the courthouse corner on Walnut.
     if (kind === 'planter' && Math.hypot(x - 188.93, z - 194.82) < .1 ||
         kind === 'meter' && (Math.hypot(x - 186.06, z - 190.71) < .1 ||
@@ -390,6 +407,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The park promenade and loop drive have light standards, not utility
   // poles. Skip these after placement so adjoining wires end at a real post.
   const absentPoles = [
+    // The measured east row follows the Central storefronts.
+    [203.33, -846.66], [199.07, -861.52], [215.22, -849.66], [225.95, -815.30],
     // No overhead line across the Carhart Building in the Jackson view.
     [151.62, -798.33],
     [-330.68, 106.53], [-332.15, 73], [-328.51, 67.58], [-299.21, 53.62],

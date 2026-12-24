@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { U, patch, clamp } from './common.js';
 import { sidewalkShader } from './curbs.js';
+import { jacksonPaint } from './jacksonCrossing.js';
 import { HALF } from './world.js';
 const NL = 11, PX = 512;    // layers: 0 worn asphalt from above, 1 cracked asphalt, 2 fine concrete, 3 brick, 4 grass, 5 dry grass, 6 leaf litter, 7 stones, 8 gravel, 9 shingles, 10 bark
 
@@ -195,6 +196,7 @@ export function roadPaint(W, u, lots, pip) {
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, 0, w / 2, -k], [0, 0, 0, 0]); } } };
   for (const c of painted) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
+    if (jacksonPaint(x, z, bar)) continue;
     if (cityCountyCrossing(x, z)) {
       // Main Street has red pavers bordered in white, with a tactile strip
       // on the south curb ramp. Centre the crossing between the bollards.
