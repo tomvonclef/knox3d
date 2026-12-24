@@ -1,3 +1,4 @@
+import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { fifthPaint } from './fifth.js';
@@ -352,6 +353,7 @@ export function roadPaint(W, u, lots, pip) {
   for (let i = 0; i < 5; i++) {
     mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
   }
+  if (W.city.roads.some(r => r[3] === 'West Jackson Avenue')) jacksonLotPaint(bar);
   if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
@@ -377,6 +379,7 @@ export function roadPaint(W, u, lots, pip) {
     // The east end of the old parking row is inside the excavation
     // behind the Daylight Building. Keep the lines west of the fence.
     const x = (ax + bx) / 2, z = (az + bz) / 2;
+    if (jacksonStall(x, z)) continue;
     if (x > -66 && x < 21 && z > -222 && z < -135) {
       const u = (x - 10.3) * .908966 - (z + 176.3) * .416871;
       const v = (x - 10.3) * .416871 + (z + 176.3) * .908966;
@@ -426,6 +429,13 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
    vec2 p=w-vec2(111.,-736.);
    float u=dot(p,vec2(.7906,-.6123)), v=dot(p,vec2(.6123,.7906));
    if(u>8.&&u<19.&&v> -22.5&&v<25.5) return;
+ }
+ // West Jackson has continuous yellow lines between the two
+ // warehouse entrances, with an open apron on the north side.
+ if(w.x>142.&&w.x<212.&&w.y> -858.&&w.y< -800.){
+   vec2 p=w-vec2(111.,-736.);
+   float u=dot(p,vec2(.7906,-.6123)), v=dot(p,vec2(.6123,.7906));
+   if(u>79.78&&u<136.97&&abs(v+30.67+.1145*(u-79.78))<4.5) return;
  }
  // Follow the island offsets at Willow Avenue, including the
  // turn lanes that shift across the mapped road axis.

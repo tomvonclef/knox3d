@@ -112,7 +112,38 @@ const angle = .185, ca = Math.cos(angle), sa = Math.sin(angle);
 const supports = [5.02, 16.72, 28.13];
 export const canopyPoint = (u, v) => [514 + ca * u + sa * v, -798.2 - sa * u + ca * v];
 
+const canopyOutline = [[-.49, 1.32], [31.46, 1.32], [34.15, 4.03],
+  [34.15, 9.42], [2.17, 9.42], [-.49, 6.78]];
+
+// Used by walk mode to distinguish pavement in the shadow of the
+// roof from a building interior. The concrete bases remain obstacles.
+// Allow a margin for clients sampling a coarser roof raster.
+export function belowForecourt(x, z, y, margin = 0) {
+  if (y >= 40.1 || x < 511 || x > 553 || z < -808 || z > -785) return false;
+  const u = (x - 514) * ca - (z + 798.2) * sa;
+  const v = (x - 514) * sa + (z + 798.2) * ca;
+  return canopyOutline.every(([a, b], i) => {
+    const [e, f] = canopyOutline[(i + 1) % canopyOutline.length];
+    return (u - a) * (f - b) <= (v - b) * (e - a) + margin * Math.hypot(e - a, f - b);
+  });
+}
+
+export function forecourtBarriers(W) {
+  return supports.flatMap(u => {
+    const y = W.groundAt(...canopyPoint(u, 5.36));
+    const base = [[u - .52, 2.905], [u + .52, 2.905], [u + .52, 7.815], [u - .52, 7.815]];
+    return base.map((p, i) => [...canopyPoint(...p), ...canopyPoint(...base[(i + 1) % 4]), y, 1.62]);
+  });
+}
+
 export function openForecourt(W) {
+  // Preserve the part index and seed. The height pair and type describe
+  // an overhead roof even in clients using only the basic footprints.
+  const part = W.city.parts.find(([[ring]]) => ring[0] === 5140 && ring[1] === -7982);
+  if (!part) return;
+  part[1] = 405;
+  part[2] = 420;
+  part[3][0] = 8;
   // Reopen the 4 m cells occupied by the old solid block, keeping
   // the cell containing each column and its protective base closed.
   const bases = new Set(supports.map(u => W.cell(...canopyPoint(u, 5.36))));
@@ -133,8 +164,7 @@ export function openForecourt(W) {
 
 export function forecourt(g, W) {
   const rim = 41.987, deck = 40.661;
-  const outline = [[-.49, 1.32], [31.46, 1.32], [34.15, 4.03],
-    [34.15, 9.42], [2.17, 9.42], [-.49, 6.78]];
+  const outline = canopyOutline;
   const rust = '#955339', pale = '#e0dfd0', steel = '#aeaca0';
   g.push(514, 0, -798.2, 0, angle);
   for (let i = 0; i < outline.length; i++) {

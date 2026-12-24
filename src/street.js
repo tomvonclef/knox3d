@@ -1,3 +1,4 @@
+import { lotFixtures, lotBulbs } from './jacksonLot.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
 import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
@@ -188,7 +189,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...KRUTCH_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...KRUTCH_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -381,6 +382,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       continue;
     }
     const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
+  const jacksonLot = new Geo();
+  lotFixtures(jacksonLot, W);
+  S.geo(jacksonLot, 158, -843);
   const medians = new Geo();
   summitMedians(medians, W);
   willowSplitter(medians, W);

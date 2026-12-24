@@ -149,12 +149,27 @@ EDGES = [
     # Traffic and sidewalk detections at Town View and East Summit Hill.
     (6262, -7738), (6858, -7822), (6912, -7822), (6898, -8052),
     (7052, -7848), (7418, -7902), (7492, -7902), (7548, -7908), (7592, -7918),
+    # Two vehicles in the entrance on West Jackson.
+    (1658, -8312), (1812, -8412),
+    # The strip next to the tracks is clear in both NAIP surveys.
+    (1218, -8522),
 ]
 
 
 def correct_parking(data):
     # The two cars by the boathouse park parallel to the track.
     corrections = {
+        # The public lot north of Jackson has two angled double rows.
+        # The rail boundary and east wall have separate parking angles.
+        (1588, -8422): [1576, -8430, 164], (1602, -8402): [1594, -8408, 164],
+        (1528, -8288): [1527, -8294, 110], (1458, -8378): [1455, -8387, 110],
+        (1612, -8472): [1612, -8467, 164], (1662, -8598): [1663, -8614, 142],
+        (1512, -8528): [1508, -8519, 164], (1668, -8408): [1663, -8400, 164],
+        (1608, -8672): [1616, -8676, 142], (1628, -8628): [1648, -8634, 142],
+        (1412, -8438): [1419, -8434, 110], (1412, -8358): [1415, -8352, 110],
+        (1682, -8378): [1680, -8378, 164], (1288, -8502): [1289, -8503, 73],
+        (1588, -8718): [1584, -8717, 142], (1532, -8258): [1545, -8271, 110],
+        (1792, -8442): [1791, -8449, 142],
         (-1818, 8202): [-1796, 8214, 119], (-1738, 8322): [-1756, 8334, 123],
         # The car opposite the Post Office is parallel to the Main Street curb.
         (1368, 2158): [1364, 2155, 158],

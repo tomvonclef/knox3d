@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Geo } from '../src/common.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { canopyPoint, forecourt, summitPoint, summitMedians, summitPaint, willowSplitter } from '../src/eastSummit.js';
+import { belowForecourt, canopyPoint, forecourt, summitPoint, summitMedians, summitPaint, willowSplitter } from '../src/eastSummit.js';
 
 const W = await loadWorld(read);
 const g = new Geo();
@@ -69,4 +69,13 @@ test('the forecourt has a recessed deck, two clipped corners and open drive aisl
     const p = canopyPoint(u, 5.36);
     assert.equal(W.cost0[W.cell(...p)], 0);
   }
+});
+
+test('the shared footprint represents the overhead roof and its clipped corners', () => {
+  const part = W.city.parts.find(([[ring]]) => ring[0] === 5140 && ring[1] === -7982);
+  assert.deepEqual([part[1], part[2], part[3][0]], [405, 420, 8]);
+  assert.equal(belowForecourt(...canopyPoint(12, 5), 38), true);
+  assert.equal(belowForecourt(...canopyPoint(12, 5), 41), false);
+  assert.equal(belowForecourt(...canopyPoint(33, 1.74), 38), false);
+  assert.equal(belowForecourt(...canopyPoint(.21, 9), 38), false);
 });
