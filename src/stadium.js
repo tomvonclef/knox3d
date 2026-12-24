@@ -20,13 +20,19 @@ export function buildStadium(W, scene) {
   const put = (G, m = propMat(), cast = true) => { const o = new T.Mesh(G.done ? G.done() : G, m); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; };
   const boxed = (x, z) => Math.abs(z) > 70 && x > -46 && x < 50, roofed = x => x < -46;
 
+  // Neither tier overhangs the other. Their rows and the field markings
+  // can be baked from above without breaking up the pattern at every bay.
+  const surface = (name, G, mat, cast) => {
+    mat.userData.bakeTop = true;
+    put(G, mat, cast).name = name;
+  };
+
   // ---- seats: a smooth rake carrying rows, aisles, portals and people in its shader
   { const p = [], a = [], id = [], SEC = 44; const L = [0]; for (let k = 0; k < K; k++) { const A = at(k, 20), B = at(k + 1, 20); L.push(L[k] + Math.hypot(B[0] - A[0], B[1] - A[1])); }
-    const tier = (d0, d1, h, n, id0, cut) => { const b = p.length / 3; for (let k = 0; k <= K; k++) for (let j = 0; j <= n; j++) { let e = d1; if (cut) { const [x, z] = at(k, 45); if (boxed(x, z)) e = 41; else if (x < -90 && Math.abs(z) < 24) e = 39.55; } const d = d0 + (e - d0) * j / n, [x, z] = at(k, d); p.push(x, h(d), z); a.push(L[k] / L[K] * SEC, d - d0, L[k] / L[K] * L[K] * (1 + (d - 20) / 105), id0); } for (let k = 0; k < K; k++) for (let j = 0; j < n; j++) { const q = b + k * (n + 1) + j; id.push(q, q + 1, q + n + 1, q + 1, q + n + 2, q + n + 1); } };
+    const tier = (d0, d1, h, n, id0, cut) => { const b = p.length / 3; for (let k = 0; k <= K; k++) for (let j = 0; j <= n; j++) { let e = d1; if (cut) { const [x, z] = at(k, 45); if (boxed(x, z)) e = 41; else if (x < -90 && Math.abs(z) < 24) e = 39.55; } const d = d0 + (e - d0) * j / n, [x, z] = at(k, d); p.push(x, h(d), z); a.push(L[k] / L[K] * SEC, d - d0, L[k] / L[K] * L[K] * (1 + (d - 20) / 105), id0); } for (let k = 0; k < K; k++) for (let j = 0; j < n; j++) { const q = b + k * (n + 1) + j; id.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } };
     tier(0, 34, lower, 6, 0); tier(37, 60, upper, 4, 1, true);
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('aS', new T.Float32BufferAttribute(a, 4)); G.setIndex(id); G.computeVertexNormals();
-    { const n = G.attributes.normal; for (let i = 0; i < n.count; i++) if (n.getY(i) < 0) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); }
-    put(G, patch(new T.MeshStandardMaterial({ roughness: .9, side: T.DoubleSide, envMapIntensity: .5 }), { vpars: 'attribute vec4 aS; varying vec4 vS;', v: { begin_vertex: 'vS=aS;' }, fpars: 'varying vec4 vS;', f: { normal_fragment_begin: 'normal=normalize(vNormal);', color_fragment: `{ float rw=vS.y/.8, row=floor(rw), fr=rw-row, fw=fwidth(rw), sec=floor(vS.x), f=fract(vS.x), wd=8.2+vS.y*.06; // The crowd switches colours at the lower aisle and again on the upper deck.
+    surface('neyland_seating', G, patch(new T.MeshStandardMaterial({ roughness: .9, side: T.DoubleSide, envMapIntensity: .5 }), { vpars: 'attribute vec4 aS; varying vec4 vS;', v: { begin_vertex: 'vS=aS;' }, fpars: 'varying vec4 vS;', f: { normal_fragment_begin: 'normal=normalize(vNormal);', color_fragment: `{ float rw=vS.y/.8, row=floor(rw), fr=rw-row, fw=fwidth(rw), sec=floor(vS.x), f=fract(vS.x), wd=8.2+vS.y*.06; // The crowd switches colours at the lower aisle and again on the upper deck.
       float middle=(1.-vS.w)*step(17.,vS.y), ck=mod(sec+middle,2.);
       vec3 team=mix(vec3(.86,.84,.79),vec3(1.,.2,.01),ck); float sx=vS.z/.5+h21(vec2(row,vS.w))*9., sc=floor(sx), h=h21(vec2(sc,row+vS.w*77.)), h2=h21(vec2(sc+31.,row)); vec3 shirt=team*(.62+.5*h); shirt=mix(shirt,mix(vec3(.16,.17,.2),vec3(.5,.42,.32),h2),step(.88,h));
       vec2 q=vec2(fract(sx)-.5,fr); float head=smoothstep(.27,.2,length((q-vec2(0.,.62))*vec2(1.,1.25))); vec3 skin=mix(vec3(.2,.1,.055),vec3(.72,.45,.3),h2); vec3 near=mix(shirt*(.45+.75*smoothstep(.08,.45,fr))*(1.-.45*smoothstep(.3,.5,abs(q.x))),mix(skin,shirt,step(.6,h21(vec2(sc,row+5.)))),head); near=mix(near,vec3(.42,.41,.39)*(.55+.6*smoothstep(.05,.25,fr)),step(.95,h21(vec2(sc+7.,row+3.))));
@@ -35,7 +41,9 @@ export function buildStadium(W, scene) {
 
   // ---- the field and its apron
   { const s = new T.Shape(); for (let k = 0; k <= K; k++) { const [x, z] = at(k, .3); k ? s.lineTo(x, -z) : s.moveTo(x, -z); } const G = new T.ShapeGeometry(s); G.rotateX(-Math.PI / 2); G.translate(0, .02, 0);
-    put(G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4 }), { vpars: 'varying vec2 vQ;', v: { begin_vertex: 'vQ=position.xz;' }, fpars: 'varying vec2 vQ;', f: { color_fragment: `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth(q.y))+.02; vec3 c=vec3(.075,.16,.035)*(.92+.2*step(4.572,mod(q.x+2.286,9.144)))*(.78+.4*vn(q*.35))*(.85+.3*vn(q*6.));
+    // ShapeGeometry's UVs preserve the local (x, -z) in metres even
+    // after the exporter moves the vertices to their map coordinates.
+    surface('neyland_field', G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4 }), { vpars: 'varying vec2 vQ;', v: { begin_vertex: 'vQ=vec2(uv.x,-uv.y);' }, fpars: 'varying vec2 vQ;', f: { color_fragment: `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth(q.y))+.02; vec3 c=vec3(.075,.16,.035)*(.92+.2*step(4.572,mod(q.x+2.286,9.144)))*(.78+.4*vn(q*.35))*(.85+.3*vn(q*6.));
       float in_=step(f.y,24.4)*step(f.x,54.9); if(f.x>45.72&&in_>.5) c=mix(c,mix(vec3(.74,.73,.68),vec3(.85,.2,.01),mod(floor(q.x/1.83)+floor(q.y/1.83),2.)),.86)*(.88+.24*vn(q*3.));
       float yl=abs(mod(q.x+2.286,4.572)-2.286), ln=(1.-smoothstep(.06,.06+e,yl))*step(f.x,45.9)*step(f.y,24.4); ln=max(ln,(1.-smoothstep(.06,.06+e,abs(mod(q.x+.4572,.9144)-.4572)))*max(step(abs(f.y-6.1),.35),step(abs(f.y-23.9),.35))*step(f.x,45.)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.y-25.3)))*step(f.x,56.7)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.x-55.8)))*step(f.y,26.2)); c=mix(c,vec3(.75,.75,.71),ln*.92);
       // Orange T at midfield, facing the west sideline.

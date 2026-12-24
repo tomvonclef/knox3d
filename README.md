@@ -100,6 +100,12 @@ node tools/export.mjs c2 b3
 node tools/export.mjs my-block 0,-384,256,-128 --density 16
 ```
 
+For Neyland Stadium, include both ends of the bowl and its south ramp in the same block. The field and seats each get a continuous texture so the white lines and crowd pattern carry over to glTF.
+
+```bash
+node tools/export.mjs stadium -576,704,-256,1024 --out out
+```
+
 A block takes about a minute without a graphics card.
 
 | Option | Default | What it sets |

@@ -41,6 +41,13 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const charts = [], swatches = new Map(), soups = [...byMat.values()].filter(S => S.kind !== 'paint'), paint = [...byMat.values()].filter(S => S.kind === 'paint'), e1 = new T.Vector3(), e2 = new T.Vector3(), nn = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   const G0 = 4, GL = x1 - x0 + G0 * 2, groundUV = (x, z) => [(x - x0 + G0) / GL, 1 - (z - z0 + G0) / GL];
   for (const S of soups) { const P = S.a.get('position'), C = S.a.get('aC') || S.a.get('color'), M = S.a.get('aM'), cs = S.a.get('aC') ? S.size.get('aC') : 3, W = S.a.get('aS'), pk = S.a.get('aC') ? 20 : 1; S.chart = new Int32Array(S.n); if (S.kind === 'ground') continue;
+    // A single-valued surface such as Neyland's seating can be laid out
+    // from above. Keep its full shader even without a vertex colour or aM.
+    if (S.mat.userData.bakeTop) {
+      S.chart.fill(charts.length);
+      charts.push({ S, n3: up, pat: S.own, ts: Array.from(S.chart.keys()) });
+      continue;
+    }
     let cur = null, last = []; for (let t = 0; t < S.n; t++) { const o = t * 9, A = [P[o], P[o + 1], P[o + 2]], B = [P[o + 3], P[o + 4], P[o + 5]], D = [P[o + 6], P[o + 7], P[o + 8]]; e1.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]); e2.set(D[0] - A[0], D[1] - A[1], D[2] - A[2]); nn.crossVectors(e1, e2); const ar = nn.length(); if (ar < 1e-9) { S.chart[t] = -1; continue; } nn.divideScalar(ar);
       const plain = M && Math.round(M[t * 12 + 3] * pk) === 0, av = C && [0, 1, 2].map(q => (C[t * 3 * cs + q] + C[(t * 3 + 1) * cs + q] + C[(t * 3 + 2) * cs + q]) / 3), dif = C ? Math.max(...[0, 1, 2].flatMap(c => [0, 1, 2].map(q => Math.abs(C[(t * 3 + c) * cs + q] - av[q])))) : 0, big = Math.max(e1.length(), e2.length(), e1.distanceTo(e2)), kd = W ? W[t * 12] * 4096 + W[t * 12 + 1] : 0, pat = M ? Math.round(M[t * 12 + 3] * pk) : -1;
       // plain colours and small bits share one patch of colour; only surfaces with a pattern worth seeing get a picture of their own

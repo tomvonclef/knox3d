@@ -33,6 +33,7 @@
 - `trees.js` extends the Neyland Drive tree line onto the outer terrain. Use `W.outAt` for the trunks beyond the detailed map. Keep the waterline in `pipeline/1d_rim.py` and `pipeline/3_surround.py` aligned at z = 1216 m.
 - `sunsphere.js` builds the Sunsphere; `landmarks.js`, `park.js`, `civic.js`, `stadium.js` and `market.js` the other set pieces.
 - `stadium.js` uses field coordinates for the bowl and the open steelwork. `neyland.js` draws the boards and lettering. `neylandRamp.js` shares the ramp dimensions between the mesh, the lower lot in `world.js` and the walking surfaces. Keep the lot at ground level in `W.walkAt` and use the decks in `walk.js` for the ramp above. Regenerate the walk data and GIS heights together after changing the grade.
+- `tools/bake.js` uses `material.userData.bakeTop` for the seating and turf at Neyland. Only use it when a vertical line hits the surface once. The field's UVs preserve its local coordinates in metres after the exporter applies the world transform. Check the checkerboards in both the browser and an exported GLB.
 - `courtyard.js` uses the same two surveyed wall segments for the exposed concrete by the City County Building and its collision spans.
 - `viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `pipeline/README.md` covers how the map data is made. After running `2_city.py`, run `node tools/gis.mjs` too, and check that no building changed its number: the scenes carry the same ones.
