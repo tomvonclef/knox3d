@@ -1,7 +1,7 @@
 // Roofs and fronts the footprints leave out, measured from photographs: the old L&N Station and the old City Hall on Summit Hill.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 const CREAM = '#d9ccb0', WHT = '#dcd8cc', TILE = '#84493a', TIN = '#7a3833', GLASS = '#1c2124';
 // a hipped roof over a turned rectangle: centre, half length, half width, turn, eave height, rise
 function hip(G, x, y, z, a, b, ry, rise, col, pat = 8, trim = WHT) {
@@ -585,8 +585,9 @@ function courtSigns(mesh) {
   const reserved = paintSign(206, 576, '#e6e7da', p => {
     p.fillStyle = '#33736b'; p.font = 'bold 27px sans-serif';
     p.fillText('RESERVED', 103, 51, 181); p.fillText('PARKING', 103, 98);
-    access(p, 103, 201, 135); p.font = 'bold 65px sans-serif'; p.fillText('→', 103, 320);
-    p.fillRect(6, 365, 194, 3); p.fillRect(6, 467, 194, 3); p.fillText('2', 49, 522);
+    access(p, 103, 201, 135); signArrow(p, 103, 320, 84, 'right');
+    p.fillRect(6, 365, 194, 3); p.fillRect(6, 467, 194, 3);
+    p.font = 'bold 65px sans-serif'; p.fillText('2', 49, 522);
     p.font = 'bold 31px sans-serif'; p.fillText('HOUR', 131, 502); p.fillText('LIMIT', 131, 542);
   }, 0);
   plate('reserved_parking', paidParking, .337, .947, .066, reserved);
@@ -601,7 +602,7 @@ function courtSigns(mesh) {
   const way = paintSign(212, 311, '#eceae1', p => {
     access(p, 106, 68, 103); p.fillStyle = '#203b63'; p.font = 'bold 22px sans-serif';
     p.fillText('ENTRANCE TO', 106, 158); p.fillText('OLD COURTHOUSE', 106, 196, 199);
-    p.font = 'bold 88px sans-serif'; p.fillText('→', 106, 260);
+    signArrow(p, 106, 260, 112, 'right');
   }, 0);
   plate('accessible_courthouse_entrance', entryArrow, .391, .572, .059, way);
 }

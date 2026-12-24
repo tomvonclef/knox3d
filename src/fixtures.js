@@ -1,4 +1,4 @@
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 // Blue bonnet and yellow barrel at Main and Walnut and at Jackson
 // and Central. Coordinates refer to the ground at the base of the barrel.
@@ -39,7 +39,7 @@ export function turningYield() {
   return paintSign(302, 311, white, p => {
     p.fillStyle = '#eab138'; p.fillRect(0, 0, 302, 137);
     p.fillStyle = black; p.font = 'bold 34px sans-serif'; p.fillText('TURNING', 191, 39); p.fillText('VEHICLES', 191, 94);
-    p.font = 'bold 87px sans-serif'; p.fillText('↰', 53, 69);
+    signArrow(p, 53, 69, 86, 'turn-left');
     p.lineWidth = 12; p.strokeStyle = red; p.beginPath(); p.moveTo(22, 174); p.lineTo(117, 174);
     p.lineTo(69, 257); p.closePath(); p.stroke();
     p.font = 'bold 29px sans-serif'; p.fillText('TO', 158, 216);

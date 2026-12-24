@@ -3,6 +3,40 @@
 import * as T from 'three';
 import { patch } from './common.js';
 
+// Directional signs are also rendered by the GLB baker, where the
+// available fonts can differ. Keep the arrow in the current fill color.
+export function signArrow(p, x, y, length, direction) {
+  p.save();
+  p.translate(x, y);
+  p.scale(length, length);
+  if (direction === 'left') p.rotate(Math.PI);
+  if (direction === 'up') p.rotate(-Math.PI / 2);
+  p.beginPath();
+  if (direction === 'turn-left') {
+    p.moveTo(.41, .5); p.lineTo(.41, -.085);
+    p.quadraticCurveTo(.41, -.325, .17, -.325);
+    p.lineTo(-.116, -.325); p.lineTo(-.116, -.5);
+    p.lineTo(-.467, -.235); p.lineTo(-.116, .03);
+    p.lineTo(-.116, -.145); p.lineTo(.117, -.145);
+    p.quadraticCurveTo(.23, -.145, .23, -.025);
+    p.lineTo(.23, .5);
+  } else {
+    const both = direction === 'both', neck = both ? .294 : .151;
+    const h = both ? .064 : .099, head = both ? .171 : .27;
+    p.moveTo(.5, 0); p.lineTo(neck, -head); p.lineTo(neck, -h);
+    if (both) {
+      p.lineTo(-neck, -h); p.lineTo(-neck, -head); p.lineTo(-.5, 0);
+      p.lineTo(-neck, head); p.lineTo(-neck, h);
+    } else {
+      p.lineTo(-.5, -h); p.lineTo(-.5, h);
+    }
+    p.lineTo(neck, h); p.lineTo(neck, head);
+  }
+  p.closePath();
+  p.fill();
+  p.restore();
+}
+
 export function paintSign(w, h, background, draw, glow) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const p = c.getContext('2d');

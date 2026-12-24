@@ -3,7 +3,7 @@ import * as T from 'three';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
 import { peayBeds } from './austinPeay.js';
-import { ayresBeds } from './ayresHall.js';
+import { ayresBeds, westAyresBeds } from './ayresHall.js';
 import { collegeBeds } from './southCollege.js';
 import { fortMyrtles, fortFoliage } from './fort.js';
 import { onClinchPromenade } from './clinch.js';
@@ -309,6 +309,7 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   peayBeds(row);
   ayresBeds(row);
   collegeBeds(row);
+  westAyresBeds(row);
   tile(-530, 595, 4, beds, true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
@@ -341,6 +342,13 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
         const [u, , v] = groveTrunk;
         M.setPosition(u, W.groundAt(u, v) - .1, v);
       }
+      // The old Ayres crown was on the lawn. The 2025 aerial and the two
+      // southwest views place a smaller tree beside the west side door.
+      if (x === -540.3 && z === 603.7) {
+        const base = new T.Vector3(-539.26, W.groundAt(-539.26, 593.78) - .1, 593.78);
+        M.compose(base, Q, new T.Vector3(1.827 / reach[kind], 51.49 - base.y, 1.827 / reach[kind]));
+        col.setHSL(.202, .404, .205);
+      }
       // The crown north of West Hill runs along the City County walkway.
       // In 2584597SW the branches leave its parapet clear at deck level.
       if (x === 316.8 && z === 242.6) {
@@ -350,8 +358,6 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // existing tree and its rotation and colour.
       if (x === 102.5 && z === -558.3) {
         const base = new T.Vector3().setFromMatrixPosition(M);
-          // This crown grows inside the stockade, opposite the office.
-          x === 755.8 && z === -6.1 ||
         M.compose(base, Q, new T.Vector3(5.9 / reach[kind], 49.2 - base.y, 5.9 / reach[kind]));
       }
       // The crown at Carhart sits below the cornice in both street
@@ -370,6 +376,8 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
           replacedOnWalnut(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
           x === -584.4 && z === 605.4 || x === -589.7 && z === 594.1 ||
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
+          // This crown grows inside the stockade, opposite the office.
+          x === 755.8 && z === -6.1 ||
           // Lawn outside James White’s Fort, clear in the survey and 2025 aerial.
           x === 744.2 && z === 35.4 || x === 761.3 && z === 32.3 || x === 738.1 && z === 22.1 ||
           x === -458.2 && z === 603.4 || x === -453.1 && z === 563.5 ||

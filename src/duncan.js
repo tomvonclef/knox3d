@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { Geo, mix } from './common.js';
 import { lit } from './crossover.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 const A = .429, C = Math.cos(A), S = Math.sin(A), Q = Math.PI / 2;
 const X = 60.1 + 2.59 * C + .51 * S, Z = 108.8 - 2.59 * S + .51 * C;
@@ -345,10 +345,10 @@ function lettering(mesh, W) {
   const trail = paintSign(134, 280, '#437fac', p => {
     p.fillStyle = '#e7e6e5'; p.fillRect(0, 0, 134, 43); p.fillRect(0, 244, 134, 36);
     p.fillStyle = '#96b15a'; p.fillRect(0, 142, 134, 34);
-    p.font = 'bold 25px sans-serif'; p.fillStyle = '#efede1';
+    p.fillStyle = '#efede1';
     for (let i = 0; i < 6; i++) {
       p.fillRect(0, 42 + 34 * i, 134, 2);
-      p.fillText(['↑', '↑', '↑', '←', '→', '→'][i], i >= 4 ? 114 : 20, 60 + i * 34);
+      signArrow(p, i >= 4 ? 114 : 20, 60 + i * 34, 23, i < 3 ? 'up' : i === 3 ? 'left' : 'right');
     }
   }, 0);
   mount('locust_wayfinding', [board[0] - .027, 33.94, board[1] + .027], .54, 1.084, trail);

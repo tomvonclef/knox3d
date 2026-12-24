@@ -13,7 +13,7 @@ const M = .413, FRONT = .746, SILL = 27.863, TOP = 39.341, GAP = 3.81;
 const TOWER = 15.244, NOSE = -1.087, CROWN = 44.108;
 const SPAN = 25.643, WING = 44.315, END = 37.593;
 const stone = (G, c = '#ebdcbe') => G.set(c, .88, 0, 0, 15);
-const brick = (G, c = '#945848') => G.set(c, .91, 0, 0, 16);
+const brick = (G, c = '#945848') => G.set(c, .91, 0, 0, 26);
 const metal = G => G.set('#333237', .57, .57);
 function pane(G, x, y, w, h, z) {
   G.quad([x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z],
@@ -385,7 +385,9 @@ function lamps(G) {
       .box(x, h + .117, -2.252, .389, .193, .531);
     G.set('#e5d9b0', .62, 0, -.623).box(x, h, -2.252, .338, .051, .462);
   }
-  metal(G).box(34.862, 30.731, -.277, .559, .549, .076, 0, -.489);
+  // In the east stair photograph the square plate sits just to the
+  // right of its mast, facing traffic coming from the west.
+  metal(G).box(34.752, 30.945, -.196, .463, .455, .044, 0, 1.17);
 }
 function closureSign(mesh) {
   // The two smallest lines below the weekday restriction are unresolved.
@@ -400,10 +402,10 @@ function closureSign(mesh) {
     p.fillRect(87, 239, 162, 7);
     p.fillRect(66, 275, 204, 7);
   }, 0);
-  const sign = new T.Mesh(new T.PlaneGeometry(.553, .543), mat);
+  const sign = new T.Mesh(new T.PlaneGeometry(.457, .449), mat);
   sign.name = 'alumni_middle_drive';
-  sign.position.set(34.884, 30.731, -.318);
-  sign.rotation.y = Math.PI - .489;
+  sign.position.set(34.729, 30.945, -.205);
+  sign.rotation.y = Math.PI + 1.17;
   mesh.add(sign);
 }
 

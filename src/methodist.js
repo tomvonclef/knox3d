@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Geo, mix, propMat } from './common.js';
 import { poly } from './church.js';
 import { solid, rect } from './market.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 const X = -19.5, Z = 356, A = .421, C = Math.cos(A), S = Math.sin(A), Q = Math.PI / 2;
 const point = (x, y, v) => [X + x * C + v * S, y, Z - x * S + v * C];
@@ -519,7 +519,7 @@ function lettering(mesh) {
   const south = paintSign(296, 268, '#4f5454', p => {
     p.fillStyle = '#e8e5d8'; p.textAlign = 'left'; p.font = 'bold 38px sans-serif';
     p.fillText('South', 24, 51); p.fillText('Knoxville', 24, 94);
-    p.font = 'bold 85px sans-serif'; p.fillText('↑', 24, 175);
+    signArrow(p, 51, 175, 83, 'up');
     p.beginPath(); p.moveTo(160, 268); p.quadraticCurveTo(247, 251, 296, 196); p.lineTo(296, 268); p.fill();
   }, 0);
   panel('south_knoxville', 19.1, 34.41, -23.44, Math.PI, .043, 1.09, 1, south);

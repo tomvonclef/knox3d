@@ -13,7 +13,8 @@ const point = (u, v) => [X + u * C + v * S, Z - u * S + v * C];
 const grade = (W, u, v) => W.groundAt(...point(u, v));
 const sides = [-1, 1], N = -8.54, D = 14.24, CENTER = 10.08, SHAFT = 6.36, AXIS = -1.91;
 const BRICK = '#926353', STONE = '#f2e8d6', BASE = '#c9c4b9', METAL = '#343435', COPPER = '#558582';
-const brick = (G, c = BRICK) => G.set(c, .89, 0, 0, 16);
+const brick = (G, c = BRICK) => G.set(c, .89, 0, 0, 27);
+const paver = (G, c) => G.set(c, .89, 0, 0, 16);
 const stone = (G, c = STONE) => G.set(c, .84, 0, 0, 15);
 const iron = G => G.set(METAL, .59, .48);
 function pane(G, x, y, w, h, z) {
@@ -115,6 +116,7 @@ function towerFace(G) {
       .box(4.84 * d, y, .127, 3.322, y === 74.37 ? .414 : .171, .17);
     stone(G).box(d * 4.68, 72.96, .187, .607, 3.075, .143)
       .box(d * 4.68, 78.541, .188, .825, 2.822, .144);
+    for (const y of [72.72, 75.41]) stone(G).box(d * 6.308, y, .197, .365, .216, .091);
     pane(stone(G, '#9f937c'), d * 4.68, 72.98, .144, 2.77, .262);
     pane(G, d * 4.68, 78.611, .194, 2.456, .265);
     stone(G).box(d * 2.2, 68.219, -.285, .454, 10.078, .611);
@@ -131,6 +133,12 @@ function towerFace(G) {
   stone(G).box(0, 79.842, -.534, 4.03, .169, 1.255)
     .box(0, 75.31, .081, 5.92, .196, .298);
   for (const x of [-2.651, 0, 2.651]) shield(G, x, 75.169, .24, .382);
+  // The drip beneath each clock has a dark soffit and short stone
+  // brackets, visibly distinct from the pale band above the checkerwork.
+  stone(G, '#948d7e').box(0, 75.228, .236, 5.933, .074, .176);
+  for (const x of [-1.76, -.802, .802, 1.76]) {
+    stone(G, BASE).box(x, 75.134, .222, .192, .216, .198);
+  }
   shield(G, 0, 79.939, .093, .442);
   dial(G);
 }
@@ -300,6 +308,7 @@ function entry(G, north) {
     wall(G, s * 2.134, s * CENTER, 40, 63.133);
     pane(stone(G, BASE), mid * s, 42.647, CENTER - 2.132, 5.316, .018);
     stoneStack(G, x);
+    for (const y of [55.688, 58.278]) pane(stone(G), s * (CENTER - .177), y, .354, .411, .025);
     for (const y of [45.39, 49.56, 60.581]) {
       stone(G).box(s * mid, y, .028, CENTER - 2.116, y > 60 ? .328 : .152, .124);
     }
@@ -346,15 +355,36 @@ function gable(G, north, side) {
   brick(G).tri([0, 56.436, 0], [w, 56.436, 0], [mid, 61.552, 0]);
   for (const d of sides) {
     const x = mid + d * mid;
-    stone(G).bar([x, 56.44, 0], [mid, 61.575, 0], .214, 4)
-      .box(x - d * .149, 56.314, .039, .324, .659, .199);
+    const inner = !north && d === -side;
+    // The inner end of the south gable steps into the high parapet.
+    // Survey returns at 35.5 and 36.5 m put the caps at 58.87 and 58.4.
+    const stop = inner ? 2.095 : 0;
+    const foot = x - d * stop, h = 56.436 + (61.552 - 56.436) * stop / mid;
+    stone(G, '#b5b2ab').bar([foot, h + .014, 0], [mid, 61.575, 0], .214, 4);
+    if (!inner) {
+      stone(G).box(x - d * .149, 56.314, .039, .324, .659, .199);
+      continue;
+    }
+    brick(G).tri([x, 56.436, 0], [foot, h, 0], [x, h, 0])
+      .box(x - d * .483, (58.707 + h) / 2, -.177, .966, 58.707 - h, .354);
+    stone(G, '#b5b2ab').box(x - d * .488, 58.78, -.153, .976, .184, .45)
+      .box(x - d * 1.537, 58.314, -.158, 1.141, .198, .451);
+    // Pale block and short projecting spout at the change of level.
+    const outlet = x - d * 1.554;
+    stone(G).box(outlet, 57.375, .037, .892, 1.791, .145);
+    stone(G, '#a79e8b').box(outlet, 57.681, .202, .392, .577, .262)
+      .box(outlet, 57.361, .383, .214, .426, .436, -.415);
+    pane(iron(G), outlet, 57.84, .241, .138, .337);
   }
   stone(G).box(mid, 56.451, .053, w, .188, .126)
     .box(mid, 58.391, .035, 1.474, 3.811, .137)
     .box(mid, 59.644, .091, 4.427, .169, .082)
     .box(mid, 60.316, .105, 2.695, .161, .079)
     .cyl(mid, 61.573, .021, .269, .39, 6);
-  shield(G, mid, 58.664, .189, .911);
+  shield(G, mid, 58.664, .189, 1.056);
+  // Drip over the shield and the two carved vertical borders.
+  stone(G, '#a39c8d').box(mid, 59.452, .254, 1.693, .18, .296);
+  for (const d of sides) stone(G, BASE).box(mid + d * .647, 58.694, .173, .119, 1.392, .304);
   if (north) {
     windows(G, mid, 5, true);
   } else {
@@ -466,6 +496,9 @@ function center(G) {
     G.push(d * CENTER, 0, D * .5 + N * .5, 0, d * Q);
     const wide = D - N;
     wall(G, -wide / 2, wide / 2, 40, 63.128);
+    for (const s of sides) {
+      for (const y of [55.688, 58.278]) pane(stone(G), s * (wide / 2 - .177), y, .354, .411, .025);
+    }
     const x = (wide / 2 - 3.14) * d;
     stoneStack(G, x);
     sash(G, x, 54.733, 1, 1.052, 2.48);
@@ -563,6 +596,15 @@ export function ayresBeds(row) {
   }
 }
 
+// The steps end at the crosswalk. The clipped evergreen border turns
+// along the outside of the western arm, short of the nearest globe.
+export function westAyresBeds(row) {
+  row(point, -47.29, 17.702, -40.07, 17.702, 1.494, .968);
+  row(point, -47.49, 15.519, -47.49, 17.02, 1.262, .922);
+  row(point, -42.41, 16.459, -39.019, 16.459, 1.92, .904);
+  row(point, -34.12, 16.435, -30.369, 16.435, 1.239, .678);
+}
+
 const lawnPosts = [
   [-9.75, 35.73, 50.33, 1], [10.23, 35.55, 50.37, -1],
   [23.91, 41.69, 50.45, -1], [-27.8, 21.94, 50.26], [27.84, 21.94, 50.38],
@@ -647,7 +689,7 @@ function approaches(W, G) {
     cover(stone(G), -8 * b, 8 * b, n, n + b * 12, northSill + .009);
     for (let j = 0; j < 12; j++) for (let i = -8; i < 8; i++) {
       const x = b * i, z = n + j * b;
-      brick(G, (j + i) % 2 ? '#945444' : '#9d5f4b');
+      paver(G, (j + i) % 2 ? '#945444' : '#9d5f4b');
       for (let k = 0; k < 3; k++) {
         const l = k * b / 3 + .007, r = l + b / 3 - .014;
         if ((i + j) % 2) cover(G, x + l, x + r, z + .009, z + b - .009, northSill + .017);
@@ -655,7 +697,7 @@ function approaches(W, G) {
       }
     }
     for (const i of [-4, -3, -2, 2, 3, 4]) for (let j = 0; j < 2; j++) {
-      cover(brick(G, '#905a43'), i * 1.974 - .912, i * 1.974 + .912, -14.572 + j * 2.012, -12.737 + j * 2.012, northSill + .011);
+      cover(paver(G, '#905a43'), i * 1.974 - .912, i * 1.974 + .912, -14.572 + j * 2.012, -12.737 + j * 2.012, northSill + .011);
     }
   }
   for (const d of sides) {

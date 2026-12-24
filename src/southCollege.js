@@ -4,7 +4,7 @@ import { campusPosts, collegePosts } from './campusLamps.js';
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 const Q = Math.PI / 2, A = .443 - Q, C = Math.cos(A), S = Math.sin(A);
 const X = -447.586, Z = 586.429;
@@ -16,7 +16,7 @@ const RIDGE = -.528, SILL = 45.038, ENTRIES = [-6.934, 9.244];
 const sides = [-1, 1];
 const ivory = G => G.set('#f3ead5', .76, 0);
 const stone = (G, color = '#c6b7a2') => G.set(color, .89, 0, 0, 15);
-const brick = G => G.set('#985c42', .91, 0, 0, 16);
+const brick = G => G.set('#985c42', .91, 0, 0, 28);
 const metal = G => G.set('#36363c', .62, .38);
 function pane(G, x, y, w, h, z) {
   G.quad([x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z],
@@ -443,7 +443,7 @@ function signs(mesh, W) {
     p.font = 'bold 43px sans-serif';
     p.fillText('RESERVED', 120, 49, 196);
     p.fillText('PARKING', 120, 101, 194);
-    p.fillText('↔', 120, 313);
+    signArrow(p, 120, 313, 161, 'both');
     access(p, 120, 211);
   }, 0);
   const fine = paintSign(240, 122, '#164693', p => {

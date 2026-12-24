@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { Geo, mix, propMat } from './common.js';
 import { turningYield } from './fixtures.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 const X = 156.4, Z = 72.3, A = .424, C = Math.cos(A), S = Math.sin(A);
 const at = (u, v) => [X + C * u + S * v, Z - S * u + C * v];
@@ -428,7 +428,8 @@ function lettering(mesh) {
   const streetName = paintSign(940, 168, '#24655b', p => {
     p.strokeStyle = white; p.lineWidth = 6; p.strokeRect(4, 4, 932, 160);
     p.fillStyle = white; p.font = 'bold 107px sans-serif';
-    p.fillText('← Cumberland', 364, 92, 664);
+    signArrow(p, 70, 87, 84, 'left');
+    p.fillText('Cumberland', 416, 92, 562);
     p.font = 'bold 47px sans-serif'; p.fillText('AVE  SW', 814, 48); p.fillText('500', 815, 117);
   }, 0);
   const yieldSign = turningYield();
@@ -449,7 +450,7 @@ function lettering(mesh) {
   signs.forEach(([x, h, z, w, d], i) => panel(names[i], x - .005, h, z + .037, -.118, w, d, [streetName, yieldSign, stop, turn][i]));
   const oneWay = paintSign(126, 222, white, p => {
     p.fillStyle = black; p.font = 'bold 41px sans-serif'; p.fillText('ONE', 63, 34); p.fillText('WAY', 63, 82);
-    p.font = 'bold 108px sans-serif'; p.fillText('←', 63, 155);
+    signArrow(p, 63, 155, 101, 'left');
   }, 0);
   panel('one_way', -17.04, 36.92, 19.682, 0, .295, .545, oneWay);
   const noEntry = paintSign(256, 256, white, p => {

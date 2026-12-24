@@ -7,7 +7,7 @@ import { lit, shade } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { hole, solid } from './market.js';
 import { poly, ring, teeth, up } from './church.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 const turn = .659, Q = Math.PI / 2, front = -37.88, west = 23.12, east = 70.31;
 const skew = Math.atan(.111), back = x => -72.7 - .111 * x;
@@ -509,7 +509,7 @@ function parkingSigns(panel, W) {
     p.font = 'bold 118px sans-serif'; p.fillText('30', 141, 93);
     p.font = 'bold 55px sans-serif';
     p.fillText('MINUTE', 141, 211, 231); p.fillText('PARKING', 141, 294, 239);
-    p.font = 'bold 92px sans-serif'; p.fillText('←', 141, 364, 239);
+    signArrow(p, 141, 364, 119, 'left');
   }, .04);
   panel('west_jackson_parking_limit', meter[0] + .127 * Math.sin(1.17), y(meter) + 2.51,
     meter[1] + .127 * Math.cos(1.17), 1.17, .328, .488, limit);

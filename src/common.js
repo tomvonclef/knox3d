@@ -42,7 +42,7 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #endif
 }
 #endif`;
-// Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick
+// Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick 24 basket weave 26 Flemish bond 27 Austin Peay 28 South College
 export const FIRED = `
 // a brick's own colour from the hex it is given: real red brick reflects about a fifth of the light, twice what a photo taken in the shade suggests, and leans to orange, not maroon. Black, brown and buff ones keep to their hex
 vec3 fired(vec3 c){ float l=dot(c,vec3(.36,.5,.14)), r=smoothstep(1.5,2.6,c.r/max(c.g,.001)); return mix(vec3(l),c,.54+.05*r)*mix(vec3(1.,.96,.92),vec3(1.,1.,.85),r)*mix(mix(1.25,.9,clamp(l*6.,0.,1.)),mix(1.2,1.42,smoothstep(.03,.1,l))*mix(1.,.68,smoothstep(.13,.4,l)),r); }
@@ -68,6 +68,39 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  if(id>19.5&&id<20.5&&a.y>.7){ vec2 u=vec2(dot(p.xz,vec2(.9067,-.4217)),dot(p.xz,vec2(.4217,.9067))), k=u/vec2(3.05,2.44), f=abs(fract(k)-.5), i=floor(k); float w=fwidth(u.x)+fwidth(u.y), s=fbm(u*vec2(.35,1.1)+i*.7), g=fbm(p.xz*.16), j=max(smoothstep(.488-w*.1,.496,f.x),smoothstep(.485-w*.12,.495,f.y))*clamp(1.15-w*2.5,.1,1.); c*=(.86+.24*g)*(.93+.12*h21(i+3.))*(.95+.1*vn(p.xz*9.)); c=mix(c,c*vec3(.62,.58,.52),smoothstep(.52,.85,s)*.6); return c*(1.-.5*j); }
  if(id>20.5&&id<21.5){ vec2 h=normalize(n.xz+vec2(1e-4,0.)); vec2 s=a.y>.15?vec2(dot(p.xz,vec2(-h.y,h.x)),dot(p.xz,h)/max(a.y,.2)):vec2(q.x,-p.y); return c*asphalt(s,max(fwidth(s.x),fwidth(s.y)))*(.74+.5*fbm(s*.2))*(.94+.12*vn(s*2.3)); }
  if(id>22.5&&id<23.5){ vec2 k=q/vec2(.24,.08); float r=floor(k.y); k.x+=r*.5; vec2 f=abs(fract(k)-.5); float j=max(smoothstep(.36,.47,f.y),smoothstep(.42,.49,f.x))*clamp(1.3-fw*32.,0.,1.), s=fbm(vec2(q.x*1.7,q.y*.2)), g=fbm(q*.6); c*=(.84+.26*g)*(.96+.07*h21(vec2(floor(k.x),r))); c=mix(c,c*vec3(.68,.63,.56),smoothstep(.5,.85,s)*.55); return c*(1.-.22*j); }
+ // Campus brickwork. Alumni Memorial alternates stretchers and headers.
+ // Project along the wall so rotation into map coordinates by the baker
+ // preserves the measured spacing.
+ if(id>25.5&&id<28.5){
+   bool flemish=id<26.5, aged=id>27.5;
+   vec2 wall=a.y>.7?p.xz:vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+1e-6)),p.y);
+   vec2 pixel=max(fwidth(wall),vec2(.001));
+   float rise=flemish?.078:(aged?.082:.075);
+   float row=floor(wall.y/rise), lengthX=aged?.211:.216;
+   float pitch=flemish?1.5*lengthX:(mod(row,6.)<.5?.5:1.)*lengthX;
+   float unit=wall.x/pitch+.5*mod(row,2.);
+   float dx=fract(unit)*pitch;
+   float header=flemish?step(lengthX,dx):0.;
+   float w=mix(min(pitch,lengthX),.5*lengthX,header);
+   vec2 size=vec2(w,rise), cell=vec2(2.*floor(unit)+header,row);
+   vec2 local=vec2(dx-header*lengthX,mod(wall.y,rise));
+   vec2 edge=min(local,size-local);
+   float fleck=h21(cell), dark=h21(cell+17.), cloud=vn(wall*.87)-.5;
+   float grain=(vn(wall*73.)-.5)*(1.-smoothstep(.006,.032,max(pixel.x,pixel.y)));
+   float joint=(aged?.009:.0115)*(1.+.31*cloud+.45*grain);
+   // Filter the two directions separately. Even at grazing angles the bed
+   // joints may be visible long after the vertical joints have disappeared.
+   vec2 cov=clamp((.5*(joint+pixel)-edge)/pixel,0.,1.);
+   vec2 meanJoint=joint/vec2(lengthX*(flemish?.75:.86),rise);
+   cov=mix(min(cov,joint/pixel),meanJoint,smoothstep(.32,.84,pixel/size));
+   float mortar=cov.x+cov.y-cov.x*cov.y;
+   float detail=1.-smoothstep(.25,1.19,max(pixel.x/lengthX,pixel.y/rise));
+   vec3 clay=fired(c)*vec3(.91,.89,.96);
+   clay*=1.+detail*(.75*(dark-.5)+vec3(.42,.34,.20)*(fleck-.5))+.32*grain;
+   vec3 lime=aged?vec3(.486,.407,.318):vec3(.596,.526,.453);
+   float stain=.15*(vn(wall*3.4)-.5)*(1.-smoothstep(.13,.38,fw));
+   return mix(clay,lime,mortar)*(1.+.23*cloud+stain);
+ }
  // Basket weave. Each square is a pair of 4 x 8 inch pavers.
  if(id>23.5&&id<24.5){
    vec2 cell=p.xz/.2032, i=floor(cell);

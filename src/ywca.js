@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 const X = 91.32, Z = -64.18, A = .428, C = Math.cos(A), S = Math.sin(A);
 const point = (u, v) => [X + C * u + S * v, Z - S * u + C * v];
@@ -274,11 +274,11 @@ function signs(mesh, world) {
   const guide = paintSign(280, 464, '#1c3453', p => {
     p.fillStyle = '#739390'; p.fillRect(0, 0, 280, 54);
     p.fillStyle = '#647e3f'; p.fillRect(0, 158, 280, 104);
-    p.fillStyle = '#d0dbc8'; p.font = 'bold 46px sans-serif';
+    p.fillStyle = '#d0dbc8';
     for (let i = 0; i < 7; i++) {
       const y = 54 + i * 52;
       p.fillRect(0, y, 280, 2);
-      p.fillText(['↑', '↑', '←', '←', '→', '→', '→'][i], i < 4 ? 25 : 253, y + 26);
+      signArrow(p, i < 4 ? 25 : 253, y + 26, 35, i < 2 ? 'up' : i < 4 ? 'left' : 'right');
       p.fillRect(i < 4 ? 62 : 27, y + 22, 103 + (i % 3) * 19, 7);
     }
   }, 0);
@@ -287,7 +287,7 @@ function signs(mesh, world) {
     p.textAlign = 'left'; p.fillStyle = '#f2f0e8'; p.font = '51px sans-serif';
     for (const [text, y] of [['Knoxville', 92], ['Convention', 158], ['Center', 224],
       ['UT Conference', 343], ['Center', 409], ['YMCA', 532]]) p.fillText(text, 31, y, 365);
-    p.font = 'bold 116px sans-serif'; p.fillText('←', 24, 635);
+    signArrow(p, 88, 635, 119, 'left');
     p.fillStyle = '#407da1'; p.beginPath(); p.moveTo(0, 1000);
     p.quadraticCurveTo(247, 999, 414, 879); p.lineTo(414, 1000); p.fill();
   }, 0);

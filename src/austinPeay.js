@@ -16,7 +16,7 @@ const BACK = -10.573, FORE = 9.052, BAY = 12.253, VALLEY = -.738;
 const ENTRY = -5.821, SILL = 40.443, STONE = '#e6d9c0', SHADE = '#c9b9a4';
 const sides = [-1, 1];
 const stone = (G, c = STONE) => G.set(c, .87, 0, 0, 15);
-const brick = G => G.set('#8e5946', .9, 0, 0, 16);
+const brick = G => G.set('#8e5946', .9, 0, 0, 27);
 const metal = G => G.set('#343234', .61, .38);
 function pane(G, x, y, w, h, z) {
   G.quad([x - w / 2, y - h / 2, z], [x + w / 2, y - h / 2, z],

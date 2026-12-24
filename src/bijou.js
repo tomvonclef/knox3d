@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { Geo, propMat, rng } from './common.js';
 import { plank } from './crossover.js';
-import { paintSign } from './signs.js';
+import { paintSign, signArrow } from './signs.js';
 
 const TURN = .424 - Math.PI / 2, X = 330.5, Z = 26.3;
 const ivory = '#cbc6bb', wall = '#bcbaae', trim = '#c8c6bf', sash = '#373334';
@@ -359,7 +359,7 @@ function cornerSigns(panel) {
     p.font = 'bold 112px Arial, sans-serif'; p.fillText('Cumberland', 270, 101, 485);
     p.font = 'bold 54px Arial, sans-serif'; p.fillText('AVE', 573, 55);
     p.fillText('SW', 687, 55); p.fillText('300', 573, 130);
-    p.font = 'bold 71px Arial, sans-serif'; p.fillText('➜', 687, 126);
+    signArrow(p, 687, 126, 79, 'right');
   }, .08);
   panel('cumberland_avenue_sw', street, 2.233, 36.72, -3.77, 1.87, .45, -Math.PI / 2);
   const yieldToPedestrians = paintSign(356, 456, '#eff0e6', p => {

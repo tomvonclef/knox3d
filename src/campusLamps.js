@@ -13,19 +13,24 @@ export function campusGlobe(G, y, h) {
   G.set('#343435', .59, .48).tor(0, h + .121, 0, .17, .012, 3, 10);
 }
 
-export const peayPosts = [[-585.61, 601.52], [-611.43, 567.21]];
+// The northeast and northwest views show different globes on opposite
+// sides of the Austin Peay stair. Optional last value is the globe height
+// in the map datum. The first of these two has a survey return.
+export const peayPosts = [
+  [-585.61, 601.52], [-601.98, 563.13, undefined, 42.12], [-615.39, 563.45, undefined, 41.04]
+];
 export const collegePosts = [[-450.96, 605.68], [-466.37, 575.07], [-449.8, 558.89, 41.756]];
 const height = 5.6;
-export const campusLights = W => [...peayPosts, ...collegePosts].map(([x, z, base]) =>
-  [x, (base ?? W.groundAt(x, z)) + height, z]);
+export const campusLights = W => [...peayPosts, ...collegePosts].map(([x, z, base, top]) =>
+  [x, top ?? (base ?? W.groundAt(x, z)) + height, z]);
 
 export function campusPosts(G, W, posts, cx, cz, yaw) {
   const c = Math.cos(yaw), s = Math.sin(yaw);
-  for (const [x, z, base] of posts) {
+  for (const [x, z, base, top] of posts) {
     const u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c;
     const y = base ?? W.groundAt(x, z);
     G.push(u, 0, v);
-    campusGlobe(G, y, y + height);
+    campusGlobe(G, y, top ?? y + height);
     G.pop();
   }
 }
