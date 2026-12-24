@@ -187,23 +187,32 @@ function train(G, W, r) {
     G.pop(); }
 }
 // ---- the flour mill across Central Street, now flats: eleven bays of white panels between grey piers, and the grain silos behind
-const WALL = 241.2;
+const WALL = 241.55;
 function mill(G, W, r) {
-  const GREY = '#7d7470', WHITE = '#b9b6ae', win = { frame: '#3c3a38', sill: '#8f8781', nx: 3, z: -.34, blind: .35 }, blocks = [[-49.5, -27, 46.2, 4, 1.05], [-27, -3.2, 44.4, 7, .9]];
-  side(G, 0, WALL, () => blocks.forEach(([a, b, top, n, pier], A) => { const w = (b - a - pier) / n, H = [], face = rect(a, FL, b, top);
-    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = 26.6, y1 = A ? last ? 43.2 : 42.2 : 44.3, c = Math.min(.95, m * .62), p = poly([[x - m, y0], [x + m, y0], [x + m, y1 - c], [x + m - c, y1], [x - m + c, y1], [x - m, y1 - c]]); face.holes.push(p);
-      for (const [k, y] of (A ? last ? [41.6, 38.2, 34.5, 30.8, 27.4] : [40.5, 35.9, 31.4, 27.6] : [42, 36.9, 32, 27.5]).entries()) H.push([x, y - 1.05, A && !i && k < 2 ? 1.55 : 1.15, A && !i && k < 2 ? 2.5 : 2.1, 1]); }
+  const GREY = '#7d7470', WHITE = '#b9b6ae', win = { frame: '#3c3a38', sill: '#8f8781', nx: 3, z: -.34, blind: .35 }, blocks = [[-49.1, -27.8, 4, .84], [-27.8, -2.6, 7, .76]], top = 44.54;
+  side(G, 0, WALL, () => blocks.forEach(([a, b, n, pier], A) => { const w = (b - a - pier) / n, H = [], face = rect(a, FL, b, top);
+    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = 25.6, y1 = last ? 43.15 : 42.32, c = Math.min(.95, m * .62), p = poly([[x - m, y0], [x + m, y0], [x + m, y1 - c], [x + m - c, y1], [x - m + c, y1], [x - m, y1 - c]]); face.holes.push(p);
+      for (const [k, y] of (last ? [41.38, 37.86, 34.05, 30.32, 26.83] : [40.36, 35.69, 31.07, 26.91]).entries()) H.push([x, y - 1.05, A && !i && k < 2 ? 1.55 : 1.15, A && !i && k < 2 ? 2.5 : 2.1, 1]); }
     tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, b, FL, top - .1, H); G.pop(); for (const h of H) sash(G, r, h, { ...win, frame: r() < .3 ? '#5a3a30' : '#3c3a38' });
     tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a + b) / 2, top + .04, -.05, b - a, .16, .5); tint(G, GREY, 1.04); G.box((a + b) / 2, top - .22, .05, b - a, .22, .12);
     // corbelled brick under the parapet at every pier
-    for (let i = 0; i <= n; i++) { const x = a + pier / 2 + i * w, f = i === 0 || i === n ? .55 : 1; for (const [dy, q, d] of [[.42, 2.2, .16], [.66, 1.7, .14], [.9, 1.15, .12], [1.14, .6, .1]]) tint(G, GREY, 1.05).box(Math.min(b - .5, Math.max(a + .5, x)), top - dy, d / 2, q * f, .16, d); if (i && i < n) for (const y of [39.4, 34.6, 29.8]) G.set('#2b2523', .8).cyl(x, y, .03, .11, .05, 8, 1, Q); }
+    for (let i = 0; i <= n; i++) { const x = a + pier / 2 + i * w, f = i === 0 || i === n ? .55 : 1; for (const [dy, q, d] of [[.42, 2.2, .16], [.66, 1.7, .14], [.9, 1.15, .12], [1.14, .6, .1]]) tint(G, GREY, 1.05).box(Math.min(b - .5, Math.max(a + .5, x)), top - dy, d / 2, q * f, .16, d); if (i && i < n) for (const y of [38.65, 34.1, 29.52]) G.set('#2b2523', .8).cyl(x, y, .03, .11, .05, 8, 1, Q); }
     G.set(PIPE, .7).box(b - .25, top / 2 + 12, .12, .13, top - 25, .13); }));
-  // the end that faces the tracks, and the strip of wall that stands above the lower house to the north
-  side(G, 3, -3.2, () => { const H = []; for (const u of [244.4, 248.4, 252.4]) for (const y of [41.3, 37.8, 34.2, 30.6]) H.push([u, y - 1, 1.1, 2, 1]); tint(G, GREY); cut(G, WALL, 255.5, FL, 44.4, [...H, [252.2, 25.3, 1.5, 2.6, 1]]); for (const h of H) sash(G, r, h, win); door(G, r, [252.2, 25.3, 1.5, 2.6], { col: '#5b524d' }); });
-  side(G, 3, -27, () => { tint(G, GREY); G.quad([WALL, 44.3, 0], [255.5, 44.3, 0], [255.5, 46.2, 0], [WALL, 46.2, 0]); }); side(G, 2, -49.5, () => { tint(G, GREY, .96); G.quad([-255.5, FL, 0], [-WALL, FL, 0], [-WALL, 46.2, 0], [-255.5, 46.2, 0]); });
-  // flat roofs, a skylit slope behind the parapet, and the plant that stands on them
-  G.set('#6d6c69', .95, 0, 0, 15).box(248.4, 46, -38.2, 14, .1, 22.4).box(248.4, 44.05, -15.1, 14, .1, 23.6); G.set('#4c3a33', .85, 0, 0, 21).quad([242.6, 46.05, -49], [242.6, 46.05, -27.4], [245.4, 47.7, -27.4], [245.4, 47.7, -49]); G.set('#5f5753', .9, 0, 0, 15).box(250, 46.85, -38.2, 9.2, 1.7, 21.6);
-  for (const v of [-46.6, -41, -35.4, -29.8]) { G.push(244, 46.95, v, 0, 0, .53); G.set('#2e4456', .2, .4).box(0, .06, 0, 1.7, .08, .9); G.pop(); } for (let i = 0; i < 9; i++) G.set('#9a9c98', .6, .3).box(247 + r() * 5, 48.1, -47 + i * 2.2, 1, .8, .9);
+  // the end that faces the tracks
+  side(G, 3, -2.6, () => { const H = []; for (const u of [244.4, 248.4, 252.4]) for (const y of [41.3, 37.8, 34.2, 30.6]) H.push([u, y - 1, 1.1, 2, 1]); tint(G, GREY); cut(G, WALL, 255.5, FL, top, [...H, [252.2, 25.3, 1.5, 2.6, 1]]); for (const h of H) sash(G, r, h, win); door(G, r, [252.2, 25.3, 1.5, 2.6], { col: '#5b524d' }); });
+  side(G, 2, -49.1, () => { tint(G, GREY, .96); G.quad([-255.5, FL, 0], [-WALL, FL, 0], [-WALL, top, 0], [-255.5, top, 0]); });
+  // At the north end the extra 1.6 m is a skylit roof set back behind a continuous parapet.
+  G.set('#6d6c69', .95, 0, 0, 15).box(248.65, 44.2, -25.85, 13.7, .12, 46.32);
+  G.set('#5f5753', .9, 0, 0, 15).box(249.35, 45.16, -38.45, 10.9, 2.06, 20.74);
+  G.set('#713e31', .85, 0, 0, 21);
+  side(G, 3, -28.08, () => solid(G, poly([[242.56, 44.23], [243.9, 44.23], [243.9, 46.19]]), -20.74, 20.74));
+  G.set('#96877d', .75).box(243.94, 46.2, -38.45, .24, .12, 20.85);
+  for (const v of [-46.1, -40.92, -35.73, -30.55]) {
+    G.push(243.4, 45.44, v, 0, 0, .971);
+    G.set('#746965', .75).box(0, .06, 0, 1.38, .14, 1.06);
+    G.set('#334a5b', .2, .4).box(0, .14, 0, 1.2, .03, .91); G.pop();
+  }
+  for (let i = 0; i < 9; i++) G.set('#9a9c98', .6, .3).box(247 + r() * 5, 46.58, -47 + i * 2.2, 1, .8, .9);
   // two rows of concrete silos under one deck, with the elevator's frame at the street end
   for (let i = 0; i < 8; i++) for (const e of [-1, 1]) G.set(shade('#a39d92', .94 + r() * .1), .92, 0, 0, 15).cyl(280.6 + i * 5.36, 36.2, -14.9 + e * 3.05, 2.72, 23, 20, 1); for (let i = 0; i < 7; i++) G.set('#8d877d', .92, 0, 0, 15).box(283.3 + i * 5.36, 36.2, -14.9, 2.6, 23, 3.4);
   G.set('#8f8a80', .9, 0, 0, 15).box(299.4, 47.75, -14.9, 43.4, .3, 12); G.set('#8d3a2c', .8, .2, 0, 5).box(299.4, 48.6, -14.9, 41, 1.4, 1.3); for (let i = 0; i < 8; i++) G.set('#7c7a75', .7, .3).cyl(280.6 + i * 5.36, 48.2, -17.9, .5, .7, 10).cyl(280.6 + i * 5.36, 48.2, -11.9, .5, .7, 10);

@@ -189,6 +189,14 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [190.29, -229.89, { r: .6, skip: 1 }],
   [194.85, -219.8, { r: .6, skip: 1 }],
   [196.83, -237.6, { r: .6, skip: 1 }],
+  // Sterchi Lofts.
+  [63.95, -643.6, { r: .6, skip: 1 }],
+  // The three warehouses facing the railway and two low neighbours.
+  [170.175, -866.55, { r: .75, bare: 1, st: 0, w: 1, col: '#673a2c' }],
+  [175.45, -872, { r: .75, bare: 1, st: 0, w: 1, col: '#763e31' }],
+  [121.025, -817.85, { r: .6, skip: 1 }],
+  [109.15, -807.3, { r: .6, skip: 1 }],
+  [100.15, -799.475, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],
@@ -245,7 +253,7 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [176.8, -1008.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [182.2, -995.8, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [190.6, -984.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [199.7, -991.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [198.1, -969.2, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [206.8, -976.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }],
   [102.2, -912.7, { r: 1.5, st: 2, w: 7, col: '#8d908f' }], [95.3, -920.0, { r: 1.5, st: 0, w: 1, c: 0, sash: 0, band: 1, pier: 1, top: 0, col: '#74463a', trim: '#8a8a88' }],
   // the 100 block of Gay Street: Sterchi Lofts (white terracotta front, tan brick behind), the Emporium, and across from them
-  [64, -644, { r: 10, st: 0, w: 5, c: 1, sash: 1, band: 0, pier: 1, col: '#e2dfd6', trim: '#ebe8df', side: '#9a8566', ks: 1 }], [32, -688, { r: 10, st: 0, w: 1, top: 2, c: 0, sash: 0, band: 2, pier: 1, col: '#93836a', trim: '#d4cbb6', cor: '#a89c86' }], [43, -671, { r: 9, st: 0, w: 4, c: 0, sash: 2, band: 2, pier: 0, col: '#bb9d66', trim: '#ddd4be', cor: '#4a5f75', side: '#8f7a5c' }],
+  [32, -688, { r: 10, st: 0, w: 1, top: 2, c: 0, sash: 0, band: 2, pier: 1, col: '#93836a', trim: '#d4cbb6', cor: '#a89c86' }], [43, -671, { r: 9, st: 0, w: 4, c: 0, sash: 2, band: 2, pier: 0, col: '#bb9d66', trim: '#ddd4be', cor: '#4a5f75', side: '#8f7a5c' }],
   [72, -631, { r: 6, st: 0, w: 3, c: 0, sash: 1, band: 3, pier: 1, col: '#74281f', trim: '#7b3a2e', side: '#6b3a2e' }], [88.7, -624.3, { r: 5, st: 0, w: 3, c: 1, sash: 1, band: 3, pier: 1, col: '#7c2f24', trim: '#86463a', side: '#6b3a2e' }], [92, -604, { r: 9, st: 0, w: 1, c: 0, sash: 0, band: 2, pier: 0, col: '#8f8676', trim: '#c9c0ac', side: '#74382c' }],
   [-13, -655, { r: 5, st: 0, w: 0, c: 2, sash: 1, band: 0, pier: 0, col: '#56291f', trim: '#5e3a30', side: '#56291f' }], [-5, -648, { r: 5, st: 0, w: 0, c: 2, sash: 1, band: 0, pier: 0, col: '#4b2119', trim: '#54352c', side: '#4b2119' }], [4, -637, { r: 6, st: 0, w: 2, c: 1, sash: 2, band: 1, pier: 1, col: '#6d3428', trim: '#a99c86', side: '#5c3228' }], [68, -537, { r: 9, st: 0, w: 1, c: 3, sash: 0, band: 3, pier: 1, col: '#8a3328', trim: '#ddd3bd', side: '#8a3328' }],
 ];

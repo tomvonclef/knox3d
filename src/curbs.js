@@ -16,6 +16,12 @@ const areas = [
   area(171.9, -122.8, .415, [[-19, -13.06, -1.8, 14], [-7, .4, -.75, 3.6]]),
   // The edge of the brick paving on Church Avenue.
   area(171.9, -122.8, .415, [[44.35, 84.47, 73.72, 87.16]]),
+  // The pedestrian signal stands on the far curb of the Summit Hill
+  // crossing. The diagonal stripes stop a metre before the post.
+  area(111.01, -525.86, .413, [[-5.4, 2.55, -5.3, .93]]),
+  // No parking in the wider tree bed on Jackson in front of the
+  // Carhart Building. Keep the entrance to the lot beside it open.
+  area(111, -736, .659, [[62.24, 72.98, -37.9, -32.11], [72.98, 73.57, -37.8, -32.73]]),
   // State beside Jackson Ateliers. The step up from the parking lane is
   // at u=9.7 and the far curb at 15.3 (2016 survey tile 2570597NE).
   area(111, -736, .659, [[6.4, 9.7, -20, 20.8], [15.3, 20.8, -20, 20.8]])

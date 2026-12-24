@@ -86,11 +86,19 @@ export function lampPlan(W, idx) {
   }
   // At the Bijou the two pairs straddle the marquee. The 2010 and
   // 2022 views put both posts 3 m from the front of the Lamar House.
-  const theatre = [[332.90, 27.37, 335.55, 30.21], [339.02, 41.06, 340.83, 41.9],
-    [345.14, 54.76, 350.56, 63.46]];
-  for (const [oldX, oldZ, x, z] of theatre) {
+  const pairs = [[332.90, 27.37, 335.55, 30.21], [339.02, 41.06, 340.83, 41.9],
+    [345.14, 54.76, 350.56, 63.46],
+    // The lamp beside the park walk on Summit Hill Drive.
+    [103.44, -527.99, 102.88, -528.02]];
+  for (const [oldX, oldZ, x, z] of pairs) {
     const i = out.findIndex(p => !p[4] && Math.hypot(p[0] - oldX, p[2] - oldZ) < .1);
     if (i >= 0) out[i] = clinchPost(x, z);
+  }
+  // The shepherd's crook at the tree bed faces back over the sidewalk.
+  const carhart = out.find(p => p[4] === 4 && Math.hypot(p[0] - 149.56, p[2] + 810.59) < .1);
+  if (carhart) {
+    carhart[0] = 148.022; carhart[2] = -806.388;
+    carhart[1] = W.walkAt(carhart[0], carhart[2]); carhart[3] = Math.PI + .659;
   }
   // The viaduct and the Post Office own their fixtures. Replace the old
   // twins with measured bulb centres for both the ground light and the glow.
@@ -102,6 +110,8 @@ export function lampPlan(W, idx) {
     [341.5, 10.16], [364.77, 62.42],
     // No twin in front of First Baptist on Main.
     [197.17, 244.62],
+    // The stop line and the park crossing on Summit Hill Drive.
+    [109.76, -514.04], [104.31, -489.03],
     // The History Center uses single globes at both entrances.
     [175.01, -105.53], [190.49, -132.4], [171.31, -123.84]];
   const lamps = [];
@@ -274,6 +284,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       // The double mast and the two signs are part of bijou.js.
       if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;
       if (Math.hypot(px - 251.41, pz + 159.56) < .1) continue;
+      // The park crossing has a pedestrian signal and an overhead mast.
+      if (Math.hypot(px - 112.81, pz + 516.47) < .1 || Math.hypot(px - 106.19, pz + 525.13) < .1 ||
+          Math.hypot(px - 115.80, pz + 508.54) < .1) continue;
       S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the kerb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
@@ -285,6 +298,15 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'post' && Math.hypot(x - 341.92, z - 10.14) < .1 ||
         kind === 'bench' && Math.hypot(x - 335.17, z - 33.42) < .1 ||
         kind === 'meter' && Math.hypot(x - 336.69, z - 34.98) < .1) return;
+    if (kind === 'planter' && Math.hypot(x - 116.10, z + 533.42) < .1) return;
+    // The bin belongs farther up Gay, clear of the park entrance.
+    if (kind === 'bin' && Math.hypot(x - 105.13, z + 525.31) < .1) {
+      x = 101.70; z = -530.69; y = W.walkAt(x, z);
+    }
+    // Jackson's raised bed, hydrant and driveway are clear of meters.
+    if (kind === 'meter' && Math.hypot(x - 144.89, z + 806.06) < .1 ||
+        kind === 'bin' && Math.hypot(x - 138.31, z + 801.45) < .1 ||
+        kind === 'post' && Math.hypot(x - 151.89, z + 813.17) < .1) return;
     // Clear the memorial, street blades, steps and the lamp on Market.
     if (kind === 'planter' && (Math.hypot(x - 170.41, z + 116.79) < .15 ||
         Math.hypot(x - 174.21, z + 108.3) < .15) ||
@@ -317,21 +339,26 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   const used = new Map(), spare = (x, z, k) => { if (!kit) return -1; for (let i = 0; i < SIGNS.length - FILL; i++) { const id = FILL + (k + i) % (SIGNS.length - FILL), q = used.get(id) || []; if (q.length < 4 && q.every(p => Math.hypot(p[0] - x, p[1] - z) > 170)) { q.push([x, z]); used.set(id, q); return id; } } return -1; };
   for (const f of city.fronts) { if (f.sid > 1 && f.sid !== 2 || f.H < (f.sid < 2 ? 3.9 : 5.5)) continue; const r = rng(f.seed * 31 + 7); r(); r(); const ns = Math.max(1, Math.floor(f.L / 4.4 + .5)), sw = f.L / ns, all = r() < .3, kind = AW[(r() * AW.length) | 0], G = new Geo(), rate = r() < .35 ? 0 : .5; const tx = f.nz, tz = -f.nx, ry = Math.atan2(f.nx, f.nz); let shop = (r() * 32) | 0; const own = hung.at.get(f) || [];
     for (let i = 0; i < ns; i++) { const [x, z, nx, nz] = f.at((i + .5) / ns); const gy = W.walkAt(x + nx * 2, z + nz * 2); if (gy > f.y + 1.2 || W.surfAt(x + nx * 3, z + nz * 3) > f.y + 3) continue; const y = f.y + f.g0 - 1.2, has = (all || r() < rate * .7) && y - gy > 2.1, P = has && !all ? AW[(r() * AW.length) | 0] : kind; if (i % 2 === 0) shop = (shop + 1 + (r() * 5 | 0)) % 32;
-      if (has) { G.push(x, y, z, 0, Math.atan2(nx, nz)); const w = sw - (all ? .06 : .5), dp = 1.15 + r() * .35, dr = .75 + r() * .25, flat = r() < .16 && !own.some(o => Math.hypot(o.x - x, o.z - z) < 7); if (flat) { G.set('#24292a', .5, .5, 0, 5).box(0, .1, dp / 2, w, .2, dp).set('#3a3f3f', .4, .7).bar([-w * .4, 1.15, .02], [-w * .4, .2, dp * .85], .02, 4).bar([w * .4, 1.15, .02], [w * .4, .2, dp * .85], .02, 4); } else { const n = P.length > 1 ? Math.max(4, Math.round(w / .36)) : Math.max(2, Math.round(w / 1.5)); for (let k = 0; k < n; k++) { const a = -w / 2 + w * k / n, b = a + w / n, sg = P.length > 1 ? 0 : Math.sin(k / n * 3.1) * .03; G.set(P[k % P.length], .92); G.quad([a, .05, .03], [a, .05 - dr - sg, dp], [b, .05 - dr - sg, dp], [b, .05, .03]).quad([a, .05 - dr - sg, dp], [a, -.2 - dr, dp + .01], [b, -.2 - dr, dp + .01], [b, .05 - dr - sg, dp]).quad([b, .04, .03], [b, .04 - dr, dp - .01], [a, .04 - dr, dp - .01], [a, .04, .03]); } G.set(P[0], .92).tri([-w / 2, .05, .03], [-w / 2, .05 - dr, .03], [-w / 2, .05 - dr, dp]).tri([w / 2, .05, .03], [w / 2, .05 - dr, dp], [w / 2, .05 - dr, .03]); } G.pop(); }
+      // The 2019 view across Jackson shows open sky above this stretch.
+      const jackson = Math.hypot(x - 165.04, z + 807.25) < 6;
+      if (has && jackson) { r(); r(); r(); }
+      if (has && !jackson) { G.push(x, y, z, 0, Math.atan2(nx, nz)); const w = sw - (all ? .06 : .5), dp = 1.15 + r() * .35, dr = .75 + r() * .25, flat = r() < .16 && !own.some(o => Math.hypot(o.x - x, o.z - z) < 7); if (flat) { G.set('#24292a', .5, .5, 0, 5).box(0, .1, dp / 2, w, .2, dp).set('#3a3f3f', .4, .7).bar([-w * .4, 1.15, .02], [-w * .4, .2, dp * .85], .02, 4).bar([w * .4, 1.15, .02], [w * .4, .2, dp * .85], .02, 4); } else { const n = P.length > 1 ? Math.max(4, Math.round(w / .36)) : Math.max(2, Math.round(w / 1.5)); for (let k = 0; k < n; k++) { const a = -w / 2 + w * k / n, b = a + w / n, sg = P.length > 1 ? 0 : Math.sin(k / n * 3.1) * .03; G.set(P[k % P.length], .92); G.quad([a, .05, .03], [a, .05 - dr - sg, dp], [b, .05 - dr - sg, dp], [b, .05, .03]).quad([a, .05 - dr - sg, dp], [a, -.2 - dr, dp + .01], [b, -.2 - dr, dp + .01], [b, .05 - dr - sg, dp]).quad([b, .04, .03], [b, .04 - dr, dp - .01], [a, .04 - dr, dp - .01], [a, .04, .03]); } G.set(P[0], .92).tri([-w / 2, .05, .03], [-w / 2, .05 - dr, .03], [-w / 2, .05 - dr, dp]).tri([w / 2, .05, .03], [w / 2, .05 - dr, dp], [w / 2, .05 - dr, .03]); } G.pop(); }
       if (i % 2 === 0 && r() < .3 && !own.some(o => Math.hypot(o.x - x, o.z - z) < 7)) { const id = spare(x, z, shop), y = f.y + f.g0 - .745, o = .08; if (id < 0) continue; const w = Math.min(sw * 1.7, .72 * aspect(id)); decal([x + nx * o, y, z + nz * o], tx, 0, tz, 0, 1, 0, w, w / aspect(id), boardUV(id), LIT, [nx, 0, nz]); if (r() < .4 && y - gy > 2.4) blade(G, x + tx * (w / 2 + .3), y + 1.6, z + tz * (w / 2 + .3), nx, nz, id); } }
     S.geo(G, f.x, f.z); }
   for (const [x, y, z, nx, nz, w, name] of city.market.signs) { const id = signId(name); if (w) { const l = Math.min(w, .8 * aspect(id)); decal([x, y, z], nz, 0, -nx, 0, 1, 0, l, l / aspect(id), boardUV(id), LIT, [nx, 0, nz]); } else for (const s of [-1, 1]) decal([x + nz * .032 * s, y, z - nx * .032 * s], nx * -s, 0, nz * -s, 0, 1, 0, .8, .8, bladeUV(id), LIT, [nz * s, 0, -nx * s]); }
   let gi = 0; for (const w of kit && city.blanks || []) { if (gi > 22) break; if (w.L < 9 || w.h1 - w.h0 < 5 || (w.seed * 13) % 5 > 1) continue; const W2 = Math.min(w.L * .8, 13), H2 = Math.min(W2 / 2, (w.h1 - w.h0) * .75), id = gi++ % 6; decal([w.x + w.nx * .05, w.h1 - H2 / 2 - 1.2, w.z + w.nz * .05], w.nz, 0, -w.nx, 0, 1, 0, H2 * 2, H2, ghostUV(id), [1, 1, 1], [w.nx, 0, w.nz]); }
   // The park promenade and loop drive have light standards, not utility
   // poles. Skip these after placement so adjoining wires end at a real post.
-  const parkPoles = [
+  const absentPoles = [
+    // No overhead line across the Carhart Building in the Jackson view.
+    [151.62, -798.33],
     [-330.68, 106.53], [-332.15, 73], [-328.51, 67.58], [-299.21, 53.62],
     [-289.17, 54.81], [-272.27, 26.97], [-289.88, 21.91], [-274.32, 22.92]
   ];
   // wooden poles and their wires, away from the centre, never on a median or at a main road's corner, where the signals stand
   { const done = new Set(), main = roadIndex(W, r => !r[2]); for (const r of W.city.roads) { if (r[2] !== 4 && r[2] !== 3 || r[4] || r[1] < 60) continue; const p = r[0]; let acc = 8, last = null; const side = (r[0][0] * 7 + r[0][1]) % 2 ? 1 : -1; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + 1.7) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; acc += 36; if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); const y = W.walkAt(x, z) - .1, a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // No pole or wire crosses the museum forecourt. Keep both random draws.
-    if (Math.hypot(x + 455.77, z - 28.8) < .5 || parkPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
+    if (Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
     S.put('pole', x, y, z, a, 1, tint, s, lean); const cur = { x, z, y: y + 9.85 * s, ux: Math.cos(a), uz: -Math.sin(a) }; if (last && Math.hypot(last.x - x, last.z - z) < 60) { const G = new Geo(); G.set('#1a1b1c', .7, .2); for (const [u, dy, sag] of [[-1.05, 0, .7], [-.4, 0, .8], [.4, 0, .75], [1.05, 0, .7], [0, -1.6, 1]]) { let q0 = null; for (let k2 = 0; k2 <= 5; k2++) { const t = k2 / 5, q2 = [last.x + last.ux * u + (x + cur.ux * u - last.x - last.ux * u) * t, last.y + (cur.y - last.y) * t + dy - sag * 4 * t * (1 - t), last.z + last.uz * u + (z + cur.uz * u - last.z - last.uz * u) * t]; if (q0) { const w = u ? .02 : .032; G.quad([q0[0], q0[1] - w, q0[2]], [q2[0], q2[1] - w, q2[2]], [q2[0], q2[1] + w, q2[2]], [q0[0], q0[1] + w, q0[2]]); } q0 = q2; } } S.geo(G, (x + last.x) / 2, (z + last.z) / 2); } last = cur; } acc -= L; } } }

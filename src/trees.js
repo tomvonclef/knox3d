@@ -163,6 +163,15 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     [188.34, 244.61, 39.98, 3.76], [190.55, 236.50, 44.52, 4.13]
   ], true);
   tile(157, 223, 0, [[157.56, 223.16, 37.62, 1.28]], true);
+  // Summit Hill. The two 2026 views put the crown line above the 2016
+  // returns, particularly behind the park. Keep the curbside trunks
+  // in the planted strips visible in the 2025 aerial.
+  tile(113, -551, 1, [
+    [97.51, -561.43, 46.1, 5.4], [116.21, -559.47, 47.9, 4.65],
+    [124.07, -543.31, 49.6, 6.1], [127.53, -547.72, 49.2, 6.08],
+    [94.8, -551.8, 44.35, 4.43], [100.89, -533.34, 43.35, 4.61],
+    [96.35, -545.08, 44.37, 4.64]
+  ], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -186,6 +195,18 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // In 2584597SW the branches leave its parapet clear at deck level.
       if (x === 316.8 && z === 242.6) {
         M.compose(new T.Vector3().setFromMatrixPosition(M), Q.setFromAxisAngle(up, .424 + Math.PI), new T.Vector3(6.8, h, 13.2));
+      }
+      // The 2026 skyline view places this crown at 49 m. Keep the
+      // existing tree and its rotation and colour.
+      if (x === 102.5 && z === -558.3) {
+        const base = new T.Vector3().setFromMatrixPosition(M);
+        M.compose(base, Q, new T.Vector3(5.9 / reach[kind], 49.2 - base.y, 5.9 / reach[kind]));
+      }
+      // The crown at Carhart sits below the cornice in both street
+      // views. Keep the trunk and the canopy width from the aerial.
+      if (x === 141.6 && z === -802.3) {
+        const base = new T.Vector3().setFromMatrixPosition(M);
+        M.compose(base, Q, new T.Vector3(3.48 / reach[kind], 7.54, 3.48 / reach[kind]));
       }
       // Replace generic crowns only after consuming their original
       // random samples, so all other trees keep their colours and rotations.

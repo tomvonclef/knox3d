@@ -10,6 +10,8 @@ import { gaySouth } from './gaySouth.js';
 import { firstBaptist } from './firstBaptist.js';
 import { bankOfAmerica } from './bankOfAmerica.js';
 import { embassy } from './embassy.js';
+import { sterchi } from './sterchi.js';
+import { railWarehouses } from './railwarehouses.js';
 import { tickle, tickleLawn } from './tickle.js';
 import { boathouse } from './boathouse.js';
 import * as T from 'three';
@@ -35,6 +37,8 @@ export function buildLandmarks(W, { sunsphere = true } = {}) {
   boathouse(add);
   tickle(add);
   tickleLawn(W, add);
+  railWarehouses(W, add);
+  sterchi(W, add);
   embassy(W, add);
   bankOfAmerica(W, add);
   firstBaptist(W, add);

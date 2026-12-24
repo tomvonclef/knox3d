@@ -46,6 +46,11 @@ EDGES = [
     (1668, -1222), (1708, -1258),
     # Planter shadows and paving on the plaza off Church Avenue.
     (2518, -752), (2628, -798), (2498, -718),
+    # Summit Hill crossing, traffic lanes, tree bed and walk by the park sign.
+    (1168, -5228), (1032, -4908), (1202, -5018), (862, -5722), (928, -5732),
+    # Jackson warehouse edge, loading dock, apron, tree bed and driveway.
+    (1262, -8302), (1388, -8142), (1308, -8242), (822, -8082), (822, -8052),
+    (1062, -7792), (1458, -8058), (1498, -8092),
 ]
 
 
