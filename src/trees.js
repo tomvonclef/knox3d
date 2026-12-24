@@ -172,6 +172,20 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     [94.8, -551.8, 44.35, 4.43], [100.89, -533.34, 43.35, 4.61],
     [96.35, -545.08, 44.37, 4.64]
   ], true);
+  // Gate trees on the two sides of the Baker courthouse. Heights
+  // include growth since the 2016 flight, from the April 2025 photos.
+  tile(247, 70, 1, [
+    [242.04, 71.75, 41.44, 2.62], [251.61, 67.53, 41.22, 2.6]
+  ], true);
+  tile(190, 181, 1, [
+    [197.93, 187.04, 40.52, 2.55], [204.03, 184.36, 40.45, 2.9], [193.1, 189.57, 36.3, 1.43],
+    [177.68, 168.03, 37.75, 1.84], [180.11, 173.52, 37.42, 1.84],
+    [182.53, 179.01, 36.98, 1.84]
+  ], true);
+  tile(279, 141, 1, [
+    [271.24, 144.24, 38.54, 2.12], [286.18, 137.54, 39.35, 2.26],
+    [266.23, 123.26, 44.29, 3.23]
+  ], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -212,7 +226,7 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // random samples, so all other trees keep their colours and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
+      if (x === 177.8 && z === 168.8 || x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
           x === 551.2 && z === 172.2 || x === 546.5 && z === 168.4 ||
           x === -402.6 && z === 33.5 || x === -418.5 && z === -18.7 ||
           x === -422.1 && z === -29.1 || x === -399.6 && z === 41.6 ||

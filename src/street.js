@@ -3,6 +3,7 @@
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
+import { BAKER_LAMPS } from './baker.js';
 import { MAIN_LAMPS } from './firstBaptist.js';
 import { POST_OFFICE_LAMPS } from './postOffice.js';
 import { marketFront, seats } from './market.js';
@@ -108,6 +109,8 @@ export function lampPlan(W, idx) {
   // beside a signal arm and in the marked parking area respectively.
   const replaced = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17],
     [341.5, 10.16], [364.77, 62.42],
+    // Walnut and Main. A traffic signal stands here.
+    [185.98, 189.75],
     // No twin in front of First Baptist on Main.
     [197.17, 244.62],
     // The stop line and the park crossing on Summit Hill Drive.
@@ -127,7 +130,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...lamp, skipped] : lamp);
     skipped = 0;
   }
-  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...POST_OFFICE_LAMPS, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...POST_OFFICE_LAMPS, ...historyLamps(W)]) lamps.push([x, y, z, 0, 9]);
   return lamps;
 }
 
@@ -284,6 +287,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       // The double mast and the two signs are part of bijou.js.
       if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;
       if (Math.hypot(px - 251.41, pz + 159.56) < .1) continue;
+      // The double arm at Walnut and Main is in baker.js.
+      if (Math.hypot(px - 187.64, pz - 192.76) < .1) continue;
       // The park crossing has a pedestrian signal and an overhead mast.
       if (Math.hypot(px - 112.81, pz + 516.47) < .1 || Math.hypot(px - 106.19, pz + 525.13) < .1 ||
           Math.hypot(px - 115.80, pz + 508.54) < .1) continue;
@@ -307,6 +312,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'meter' && Math.hypot(x - 144.89, z + 806.06) < .1 ||
         kind === 'bin' && Math.hypot(x - 138.31, z + 801.45) < .1 ||
         kind === 'post' && Math.hypot(x - 151.89, z + 813.17) < .1) return;
+    // There is a clear walk around the courthouse corner on Walnut.
+    if (kind === 'planter' && Math.hypot(x - 188.93, z - 194.82) < .1 ||
+        kind === 'meter' && (Math.hypot(x - 186.06, z - 190.71) < .1 ||
+        Math.hypot(x - 183.22, z - 184.98) < .1)) return;
     // Clear the memorial, street blades, steps and the lamp on Market.
     if (kind === 'planter' && (Math.hypot(x - 170.41, z + 116.79) < .15 ||
         Math.hypot(x - 174.21, z + 108.3) < .15) ||

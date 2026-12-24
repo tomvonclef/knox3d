@@ -139,7 +139,7 @@ const PROF = [
   [[0, -.2], [.06, -.2], [.06, .05], [0, .08]],
 ];
 // Buildings that a photograph pins down: [x, z, {r: reach in metres, st: style, w: window type, top, pier, band, sash, c: cornice, gt: glass tint, col, trim, side, skip: modelled elsewhere}]
-const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f3626', trim: '#d9d0bd' }, YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c', trim: '#d6cbb4', hall: 1, bare: 1 }, KNOWN = [
+const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c', trim: '#d6cbb4', hall: 1, bare: 1 }, KNOWN = [
   // Tickle Engineering. The two faces above Neyland Drive are in tickle.js.
   [-224.17, 760.91, { r: 1, y1: 28.87, st: 0, w: 0, c: 0, pier: 0, top: 0, band: 0, col: '#73372d', trim: '#b7aca2' }],
   [-219.58, 736.46, { r: 1, st: 0, c: 0, col: '#73372d', trim: '#b7aca2' }],
@@ -197,6 +197,15 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [121.025, -817.85, { r: .6, skip: 1 }],
   [109.15, -807.3, { r: .6, skip: 1 }],
   [100.15, -799.475, { r: .6, skip: 1 }],
+  // Howard H. Baker Jr. U.S. Courthouse.
+  [253.05, 122.94, { r: .6, skip: 1 }],
+  [341.33, 82.67, { r: .6, skip: 1 }],
+  [323.5, 86.25, { r: .6, skip: 1 }],
+  [285.49, 103.57, { r: .6, skip: 1 }],
+  [348.12, 98.19, { r: .6, skip: 1 }],
+  [255.42, 86.72, { r: .6, skip: 1 }],
+  [193.81, 163, { r: .6, skip: 1 }],
+  [253.75, 83.25, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],
@@ -234,8 +243,7 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [222.1, -714.6, { r: 4, st: 0, w: 2, c: 0, sash: 0, band: 0, pier: 0, top: 0, col: '#8d4636', trim: '#cbbb84', cor: '#59605f', side: '#8a4a38' }], [218.8, -721.7, { r: 4, st: 0, w: 6, c: 2, sash: 1, band: 0, pier: 0, top: 0, col: '#87402f', trim: '#c9b67c', cor: '#5f443b', side: '#8a4a38' }], [225.6, -731.5, { r: 3, skip: 1 }], [218.8, -729.8, { r: 3, y1: 29.9, st: 0, w: 6, c: 2, sash: 3, band: 0, pier: 0, top: 1, col: '#97503e', trim: '#6f8468', cor: '#684c42', side: '#9a5a42' }],
   [219.3, -744, { r: 5, st: 0, w: 0, c: 3, sash: 1, band: 0, pier: 0, top: 0, col: '#8c4b3d', trim: '#7a4a3c', side: '#7c4335' }], [214.6, -756.8, { r: 5, st: 0, w: 4, c: 2, sash: 1, band: 0, pier: 0, col: '#985442', trim: '#6b4438', cor: '#644a40', side: '#a8694a' }], [217.2, -767.1, { r: 4, st: 0, w: 3, c: 1, sash: 0, band: 3, pier: 1, col: '#96503f', trim: '#d3cdb6', cor: '#83904f', side: '#8a4a38' }], [240.1, -812.9, { r: 4, st: 0, w: 1, c: 0, sash: 0, band: 3, pier: 1, col: '#7f4334', trim: '#d8d2c2', cor: '#4b4a45', side: '#6d3a2d' }],
   [350.3, 184.5, { r: 4, y1: 48.3, st: 0, gt: 1, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f4936', trim: '#ddd8cb', hall: 1, bare: 1, omit: [14, 21] }], [344, 166.6, { r: 2, skip: 1 }], [352, 184.8, { r: .8, skip: 1 }], // the old courthouse: its roofs and tower are in civic.js
-  // the federal courthouse: red brick under a slate mansard; its clock tower is in civic.js. The white shed roof on Henley, and a frame house between them
-  [253, 122.9, { r: 6, ...FED, c: 1 }], [255.4, 86.7, { r: 3, ...FED, bare: 1, y1: 49.2, man: [3.3, 2.6, '#465266'], poly: [[190, 99.4], [287.5, 55.4], [295.4, 72.8], [198.3, 117]] }], [253.8, 83.2, { r: 1.5, skip: 1 }], [348.1, 98.2, { r: 4, ...FED, c: 1 }], [285.5, 103.6, { r: 4, ...FED, w: 3 }], [341.3, 82.7, { r: 3, ...FED }], [323.5, 86.2, { r: 3, ...FED }],
+  // The white shed roof on Henley, and a frame house between them
   [385, 36, { r: 1.5, st: 2, w: 6, col: '#7e868d' }], [-17, 210.8, { r: 5, st: 2, w: 6, y1: 36.9, col: '#b98f62', hall: 1, bare: 1 }], [169, 124.3, { r: 1, st: 4, w: 0, c: 3, y1: 41.8, gab: 48, roof: [96, 104, 112], col: '#b9b6a8' }], [169.8, 124.6, { r: .5, skip: 1 }],
   [-18.9, 152.2, { r: 1, skip: 1 }], [-11.9, 156.4, { r: 1, skip: 1 }], [-2.4, 137.5, { r: 1, skip: 1 }], [11.9, 139.4, { r: 1, skip: 1 }], [23.2, 135.3, { r: 1, skip: 1 }], [13.6, 130.3, { r: 1, skip: 1 }], [14.3, 145.1, { r: 1, skip: 1 }], [-14, 102, { r: 1, skip: 1 }], [-35.7, 128.2, { r: 1, skip: 1 }], [-26.5, 111.2, { r: 1, skip: 1 }], // the Church and Henley flats and the old court: in courtblock.js
   [-201.4, 60, { r: 3, skip: 1 }], [-211.8, 80, { r: 2, skip: 1 }], [-203.6, 75.6, { r: 2, skip: 1 }], [-191.7, 84.8, { r: 3, skip: 1 }], [-65.6, 29.2, { r: 2, skip: 1 }], [-65.5, 49.5, { r: 2, skip: 1 }], [-233.3, 23.1, { r: 1, skip: 1 }], [-234.2, 24.4, { r: 1, skip: 1 }], [-213.3, -25.7, { r: 1, skip: 1 }], [-212.7, -12.8, { r: 1, skip: 1 }], // by the Henley Street Crossover, all in crossover.js: canopies, the Convention Center's glass roof, the conference centre, the hotel and the dark tower beside it

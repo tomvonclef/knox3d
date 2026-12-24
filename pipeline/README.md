@@ -71,3 +71,7 @@ The circular lawn above the driveway has its own walk, ledge and exposed wall in
 | 810 | -234 |
 | 814 | -238, -234 |
 | 818 | -250, -246, -242, -238 |
+
+## Baker courthouse passage
+
+The 2016 surface raster sees the roof over the arch. Keep the roof there. The exception in `2_city.py` sets nine cost cells to 13 for paving, joining the walk from (246, 70) to (258, 98) in model metres. No height sample changes. `bakerWalk(W)` in `src/baker.js` supplies four short decks under the clock, with the sides inset from the arch. Check both approaches after running `node pipeline/2g_walk.mjs`. The nine parking candidates and one tent on the sidewalk and plaza stay in the source arrays, with their locations in `parking.py` so they can be skipped without rearranging other vehicles.

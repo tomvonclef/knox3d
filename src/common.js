@@ -68,6 +68,17 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  if(id>19.5&&id<20.5&&a.y>.7){ vec2 u=vec2(dot(p.xz,vec2(.9067,-.4217)),dot(p.xz,vec2(.4217,.9067))), k=u/vec2(3.05,2.44), f=abs(fract(k)-.5), i=floor(k); float w=fwidth(u.x)+fwidth(u.y), s=fbm(u*vec2(.35,1.1)+i*.7), g=fbm(p.xz*.16), j=max(smoothstep(.488-w*.1,.496,f.x),smoothstep(.485-w*.12,.495,f.y))*clamp(1.15-w*2.5,.1,1.); c*=(.86+.24*g)*(.93+.12*h21(i+3.))*(.95+.1*vn(p.xz*9.)); c=mix(c,c*vec3(.62,.58,.52),smoothstep(.52,.85,s)*.6); return c*(1.-.5*j); }
  if(id>20.5&&id<21.5){ vec2 h=normalize(n.xz+vec2(1e-4,0.)); vec2 s=a.y>.15?vec2(dot(p.xz,vec2(-h.y,h.x)),dot(p.xz,h)/max(a.y,.2)):vec2(q.x,-p.y); return c*asphalt(s,max(fwidth(s.x),fwidth(s.y)))*(.74+.5*fbm(s*.2))*(.94+.12*vn(s*2.3)); }
  if(id>22.5&&id<23.5){ vec2 k=q/vec2(.24,.08); float r=floor(k.y); k.x+=r*.5; vec2 f=abs(fract(k)-.5); float j=max(smoothstep(.36,.47,f.y),smoothstep(.42,.49,f.x))*clamp(1.3-fw*32.,0.,1.), s=fbm(vec2(q.x*1.7,q.y*.2)), g=fbm(q*.6); c*=(.84+.26*g)*(.96+.07*h21(vec2(floor(k.x),r))); c=mix(c,c*vec3(.68,.63,.56),smoothstep(.5,.85,s)*.55); return c*(1.-.22*j); }
+ // Basket weave. Each square is a pair of 4 x 8 inch pavers.
+ if(id>23.5&&id<24.5){
+   vec2 cell=p.xz/.2032, i=floor(cell);
+   vec2 uv=mod(i.x+i.y,2.)<1.?fract(cell):fract(cell.yx);
+   vec2 f=abs(fract(uv*vec2(2.,1.))-.5)*vec2(.1016,.2032);
+   float edge=min(.0508-f.x,.1016-f.y);
+   float joint=1.-smoothstep(.001,.004+fw*.5,edge);
+   float tint=h21(i*vec2(2.,1.)+vec2(floor(uv.x*2.),0.));
+   float fade=1.-smoothstep(.029,.139,fw);
+   return c*mix(1.,(.86+.33*tint)*(1.-.55*joint),fade);
+ }
  return c; }`;
 let uid = 0; const OUT = new Set(['roughnessmap_fragment', 'metalnessmap_fragment', 'map_fragment']); // chunks replaced outright
 // Wrap any three material: shared uniforms, optional vertex/fragment patches and extra uniforms.

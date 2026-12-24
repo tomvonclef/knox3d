@@ -463,6 +463,12 @@ solid = np.maximum(bmask, (rast([stad]) > 0).astype('uint8')) * ~navdeck; water 
 fs, fw = blk(solid.astype(np.float32)), blk(water.astype(np.float32)); nh = blk(walkS.astype(np.float32)); nh = np.where(blk(navdeck.astype(np.float32)) > .4, blk(np.where(navdeck, deckH, 0).astype(np.float32))/np.maximum(blk(navdeck.astype(np.float32)), .01), nh)
 fr_, wo = blk(((roadm > 0) | navdeck).astype(np.float32)), blk((nd > 4).astype(np.float32)*(bmask == 0)*(~navdeck))
 cost = np.where(fr_ > .5, 10, np.where(blk(veg.astype(np.float32)) > .5, 17, 13)); cost = np.where(wo > .5, 22, cost); cost = np.where((fs > .42) | (fw > .3), 0, cost)
+# Passage under the clock at the Baker courthouse. Open a connected
+# chain of paving cells along the 5.64 m arch in src/baker.js. Keep the
+# roof in surf and the measured ground in the walk height grid.
+for x, z in [(246, 74), (250, 74), (250, 78), (250, 82), (254, 82),
+             (254, 86), (254, 90), (258, 90), (258, 94)]:
+    cost[(z + 1024) // 4, (x + 1024) // 4] = 13
 dat('nav.dat', cost.astype('u1'), u16(nh))
 # ---- trees -------------------------------------------------------------------------------------------------------
 can = nd * (bmask == 0) * (rast([q.buffer(1.2) for q, _ in B]) == 0) * (~deckOn) * (~river) * (rast([stad.buffer(3)]) == 0) * (roadm*(nd < 7) == 0)
