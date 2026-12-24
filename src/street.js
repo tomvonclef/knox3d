@@ -1,3 +1,4 @@
+import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
 import { centralBulbs } from './centralRow.js';
 import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
@@ -379,6 +380,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       continue;
     }
     const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
+  const campusBases = campusMasts.map(({ a, curb }) => campusPoint(a, curb));
+  const campusHeads = new Geo();
+  campusSignals(campusHeads, W);
+  S.geo(campusHeads, -700, 485);
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) {
     const x = X / 10, z = Z / 10;
@@ -403,6 +408,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (jacksonCorner(x, z)) continue;
     if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
     let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.mappedEdge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]);
+      if (campusBases.some(([x, z]) => Math.hypot(px - x, pz - z) < 4.8)) continue;
       // The double mast and the two signs are part of bijou.js.
       if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;
       if (Math.hypot(px - 251.41, pz + 159.56) < .1) continue;

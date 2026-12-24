@@ -1,3 +1,4 @@
+import { campusPaint, campusCrossing } from './cumberland.js';
 import { fifthPaint } from './fifth.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
 // The aerial photo was only ever evidence for those maps: nothing here samples it.
@@ -78,6 +79,16 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    float d=min(min(t.x+20.62,39.46-t.x),min(t.y+42.38,-24.-t.y));
    d=min(d,abs(t.x+.36)-1.4);
    if(d>0.){ L=vec3(-3.,-3.,d); sk=4.; sX=-3.; kd=0.; }
+ }
+ // The campus side of Cumberland widens at both turn pockets.
+ // Measurements share the James Agee origin used for the line work.
+ if(w.x > -842. && w.x < -606. && w.y > 434. && w.y < 558.){
+   vec2 d=w-vec2(-745.1,502.5);
+   vec2 p=mat2(.933788,.357827,-.357827,.933788)*d;
+   float z=p.x<0.?12.45-.021*p.x:11.45-.025*p.x;
+   float road=min(min(z-p.y,p.y+6.02+.023*p.x), min(p.x+100.,140.-p.x));
+   float blend=smoothstep(-100.,-84.,p.x)*(1.-smoothstep(132.,140.,p.x));
+   L.r=mix(L.r,max(L.r,min(road,2.9)),blend);
  }
  // Henley at Main. The measured raised island in methodist.js
  // replaces the strip in the 1 m raster between the carriageways.
@@ -272,11 +283,16 @@ export function roadPaint(W, u, lots, pip) {
     const unmarked = !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
+    const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
     const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4); }
       const S = [a[0]]; for (const s of r.s) if (s > a[0] + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = []; for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s]); } return o; });
+      // Keep the measured part separate from the rest of each long
+      // road ribbon. Retain the surface wear through the intersections.
+      if (campus && r.p[0][0] === -745.1) la = Math.max(la, 100.13);
+      if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
       const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [fifth ? Math.max(la, 73.54) : la, unmarked ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, 0, w / 2, -k], [0, 0, 0, 0]); } } };
   // Circle Drive. Keep the full width of the walkway where the
@@ -308,10 +324,12 @@ export function roadPaint(W, u, lots, pip) {
   for (let i = 0; i < 5; i++) {
     mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
   }
+  if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
   for (const c of painted) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
     if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
+    if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;
     if (jacksonPaint(x, z, bar)) continue;
     if (cityCountyCrossing(x, z)) {
