@@ -1,5 +1,6 @@
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
 // Small models are stamped into one merged mesh per 256 m tile, so every copy can differ and a tile costs one draw.
+import { sidewalk } from './curbs.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { POST_OFFICE_LAMPS } from './postOffice.js';
 import { marketFront, seats } from './market.js';
@@ -17,7 +18,9 @@ export function roadIndex(W, keep = () => true) {
   const m = new Map(), CS = 32, key = (x, z) => ((x + 2048) / CS | 0) * 4096 + ((z + 2048) / CS | 0);
   for (const r of W.city.roads) { if (r[2] > 4 && r[2] !== 6 || !keep(r)) continue; const p = r[0], hw = r[1] / 20; for (let i = 0; i + 3 < p.length; i += 2) { const s = { ax: p[i] / 10, az: p[i + 1] / 10, bx: p[i + 2] / 10, bz: p[i + 3] / 10, hw, r }, L = Math.hypot(s.bx - s.ax, s.bz - s.az), seen = new Set(); if (L < .1) continue; for (let d = 0; d <= L + 8; d += 8) for (const o of [-hw - 4, 0, hw + 4]) { const t = Math.min(d, L) / L, k = key(s.ax + (s.bx - s.ax) * t - (s.bz - s.az) / L * o, s.az + (s.bz - s.az) * t + (s.bx - s.ax) / L * o); if (!seen.has(k)) { seen.add(k); if (!m.has(k)) m.set(k, []); m.get(k).push(s); } } } }
   // how far a point is outside the nearest road's edge (negative: on it)
-  return { edge(x, z) { let b = 99; for (const s of m.get(key(x, z)) || []) { const ex = s.bx - s.ax, ez = s.bz - s.az, t = clamp(((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez), 0, 1); b = Math.min(b, Math.hypot(s.ax + ex * t - x, s.az + ez * t - z) - s.hw); } return b; },
+  return { edge(x, z) { let b = 99; for (const s of m.get(key(x, z)) || []) { const ex = s.bx - s.ax, ez = s.bz - s.az, t = clamp(((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez), 0, 1); b = Math.min(b, Math.hypot(s.ax + ex * t - x, s.az + ez * t - z) - s.hw); }
+    return b < 3 ? Math.max(b, sidewalk(x, z)) : b;
+  },
     // which way that road runs there
     along(x, z) { let b = 99, a = 0; for (const s of m.get(key(x, z)) || []) { const ex = s.bx - s.ax, ez = s.bz - s.az, t = clamp(((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez), 0, 1), d = Math.hypot(s.ax + ex * t - x, s.az + ez * t - z) - s.hw; if (d < b) { b = d; a = Math.atan2(-ez, ex); } } return a; } };
 }
@@ -72,16 +75,27 @@ export function lampPlan(W, idx) {
   for (const [x, z] of [[267.1, -158.84], [273.03, -144.99], [254.02, -153.45], [218.5, -233.41]]) {
     if (out.every(p => Math.hypot(p[0] - x, p[2] - z) > 3)) out.push(clinchPost(x, z));
   }
+  // At the Bijou the two pairs straddle the marquee. The 2010 and
+  // 2022 views put both posts 3 m from the front of the Lamar House.
+  const theatre = [[332.90, 27.37, 335.55, 30.21], [339.02, 41.06, 340.83, 41.9],
+    [345.14, 54.76, 350.56, 63.46]];
+  for (const [oldX, oldZ, x, z] of theatre) {
+    const i = out.findIndex(p => !p[4] && Math.hypot(p[0] - oldX, p[2] - oldZ) < .1);
+    if (i >= 0) out[i] = clinchPost(x, z);
+  }
   // The viaduct and the Post Office own their fixtures. Replace the old
   // twins with measured bulb centres for both the ground light and the glow.
   // Store the count of skipped twins on the next post so its banner and
   // every post after it keep the same random choices.
-  const walnut = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17]];
+  // At the opposite curb on Gay the two extra posts would stand
+  // beside a signal arm and in the marked parking area respectively.
+  const replaced = [[67.24, 171.87], [75.85, 191.02], [84.46, 210.17],
+    [341.5, 10.16], [364.77, 62.42]];
   const lamps = [];
   let skipped = 0;
   for (const lamp of out) {
     const [x, y, z, , k] = lamp;
-    if (!k && (clinchLamp(x, y, z) || walnut.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+    if (!k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped++;
       continue;
     }
@@ -241,12 +255,24 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // Hill at State, beside Craighead-Jackson House, is also unsignalized.
     if (X === 5221 && Z === 1617) continue;
     if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
-    let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.edge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]); S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
+    let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.edge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]);
+      // The double mast and the two signs are part of bijou.js.
+      if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;
+      S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the kerb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.edge(x, z) > e && !trunkNear(x, z, 1.5);
+  for (const [x, z] of [[346.65, 53.9], [349.95, 61.13]]) S.put('grate', x, W.walkAt(x, z), z, .424);
   for (const t of streetTrees) { if (!t.pit) { S.put('fence', t.x, W.walkAt(t.x, t.z), t.z, .4225, 1); continue; } const e = idx.edge(t.x, t.z), k = t.grass ? 'mulch' : e < .7 ? 'bed' : 'grate'; S.put(k, t.x, W.walkAt(t.x, t.z) - (k === 'bed' ? .02 : 0), t.z, idx.along(t.x, t.z), 1); }
-  kerbs(W, 6.4, .55, kn, (x, z, a, d, r) => { if (inTown(x, z) && r[1] >= 80 && free(x, z) && R() < .6) S.put('meter', x, W.walkAt(x, z), z, a, 1, null, 1, (R() - .5) * .05); });
-  kerbs(W, 9.3, 1.3, kn, (x, z, a, d, r) => { if (!free(x, z)) return; const y = W.walkAt(x, z) - .02, t = inTown(x, z), k = R(); if (++hy % 37 === 0) S.put('hydrant', x, y, z, a, 1.05, pick(HY)); else if (k < (t ? .1 : .05)) S.put('post', x, y, z, a + (R() < .5 ? Math.PI / 2 : 0), 1, pick([lin('#b3201a'), lin('#1d1f1f'), lin('#2a6b3a')]), 1, (R() - .5) * .04); else if (!t) { if (k > .985) S.put('box', x, y, z, a, .9 + R() * .3); } else if (k < .2) S.put('bin', x, y, z, a, 1); else if (k < .29) S.put('bench', x, y, z, a + (R() < .5 ? Math.PI : 0), 1); else if (k < .4) S.put('planter', x, y, z, R() * 6, .9 + R() * .35, pick(FL)); else if (k < .435) {
+  // The marquee entrance is clear, as is the view from the far corner.
+  // Consume the same seeded color, tilt and spacing draws before skipping.
+  const furniture = (kind, x, y, z, ...rest) => {
+    if (kind === 'post' && Math.hypot(x - 341.92, z - 10.14) < .1 ||
+        kind === 'bench' && Math.hypot(x - 335.17, z - 33.42) < .1 ||
+        kind === 'meter' && Math.hypot(x - 336.69, z - 34.98) < .1) return;
+    S.put(kind, x, y, z, ...rest);
+  };
+  kerbs(W, 6.4, .55, kn, (x, z, a, d, r) => { if (inTown(x, z) && r[1] >= 80 && free(x, z) && R() < .6) furniture('meter', x, W.walkAt(x, z), z, a, 1, null, 1, (R() - .5) * .05); });
+  kerbs(W, 9.3, 1.3, kn, (x, z, a, d, r) => { if (!free(x, z)) return; const y = W.walkAt(x, z) - .02, t = inTown(x, z), k = R(); if (++hy % 37 === 0) furniture('hydrant', x, y, z, a, 1.05, pick(HY)); else if (k < (t ? .1 : .05)) furniture('post', x, y, z, a + (R() < .5 ? Math.PI / 2 : 0), 1, pick([lin('#b3201a'), lin('#1d1f1f'), lin('#2a6b3a')]), 1, (R() - .5) * .04); else if (!t) { if (k > .985) furniture('box', x, y, z, a, .9 + R() * .3); } else if (k < .2) furniture('bin', x, y, z, a, 1); else if (k < .29) furniture('bench', x, y, z, a + (R() < .5 ? Math.PI : 0), 1); else if (k < .4) furniture('planter', x, y, z, R() * 6, .9 + R() * .35, pick(FL)); else if (k < .435) {
     // Keep the random choices for racks placed inside Blount's garden.
     const n = 1 + (R() * 3 | 0), inGarden = Math.hypot(x - 499.42, z - 182.69) < .2;
     for (let i = 0; i < n; i++) {

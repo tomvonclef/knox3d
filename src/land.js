@@ -2,10 +2,12 @@
 // The aerial photo was only ever evidence for those maps: nothing here samples it.
 import * as T from 'three';
 import { U, patch, clamp } from './common.js';
+import { sidewalkShader } from './curbs.js';
 import { HALF } from './world.js';
 const NL = 11, PX = 512;    // layers: 0 worn asphalt from above, 1 cracked asphalt, 2 fine concrete, 3 brick, 4 grass, 5 dry grass, 6 leaf litter, 7 stones, 8 gravel, 9 shingles, 10 bark
 
-export const LAND = `uniform sampler2D tK,tL,tI,tS,tT,uLamp; uniform highp sampler2DArray tM,tN;
+export const LAND = `${sidewalkShader}
+uniform sampler2D tK,tL,tI,tS,tT,uLamp; uniform highp sampler2DArray tM,tN;
 vec2 gX,gY,gN; float gD,gR,gW,gK=0.;
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
 vec3 lampAt(vec2 w){ return texture2D(uLamp,(w+1024.)/2048.).rgb; }
@@ -53,6 +55,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L.r=max(L.r,min(min(x,7.-x),min(w.y-13.,26.-w.y)));
    }
  }
+ L.r=min(L.r,-sidewalk(w));
  // Asphalt continues beneath the stadium ramp. Its shadow and deck
  // obscured this part of the lot in the October 2025 aerial.
  if(w.y>944.&&w.x<-345.&&w.x>-430.){
@@ -195,7 +198,7 @@ export function roadPaint(W, u, lots, pip) {
   const m = new T.Mesh(g, patch(new T.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, envMapIntensity: .4 }), { uniforms: u, vpars: 'attribute vec4 aA,aB; varying vec4 vA,vB; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vA=aA; vB=aB;' }, fpars: LAND + `varying vec4 vA,vB; varying vec2 vXZ; vec4 gO;
 void ov(vec3 c,float a){ a=clamp(a,0.,1.); gO.rgb=mix(gO.rgb,c,a); gO.a=gO.a+a*(1.-gO.a); }
 float ln(float x,float w){ float e=gW*.75+.012; return (1.-smoothstep(w-e*.5,w+e,abs(x)))*clamp(w*2.4/e,0.,1.); }
-void road(){ setW(vXZ); gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8;
+void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8;
  if(vA.w<-2.5){
    vec2 p=mat2(.91146,.41139,-.41139,.91146)*w;
    if(vA.w<-3.5){
@@ -224,6 +227,13 @@ void road(){ setW(vXZ); gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(
  float wob=(fbm(vec2(s*.45,li*5.))-.5)*.7; ov(vec3(.045,.043,.042),ln(lx-lw*.5+wob*.5+.14,.016)*step(.45,vn(vec2(s*.11,li*3.+sd)))*.7); float cs=s+(fbm(vec2(x*.7,s*.02))-.5)*2.6; float ci=floor(cs/7.3); ov(vec3(.045,.043,.042),ln(mod(cs,7.3)-3.6,.015)*step(.66,h21(vec2(ci,sd+2.)))*.7);
  // manholes
  { float mc=floor(s/41.); vec2 mp=vec2(mod(s,41.)-20.+(h21(vec2(mc,1.+sd))-.5)*24.,x-(h21(vec2(mc,4.+sd))-.5)*hw*1.1); float r=length(mp); if(cl>.5&&r<.6){ float e=gW*.6+.01; ov(vec3(.06,.055,.05),(1.-smoothstep(.4,.4+e,r))*.92); ov(vec3(.015),(1.-smoothstep(.015,.03+e,abs(r-.42)))*.9); ov(vec3(.1,.09,.08),step(.5,fract(mp.x*9.))*step(.5,fract(mp.y*9.))*(1.-step(.36,r))*.5*gD); gR=.55; } }
+ // State Street between the two warehouses has space for one moving
+ // lane and curbside parking. There are no painted stalls down its centre.
+ if(w.x>97.&&w.x<141.&&w.y>-768.&&w.y<-703.){
+   vec2 p=w-vec2(111.,-736.);
+   float u=dot(p,vec2(.7906,-.6123)), v=dot(p,vec2(.6123,.7906));
+   if(u>8.&&u<19.&&v> -22.5&&v<25.5) return;
+ }
  // The one-way loop carries no white lane stripes. Its own curved pair
  // of yellow lines and raised curb are in the Clinch Avenue mesh.
  if(noBays&&one>.5) return;

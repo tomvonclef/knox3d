@@ -38,6 +38,10 @@ EDGES = [
     (-2802, 332), (-3232, 608), (-2942, 522), (-2458, 922), (-2838, 352),
     (-2448, 882), (-2778, 218), (-2628, 1032), (-2578, 442), (-3428, 898),
     (-2532, 498), (-2752, 272),
+    # Cumberland crosswalk, moving southbound traffic and tree south of the Bijou.
+    (3388, 78), (3522, 442), (3462, 512),
+    # The two apparent cars at the State and Jackson crossing.
+    (1052, -7612), (1108, -7652),
 ]
 
 
@@ -47,6 +51,9 @@ def correct_parking(data):
         (-1818, 8202): [-1796, 8214, 119], (-1738, 8322): [-1756, 8334, 123],
         # The car opposite the Post Office is parallel to the Main Street curb.
         (1368, 2158): [1364, 2155, 158],
+        # Parallel parking 1.3 m out from the surveyed curb beside JFG.
+        (1168, -7478): [1162, -7473, 52],
+        (1122, -7532): [1118, -7529, 52],
     }
     cars = data['cars']
     for i in range(0, len(cars), 6):

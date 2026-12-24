@@ -142,6 +142,9 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     const a = i * Math.PI / 3, r = i ? 1.48 : 0;
     return [-278.94 + r * Math.cos(a), 42.98 + r * Math.sin(a), i ? 20.23 : 20.36, 2.42, 16.02];
   }), true);
+  // The two tree wells south of the Bijou sit farther out than the
+  // marquee lamps. The higher returns reach 44.1 and 43.4 m.
+  tile(348, 58, 1, [[346.65, 53.9, 44.1, 3.25], [349.95, 61.13, 43.4, 3.54]], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });

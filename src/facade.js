@@ -162,6 +162,12 @@ const FED = { st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8f362
   [147.08, 176.96, { r: .6, skip: 1 }],
   [137.03, 185.03, { r: .6, skip: 1 }],
   [109.53, 197.6, { r: .6, skip: 1 }],
+  // Lamar House and the Bijou Theatre, Gay at Cumberland.
+  [319.38, 53.57, { r: .6, skip: 1 }],
+  // JFG factory and Jackson Ateliers.
+  [110.8, -736.3, { r: .6, skip: 1 }],
+  [115.98, -727.1, { r: .6, skip: 1 }],
+  [131.85, -749.9, { r: .6, skip: 1 }],
   // City County Building tower, terrace and lower garage.
   [352.73, 291.89, { r: .6, skip: 1 }], [342.4, 283.33, { r: .6, skip: 1 }],
   [351.56, 305.85, { r: .6, skip: 1 }], [338.65, 273.95, { r: .6, skip: 1 }], [349.4, 298.2, { r: .6, skip: 1 }],

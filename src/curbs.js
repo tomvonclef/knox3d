@@ -1,0 +1,46 @@
+// Where the map includes part of the sidewalk in the carriageway, keep
+// pavement, road paint and street furniture on the same measured edge.
+// Each rectangle is [u0, u1, v0, v1] in the adjoining building's axes.
+function area(x, z, angle, rectangles) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const corners = rectangles.flatMap(([a, b, d, e]) => [[a, d], [a, e], [b, d], [b, e]]);
+  const radius = Math.ceil(Math.max(...corners.map(([u, v]) => Math.hypot(u, v)))) + 3;
+  return { x, z, c, s, radius, rectangles };
+}
+
+const areas = [
+  // Gay at Cumberland. The marquee lamps are set 43 cm inside the curb.
+  area(330.5, 26.3, .424 - Math.PI / 2, [[.75, 22.9, -3.43, 1], [27.7, 44.1, -4.73, 1]]),
+  // State beside Jackson Ateliers. The step up from the parking lane is
+  // at u=9.7 and the far curb at 15.3 (2016 survey tile 2570597NE).
+  area(111, -736, .659, [[6.4, 9.7, -20, 20.8], [15.3, 20.8, -20, 20.8]])
+];
+
+// Positive on a sidewalk. Negative distances are only needed for the
+// two metres of shading and blending outside it.
+export function sidewalk(x, z) {
+  let edge = -3;
+  for (const a of areas) {
+    const dx = x - a.x, dz = z - a.z;
+    if (Math.abs(dx) > a.radius || Math.abs(dz) > a.radius) continue;
+    const u = a.c * dx - a.s * dz, v = a.s * dx + a.c * dz;
+    for (const [l, r, f, b] of a.rectangles) edge = Math.max(edge, Math.min(u - l, r - u, v - f, b - v));
+  }
+  return edge;
+}
+
+const vec = (x, z) => 'vec2(' + x.toFixed(7) + ',' + z.toFixed(7) + ')';
+export const sidewalkShader = `
+float sidewalk(vec2 w) {
+  float edge = -3.;
+  ${areas.map(({ x, z, c, s, radius, rectangles }) => `
+  if (all(lessThan(abs(w - ${vec(x, z)}), vec2(${radius}.)))) {
+    vec2 p = w - ${vec(x, z)};
+    vec2 q = vec2(dot(p, ${vec(c, -s)}), dot(p, ${vec(s, c)}));
+    vec2 d;
+    ${rectangles.map(([l, r, f, b]) => `
+    d = min(q - ${vec(l, f)}, ${vec(r, b)} - q);
+    edge = max(edge, min(d.x, d.y));`).join('')}
+  }`).join('')}
+  return edge;
+}`;
