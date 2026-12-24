@@ -29,7 +29,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 378,304 | 48 |
 | [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 216,449 | 22 |
 | [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 117,954 | 8 |
-| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 261,426 | 24 |
+| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 274,156 | 25 |
 | [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 133,193 | 16 |
 | [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 94,016 | 12 |
 | [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 101,715 | 8 |
@@ -39,7 +39,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
-The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Sunsphere, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. It also includes the updated stadium, the river crossings, Basler Boathouse, Tickle Engineering and the City County Building. The latest Market Square, General Building and Krutch Park changes are in the source. Use `node tools/export.mjs c2 c3` to update those two blocks, `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
+The sixteen scenes were exported from commit `656ab38`. The Sunsphere mesh in B3 has since been updated with individual window frames, a wider roof and a recessed service deck. Its geometry and base materials travel with the GLB. The viewer adds streaks and grime in a shader. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. It also includes the updated stadium, the river crossings, Basler Boathouse, Tickle Engineering and the City County Building. The latest Market Square, General Building and Krutch Park changes are in the source. Use `node tools/export.mjs c2 c3` to update those two blocks, `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
 
 The Hill lies south of the sixteen downtown blocks. To export all four campus buildings in one file, use `node tools/export.mjs the-hill -664,500,-408,756 --density 12 --ground 2048`. This creates a separate 256 m square suitable for the same checks as the downtown blocks. At this density the brickwork looks smoother up close than in the browser.
 

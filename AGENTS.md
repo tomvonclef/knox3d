@@ -5,7 +5,7 @@
 - Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modelling from them.
 - The code and modelling are CC0, and the map data is ODbL ([LICENSE.md](LICENSE.md)). Add only work that is your own, CC0 or public domain, and credit it in `CREDITS.md`. If a new file holds data from OpenStreetMap, list it in `LICENSE.md`.
 - Generic storefronts stay blank for the caller's signs. On individually modeled landmarks, reproduce lettering verified in dated photographs when requested. Draw it in code. Keep the photographs and downloaded artwork out of the model.
-- The Sunsphere's glass is level rows of four-sided panes, never triangles.
+- The Sunsphere's glass is level rows of four-sided panes, never triangles. The window frames stop at the wide metal cap. Keep the angular divisions in `src/sunsphere.js` in step with the weathering in `src/common.js` (patterns 29 and 30). Check the recessed roof from above as well as the silhouette from the park.
 - After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
 
 # How the code is laid out

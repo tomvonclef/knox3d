@@ -42,7 +42,7 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #endif
 }
 #endif`;
-// Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick 24 basket weave 26 Flemish bond 27 Austin Peay 28 South College
+// Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick 24 basket weave 26 Flemish bond 27 Austin Peay 28 South College 29 Sunsphere glazing 30 Sunsphere cap
 export const FIRED = `
 // a brick's own colour from the hex it is given: real red brick reflects about a fifth of the light, twice what a photo taken in the shade suggests, and leans to orange, not maroon. Black, brown and buff ones keep to their hex
 vec3 fired(vec3 c){ float l=dot(c,vec3(.36,.5,.14)), r=smoothstep(1.5,2.6,c.r/max(c.g,.001)); return mix(vec3(l),c,.54+.05*r)*mix(vec3(1.,.96,.92),vec3(1.,1.,.85),r)*mix(mix(1.25,.9,clamp(l*6.,0.,1.)),mix(1.2,1.42,smoothstep(.03,.1,l))*mix(1.,.68,smoothstep(.13,.4,l)),r); }
@@ -51,7 +51,30 @@ export const PATTERN = FIRED + `
 // asphalt shingles: 14 cm courses of tabs in mixed shades, a shadow under each butt. q runs across and down the slope, w is the size of a pixel
 float asphalt(vec2 q,float w){ float y=q.y/.143, r=floor(y), x=q.x/.31+r*.5+h21(vec2(r,7.))*.35, k=clamp(1.25-w*9.,0.,1.); float t=h21(vec2(floor(x),r)), b=h21(vec2(floor(x*.41+r*1.7),r+3.)); float sh=(1.-smoothstep(.0,.2+w*3.,fract(y)))*k, sl=smoothstep(.46-w,.495,abs(fract(x)-.5))*k; return mix(1.,.74+.34*t+.2*b,clamp(1.2-w*4.,0.,1.))*(1.-.42*sh)*(1.-.22*sl); }
 vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec2 q=a.y>max(a.x,a.z)?p.xz:(a.x>a.z?p.zy:p.xy); float fw=max(fwidth(q.x),fwidth(q.y));
- if(id<.5) return c; if(id<1.5){ vec2 k=q/.9; vec2 s=sin(k*3.14159); float e=max(fw*4.,.02); float w=smoothstep(-e,e,s.x*s.y); return mix(vec3(.93,.9,.84),vec3(1.,.235,.0),w); }
+ if(id<.5) return c;
+ // Sunsphere. In tower-local coordinates the panel seams run along meridians
+ // and parallels. Rain leaves narrow streaks below the bars, dust at the sill.
+ if(id>28.5 && id<30.5){
+   vec3 r = normalize(p - vec3(.85,69.35,.62));
+   float longitude = (atan(r.z,r.x)-.108)*4.7746483;
+   float latitude = degrees(asin(clamp(r.y,-1.,1.)));
+   vec2 cell = vec2(longitude, (latitude+55.)*(12./109.));
+   vec2 edge = abs(fract(cell)-.5);
+   float run = vn(vec2(93.*cell.x,2.7*cell.y));
+   float wash = fbm(p.xz*1.5+p.y*.44);
+   float mask = 1.-smoothstep(.04,.27,fw);
+   if(id>29.5){
+     float haze = (wash-.5)*.32 + (run-.5)*.093;
+     ro=clamp(ro+.3*haze,.4,.85);
+     return c*(1.+mask*haze);
+   }
+   float dust = smoothstep(.30,.47,max(edge.x,edge.y))*(.12+.22*wash);
+   float drip = smoothstep(.67,.92,run)*(.18+.29*wash);
+   float film = mask*(dust+drip+.11*wash);
+   ro = min(.55,ro+.37*film);
+   return c*(1.-.36*film);
+ }
+ if(id<1.5){ vec2 k=q/.9; vec2 s=sin(k*3.14159); float e=max(fw*4.,.02); float w=smoothstep(-e,e,s.x*s.y); return mix(vec3(.93,.9,.84),vec3(1.,.235,.0),w); }
  if(id<2.5){ vec2 k=fract(q/.42)*4.; vec2 i=floor(k); float m=mod(i.x+i.y,4.); float v=(i.x<2.&&i.y<2.)?1.:(i.x>=2.&&i.y>=2.)?0.:(m<2.?1.:0.); v=mix(v,.5,clamp(fw*6.,0.,1.)); return mix(vec3(.86),vec3(.07),v); }
  if(id<3.5){ float b=floor(q.y/.42); float g=vn(vec2(q.x*1.2+b*7.,q.y*22.)); return c*(.72+.4*g)*(.82+.3*h21(vec2(b,3.)))*(1.-.5*(1.-smoothstep(0.,.05+fw,abs(fract(q.y/.42)-.5)*2.*-1.+1.))); }
  if(id<4.5){ float v=fbm(q*.55+vec2(fbm(q*.9)*2.4)); float l=1.-smoothstep(0.,.055,abs(v-.5)); vec2 bl=abs(fract(q/vec2(2.4,1.2)+vec2(floor(q.y/1.2)*.5,0.))-.5); float j=smoothstep(.5,.485-fw*.2,max(bl.x,bl.y)); ro=.28; if(id>4.2){ ro=.5; return c*(.8+.3*v)*(1.-.14*l)*(.86+.2*h21(floor(q/vec2(2.4,1.2)+vec2(floor(q.y/1.2)*.5,0.))+3.))*mix(.62,1.,j); } return mix(mix(vec3(.72,.5,.44),vec3(.86,.72,.66),v*1.3),vec3(.42,.28,.26),l*.6)*mix(.6,1.,j); }
