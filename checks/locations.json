@@ -207,5 +207,27 @@
     "detail": [163.91, 89.23],
     "source": "Random reference J9. Compared both 6240 × 4160 photographs by Antony-22 from Cumberland and Walnut with the calibrated cameras. See CREDITS.md.",
     "finding": "The rose window had six ellipses instead of seven shaped panes. Recessed the glass and added the seven-lobed centre and two quatrefoils. Set the red tower doors back behind paired stone shafts. Glass colours and hidden depths remain estimates."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Heins Street",
+    "at": [-850.13, -361.7],
+    "eye": [-850.13, -361.7],
+    "camera": "-850.13,22.87,-361.7,-854.8,23.47,-338.16@0@58",
+    "reverse": "-850.13,22.87,-361.7,-845.45,23.47,-385.24@0@58",
+    "aspect": "3:2",
+    "source": "Random street B6. USDA NAIP, April 2023 and October 2025, and USGS 2016 lidar tile 2570597SE. Checked Commons, archives and five Panoramax views. The interstate barrier and traffic obscured the yard.",
+    "finding": "Removed 61 false parked cars and erroneous paint. Traced the yard fence, open entrance and five storage bins. Bin details and fence finish remain estimates. No ground-contact, triangle or occlusion flags across 15,825 triangles, 50 wall edges, 5 paired views."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Austin Peay Memorial Hall and Hesler Biology",
+    "at": [-593.34, 600.75],
+    "eye": [-589.39, 598.95],
+    "camera": "-589.39,42.45,598.95,-638.97,49.05,622.77@.42@74.0049@0.0041",
+    "aspect": "3:4",
+    "detail": [-566.35, 648.11],
+    "source": "Random reference D13. Warren LeMay’s October 2022 views of Austin Peay (29, 32, 34, 36) and nine views of Hesler. Checked 2025 NAIP and the 2016 lidar. See CREDITS.md for the bridge camera.",
+    "finding": "Adjusted the Austin Peay lamp, doors, threshold and branches. Followed the wall flags to Hesler, joined the lower and upper outlines and rebuilt both approaches, the arch under the bridge and the stairs. The step count is inferred. The apron now meets the terrain. Hidden supports and dormers remain approximate. Austin Peay survey area at −638.97, 622.77 had 70,438 triangles, 48 wall edges, 4 paired views. Hesler had 116,510 triangles, 62 wall edges, 4 paired views. No collapsed or nonfinite triangles or significant wall-culling changes."
   }
 ]

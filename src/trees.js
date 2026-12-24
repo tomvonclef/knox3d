@@ -247,7 +247,12 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // Austin Peay. A tall magnolia stands behind the nearer deciduous
   // crown. The October 2022 view resolves separate trunks in this row.
   tile(-594, 587, 6, [
-    [-582.24, 601.16, 50.87, 4.28], [-588.9, 601.59, 55.68, 4.49],
+    [-582.24, 601.16, 50.87, 4.28]
+  ], true);
+  // Views 29 and 36 show the arch and light clear of low foliage.
+  // Retain the surveyed crown and trunk position, raising the first fork.
+  tile(-588.9, 601.59, 7, [[-588.9, 601.59, 55.68, 4.49]], true);
+  tile(-594, 587, 6, [
     [-590, 594.36, 45.33, 1.74], [-590.24, 590.83, 50.02, 3.11],
     [-592.33, 586.26, 47.03, 2.34], [-594.98, 580.73, 47.93, 2.69],
     [-597.54, 575.58, 47.26, 2.48], [-600.48, 570.17, 45.06, 2.72]

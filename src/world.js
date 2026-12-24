@@ -1,3 +1,4 @@
+import { heslerLevels } from './heslerPlan.js';
 import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
 // The baked city as plain arrays: heights, nav grid, buildings. No rendering here, so it also runs in node.
@@ -21,6 +22,7 @@ function undelta(b, off, w, h) {
 export async function loadWorld(read) {
   const [city, ground, surf, nav, trees, stad, far, farb, farbr, extra, cars, rim] = await Promise.all(['city', 'ground', 'surf', 'nav', 'trees', 'stadium', 'far', 'farb', 'farbr', 'extra', 'cars', 'rim'].map(async n => gunzip(await read(`data/${n}.dat`))));
   const W = { city: JSON.parse(new TextDecoder().decode(city)) };
+  heslerLevels(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
   // Retain false aerial detections through the seeded draws for car paint
   // and tents. Suppress the finished objects at these map positions only.

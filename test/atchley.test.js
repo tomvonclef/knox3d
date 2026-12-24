@@ -8,14 +8,14 @@ import { Geo } from '../src/common.js';
 import { site, roofAt, atchleyWalk, outline, local } from '../src/atchleyPlan.js';
 import { loadWorld } from '../src/world.js';
 
-test('Atchley and Carmichael keep road wear without painted lanes or curb bays', () => {
+test('Atchley, Carmichael and Heins keep road wear without painted lanes or curb bays', () => {
   const paint = name => {
     const city = { roads: [[[0, 0, 750, 0], 85, 4, name, 0, 0, 0]], cross: [] };
     return roadPaint({ city, groundAt: () => 0 }, {}, [], () => false).geometry.attributes;
   };
   const other = paint('Other Street');
   assert.ok(other.aB.getY(0) > 0);
-  for (const name of ['Atchley Street', 'Carmichael Street']) {
+  for (const name of ['Atchley Street', 'Carmichael Street', 'Heins Street']) {
     const { aA, aB, position } = paint(name);
     assert.deepEqual(position.array, other.position.array);
     assert.deepEqual(aA.array, other.aA.array);

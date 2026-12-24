@@ -3,10 +3,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'; import { deflateSync } from 
 import { groupParts } from './parts.js'; import { loadWorld } from '../src/world.js'; import { read } from '../src/read-node.js';
 const here = dirname(fileURLToPath(import.meta.url)), arg = k => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : 0; }, out = resolve(arg('out') || join(here, '../gis')); mkdirSync(out, { recursive: true });
 const W = await loadWorld(read);
-export const ORIGIN = { easting: 236623, northing: 3983755, elevation: 247.72, crs: 'EPSG:26917' };
-// UTM zone 17N back to longitude and latitude (Krüger's series, GRS80)
-const n = 1 / (2 * 298.257222101 - 1), A = 6378137 / (1 + n) * (1 + n * n / 4 + n ** 4 / 64), be = [n / 2 - 2 * n * n / 3 + 37 * n ** 3 / 96, n * n / 48 + n ** 3 / 15, 17 * n ** 3 / 480], de = [2 * n - 2 * n * n / 3 - 2 * n ** 3, 7 * n * n / 3 - 8 * n ** 3 / 5, 56 * n ** 3 / 15];
-export function lonlat(x, z) { const xi = (ORIGIN.northing - z) / (.9996 * A), et = (x + ORIGIN.easting - 5e5) / (.9996 * A); let a = xi, b = et; be.forEach((k, i) => { const j = 2 * (i + 1); a -= k * Math.sin(j * xi) * Math.cosh(j * et); b -= k * Math.cos(j * xi) * Math.sinh(j * et); }); const c = Math.asin(Math.sin(a) / Math.cosh(b)); let la = c; de.forEach((k, i) => { la += k * Math.sin(2 * (i + 1) * c); }); return [+(-81 + Math.atan2(Math.sinh(b), Math.cos(a)) * 180 / Math.PI).toFixed(7), +(la * 180 / Math.PI).toFixed(7)]; }
+import { ORIGIN, lonlat } from './coordinates.js';
+export { ORIGIN, lonlat };
 const save = (f, features) => { writeFileSync(join(out, f), JSON.stringify({ type: 'FeatureCollection', attribution: '© OpenStreetMap contributors, ODbL 1.0; heights from USGS 3DEP LiDAR; colours from USDA NAIP', features }).replaceAll('{"type":"Feature"', '\n{"type":"Feature"')); console.log(f, features.length); };
 const ring = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(lonlat(r[i] / 10, r[i + 1] / 10)); o.push(o[0]); return o; }, area = r => { let a = 0; for (let i = 0, m = r.length; i < m; i++) { const p = r[i], q = r[(i + 1) % m]; a += p[0] * q[1] - q[0] * p[1]; } return a; }, wind = (r, ccw) => (area(r) > 0) === ccw ? r : r.reverse();
 const { groups } = groupParts(W.city), WALL = ['brick', 'stone', 'concrete and glass', 'industrial', 'house', 'metal', 'parking garage', 'stadium', 'open canopy', 'tank', 'brick'], hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');

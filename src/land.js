@@ -310,7 +310,7 @@ export function roadPaint(W, u, lots, pip) {
     // The two visible ends of Carmichael and the full length of
     // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
     const unmarked = !r.br && r.cl === 4 &&
-      ['Atchley Street', 'Carmichael Street', 'West 5th Avenue'].includes(W.city.roads[r.i][3]);
+      ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
     const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;

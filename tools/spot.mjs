@@ -4,6 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { randomInt } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { sourceLinks } from './spotSources.js';
 import { inspectionMap } from './inspectionMap.js';
 import { loadWorld, HALF } from '../src/world.js';
 import { read } from '../src/read-node.js';
@@ -106,6 +107,14 @@ async function main() {
   const cell = square(spot.at);
   const [w, h] = spot.aspect.split(':').map(Number), k = 960 / Math.max(w, h);
   console.log(cell, JSON.stringify(spot));
+  const args = ['out/check-'+cell,spot.at.join(','),spot.camera,spot.reverse || '',spot.place,spot.aspect];
+  const quote = v => "'" + v.replaceAll("'", "'\\''") + "'";
+  console.log('node tools/inspect.mjs ' + args.map(quote).join(' '));
+  console.log('Reference searches', sourceLinks(spot.at,spot.place));
+  if (process.argv.includes('--inspect')) {
+    const { inspect } = await import('./inspect.mjs');
+    await inspect(...args);
+  }
   const shots = [spot.camera, spot.reverse].filter(Boolean).map(s => '"' + s + '"').join(' ');
   console.log(`node tools/photo.mjs out/check-${cell}- ${Math.round(w * k)}x${Math.round(h * k)} ${shots}`);
 }

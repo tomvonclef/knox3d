@@ -43,6 +43,8 @@ export function tentSites(W) {
   // Also keep the flagstaff, the lawn and the paths at Ayres Hall clear.
   return used.filter(([x, , z]) => {
     if (Math.hypot(x + 583.3, z - 599.9) < .3 || Math.hypot(x + 565.5, z - 568.8) < .3) return false;
+    // Keep the sight line across Circle Drive to the Hesler entrance clear.
+    if (Math.hypot(x + 547.46, z - 622.88) < .3) return false;
     const a = x + 511.5, b = z - 561;
     return Math.abs(.9035 * a - .4287 * b) > 48 ||
       Math.abs(.4287 * a + .9035 * b - 26) > 54;

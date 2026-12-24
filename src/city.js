@@ -1,3 +1,4 @@
+import { heslerBridge } from './heslerPlan.js';
 import { fifthIsland, fifthDeck, fifthProfile, fifthBulbs } from './fifth.js';
 // Downtown Knoxville from the baked data: terrain, facades, bridges, markings, trees, river, ridgelines.
 import * as T from 'three';
@@ -190,7 +191,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     fifthIsland(g, W);
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     for (const dk of shapes.D) {
-      if (countyBridge(dk.src)) { nth++; continue; }
+      if (countyBridge(dk.src) || heslerBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker
       const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
@@ -223,9 +224,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958);
     for (let k = 0; k <= n; k++) {
       const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c;
-      // A roof edge at Atchley was read as six stalls. Keep the midpoints
+      // False stalls at Atchley and the Heins yard. Keep the midpoints
       // to suppress the fallback lot stripes, but omit the false paint.
-      if (X !== 9920 || Z !== 8719) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
+      if (!(X === 9920 && Z === 8719 || X === -8852 && Z === -3741 || X === -8352 && Z === -3225)) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
       mids.push([x1, z1]);
     }
   }

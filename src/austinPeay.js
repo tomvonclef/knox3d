@@ -79,25 +79,58 @@ function sign(mesh) {
     mesh.add(plane);
   }
 }
-function door(G, sill, width, main) {
+// Warren LeMay's view 29. Local z=0 is the brick face of the recess.
+// Dimensions come from the door photograph projected onto each plane.
+export function peayDoors(G) {
+  const y = SILL;
+  const wood = () => G.set('#492b20',.69,0,0,3);
+  const brass = () => G.set('#c29951',.33,.61);
+  const steel = () => G.set('#a49982',.44,.58);
+  wood().box(0,y+1.05,.043,1.74,2.1,.082);
+  // The threshold spans the two leaves. Return the moulding into the
+  // stone reveals instead of leaving a bright slit beside the frame.
+  steel().box(0,y+.011,.162,1.74,.022,.176);
+  for (const d of sides) {
+    const x = d*.398;
+    wood().box(x,y+1.027,.089,.785,2.009,.025);
+    for (const [dx,z,w] of [[.815,.119,.044],[.854,.136,.028],[.887,.113,.038]]) {
+      stone(G,SHADE).box(d*dx,y+1.043,z,w,2.086,.074);
+    }
+    for (const h of [.105,1.094,1.89]) metal(G).cyl(.79*d,y+h,.133,.014,.078,8);
+    // Three lights across, four down. The lower two rows reflect the
+    // path and lawn. Keep the wood dividers forward of the glass.
+    const cx = .369*d;
+    wood().box(cx,y+1.343,.113,.564,1.091,.02);
+    for (let j=0; j<4; j++) for (let i=-1; i<=1; i++) {
+      const glass = ['#958b71','#aca67b','#a6a07a','#d5ccb4'][j];
+      pane(G.set(glass,.21,.23),cx+i*.174,y+.953+j*.262,.153,.237,.126);
+    }
+    for (let j=1; j<=3; j++) wood().box(cx,y+.822+j*.262,.132,.534,.021,.023);
+    for (const k of sides) wood().box(cx+k*.087,y+1.346,.132,.017,1.05,.023);
+    G.set('#ddc856',.73).cyl(cx,y+1.216,.144,.083,.009,20,1,Q);
+    for (const dy of [-.019,.022]) G.set('#353225').box(cx,y+1.216+dy,.151,.138,.01,.004);
+    brass().box(.055*d,y+1.081,.128,.083,.646,.025)
+      .box(.054*d,y+.921,.204,.024,.139,.024);
+    for (const h of [.861,.981]) brass().cyl(.054*d,y+h,.17,.014,.081,8,1,Q);
+  }
+  steel().cyl(.059,y+1.025,.153,.024,.037,12,1,Q);
+  metal(G).box(.059,y+1.025,.174,.005,.022,.006);
+  for (const [h,w,z] of [[2.04,1.658,.135],[2.084,1.738,.155],[2.133,1.789,.132]]) {
+    wood().box(0,y+h,z,w,.047,.075);
+  }
+}
+
+function door(G, sill, width) {
   const w = width / 2;
   G.set('#452c21', .67, 0, 0, 3).box(0, sill + 1.103, .043, width + .094, 2.241, .082);
   for (const d of sides) {
     const u = d * w / 2;
     pane(G.set('#553327', .65, 0, 0, 3), u, sill + 1.086, w - .046, 2.149, .092);
-    pane(G.set(main ? '#a7a18a' : '#293237', .17, .41), u, sill + 1.382, w - .212, 1.148, .113);
-    if (main) {
-      for (let j = 0; j < 3; j++) {
-        const colors = ['#cac2a6', '#b39e74', '#f4ecd2'];
-        pane(G.set(colors[j], .28, .12), u + (j - 1) * (w - .212) / 3,
-          sill + .952, (w - .212) / 3, .281, .118);
-      }
-    }
+    pane(G.set('#293237', .17, .41), u, sill + 1.382, w - .212, 1.148, .113);
     G.set('#573427');
     for (let k = 1; k <= 3; k++) pane(G, u, sill + .808 + .287 * k, w - .168, .031, .129);
     for (const s of sides) pane(G, u + s * (w - .212) / 6, sill + 1.382, .025, 1.216, .136);
     G.set('#ab874f', .35, .71).box(.059 * d, sill + .962, .145, .046, .297, .053);
-    if (main) G.set('#ccad4d').cyl(u, sill + 1.296, .151, .073, .027, 10, 1, Q);
   }
 }
 function tracery(G, x, y, w, z) {
@@ -111,11 +144,15 @@ function portal(G) {
   G.push(ENTRY, 0, FORE);
   G.push(0, 0, -1.219);
   pane(brick(G), 0, 42.161, 2.253, 3.649, 0);
-  door(G, SILL, 1.746, true);
+  peayDoors(G);
   stone(G, SHADE).box(0, 42.805, .046, 2.046, .184, .179);
   G.pop();
   stone(G).box(0, 40.309, -.217, 4.187, .268, 2.054);
-  G.set('#2e3030').box(0, SILL + .011, -.344, 1.539, .021, 1.742);
+  G.set('#28292a').box(.054, SILL + .006, -.269, 1.538, .012, 1.302);
+  for (const d of sides) {
+    metal(G).cyl(.901*d,SILL+.032,-.889,.014,.064,8)
+      .cyl(.901*d,SILL+.065,-.889,.029,.01,10);
+  }
   // The deeply recessed pointed arch is made of concentric voussoirs.
   const mark = (j, w, z) => {
     const t = j * Q / 12, a = Math.sin(t);
@@ -150,8 +187,17 @@ function portal(G) {
   for (const y of [43.826, 44.512]) for (const d of sides) {
     stone(G, SHADE).box(.851 * d, y, .445, 1.238, .243, .045);
   }
-  G.set('#ebffce', .21, .14, -.891).sph(0, 44.563, .79, .066, 8, 5, 1.65);
-  metal(G).cyl(0, 44.693, .789, .068, .101, 7);
+  // Small projecting canopy and two stone shafts flanking the light.
+  stone(G).box(0,43.746,.574,.336,.078,.25).box(0,43.827,.584,.176,.104,.173);
+  for (const d of sides) {
+    stone(G).cyl(.226*d,44.125,.641,.039,.716,10);
+    for (const y of [43.82,43.85,44.401,44.431]) stone(G,SHADE).cyl(.226*d,y,.641,.055,.022,10);
+    stone(G).box(.156*d,44.535,.718,.046,.221,.245)
+      .bar([0,44.608,.834],[.154*d,44.441,.834],.024,6);
+  }
+  stone(G).box(0,44.658,.713,.407,.052,.3);
+  G.set('#ebffce', .21, .14, -.891).sph(0,44.311,.79,.058,12,8,1.79);
+  metal(G).cyl(0,44.486,.789,.058,.164,8);
   for (let j = 0; j < 7; j++) {
     const a = .328 + .117 * j;
     stone(G, j % 2 ? '#d4c3a7' : STONE).box(0, 44.803 + j * .138, .478, 2 * a, .136, .743 + j * .064);
@@ -308,7 +354,7 @@ function exterior(G) {
   face(G, [RIGHT, .612], [RIGHT, -2.563], l => {
     brickwork(G, 0, l, 34.317, 47.437);
     G.push(l / 2);
-    door(G, 39.617, 1.775, false);
+    door(G, 39.617, 1.775);
     stone(G).tor(0, 41.53, .133, .979, .113, 4, 12, 0, 0, 0, Math.PI);
     for (const d of sides) G.box(d * .969, 40.602, .118, .197, 2.062, .201);
     lights(G, 0, 46.096, 2);
@@ -411,7 +457,7 @@ function rear(G) {
   }
   for (const x of [-27.234, -24.582]) {
     G.push(x, 0, BACK - .019, 0, Math.PI);
-    door(G, 33.542, 1.995, false);
+    door(G, 33.542, 1.995);
     G.pop();
   }
 }
