@@ -55,6 +55,14 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L.r=max(L.r,min(min(x,7.-x),min(w.y-13.,26.-w.y)));
    }
  }
+ // Old courthouse lawn. The trees hide the grass in the aerial.
+ // Leave the walk under the tower open between the two gateposts.
+ if(w.x>310. && w.x<400. && w.y>114. && w.y<180.){
+   vec2 t=mat2(.914714,.404103,-.404103,.914714)*(w-vec2(352.,184.8));
+   float d=min(min(t.x+20.62,39.46-t.x),min(t.y+42.38,-24.-t.y));
+   d=min(d,abs(t.x+.36)-1.4);
+   if(d>0.){ L=vec3(-3.,-3.,d); sk=4.; sX=-3.; kd=0.; }
+ }
  // Henley at Main. The measured raised island in methodist.js
  // replaces the strip in the 1 m raster between the carriageways.
  if(abs(w.x)<31. && w.y>288. && w.y<365.){

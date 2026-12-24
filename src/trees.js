@@ -82,6 +82,11 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   const map = leafSheet(), n = q.leaves, hi = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 15, .3, false) : grow(k, Math.round(n * (k === 3 ? 3 : 1.75)), k === 3 ? .07 : .098, true)), lo = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 6, .46, false) : grow(k, k === 3 ? 26 : 24, k === 3 ? .12 : .185, false));
   hi.push(grow(5, n * 10, .079, true));
   lo.push(grow(5, 61, .155, false));
+  // Four mature hardwoods on the courthouse lawn. Keep the branching
+  // form of the broad oval tree. Denser sprays fill the gaps between
+  // its large limbs in front of the tower, even at low detail.
+  hi.push(grow(1, n * 18, .115, true));
+  lo.push(grow(1, 84, .198, false));
   const VP = 'attribute vec2 aLeaf; varying vec2 vL; varying float vTop; varying vec2 vXZ;', BV = `{ vec3 o=instanceMatrix[3].xyz; float s=length(instanceMatrix[1].xyz), sd=fract(o.x*.137+o.z*.311)*6.283; float cr=smoothstep(.2,.5,position.y); if(aLeaf.x<.05) transformed.xz*=mix(min(1.,.82*s/length(instanceMatrix[0].xyz)),1.,smoothstep(.16,.45,position.y)); transformed.xz*=1.+cr*(.15*sin(position.y*8.+sd*2.)+.12*sin(atan(position.z,position.x)*2.+sd)); transformed.y+=cr*.05*sin(position.x*9.+sd*3.); transformed.xz+=vec2(cos(sd),sin(sd))*.07*position.y*position.y; float w=max(position.y-.15,0.); vec2 wd=vec2(sin(uTime*1.3+o.x*.06+position.y*3.),cos(uTime*1.05+o.z*.07+position.x*4.))*.022*w*uWind; transformed.xz+=wd; vec2 aw=o.xz-uHero.xz; float d=length(aw); float k=(1.-smoothstep(3.,11.,d))*step(uHero.y-6.,o.y+s); transformed.xz+=(d>.01?aw/d:vec2(1.,0.))*k*w*.75; transformed.y-=k*w*.35; vL=aLeaf; if(aLeaf.x<.05) vL.y=length(instanceMatrix[0].xyz); vTop=position.y; vXZ=o.xz; }`;
   // far mips of an alpha-tested spray thin out to nothing, so the cut-off follows the mip level
   const CUT = 'float lod=max(0.,log2(max(length(dFdx(vMapUv)*vec2(2.,1.)),length(dFdy(vMapUv)*vec2(2.,1.)))*512.)); lf.a*=1.+lod*.13;';
@@ -188,6 +193,15 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   ], true);
   // The remaining tree at the Methodist side gate is on the grass strip.
   tile(-8, 359, 0, [[-8, 359, 38, 1.6]], true);
+  // The two largest crowns flank the steps. The other two stand
+  // beside the obelisk and on the Gay Street side of the lawn.
+  // In 2025 the two front crowns reach into the clock and belfry.
+  // Their tops project about 5 m above the 2016 canopy. The other
+  // two heights come directly from the scan.
+  tile(354, 149, 6, [
+    [346.45, 152.71, 58.43, 9.75], [332.43, 158.57, 54.95, 7.56],
+    [361.64, 142.28, 51.88, 7.4], [375.80, 140.18, 51.21, 7.2]
+  ], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -228,7 +242,9 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
       // random samples, so all other trees keep their colours and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (x === -15.7 && z === 333.7 || x === -9.1 && z === 341.7 || x === -5.5 && z === 357.4 ||
+      if (x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
+          x === 358.6 && z === 146.1 || x === 378.9 && z === 141.2 ||
+          x === -15.7 && z === 333.7 || x === -9.1 && z === 341.7 || x === -5.5 && z === 357.4 ||
           x === 177.8 && z === 168.8 || x === 116.6 && z === 216.8 || x === 142.8 && z === 205.5 ||
           x === 551.2 && z === 172.2 || x === 546.5 && z === 168.4 ||
           x === -402.6 && z === 33.5 || x === -418.5 && z === -18.7 ||

@@ -57,6 +57,8 @@ EDGES = [
     # Church lawn, enclosed courtyard and crosswalk marking on Henley.
     (-218, 3342), (-352, 3388), (-292, 3408), (-228, 3392), (-372, 3338),
     (38, 2912), (-302, 3868), (-218, 3782), (-188, 3792), (-312, 3782),
+    # Striped pavement and the approach to the steps at the old courthouse.
+    (3192, 1468), (3268, 1438),
 ]
 
 

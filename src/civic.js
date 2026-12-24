@@ -335,31 +335,353 @@ function candy(W, add) {
   for (const [x, z, n, m] of [[-399.5, 76.8, 7, 0], [-398.2, 79.8, 5, 0], [-407.5, 84.4, 3, 1], [-396.8, 89.2, 4, 1], [-393.6, 96.6, 5, 1], [-388.2, 98.4, 5, 1], [-386.6, 103.4, 3, 0], [-393.8, 104.6, 4, 1], [-390.4, 110.2, 5, 0], [-397.4, 111.2, 6, 0]]) { G.push(x, top - .55, z, 0, ry + (m ? Math.PI / 2 : 0)); G.set('#4b3a2b', .95).box((n - 1) * .56, .08, 0, n * 1.12, .14, .5); for (let i = 0; i < n; i++) { if (R() < .1) continue; const q = i * 1.12 + (R() - .5) * .14, h = .78 + R() * .26, c = ['#3a3d3e', '#4a4d4c', '#2f3233', '#8b8f8c'][R() * R() * 4 | 0]; G.set(c, .6, .3, 0, 17).cyl(q, .15 + h / 2, (R() - .5) * .1, .42, h, 10).set('#1c1d1d', .7, .2).cyl(q, .17 + h, 0, .36, .04, 10); } G.pop(); }
   add(G, 0, 0, 0).name = 'candy_factory';
 }
-// its lawn, from two photographs and the LiDAR, in the same axes: a brick wall and iron fence round two sides, gate posts of rough stone, steps, cannon, markers and the monuments by Gay Street
+// Old courthouse. The coping on Main is level, but the stone courses
+// along Gay descend with the street. Heights include the small clearance
+// needed above the gridded ground at the lip of the retaining wall.
+const courtPoint = (x, z) => [352 + Math.cos(.416) * x + Math.sin(.416) * z,
+  184.8 - Math.sin(.416) * x + Math.cos(.416) * z];
+const lantern = [-2.81, -40], courtBench = [13.26, -43.26];
+const [lampX, lampZ] = courtPoint(...lantern);
+export const COURT_LAMP = [lampX, 39.02, lampZ];
+const COURT_GATE = -.21, COURT_LINE = -42.47;
+const courtWall = [
+  [-20.8, COURT_LINE, -1.84, COURT_LINE, 33.07],
+  [1.42, COURT_LINE, 20.3, COURT_LINE, 33.07],
+  [20.3, COURT_LINE, 40.43, COURT_LINE, 33.02],
+  [-20.8, COURT_LINE, -20.8, -37.5, 33.07],
+  [43.36, -39.24, 43.47, -25.63, 32.81, true],
+  [43.47, -25.63, 43.55, -15.1, 32.63, true],
+  [43.55, -15.1, 43.64, -4.5, 32.38, true],
+  [43.64, -4.5, 43.72, 5.2, 32.04, true],
+  [43.72, 5.2, 43.79, 13.6, 31.77, true],
+  [43.79, 13.6, 43.87, 22.56, 31.34, true]
+];
+const courtPath = [
+  [COURT_GATE, 32.43, -42.99, 2.72], [COURT_GATE, 33.66, -39.59, 2.72],
+  [-.32, 34.22, -34, 2.72], [-.5, 34.92, -26.92, 2.72],
+  [-.5, 34.94, -26.55, 4.2], [-.5, 36.06, -24.08, 4.2], [-.5, 36.06, -23.6, 4.2]
+];
+const courtMarkers = [
+  [-5.91, -38, 36.04, 'OLD KNOX COUNTY COURTHOUSE'],
+  [-14.19, -38, 35.84, 'TREATY OF THE HOLSTON']
+];
+const cornerArch = [40.98, -39.87, -.701];
+const archPoint = (x, z) => [cornerArch[0] + Math.cos(cornerArch[2]) * x + Math.sin(cornerArch[2]) * z,
+  cornerArch[1] - Math.sin(cornerArch[2]) * x + Math.cos(cornerArch[2]) * z];
+export function courtLawnWalk(W) {
+  const decks = [], fences = [];
+  const fence = (a, b, h = 2) => {
+    const p = courtPoint(...a), q = courtPoint(...b);
+    fences.push([...p, ...q, Math.min(W.groundAt(...p), W.groundAt(...q)) - .2, h + .2]);
+  };
+  for (const [x, z, u, v] of courtWall) fence([x, z], [u, v], 2.8);
+  for (let i = 1; i < courtPath.length; i++) {
+    const [x, h, z] = courtPath[i - 1], [u, y, v, w] = courtPath[i];
+    const p = courtPoint(x, z), q = courtPoint(u, v);
+    decks.push([p[0], h, p[1], q[0], y, q[1], w]);
+    if (i === 1 || i === 5) fence([x, z], [u, v], 2.35);
+  }
+  for (const s of [-1, 1]) {
+    const x = COURT_GATE + s * 1.63;
+    fence([x, -42.79], [x, -39.52], 2.6);
+    fence([-.5 + s * 2.36, -26.82], [-.5 + s * 2.36, -23.66]);
+    fence([-.5 + s * 4.9, -29.8], [-.5 + s * 4.9, -27.4], 2);
+    fence([34.36 + s * 1.31, -24.66], [34.36 + s * 1.31, -22.06], 7);
+    fence([33.05, -23.36 + s * 1.31], [35.67, -23.36 + s * 1.31], 7);
+    for (const t of [-1, 1]) fence(archPoint(1.32 * s, t * .84), archPoint(1.32 * s, t * 1.25), 4.4);
+  }
+  const [u, v] = courtBench;
+  fence([u - .92, v], [u + .92, v], .89);
+  for (const [x, z] of [...courtMarkers, paidParking, lantern]) fence([x - .09, z], [x + .09, z], 3);
+  for (const d of [-1, 1]) fence(archPoint(-.04, d * 1.14), archPoint(.04, d * 1.14), 2.7);
+  fence([30.76, -37.12], [33.68, -38.08], 3.5);
+  return [decks, fences];
+}
+
+function lawnWalls(G, r) {
+  for (const [x, z, u, v, y, ashlar] of courtWall) {
+    const l = Math.hypot(u - x, v - z);
+    G.push((x + u) / 2, y, (z + v) / 2, 0, Math.atan2(z - v, u - x));
+    if (ashlar) {
+      G.set('#60503e', .96, 0, 0, 13).box(0, -.84, 0, l, 1.51, .437);
+      for (let j = 0; j < 3; j++) {
+        const n = Math.round(l / 1.26) + (j % 2);
+        let prev = -l / 2;
+        for (let i = 1; i <= n; i++) {
+          const next = i === n ? l / 2 : -l / 2 + l * i / n + .46 * (r() - .5);
+          G.set(['#75604d', '#695949', '#84705b', '#766853'][r() * 4 | 0], .95, 0, 0, 13)
+            .box((prev + next) / 2, -.337 - .466 * j, 0, next - prev - .019, .451, .514 + .042 * r(), 0, (r() - .5) * .017);
+          prev = next;
+        }
+      }
+    } else G.set('#8a412d', .92, 0, 0, 16).box(0, -.895, 0, l, 1.61, .42);
+    const n = Math.round(l / 1.62);
+    for (let i = 0; i < n; i++) G.set(ashlar ? '#73624e' : '#938a7b', .93, 0, 0, 15)
+      .box(-l / 2 + l * (i + .5) / n, -.049, 0, l / n - .012, .163, ashlar ? .62 : .55);
+    const top = ashlar ? .83 : 1.12;
+    G.set('#17191d', .57, .51);
+    for (const h of [.18, top - .19]) G.box(0, h, 0, l, .037, .036);
+    const count = Math.round(l / .158);
+    for (let i = 0; i < count; i++) {
+      const t = -l / 2 + l * (i + .5) / count, post = !(i % 13);
+      G.bar([t, post ? .017 : .072, 0], [t, top - .1, 0], post ? .028 : .013, post ? 4 : 3, 1, true);
+      G.bar([t, top - .1, 0], [t, top + (post ? .06 : .018), 0], post ? .047 : .03, 4, .09, true);
+    }
+    G.pop();
+  }
+}
+
+// The pale pavilion is independent of the soldier. Its four openings,
+// projecting caps and stepped gable are visible in the long Gay Street view.
+function lawnPavilion(G) {
+  const color = '#c7bca6', light = '#d7cbb5', Q = Math.PI / 2;
+  const stone = (c = color) => G.set(c, .85, 0, 0, 15);
+  const [x, z, turn] = cornerArch;
+  G.push(x, 0, z, 0, turn);
+  stone('#978a77').box(0, 32.11, 0, 3.39, .43, 2.62);
+  for (const i of [-1, 1]) for (const j of [-1, 1]) {
+    G.push(i * 1.286, 0, j * 1.045);
+    stone().box(0, 33.27, 0, .686, 2.14, .411);
+    stone(light).box(0, 32.4, 0, .786, .23, .507).box(0, 34.249, 0, .731, .062, .463)
+      .box(0, 34.32, 0, .785, .081, .512);
+    G.pop();
+  }
+  for (let k = 0; k < 4; k++) {
+    const end = !(k % 2), w = end ? 1.63 : 1.25, r = end ? .943 : .839;
+    const d = end ? 1.25 : 1.63, t = end ? .41 : .687;
+    G.push(0, 0, 0, 0, k * Q);
+    // Soffits turn through the thickness of each wall.
+    for (let n = 0; n < 16; n++) {
+      const p = (i, z, flat) => {
+        const a = i * Math.PI / 16;
+        return [Math.cos(a) * r, flat ? 35.204 : 34.34 + .61 * Math.sin(a), z];
+      };
+      stone(n % 3 ? color : '#c3b8a4');
+      for (const v of [d, d - t]) G.quad(p(n, v), p(n, v, true), p(n + 1, v, true), p(n + 1, v));
+      stone('#bfb29a').quad(p(n, d), p(n + 1, d), p(n + 1, d - t), p(n, d - t));
+    }
+    if (end) for (const s of [-1, 1]) {
+      stone().box(1.286 * s, 34.772, 1.045, .686, .866, .411);
+      stone(light).box(1.286 * s, 35.105, 1.045, .735, .072, .467)
+        .box(1.286 * s, 35.176, 1.045, .815, .078, .524);
+    }
+    stone(light).box(0, 35.08, d, .096, .234, .048);
+    if (end) {
+      const p = (x, h, v = 0) => [x, h, d + v];
+      stone(light).tri(p(-w, 36.06), p(w, 36.06), p(0, 36.48));
+      for (const s of [-1, 1]) stone(light)
+        .bar(p(0, 36.467, .02), p(s * 1.08, 36.193, .02), .059, 4);
+      G.set('#493e33', .74, .33).bar(p(0, 32.47, -.11), p(0, 34.95, -.11), .019, 6);
+      for (const s of [-1, 1]) G.bar(p(0, 34.67, -.11), p(s * .18, 34.89, -.11), .014, 5);
+    }
+    G.pop();
+  }
+  stone().box(0, 35.465, 0, 3.26, .528, 2.5).box(0, 35.918, 0, 3.259, .368, 2.499);
+  stone('#a79881').box(0, 35.73, 0, 3.219, .025, 2.482);
+  for (const s of [-1, 1]) stone('#968b7b').quad([0, 36.48, -1.25], [s * 1.63, 36.10, -1.25],
+    [s * 1.63, 36.10, 1.25], [0, 36.48, 1.25]);
+  stone('#b5ab98').box(0, 36.46, 0, .155, .089, 2.57);
+  G.pop();
+}
+
+function gateSteps(G) {
+  const Q = Math.PI / 2, stone = c => G.set(c, .93, 0, 0, 15);
+  for (const d of [-1, 1]) {
+    const x = COURT_GATE + d * 1.63, z = COURT_LINE;
+    stone('#786d61').box(x, 33.19, z, .43, 2.39, .47);
+    for (let i = 0; i < 9; i++) G.set(['#918677', '#a69b8c', '#8c8276'][i % 3], .91, 0, 0, 13)
+      .box(x, 32.272 + .218 * i, z, .51 + .023 * Math.sin(i), .199, .551 + .028 * Math.cos(i));
+    stone('#a9a192').box(x, 34.225, z, .46, .224, .483).box(x, 34.39, z, .56, .125, .56)
+      .cyl(x, 34.53, z, .388, .168, 4, .12, 0, Q / 2);
+    stone('#968877').box(x, 32.96, -41, .23, 1.41, 2.98);
+    stone('#c9beab').box(-.5 + d * 2.32, 35.29, -25.08, .33, 1.63, 3)
+      .box(-.5 + d * 2.32, 36.117, -24.83, .43, .14, 2.44);
+  }
+  for (let i = 1; i < courtPath.length; i++) {
+    const [x, h, z] = courtPath[i - 1], [u, y, v, w] = courtPath[i];
+    if (i === 1 || i === 5) {
+      const n = i === 1 ? 9 : 7, run = (v - z) / n;
+      for (let k = 0; k < n; k++) stone(k % 3 ? '#a09785' : '#938677')
+        .box(x, h + (y - h) * (k + 1) / n - .32, z + (k + .5) * run, w, .64, run + .015);
+      G.set('#292824', .55, .52).bar([x, h, z], [x, h + 1, z], .028, 6)
+        .bar([x, h + 1, z], [u, y + 1, v], .029, 6)
+        .bar([u, y + 1, v], [u, y, v], .028, 6);
+    } else {
+      const p = w / 2;
+      stone('#a79d8b').quad([x + p, h, z], [x - p, h, z], [u - p, y, v], [u + p, y, v]);
+      for (const s of [-1, 1]) stone('#928571').quad([x + s * p, h, z], [x + s * p, h - .8, z],
+        [u + s * p, y - .8, v], [u + s * p, y, v]);
+    }
+  }
+}
+
+const paidParking = [-2.35, -46.36, 34.68], entryArrow = [-4.04, COURT_LINE, 33.61];
+function markerPosts(G, gy) {
+  for (const [x, z, y] of courtMarkers) {
+    const base = gy(x, z);
+    G.set('#848581', .51, .42).cyl(x, (base + y - .35) / 2, z, .049, y - .35 - base, 7)
+      .box(x, y, z, 1.171, .91, .08).cyl(x, y + .542, z, .159, .08, 14, 1, Math.PI / 2);
+    G.set('#383c39', .53, .33).box(x, y, z - .012, 1.15, .891, .081)
+      .cyl(x, y + .545, z - .034, .132, .056, 14, 1, Math.PI / 2);
+  }
+  // The street sign is in front of a taller lantern on the lawn.
+  G.push(lantern[0], 0, lantern[1]);
+  G.set('#36342d', .61, .38).cyl(0, 35.94, 0, .091, 5.69, 9, .72)
+    .cyl(0, 33.62, 0, .152, .83, 9, .73).cyl(0, 38.74, 0, .098, .158, 9, 1.55)
+    .cyl(0, 39.294, 0, .242, .139, 9, .51).cyl(0, 39.39, 0, .093, .092, 8, .47)
+    .sph(0, 39.47, 0, .048, 7, 5);
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * .4;
+    G.bar([.125 * Math.cos(a), 38.784, .125 * Math.sin(a)], [.177 * Math.cos(a), 39.25, .177 * Math.sin(a)], .018, 4);
+  }
+  G.set('#bdb6a3', .32, .09, -.64).cyl(0, COURT_LAMP[1], 0, .111, .47, 9, 1.43);
+  G.pop();
+  const [x, z, y] = paidParking, base = gy(x, z);
+  G.set('#858e8e', .53, .39).box(x, (base + y) / 2 + .074, z, .047, y - base + .41, .055)
+    .box(x, y, z - .04, .343, .956, .035).box(x, y - .843, z - .04, .433, .74, .035);
+  G.set('#cbccbf').box(entryArrow[0], entryArrow[2], entryArrow[1] - .03, .4, .58, .042);
+}
+
+function courtSigns(mesh) {
+  const plate = (name, at, w, h, shift, texture) => {
+    const [x, z, y] = at, [a, b] = courtPoint(x, z - shift);
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), texture);
+    m.name = name; m.position.set(a, y, b); m.rotation.y = Math.PI + .416; mesh.add(m);
+  };
+  for (const [i, info] of courtMarkers.entries()) {
+    const mat = paintSign(640, 472, '#aeb0aa', p => {
+      p.fillStyle = '#222622'; p.font = 'bold 35px serif';
+      if (i === 0) p.fillText('OLD', 320, 43);
+      p.fillText(info[3].replace(/^OLD /, ''), 320, i ? 69 : 90, 592);
+      // The dates and body copy are too soft to transcribe.
+      p.fillStyle = '#4d4f48';
+      const r = rng(7 + i);
+      for (let k = 0; k < 8; k++) {
+        for (let x = 32; x < 560;) {
+          const w = 31 + r() * 80;
+          p.fillRect(x, 139 + 38 * k, Math.min(w, 606 - x), 13);
+          x += w + 12;
+        }
+      }
+    }, 0);
+    plate(i ? 'treaty_of_the_holston' : 'old_knox_county_courthouse', info, 1.093, .813, .061, mat);
+  }
+  const name = paintSign(420, 98, '#99907f', p => {
+    p.font = 'bold 63px serif'; p.fillStyle = '#c8bcaa'; p.fillText('SEVIER', 211, 54);
+    p.fillStyle = '#494338'; p.fillText('SEVIER', 210, 49);
+  }, 0);
+  plate('sevier_obelisk', [34.36, -23.36, 35.36], 1.08, .242, .809, name);
+  function access(p, x, y, size) {
+    p.save();
+    p.translate(x, y); p.scale(size, size);
+    p.fillStyle = '#204680'; p.fillRect(-.5, -.5, 1, 1);
+    p.fillStyle = p.strokeStyle = '#fcfaff'; p.lineWidth = .078;
+    p.beginPath(); p.arc(-.123, -.311, .084, 0, 2 * Math.PI); p.fill();
+    p.beginPath(); p.arc(-.111, .119, .249, .21, 1.32 * Math.PI); p.stroke();
+    p.beginPath(); p.moveTo(-.09, -.24); p.lineTo(-.05, .046); p.lineTo(.183, .046);
+    p.lineTo(.29, .28); p.lineTo(.383, .244); p.moveTo(-.074, -.096); p.lineTo(.128, -.096); p.stroke();
+    p.restore();
+  }
+  const reserved = paintSign(206, 576, '#e6e7da', p => {
+    p.fillStyle = '#33736b'; p.font = 'bold 27px sans-serif';
+    p.fillText('RESERVED', 103, 51, 181); p.fillText('PARKING', 103, 98);
+    access(p, 103, 201, 135); p.font = 'bold 65px sans-serif'; p.fillText('→', 103, 320);
+    p.fillRect(6, 365, 194, 3); p.fillRect(6, 467, 194, 3); p.fillText('2', 49, 522);
+    p.font = 'bold 31px sans-serif'; p.fillText('HOUR', 131, 502); p.fillText('LIMIT', 131, 542);
+  }, 0);
+  plate('reserved_parking', paidParking, .337, .947, .066, reserved);
+  const paid = paintSign(220, 376, '#304899', p => {
+    p.fillStyle = '#ef9235'; p.fillRect(80, 28, 60, 67); p.fillRect(6, 181, 208, 161);
+    p.fillStyle = '#edeee4'; p.font = 'bold 42px sans-serif'; p.fillText('P', 110, 63);
+    p.font = 'bold 26px sans-serif'; p.fillText('PAID PARKING', 110, 132, 196);
+    p.fillRect(7, 181, 206, 159); p.fillStyle = '#28423e'; p.font = '29px sans-serif';
+    p.fillText('ParkMobile', 110, 223);
+  }, 0);
+  plate('paid_parking_gate', [paidParking[0], paidParking[1], paidParking[2] - .843], .423, .733, .066, paid);
+  const way = paintSign(212, 311, '#eceae1', p => {
+    access(p, 106, 68, 103); p.fillStyle = '#203b63'; p.font = 'bold 22px sans-serif';
+    p.fillText('ENTRANCE TO', 106, 158); p.fillText('OLD COURTHOUSE', 106, 196, 199);
+    p.font = 'bold 88px sans-serif'; p.fillText('→', 106, 260);
+  }, 0);
+  plate('accessible_courthouse_entrance', entryArrow, .391, .572, .059, way);
+}
+
 function courtLawn(G, W) {
-  const Q = Math.PI / 2, r = rng(19), CC = '#b3aa9a', IR = '#15171a', con = (c = CC) => G.set(c, .93, 0, 0, 15), iron = () => G.set(IR, .55, .5), gy = (x, z) => W.groundAt(352 + x * .9147 + z * .4041, 184.8 - x * .4041 + z * .9147);
-  // a run of wall from a to b, its cap at y, with spear-topped pickets on it
-  const wall = (a, b, y, h = 1.6, fence = 1) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(L / .16), at = (t, v) => [a[0] + (b[0] - a[0]) * t, v, a[1] + (b[1] - a[1]) * t]; G.push((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, 0, Math.atan2(-(b[1] - a[1]), b[0] - a[0])); G.set('#a04a35', .92, 0, 0, 16).box(0, y - h / 2 - .1, 0, L, h, .4); con('#8f877a'); for (let u = -L / 2, k; u < L / 2 - .01; u += k) { k = Math.min(1.5 + r() * .5, L / 2 - u); if (L / 2 - u - k < .5) k = L / 2 - u; G.box(u + k / 2, y - .05 + (r() - .5) * .012, (r() - .5) * .014, k - .012, .15, .52); } G.pop(); if (!fence) return;
-    iron().bar(at(0, y + .2), at(1, y + .2), .02, 4, 1, true).bar(at(0, y + 1), at(1, y + 1), .02, 4, 1, true); for (let i = 0; i <= n; i++) { const t = (i + .02) / (n + .04), p = i % 14 === 0; G.bar(at(t, y + (p ? 0 : .1)), at(t, y + (p ? 1.2 : 1.12)), p ? .024 : .012, p ? 4 : 3, 1, true).bar(at(t, y + (p ? 1.2 : 1.12)), at(t, y + (p ? 1.36 : 1.26)), p ? .036 : .026, 3, .05, true); } };
-  const post = (x, z, y0, h) => { for (let i = 0, y = y0; i < 7; i++) { const k = h / 7; G.set(['#a8a294', '#b7b0a1', '#9b968b', '#aea698'][r() * 4 | 0], .97, 0, 0, 13).box(x + (r() - .5) * .03, y + k / 2, z + (r() - .5) * .03, .56 + r() * .07, k - .025, .56 + r() * .07, 0, (r() - .5) * .04); y += k; } G.set('#8b8578', .95).box(x, y0 + h / 2, z, .52, h, .52); con('#aca596').box(x, y0 + h + .05, z, .74, .13, .74).cyl(x, y0 + h + .25, z, .5, .3, 4, .03, 0, Q / 2); };
-  const NZ = -43.1, EX = 43.1; for (const [a, b, y] of [[-20.8, -2.35, 33.12], [1.35, 19, 33.12], [19, 34, 33.1], [34, EX + .2, 33]]) wall([a, NZ], [b, NZ], y); for (const [a, b, y] of [[NZ, -28, 33], [-28, -14, 32.9], [-14, -4, 32.62], [-4, 4, 32.28], [4, 12, 31.95], [12, 22, 31.6]]) wall([EX, a], [EX, b], y); wall([-20.8, NZ], [-20.8, -37.5], 33.12);
-  // the gate, its steps and the walk up to the door
-  const X0 = -.5; for (const s of [-1, 1]) post(X0 + s * 1.85, NZ, 31.8, 2.95); for (let i = 0; i < 8; i++) con(i % 3 ? '#a79e8f' : '#9c9384').box(X0, 31.6 + .165 * (i + 1) - .3 + .4, NZ - .35 + i * .36, 3.15, .6, .4); for (const s of [-1, 1]) con('#988f81').box(X0 + s * 1.62, 32.75, -41.5, .16, 1.5, 3.2); iron().bar([X0, 32, NZ - .3], [X0, 33, NZ - .3], .028, 5).bar([X0, 33, NZ - .3], [X0, 34.4, -40.2], .028, 5).bar([X0, 34.4, -40.2], [X0, 33.3, -40.2], .028, 5);
-  con('#a79e8f').quad([X0 + 1.55, 33.42, -40.3], [X0 - 1.55, 33.42, -40.3], [X0 - 1.55, 34.3, -34], [X0 + 1.55, 34.3, -34]).quad([X0 + 1.55, 34.3, -34], [X0 - 1.55, 34.3, -34], [X0 - 1.55, 34.98, -27.3], [X0 + 1.55, 34.98, -27.3]);
-  for (let i = 0; i < 8; i++) con(i % 3 ? '#a79e8f' : '#b1a898').box(X0, 34.55 + .15 * (i + 1) - .1, -27.35 + i * .34 + .55, 4.5, .5, 1.3); for (const s of [-1, 1]) G.set('#cfc9bb', .85, 0, 0, 15).box(X0 + s * 2.4, 35.1, -25.4, .34, 1.7, 3.9).box(X0 + s * 2.4, 36, -24.6, .42, .14, 2.4); iron().bar([X0, 34.9, -27.6], [X0, 35.8, -27.6], .028, 5).bar([X0, 35.8, -27.6], [X0, 37.05, -24.6], .028, 5).bar([X0, 37.05, -24.6], [X0, 36.1, -24.6], .028, 5);
+  const Q = Math.PI / 2, r = rng(19), gy = (x, z) => W.groundAt(...courtPoint(x, z));
+  const con = (c = '#b3aa9a') => G.set(c, .93, 0, 0, 15), X0 = -.5;
+  lawnWalls(G, r);
+  lawnPavilion(G);
+  gateSteps(G);
+  markerPosts(G, gy);
+  // The slatted iron bench faces Main Street, just outside the wall.
+  const [u, v] = courtBench;
+  G.push(u, gy(u, v), v, 0, Math.PI);
+  G.set('#252525', .64, .52);
+  for (const x of [-.8, .8]) {
+    G.bar([x, -.13, .23], [x, .61, .21], .021, 6)
+      .bar([x, -.13, -.24], [x, .46, -.18], .021, 6)
+      .bar([x, .62, .21], [x, .66, -.25], .022, 6);
+  }
+  for (const [y, z] of [[.425, -.18], [.412, .22], [.864, -.35]]) {
+    G.bar([-.92, y, z], [.92, y, z], .024, 6);
+  }
+  for (let i = -16; i <= 16; i++) {
+    const x = i * .054;
+    G.box(x, .438, .018, .03, .033, .442)
+      .bar([x, .438, -.197], [x, .859, -.343], .016, 5);
+  }
+  G.pop();
   // the door under the tower: a deep round arch of brick, a half-round balcony over it on a white corbel, three lights above
   const F = -23.55; G.set('#0e0c0b', .9).box(X0, 37.45, F, 3.1, 2.8, .08).cyl(X0, 38.85, F, 1.55, .08, 20, 1, Q); G.set('#33211a', .7, 0, 0, 3).box(X0 - .62, 37.3, F - .03, 1.16, 2.5, .06).box(X0 + .62, 37.3, F - .03, 1.16, 2.5, .06).set('#3f2a20', .6).box(X0, 38.62, F - .03, 2.6, .1, .08); G.set('#96432f', .92, 0, 0, 16).tor(X0, 38.85, F - .02, 1.78, .22, 5, 18, 0, 0, 0, Math.PI).tor(X0, 38.85, F, 2.12, .13, 5, 18, 0, 0, 0, Math.PI); for (const s of [-1, 1]) G.set(TRM, .82, 0, 0, 15).box(X0 + s * 2.35, 38.8, F - .06, 1.5, .24, .22).box(X0 + s * 2.35, 36.2, F - .06, 1.6, .26, .24);
-  G.push(X0, 0, F + .25); G.set('#ddd8cb', .75, 0, 0, 15).lathe([[.5, 41.05], [.9, 41.3], [1.5, 41.55], [1.75, 41.75], [1.78, 41.95]], 18).set('#9c4630', .92, 0, 0, 16).lathe([[1.78, 41.95], [1.95, 42.1], [1.9, 42.25], [1.72, 42.35], [1.72, 43], [1.9, 43.1], [1.92, 43.26]], 18).set(TRM, .82, 0, 0, 15).lathe([[1.96, 43.24], [1.96, 43.36], [0, 43.4]], 18); for (let k = 0; k < 9; k++) { const a = Math.PI + (k + .5) * Math.PI / 9; G.set('#7f3626', .92).box(Math.cos(a) * 1.74, 42.68, Math.sin(a) * 1.74, .34, .44, .06, 0, Q - a); } G.pop();
+  G.push(X0, 0, F + .25); G.set('#ddd8cb', .75, 0, 0, 15).lathe([[.5, 41.05], [.9, 41.3], [1.5, 41.55], [1.75, 41.75], [1.78, 41.95]], 18).set('#9c4630', .92, 0, 0, 16).lathe([[1.78, 41.95], [1.95, 42.1], [1.9, 42.25], [1.72, 42.35], [1.72, 43], [1.9, 43.1], [1.92, 43.26]], 18).set(TRM, .82, 0, 0, 15).lathe([[1.96, 43.24], [1.96, 43.36]], 18).cyl(0, 43.36, 0, 1.957, .08, 18); for (let k = 0; k < 9; k++) { const a = Math.PI + (k + .5) * Math.PI / 9; G.set('#7f3626', .92).box(Math.cos(a) * 1.74, 42.68, Math.sin(a) * 1.74, .34, .44, .06, 0, Q - a); } G.pop();
   for (const x of [-1.25, 0, 1.25]) { G.set(TRM, .8).box(X0 + x, 44.9, F, 1.1, 2.7, .1); G.set(GLASS, .12, .3).box(X0 + x, 44.9, F - .03, .86, 2.45, .1); G.set(TRM, .8).box(X0 + x, 45.05, F - .08, .86, .07, .05); } G.set(TRM, .82, 0, 0, 15).box(X0, 46.4, F - .02, 4.3, .24, .2);
   // blind arches either side, a panel of cut brick under each
   for (const x of [-5.3, 4.6]) { G.set('#96432f', .92, 0, 0, 16).tor(x, 40.9, -22.52, 1.5, .15, 5, 16, 0, 0, 0, Math.PI); G.set('#a34a30', .9, 0, 0, 16).box(x, 37.3, -22.55, 2.6, .7, .12); for (let k = 0; k < 9; k++) G.set('#7a3322', .92).box(x - 1.12 + k * .28, 37.3, -22.62, .07, .56, .05, 0, 0, k % 2 ? .6 : -.6); for (const s of [-1, 1]) { G.set(TRM, .8).box(x + s * .62, 39.4, -22.52, 1.02, 3.1, .12); G.set(GLASS, .12, .3).box(x + s * .62, 39.4, -22.56, .8, 2.85, .12); G.set(TRM, .8).box(x + s * .62, 39.5, -22.63, .8, .07, .05); } G.set('#15110f', .9).box(x, 35.5, -22.5, 1.5, .7, .1).cyl(x, 35.8, -22.5, .75, .1, 12, 1, Q); }
   // two old cannon on stone blocks
-  for (const s of [-1, 1]) { const x = X0 + s * 4.9, z = -28.6, y = gy(x, z); G.set('#7d776b', .97, 0, 0, 13).box(x, y + .15, z, 1.9, .7, 2.5).box(x, y + .75, z + .25, 1.1, .7, 1.3).box(x, y + 1.15, z + .55, .8, .5, .7); G.push(x, y + 1.42, z + .3, .26); G.set('#1c1f20', .5, .55, 0, 5); G.push(0, 0, 0, -Q).lathe([[0, -1.25], [.1, -1.2], [.13, -1.08], [.08, -1], [.3, -.95], [.34, -.8], [.33, .1], [.27, .15], [.24, 1.05], [.29, 1.1], [.3, 1.22], [.26, 1.27], [.15, 1.27], [.14, .9]], 14).pop(); G.cyl(0, 0, .1, .1, 1, 8, 1, 0, 0, Q).pop(); }
-  // cast markers on posts, too far off to read
-  for (const [x, z] of [[-6.4, -40.4], [-14.6, -40.2]]) { const y = gy(x, z); G.set('#8d8f8c', .5, .4, 0, 5).cyl(x, y + .75, z, .045, 1.6, 6).set('#a9aba4', .5, .35).box(x, y + 1.95, z, 1.08, .8, .05).cyl(x, y + 2.42, z, .13, .05, 10, 1, Q).set('#3b3e3c', .6, .3).box(x, y + 1.95, z, 1.02, .74, .056); for (let k = 0; k < 7; k++) G.set('#b9bbb4', .5, .3).box(x + (r() - .5) * .08, y + 2.24 - k * .09, z, (k ? .74 : .5) + r() * .16, .035, .064); }
-  // the granite obelisk, and a bronze soldier on his boulder at the corner
-  { const x = 34.2, z = -23.7, y = gy(x, z) - .15, g = (c = '#9a9384') => G.set(c, .9, 0, 0, 15), b = (y0, h, w, w2 = w) => G.cyl(x, y + y0 + h / 2, z, w * .7071, h, 4, w2 / w, 0, Q / 2); g('#b0a797').box(x, y + .05, z, 4.6, .2, 4.6); G.set('#8a8375', .97, 0, 0, 13).box(x, y + .3, z, 2.75, .5, 2.75); g(); b(.55, .1, 2.8, 2.5); b(.65, .6, 1.95); b(1.25, .12, 1.95, 1.65); b(1.35, .6, 1.55, 1.5); b(1.95, .14, 1.62, 1.3); b(2.05, 1.1, 1.18, 1.1); b(3.15, .12, 1.25); b(3.25, .5, 1.1, .92); b(3.72, .12, .98, .8); g('#a59e90'); b(3.84, 4.75, .72, .43); b(8.59, .42, .43, .01); g('#857e70').box(x, y + 2.6, z - .59, .7, .8, .03).box(x, y + 1.65, z - .78, 1, .22, .03); }
-  { const x = 39.6, z = -39.6, y = gy(x, z); G.push(x, y + .35, z, 0, .5, 0, 1); G.push(0, 0, 0, 0, 0, 0, 1); rock(G, -1.15, -.1, 0, .95, r); rock(G, -.1, .05, 0, 1.05, r); rock(G, 1, -.2, .08, .9, r); rock(G, 1.75, -.35, .1, .6, r); G.pop(); G.set('#3a342b', .5, .7).box(-.35, .42, -.97, .62, .74, .05, .1); G.push(-.1, .98, 0, 0, 0, 0, 1.3); G.set('#2f2a24', .42, .8, 0, 5); for (const s of [-1, 1]) G.bar([s * .17, 0, s * .06], [s * .13, .48, s * .02], .075, 7, 1.25).bar([s * .13, .48, s * .02], [s * .1, .98, 0], .095, 7, 1.15).box(s * .18, .03, s * .06 - .07, .13, .1, .3); G.cyl(0, 1.02, 0, .19, .2, 8, 1.02).cyl(0, 1.32, 0, .19, .5, 8, 1.18).bar([0, 1.55, 0], [0, 1.72, 0], .075, 6).sph(0, 1.8, 0, .125, 10, 7, 1.25).cyl(0, 1.9, 0, .27, .03, 14).cyl(0, 1.96, 0, .145, .14, 10, .85); G.bar([-.25, 1.5, 0], [-.4, 1.2, .02], .07, 6).bar([-.4, 1.2, .02], [-.22, 1.02, -.24], .06, 6).bar([.25, 1.5, 0], [.42, 1.22, -.04], .07, 6).bar([.42, 1.22, -.04], [.26, 1.12, -.26], .06, 6).bar([-.6, .9, -.27], [.62, 1.24, -.27], .028, 5).bar([-.6, .9, -.27], [-.28, .99, -.27], .05, 4); G.pop().pop(); }
+  for (const s of [-1, 1]) { const x = X0 + s * 4.9, z = -28.6, y = gy(x, z); G.set('#7d776b', .97, 0, 0, 13).box(x, y + .15, z, 1.9, .7, 2.5).box(x, y + .75, z + .25, 1.1, .7, 1.3).box(x, y + 1.15, z + .55, .8, .5, .7); G.push(x, y + 1.42, z + .3, .26); G.set('#1c1f20', .5, .55, 0, 5); G.push(0, 0, 0, -Q).cyl(0, -1.239, 0, .049, .027, 14).lathe([[.041, -1.25], [.1, -1.2], [.13, -1.08], [.08, -1], [.3, -.95], [.34, -.8], [.33, .1], [.27, .15], [.24, 1.05], [.29, 1.1], [.3, 1.22], [.26, 1.27], [.15, 1.27], [.14, .9]], 14).pop(); G.cyl(0, 0, .1, .1, 1, 8, 1, 0, 0, Q).pop(); }
+  // Sevier obelisk
+  { const x = 34.36, z = -23.36, y = 33.73, g = (c = '#9a9384') => G.set(c, .9, 0, 0, 15), b = (y0, h, w, w2 = w) => G.cyl(x, y + y0 + h / 2, z, w * .7071, h, 4, w2 / w, 0, Q / 2); g('#b0a797').box(x, y + .05, z, 4.6, .2, 4.6); G.set('#8a8375', .97, 0, 0, 13).box(x, y + .3, z, 2.75, .5, 2.75); g(); b(.55, .1, 2.8, 2.5); b(.65, .6, 1.95); b(1.24, .13, 1.95, 1.65); b(1.35, .6, 1.55, 1.5); b(1.95, .14, 1.62, 1.3); b(2.05, 1.1, 1.18, 1.1); b(3.15, .12, 1.25); b(3.25, .5, 1.1, .92); b(3.72, .12, .98, .8); g('#a59e90'); b(3.84, 4.91, .72, .43); b(8.74, .5, .43, .01); g('#857e70').box(x, y + 2.6, z - .59, .7, .8, .03).box(x, y + 1.65, z - .78, 1, .22, .03); }
+  // Uneven stone plinth north of the obelisk. The row of high returns
+  // here (rather than at the corner pavilion) is the top of the boulder.
+  {
+    G.push(32.31, 34.67, -37.52, 0, .32);
+    const ring = [[-1.58, -.38, -.47], [-1.17, -.78, -.26], [-.77, -.71, -.05],
+      [.39, -.68, 0], [1.18, -.59, -.07], [1.36, .24, -.13], [.49, .71, -.11],
+      [-.71, .81, -.17], [-1.39, .33, -.48]];
+    const stone = (i, top) => {
+      const [a, b, h] = ring[i % ring.length];
+      return top ? [a, h, b] : [a * .94, -1.58, b * .94];
+    };
+    for (let i = 0; i < ring.length; i++) {
+      G.set(i % 2 ? '#6c6356' : '#736859', .95, 0, 0, 13)
+        .quad(stone(i, true), stone(i + 1, true), stone(i + 1, false), stone(i, false))
+        .tri([0, 0, 0], stone(i + 1, true), stone(i, true));
+    }
+    G.set('#3a342b', .5, .7).box(.21, -.56, -.715, .60, .66, .061);
+    G.push(0, -.03, 0, 0, 0, 0, 1.22);
+    G.set('#323029', .54, .71, 0, 5);
+    for (const s of [-1, 1]) {
+      G.bar([s * .143, 0, s * .057], [s * .121, .48, s * .02], .076, 7, 1.19)
+        .bar([s * .121, .48, s * .02], [s * .083, .98, 0], .095, 7, 1.15)
+        .box(s * .145, .038, s * .06 - .062, .162, .116, .278);
+      for (const h of [.14, .21, .28, .35, .42]) G.cyl(s * (.143 - h * .045), h, s * (.058 - h * .08), .088, .046, 7);
+    }
+    G.cyl(0, .985, 0, .201, .186, 9, 1.04).cyl(0, 1.058, 0, .23, .04, 10)
+      .cyl(0, 1.313, 0, .201, .49, 9, 1.14).bar([0, 1.51, 0], [0, 1.742, 0], .086, 6)
+      .sph(0, 1.796, -.034, .133, 10, 7, 1.26).cyl(0, 1.903, -.053, .233, .036, 14)
+      .cyl(0, 1.96, -.054, .147, .136, 10, .81);
+    for (const s of [-1, 1]) {
+      const elbow = [s * .324, 1.24, .008], grip = [s * .278, 1.07 - s * .077, -.27];
+      G.sph(s * .185, 1.496, 0, .104, 7, 5)
+        .bar([s * .208, 1.506, 0], elbow, .098, 7, .81)
+        .sph(...elbow, .081, 6, 4).bar(elbow, grip, .081, 7, .77).sph(...grip, .071, 6, 4);
+    }
+    G.bar([.6, .9, -.27], [-.62, 1.24, -.27], .028, 5)
+      .bar([.6, .9, -.27], [.28, .99, -.27], .05, 4)
+      .bar([.39, .95, -.27], [.17, .91, -.266], .012, 4)
+      .bar([.17, .91, -.266], [-.41, 1.183, -.27], .012, 4);
+    G.pop().pop();
+  }
   // West side steps and kerb wall under the hollies. The switchback
   // across the walk belongs to the City County Building in mainSteps.js.
   { const flight = (x0, y0, n, z, w, run) => { for (let i = 0; i < n; i++) con(i % 4 ? '#a59c8d' : '#b0a797').box(x0 + (i + .5) * run, y0 + .16 * (i + 1) - .35, z, run + .04, .7, w); const a = [x0 - .2, y0 + .05], b = [x0 + n * run + .3, y0 + n * .16]; for (const s of [-1, 1]) { con('#978e80'); G.quad([a[0], a[1] + .12, z + s * (w / 2 + .16)], [b[0], b[1] + .12, z + s * (w / 2 + .16)], [b[0], b[1] - 1, z + s * (w / 2 + .16)], [a[0], a[1] - 1, z + s * (w / 2 + .16)]).quad([a[0], a[1] + .12, z + s * (w / 2)], [b[0], b[1] + .12, z + s * (w / 2)], [b[0], b[1] + .12, z + s * (w / 2 + .16)], [a[0], a[1] + .12, z + s * (w / 2 + .16)]); G.set('#8f9493', .4, .6).bar([a[0], a[1] + .95, z + s * (w / 2 + .05)], [b[0], b[1] + .95, z + s * (w / 2 + .05)], .025, 5).bar([a[0], a[1], z + s * (w / 2 + .05)], [a[0], a[1] + .95, z + s * (w / 2 + .05)], .025, 5).bar([b[0], b[1], z + s * (w / 2 + .05)], [b[0], b[1] + .95, z + s * (w / 2 + .05)], .025, 5); } }; flight(-23.2, 32.7, 10, -26.4, 4, .36); }
@@ -395,7 +717,9 @@ function courthouse(W, add) {
   G.set('#68675f', .85, 0, 0, 8); prism(G, [[3.2, 62.1], [2.75, 62.6], [2.4, 63.4], [2.16, 64.6], [1.92, 65.7], [1.5, 66.7], [.95, 67.5], [.5, 68.2], [.3, 69], [.22, 69.7]], 8); G.set('#4c4a3f', .7, .2); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4, k = 1 / Math.cos(Math.PI / 8), P = (r, y) => [Math.cos(a) * r * k, y, Math.sin(a) * r * k]; [[2.75, 62.6], [2.4, 63.4], [2.16, 64.6], [1.92, 65.7], [1.5, 66.7], [.95, 67.5]].reduce((p, q) => (G.bar(P(...p), P(...q), .06, 3), q)); }
   G.set('#5b5f56', .5, .6).sph(0, 69.9, 0, .42, 10, 6, .75).bar([0, 69.8, 0], [0, 72.6, 0], .045, 5).set('#4a4d4a', .5, .6).box(0, 72.1, 0, 2, .07, .05, 0, .6).push(0, 72.1, 0, 0, .6).tri([.9, .28, 0], [1.5, 0, 0], [.9, -.28, 0]).box(-.85, 0, 0, .5, .42, .04).pop(); G.pop();
   G.pop();
-  add(G, 0, 0, 0).name = 'knox_county_courthouse';
+  const mesh = add(G, 0, 0, 0);
+  mesh.name = 'knox_county_courthouse';
+  courtSigns(mesh);
 }
 // a clock face on a wall that looks along +z: rim, dial, twelve strokes, hands
 function clock(G, y, z, r, rim = '#3a3d3a') { const Q = Math.PI / 2; G.set(rim, .6, .1).cyl(0, y, z, r * 1.1, .1, 20, 1, Q).set('#efeadb', .5, 0, .12).cyl(0, y, z + .02, r, .1, 20, 1, Q).set('#1d1f1e', .6); for (let h = 0; h < 12; h++) { const a = h * Math.PI / 6; G.box(Math.sin(a) * r * .8, y + Math.cos(a) * r * .8, z + .075, r * .07, r * .21, .02, 0, 0, -a); } G.bar([0, y, z + .09], [r * .44, y + r * .4, z + .09], r * .043).bar([0, y, z + .09], [-r * .25, y + r * .77, z + .09], r * .035); }
