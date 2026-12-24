@@ -7,6 +7,7 @@ from scipy.signal import fftconvolve
 from rasterio.features import rasterize
 from affine import Affine
 from pathlib import Path
+from parking import correct_parking
 from shapely.geometry import LineString, Polygon
 W, OUT = sys.argv[1:3]; T0 = time.time(); H, N, M = 1024, 2048, 4096; TH = .13
 def log(*a): print(f'[{time.time()-T0:5.1f}s]', *a, flush=True)
@@ -112,4 +113,6 @@ log('rows', len(rows), 'stalls', sum(r_[3] for r_ in rows)); np.save(f'{W}/cars_
 # At L&N the edge of the glass veranda is outside the footprint in the aerial
 # survey. Slide that one car away from the glass after fitting the row.
 P[np.all(np.rint(P[:, :2]*10) == [-3482, -1732], axis=1), :2] = [-349.3, -172.8]
-o = dict(cars=[v for (x0, z0, a, _), c in zip(P, cols) for v in (round(x0*10), round(z0*10), round(np.degrees(a)) % 360, *c)], rows=[v for r_ in rows for v in r_], tents=[round(v, 2) for t in tents for v in t]); b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9); open(f'{OUT}/cars.dat', 'wb').write(b); log('cars.dat', len(b))
+o = dict(cars=[v for (x0, z0, a, _), c in zip(P, cols) for v in (round(x0*10), round(z0*10), round(np.degrees(a)) % 360, *c)], rows=[v for r_ in rows for v in r_], tents=[round(v, 2) for t in tents for v in t])
+correct_parking(o)
+b = gzip.compress(json.dumps(o, separators=(',', ':')).encode(), 9); open(f'{OUT}/cars.dat', 'wb').write(b); log('cars.dat', len(b))

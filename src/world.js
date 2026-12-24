@@ -16,6 +16,10 @@ export async function loadWorld(read) {
   const [city, ground, surf, nav, trees, stad, far, farb, farbr, extra, cars, rim] = await Promise.all(['city', 'ground', 'surf', 'nav', 'trees', 'stadium', 'far', 'farb', 'farbr', 'extra', 'cars', 'rim'].map(async n => gunzip(await read(`data/${n}.dat`))));
   const W = { city: JSON.parse(new TextDecoder().decode(city)) };
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
+  // Retain false aerial detections through the seeded draws for car paint
+  // and tents. Suppress the finished objects at these map positions only.
+  const omissions = new Set((W.cars.omit || []).map(([x, z]) => x * 32768 + z));
+  W.parkingArtifact = (x, z) => omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
   W.surf = undelta(surf, 0, 1024, 1024);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
@@ -32,6 +36,15 @@ export async function loadWorld(read) {
   // The 4 m grid averages the planters and the lower landing together.
   // Keep the surface just below the Hall of Fame steps in basketball.js.
   for (const [x, z, h] of [[844, 16, 30.02], [848, 16, 30.16], [844, 20, 28.49], [848, 20, 29.02]]) {
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.min(W.ground[k], h);
+  }
+  // At Tickle Engineering the vertical drops under the two concrete
+  // shelves are smoothed uphill by the grid. Carry the measured pavement
+  // below those faces. The tops are drawn separately in tickle.js.
+  for (const [x, z, h] of [[-228, 800, 5.76], [-228, 804, 5.63], [-228, 808, 5.55], [-232, 808, 5.58],
+    [-232, 812, 5.56], [-236, 816, 5.59], [-240, 820, 5.65], [-244, 820, 5.98],
+    [-248, 820, 6.28], [-252, 820, 6.65], [-256, 820, 6.96]]) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
@@ -54,8 +67,22 @@ export async function loadWorld(read) {
   W.surfAt = (x, z) => { const i = (x + HALF) >> 1, j = (z + HALF) >> 1; return i < 0 || j < 0 || i > 1023 || j > 1023 ? 400 : W.surf[j * 1024 + i]; };
   W.cell = (x, z) => { const i = (x + HALF) >> 2, j = (z + HALF) >> 2; return i < 0 || j < 0 || i > 511 || j > 511 ? -1 : j * 512 + i; };
   lowerNeylandGround(W);
+  // Here the only raised walks are the strips in tickleWalk(). On the
+  // steep grade around them even a cell's centre can stand 1.4 m above
+  // its downhill corner. Keep that slope out of the bridge interpolation.
+  const lawnCells = new Set();
+  for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
+    const k = W.cell(x, z);
+    if (!W.cost0[k]) continue;
+    const low = Math.min(W.groundAt(x - 2, z - 2), W.groundAt(x + 2, z - 2),
+      W.groundAt(x - 2, z + 2), W.groundAt(x + 2, z + 2));
+    if (W.navH[k] > low + 1.4) {
+      lawnCells.add(k);
+      W.navH[k] = W.groundAt(x, z);
+    }
+  }
   // where feet go for people: nav height on decks, terrain elsewhere
-  W.walkAt = (x, z) => { const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c]) return g; 
+  W.walkAt = (x, z) => { const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

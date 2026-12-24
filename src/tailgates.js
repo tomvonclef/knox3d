@@ -15,6 +15,7 @@ export function tentSites(W) {
   // through a wall, as at the river corner of Tickle Engineering.
   function clear(x, y, z, angle) {
     if (roads.edge(x, z) < 3.2) return false;
+    if (Math.hypot(x + 247.06, z - 803.65) < 20) return false; // Tickle entrance lawn and retaining walls
     const c = Math.cos(angle), s = Math.sin(angle);
     for (const [u, v] of footprint) {
       const a = x + c * u + s * v, b = z - s * u + c * v, h = W.groundAt(a, b);

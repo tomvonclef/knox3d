@@ -19,7 +19,7 @@ export class Cars {
       const u = r() * e, k = ends.findIndex(v => u < v), sx = Math.sin(a), cz = Math.cos(a), g = (f, s) => W.walkAt(x + sx * f + cz * s, z + cz * f - sx * s);   // stand on the slope of the street
       const c = { x, z, a, y: y ?? (g(1.4, 0) + g(-1.4, 0) + g(0, .8) + g(0, -.8)) / 4, px: y === undefined ? clamp((g(-1.4, 0) - g(1.4, 0)) / 2.8, -.16, .16) : 0, rz: y === undefined ? clamp((g(0, .8) - g(0, -.8)) / 1.6, -.1, .1) : 0, k, col: paintOf(rgb ?? [1, 1, 1].fill(40 + 200 * r2()), r2), dead: false, slot: -1, hm: null, s: .97 + r() * .06 };
       return c;
-    });
+    }).filter(c => !W.parkingArtifact(c.x, c.z));
     this.part(); for (const c of this.all) { const q = (c.x >> 4) + ',' + (c.z >> 4); if (!this.grid.has(q)) this.grid.set(q, []); this.grid.get(q).push(c); }
   }
   // The photo gives a car's middle to half a metre and not its length, so a pickup can come out with its nose in the car ahead. Shorten one of the two, then slide them apart.

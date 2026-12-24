@@ -185,7 +185,14 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   // stalls stand where the photo shows rows of cars; a mapped lot with no rows gets an even pattern, left empty
   const shade = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -60 && u < -30 && v > -18 && v < 21; }; // behind the stage the photo's dark shapes are purple-leaved trees and their shadows, not cars
   const stalls = [], spots = [], { cars, rows } = W.cars, mids = []; { const L = []; for (let i = 0; i < rows.length; i += 4) { const [X, Z, a, n] = rows.slice(i, i + 4), x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958); for (let k = 0; k <= n; k++) { const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c; L.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]); mids.push([x1, z1]); } } stalls.push(L); }
-  for (let i = 0; i < cars.length; i += 6) { const x = cars[i] / 10, z = cars[i + 1] / 10, a = cars[i + 2] / 57.2958; if (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z)) spots.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (R() < .5 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]); }
+  for (let i = 0; i < cars.length; i += 6) {
+    const x = cars[i] / 10, z = cars[i + 1] / 10, a = cars[i + 2] / 57.2958;
+    // The new wall at Tickle changes the ground clearance beneath a false
+    // detection. Give it its original slot until the seeded draws are done.
+    if (W.parkingArtifact(x, z) || (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {
+      spots.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (R() < .5 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]);
+    }
+  }
   const underRamp = rampBlocksParking(W);
   for (let i = spots.length - 1; i >= 0; i--) if (onStation(...spots[i]) || underRamp(...spots[i])) spots.splice(i, 1);
   for (const l of W.city.lots) { const P = [[]]; for (let i = 0; i < l.length; i += 2) P[0].push(new T.Vector2(l[i] / 10, l[i + 1] / 10)); if (mids.some(([x, z]) => pip(x, z, P))) continue; const bb = new T.Box2().setFromPoints(P[0]), a = -seg0(P[0]), ux = Math.cos(a), uz = Math.sin(a), c = bb.getCenter(new T.Vector2()), D = bb.min.distanceTo(bb.max) / 2, L = []; const ok = (x, z) => pip(x, z, P) && W.surfAt(x, z) - W.groundAt(x, z) < 1.6;

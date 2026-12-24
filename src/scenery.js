@@ -142,6 +142,7 @@ export function buildScenery(W, spots) {
     // the orange ones stand where the photo, taken on a game day, shows them
     for (let i = 0; i < W.cars.tents.length; i += 3) { const [x, z, a] = W.cars.tents.slice(i, i + 3); if (W.surfAt(x, z) - W.walkAt(x, z) < 2) L.push([x, W.walkAt(x, z), z, -a, 1, R() < .85 ? '#ff7417' : '#ffffff']); }
     for (let i = spots.length - 1; i >= 0; i--) { const s = spots[i]; if (s[3] !== undefined) continue; const d = Math.hypot(s[0] - st.cx, s[1] - st.cz); if (d < 560 && d > 90 && R() < .07) { L.push([s[0], W.walkAt(s[0], s[1]), s[1], s[2], 1, R() < .5 ? '#ff7417' : R() < .75 ? '#ffffff' : '#8d9296']); spots.splice(i, 1); } }
-    inst(g, L.map(l => l.slice(0, 5)), two); inst(cloth, L, two); }
+    const kept = L.filter(([x, , z]) => !W.parkingArtifact(x, z));
+    inst(g, kept.map(l => l.slice(0, 5)), two); inst(cloth, kept, two); }
   void U; void DECL; void SKY; return out;
 }

@@ -50,3 +50,18 @@ For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinate
 | 1006 | -410 | -398 |
 | 1010 | -414 | -402 |
 | 1014 | -410 | -406 |
+
+## Tickle Engineering and the boathouse
+
+`2e_cars.py` calls `correct_parking` in `parking.py` after fitting rows. The two corrections are recorded in decimetres with the vehicle axis in degrees. The `omit` pairs identify false detections by their map positions in decimetres. Leave them in the candidate sequence so the random draws for the other cars and tents remain stable. The viewer applies the exclusions after choosing models, paints and tents. The 2025 aerial controls those pairs, so compare them again when the input photograph changes.
+
+The circular lawn above the driveway has its own walk, ledge and exposed wall in `src/tickle.js`. Run `node pipeline/2g_walk.mjs` and `node tools/gis.mjs` after changing the heights. `src/world.js` lowers eleven terrain vertices beneath the wall and uses the ground mesh for eleven navigation cells where the drop would otherwise look like a bridge. The cell heights in `W.navH` follow the updated cell centers. Routing costs and `nav.dat` stay the same.
+
+| z | Cell centers along x in metres |
+|---:|---|
+| 798 | -230 |
+| 802 | -230 |
+| 806 | -234, -230 |
+| 810 | -234 |
+| 814 | -238, -234 |
+| 818 | -250, -246, -242, -238 |

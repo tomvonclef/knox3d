@@ -115,11 +115,18 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
   tile(-240, 982, 1, BANK, true);
   tile(-240, 982, 4, brush, true);
   tile(232, 223, 5, LAWN, true);
+  // Five distinct crowns follow the curved bed. The grassy centre
+  // is clear in both the 2016 point cloud and the October 2025 aerial.
+  const terrace = [[23, 13.26], [61, 13.07], [108, 12.56], [155, 13.22], [192, 13.77]];
+  tile(-247, 804, 1, terrace.map(([angle, top]) => {
+    const a = angle * Math.PI / 180;
+    return [-247.06 + 13.38 * Math.cos(a), 803.65 + 13.38 * Math.sin(a), top, 1.24, angle < 120 ? 9.54 : 9.25];
+  }), true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
-    if (measured) ids.forEach(([x, z, top, radius], j) => {
-      const y = W.outAt(x, z), w = radius / reach[kind], h = Math.max(2, top - y);
+    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z)], j) => {
+      const w = radius / reach[kind], h = Math.max(2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
       for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
@@ -128,9 +135,10 @@ export function buildTrees(W, out, scene, q, inStad, low = []) {
     else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2)); }
-      // Replace two generic crowns only after consuming their original
+      // Replace generic crowns only after consuming their original
       // random samples, so all other trees keep their colours and rotations.
-      if (x === 231.3 && z === 212.8 || x === 240.3 && z === 227.5) { count--; return; }
+      if (x === 231.3 && z === 212.8 || x === 240.3 && z === 227.5 ||
+          x === -242.4 && z === 807.5 || x === -252.7 && z === 807.6 || x === -236.9 && z === 812.7) { count--; return; }
       const at = j - (ids.length - count);
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } });
     for (const m of mesh) m.count = count;

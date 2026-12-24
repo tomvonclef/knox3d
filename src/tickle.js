@@ -64,3 +64,81 @@ export function tickle(add) {
   m.material = lit();
   m.name = 'tickle_engineering';
 }
+
+// The walk around the raised lawn south of Tickle. The inner radius is
+// from the aerial. The two ledges below it are distinct in the 2016 scan.
+const cx = -247.06, cz = 803.65, step = 6;
+const radial = (degrees, r, y) => [cx + r * Math.cos(degrees * Math.PI / 180), y, cz + r * Math.sin(degrees * Math.PI / 180)];
+const walkHeight = a => 10.04 + Math.max(0, Math.abs(a - 80) - 47) * .0018;
+// At the east end the retaining wall straightens out towards the building.
+const offset = a => a < 20 ? .0043 * (20 - a) ** 2 : 0;
+
+export function tickleWalk() {
+  const decks = [], walls = [];
+  for (let a = -18; a < 204; a += step) {
+    const b = a + step, h = walkHeight(a), k = walkHeight(b);
+    // A slight overlap at the outside of the bend closes the joint
+    // between consecutive rectangular walk strips.
+    const strip = (r, y, u, v, w) => {
+      const p = radial(a, r, y), q = radial(b, u, v);
+      const dx = (q[0] - p[0]) * .062, dz = (q[2] - p[2]) * .062;
+      decks.push([p[0] - dx, y, p[2] - dz, q[0] + dx, v, q[2] + dz, w]);
+    };
+    strip(11.42, h, 11.42, k, 1.75);
+    if (a < -12 || a >= 120) continue;
+    const r = 16.19 + offset(a), s = 16.19 + offset(b);
+    strip(r - .62, 8.89, s - .62, 8.89, 1.27);
+    const [x, , z] = radial(a, r, 0), [u, , v] = radial(b, s, 0);
+    walls.push([x, z, u, v, 5.3, 3.59]);
+  }
+  return [decks, walls];
+}
+
+export function tickleLawn(W, add) {
+  const G = new Geo();
+  for (let a = -18; a < 204; a += step) {
+    const b = a + step, h = walkHeight(a), k = walkHeight(b);
+    const panel = (r, s, y, z, j, l, d, e) => {
+      G.quad(radial(a, r, y), radial(b, s, z), radial(b, l, e), radial(a, j, d));
+    };
+    // Flat concrete rim with a joint at each section and a low inside lip.
+    G.set('#b6ae9e', .89, 0, 0, 15);
+    panel(10.55, 10.55, h, k, 12.29, 12.29, h, k);
+    panel(10.55, 10.55, 9.25, 9.25, 10.55, 10.55, h, k);
+    G.set('#777064', .9);
+    G.bar(radial(a, 10.55, h), radial(a, 12.29, h), .016, 4);
+    if (a < -12 || a >= 120) {
+      // The wall dies into the grade on the west. The planting strip
+      // continues around to the path behind the west wing.
+      const grade = angle => {
+        const [x, , z] = radial(angle, 15, 0);
+        return W.groundAt(x, z) - .09;
+      };
+      G.set('#766448', .9, 0, 0, 15);
+      panel(12.29, 12.29, h, k, 15, 15, grade(a), grade(b));
+      continue;
+    }
+    const r = 16.19 + offset(a), s = 16.19 + offset(b);
+    G.set('#7b654c', .95, 0, 0, 15);
+    panel(12.29, 12.29, h, k, r - 1.26, s - 1.26, 8.89, 8.89);
+    G.set('#aaa090', .88, 0, 0, 15);
+    panel(r - 1.26, s - 1.26, 8.89, 8.89, r, s, 8.89, 8.89);
+    panel(r, s, 8.89, 8.89, r, s, 7.32, 7.32);
+    panel(r, s, 7.32, 7.32, r + 1.26, s + 1.26, 7.32, 7.32);
+    panel(r + 1.26, s + 1.26, 7.32, 7.32, r + 1.26, s + 1.26, 5.18, 5.18);
+    G.set('#c7bcaa', .84);
+    panel(r + .035, s + .035, 8.91, 8.91, r + .035, s + .035, 8.78, 8.78);
+    panel(r + 1.295, s + 1.295, 7.34, 7.34, r + 1.295, s + 1.295, 7.21, 7.21);
+    for (const t of [a, b]) {
+      if (t !== -12 && t !== 120) continue;
+      const radius = t === a ? r : s;
+      for (const [start, end, y, z] of [[12.29, radius - 1.26, walkHeight(t), 8.89],
+        [radius - 1.26, radius, 8.89, 8.89], [radius, radius + 1.26, 7.32, 7.32]]) {
+        G.quad(radial(t, start, y), radial(t, end, z), radial(t, end, 5.18), radial(t, start, 5.18));
+      }
+    }
+  }
+  const m = add(G, 0, 0, 0);
+  m.material = lit();
+  m.name = 'tickle_terrace';
+}
