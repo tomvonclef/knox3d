@@ -1,6 +1,7 @@
 // Shows the city in a browser. Plain: fly around it. With ?view=x,y,z,tx,ty,tz it holds one camera still, for photographs and for the exporter.
 // Also: tod=0 to 4 (midday to sunrise), q=low, medium or high, cars to park the cars in a still.
 import * as T from 'three'; import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
+import { hideBehindWalls } from './visibility.js';
 import { flatSignViews } from './signs.js';
 import { loadWorld, HALF } from './world.js'; import { View } from './view.js'; import { buildCity } from './city.js'; import { buildLandmarks } from './landmarks.js'; import { Cars } from './cars.js'; import { U } from './common.js';
 const P = new URLSearchParams(location.search), bar = document.getElementById('bar'), TIMES = [['Midday', .12], ['Late afternoon', 1.15], ['Dusk', 2.1], ['Night', 3], ['Sunrise', 4]], still = P.has('view');
@@ -9,6 +10,7 @@ const tex = async p => { const t = new T.Texture(await createImageBitmap(new Blo
 const v = new View(document.getElementById('gl'), P.get('q') || (still ? 'high' : 'medium')), W = await loadWorld(bytes);
 const city = await buildCity(W, tex, v.q, async what => { bar.textContent = what + '…'; await new Promise(r => setTimeout(r)); }), land = buildLandmarks(W); v.scene.add(city.scene, land.g); U.uCut.value = 0;
 let cars = null; if (!still || P.has('cars')) { cars = new Cars(W, city.cars.spots, v.q.cars * .6 | 0); cars.load(v.scene); }
+hideBehindWalls(v.scene, v.sun, city.scene, land.g);
 const showSigns = flatSignViews(v.scene);
 const near = new T.Vector3(), detail = (sx, sz) => { showSigns(v.cam.position); const { x, z } = v.cam.position; if (cars) cars.update(x, z, sx, sz); for (const t of city.trees) { const d = Math.hypot(t.x - x, t.z - z); t.hi.visible = d < v.q.treeR; t.lo.visible = !t.hi.visible; } };
 Object.assign(window, { V: v, W, U, city, land, cars });

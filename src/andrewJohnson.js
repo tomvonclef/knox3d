@@ -322,6 +322,11 @@ export function andrewJohnson(W, add) {
 
   const m = add(G, 440, 0, 170.15, .426);
   m.name = 'andrew_johnson_building'; m.material = lit();
+  // The rectangular core continues through the base up to the first setback.
+  m.userData.solidWalls = [
+    [recess, -end, recess, end, 25, 81.26], [east, -end, east, end, 25, 81.26],
+    [recess, -end, east, -end, 25, 81.26], [recess, end, east, end, 25, 81.26]
+  ];
   signs(m);
 }
 

@@ -109,6 +109,9 @@ function westFront(G) {
       .sph(-14.56, 43.75, s * 17.16, .061, 6, 4);
     for (const y of [35.87, 37.34]) G.box(-14.56, y, s * 17.1, .082, .12, .22);
   }
+  // The wall continues behind the two skins of the marble wings.
+  // Leave the returns exposed and close the joints from the inside.
+  G.set('#827c77').box(-12.55, 32.8, 0, .26, 10.72, 33.92);
   G.push(-12.75, 0, 0, 0, -Math.PI / 2);
   marble(G, 10.4, 27.44, 38.21, 7, 8);
   coping(G, 10.4);
@@ -393,5 +396,7 @@ export function artMuseum(W, add) {
   const museum = add(G, X, 0, Z, TURN);
   museum.name = 'knoxville_museum_of_art';
   museum.material = lit();
+  // Across the back of the recessed entrance between the marble wings.
+  museum.userData.solidWalls = [[-12.68, -16.9, -12.68, 16.9, 27.52, 38.09]];
   lettering(museum);
 }
