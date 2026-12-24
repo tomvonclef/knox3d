@@ -79,8 +79,29 @@ function walls(g) {
     [18.11, 3.31, 3], [21.88, 1.58, 2], [26.25, 3.22, 3]], 46.616);
   g.set('#674334', .92, 0, 0, 16).box(16.135, 42.137, .013, 27.91, .219, .069);
   fill(-south, -north, 33.2, 37.6);
-  stone(g).box(16.135, 37.279, .026, 27.97, .646, .136);
-  g.set('#867867', .75, .11).box(16.135, 37.114, .103, 27.97, .021, .042);
+  // Walnut plinth, photo A. Projected joints at 7.83, 8.81 and 9.78 m.
+  // The sill stays level. More courses emerge as the sidewalk descends.
+  const width = (-north + south) / 29;
+  g.set('#655e55', .97).box(16.135, 36.315, .029, 27.99, 1.81, .076);
+  for (let row = 0; row < 6; row++) {
+    // First exposed block in each course, allowing overlap below grade.
+    for (let i = [0, 5, 12, 17, 21, 25][row]; i < 29; i++) {
+      const d = -south + (i + .5) * width;
+      face(stone(g), d, 37.07 - .3 * row, .083, width - .015, .285);
+    }
+  }
+  stone(g).box(16.135, 37.44, .046, 27.99, .36, .141)
+    .box(16.135, 37.241, .072, 27.99, .057, .165);
+  // Round opening below the second shop and the twin red hose connection
+  // below the last. The partly obscured pipe depth is approximate.
+  g.set('#332e28').cyl(10.30, 37.055, .09, .077, .017, 12, 1, Q);
+  g.set('#74282a', .52, .37).cyl(27.6, 36.31, .205, .071, .285, 12, 1, Q)
+    .cyl(27.6, 36.31, .336, .078, .348, 12, 1, 0, 0, Q);
+  for (const d of [27.43, 27.77]) {
+    g.cyl(d, 36.31, .359, .106, .135, 10, 1, Q);
+    g.cyl(d, 36.31, .433, .089, .037, 8, 1, Q);
+    g.box(d, 36.31, .464, .044, .044, .04);
+  }
   // The last two windows on Walnut are above a sloping foundation.
   const breaks = [2.14, 6.61, 11.15, 15.73, 20.45, 24.92, 30.13];
   for (let k = 0; k < breaks.length - 1; k++) {

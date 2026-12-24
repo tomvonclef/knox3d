@@ -63,5 +63,15 @@
     "camera": "122.58,38.26,-230.51,129.84,46.32,-285.03@.42@52.85@.62",
     "source": "Random photo check. Antony-22, Market Square 2025 B, April 1, 2025. See CREDITS.md.",
     "finding": "Four paired bays and the dark awning align. Added the missing blue planter and six hanging baskets. The planted rail and tree canopy are approximate."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Daylight Building at Union and Walnut",
+    "at": [-23.54, -188.73],
+    "eye": [28.86, -172],
+    "camera": "28.86,39.04,-172,-23.54,46.51,-188.73@.42@51.44@-.32",
+    "detail": [-0.48, -201.72],
+    "source": "Random calibrated photo H7. Antony-22, Daylight Building Knoxville 2025 A and C, April 1, 2025. Rechecked the original facade references in CREDITS.md.",
+    "finding": "The roof and arcade corner align. The model exposed brick below the short stone band downhill. Projecting joints onto the Walnut wall gave about 0.98 m between seams and 0.30 m per course. Extended the stone to grade, added a round opening and the red hose connection. The last fitting depth and obscured joints are approximate. Temporary barricades and the full row of bins remain absent."
   }
 ]
