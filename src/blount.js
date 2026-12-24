@@ -48,6 +48,28 @@ function pane(g, x, y, z, width, height, color) {
   g.set(color, .6).quad([x - w, y, z], [x - w, y + height, z], [x + w, y + height, z], [x + w, y, z]);
 }
 
+// Raised fields on the State Street shutters and front door, viewed
+// from local -z. The top field is the shortest in both sets of three.
+export function jacksonPanels(g, x, bottom, z, w, h, door = false) {
+  const fields = door ? [[.125, .41], [.494, .78], [.831, .94]]
+    : [[.09, .37], [.43, .71], [.778, .947]];
+  const half = w * (door ? .368 : .343);
+  for (const [low, high] of fields) {
+    const a = bottom + h * low, b = bottom + h * high;
+    const frame = (pad, depth) => [
+      [x - half + pad, a + pad, depth], [x - half + pad, b - pad, depth],
+      [x + half - pad, b - pad, depth], [x + half - pad, a + pad, depth],
+    ];
+    const outer = frame(0, z), inner = frame(.014, z - .014);
+    g.set('#d9d3c5', .78);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      g.quad(outer[i], outer[j], inner[j], inner[i]);
+    }
+    g.set(trim, .78).quad(...inner);
+  }
+}
+
 // Local -z faces out. Divided lights sit slightly behind their meeting rails.
 function sash(g, x, z, angle, y, height, pale = false, width = .86) {
   const h = height, w = width, half = w / 2;
@@ -64,9 +86,10 @@ function sash(g, x, z, angle, y, height, pale = false, width = .86) {
   for (const s of [-1, 1]) {
     const at = s * (half + .084 + sw / 2);
     g.set(pale ? trim : brown, .75).box(at, h / 2, -.043, sw, h + .14, .072);
-    for (let i = 0; i < 3; i++) {
+    if (pale) jacksonPanels(g, at, -.07, -.08, sw, h + .14);
+    else for (let i = 0; i < 3; i++) {
       const dh = (h + .12) / 3;
-      pane(g, at, -.02 + i * dh, -.087, sw - .086, dh - .08, pale ? '#c9c2b3' : '#302527');
+      pane(g, at, -.02 + i * dh, -.087, sw - .086, dh - .08, '#302527');
     }
   }
   if (pale) lintel(g, w, h);
@@ -83,14 +106,19 @@ function door(g, x, z, angle, bottom, pale = false) {
   g.push(x, bottom, z, 0, angle);
   g.set(trim, .75).box(0, 1.165, -.045, 1.15, 2.42, .11);
   g.set(pale ? trim : brown, .79).box(0, .995, -.096, .994, 2.03, .051);
-  for (const e of [-1, 1]) for (let i = 0; i < 3; i++) {
-    pane(g, e * .228, .126 + i * .64, -.132, .363, .52, pale ? '#d3cab9' : '#312124');
+  for (const e of [-1, 1]) {
+    if (pale) jacksonPanels(g, e * .228, -.02, -.122, .456, 2.03, true);
+    else for (let i = 0; i < 3; i++) pane(g, e * .228, .126 + i * .64, -.132, .363, .52, '#312124');
   }
   pane(g, 0, 2.065, -.115, .97, .25, '#23282a');
   for (const u of [-.24, 0, .24]) pane(g, u, 2.065, -.123, .024, .25, trim);
   g.set(iron, .38, .55).sph(pale ? -.389 : .389, .976, -.16, .044, 6, 4);
   if (pale) {
-    g.tor(0, 1.46, -.16, .066, .014, 4, 10, 0);
+    g.sph(0, 1.475, -.165, .035, 7, 5)
+      .bar([0, 1.48, -.165], [.032, 1.573, -.198], .014, 6)
+      .bar([.032, 1.573, -.198], [0, 1.644, -.167], .014, 6)
+      .box(0, 1.645, -.156, .067, .025, .041)
+      .box(-.39, 1.046, -.143, .08, .023, .035);
     lintel(g, 1.01, 2.335);
   }
   g.pop();
