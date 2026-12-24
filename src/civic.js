@@ -1,6 +1,9 @@
 // Roofs and fronts the footprints leave out, measured from photographs: the old L&N Station and the old City Hall on Summit Hill.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
+import { lit } from './crossover.js';
+import { ballCourts } from './ballCourts.js';
+import { candyOutline, candyFront } from './candy.js';
 import { paintSign, signArrow } from './signs.js';
 const CREAM = '#d9ccb0', WHT = '#dcd8cc', TILE = '#84493a', TIN = '#7a3833', GLASS = '#1c2124';
 // a hipped roof over a turned rectangle: centre, half length, half width, turn, eave height, rise
@@ -319,21 +322,35 @@ function dome(W, add) {
 }
 // the Candy Factory: balconies up both long sides, the stone doorway on Clinch, two stair heads, a fire wall and a field of condensers
 function candy(W, add) {
-  const G = new Geo(), top = 43.5, IRON = '#1d1c1b', R = rng(396), SW = [-399.2, 117.2], SE = [-375.9, 106.9], NW = [-417.7, 75.9], NE = [-391.2, 64.5], ry = .416;
+  const G = new Geo(), top = 43.5, IRON = '#1d1c1b', R = rng(396), SW = candyOutline[0], SE = candyOutline[1], NW = candyOutline[9], NE = candyOutline[8], ry = .416;
   const face = (a, b, f) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); G.push((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, 0, Math.atan2(a[1] - b[1], b[0] - a[0])); f(l); G.pop(); };
   const balcony = (x, y, w) => { const d = 1.35, a = x - w / 2, b = x + w / 2; G.set(IRON, .6, .4).box(x, y - .06, d / 2 + .05, w, .1, d).bar([a, y + 1.05, d], [b, y + 1.05, d], .03, 4).bar([a, y + .1, d], [b, y + .1, d], .02, 3); for (const e of [a, b]) G.bar([e, y + 1.05, 0], [e, y + 1.05, d], .03, 4).bar([e, y - .1, d * .85], [e, y - 1, .05], .035, 3).box(e, y + .5, d, .05, 1.1, .05); const n = Math.round(w / .19); for (let i = 1; i < n; i++) G.bar([a + w * i / n, y + .1, d], [a + w * i / n, y + 1.05, d], .011, 3); for (const e of [a, b]) for (let i = 1; i < 6; i++) G.bar([e, y, d * i / 6], [e, y + 1.05, d * i / 6], .011, 3);
     if (R() < .45) G.set(['#7d4a32', '#3c4a44', '#8c8577'][R() * 3 | 0], .85).cyl(x + (R() - .5) * w * .7, y + .2, d * .7, .2, .4, 7, 1.25).set(R() < .5 ? '#4f6b2e' : '#6c7434', .95).sph(x + (R() - .5) * w * .7, y + .62, d * .7, .3, 6, 4); if (R() < .5) { const c = x + (R() - .5) * w * .5; G.set(['#5b5a55', '#2f3f4a', '#a79f8c'][R() * 3 | 0], .7).box(c, y + .42, .7, .5, .05, .5).box(c, y + .7, .45, .5, .5, .05); for (const q of [-.2, .2]) G.box(c + q, y + .2, .72, .04, .42, .45); } };
-  const side = (a, b, k1) => face(a, b, L => { const s = L / 7; for (let k = 0; k < k1; k++) { const y = top - 3.05 - 3.81 * k; for (const i of [0, 2, 4, 6]) { const j = i === 4 && b === SW; if (R() < .06) continue; balcony(-L / 2 + (i + (j ? 1 : .5)) * s, y, j ? s + 3 : 2.9 + (i === 2 ? .7 : 0)); } } G.set('#23211f', .6, .3); for (const i of [1, 3, 4, 6]) G.bar([-L / 2 + i * s + .35, top - .3, .1], [-L / 2 + i * s + .35, top - 19, .1], .06, 5).box(-L / 2 + i * s + .35, top - 3.4, .12, .26, .3, .2); });
-  side(NW, SW, 3); side(SE, NE, 4);
+  face(NW, SW, L => {
+    const s = L / 7;
+    for (let k = 0; k < 3; k++) {
+      const y = top - 3.05 - 3.81 * k;
+      for (const i of [0, 2, 4, 6]) {
+        if (R() < .06) continue;
+        balcony(-L / 2 + (i + (i === 4 ? 1 : .5)) * s, y, i === 4 ? s + 3 : i === 2 ? 3.6 : 2.9);
+      }
+    }
+    G.set('#23211f', .6, .3);
+    for (const i of [1, 3, 4, 6]) {
+      const x = -L / 2 + i * s + .35;
+      G.bar([x, top - .3, .1], [x, top - 19, .1], .06, 5).box(x, top - 3.4, .12, .26, .3, .2);
+    }
+  });
+  candyFront(G, face);
   face(SW, SE, L => { G.set('#23211f', .6, .3); for (const x of [-9, 9.2]) G.bar([x, top - .3, .1], [x, top - 20.4, .1], .07, 5).box(x, top - 3.5, .13, .3, .34, .22);
     const y = Math.max(W.walkAt(-387.2, 113), 22.2); G.set('#b7ae9b', .88, 0, 0, 15).box(-1.72, y + 1.5, .3, .5, 3, .55).box(1.72, y + 1.5, .3, .5, 3, .55).box(0, y + 3.25, .32, 4.9, .55, .66).box(-1.15, y + 4, .22, .3, 1, .4).box(1.15, y + 4, .22, .3, 1, .4).box(-2.05, y + 4, .22, .4, 1, .42).box(2.05, y + 4, .22, .4, 1, .42).box(0, y + 4, .16, .3, 1, .3).box(0, y + 4.62, .3, 5.1, .28, .64).tri([-2.55, y + 4.76, .6], [2.55, y + 4.76, .6], [0, y + 5.5, .6]).quad([-2.6, y + 4.76, .66], [0, y + 5.56, .66], [0, y + 5.56, 0], [-2.6, y + 4.76, 0]).quad([0, y + 5.56, .66], [2.6, y + 4.76, .66], [2.6, y + 4.76, 0], [0, y + 5.56, 0]);
     G.set('#5c6d72', .15, .3).box(0, y + 1.45, .06, 2.95, 2.9, .1).box(-.65, y + 4, .06, .75, .8, .1).box(.65, y + 4, .06, .75, .8, .1).set('#2b2a28', .5, .3).box(0, y + 1.45, .13, .07, 2.9, .06).box(-.75, y + 1.45, .13, .05, 2.9, .05).box(.75, y + 1.45, .13, .05, 2.9, .05).box(0, y + 2.35, .13, 2.95, .07, .06).set('#a7a092', .92, 0, 0, 15).box(0, y + .03, .9, 4.4, .16, 1.5); });
-  G.set('#1f1f1f', .9, 0, 0, 14); { const a = [-408.6, 90.2], b = [-384.8, 80]; face(a, b, l => G.box(0, top + .25, 0, l, .9, .35)); } face(NW, NE, l => G.box(0, top + .3, -.2, l, .8, .35));
-  G.push(-406.6, top, 77.6, 0, ry); G.set('#a08c70', .75, 0, 0, 17).box(.4, 2.1, 0, 5.6, 4.6, 5.4).set('#7a4a3a', .92, 0, 0, 16).box(-2.9, 1.7, 0, 1.4, 3.8, 5).set('#2a2826', .7).box(.2, 4.45, 0, 6.6, .16, 5.8).set('#c9c4b8', .6).box(1.9, 1, 2.74, 1, 2.1, .06).pop();
-  G.push(-391.4, top, 93, 0, ry); G.set('#7a4034', .92, 0, 0, 16).box(0, 1.9, 0, 4, 4.2, 3.8).set('#2a2826', .7).box(0, 4.05, 0, 4.2, .14, 4).set('#8f8a80', .7).box(1.1, 1.8, 1.93, 1, 1.2, .06).set('#cfcabd', .8).box(-1.2, 2.2, 1.93, .5, 2.4, .05).set('#8b8f90', .4, .5).lathe([[.02, 0], [.3, .08], [.45, .24]], 12, -2.3, 3, 1.6).pop();
+  G.set('#1f1f1f', .9, 0, 0, 14); { const a = [-408.6, 90.2], b = [-384.8, 80]; face(a, b, l => G.box(0, top - .225, 0, l, 1.85, .35)); } face(NW, NE, l => G.box(0, top - .225, -.2, l, 1.85, .35));
+  G.push(-406.6, 42.65, 77.6, 0, ry); G.set('#a08c70', .75, 0, 0, 17).box(.4, 2, 0, 5.6, 4.8, 5.4).set('#7a4a3a', .92, 0, 0, 16).box(-2.9, 1.6, 0, 1.4, 4, 5).set('#2a2826', .7).box(.2, 4.45, 0, 6.6, .16, 5.8).set('#c9c4b8', .6).box(1.9, 1, 2.74, 1, 2.1, .06).pop();
+  G.push(-391.4, 42.84, 93, 0, ry); G.set('#7a4034', .92, 0, 0, 16).box(0, 1.7, 0, 4, 4.6, 3.8).set('#2a2826', .7).box(0, 4.05, 0, 4.2, .14, 4).set('#8f8a80', .7).box(1.1, 1.8, 1.93, 1, 1.2, .06).set('#cfcabd', .8).box(-1.2, 2.2, 1.93, .5, 2.4, .05).set('#8b8f90', .4, .5).lathe([[.02, 0], [.3, .08], [.45, .24]], 12, -2.3, 3, 1.6).pop();
   // condensers in rows on sleepers, as the aerial shows them
   for (const [x, z, n, m] of [[-399.5, 76.8, 7, 0], [-398.2, 79.8, 5, 0], [-407.5, 84.4, 3, 1], [-396.8, 89.2, 4, 1], [-393.6, 96.6, 5, 1], [-388.2, 98.4, 5, 1], [-386.6, 103.4, 3, 0], [-393.8, 104.6, 4, 1], [-390.4, 110.2, 5, 0], [-397.4, 111.2, 6, 0]]) {
-    G.push(x, top - .55, z, 0, ry + (m ? Math.PI / 2 : 0));
+    G.push(x, top - 1.11, z, 0, ry + (m ? Math.PI / 2 : 0));
     G.set('#4b3a2b', .95).box((n - 1) * .56, .08, 0, n * 1.12, .14, .5);
     for (let i = 0; i < n; i++) {
       if (R() < .1) continue;
@@ -345,7 +362,7 @@ function candy(W, add) {
     }
     G.pop();
   }
-  add(G, 0, 0, 0).name = 'candy_factory';
+  const m = add(G, 0, 0, 0); m.name = 'candy_factory'; m.material = lit();
 }
 // Old courthouse. The coping on Main is level, but the stone courses
 // along Gay descend with the street. Heights include the small clearance
@@ -948,4 +965,4 @@ function boards(add) {
   }
   add(G, 0, 0, 0).name = 'tower_boards';
 }
-export function civic(W, add) { gridTower(add); boards(add); terrace(W, add); station(W, add); cityHall(W, add); dome(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }
+export function civic(W, add) { ballCourts(W, add); gridTower(add); boards(add); terrace(W, add); station(W, add); cityHall(W, add); dome(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }

@@ -19,6 +19,14 @@ if (still) {
   go(P.get('view'), +(P.get('tod') || 0));
 } else {
   const c = new MapControls(v.cam, v.r.domElement); c.enableDamping = true; c.maxPolarAngle = 1.52; c.minDistance = 12; c.maxDistance = 1500; c.listenToKeyEvents(window); v.cam.position.set(-20, 190, 420); c.target.set(30, 30, -40);
+  // A link from the inspection map starts above the selected feature
+  // with the normal map controls. The fixed photo camera uses ?view.
+  const focus = P.get('focus')?.split(',').map(Number);
+  if (focus?.length === 2 && focus.every(a => Number.isFinite(a) && Math.abs(a) <= HALF)) {
+    const [x, z] = focus;
+    c.target.set(x, W.groundAt(x, z), z);
+    v.cam.position.copy(c.target).add(new T.Vector3(14, 68, 47));
+  }
   bar.textContent = ''; const say = document.createElement('span'); say.textContent = 'Drag to move, right-drag to turn, scroll to zoom.'; bar.append(say); const B = TIMES.map(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => set(i); bar.append(b); return b; });
   const osm = document.createElement('a'); osm.href = 'https://www.openstreetmap.org/copyright'; osm.textContent = '© OpenStreetMap contributors'; bar.append(osm);
   let tod = TIMES[0][1]; const set = i => { tod = TIMES[i][1]; B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }; set(0); v.time(tod, true); let last = performance.now();

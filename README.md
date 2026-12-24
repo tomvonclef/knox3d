@@ -43,7 +43,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 The scenes were last exported from commit `656ab38`, and re-exporting all sixteen adds about 200 MB to the repository, so they can be a little behind the source. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Sunsphere, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. It also includes the updated stadium, the river crossings, Basler Boathouse, Tickle Engineering and the City County Building. The latest Market Square, General Building and Krutch Park changes are in the source. Use `node tools/export.mjs c2 c3` to update those two blocks, `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
 
-For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. The older files in `scenes/` lack the water and the crossover’s glass and screens.
+For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --cars --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. New exports also show the Candy Factory’s recessed glass front, parked cars with `--cars` and lane markings on Clinch Avenue. The older files in `scenes/` lack those changes, the water and the crossover’s glass and screens.
 
 The Hill lies south of the sixteen downtown blocks. To export all four campus buildings in one file, use `node tools/export.mjs the-hill -664,500,-408,756 --density 12 --ground 2048`. This creates a separate 256 m square suitable for the same checks as the downtown blocks. At this density the brickwork looks smoother up close than in the browser.
 
@@ -82,7 +82,9 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. Drag to move, right-drag to turn, scroll to zoom.
+Open the address it prints. Drag to move, right-drag to turn, scroll to zoom. Append `?focus=534.03,-487.4` to open above the basketball courts. Any X,Z point in the detailed area works.
+
+After `npm run build`, run `node tools/spot.mjs --map --viewer > dist/history.html` to add an [inspection map](#random-inspections) with links to the interactive model. Serve `dist` over HTTP and open `/history.html`.
 
 ## Export a block
 
@@ -119,8 +121,11 @@ Allow several minutes per block without a graphics card. Exporting several block
 | `--density` | 16, or the block's own in `tools/blocks.json` | texture pixels per metre on street fronts. Most sides, back walls and roofs get fewer. The fine arches on the old courthouse use up to three times the setting, with the boost capped at 24 pixels per metre. |
 | `--sheet` | 4096 | size of each texture sheet |
 | `--ground` | 4096, or the block's own | size of the ground's texture |
+| `--cars` | off | include parked cars. Each body style shares geometry, with a separate node per vehicle. Allow roughly 4,900 drawn triangles per car. |
 
 Most of what you see in the browser is painted by shader code as each frame is drawn: bricks, windows, paving, road wear. No other program can read that. The exporter lays every surface out flat on a texture sheet, runs the same code over it once, and saves the result as pictures.
+
+The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. With `--cars` each vehicle belongs to the block containing its centre after parking adjustments. Paint is rounded to five bits per colour channel and windows use dark reflective glass.
 
 New exports include separate `lake`, `pond_*` and `river` meshes wherever the block contains these water surfaces. The ripples line up across blocks. The water is still and reflects the lighting you supply. For a section of the Tennessee River, use `node tools/export.mjs riverfront -256,768,0,1024 --density 8 --ground 2048`.
 
@@ -214,7 +219,7 @@ The same camera then photographs the model, so photo and model can be laid side 
 
 ## What's left out of the scenes
 
-- Moving water, fountain spray, cars and road markings on bridges.
+- Animated water and fountain spray. Parked cars are optional on new exports.
 - Simpler versions for distant views, and collision shapes.
 - Sharp ground: its texture is 6 to 12 cm to a pixel, so it looks soft from a standing person's height.
 
@@ -231,6 +236,16 @@ The same camera then photographs the model, so photo and model can be laid side 
 In short: credit OpenStreetMap, share changes to its data under the same licence, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
+
+### Random inspections
+
+Use `node tools/spot.mjs` for a street view in both directions or `node tools/spot.mjs --photo` for a random camera from [the reference views](CREDITS.md#reference-views). Each prints a ready-to-run `tools/photo.mjs` command. Neither changes the [inspection history](checks/locations.json). After comparing the model with available data, record the location, viewpoint, source, discrepancy and any corrections there. See [Spot checks](AGENTS.md#spot-checks) for the fields.
+
+Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Run `node tools/spot.mjs --coverage` to see the 16 by 16 grid, starting at A1 in the northwest. Each square spans 128 m. A check records a sample in that square, without claiming the whole square has been verified. The sampler favours the least visited 512 m districts that have eligible views, then picks a random unvisited square and a camera. It skips views within 70 m of a prior subject or camera, even across grid edges.
+
+Recent checks include the Main Street entrance to the City-County Building, the cafe patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
+
+### Export checks
 
 Run the tests with `node --test`. To check the four-block park export above, look across the lake at the amphitheater and up at the crossover from Henley Street.
 

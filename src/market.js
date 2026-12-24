@@ -254,6 +254,12 @@ export function buildMarket(W, scene, q, kit) {
   marketOak(G);
   const market = add(G.done(), mat, true);
   market.name = 'market_square';
+  // Each shop is solid at the back of its opaque room panes. Stop
+  // at its jambs so the alleys between fronts remain open to sight.
+  market.userData.solidWalls = FRONTS.map(({ a, b, dx, dz, y, top }) => [
+    a[0] + dx * .22, a[1] + dz * .22, b[0] - dx * .22, b[1] - dz * .22,
+    y + .2, top - 1.2
+  ]);
   if (!kit) { marketLettering(market, FRONTS); fountainLettering(market, W); }
   add(flat.done(), mat, false).name = 'market_square_paving'; // flat things throw no shadow
   { // panes, with a room behind each: walls, a lit ceiling, shelves or a drawn blind

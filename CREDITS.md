@@ -8,6 +8,14 @@
 - Elevation, rooftops, bridges, the stadium's shape, tree heights and buildings missing from OpenStreetMap: USGS 3D Elevation Program LiDAR, 2016. Public domain.
 - Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
 
+## Street inspection notes
+
+[Inspection history](checks/locations.json) records model coordinates and findings. Street names and road sampling points come from the OpenStreetMap data above. The model renders and code for the checks are original work. See [reference views](#reference-views) below for camera settings and the photo credits for links.
+
+- **Candy Factory**. Roof, walls and balconies were checked against [USGS 3DEP](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/) tile `2570597SE`. Compare Warren LeMay’s September 2022 Clinch eastern approach. The four east balcony levels are about 39.12, 35.31, 31.50 and 27.69 m in model coordinates. The pots and chairs are estimates.
+- **Main Street and Market Square**. Antony-22’s April 2025 City-County Building 2025d and Market Square 2025 B views show the flared curb edges and seats at the portico, the tree beds, the blue pot and hanging baskets outside the cafe. Furniture positions and materials are approximate. The grade at the crossing was checked against `2584597SW`.
+- **Hall of Fame Drive**. Rechecked the model against its source, 2016 USGS tiles `2584597SW` and `2584597NW`. Bright pavement returns fit two 94 by 50 ft courts. Higher returns locate the four backboards. The surface and footpaths are measured from USDA NAIP [`tn_m_3508301_ne_17_030_20251011`](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) (October 11, 2025, 30 cm pixels, public domain). A second frame, `m_3508301_ne_17_060_20210403` (April 3, 2021, 60 cm), is available through [The National Map](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer). `ballCourts.js` reconstructs the visible blocks, bands and arcs at model scale without embedding the aerial. The part under the trees, post design and nets are estimates. The painted apron stops short of the steep east bank where the terrain grid blends its edge into the grass.
+
 ## Water and screens
 
 The ripple map and the pattern of holes in the Henley Street Crossover screens are original procedural textures released under CC0. The lake and pond outlines come from the existing OpenStreetMap data. River edges follow the model’s terrain. The reflection colours and the shape of the hill pattern in the screens are estimates. See the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view below.

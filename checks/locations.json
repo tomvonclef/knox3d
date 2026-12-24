@@ -1,0 +1,67 @@
+[
+  {
+    "date": "2026-12-24",
+    "place": "Clinch Avenue reflecting pool",
+    "at": [-286.77, 89.36],
+    "eye": [-257.81, 97.18],
+    "camera": "-257.81,24.07,97.18,-286.77,21.72,89.36@0@65.89@-0.49",
+    "source": "Warren LeMay, Clinch reflecting pool, 2022. See CREDITS.md.",
+    "finding": "The lake reflected open sky beneath the bridge. Added the measured piers and approximate arch reflections in 658f99b."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Tennessee Amphitheater and lake",
+    "at": [-309, 158],
+    "eye": [-276, 224],
+    "camera": "-276,18,224,-309,18,158@0@48",
+    "source": "Tennessee Amphitheater photographs in CREDITS.md and mapped shorelines. Also checked the exported surface area and seams.",
+    "finding": "Water was missing in GLB and bank shrubs extended into the lake. Corrected in 658f99b."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Henley Street Crossover",
+    "at": [-139, 23],
+    "eye": [-124, 46],
+    "camera": "-124,26.11,46,-139,30.5,23@0@48",
+    "source": "Compared the GLB with the live bridge mesh in daylight and at night. This was an export check only.",
+    "finding": "Restored the transparent canopy and screen panels in 658f99b. Perforation pattern and lighting remain approximate."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "City-County Building 2025d",
+    "at": [299.19, 187.12],
+    "eye": [283.93, 150.13],
+    "camera": "283.93,33.05,150.13,299.19,34.93,187.12@0@37.85",
+    "source": "Random photo check. Antony-22, Knoxville City-County Building 2025d, April 2025. See CREDITS.md.",
+    "finding": "The arch, directory and bollards lined up. Added the missing mulch beds, bench pair, utility cover and flared curb returns. Moved the warning strip clear of the cover. Foliage density still differs from the April view."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Candy Factory, park side",
+    "at": [-396, 91],
+    "eye": [-239.73, 83.91],
+    "camera": "-239.73,24.45,83.91,-269.68,20.44,82.07@0@49.22@-0.48",
+    "source": "Warren LeMay, Clinch eastern approach, September 2022 (CREDITS.md). USGS 3DEP 2570597SE.",
+    "finding": "The flat front lacked the recessed glass link. Corrected both wings, the four balcony elevations, rooftop units and stair towers. Balcony furnishings are estimates."
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Hall of Fame Drive",
+    "at": [582.83, -504.7],
+    "eye": [582.83, -504.7],
+    "camera": "582.83,34,-504.7,593.46,34.6,-483.19@0@58",
+    "reverse": "582.83,34,-504.7,572.19,34.6,-526.21@0@58",
+    "source": "Random street check. OpenStreetMap pitch outlines (extra.dat), USGS 3DEP 2016 tiles 2584597SW and 2584597NW, USDA NAIP imagery from April 2021 and October 2025. See CREDITS.md.",
+    "finding": "Both basketball courts were plain green. Realigned the surfaces to the survey, added markings and four hoops and reconstructed the 2025 colour layout and footpaths. Ground height error on the pad fell from 5.4 to 3.2 cm on average over 4,268 points. The 100 × 15 m road strip had 4 cm mean absolute height error against 4,992 source returns. The east sidewalk averaged 22 cm high. The brick building’s ridge height agrees, but its roof ends are too simple.",
+    "detail": [534.03, -487.4]
+  },
+  {
+    "date": "2026-12-24",
+    "place": "Four Market Square",
+    "at": [126.44, -246.42],
+    "eye": [122.58, -230.51],
+    "camera": "122.58,38.26,-230.51,129.84,46.32,-285.03@.42@52.85@.62",
+    "source": "Random photo check. Antony-22, Market Square 2025 B, April 1, 2025. See CREDITS.md.",
+    "finding": "Four paired bays and the dark awning align. Added the missing blue planter and six hanging baskets. The planted rail and tree canopy are approximate."
+  }
+]

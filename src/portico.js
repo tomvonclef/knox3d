@@ -251,5 +251,59 @@ function plaza(G, W) {
   G.set('#aa6350', .86, 0, 0, 16);
   pave(-2.38, 2.82, -18, -6);
   pave(-7, 7.46, -6, 1);
+  forecourt(G, h);
   return y;
+}
+
+// The 2025d approach shows flared curbs either side of the tactile strip,
+// backless seats and raised mulch around the six trunks in trees.js.
+// Work in portico axes, but follow the slope of Main Street under each piece.
+function forecourt(G, h) {
+  const p = (u, v, height) => [u, h(u, v) + height, v];
+  for (const [x, z, r] of [[4.57, -21.19, 1.24], [-3.95, -20.85, 1.36],
+    [8.87, -10.6, 1.06], [-8.37, -10.56, .96], [8.88, -1.38, 1.08], [-8.27, -1.2, 1.12]]) {
+    const at = (i, radius, high) => {
+      const a = i * Math.PI / 12;
+      return p(x + Math.cos(a) * radius, z + Math.sin(a) * radius, high);
+    };
+    for (let i = 0; i < 24; i++) {
+      const base = j => at(j, r * (1 + .029 * Math.sin(j * 3.4)), .017);
+      G.set(i % 5 ? '#49362a' : '#533f31', .97, 0, 0, 5)
+        .quad(base(i), at(i, .3, .28), at(i + 1, .3, .28), base(i + 1))
+        .tri(at(i, .3, .28), p(x, z, .29), at(i + 1, .3, .28));
+      if (i % 3 === 1) G.set('#514237', .93)
+        .bar(at(i, .19, .35), at(i + .55, .84 * r, .064), .112, 5, .22);
+    }
+  }
+  for (const u of [-7.29, 8.18]) {
+    const v = -16.31;
+    G.push(u, h(u, v), v).set('#443e36', .62, .35);
+    for (let i = -3; i <= 3; i++) G.box(i * .071, .443, 0, .057, .033, 1.93);
+    for (const z of [-.93, .93]) {
+      G.box(0, .398, z, .52, .052, .051);
+      for (const d of [-1, 1]) {
+        G.bar([d * .28, -.075, z], [d * .245, .515, z], .021, 8)
+          .bar([d * .245, .515, z], [d * .181, .586, z], .021, 8);
+      }
+      G.bar([-.181, .586, z], [.181, .586, z], .021, 8);
+    }
+    G.pop();
+  }
+  // Keep the centre of the ramp clear. Each wing slopes down to meet
+  // the road at the inside corner and the paving along the back edge.
+  for (const d of [-1, 1]) {
+    const edge = (u, v, y) => p(.71 + d * u, v, y);
+    const a = edge(2.23, -29.39, .034), b = edge(4.33, -29.39, .157);
+    const c = edge(5.98, -29.39, .157), e = edge(5.98, -25.51, .02);
+    const f = edge(2.29, -26.24, .02);
+    G.set('#c8bfb0', .91, 0, 0, 15).quad(a, b, e, f).tri(b, c, e)
+      .set('#92897b', .89, 0, 0, 15).quad(a, edge(2.23, -29.39, -.06), edge(4.33, -29.39, -.06), b)
+      .quad(b, edge(4.33, -29.39, -.06), edge(5.98, -29.39, -.06), c)
+      .tri(c, edge(5.98, -29.39, -.06), e);
+  }
+  const u = -.5, v = -27.94, y = h(u, v);
+  G.set('#5d564e', .73, .4).cyl(u, y, v, .309, .034, 24)
+    .set('#81776b', .63, .35).cyl(u, y + .018, v, .273, .009, 24);
+  for (let i = -4; i <= 4; i++)
+    G.set('#514c47').box(u, y + .024, v + i * .051, 2 * Math.sqrt(.065 - (i * .051) ** 2), .003, .019);
 }

@@ -13,7 +13,7 @@ const sides = [-1, 1];
 export function cafeEntry(g, s, random, pane) {
   const pitch = (s.L - .74) / 4, top = s.g - .69;
   const joinery = () => g.set('#55372c', .67, .12, 0, 5);
-  const pier = (x, width) => g.set('#9e5840', .86, 0, 0, 5)
+  const pier = (x, width) => g.set('#a36447', .86, 0, 0, 5)
     .box(x, (top - s.sl) / 2, .182, width, top + s.sl, .364)
     .set('#693322').box(x, (.428 - s.sl) / 2, .349, .68, .428 + s.sl, .098)
     .box(x, .448, .376, .696, .066, .116);
@@ -159,6 +159,27 @@ function basket(g, x, y) {
   g.pop();
 }
 
+// The blue glazed planter just outside the cafe rail in the 2025 B view.
+// The ground ray lands just inside the model's rail. Keep the pot clear
+// of the pickets, on the square side of the same post.
+function glazedPot(g, ground) {
+  const x = 5.59, z = 4.38;
+  g.push(x, ground(x, z), z);
+  g.set('#19556a', .26, .15)
+    .lathe([[.19, -.015], [.24, .034], [.285, .21], [.271, .32],
+      [.224, .439], [.245, .456], [.235, .478], [.197, .478], [.191, .435]], 20)
+    .set('#397588', .23, .16).tor(0, .406, 0, .24, .009, 4, 20)
+    .set('#392f25', .93).cyl(0, .433, 0, .198, .024, 16);
+  for (let i = 0; i < 13; i++) {
+    const a = i * 2.4, u = Math.cos(a), v = Math.sin(a), r = .08 + .17 * (i % 5) / 4;
+    const y = .93 - r * 1.16 + .059 * Math.sin(i * 3.75);
+    g.set('#465134').bar([.064 * u, .438, .064 * v], [r * u, y, r * v], .011, 4)
+      .set(i % 3 ? '#4e632c' : '#789040').sph(r * u, y, r * v, .088, 6, 4, 1.25);
+    if (i % 3 === 2) g.set('#ac6951').sph(r * u, y + .104, r * v, .033, 5, 3);
+  }
+  g.pop();
+}
+
 export function marketFinish(g, s, ground, random) {
   if (s.sign === 'w1') {
     for (const x of [-9.68, -4.71, -.48, 3.94, 8.19]) {
@@ -179,6 +200,8 @@ export function marketFinish(g, s, ground, random) {
   } else if (s.sign === 'e14') {
     blade(g, -3.499, 3.61, 1.04, .626);
   } else if (s.sign === 'e15') {
+    glazedPot(g, ground);
+    for (const x of [-6.78, -5.39, -2.33, -.68, 1.02, 2.79]) basket(g, x, ground(x, 4.04));
     g.set(stone, .87, 0, 0, 15).box(0, 5.386, .408, 15.653, .721, .108);
     for (const d of sides) {
       g.push(d * 5.693, 5.4, .489, 0, 0, Math.PI / 4)

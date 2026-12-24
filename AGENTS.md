@@ -8,7 +8,17 @@
 - The Sunsphere's glass is level rows of four-sided panes, never triangles.
 - After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
 
+# Spot checks
+
+- During modelling, occasionally run `node tools/spot.mjs` for a random street or `node tools/spot.mjs --photo` for a calibrated reference. Run the printed camera command. Check both directions on a street and add an overhead view. Look for independent public imagery or survey measurements, noting when you are rechecking the model’s own source. Reconstruct visible features from the highest resolution original data available. Use measured lines, colour boundaries and shapes to preserve detail at close range. Record obscured areas and avoid substituting unrelated patterns.
+- Review `node tools/spot.mjs --coverage` (or save a clickable map with `node tools/spot.mjs --map > history.html`) and `checks/locations.json`. Log only completed checks. Keep the date, place, inspected X/Z pair (`at`), camera X/Z pair (`eye`), camera string, reverse camera where applicable, source and finding. Where the camera aims short of a distant subject, use the subject’s actual location for `at`. If a street check also examines a nearby site, store the extra X/Z pair in `detail` for proximity filtering. Include residual problems. Append verification to the same entry when returning to a known problem.
+- The sampler prefers less visited 512 m districts and skips checked 128 m squares and points within 70 m of a previous camera or subject. The grid covers the full detailed 2,048 m square. Its letters and numbers differ from the 256 m scene names.
+
 # How the code is laid out
+
+- For Market Square culling, the solid spans in `market.js` end inside each shop’s jambs. Check the alleys and the south view from (121, -248) after changing the fronts.
+- `candy.js` shares the Candy Factory outline between the shell in `facade.js` and the detailed east side in `civic.js`. Keep the short returns blank behind the glazing. `ballCourts.js` shares the survey axes between the ground paint in `land.js` and the four hoops. `courtGround.js` caps the terrain at the surveyed crossfall. Regenerate both heightmaps with `node tools/gis.mjs` after changing it.
+- In `tools/bake.js`, clip elevated ribbons to deck triangles with `deckPaint.js` and pass the atlas axes to `weldBaked` in `tangents.js`. Check bridge paint from above. `--cars` uses `parked.js` to settle the city-wide parking layout before assigning each centre to one block.
 
 - `facade.js` decides which walls face a street and paints every wall; its `KNOWN` table holds the buildings matched to reference photographs.
 - The TVA towers are style 2, window type 1, glass 3 (`tva` in `facade.js`): six panes to a slot, six bays to 52 m, and floors counted down from the coping, 4.12 m each. The two lettered roof signs are in `boards` in `civic.js`. The west tower has the TVA sign above its parapet. The June 2025 view shows UT on the east cabinet. The L&N forecourt rails in this file and the Gay Street Bridge curbs in `bridge.js` feed the walk generator.

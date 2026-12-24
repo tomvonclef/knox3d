@@ -17,9 +17,12 @@ export class Glb {
   }
 }
 // Share vertices that match in every attribute. soup: { position, normal, uv, color? } with three vertices to a triangle.
-export function weld(soup) {
+// Optional groups keep coincident vertices on opposite sides of a chart seam separate.
+export function weld(soup, groups) {
   const n = soup.position.length / 3, index = new Uint32Array(n), seen = new Map(), keep = [], { position: P, normal: N, uv: V, color: C } = soup;
-  for (let i = 0; i < n; i++) { const a = i * 3, b = i * 2; let k = `${Math.round(P[a] * 1e3)},${Math.round(P[a + 1] * 1e3)},${Math.round(P[a + 2] * 1e3)},${Math.round(N[a] * 99)},${Math.round(N[a + 1] * 99)},${Math.round(N[a + 2] * 99)}`; if (V) k += `,${Math.round(V[b] * 1e5)},${Math.round(V[b + 1] * 1e5)}`; if (C) k += `,${Math.round(C[a] * 255)},${Math.round(C[a + 1] * 255)},${Math.round(C[a + 2] * 255)}`; let j = seen.get(k); if (j === undefined) { j = keep.length; seen.set(k, j); keep.push(i); } index[i] = j; }
+  for (let i = 0; i < n; i++) { const a = i * 3, b = i * 2; let k = `${Math.round(P[a] * 1e3)},${Math.round(P[a + 1] * 1e3)},${Math.round(P[a + 2] * 1e3)},${Math.round(N[a] * 99)},${Math.round(N[a + 1] * 99)},${Math.round(N[a + 2] * 99)}`; if (V) k += `,${Math.round(V[b] * 1e5)},${Math.round(V[b + 1] * 1e5)}`; if (C) k += `,${Math.round(C[a] * 255)},${Math.round(C[a + 1] * 255)},${Math.round(C[a + 2] * 255)}`;
+    if (groups) k += ',' + groups[Math.floor(i / 3)];
+    let j = seen.get(k); if (j === undefined) { j = keep.length; seen.set(k, j); keep.push(i); } index[i] = j; }
   const take = (A, s) => { const o = new Float32Array(keep.length * s); keep.forEach((i, j) => { for (let k = 0; k < s; k++) o[j * s + k] = A[i * s + k]; }); return o; };
   return { position: take(P, 3), normal: take(N, 3), uv: V && take(V, 2), color: C && take(C, 3), index: keep.length < 65535 ? Uint16Array.from(index) : index };
 }

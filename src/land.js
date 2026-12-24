@@ -2,6 +2,7 @@
 // The aerial photo was only ever evidence for those maps: nothing here samples it.
 import * as T from 'three';
 import { U, patch, clamp } from './common.js';
+import { courtPaint } from './ballCourts.js';
 import { sidewalkShader } from './curbs.js';
 import { jacksonPaint } from './jacksonCrossing.js';
 import { HALF } from './world.js';
@@ -29,6 +30,7 @@ vec3 lawn(vec2 w,vec2 q,float sk,vec3 S){ float f=fbm(w*.11), g=fbm(w*.9+3.); fl
  vec3 c=vec3(0.); if(dry<1.) c=mt(4.,w,2.4,1.6)*vec3(.112,.168,.074)*(1.-dry); if(dry>0.) c+=mt(5.,w,2.,1.4)*vec3(.27,.258,.158)*dry; c*=.72+.56*g; if(sk>3.5) c*=.9+.2*smoothstep(-.1,.1,sin(q.x*.62));
  if(sk>2.5&&sk<3.5){ float gv=smoothstep(.5,.95,fbm(w*.33+9.)+.22*vn(w*2.3))*.45; if(gv>0.) c=mix(c,mt(8.,w,2.2,1.)*vec3(.24,.195,.125),gv); }
  float lf=smoothstep(.74,1.4,fbm(w*.5+21.)*.9+.3*vn(w*3.1)+S.g*.55); if(sk>1.5&&sk<2.5) lf=max(lf,.72); float lv=mix(.62,smoothstep(.38,.58,vn(w*8.)+.25*vn(w*23.)-.12),gD); lv*=lf*.75; if(lv>0.) c=mix(c,mt(6.,w,2.6,1.5)*vec3(.23,.145,.062),lv); gR=.98; return c; }
+${courtPaint}
 vec3 toneAt(vec2 w){ return texture2D(tT,(w+(vec2(vn(w*.9),vn(w*.9+31.))-.5)*1.3+1024.)/2048.).rgb*2.; } // how light this stretch of paving is, against the average for its kind
 vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(vec3(texture2D(tK,uv).r,texture2D(tL,uv).gb)*255.-128.)*(3./127.); vec3 S=texture2D(tS,uv).rgb; vec3 I=texelFetch(tI,ivec2(clamp(uv+(vec2(vn(w*2.6),vn(w*2.6+31.))-.5)*.0011,0.,.9999)*2048.),0).rgb; float sX=(texture2D(tI,uv).r*255.-128.)*(6./127.);
  // loose ground meets in a ragged line; between pavings the edge is the one most of the four nearest cells agree on, which runs straight
@@ -55,6 +57,18 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      float z=w.y-16., x=-277.41+z*(.23+.0314*z)-w.x;
      L.r=max(L.r,min(min(x,7.-x),min(w.y-13.,26.-w.y)));
    }
+ }
+ // Supersede the two displaced 1 m pitch masks west of Hall of Fame Drive.
+ vec2 court = vec2(0.); float pad = -100.;
+ if(w.x>502. && w.x<590. && w.y>-563. && w.y<-430.){
+   court=courtFrame(w);
+   pad=courtPad(court);
+   float path=courtWalk(court);
+   // The raster stores the nearest material even well outside its
+   // footprint. Only erase the old green pitch within the mask.
+   if(kd==5. && sX>-.5){ kd=0.; L.b=3.; sX=-3.; }
+   if(pad>-.5){ kd=5.; sX=pad; L.b=-pad; L.g=-3.; }
+   if(path>-.3) { L.b=min(L.b,-path); L.g=min(L.g,-path); }
  }
  // Old courthouse lawn. The trees hide the grass in the aerial.
  // Leave the walk under the tower open between the two gateposts.
@@ -111,7 +125,10 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    else if(kd<2.5){ g=mb(q,.94,1.2)*mix(vec3(.29,.175,.128),vec3(.31,.225,.175),vn(w*.4))*(.8+.4*fbm(w*.5)); float bd=max(seam(q.x/6.6,.05),seam(q.y/6.6,.05)); g=mix(g,vec3(.33,.3,.26)*mt(2.,w,3.,.4),bd); }
    else if(kd<3.5){ g=mix(mt(8.,w,2.3,1.6),mt(6.,w,4.,1.),.25)*vec3(.25,.178,.112)*(.72+.56*fbm(w*.4)); gR=1.; }
    else if(kd<4.5){ g=mt(7.,w,1.9,2.2)*mix(vec3(.29,.272,.25),vec3(.2,.155,.12),smoothstep(.3,.75,fbm(w*.15)))*(.8+.4*vn(w*.6)); gR=.97; }
-   else if(kd<5.5) g=mt(2.,w,3.,.3)*vec3(.045,.12,.095)*(.85+.3*fbm(w*.6)); else if(kd<6.5) g=mt(8.,w,2.,1.)*vec3(.42,.33,.21);
+   else if(kd<5.5){
+     vec3 surface=pad>-.5 ? courtSurface(court,w,aa) : vec3(.045,.12,.095);
+     g=mt(2.,w,3.,.3)*surface*(.85+.3*fbm(w*.6));
+   } else if(kd<6.5) g=mt(8.,w,2.,1.)*vec3(.42,.33,.21);
    else if(kd<7.5) g=mt(10.,w,1.6,1.4)*vec3(.19,.1,.055); else if(kd<8.5) g=slabs(w,q,.7,vec3(.42,.4,.36));
    else { vec2 v=w*.62+vn(w*.8)*.6; vec2 i=floor(v); float d1=9.,hh=0.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 o=vec2(a,b); vec2 p=o+vec2(h21(i+o),h21(i+o+9.))-fract(v); float d=dot(p,p); if(d<d1){ d1=d; hh=h21(i+o+3.); } } g=mt(2.,w,2.,1.)*vec3(.3,.285,.26)*(.55+.7*hh)*mix(1.,.3,smoothstep(.12,.6,d1)); }
    c=mix(c,g,kX); n=mix(n,gN,kX); r=mix(r,gR,kX); hard=mix(hard,1.,kX); } 
@@ -264,8 +281,8 @@ export function roadPaint(W, u, lots, pip) {
       // on the south curb ramp. Centre the crossing between the bollards.
       const X = x + .62 * dx, Z = z + .62 * dz;
       const strip = (a, b, width, kind) => bar(X - dz * a, Z + dx * a, X - dz * b, Z + dx * b, width, r, kind, c.s);
-      strip(-hw - c.d, hw - c.d, 5.94, 3);
-      strip(hw - c.d + .32, hw - c.d + .91, 2.57, 4);
+      strip(-hw - c.d, hw - c.d - 1.02, 5.94, 3);
+      strip(hw - c.d - .48, hw - c.d + .11, 2.57, 4);
       continue;
     }
     for (let o = -hw + .55; o < hw - .2; o += 1.2) bar(x - dz * o - dx * 1.45, z + dx * o - dz * 1.45, x - dz * o + dx * 1.45, z + dx * o + dz * 1.45, .58, r, 1, c.s);

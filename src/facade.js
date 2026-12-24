@@ -2,6 +2,7 @@
 // aS = style, seed, kind (0 street front with shops, 1 side or back, 2 party wall, 3 plain elevation), recipe (packed below).
 import * as T from 'three';
 import { rng } from './common.js';
+import { candyOutline } from './candy.js';
 
 export const WALL = `
 vec2 gTl; float gFl;
@@ -69,6 +70,7 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
   ar=0.; }
  else if(gf&&ga<.5&&st<2.5&&st>-.5&&!side){ if(h11(ix*5.1+sd)>.8){ b=vec2(min(.85,cw*.4),min(1.45,g0*.36)); p=vec2(px,v-b.y); door=1.; dp=.35; } else sill=1.; }
  if(st<.5&&gt>1.5&&gt<2.5){ // the candy factory: floors count down from the roof; wide steel sash on its ends, balcony doors along its sides
+  if(L<20.) return w; // the park side and its short returns are detailed in candy.js
   float t=H-v, k=t<3.1?0.:1.+floor((t-3.1)/3.81), tc=k<.5?1.58:5.07+(k-1.)*3.81, s=L<34.?L/25.1:L/7., q=(u-L*.5)/s, hw=1.98, x0=0., dr=0., vb; k=min(k,8.); shop=false; door=0.; ar=0.;
   if(L<34.){ float a=abs(q); if(a>8.6){ x0=10.35; hw=.6; } else if(a>3.1) x0=6.05; x0*=sign(q)*s; vb=min(min(abs(a-3.1),abs(a-8.9)),abs(a-12.35)); cell=vec2(6.*s,3.81); if(k>4.5) hw=-1.; }
   else { float i=floor(u/s); x0=(i+.5)*s-L*.5; dr=mod(i,2.)<.5&&k<3.5?1.:0.; hw=mod(i,2.)<.5?1.15:1.9; vb=min(abs(fract(u/s+.5)-.5)*s,min(u,L-u)); cell=vec2(s,3.81); if(k>(vN.x>0.?5.5:4.5)) hw=-1.; }
@@ -323,7 +325,7 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [248, -94, { r: 12, st: 2, w: 0, col: '#83503f', gab: 60, roof: [104, 116, 112] }], [444, 115, { r: 24, st: 2, w: 0, gt: 1, col: '#d2c7b4' }], [441, 167, { r: 20, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 0, col: '#643a30', trim: '#d8cfbd' }], [292, 214, { r: 22, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [342, 282, { r: 46, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [352, 186, { r: 14, st: 0, w: 4, c: 1, sash: 0, band: 1, col: '#8a4334', trim: '#ddd5c4' }],
   // the Convention Center: brick and louvred glass, two blank halls and a drum on its roof
   [-181.1, 168.1, { r: 5, st: 0, gt: 3, w: 0, c: 3, pier: 0, band: 0, top: 0, col: '#81503f', trim: '#8c8578', hall: 1 }], [-146.3, 81.9, { r: 2, skip: 1 }], [-202, 131, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-159, 181, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-99.5, 200, { r: 4, st: 2, w: 6, col: '#a9a294' }],
-  [-396, 91, { r: 6, st: 0, gt: 2, w: 5, c: 3, sash: 2, band: 0, pier: 0, top: 0, col: '#74362d', trim: '#a99b7c', cor: '#2a2725', hall: 1, bare: 1 }], // the Candy Factory
+  [-396, 91, { r: 6, poly: candyOutline, st: 0, gt: 2, w: 5, c: 3, sash: 2, band: 0, pier: 0, top: 0, col: '#74362d', trim: '#a99b7c', cor: '#2a2725', hall: 1, bare: 1 }], // the Candy Factory
   // the Old City: South Central Street's west side, and the tall one across from it
   [222.1, -714.6, { r: 4, st: 0, w: 2, c: 0, sash: 0, band: 0, pier: 0, top: 0, col: '#8d4636', trim: '#cbbb84', cor: '#59605f', side: '#8a4a38' }], [218.8, -721.7, { r: 4, st: 0, w: 6, c: 2, sash: 1, band: 0, pier: 0, top: 0, col: '#87402f', trim: '#c9b67c', cor: '#5f443b', side: '#8a4a38' }], [225.6, -731.5, { r: 3, skip: 1 }], [218.8, -729.8, { r: 3, y1: 29.9, st: 0, w: 6, c: 2, sash: 3, band: 0, pier: 0, top: 1, col: '#97503e', trim: '#6f8468', cor: '#684c42', side: '#9a5a42' }],
   [219.3, -744, { r: 5, st: 0, w: 0, c: 3, sash: 1, band: 0, pier: 0, top: 0, col: '#8c4b3d', trim: '#7a4a3c', side: '#7c4335' }], [214.6, -756.8, { r: 5, st: 0, w: 4, c: 2, sash: 1, band: 0, pier: 0, col: '#985442', trim: '#6b4438', cor: '#644a40', side: '#a8694a' }], [217.2, -767.1, { r: 4, st: 0, w: 3, c: 1, sash: 0, band: 3, pier: 1, col: '#96503f', trim: '#d3cdb6', cor: '#83904f', side: '#8a4a38' }], [240.1, -812.9, { r: 4, st: 0, w: 1, c: 0, sash: 0, band: 3, pier: 1, col: '#7f4334', trim: '#d8d2c2', cor: '#4b4a45', side: '#6d3a2d' }],
