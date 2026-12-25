@@ -1,4 +1,4 @@
-import { Shape, ShapeGeometry, Path } from 'three';
+import { Shape, ShapeGeometry, Path, Vector3 } from 'three';
 
 // Condensed block capitals. Coordinates in a nominal 100 by 100 em,
 // measured down from the top. Secondary contours are counters.
@@ -29,11 +29,16 @@ function print(g,ch,x,top,w,h) {
 }
 
 export function stairSign(g) {
-  // Cant the blade toward Jackson. Facing the approach exposes the
-  // diagonally striped left return instead of the right-hand edge.
-  g.push(-2.82,0,.78,0,-Math.PI/4,0);
-  g.set('#28282e',.54,.36).box(0,1.44,-.064,.048,2.88,.046)
-    .box(0,1.055,0,.35,.035,.13);
+  // The short return runs from x=-3.02 to -2.30, z=.8.
+  // Keep the panel in its plane, with its front facing Jackson (+Z).
+  g.push(-2.66,0,.8);
+  g.set('#28282e',.54,.36).box(0,1.052,0,.67,.038,.052);
+  // Small notice fastened to the bars below the mounting channel.
+  g.set('#192b40').box(0,.935,.025,.31,.177,.012);
+  for (const [i,col] of ['#dad8cc','#b87c78','#ebe2cb','#529597'].entries())
+    g.set(col).box(0,.99-i*.031,.033,.245,.012,.004);
+  // Scale the print and folded edge together, leaving the mount full size.
+  g.M.scale(new Vector3(.61/.314,1,.024/.11));
   g.set('#e47a39').box(0,2.035,0,.314,1.93,.11);
   // White end panel with diagonal orange bands, wrapping to the face.
   g.set('#fff2dd').box(-.158,2.035,0,.008,1.93,.112);
