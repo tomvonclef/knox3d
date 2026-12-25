@@ -31,6 +31,13 @@ export async function loadWorld(read) {
   W.ground = undelta(ground, 0, 513, 513);
   W.surf = undelta(surf, 0, 1024, 1024);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
+  // Park-level returns under the Sunsphere are around 15.3 m. The 4 m
+  // grid mixed the east footing with the bank beneath the high approach.
+  for (let x = -264; x <= -236; x += 4) for (let z = 92; z <= 116; z += 4) {
+    if (Math.hypot(x + 253.15, z - 101.62) > 13 && !(x >= -240 && z >= 100 && z <= 104)) continue;
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.min(W.ground[k], 15.3);
+  }
   // The survey sees the rim and the apron of the Tennessee Amphitheater,
   // but the canopy hides the bowl. Lower only the fill beneath the seating
   // in places.js. Keep the measured ground at the back and beside the pond.
