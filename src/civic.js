@@ -765,7 +765,9 @@ function federal(W, add) {
   G.set('#4b545c', .6, .3).box(0, 66.28, 0, 6.65, .12, 6.65);
   br(); prism(G, [[1.6, 72], [1.6, 75.7]], 8); for (let i = 0; i < 8; i++) { G.push(0, 0, 0, 0, i * Q / 2); G.set('#15191c', .6).box(0, 73.4, 1.58, .5, 2.2, .1).cyl(0, 74.5, 1.58, .25, .1, 10, 1, Q).cyl(0, 75.25, 1.58, .22, .1, 10, 1, Q); G.push(0, 0, 0, 0, Q / 4); st().cyl(0, 73.8, 1.9, .22, 3.4, 9, .86).box(0, 72.2, 1.9, .52, .28, .52).box(0, 75.5, 1.9, .5, .2, .5); G.pop(); G.pop(); }
   st(); prism(G, [[2.1, 75.6], [2.12, 76.1], [2.36, 76.35], [2.4, 76.8], [2.2, 77.1], [1.75, 77.25]], 8); G.set('#5b6d7c', .45, .5, 0, 5).lathe([[1.75, 77.2], [1.62, 78], [1.32, 78.7], [.85, 79.2], [.3, 79.5], [.16, 79.7], [.24, 80], [.05, 80.4]], 20); G.set('#3f4c57', .5, .4); for (let i = 0; i < 8; i++) { const a = i * Q / 2, P = (r, y) => [Math.cos(a) * r, y, Math.sin(a) * r]; [[1.75, 77.2], [1.62, 78], [1.32, 78.7], [.85, 79.2], [.3, 79.5]].reduce((p, q) => (G.bar(P(...p), P(...q), .05, 3), q)); } G.set('#c9ccca', .4, .6).bar([0, 80.2, 0], [0, 85.3, 0], .05, 5);
-  G.pop(); add(G, 0, 0, 0).name = 'federal_courthouse';
+  G.pop(); const m = add(G, 0, 0, 0); m.name = 'federal_courthouse';
+  // the tower alone falls just inside the next block: export it with the courthouse under it, baker.js
+  m.userData.exportAnchor = [271, 126.5];
 }
 // the hall on Henley with one white roof sloping towards the street, a ribbed fascia and a strip of dark glass
 function shed(W, add) {

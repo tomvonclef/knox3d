@@ -34,34 +34,30 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 | Block | What's in it | Triangles | MB |
 |---|---|---|---|
-| [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the north-west edge | 127,164 | 12 |
-| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 76,105 | 8 |
-| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 154,279 | 21 |
-| [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 69,750 | 6 |
-| [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 70,231 | 5 |
-| [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 90,943 | 11 |
-| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 378,304 | 48 |
-| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 250,734 | 33 |
-| [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 117,954 | 8 |
-| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 274,156 | 25 |
-| [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 133,193 | 16 |
-| [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 94,016 | 12 |
-| [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 108,762 | 10 |
-| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 67,964 | 6 |
-| [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 99,575 | 11 |
-| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 165,359 | 22 |
+| [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the north-west edge | 131,042 | 16 |
+| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 84,165 | 10 |
+| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 160,325 | 21 |
+| [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 77,633 | 8 |
+| [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 106,261 | 9 |
+| [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 114,631 | 15 |
+| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 493,114 | 73 |
+| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 257,794 | 34 |
+| [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 188,704 | 18 |
+| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 314,872 | 38 |
+| [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 264,866 | 35 |
+| [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 214,584 | 30 |
+| [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 123,254 | 11 |
+| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 102,932 | 11 |
+| [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 176,422 | 21 |
+| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 172,930 | 22 |
 
 `c2` has twice the texture detail of the others.
 
-A4, C1, D2 and D4 have been refreshed from the detailed model. A4 includes the lake and the amphitheater’s fabric roof, C1 includes all of Sterchi Lofts and its signs across the north edge, D2 includes the church and halls on State Street, and D4 shows the Andrew Johnson Building’s recessed west front and terrace.
+All sixteen files were exported together on 25 December 2026, so they share the current trees, building fronts and landmarks. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
 
-All sixteen files predate the fuller, greener trees now in the source.
+The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model’s rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 
-The other twelve blocks were originally exported at `656ab38`. The Sunsphere in B3 has since gained window frames, a wider roof and a recessed service deck. The viewer adds streaks and grime in a shader. Later source updates include the TVA towers, bus station, First Tennessee Plaza, Convention Center, L&N Station, Riverview Tower, stadium, river crossings, Basler Boathouse and Tickle Engineering. Use `node tools/export.mjs c2 c3` to refresh Market Square, the General Building and Krutch Park.
-
-The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model’s rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Export B3 again to include the new entrance. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
-
-For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --cars --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. New exports also show the Candy Factory’s recessed glass front, parked cars with `--cars` and lane markings on Clinch Avenue. Re-export A3, B3 and B4 with A4 for continuous water and the crossover’s glass and screens.
+For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --cars --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. The `--cars` option adds the parked cars that the files in `scenes/` leave out.
 
 The Hill lies south of the sixteen downtown blocks. To export all four campus buildings in one file, use `node tools/export.mjs the-hill -664,500,-408,756 --density 12 --ground 2048`. This creates a separate 256 m square suitable for the same checks as the downtown blocks. At this density the brickwork looks smoother up close than in the browser.
 
@@ -273,9 +269,9 @@ After the eye and target coordinates, the optional values give time of day, vert
 
 ### North stadium ramp, Vision and Dabney–Buehler
 
-The runtime scene and new scene exports use the sections in `src/surveyProfiles.js`.
-These override the simplified building parts in the baked map. Raw footprints and
-previously exported files still describe the earlier massing.
+The runtime scene and the exported scenes use the sections in `src/surveyProfiles.js`.
+These override the simplified building parts in the baked map. Raw footprints
+still describe the earlier massing.
 
 - At Neyland, look south from (−455, 76, 665). The north ramp has two opposing
   grades near 6.4%, open sides and turning platforms below the stadium canopy.
