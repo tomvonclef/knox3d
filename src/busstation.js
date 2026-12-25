@@ -111,7 +111,23 @@ function buildings(G, W) {
 }
 
 // ---- what stands about under the roofs: benches back to back, blank stop signs, bins, lamps under the cloth
+// a city bus, twelve metres long, nose towards +u: no real operator's colours or lettering
+function bus(G, r, u, v, col) {
+  const y = dk(u) + .02, body = (c, k = 1) => G.set(shade(c, k), .38, .15, 0, 5), dark = () => G.set('#1a2023', .14, .5), W2 = 1.27, L2 = 6;
+  G.push(u, y, v, 0, 0, Math.atan2(dk(u + 6) - dk(u - 6), 12));
+  body('#d9dad5').box(0, 1.72, 0, 2 * L2 - .12, 2.55, 2 * W2).box(0, 3.03, 0, 2 * L2 - .5, .12, 2 * W2 - .3); body(col).box(0, .74, 0, 2 * L2 - .08, .74, 2 * W2 + .02).box(-4.2, 1.9, 0, 3.4, 2.2, 2 * W2 + .015); G.set('#2a2c2c', .9).box(0, .34, 0, 2 * L2 - .5, .2, 2 * W2 - .16);
+  for (const s of [-1, 1]) { const z = s * (W2 + .012); dark(); for (let i = 0; i < 7; i++) if (s > 0 || i !== 6) G.box(-4.9 + i * 1.5, 2.12, z, 1.4, .98, .02); if (s < 0) G.box(4.62, 1.72, z, 1.12, 2.1, .02).box(-.4, 1.72, z, 1.2, 2.1, .02);
+    for (const x of [-3.35, 3.05]) { G.set('#17181a', .95).push(x, .5, s * (W2 - .13), Math.PI / 2).cyl(0, 0, 0, .56, .3, 20).pop(); G.set('#232527', .95).push(x, .5, s * (W2 - .02), Math.PI / 2).cyl(0, 0, 0, .5, .1, 18).pop(); G.set('#9ea2a2', .4, .6).push(x, .5, s * (W2 + .035), Math.PI / 2).cyl(0, 0, 0, .27, .04, 14).pop(); }
+    G.set('#26292b', .5, .3).box(L2 + .16, 2.3, s * 1.18, .16, .42, .24).bar([L2 - .05, 2.66, s * 1.05], [L2 + .16, 2.5, s * 1.18], .02, 4); G.set('#f2ead2', .2, .2).box(L2 - .03, .84, s * .92, .05, .16, .3); G.set('#8e211a', .3, .1).box(-L2 + .03, 1.2, s * 1.05, .05, .4, .14); }
+  dark().box(L2 - .05, 2.0, 0, .04, 1.42, 2.2).box(-L2 + .05, 2.35, 0, .04, .72, 1.7); G.set('#e0a43a', .5, 0, -.35).box(L2 - .02, 2.86, 0, .03, .17, 1.2); G.set('#3a3d3e', .7, .2).box(L2 - .02, .5, 0, .1, .22, 2.3).box(-L2 + .02, .5, 0, .1, .22, 2.3); body('#c4c6c2', .95).box(-3.4, 3.2, 0, 2.3, .3, 1.7).box(1.6, 3.16, 0, 1.6, .22, 1.5); G.pop();
+}
+// the low brick building across Church Avenue: a deep white edge round its flat roof, seen in a skyline photograph from 2014
+const LOW = [[654, -233.8], [677.4, -251.8], [687.8, -239.2], [686.7, -229.1], [696.7, -228.1], [684.7, -218.6], [688.4, -214.2], [696, -212.9], [698, -214.6], [704.6, -205.9], [673.1, -180.5], [657.8, -199.4], [667, -206.1], [656.2, -220.3], [662, -224.9]];
+function lowEdge(G) {
+  LOW.forEach(([x, z], i) => { const [p, q] = LOW[(i + 1) % LOW.length], l = Math.hypot(p - x, q - z), a = -Math.atan2(q - z, p - x), c = [(x + p) / 2, (z + q) / 2]; G.set('#dcdad3', .8, 0, 0, 5).box(c[0], 22.35, c[1], l + .3, 1.5, .34, 0, a).set('#a9a79f', .8, .1, 0, 5).box(c[0], 23.13, c[1], l + .36, .07, .42, 0, a); });
+}
 function furniture(G) {
+  { const r = rng(212); for (const [k, s] of [[1, 1], [4, 1], [6, -1], [9, 1], [12, -1], [13, 1], [16, -1]]) bus(G, r, B0 + BAY * (k + .5) + r() * 1.6, s < 0 ? -31.4 - r() * .15 : -7.15 + r() * .15, ['#2c5a86', '#2f6f63', '#3b4f78'][k % 3]); }
   const r = rng(77), steel = (c = '#4b4f52') => G.set(c, .5, .5, 0, 5);
   for (let k = 0; k < 18; k++) for (const s of [-1, 1]) { const u = B0 + BAY * (k + .5), v = s < 0 ? -25.3 : -12.8, y = dk(u) + .15; if (u > 9 && u < 24 && s < 0) continue; const w = 2.1; for (const q of [-1, 1]) { G.set('#8f979a', .45, .6, 0, 5).box(u, y + .44, v + q * .28, w, .04, .42).box(u, y + .68, v + q * .08, w, .4, .03, q * -.16); } steel(); for (const x of [-.9, .9]) G.box(u + x, y + .22, v, .06, .44, .9);
     const p = B0 + BAY * k + 1.3, e = s < 0 ? -28.3 : -10.1, z = dk(p) + .15; steel('#5b6064').cyl(p, z + 1.35, e, .035, 2.7, 6); G.set(k % 3 ? '#2f4f6e' : '#33584a', .5, .1).box(p, z + 2.35, e, .5, .62, .035).set('#dcdcd6', .6).box(p, z + 2.5, e + s * .022, .38, .16, .005); if (k % 3 === 1) { steel('#3f4649').cyl(p + 1.4, z + .48, v, .27, .95, 12); G.set('#24282a', .6, .3).cyl(p + 1.4, z + .98, v, .29, .06, 12); }
@@ -119,7 +135,7 @@ function furniture(G) {
   for (const u of [-94, -58, -46, -14]) { const y = wk(u) + .02, v = 8.9; if (r() < 2) { G.set('#6b5138', .85, 0, 0, 3).box(u, y + .45, v, 1.7, .05, .42).box(u, y + .74, v + .2, 1.7, .3, .04); steel(); for (const x of [-.7, .7]) G.box(u + x, y + .22, v, .05, .44, .4); } }
 }
 export function busStation(W, add) {
-  const G = new Geo(), C = new Geo(); for (const Q of [G, C]) Q.push(OX, 0, OZ, 0, RY); platform(G, W); canopy(G, C); buildings(G, W); furniture(G); const a = add(G, 0, 0, 0), m = add(C, 0, 0, 0); a.name = 'bus_station'; m.name = 'bus_station_canopy'; a.material = m.material = lit(); m.receiveShadow = false;
+  const G = new Geo(), C = new Geo(); for (const Q of [G, C]) Q.push(OX, 0, OZ, 0, RY); platform(G, W); canopy(G, C); buildings(G, W); furniture(G); G.pop(); lowEdge(G); G.push(OX, 0, OZ, 0, RY); const a = add(G, 0, 0, 0), m = add(C, 0, 0, 0); a.name = 'bus_station'; m.name = 'bus_station_canopy'; a.material = m.material = lit(); m.receiveShadow = false;
 }
 // shrubs and tall grass in the beds on the bridge, and the small trees there: [x, z, height, ground, evergreen or 2 for gold], and [x, z, height, crown's radius, ground]
 export const busBeds = (() => { const r = rng(9), o = []; for (let u = -99; u < -10; u += .95) for (const [a, b] of [[2, path(u) - 1.9], [path(u) + 1.9, WRAIL.some(([p, q]) => u > p + 1 && u < q - 1) ? 10.2 : 0]]) for (let v = a + r() * .6; v < b; v += .9 + r() * .5) if (r() < .62) o.push([...at(u + (r() - .5) * .6, v), .35 + r() * .75, wk(u) + .1, r() < .3 ? 2 : r() < .5 ? 1 : 0]); return o; })();

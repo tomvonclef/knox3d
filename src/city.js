@@ -22,7 +22,7 @@ import { grasses, planted, trunkNear } from './plants.js'; import { busBeds, bus
 import { buildStadium } from './stadium.js';
 import { rampBlocksParking } from './neylandRamp.js';
 import { Roofs } from './roofs.js';
-import { shrubs } from './park.js'; import { churchBeds } from './church.js';
+import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
 import { crossoverFronts } from './crossover.js'; import { blockFronts } from './courtblock.js'; import { parkFront, parkFronts } from './gaystreet.js';
 import { buildMarket, hedges, marketFront, marketLook, spill } from './market.js';
 import { MIRROR, isHenley } from './bridge.js';
@@ -292,7 +292,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       return points;
     })
   })));
-  const low = shrubs(W, rix.edge, q.shadow > 1600).concat(q.shadow > 1600 ? beds.concat(terraceBeds, churchBeds, hedges, grasses, busBeds) : []);
+  const low = shrubs(W, rix.edge, q.shadow > 1600).concat(q.shadow > 1600 ? beds.concat(terraceBeds, churchBeds, hedges, grasses, busBeds, conventionBeds(W)) : []);
   buildTrees(planted(W), out, scene, q, inStad, low, (x, z) => ponds.some(({ P }) => pip(x, -z, P)));
   await tick('Turning the leaves', .72);
 

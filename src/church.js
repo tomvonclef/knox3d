@@ -137,6 +137,15 @@ function behind(G, W) {
   G.set(WHITE, .9, 0, 0, 15); up(G, [I[0][0], y1, I[0][1]], [I[1][0], y1, I[1][1]], [I[4][0], y1, I[4][1]], [I[5][0], y1, I[5][1]]); up(G, [I[1][0], y1, I[1][1]], [I[2][0], y1, I[2][1]], [I[3][0], y1, I[3][1]], [I[4][0], y1, I[4][1]]);
   flat(G, 25, 37, -2.2, .95, 37.65, 26); flat(G, 24.6, 36, 21.9, 25.7, 37.65, 24.4); flat(G, 36.8, 41.7, -8, -1.8, 36, 24); flat(G, 35, 41.7, -1.8, 4, 35, 24); brick(G, TAN, .9).box(30, 34, 24.2, 1.9, 13.4, 1.2); stone(G, .9).box(30, 40.75, 24.2, 2.1, .16, 1.4); for (const e of [-.5, .5]) G.set('#7a4a36', .9).cyl(30 + e, 41, 24.2, .2, .4, 9, .9);
 }
+// the plain back block above the parkway: a parapet all round, five tall round-headed windows to the east over rows of small square ones
+function back(G, r) {
+  const top = 36.4, lo = 15; flat(G, 41.6, 61.5, -11.6, 26.6, top, lo); flat(G, 50.3, 59.4, -16.5, -11.3, top - .02, lo); flat(G, 50.3, 59.4, 26.3, 31.3, top - .02, lo);
+  G.push(61.5, 0, 0, 0, Q); stone(G, .97).box(-7.5, 26.6, .04, 38.1, .16, .1);
+  for (let i = 0; i < 5; i++) { const x = -(-1.6 + i * 4.7), y = 27.5, w = 3.3, h = 5.6; arched(G, r, x, y, w, h, .07, { frame: '#d9d5c9', nx: 4, ny: 3 }); stone(G); ring(G, x, y + h - w / 2, w / 2 + .24, w / 2, .02, .14); for (const e of [-1, 1]) G.box(x + e * (w / 2 + .12), y + (h - w / 2) / 2, .08, .24, h - w / 2, .16); G.box(x, y - .1, .12, w + .5, .2, .26); for (const e of [-1.1, 0, 1.1]) { glazed(G, r, x + e, 24.6, .8, 1.35, 1, 1, { z: .03, frame: '#d9d5c9', blind: .3 }); stone(G).box(x + e, 23.85, .06, .95, .12, .16); } }
+  G.pop();
+  // the ends and the side towards the church: small windows, a guess
+  for (const [k, plane, a, b] of [[2, -11.6, 43, 49.5], [3, 26.6, 43, 49.5], [2, -16.5, 51.5, 58.5], [3, 31.3, 51.5, 58.5]]) side(G, k, plane, s => { for (const y of [32.2, 28.4, 24.6]) for (let u = a + 1; u < b; u += 2.6) { glazed(G, r, s * u, y, 1, 1.5, 1, 2, { z: .03, frame: '#bdb7a8', blind: .4 }); stone(G).box(s * u, y - .83, .06, 1.2, .12, .16); } });
+}
 // the churchyard's gate: brick piers with stone caps, and an iron leaf with a wheel and a cross in it
 function gate(G, W) {
   for (const v of [-.35, -3.95]) { const y = W.groundAt(...at(-.5, v)); brick(G, YELLOW, .9).box(-.5, y + 1.3, v, .86, 3.4, .86); stone(G).box(-.5, y + 3.06, v, 1.04, .14, 1.04).box(-.5, y + 3.2, v, .84, .16, .84); stone(G, .9).box(-.95, y + 1.9, v, .06, .5, .4); }
@@ -144,6 +153,6 @@ function gate(G, W) {
 }
 export function church(W, add) {
   const G = new Geo(), r = rng(1903); G.push(O[0], 0, O[1], 0, Math.atan2(-U[1], U[0])); sanctuary(G, W, r); porch(G, W, r); link(G, W, r); cornerHall(G, W, r);
-  hall(G, W, r, 23.65, 36.85, -17.95, -2.15, (k, t) => k === 3 ? 39 : k === 1 && t > -8.4 ? 36 : 0); hall(G, W, r, 23.45, 36.55, 25.65, 41.15, (k, t) => k === 2 ? t < 24.6 ? 0 : 37.4 : k === 0 && t > 29 ? 39 : 0); behind(G, W); gate(G, W); G.pop();
+  hall(G, W, r, 23.65, 36.85, -17.95, -2.15, (k, t) => k === 3 ? 39 : k === 1 && t > -8.4 ? 36 : 0); hall(G, W, r, 23.45, 36.55, 25.65, 41.15, (k, t) => k === 2 ? t < 24.6 ? 0 : 37.4 : k === 0 && t > 29 ? 39 : 0); behind(G, W); back(G, r); gate(G, W); G.pop();
   const m = add(G, 0, 0, 0); m.name = 'first_presbyterian_church'; m.material = lit();
 }

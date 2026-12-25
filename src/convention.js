@@ -68,6 +68,8 @@ function nameWall(G, W) {
   // the duct: out of the wall, along over the roof and down into it
   G.set('#b08466', .6, .25, 0, 5).push(-3.2, 31, -13.8, 0, 0, Math.PI / 2).cyl(0, 0, 0, .46, 4.5, 20).pop().sph(-5.45, 31, -13.8, .46, 16, 10).push(-5.45, 0, -13.8).cyl(0, 30.4, 0, .46, 1.1, 20).pop(); for (const s of [-1.05, -3.2, -5.2]) G.set('#9a7056', .6, .3).push(s, 31, -13.8, 0, 0, Math.PI / 2).cyl(0, 0, 0, .53, .1, 20).pop(); G.set('#7c5b47', .7, .2).box(-5.45, 29.95, -13.8, 1.3, .16, 1.3).box(-2.6, 30.2, -13.8, .12, .7, .9);
 }
+// shrubs along the foot of the low block's walls, as busBeds in busstation.js
+export const conventionBeds = W => { const r = rng(311), o = []; for (let n = -20.2; n < -5; n += .85) for (const s of [-10.15, -10.95]) if (r() < .86) { const [x, z] = world(s - r() * .3, n + r() * .3); o.push([x, z, .55 + r() * .5, W.groundAt(x, z), r() < .75 ? 1 : 0]); } return o; };
 export function convention(W, add) {
   const G = new Geo(); G.push(O[0], 0, O[1], 0, RY); spine(G); entrance(G, W); front(G, W); nameWall(G, W); G.pop();
   const m = add(G, 0, 0, 0); m.material = lit(); m.name = 'convention_center_front';

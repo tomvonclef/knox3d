@@ -112,6 +112,20 @@ export async function loadWorld(read) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
+  // Under James White Parkway at the north edge the survey's ground had been
+  // drawn up towards the decks. The LiDAR beside them is flat: run straight
+  // from its west side to its east.
+  for (let z = -HALF; z <= -884; z += 4) for (let x = 360; x <= 440; x += 4) {
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4, t = (x - 360) / 80;
+    const west = z < -1000 ? 23.1 + (-1000 - z) * .035 : 22.7, h = west + ((z < -930 ? 21.8 : 21.4) - west) * Math.min(t * 1.6, 1);
+    W.ground[k] = Math.min(W.ground[k], h);
+  }
+  // What stands on the levelled bank under James White Parkway comes down with it; the decks, above 29 m, stay.
+  for (let j = 0; j < 72; j++) for (let i = 692; i < 736; i++) {
+    const k = j * 1024 + i, g = W.groundAt(i * 2 + 1 - HALF, j * 2 + 1 - HALF), c = (j >> 1) * 512 + (i >> 1);
+    if (W.surf[k] < 29 && W.surf[k] > g + .3) W.surf[k] = g;
+    if (W.navH[c] < 29) W.navH[c] = Math.min(W.navH[c], W.groundAt((i >> 1) * 4 + 2 - HALF, (j >> 1) * 4 + 2 - HALF));
+  }
   openForecourt(W);
   // Here the only raised walks are the strips in tickleWalk(). On the
   // steep grade around them even a cell's centre can stand 1.4 m above
