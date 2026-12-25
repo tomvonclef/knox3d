@@ -118,3 +118,18 @@ test('North Gay parapet has an open landing and a continuous raised sidewalk', a
   }
   assert.ok(Math.max(...spans)>5.9);
 });
+
+test('stair sign lettering faces the Jackson approach and clears the landing', async () => {
+  const { stairSign } = await import('../src/stairSign.js');
+  const g = new Geo();
+  stairSign(g);
+  const ink = [];
+  for (let i=0;i<g.p.length;i+=3) {
+    const [x,y,z]=g.p.slice(i,i+3);
+    assert.ok(Number.isFinite(x+y+z) && z<1);
+    if(y>1.58 && g.c[i]<.07 && Math.abs(g.n[i+1])<.01 &&
+       g.n[i]<-.5 && g.n[i+2]>.5) ink.push(y);
+  }
+  assert.ok(ink.length>200);
+  assert.ok(Math.max(...ink)>2.9 && Math.min(...ink)<1.61);
+});

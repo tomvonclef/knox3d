@@ -1,5 +1,5 @@
 import { deckShapes } from "./decks.js";
-import { label } from './terminalSigns.js';
+import { stairSign } from './stairSign.js';
 // East side of North Gay. Local x points toward Jackson Terminal,
 // z back toward Jackson Avenue. The nine runs share four landings
 // in plan. Keep the heights distinct for people passing underneath.
@@ -109,17 +109,7 @@ function paintedHead(g,h) {
   g.set('#fff0d4',.45,0,1.4).box(0,1.094,0,1.67,.025,1.67);
   g.set('#60575b').box(0,1.15,0,1.76,.1,1.76);
   g.set('#f0cfba').box(0,1.215,0,1.79,.04,1.79);
-  // Vertical sign faces traffic, mounted on the northern return.
-  g.push(-2.83,0,.81,0,-Math.PI/2,0);
-  g.set('#34333a',.5,.5).box(0,1.42,0,.052,2.84,.05);
-  g.set('#f6e6c9').box(0,1.99,0,.4,2.05,.066);
-  g.set('#ff8938').box(0,1.99,.036,.366,2.02,.014);
-  for(let j=0;j<22;j++) g.set('#ebad73').box(-.194,1+j*.091,.035,.011,.052,.012,0,0,.3);
-  g.set('#402f2d');
-  for (const [i,ch] of [...'STAIRS'].entries()) label(g,ch,2.83-.204*i,.05,.107,.15);
-  label(g,'OPEN',1.54,.05,.285,.123);
-  g.tri([-.08,1.08,.05],[.07,1.16,.05],[-.08,1.24,.05]);
-  g.pop();
+  stairSign(g);
   g.pop();
 }
 
