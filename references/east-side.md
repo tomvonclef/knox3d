@@ -1,0 +1,54 @@
+# East side
+
+James White’s Fort, the Women’s Basketball Hall of Fame, the Civic Auditorium and Coliseum, Hall of Fame Drive and East Summit Hill.
+
+## Photographs
+
+- [Ɱ](https://commons.wikimedia.org/wiki/User:%E2%B1%AE), July 9, 2019, CC BY-SA 4.0. James White’s Fort [01](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_01.jpg), [02](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_02.jpg), [03](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_03.jpg), [04](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_04.jpg), [06](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_06.jpg), [08](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_08.jpg), [16](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_16.jpg), [17](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_17.jpg), [18](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_18.jpg), [19](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_19.jpg), [20](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_20.jpg), [23](https://commons.wikimedia.org/wiki/File:James_White%27s_Fort_23.jpg) on Wikimedia Commons. All images served as visual references only. The meshes, lettering and textures are original.
+- Brian Stansberry, CC BY 3.0, [the Hall of Fame](https://commons.wikimedia.org/wiki/File:Womens-basketball-hall-of-fame-tn1.jpg). The Women's Basketball Hall of Fame's [about](https://wbhof.com/about) and [visit](https://wbhof.com/visit) pages show the current entrance. Its [home page](https://wbhof.com/) confirms the motto.
+
+## Cameras
+
+See [how to use them](README.md#cameras).
+
+| View | GPS x,z | Aspect | Camera argument |
+|---|---:|---:|---|
+| James White’s Fort 20 | — | 3:2 | `744.04,30.02,36.74,748.39,35.24,-2.68@0@41.806@1.339` |
+| James White’s Fort 18 | — | 3:2 | `760.92,29.41,25.98,723.31,36.91,14.62@0@40.366@-1.146` |
+| James White’s Fort 02 | — | 3:2 | `772.95,29.55,5.54,739.85,32.09,27.86@0@26.250@.137` |
+| James White’s Fort 04 | — | 3:2 | `738.61,29.77,7.21,755.48,31.47,-29.02@0@41.751@2.702` |
+| James White’s Fort 03 | — | 3:2 | `755.13,29.97,13.92,760.23,30.44,-25.76@0@46.341@-0.531` |
+| James White’s Fort 23 | — | 3:2 | `758.63,29.79,-22.94,743.20,34.29,13.69@0@53.816@-1.358` |
+| Hall of Fame, west side | no GPS | 1280:623 | `422.028,34.125,-47.232,822.022,35.935,-44.962@.6@5.84` |
+
+## Notes
+
+### James White’s Fort
+
+The camera poses use visible roof planes, openings and chimneys. The 2016 survey on tile 2584597SW separates eight buildings inside the enclosure. Each ridge fit has 75–230 points within 7 cm. The high point of the main chimney is 35.55 m. The lawn, brick walks and trees use the 2025 aerial and views of the courtyard. In view 23 a truck hides part of the east fence. A 1.70 m opening there is inferred, as are the unphotographed walls, the exact well position and the continuation of the cropped quilt pattern. Cabins remain closed.
+
+### Fort planting
+
+At the fort, views 03, 04 and 23 place a flowering tree inside the enclosure. The automatic crown at (755.8, −6.1) had put a second tree over the stockade. Keep only the surveyed courtyard planting there.
+
+### Civic Auditorium and Coliseum
+
+USDA NAIP, Tennessee, via Microsoft Planetary Computer. Elevations and profiles come from the public-domain USGS 3DEP Eastern Tennessee 2016 survey. The older 2014 scan was used only as a separate check.
+
+- Civic Auditorium and Coliseum — [3 April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237330,3983882,237562,3984114/480x480.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237330,3983882,237562,3984114/480x480.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+
+The photos show the repeated white bays. The arch interpolation, beam thickness and exact edges between survey samples are estimates. The LiDAR profiles distinguish the roof levels from street elevations.
+
+### Hall of Fame Drive
+
+Rechecked the model against its source, 2016 USGS tiles `2584597SW` and `2584597NW`. Bright pavement returns fit two 94 by 50 ft courts. Higher returns locate the four backboards. The surface and footpaths are measured from USDA NAIP [`tn_m_3508301_ne_17_030_20251011`](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) (October 11, 2025, 30 cm pixels, public domain). A second frame, `m_3508301_ne_17_060_20210403` (April 3, 2021, 60 cm), is available through [The National Map](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer). `ballCourts.js` reconstructs the visible blocks, bands and arcs at model scale without embedding the aerial. The part under the trees, post design and nets are estimates. The painted apron stops short of the steep east bank where the terrain grid blends its edge into the grass.
+
+### East Summit Hill Drive at Willow Avenue
+
+Compared the streets and overhead views with [USDA NAIP, October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237053,3984413,237413,3984653/1200x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [USGS 3DEP tile 2584597NW, 2016](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2584597NW.laz). The median has three sections here. Five lidar profiles place its centre about 16–22 cm above adjacent pavement after removing the road grade. The white lane lines, rounded ends, short Willow turn, triangular splitter and narrow Town View bars follow the aerial. Individual paving seams, paint widths and the splitter height are estimates.
+
+Seven NAIP dates from 2012 to 2025, including [April 11, 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237113,3984525,237191,3984603/260x260.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), show the long roof west of Willow and its shadow from different directions. The 2016 laser gives a median elevation of 40.661 m for 565 points within 10 cm of the flat deck and 41.987 m for 215 high returns on the rim, in local coordinates. These describe the fitted surface. The ribs and two clipped corners follow the 2025 image. The open underside is an interpretation. The bases, equipment, lamps and finishes beneath the roof are inferred.
+
+### Vision on East Hill Avenue
+
+It uses the same survey and aerials as [the north stadium ramp](university.md#north-stadium-ramp-vision-and-dabneybuehler).

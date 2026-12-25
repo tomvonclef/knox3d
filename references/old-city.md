@@ -1,0 +1,105 @@
+# Old City and the railroad
+
+Jackson Avenue and its ramps, South Central, Jackson Terminal and the station, the rail yard, Cooper Street and the West 5th Avenue bridge.
+
+## Photographs
+
+- Ɱ, CC BY-SA 4.0, [Old City from the tracks](https://commons.wikimedia.org/wiki/File:Old_City,_Knoxville.jpg), May 16, 2019. Col919, CC BY-SA 4.0, [Jackson Avenue](https://commons.wikimedia.org/wiki/File:Jackson_Avenue.jpg), April 11, 2020.
+- Lee Ann Ratledge, CC BY 4.0, [railway view](https://commons.wikimedia.org/wiki/File:Various_Parked_Freight_Cars_-_Knoxville,_Tennessee_-_August_18,_2018.jpg), August 18, 2018. Ɱ, CC BY-SA 4.0, [West Jackson](https://commons.wikimedia.org/wiki/File:Warehouses_Knoxville.jpg) and [Old City](https://commons.wikimedia.org/wiki/File:Old_City,_Knoxville.jpg), May 16, 2019. Brian Stansberry, CC BY 3.0, [Jackson Avenue warehouses](https://commons.wikimedia.org/wiki/File:Jackson-avenue-warehouses-tn3.jpg), December 5, 2010. Library of Congress, public domain, [HABS TN-212](https://tile.loc.gov/storage-services/master/pnp/habshaer/tn/tn0000/tn0090/data/tn0090data.pdf) and Jack Boucher’s 1976 photographs of [123](https://commons.wikimedia.org/wiki/File:Jackson-avenue-123-knox-habs-tn10.jpg) and [125–127 West Jackson](https://commons.wikimedia.org/wiki/File:Jackson-avenue-125-127-tn1.jpg).
+- Ɱ, CC BY-SA 4.0, [Old City downtown](https://commons.wikimedia.org/wiki/File:Old_City_downtown.jpg), May 16, 2019. allen, CC BY-SA 4.0, [South Central Street, Mapillary](https://commons.wikimedia.org/wiki/File:South_Central_Street,_Knoxville_-_Mapillary_%28i4uGB5sGVBtsmZE_ESfiAA%29.jpg), June 23, 2015.
+- Brian Stansberry, CC BY 3.0, [Sullivan’s saloon](https://commons.wikimedia.org/wiki/File:Sullivans-saloon-knoxville-tn1.jpg), South Central Street [east](https://commons.wikimedia.org/wiki/File:Knoxville-old-city-s-central-tn1.jpg) and [west](https://commons.wikimedia.org/wiki/File:Knoxville-old-city-s-central-tn2.jpg), and [Jackson warehouses](https://commons.wikimedia.org/wiki/File:Jackson-avenue-warehouses-tn2.jpg), December 5, 2010. Sharpkj, CC BY-SA 3.0, [warehouse backs](https://commons.wikimedia.org/wiki/File:Knoxville_building.jpg), 2007.
+- Historic American Buildings Survey, Library of Congress, public domain, Sullivan’s saloon [from the corner](https://commons.wikimedia.org/wiki/File:Sullivans-saloon-knox-habs-tn8.jpg) and [from Jackson](https://commons.wikimedia.org/wiki/File:Sullivans-south-side-habs-tn9.jpg), and Jack Boucher’s [West Jackson warehouses](https://commons.wikimedia.org/wiki/File:Jackson-avenue-knoxville-habs-tn7.jpg), 1976.
+- USDA NAIP imagery from April 11, 2023 and October 11, 2025. The two tree crowns by the public parking entrance on West Jackson are visible in both years. The Col919 photograph listed above resolves the trunks, lamp heads and signs.
+
+## Cameras
+
+See [how to use them](README.md#cameras).
+
+| View | GPS x,z | Aspect | Camera argument |
+|---|---:|---:|---|
+| Old City from the tracks | — | 3:2 | `23.60,31.37,-836.80,53.85,33.86,-810.75@0@25.038@-1.385` |
+| West Jackson Avenue 2019 | — | 3:2 | `165.04043,24.95118,-807.24927,126.55863,35.72287,-809.01591@0@50.293@.03155` |
+| West Jackson Avenue toward State | — | 5950:3005 | `215.74,24.36,-863.27,183.94,27.67,-839.23@0@19.04@-.48` |
+| Jackson warehouses 2010 | — | 1944:3299 | `101.74,25.31,-776.12,139.54,34.31,-785.63@0@30.747@1.029` |
+| Public lot looking west along Jackson | — | 3:2 | `184.1,24.6,-835,171,24.21,-832@0@49` |
+| Sullivan’s saloon 2019 | — | 6000:3698 | `200.28,25.05,-843.47,218.54,30.93,-878.58@0@43.946@-.401` |
+| South Central Street 2015 | 208.94, −849.18 (published) | 1813:1314 | `209.67,23.84,-848.38,221.14,34.30,-811.51@0@48.863@-2.612` |
+| South Central east 2010 | — | 3657:2160 | `196.07,25.21,-856.87,222.58,27.94,-827.05@0@18.709@.615` |
+| South Central west 2010 | — | 3592:2160 | `258.72,24.2,-706.37,231.54,26.59,-735.62@0@21.883@.309` |
+| Railway from Gay Street 2018 | — | 3:2 | `-42.02,34.49,-734.92,-11.39,31.12,-760.44@0@18.093@-1.398` |
+
+## Notes
+
+### JFG and Jackson Ateliers
+
+The JFG camera fit uses 13 points and the 2016 beam and roof returns in `2570597NE`. The largest residual is 2.6 pixels at 1280 wide. The 2020 oblique estimate uses the crop offsets and roof corners, within about 5 pixels at that width. The roof lettering, wall advertisements and former shoe company names follow the photographs. The faded paint and less visible rear bays are approximate. A step up on each side of State Street puts the curbs 5.6 m apart. The survey and the aerial distinguish the two apparent cars on the crossing from the line of parked cars farther south on State. Two cars in that line are centered 1.3 m from the west curb, parallel to it.
+
+### West Jackson warehouses and the railway view
+
+West Jackson’s twelve roof controls are within 2.96 pixels at 1280 wide. The Carhart name, Earth to Old City lettering, 30 minute and tow-away plates, three-riser steps and public parking instructions follow the photos. The wall symbols are simplified. The planted curb extension is present in both 2019 and 2025. The rail photo has a published camera location of −45.2, −745.5. Nine unambiguous roof points fit within 1.91 pixels at 1280 wide. A newer block now hides part of the Central Street mill. The annex keeps its mapped rear wall, about two metres beyond the surveyed edge. Thirteen false car detections were removed at the park, driveways, loading dock, warehouse edge and planted curb.
+
+### Central Street and West Jackson, 2010
+
+Of the two 2010 Central Street views, fourteen controls on the east side miss by at most nine pixels at 960 wide. Most of eleven on the west side fit within twelve at 1290 wide, with a 31 pixel miss on the near cornice. The West Jackson fit uses a standing eye with eleven controls within fourteen pixels at 513 × 870. The 2020 Jackson Avenue photograph helps check the restoration. Warehouse backs, blinds and courtyard details are approximate. The 2007 fire escape is absent in the scan and was left out.
+
+### West Jackson lot
+
+On West Jackson the April 2023 and October 2025 crowns share a gap above the driveway. At 960 pixels wide in the 2020 view, the trunk centres fall at columns 668 and 582, with the lamp posts at 702 and 556. The notice boards repeat the license plate and ticket instructions. The smaller footer, dates and prices are omitted. Their depth along the drive is approximate. The second lot camera is an inspection view.
+
+### West Jackson Avenue public lot
+
+[Jackson Avenue](https://commons.wikimedia.org/wiki/File:Jackson_Avenue.jpg) by Col919, April 11, 2020, CC BY-SA 4.0, shows the planters, wall and entrance. USDA NAIP [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236686,3984515,236902,3984659/720x480.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236686,3984515,236902,3984659/720x480.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show the stall lines, vehicle centres and pole shadows. The three pole tops in USGS 3DEP tile 2570597NE are about 32.22, 32.14 and 32.74 m in model coordinates. The lamp heads, planter construction, vehicle types and colours are approximations.
+
+### Willow, South Central and Sullivan’s
+
+The 2025 aerial shows the three marked arms at Willow. The mapped pedestrian crossings there have no traffic signals. The South Central view has a published camera position of 35.970400, −83.918464 and heading of 159°. The fitted eye moved 1.1 m. Eleven controls miss by up to 9.3 pixels at 960 × 696. For Sullivan’s, the 2019 fit clears the foreground pole. The finial and main corners fit within eight pixels at 960 wide. A distant pole is 24 pixels off. The earlier views and 2016 scan supply the side bays, dormers and chimneys. The signs follow the more recent photographs where the businesses changed.
+
+### 119–135 South Central
+
+For 119–135 South Central, the full 3,592 × 2,160 west view shows thirteen rows of glass blocks, four tiers of dark iron lights and five in the pale sashes. The five nearer lamp positions are estimates along the curb checked against the [2025 USDA aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236812,3984441,236908,3984537/320x320.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Projecting the pale areas onto the exposed party wall gives approximate finish coverage in 23 × 8 cm samples below the course at 29.7 m. The low parapet and former signs obscure its lower edge. The lamp arms, glass tint and moulding depths are estimates.
+
+### Gay Street rail yard
+
+In the Gay Street rail yard, the 6,000 × 4,001 August 2018 view by Lee Ann Ratledge shows covered hoppers with round or long lids, twin roof walks, end ladders, and dark and light tank cars with raised guard rails. The [October 2025 NAIP view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236543,3984415,236735,3984607/640x640.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) helps locate the edge of the ballast. A [second crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236619,3984507,236763,3984603/480x320.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) confirms the clear loading strip along the sheds. Removed 23 detections on gravel and rail edges. The cars changed between dates. The arrangement follows the nearer 2018 groups on the existing mapped centrelines. Lengths, underframes, paint, hatch counts and hardware dimensions are approximate.
+
+### Jackson Avenue ramps at Gay Street
+
+[Jackson Avenue Ramps Open as the New Year Begins](https://insideofknoxville.com/2021/01/jackson-avenue-ramps-open-as-the-new-year-begins/), Knoxville Urban Guy, Inside of Knoxville, January 4, 2021. Used the opening photographs to identify the reused brick roadway, raised sidewalks, open balustrades, lamps, under-deck beams and masonry. The profile uses [USGS 3DEP Eastern Tennessee 2016 tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz), public domain. See [the crossing check](../checks/jackson-ramps.md) for limitations.
+
+### Jackson Terminal loading dock
+
+[Inside of Knoxville, Loading Dock on Jackson Terminal Outside Pour and Post Modern Spirits, April 2019](https://insideofknoxville.com/wp-content/uploads/2019/04/Loading-Dock-on-Jackson-Terminal-Outside-Pour-and-Post-Modern-Spirits-Knoxville-April-2019.jpg) shows outdoor seating between the freight doors and the railing beneath the lights. The number, design and positions of tables are estimates. The photograph does not identify the objects behind individual vehicle detections.
+
+### North Gay viaduct at Jackson Terminal
+
+USDA NAIP, Tennessee, 11 October 2025, tile [tn_m_3508301_ne_17_030_20251011](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236574,3984393,236661,3984480/290x290.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), via Microsoft Planetary Computer, and the 2016 East Tennessee lidar cited above inform the intersection, parking and stair location. Back-in parking follows local knowledge. See [inspection notes](../checks/jackson-ramps.md#north-gay-stair-and-parking).
+
+### Jackson Terminal painted stairs
+
+[Inside of Knoxville, March 2018](https://insideofknoxville.com/2018/03/turning-a-dysfunctional-eyesore-into-a-critically-functional-work-of-art/) credits the Central Business Improvement District project concept to Robin Easter Design, lead designer Erik Vass, and the lighting to Dollar and Ewers Architecture with Jack O’Hanlon. [Inside of Knoxville, Old City staircase, August 2018](https://insideofknoxville.com/wp-content/uploads/2018/08/Staircase-Old-City-Knoxville-August-2018-3.jpg) documents the illuminated installation. The rendered bands, silhouettes and letters are simplified geometry.
+
+The stair position uses the lidar and NAIP sources above. Hidden faces, planting, small lettering and the extent of the painted surfaces are estimates.
+
+The rail-mounted entrance sign uses independently drawn mesh lettering. The small notice below it is represented by colour bands only. Orientation and proportions are estimates. [Inside of Knoxville, newly completed Jackson Avenue east ramp, January 2021](https://insideofknoxville.com/wp-content/uploads/2021/01/Newly-Completed-East-Ramp-Jackson-Avenue-Ramps-Knoxville-January-2021.jpg) provides context for the approach.
+
+The short level handrail, angled grip and small notice behind the parapet follow a supplied close-up. The bracket dimensions, mounting hardware and plaque layout are estimates, and the fine print is unresolved.
+
+The project owner confirmed that the concrete stops at the bridge edge. The revised setback and widths of the west flights and top landing are estimated, without a site survey.
+
+### West Depot Avenue before construction
+
+USDA NAIP, 11 October 2025, [Southern Railway Station to North Central Street](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236623,3984585,236813,3984775/760x760.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), via Microsoft Planetary Computer. The two parking layouts, lawn and canopy positions are interpreted from this aerial. Tree heights and markings hidden by branches are estimates. [Inside of Knoxville](https://insideofknoxville.com/2026/12/months-long-central-street-closure-anticipated-for-100-depot-platform-old-city-development/) documents the former lot and proposed development. The model uses the earlier site condition at 100 West Depot.
+
+### Cooper Street
+
+USDA NAIP aerial photography via Microsoft Planetary Computer for visual checks. Heights, edges and slab levels come from public-domain USGS 3DEP Eastern Tennessee 2016 point returns.
+
+- Cooper Street pavement — [2018](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9252517,35.9688140,-83.9240984,35.9697513.png?collection=naip&item=tn_m_3508301_ne_17_060_20181019_20190201&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368), [2021](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9252517,35.9688140,-83.9240984,35.9697513.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368), [2023](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9252517,35.9688140,-83.9240984,35.9697513.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368), [2025](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9252517,35.9688140,-83.9240984,35.9697513.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368).
+
+No demolition date is inferred for the lot.
+
+### West 5th Avenue over the rail corridor
+
+[USGS 3DEP, eastern Tennessee 2016, tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz). Fitted the crown to a 1.4% transverse slope at 27 stations along the mapped deck. Of 7,734 returns within 5.75 m of the estimated centre and 42 cm of the old profile, 7,726 projected onto the mesh. The median absolute height difference on those hits is 1.04 cm and the 90th percentile is 2.77 cm. These numbers describe the fit to the same points. They exclude the curbs, sidewalks and parapets. Elevated clusters indicate lights about 3.7, 61.3 and 110 m from the east end. Lamp profiles, cladding, hidden supports and the edge of the approach are approximate.
+
+USDA NAIP via Microsoft Planetary Computer, October 11, 2025, 30 cm ground sampling. Measured the asphalt joint, two skew joints and transverse seams from the [full span](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235899,3984620,236175,3984848/920x760.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), and checked the [white hatching and island](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235914,3984650,236106,3984776/640x420.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) against the [western approach](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235821,3984644,236013,3984740/640x320.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Six detections on pavement markings and curb cuts are left empty. The service road crossing remains in the map data. Its generated zebra bars were absent from the aerial.
