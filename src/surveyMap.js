@@ -32,6 +32,9 @@ export function drawSurvey(ctx) {
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'butt';
+  polygon([[-374,-751],[-336,-748],[-337,-734],[-375,-737]], "#aaa59c");
+  polygon([[454.8,92.6],[474.6,83.8],[488.5,114.8],[468.7,123.7]], wall, kerb);
+  polygon([[349.6,-196.4],[355.6,-199.1],[368,-171.4],[362,-168.7]], wall, kerb);
   polygon(outline.map(p => site(...p)), wall, kerb);
   campusPaint((x, z, a, b, width, road, type) => {
     if (type === 3) line([[x, z], [a, b]], width, brick);

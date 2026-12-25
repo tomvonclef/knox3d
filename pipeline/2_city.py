@@ -423,6 +423,9 @@ for g in TRACE['ramps']:
         out += [[r, round(a, 3), round(b, 5), round(c, 5)] for r in [rings(q2, .1)]]; m = rast([q2]) > 0; jj, ii = np.nonzero(m); roofH[m] = a + b*(ii - H + .5) + c*(jj - H + .5)
     parts[i][:] = (parts[i] + [None])[:8] + [[[rings(q2, .1), parts[i][2]/10, 0, 0] for q2 in getattr(rest, 'geoms', [rest]) if q2.area > 3] + out]
 
+from state_street import corrections
+stage = corrections(parts, rast, bmask, roofH)
+
 # ---- shadow removal: replay the photo's sun over the LiDAR surface -------------------------------------
 S = shade(np.maximum(dsm, np.where(bmask > 0, roofH, -99)))
 lum = im1[:3].mean(0); pav = (bmask == 0) & (dsm - dtm < 1) & ~river
@@ -463,6 +466,7 @@ stadH = np.where(rast([stad]) > 0, dsm, -99)
 walkS = np.where(navdeck, deckH, G)
 surf = np.maximum(np.maximum(G, np.where(deckOn, deckH, -99)), np.maximum(np.where(bmask > 0, roofH, -99), stadH))
 for r in TRACE['roofs']: k = rast([Polygon(r['p'])], at=True) > 0; surf[k] = np.maximum(surf[k], r['y'])
+surf[stage] = np.maximum(surf[stage], 61.3)
 surf2 = surf.reshape(1024, 2, 1024, 2).max(axis=(1, 3)); 
 u = u16(surf2); dat('surf.dat', np.diff(u.astype('<i4'), axis=1, prepend=0).astype('<i2'))
 dat('ground.dat', np.diff(u16(g4).astype('<i4'), axis=1, prepend=0).astype('<i2'))

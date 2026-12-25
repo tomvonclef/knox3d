@@ -1,3 +1,4 @@
+import { stagePart, stage, podium } from './stateStreet.js';
 import { dabneyBay, vision, northRamp } from './surveyProfiles.js';
 import { gayStair, gayParapet } from './gayStair.js';
 import { viaductParking } from './viaductParking.js';
@@ -100,6 +101,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const kit = facadeKit(W, pip); const beds = []; kit.fronts.push(...crossoverFronts(W), ...blockFronts(W), ...parkFronts(W)); out.fronts = kit.fronts; out.blanks = kit.blanks;
   northRamp(yard, W.groundAt);
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
+    if (stagePart(part)) { stage(yard); continue; }
+    if (seed === 17 && y1d === 317 && rings[0][0] === 4548) { podium(yard); continue; }
     if (seed === 453 && [9233, 9348, 10150].includes(rings[0][0])) {
       if (y1d === 500) vision(yard);
       continue;
