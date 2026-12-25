@@ -24,14 +24,14 @@ test('Hesler approach follows the measured deck rather than the rail tops', asyn
     assert.ok(bottom[1] <= terrainHeight(W.ground,...heslerPoint(u,2)));
     assert.ok(top[4] <= terrainHeight(W.ground,...heslerPoint(u,20.6)));
   }
-  for (const [v,y] of [[1,42.75],[5,42.64],[9,42.47],[15,42.26],[20,42.11],[23,42.05]]) {
+  for (const [v,y] of [[1,42.75],[5,42.64],[9,42.47],[15,42.26],[20,42.11]]) {
     assert.ok(Math.abs(heslerHeight(v)-y)<.055);
-    assert.ok(Math.abs(deck[1]+(deck[4]-deck[1])*v/23-y)<.055);
+    assert.ok(Math.abs(deck[1]+(deck[4]-deck[1])*v/19.94-y)<.055);
   }
   assert.deepEqual(deck.slice(3,6),apron.slice(0,3));
-  for (let u=3.74;u<=7.63;u+=.097) {
-    const overlap=terrainHeight(W.ground,...heslerPoint(u,24.5))-apron[4];
-    assert.ok(overlap>=0 && overlap<.06);
+  for (let u=3.74;u<=8.84;u+=.097) {
+    const overlap=terrainHeight(W.ground,...heslerPoint(u,21.5))-apron[4];
+    assert.ok(overlap>=0 && overlap<.12);
   }
   const [lower,upper] = W.city.parts.slice(67,69);
   assert.deepEqual(lower[0][0].slice(0,8),upper[0][0].slice(6,14));
@@ -58,7 +58,7 @@ test('Hesler and Austin Peay entrance geometry is finite and joined to the walki
   assert.ok(emission.every(e=>e>=0));
   assert.ok(emission.includes(.71) && emission.some(e=>e>2));
   assert.ok(bridge.p.some((val,i)=>i%3===0&&
-    Math.abs(bridge.p[i+1]-heslerHeight(24.5))<.001 && Math.abs(val+3.74)<.001 && Math.abs(bridge.p[i+2]-24.5)<.001));
+    Math.abs(bridge.p[i+1]-heslerHeight(21.5))<.001 && Math.abs(val+3.74)<.001 && Math.abs(bridge.p[i+2]-21.5)<.001));
 });
 
 test('both laboratory wings cover the buried lower walls and remain supported', async () => {

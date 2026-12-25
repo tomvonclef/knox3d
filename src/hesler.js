@@ -244,7 +244,7 @@ function parapet(g,line) {
     const a=station(i-1,0,1.096), b=station(i,0,1.096);
     const length=Math.hypot(a[0]-b[0],a[2]-b[2]);
     const at=t=>a.map((x,k)=>x+(b[k]-x)*t);
-    const start=i===1?.42/length:0,end=i===line.length-1?1-.28/length:1;
+    const start=i===1 ? .42/length : 0,end=i===line.length-1?1-.28/length:1;
     trim(g).bar(at(start),at(end),.026,8);
     const count=Math.ceil((end-start)*length/1.46);
     for(let j=i===1?0:1;j<=count;j++) {
@@ -259,22 +259,18 @@ function bridge(g) {
   stairs(g);
   // Upward winding. Join the inclined deck to the kerb at grade.
   const p=(x,v,h=0)=>[x,heslerHeight(v)+h,v];
-  for (const [a,b] of [[0,23],[23,24.5]]) {
-    stone(g).quad(p(-7.62,a),p(-7.62,b),p(-3.74,b),p(-3.74,a));
-    for(const x of [-7.62,-3.74]) brick(g).quad(p(x,a),p(x,b),p(x,b,-.34),p(x,a,-.34));
-    const dy=heslerHeight(a)-heslerHeight(b);
-    g.set('#7d756a',.91).box(-5.68,(heslerHeight(a)+heslerHeight(b))/2-.162,(a+b)/2,
-      3.81,.319,Math.hypot(b-a,dy),Math.atan2(dy,b-a));
-  }
-  // Widen the paved apron to the stair side. Its edge is buried beneath
-  // the brickwork until the coping ends.
+  // One continuous cross-section per turn. Full-width deck strips avoid
+  // cracks along the flare and finish under the sidewalk, before the road.
   const [, [u,a],[s,b]]=parapets[1];
-  const edge=[[u+.2,a],[s+.21,b],[s+.21,23],[s+.21,24.5]];
+  const edge=[[u+.2,0],[u+.2,a],[s+.21,b],[s+.21,19.94],[s+.21,21.5]];
   for(let i=1;i<edge.length;i++) {
     const [x,v]=edge[i-1], [y,w]=edge[i];
-    if(i===1) stone(g).tri(p(-x,v),p(-y,w),p(-7.62,w));
-    else stone(g).quad(p(-x,v),p(-y,w),p(-7.62,w),p(-7.62,v));
-    brick(g).quad(p(-x,v),p(-y,w),p(-y,w,-.65),p(-x,v,-.65));
+    stone(g).quad(p(-x,v),p(-y,w),p(-3.74,w),p(-3.74,v));
+    brick(g).quad(p(-x,v),p(-y,w),p(-y,w,-.68),p(-x,v,-.68));
+    brick(g).quad(p(-3.74,v),p(-3.74,w),p(-3.74,w,-.68),p(-3.74,v,-.68));
+    if(i===1) {
+      g.set('#7d756a',.91).quad(p(-x,v,-.34),p(-3.74,v,-.34),p(-3.74,w,-.34),p(-y,w,-.34));
+    }
   }
   for(const line of parapets) parapet(g,line);
 
