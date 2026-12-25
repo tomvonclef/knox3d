@@ -102,3 +102,19 @@ test('North Gay stair connects nine runs to the east deck opening', async () => 
     for (const r of list) assert.ok(generated.some(row=>r.every((v,k)=>Math.abs(v-row[k])<.006)));
   }
 });
+
+test('North Gay parapet has an open landing and a continuous raised sidewalk', async () => {
+  const { gayParapet } = await import('../src/gayStair.js');
+  const g = new Geo();
+  gayParapet(g,[0,0,0],[6,.2,0],1,true,false);
+  const spans=[];
+  for(let i=0;i<g.p.length;i+=9) {
+    const x=[g.p[i],g.p[i+3],g.p[i+6]];
+    const h=[0,1,2].map(j=>g.p[i+j*3+1]-x[j]/30);
+    assert.ok([...x,...h].every(Number.isFinite));
+    if(Math.max(...h)>.15) {
+      assert.ok(Math.max(...x)<1.48 || Math.min(...x)>2.90);
+    } else if(Math.min(...h)>.12) spans.push(Math.max(...x)-Math.min(...x));
+  }
+  assert.ok(Math.max(...spans)>5.9);
+});

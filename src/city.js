@@ -1,4 +1,4 @@
-import { gayStair } from './gayStair.js';
+import { gayStair, gayParapet } from './gayStair.js';
 import { viaductParking } from './viaductParking.js';
 import { abutmentClearance } from './jacksonRamps.js';
 import { heslerBridge } from './heslerPlan.js';
@@ -212,16 +212,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         for (const s of hen || fifth ? [] : [-1, 1]) { const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), e0 = at(i, s, 0), e1 = at(i + 1, s, 0), T5 = [0, .25, .5, .75, 1], off = T5.map(t => shapes.on(...mix(e0, e1, t), dk)), lev = T5.map(t => { const q = mix(e0, e1, t), k = 1 + 1.6 / w * Math.sign(s) * s, c = P[i]; return W.groundAt(c[0] + (q[0] - c[0]) * k, c[2] + (q[2] - c[2]) * k) > q[1] - .55; }), up = (q, h) => [q[0], q[1] + h, q[2]];
           if (off.every(v => v) || busFront(...mix(e0, e1, .5).filter((_, k) => k !== 1))) continue; const cuts = off.some(v => v) ? [0, 1, 2, 3].filter(k => !(off[k] && off[k + 1])).map(k => [k / 4, k / 4 + .25]) : [[0, 1]];       // no kerb or railing where another deck carries on
           for (const [f0, f1] of cuts) { const m0 = mix(e0, e1, f0), m1 = mix(e0, e1, f1), t0 = up(m0, .05), t1 = up(m1, .05), b0 = up(m0, -1.5), b1 = up(m1, -1.5); g.set(steel ? '#5d7f74' : '#b9b1a2', .8, 0, 0, 5); if (s > 0) g.quad(t0, t1, b1, b0); else g.quad(t1, t0, b0, b1); if (lev[f0 * 4] && lev[f1 * 4]) continue;      // no railing where the ground outside is as high as the deck
-            // Leave a real opening in the east parapet for the stair.
-            if (name === 'North Gay Street' && i === 1 && s > 0) {
-              for (const [l,r] of [[0,.24],[.49,1]]) {
-                const A=mix(m0,m1,l), B=mix(m0,m1,r);
-                g.set('#b9b1a2',.8,0,0,5).bar(up(A,.98),up(B,.98),.13,4);
-                for(let k=0;k<=8;k++) {
-                  const foot=mix(A,B,k/8);
-                  g.bar(foot,up(foot,.96),.09,4);
-                }
-              }
+            if (name === 'North Gay Street') {
+              gayParapet(g,m0,m1,s,i===1 && s>0,i===0);
               continue;
             }
             g.set(steel ? '#4f7369' : '#c7bfb0', .7, 0).bar(up(m0, 1), up(m1, 1), .16, 4, 1, true).bar(up(m0, .5), up(m1, .5), .08, 4, 1, true); g.bar(m0, up(m0, 1.05), .12, 4, 1, true); } }

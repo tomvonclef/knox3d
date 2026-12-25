@@ -1,3 +1,5 @@
+import { deckShapes } from "./decks.js";
+import { label } from './terminalSigns.js';
 // East side of North Gay. Local x points toward Jackson Terminal,
 // z back toward Jackson Avenue. The nine runs share four landings
 // in plan. Keep the heights distinct for people passing underneath.
@@ -9,7 +11,7 @@ export function stairFootprint(x,z) {
 }
 
 export function gayStair(g) {
-  const decks = [], walls = [], base = 23.68, top = 30.51, rise = (top-base)/9;
+  const decks = [], walls = [], base = 23.68, top = 30.64, rise = (top-base)/9;
   const concrete = '#aa9280', metal = '#28252a';
   const [X,Z] = point(0,0);
   g?.push(X,0,Z,0,angle,0);
@@ -25,11 +27,12 @@ export function gayStair(g) {
     for (const h of [.82,1.04]) line(p(0,h),p(1,h),.025);
     walls.push([...point(x,z),...point(b[0],b[2]),Math.min(y,b[1]),1.05+Math.abs(dy)]);
   }
-  box(0,27,0,1.6,7.35,1.6);
+  box(0,27.47,0,1.6,8.6,1.6);
+  if (g) paintedHead(g,top);
   const corners = [[1,1],[-1,1],[-1,-1],[1,-1]];
   for (let i=0;i<=9;i++) {
     const [u,v] = corners[i%4], y=base+rise*i, x=u*1.55, z=v*1.55;
-    box(x,y-.15,z,1.5,.3,1.5);
+    box(x,y-.15,z,1.5,.3,1.5,tiles[i]);
     if (i>0) box(x,y-.32,z,.42,.05,.28,'#ece1c6');
     if (i!==0 && i!==9) rail([2.3*u,y,.8*v],[2.3*u,y,2.3*v]);
     rail([.8*u,y,2.3*v],[2.3*u,y,2.3*v]);
@@ -41,14 +44,27 @@ export function gayStair(g) {
     deck(p(1),[x+3.1*dx,y+rise,z+3.1*dz]);
     for(let j=0;j<5;j++) {
       const [a,b,f]=p((j+.5)/5);
-      box(a,b+rise/10-.18,f,dx?.32:1.5,.36,dx?1.5:.32);
+      box(a,b+rise/10-.18,f,dx?.32:1.5,.36,dx?1.5:.32,tiles[i]);
+      g?.set(i===8 ? '#60aed2' : tiles[i]).box(a,b+rise/10+.004,f,dx?.315:1.49,.009,dx?1.49:.315);
+    }
+    // Sloping soffit and the continuous strip underneath each run.
+    if (g) {
+      const [a,b,f]=p(.5,0,-.37), pitch=Math.atan2(rise,1.6);
+      g.push(a,b,f,0,Math.atan2(-dz,dx),0);
+      g.set('#635869').box(0,0,0,Math.hypot(1.6,rise),.13,1.49,0,0,pitch);
+      g.set('#fff0cd',.4,0,1.6).box(0,-.08,0,Math.hypot(1.6,rise),.032,.055,0,0,pitch);
+      g.pop();
     }
     rail(p(0,.75),p(1,.75));
     line(p(0,-.66,.9),p(1,-.66,.9),.032);
     for(const t of [.1,.9]) line(p(t,-.66,.9),p(t,-.76,.9),.023);
   }
   // Cantilever out to the opening in the east parapet.
-  box(-2.68,top-.16,1.55,.76,.32,1.5);
+  box(-2.68,top-.16,1.55,.76,.32,1.5,tiles[9]);
+  if(g) {
+    g.set('#5175b4').box(-2.89,top+.005,1.55,.21,.012,1.48);
+    for (let i=0;i<4;i++) g.set('#d1f0e8').box(-2.7+i*.096,top+.005,2.11,.042,.012,.32);
+  }
   deck([-1.55,top,1.55],[-4.52,top,1.55]);
   for (const z of [.8,2.3]) rail([-2.3,top,z],[-3.02,top,z]);
   deck([2.95,base,1.55],[1.55,base,1.55]);
@@ -56,4 +72,135 @@ export function gayStair(g) {
     [...point(-.8,u*.8),...point(.8,u*.8),23,7.7]);
   g?.pop();
   return [decks,walls];
+}
+
+const tiles=['#38c5ae','#ed5056','#426cab','#e4aa35','#dfa43d','#35b8b5','#485799','#eabf87','#4487b4','#75e1db'];
+function circleDetail(g) {
+  g.set('#90d7e6').cyl(-.13,-.012,.824,.042,.005,12,1,Math.PI/2);
+}
+function paintedHead(g,h) {
+  const navy='#283457', pink='#f99398', cream='#ffefd7', blue='#91d9f1', sand='#d6a678';
+  g.push(0,h,0);
+  // Wrap the painted concrete core, with the peaked cap above the handrail.
+  for (let i=0;i<4;i++) {
+    g.push(0,0,0,0,i*Math.PI/2,0);
+    g.set('#e8c3c0').box(0,-.07,.801,1.6,2.48,.007);
+    const band=(col,d,low,high)=>{
+      for(let j=1;j<low.length;j++) {
+        const p=(a,k)=>[-.8+1.6*k/(low.length-1),a[k],.806+d];
+        g.set(col).quad(p(low,j-1),p(low,j),p(high,j),p(high,j-1));
+      }
+    };
+    const bottom=Array(9).fill(-1.34);
+    band(sand,0,bottom,[.65,.59,.62,.8,.74,.87,.97,.92,1.06]);
+    band(pink,.003,bottom,[.03,.14,.22,.39,.52,.69,.8,.91,.83]);
+    band(blue,.006,[-.84,-.72,-.57,-.63,-.48,-.33,-.42,-.31,-.21],[.05,.2,.35,.48,.39,.62,.74,.72,.61]);
+    band(navy,.009,bottom,[-.81,-.74,-.62,-.55,-.63,-.74,-.61,-.7,-.8]);
+    for(const x of [-.36,.1,.46]) g.set(cream).box(x,-.83,.819,.08,.14,.007);
+    // The blue silhouette also rises above the last landing.
+    band(navy,.015,bottom,[-.24,-.16,-.07,.06,.12,.09,-.03,-.08,-.17]);
+    circleDetail(g);
+    lowerPaint(g,i);
+    const apex=[0,1.93,0], left=[-.88,1.22,.88], right=[.88,1.22,.88];
+    g.set(i%2 ? cream : '#ead3b4').tri(left,right,apex);
+    g.set(i%2 ? '#aecae5' : '#f2c6c3').tri([-.48,1.223,.883],[.32,1.223,.883],[0,1.934,0]);
+    g.pop();
+  }
+  g.set('#fff0d4',.45,0,1.4).box(0,1.094,0,1.67,.025,1.67);
+  g.set('#60575b').box(0,1.15,0,1.76,.1,1.76);
+  g.set('#f0cfba').box(0,1.215,0,1.79,.04,1.79);
+  // Vertical sign faces traffic, mounted on the northern return.
+  g.push(-2.83,0,.81,0,-Math.PI/2,0);
+  g.set('#34333a',.5,.5).box(0,1.42,0,.052,2.84,.05);
+  g.set('#f6e6c9').box(0,1.99,0,.4,2.05,.066);
+  g.set('#ff8938').box(0,1.99,.036,.366,2.02,.014);
+  for(let j=0;j<22;j++) g.set('#ebad73').box(-.194,1+j*.091,.035,.011,.052,.012,0,0,.3);
+  g.set('#402f2d');
+  for (const [i,ch] of [...'STAIRS'].entries()) label(g,ch,2.83-.204*i,.05,.107,.15);
+  label(g,'OPEN',1.54,.05,.285,.123);
+  g.tri([-.08,1.08,.05],[.07,1.16,.05],[-.08,1.24,.05]);
+  g.pop();
+  g.pop();
+}
+
+// Each interval follows the longitudinal grade. The gap is measured
+// from the start of the second deck segment on the terminal side.
+export function gayParapet(g,a,b,side,opening,start) {
+  const dx=b[0]-a[0], dz=b[2]-a[2], len=Math.hypot(dx,dz);
+  const grade=Math.atan2(b[1]-a[1],len);
+  g.push(...a,0,Math.atan2(-dz,dx),0);
+  function part(from,to,y,w,h,offset,col='#b59e82') {
+    const x=(from+to)/2;
+    g.set(col,.86,0,0,5).box(x,y+x*Math.tan(grade),side*offset,(to-from)/Math.cos(grade),h,w,0,0,grade);
+  }
+  const begin=start ? len*.25 : 0;
+  part(begin,len,.058,1.31,.145,-.655,'#cbbba7');
+  for (const [l,r] of opening ? [[0,len*.24],[len*.49,len]] : [[begin,len]]) {
+    const left=start||l>0, right=r<len;
+    const u=l+(left?.29:0), v=r-(right?.29:0);
+    part(l,r,.2,.27,.17,-.09);
+    part(l,r,1.055,.29,.18,-.09);
+    part(l,r,1.16,.33,.052,-.09,'#d0b89b');
+    const n=Math.max(1,Math.round((v-u)/.32));
+    for(let j=0;j<n;j++) {
+      const t=u+(j+.5)*(v-u)/n;
+      part(t-.073,t+.073,.625,.21,.73,-.09);
+    }
+    for(const t of [left?l+.145:null,right?r-.145:null]) if(t!==null) {
+      part(t-.145,t+.145,.635,.33,1.03,-.09);
+      part(t-.17,t+.17,.21,.39,.16,-.09);
+    }
+  }
+  g.pop();
+}
+
+// Broad fields and silhouettes from the illuminated 2018 east view.
+// Occluded returns use the same palette. All offsets are in metres
+// from the core centre, relative to the upper landing.
+function lowerPaint(g,face) {
+  const ink='#242f58', gold='#efa926', coral='#e83d43', teal='#27b8ac', ivory='#ffe5bd';
+  const bands=[ink,teal,coral,gold];
+  g.set(bands[face]).box(0,-4.19,.803,1.6,5.7,.008);
+  function ribbon(col,z,points) {
+    for(let i=1;i<points.length;i++) {
+      const [y,l,r]=points[i-1], [v,a,b]=points[i];
+      g.set(col).quad([l,y,z],[r,y,z],[b,v,z],[a,v,z]);
+    }
+  }
+  const circle=(x,y,r,z,col)=>g.set(col).cyl(x,y,z,r,.003,16,1,Math.PI/2);
+  ribbon(ink,.81,[[-7,-.8,.05],[-6,-.8,.65],[-5,-.8,.8],[-4,-.8,.8],[-3,-.8,-.1],[-2,-.8,.65],[-1.34,-.8,.75]]);
+  ribbon(ivory,.813,[[-5,-.8,-.45],[-4.5,-.8,.08],[-4,-.8,.76],[-3.6,-.8,.75],[-2,-.8,.55],[-1.34,-.8,.04]]);
+  ribbon(gold,.816,[[-7,-.15,.55],[-6,-.5,.7],[-5.4,-.4,.25],[-5.1,-.2,.08]]);
+  ribbon(coral,.819,[[-7,-.8,-.44],[-6.3,-.8,-.06],[-5.45,-.8,-.48],[-4.4,-.8,-.63],[-3,-.8,-.59],[-2,-.8,.17],[-1.34,-.8,.2]]);
+  ribbon(teal,.822,[[-4.5,-.77,-.25],[-4.1,-.63,.29],[-3.85,-.58,.8],[-3.66,-.52,.8],[-3.42,-.48,.02],[-3.15,-.35,-.06]]);
+  ribbon(teal,.824,[[-7,.04,.8],[-6.76,.22,.8],[-6.2,.73,.8]]);
+  if (face===1) {
+    // Three overlapping profiles on the terminal side.
+    for(const [x,y,r] of [[-.17,-2.76,.17],[-.37,-3.05,.15],[.08,-3.25,.22]]) {
+      circle(x,y,r+.034,.829,coral);
+      circle(x,y,r,.833,ink);
+      circle(x+.08,y+.02,.028,.837,ivory);
+    }
+    g.set(gold).box(.48,-2.9,.84,.37,.064,.005,0,0,-.62);
+  }
+  for(let i=0;i<8;i++) circle(.35+.27*Math.sin(i*7+face),-4.77-i*.095,.016+i%3*.012,.84,ivory);
+}
+
+// Provide the raised footways separately from the 16.5 m carriageway.
+// Narrow adjacent strips avoid a gap where riders inset the road edge.
+export function gaySidewalks(W) {
+  const [src] = W.city.decks.filter(d=>d[3]==='North Gay Street');
+  const {P,side} = deckShapes([src]).D[0];
+  const runs=[], rails=[];
+  for(let i=1;i<P.length;i++) for(const sign of [-1,1]) {
+    const p=(j,w)=>[P[j][0]+sign*w*side[j][0],P[j][1]+.13,P[j][2]+sign*w*side[j][1]];
+    // End before the transverse Jackson lane at the south abutment.
+    const start = w => p(i-1,w).map((v,k)=>i===1 ? v*.75+p(i,w)[k]*.25 : v);
+    for(const w of [7.97,8.47,8.97]) runs.push([...start(w),...p(i,w),.52]);
+    const a=start(9.36), b=p(i,9.36);
+    const along=t=>[0,2].map(j=>a[j]+(b[j]-a[j])*t);
+    for(const [l,r] of (sign===1 && i===2 ? [[0,.24],[.49,1]] : [[0,1]]))
+      rails.push([...along(l),...along(r),Math.min(a[1],b[1]),1.06+Math.abs(a[1]-b[1])]);
+  }
+  return [runs,rails];
 }

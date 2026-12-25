@@ -1,3 +1,4 @@
+import { label } from './terminalSigns.js';
 import { U, terminalPoint as at, terminalUV as uv, westDock, tables } from './terminalPlan.js';
 // The Southern Railway's buildings below the Gay Street viaduct: the passenger station and its long platform roof, the freight office with its crow-stepped gables, the freight shed on Jackson Avenue, now Jackson Terminal, and the old flour mill at the end of the platform.
 // Roof planes, eaves and outlines are measured on the LiDAR. Gables, windows and doors are read off four photographs by cameras solved on those roofs: the station from the west and the north-east, the office from the south-east, the shed from its east end.
@@ -151,9 +152,34 @@ function shed(G, W, r) {
     P(.9).box((a + b) / 2, 24.6, .04, b - a, .3, .16); for (let u = 60; u > a; u -= 20.2) { G.set(TRIM, .6, .2).bar([u, Y(79) - .14, 3.1], [u, 28, .5], .055, 6).box(u, (deck + 28) / 2, .2, .11, 28 - deck, .11); }
     // a string of bulbs under the gutter
     for (let u = 64; u > 11; u -= .9) G.set('#d8c9a0', .5, 0, -.35).sph(u, Y(79) - .28 - .1 * Math.abs(Math.sin((u - 64) * .62)), 3, .045, 5, 4); G.set('#1d1f20', .8).box(37.5, Y(79) - .25, 3, 53, .012, .012); });
-  // the ends: a plain gable with a round window to the east, boards at the top of the west one
+  // the ends: a plain gable with a round window to the east, brick and the station name on the west
   side(G, 1, b, s => { const p = poly([[-v1, FL], [-v0, FL], [-v0, Y(v0)], [-m, top - .08], [-v1, Y(v1)]]); p.holes.push(hole(-68.3, 30.45, 1.5, 1.5, 2)); P(); solid(G, p, -.4, .4); G.set('#20272a', .3, .4).cyl(-68.3, 31.2, -.2, .78, .06, 20, 1, Q); P(.85); G.tor(-68.3, 31.2, .02, .84, .1, 5, 24, 0); G.set('#2a3133', .6).box(-68.3, 31.2, -.12, 1.5, .06, .06).box(-68.3, 31.2, -.12, .06, 1.5, .06); P(1.06).box(-m, 29.55, .04, v1 - v0, .16, .12).box(-m, 29.2, .02, v1 - v0, .08, .08).box(-v1 + .3, 26.6, .05, .6, 6.8, .14); G.set('#17191a', .8).box(-74.9, 26.9, .02, 1.05, .46, .05); for (let i = 0; i < 6; i++) G.box(-75.3 + i * .17, 26.9, .06, .025, .5, .03); door(G, r, [-66.6, 24.6, 1.1, 2.5], { col: RED, z: .02, light: 0 }); });
-  side(G, 0, a, () => { P(); solid(G, poly([[v0, FL], [v1, FL], [v1, Y(v1)], [m, 31.3], [v0, Y(v0)]]), -.4, .4); G.set('#6f6a61', .9, 0, 0, 3); solid(G, poly([[v0, 29.6], [v1, 29.95], [v1, Y(v1)], [m, top - .08], [v0, Y(v0)]]), .0, .06); });
+  side(G, 0, a, () => {
+    tint(G,'#663f32');
+    solid(G,poly([[v0,FL],[v1,FL],[v1,Y(v1)],[m,top-.08],[v0,Y(v0)]]),-.4,.4);
+    // Recessed mortar and the old filled opening below the nameboard.
+    // Keep the bond visible in grazing views of the west pediment.
+    const bricks=['#52302b','#472923','#633d2d','#36231f','#704838'];
+    for(let row=-60;row<50;row++) {
+      const y=29.65+row*.08;
+      const span=(top-y-.16)/k, left=Math.max(v0+.01,m-span), right=Math.min(v1-.01,m+span);
+      G.set('#917664').quad([left,y,.003],[right,y,.003],
+        [right,y+.08,.003],[left,y+.08,.003]);
+      for(let j=-35;j<36;j++) {
+        const x=(j+.5*(row%2))*.24;
+        if(m+x-.12<left || m+x+.12>right) continue;
+        const infill=Math.abs(x)<.57 && y<32;
+        const index=Math.floor(2.5+2.49*Math.sin(row*71.91+j*36.47+row*j*2.7));
+        G.set(infill ? (index<2?'#826e60':'#63514a') : bricks[index])
+          .quad([m+x-.115,y+.005,.008],[m+x+.115,y+.005,.008],
+            [m+x+.115,y+.076,.008],[m+x-.115,y+.076,.008]);
+      }
+    }
+    G.push(m,32.14,0);
+    G.set('#252b32').box(0,0,.05,3.55,.41,.09);
+    label(G.set('#eee9dc'),'JACKSON•TERMINAL',0,.105,3.34,.213);
+    G.pop();
+  });
   // one long roof of brown shingles, a gutter along the street, rafters showing at the ends
   G.set('#7d654f', .92, 0, 0, 21); const e0 = a - .35, e1 = b + 1.1; fan(G, [e0, top, m], [e1, top, m], [e1, Y(79.05), 79.05], [e0, Y(79.05), 79.05]); G.set('#6b5747', .92, 0, 0, 21); fan(G, [e0, top, m], [e1, top, m], [e1, Y(v0 - .4), v0 - .4], [e0, Y(v0 - .4), v0 - .4]); G.set('#5a4b3f', .85).bar([e0, top + .03, m], [e1, top + .03, m], .08, 5);
   G.set('#4c4640', .9, 0, 0, 3).quad([e0, Y(79) - .1, 79], [e1, Y(79) - .1, 79], [e1, Y(v1) - .1, v1], [e0, Y(v1) - .1, v1]); G.set(TRIM, .6, .2).box((e0 + e1) / 2, Y(79.05) - .06, 79.1, e1 - e0, .2, .16); for (const u of [e0, e1]) G.box(u, (top + Y(79)) / 2 - .06, (m + 79) / 2, .1, .26, Math.hypot(79 - m, top - Y(79)), Math.atan(k), 0, 0).box(u, (top + Y(v0)) / 2 - .06, (m + v0) / 2, .1, .26, Math.hypot(m - v0, top - Y(v0)), -Math.atan(k), 0, 0);
@@ -167,6 +193,14 @@ function shed(G, W, r) {
   for (const [i, j] of [[3, 11], [51.4, 60]]) for (let c = 1; c < 6; c++) con(.95 + c % 2 * .06).box((i + j) / 2, (FL + deck - c * .18) / 2, 78.95 + c * .15, j - i, deck - c * .18 - FL, c * .3); con().box(62.2, 24.4, 79.6, 4.4, 1.6, 1.4); G.set('#2c2219', 1).box(62.2, 25.2, 79.6, 4, .06, 1);
   const { left, right, back, front, top: dock } = westDock;
   con().box((left+right)/2,(dock+23)/2,(back+front)/2,right-left,dock-23,front-back);
+  // Low planting strip between the stair and the covered platform.
+  // End it north of the outside landing and leave the dock path open.
+  con().box(-63.23,23.72,69.55,1.82,.35,6.5);
+  G.set('#463a2b').box(-63.23,23.91,69.55,1.7,.06,6.35);
+  for (let j=0;j<12;j++) {
+    for(const d of [-1,1]) G.set(['#495931','#566533','#354a31'][j%3])
+      .sph(-63.23+d*.4,24.14,66.75+j*.51,.55,9,7,.83+.11*Math.sin(j));
+  }
   // Freestanding cafe furniture beneath the eastern string lights.
   // Keep a clear path along the doors and both stair openings.
   for (const u of tables) {
