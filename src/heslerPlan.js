@@ -3,7 +3,15 @@
 const l = Math.hypot(37.1,13.3);
 export const east = 37.1/l, south = 13.3/l;
 export const heslerPoint = (u,v) => [-571.7+east*u+south*v,646.2+south*u-east*v];
-export const heslerHeight = v => 42.784-.032*v-.106*Math.max(0,v-19.94);
+// The sidewalk crosses the bridge obliquely. Use a common profile for
+// the paved surface and walking strips, with a shorter run by the stair.
+export const apronEnd = u => 21.5-1.35*(u-3.74)/5.09;
+export const heslerHeight = (v,u=3.74) => {
+  const t=Math.max(0,Math.min(1,(u-3.74)/5.09));
+  const start=19.94-1.8*t, end=apronEnd(3.74+5.09*t);
+  const pavement=41.93-.104*t;
+  return v<=start ? 42.784-.032*v : (42.784-.032*start)+(pavement-(42.784-.032*start))*(v-start)/(end-start);
+};
 export const heslerBridge = ([p,w]) => w===52 && p[0]===-5589 && p[1]===6257;
 // Rise from the lower entrance to Circle Drive. Landings and step count
 // are inferred from the side photograph and the 2016 elevation profile.
@@ -16,8 +24,8 @@ export const eastCentre = 38.46;
 // the stair landing. The west parapet continues straight to the sidewalk.
 export const parapets = [[[3.94,0],[3.94,19.94]],[[7.42,0],[7.42,16.26],[8.62,18.14]]];
 export function heslerWalk() {
-  const point = (u,v,height=heslerHeight(v)) => { const [x,z] = heslerPoint(u,v); return [x,height,z]; };
-  const deck = [[0,19.94],[19.94,21.5]].map(([a,b]) => [...point(5.68,a),...point(5.68,b),3.04]), fences = [];
+  const point = (u,v,height=heslerHeight(v,u)) => { const [x,z] = heslerPoint(u,v); return [x,height,z]; };
+  const deck = [[...point(5.68,0),...point(5.68,16.26),3.04]], fences = [];
   for (const line of parapets) for(let i=1;i<line.length;i++) {
     const [x,a]=line[i-1], [u,b]=line[i], count=Math.ceil((b-a)/3);
     const at=t=>heslerPoint(x+(u-x)*t,a+(b-a)*t);
@@ -41,7 +49,10 @@ export function heslerWalk() {
     const a=16.26+j*.47, b=a+.47, width=3.04+(j+.5)*.3;
     deck.push([...point(4.16+width/2,a),...point(4.16+width/2,b),width]);
   }
-  deck.push([...point(6.28,18.14),...point(6.28,19.94),4.24], [...point(6.28,19.94),...point(6.28,21.5),4.24]);
+  for (let i=0; i<4; i++) {
+    const u=4.69+i*1.06, turn=19.94-1.8*(u-3.74)/5.09;
+    for(const [a,b] of [[18.14,turn],[turn,apronEnd(u)]]) deck.push([...point(u,a),...point(u,b),1.06]);
+  }
   for (const [a,b] of [[0,15],[15,17]]) {
     deck.push([...point(eastCentre,a,eastHeight(a)),...point(eastCentre,b,eastHeight(b)),3.31]);
   }

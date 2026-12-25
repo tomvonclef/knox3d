@@ -164,7 +164,7 @@ function north(g) {
 function passage(g) {
   const left=-7.615, right=-3.745, mid=3.04;
   const arch=(x,t,r)=>[x,39.746+Math.sin(t)*r,mid+Math.cos(t)*r];
-  for (const [a,b] of [[0,1.28],[4.8,21]]) {
+  for (const [a,b] of [[0,1.28],[4.8,parapets[1].at(-1)[1]]]) {
     brick(g).box(-5.68,38.5,(a+b)/2,3.86,6.8,b-a);
     for (const x of [left,right]) {
       const p=(v,h)=>[x,heslerHeight(v)+h,v];
@@ -258,16 +258,16 @@ function bridge(g) {
   passage(g);
   stairs(g);
   // Upward winding. Join the inclined deck to the kerb at grade.
-  const p=(x,v,h=0)=>[x,heslerHeight(v)+h,v];
+  const p=(x,v,h=0)=>[x,heslerHeight(v,-x)+h,v];
   // One continuous cross-section per turn. Full-width deck strips avoid
   // cracks along the flare and finish under the sidewalk, before the road.
   const [, [u,a],[s,b]]=parapets[1];
-  const edge=[[u+.2,0],[u+.2,a],[s+.21,b],[s+.21,19.94],[s+.21,21.5]];
+  const edge=[[u+.2,0,0],[u+.2,a,a],[s+.21,b,19.94],[s+.21,20.15,21.5]];
   for(let i=1;i<edge.length;i++) {
-    const [x,v]=edge[i-1], [y,w]=edge[i];
-    stone(g).quad(p(-x,v),p(-y,w),p(-3.74,w),p(-3.74,v));
+    const [x,v,r]=edge[i-1], [y,w,t]=edge[i];
+    stone(g).quad(p(-x,v),p(-y,w),p(-3.74,t),p(-3.74,r));
     brick(g).quad(p(-x,v),p(-y,w),p(-y,w,-.68),p(-x,v,-.68));
-    brick(g).quad(p(-3.74,v),p(-3.74,w),p(-3.74,w,-.68),p(-3.74,v,-.68));
+    brick(g).quad(p(-3.74,r),p(-3.74,t),p(-3.74,t,-.68),p(-3.74,r,-.68));
     if(i===1) {
       g.set('#7d756a',.91).quad(p(-x,v,-.34),p(-3.74,v,-.34),p(-3.74,w,-.34),p(-y,w,-.34));
     }
