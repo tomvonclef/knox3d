@@ -13,7 +13,7 @@ Much of this work was made with AI, so parts of it may never have had a copyrigh
 These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Open Database License 1.0](LICENSES/ODbL-1.0.txt):
 
 - `gis/` and `public/data/`
-- street names and road sampling coordinates in `checks/locations.json`
+- street names and road sampling coordinates in `checks/locations.json`, and the way and node identifiers in `checks/references.md`
 - the map data in `pipeline/*.json` and `src/walk.js`, the shoreline (`shore`) in `src/clinch.js`, the entrances (`GATES`) in `src/garages.js`, and the path (`PATH`) in `src/busstation.js`
 - the bridge and footprint identifiers and map alignment in `src/heslerPlan.js`
 - the nave outline (`outline`) in `src/firstBaptist.js`

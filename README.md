@@ -192,7 +192,7 @@ A photo says what a building looks like but not how big anything is, and the LiD
 
 The corners of a roof are at known places on the map, so a program can work out where the photographer stood, which way the camera pointed and how far it was zoomed, by finding the one camera that puts all those corners where the photo has them. From then on every pixel is a line of sight. Follow the line through a windowsill to the wall it's in, and you have the sill's height in metres. In the station's photo from the Gay Street viaduct, the corners land, on average, less than 2 pixels from where they should.
 
-When a photograph has GPS coordinates, convert them with [the map frame](AGENTS.md#map-coordinates) first. An old GPS fix, a nearby building or the wrong deck can put the camera several metres away. For example, the Gay Street Bridge view from Volunteer Landing in [the comparison notes](CREDITS.md#reference-views) uses the piers to check the recorded position.
+When a photograph has GPS coordinates, convert them with [the map frame](AGENTS.md#map-coordinates) first. An old GPS fix, a nearby building or the wrong deck can put the camera several metres away. For example, the Gay Street Bridge view from Volunteer Landing in [the comparison notes](checks/references.md#repeating-the-comparisons) uses the piers to check the recorded position.
 
 The same camera then photographs the model, so photo and model can be laid side by side and the differences fixed, worst first. No part of a photo goes into the model.
 
@@ -222,7 +222,7 @@ For the Hesler entrance, compare the day and night views with `node tools/photo.
 
 Check the asymmetric flare and the angled joint with the Circle Drive sidewalk from above with `node tools/photo.mjs out/hesler-approach- 720x540 "-553.3,55.8,619.4,-562.15,42,634.72@.32@62"`.
 
-Use `node tools/spot.mjs` for a street view in both directions or `node tools/spot.mjs --photo` for a random camera from [the reference views](CREDITS.md#reference-views). Each prints a ready-to-run `tools/photo.mjs` command. Neither changes the [inspection history](checks/locations.json). After comparing the model with available data, record the location, viewpoint, source, discrepancy and any corrections there. See [Spot checks](AGENTS.md#spot-checks) for the fields.
+Use `node tools/spot.mjs` for a street view in both directions or `node tools/spot.mjs --photo` for a random camera from [the reference views](checks/references.md#repeating-the-comparisons). Each prints a ready-to-run `tools/photo.mjs` command. Neither changes the [inspection history](checks/locations.json). After comparing the model with available data, record the location, viewpoint, source, discrepancy and any corrections there. See [Spot checks](AGENTS.md#spot-checks) for the fields.
 
 Add `--inspect` to either command to inspect that pick in the viewer. The printed `node tools/inspect.mjs …` command repeats the same location. The tool sends the public map coordinates to Wikimedia Commons and Panoramax to find photos. It saves nearby results, archive searches and dated aerial links to `references.json`. A failed lookup is recorded so you can follow the links separately. Check the licence and open the original before drawing conclusions.
 
@@ -267,7 +267,7 @@ The first loads a scene with stock three.js and photographs it from the points y
 node tools/photo.mjs out/krutch_ 960x640 "233.433,38.400,-187.923,243.581,40.721,-205.157@.1@49.191@-2.19"
 ```
 
-After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](CREDITS.md#repeating-the-comparisons).
+After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](checks/references.md#repeating-the-comparisons).
 
 ### North stadium ramp, Vision and Dabney–Buehler
 
@@ -296,7 +296,7 @@ the footprints when rebuilding the map.
 
 The Cooper Street lot west of Broadway is open at ground level. Riverview Tower's State Street base reaches 31.7 m above the model datum. The Tennessee Theatre stage house projects about 6.6 m over State Street. Its roof is at 61.3 m and the underside is estimated at 36.9 m, roughly 5.5 m above the roadway. Use `walkAt` under the projection and `surfAt` for its roof. The helpers in `src/stateStreet.js` identify the overhead part and the passage below it.
 
-The 2016 survey resolves three horizontal bands on the base and three vents on the stage roof. Pier spacing, colours and hidden surfaces are approximate. [Photographic references](CREDITS.md#state-street-and-cooper-street) document the checks. The baked building, surface and navigation data and GIS footprints were patched locally. The city pipeline applies the same footprint corrections before regenerating the land layers. Run `node --test test/stateStreet.test.js` to check the lot, street and tower.
+The 2016 survey resolves three horizontal bands on the base and three vents on the stage roof. Pier spacing, colours and hidden surfaces are approximate. [Photographic references](checks/references.md#state-street-and-cooper-street) document the checks. The baked building, surface and navigation data and GIS footprints were patched locally. The city pipeline applies the same footprint corrections before regenerating the land layers. Run `node --test test/stateStreet.test.js` to check the lot, street and tower.
 
 ### Civic Auditorium, Volunteer Hall and Exhibition Hall roofs
 
@@ -304,7 +304,7 @@ The Civic Auditorium and Coliseum now has a transverse arch above flat side roof
 
 The east courtyard of Volunteer Hall is a paved deck at 46.3 m with lower roofs along the south and east sides. The upper wall follows the setback behind them. The east bay of the World’s Fair Exhibition Hall reaches 36.8 m above the datum, above the adjacent 31.7 m roof. These roof elevations do not change street navigation.
 
-The city bake calls `pipeline/survey_roofs.py` before writing the surface and parts. Run `node --test test/civicRoof.test.js` for profile and clearance checks and `node tools/gis.mjs` to regenerate the footprints. See [the aerial references and verification notes](CREDITS.md#three-roof-checks).
+The city bake calls `pipeline/survey_roofs.py` before writing the surface and parts. Run `node --test test/civicRoof.test.js` for profile and clearance checks and `node tools/gis.mjs` to regenerate the footprints. See [the aerial references and verification notes](checks/references.md#three-roof-checks).
 
 Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute height differences times cell area fell from 7,412 to 716 m³ at the Civic complex (880 cells), 2,511 to 93 m³ at Volunteer Hall (271 cells) and 1,379 to 20 m³ at the Exhibition Hall (223 cells). The comparison uses the mean of the 2014 and 2016 survey tops where they agreed within 2 m. It measures the original problem areas only. A top surface cannot measure enclosed volume under overhangs or open framing.
 
@@ -314,7 +314,7 @@ Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute 
 
 `src/hallDetail.js` adds the court paving, planting wells, circular centre feature, benches, bay windows and gables. It also builds the Exhibition Hall canopy, park entrance glazing, columns, vents, seams and equipment groups, including roof trim on adjacent structures. Colours, concealed elevations, window spacing, planting, furniture and individual mechanical units are estimates. The circular feature’s function is unknown. Fine details are visual geometry. They do not add separate walking surfaces or door access.
 
-To check the overhead views, centre north-up orthographic cameras on (−847, 377) and (−231, −12) with widths of 130 and 120 metres. For the wider reference images use (−864, 377) at 182 metres and (−245, −45) at 222 metres. Compare against the NAIP references in CREDITS.md, allowing for roof displacement in the aerial photos. Run `node --test test/hallDetail.test.js` to check the terraces, court, roof slope, street approaches and geometry.
+To check the overhead views, centre north-up orthographic cameras on (−847, 377) and (−231, −12) with widths of 130 and 120 metres. For the wider reference images use (−864, 377) at 182 metres and (−245, −45) at 222 metres. Compare against the NAIP references in [the notes](checks/references.md#volunteer-hall-and-worlds-fair-exhibition-hall-detail), allowing for roof displacement in the aerial photos. Run `node --test test/hallDetail.test.js` to check the terraces, court, roof slope, street approaches and geometry.
 
 During the detail pass, a one-metre grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual façade details. The largest residuals include roof edges and recesses.
 

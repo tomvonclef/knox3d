@@ -5,7 +5,7 @@
     "at": [-286.77, 89.36],
     "eye": [-257.81, 97.18],
     "camera": "-257.81,24.07,97.18,-286.77,21.72,89.36@0@65.89@-0.49",
-    "source": "Warren LeMay, Clinch reflecting pool, 2022. See CREDITS.md.",
+    "source": "Warren LeMay, Clinch reflecting pool, 2022. See references.md.",
     "finding": "The lake reflected open sky beneath the bridge. Added the measured piers and approximate arch reflections in 658f99b."
   },
   {
@@ -14,7 +14,7 @@
     "at": [-309, 158],
     "eye": [-276, 224],
     "camera": "-276,18,224,-309,18,158@0@48",
-    "source": "Tennessee Amphitheater photographs in CREDITS.md and mapped shorelines. Also checked the exported surface area and seams.",
+    "source": "Tennessee Amphitheater photographs in references.md and mapped shorelines. Also checked the exported surface area and seams.",
     "finding": "Water was missing in GLB and bank shrubs extended into the lake. Corrected in 658f99b."
   },
   {
@@ -32,7 +32,7 @@
     "at": [299.19, 187.12],
     "eye": [283.93, 150.13],
     "camera": "283.93,33.05,150.13,299.19,34.93,187.12@0@37.85",
-    "source": "Random photo check. Antony-22, Knoxville City-County Building 2025d, April 2025. See CREDITS.md.",
+    "source": "Random photo check. Antony-22, Knoxville City-County Building 2025d, April 2025. See references.md.",
     "finding": "The arch, directory and bollards lined up. Added the missing mulch beds, bench pair, utility cover and flared curb returns. Moved the warning strip clear of the cover. Foliage density still differs from the April view."
   },
   {
@@ -41,7 +41,7 @@
     "at": [-396, 91],
     "eye": [-239.73, 83.91],
     "camera": "-239.73,24.45,83.91,-269.68,20.44,82.07@0@49.22@-0.48",
-    "source": "Warren LeMay, Clinch eastern approach, September 2022 (CREDITS.md). USGS 3DEP 2570597SE.",
+    "source": "Warren LeMay, Clinch eastern approach, September 2022 (references.md). USGS 3DEP 2570597SE.",
     "finding": "The flat front lacked the recessed glass link. Corrected both wings, the four balcony elevations, rooftop units and stair towers. Balcony furnishings are estimates."
   },
   {
@@ -51,7 +51,7 @@
     "eye": [582.83, -504.7],
     "camera": "582.83,34,-504.7,593.46,34.6,-483.19@0@58",
     "reverse": "582.83,34,-504.7,572.19,34.6,-526.21@0@58",
-    "source": "Random street check. OpenStreetMap pitch outlines (extra.dat), USGS 3DEP 2016 tiles 2584597SW and 2584597NW, USDA NAIP imagery from April 2021 and October 2025. See CREDITS.md.",
+    "source": "Random street check. OpenStreetMap pitch outlines (extra.dat), USGS 3DEP 2016 tiles 2584597SW and 2584597NW, USDA NAIP imagery from April 2021 and October 2025. See references.md.",
     "finding": "Both basketball courts were plain green. Realigned the surfaces to the survey, added markings and four hoops and reconstructed the 2025 colour layout and footpaths. Ground height error on the pad fell from 5.4 to 3.2 cm on average over 4,268 points. The 100 × 15 m road strip had 4 cm mean absolute height error against 4,992 source returns. The east sidewalk averaged 22 cm high. The brick building’s ridge height agrees, but its roof ends are too simple.",
     "detail": [534.03, -487.4]
   },
@@ -61,7 +61,7 @@
     "at": [126.44, -246.42],
     "eye": [122.58, -230.51],
     "camera": "122.58,38.26,-230.51,129.84,46.32,-285.03@.42@52.85@.62",
-    "source": "Random photo check. Antony-22, Market Square 2025 B, April 1, 2025. See CREDITS.md.",
+    "source": "Random photo check. Antony-22, Market Square 2025 B, April 1, 2025. See references.md.",
     "finding": "Four paired bays and the dark awning align. Added the missing blue planter and six hanging baskets. The planted rail and tree canopy are approximate."
   },
   {
@@ -71,7 +71,7 @@
     "eye": [28.86, -172],
     "camera": "28.86,39.04,-172,-23.54,46.51,-188.73@.42@51.44@-.32",
     "detail": [-0.48, -201.72],
-    "source": "Random calibrated photo H7. Antony-22, Daylight Building Knoxville 2025 A and C, April 1, 2025. Rechecked the original facade references in CREDITS.md.",
+    "source": "Random calibrated photo H7. Antony-22, Daylight Building Knoxville 2025 A and C, April 1, 2025. Rechecked the original facade references in references.md.",
     "finding": "The roof and arcade corner align. The model exposed brick below the short stone band downhill. Projecting joints onto the Walnut wall gave about 0.98 m between seams and 0.30 m per course. Extended the stone to grade, added a round opening and the red hose connection. The last fitting depth and obscured joints are approximate. Temporary barricades and the full row of bins remain absent."
   },
   {
@@ -81,7 +81,7 @@
     "eye": [-454.03, 619.75],
     "camera": "-454.03,45.89,619.75,-432.39,57.97,569.18@.42@48.2831@-1.5824",
     "detail": [-446.39, 610.88],
-    "source": "Random calibrated view 139. Rechecked the original 2022 South College photographs 139, 141 and 145 in CREDITS.md. Used the existing ground grid for projection.",
+    "source": "Random calibrated view 139. Rechecked the original 2022 South College photographs 139, 141 and 145 in references.md. Used the existing ground grid for projection.",
     "finding": "The two nearest sign bases align within three pixels in view 145 at 600 × 800. Replaced cross-shaped plates with fluted anchors, corrected the parking-end spacing and rebuilt the single and double brick arches. Added the missing curb returns, two tactile panels and round covers. The foliage obscures the lowest anchors. Shrub profiles, small fittings and course counts are approximate."
   },
   {
@@ -91,7 +91,7 @@
     "eye": [500.63, 166.26],
     "camera": "500.63,25.10,166.26,523.86,26.25,172.18@0@29.30",
     "detail": [529.17, 174.24],
-    "source": "Random calibrated photo M10. Antony-22, Craighead-Jackson House, April 1, 2025. Compared the original 6240 × 4160 image using the camera in CREDITS.md because the GPS tag is stale.",
+    "source": "Random calibrated photo M10. Antony-22, Craighead-Jackson House, April 1, 2025. Compared the original 6240 × 4160 image using the camera in references.md because the GPS tag is stale.",
     "finding": "Both chimney tops align within about ten pixels vertically at 960 × 640. Replaced equal shutter and door panels with shorter top fields, bevels and a curved door knocker. The front threshold still projects roughly 20 pixels high. Added the five visible Hill Avenue railing bays. Their tops fit the six photo controls within four pixels vertically at 960 wide. Planting beside the steps is still missing. Panel depth and hardware dimensions are estimates."
   },
   {
@@ -101,7 +101,7 @@
     "eye": [258.72, -706.37],
     "camera": "258.72,24.2,-706.37,231.54,26.59,-735.62@0@21.883@.309",
     "detail": [229, -752.5],
-    "source": "Random calibrated photo J3. Rechecked Brian Stansberry’s west view of South Central, December 5, 2010, at 3592 × 2160. Compared curb and roofs with USDA NAIP, October 11, 2025. See CREDITS.md.",
+    "source": "Random calibrated photo J3. Rechecked Brian Stansberry’s west view of South Central, December 5, 2010, at 3592 × 2160. Compared curb and roofs with USDA NAIP, October 11, 2025. See references.md.",
     "finding": "The near lamps faced the wrong way. Placed five crooks with matching night lights, measured the exposed finish on the party wall, rebuilt the glass-block transoms and corrected the upper windows and arched doorway. Seasonal decorations, older trees and former banners differ. Lamp reach, hidden brickwork and glass colours remain estimates."
   },
   {
@@ -111,7 +111,7 @@
     "eye": [-42.02, -734.92],
     "camera": "-42.02,34.49,-734.92,-11.39,31.12,-760.44@0@18.093@-1.398",
     "detail": [31.2, -779.4],
-    "source": "Random calibrated photo H3. Lee Ann Ratledge, Various Parked Freight Cars, August 18, 2018, and two October 2025 USDA NAIP crops along the tracks. See CREDITS.md.",
+    "source": "Random calibrated photo H3. Lee Ann Ratledge, Various Parked Freight Cars, August 18, 2018, and two October 2025 USDA NAIP crops along the tracks. See references.md.",
     "finding": "Replaced the nearby open cars with covered hoppers and guarded tank cars, cleared the adjacent track, restored ballast and removed 23 false parked vehicles. Hatch dimensions and railcar spacing are estimates. The centre track projects right of the 2018 train, the locomotive is absent and newer development obscures part of the mill."
   },
   {
@@ -122,7 +122,7 @@
     "camera": "1013.3,27.68,878.05,1023.27,28.28,899.88@0@58",
     "reverse": "1013.3,27.68,878.05,1003.33,28.28,856.22@0@58",
     "detail": [988.7, 880.48],
-    "source": "Random street P15. Both directions and overhead compared with October 2025 USDA NAIP. Fitted the missing roof to unclassified 2016 USGS lidar returns on tile 2584589NW. See CREDITS.md.",
+    "source": "Random street P15. Both directions and overhead compared with October 2025 USDA NAIP. Fitted the missing roof to unclassified 2016 USGS lidar returns on tile 2584589NW. See references.md.",
     "finding": "Restored the hipped building with three dormers, porch and rear extension. Removed false parking stripes, ten vehicle detections and unsupported street paint. Wall openings, porch details and finishes are estimates. The detailed model ends 11 m east of the camera."
   },
   {
@@ -132,7 +132,7 @@
     "eye": [-529.98, 691.8],
     "camera": "-529.98,29.78,691.8,-564.41,42.17,734.69@.42@41.5847@1.4617",
     "detail": [-536.23, 705.78],
-    "source": "Random calibrated photograph D14. Rechecked the original 2022 Commons photographs 12, 7 and 24 linked in CREDITS.md.",
+    "source": "Random calibrated photograph D14. Rechecked the original 2022 Commons photographs 12, 7 and 24 linked in references.md.",
     "finding": "Removed the extra centre stile from the single east door, moved the wall switch, rebuilt the other four pairs and flared the limestone reveals. Fitted fifteen trefoil window heads and five lanterns. Relief depths and ironwork remain estimates. The tower windows and some bike racks still differ from view 24."
   },
   {
@@ -143,7 +143,7 @@
     "camera": "-612.78,29.12,-957.8,-633.35,29.72,-945.43@0@58",
     "reverse": "-612.78,29.12,-957.8,-592.22,29.72,-970.17@0@58",
     "detail": [-684.2, -936.1],
-    "source": "Random street D1. Both directions and overhead. Compared the deck and mast heights with 2016 USGS tile 2570597NE and the markings with three crops of October 2025 USDA NAIP. See CREDITS.md.",
+    "source": "Random street D1. Both directions and overhead. Compared the deck and mast heights with 2016 USGS tile 2570597NE and the markings with three crops of October 2025 USDA NAIP. See references.md.",
     "finding": "Fitted the crown, crossfall, raised walks, parapets and three lights. Replaced parking stripes with the actual apron, joints and approach markings. Removed six false parked vehicles and the generated service road signals. Pier spacing, wall profiles and the transition into the street grid remain approximate."
   },
   {
@@ -153,7 +153,7 @@
     "eye": [295.4, 444.74],
     "camera": "295.4,10.53,444.74,240.15,13.07,528.1@0@51.4",
     "detail": [121.77, 572.16],
-    "source": "Random calibrated reference J13. Compared Antony-22’s Henley Street Bridge 2025a and 2025b at 6,240 × 4,160 and 2016 USGS lidar around Volunteer Landing. See CREDITS.md.",
+    "source": "Random calibrated reference J13. Compared Antony-22’s Henley Street Bridge 2025a and 2025b at 6,240 × 4,160 and 2016 USGS lidar around Volunteer Landing. See references.md.",
     "finding": "Opened the parapet slots, aligned the mast bases to the posts and added the west maintenance ladder and channel light fittings. Adjusted the west quay, paired shades and pennants. Some lamp spacing is inferred. The quay camera and rail bridge behind the main span still differ from the photographs."
   },
   {
@@ -164,7 +164,7 @@
     "camera": "-683.45,29.13,478.88,-705.86,29.73,487.46@0@58",
     "reverse": "-683.45,29.13,478.88,-661.04,29.73,470.29@0@58",
     "detail": [-745.1, 502.5],
-    "source": "Random street C12. Both directions and three overhead views against USDA NAIP October 2025 and USGS lidar 2570597SE. See CREDITS.md.",
+    "source": "Random street C12. Both directions and three overhead views against USDA NAIP October 2025 and USGS lidar 2570597SE. See references.md.",
     "finding": "Shifted the double yellow lines to open left turn pockets. Restored four brick walks and two overhead arms. Removed 45 parked vehicle detections on approaches and in traffic. A follow-up ride revealed lamp bases on the asphalt. Moved four to the campus sidewalk. Lamp stations, signal heads, obscured paint and approach widths are approximate. In a 480 × 300 Low comparison with cars, facade culling reduced the eastward view from 678 calls and 5.82 million triangles to 378 calls and 4.44 million. Six pixels differed. The westward view stayed at 99 calls. The eastward view still exceeds the draw budget."
   },
   {
@@ -174,7 +174,7 @@
     "eye": [198.87, -49.84],
     "camera": "198.87,36.22,-49.84,163.21,44.98,-33.97@0@57.629@-0.116",
     "detail": [186.07, -46.84],
-    "source": "Random calibrated reference J8. Compared Antony-22’s General Building 2025b and 2025a, including full-resolution crops of the Market Street entrances and first two window courses. See CREDITS.md.",
+    "source": "Random calibrated reference J8. Compared Antony-22’s General Building 2025b and 2025a, including full-resolution crops of the Market Street entrances and first two window courses. See references.md.",
     "finding": "Restored the single south leaf, side panes, recessed north entry, pendant, shields, radial glazing bars, carved cables and four lanterns. Five camera pairs tested hidden surfaces. The depth of the vestibule and small mouldings is estimated. Temporary bins and reflected buildings are omitted."
   },
   {
@@ -185,7 +185,7 @@
     "camera": "610.3,39.54,-777.55,634.09,40.14,-780.71@0@58",
     "reverse": "610.3,39.54,-777.55,586.51,40.14,-774.39@0@58",
     "detail": [531.15, -796.85],
-    "source": "Random street M2. Compared both directions, three overhead road views and the forecourt with USDA NAIP 2012–2025 and USGS 3DEP 2584597NW. See CREDITS.md.",
+    "source": "Random street M2. Compared both directions, three overhead road views and the forecourt with USDA NAIP 2012–2025 and USGS 3DEP 2584597NW. See references.md.",
     "finding": "Fitted three raised median sections and the Willow splitter. Shifted the turn lines, corrected Town View crossing bars and removed nine curb detections. Replaced a solid storefront with an open canopy and restored access beneath. The equipment under the roof, exact curb profiles and stripe widths are inferred."
   },
   {
@@ -195,7 +195,7 @@
     "eye": [184.1, -835],
     "camera": "184.1,24.6,-835,171,24.21,-832@0@49",
     "detail": [141.12, -840.05],
-    "source": "Random reference J2. Compared a separate matched street view with Col919’s Jackson Avenue photograph, two USDA NAIP flights and USGS 3DEP tile 2570597NE. See CREDITS.md.",
+    "source": "Random reference J2. Compared a separate matched street view with Col919’s Jackson Avenue photograph, two USDA NAIP flights and USGS 3DEP tile 2570597NE. See references.md.",
     "finding": "Rebuilt two differently angled parking rows and the entrance, aligned 17 vehicles and fitted three lot lights. Added the low wall and four planters beside the driveway. Individual vehicles, lamp fittings and planting are estimates."
   },
   {
@@ -205,7 +205,7 @@
     "eye": [139.13, 121.23],
     "camera": "139.13,35.70,121.23,160.10,44.29,70.38@.42@35.69@.93",
     "detail": [163.91, 89.23],
-    "source": "Random reference J9. Compared both 6240 × 4160 photographs by Antony-22 from Cumberland and Walnut with the calibrated cameras. See CREDITS.md.",
+    "source": "Random reference J9. Compared both 6240 × 4160 photographs by Antony-22 from Cumberland and Walnut with the calibrated cameras. See references.md.",
     "finding": "The rose window had six ellipses instead of seven shaped panes. Recessed the glass and added the seven-lobed centre and two quatrefoils. Set the red tower doors back behind paired stone shafts. Glass colours and hidden depths remain estimates."
   },
   {
@@ -227,7 +227,7 @@
     "camera": "-589.39,42.45,598.95,-638.97,49.05,622.77@.42@74.0049@0.0041",
     "aspect": "3:4",
     "detail": [-566.35, 648.11],
-    "source": "Random reference D13. Warren LeMay’s October 2022 views of Austin Peay (29, 32, 34, 36) and nine views of Hesler. Checked 2025 NAIP and the 2016 lidar. See CREDITS.md for the bridge camera.",
+    "source": "Random reference D13. Warren LeMay’s October 2022 views of Austin Peay (29, 32, 34, 36) and nine views of Hesler. Checked 2025 NAIP and the 2016 lidar. See references.md for the bridge camera.",
     "finding": "Adjusted the Austin Peay lamp, doors, threshold and branches. Followed the wall flags to Hesler, joined the lower and upper outlines and rebuilt both approaches, the arch under the bridge and the stairs. The step count is inferred. The apron now meets the terrain. Hidden supports and dormers remain approximate. Austin Peay survey area at −638.97, 622.77 had 70,438 triangles, 48 wall edges, 4 paired views. Hesler had 117,362 triangles, 62 wall edges, 4 paired views. No collapsed or nonfinite triangles or significant wall-culling changes. Rechecked December 25 against view 16 and 3DEP. The stair-side parapet flares about 1.2 m toward Circle Drive. Corrected the masonry, cap, handrail, paving and walking boundary. The overhead check also caught a paving seam and an apron crossing the curb. Joined the deck strips and angled the apron to meet the sidewalk."
   },
   {
@@ -237,7 +237,7 @@
     "eye": [760.92, 25.98],
     "camera": "760.92,29.41,25.98,723.31,36.91,14.62@0@40.366@-1.146",
     "aspect": "3:2",
-    "source": "Random photo N9. Ɱ, James White’s Fort 18, July 9 2019, CC BY-SA 4.0, original 6000 × 4000 from Commons linked in CREDITS.md.",
+    "source": "Random photo N9. Ɱ, James White’s Fort 18, July 9 2019, CC BY-SA 4.0, original 6000 × 4000 from Commons linked in references.md.",
     "finding": "Compared normal and unculled forward, left, right and overhead views. No disappearance clusters or collapsed triangles. The wall detector missed the custom cabins. Sampled the main house perimeter and found daylight below the front step. Seated a shallower threshold in the lawn, corrected shutter brace direction and added battens, hinges and sash rails. Hardware dimensions are estimates. Trees are thinner than in the photograph."
   }
 ]

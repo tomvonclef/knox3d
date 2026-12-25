@@ -45,7 +45,7 @@ test('street cameras use a passable point and have the same eye in both directio
 test('the log keeps replayable cameras, sources and findings', async () => {
   const load = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
   const history = JSON.parse(await load('checks/locations.json'));
-  const photos = photoSpots(await load('CREDITS.md'));
+  const photos = photoSpots(await load('checks/references.md'));
   assert.ok(photos.length > 100);
   for (const h of history) {
     assert.match(square(h.at), /^[A-P]([1-9]|1[0-6])$/);

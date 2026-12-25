@@ -1,4 +1,4 @@
-// Pick a street view or one of the calibrated photographs in CREDITS.md.
+// Pick a street view or one of the calibrated photographs in checks/references.md.
 // Only a completed inspection belongs in the log. Running this prints a
 // camera, without consuming a location or downloading reference photos.
 import { readFile } from 'node:fs/promises';
@@ -13,9 +13,9 @@ export const square = ([x, z]) => String.fromCharCode(65 + Math.floor((x + HALF)
 const inside = p => p.every(n => n >= -HALF && n < HALF);
 const close = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 70;
 
-export function photoSpots(credits) {
+export function photoSpots(notes) {
   const spots = [];
-  for (const line of credits.split('\n')) {
+  for (const line of notes.split('\n')) {
     const row = line.split('|').map(s => s.trim());
     if (!/^\d+:\d+$/.test(row[3]) || !row[4]?.startsWith('`')) continue;
     const camera = row[4].slice(1, -1), [x, , z, u, , v] = camera.split('@')[0].split(',').map(Number);
@@ -88,7 +88,7 @@ async function main() {
     return;
   }
   const occupied = new Set(history.map(h => square(h.at)));
-  const photos = photoSpots(await load('CREDITS.md'));
+  const photos = photoSpots(await load('checks/references.md'));
   const streets = streetSpots(await loadWorld(read));
   const a = available(photos, history), b = available(streets, history);
   if (process.argv.includes('--coverage')) {
