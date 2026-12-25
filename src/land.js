@@ -1,3 +1,4 @@
+import { depotLotPaint } from './depotLot.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
@@ -41,6 +42,16 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  { vec2 tp=clamp(uv,.0005,.9995)*2048.-.5, f=fract(tp); ivec2 t0=ivec2(tp); vec3 a=texelFetch(tI,t0,0).rgb, b=texelFetch(tI,t0+ivec2(1,0),0).rgb, e=texelFetch(tI,t0+ivec2(0,1),0).rgb, d=texelFetch(tI,t0+ivec2(1,1),0).rgb; vec4 k=mod(floor(vec4(a.g,b.g,e.g,d.g)*255.+.5),16.), wt=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y), sc=vec4(dot(wt,vec4(equal(k,k.xxxx))),dot(wt,vec4(equal(k,k.yyyy))),dot(wt,vec4(equal(k,k.zzzz))),dot(wt,vec4(equal(k,k.wwww))));
   float bs=max(max(sc.x,sc.y),max(sc.z,sc.w)); vec4 q4=vec4(a,k.x); if(sc.y>=bs) q4=vec4(b,k.y); if(sc.z>=bs) q4=vec4(e,k.z); if(sc.w>=bs) q4=vec4(d,k.w); float jk=mod(floor(I.g*255.+.5),16.); bool pa=q4.w>.5&&q4.w<2.5||q4.w>4.5&&q4.w<5.5||q4.w>7.5&&q4.w<8.5, pb=jk>.5&&jk<2.5||jk>4.5&&jk<5.5||jk>7.5&&jk<8.5; if(pa||pb) I=q4.xyz; }
  float id=floor(I.g*255.+.5), kd=mod(id,16.), sk=floor(id/16.), an=I.b*3.2044; float cs=cos(an), sn=sin(an); vec2 q=vec2(cs*w.x+sn*w.y,-sn*w.x+cs*w.y);
+ // Depot Avenue before construction. Remove the baked roof shadow
+ // from the two asphalt lots and leave the lawn by the central drive.
+ if(w.x>15. && w.x<175. && w.y< -848.){
+   vec2 d=w-vec2(95.,-925.);
+   vec2 lot=vec2(dot(d,vec2(.79016,-.61291)),dot(d,vec2(.61291,.79016)));
+   if(abs(lot.x+2.75)<74.5 && abs(lot.y-4.)<27.4){
+     L.g=3.; L.b=min(9.5-abs(lot.x-18.75),8.5-abs(lot.y));
+     kd=0.; sX=-3.; S=vec3(.96,.0,.55);
+   }
+ }
  vec2 mu=vec2(dot(w-vec2(78.,-326.),vec2(.41,.912)),dot(w-vec2(78.,-326.),vec2(.912,-.41))); bool mk=mu.x>-58.&&mu.x<111.&&abs(mu.y)<(mu.x<-31.?22.:33.)&&L.r<0.;
  if(mk){ L.g=-3.; kd=2.; sX=3.; if(mu.x>62.){ vec2 e=abs(mu-vec2(85.6,-11.))-vec2(19.4,8.4)+5.; L.b=5.-length(max(e,0.))-min(max(e.x,e.y),0.); sk=mu.y>-9.3+1.5*sin((mu.x-58.)*.085)?1.:0.; S=vec3(.5,.12,.68-.3*smoothstep(.5,.8,vn(w*.6))); } if(L.b>-.02) sX=min(sX,-L.b*4.); }
  // The Tickle lawn ends at the outer retaining wall. The narrow
@@ -389,6 +400,7 @@ export function roadPaint(W, u, lots, pip) {
     mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
   }
   if (W.city.roads.some(r => r[3] === 'West Jackson Avenue')) jacksonLotPaint(bar);
+  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) depotLotPaint(bar);
   if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);

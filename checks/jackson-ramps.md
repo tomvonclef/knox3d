@@ -33,3 +33,7 @@ The entrance blade was initially parallel to the parapet. At the street camera a
 For the close crop use `-15.906,33.99,-673.833,-5.773,31.46,-696.336@0@5.35` at 780 × 862. Compare the end of the slotted concrete, the short black guard reaching the pillar, the angled grip and the separate notice. Check the full entrance at `-10.76,32.8,-688.36,-5.52,31.58,-696.55@0@32` and the landing from above at `-5,51,-696,-5,25,-696.01@0@43`.
 
 The earlier 72 cm link made the stair stand away from the deck. The stair now abuts the edge at 9.45 m from the centreline. The upper landing widens 54 cm toward Jackson to keep the descending grip visible through the opening. The west flights are 1 m wide. The concrete stays in line with the viaduct. Only the black guard spans the metre from the bridge edge to the core. These are model estimates. Check both sidewalk directions, the wider landing and the nine flights independently after regenerating the walking data.
+
+## West Depot Avenue opposite Jackson Terminal
+
+Directed check of the [preconstruction lots](../CREDITS.md#west-depot-avenue-before-construction). Look southeast from `-3,112,-1033,95,24,-920@0@43` and overhead from `95,165,-925,95,22,-925.01@0@62`. Check the opening between the station and Central, the long platform roof and the opposing diagonal stripes. Both the podium and taller block were present. Recheck surface height, navigation, GIS footprints and minimap together.

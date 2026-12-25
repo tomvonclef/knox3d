@@ -435,3 +435,7 @@ USDA NAIP aerial views from 2018, 2021, 2023 and 2025 helped check that the
 features persisted. Other photographs were visual checks only. No photographs,
 textures, traced outlines or third-party meshes were imported. Model details
 and estimates are described in the README.
+
+### West Depot Avenue before construction
+
+USDA NAIP, 11 October 2025, [Southern Railway Station to North Central Street](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236623,3984585,236813,3984775/760x760.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), via Microsoft Planetary Computer. The two parking layouts, lawn and canopy positions are interpreted from this aerial. Tree heights and markings hidden by branches are estimates. [Inside of Knoxville](https://insideofknoxville.com/2026/12/months-long-central-street-closure-anticipated-for-100-depot-platform-old-city-development/) documents the former lot and proposed development. The model uses the earlier site condition at 100 West Depot.

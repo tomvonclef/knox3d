@@ -299,6 +299,8 @@ def shadow_h(p):
     return h if 3 < h < 38 else 0
 new = 0
 for p, t in B:
+    # October 2025 Depot Avenue lot. Skip the proposed structure after assigning seeds.
+    if t.get('name') == 'Platform at Central and Depot' and p.contains(Point(95, -920)): continue
     x0, z0, x1, z1 = p.bounds; i0, j0, i1, j1 = int(max(x0+H-3, 0)), int(max(z0+H-3, 0)), int(min(x1+H+4, N)), int(min(z1+H+4, N))
     if i1-i0 < 3 or j1-j0 < 3: continue
     tr = type(TR)(1, 0, i0-H, 0, 1, j0-H); sh = (j1-j0, i1-i0); s = (slice(j0, j1), slice(i0, i1))
