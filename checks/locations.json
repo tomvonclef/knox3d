@@ -229,5 +229,15 @@
     "detail": [-566.35, 648.11],
     "source": "Random reference D13. Warren LeMay’s October 2022 views of Austin Peay (29, 32, 34, 36) and nine views of Hesler. Checked 2025 NAIP and the 2016 lidar. See CREDITS.md for the bridge camera.",
     "finding": "Adjusted the Austin Peay lamp, doors, threshold and branches. Followed the wall flags to Hesler, joined the lower and upper outlines and rebuilt both approaches, the arch under the bridge and the stairs. The step count is inferred. The apron now meets the terrain. Hidden supports and dormers remain approximate. Austin Peay survey area at −638.97, 622.77 had 70,438 triangles, 48 wall edges, 4 paired views. Hesler had 117,362 triangles, 62 wall edges, 4 paired views. No collapsed or nonfinite triangles or significant wall-culling changes. Rechecked December 25 against view 16 and 3DEP. The stair-side parapet flares about 1.2 m toward Circle Drive. Corrected the masonry, cap, handrail, paving and walking boundary. The overhead check also caught a paving seam and an apron crossing the curb. Joined the deck strips and angled the apron to meet the sidewalk."
+  },
+  {
+    "date": "2026-12-25",
+    "place": "James White’s Fort main house",
+    "at": [745.07, 21.30],
+    "eye": [760.92, 25.98],
+    "camera": "760.92,29.41,25.98,723.31,36.91,14.62@0@40.366@-1.146",
+    "aspect": "3:2",
+    "source": "Random photo N9. Ɱ, James White’s Fort 18, July 9 2019, CC BY-SA 4.0, original 6000 × 4000 from Commons linked in CREDITS.md.",
+    "finding": "Compared normal and unculled forward, left, right and overhead views. No disappearance clusters or collapsed triangles. The wall detector missed the custom cabins. Sampled the main house perimeter and found daylight below the front step. Seated a shallower threshold in the lawn, corrected shutter brace direction and added battens, hinges and sash rails. Hardware dimensions are estimates. Trees are thinner than in the photograph."
   }
 ]

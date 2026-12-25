@@ -100,26 +100,45 @@ function shell(g, r, w, d, floor, ridge, pitch) {
   shingles(g, w + 1.074, d + 1.106, ridge, pitch);
 }
 
-function windowBay(g, r, x, sill, w = .69, h = 1.083, panes = 3) {
+function windowBay(g, r, x, sill, w = .69, h = 1.083, panes = 3, detailed = false) {
   const y = sill + h / 2;
   wood(g, shutter).box(x, y, .051, w + .181, h + .188, .169);
   glazed(g, r, x, y, w, h, panes, 4, { z: .146, frame: '#30251f', blind: 0, on: .065 });
   for (const s of [-1, 1]) {
     const q = x + s * (w * .734 + .081);
     wood(g, shade(shutter, .9 + r() * .33)).box(q, y, .116, w * .462, h + .089, .105);
-    wood(g, '#412f27').box(q, y, .178, .048, h * .892, .037, 0, 0, s * .278);
+    // Local +x points right on the facade. The braces rise outward.
+    wood(g, '#412f27').box(q, y, .178, .048, h * .892, .037, 0, 0, detailed ? -s * .278 : s * .278);
+    if (detailed) {
+      for (const sign of [-1,1]) {
+        const cy = y + sign*h*.355;
+        wood(g, shutter).box(q,cy,.197,w*.477,.102,.06);
+        const hinge = q-s*w*.223;
+        g.set('#352c24',.74,.48).cyl(hinge,cy,.232,.018,.116,8);
+        for (const offset of [-1,1])
+          g.cyl(q+offset*w*.155,cy,.23,.009,.012,7,1,Q);
+      }
+    }
   }
+  if (detailed) wood(g, frame).box(x,y,.168,w,.046,.068);
   wood(g, frame).box(x, sill - .047, .101, w + .231, .088, .231);
 }
 
-function door(g, r, x, floor, glass = false) {
+export function mainThreshold(g,x,floor) {
+  // The shallow threshold rests on the stone plinth. The low side
+  // of the lawn is 0.36 m below the bottom log.
+  stone(g,'#837868').box(x,floor-.237,.082,1.21,.396,.208);
+  stone(g,'#a29581').box(x,floor-.027,.097,1.27,.054,.263);
+}
+
+function door(g, r, x, floor, glass = false, main = false) {
   wood(g, frame).box(x, floor + 1.021, .05, 1.182, 2.088, .174);
   if (glass) glazed(g, r, x, floor + .993, .893, 1.893, 3, 6, { z: .153, frame, blind: 0, on: .13 });
   else for (let j = -2; j <= 2; j++) {
     wood(g, shade('#624638', .852 + r() * .267)).box(x + j * .185, floor + .973, .138, .173, 1.934, .042);
   }
   g.set('#926934', .41, .59).cyl(x - .382, floor + 1.031, .218, .045, .119, 7, 1, Math.PI / 2);
-  stone(g).box(x, floor - .128, .168, 1.434, .226, .407);
+  if (main) mainThreshold(g,x,floor); else stone(g).box(x, floor - .128, .168, 1.434, .226, .407);
 }
 
 // Staggered stone joints on the exposed faces of the chimney or plinth.
@@ -172,10 +191,10 @@ function cabin(g, r, [id, u, v, rot, w, d, floor, top, pitch]) {
   const end = (s, f) => { g.push(w / 2 * s, 0, 0, 0, s * Q); f(); g.pop(); };
   if (id === 'main') {
     front(() => {
-      door(g, r, 0, floor);
+      door(g, r, 0, floor, false, true);
       for (const s of [-1, 1]) {
-        windowBay(g, r, s * 2.119, floor + .696);
-        windowBay(g, r, s * 2.119, floor + 2.943);
+        windowBay(g, r, s * 2.119, floor + .696, .69, 1.083, 3, true);
+        windowBay(g, r, s * 2.119, floor + 2.943, .69, 1.083, 3, true);
       }
       wood(g, '#453326');
       for (let j = -4; j <= 4; j++) g.box(j * .86, floor + 2.346, .073, .105, .147, .198);
@@ -183,8 +202,8 @@ function cabin(g, r, [id, u, v, rot, w, d, floor, top, pitch]) {
     end(1, () => {
       stack(g, r, 0, 27.942, 35.485);
       for (const s of [-1, 1]) {
-        windowBay(g, r, s * 1.873, floor + 2.941, .616);
-        windowBay(g, r, s * 1.873, floor + .719, .617);
+        windowBay(g, r, s * 1.873, floor + 2.941, .616, 1.083, 3, true);
+        windowBay(g, r, s * 1.873, floor + .719, .617, 1.083, 3, true);
       }
     });
     end(-1, () => {
