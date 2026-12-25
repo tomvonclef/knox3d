@@ -400,3 +400,5 @@ The user supplied an oblique aerial of the Sunsphere and Clinch Avenue (photogra
 ### Jackson Avenue ramps at Gay Street
 
 [Jackson Avenue Ramps Open as the New Year Begins](https://insideofknoxville.com/2021/01/jackson-avenue-ramps-open-as-the-new-year-begins/), Knoxville Urban Guy, Inside of Knoxville, January 4, 2021. Used the opening photographs to identify the reused brick roadway, raised sidewalks, open balustrades, lamps, under-deck beams and masonry. No photographs are redistributed. The profile uses [USGS 3DEP Eastern Tennessee 2016 tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz), public domain. See [the crossing check](checks/jackson-ramps.md) for limitations.
+
+Two user-supplied game screenshots and the user's local knowledge of through access informed the [Gay Street underpass correction](checks/jackson-ramps.md#underpass-follow-up). The screenshots are diagnostic references only.

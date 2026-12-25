@@ -14,8 +14,16 @@ function level(u) {
 export function rampSurface(x,z) {
   if (x < -92 || x > 80 || z < -750 || z > -610) return;
   const u = Math.abs(along(x,z)), v = across(x,z);
+  if (u < 10 && v >= -4.25 && v <= 6.4) return level(u);
   if (u >= 9.99999 && u <= 100.00001 && v >= -4.25 && v <= 6.4)
     return level(u)+(v > 3.6 || v < -2.8 ? .14 : 0);
+}
+
+// Keep a vehicle length clear of the abutment and the two end piers.
+// Includes the false detection at (-20.8,-677.8) on the former bank.
+export function abutmentClearance(x,z) {
+  const u = Math.abs(along(x,z)), v = across(x,z);
+  return u < 61 && v > -11.6 && v < -4;
 }
 
 // The old height field interpolated from the lot to the buildings
@@ -23,11 +31,20 @@ export function rampSurface(x,z) {
 export function rampGround(ground,half) {
   for (let x=-92;x<=80;x+=4) for (let z=-752;z<=-608;z+=4) {
     const u = along(x,z), v = across(x,z), d = Math.abs(u);
-    if (d > 105 || v < -9 || v > 10) continue;
+    if (d > 105 || v < -28 || v > 10) continue;
     const k = (z+half)/4*513+(x+half)/4;
     const h = level(d);
     const apron = u < 0 ? 24.12 : 23.64;
-    // Blend into the crowned intersection and the two at-grade ends.
+    // Separate the low apron from the crossing. The old 4 m grid
+    // carried the intersection height out into the parking stalls.
+    if (d < 24 && v < 4) {
+      const blend = Math.min(1,(v+28)/10,(24-d)/4);
+      const lot = 23.91-.012*u+.009*v;
+      ground[k] += Math.min(0,lot-ground[k])*blend;
+      if (d < 20 || v < -9) continue;
+    }
+    if (v < -9) continue;
+    // Blend into the south approach and the two at-grade ends.
     // Keep a full grid cell of support outside the slab ends.
     if (d < 14 || d >= 96) {
       const end = d < 14 ? Math.min(30.2,30.2-.073*(d-7)) : h-.065-Math.max(0,d-100)*.05;
@@ -59,6 +76,13 @@ export function rampWalk() {
     const [x,z] = jacksonPoint(u,v);
     return [x,h,z];
   };
+  // Support both lanes even where the terrain is six metres below.
+  for (let j=0;j<14;j++) {
+    const v = -4.2+(j+.5)*.76;
+    for (const a of [-10,0])
+      decks.push([...point(a,v,level(a)),...point(a+10,v,level(a+10)),.78]);
+  }
+  fences.push([...jacksonPoint(-10,-3.5),...jacksonPoint(10,-3.5),22,7.4]);
   for (const sign of [-1,1]) for (let i=10;i<100;i+=10) {
     const a = sign*i, b = sign*(i+10);
     // Narrow strips keep the rounded ends from projecting into Gay.
@@ -87,7 +111,21 @@ export function drawRamps(G) {
     G.quad(A,B,C,D).quad(E,I,H,F).quad(A,D,I,E).quad(B,F,H,C)
       .quad(A,E,F,B).quad(D,C,H,I);
   }
+  // The T intersection bears on a vertical abutment behind the end
+  // of the viaduct. Return its sides into the recessed ramp bays.
+  for (const a of [-10,0]) {
+    G.set('#77716a',.95,0,0,15);
+    span(a,a+10,-4.25,6.4,-.68,0);
+    concrete();
+    span(a,a+10,-3.5,-3.1,-7,-.68);
+    span(a,a+10,-3.68,-3.05,-1.25,-.68);
+    for (let j=0;j<2;j++) {
+      const u=a+j*5;
+      G.box(u,26.18,-3.61,.74,6.32,.52);
+    }
+  }
   for (const sign of [-1,1]) {
+    concrete().box(sign*9.81,26.13,-.86,.38,6.34,5.48);
     for (let i=10;i<100;i+=10) {
       const a=sign>0?i:-i-10, b=a+10;
       concrete();

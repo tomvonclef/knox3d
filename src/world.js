@@ -1,4 +1,4 @@
-import { rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
+import { abutmentClearance, rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
 import { heslerLevels } from './heslerPlan.js';
 import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
@@ -29,7 +29,10 @@ export async function loadWorld(read) {
   // Retain false aerial detections through the seeded draws for car paint
   // and tents. Suppress the finished objects at these map positions only.
   const omissions = new Set((W.cars.omit || []).map(([x, z]) => x * 32768 + z));
-  W.parkingArtifact = (x, z) => rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
+  // East of the viaduct these three detections cross the steep bank
+  // beside the drive, with over a metre of relief across a car.
+  for (const [x,z] of [[-108,-7072],[-78,-7168],[-82,-7092]]) omissions.add(x*32768+z);
+  W.parkingArtifact = (x, z) => abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
   rampGround(W.ground, HALF);
   W.surf = undelta(surf, 0, 1024, 1024);

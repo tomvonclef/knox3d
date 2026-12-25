@@ -1,4 +1,4 @@
-import { rampFixtureZone, rampLamps } from './jacksonRamps.js';
+import { abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
@@ -482,6 +482,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
+    if (abutmentClearance(x,z)) return;
     // The generated row follows the old curb through the stone
     // window bases, entry steps and the parking lot exit on Market.
     if (kind === 'bench' && Math.hypot(x - 188.39, z + 43.32) < .1 ||

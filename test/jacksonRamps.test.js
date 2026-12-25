@@ -19,7 +19,7 @@ test('both Jackson ramps carry level lanes above the parking apron', async () =>
     }
     const p = jacksonPoint(sign*35,-2);
     assert.ok(W.walkAt(...p)-W.groundAt(...p)>3);
-    assert.ok(!W.parkingArtifact(...jacksonPoint(sign*35,-10)));
+    assert.ok(!W.parkingArtifact(...jacksonPoint(sign*35,-13)));
   }
   const [decks,walls] = rampWalk();
   for (const [rows,baked] of [[decks,DECKS],[walls,FENCES]]) {
@@ -39,4 +39,18 @@ test('Jackson ramp slab, girders and balustrades have finite triangles', () => {
     const area=b.cross(c).length();
     assert.ok(Number.isFinite(area) && area>1e-7);
   }
+});
+
+test('Gay Street has a separate paved underpass clear of the old bank and van', async () => {
+  const W = await loadWorld(read);
+  assert.ok(W.parkingArtifact(-20.8,-677.8));
+  for (const v of [-9,-8,-7,-6]) {
+    for (let u=-60;u<=60;u+=.25) {
+      const p = jacksonPoint(u,v);
+      assert.ok(Math.abs(W.groundAt(...p)-24)<.55);
+      assert.ok(W.parkingArtifact(...p));
+    }
+  }
+  const centre = jacksonPoint(0,0);
+  assert.ok(W.walkAt(...centre)-W.groundAt(...centre)>5);
 });

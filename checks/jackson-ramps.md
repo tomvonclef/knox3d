@@ -5,3 +5,9 @@ Directed inspection following a reported issue. The old ground mesh sloped from 
 The [references](../CREDITS.md#jackson-avenue-ramps-at-gay-street) include 2016 lidar predating replacement. Median road heights at 20, 40, 60, 80 and 100 m from Gay on the two sides were approximately 29.2–29.3, 27.9–28.0, 26.7, 25.5–25.6 and 24.4–24.5 m. The shared profile approximates both ramps. Paver dimensions, lamp spacing, pier bays and recessed walls are estimates. The photos best document the west ramp.
 
 Recheck from both approaches and the north lot with cars enabled. Use cameras `57,26,-731,0,30,-685`, `-74,26,-629,-6,30,-680` and `-56,27,-660,-27,27,-668`. In BikeKnox sample both ways from −106 to +106 m along the road at 0.1 m intervals. In Siege cross on foot in both lanes. Keep the rail solid and the apron below the deck. Regenerate the shared walk data with `node pipeline/2g_walk.mjs`.
+
+## Underpass follow-up
+
+Two user screenshots showed a van on a false embankment, a parking meter in the drive and parked vehicles across the approach. The user confirmed through access beneath Gay Street. The earlier roadway checks missed the lower route. Keep the intersection on its own slab and the abutment behind the drive. The wall detail, opening width and interpolated elevation under the bridge are estimates. Reference screenshots are not redistributed.
+
+Check the drive on foot and by bicycle in both directions along u = −60 to +60 at v = −9 to −6 m in the Jackson frame. Approach views use `-34.8,25.6,-668.4,-11.1,25.4,-686.8` and `12.6,25.3,-705.2,-11.1,25.4,-686.8`. Also check from the west lot at `-46,25.4,-686,-17,26,-680`. The old parking assertion at v = −10 fell inside the drive. The parking control is now beyond it at v = −13.

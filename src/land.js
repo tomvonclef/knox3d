@@ -145,6 +145,11 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    if(edge>0.){ L=vec3(-3.); kd=4.; sX=max(sX,edge); }
  }
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
+ // Paved lower drive through the Gay Street viaduct. Suppress the
+ // grass strip from the old embankment without repainting the bridge.
+ vec2 jx=w-vec2(-6.2,-680.5);
+ float ju=dot(jx,vec2(.789992,-.613117)), jv=dot(jx,vec2(.613117,.789992));
+ if(abs(ju)<61. && jv > -11. && jv < -4.25){ kSoft=0.; kLot=1.; kRoad=0.; }
  if(kd>10.5&&kRoad<.5){ if(sX>.12) discard; } vec3 c=vec3(0.); vec2 n=vec2(0.); float r=.9; float hard=1.;
  #define LAY(C,K) { gN=vec2(0.); vec3 cc=C; c=mix(c,cc,K); n=mix(n,gN,K); r=mix(r,gR,K); }
  if(kRoad<.999){ if(kLot<.999&&kSoft<.999){
