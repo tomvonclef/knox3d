@@ -1,3 +1,4 @@
+import { baySurface } from './northBay.js';
 import { stairFootprint } from './gayStair.js';
 import { terminalGround, terminalWalk, terminalParkingConflict } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
@@ -132,5 +133,6 @@ export async function loadWorld(read) {
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };
   atchleySurface(W);
+  baySurface(W);
   return W;
 }

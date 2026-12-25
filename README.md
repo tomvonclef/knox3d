@@ -268,3 +268,26 @@ node tools/photo.mjs out/krutch_ 960x640 "233.433,38.400,-187.923,243.581,40.721
 ```
 
 After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](CREDITS.md#repeating-the-comparisons).
+
+### North stadium ramp, Vision and Dabney–Buehler
+
+The runtime scene and new scene exports use the sections in `src/surveyProfiles.js`.
+These override the simplified building parts in the baked map. Raw footprints and
+previously exported files still describe the earlier massing.
+
+- At Neyland, look south from (−455, 76, 665). The north ramp has two opposing
+  grades near 6.4%, open sides and turning platforms below the stadium canopy.
+  The four levels, lower turns, support spacing and guards are approximations.
+  No access from the street or new navigation link is assumed.
+- At Vision on East Hill Avenue, look southeast from (890, 86, −242).
+  The two inclined sections meet a shelf near 50 m and rise to a 74.4 m
+  plateau. The end towers reach about 80 m. Rib and sill spacing and the
+  southeast taper are estimates.
+- At Dabney–Buehler, look south from (−460, 126, 410). The north connector
+  rises about 5 m before dropping to a 31.1 m inset between the wings.
+  The game surface follows this roof. The inset has no new pedestrian access.
+
+Heights are metres above the model datum. Run
+`node --test test/surveyProfiles.test.js` to check the mesh sections and
+the inset surface. Keep the part selectors in `src/city.js` in sync with
+the footprints when rebuilding the map.

@@ -427,3 +427,11 @@ The rail-mounted entrance sign uses independently drawn mesh lettering. The user
 The additional user-supplied detail view of the Jackson stair entrance shows the short level handrail, angled grip and small notice behind the parapet. Photographer and date unknown. The bracket dimensions, mounting hardware and plaque layout are estimates. Fine print is unresolved and no photograph is included.
 
 The repeat close-up supplied by the user informed the visual comparison of the landing, guard, pillar and colour fields. The photographer and date are unknown. The user confirmed the concrete stops at the bridge edge. The revised setback and widths of the west flights and top landing are estimated, without a site survey.
+
+### North stadium ramp, Vision and Dabney–Buehler
+
+The profiles and heights use public-domain 2016 USGS 3DEP Knoxville LiDAR.
+USDA NAIP aerial views from 2018, 2021, 2023 and 2025 helped check that the
+features persisted. Other photographs were visual checks only. No photographs,
+textures, traced outlines or third-party meshes were imported. Model details
+and estimates are described in the README.
