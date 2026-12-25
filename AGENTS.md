@@ -8,6 +8,8 @@
 
 ## Publish after model updates
 
+- Merge validated changes into `main` in Knox3D, BikeKnox and patch.gg whenever there is no blocker. Fetch the current remote branch first, respect required reviews and checks, and verify the resulting remote commit. Use a fast-forward when possible. Never force-push to `main`.
+
 - After each Knox3D model update, update both BikeKnox and Sunsphere Siege to the validated model commit and redeploy both. Verify the live builds and report any deployment failure.
 - For `tomvonclef/bikeknox`, run the model updater, build and check the ride on desktop and mobile, then run `npm run deploy` and verify the published GitHub Pages assets. A push to main alone leaves Pages unchanged.
 - Update `tomvonclef/patch.gg/sunsphere-siege` and refresh the existing public [Sunsphere Siege ChatGPT Site](https://sunsphere-siege.tellastorius.chatgpt.site) using Sites. Preserve its audience, site-specific files and local vendor package name. Compare the vendored source and data to the selected model revision, test and build, publish and confirm the deployment succeeded.
