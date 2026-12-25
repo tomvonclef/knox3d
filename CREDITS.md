@@ -8,6 +8,7 @@ Derived game meshes and lower-detail exports retain the source attribution of th
 - Aerial photography: USDA National Agriculture Imagery Program, October 2025, and USGS imagery for the surroundings. Public domain. Used only to measure what is on the ground (grass, asphalt, concrete, tracks, boats, pools, markings, the river's edge, the shade of paving, roof colours, the place and colour of parked cars and tents, and the place, spread and colour of trees). No part of any photo is in the model.
 - Photographs of downtown, mostly from Wikimedia Commons: looked at to model the buildings, the stage, the fountain and the trees. None of them is in the model.
 - Elevation, rooftops, bridges, the stadium's shape, tree heights and buildings missing from OpenStreetMap: USGS 3D Elevation Program LiDAR, 2016. Public domain.
+- The Andrew Johnson setback and the First Presbyterian roof checks use the [2016 Knoxville point cloud, tile 2584597SW](https://www.sciencebase.gov/catalog/item/64dbb875d34e5f6cd5521b86) from USGS 3DEP.
 - Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
 
 ## Street inspection notes

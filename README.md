@@ -26,28 +26,30 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 |---|---|---|---|
 | [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the north-west edge | 127,164 | 12 |
 | [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 76,105 | 8 |
-| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 129,234 | 14 |
+| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 154,279 | 21 |
 | [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 69,750 | 6 |
 | [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 70,231 | 5 |
 | [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 90,943 | 11 |
 | [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 378,304 | 48 |
-| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 216,449 | 22 |
+| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 250,734 | 33 |
 | [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 117,954 | 8 |
 | [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 274,156 | 25 |
 | [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 133,193 | 16 |
 | [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 94,016 | 12 |
-| [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 101,715 | 8 |
+| [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 108,762 | 10 |
 | [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 67,964 | 6 |
 | [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 99,575 | 11 |
-| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 125,376 | 12 |
+| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 165,359 | 22 |
 
 `c2` has twice the texture detail of the others.
 
-The sixteen scenes were exported from commit `656ab38`. The Sunsphere mesh in B3 has since been updated with individual window frames, a wider roof and a recessed service deck. Its geometry and base materials travel with the GLB. The viewer adds streaks and grime in a shader. Changes since then include the TVA towers, the bus station, First Tennessee Plaza, the Convention Center's Henley Street front, the parked cars and brick colors. The source also has new versions of L&N Station, the Tennessee Amphitheater and the buildings on Gay from the Riviera to the Arcade and Riverview Tower. It also includes the updated stadium, the river crossings, Basler Boathouse, Tickle Engineering and the City County Building. The latest Market Square, General Building and Krutch Park changes are in the source. Use `node tools/export.mjs c2 c3` to update those two blocks, `node tools/export.mjs d2` for the Tennessee Theatre block or `node tools/export.mjs c2 d2` for both sides of Gay Street.
+A4, C1, D2 and D4 have been refreshed from the detailed model. A4 includes the lake and the amphitheater’s fabric roof, C1 includes all of Sterchi Lofts and its signs across the north edge, D2 includes the church and halls on State Street, and D4 shows the Andrew Johnson Building’s recessed west front and terrace.
+
+The other twelve blocks were originally exported at `656ab38`. The Sunsphere in B3 has since gained window frames, a wider roof and a recessed service deck. The viewer adds streaks and grime in a shader. Later source updates include the TVA towers, bus station, First Tennessee Plaza, Convention Center, L&N Station, Riverview Tower, stadium, river crossings, Basler Boathouse and Tickle Engineering. Use `node tools/export.mjs c2 c3` to refresh Market Square, the General Building and Krutch Park.
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model’s rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Export B3 again to include the new entrance. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 
-For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --cars --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. New exports also show the Candy Factory’s recessed glass front, parked cars with `--cars` and lane markings on Clinch Avenue. The older files in `scenes/` lack those changes, the water and the crossover’s glass and screens.
+For **World’s Fair Park**, run `node tools/export.mjs a3 b3 a4 b4 --cars --out out/park`. These four blocks include the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover. Import them together at their original coordinates. New exports also show the Candy Factory’s recessed glass front, parked cars with `--cars` and lane markings on Clinch Avenue. Re-export A3, B3 and B4 with A4 for continuous water and the crossover’s glass and screens.
 
 The Hill lies south of the sixteen downtown blocks. To export all four campus buildings in one file, use `node tools/export.mjs the-hill -664,500,-408,756 --density 12 --ground 2048`. This creates a separate 256 m square suitable for the same checks as the downtown blocks. At this density the brickwork looks smoother up close than in the browser.
 
@@ -163,7 +165,7 @@ For a navigation map in the browser, pass a loaded image or bitmap of `data/mini
 
 One unit is one metre. `x` is east, `y` is up, `z` is south, and the origin is at 35.9626974, -83.9204966. [AGENTS.md](AGENTS.md) has the exact conversion to latitude, longitude and elevation, and the resolution of every map file.
 
-A building has the same ID everywhere: `b0412` in `gis/buildings.geojson` is the node `building_b0412` in a scene.
+Generated buildings use their GIS ID in the scene. For example, `b0412` in `gis/buildings.geojson` becomes `building_b0412`. Detailed landmarks have their own mesh names, including `sterchi_lofts`, `first_presbyterian_church` and `andrew_johnson_building`. The GeoJSON `walls` field describes a generated façade style. Churches and several other buildings share the stone masonry style.
 
 The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points under the covered amphitheater seats and four under the Hall of Fame steps so the 4 m terrain stays below those surfaces. One tree below the terrace changes ground elevation by 0.1 m in `gis/trees.geojson`. The original `ground.dat` grid and `nav.dat` stay unchanged. The additional walkable surfaces and barriers are in `src/walk.js`.
 
@@ -270,6 +272,14 @@ Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Ru
 Recent checks include the Main Street entrance to the City-County Building, the cafe patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
 
 ### Export checks
+
+With all four refreshed blocks present, run the following to check the amphitheater, Sterchi Lofts and its signs, and the roof elevations in Blender.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P tools/check_landmarks.py
+```
+
+The roof check samples a 4 m square at 1 m intervals. The 2016 USGS median elevations above the river are 40.4 m at the Andrew Johnson terrace (428, 176) and 45.0 m at First Presbyterian Church (404, −166).
 
 Run the tests with `node --test`. To check the four-block park export above, look across the lake at the amphitheater and up at the crossover from Henley Street.
 

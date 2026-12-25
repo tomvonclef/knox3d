@@ -23,7 +23,11 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const mine = (x, y, z, seed) => { const h = homeOf(x, y, z, seed); return h ? inBox(...h.at) : inBox(x, z); };
   for (const t of window.city.trees) { t.hi.visible = true; t.lo.visible = false; } // the full trees everywhere, not the trunkless ones the viewer shows far off
   const byMat = new Map(), trees = [], v = new T.Vector3(), M4 = new T.Matrix4(), N3 = new T.Matrix3(); window.V.scene.updateMatrixWorld(true);
-  const whole = m => { const b = new T.Box3().setFromObject(m); return Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 260 ? null : [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2]; }, pics = [];
+  const whole = m => {
+    const b = new T.Box3().setFromObject(m);
+    if (Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 260) return null;
+    return m.userData.exportAnchor ?? [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2];
+  }, pics = [];
   const kindOf = g => { const a = g.attributes; return a.aW ? 'building' : a.aA && a.aB ? 'paint' : a.aLeaf ? 'tree' : a.aD && !a.aM ? 'deck' : Object.keys(a).every(k => k === 'position' || k === 'normal') ? 'ground' : 'prop'; };
   const water = [], canopies = [];
   window.V.scene.traverse(m => {
@@ -44,7 +48,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       return;
     }
     const at = m.isInstancedMesh ? Array.from({ length: m.count }, (_, i) => { m.getMatrixAt(i, M4); return new T.Matrix4().multiplyMatrices(m.matrixWorld, M4); }) : [m.matrixWorld]; const hits = [];
-    at.forEach((W, k) => { if (m.isInstancedMesh) { if (!inBox(W.elements[12], W.elements[14])) return; hits.push([W, k, null]); return; } const one = m.name && kind === 'prop' ? whole(m) : null /* a set piece kept in one block, the one its middle is in */, t = [], sd = kind === 'building' ? g.attributes.aS : null, reach = kind === 'building' || kind === 'prop' ? 130 : 0;
+    at.forEach((W, k) => { if (m.isInstancedMesh) { if (!inBox(W.elements[12], W.elements[14])) return; hits.push([W, k, null]); return; } const one = m.name && kind === 'prop' ? whole(m) : null /* a set piece kept in one block */, t = [], sd = kind === 'building' ? g.attributes.aS : null, reach = kind === 'building' || kind === 'prop' ? 130 : 0;
       // Each bridge triangle belongs to the block containing its centre.
       // A wide deck can need markings whose centres fall in the next block.
       const margin = kind === 'paint' ? 32 : reach; for (let i = 0; i < n; i += 3) { let X = 0, Y = 0, Z = 0; for (let j = 0; j < 3; j++) { v.fromBufferAttribute(P, g.index ? g.index.getX(i + j) : i + j).applyMatrix4(W); X += v.x / 3; Y += v.y / 3; Z += v.z / 3; } if (X < x0 - margin || X > x1 + margin || Z < z0 - margin || Z > z1 + margin) continue;

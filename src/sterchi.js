@@ -158,6 +158,9 @@ function lofts(add) {
   g.pop();
   const mesh = add(g, 64, 0, -644, .61);
   mesh.name = 'sterchi_lofts'; mesh.material = lit();
+  // The centre is north of the exported map. Keep the whole building and its signs
+  // in C1 using a point inside the Gay Street frontage.
+  mesh.userData.exportAnchor = [54, -634];
   lettering(mesh);
 }
 

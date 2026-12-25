@@ -390,6 +390,13 @@ for p, t in B:
     for h, sel in lvls: a = roofH[s]; a[sel] = np.maximum(a, base+h)[sel]
     if nm: named.append([nm, round(p.centroid.x), round(p.centroid.y), int(max(float(np.max(h)) for h, _ in lvls)+.5), round(p.area)])
 parts += late
+# Restore upper-storey recesses lost when a height level became a rectangle.
+for edit in TRACE['upper_outlines']:
+    at = Point(edit['at'])
+    matches = [part for part in parts if abs(part[1]/10 - edit['base']) < .5
+               and Polygon(np.reshape(part[0][0], (-1, 2)) / 10).contains(at)]
+    if len(matches) != 1: raise ValueError(f"Expected one upper outline for {edit['name']}, found {len(matches)}")
+    matches[0][0] = [[round(v*10) for point in edit['p'] for v in point]]
 # An upper piece starts at the middle height of the roof below it. Where that roof steps down under its edge the foot would hang in the air: bring it down to the lowest roof, or the ground, just inside the edge.
 from shapely.strtree import STRtree
 GP = [Polygon(np.reshape(q[0][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in q[0][1:]]).buffer(0) for q in parts]; TREE = STRtree(GP); seated = 0; FEET = {w['b'] for r in TRACE['parts'] for w in r['wings'] if 'b' in w}
