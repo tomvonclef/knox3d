@@ -19,7 +19,8 @@ test('both Jackson ramps carry level lanes above the parking apron', async () =>
     }
     const p = jacksonPoint(sign*35,-2);
     assert.ok(W.walkAt(...p)-W.groundAt(...p)>3);
-    assert.ok(!W.parkingArtifact(...jacksonPoint(sign*35,-13)));
+    // The eastern sample lies on Jackson Terminal’s covered walk.
+    assert.equal(W.parkingArtifact(...jacksonPoint(sign*35,-13)), sign > 0);
   }
   const [decks,walls] = rampWalk();
   for (const [rows,baked] of [[decks,DECKS],[walls,FENCES]]) {

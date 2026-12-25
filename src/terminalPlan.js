@@ -1,0 +1,35 @@
+// Southern Railway frame, shared by the depot meshes and vehicle masks.
+export const U = [.79016, -.61291];
+export const terminalPoint = (u,v) => [u*U[0]-v*U[1],-800+u*U[1]+v*U[0]];
+export const terminalUV = (x,z) => [x*U[0]+(z+800)*U[1],-x*U[1]+(z+800)*U[0]];
+export const westDock = { left:-62.1, right:-52.4, back:63, front:80, top:25.05 };
+export const tables = [12.6,16,19.4,22.8,26.2,29.6,33,36.4,39.8,43.2,46.6,50];
+
+export function terminalParkingConflict(x,z) {
+  if (x < -22 || x > 110 || z < -800 || z > -680) return false;
+  const [u,v] = terminalUV(x,z);
+  // Include the body overhang of cars centred beside the slab.
+  return (u > westDock.left-2.7 && u < westDock.right+2.7 &&
+          v > westDock.back-2.7 && v < westDock.front+2.7) ||
+         (u > -55 && u < 67 && v > 73 && v < 82.9);
+}
+
+export function terminalGround(ground,half) {
+  // The 4 m grid blended the shed and dock into the yard. Cut beyond
+  // the slab by one cell so the diagonal triangles cannot pierce it.
+  for (let x=-24;x<=20;x+=4) for (let z=-732;z<=-680;z+=4) {
+    const [u,v] = terminalUV(x,z);
+    if (u < -68 || u > -46 || v < 57 || v > 84) continue;
+    const k = (z+half)/4*513+(x+half)/4;
+    ground[k] = Math.min(ground[k],23.72);
+  }
+}
+
+// Keep the coarse elevation grid from lifting feet above the concrete.
+export function terminalWalk(x,z) {
+  if (x < -22 || x > 110 || z < -800 || z > -680) return;
+  const [u,v] = terminalUV(x,z);
+  if (u >= westDock.left && u < westDock.right && v >= westDock.back && v <= westDock.front)
+    return westDock.top;
+  if (u >= westDock.right && u <= 64 && v >= 75.8 && v <= 78.95) return 24.9;
+}

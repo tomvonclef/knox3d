@@ -1,3 +1,4 @@
+import { U, terminalPoint as at, terminalUV as uv, westDock, tables } from './terminalPlan.js';
 // The Southern Railway's buildings below the Gay Street viaduct: the passenger station and its long platform roof, the freight office with its crow-stepped gables, the freight shed on Jackson Avenue, now Jackson Terminal, and the old flour mill at the end of the platform.
 // Roof planes, eaves and outlines are measured on the LiDAR. Gables, windows and doors are read off four photographs by cameras solved on those roofs: the station from the west and the north-east, the office from the south-east, the shed from its east end.
 // A guess: the office's back and the posts under the east end of its roof (roofed over since the photograph), the shed's north side, and the posts and braces of the platform roof.
@@ -5,7 +6,7 @@
 import { Geo, rng } from './common.js';
 import { shade, lit, plank } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 import { side, up, belt, teeth, ring, disc, rubble, poly } from './church.js';
-const O = [0, -800], U = [.79016, -.61291], at = (u, v) => [O[0] + u * U[0] - v * U[1], O[1] + u * U[1] + v * U[0]], TURN = Math.atan2(-U[1], U[0]), Q = Math.PI / 2;
+const O = [0, -800], TURN = Math.atan2(-U[1], U[0]), Q = Math.PI / 2;
 const CREAM = '#968c83', BUFF = '#a79c86', COPE = '#b3aba0', ROCK = '#877b73', GREEN = '#16271f', SLATE = '#666563', PIPE = '#a59a8b', RED = '#693631', DOOR = '#4a2422', DARK = '#23282a';
 const tint = (G, c, k = 1) => G.set(shade(c, k), .9, 0, 0, 23), cope = (G, k = 1) => G.set(shade(COPE, k), .85, 0, 0, 15), slate = (G, c = SLATE, k = 1) => G.set(shade(c, k), .88, 0, 0, 21);
 const fan = (G, ...P) => { for (let i = 1; i + 1 < P.length; i++) up(G, P[0], P[i], P[i + 1]); };
@@ -163,7 +164,27 @@ function shed(G, W, r) {
   G.set('#b4b2ab', .9, 0, 0, 15).box((-67 + 65.5) / 2, 29.42, 52.4, 132.3, .1, 15.1).box(-43.3, 29.42, 42, 47.2, .1, 5.8); G.set('#8f9490', .6, .3, 0, 5); for (const [u, v, w] of [[-39, 57, 2.6], [-34, 57, 2.2], [-31, 58.4, 1.5], [54, 53, 1], [5, 55, .8], [-9, 53, .8], [35, 54, .7]]) G.box(u, 29.45 + w * .3, v, w, w * .6, w * .8); G.set('#74787a', .5, .5); for (const [u, v] of [[15.5, 62], [18.5, 62], [25.5, 62], [-4, 61], [-7.8, 64], [-39.8, 62.5], [-30.5, 62.5]]) G.cyl(u, Y(v) + .5, v, .11, 1.2, 8).cyl(u, Y(v) + 1.15, v, .2, .14, 8);
   // the raised walk along the street: concrete, a ramp at one end, broad steps in two places, white pipe rails
   const con = (q = 1) => G.set(shade('#8d877b', q), .92, 0, 0, 15); con().box((a + b - 1) / 2, (FL + deck) / 2, (v1 + 78.95) / 2, b - a - 1, deck - FL, 78.95 - v1); for (const [i, j] of [[-29, 3], [11, 51.4]]) con().box((i + j) / 2, (FL + deck) / 2, 79.7, j - i, deck - FL, 1.5); plank(G, [-46, 23.8, 78.95], [-29, deck, 78.95], [-29, deck, 80.45], [-46, 23.8, 80.45], .8);
-  for (const [i, j] of [[3, 11], [51.4, 60]]) for (let c = 1; c < 6; c++) con(.95 + c % 2 * .06).box((i + j) / 2, (FL + deck - c * .18) / 2, 78.95 + c * .15, j - i, deck - c * .18 - FL, c * .3); con().box(62.2, 24.4, 79.6, 4.4, 1.6, 1.4).box(-57.4, 24.2, 71.5, 9.4, 1.7, 17); G.set('#2c2219', 1).box(62.2, 25.2, 79.6, 4, .06, 1);
+  for (const [i, j] of [[3, 11], [51.4, 60]]) for (let c = 1; c < 6; c++) con(.95 + c % 2 * .06).box((i + j) / 2, (FL + deck - c * .18) / 2, 78.95 + c * .15, j - i, deck - c * .18 - FL, c * .3); con().box(62.2, 24.4, 79.6, 4.4, 1.6, 1.4); G.set('#2c2219', 1).box(62.2, 25.2, 79.6, 4, .06, 1);
+  const { left, right, back, front, top: dock } = westDock;
+  con().box((left+right)/2,(dock+23)/2,(back+front)/2,right-left,dock-23,front-back);
+  // Freestanding cafe furniture beneath the eastern string lights.
+  // Keep a clear path along the doors and both stair openings.
+  for (const u of tables) {
+    const v = 79.27;
+    G.set('#373735',.63,.46).cyl(u,deck+.03,v,.29,.06,18)
+      .cyl(u,deck+.39,v,.046,.72,10).cyl(u,deck+.75,v,.43,.05,28);
+    for (const dir of [-1,1]) {
+      const x = u+dir*.72;
+      G.set('#473e31',.74).box(x,deck+.45,v,.42,.045,.43);
+      G.set('#333535',.58,.5);
+      for (const side of [-1,1]) {
+        const z=v+side*.18;
+        G.bar([x-dir*.19,deck,z],[x-dir*.16,deck+.45,z],.022)
+          .bar([x+dir*.17,deck,z],[x+dir*.23,deck+.85,z],.022);
+      }
+      for (const h of [.62,.72,.82]) G.box(x+dir*.21,deck+h,v,.038,.068,.4);
+    }
+  }
   G.set('#29421f', .95); for (let i = 0; i < 260; i++) { const u = 60.4 + r() * 3.7, v = 79.2 + r() * .95, h = .25 + r() * .5; G.set(['#2f4a21', '#3f5c28', '#273d1c', '#4c6a30'][r() * 4 | 0], .9).quad([u - .05, 25.2, v], [u + .05, 25.2, v], [u + (r() - .5) * .7 + .04, 25.2 + h, v + (r() - .5) * .7], [u + (r() - .5) * .7, 25.2 + h * .9, v + (r() - .5) * .7]); }
   G.set('#c9c8c2', .5, .3); for (const [i, j, y0, y1] of [[-46, -29, 23.8, deck], [-29, 3, deck, deck], [11, 51.4, deck, deck], [60, 64, deck, deck], [-62, -53.4, 25.05, 25.05]]) { const n = Math.round((j - i) / 1.9), v = i < -53 ? 79.9 : i > 59 ? 78.9 : 80.32, y = u => y0 + (y1 - y0) * (u - i) / (j - i); for (let c = 0; c <= n; c++) { const u = i + (j - i) * c / n; G.box(u, y(u) + .52, v, .05, 1.04, .05); } for (let c = 0; c < 8; c++) G.bar([i, y0 + .16 + c * .126, v], [j, y1 + .16 + c * .126, v], c === 7 ? .03 : .014, c === 7 ? 6 : 4, 1, true); }
 }
@@ -219,7 +240,6 @@ function mill(G, W, r) {
   G.set('#6e6a64', .7, .4); for (const u of [274.6, 277.4]) for (const v of [-16.6, -13.4]) G.bar([u, 40.4, v], [u, 56, v], .13); for (let y = 43; y < 57; y += 2.6) { for (const v of [-16.6, -13.4]) G.bar([274.6, y, v], [277.4, y, v], .08).bar([274.6, y, v], [277.4, Math.min(56, y + 2.6), v], .05); for (const u of [274.6, 277.4]) G.bar([u, y, -16.6], [u, y, -13.4], .08); G.set('#55524d', .8, .3).box(276, y + .05, -15, 2.9, .08, 3.3).set('#6e6a64', .7, .4); } G.set('#a5a199', .6, .3).cyl(276, 51, -15, .85, 9, 14).cyl(276, 56.4, -15, .4, 1.8, 10).box(269.5, 47.4, -12, 4, 2.4, 3.6); G.set('#8c8880', .6, .4).bar([276, 55, -15], [283, 48.4, -15], .3, 8).bar([270, 41, -8], [274.6, 47, -13.4], .22, 8);
 }
 // is this spot on the siding beside the platform, where the old coaches stand, or on a track the map has wrong: one gone under the car park, and the siding, which the LiDAR shows 1.3 m further from the platform? scenery.js keeps its freight cars off the first and lays no rails on the second
-const uv = (x, z) => [x * U[0] + (z + 800) * U[1], -x * U[1] + (z + 800) * U[0]];
 export const heldSiding = (x, z) => { const [u, v] = uv(x, z); return u > -110 && u < 160 && v > -22 && v < -3.4; };
 export const lostTrack = (x, z) => { const [u, v] = uv(x, z); return u > -112 && u < 80 && v > -22 && v < -13 || u > -62 && u < 134 && v > -9 && v < -5.5; };
 // what people can walk on, and what stops them, for pipeline/2g_walk.mjs
@@ -227,6 +247,14 @@ export function depotWalk() {
   const p = (u, y, v) => { const [x, z] = at(u, v); return [x, y, z]; }, [a, b, d] = DECK, m = (a + b) / 2, y = J.deck, decks = [[...p(m, 28.2, -63.2), ...p(m, d, -47), b - a], [...p(m, d, -47), ...p(m, d, S0.NV), b - a], [...p(J.a, y, 77.35), ...p(J.b - 1, y, 77.35), 3.2], [...p(-46, 23.8, 79.7), ...p(-29, y, 79.7), 1.5], [...p(-29, y, 79.7), ...p(51.4, y, 79.7), 1.5], ...[7, 55.7].map((u, i) => [...p(u, 23.8, 80.1), ...p(u, y, 78.95), i ? 8.6 : 8])];
   const rail = (u0, v0, u1, v1, foot, h) => [...at(u0, v0), ...at(u1, v1), foot, h], { sv, nv, x } = F0, fences = [...[a, b].map(u => rail(u, -60.4, u, S0.NV, 27.5, 2.2)), rail(-46, 80.32, -29, 80.32, 23.7, 2.2), rail(-29, 80.32, 3, 80.32, 23.7, 2.2), rail(11, 80.32, 51.4, 80.32, 23.7, 2.2), rail(60, 78.95, 64, 78.95, 23.7, 2.2),
     ...[sv - .3, nv + .3].flatMap(v => [[-25.2, -24.4], [-22.2, -16.5], [-14.4, x]].map(([i, j]) => rail(i, v, j, v, 23.5, 2))), rail(x - .3, sv, x - .3, -34.2, 23.5, 1.8), rail(x - .3, -36.6, x - .3, nv, 23.5, 1.8), ...CARS.flatMap(([, u, l]) => [[-1.5, 1.5]].flatMap(([i, j]) => [rail(u - l / 2, TRAIN + i, u + l / 2, TRAIN + i, 23.5, 4), rail(u - l / 2, TRAIN + j, u + l / 2, TRAIN + j, 23.5, 4), rail(u - l / 2, TRAIN + i, u - l / 2, TRAIN + j, 23.5, 4), rail(u + l / 2, TRAIN + i, u + l / 2, TRAIN + j, 23.5, 4)]))];
+  const { left, right, back, front, top } = westDock;
+  for (let i=0;i<12;i++) {
+    const u = left+(i+.5)*(right-left)/12;
+    decks.push([...p(u,top,back+.35),...p(u,top,front-.35),.84]);
+  }
+  fences.push(rail(left,back,left,front,23.2,1.85),rail(left,front,right,front,23.2,2.9),
+    rail(left,back,right,back,23.2,1.85));
+  for (const u of tables) fences.push(rail(u-.9,79.27,u+.9,79.27,y,.9));
   return [decks, fences];
 }
 export function depot(W, add) {
