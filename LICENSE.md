@@ -27,6 +27,8 @@ You may use it for anything, including commercial work, if you:
 - credit it, for example with "© OpenStreetMap contributors" and a link to https://www.openstreetmap.org/copyright
 - share any changed version of the data that you make public under the same licence
 
+When sharing a README render from `images/`, include the same OpenStreetMap credit.
+
 ## Public domain and CC0 sources
 
 Elevation, LiDAR and aerial photography come from USGS and USDA and are in the public domain. The ground and roof materials are CC0. [CREDITS.md](CREDITS.md) lists them all.

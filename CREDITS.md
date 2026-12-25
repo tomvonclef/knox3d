@@ -11,6 +11,10 @@ Derived game meshes and lower-detail exports retain the source attribution of th
 - The Andrew Johnson setback and the First Presbyterian roof checks use the [2016 Knoxville point cloud, tile 2584597SW](https://www.sciencebase.gov/catalog/item/64dbb875d34e5f6cd5521b86) from USGS 3DEP.
 - Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
 
+## README images
+
+The Sunsphere and Market Square views come from the Knox3D web viewer. The view over Krutch Park was rendered in Blender from four adjoining glTF blocks. All four images use the map data credited above.
+
 ## Street inspection notes
 
 [Inspection history](checks/locations.json) records model coordinates and findings. Street names and road sampling points come from the OpenStreetMap data above. The model renders and code for the checks are original work. See [reference views](#reference-views) below for camera settings and the photo credits for links.
