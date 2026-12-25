@@ -23,3 +23,9 @@ The user supplied another lakeside reference after the rebuild. Looking east, th
 
     -314,16.2,106,-253,22.7,100@.4@32
     -298,19,102,-253,21,102@.4@47
+
+## Clinch terrace follow-up (reported obstruction)
+
+Two user-supplied BikeKnox views showed the ramp ending above the pavement and a rider trapped against the brick corner. A user-supplied aerial looking across Clinch Avenue (source and photographer unknown) shows continuous pavement with a guard along the drop. The retaining structure underneath is approximate. The photos are reference only.
+
+Checked against elevation tile 2570597SE and rendered from (-230.8,25.07,86) toward (-239,24.45,98), overhead, under the deck and beside the brick corner. Joined the terrace at 23.50 m to the landing at 23.61 m. Check across z 86–99 in both directions at x −235.5, −233, −231 and −229. Keep the lower walk separate and retain the ticket door barrier.

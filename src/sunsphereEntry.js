@@ -1,3 +1,4 @@
+import { terraceEnd } from './clinch.js';
 import { lowerTower, entrance } from './sunsphereBase.js';
 // Clinch-level arrival, in metres east and south of the steel centre.
 // The lower promenade passes underneath the overlook and approach.
@@ -6,12 +7,40 @@ const rim = [[6.9,.62],[3,6.4],[-3.8,6.4],[-11.3,9.6],[-13.6,5.5],
   [-13.6,-1.6],[-6.9,0],[-3.1,-6.55],[3.55,-6.55],[6.9,-2.65]];
 // x, north edge, floor height. Ease the far end into the model's terrain.
 const path = [[6.9,-2.65,floor],[9,-3.1,22.66],[12,-4.45,22.86],
-  [14,-5.35,23.17],[16,-6.2,23.61],[20,-6.2,23.61],[25,-6.2,23.04]];
+  [14,-5.35,23.17],[16,-6.2,23.61],[20,-6.2,23.61],[25,-6.2,23.55]];
 const south = .62;
+// Within the ticket approach use the actual rails and doors in FENCES
+// instead of the broad cylinder used for the rest of the tower.
+export function onTicketApproach(x,y,z) {
+  return y >= floor-.22 && y < floor+2.98 && x > X+4.5 && x <= X+path[2][0]
+    && z > Z+path[0][1] && z < Z+south;
+}
 const at = ([x,z],y) => [x,y,z];
 const between = (a,b,t) => a.map((v,i)=>v+(b[i]-v)*t);
 const edges = ring => ring.map((a,i)=>[a,ring[(i+1)%ring.length]]);
 const silver = '#adb6b8', blue = '#194484';
+
+// Survey returns rise from 23.5 to 23.6 m across the former gap.
+// The two sloping edges are shared by the slab, railing and walk.
+const northWest = terraceEnd[0], northEast = terraceEnd[1];
+const southWest = [X+16,23.61,Z-6.2], southEast = [X+25,23.55,Z-6.2];
+function landing(draw) {
+  for (let j=0;j<24;j++) {
+    const t=j/24, u=(j+1)/24;
+    draw(between(northWest,northEast,t),between(northWest,northEast,u),
+      between(southWest,southEast,t),between(southWest,southEast,u));
+  }
+}
+export function clinchLandingWalk() {
+  const decks=[];
+  // Overlap both adjoining walk strips by the rider inset (48 cm).
+  landing((a,b,c,d)=>{
+    const start=between(a,b,.5), end=between(c,d,.5);
+    start[2]-=.52; end[2]+=.52;
+    decks.push([...start,...end,.57]);
+  });
+  return [decks,[[northWest[0],northWest[2],southWest[0],southWest[2],23.4,1.4]]];
+}
 
 export function entryWalk() {
   const decks = [], fences = [];
@@ -19,7 +48,8 @@ export function entryWalk() {
   for (let i=1;i<path.length;i++) {
     const [a,z,y]=path[i-1], [b,q,h]=path[i];
     decks.push([X+a,y,Z+(south+z)/2,X+b,h,Z+(south+q)/2,south-(z+q)/2]);
-    for(const [v,w] of [[z,q],[south,south]]) fence([a,v],[b,w],y);
+    if(a<16) fence([a,z],[b,q],y);
+    if(a<20) fence([a,south],[b,south],y);
   }
   // The ticket office is closed to walking. Continue to the doors.
   decks.push([X+4.5,floor,Z-1,X+6.95,floor,Z-1,3.3]);
@@ -48,10 +78,25 @@ export function welcomeCentre(G, [originX, originZ]) {
       .set('#878787',.85).quad(low(A),low(B),low(C),low(D));
     for(const [p,r] of [[A,B],[C,D]]) {
       G.quad(p,r,low(r),low(p));
-      rail(p,r);
+      if(p===A ? a<16 : a<20) rail(p,r);
     }
   }
-  G.set('#998f7b',.94,0,0,15).box(18.8,19.3,-2.79,7.6,7.38,6.82);
+  // Carry the approach down to grade with a continuous retaining face.
+  const foot=([x,,z])=>[x,14.9,z];
+  const local=([x,y,z])=>[x-X,y,z-Z];
+  const wall=(a,b)=>G.set('#998f7b',.94,0,0,15).quad(a,b,foot(b),foot(a));
+  const nw=local(northWest), sw=local(southWest);
+  landing((a,b,c,d)=>{
+    G.set('#b0a99d',.9,0,0,15).quad(local(a),local(c),local(d),local(b));
+  });
+  wall(nw,sw);
+  wall(local(northEast),local(southEast));
+  rail(nw,sw);
+  wall([16,23.12,-6.2],[16,23.12,south]);
+  for(const z of [-6.2,south]) {
+    wall([16,23.12,z],[20,23.12,z]);
+    wall([20,23.12,z],[25,23.06,z]);
+  }
   lowerTower(G,rail);
   // West projection. Both fascias continue across the angled end.
   const top=26.78, white='#e4e4df';

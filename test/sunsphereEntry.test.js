@@ -5,7 +5,7 @@ import { Geo } from '../src/common.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
 import { SITE } from '../src/park.js';
-import { entryWalk, welcomeCentre } from '../src/sunsphereEntry.js';
+import { entryWalk, welcomeCentre, onTicketApproach } from '../src/sunsphereEntry.js';
 import { DECKS, FENCES } from '../src/walk.js';
 
 test('Sunsphere entry has sound triangles and a continuous deck above the park', async () => {
@@ -77,5 +77,27 @@ test('no diagonal brace crosses the two ticket doors seen from the approach', ()
         nearest = Math.min(nearest, ray.origin.distanceTo(hit));
     }
     assert.ok(Math.abs(nearest-4.1)<.01, 'obstruction at '+[z,y,nearest]);
+  }
+});
+
+test('the Clinch terrace has an open connection and a protected drop on its west edge', async () => {
+  const { clinchLandingWalk } = await import('../src/sunsphereEntry.js');
+  const [walk, guard] = clinchLandingWalk();
+  for (const [rows, baked] of [[walk,DECKS],[guard,FENCES]]) {
+    for (const row of rows) assert.ok(baked.some(r => row.every((v,i) => Math.abs(v-r[i]) < .0051)));
+  }
+  for(const [x,z,a,b,y] of FENCES) {
+    if(y < 21 || y > 24) continue;
+    for(let i=0; i<=20; i++) {
+      const u=x+(a-x)*i/20, v=z+(b-z)*i/20;
+      assert.ok(u < -236.4 || u > -228.5 || v < 87 || v > 100, 'rail crosses the approach at '+[u,v]);
+    }
+  }
+});
+
+test('only the upper ticket approach overrides the tower obstacle', () => {
+  assert.ok(onTicketApproach(-248,22.62,100.55));
+  for (const point of [[-248,15.4,100.55],[-249,22.62,100.55],[-248,22.62,103],[-248,26,100.55]]) {
+    assert.equal(onTicketApproach(...point),false);
   }
 });

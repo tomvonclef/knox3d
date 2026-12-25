@@ -20,6 +20,12 @@ const vault = ['#612eb5', '#096cc8', '#0098c3', '#90ae0c', '#eed509', '#cb731c',
 const ramp = [[66.35, 15.5], [68.32, 14], [70.21, 12], [72.12, 11], [73.7, 10], [78.5, 8.63], [81.68, 8.1]];
 const terrace = t => 23.23 + .017 * Math.max(0, -t - 16);
 const [edge, bend] = ramp[0], end = 32;
+// The south edge is a paved connection, with a return rail only
+// on the park side. Use the actual terrace corners for the infill.
+export const terraceEnd = [edge,54].map(u => {
+  const [x,z] = at(u,-end);
+  return [x,terrace(-end),z];
+});
 const marker = [92.78, 10.54];
 
 // Surface reflections in the north end of the lake. Work in station and
@@ -152,7 +158,7 @@ export function clinchWalk(W) {
     rail(a, -v, b, -w);
   }
   rail(edge, -bend, edge, -end);
-  rail(edge, -end, 61, -end);
+
   fences.push([...at(marker[0] - .38, marker[1]), ...at(marker[0] + .38, marker[1]), 15, 7.45]);
   for (let i = 1; i < shore.length; i++)
     decks.push(edgeDeck(...shore[i - 1], ...shore[i], -5.6, grade));
@@ -265,7 +271,7 @@ function walkway(G, road, rows) {
   }
   G.quad(top(54, end), top(edge, end), low(edge, end), low(54, end));
   rail(edge, edge, -end, -bend, (_, t) => terrace(t));
-  rail(61, edge, -end, -end, () => terrace(-end));
+
   // The south sidewalk flares out to the convention centre and stair.
   for (let i = 1; i < ramp.length; i++) {
     const [a, v] = ramp[i - 1], [b, w] = ramp[i];

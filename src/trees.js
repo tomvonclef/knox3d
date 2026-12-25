@@ -360,7 +360,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);
       // Discard false bank shrubs after assigning colour and size so
       // that the rest of the city keeps its seeded vegetation.
-      if (y === null && (onClinchPromenade(x, z) || inPond(x, z))) { count--; return; }
+      if (y === null && (onClinchPromenade(x, z) || inPond(x, z) || (x > -237 && x < -224 && z > 86 && z < 104))) { count--; return; }
       const at = j - (ids.length - count);
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); }
     });

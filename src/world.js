@@ -41,6 +41,12 @@ export async function loadWorld(read) {
       W.ground[k] = Math.min(W.ground[k], 15.25 + Math.min(3.14, Math.max(0,dx+10)*.32));
     }
   }
+  // The LiDAR shows a continuous upper landing beside the Convention
+  // Center. Keep the park cut west of the abutment at the lower level.
+  for (let z = 88; z <= 104; z += 4) for (const x of [-232,-228,-224]) {
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.max(W.ground[k], Math.min(23.51,23.40+(z-88)*.011));
+  }
   // The survey sees the rim and the apron of the Tennessee Amphitheater,
   // but the canopy hides the bowl. Lower only the fill beneath the seating
   // in places.js. Keep the measured ground at the back and beside the pond.
