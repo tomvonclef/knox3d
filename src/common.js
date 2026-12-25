@@ -42,7 +42,7 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #endif
 }
 #endif`;
-// Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick 24 basket weave 26 Flemish bond 27 Austin Peay 28 South College 29 Sunsphere glazing 30 Sunsphere cap
+// Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick 24 basket weave 26 Flemish bond 27 Austin Peay 28 South College 29 Sunsphere glazing 30 Sunsphere cap 31 Jackson Avenue pavers
 export const FIRED = `
 // a brick's own colour from the hex it is given: real red brick reflects about a fifth of the light, twice what a photo taken in the shade suggests, and leans to orange, not maroon. Black, brown and buff ones keep to their hex
 vec3 fired(vec3 c){ float l=dot(c,vec3(.36,.5,.14)), r=smoothstep(1.5,2.6,c.r/max(c.g,.001)); return mix(vec3(l),c,.54+.05*r)*mix(vec3(1.,.96,.92),vec3(1.,1.,.85),r)*mix(mix(1.25,.9,clamp(l*6.,0.,1.)),mix(1.2,1.42,smoothstep(.03,.1,l))*mix(1.,.68,smoothstep(.13,.4,l)),r); }
@@ -52,6 +52,14 @@ export const PATTERN = FIRED + `
 float asphalt(vec2 q,float w){ float y=q.y/.143, r=floor(y), x=q.x/.31+r*.5+h21(vec2(r,7.))*.35, k=clamp(1.25-w*9.,0.,1.); float t=h21(vec2(floor(x),r)), b=h21(vec2(floor(x*.41+r*1.7),r+3.)); float sh=(1.-smoothstep(.0,.2+w*3.,fract(y)))*k, sl=smoothstep(.46-w,.495,abs(fract(x)-.5))*k; return mix(1.,.74+.34*t+.2*b,clamp(1.2-w*4.,0.,1.))*(1.-.42*sh)*(1.-.22*sl); }
 vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec2 q=a.y>max(a.x,a.z)?p.xz:(a.x>a.z?p.zy:p.xy); float fw=max(fwidth(q.x),fwidth(q.y));
  if(id<.5) return c;
+ // Jackson ramp paving. Running bond with the long edge across the street.
+ if(id>30.5 && id<31.5){
+   vec2 k=vec2(dot(p.xz,vec2(.613117,.789992)),dot(p.xz,vec2(.789992,-.613117)))/vec2(.2032,.1016);
+   k.x+=.5*mod(floor(k.y),2.);
+   vec2 d=abs(fract(k)-.5);
+   float joint=max(smoothstep(.47,.5,d.x),smoothstep(.44,.5,d.y));
+   return c*mix(1.,.78+.44*h21(floor(k))-.24*joint,clamp(1.2-fw*10.,0.,1.));
+ }
  // Sunsphere. In tower-local coordinates the panel seams run along meridians
  // and parallels. Rain leaves narrow streaks below the bars, dust at the sill.
  if(id>28.5 && id<30.5){

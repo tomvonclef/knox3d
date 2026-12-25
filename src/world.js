@@ -1,3 +1,4 @@
+import { rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
 import { heslerLevels } from './heslerPlan.js';
 import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
@@ -23,12 +24,14 @@ export async function loadWorld(read) {
   const [city, ground, surf, nav, trees, stad, far, farb, farbr, extra, cars, rim] = await Promise.all(['city', 'ground', 'surf', 'nav', 'trees', 'stadium', 'far', 'farb', 'farbr', 'extra', 'cars', 'rim'].map(async n => gunzip(await read(`data/${n}.dat`))));
   const W = { city: JSON.parse(new TextDecoder().decode(city)) };
   heslerLevels(W.city);
+  joinGayWalks(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
   // Retain false aerial detections through the seeded draws for car paint
   // and tents. Suppress the finished objects at these map positions only.
   const omissions = new Set((W.cars.omit || []).map(([x, z]) => x * 32768 + z));
-  W.parkingArtifact = (x, z) => omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
+  W.parkingArtifact = (x, z) => rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
+  rampGround(W.ground, HALF);
   W.surf = undelta(surf, 0, 1024, 1024);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
   // Park-level returns under the Sunsphere are around 15.3 m. The 4 m
@@ -88,7 +91,7 @@ export async function loadWorld(read) {
   W.farAt = (x, z) => tri(W.farNear, 129, (x + 4096) / 64, (z + 4096) / 64);
   W.outAt = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)) - HALF; if (d <= 0) return W.groundAt(x, z); const f = W.farAt(x, z); if (d >= 192) return f; const cx = Math.min(Math.max(x, -HALF), HALF), cz = Math.min(Math.max(z, -HALF), HALF), y = rimAt(x, z) + (W.groundAt(cx, cz) - rimAt(cx, cz)) * (1 - ease(d / 40)); return y + (f - y) * ease(d / 64 - 2); };
   // top surface (roofs, decks, ground), 2 m cells
-  W.surfAt = (x, z) => { const i = (x + HALF) >> 1, j = (z + HALF) >> 1; return i < 0 || j < 0 || i > 1023 || j > 1023 ? 400 : W.surf[j * 1024 + i]; };
+  W.surfAt = (x, z) => { const ramp = rampSurface(x,z); if (ramp !== undefined) return ramp; const i = (x + HALF) >> 1, j = (z + HALF) >> 1; return i < 0 || j < 0 || i > 1023 || j > 1023 ? 400 : W.surf[j * 1024 + i]; };
   W.cell = (x, z) => { const i = (x + HALF) >> 2, j = (z + HALF) >> 2; return i < 0 || j < 0 || i > 511 || j > 511 ? -1 : j * 512 + i; };
   lowerNeylandGround(W);
   lowerDuncanGround(W);
@@ -118,7 +121,7 @@ export async function loadWorld(read) {
     }
   }
   // where feet go for people: nav height on decks, terrain elsewhere
-  W.walkAt = (x, z) => { const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = rampSurface(x,z); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };
