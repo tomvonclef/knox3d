@@ -1,3 +1,5 @@
+import { gayStair } from './gayStair.js';
+import { viaductParking } from './viaductParking.js';
 import { abutmentClearance } from './jacksonRamps.js';
 import { heslerBridge } from './heslerPlan.js';
 import { fifthIsland, fifthDeck, fifthProfile, fifthBulbs } from './fifth.js';
@@ -188,14 +190,17 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   await tick('Laying brick on Gay Street', .62);
 
   // ---- bridges and viaducts
+  const bridgeParking = [];
   { const p = [], nn = [], dd = [], g = new Geo(), wide = W.city.decks.filter(d => d[1] > 90), near = d => { let hit = 0, n = 0; for (let i = 0; i < d.length; i += 9) { n++; for (const w of wide) { let ok = false; for (let j = 0; j < w[0].length; j += 3) if (Math.hypot(d[i] - w[0][j], d[i + 1] - w[0][j + 1]) < w[1] / 2 + 35) { ok = true; break; } if (ok) { hit++; break; } } } return hit > n * .6; };
     fifthIsland(g, W);
+    gayStair(g);
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     for (const dk of shapes.D) {
       if (countyBridge(dk.src) || heslerBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker
-      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
+      if (name === 'North Gay Street') bridgeParking.push(...viaductParking(W, lift));
+      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
       const fifth = name === 'West 5th Avenue';
       if (fifth) {
         fifthDeck(dk.src, g, top);
@@ -207,6 +212,18 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         for (const s of hen || fifth ? [] : [-1, 1]) { const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), e0 = at(i, s, 0), e1 = at(i + 1, s, 0), T5 = [0, .25, .5, .75, 1], off = T5.map(t => shapes.on(...mix(e0, e1, t), dk)), lev = T5.map(t => { const q = mix(e0, e1, t), k = 1 + 1.6 / w * Math.sign(s) * s, c = P[i]; return W.groundAt(c[0] + (q[0] - c[0]) * k, c[2] + (q[2] - c[2]) * k) > q[1] - .55; }), up = (q, h) => [q[0], q[1] + h, q[2]];
           if (off.every(v => v) || busFront(...mix(e0, e1, .5).filter((_, k) => k !== 1))) continue; const cuts = off.some(v => v) ? [0, 1, 2, 3].filter(k => !(off[k] && off[k + 1])).map(k => [k / 4, k / 4 + .25]) : [[0, 1]];       // no kerb or railing where another deck carries on
           for (const [f0, f1] of cuts) { const m0 = mix(e0, e1, f0), m1 = mix(e0, e1, f1), t0 = up(m0, .05), t1 = up(m1, .05), b0 = up(m0, -1.5), b1 = up(m1, -1.5); g.set(steel ? '#5d7f74' : '#b9b1a2', .8, 0, 0, 5); if (s > 0) g.quad(t0, t1, b1, b0); else g.quad(t1, t0, b0, b1); if (lev[f0 * 4] && lev[f1 * 4]) continue;      // no railing where the ground outside is as high as the deck
+            // Leave a real opening in the east parapet for the stair.
+            if (name === 'North Gay Street' && i === 1 && s > 0) {
+              for (const [l,r] of [[0,.24],[.49,1]]) {
+                const A=mix(m0,m1,l), B=mix(m0,m1,r);
+                g.set('#b9b1a2',.8,0,0,5).bar(up(A,.98),up(B,.98),.13,4);
+                for(let k=0;k<=8;k++) {
+                  const foot=mix(A,B,k/8);
+                  g.bar(foot,up(foot,.96),.09,4);
+                }
+              }
+              continue;
+            }
             g.set(steel ? '#4f7369' : '#c7bfb0', .7, 0).bar(up(m0, 1), up(m1, 1), .16, 4, 1, true).bar(up(m0, .5), up(m1, .5), .08, 4, 1, true); g.bar(m0, up(m0, 1.05), .12, 4, 1, true); } }
         if (!fifth) g.set('#6d685f', .95).quad(at(i, -1, -1.5), at(i + 1, -1, -1.5), at(i + 1, 1, -1.5), at(i, 1, -1.5));
         const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]); acc += L; const clear = v => below.edge(P[i][0] + side[i][0] * v, P[i][2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
@@ -346,7 +363,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
   { const sp = spots, curbParking = []; for (const [P, yAt, a0, fill] of out.decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs(W.surfAt(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y + .03]); } } }
     { const sg = buildScenery(W, sp, curbParking); for (const m of [...sg.children]) if (m.isInstancedMesh && m.count > 60) { sg.remove(m); sg.add(...chunkInst(m)); } scene.add(sg); }
     for (let i = sp.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0;[sp[i], sp[j]] = [sp[j], sp[i]]; } out.cars.spots = q.cars < 400 ? sp.filter((c, i) => i % 5 < 3 || Math.hypot(c[0] - 80, c[1] + 322) < 350) : sp;
-    out.cars.spots.push(...curbParking);
+    out.cars.spots.push(...curbParking, ...bridgeParking);
   }
   return out;
 }

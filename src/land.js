@@ -243,9 +243,36 @@ export const groundMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, m
   if(bk>.01){ float sz=mix(.5,.95,smoothstep(.35,.65,vn(q*.31+3.))); vec2 v=q/vec2(.8,.62)*1.25+vec2(vn(q*2.3),vn(q*2.3+9.))*.55, i=floor(v), pp=vec2(0.); float d1=9.,d2=9.,hh=0.; for(int a=-1;a<2;a++) for(int e=-1;e<2;e++){ vec2 o=vec2(a,e), p=o+vec2(h21(i+o),h21(i+o+9.))-fract(v); float d=dot(p,p); d*=.55+h21(i+o+5.); if(d<d1){ d2=d1; d1=d; hh=h21(i+o+3.); pp=p; } else if(d<d2) d2=d; } float gp=smoothstep(-.02,.2,sqrt(d2)-sqrt(d1)+(vn(q*9.)-.5)*.12); gp=mix(.8,gp,gD); float rd=smoothstep(.75,.1,sqrt(d1)); vec2 tl=clamp(pp*1.5,-1.,1.)*gD*.75; vec3 rr=mt(2.,q,1.7,1.4)*mix(vec3(.25,.235,.205),vec3(.36,.34,.3),hh)*(.6+.6*hh)*mix(.7,1.08,rd)*mix(.42,1.,gp)*(.8+.4*sz);
    vec3 ea=mix(mt(8.,q,2.1,1.4)*vec3(.17,.125,.08),mt(6.,q,2.4,1.2)*vec3(.15,.1,.05),smoothstep(.4,.6,b))*(.6+.7*f); vec3 sc=mix(mt(5.,q,1.7,1.6)*vec3(.17,.17,.085),mt(4.,q,1.5,1.6)*vec3(.075,.11,.04),smoothstep(.35,.65,fbm(q*.4+5.)))*(.6+.7*b); float up=vS.w+(fbm(q*.33+2.)-.5)*4.2; vec3 bc=mix(rr,ea,max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85)); bc=mix(bc,sc,smoothstep(1.5,2.5,up+(vn(q*1.9)-.5)*.8)); bc*=mix(.42,1.,smoothstep(.25,.85,vS.w+(b-.5)*.5)); c=mix(c,bc,bk); tl*=1.-max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85); bn=(ax?vec2(n.x*-tl.y,-tl.x):vec2(-tl.x,n.z*-tl.y))*bk; }
   diffuseColor.rgb=mix(diffuseColor.rgb,c,k); gN=mix(g0,bn,k); gR=mix(gR,.95,k); } }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT.replace('*2.6;', '*2.6*texture2D(uLamp,(vXZ+1024.)/2048.).a;') } });
-// bridge decks: aD = metres across from the middle, metres along, half width, tint: -2 West 5th Avenue, -1 Gay Street, 0 grey to 1 tan, and 2 more for concrete that is new and pale
+// bridge decks: aD = metres across from the middle, metres along, half width, tint: -3 North Gay, -2 West 5th Avenue, -1 Gay Street, 0 grey to 1 tan, and 2 more for concrete that is new and pale
 export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: `setW(vXZ); { vec2 q=vD.yx; float g=fbm(vXZ*.12), e=vD.z-abs(vD.x), pale=step(1.5,vD.w); vec3 c=mt(2.,vXZ,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,vD.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(vD.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(vXZ*.5))*.6); float curb=e-1.3;
- if(vD.w < -1.5) {
+ if(vD.w < -2.5) {
+  // North Gay. Bridge coordinates start at the Jackson end. The
+  // east row starts with one parallel bay before the diagonal stalls.
+  float s=vD.y, x=vD.x, w=max(.01,.5*fwidth(s)), d=abs(x);
+  float west=abs(mod(s-7.2+.72*(x+3.04)+1.72,3.44)-1.72);
+  float east=abs(mod(s-15.2+.72*(x-5.55)+1.72,3.44)-1.72);
+  float lane=abs(x);
+  float stop=max(abs(s-4.65)-.17,abs(x+1.57)-1.51);
+  float edge=max(abs(x+3.04)-.06,7.2-s);
+  float div=max(max(west-.068,x+3.04),max(-8.06-x,7.1-s));
+  float ends=max(max(east-.068,3.04-x),max(x-8.06,13.39-s));
+  ends=min(ends,max(abs(x-3.04)-.06,17.-s));
+  float bay=max(abs(s-10.2)-3.,5.25-x);
+  ends=min(ends,max(abs(bay)-.06,x-8.06));
+  vec2 p=vec2(x+5.55,s-10.727);
+  float box=max(abs(p.x),abs(p.y))-.65;
+  c=mix(c,vec3(.035,.16,.43),1.-smoothstep(-w,w,box));
+  float icon=max(abs(length(p+vec2(.12,.14))-.28)-.044,min(p.x+.06,p.y+.11));
+  icon=min(icon,length(p-vec2(-.17,.4))-.092);
+  icon=min(icon,sgD(p,vec2(-.17,.26),vec2(-.09,-.06))-.05);
+  icon=min(icon,sgD(p,vec2(-.09,-.06),vec2(.21,-.06))-.05);
+  icon=min(icon,sgD(p,vec2(.21,-.06),vec2(.36,-.36))-.05);
+  ends=min(ends,icon);
+  float white=min(min(edge,div),min(ends,stop));
+  float fade=min(1.,.08/w)*(1.-smoothstep(46.,49.,s));
+  c=mix(c,vec3(.88,.59,.16),fade*smoothstep(4.7,5.,s)*(1.-smoothstep(.073-w,.073+w,lane)));
+  c=mix(c,vec3(.87,.86,.79),fade*(1.-smoothstep(-w,w,white)));
+ } else if(vD.w < -1.5) {
   // Fifth Avenue, measured west from the east end. Two skew joints
   // cross the tracks. The last 19 m of the mapped deck are asphalt.
   float s=vD.y, x=vD.x, d=abs(x), w=max(.012,.5*fwidth(x));
@@ -318,6 +345,8 @@ export function roadPaint(W, u, lots, pip) {
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
+    // The North Gay deck owns the marked parking and stop bar at Jackson.
+    const northGay = r.br && W.city.roads[r.i][3] === 'North Gay Street';
     const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4); }
@@ -325,6 +354,7 @@ export function roadPaint(W, u, lots, pip) {
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = []; for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s]); } return o; });
       // Keep the measured part separate from the rest of each long
       // road ribbon. Retain the surface wear through the intersections.
+      if (northGay) la = Math.max(la,49);
       if (campus && r.p[0][0] === -745.1) la = Math.max(la, 100.13);
       if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
       const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [fifth ? Math.max(la, 73.54) : la, unmarked ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim); } } }

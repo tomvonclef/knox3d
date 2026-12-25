@@ -406,3 +406,7 @@ Two user-supplied game screenshots and the user's local knowledge of through acc
 ### Jackson Terminal loading dock
 
 [Inside of Knoxville, Loading Dock on Jackson Terminal Outside Pour and Post Modern Spirits, April 2019](https://insideofknoxville.com/wp-content/uploads/2019/04/Loading-Dock-on-Jackson-Terminal-Outside-Pour-and-Post-Modern-Spirits-Knoxville-April-2019.jpg) shows outdoor seating between the freight doors and the railing beneath the lights. The user supplied a game screenshot showing a clipped car at the west end, exposed terrain and vehicles on the dock. Both images were used for comparison only. The number, design and positions of tables are estimates. The photograph does not identify the objects behind individual vehicle detections.
+
+### North Gay viaduct at Jackson Terminal
+
+USDA NAIP, Tennessee, 11 October 2025, tile [tn_m_3508301_ne_17_030_20251011](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236574,3984393,236661,3984480/290x290.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), via Microsoft Planetary Computer, and the 2016 East Tennessee lidar cited above inform the intersection, parking and stair location. The user supplied a model screenshot, three aerial views, a ground view of the staircase and local knowledge of back-in parking. Photographer, provider and dates of those views are unconfirmed. Reference only, no imagery included. See [inspection notes](checks/jackson-ramps.md#north-gay-stair-and-parking).

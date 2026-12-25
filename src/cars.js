@@ -15,9 +15,15 @@ const SR = 520; // how far off a parked car still throws a shadow: the shadow ma
 export class Cars {
   constructor(W, spots, max) {
     this.max = [.2, 1].map(f => KINDS.map(k => Math.ceil(max * f * k.part * 1.25))); this.at = new T.Vector2(1e6, 0); this.grid = new Map(); const r = rng(4), r2 = rng(11), ends = []; let e = 0; for (const k of KINDS) ends.push(e += k.part);
-    this.all = spots.map(([x, z, a, y, rgb]) => {
+    this.all = spots.map(([x, z, a, y, rgb, placement]) => {
       const u = r() * e, k = ends.findIndex(v => u < v), sx = Math.sin(a), cz = Math.cos(a), g = (f, s) => W.walkAt(x + sx * f + cz * s, z + cz * f - sx * s);   // stand on the slope of the street
       const c = { x, z, a, y: y ?? (g(1.4, 0) + g(-1.4, 0) + g(0, .8) + g(0, -.8)) / 4, px: y === undefined ? clamp((g(-1.4, 0) - g(1.4, 0)) / 2.8, -.16, .16) : 0, rz: y === undefined ? clamp((g(0, .8) - g(0, -.8)) / 1.6, -.1, .1) : 0, k, col: paintOf(rgb ?? [1, 1, 1].fill(40 + 200 * r2()), r2), dead: false, slot: -1, hm: null, s: .97 + r() * .06 };
+      if (placement?.viaduct) {
+        c.viaduct = true;
+        c.px = placement.px;
+        c.rz = placement.rz;
+        c.s = Math.min(c.s, 4.8 / KINDS[k].L);
+      }
       return c;
     }).filter(c => !W.parkingArtifact(c.x, c.z));
     this.part(); for (const c of this.all) { const q = (c.x >> 4) + ',' + (c.z >> 4); if (!this.grid.has(q)) this.grid.set(q, []); this.grid.get(q).push(c); }

@@ -1,5 +1,6 @@
+import { stairFootprint } from './gayStair.js';
 import { terminalGround, terminalWalk, terminalParkingConflict } from './terminalPlan.js';
-import { abutmentClearance, rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
+import { gayJunction, abutmentClearance, rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
 import { heslerLevels } from './heslerPlan.js';
 import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
@@ -33,7 +34,7 @@ export async function loadWorld(read) {
   // East of the viaduct these three detections cross the steep bank
   // beside the drive, with over a metre of relief across a car.
   for (const [x,z] of [[-108,-7072],[-78,-7168],[-82,-7092]]) omissions.add(x*32768+z);
-  W.parkingArtifact = (x, z) => terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
+  W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
   rampGround(W.ground, HALF);
   terminalGround(W.ground, HALF);

@@ -15,3 +15,9 @@ Check the drive on foot and by bicycle in both directions along u = −60 to +60
 ## Jackson Terminal loading dock
 
 Directed follow-up from the user's view at the west end. Recheck from `-7.6,25.63,-697.6,27,25.6,-723` and `-3,28,-690,1,24,-708`. The eastern parking control at Jackson ramp coordinates (35,−13) actually falls on the terminal walk at (−43.14,77.61) in the depot frame. Keep the western control in the lot. Exclude car bodies overlapping the raised platform, stairs or porch. The west pad meets the gable at u = −52.4 and steps down 15 cm onto the covered walk. Check the clear aisle from v = 77 to 78 in the depot frame. The [2019 photograph](../CREDITS.md#jackson-terminal-loading-dock) supports seating under the eastern lights. Furniture placement and the cut through the terrain under the pad are approximate.
+
+## North Gay stair and parking
+
+Directed check at the Jackson end. The [aerial and lidar](../CREDITS.md#north-gay-viaduct-at-jackson-terminal) show two angled parking strips and a stepped projection about 8–12 m along the east side. Lidar samples at 12–15 m from the centreline rise from about 23.8 m in the lot to 28–30.4 m on the upper flights. Check from the terminal at `1.1,25.4,-701.6,-4.1,27.3,-698` and above at `-3,39,-689,-5,29,-697`. Follow the runs around the core to the gap beside the parallel bay. The flight count, riser spacing, colours and exact landing dimensions are estimates.
+
+View north from `-13,33,-687,-38,32,-719`. On the first 49 m check the empty accessible bay, the back-in direction on both sides and the two clear through lanes. Occupancy, stripe widths, stop lines, curb radii and the tactile paving are approximate. Game clients may substitute their own population of cars.

@@ -55,3 +55,50 @@ test('Gay Street has a separate paved underpass clear of the old bank and van', 
   const centre = jacksonPoint(0,0);
   assert.ok(W.walkAt(...centre)-W.groundAt(...centre)>5);
 });
+
+test('the two Jackson zebra crossings are clear and tied into the curbs', async () => {
+  const W = await loadWorld(read);
+  for (const side of [-1,1]) {
+    let h = null;
+    for (let i=-30;i<=60;i++) {
+      const p = jacksonPoint(side*8.5,i/10);
+      assert.ok(W.parkingArtifact(...p));
+      const next = W.walkAt(...p);
+      assert.ok(next>29.9 && next<30.25);
+      if (h!==null) assert.ok(Math.abs(next-h)<.05);
+      h = next;
+    }
+  }
+});
+
+test('North Gay parking follows the grade and leaves two through lanes', async () => {
+  const { viaductParking } = await import('../src/viaductParking.js');
+  const { Cars } = await import('../src/cars.js');
+  const W = await loadWorld(read);
+  const { all } = new Cars(W, viaductParking(W), 64);
+  assert.equal(all.length,20);
+  let west = 0;
+  for (const car of all) {
+    const u = (car.x+8)*.768-(car.z+682.7)*.64;
+    const s = -(car.x+8)*.64-(car.z+682.7)*.768;
+    assert.ok(Math.abs(u)>5.3 && Math.abs(u)<7);
+    assert.ok(Math.abs(car.y-W.walkAt(car.x,car.z))<.2);
+    assert.ok(Math.hypot(car.px,car.rz)>.01);
+    if (s>13) assert.ok(u*(.768*Math.sin(car.a)-.64*Math.cos(car.a)) < -4, "back into angled spaces");
+    if (u<0) { west++; assert.ok(s>13); }
+  }
+  assert.equal(west,10);
+});
+
+test('North Gay stair connects nine runs to the east deck opening', async () => {
+  const { gayStair } = await import('../src/gayStair.js');
+  const g = new Geo(), [runs,walls] = gayStair(g);
+  assert.ok(g.p.length>0 && g.p.every(Number.isFinite));
+  assert.equal(runs.filter(r=>r[4]>r[1]).length,9);
+  for (const [i,r] of runs.slice(1,28).entries()) {
+    assert.ok(r.slice(0,3).every((v,k)=>Math.abs(v-runs[i][k+3])<1e-9));
+  }
+  for (const [list,generated] of [[runs,DECKS],[walls,FENCES]]) {
+    for (const r of list) assert.ok(generated.some(row=>r.every((v,k)=>Math.abs(v-row[k])<.006)));
+  }
+});

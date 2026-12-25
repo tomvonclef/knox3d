@@ -1,4 +1,4 @@
-import { abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
+import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
@@ -482,7 +482,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
-    if (abutmentClearance(x,z)) return;
+    if (gayJunction(x,z) || abutmentClearance(x,z)) return;
     // The generated row follows the old curb through the stone
     // window bases, entry steps and the parking lot exit on Market.
     if (kind === 'bench' && Math.hypot(x - 188.39, z + 43.32) < .1 ||
@@ -562,7 +562,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     const n = 1 + (R() * 3 | 0), inGarden = Math.hypot(x - 499.42, z - 182.69) < .2;
     for (let i = 0; i < n; i++) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
-      if (!inGarden) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
+      if (!inGarden && !gayJunction(x,z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
   } else if (k < .45) S.put('box', x, y, z, a, 1); });
   // iron fences round the trees on Market Square
@@ -605,7 +605,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // wooden poles and their wires, away from the centre, never on a median or at a main road's corner, where the signals stand
   { const done = new Set(), main = roadIndex(W, r => !r[2]); for (const r of W.city.roads) { if (r[2] !== 4 && r[2] !== 3 || r[4] || r[1] < 60) continue; const p = r[0]; let acc = 8, last = null; const side = (r[0][0] * 7 + r[0][1]) % 2 ? 1 : -1; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + 1.7) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; acc += 36; if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); const y = W.walkAt(x, z) - .1, a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // No pole or wire crosses the museum forecourt. Keep both random draws.
-    if (rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
+    if (gayJunction(x,z) || rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
     S.put('pole', x, y, z, a, 1, tint, s, lean); const cur = { x, z, y: y + 9.85 * s, ux: Math.cos(a), uz: -Math.sin(a) }; if (last && Math.hypot(last.x - x, last.z - z) < 60) { const G = new Geo(); G.set('#1a1b1c', .7, .2); for (const [u, dy, sag] of [[-1.05, 0, .7], [-.4, 0, .8], [.4, 0, .75], [1.05, 0, .7], [0, -1.6, 1]]) { let q0 = null; for (let k2 = 0; k2 <= 5; k2++) { const t = k2 / 5, q2 = [last.x + last.ux * u + (x + cur.ux * u - last.x - last.ux * u) * t, last.y + (cur.y - last.y) * t + dy - sag * 4 * t * (1 - t), last.z + last.uz * u + (z + cur.uz * u - last.z - last.uz * u) * t]; if (q0) { const w = u ? .02 : .032; G.quad([q0[0], q0[1] - w, q0[2]], [q2[0], q2[1] - w, q2[2]], [q2[0], q2[1] + w, q2[2]], [q0[0], q0[1] + w, q0[2]]); } q0 = q2; } } S.geo(G, (x + last.x) / 2, (z + last.z) / 2); } last = cur; } acc -= L; } } }
