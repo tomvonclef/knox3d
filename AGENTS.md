@@ -1,5 +1,11 @@
 # Working on Knox3D
 
+## Before starting any task
+
+Knox3D is under active development. Other contributors may have updated `main` since the last session. Before reviewing the model, editing files or generating exports, run `git fetch origin main` and `git status --short --branch` in the checkout you will use.
+
+Start from the latest `origin/main`. On a clean `main`, run `git merge --ff-only origin/main`. If the checkout has local work, preserve it and use a fresh worktree based on `origin/main` when needed. Verify that `git merge-base --is-ancestor origin/main HEAD` succeeds before proceeding.
+
 ## Master model and application detail
 
 - Preserve the highest source-supported detail in the master. Model visible recesses, mouldings, stairs, handrails and ground connections in three dimensions. Keep the original measurements, colours and image provenance. Distinguish estimates from observed features.
