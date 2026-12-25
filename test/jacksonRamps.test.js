@@ -137,3 +137,17 @@ test('stair sign lettering faces the Jackson approach and clears the landing', a
   assert.ok(ink.length>200);
   assert.ok(Math.max(...ink)>2.9 && Math.min(...ink)<1.61);
 });
+
+test('the upper grip runs level from the signed guard into the descending flight', async () => {
+  const { gayStair } = await import('../src/gayStair.js');
+  const g = new Geo();
+  gayStair(g);
+  const yaw = Math.atan2(.64,.768), c=Math.cos(yaw), s=Math.sin(yaw);
+  const joint = [];
+  for (let i=0;i<g.p.length;i+=3) {
+    const x=g.p[i]+8, z=g.p[i+2]+682.7;
+    const u=c*x-s*z-12.47, v=s*x+c*z+9.85;
+    if(Math.abs(g.p[i+1]-31.54)<.028 && Math.abs(v-.89)<.028) joint.push(u);
+  }
+  for(const x of [-2.3,-.8]) assert.ok(joint.some(u=>Math.abs(u-x)<.01));
+});

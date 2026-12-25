@@ -33,10 +33,23 @@ export function stairSign(g) {
   // Keep the panel in its plane, with its front facing Jackson (+Z).
   g.push(-2.66,0,.8);
   g.set('#28282e',.54,.36).box(0,1.052,0,.67,.038,.052);
-  // Small notice fastened to the bars below the mounting channel.
-  g.set('#192b40').box(0,.935,.025,.31,.177,.012);
-  for (const [i,col] of ['#dad8cc','#b87c78','#ebe2cb','#529597'].entries())
-    g.set(col).box(0,.99-i*.031,.033,.245,.012,.004);
+  // Separate plaque on the street end of the pickets. The small
+  // lettering is unresolved, so retain the layout without inventing copy.
+  g.push(-.103,.904,.035);
+  g.set('#10172a').box(0,0,0,.366,.222,.014);
+  g.set('#27445b').box(0,.033,.008,.346,.137,.004);
+  g.set('#eee7bf').box(-.139,.03,.012,.038,.102,.004);
+  for (const [i,col] of ['#dfdce5','#cf8392','#ece5c9'].entries()) {
+    g.set(col);
+    for (const x of [-.089,-.025,.048,.114])
+      g.box(x,.069-i*.035,.012,.059,.014,.004);
+  }
+  g.set('#439c99').box(.008,-.039,.012,.329,.013,.004)
+    .box(.123,-.072,.012,.054,.043,.004);
+  g.set('#b9cbda').box(-.032,-.072,.012,.167,.012,.004);
+  for (const x of [-.16,.16]) for(const y of [-.093,.093])
+    g.set('#91989a',.4,.6).sph(x,y,.009,.006,8,6);
+  g.pop();
   // Scale the print and folded edge together, leaving the mount full size.
   g.M.scale(new Vector3(.61/.314,1,.024/.11));
   g.set('#e47a39').box(0,2.035,0,.314,1.93,.11);

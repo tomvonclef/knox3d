@@ -12,19 +12,19 @@ export function stairFootprint(x,z) {
 
 export function gayStair(g) {
   const decks = [], walls = [], base = 23.68, top = 30.64, rise = (top-base)/9;
-  const concrete = '#aa9280', metal = '#28252a';
+  const concrete = '#aa9280', metal = '#1b2028';
   const [X,Z] = point(0,0);
   g?.push(X,0,Z,0,angle,0);
   const box = (x,y,z,w,h,d,col=concrete) => g?.set(col,.83,0,0,5).box(x,y,z,w,h,d);
   const line = (a,b,r) => g?.set(metal,.52,.35).bar(a,b,r,8);
   const world = ([x,y,z]) => { const [u,v] = point(x,z); return [u,y,v]; };
   const deck = (a,b) => decks.push([...world(a),...world(b),1.5]);
-  function rail(a,b) {
+  function rail(a,b,entry=false) {
     const [x,y,z] = a, dx=b[0]-x, dy=b[1]-y, dz=b[2]-z;
     const p = (t,h) => [x+t*dx,y+t*dy+h,z+t*dz];
-    const n = Math.ceil(Math.hypot(dx,dz)/.14);
+    const n = entry ? 8 : Math.ceil(Math.hypot(dx,dz)/.14);
     for (let j=0;j<=n;j++) line(p(j/n,-.06),p(j/n,1.04),j===0||j===n?.026:.014);
-    for (const h of [.82,1.04]) line(p(0,h),p(1,h),.025);
+    for (const h of (entry ? [.055,1.04] : [.82,1.04])) line(p(0,h),p(1,h),.025);
     walls.push([...point(x,z),...point(b[0],b[2]),Math.min(y,b[1]),1.05+Math.abs(dy)]);
   }
   box(0,27.47,0,1.6,8.6,1.6);
@@ -56,8 +56,24 @@ export function gayStair(g) {
       g.pop();
     }
     rail(p(0,.75),p(1,.75));
-    line(p(0,-.66,.9),p(1,-.66,.9),.032);
-    for(const t of [.1,.9]) line(p(t,-.66,.9),p(t,-.76,.9),.023);
+    // The inner tube follows the painted wall. Offset the fixing arm
+    // below the grip, with a round flange seated against the wall.
+    const grip=t=>p(t,-.66,.9);
+    line(grip(0),grip(1),.024);
+    for(const t of [.13,.87]) {
+      const elbow=p(t,-.66,.815);
+      line(grip(t),elbow,.012);
+      line(elbow,p(t,-.733,.815),.012);
+      line(p(t,-.728,.815),p(t,-.759,.815),.043);
+      g?.sph(...elbow,.014,8,6);
+    }
+    if(i===8) {
+      // Level lead-in from the signed guard to the first descending tread.
+      const bend=grip(1), end=[-2.3,bend[1],bend[2]];
+      line(end,bend,.024);
+      line(end,[-2.3,bend[1],.8],.024);
+      for(const q of [end,bend]) g?.set(metal,.52,.35).sph(...q,.024,12,8);
+    }
   }
   // Cantilever out to the opening in the east parapet.
   box(-2.68,top-.16,1.55,.76,.32,1.5,tiles[9]);
@@ -66,7 +82,7 @@ export function gayStair(g) {
     for (let i=0;i<4;i++) g.set('#d1f0e8').box(-2.7+i*.096,top+.005,2.11,.042,.012,.32);
   }
   deck([-1.55,top,1.55],[-4.52,top,1.55]);
-  for (const z of [.8,2.3]) rail([-2.3,top,z],[-3.02,top,z]);
+  for (const z of [.8,2.3]) rail([-2.3,top,z],[-3.02,top,z],true);
   deck([2.95,base,1.55],[1.55,base,1.55]);
   for (const u of [-1,1]) walls.push([...point(u*.8,-.8),...point(u*.8,.8),23,7.7],
     [...point(-.8,u*.8),...point(.8,u*.8),23,7.7]);
