@@ -468,6 +468,8 @@ surf = np.maximum(np.maximum(G, np.where(deckOn, deckH, -99)), np.maximum(np.whe
 for r in TRACE['roofs']: k = rast([Polygon(r['p'])], at=True) > 0; surf[k] = np.maximum(surf[k], r['y'])
 surf[stage] = np.maximum(surf[stage], 61.3)
 surf2 = surf.reshape(1024, 2, 1024, 2).max(axis=(1, 3)); 
+from survey_roofs import correct
+correct(parts, surf2)
 u = u16(surf2); dat('surf.dat', np.diff(u.astype('<i4'), axis=1, prepend=0).astype('<i2'))
 dat('ground.dat', np.diff(u16(g4).astype('<i4'), axis=1, prepend=0).astype('<i2'))
 # ---- nav grid, 4 m ---------------------------------------------------------------------------------------------

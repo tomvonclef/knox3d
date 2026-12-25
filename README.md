@@ -297,3 +297,13 @@ the footprints when rebuilding the map.
 The Cooper Street lot west of Broadway is open at ground level. Riverview Tower's State Street base reaches 31.7 m above the model datum. The Tennessee Theatre stage house projects about 6.6 m over State Street. Its roof is at 61.3 m and the underside is estimated at 36.9 m, roughly 5.5 m above the roadway. Use `walkAt` under the projection and `surfAt` for its roof. The helpers in `src/stateStreet.js` identify the overhead part and the passage below it.
 
 The 2016 survey resolves three horizontal bands on the base and three vents on the stage roof. Pier spacing, colours and hidden surfaces are approximate. [Photographic references](CREDITS.md#state-street-and-cooper-street) document the checks. The baked building, surface and navigation data and GIS footprints were patched locally. The city pipeline applies the same footprint corrections before regenerating the land layers. Run `node --test test/stateStreet.test.js` to check the lot, street and tower.
+
+### Civic Auditorium, Volunteer Hall and Exhibition Hall roofs
+
+The Civic Auditorium and Coliseum now has a transverse arch above flat side roofs. The 46 m span covers the narrow middle of the building. Eighteen shallow curved bays rise to about 40.35 m above the model datum. The framing above the stage is schematic. The map surface follows the solid roof below those narrow beams. GIS footprints show the flat base and stage sections. Use the rendered model for the curved shell.
+
+The east courtyard of Volunteer Hall is a paved deck at 46.3 m with lower roofs along the south and east sides. The upper wall follows the setback behind them. The east bay of the World’s Fair Exhibition Hall reaches 36.8 m above the datum, above the adjacent 31.7 m roof. These roof elevations do not change street navigation.
+
+The city bake calls `pipeline/survey_roofs.py` before writing the surface and parts. Run `node --test test/civicRoof.test.js` for profile and clearance checks and `node tools/gis.mjs` to regenerate the footprints. See [the aerial references and verification notes](CREDITS.md#three-roof-checks).
+
+Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute height differences times cell area fell from 7,412 to 716 m³ at the Civic complex (880 cells), 2,511 to 93 m³ at Volunteer Hall (271 cells) and 1,379 to 20 m³ at the Exhibition Hall (223 cells). The comparison uses the mean of the 2014 and 2016 survey tops where they agreed within 2 m. It measures the original problem areas only. A top surface cannot measure enclosed volume under overhangs or open framing.
