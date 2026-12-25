@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3 } from 'three';
+import { Ray, Vector3 } from 'three';
 import { Geo } from '../src/common.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
@@ -37,4 +37,45 @@ test('Sunsphere shoes meet the ground and the south court is free of parked cars
     assert.ok(h > 14.955 && h < 16.155, 'footing '+k+' grade '+h);
   }
   for (const p of [[-261.2,113.8],[-248.2,115.2],[-242.8,124.2]]) assert.ok(W.parkingArtifact(...p));
+});
+
+test('south steps and landing connect the low court to the upper level', async () => {
+  const { courtWalk, court } = await import('../src/park.js');
+  const W = await loadWorld(read);
+  const [runs, rails] = courtWalk();
+  assert.ok(W.parkingArtifact(-239.2,124.2));
+  assert.equal(runs[0][1],15.36);
+  assert.ok(Math.abs(runs[20][4] - 18.48)<1e-6);
+  assert.ok(Math.abs(runs[52][4] - 23.6)<1e-6);
+  for(const [i,row] of runs.entries()) {
+    const [x,y,z,u,h,v,w] = row;
+    assert.ok(w >= 4 && h-y < .17);
+    assert.ok(W.groundAt(x,z) < y+.11, 'ground clips step '+i);
+    if(i<52 && i!==20) assert.ok(Math.hypot(...runs[i+1].slice(0,3).map((value,j)=>value-row[3+j]))<1e-6);
+    assert.ok(DECKS.some(d=>row.every((value,j)=>Math.abs(value-d[j])<.0051)));
+  }
+  assert.ok(rails.every(row=>FENCES.some(d=>row.every((value,j)=>Math.abs(value-d[j])<.0051))));
+  court(W, G=>{
+    assert.ok(G.p.length && G.p.every(Number.isFinite));
+    for(let i=0;i<G.p.length;i+=9) {
+      const a=new Vector3().fromArray(G.p,i),b=new Vector3().fromArray(G.p,i+3),c=new Vector3().fromArray(G.p,i+6);
+      assert.ok(b.sub(a).cross(c.sub(a)).lengthSq()>1e-14);
+    }
+    return {};
+  });
+});
+
+test('no diagonal brace crosses the two ticket doors seen from the approach', () => {
+  const G = new Geo();
+  welcomeCentre(G, SITE);
+  const a = new Vector3(), b = new Vector3(), c = new Vector3(), hit = new Vector3();
+  for (const z of [-1.8, -1.45, -.55, -.2]) for (const y of [22.92, 23.32, 23.72, 24.12]) {
+    const ray = new Ray(new Vector3(9+.85, y, z+.62), new Vector3(-1,0,0));
+    let nearest = Infinity;
+    for (let i=0; i<G.p.length; i+=9) {
+      if (ray.intersectTriangle(a.fromArray(G.p,i), b.fromArray(G.p,i+3), c.fromArray(G.p,i+6), false, hit))
+        nearest = Math.min(nearest, ray.origin.distanceTo(hit));
+    }
+    assert.ok(Math.abs(nearest-4.1)<.01, 'obstruction at '+[z,y,nearest]);
+  }
 });

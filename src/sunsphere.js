@@ -14,7 +14,18 @@ export function sunsphereGeo() {
   const flare = [[.65, 15.5], [3.1, 14.05], [6.9, 11.85], [10.25, 9.95], [13.7, 8.23], [16.9, 7.15], [20.1, 6.43], [23.3, 5.94], [26.5, 5.62], [29.7, R]];
   for (let k = 0; k < 6; k++) {
     const f = at(k, 0, flare[0][1]);
-    G.push(f[0], 0, f[2], 0, -phase - k * TAU / 6).set('#aaa395', .92, 0, 0, 15).box(0, .05, 0, 1.8, 1.2, 1.6).set('#4b4f4d', .55, .6, 0, 5).box(0, .7, 0, 1.4, .1, 1.2);
+    G.push(f[0], 0, f[2], 0, -phase - k * TAU / 6).set('#aaa395', .92, 0, 0, 15);
+    const shoe = (side,top) => [top ? .61 : 1.12,top ? .65 : -.55,side*.79];
+    for(const side of [-1,1]) G.quad([-.85,-.55,side*.79],shoe(side,false),shoe(side,true),[-.85,.65,side*.79]);
+    G.quad(shoe(-1,false),shoe(1,false),shoe(1,true),shoe(-1,true))
+      .quad([-.85,.65,-.79],[-.85,.65,.79],shoe(1,true),shoe(-1,true))
+      .quad([-.85,-.55,-.79],[-.85,-.55,.79],[-.85,.65,.79],[-.85,.65,-.79]);
+    G.set('#4b4f4d',.55,.6,0,5).box(-.09,.7,0,1.4,.1,1.2);
+    for(const side of [-1,1]) {
+      const z=side*.27;
+      G.set(BLUE,.52,.38).tri([-.6,.74,z],[.38,.74,z],[-.35,1.25,z]);
+      for(const x of [-.39,-.1,.19]) G.set(DARK,.4,.6).cyl(x,.82,z,.05,.09,6,1,Math.PI/2);
+    }
     for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.cyl(u * .55, .8, v * .45, .06, .2, 6);
     G.pop();
     G.push(...at(k, neck / 2), 0, -phase - k * TAU / 6);

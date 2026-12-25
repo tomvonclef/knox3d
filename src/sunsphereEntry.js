@@ -1,8 +1,9 @@
+import { lowerTower, entrance } from './sunsphereBase.js';
 // Clinch-level arrival, in metres east and south of the steel centre.
 // The lower promenade passes underneath the overlook and approach.
 const X = -253.15, Z = 101.62, floor = 22.62;
-const rim = [[6.9,.62],[3,6.4],[-3.8,6.4],[-10.9,10],[-13.65,6.1],
-  [-13.65,0],[-6.9,0],[-3.1,-6.55],[3.55,-6.55],[6.9,-2.65]];
+const rim = [[6.9,.62],[3,6.4],[-3.8,6.4],[-11.3,9.6],[-13.6,5.5],
+  [-13.6,-1.6],[-6.9,0],[-3.1,-6.55],[3.55,-6.55],[6.9,-2.65]];
 // x, north edge, floor height. Ease the far end into the model's terrain.
 const path = [[6.9,-2.65,floor],[9,-3.1,22.66],[12,-4.45,22.86],
   [14,-5.35,23.17],[16,-6.2,23.61],[20,-6.2,23.61],[25,-6.2,23.04]];
@@ -51,44 +52,43 @@ export function welcomeCentre(G, [originX, originZ]) {
     }
   }
   G.set('#998f7b',.94,0,0,15).box(18.8,19.3,-2.79,7.6,7.38,6.82);
-  // Fan around the core. The west wing occupies the old overlook.
-  const roof = ([x,z]) => [x,28.84-Math.max(0,-x-6)*.36,z];
+  lowerTower(G,rail);
+  // West projection. Both fascias continue across the angled end.
+  const top=26.78, white='#e4e4df';
   for (const [i,[a,b]] of edges(rim).entries()) {
-    const A=at(a,floor), B=at(b,floor), U=roof(a), V=roof(b);
+    const A=at(a,floor), B=at(b,floor);
+    if(i<2 || i>5) G.set('#b8b2a3',.88,0,0,15).quad(A,B,at(b,22.12),at(a,22.12));
     G.set('#b8b2a3',.88,0,0,15).tri([0,floor,1],B,A)
-      .quad(A,B,at(b,22.12),at(a,22.12))
       .tri([0,22.12,1],at(a,22.12),at(b,22.12));
-    G.set(blue,.48,.4).bar(at(a,22.04),at(b,22.04),.14,4)
-      .bar([0,21.92,0],at(a,21.92),.15,4);
-    if(i!==9) rail(A,B);
-    G.set('#d2d1c8',.64,.22).tri([0,28.84,1],V,U)
-      .bar(U,V,.13,4).bar([0,28.84,1],U,.066,4);
-    const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/1.3);
-    for(let j=0;j<=n;j++) {
-      const p=between(a,b,j/n), top=roof(p);
-      if(i>=2 && i<=5) {
-        const glass=[p[0]+.45,p[1]*.91+.14];
-        const r=at(glass,top[1]);
-        G.set('#495862',.37,.46).bar(at(glass,floor),r,.047,4);
-        if(j) {
-          const t=between(a,b,(j-1)/n), last=[t[0]+.45,t[1]*.91+.14];
-          G.set('#385866',.2,.44).quad(at(last,floor),at(glass,floor),r,at(last,roof(t)[1]));
-          G.set(silver,.52,.36).bar(at(last,25.25),at(glass,25.25),.04);
-        }
-      } else if(j===0) G.set(silver,.46,.4).bar(at(p,floor),top,.095,6);
+    if(i<2 || i>5) G.set(blue,.48,.4).bar(at(a,22.04),at(b,22.04),.14,4);
+    G.set(blue,.48,.4).bar([0,21.92,0],at(a,21.92),.15,4);
+    if(i<2 || i>5) {
+      if(i!==9) rail(A,B);
+      continue;
     }
+    G.set(white,.62,.15).tri([-6.5,top,2],at(b,top),at(a,top))
+      .tri([-6.5,25.99,2],at(a,25.99),at(b,25.99));
+    const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/1.19);
+    const inset = p => between(p,[-6.5,2],.048);
+    for(let j=0;j<n;j++) {
+      const l=between(a,b,j/n),r=between(a,b,(j+1)/n),u=inset(l),v=inset(r);
+      for(const [lo,hi,y] of [[21.9,22.77,22.77],[25.99,top,25.99]]) {
+        G.set(white,.64,.13).quad(at(l,lo),at(r,lo),at(r,hi),at(l,hi))
+          .quad(at(l,y),at(r,y),at(v,y),at(u,y));
+        G.set('#a6a9aa').bar(at(l,lo),at(l,hi),.012);
+      }
+      if(i===5 || i===2 || (i===4 && j===n-1)) {
+        G.set(white,.67,.16).quad(at(l,22.75),at(r,22.75),at(r,26),at(l,26));
+      } else {
+        G.set(j%2?'#476266':'#465e62',.18,.46).quad(at(u,22.75),at(v,22.75),at(v,23.54),at(u,23.54));
+        G.set(j%2?'#668487':'#617e80',.24,.37).quad(at(u,23.54),at(v,23.54),at(v,26),at(u,26));
+        G.set('#34464b',.37,.55).bar(at(u,22.75),at(u,26),.042)
+          .bar(at(u,25.64),at(v,25.64),.026);
+      }
+    }
+    for(const p of [a,b]) G.set(white).bar(at(p,22.56),at(p,26.1),.12);
   }
-  G.set('#d3d5cc',.44,.25).cyl(-8.4,28.04,3.7,1.05,.68,32)
-    .set('#557582',.24,.5).dome(-8.4,28.38,3.7,.87,32,8,.35);
-  // Solar entry canopy and paired door leaves facing the approach.
-  G.set('#b8babc',.42,.3).box(6.51,25.68,-1,4.42,.14,3.44);
-  for(let i=0;i<4;i++) for(let j=0;j<2;j++)
-    G.set('#263f5b',.2,.5).box(4.93+i*1.055,25.77,-1.8+j*1.6,1.01,.05,1.55);
-  for(const z of [-2.51,.51]) G.set(silver,.42,.3).cyl(8.45,24.15,z,.079,3.04);
-  G.set('#253847',.45,.25).box(4.25,24.12,-1,.56,3,3.15);
-  for(const s of [-1,1]) {
-    G.set('#577984',.24,.45).box(4.54,23.8,-1+s*.56,.05,2.34,1.07);
-    G.set(silver,.34,.6).box(4.62,23.72,-1+s*.105,.055,.68,.04);
-  }
+  G.set('#c9cccb').box(-8.4,26.95,3.7,1.38,.38,1.12);
+  entrance(G);
   G.pop();
 }
