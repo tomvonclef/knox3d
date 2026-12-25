@@ -25,13 +25,13 @@ function print(g,ch,x,top,w,h) {
     if(i) shape.holes.push(path);
   });
   const geo=new ShapeGeometry(shape).toNonIndexed();
-  g.add(geo.translate(0,0,.059));
+  g.add(geo.translate(0,0,.07));
 }
 
 export function stairSign(g) {
-  // The short return runs from x=-3.02 to -2.30, z=.8.
+  // The short return runs from x=-1.80 to -.80, z=.8.
   // Keep the panel in its plane, with its front facing Jackson (+Z).
-  g.push(-2.66,0,.8);
+  g.push(-1.36,0,.8);
   g.set('#28282e',.54,.36).box(0,1.052,0,.67,.038,.052);
   // Separate plaque on the street end of the pickets. The small
   // lettering is unresolved, so retain the layout without inventing copy.

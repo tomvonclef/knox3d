@@ -128,7 +128,7 @@ test('stair sign lettering faces the Jackson approach and clears the landing', a
     const [x,y,z]=g.p.slice(i,i+3);
     assert.ok(Number.isFinite(x+y+z) && z<1);
     if (y>1.1) {
-      assert.ok(x>=-3.02 && x<=-2.30 && Math.abs(z-.8)<.016);
+      assert.ok(x>=-1.80 && x<=-.80 && Math.abs(z-.8)<.016);
       panel.push(x);
     }
     if(y>1.58 && g.c[i]<.07 && g.n[i+2]>.999) ink.push(y);
@@ -146,8 +146,19 @@ test('the upper grip runs level from the signed guard into the descending flight
   const joint = [];
   for (let i=0;i<g.p.length;i+=3) {
     const x=g.p[i]+8, z=g.p[i+2]+682.7;
-    const u=c*x-s*z-12.47, v=s*x+c*z+9.85;
-    if(Math.abs(g.p[i+1]-31.54)<.028 && Math.abs(v-.89)<.028) joint.push(u);
+    const u=c*x-s*z-11.25, v=s*x+c*z+9.85;
+    if(Math.abs(g.p[i+1]-31.455)<.028 && Math.abs(v-.89)<.028) joint.push(u);
   }
-  for(const x of [-2.3,-.8]) assert.ok(joint.some(u=>Math.abs(u-x)<.01));
+  for(const x of [-.8,-.44]) assert.ok(joint.some(u=>Math.abs(u-x)<.01));
+});
+
+test('the signed guard joins the viaduct parapet to the core at the bridge opening', async () => {
+  const { gayStair, gaySidewalks } = await import('../src/gayStair.js');
+  const [,walls] = gayStair();
+  const [,rails] = gaySidewalks(await loadWorld(read));
+  const [guard,core] = walls.slice(-5);
+  const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
+  assert.ok(rails.some(r=>distance(guard.slice(2),r)<.20));
+  assert.ok(distance(guard,core.slice(2))<.001);
+  assert.ok(Math.abs(distance(guard,guard.slice(2))-1)<.001);
 });

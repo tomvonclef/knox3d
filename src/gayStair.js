@@ -4,12 +4,19 @@ import { stairSign } from './stairSign.js';
 // z back toward Jackson Avenue. The nine runs share four landings
 // in plan. Keep the heights distinct for people passing underneath.
 const angle = Math.atan2(.64,.768), c = Math.cos(angle), s = Math.sin(angle);
-const point = (x,z) => [-8+c*(12.47+x)+s*(z-9.85),-682.7-s*(12.47+x)+c*(z-9.85)];
+const offset = 9.45 + 1.8; // Align the outer landing edge with the deck.
+const point = (x,z) => [-8+c*(offset+x)+s*(z-9.85),-682.7-s*(offset+x)+c*(z-9.85)];
 export function stairFootprint(x,z) {
-  return Math.abs((x+8)*c-(z+682.7)*s-12.47)<4.8 &&
+  // Keep the same 2.5 m buffer on each side of the asymmetric runs.
+  const u=(x+8)*c-(z+682.7)*s-offset;
+  return u > -1.8-2.5 && u < 2.3+2.5 &&
     Math.abs((x+8)*s+(z+682.7)*c+9.85)<4.8;
 }
 
+// The top landing flares toward Jackson. Use the same opening for the
+// visible parapet and its walking boundary on the second bridge segment.
+const flare=.54;
+const openingIntervals=[[0,.24-flare/6.08],[.49,1]];
 export function gayStair(g) {
   const decks = [], walls = [], base = 23.68, top = 30.64, rise = (top-base)/9;
   const concrete = '#aa9280', metal = '#1b2028';
@@ -18,11 +25,11 @@ export function gayStair(g) {
   const box = (x,y,z,w,h,d,col=concrete) => g?.set(col,.83,0,0,5).box(x,y,z,w,h,d);
   const line = (a,b,r) => g?.set(metal,.52,.35).bar(a,b,r,8);
   const world = ([x,y,z]) => { const [u,v] = point(x,z); return [u,y,v]; };
-  const deck = (a,b) => decks.push([...world(a),...world(b),1.5]);
+  const deck = (a,b,width=1.5) => decks.push([...world(a),...world(b),width]);
   function rail(a,b,entry=false) {
     const [x,y,z] = a, dx=b[0]-x, dy=b[1]-y, dz=b[2]-z;
     const p = (t,h) => [x+t*dx,y+t*dy+h,z+t*dz];
-    const n = entry ? 8 : Math.ceil(Math.hypot(dx,dz)/.14);
+    const n = entry ? Math.round(Math.hypot(dx,dz)/.11) : Math.ceil(Math.hypot(dx,dz)/.14);
     for (let j=0;j<=n;j++) line(p(j/n,-.06),p(j/n,1.04),j===0||j===n?.026:.014);
     for (const h of (entry ? [.055,1.04] : [.82,1.04])) line(p(0,h),p(1,h),.025);
     walls.push([...point(x,z),...point(b[0],b[2]),Math.min(y,b[1]),1.05+Math.abs(dy)]);
@@ -30,59 +37,68 @@ export function gayStair(g) {
   box(0,27.47,0,1.6,8.6,1.6);
   if (g) paintedHead(g,top);
   const corners = [[1,1],[-1,1],[-1,-1],[1,-1]];
+  const centre=u=>u<0?-1.3:1.55;
   for (let i=0;i<=9;i++) {
-    const [u,v] = corners[i%4], y=base+rise*i, x=u*1.55, z=v*1.55;
-    box(x,y-.15,z,1.5,.3,1.5,tiles[i]);
+    const [u,v] = corners[i%4], y=base+rise*i, x=centre(u), z=v*1.55;
+    const extra=i===9?flare:0, width=u<0?1:1.5, outer=u*(.8+width);
+    box(x,y-.15,z+extra/2,width,.3,1.5+extra,tiles[i]);
     if (i>0) box(x,y-.32,z,.42,.05,.28,'#ece1c6');
-    if (i!==0 && i!==9) rail([2.3*u,y,.8*v],[2.3*u,y,2.3*v]);
-    rail([.8*u,y,2.3*v],[2.3*u,y,2.3*v]);
+    if (i!==0 && i!==9) rail([outer,y,.8*v],[outer,y,2.3*v]);
+    rail([.8*u,y,2.3*v+extra],[outer,y,2.3*v+extra]);
+    if(extra) rail([-.8,y,2.3],[-.8,y,2.3+extra]);
     if (i===9) break;
     const dx=i%2?0:-u, dz=i%2?-v:0;
-    const p=(t,d=0,h=0)=>[x+dx*(.75+1.6*t)+u*d*Math.abs(dz),y+t*rise+h,z+dz*(.75+1.6*t)+v*d*Math.abs(dx)];
-    deck([x,y,z],p(0));
-    deck(p(0),p(1));
-    deck(p(1),[x+3.1*dx,y+rise,z+3.1*dz]);
+    const span=dx?1.5:width;
+    const p=(t,d=0,h=0)=>[dx?u*(.8-1.6*t):x+u*d,y+t*rise+h,z+dz*(.75+1.6*t)+v*d*Math.abs(dx)];
+    deck([x,y,z],p(0),span);
+    deck(p(0),p(1),span);
+    deck(p(1),[dx?centre(-u):x,y+rise,z+3.1*dz],span);
     for(let j=0;j<5;j++) {
       const [a,b,f]=p((j+.5)/5);
-      box(a,b+rise/10-.18,f,dx?.32:1.5,.36,dx?1.5:.32,tiles[i]);
-      g?.set(i===8 ? '#60aed2' : tiles[i]).box(a,b+rise/10+.004,f,dx?.315:1.49,.009,dx?1.49:.315);
+      box(a,b+rise/10-.18,f,dx?.32:span,.36,dx?1.5:.32,tiles[i]);
+      g?.set(i===8 ? '#60aed2' : tiles[i]).box(a,b+rise/10+.004,f,dx?.315:span-.01,.009,dx?1.49:.315);
     }
     // Sloping soffit and the continuous strip underneath each run.
     if (g) {
       const [a,b,f]=p(.5,0,-.37), pitch=Math.atan2(rise,1.6);
       g.push(a,b,f,0,Math.atan2(-dz,dx),0);
-      g.set('#635869').box(0,0,0,Math.hypot(1.6,rise),.13,1.49,0,0,pitch);
+      g.set('#635869').box(0,0,0,Math.hypot(1.6,rise),.13,span-.01,0,0,pitch);
       g.set('#fff0cd',.4,0,1.6).box(0,-.08,0,Math.hypot(1.6,rise),.032,.055,0,0,pitch);
       g.pop();
     }
-    rail(p(0,.75),p(1,.75));
+    rail(p(0,span/2),p(1,span/2));
     // The inner tube follows the painted wall. Offset the fixing arm
     // below the grip, with a round flange seated against the wall.
-    const grip=t=>p(t,-.66,.9);
+    const anchor=(t,d,h)=>{
+      const a=p(t,d+.75-span/2,h);
+      if(i===8) { a[0]+=.36*t; a[1]-=.085; }
+      return a;
+    };
+    const grip=t=>anchor(t,-.66,.9);
     line(grip(0),grip(1),.024);
     for(const t of [.13,.87]) {
-      const elbow=p(t,-.66,.815);
+      const elbow=anchor(t,-.66,.815);
       line(grip(t),elbow,.012);
-      line(elbow,p(t,-.733,.815),.012);
-      line(p(t,-.728,.815),p(t,-.759,.815),.043);
+      line(elbow,anchor(t,-.733,.815),.012);
+      line(anchor(t,-.712,.815),anchor(t,-.759,.815),.043);
       g?.sph(...elbow,.014,8,6);
     }
     if(i===8) {
       // Level lead-in from the signed guard to the first descending tread.
-      const bend=grip(1), end=[-2.3,bend[1],bend[2]];
+      const bend=grip(1), end=[-.8,bend[1],bend[2]];
       line(end,bend,.024);
-      line(end,[-2.3,bend[1],.8],.024);
+      line(end,[-.8,bend[1],.8],.024);
       for(const q of [end,bend]) g?.set(metal,.52,.35).sph(...q,.024,12,8);
     }
   }
-  // Cantilever out to the opening in the east parapet.
-  box(-2.68,top-.16,1.55,.76,.32,1.5,tiles[9]);
+  // Concrete stays on the bridge. Only the steel guard runs to the pillar.
   if(g) {
-    g.set('#5175b4').box(-2.89,top+.005,1.55,.21,.012,1.48);
-    for (let i=0;i<4;i++) g.set('#d1f0e8').box(-2.7+i*.096,top+.005,2.11,.042,.012,.32);
+    g.set('#5175b4').box(-1.68,top+.005,1.55+flare/2,.21,.012,1.48+flare);
+    for (let i=0;i<4;i++) g.set('#d1f0e8').box(-1.48+i*.096,top+.005,2.11,.042,.012,.32);
   }
-  deck([-1.55,top,1.55],[-4.52,top,1.55]);
-  for (const z of [.8,2.3]) rail([-2.3,top,z],[-3.02,top,z],true);
+  deck([-1.3,top,1.55],[-3.3,top,1.55]);
+  rail([-.8,top,.8],[-1.8,top,.8],true);
+  deck([-1.8,top,1.55+flare],[-.8,top,1.55+flare]);
   deck([2.95,base,1.55],[1.55,base,1.55]);
   for (const u of [-1,1]) walls.push([...point(u*.8,-.8),...point(u*.8,.8),23,7.7],
     [...point(-.8,u*.8),...point(.8,u*.8),23,7.7]);
@@ -115,6 +131,13 @@ function paintedHead(g,h) {
     for(const x of [-.36,.1,.46]) g.set(cream).box(x,-.83,.819,.08,.14,.007);
     // The blue silhouette also rises above the last landing.
     band(navy,.015,bottom,[-.24,-.16,-.07,.06,.12,.09,-.03,-.08,-.17]);
+    // Pale blue field and the smaller pink and ivory peaks visible
+    // above the top tread in the Jackson-facing close-up.
+    if(i===0) {
+      band(blue,.018,[0,.06,.17,.26,.19,.21,.15,.21,.12],[.34,.52,.78,.87,.91,.84,.95,.93,.83]);
+      band(pink,.021,[0,.02,.07,.11,.12,.1,.02,0,0],[.01,.14,.35,.19,.14,.12,.05,.03,.02]);
+      band(cream,.024,[.07,.12,.06,.18,.14,.18,.05],[.08,.13,.19,.44,.22,.29,.14]);
+    }
     circleDetail(g);
     lowerPaint(g,i);
     const apex=[0,1.93,0], left=[-.88,1.22,.88], right=[.88,1.22,.88];
@@ -141,7 +164,7 @@ export function gayParapet(g,a,b,side,opening,start) {
   }
   const begin=start ? len*.25 : 0;
   part(begin,len,.058,1.31,.145,-.655,'#cbbba7');
-  for (const [l,r] of opening ? [[0,len*.24],[len*.49,len]] : [[begin,len]]) {
+  for (const [l,r] of opening ? openingIntervals.map(([l,r])=>[l*len,r*len]) : [[begin,len]]) {
     const left=start||l>0, right=r<len;
     const u=l+(left?.29:0), v=r-(right?.29:0);
     part(l,r,.2,.27,.17,-.09);
@@ -205,7 +228,7 @@ export function gaySidewalks(W) {
     for(const w of [7.97,8.47,8.97]) runs.push([...start(w),...p(i,w),.52]);
     const a=start(9.36), b=p(i,9.36);
     const along=t=>[0,2].map(j=>a[j]+(b[j]-a[j])*t);
-    for(const [l,r] of (sign===1 && i===2 ? [[0,.24],[.49,1]] : [[0,1]]))
+    for(const [l,r] of (sign===1 && i===2 ? openingIntervals : [[0,1]]))
       rails.push([...along(l),...along(r),Math.min(a[1],b[1]),1.06+Math.abs(a[1]-b[1])]);
   }
   return [runs,rails];
