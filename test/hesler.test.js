@@ -77,3 +77,26 @@ test('both laboratory wings cover the buried lower walls and remain supported', 
   classifyContact(walls,W.city);
   assert.deepEqual(walls.filter(w=>w.review),[]);
 });
+
+test('Circle Drive end flares on the stair side only, with matching walk barriers', () => {
+  const [decks, fences]=heslerWalk();
+  const turn=heslerPoint(7.42,16.26), end=heslerPoint(8.62,18.14);
+  const same=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1e-6;
+  const segment=fences.find(f=>same(f,turn));
+  assert.ok(segment && same(segment.slice(2),end));
+  assert.ok(fences.some(f=>same(f.slice(2),turn)));
+  assert.ok(fences.some(f=>same(f.slice(2),heslerPoint(3.94,19.94))));
+  assert.ok(decks.some(d=>same([d[0],d[2]],heslerPoint(6.28,18.14)) && d[6]===4.24));
+  const g=new Geo();
+  hesler({},mesh=>{g.p=mesh.p;return {};});
+  const p=g.p;
+  for(let i=0;i<p.length;i+=9) {
+    const a=new Vector3().fromArray(p,i), b=new Vector3().fromArray(p,i+3), c=new Vector3().fromArray(p,i+6);
+    assert.ok(b.sub(a).cross(c.sub(a)).lengthSq()>1e-16,'collapsed triangle '+i/9);
+  }
+  // The end cap must straddle the last survey point.
+  const tip=[];
+  for(let i=0;i<p.length;i+=3) if(Math.abs(p[i+1]-heslerHeight(p[i+2])-.922)<.0001) tip.push([-p[i],p[i+2]]);
+  assert.ok(tip.some(([u,v])=>u>8.8 && v<18.14));
+  assert.ok(tip.some(([u,v])=>u<8.5 && v>18.2 && v<18.5));
+});

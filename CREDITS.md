@@ -380,3 +380,7 @@ Seven NAIP dates from 2012 to 2025, including [April 11, 2023](https://planetary
 - Two user-supplied visual leads received December 24, 2026. The first is a close view of the masonry passage and stair. The second is an oblique map screenshot of Circle Drive. Creator, date, original URL and reuse rights are unknown for both. Neither image is distributed. No map screenshot was used for surveying or texture extraction. Geometry is authored in code, with measurements from the public survey and comparisons to the open photographs above.
 
 Hesler view 8 shows the small bright centre behind the amber lantern panes. The light output is an artistic estimate.
+
+#### Circle Drive parapet verification, December 25, 2026
+
+Warren LeMay’s [view 16](https://commons.wikimedia.org/wiki/File:Hesler_Biology_Building,_University_of_Tennessee_at_Knoxville,_Fort_Sanders,_Knoxville,_TN_-_52496770347.jpg) shows the angled brick return, limestone cap and handrail beside the stairs. View 8 shows the opposite side. Both are October 30, 2022, CC BY-SA 2.0. The USGS north tile has rail and cap returns near local (u, v) pairs (7.53, 16.65), (8.28, 17.62) and (8.51, 17.98) in metres. Returns on the other side stay near u = 3.94 through v = 19.87. The model fits a turn at v = 16.26 with a 1.20 m offset by v = 18.14. These are estimates from the point cloud, with the direction confirmed by the photograph. A further user-supplied oblique map crop drew attention to the turn. Its original attribution and licence are unknown. It is excluded from the assets and measurements.

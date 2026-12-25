@@ -26,7 +26,7 @@ West 5th Avenue uses the 27 deck stations ordered from east to west. Keep the si
 
 On Henley Street Bridge the masts are part of the parapet mesh so they remain visible from across the river. Keep their night lights in `lampPlan` and their positions in `HENLEY_LAMPS`. The west quay at Volunteer Landing uses local coordinates in `civic.js`. Regenerate the walking fences if its edge moves.
 
-For Hesler, compare both approaches in view 8 and the stone surround in view 16. The shared landmark material adds emission directly. Check the lantern in daylight and at night.
+For Hesler, compare both approaches in view 8 and the stone surround in view 16. Keep the bend beside the stairs in the brick, coping, rail, apron and walking fences. Check the approach from above as well as from the road. The shared landmark material adds emission directly. Check the lantern in daylight and at night.
 
 # Spot checks
 

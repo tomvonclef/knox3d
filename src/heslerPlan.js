@@ -12,12 +12,17 @@ export const landings = [[2,38.3,3.4,38.92],[16.2,42.23,20.6,41.95]];
 export const stairCentre = 10.15;
 export const eastHeight = v => 42.805-.019*v-.045*Math.max(0,v-15);
 export const eastCentre = 38.46;
+// Circle Drive approaches at an angle. The east parapet turns out beside
+// the stair landing. The west parapet continues straight to the sidewalk.
+export const parapets = [[[3.94,0],[3.94,19.94]],[[7.42,0],[7.42,16.26],[8.62,18.14]]];
 export function heslerWalk() {
   const point = (u,v,height=heslerHeight(v)) => { const [x,z] = heslerPoint(u,v); return [x,height,z]; };
   const deck = [[0,23],[23,24.5]].map(([a,b]) => [...point(5.68,a),...point(5.68,b),3.04]), fences = [];
-  for (const u of [3.94,7.42]) {
-    for (let v=0; v<21; v+=3) {
-      fences.push([...heslerPoint(u,v),...heslerPoint(u,v+3),heslerHeight(v+3)-.08,1.14]);
+  for (const line of parapets) for(let i=1;i<line.length;i++) {
+    const [x,a]=line[i-1], [u,b]=line[i], count=Math.ceil((b-a)/3);
+    const at=t=>heslerPoint(x+(u-x)*t,a+(b-a)*t);
+    for(let j=1;j<=count;j++) {
+      fences.push([...at((j-1)/count),...at(j/count),heslerHeight(a+(b-a)*j/count)-.08,1.22]);
     }
   }
   for (const [a,y,b,h] of stairRuns) {
@@ -28,9 +33,15 @@ export function heslerWalk() {
   }
   for(const [a,y,b,h] of landings) deck.push([...point(stairCentre,a,y),...point(stairCentre,b,h),2.38]);
   // Keep the transverse passage open underneath the bridge.
-  for (const u of [3.94,7.42]) for (const [a,b] of [[0,1.28],[4.8,20]]) {
+  for (const u of [3.94,7.42]) for (const [a,b] of [[0,1.28],[4.8,u===7.42?16.26:19.94]]) {
     fences.push([...heslerPoint(u,a),...heslerPoint(u,b),36,5.8]);
   }
+  // Subdivide the widening apron for the constant-width walk strips.
+  for(let j=0;j<4;j++) {
+    const a=16.26+j*.47, b=a+.47, width=3.04+(j+.5)*.3;
+    deck.push([...point(4.16+width/2,a),...point(4.16+width/2,b),width]);
+  }
+  deck.push([...point(6.28,18.14),...point(6.28,23),4.24]);
   for (const [a,b] of [[0,15],[15,17]]) {
     deck.push([...point(eastCentre,a,eastHeight(a)),...point(eastCentre,b,eastHeight(b)),3.31]);
   }

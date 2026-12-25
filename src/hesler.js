@@ -1,5 +1,5 @@
 import { Geo, rng } from './common.js';
-import { east, south, heslerHeight, stairCentre, stairRuns, landings, eastHeight, eastCentre } from './heslerPlan.js';
+import { east, south, heslerHeight, stairCentre, stairRuns, parapets, landings, eastHeight, eastCentre } from './heslerPlan.js';
 
 const brick = g => g.set('#924f3c',.89,0,0,27);
 const stone = g => g.set('#e5d7bb',.86,0,0,15);
@@ -216,6 +216,44 @@ function stairs(g) {
   }
 }
 
+function parapet(g,line) {
+  // Miter the cap and wall at the same angle, with different overhangs.
+  const angles=line.slice(1).map(([u,v],i)=>Math.atan2(u-line[i][0],v-line[i][1]));
+  const station=(i,d,h)=>{
+    const prev=angles[Math.max(i-1,0)], next=angles[Math.min(i,angles.length-1)];
+    const t=(prev+next)/2, r=d/Math.cos((prev-next)/2);
+    const [u,v]=line[i], z=v-r*Math.sin(t);
+    return [-u-r*Math.cos(t),heslerHeight(z)+h,z];
+  };
+  for(const [width,lo,hi,paint] of [[.39,-.84,.814,brick],[.481,.814,.922,stone]]) {
+    paint(g);
+    const section=i=>[station(i,-width/2,lo),station(i,width/2,lo),station(i,width/2,hi),station(i,-width/2,hi)];
+    let prev=section(0);
+    g.quad(...prev);
+    for(let i=1;i<line.length;i++) {
+      const next=section(i);
+      for(let j=0;j<4;j++) {
+        const k=(j+1)%4;
+        g.quad(prev[j],next[j],next[k],prev[k]);
+      }
+      prev=next;
+    }
+    g.quad(...prev.reverse());
+  }
+  for(let i=1;i<line.length;i++) {
+    const a=station(i-1,0,1.096), b=station(i,0,1.096);
+    const length=Math.hypot(a[0]-b[0],a[2]-b[2]);
+    const at=t=>a.map((x,k)=>x+(b[k]-x)*t);
+    const start=i===1?.42/length:0,end=i===line.length-1?1-.28/length:1;
+    trim(g).bar(at(start),at(end),.026,8);
+    const count=Math.ceil((end-start)*length/1.46);
+    for(let j=i===1?0:1;j<=count;j++) {
+      const [x,y,z]=at(start+(end-start)*j/count);
+      trim(g).bar([x,y-.183,z],[x,y,z],.02,6);
+    }
+  }
+}
+
 function bridge(g) {
   passage(g);
   stairs(g);
@@ -228,14 +266,18 @@ function bridge(g) {
     g.set('#7d756a',.91).box(-5.68,(heslerHeight(a)+heslerHeight(b))/2-.162,(a+b)/2,
       3.81,.319,Math.hypot(b-a,dy),Math.atan2(dy,b-a));
   }
-  for (const x of [-7.42,-3.94]) {
-    const angle=Math.atan(.032);
-    brick(g).box(x,heslerHeight(10.5)+.252,10.5,.39,1.29,21.012,angle);
-    stone(g).box(x,heslerHeight(10.5)+.956,10.5,.481,.126,21.052,angle);
-    trim(g).bar(p(x,.32,1.205),p(x,20.8,1.205),.026,7);
-    for(let v=.6;v<21;v+=1.45) trim(g).bar(p(x,v,1),p(x,v,1.205),.019,6);
-    trim(g).bar(p(x,20.8,1.205),p(x,21,1.01),.026,7);
+  // Widen the paved apron to the stair side. Its edge is buried beneath
+  // the brickwork until the coping ends.
+  const [, [u,a],[s,b]]=parapets[1];
+  const edge=[[u+.2,a],[s+.21,b],[s+.21,23],[s+.21,24.5]];
+  for(let i=1;i<edge.length;i++) {
+    const [x,v]=edge[i-1], [y,w]=edge[i];
+    if(i===1) stone(g).tri(p(-x,v),p(-y,w),p(-7.62,w));
+    else stone(g).quad(p(-x,v),p(-y,w),p(-7.62,w),p(-7.62,v));
+    brick(g).quad(p(-x,v),p(-y,w),p(-y,w,-.65),p(-x,v,-.65));
   }
+  for(const line of parapets) parapet(g,line);
+
 }
 
 export function hesler(W,add) {
