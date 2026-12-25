@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { available, choose, photoSpots, streetSpots, square } from '../tools/spot.mjs';
+import { available, choose, referencePhotos, streetSpots, square } from '../tools/spot.mjs';
 
 const spot = (at, eye = at) => ({ at, eye, camera: eye.join() });
 test('coverage has a north-west origin and includes the last metre', () => {
@@ -45,7 +45,7 @@ test('street cameras use a passable point and have the same eye in both directio
 test('the log keeps replayable cameras, sources and findings', async () => {
   const load = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
   const history = JSON.parse(await load('checks/locations.json'));
-  const photos = photoSpots(await load('checks/references.md'));
+  const photos = await referencePhotos();
   assert.ok(photos.length > 100);
   for (const h of history) {
     assert.match(square(h.at), /^[A-P]([1-9]|1[0-6])$/);

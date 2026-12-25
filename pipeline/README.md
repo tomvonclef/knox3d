@@ -22,7 +22,7 @@ Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `
 
 ## Tennessee River below Neyland Stadium
 
-The ground survey ends in the channel. Interpolating through the gap raises the bed above the model's 0.15 m water surface. In `1d_rim.py` the 8 m grid uses a submerged floor inside the October 2025 aerial waterline. In `3_surround.py` four elevations on the 64 m grid place its crossings of the same banks near the join. Compare the skyline camera in [the reference views](../checks/references.md#repeating-the-comparisons) after regenerating either file.
+The ground survey ends in the channel. Interpolating through the gap raises the bed above the model's 0.15 m water surface. In `1d_rim.py` the 8 m grid uses a submerged floor inside the October 2025 aerial waterline. In `3_surround.py` four elevations on the 64 m grid place its crossings of the same banks near the join. Compare the skyline camera in [the riverfront notes](../references/riverfront.md#cameras) after regenerating either file.
 
 ## Neyland Stadium south ramp and City County Building lawn
 

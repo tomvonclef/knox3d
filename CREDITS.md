@@ -29,7 +29,7 @@ All are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), from Patc
 
 ## Reference photographs
 
-These were only looked at while modelling. No photograph or part of one is in the model or the repository. [The reference notes](https://github.com/tomvonclef/knox3d/blob/main/checks/references.md) link to each picture and say what it was used for.
+These were only looked at while modelling. No photograph or part of one is in the model or the repository. [The reference notes](https://github.com/tomvonclef/knox3d/tree/main/references) link to each picture and say what it was used for.
 
 On Wikimedia Commons:
 

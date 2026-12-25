@@ -1,7 +1,7 @@
-// Pick a street view or one of the calibrated photographs in checks/references.md.
+// Pick a street view or one of the calibrated photographs in references/.
 // Only a completed inspection belongs in the log. Running this prints a
 // camera, without consuming a location or downloading reference photos.
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { randomInt } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { sourceLinks } from './spotSources.js';
@@ -22,6 +22,13 @@ export function photoSpots(notes) {
     if (inside([u, v]) && [x, z].every(Number.isFinite)) spots.push({ place: row[1], at: [u, v], eye: [x, z], camera, aspect: row[3] });
   }
   return spots;
+}
+
+// The camera tables are split by area, one file each.
+export async function referencePhotos() {
+  const dir = new URL('../references/', import.meta.url);
+  const files = (await readdir(dir)).filter(f => f.endsWith('.md')).sort();
+  return (await Promise.all(files.map(async f => photoSpots(await readFile(new URL(f, dir), 'utf8'))))).flat();
 }
 
 export function streetSpots(W) {
@@ -88,7 +95,7 @@ async function main() {
     return;
   }
   const occupied = new Set(history.map(h => square(h.at)));
-  const photos = photoSpots(await load('checks/references.md'));
+  const photos = await referencePhotos();
   const streets = streetSpots(await loadWorld(read));
   const a = available(photos, history), b = available(streets, history);
   if (process.argv.includes('--coverage')) {
