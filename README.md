@@ -307,3 +307,15 @@ The east courtyard of Volunteer Hall is a paved deck at 46.3 m with lower roofs 
 The city bake calls `pipeline/survey_roofs.py` before writing the surface and parts. Run `node --test test/civicRoof.test.js` for profile and clearance checks and `node tools/gis.mjs` to regenerate the footprints. See [the aerial references and verification notes](CREDITS.md#three-roof-checks).
 
 Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute height differences times cell area fell from 7,412 to 716 m³ at the Civic complex (880 cells), 2,511 to 93 m³ at Volunteer Hall (271 cells) and 1,379 to 20 m³ at the Exhibition Hall (223 cells). The comparison uses the mean of the 2014 and 2016 survey tops where they agreed within 2 m. It measures the original problem areas only. A top surface cannot measure enclosed volume under overhangs or open framing.
+
+### Volunteer Hall and World’s Fair Exhibition Hall
+
+`pipeline/survey_roofs.py` sets the street recesses, lower end terraces and roof enclosures around Volunteer Hall’s elevated courts. At Exhibition Hall it separates the inclined west roof from the main roof and adjusts the white raised bay. The shared surface grid follows these levels. The GIS export records building footprints and flat part heights, with the inclined roof represented by its low edge.
+
+`src/hallDetail.js` adds the court paving, planting wells, circular centre feature, benches, bay windows and gables. It also builds the Exhibition Hall canopy, park entrance glazing, columns, vents, seams and equipment groups, including roof trim on adjacent structures. Colours, concealed elevations, window spacing, planting, furniture and individual mechanical units are estimates. The circular feature’s function is unknown. Fine details are visual geometry. They do not add separate walking surfaces or door access.
+
+To check the overhead views, centre north-up orthographic cameras on (−847, 377) and (−231, −12) with widths of 130 and 120 metres. For the wider reference images use (−864, 377) at 182 metres and (−245, −45) at 222 metres. Compare against the NAIP references in CREDITS.md, allowing for roof displacement in the aerial photos. Run `node --test test/hallDetail.test.js` to check the terraces, court, roof slope, street approaches and geometry.
+
+During the detail pass, a one-metre grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual façade details. The largest residuals include roof edges and recesses.
+
+For street checks use `tools/photo.mjs` with views `"-827,37,427,-845,56,415@0@76"` and `"-292,18.3,-21,-280,20,-7@0@69"`. Check that the caps sit behind the gables and no generated storefront awning crosses the park entrance.

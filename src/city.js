@@ -1,3 +1,4 @@
+import { hallDetail } from './hallDetail.js';
 import { civicRoof } from './civicRoof.js';
 import { stagePart, stage, podium } from './stateStreet.js';
 import { dabneyBay, vision, northRamp } from './surveyProfiles.js';
@@ -101,6 +102,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const _c = new T.Color(); const st = W.city.stadium, inStad = (x, z) => { const i = (x - st.x) >> 1, j = (z - st.z) >> 1; return i >= 0 && j >= 0 && i < st.w && j < st.h && W.stadM[j * st.w + i]; };
   const kit = facadeKit(W, pip); const beds = []; kit.fronts.push(...crossoverFronts(W), ...blockFronts(W), ...parkFronts(W)); out.fronts = kit.fronts; out.blanks = kit.blanks;
   northRamp(yard, W.groundAt);
+  hallDetail(yard,W.city.parts);
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
     if (stagePart(part)) { stage(yard); continue; }
     if (seed === 17 && y1d === 317 && rings[0][0] === 4548) { podium(yard); continue; }
@@ -117,7 +119,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // garage walls but omit both the stall shader and parked vehicles.
     const courtyard = seed === 182 && rings[0][0] === -9124;
     // The survey levels on these flat roofs refer to the membrane.
-    if (seed === 619 && [-2520,-2428].includes(rings[0][0]))
+    if (seed === 619 || seed === 566 ||
+        (seed === 182 && [494,497].includes(y1d)) ||
+        (seed === 937 && [581,636].includes(y1d)) || (seed === 562 && [524,574].includes(y1d)))
       lk = { ...lk, lid: 1, bare: 1 };
     if (seed === 111 && [8937,8119,7972].includes(rings[0][0])) {
       lk = { ...lk, lid: 1, bare: 1 };
@@ -126,7 +130,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const gar = sid === 6 ? garageLook(part) : null; if (gar?.skip) continue; const gab = lk.lid ? 0 : lk.gab || gab0, roof = lk.roof || roof0; if (lk.y1) y1 = lk.y1;  if (!gab) { let g = -99; const b = new T.Box2().setFromPoints(P[0]); for (let x = b.min.x + 2; x < b.max.x; x += 6) for (let z = b.min.y + 2; z < b.max.y; z += 6) if (pip(x, z, P)) g = Math.max(g, W.groundAt(x, z)); const lid = y1 - (sid !== 4 && y1 - y0 > 6 ? sid === 3 ? .5 : 1.1 : 0); if (g > lid - .1 && g < lid + 2.5) y1 += g + .12 - lid; } const flat = !(gab > 0), par = flat && !open && !lk.man && !lk.lid && sid !== 4 && y1 - y0 > 6 ? (sid === 3 ? .5 : 1.1) : 0, H = y1 - (y0 + 1.5);
     let o = t; const v = (x, y, z, nx, ny, nz, c, w0, w1, w2, w3, s) => { o.p.push(x, y, z); o.n.push(nx, ny, nz); o.c.push(c[0], c[1], c[2]); o.w.push(w0, w1, w2, w3); o.s.push(s, seed, kd, lk.code); }; let kd = 0, lift = 0;
     const quad = (a, b, ya, yb, nx, nz, c, u0, u1, L, s, vb = 0) => { const V = (p, y, u) => v(p.x, y, p.y, nx, 0, nz, c, u, y - y0 - 1.5 + vb, L, H + vb, s); V(a, ya, u0); V(a, yb, u0); V(b, ya, u1); V(b, ya, u1); V(a, yb, u0); V(b, yb, u1); };
-    const [ro, rt] = courtyard ? [albedo([200,153,133]), 0] : gar ? [gar.deck, 5] : roofKind(roof, sid, seed), capc = capOf(sid, seed, col, ro);
+    const [ro, rt] = seed === 566 ? [albedo(roof),0] :
+      seed === 619 && y1d === 274 ? [albedo([105,122,136]),0] :
+      courtyard ? [albedo([200,153,133]), 0] : gar ? [gar.deck, 5] : roofKind(roof, sid, seed), capc = capOf(sid, seed, col, ro);
     const capAt = (a, b, ia, ib, nx, nz, o) => { const lo = y1 - .12, hi = y1 + .05, A = [a.x + nx * o, a.y + nz * o], B = [b.x + nx * o, b.y + nz * o], C = [ia.x - nx * .05, ia.y - nz * .05], D = [ib.x - nx * .05, ib.y - nz * .05], f = (P4, n) => { for (const i of [0, 1, 2, 0, 2, 3]) v(...P4[i], ...n, capc[0], 0, 0, 1, 1, 23); };
       f([[A[0], hi, A[1]], [B[0], hi, B[1]], [D[0], hi, D[1]], [C[0], hi, C[1]]], [0, 1, 0]); f([[D[0], hi, D[1]], [D[0], lo, D[1]], [C[0], lo, C[1]], [C[0], hi, C[1]]], [-nx, 0, -nz]); if (o) f([[A[0], hi, A[1]], [A[0], lo, A[1]], [B[0], lo, B[1]], [B[0], hi, B[1]]], [nx, 0, nz]); };
     if (open) canopy(P[0], y1, flat, seed); else if (!gar) P.forEach((ring, ri) => {   // garages.js builds the walls of garages
@@ -153,7 +159,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
           if (par) { o = t.x; const ia = inn.get(e.a), ib = inn.get(e.b); quad(ib, ia, y1 - par, y1, -nx, -nz, capc[1], u, u - e.L, 1, 22); capAt(e.a, e.b, ia, ib, nx, nz, ri === 0 && !(fine && sid < 2) ? .05 : 0); o = t; if (ri === 0 && e.L > .8) { const big = fine && sid < 2, pr = kit.PROF[big ? lk.c : 3], d = Math.max(...pr.map(p => p[0])) * ck, ex = n => n && n.k !== 2 && (n.k !== 1) === fine ? d : 0; cornice(t, seed, e.a, e.b, nx, nz, y1, pr, big ? lk.cor || lk.trim : sid < 2 ? [.36, .34, .3] : col.map(q2 => q2 * 1.06), big && lk.c === 0 && r.L < 90 ? (1.15 + h2 * .5) * ck : 0, k ? 0 : ex(nb[0]), k < r.s.length - 1 ? 0 : ex(nb[1]), ck);
             if (kd === 0 && sid < 2 && Hs > 7) cornice(t, seed, e.a, e.b, nx, nz, sb + g0, [[0, -.3], [.1, -.28], [.14, -.06], [.24, .0], [.24, .07], [0, .12]], lk.trim); } } });
         if (kd === 2 && sid < 2 && ri === 0 && !r.mk) { const [x, z, nx, nz] = r.at(.5), e = kit.partAt(x + nx * 1.2, z + nz * 1.2, part); kit.blanks.push({ x, z, nx, nz, L: r.L, h0: e ? e.y1 : base, h1: y1, seed }); }
-        if (kd === 0 && r.L > 5 && !up) { const [x, z, nx, nz] = r.at(.5); kit.fronts.push({ x, z, nx, nz, L: r.L, y: sb, H: Hs, g0, sid, seed, st: r.st, at: r.at, lk }); } });
+        if (kd === 0 && r.L > 5 && !up && !(seed === 619 && y1d === 207)) { const [x, z, nx, nz] = r.at(.5); kit.fronts.push({ x, z, nx, nz, L: r.L, y: sb, H: Hs, g0, sid, seed, st: r.st, at: r.at, lk }); } });
     });
     const yr = gar ? y1 : y1 - par; const tr = T.ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat(); const rc = albedo(roof);
     const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.at, ra0, gar.fill]);

@@ -68,3 +68,69 @@ def correct(parts, surface):
     grid = surface[area]
     raised = (u>=-8.6)&(u<11.4)&(v>=-9.6)&(v<9.8)
     grid[raised] = np.maximum(grid[raised],36.8)
+    hall_detail(parts, surface)
+
+
+def hall_detail(parts, surface):
+    """Refine the stepped plans without moving the part slots used by exports."""
+    def edit(i, points, height, color):
+        p = parts[i]
+        if points:
+            p[0] = [corners(*frame, points)]
+        p[2], p[5] = round(height*10), color
+        return p
+
+    def stamp(p, fallback=None):
+        poly = Polygon(np.asarray(p[0][0]).reshape(-1,2)/10)
+        if not poly.is_valid:
+            raise ValueError('Invalid survey outline')
+        x,z,X,Z = poly.bounds
+        j,i = np.mgrid[int((z+1024)//2):int((Z+1024)//2)+1,
+                       int((x+1024)//2):int((X+1024)//2)+1]
+        inside = contains_xy(poly,2*i-1023,2*j-1023)
+        surface[j[inside],i[inside]] = p[2]/10 if fallback is None else fallback
+
+    if [parts[i][4] for i in (240,241,242,437,439)] != [566,566,566,619,619]:
+        raise ValueError('Hall part slots changed')
+    frame = (-847,377,.395)
+    gray = [124,130,137]
+    # Lower end terraces and recessed street bays. The courtyard-facing
+    # returns are shared with the previous survey pass.
+    north = [(-89,-9),(-89,-37),(-82,-37),(-82,-31.4),(-65.5,-31.4)]
+    for a in [-65.5,-49,-32.5,-16,.5,17]:
+        north += [(a,-40.7),(a+11.4,-40.7),(a+11.4,-37),(a+16.5,-37)]
+    north += [(33.5,-20.3),(44.6,-20.3)]
+    south = [(29,31.6)]
+    for b in [25.3,8.8,-7.7,-24.2]:
+        south += [(b,31.6),(b,35.3),(b-11.6,35.3),(b-11.6,31.6)]
+    wing = parts[240]
+    old = wing[0][0]
+    stamp(wing,46.3)
+    wing[0][0] = corners(*frame,north)+old[38:124]+corners(*frame,south)+old[130:]
+    stamp(edit(240,None,67.9,gray))
+    for outline in [[(-82,-31.4),(-82,-40.2),(-70.6,-40.2),(-70.6,-37),(-65.5,-37),(-65.5,-31.4)],
+                    [(33.5,-20.3),(33.5,-38.4),(44.6,-38.4),(44.6,-20.3)]]:
+        parts.append([[corners(*frame,outline)],301,647,wing[3],566,[80,91,103],0])
+        stamp(parts[-1])
+    stamp(edit(241,[(-34,-27),(-22,-27),(-22,-21),(-34,-21)],72.8,gray))
+    stamp(edit(242,[(-6.8,15.1),(1.6,15.1),(1.6,22.5),(-6.8,22.5)],72.9,gray))
+    frame = (-231,-12,.418)
+    white = [218,221,219]
+    # Keep the connections to the neighbouring buildings. The east shoulder
+    # is straight along the high bay. The west side has a lower apron.
+    base = edit(437,None,27.4,[111,121,130])
+    # The inclined west skirt stops below the level membrane.
+    west = base[0][0][26:34]
+    base[0][0][26:34] = [*west[:2], *west[-2:]]
+    stamp(base)
+    parts.append([[west],137,207,base[3],619,[115,120,125],0])
+    stamp(parts[-1])
+    j,i = np.mgrid[445:522,350:400]
+    dx,dz = 2*i-1023+231,2*j-1023+12
+    inside = contains_xy(Polygon(np.array(west).reshape(-1,2)/10),dx-231,dz-12)
+    u = dx*math.cos(.418)-dz*math.sin(.418)
+    surface[j[inside],i[inside]] = 20.7+.7*np.clip(u[inside]+47.65,0,4.8)
+    stamp(parts[438])
+    stamp(edit(439,[(-27,10.4),(-27,-18.9),(11,-18.9),(11,-38.5),
+                    (16,-38.5),(16,2),(11.4,2),(11.4,9.9),(-8.6,9.9)],31.7,white))
+    stamp(next(p for p in parts if p[4]==619 and p[2]==368))
