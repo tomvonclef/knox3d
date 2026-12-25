@@ -55,6 +55,8 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 A4, C1, D2 and D4 have been refreshed from the detailed model. A4 includes the lake and the amphitheater’s fabric roof, C1 includes all of Sterchi Lofts and its signs across the north edge, D2 includes the church and halls on State Street, and D4 shows the Andrew Johnson Building’s recessed west front and terrace.
 
+All sixteen files predate the fuller, greener trees now in the source.
+
 The other twelve blocks were originally exported at `656ab38`. The Sunsphere in B3 has since gained window frames, a wider roof and a recessed service deck. The viewer adds streaks and grime in a shader. Later source updates include the TVA towers, bus station, First Tennessee Plaza, Convention Center, L&N Station, Riverview Tower, stadium, river crossings, Basler Boathouse and Tickle Engineering. Use `node tools/export.mjs c2 c3` to refresh Market Square, the General Building and Krutch Park.
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model’s rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Export B3 again to include the new entrance. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.

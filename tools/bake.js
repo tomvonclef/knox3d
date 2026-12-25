@@ -21,7 +21,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const W0 = window.W, { parts: P0, bySeed } = groupParts(W0.city), cells = new Map(); for (const q of P0) for (let i = Math.floor(q.a[0] / 16); i <= Math.floor(q.a[2] / 16); i++) for (let j = Math.floor(q.a[1] / 16); j <= Math.floor(q.a[3] / 16); j++) { const k = i * 4096 + j; cells.has(k) ? cells.get(k).push(q) : cells.set(k, [q]); }
   const homeOf = (x, y, z, seed) => { if (seed !== undefined) { const G = bySeed.get(seed); if (!G) return null; let b = null, bd = 1e9; for (const g of G) for (const q of g.parts) { const d = Math.hypot(Math.max(q.a[0] - x, 0, x - q.a[2]), Math.max(q.a[1] - z, 0, z - q.a[3])); if (d < bd) { bd = d; b = g; } } return b; } if (y < W0.groundAt(x, z) + 2.6) return null; for (const q of cells.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)) || []) if (y > q.p[1] / 10 + 1 && within(q.ring, x, z)) return q.home; return null; };
   const mine = (x, y, z, seed) => { const h = homeOf(x, y, z, seed); return h ? inBox(...h.at) : inBox(x, z); };
-  for (const t of window.city.trees) { t.hi.visible = true; t.lo.visible = false; } // the full trees everywhere, not the trunkless ones the viewer shows far off
+  for (const t of window.city.trees) { t.hi.visible = true; t.lo.visible = false; } // the full trees everywhere, not the simple far forms the viewer shows
   const byMat = new Map(), trees = [], v = new T.Vector3(), M4 = new T.Matrix4(), N3 = new T.Matrix3(); window.V.scene.updateMatrixWorld(true);
   const whole = m => {
     const b = new T.Box3().setFromObject(m);

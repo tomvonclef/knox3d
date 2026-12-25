@@ -50,6 +50,7 @@
 - **Matched to the aerial photo only:** the flats off Hall of Fame Drive. Blocks, stairs, roofs, paths and lots are measured; doors, windows and the stairs' insides are guessed. The community building beside them is younger than the LiDAR, so its heights and the wall behind it are estimated from their shadows.
 - **Measured without a photograph:** the other parking garages downtown. Floors, ramps, towers and blank panels are read off the LiDAR and the aerial photo, and the brick of the one on Walnut Street comes from its planning case. Colours and small details are guessed.
 - **From a planning document only:** the flats at Central Street and Depot Avenue, approved in 2026. Their windows are guessed.
+- **Trees:** positions, heights and crown widths are measured on the LiDAR. The greens and the density of the crowns follow summer photographs of the skyline. Species and branching are approximate, and few trees show the autumn colours of the October aerial.
 - **Guessed:** the walls of most other buildings. Their windows and materials are plausible for the building's type and age, not copied from it.
 
 [Back to the README](README.md)
