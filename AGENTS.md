@@ -6,6 +6,12 @@
 - Apply game-specific triangle, texture and draw-call budgets in the consuming application or an opt-in export preset. Derive reduced meshes from the master and keep the originals available. Keep application-specific reductions reversible.
 - Compare reduced views with the full-detail model at the same camera. Test approach and retreat through each detail transition for disappearing objects, holes, altered silhouettes and changes to ground contact. Check walking surfaces and collisions independently.
 
+## Publish after model updates
+
+- After each Knox3D model update, update both BikeKnox and Sunsphere Siege to the validated model commit and redeploy both. Verify the live builds and report any deployment failure.
+- For `tomvonclef/bikeknox`, run the model updater, build and check the ride on desktop and mobile, then run `npm run deploy` and verify the published GitHub Pages assets. A push to main alone leaves Pages unchanged.
+- Update `tomvonclef/patch.gg/sunsphere-siege` and refresh the existing public [Sunsphere Siege ChatGPT Site](https://sunsphere-siege.tellastorius.chatgpt.site) using Sites. Preserve its audience, site-specific files and local vendor package name. Compare the vendored source and data to the selected model revision, test and build, publish and confirm the deployment succeeded.
+
 ## Working practices
 
 - Update the docs with every commit: check that `README.md`, `CREDITS.md` and this file still match what the commit changes, and put the fixes in the same commit.

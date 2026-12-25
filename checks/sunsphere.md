@@ -16,3 +16,10 @@ Recheck the two views and the overhead layout with these cameras in tools/photo.
     -252,58,117,-253,15,105@.37@67
     -264,17,100,-247,17,99@.33@68
     -268,17.2,122,-250,18,123@.44@66
+
+## Waterfront follow-up
+
+The user supplied another lakeside reference after the rebuild. Looking east, the reference has two flanking trees, a continuous clipped hedge and low steps at the water. The current view shows a single sparse tree across the window, a bare strip of paving and a vertical edge. The overhanging foliage belongs to the foreground of the photograph. Check that separately before assigning trees to either bank. This remains open. Reproduce the comparison with these views.
+
+    -314,16.2,106,-253,22.7,100@.4@32
+    -298,19,102,-253,21,102@.4@47
