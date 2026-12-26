@@ -8,12 +8,12 @@ Start from the latest `origin/main`. On a clean `main`, run `git merge --ff-only
 
 ## Working together in the cloud
 
-Codex and Claude Code use separate cloud workspaces. Neither can see the other's uncommitted work.
+Codex, Claude Code and Gemini (Google Antigravity) each use a separate cloud workspace. Use GitHub to coordinate because uncommitted work is visible only in its own workspace.
 
 1. Check open GitHub issues and pull requests for overlap. Claim the task in an issue before editing. Record the agent, branch and affected files. Update the issue when the scope changes or you hand off work.
-2. Branch from the latest `origin/main`. Use `codex/<task>` for Codex and `claude/<task>` for Claude Code. Push only to your own feature branch. Never push directly to `main` or change the other agent's branch.
+2. Branch from the latest `origin/main`. Use `codex/<task>` for Codex, `claude/<task>` for Claude Code and `gemini/<task>` for Gemini. Push only to your own feature branch. Never push directly to `main` or change another agent's branch.
 3. If work overlaps, agree in the issue on file ownership, shared interfaces and merge order before editing the shared parts. For model changes, include the map area and generated data such as `city.dat` and `nav.dat`.
-4. Run the relevant project checks. Open a pull request against `main`, link the issue and report the results. Before merging, sync with the latest `origin/main`, preserve both agents' changes, rerun affected checks and wait for review and any required CI checks.
+4. Run the relevant project checks. Open a pull request against `main`, link the issue and report the results. Before merging, sync with the latest `origin/main`, preserve all contributors' changes, rerun affected checks and wait for review and any required CI checks.
 
 ## Master model and application detail
 
