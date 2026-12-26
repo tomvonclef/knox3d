@@ -15,4 +15,14 @@ const around = [
   { id: 'd5', name: 'd5-volunteer-landing', box: [256, 384, 512, 640], density: 8, ground: 2048 },
   { id: 'a6', name: 'a6-neyland-stadium', box: [-640, 640, -256, 1024], density: 8, ground: 2048 }, // larger, to hold the stadium whole
 ];
-export const BLOCKS = [...downtown, ...north, ...around];
+// the University of Tennessee, west of the columns above: x and y come before a
+const campus = [
+  { id: 'x4', name: 'x4-volunteer-hall', box: [-1024, 128, -768, 384], density: 8, ground: 2048 },
+  { id: 'y4', name: 'y4-cumberland-avenue', box: [-768, 128, -512, 384], density: 8, ground: 2048 },
+  { id: 'x5', name: 'x5-west-campus', box: [-1024, 384, -768, 640], density: 8, ground: 2048 },
+  { id: 'y5', name: 'y5-the-hill', box: [-768, 384, -512, 640], density: 8, ground: 2048 },
+  { id: 'a5', name: 'a5-east-of-the-hill', box: [-512, 384, -256, 640], density: 8, ground: 2048 },
+  { id: 'b5', name: 'b5-second-creek', box: [-256, 384, 0, 640], density: 8, ground: 2048 },
+  { id: 'x6', name: 'x6-south-campus', box: [-1024, 640, -640, 1024], density: 8, ground: 2048 },
+];
+export const BLOCKS = [...downtown, ...north, ...around, ...campus];
