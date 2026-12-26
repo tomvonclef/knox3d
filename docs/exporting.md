@@ -75,6 +75,7 @@ await downloadCity(commit, 'public/mesh', { full: true }); // about 340 MB, or 2
 - Parts with `landmark: 'sunsphere'` are the Sunsphere alone, so a game whose Sunsphere moves can leave them out.
 - Parts with `water: true` are the lake, ponds and river, for a game to make shiny.
 - Parts with `roofUnits: true` are the rooftop cooling equipment, in plain colors, so a game where it breaks can put its own there. The exported blocks hold it as `roof_units`.
+- Lane lines, stop bars and crossings are thin shapes 2 cm above the ground, so they stay sharp up close. They belong to the first part in plain colors. Parking lines are thinner and stay in the ground's texture. `tools/roadMarks.js` traces the shapes from the paint that `src/land.js` draws, and `node tools/export.mjs ... --marks` does the same for a block of your own. The files in `scenes/` have all paint in the texture.
 - Trees, signs, parked cars and see-through surfaces aren't included.
 
 To make it yourself on Linux x64, with Node 24, CMake, a C++ compiler and `npx playwright install chromium`:
