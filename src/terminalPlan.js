@@ -8,7 +8,7 @@ export const tables = [12.6,16,19.4,22.8,26.2,29.6,33,36.4,39.8,43.2,46.6,50];
 export function terminalParkingConflict(x,z) {
   if (x < -22 || x > 110 || z < -800 || z > -680) return false;
   const [u,v] = terminalUV(x,z);
-  // Include the body overhang of cars centred beside the slab.
+  // Include the body overhang of cars centered beside the slab.
   return (u > westDock.left-2.7 && u < westDock.right+2.7 &&
           v > westDock.back-2.7 && v < westDock.front+2.7) ||
          (u > -55 && u < 67 && v > 73 && v < 82.9);

@@ -4,7 +4,7 @@ import { Geo, rng } from './common.js';
 export const TOP = 81.1, BALL = 11.43;
 export function sunsphereGeo() {
   const G = new Geo(), r = rng(1982), TAU = Math.PI * 2, C = TOP - BALL, phase = .108, R = 5.36, BLUE = '#194484', DARK = '#123465';
-  // The centre of the glass is (-253.15, 85.18, 101.62), slightly off the centre of the round court.
+  // The center of the glass is (-253.15, 85.18, 101.62), slightly off the center of the round court.
   G.push(.85, -.32, .62);
   const point = (a, y, d) => [Math.cos(a) * d, y, Math.sin(a) * d], at = (k, y, d = R) => point(phase + k * TAU / 6, y, d);
   const levels = [13.7]; for (let i = 0; i <= 13; i++) levels.push(16.9 + 3.2 * i);
@@ -82,7 +82,7 @@ export function sunsphereGeo() {
   const skin = (i, lat, d = BALL) => point(phase + i * step, C + d * Math.sin(lat * deg), d * Math.cos(lat * deg));
   const mix = (a, b, t) => a.map((x, i) => x + t * (b[i] - x));
   // All four vertices lie on two parallel chords. Interpolate on that plane so
-  // the frame meets both neighbours at the same edge, even in the short top row.
+  // the frame meets both neighbors at the same edge, even in the short top row.
   function panel(i, lo, hi, d) {
     const a = skin(i, lo, d), b = skin(i + 1, lo, d), c = skin(i, hi, d), e = skin(i + 1, hi, d);
     return (u, v) => mix(mix(a, b, u), mix(c, e, u), v);

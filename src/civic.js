@@ -6,12 +6,12 @@ import { ballCourts } from './ballCourts.js';
 import { candyOutline, candyFront } from './candy.js';
 import { paintSign, signArrow } from './signs.js';
 const CREAM = '#d9ccb0', WHT = '#dcd8cc', TILE = '#84493a', TIN = '#7a3833', GLASS = '#1c2124';
-// a hipped roof over a turned rectangle: centre, half length, half width, turn, eave height, rise
+// a hipped roof over a turned rectangle: center, half length, half width, turn, eave height, rise
 function hip(G, x, y, z, a, b, ry, rise, col, pat = 8, trim = WHT) {
   const c = Math.cos(ry), s = Math.sin(ry), V = (u, v, h) => [x + u * c + v * s, y + h, z - u * s + v * c], r = Math.max(a - b, .01); G.set(col, .82, 0, 0, pat);
   const A = V(-a, -b, 0), B = V(a, -b, 0), C = V(a, b, 0), D = V(-a, b, 0), E = V(-r, 0, rise), F = V(r, 0, rise); G.quad(D, C, F, E).quad(B, A, E, F).tri(C, B, F).tri(A, D, E); G.set(trim, .8, 0, 0, 15).push(x, y, z, 0, ry).box(0, -.18, 0, a * 2 - .1, .36, b * 2 - .1).pop();
 }
-// L&N Station. Local u runs east along the forecourt and v south towards the
+// L&N Station. Local u runs east along the forecourt and v south toward the
 // park. The survey separates the tall tiled roofs, two office wings and the
 // lower, pitched roofs over the glazed galleries.
 const stationTurn = .334;
@@ -60,7 +60,7 @@ function station(W, add) {
       G.pop();
     } else G.set(...stone).box(x, y - h / 2 - .11, -.12, w + .33, .14, .31);
   }
-  // Carved pale stone surrounds, with a raised centre over the paired lights.
+  // Carved pale stone surrounds, with a raised center over the paired lights.
   function surround(x, y, w, h) {
     for (const s of [-1, 1]) G.set(...stone).box(x + s * (w / 2 + .13), y, -.105, .19, h + .2, .29);
     G.box(x, y + h / 2 + .18, -.15, w + .62, .23, .38).box(x, y + h / 2 + .42, -.17, .34, .37, .34);
@@ -173,7 +173,7 @@ function station(W, add) {
     G.set('#888781', .75, .25).box(x, 36.48, v, 1.66, .81, 1.29).set(dark, .82).cyl(x, 36.9, v, .46, .09, 8);
   }
 
-  // The park elevation is a storey lower. A two-level veranda wraps around the corner.
+  // The park elevation is a story lower. A two-level veranda wraps around the corner.
   const back = (u, v, turn, w, n, full = true) => {
     G.push(u, 0, v, 0, turn);
     if (full) {
@@ -314,7 +314,7 @@ function cityHall(W, add) {
   const n = 10, st = (36.7 - g) / n; for (let i = 0; i < n; i++) G.set(i & 1 ? '#cfcabd' : '#c5bfb1', .92, 0, 0, 15).box(0, g + (36.7 - g - i * st) / 2, 5.9 + i * .42, 9, 36.7 - g - i * st, .43); for (const x of [-5, 5]) G.set(WHT, .85, 0, 0, 15).box(x, g + (37 - g) / 2, 7.6, 1, 37 - g, 4.2); G.pop();
   add(G, 0, 0, 0).name = 'old_city_hall';
 }
-// the Convention Center's little dome, ribbed in grey metal
+// the Convention Center's little dome, ribbed in gray metal
 function dome(W, add) {
   const G = new Geo(), x = -99.3, z = 200, y = 38.6, R = 5.3, N = 24, P = (i, j) => { const t = i / 6 * 1.45, a = j / N * 6.2832, r = R * Math.cos(t); return [x + Math.cos(a) * r, y + R * .62 * Math.sin(t), z + Math.sin(a) * r]; };
   G.set('#8d9290', .45, .55, 0, 5); for (let i = 0; i < 6; i++) for (let j = 0; j < N; j++) G.quad(P(i, j + 1), P(i, j), P(i + 1, j), P(i + 1, j + 1)); G.set('#6d7270', .5, .5); for (let j = 0; j < N; j += 2) for (let i = 0; i < 6; i++) G.bar(P(i, j), P(i + 1, j), .07, 3);
@@ -712,12 +712,12 @@ function courtLawn(G, W) {
       .bar([.17, .91, -.266], [-.41, 1.183, -.27], .012, 4);
     G.pop().pop();
   }
-  // West side steps and kerb wall under the hollies. The switchback
+  // West side steps and curb wall under the hollies. The switchback
   // across the walk belongs to the City County Building in mainSteps.js.
   { const flight = (x0, y0, n, z, w, run) => { for (let i = 0; i < n; i++) con(i % 4 ? '#a59c8d' : '#b0a797').box(x0 + (i + .5) * run, y0 + .16 * (i + 1) - .35, z, run + .04, .7, w); const a = [x0 - .2, y0 + .05], b = [x0 + n * run + .3, y0 + n * .16]; for (const s of [-1, 1]) { con('#978e80'); G.quad([a[0], a[1] + .12, z + s * (w / 2 + .16)], [b[0], b[1] + .12, z + s * (w / 2 + .16)], [b[0], b[1] - 1, z + s * (w / 2 + .16)], [a[0], a[1] - 1, z + s * (w / 2 + .16)]).quad([a[0], a[1] + .12, z + s * (w / 2)], [b[0], b[1] + .12, z + s * (w / 2)], [b[0], b[1] + .12, z + s * (w / 2 + .16)], [a[0], a[1] + .12, z + s * (w / 2 + .16)]); G.set('#8f9493', .4, .6).bar([a[0], a[1] + .95, z + s * (w / 2 + .05)], [b[0], b[1] + .95, z + s * (w / 2 + .05)], .025, 5).bar([a[0], a[1], z + s * (w / 2 + .05)], [a[0], a[1] + .95, z + s * (w / 2 + .05)], .025, 5).bar([b[0], b[1], z + s * (w / 2 + .05)], [b[0], b[1] + .95, z + s * (w / 2 + .05)], .025, 5); } }; flight(-23.2, 32.7, 10, -26.4, 4, .36); }
   con('#aaa192'); for (const [a, b, y] of [[-37.5, -30, 32.05], [-30, -21, 32.2], [-21, -12.9, 32.42]]) G.box(-37.6, y - .6, (a + b) / 2, .28, 1.2, b - a); G.box(-34.4, 31.55, -37.6, 6.6, 1.1, .28);
 }
-// the old Knox County courthouse: copper roofs over brick, set out from the LiDAR, and its white clock tower from a photograph. Local axes: x along the building, z towards the river
+// the old Knox County courthouse: copper roofs over brick, set out from the LiDAR, and its white clock tower from a photograph. Local axes: x along the building, z toward the river
 const COP = '#8da39a', BRK = '#8f4936', TRM = '#ddd8cb';
 // flat-sided stack of rings: [half width, height] up the wall, n sides
 function prism(G, pts, n, ph = Math.PI / n) { const k = 1 / Math.cos(Math.PI / n), P = (r, y, i) => { const a = ph + i * Math.PI * 2 / n; return [Math.cos(a) * r * k, y, Math.sin(a) * r * k]; }; for (let j = 0; j + 1 < pts.length; j++) for (let i = 0; i < n; i++) { const [r0, y0] = pts[j], [r1, y1] = pts[j + 1]; if (r0 > .01) G.tri(P(r0, y0, i + 1), P(r0, y0, i), P(r1, y1, i)); if (r1 > .01) G.tri(P(r0, y0, i + 1), P(r1, y1, i), P(r1, y1, i + 1)); } }
@@ -736,7 +736,7 @@ function courthouse(W, add) {
   for (const [x, z, s] of [[-10, -20.2, -1], [9.2, -20.2, -1], [-17, 20.9, 1], [17, 20.9, 1]]) { G.push(x, 0, z, 0, s < 0 ? Math.PI : 0); G.set(BRK, .92, 0, 0, 16).tri([-2.6, 47.9, .24], [2.6, 47.9, .24], [0, 50.5, .24]).box(0, 40.6, .1, 5.1, 14.8, .26).set(COP, .72, .1, 0, 19).quad([-3, 47.75, .5], [0, 50.75, .5], [0, 50.75, -5], [-3, 47.75, -5]).quad([0, 50.75, .5], [3, 47.75, .5], [3, 47.75, -5], [0, 50.75, -5]).set(TRM, .82, 0, 0, 15).bar([-3, 47.7, .5], [0, 50.7, .5], .17).bar([3, 47.7, .5], [0, 50.7, .5], .17).box(0, 47.9, .3, 5.4, .22, .3).cyl(0, 49.1, .22, .56, .12, 14, 1, Q).set(GLASS, .15, .3).cyl(0, 49.1, .27, .4, .12, 14, 1, Q); for (const [y, h] of [[44.4, 3.6], [38.75, 3]]) for (const q of [-.8, .8]) { G.set(TRM, .8).box(q, y - h / 2 - .1, .28, 1.4, .18, .16).cyl(q, y + h / 2 - .6, .2, .72, .16, 12, 1, Q).box(q, y - .3, .2, 1.24, h - .6, .14).set(GLASS, .12, .3).cyl(q, y + h / 2 - .6, .23, .56, .16, 12, 1, Q).box(q, y - .3, .24, 1.1, h - .6, .14).set(TRM, .8).box(q, y - .2, .3, 1.1, .08, .06).box(q, y - .1, .3, .05, h - .3, .05); } G.pop(); }
   for (const [x, w] of [[-5.3, 4], [4.6, 4.2]]) G.set(BRK, .92, 0, 0, 16).box(x, 36.4, -21.2, w, 13, 2.6).set(TRM, .82, 0, 0, 15).box(x, 43, -21.3, w + .3, .34, 2.9).box(x, 37, -21.2, w + .14, .26, 2.74);
   for (const [x, z, h] of [[-13.6, -4, 55], [13, 4, 55.4], [16, 9, 54]]) G.set('#7a4335', .92, 0, 0, 16).box(x, h - 4, z, 1.5, 8, 1).set(TRM, .85, 0, 0, 15).box(x, h, z, 1.75, .25, 1.25);
-  // the tower: brick shaft, white cornice, a clock on each face, louvred arches at the corners, a bell of old shingles
+  // the tower: brick shaft, white cornice, a clock on each face, louvered arches at the corners, a bell of old shingles
   G.push(-.5, 0, -20.2); G.set(BRK, .92, 0, 0, 16).box(0, 42, 0, 6.6, 24, 6.6); for (const [y, h, d] of [[37, .28, .16], [42.4, .28, .16], [47, .26, .2], [50, .24, .2], [52.9, .2, .16]]) G.set(TRM, .82, 0, 0, 15).box(0, y, 0, 6.6 + d, h, 6.6 + d);
   G.set(WHT, .72, 0, 0, 15); prism(G, [[3.3, 53.3], [3.46, 53.5], [3.5, 53.9], [3.85, 54.2], [3.9, 54.5], [3.5, 54.6], [3.44, 55.7], [3.56, 55.9], [3.92, 56.2], [3.96, 56.5], [2.7, 56.62]], 4); for (let i = 0; i < 4; i++) { G.push(0, 0, 0, 0, i * Q); for (const x of [-3.1, -1, 1, 3.1]) G.set(WHT, .72).box(x, 55.15, 3.5, .3, 1, .12); G.pop(); }
   G.set(WHT, .7, 0, 0, 15); prism(G, [[2.75, 56.5], [2.3, 57.3], [2.25, 60.1], [2.75, 60.25], [2.95, 60.45], [2.95, 60.6], [2.5, 60.7], [2.46, 61.5], [2.7, 61.7], [3, 61.95], [3.05, 62.15], [2.6, 62.3]], 8);
@@ -769,16 +769,16 @@ function federal(W, add) {
   // the tower alone falls just inside the next block: export it with the courthouse under it, baker.js
   m.userData.exportAnchor = [271, 126.5];
 }
-// the hall on Henley with one white roof sloping towards the street, a ribbed fascia and a strip of dark glass
+// the hall on Henley with one white roof sloping toward the street, a ribbed fascia and a strip of dark glass
 function shed(W, add) {
   const G = new Geo(), A = [-35.6, 196.1], B = [-18.9, 234.5], C = [1.5, 225.5], D = [-15.1, 187.3], lo = 37.1, hi = 44.7, n = [-.917, .399], P = (p, y, o = 0) => [p[0] + n[0] * o, y, p[1] + n[1] * o]; G.set('#eceeec', .5, .1, 0, 19).quad(P(B, lo - .35, .8), P(C, hi), P(D, hi), P(A, lo - .35, .8));
   G.set('#c3a071', .75, .1, 0, 5).quad(P(D, hi - .1), P(C, hi - .1), P(C, 36), P(D, 36)).tri(P(A, 36.4), P(D, 36.4), P(D, hi)).tri(P(C, 36.4), P(B, 36.4), P(C, hi)).tri(P(A, lo), P(A, 36.4), P(D, hi)).tri(P(B, 36.4), P(B, lo), P(C, hi));
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]); G.push((A[0] + B[0]) / 2, 0, (A[1] + B[1]) / 2, 0, Math.atan2(-(B[1] - A[1]), B[0] - A[0])); const s = -1; G.set('#b8966a', .7, .15, 0, 5).box(0, 36, s * -.5 , L + 1, 1.5, .3); for (let x = -L / 2; x <= L / 2; x += .55) G.box(x, 36, .72, .07, 1.5, .1); G.set('#151b1c', .1, .5).box(0, 33.3, .06, L - 3, 3.7, .14).set('#2a2c2b', .5, .4); for (let x = -L / 2 + 1.5; x <= L / 2 - 1.4; x += 1.62) G.box(x, 33.3, .12, .07, 3.7, .12); G.box(0, 34.2, .12, L - 3, .07, .12); G.pop();
-  // louvred skylight let into the slope
+  // louvered skylight let into the slope
   const at = (u, v, h) => { const x = A[0] + (B[0] - A[0]) * u + (D[0] - A[0]) * v, z = A[1] + (B[1] - A[1]) * u + (D[1] - A[1]) * v; return [x, lo + (hi - lo) * v + h, z]; }; G.set('#3f4746', .3, .5).quad(at(.88, .3, .1), at(.88, .78, .1), at(.58, .78, .1), at(.58, .3, .1)); G.set('#8f8a7a', .6, .3); for (let i = 0; i <= 8; i++) { const u = .58 + .3 * i / 8; G.bar(at(u, .3, .16), at(u, .78, .16), .06, 3); } for (let i = 0; i <= 5; i++) { const v = .3 + .48 * i / 5; G.bar(at(.58, v, .16), at(.88, v, .16), .06, 3); }
   add(G, 0, 0, 0).name = 'henley_street_hall';
 }
-// ---- Volunteer Landing: everything is set out along the river, u metres downstream and v metres towards the water, as the LiDAR and a photograph from the walk show it
+// ---- Volunteer Landing: everything is set out along the river, u meters downstream and v meters toward the water, as the LiDAR and a photograph from the walk show it
 const VL = { x: 313.3, z: 438.5, ry: .4353 }, PAT = '#82a596', STL = '#a3beac', RBR = '#9c4a3c', STN = '#b3a48e', ALU = '#c9cbc6', WALK = 3.34, LOW = 3.55, UP = 3.92;
 export const landingBridge = d => d[1] < 60 && Math.hypot(d[0].at(-3) / 10 - 312.9, d[0].at(-2) / 10 - 438.1) < 3;
 // a flat paved shape, with a skirt hanging from its edge
@@ -789,7 +789,7 @@ function rock(G, x, y, z, k, r) { const g = new T.IcosahedronGeometry(1, 5), p =
 const SPAN = [[-91.6, 13.6], [-84, 13.95], [-78, 14.15], [-72, 14.28], [-66, 14.31], [-60, 14.31], [-54, 14.29], [-48, 14.19], [-42, 13.95], [-36, 13.7], [-30, 13.46], [-24, 13.27], [-18, 13.09], [-12, 12.8], [-6, 12.55], [-2.4, 12.45]], SMID = v => .3 - v * .0095;
 // where a person can walk on the footbridge, the deck it lands on and the two stair towers: read by pipeline/2g_walk.mjs
 const vl = (u, v) => { const c = Math.cos(VL.ry), s = Math.sin(VL.ry); return [VL.x + u * c + v * s, VL.z - u * s + v * c]; };
-// Each tower's stair, measured from the tower's middle: a runs away from the other tower, b towards the river. Flights [foot, head, which side, 1 when it climbs away from the other tower];
+// Each tower's stair, measured from the tower's middle: a runs away from the other tower, b toward the river. Flights [foot, head, which side, 1 when it climbs away from the other tower];
 // half landings at the far end, and two floors that leave a well for the flight coming up
 const TV = .55, FLIGHTS = [[UP, 5.87, -.95, 1], [5.87, 8.22, .95, -1], [8.22, 10.17, -.95, 1], [10.17, 12.57, .95, -1]], HALVES = [5.87, 10.17], FLOORS = [8.22, 12.57];
 // the railings along the water: the walk, and the quay on either side of its steps
@@ -848,7 +848,7 @@ function landing(W, add) {
   for (const s of [-1, 1]) { G.push(s * 8.4, 0, .55);
     for (const a of [-1, 1]) for (const b of [-1, 1]) { con(STN).box(a * 2.24, 4.05, b * 2.24, 1.34, 1.4, 1.34); brick().box(a * 2.24, 10.8, b * 2.24, 1.16, 12.3, 1.16); }
     for (let k = 0; k < 4; k++) { G.push(0, 0, 0, 0, k * Q); brick().box(0, 16, 2.56, 3.5, 1.86, .52); con('#7e766a').box(0, 15.02, 2.5, 3.4, .1, .7); G.pop(); }
-    // the inner wall towards the other tower, with one small opening on each landing
+    // the inner wall toward the other tower, with one small opening on each landing
     brick(); for (const [y, h] of [[4.9, 2.9], [8.3, 1.5], [11.3, 2.3], [14.92, .36]]) G.box(-s * 2.2, y, 0, .3, h, 3.5); for (const z of [-1.25, 1.25]) G.box(-s * 2.2, 9.5, z, .3, 11, 1);
     const slabAt = (a0, a1, b0, b1, y) => { grn().box(s * (a0 + a1) / 2, y - .2, (b0 + b1) / 2, a1 - a0, .28, b1 - b0); con('#aca396').box(s * (a0 + a1) / 2, y - .03, (b0 + b1) / 2, a1 - a0 + .04, .06, b1 - b0 + .04); }, R = (P, h) => rail(G, P.map(([a, y, b]) => [s * a, y, b]), h);
     for (const y of HALVES) { slabAt(1.5, 2.7, -1.9, 1.9, y); R([[2.62, y, -1.65], [2.62, y, 1.65]]); }
@@ -914,7 +914,7 @@ export const landingLamps = LAMPS.map(([u, v]) => {
 export const terraceBeds = [[-13.2, -1.5, 1.2], [-13, .2, .8], [-12.9, 3.4, 1.5], [-13.1, 5.2, 1], [-11.4, 6.6, 1.3], [-10.4, 7.8, .9], [-9.4, 8.7, 1.1], [-8.3, 9.7, .8], [-7.8, 11.2, 1.2], [-6.6, 12.7, .9], [-5, 12.9, 1.1], [-3.4, 12.6, 1.6], [-2, 13, .8], [3.4, 12.8, 1.2], [4.8, 12.6, .8], [6.4, 12.4, 1.4], [7.4, 10.8, .9], [7.6, 8.8, 1.2], [-12, -4, 1.4], [-10.6, -6.4, 1.1], [8.6, -1, .9], [8.4, 2.6, 1.1]].map(([u, v, s]) => [-819.7 + u * .9179 + v * .3968, 191.5 - u * .3968 + v * .9179, s, null])
   // and the hollies and laurels on the old courthouse's lawn
   .concat([[-34.6, -33.5, 3.4], [-31.4, -31.6, 4.6], [-34.2, -28.8, 3.9], [-30.8, -27, 3], [-34.8, -24.6, 3.2], [-32.6, -21.4, 2.6], [-35.2, -18.6, 2.1], [-33, -16.4, 1.7], [-35.4, -14.4, 1.3], [-36.2, -30.8, 1.4], [-36.4, -26.6, 1.2], [-17, -23, 1.1], [-14.6, -22.8, .9], [-10.4, -23.4, 1.2], [9.6, -23.8, 1.3], [12.2, -23.3, 1], [15, -23.6, 1.2], [18.4, -23.2, .9], [22, -23.4, 1.1]].map(([u, v, s]) => [352 + u * .9147 + v * .4041, 184.8 - u * .4041 + v * .9147, s, null]));
-// ---- Laurel Terrace, the brick house of 1894 on Laurel Avenue: set out from the LiDAR and a photograph, u metres along the avenue and v towards it. facade.js paints its walls
+// ---- Laurel Terrace, the brick house of 1894 on Laurel Avenue: set out from the LiDAR and a photograph, u meters along the avenue and v toward it. facade.js paints its walls
 function terrace(W, add) {
   const G = new Geo(), Q = Math.PI / 2, F = 48.95, E = 57.5, RF = '#474b52', CR = '#e4dfd2', STO = '#cbbfae', BR = '#762c22', rf = () => G.set(RF, .93, 0, 0, 21), wh = (c = CR) => G.set(c, .8, 0, 0, 5), br = () => G.set(BR, .92, 0, 0, 16), sto = () => G.set(STO, .95, 0, 0, 15);
   const up = (...p) => { const [a, b, c] = p, y = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); if (y < 0) p.reverse(); G.tri(p[0], p[1], p[2]); if (p[3]) G.tri(p[0], p[2], p[3]); };
@@ -950,17 +950,19 @@ function terrace(W, add) {
   roofU(-12.5, -7.6, -1.75, 5.75, 52.98, 54.55, 0, 0); wh().tri([-12.2, 53, -1.5], [-12.2, 53, 5.5], [-12.2, 54.42, 2]); wh('#c9c4b6'); for (let v = -.6; v < 4.9; v += .42) { const t = 54.42 - Math.abs(v - 2) / 3.5 * 1.42; if (t > 53.15) G.box(-12.22, (53 + t) / 2, v, .05, t - 53, .05); } for (const y of [53.35, 53.72, 54.05]) G.box(-12.22, y, 2, .05, .05, (54.42 - y) / 1.42 * 7); for (const s of [-1, 1]) wh().bar([-12.42, 52.96, 2 + s * 3.75], [-12.42, 54.56, 2], .1);
   for (const [u, v] of [[-8.85, -1.98], [-3.72, 5.35], [6.42, 7.9], [-8.95, 2.45]]) wh('#d9d5ca').cyl(u, (47.9 + E) / 2, v, .055, E - 47.9, 6); G.pop(); add(G, 0, 0, 0).name = 'laurel_terrace';
 }
-// the hotel tower on Church Avenue, from photographs taken across World's Fair Park: a deep concrete grid down both long sides (window type 7 in facade.js, whose bays and floors these fins follow), and blank ends. Its colours are those of the 2024 repaint: a pink west end, pale grey beside it, light ledges over dark window bands
+// Hotel tower on Church Avenue, from photographs taken across World's Fair Park:
+// a deep concrete grid down both long sides (matching window type 7 in facade.js) and blank ends.
+// Colors follow the 2024 repaint: pink west end, pale gray beside it, light ledges over dark window bands.
 function gridTower(add) {
   const G = new Geo(), r = rng(41), Y0 = 30.3, Y1 = 83.6, H = Y1 - Y0, P = [[24.6, 31.2], [23.1, 27.9], [19.1, 29.6], [13.4, 16.9], [59.4, -3.3], [62.8, 4.3], [65.3, 3.3], [67.7, 8.6], [65.8, 9.4], [67.2, 12.5]], PINK = '#d3a898', GREY = '#b9b6b0', LEDGE = '#c6b9b4', FIN = '#5b504d';
-  // wall from corner i to corner j: a point t metres along, y up, o out
+  // wall from corner i to corner j: a point t meters along, y up, o out
   const wall = (i, j) => { const [a, b] = [P[i], P[j]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L; return { L, ry: Math.atan2(-dz, dx), at: (t, y, o) => [a[0] + dx * t - dz * o, y, a[1] + dz * t + dx * o] }; }, tone = (c, k) => '#' + new T.Color(c).multiplyScalar(k).getHexString();
   // stucco in courses with a thin joint between, from t0(y) to t1(y)
   const courses = (w, c, t0, t1, o, y1 = Y1 - .1, y0 = Y0 - 1, pat = 15) => { const n = Math.round((y1 - y0) / 1.6), h = (y1 - y0) / n; for (let k = 0; k < n; k++) { const a = y0 + k * h + .02, b = a + h - .04; G.set(tone(c, .95 + r() * .09), .93, 0, 0, pat).quad(w.at(t0(a), a, o), w.at(t1(a), a, o), w.at(t1(b), b, o), w.at(t0(b), b, o)); } };
   const W3 = wall(3, 2); courses(W3, PINK, () => -.06, () => W3.L + .06, .14, Y1 - .1, Y0 - 1, 5); for (const [i, j] of [[2, 1], [1, 0]]) { const w = wall(i, j); courses(w, GREY, () => 0, () => w.L, .08); }
   // fins and ledges
   for (const [i, j] of [[0, 9], [4, 3]]) { const w = wall(i, j), n = Math.floor(w.L / 3.7 + .3), cw = w.L / n, nf = Math.floor((H - 4.4) / 3.2 + .5), f = (H - 4.4) / nf; for (let k = 0; k <= n; k++) { const e = k === 0 || k === n, [x, y, z] = w.at(k * cw + (k ? e ? -.3 : 0 : .3), (Y0 + Y1) / 2 - .4, .24); G.set(tone(e ? GREY : FIN, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, e ? .62 : .36, H + .8, e ? .56 : .3, 0, w.ry); } for (let k = 0; k <= nf + 1; k++) { const [x, y, z] = w.at(w.L / 2, k > nf ? Y1 - .5 : Y0 + 3.2 + k * f + .05, .16); G.set(k > nf ? '#6a6563' : tone(LEDGE, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, w.L, k > nf ? .9 : .66, .38, 0, w.ry); } }
-  // the east end: a proud shaft that rises a storey over the roof, a slot of dark glass beside it
+  // the east end: a proud shaft that rises a story over the roof, a slot of dark glass beside it
   for (const [i, j] of [[8, 7], [7, 6], [6, 5]]) { const w = wall(i, j); courses(w, GREY, () => 0, () => w.L, .06, Y1 + 3.6); } { const w = wall(7, 6), [x, y, z] = w.at(w.L / 2, Y1 + 1.75, -2.55); G.set(tone(GREY, .95), .93, 0, 0, 15).box(x, y, z, w.L + .06, 3.7, 5).set('#8d8474', .9, 0, 0, 5).box(x, y + 1.9, z, w.L + .3, .16, 5.3); }
   { const w = wall(5, 4); courses(w, GREY, () => 4.4, () => w.L, .08); const [x, y, z] = w.at(2.2, (Y0 + Y1) / 2, .05); G.set('#141b26', .16, .5).box(x, y, z, 4.2, H - .6, .12, 0, w.ry); for (let k = 1; k < 16; k++) { const [a, b, c] = w.at(2.2, Y0 + k * H / 16, .12); G.set('#2b2f36', .5, .4).box(a, b, c, 4.2, .22, .08, 0, w.ry); } for (const t of [.12, 2.2, 4.28]) { const [a, b, c] = w.at(t, (Y0 + Y1) / 2, .12); G.box(a, b, c, .09, H - .6, .08, 0, w.ry); } courses(wall(9, 8), GREY, () => 0, () => wall(9, 8).L, .08); }
   add(G, 0, 0, 0).name = 'church_avenue_tower';

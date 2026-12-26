@@ -10,7 +10,7 @@ const flights = [
   [middle, back, high, landing, 13],
 ];
 
-// Endpoints of the concrete parapets. The centre wall runs down to the
+// Endpoints of the concrete parapets. The center wall runs down to the
 // entrance passage. The turning platform is open to the east at grade.
 function walls(segment) {
   for (const [v, h] of [[front, low], [middle, high], [back, high]]) {

@@ -15,8 +15,8 @@ function body(kind, materials) {
     b.fromBufferAttribute(position, i + 1).sub(a);
     c.fromBufferAttribute(position, i + 2).sub(a);
     if (b.cross(c).lengthSq() < 1e-18) continue;
-    // Group trim by finish while retaining the exact lens, tyre, grille,
-    // rim and window colours. Glass stays dark behind the reflections.
+    // Group trim by finish while retaining the exact lens, tire, grille,
+    // rim and window colors. Glass stays dark behind the reflections.
     const part = parts[aM.getW(i) === 0 ? 0 : aM.getY(i) >= .4 ? 3 : aM.getX(i) < .2 ? 2 : 1];
     const j = i * 3;
     part.position.push(...position.array.subarray(j, j + 9));
@@ -45,7 +45,7 @@ function paint(glb, palette, color) {
 }
 
 export function addParked(glb, root, W, spots, [west, north, east, south]) {
-  // Assign colours and resolve overlaps city-wide before deciding which
+  // Assign colors and resolve overlaps city-wide before deciding which
   // side of a block edge owns a car. No camera or GPU instances are needed.
   const fleet = new Cars(W, spots, 0), palette = new Map(), shapes = new Map();
   const finish = (name, roughnessFactor, metallicFactor) => glb.material({

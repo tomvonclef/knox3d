@@ -1,5 +1,5 @@
 // The Henley Street Crossover and what stands around it: the enclosed footbridge, its stair hall and lift tower, the glass canopies that lead
-// to it, the conference centre, and the hotel with the tower beside it, at either end. Every size is from the LiDAR and the map; the look is from photographs.
+// to it, the conference center, and the hotel with the tower beside it, at either end. Every size is from the LiDAR and the map; the look is from photographs.
 import * as T from 'three';
 import { Geo, propMat, rng, clamp } from './common.js';
 // the bridge's own axes: s runs east along Clinch from the stair, v to the south, y is height
@@ -45,7 +45,7 @@ function bridge(G, F, W) {
     F.quad([-13.1, TOP + .06, 1.62], [-13.1, TOP + .06, 2.05], [-13.1, TOP + 1, 2.05], [-13.1, TOP + 1, 1.62]); G.set('#33383c', .4, .5).bar([-13.1, TOP + 1.05, 1.5], [-13.1, TOP + 1.05, 2.19], .034, 6);
     const south = s => 4.55 + (s + 18.2) * .19, P = [-18.1, -15.05, -12, -9, -6]; for (const s of P) { const v = south(s) - .15, y = s < -13 ? TOP - .2 : g(s, v) - .3; G.set(STEEL, .55, .45, 0, 5).cyl(s, (y + 32.05) / 2, v, .1, 32.05 - y, 10).box(s, 32.02, (v - 2) / 2, .12, .22, v + 2); if (s > -13) G.set('#9b9284', .9, 0, 0, 15).cyl(s, y + .45, v, .24, .5, 12); }
     for (const [u, w] of [[-18.1, -6]]) G.set(STEEL, .55, .45, 0, 5).bar([u, 32.02, south(u) - .15], [w, 32.02, south(w) - .15], .1, 4).box((u + w) / 2, 32.02, -1.95, w - u, .22, .12).box((u + w) / 2, 32.02, 1.62, w - u, .16, .1); const m = 12; for (let i = 0; i < m; i++) { const p = -18.2 + i * 12.2 / m, q = p + 12.2 / m; G.set(STEEL, .55, .45, 0, 5).bar([p, 32.14, -2], [p, 32.2, south(p)], .035, 4, 1, true); F.set(i & 1 ? '#c3d3cb' : '#bccdc5', .22, 0, .12, 31).quad([p + .03, 32.2, -2.05], [p + .03, 32.27, south(p)], [q - .03, 32.27, south(q)], [q - .03, 32.2, -2.05]); } }
-  // ---- the dark roof over the walk to the convention centre: a broad slab, a lower one along its side, skylight boxes across both
+  // ---- the dark roof over the walk to the convention center: a broad slab, a lower one along its side, skylight boxes across both
   { const dk = '#30343a', hi = 29.24, lo = 28.05, sof = '#a19c92'; const slab = (s0, s1, v0, v1, y, th) => { G.set(dk, .85, 0, 0, 5).box((s0 + s1) / 2, y - .03, (v0 + v1) / 2, s1 - s0 - .3, .06, v1 - v0 - .3); G.set('#4a4e53', .6, .35, 0, 5); for (const [x, z, w, d] of [[(s0 + s1) / 2, v0 + .1, s1 - s0, .2], [(s0 + s1) / 2, v1 - .1, s1 - s0, .2], [s0 + .1, (v0 + v1) / 2, .2, v1 - v0], [s1 - .1, (v0 + v1) / 2, .2, v1 - v0]]) G.box(x, y - th / 2 + .1, z, w, th + .06, d); G.set(sof, .85, 0, 0, 3).box((s0 + s1) / 2, y - th + .06, (v0 + v1) / 2, s1 - s0 - .3, .05, v1 - v0 - .3); };
     slab(-63.3, -28.8, -8.35, -.6, hi, .55); slab(-63.3, -18.3, -.6, 2.75, lo, .45); slab(-28.8, -18.3, -2.75, -.6, lo, .45);
     for (const s of [-60.2, -50.9, -41.5, -32.3, -23]) { const b0 = s > -28 ? lo : hi; G.set('#b3a698', .85, 0, 0, 15); for (const m of [-1, 1]) G.box(s + m * .78, (b0 + 29.92) / 2, -2.35, .2, 29.92 - b0, 3.6).box(s, (b0 + 29.92) / 2, -2.35 + m * 1.7, 1.7, 29.92 - b0, .2); G.set('#23282c', .15, .6).box(s, 29.72, -2.35, 1.4, .06, 3.2);
@@ -54,7 +54,7 @@ function bridge(G, F, W) {
 }
 
 const galleryY = line([[0, 29.95], [40, 29.95], [56, 29.5], [67.8, 28.84]]);
-// from the bridge's east end a glazed gallery climbs with the pavement along the conference centre, then glass canopies cross Locust Street
+// from the bridge's east end a glazed gallery climbs with the pavement along the conference center, then glass canopies cross Locust Street
 function gallery(G, F, W) {
   const A = [-117.2, 8.1], L = 67.8, dx = .9133, dz = -.4073, ry = Math.atan2(-dz, dx), n = 21, b = L / n, g = (s, v) => W.groundAt(A[0] + dx * s - dz * v, A[1] + dz * s + dx * v), f = galleryY, t = line([[0, 32.9], [22, 33.12], [48, 33.3], [67.8, 33.12]]); G.push(A[0], 0, A[1], 0, ry); F.push(A[0], 0, A[1], 0, ry);
   for (let k = 0; k <= n; k++) { const s = k * b, e = s + b, y = g(s, -1.5), deep = f(s) - y > 1.1; G.set(STEEL, .55, .45, 0, 5).box(s, (f(s) - .3 + t(s)) / 2, -1.5, .14, t(s) - f(s) + .3, .14).box(s, t(s) - .08, -.15, .1, .12, 3.05); if (k % 3 === 1 && deep) G.set('#b3aa9c', .92, 0, 0, 15).box(s, (y - .4 + f(s) - .5) / 2, -.6, .55, f(s) - .5 - y + .4, 1.1).box(s, f(s) - .62, -.2, .6, .4, 2.7);
@@ -69,12 +69,12 @@ export const face = (G, a, b, f) => { const dx = b[0] - a[0], dz = b[1] - a[1], 
 export const shade = (c, k) => '#' + new T.Color(c).multiplyScalar(k).getHexString();
 export function roofTop(G, P, y, col) { G.set(col, .92, 0, 0, 15); const n = P.length; for (const [a, b, c] of T.ShapeUtils.triangulateShape(P.map(p => new T.Vector2(...p)), [])) G.tri(...[a, c, b].map(i => [P[i][0], y, P[i][1]])); return n; }
 
-// the conference centre, built as a department store in 1955: glazed tile between glass stair ends, a strip of windows under the roof, a rippling canopy
+// the conference center, built as a department store in 1955: glazed tile between glass stair ends, a strip of windows under the roof, a rippling canopy
 function conference(G, W) {
   const A = [-109.4, 6.1], B = [-53.9, -18.7], C = [-21.9, 52.2], D = [-77.2, 77.4], TOP = 45.3, DK = '#26352f', TEAL = '#2a5163', RED = '#5b2a2b', r = rng(55), pane = () => { const k = r(); G.set(k < .3 ? '#4d5c5a' : k < .8 ? '#2b3739' : '#6f7872', .1 + r() * .08, .55, r() < .3 ? -.14 : 0); };
   const garden = (a, b, rise) => face(G, a, b, (L, at) => { const gs = [...Array(9)].map((_, i) => W.groundAt(...at(L * i / 8, 2))), lo = Math.min(...gs) - .6, yc = gs.slice().sort((p, q) => p - q)[4] + rise, E = 9.6, n = 6, bay = (L - 2 * E) / n, HEAD = 44.35, SILL = 42.35;
     G.set(DK, .4, .35, 0, 5).box(L / 2, TOP - .42, .05, L + .3, .84, .5).box(L / 2, SILL - .06, .03, L - 2 * E, .14, .3); for (const x of [.12, E, L - E, L - .12]) G.box(x, (lo + TOP) / 2, .02, .34, TOP - lo, .46);
-    // tile, bay by bay, each a shade off its neighbour, with an open joint between
+    // tile, bay by bay, each a shade off its neighbor, with an open joint between
     for (let i = 0; i < n; i++) { const x0 = E + i * bay, m = 4; G.set(shade(TEAL, .93 + r() * .14), .3, 0, 0, 23).box(x0 + bay / 2, (yc + SILL) / 2, -.08, bay - .05, SILL - yc, .3); for (let k = 0; k < m; k++) { pane(); G.box(x0 + (k + .5) * bay / m, (SILL + HEAD) / 2, -.06, bay / m - .07, HEAD - SILL, .06); } G.set(DK, .4, .35, 0, 5).box(x0, (SILL + HEAD) / 2, .02, .24, HEAD - SILL, .3); }
     // glass ends, with the stairs behind them
     for (const e of [0, L - E]) { const nx = 5, ny = Math.round((TOP - .84 - lo) / 2.05), w = (E - .3) / nx, h = (TOP - .84 - lo) / ny; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { pane(); G.box(e + .15 + (i + .5) * w, lo + (j + .5) * h, -.1, w, h, .05); } G.set('#c8cdc7', .45, .4, 0, 5); for (let i = 1; i < nx; i++) G.box(e + .15 + i * w, (lo + TOP - .84) / 2, -.03, .07, TOP - .84 - lo, .12); for (let j = 1; j < ny; j++) G.box(e + E / 2, lo + j * h, -.03, E - .4, j % 2 ? .06 : .16, .12);
@@ -87,7 +87,7 @@ function conference(G, W) {
   for (const [a, b] of [[B, A], [D, C]]) face(G, a, b, (L, at) => { const gs = [...Array(9)].map((_, i) => W.groundAt(...at(L * i / 8))), lo = Math.min(...gs) - .6, n = 7, bay = L / n; G.set(DK, .4, .35, 0, 5).box(L / 2, TOP - .42, .05, L + .3, .84, .5); for (let i = 0; i <= n; i++) G.set(DK, .4, .35, 0, 5).box(clamp(i * bay, .1, L - .1), (lo + TOP) / 2, .02, .3, TOP - lo, .4); for (let i = 0; i < n; i++) { const g0 = W.groundAt(...at((i + .5) * bay)); G.set(shade(RED, .9 + r() * .2), .34, 0, 0, 23).box((i + .5) * bay, (g0 + 3.4 + TOP - .84) / 2, -.1, bay - .3, TOP - .84 - g0 - 3.4, .3).set('#8b8478', .9, 0, 0, 15).box((i + .5) * bay, (lo + g0 + 3.4) / 2, -.1, bay - .3, g0 + 3.4 - lo, .34); for (const y of [34, 38.6]) if (y > g0 + 4) G.set('#1d2624', .6).box((i + .5) * bay, y, .06, bay - .3, .07, .02);
       if (i === 1 || i === 5) G.set('#4a5250', .5, .5, 0, 5).box((i + .5) * bay, g0 + 1.25, .1, 2, 2.5, .1).set('#23292a', .5, .4).box((i + .5) * bay, g0 + 1.25, .16, .04, 2.4, .03); else if (i === 3) { G.set('#3b4344', .6, .4).box((i + .5) * bay, g0 + 2.1, .09, 2.8, 1.5, .08); for (let k = 0; k < 7; k++) G.set('#59615f', .6, .4).box((i + .5) * bay, g0 + 1.5 + k * .2, .15, 2.7, .05, .1, .5, 0, 0); } } });
   roofTop(G, [A, B, C, D], TOP - .55, '#b9b8b0'); for (const [a, b] of [[A, D], [C, B], [B, A], [D, C]]) face(G, a, b, L => G.set('#a7a79f', .8, .1, 0, 5).box(L / 2, TOP - .28, -.32, L, .6, .14));
-  // on the roof: the lift house and plant, each its own size, on kerbs, with duct runs
+  // on the roof: the lift house and plant, each its own size, on curbs, with duct runs
   { const ry = Math.atan2(24.8, 55.5); G.push(-65.5, TOP - .55, 49.5, 0, ry); G.set('#9d9c92', .85, 0, 0, 15).box(0, 2.9, 0, 9.4, 5.8, 10.6).set('#7e7d75', .7, .2).box(0, 5.9, 0, 9.7, .2, 10.9).set('#5c625f', .6, .4).box(-4.75, 3, 1, .08, 2.2, 3.4).box(-4.75, 1.1, -3.2, .1, 2.1, 1); G.pop();
     for (const [x, z, w, h, d] of [[-90, 14, 3.4, 1.7, 2.3], [-83, 8, 2.2, 1.3, 2.2], [-66, 6, 5.2, 2.2, 2.6], [-52, 22, 2.4, 1.2, 1.6], [-58, 30, 3, 1.9, 2.4], [-80, 40, 1.6, 1, 1.6], [-42, 45, 4.4, 2, 2.4]]) {
       G.push(x, TOP - .55, z, 0, ry + (w > 4 ? 0 : 1.57));
@@ -102,7 +102,7 @@ function conference(G, W) {
   }
 }
 
-// a wall signs can hang on, as city.js lists the walls it builds itself: from a, L metres towards b, ground to top
+// a wall signs can hang on, as city.js lists the walls it builds itself: from a, L meters toward b, ground to top
 export const crossoverFronts = W => [[[-252.6, 46.8], [-200.8, 24.3], 40, 52.4]].map(([a, b, L, top]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, at = f => [a[0] + dx * L * f, a[1] + dz * L * f, -dz, dx], [x, z] = at(.5), y = W.groundAt(x - dz, z + dx); return { x, z, nx: -dz, nz: dx, L, y, H: top - y, g0: 4.6, sid: 3, seed: 7, st: 3, at, lk: {} }; });
 
 // the hotel across Clinch: white panels, six floors of ribbon windows with curtains behind, its street corner held up on round columns over the drive
@@ -125,7 +125,7 @@ function hotel(G, W) {
     const cs = ['#d8892e', '#1f4d57', '#e6dcc4', '#8e3f5e', '#2d6f6a', '#c9582f', '#262b33', '#e0b13f'], y2 = g(L - 8, -D) - .3, k = 22; for (let i = 0; i < k; i++) { const w = CUT / k, c = cs[(r() * 8) | 0], t = y2 + (SOF - .3 - y2) * (.35 + r() * .5); G.set(c, .85, 0, 0, 5).box(L - CUT + (i + .5) * w, (y2 + t) / 2, -D + .3, w, t - y2, .1).set(cs[(r() * 8) | 0], .85, 0, 0, 5).box(L - CUT + (i + .5) * w, (t + SOF - .3) / 2, -D + .3, w, SOF - .3 - t, .1); } G.pop(); }
 }
 
-// the tower beside it: dark panels, blank towards Clinch but for one narrow strip of windows and a few pairs near the top; bedroom windows along the sides
+// the tower beside it: dark panels, blank toward Clinch but for one narrow strip of windows and a few pairs near the top; bedroom windows along the sides
 function tower(G, W) {
   const P = [[-235.2, -62.1], [-219.8, -14.8], [-216.6, -7.6], [-211.5, -9.8], [-208.5, -2.8], [-203.5, -5], [-200.3, 2.3], [-189.1, -2.4], [-214.9, -62.4], [-220.5, -60], [-223.6, -67]], n = P.length, TOP = 58.1, FH = 2.85, F0 = 26.6, r = rng(17), DK = '#29313b';
   const pane = (x, y, w, h) => { const k = r(); G.set(k < .45 ? shade('#8fa3a4', .75 + r() * .4) : k < .75 ? '#4a5b62' : '#222b30', .12, k < .45 ? .3 : .6, r() < .25 ? -.2 : 0).box(x, y, .03, w, h, .05).set('#59626b', .5, .4).box(x, y - h / 2 - .03, .05, w + .08, .06, .1).box(x, y, .06, .05, h, .05); };

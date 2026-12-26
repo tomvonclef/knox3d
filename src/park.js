@@ -6,7 +6,7 @@ const at=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r];
 const stone='#9c8876', cap='#c1b5a3', silver='#acb2b1';
 
 // One lower stair across the south end, then a landing and an upper
-// flight curving toward the convention centre. Shared by mesh and walk.
+// flight curving toward the convention center. Shared by mesh and walk.
 function flights(draw) {
   for (let i=0;i<20;i++) {
     const step=k=>-10.55+k*.436+(k>=10?.93:0);

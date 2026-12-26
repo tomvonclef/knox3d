@@ -1,5 +1,5 @@
 // Knoxville Museum of Art. Local u runs from World's Fair Park Drive down to
-// the tracks, v south towards the Candy Factory. Elevations are map metres.
+// the tracks, v south toward the Candy Factory. Elevations are map meters.
 import * as T from 'three';
 import { lit } from './crossover.js';
 import { Geo, rng } from './common.js';
@@ -159,7 +159,7 @@ function galleries(G) {
 
 function rooftop(G) {
   // Parapet at 38.28, white membrane at 37.34. The gap on the park
-  // side is a terrace a full storey down.
+  // side is a terrace a full story down.
   G.set(roof, .84);
   for (const s of sides) {
     const a = s > 0 ? inset : -corner, b = s > 0 ? corner : -inset;
@@ -325,7 +325,7 @@ function forecourt(G) {
   }
 }
 
-// The April 2019 banners are temporary. Use original abstract colour blocks
+// The April 2019 banners are temporary. Use original abstract color blocks
 // for the four exhibition panels and draw their identifying type separately.
 function banners(p, south) {
   const colors = south ? ['#544e55', '#453f45', '#363235', '#cfccd0'] : ['#a65352', '#494453', '#524e54', '#c5b6a6'];

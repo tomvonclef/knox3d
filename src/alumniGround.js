@@ -1,4 +1,4 @@
-// The four-metre terrain cells interpolate the upper walk and the
+// The four-meter terrain cells interpolate the upper walk and the
 // sunken court behind it. Keep the sloping triangles under the stair
 // treads and landings in alumni.js. The street vertices are unchanged.
 export function lowerAlumniGround(W) {

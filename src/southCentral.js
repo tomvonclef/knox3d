@@ -162,7 +162,7 @@ function highFront(g, r) {
 }
 
 // This balcony is a little wider than the red storefront beneath it.
-// The canopy slopes towards the curb, with a row of scallops along the hem.
+// The canopy slopes toward the curb, with a row of scallops along the hem.
 function balcony(g) {
   const a = 28.035, b = 43.421, y = 26.886;
   const depth = x => curb(x) - front;

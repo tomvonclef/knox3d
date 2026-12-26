@@ -151,7 +151,7 @@ export function cityCountyTower(add) {
     for (let i = 0; i <= bays; i++) G.box(L * i / bays, (top + bottom) / 2, .31, .78, top - bottom, .86);
   }
   // Behind the concrete screen on Neyland Drive, the parking slabs end
-  // three metres short of the screen. The survey gives 15 bays at 10.67 m.
+  // three meters short of the screen. The survey gives 15 bays at 10.67 m.
   const west = -6.1, east = west + 15 * 10.67;
   const garage = [[west, 29.5], [-9.2, 30.4], [-10.27, 32.4], [-10.27, 63.9], [-9.18, 66.44],
     [west, 67.85], [east, 67.85], [157, 66.4], [158, 63.9], [158, 32], [156.8, 30.5], [east, 29.5]];
@@ -193,7 +193,7 @@ export function cityCountyTower(add) {
   const base = rect(2.54, length - 2.54, 29.9, 50);
   around(base, (L, i) => { if (i !== 3) offices(L, 22, [26.5, 31]); });
 
-  // Two-storey glazed podium. The middle of the upper floor opens onto
+  // Two-story glazed podium. The middle of the upper floor opens onto
   // a terrace, with the curved white canopy above its set-back windows.
   slab(.3, length - .3, 28.8, river, 30.83, 31.51, concrete);
   around(rect(.52, length - .52, 29.2, river - .21), L => panes(L, 31.4, 34.91, '#475d75'));

@@ -1,5 +1,5 @@
 // The south end of Market Square in April 2025. Use the same local axes
-// as each shop in market.js. Positive Z projects out towards the patios.
+// as each shop in market.js. Positive Z projects out toward the patios.
 import * as T from 'three';
 import { paintSign } from './signs.js';
 
@@ -24,7 +24,7 @@ export function cafeEntry(g, s, random, pane) {
     if (i && i < 4) {
       g.push(x, 4.464, .371, 0, 0, Math.PI / 4)
         .set('#914722').box(0, 0, 0, .21, .21, .058).pop();
-      // Sconces on the two centre piers and on the entry jamb.
+      // Sconces on the two center piers and on the entry jamb.
       iron(g).box(x, 2.204, .383, .116, .22, .081)
         .bar([x, 2.17, .41], [x, 2.36, .625], .024, 4);
       g.set('#ffbd73', .45, 0, 1.92).sph(x, 2.302, .628, .058, 6, 4, 1.12);

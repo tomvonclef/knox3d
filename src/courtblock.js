@@ -25,7 +25,9 @@ function balcony(G, r, x0, x1, y, d = 1.5, ends = [1, 1]) {
   if (r() < .45) { const x = x0 + .7 + r() * (L - 1.6), c = ['#3b4a3e', '#6a4a35', '#2f3e52', '#8a8a84'][(r() * 4) | 0]; G.set(c, .85).box(x, y + .42, d * .45, .5, .06, .5).box(x, y + .72, d * .45 - .24, .5, .56, .05); for (const s of [-.2, .2]) G.box(x + s, y + .21, d * .45, .05, .4, .46); } else if (r() < .3) { const x = x0 + .5 + r() * (L - 1); G.set('#7d5a43', .9).cyl(x, y + .2, d - .4, .17, .38, 8, 1.2).set('#4f6b36', .95).sph(x, y + .62, d - .4, .3, 7, 5, 1.2); }
 }
 const K = { n: [.95, 1], w: [1.85, 2], W: [2.5, 3], D: [1.9, 2], d: [2.1, 2], S: [2, 2], c: [2.3, 2] }, SILL = .72, HEAD = 2.42;
-// one outside wall of the flats: floors lo to top above a brick base; `bays` are [kind, metres from a]. n, w and W are windows, D a glazed door, d a door with a balcony on every other floor, S a door in a darker strip, c a corner flat's door
+// Build one exterior wall of the apartments (floors lo..top above a brick base).
+// `bays` are [kind, meters from a]: n/w/W windows, D glazed door, d door with alternating-floor balcony,
+// S door in a darker strip, c corner apartment door.
 function flat(G, W, r, a, b, lo, top, bays, base) {
   face(G, a, b, (L, at) => { const F = FL[lo], P = top === 8 ? HI : LO, spans = (k) => bays.map(([t, x], i) => { const deck = t === 'd' ? (i + k) & 1 && k > lo : t === 'S' || t === 'c' ? k > lo : t === 'D', w = K[t === 'd' && !deck ? 'w' : t][0]; return [x - w / 2, x + w / 2, deck ? 0 : SILL, t, x, w, deck]; });
     const floors = []; for (let k = lo; k < top; k++) floors.push([FL[k] + .04, FL[k] + HEAD, spans(k)]);
@@ -80,13 +82,13 @@ function flats(G, W) {
     for (const [x, z, w, d] of [[-9.4, -.6, 2, 5.4], [8, 1, 1.5, 5], [-4, 4.9, 9, 1.3], [-20.4, 1, 1.4, 6]]) { G.set('#6b665e', .9, 0, 0, 5).box(x, .3, z, w, .6, d); for (let i = 0, n = Math.round(w * d / 1.4); i < n; i++) G.set(shade('#53703a', .7 + r() * .6), .95).sph(x + (r() - .5) * (w - .5), .7 + r() * .2, z + (r() - .5) * (d - .5), .35 + r() * .25, 6, 5, .9); } G.pop(); }
 }
 
-// The old state supreme court of 1954, flats itself since: a wing of pink Tennessee marble with a tall portico on Locust Street, and a tower of buff brick towards Henley.
+// The old state supreme court of 1954, flats itself since: a wing of pink Tennessee marble with a tall portico on Locust Street, and a tower of buff brick toward Henley.
 // Local x runs east along Cumberland from the tower's north-west corner, z south.
 const CO = [-32, 152], CR = .412, BUFF = '#c9ad78', LIME = '#cfc8b8', G1 = 29.4, TW = [29.4, 33, 36.4, 40.2, 43.7, 47.2];
 function court(G, W) {
   const r = rng(1954), c = Math.cos(CR), s = Math.sin(CR), g = (x, z) => W.groundAt(CO[0] + x * c + z * s, CO[1] - x * s + z * c), stone = () => G.set('#d6c2b6', .5, 0, 0, 4.4), brick = () => G.set(shade(BUFF, .93 + r() * .12), .92, 0, 0, 16), granite = () => G.set(shade('#5d3f3a', .9 + r() * .15), .45, 0, 0, 15);
   G.push(CO[0], 0, CO[1], 0, CR);
-  // a wall between two local points: brick or marble floors above a granite foot. cols: [centre, width], rows: [sill, height]
+  // a wall between two local points: brick or marble floors above a granite foot. cols: [center, width], rows: [sill, height]
   const wall = (a, b, y0, y1, paint, cols, rows, { nx = 4, ny = 2, foot = 0, sill = LIME, after } = {}) => face(G, a, b, (L, at) => { let lo = y0; if (foot) { lo = 1e9; for (let i = 0; i <= 8; i++) lo = Math.min(lo, g(...at(L * i / 8, .6))); lo -= .7; granite(); G.box(L / 2, (lo + y0) / 2, -.12, L + .06, y0 - lo, .42).set(LIME, .8, 0, 0, 5).box(L / 2, y0 - .06, .06, L + .06, .14, .34); }
     holed(G, L, y0, y1, rows.map(([sl, h]) => [sl, sl + h, cols.map(([x, w]) => [x - w / 2, x + w / 2, 0])]), paint); for (const [sl, h] of rows) for (const [x, w] of cols) glazed(G, r, x, sl + h / 2, w, h, w > 1.6 ? nx : 2, ny, { sill }); if (after) after(L, at, lo); });
   const five = TW.slice(0, 5).map(y => [y + .95, 2.05]), top = 47.7, coping = L => G.set(LIME, .8, 0, 0, 5).box(L / 2, top, -.1, L + .2, .16, .5);
@@ -95,7 +97,7 @@ function court(G, W) {
   const S6 = [...Array(6)].map((_, i) => [2.44 + i * 4.883, 3.9]); wall([0, 21.2], [29.3, 21.2], G1, top, brick, S6, five, { foot: 1, after: (L, at) => { coping(L); for (let i = 0; i <= 6; i++) G.set('#57534f', .8, 0, 0, 15).box(clamp(i * L / 6, .2, L - .2), (G1 + top) / 2, .1, .4, top - G1, .42); for (let i = 0; i < 6; i++) { const x = S6[i][0], y = Math.max(g(...at(x, .6)) + .5, G1 - 2.2); if (G1 - y > 1) glazed(G, r, x, (y + G1 - .3) / 2, 3.2, G1 - .3 - y, 4, 1, { z: .12 }); } } });
   wall([29.3, 21.2], [29.3, 4.6], 36.8, top, brick, [[8.2, 1.3], [11, 1.3], [13.8, 1.3]], [[41.1, 1.9], [44.6, 1.9]], { after: coping }); wall([29.3, 4.6], [20.6, 4.6], G1, top, brick, [[4.4, 1.3]], five.slice(2), { foot: 1, after: coping }); wall([20.6, 4.6], [20.6, 5.8], G1, top, brick, [], [], { foot: 1 }); wall([20.6, 5.8], [15, 5.8], G1, top, brick, [[2.8, 3.4]], five, { foot: 1, after: coping }); wall([15, 5.8], [15, 0], G1, top, brick, [[2.9, 3.2]], five, { foot: 1, after: coping });
   wall([15, 0], [0, 0], G1, top, brick, [[4, 1.1], [10.8, 1.1]], five, { foot: 1, after: coping }); roofTop(G, [[0, 0], [15, 0], [15, 5.8], [20.6, 5.8], [20.6, 4.6], [29.3, 4.6], [29.3, 21.2], [0, 21.2]], 47.25, '#c9c9c3');
-  // the storey added on its roof: white walls and glass, a canopy that slants across the terrace, and the old lift house in brick
+  // the story added on its roof: white walls and glass, a canopy that slants across the terrace, and the old lift house in brick
   { const Y = 47.25, T2 = 51.6; face(G, [8, 10.4], [20.4, 10.4], L => { brick(); G.box(L / 2, (Y + T2) / 2, -.15, L, T2 - Y, .3); }); brick(); G.box(14.2, (Y + T2) / 2, 5.6, 12.4, T2 - Y, 9.4).set('#c2c2bc', .8).box(14.2, T2 + .05, 5.6, 12.7, .14, 9.7); const wh = () => G.set(shade('#d9d5c9', .95 + r() * .07), .6, .1, 0, 5); wh(); G.box(4, (Y + T2) / 2, 6.6, 7.9, T2 - Y, 12.4); G.push(.05, 0, .4, 0, -Math.PI / 2); for (const x of [3, 9.4]) glazed(G, r, x, Y + 1.9, 3.3, 2.5, 3, 1, { z: .05 }); G.pop();
     const A = [-.3, 52.3, 12.2], B = [29.4, 52.3, 16.9], C2 = [29.4, 52.3, 21.4], D = [-.3, 52.3, 18.6]; wh(); plank(G, A, B, C2, D, 1.15); for (const [x, z, w, d] of [[.25, 12.7, .9, .9], [.25, 18.1, .9, .9], [28.9, 17.3, .8, .8], [28.9, 20.9, .8, .8], [14.6, 20, .3, .3]]) { wh(); G.box(x, (Y + 51.3) / 2, z, w, 51.3 - Y, d); }
     for (let i = 0; i < 12; i++) glazed(G, r, 1.8 + i * 2.2, Y + 1.95, 2.15, 3.7, 1, 1, { z: 13.6 + i * .33, blind: 0 }); G.set('#8d8b84', .8, 0, 0, 3).box(14.6, Y + .06, 19.4, 28.6, .06, 3.2); for (let k = 0; k < 4; k++) G.set('#4a4a48', .5, .5).box(14.6, top + .25 + k * .2, 21, 28.8, .03, .03); }

@@ -17,8 +17,8 @@ vec2 courtFrame(vec2 w) {
 float courtPad(vec2 a) {
   return min(min(10.8 - a.x, a.x + 32.), min(17.4 - abs(a.y - .2), 25.65 - a.x - a.y));
 }
-// The October 2025 NAIP pass resolves the individual colour boundaries.
-// Work in metres from the east centre spot. The two halves meet on a
+// The October 2025 NAIP pass resolves the individual color boundaries.
+// Work in meters from the east center spot. The two halves meet on a
 // slight diagonal. Use straight edges and circular arcs for clean detail
 // even when a single source pixel would cover a foot of paving.
 vec3 courtColour(vec2 a) {
@@ -81,7 +81,7 @@ vec3 courtColour(vec2 a) {
 vec3 courtSurface(vec2 a, vec2 w, float aa) {
   vec2 b = mat2(${axis}) * (w - vec2(${centres[1]}));
   vec2 p = abs(abs(a.x) < abs(b.x) ? a : b);
-  // Fold both ends about halfway. Distances in metres on a 94 by 50 ft court.
+  // Fold both ends about halfway. Distances in meters on a 94 by 50 ft court.
   float edge = min(7.62 - p.x, 14.326 - p.y);
   float key = min(1.829 - p.x, p.y - 8.534);
   float lines = min(abs(edge), min(p.y, abs(key)));

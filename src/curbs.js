@@ -16,7 +16,7 @@ const areas = [
     [1.1, 40, 10.58, 14.3], [40, 88, 10.95, 14.3]
   ]),
   // Gay and Union. The 2016 ground returns put the Kennedy sidewalk
-  // over three metres inside the mapped road. Narrow the approach on
+  // over three meters inside the mapped road. Narrow the approach on
   // both sides and step back from the two rounded corners.
   area(215.3, -282.8, -1.153, [
     [-12.2, -7.49, -46.96, 2.7], [-48, -8.58, -.8, 3.94],
@@ -31,9 +31,9 @@ const areas = [
   // The edge of the brick paving on Church Avenue.
   area(171.9, -122.8, .415, [[44.35, 84.47, 73.72, 87.16]]),
   // The pedestrian signal stands on the far curb of the Summit Hill
-  // crossing. The diagonal stripes stop a metre before the post.
+  // crossing. The diagonal stripes stop a meter before the post.
   area(111.01, -525.86, .413, [[-5.4, 2.55, -5.3, .93]]),
-  // The north curb projects towards Jackson on the east side of
+  // The north curb projects toward Jackson on the east side of
   // the driveway, with two tree beds and two shepherd's crooks.
   area(189.355, -846.648, .714, [[-9.38, 10.54, -2.73, .74]]),
   // No parking in the wider tree bed on Jackson in front of the
@@ -45,7 +45,7 @@ const areas = [
 ];
 
 // Positive on a sidewalk. Negative distances are only needed for the
-// two metres of shading and blending outside it.
+// two meters of shading and blending outside it.
 export function sidewalk(x, z) {
   let edge = -3;
   for (const a of areas) {

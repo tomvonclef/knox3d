@@ -252,7 +252,7 @@ function entrance(g, wall, x, index) {
   panel(frame(), x, 36.169, 1.714, 3.155, z);
   if (central) {
     // The middle opening is a single display window. A pendant is
-    // visible left of centre, above the low rail across the glass.
+    // visible left of center, above the low rail across the glass.
     panel(g.set('#302d2d', .157, .304), x, 36.607, 1.48, 1.96, z + .054);
     for (const y of [36.047, 37.131]) panel(frame(), x, y, 1.503, .041, z + .073);
     for (const d of [-1, 1]) {

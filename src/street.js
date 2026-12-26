@@ -55,11 +55,14 @@ export function roadIndex(W, keep = () => true) {
     along(x, z) { let b = 99, a = 0; for (const s of m.get(key(x, z)) || []) { const ex = s.bx - s.ax, ez = s.bz - s.az, t = clamp(((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez), 0, 1), d = Math.hypot(s.ax + ex * t - x, s.az + ez * t - z) - s.hw; if (d < b) { b = d; a = Math.atan2(-ez, ex); } } return a; } };
 }
 const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && W.surfAt(x, z) - W.walkAt(x, z) < 1.3;
-// walk every kerb: f(x, z, bearing towards the road, distance along, road)
+// Walk every curb: f(x, z, bearing toward the road, distance along, road).
 function kerbs(W, step, off, pick, f) {
   for (const r of W.city.roads) { const st = typeof step === 'function' ? step(r) : step; if (!st || !pick(r)) continue; const p = r[0]; for (const side of [1, -1]) { let acc = st * .5; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + off) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; f(x, z, Math.atan2(dz * side, -dx * side), acc, r, side); acc += st; } acc -= L; } } }
 }
-// lamps: [x, y, z, bearing, kind]. kind 0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole, 4 the Old City's shepherd's crook, 5 the riverfront's caged globe, 6 Henley parapet mast, 7 Gay Street Bridge lanterns, 8 South Gay Street, 9 measured bulb on a landmark.
+// Lamps: [x, y, z, bearing, kind]. Kinds:
+//   0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole,
+//   4 Old City shepherd's crook, 5 riverfront caged globe, 6 Henley parapet mast,
+//   7 Gay Street Bridge lanterns, 8 South Gay Street, 9 measured bulb on a landmark.
 export function lampPlan(W, idx) {
   const out = [...landingLamps], near = new Map(), ok = (x, z, d) => { const i = x / 12 | 0, j = z / 12 | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of near.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < d) return false; const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); return true; };
   const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
@@ -79,9 +82,9 @@ export function lampPlan(W, idx) {
   kerbs(W, 21, .9, r => r[2] <= 4 && r[2] > 1 && !gay(r) && r[1] >= 65, (x, z, a, d, r) => { if (inTown(x, z)) put(x, z, a, r[2] === 4 ? 1 : 0, 11); });
   kerbs(W, 12, 5.5, r => r[2] === 6, (x, z, a) => put(x, z, a, 1, 11));
   kerbs(W, r => r[2] < 3 ? 42 : 0, 1.5, () => true, (x, z, a) => { if (!inTown(x, z)) put(x, z, a, 2, 24); });
-  // The twin globes on Gay cross the kerb. Match the old posts by station
-  // along Gay and side, so opposite kerbs never get the same replacement.
-  // Centres are from the paired LiDAR returns and the 2025 Clinch views.
+  // The twin globes on Gay cross the curb. Match the old posts by station
+  // along Gay and side, so opposite curbs never get the same replacement.
+  // Centers are from the paired LiDAR returns and the 2025 Clinch views.
   // Round back onto the sidewalk where the mapped road is wider.
   const east = [
     [-141, 215.9, -274.71], [-126, 219.37, -266.72], [-115, 224.75, -253.78],
@@ -114,7 +117,7 @@ export function lampPlan(W, idx) {
     [207.05, -294.70, 206.60, -294.55], [200.99, -308.42, 200.28, -308.93],
     [194.93, -322.15, 193.79, -322.50],
     // West side of Gay at Union. The northern post moves 13 cm
-    // towards the shops so the base clears the mapped curb.
+    // toward the shops so the base clears the mapped curb.
     [193.51, -288.72, 194.06, -288.74], [199.57, -275, 202.45, -269.56],
     // Bliss. Step back 32 cm from the measured point at the curb.
     [187.45, -302.45, 187.83, -302.91], [181.40, -316.17, 181.41, -317.11],
@@ -141,7 +144,7 @@ export function lampPlan(W, idx) {
     const i = out.findIndex(p => p[4] === 4 && Math.hypot(p[0] - oldX, p[2] - oldZ) < .1);
     if (i >= 0) out[i] = [x, W.walkAt(x, z), z, yaw, 4];
   }
-  // The mapped Cumberland centreline does not follow its turn pockets.
+  // The mapped Cumberland centerline does not follow its turn pockets.
   // Move these four generated bases to the campus side of the surveyed
   // curb, retaining the pole order and orientation.
   for (const [oldX, oldZ, u, v] of [[-760.5, 519.6, -20.5, 14.9],
@@ -152,7 +155,7 @@ export function lampPlan(W, idx) {
     out[i] = [x, W.groundAt(x, z), z, out[i][3], 2];
   }
   // The viaduct and the Post Office own their fixtures. Replace the old
-  // twins with measured bulb centres for both the ground light and the glow.
+  // twins with measured bulb centers for both the ground light and the glow.
   // Store the number of skipped random draws on the next post so its banner and
   // every post after it keep the same random choices.
   // At the opposite curb on Gay the two extra posts would stand
@@ -206,7 +209,7 @@ export function lampPlan(W, idx) {
   return lamps;
 }
 
-// ---- models, all with +z towards the road and the kerb at the origin
+// ---- models, all with +z toward the road and the curb at the origin
 const M = {};
 const globe = (G, x, y, z, s = 1) => G.set('#e9e4d4', .35, 0, .12, 9).lathe([[.07, 0], [.21, .13], [.2, .38], [.09, .55]].map(([a, b]) => [a * s, b * s]), 7, x, y, z).set(BK, .5, .5).lathe([[.13 * s, .52 * s], [.02, .78 * s]], 5, x, y, z);
 const post = (G, h) => G.set(BK, .55, .4).lathe([[.27, 0], [.26, .18], [.17, .26], [.17, .66], [.09, .82], [.055, h]], 6);
@@ -463,7 +466,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
           Math.hypot(px - 4.96, pz - 296.04) < .1 || Math.hypot(px - 2.77, pz - 287.04) < .1 ||
           Math.hypot(px + 20.56, pz - 273.96) < .1 || Math.hypot(px + 26.06, pz - 271.02) < .1) continue;
       S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
-  // the kerb line downtown
+  // the curb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
   for (const [x, z] of [[346.65, 53.9], [349.95, 61.13]]) S.put('grate', x, W.walkAt(x, z), z, .424);
   for (const [x, z] of cathedralTrees) S.put('grate', x, W.walkAt(x, z), z, .424);
@@ -602,7 +605,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     [-330.68, 106.53], [-332.15, 73], [-328.51, 67.58], [-299.21, 53.62],
     [-289.17, 54.81], [-272.27, 26.97], [-289.88, 21.91], [-274.32, 22.92]
   ];
-  // wooden poles and their wires, away from the centre, never on a median or at a main road's corner, where the signals stand
+  // wooden poles and their wires, away from the center, never on a median or at a main road's corner, where the signals stand
   { const done = new Set(), main = roadIndex(W, r => !r[2]); for (const r of W.city.roads) { if (r[2] !== 4 && r[2] !== 3 || r[4] || r[1] < 60) continue; const p = r[0]; let acc = 8, last = null; const side = (r[0][0] * 7 + r[0][1]) % 2 ? 1 : -1; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + 1.7) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; acc += 36; if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); const y = W.walkAt(x, z) - .1, a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // No pole or wire crosses the museum forecourt. Keep both random draws.
     if (gayJunction(x,z) || rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }

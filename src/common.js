@@ -42,13 +42,22 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #endif
 }
 #endif`;
-// Patterns painted in object space, chosen per vertex (aM.w): 1 checkerboard 2 houndstooth 3 planks 4 marble 5 worn steel 6 awning stripes 7 glass panes 8 shingles 13 rough stone blocks 14 stained cloth 15 poured concrete 16 brick 19 standing-seam metal roofing 20 scored paving, square to the riverfront 21 asphalt shingles 23 painted brick 24 basket weave 26 Flemish bond 27 Austin Peay 28 South College 29 Sunsphere glazing 30 Sunsphere cap 31 Jackson Avenue pavers
+// Patterns painted in object space, chosen per vertex (aM.w):
+//   1 checkerboard, 2 houndstooth, 3 planks, 4 marble, 5 worn steel, 6 awning stripes,
+//   7 glass panes, 8 shingles, 13 rough stone blocks, 14 stained cloth, 15 poured concrete,
+//   16 brick, 19 standing-seam metal roofing, 20 scored paving (square to the riverfront),
+//   21 asphalt shingles, 23 painted brick, 24 basket weave, 26 Flemish bond,
+//   27 Austin Peay brick, 28 South College brick, 29 Sunsphere glazing,
+//   30 Sunsphere cap, 31 Jackson Avenue pavers.
 export const FIRED = `
-// a brick's own colour from the hex it is given: real red brick reflects about a fifth of the light, twice what a photo taken in the shade suggests, and leans to orange, not maroon. Black, brown and buff ones keep to their hex
+// Derive a brick's true albedo from its hex color: real red brick reflects about a fifth
+// of incident light (twice what a shaded photo suggests) and leans orange rather than maroon.
+// Black, brown and buff bricks stay close to their input hex.
 vec3 fired(vec3 c){ float l=dot(c,vec3(.36,.5,.14)), r=smoothstep(1.5,2.6,c.r/max(c.g,.001)); return mix(vec3(l),c,.54+.05*r)*mix(vec3(1.,.96,.92),vec3(1.,1.,.85),r)*mix(mix(1.25,.9,clamp(l*6.,0.,1.)),mix(1.2,1.42,smoothstep(.03,.1,l))*mix(1.,.68,smoothstep(.13,.4,l)),r); }
 `;
 export const PATTERN = FIRED + `
-// asphalt shingles: 14 cm courses of tabs in mixed shades, a shadow under each butt. q runs across and down the slope, w is the size of a pixel
+// Asphalt shingles: 14 cm courses of mixed-shade tabs with a shadow under each butt.
+// q runs across and down the slope; w is the pixel footprint size.
 float asphalt(vec2 q,float w){ float y=q.y/.143, r=floor(y), x=q.x/.31+r*.5+h21(vec2(r,7.))*.35, k=clamp(1.25-w*9.,0.,1.); float t=h21(vec2(floor(x),r)), b=h21(vec2(floor(x*.41+r*1.7),r+3.)); float sh=(1.-smoothstep(.0,.2+w*3.,fract(y)))*k, sl=smoothstep(.46-w,.495,abs(fract(x)-.5))*k; return mix(1.,.74+.34*t+.2*b,clamp(1.2-w*4.,0.,1.))*(1.-.42*sh)*(1.-.22*sl); }
 vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec2 q=a.y>max(a.x,a.z)?p.xz:(a.x>a.z?p.zy:p.xy); float fw=max(fwidth(q.x),fwidth(q.y));
  if(id<.5) return c;
@@ -156,7 +165,7 @@ export function patch(m, o = {}) {
     if (o.tweak) o.tweak(s);
   }; return m;
 }
-// the prop material: colour, roughness, metalness, glow and pattern all come from the vertices, so whole models are one draw
+// the prop material: color, roughness, metalness, glow and pattern all come from the vertices, so whole models are one draw
 const PV = { vpars: 'attribute vec4 aM; varying vec4 vM; varying vec3 vOb,vOn;\n', begin_vertex: 'vM=aM; vOb=position; vOn=normal;\n' };
 const PF = { fpars: PATTERN + '\nvarying vec4 vM; varying vec3 vOb,vOn; float gRo;\n' };
 export const FADE = `{ vec3 a=cameraPosition,b=uHero+vec3(0.,13.,0.)-a,p=(vec4(vHz,0.)*viewMatrix).xyz; float t=clamp(dot(p,b)/dot(b,b),0.,1.); float d=length(p-b*t); float k=(1.-smoothstep(5.,13.,d))*step(t,.93)*uCut; if(k>.02){ float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(n<k*.94) discard; } }`;
@@ -201,7 +210,7 @@ export class Geo {
   lathe(pts, seg = 24, x = 0, y = 0, z = 0) { const g = new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), seg).toNonIndexed(); return this.add(g, this.tf(x, y, z, 1, 1, 1)); }
   tri(a, b, c) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); return this.add(g); }
   quad(a, b, c, d) { return this.tri(a, b, c).tri(a, c, d); }
-  // chamfered armour plate: a polygon in XY, d thick, centred on z
+  // chamfered armor plate: a polygon in XY, d thick, centered on z
   plate(pts, d, b = .07, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1) { const s = new T.Shape(pts.map(q => new T.Vector2(q[0], q[1]))), g = new T.ExtrudeGeometry(s, { depth: Math.max(d - b * 2, .01), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 1, steps: 1, curveSegments: 1 }); g.translate(0, 0, -d / 2 + b); return this.add(g.index ? g.toNonIndexed() : g, this.tf(x, y, z, sx, sy, 1, rx, ry, rz)); }
   hose(pts, r, n = 12, seg = 6) { const g = new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q => new V3(...q))), n, r, seg).toNonIndexed(); return this.add(g); }
   // Keep a landmark's equipment in its original mesh, with one vertex

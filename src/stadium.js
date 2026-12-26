@@ -41,7 +41,7 @@ export function buildStadium(W, scene) {
 
   // ---- the field and its apron
   { const s = new T.Shape(); for (let k = 0; k <= K; k++) { const [x, z] = at(k, .3); k ? s.lineTo(x, -z) : s.moveTo(x, -z); } const G = new T.ShapeGeometry(s); G.rotateX(-Math.PI / 2); G.translate(0, .02, 0);
-    // ShapeGeometry's UVs preserve the local (x, -z) in metres even
+    // ShapeGeometry's UVs preserve the local (x, -z) in meters even
     // after the exporter moves the vertices to their map coordinates.
     surface('neyland_field', G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4 }), { vpars: 'varying vec2 vQ;', v: { begin_vertex: 'vQ=vec2(uv.x,-uv.y);' }, fpars: 'varying vec2 vQ;', f: { color_fragment: `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth(q.y))+.02; vec3 c=vec3(.075,.16,.035)*(.92+.2*step(4.572,mod(q.x+2.286,9.144)))*(.78+.4*vn(q*.35))*(.85+.3*vn(q*6.));
       float in_=step(f.y,24.4)*step(f.x,54.9); if(f.x>45.72&&in_>.5) c=mix(c,mix(vec3(.74,.73,.68),vec3(.85,.2,.01),mod(floor(q.x/1.83)+floor(q.y/1.83),2.)),.86)*(.88+.24*vn(q*3.));
@@ -151,7 +151,7 @@ function riverEnd(S, P, k, low) {
 }
 
 // The two suite blocks have different roof plans and lighting gantries.
-// Longitudinal positions follow the clusters of returns above 58 metres.
+// Longitudinal positions follow the clusters of returns above 58 meters.
 function pressBox(S, side) {
   const west = side > 0, roof = 58.53;
   const x = west ? 1 : .45, length = west ? 73.4 : 80.4, depth = west ? 10.04 : 13.32;

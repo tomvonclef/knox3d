@@ -1,6 +1,6 @@
 // East side of the 400 block of Gay, from Woodruff's to the corner
 // of Union. In the Fidelity survey frame u follows Gay south and v
-// points across it. The sidewalk rises a little towards the north.
+// points across it. The sidewalk rises a little toward the north.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';

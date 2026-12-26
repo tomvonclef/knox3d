@@ -67,10 +67,10 @@ function grouped(G, x, y) {
 }
 
 // The Cumberland window is recessed behind the gable. The two halves
-// of the arch share a spring height and meet at the centre of the ridge.
+// of the arch share a spring height and meet at the center of the ridge.
 const sill = 36.55, spring = 38.68, opening = 2.95;
 // Trace from the left spring (-1) through the apex (0) to the right
-// spring (+1). Keep the two returns centred as the mouldings widen.
+// spring (+1). Keep the two returns centered as the mouldings widen.
 function pointed(t, r, y, height, sweep, z) {
   const a = (1 - Math.abs(t)) * sweep;
   return [Math.sign(t) * r * (Math.cos(a) - Math.cos(sweep)) / (1 - Math.cos(sweep)),
@@ -84,7 +84,7 @@ function curve(t, offset, z) {
 
 function gable(G, half, eave, crest, z) {
   // Return the masonry from the roof pitch to the arch. A separate
-  // backing wall stops half a metre behind the front face.
+  // backing wall stops half a meter behind the front face.
   stone(G).box(0, (29 + sill) / 2, z - .25, 2 * half, sill - 29, .5);
   const high = x => [x, crest - Math.abs(x) * (crest - eave) / half, z];
   for (const d of sides) {

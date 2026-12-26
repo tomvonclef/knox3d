@@ -66,7 +66,7 @@ soft = tidy(soft, 2.4, 14, 60) & free & ~(foot & ~bed) & ~ped & ~(lotm & ~steep)
 log('soft', round(soft.mean(), 3))
 
 # ---- asphalt or concrete, calibrated where OSM already names the surface
-# (infrared tells them apart: asphalt stays dark in it, whatever its colour)
+# (infrared tells them apart: asphalt stays dark in it, whatever its color)
 med = ndi.zoom(ndi.median_filter(nir[::2, ::2], 9), 2, order=1); hard = free & ~soft & ~canopy & ~shade & (nd < 1.5)
 a0 = med[hard & rast(A(lambda t: t.get('surface') == 'asphalt' or t.get('amenity') == 'parking'))]; c0 = med[hard & rast(A(lambda t: t.get('surface') == 'concrete' and t.get('amenity') != 'parking'))]
 cut = (np.median(a0) + np.median(c0))/2; log('asphalt', np.percentile(a0, [10, 50, 90]).round(), 'concrete', np.percentile(c0, [10, 50, 90]).round(), 'cut', cut)

@@ -47,14 +47,14 @@ export function waterGeometry(mesh, [west, north, east, south], terrain) {
     for (let i = 0; i < terrain.length; i += 9) {
       if (Math.min(terrain[i + 1], terrain[i + 4], terrain[i + 7]) >= level) continue;
       const tri = [i, i + 3, i + 6].map(j => new Vector3().fromArray(terrain, j));
-      // The centimetre grid decodes to floats. A vertex at the waterline
+      // The centimeter grid decodes to floats. A vertex at the waterline
       // can otherwise leave a sliver that collapses when vertices weld.
       for (const p of tri) if (Math.abs(p.y - level) < 1e-5) p.y = level;
       if (tri.some(p => p.y < level)) surface(clip(tri, 'y', level, -1), level);
     }
   } else {
     // A long lake triangle can cover several blocks, even when its
-    // centre and all three vertices lie outside the requested block.
+    // center and all three vertices lie outside the requested block.
     const g = mesh.geometry, p = g.attributes.position;
     const at = i => new Vector3().fromBufferAttribute(p, g.index ? g.index.getX(i) : i).applyMatrix4(mesh.matrixWorld);
     for (let i = 0; i < (g.index?.count ?? p.count); i += 3) {

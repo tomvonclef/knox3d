@@ -9,7 +9,7 @@ import { ktx2Blocks } from '../tools/city/check.mjs';
 import { collectParts } from '../tools/city/convert.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
 
-// A block as Knox3D exports it: ground and walls on sheets, and a plain colour as a tiny patch of a sheet
+// A block as Knox3D exports it: ground and walls on sheets, and a plain color as a tiny patch of a sheet
 async function exportedBlock() {
   const doc = new Document(), buffer = doc.createBuffer(), scene = doc.createScene();
   const image = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#b5892f' } }).png().toBuffer();

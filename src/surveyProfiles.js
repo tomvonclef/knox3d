@@ -53,7 +53,7 @@ export function vision(G) {
   G.pop();
 }
 
-// North end in city coordinates. Offset the opposed grades by one storey
+// North end in city coordinates. Offset the opposed grades by one story
 // at alternating ends. The lower repetitions and support spacing are estimates.
 export function northRamp(G, ground) {
   const point = (t,d,y) => [t-450,y,706.7-.097*t+.00326*t*t+d];

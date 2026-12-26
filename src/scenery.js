@@ -26,7 +26,7 @@ export function buildScenery(W, spots, curbParking = []) {
   // ---- railway: rails as steel, sleepers cut into a ribbon, freight standing in the yard
   { const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = [], freight = new Map();
     // The ground grid slopes into Second Creek at both abutments beside the
-    // boathouse. Meet the rail centres from railbridge.js at the survey heights.
+    // boathouse. Meet the rail centers from railbridge.js at the survey heights.
     const creek = X.railbridges?.find(b => b[0][0] === -1564 && b[0][1] === 7898);
     function meetCreekBridge(row) {
       if (!creek) return;
@@ -110,7 +110,7 @@ export function buildScenery(W, spots, curbParking = []) {
       pt.set('#405a65', .8).quad([0, 2.82, -2.46], [0, 2.82, 1.46], [d * 1.34, 2.57, 1.46], [d * 1.34, 2.57, -2.46]);
     }
     // Bright patches checked against the 2025-10-11 NAIP image. Key by the baked
-    // decimetre centres so a boat tied up next to a pier can still be drawn.
+    // decimeter centers so a boat tied up next to a pier can still be drawn.
     const fixedStructures = new Set([
       '-45,7833', '507,8381', '617,8425', '1144,9028', // rail bridge
       '5584,5696', '5653,5892', '5698,6015', '2589,7567', '2648,7669', // Gay & Henley

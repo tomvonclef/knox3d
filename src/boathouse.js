@@ -77,7 +77,7 @@ export function boathouse(add) {
   }
   G.set('#549c98', .57, .23).box(0, 21.43, 0, .24, .14, 50.87);
 
-  // The river wall is glass on each storey. Recess it behind the outside
+  // The river wall is glass on each story. Recess it behind the outside
   // columns so that the walkways and the handrails read against the windows.
   G.push(0, 0, 0, 0, Math.PI / 2);
   for (const x of [-20.82, 20.82]) {

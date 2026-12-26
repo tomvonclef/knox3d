@@ -1,6 +1,6 @@
-// Written by pipeline/2g_walk.mjs: run it again rather than change these numbers. Plain data, so that nothing here needs three.js.
-// Game coordinates in metres: x east, z south, y up. See AGENTS.md
-// Walking surfaces that nav.dat leaves out, end to end: x, y, z at one end, x, y, z at the other, and the width across
+// Written by pipeline/2g_walk.mjs: run it again rather than editing these numbers. Plain data so nothing here needs three.js.
+// Game coordinates in meters: x east, z south, y up. See AGENTS.md.
+// Walking surfaces that nav.dat leaves out, end to end: x, y, z at one end, x, y, z at the other, and the width across.
 export const DECKS = [
   // Jackson ramps
   [-16.44, 29.99, -677.39, -14.86, 30.03, -678.61, 0.78], [-14.86, 30.03, -678.61, -14.07, 30.05, -679.23, 0.78], [-14.07, 30.05, -679.23, -8.54, 30.2, -683.52, 0.78], [-8.54, 30.2, -683.52, -3.01, 30.05, -687.81, 0.78],

@@ -9,7 +9,7 @@ const BRICK = '#5d352d', IVORY = '#ded5c4', IRON = '#262328', GLASS = '#28313c';
 const bays = [-44.66, -40.36, -36.94, -35.34, -32.09, -27.86];
 export function farragut(add) {
   const G = new Geo(), r = rng(1919);
-  // Local +z outwards in each elevation.
+  // Local +z outward in each elevation.
   const panel = (a, b, y, h, z = 0) => G.quad([a, y, z], [b, y, z], [b, y + h, z], [a, y + h, z]);
   function window(x, y, w, h) {
     const a = x - w / 2, b = x + w / 2;

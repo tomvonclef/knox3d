@@ -129,7 +129,7 @@ function volunteer(g) {
     for (let j=-4;j<=4;j++) g.set('#abacaa').box(x+j*1.21,62.84,z-.25,.095,3.21,.12);
     g.set(cap).box(x,64.54,z-.15,w+.24,.22,.54);
   }
-  // Low pitched caps over the centre bays.
+  // Low pitched caps over the center bays.
   for (const [x,z,s] of [[-13.5,34.7,-1],[3,34.7,-1],[9.5,-21.7,-1],[-42.9,-40.4,1],[-26.3,-40.4,1],[-9.8,-40.4,1],[6.2,-40.4,1],[22.65,-40.4,1]]) {
     const a=[x-4.5,67.92,z], b=[x+4.5,67.92,z], c=[x,67.92,z+s*4.3], p=[x,70.1,z];
     g.set('#464b53');

@@ -445,7 +445,7 @@ function wing(G, walls, d) {
     edge(G, null, d, [WING, 16.907], [WING, 25.576], cap, null, 34.971);
     flank(25.576, end);
   } else flank(front, end);
-  // The modeled stadium overhang intersects the last few square metres
+  // The modeled stadium overhang intersects the last few square meters
   // of the service wing. Leave a short diagonal clearance under the stand.
   const back = d < 0 ? WING : 40.872;
   if (back < WING) edge(G, walls, d, [WING, end], [back, END], cap);
@@ -546,7 +546,7 @@ function walk(W, G) {
     if (G) railing(G, a, b, stairs, posts);
   };
   // Top of each paving strip follows a measured longitudinal section.
-  // A short apron ties it into the four-metre terrain on the street side.
+  // A short apron ties it into the four-meter terrain on the street side.
   function walkStrip(path, front, back) {
     for (let i = 1; i < path.length; i++) {
       const [x, a] = path[i - 1], [u, b] = path[i], v = (front + back) * .5;

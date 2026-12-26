@@ -178,7 +178,7 @@ function roof(G, market, random) {
     });
   }
   // Step around the shafts and the narrow channel inside the west slope.
-  // The plant well is five metres below the membrane. On both buildings the
+  // The plant well is five meters below the membrane. On both buildings the
   // LiDAR resolves its two tall screens and a partition up to the main roof.
   G.set(market ? '#d6d5cd' : '#aaa69e', .85, 0, 0, 15);
   for (const [l, r, n, s] of [

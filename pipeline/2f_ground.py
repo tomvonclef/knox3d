@@ -34,7 +34,7 @@ for b, gs in groups:
     if overlay: touched[w] |= near
     inn = ndi.distance_transform_edt(done) > 1.5; big[1] &= ~big[0]                                        # within a shape its own edges count, beyond it the learned map's, smoothed
     for i, (m, s) in enumerate(zip(big, (.9, 1, 1))): L[w][..., i] = np.where(near, fine(m, s, inn), L[w][..., i])
-    # The broad plaza filter removes the Fort's metre-wide brick paths.
+    # The broad plaza filter removes the Fort's meter-wide brick paths.
     # Use a shorter falloff next to these outlines only.
     mask = (kind > 0) & (kind != 10)
     X = sdf(mask, .5, 6, 2.4)
@@ -45,7 +45,7 @@ for b, gs in groups:
     f = lambda a: a.reshape(a.shape[0]//2, 2, -1, 2).mean((1, 3)); n2 = f(near) > .5; K[h][..., 0] = np.where(n2, np.rint(f(X)), K[h][..., 0])
     spread = lambda ids, m, r: np.where((d := ndi.distance_transform_edt(~m, return_indices=True))[0] < r, ids[d[1][0], d[1][1]], 0) if m.any() else ids*0
     k2, r2, s2 = kind[::2, ::2], road[::2, ::2], soft[::2, ::2]; kk = np.where(r2, np.where(pale[::2, ::2], 10, 0), spread(k2, k2 > 0, 9)); K[h][..., 1] = np.where(n2, kk + 16*spread(sk[::2, ::2], s2, 7), kd)
-# ---- kerbs. Worked out from pixels they come out wavy, so measure from each texel to the line itself
+# ---- curbs. Worked out from pixels they come out wavy, so measure from each texel to the line itself
 F = json.load(open(f'{W}/frame.json')); O = Osm(f'{W}/osm.xml', F['cx'], F['cy'], F['crs']); C = json.loads(gzip.open(f'{OUT}/city.dat').read())
 street = unary_union([LineString(np.array(r[0]).reshape(-1, 2)/10).buffer(r[1]/20, quad_segs=16) for r in C['roads'] if r[2] <= 4 and not r[4]]).buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16)      # as in 2b_land.py: the inside corners of a junction are rounded
 street = street.difference(unary_union([p for p, t in O.polys(lambda t: t.get('area:highway') == 'traffic_island')] + [Polygon(p) for k, p in all_shapes if k == 'kerb'])); shapely.prepare(street)

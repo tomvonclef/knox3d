@@ -28,7 +28,7 @@ export function overlap(road, deck) {
     poly = clipped;
   }
   if (poly.length < 3) return [];
-  // The viewer lifts paint and decks a few centimetres. Compare heights
+  // The viewer lifts paint and decks a few centimeters. Compare heights
   // within the overlap itself, so steep approaches still paint correctly.
   const out = [];
   for (let i = 2; i < poly.length; i++) {

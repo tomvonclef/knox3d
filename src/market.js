@@ -1,4 +1,4 @@
-// Market Square, front by front: every building on it modelled from photographs, with its patios, the brick stage and the jets.
+// Market Square, front by front: every building on it modeled from photographs, with its patios, the brick stage and the jets.
 // Each front is a skin 34 cm thick with real openings, laid over the plain wall that city.js builds.
 import * as T from 'three';
 import { Geo, propMat, patch, rng } from './common.js';
@@ -99,7 +99,7 @@ export const marketLook = (lk, ring) => {
   }
   return lk;
 };
-// along the square (u, southwards) and across it (v, eastwards), to map metres
+// along the square (u, southwards) and across it (v, eastwards), to map meters
 const sq = (u, v) => [78 + .41 * u + .912 * v, -326 + .912 * u - .41 * v];
 // the grove: where its path runs, and the hedges beside it
 const groveV = u => -8.6 + 1.5 * Math.sin((u - 58) * .085);
@@ -111,7 +111,7 @@ export const JETS = [95.5, -268.3];
 // Keep the semicircle endpoints exact so absarc does not insert a sliver at the spring line.
 const arc = (w, ar) => { if (ar > 1) return [w / 2, w / 2, Math.PI / 2]; const rise = w * .16, R = (w * w / 4 + rise * rise) / (2 * rise); return [rise, R, Math.asin(Math.min(1, w / 2 / R))]; };
 // Snap both ends of the arch to the opening's jambs. Leaving the
-// endpoint up to absarc produces vertical slivers between storeys.
+// endpoint up to absarc produces vertical slivers between stories.
 export function hole(cx, y, w, h, ar) {
   const p = new T.Path(), l = cx - w / 2, r = cx + w / 2;
   p.moveTo(l, y);

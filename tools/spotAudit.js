@@ -1,8 +1,8 @@
-// Browser-side checks for a single inspection. Distances are in city metres.
+// Browser-side checks for a single inspection. Distances are in city meters.
 import { Box3, Matrix4, Vector3 } from 'three';
 import { groupParts, within } from './parts.js';
 
-// Match the two triangles in each four-metre terrain cell, including the
+// Match the two triangles in each four-meter terrain cell, including the
 // diagonal. Bilinear groundAt can smooth over a sharp cut in a hillside.
 export function terrainHeight(ground, x, z) {
   const u = (x + 1024) / 4, v = (z + 1024) / 4;
@@ -144,7 +144,7 @@ export function changes(before, after, width, height, threshold = 12) {
   }
   return { changed, significant, largest, bounds, review: largest >= 12 || significant >= 60 };
 }
-// Distinguish elevated building parts from empty air, and lower storeys
+// Distinguish elevated building parts from empty air, and lower stories
 // from actual rooflines. Require a matching wall edge, matching seed,
 // vertical overlap and continuous coverage by adjoining footprints.
 // Retain raw clearances for manual review, even on stacked buildings.

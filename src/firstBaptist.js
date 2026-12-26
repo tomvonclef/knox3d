@@ -1,5 +1,5 @@
 // First Baptist Church, the lawn and the Main Street curbs. Local x is
-// parallel to Main, v increases south towards the nave. The church axis
+// parallel to Main, v increases south toward the nave. The church axis
 // falls 24 m east of the flagpole opposite at the Post Office.
 import * as T from 'three';
 import { Geo, mix } from './common.js';
@@ -269,7 +269,7 @@ function steeple(G) {
 }
 
 // Three tiers around the octagonal hall. The east view places the stained
-// glass sill at 40.76 m and the smaller paired lights a storey below it.
+// glass sill at 40.76 m and the smaller paired lights a story below it.
 function windowBay(G, x, door = false) {
   G.push(x, 0, 0);
   const frame = '#544844', pane = '#908d91', sky = '#9498a8';

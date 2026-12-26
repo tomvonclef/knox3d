@@ -4,7 +4,7 @@ import * as T from 'three';
 import { paintSign } from './signs.js';
 import { Geo, rng } from './common.js';
 import { face, shade, lit } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
-// metres along the front from the cinema's north end, and metres back from it
+// meters along the front from the cinema's north end, and meters back from it
 const O = [226, -260.5], U = [.40365, .91492], at = (t, d) => [O[0] + U[0] * t + U[1] * d, O[1] + U[1] * t - U[0] * d], END = 67.3;
 const BUFF = '#9a8d74', RED = '#48272a', ROSE = '#71473f', CLAY = '#7d5341', OLIVE = '#625c40', TEAL = '#4b6d68', TILE = '#b0a48b', RUST = '#5f2f26', IVORY = '#bdb7aa', BLACK = '#1b1c1e', GOLD = '#8a7142';
 // does a wall whose middle is at x, z stand behind one of these fronts?
@@ -120,7 +120,7 @@ function streetSigns(G) {
   };
   riviera(G, pair);
 
-  // The Institute's black blade extends more than a metre beyond the canopy.
+  // The Institute's black blade extends more than a meter beyond the canopy.
   const t = 45.14, y = 40.94, z = 1.8;
   G.set(BLACK, .4, .3).box(t, y, z, .31, 1.86, 3.26).cyl(t, y, 3.43, .155, 1.86, 12);
   for (const s of [-1, 1]) {
@@ -233,7 +233,7 @@ function pylon(G, r, x, z, g) {
   const y0 = g + 2.9, y1 = 45; for (const i of [-1, 1]) for (const j of [-1, 1]) G.set(STEEL, .6, .2, 0, 5).box(i * .29, (y0 + y1 - .9) / 2, j * .29, .15, y1 - .9 - y0, .15); G.set(shade(STEEL, .32), .8).box(0, (y0 + y1 - .9) / 2, 0, .3, y1 - .9 - y0, .3); const n = 4; for (let k = 0; k < n; k++) { const y = y0 + .16 + k * (y1 - 1.15 - y0) / (n - 1); for (const [h, w, t] of [[-.2, .92, .09], [0, .8, .3], [.2, .92, .09]]) box(y + h - t / 2, y + h + t / 2, w, dim(r, STEEL, .08), .6, .2, 0, 5); }
   for (const i of [-1, 1]) for (const j of [-1, 1]) G.set(STEEL, .6, .2, 0, 5).box(i * .13, y1 - .4, j * .13, .09, 1.1, .09); [[0, .62, .1], [.14, .9, .12], [.3, 1.24, .12], [.46, 1.56, .14]].forEach(([h, w, t]) => box(y1 + h, y1 + h + t, w, STEEL, .6, .2, 0, 5)); G.pop();
 }
-// the park's pump house: a flat-roofed brick box with steel doors and louvres and no windows
+// the park's pump house: a flat-roofed brick box with steel doors and louvers and no windows
 const HOUSE = [[174.1, -190.2], [177.4, -183.3], [181.2, -185], [177.9, -192]];
 function pumpHouse(G, r, W) {
   const top = 39.9; HOUSE.forEach((a, i) => face(G, a, HOUSE[(i + 1) % 4], (L, w) => { const lo = Math.min(...[0, .5, 1].map(f => W.groundAt(...w(L * f, .6)))), hi = Math.max(...[0, .5, 1].map(f => W.groundAt(...w(L * f, .6)))); G.set('#6b382b', .92, 0, 0, 16).box(L / 2, (lo - .5 + top) / 2, -.15, L, top - lo + .5, .3).set('#8d867a', .9, 0, 0, 15).box(L / 2, top + .05, -.12, L + .16, .14, .46).box(L / 2, (lo - .5 + hi + .12) / 2, .02, L + .06, hi + .62 - lo, .08); if (i % 2 === 0) { for (const e of [-.5, .5]) { G.set('#39423f', .55, .3, 0, 5).box(L * .3 + e, hi + 1.2, .02, .96, 2.15, .08).set('#9a9688', .4, .7).box(L * .3 + e * .3, hi + 1.15, .08, .04, .18, .04); } G.set('#8d867a', .85).box(L * .3, hi + 2.36, .02, 2.2, .16, .12); for (const x of [.62, .84]) G.set('#4a4f4c', .6, .3, 0, 17).box(L * x, hi + 1.75, .02, 1.1, .9, .06); } else { G.set('#4a4f4c', .6, .3, 0, 17).box(L / 2, hi + 1.95, .02, 1.6, .8, .06); } }));

@@ -392,7 +392,7 @@ for p, t in B:
     for h, sel in lvls: a = roofH[s]; a[sel] = np.maximum(a, base+h)[sel]
     if nm: named.append([nm, round(p.centroid.x), round(p.centroid.y), int(max(float(np.max(h)) for h, _ in lvls)+.5), round(p.area)])
 parts += late
-# Restore upper-storey recesses lost when a height level became a rectangle.
+# Restore upper-story recesses lost when a height level became a rectangle.
 for edit in TRACE['upper_outlines']:
     at = Point(edit['at'])
     matches = [part for part in parts if abs(part[1]/10 - edit['base']) < .5
@@ -451,7 +451,7 @@ fy = float(np.median(dsm[rast([fr]) > 0]))
 G = ndi.gaussian_filter(dtm, 1.2); G = np.where(ndi.gaussian_filter(river.astype(np.float32), 2) > .5, np.minimum(G, -5), G)
 for p, q, _ in ponds: m = ndi.binary_erosion(rast([p]) > 0, iterations=1); G = np.where(m, q-1.8, G)
 G = np.where(ndi.binary_erosion(rast([stad]) > 0, iterations=7), np.minimum(G, fy - 1.5), G)       # the stands are modelled: no hillside inside them
-# Inside a building the ground is never seen, but its 4 m mesh reaches out through the walls: carry the level at the foot of the nearest wall inwards
+# Inside a building the ground is never seen, but its 4 m mesh reaches out through the walls: carry the level at the foot of the nearest wall inward
 for p, _, _, _, (at0, c_, s_, us, ys), _ in SLAB: jj, ii = np.nonzero(rast([p])); G[jj, ii] = np.minimum(G[jj, ii], np.interp((ii + .5 - H - at0[0])*c_ + (jj + .5 - H - at0[1])*s_, us, ys) - .12)      # under the paving, not through it
 inb = ndi.binary_dilation(bmask > 0, iterations=1) & ~(rast([stad]) > 0); _, (jj, ii) = ndi.distance_transform_edt(inb, return_indices=True); G = np.where(inb, G[jj, ii], G)
 # the landing's steps go down to the water where the LiDAR has a bank: keep the ground under them (frame and level as in src/civic.js)
@@ -485,7 +485,7 @@ for x, z in [(246, 74), (250, 74), (250, 78), (250, 82), (254, 82),
              (254, 86), (254, 90), (258, 90), (258, 94)]:
     cost[(z + 1024) // 4, (x + 1024) // 4] = 13
 # Market Square's east wall follows the shopfronts behind the awnings.
-# These three cell centres are clear of both walls and patio railings.
+# These three cell centers are clear of both walls and patio railings.
 for x, z, value in [(122, -250, 22), (126, -242, 22), (130, -234, 17)]:
     cost[(z + 1024) // 4, (x + 1024) // 4] = value
 # The outline of James White’s Fort encloses an open courtyard.

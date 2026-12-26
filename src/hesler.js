@@ -107,7 +107,7 @@ function entrance(g,x) {
   for(const d of sides) stone(g).box(d*1.438,floor+4.22,.023,.576,.711,.269);
   dark(g).bar([0,floor+3.78,.178],[0,floor+3.5,.747],.052,6);
   // This mesh uses the shared landmark material, with additive emission.
-  // Keep the small luminous centre distinct from the four amber panes.
+  // Keep the small luminous center distinct from the four amber panes.
   g.set('#bb721c',.34,.13,.71).cyl(0,floor+3.193,.742,.168,.512,4,1.235,0,Math.PI/4,0);
   for (const d of sides) {
     g.set('#fff3bc',.25,.05,2.1).sph(.134*d,floor+3.212,.742,.037,8,5,1.38);
@@ -257,7 +257,7 @@ function parapet(g,line) {
 function bridge(g) {
   passage(g);
   stairs(g);
-  // Upward winding. Join the inclined deck to the kerb at grade.
+  // Upward winding. Join the inclined deck to the curb at grade.
   const p=(x,v,h=0)=>[x,heslerHeight(v,-x)+h,v];
   // One continuous cross-section per turn. Full-width deck strips avoid
   // cracks along the flare and finish under the sidewalk, before the road.

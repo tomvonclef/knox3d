@@ -1,9 +1,12 @@
 import { label } from './terminalSigns.js';
 import { U, terminalPoint as at, terminalUV as uv, westDock, tables } from './terminalPlan.js';
-// The Southern Railway's buildings below the Gay Street viaduct: the passenger station and its long platform roof, the freight office with its crow-stepped gables, the freight shed on Jackson Avenue, now Jackson Terminal, and the old flour mill at the end of the platform.
-// Roof planes, eaves and outlines are measured on the LiDAR. Gables, windows and doors are read off four photographs by cameras solved on those roofs: the station from the west and the north-east, the office from the south-east, the shed from its east end.
-// A guess: the office's back and the posts under the east end of its roof (roofed over since the photograph), the shed's north side, and the posts and braces of the platform roof.
-// Set out in one frame: u runs east-north-east along the tracks and v across them, away from Depot Avenue, both in metres.
+// Southern Railway buildings below the Gay Street viaduct: passenger station and platform roof,
+// freight office (with crow-stepped gables), freight shed (now Jackson Terminal), and old flour mill.
+// Roof planes, eaves and outlines come from LiDAR; gables, windows and doors come from four
+// photographs solved against those roofs. Estimated: the back of the freight office and the posts under
+// the east end of its roof (roofed over since the photograph), the shed's north side, and the posts and
+// braces of the platform roof. Local frame: u runs east-northeast along the tracks, v across them away
+// from Depot Avenue, in meters.
 import { Geo, rng } from './common.js';
 import { shade, lit, plank } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 import { side, up, belt, teeth, ring, disc, rubble, poly } from './church.js';
@@ -183,7 +186,7 @@ function shed(G, W, r) {
   // one long roof of brown shingles, a gutter along the street, rafters showing at the ends
   G.set('#7d654f', .92, 0, 0, 21); const e0 = a - .35, e1 = b + 1.1; fan(G, [e0, top, m], [e1, top, m], [e1, Y(79.05), 79.05], [e0, Y(79.05), 79.05]); G.set('#6b5747', .92, 0, 0, 21); fan(G, [e0, top, m], [e1, top, m], [e1, Y(v0 - .4), v0 - .4], [e0, Y(v0 - .4), v0 - .4]); G.set('#5a4b3f', .85).bar([e0, top + .03, m], [e1, top + .03, m], .08, 5);
   G.set('#4c4640', .9, 0, 0, 3).quad([e0, Y(79) - .1, 79], [e1, Y(79) - .1, 79], [e1, Y(v1) - .1, v1], [e0, Y(v1) - .1, v1]); G.set(TRIM, .6, .2).box((e0 + e1) / 2, Y(79.05) - .06, 79.1, e1 - e0, .2, .16); for (const u of [e0, e1]) G.box(u, (top + Y(79)) / 2 - .06, (m + 79) / 2, .1, .26, Math.hypot(79 - m, top - Y(79)), Math.atan(k), 0, 0).box(u, (top + Y(v0)) / 2 - .06, (m + v0) / 2, .1, .26, Math.hypot(m - v0, top - Y(v0)), -Math.atan(k), 0, 0);
-  // the flat-roofed part towards the tracks: piers, a few steel windows, a loading door
+  // the flat-roofed part toward the tracks: piers, a few steel windows, a loading door
   for (const [k0, plane, i, j] of [[2, 44.8, -19.6, 65.5], [2, 39.1, -67, -19.6], [1, -19.6, 39.1, 44.8], [1, 65.5, 44.8, 60], [0, -67, 39.1, 60], [3, 60, -67, -52.4]]) side(G, k0, plane, s => { const p = Math.min(s * i, s * j), q = Math.max(s * i, s * j), L = q - p, H = [], n = Math.round(L / 5.05); if (n > 2) for (let c = 0; c < n; c++) { const x = p + (c + .5) * L / n, t = (c * 7 + k0) % 5; if (t !== 2) H.push(t === 4 ? [x, 24, 2.7, 3.1, 1] : [x, 25.7, 1.6, 1.9, 1]); }
     P(.94); cut(G, p, q, FL - .5, 29.6, H); for (const h of H) if (h[2] > 2) { G.set('#5b5c58', .8, .1, 0, 17).box(h[0], h[1] + h[3] / 2, -.24, h[2], h[3], .06); } else { glazed(G, r, h[0], h[1] + h[3] / 2, h[2], h[3], 4, 4, { z: -.2, frame: '#4a4b48', blind: 0 }); G.set('#8a8175', .85, 0, 0, 15).box(h[0], h[1] - .06, .03, h[2] + .2, .12, .2); }
     if (n > 2) for (let c = 0; c <= n; c++) P(1.02).box(p + c * L / n, 26.4, .05, .5, 6.4, .16); G.set('#8d8f8c', .5, .4).box((p + q) / 2, 29.62, -.1, L + .1, .14, .5); });
@@ -241,7 +244,7 @@ function train(G, W, r) {
     else { const c = '#6e221c'; steel(c).box(0, 2.35, 0, len - 2.4, 2.35, 2.75).box(1.2, 4, 0, 2.7, 1, 2.6); steel(c, .7).box(0, 1.1, 0, len, .2, 2.8); for (let i = 0; i < 9; i++) steel('#6e221c', .82).box(-h + .8 + i * (len - 1.6) / 8, 3.66, 0, .08, .1, 3); steel('#7b2a22', .95).box(0, 3.58, 0, len - .6, .12, 3).box(1.2, 4.56, 0, 3, .1, 2.9).box(0, 3.68, 0, len - .6, .08, 1.2); for (const e of [-1, 1]) { for (const x of [-3.1, -.6, 3.4]) { G.set('#161b1e', .25, .4).box(x, 2.6, e * 1.38, .7, .85, .03); steel(c, 1.25).box(x, 2.15, e * 1.4, .84, .06, .05); } G.set('#161b1e', .25, .4).box(.5, 4.05, e * 1.31, .7, .55, .03).box(1.9, 4.05, e * 1.31, .7, .55, .03); G.set('#b9a24a', .6, .3); for (const x of [-h + .15, h - .15]) for (const z of [-1.2, -.5, .5, 1.2]) if (e > 0) G.bar([x, 1.2, z], [x, z ** 2 > 1 ? 3.5 : 2.2, z], .025); } G.box(-h + .15, 2.2, 0, .04, .04, 2.4).box(h - .15, 2.2, 0, .04, .04, 2.4); }
     G.pop(); }
 }
-// ---- the flour mill across Central Street, now flats: eleven bays of white panels between grey piers, and the grain silos behind
+// ---- the flour mill across Central Street, now flats: eleven bays of white panels between gray piers, and the grain silos behind
 const WALL = 241.55;
 function mill(G, W, r) {
   const GREY = '#7d7470', WHITE = '#b9b6ae', win = { frame: '#3c3a38', sill: '#8f8781', nx: 3, z: -.34, blind: .35 }, blocks = [[-49.1, -27.8, 4, .84], [-27.8, -2.6, 7, .76]], top = 44.54;
@@ -273,7 +276,8 @@ function mill(G, W, r) {
   G.set('#8f8a80', .9, 0, 0, 15).box(299.4, 47.75, -14.9, 43.4, .3, 12); G.set('#8d3a2c', .8, .2, 0, 5).box(299.4, 48.6, -14.9, 41, 1.4, 1.3); for (let i = 0; i < 8; i++) G.set('#7c7a75', .7, .3).cyl(280.6 + i * 5.36, 48.2, -17.9, .5, .7, 10).cyl(280.6 + i * 5.36, 48.2, -11.9, .5, .7, 10);
   G.set('#6e6a64', .7, .4); for (const u of [274.6, 277.4]) for (const v of [-16.6, -13.4]) G.bar([u, 40.4, v], [u, 56, v], .13); for (let y = 43; y < 57; y += 2.6) { for (const v of [-16.6, -13.4]) G.bar([274.6, y, v], [277.4, y, v], .08).bar([274.6, y, v], [277.4, Math.min(56, y + 2.6), v], .05); for (const u of [274.6, 277.4]) G.bar([u, y, -16.6], [u, y, -13.4], .08); G.set('#55524d', .8, .3).box(276, y + .05, -15, 2.9, .08, 3.3).set('#6e6a64', .7, .4); } G.set('#a5a199', .6, .3).cyl(276, 51, -15, .85, 9, 14).cyl(276, 56.4, -15, .4, 1.8, 10).box(269.5, 47.4, -12, 4, 2.4, 3.6); G.set('#8c8880', .6, .4).bar([276, 55, -15], [283, 48.4, -15], .3, 8).bar([270, 41, -8], [274.6, 47, -13.4], .22, 8);
 }
-// is this spot on the siding beside the platform, where the old coaches stand, or on a track the map has wrong: one gone under the car park, and the siding, which the LiDAR shows 1.3 m further from the platform? scenery.js keeps its freight cars off the first and lays no rails on the second
+// heldSiding: true on the platform siding occupied by the vintage coaches (scenery.js keeps freight cars off it).
+// lostTrack: true on mislocated map tracks (one under the parking lot, and the siding 1.3 m off in LiDAR) so scenery.js omits rails there.
 export const heldSiding = (x, z) => { const [u, v] = uv(x, z); return u > -110 && u < 160 && v > -22 && v < -3.4; };
 export const lostTrack = (x, z) => { const [u, v] = uv(x, z); return u > -112 && u < 80 && v > -22 && v < -13 || u > -62 && u < 134 && v > -9 && v < -5.5; };
 // what people can walk on, and what stops them, for pipeline/2g_walk.mjs

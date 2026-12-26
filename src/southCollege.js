@@ -27,7 +27,7 @@ function slab(G, l, r, n, s, lo, hi) {
 }
 
 // Views 139 and 141 resolve one ring of radial bricks on the top
-// storey and two below. Keep the colour sequence independent of G.r.
+// story and two below. Keep the color sequence independent of G.r.
 export function collegeArch(G, x, top, upper) {
   const radius = 1.41, angle = Math.asin(.604 / radius), n = 15;
   const height = upper ? .113 : .226;
@@ -355,7 +355,7 @@ export function collegeCurb(G, W) {
     [22.89, 11.05], [23.02, 11.36], [23.04, 11.72], [23.05, 12.55], [23.09, 13.7],
     [23.14, 14.8], [23.19, 15.9], [23.23, 17.1], [23.25, 17.75]]);
 
-  // Two blue-grey warning plates. Short strips follow the slope, with
+  // Two blue-gray warning plates. Short strips follow the slope, with
   // a dark seam between the panels. Each stud is a low four-sided cap.
   for (const z of [8.77, 9.66]) {
     for (let j = 0; j < 4; j++) {
@@ -456,7 +456,7 @@ export function collegeBeds(row) {
   row(point, -4.131, 10.36, 5.209, 10.36, .924, .59);
   row(point, -3.918, 12.93, 4.902, 12.93, .572, .553);
   // Rounded topiary at both corners of the porch. The upper growth
-  // narrows towards the tip, well above the waist-high foundation bed.
+  // narrows toward the tip, well above the waist-high foundation bed.
   for (const [x, z] of [[15.26, 6.43], [18.146, 3.792]]) {
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 4, u = .626 * Math.cos(a), v = .626 * Math.sin(a);

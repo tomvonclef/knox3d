@@ -66,7 +66,7 @@ function slot(G, a, b, y, h, depth, n = 0, openTop = false) {
 
 function upper(G) {
   // Seven levels. The dark glazing increases in width in three steps.
-  // A deep slot breaks the ordinary windows towards each far corner.
+  // A deep slot breaks the ordinary windows toward each far corner.
   const well = 29.68, width = 3.59;
   for (const d of sides) {
     const s = d * well;
@@ -117,7 +117,7 @@ function upper(G) {
   G.set(frame).box(...point(0, 62.65, radius + .022), .587, .517, .082, 0, -Q / 2);
 }
 
-// Two storeys open below the curved offices. The outer pillars and
+// Two stories open below the curved offices. The outer pillars and
 // soffits return to a second line of glazing at the recessed doors.
 function arcade(G) {
   const back = 16.05, portal = 14.85 * step;
@@ -340,7 +340,7 @@ function lettering(mesh, W) {
     for (const j of [118, 511, 933, 1327]) p.fillRect(j, 0, 2, 302);
   }, 0);
   mount('john_j_duncan_710_locust', point(0, 38.0, 16.547), 7.184, 1.5, name);
-  // The coloured direction strips are clear, their text is too small
+  // The colored direction strips are clear, their text is too small
   // to read reliably in the 2025 view.
   const trail = paintSign(134, 280, '#437fac', p => {
     p.fillStyle = '#e7e6e5'; p.fillRect(0, 0, 134, 43); p.fillRect(0, 244, 134, 36);

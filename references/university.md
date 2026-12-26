@@ -90,4 +90,4 @@ Street views by Warren LeMay via Wikimedia Commons, [CC BY-SA 2.0](https://creat
 
 ### North stadium ramp, Vision and Dabney–Buehler
 
-The profiles and heights use 2016 USGS 3DEP Knoxville LiDAR. USDA NAIP aerial views from 2018, 2021, 2023 and 2025 helped check that the features persisted. See [the README](../README.md#north-stadium-ramp-vision-and-dabneybuehler) for model details and estimates.
+The profiles and heights use 2016 USGS 3DEP Knoxville LiDAR. USDA NAIP aerial views from 2018, 2021, 2023 and 2025 helped check that the features persisted. See [the area check notes](../checks/area-checks.md#north-stadium-ramp-vision-and-dabneybuehler) for model details and estimates.

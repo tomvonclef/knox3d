@@ -184,8 +184,8 @@ export function gayParapet(g,a,b,side,opening,start) {
 }
 
 // Broad fields and silhouettes from the illuminated 2018 east view.
-// Occluded returns use the same palette. All offsets are in metres
-// from the core centre, relative to the upper landing.
+// Occluded returns use the same palette. All offsets are in meters
+// from the core center, relative to the upper landing.
 function lowerPaint(g,face) {
   const ink='#242f58', gold='#efa926', coral='#e83d43', teal='#27b8ac', ivory='#ffe5bd';
   const bands=[ink,teal,coral,gold];

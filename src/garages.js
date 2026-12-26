@@ -1,13 +1,22 @@
-// Parking garages: open decks behind real parapets, each to its own measure. Floor heights, sloping sides, blank panels and stair towers are read off the LiDAR's returns from the walls,
-// roofs and towers off the aerial photo. Two of them show in photographs from the hotel across the valley; State Street's added floors and the brick of the garage on Walnut Street follow the city's planning cases (8-A-18-DT and 12-B-13-DT). What no source shows is guessed in the same manner.
-// Each is set out from `at` along the downtown grid: e runs up the cross streets (east by the map), s along Gay Street (south). Sides are named after the way they face.
+// Parking garages: open decks behind parapets, each built to its own measurements.
+// Floor heights, sloping sides, blank panels and stair towers come from LiDAR wall returns;
+// roofs and towers come from aerial photography. State Street's added floors and the brick
+// on Walnut Street follow city planning cases (8-A-18-DT and 12-B-13-DT).
+// Two garages also show in photographs from the hotel across the valley. What no source shows is guessed to match.
+// Each garage is laid out from `at` along the downtown grid: e runs east along cross streets,
+// s runs south along Gay Street. Sides are named for the direction they face.
 import * as T from 'three';
 import { Geo, rng, clamp } from './common.js';
 import { lit, face, shade } from './crossover.js';
 
 const CREAM = '#b0a899', WARM = '#9c9486', GREY = '#8f8c84', PALE = '#aaa79d', BRICK = '#7a4032', TAN = '#a1947f';
-// top: the parapet's, if not a metre above the deck; pitch: floor to floor; up: parapet above its floor; sp: how deep the band of wall is; bay, pw, po: piers, their width, and how far they stand out (below 0: behind the bands); rows: tops of the bands below the first, where they are not even; panel: [side, from, to, top, foot] of plain wall over openings
-// blank: [from, to] along a side with no openings; box and stair: towers [e0, e1, s0, s1, top], and for a box how far apart its windows are and a foot, if it stands on the deck; fill: share of the roof's stalls in use
+// Garage entry fields:
+//   top: parapet height if not 1 m above the deck; pitch: floor-to-floor height;
+//   up: parapet height above its floor; sp: spandrel band depth;
+//   bay, pw, po: pier spacing, width and projection (< 0 sits behind the bands);
+//   rows: uneven band tops below the first; panel: [side, from, to, top, foot] solid wall;
+//   blank: [from, to] spans without openings; fill: fraction of roof stalls occupied;
+//   box / stair: towers [e0, e1, s0, s1, top] (plus optional window spacing and base height for boxes).
 const LIST = [
   { name: 'state_street_garage', at: [373.3, -290.6], pitch: 3.25, sp: 1.95, bay: 12.2, bays: { W: 6.1, N: 13.3, S: 13.3 }, pw: .75, po: .03, col: CREAM, deck: [.5, .475, .42], fill: .85, joint: 3, open: { E: 1 }, poles: 1,
     blank: { E: [[18.5, 31], [-29.8, -17]], W: [[17, 30]], N: [[12.6, 22.4], [-22.6, -13.4]], S: [[-22.2, -13.4], [14, 22.6]] },
@@ -54,7 +63,7 @@ function bar(G, x0, x1, b0, t0, b1, t1, z0, z1, ends = 1) {
   G.quad([x0, b0, z1], [x1, b1, z1], [x1, t1, z1], [x0, t0, z1]).quad([x1, b1, z0], [x0, b0, z0], [x0, t0, z0], [x1, t1, z0]).quad([x0, t0, z1], [x1, t1, z1], [x1, t1, z0], [x0, t0, z0]).quad([x0, b0, z0], [x1, b1, z0], [x1, b1, z1], [x0, b0, z1]);
   if (ends) G.quad([x0, b0, z0], [x0, b0, z1], [x0, t0, z1], [x0, t0, z0]).quad([x1, b1, z1], [x1, b1, z0], [x1, t1, z0], [x1, t1, z1]);
 }
-// a patch whose corners each have their own share of the colour: how daylight dies away inside
+// a patch whose corners each have their own share of the color: how daylight dies away inside
 function fade(G, q, k) {
   // At a clipped corner the two ends of the inner edge can meet. Keep only
   // the half of the patch with area, retaining each vertex's original shade.
@@ -103,7 +112,7 @@ function build(G, W, q, P, r, part) {
     for (const [t, b] of q.bands || []) for (const [a, c] of runs.length ? [[runs[0][0], runs.at(-1)[1]]] : []) { con(q.pier || col, .02); const d = rise(a), f = rise(c); bar(G, a, c, b + d, t + .05 + d, b + f, t + .05 + f, -.2, Math.max(po, 0) + .06); }
     // floors and ceilings fade to black over the first bay; behind that nobody can see
     // The lights span the whole wall. A later ramp segment can expose
-    // another storey below the first one, so track floors lit on this wall.
+    // another story below the first one, so track floors lit on this wall.
     let litFloors = 0;
     const H = [[0, .5], [.4, .2], [1, .05]]; for (let bi = 0; bi + 1 < bend.length; bi++) for (let k = 0; k < 14; k++) { const u0 = bend[bi] / L, u1 = bend[bi + 1] / L, pt = (f, y0, y1) => { const a = x0 * f, b = L + (x1 - L) * f; return [[a + (b - a) * u0, y0, -IN * f], [a + (b - a) * u1, y1, -IN * f]]; }, fa = tk(bend[bi] + .01, k) - up, fb = tk(bend[bi + 1] - .01, k) - up; if (Math.max(fa, fb) < lo) break; for (let h = 0; h < 2; h++) { const [f0, k0] = H[h], [f1, k1] = H[h + 1], s = Math.max(f0, .03);
         for (const [dy, j, c] of k ? [[0, 1, '#8b8881'], [-.32, .72, '#a7a398']] : [[-.32, .72, '#a7a398']]) { const [A0, B0] = pt(s, fa + dy, fb + dy), [A1, B1] = pt(f1, fa + dy, fb + dy); G.set(c, .95, 0, 0, 15); dy ? fade(G, [A1, B1, B0, A0], [k1 * j, k1 * j, k0 * j, k0 * j]) : fade(G, [A0, B0, B1, A1], [k0 * j, k0 * j, k1 * j, k1 * j]); } }

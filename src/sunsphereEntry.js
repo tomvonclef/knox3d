@@ -1,6 +1,6 @@
 import { terraceEnd } from './clinch.js';
 import { lowerTower, entrance } from './sunsphereBase.js';
-// Clinch-level arrival, in metres east and south of the steel centre.
+// Clinch-level arrival, in meters east and south of the steel center.
 // The lower promenade passes underneath the overlook and approach.
 const X = -253.15, Z = 101.62, floor = 22.62;
 const rim = [[6.9,.62],[3,6.4],[-3.8,6.4],[-11.3,9.6],[-13.6,5.5],
