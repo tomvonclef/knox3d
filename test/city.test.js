@@ -14,7 +14,8 @@ async function exportedBlock() {
   const doc = new Document(), buffer = doc.createBuffer(), scene = doc.createScene();
   const image = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#b5892f' } }).png().toBuffer();
   const sheet = name => doc.createMaterial(name).setBaseColorTexture(doc.createTexture(`${name}_color`).setImage(image).setMimeType('image/png'));
-  const ground = sheet('block_ground'), walls = sheet('block_sheet0'), corners = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
+  const night = doc.createTexture('block_sheet0_night').setImage(image).setMimeType('image/png');
+  const ground = sheet('block_ground'), walls = sheet('block_sheet0').setEmissiveTexture(night).setExtras({ nightEmissiveStrength: 4 }), corners = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
   const add = (name, material, uv) => {
     const attribute = (type, values) => doc.createAccessor().setBuffer(buffer).setType(type).setArray(new Float32Array(values));
     const shape = doc.createPrimitive().setMaterial(material).setAttribute('POSITION', attribute('VEC3', corners)).setAttribute('TEXCOORD_0', attribute('VEC2', uv));
@@ -41,6 +42,7 @@ test('a converted block has its ground first and the Sunsphere last, and no tree
   assert.deepEqual(plain.colors, [0xb5892f]);
   assert.deepEqual([ground, walls, plain, sphere].map(part => !!part.landmark), [false, false, false, true]);
   assert.equal(sphere.indices.length, 3);
+  assert.deepEqual([ground, walls, plain].map(part => part.night?.strength), [undefined, 4, undefined]);
 });
 
 test('a compressed texture of the wrong size or kind is refused', () => {
@@ -79,9 +81,9 @@ test('a city is packed only when every block is there and from the same version'
 });
 
 test('full-size textures are kept apart from the files that every game needs', () => {
-  const parts = [{ file: 'c2-1.mlod', albedo: 'c2-1', sheet: [2048, 2048], full: [4096, 4096] }, { file: 'c2-2.mlod', albedo: 'c2-2.webp' }];
+  const parts = [{ file: 'c2-1.mlod', albedo: 'c2-1', sheet: [2048, 2048], full: [4096, 4096], night: [1024, 1024] }, { file: 'c2-2.mlod', albedo: 'c2-2.webp' }];
   assert.deepEqual(filesOf({ parts }), {
-    base: ['c2-1.mlod', 'c2-1.astc.gz.bin', 'c2-1.bc1.gz.bin', 'c2-2.mlod', 'c2-2.webp'],
+    base: ['c2-1.mlod', 'c2-1.astc.gz.bin', 'c2-1.bc1.gz.bin', 'c2-1-night.astc.gz.bin', 'c2-1-night.bc1.gz.bin', 'c2-2.mlod', 'c2-2.webp'],
     full: ['c2-1-full.astc.gz.bin', 'c2-1-full.bc1.gz.bin'],
   });
 });

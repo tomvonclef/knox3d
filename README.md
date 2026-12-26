@@ -164,7 +164,7 @@ await downloadCity(commit, 'public/mesh', { full: true }); // about 340 MB, or 2
 ```
 
 - `latestCity()` returns the commit of the newest release from `main`. Use the same commit for the package, so that walls and walking surfaces match.
-- `manifest.json` lists each block's parts. `file` is its shapes. `albedo` is a WebP of plain colours, or with `sheet` a compressed texture of that size, whose layout and file names are in `src/blockTextures.js`. `full` is the size of the larger copy for laptops. `total` and `pinned` are bytes of GPU memory, for everything and for what always stays loaded.
+- `manifest.json` lists each block's parts. `file` is its shapes. `albedo` is a WebP of plain colours, or with `sheet` a compressed texture of that size, whose layout and file names are in `src/blockTextures.js`. `full` is the size of the larger copy for laptops. `night` is the size of a picture of the windows and signs that shine after dark, and `nightStrength` how many times brighter than its colours they are. `total` and `pinned` are bytes of GPU memory, for everything and for what always stays loaded.
 - Parts with `landmark: 'sunsphere'` are the Sunsphere alone, so a game whose Sunsphere moves can leave them out.
 - Trees, signs, parked cars and see-through surfaces aren't included.
 

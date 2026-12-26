@@ -86,6 +86,12 @@ function flatColors({ data, width, height }, uv, index) {
   return colors;
 }
 
+// The exporter keeps what shines at night in the emissive slot, switched off, with its strength in the extras.
+function nightOf(material) {
+  const image = material?.getEmissiveTexture()?.getImage(), strength = material?.getExtras().nightEmissiveStrength;
+  return image && strength ? { image, strength } : null;
+}
+
 function vertexColor(primitive) {
   const colors = primitive.getAttribute('COLOR_0');
   const factor = new Color().fromArray(primitive.getMaterial()?.getBaseColorFactor() ?? [1, 1, 1]);
@@ -106,7 +112,7 @@ function vertexColor(primitive) {
 // One MeshLoD arena per sheet, including its single- and double-sided surfaces.
 // Weld vertices only where position, normal and UV or color all match. The same
 // point can have several of each.
-function combine({ entries, image, ground, exact, landmark }) {
+function combine({ entries, image, night, ground, exact, landmark }) {
   const position = [], normal = [], uv = [], indices = [], palette = new Map();
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   const p = [a, b, c], n = [new Vector3(), new Vector3(), new Vector3()], face = new Vector3();
@@ -170,6 +176,7 @@ function combine({ entries, image, ground, exact, landmark }) {
     ground,
     exact,
     landmark,
+    night,
     colors,
   };
 }
@@ -197,7 +204,7 @@ export async function collectParts(doc) {
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
         sheets.set(sheet, null);
       }
-      jobs.push({ primitive, matrix, index, sheet, landmark: node.getName() === LANDMARK });
+      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), landmark: node.getName() === LANDMARK });
     }
   });
 
@@ -207,7 +214,7 @@ export async function collectParts(doc) {
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
-  for (const { primitive, matrix, index, sheet, landmark } of jobs) {
+  for (const { primitive, matrix, index, sheet, night, landmark } of jobs) {
     if (!sheet) {
       add('exact', { exact: true, landmark }, { primitive, matrix, index });
       continue;
@@ -228,7 +235,7 @@ export async function collectParts(doc) {
     const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
     const painted = pick(false),
       flat = pick(true);
-    if (painted.length) add(sheet, { image, ground, landmark, exact: false }, { primitive, matrix, index: painted });
+    if (painted.length) add(sheet, { image, night, ground, landmark, exact: false }, { primitive, matrix, index: painted });
     if (flat.length) add('flat', { exact: !!landmark, landmark }, { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) });
   }
   if (groups.size > 12) throw new Error('Unexpected number of sheets. Repack before converting this block.');
@@ -274,6 +281,7 @@ async function checkOutput(path, triangles) {
 // Sheets are compressed for the GPU, with mipmaps made offline from the full size. ASTC comes straight from the encoder.
 // BC1 goes through UASTC, the one route ktx offers.
 const SIDE = 2048; // of the ordinary sheets. Laptops get them as exported, up to 4096
+const NIGHT_SIDE = 1024; // of the pictures of what shines after dark
 const CREATE = ['create', '--assign-tf', 'srgb', '--assign-primaries', 'bt709', '--generate-mipmap', '--mipmap-filter', 'lanczos4'];
 
 async function compress(input, stem, temp, ktx, uastcQuality) {
@@ -290,14 +298,24 @@ async function compress(input, stem, temp, ktx, uastcQuality) {
   return size;
 }
 
+const within = side => ({ width: side, height: side, fit: 'inside', withoutEnlargement: true });
+
+// What shines after dark: lit windows and signs. Returns its size and strength for the manifest, or nothing if it is all dark.
+async function writeNight({ image, strength }, stem, temp, ktx) {
+  const { channels } = await sharp(image).removeAlpha().stats();
+  if (channels.every(({ max }) => max < 16)) return {};
+  const size = await compress(sharp(image).removeAlpha().resize(within(NIGHT_SIDE)), `${stem}-night`, temp, ktx, 0);
+  return { night: size, nightStrength: strength };
+}
+
 // Returns the sizes that the manifest gives for the sheet
-async function writeSheets({ image, ground, landmark }, stem, temp, ktx) {
+async function writeSheets({ image, night, ground, landmark }, stem, temp, ktx) {
   const input = () => sharp(image).removeAlpha(), { width, height } = await sharp(image).metadata();
   const large = Math.max(width, height) > SIDE, smaller = input();
-  if (large) smaller.resize({ width: SIDE, height: SIDE, fit: 'inside' }).sharpen({ sigma: .6, m1: .4, m2: 1 });
-  const sheet = await compress(smaller, stem, temp, ktx, 1);
-  if (ground || landmark || !large) return { sheet };
-  return { sheet, full: await compress(input(), `${stem}-full`, temp, ktx, 0) };
+  if (large) smaller.resize(within(SIDE)).sharpen({ sigma: .6, m1: .4, m2: 1 });
+  const sizes = { sheet: await compress(smaller, stem, temp, ktx, 1), ...(night && await writeNight(night, stem, temp, ktx)) };
+  if (ground || landmark || !large) return sizes;
+  return { ...sizes, full: await compress(input(), `${stem}-full`, temp, ktx, 0) };
 }
 
 // tools: the paths of mesh-lod-tool and ktx. Returns the block's row of the manifest.

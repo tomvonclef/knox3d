@@ -14,7 +14,7 @@ const OUT = fileURLToPath(new URL('../../out/city', import.meta.url)), FROM = jo
 export function filesOf({ parts }) {
   const sheets = stem => formats.map(format => sheetName(stem, format));
   return {
-    base: parts.flatMap(({ file, albedo, sheet }) => [file, ...(sheet ? sheets(albedo) : [albedo])]),
+    base: parts.flatMap(({ file, albedo, sheet, night }) => [file, ...(sheet ? sheets(albedo) : [albedo]), ...(night ? sheets(`${albedo}-night`) : [])]),
     full: parts.flatMap(({ albedo, full }) => (full ? sheets(`${albedo}-full`) : [])),
   };
 }
