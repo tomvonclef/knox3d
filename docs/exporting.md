@@ -1,0 +1,88 @@
+# Exporting and streaming
+
+How to export glTF 2.0 blocks from Knox3D, convert them to `.blend` or OpenUSD, and build or download streaming blocks for Babylon Lite.
+
+## Export a block
+
+The exporter runs the city in a headless browser, so it needs Playwright once:
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+Then export blocks by their ID in `tools/blocks.json`, or any square by its west, north, east and south edges in map meters:
+
+```bash
+node tools/export.mjs c2 b3
+node tools/export.mjs my-block 0,-384,256,-128 --density 16
+```
+
+For **World's Fair Park**, export the four blocks around the lake, the Sunsphere, the Tennessee Amphitheater and the Henley Street Crossover together at their original coordinates. The `--cars` option adds the parked cars that the files in `scenes/` leave out:
+
+```bash
+node tools/export.mjs a3 b3 a4 b4 --cars --out out/park
+```
+
+The Hill lies south of the sixteen downtown blocks. To export all four campus buildings in one 256 m square (at this density the brickwork looks smoother up close than in the browser):
+
+```bash
+node tools/export.mjs the-hill -664,500,-408,756 --density 12 --ground 2048
+```
+
+For **Neyland Stadium**, include both ends of the bowl and its south ramp in the same block. The field and seats each get a continuous texture so the white lines and crowd pattern carry over to glTF:
+
+```bash
+node tools/export.mjs stadium -576,704,-256,1024 --out out
+```
+
+Allow several minutes per block without a graphics card. Exporting several blocks in one command lets the browser finish each block before starting the next.
+
+| Option | Default | What it sets |
+|---|---|---|
+| `--density` | 16, or the block's own in `tools/blocks.json` | texture pixels per meter on street fronts. Most sides, back walls and roofs get fewer. The fine arches on the old courthouse use up to three times the setting, with the boost capped at 24 pixels per meter. |
+| `--sheet` | 4096 | size of each texture sheet |
+| `--ground` | 4096, or the block's own | size of the ground's texture |
+| `--cars` | off | include parked cars. Each body style shares geometry, with a separate node per vehicle. Allow roughly 4,900 drawn triangles per car. |
+
+### How baking works
+
+Most of what you see in the browser is painted by shader code as each frame is drawn: bricks, windows, paving, road wear. No other program can read that. The exporter lays every surface out flat on a texture sheet, runs the same code over it once, and saves the result as pictures.
+
+- The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. The exporter recovers missing normals on thin trim from the winding of each triangle before merging vertices.
+- With `--cars`, each vehicle belongs to the block containing its center after parking adjustments. Paint is rounded to five bits per color channel and windows use dark reflective glass.
+- New exports include separate `lake`, `pond_*` and `river` meshes wherever the block contains these water surfaces. The ripples line up across blocks. The water is still and reflects the lighting you supply. For a section of the Tennessee River, use `node tools/export.mjs riverfront -256,768,0,1024 --density 8 --ground 2048`.
+- The Henley Street Crossover's glass canopy and perforated screens use double-sided materials with alpha blending. Signs with cutout letters, such as the JFG rooftop sign, keep their transparent backgrounds.
+
+## Convert to `.blend` or OpenUSD
+
+```bash
+pip install bpy
+python tools/convert.py scenes/c2-market-square.glb
+```
+
+## Stream the city in Babylon Lite
+
+[Releases](https://github.com/tomvonclef/knox3d/releases) hold 33 blocks converted for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite)'s mesh LoD: the sixteen in `scenes/`, three to the north, seven around James White's Fort, the Women's Basketball Hall of Fame, both river bridges, Volunteer Landing and Neyland Stadium, and seven for the university campus. [`city.yml`](../.github/workflows/city.yml) makes a release after each push to `main` that changes the model or the tools. It is tagged `city-` and the full commit. Prereleases are trials from other branches. A game's build fetches the city that matches its version of this package:
+
+```js
+import { downloadCity, latestCity } from 'knox3d/downloadCity.js';
+await downloadCity(commit, 'public/mesh', { full: true }); // about 340 MB, or 215 MB without full
+```
+
+- `latestCity()` returns the commit of the newest release from `main`. Use the same commit for the package, so that walls and walking surfaces match.
+- `manifest.json` lists each block's parts. `file` is its shapes. `albedo` is a WebP of plain colors, or with `sheet` a compressed texture of that size, whose layout and file names are in `src/blockTextures.js`. `full` is the size of the larger copy for laptops. `night` is the size of a picture of the windows and signs that shine after dark, and `nightStrength` how many times brighter than its colors they are. `total` and `pinned` are bytes of GPU memory, for everything and for what always stays loaded.
+- Parts with `landmark: 'sunsphere'` are the Sunsphere alone, so a game whose Sunsphere moves can leave them out.
+- Parts with `water: true` are the lake, ponds and river, for a game to make shiny.
+- Parts with `roofUnits: true` are the rooftop cooling equipment, in plain colors, so a game where it breaks can put its own there. The exported blocks hold it as `roof_units`.
+- Trees, signs, parked cars and see-through surfaces aren't included.
+
+To make it yourself on Linux x64, with Node 24, CMake, a C++ compiler and `npx playwright install chromium`:
+
+```bash
+npm run city -- b3
+```
+
+That exports the block and converts it into `out/city/blocks/`. `all` does every block, and `npm run city:pack` then makes the archives in `out/city/release/`. It refuses blocks from different commits. `tools/city/blocks.mjs` lists the blocks.
+
+[Back to the README](../README.md)
