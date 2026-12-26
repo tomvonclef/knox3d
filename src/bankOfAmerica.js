@@ -149,7 +149,7 @@ function lobby(G) {
 }
 
 // The two low walls stop either side of the Main Street steps. The
-// paving angles slightly towards the lobby, which is offset by a metre.
+// paving angles slightly toward the lobby, which is offset by a meter.
 const C = Math.cos(A), S = Math.sin(A);
 const at = (x, z) => [X + x * C + z * S, Z - x * S + z * C];
 const entry = -13.35, radius = 2.24;

@@ -1,0 +1,53 @@
+# Checks
+
+Verification workflows for inspecting the browser model, exported glTF scenes and Blender renders. For targeted inspection logs, see [`checks/area-checks.md`](../checks/area-checks.md), [`checks/jackson-ramps.md`](../checks/jackson-ramps.md) and [`checks/sunsphere.md`](../checks/sunsphere.md).
+
+## Random inspections
+
+Use `node tools/spot.mjs` for a street view in both directions or `node tools/spot.mjs --photo` for a random camera from [the reference views](../references/README.md). Each prints a ready-to-run `tools/photo.mjs` command. Neither changes the [inspection history](../checks/locations.json). After comparing the model with available data, record the location, viewpoint, source, discrepancy and any corrections there. See [Spot checks](modeling-workflow.md#spot-checks) for the fields.
+
+Add `--inspect` to either command to inspect that pick in the viewer. The printed `node tools/inspect.mjs …` command repeats the same location. The tool sends the public map coordinates to Wikimedia Commons and Panoramax to find photos. It saves nearby results, archive searches and dated aerial links to `references.json`. A failed lookup is recorded so you can follow the links separately. Check the license and open the original before drawing conclusions.
+
+- Compare the PNG pairs in `out/check-…` and read `visibility.json`. Each view is rendered normally and again with wall occlusion disabled. The cameras include 60 cm steps either side and a view from above. A connected change of 12 pixels or a total of 60 pixels above the channel tolerance triggers review. Also look for objects dropping out between cameras. Both renders share the same level of detail and frustum.
+- Read `geometry.json` for nonfinite and collapsed triangles in the surrounding 128 m square. Generated wall edges are checked against the terrain triangles. Review unsupported gaps above 8 cm and walls with under 1.8 m visible height. A buried floor is informational. Inspect custom landmarks and transitions to paths and stairs visually, including the downhill side.
+- Use `Q=high` for a second pass at higher detail. The default is `low`. These samples cannot establish coverage of every object or viewing angle.
+
+Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Run `node tools/spot.mjs --coverage` to see the 16 by 16 grid, starting at A1 in the northwest. Each square spans 128 m. A check records a sample in that square, without claiming the whole square has been verified. The sampler favors the least visited 512 m districts that have eligible views, then picks a random unvisited square and a camera. It skips views within 70 m of a prior subject or camera, even across grid edges.
+
+Recent checks include the Main Street entrance to the City-County Building, the café patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation, use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
+
+## Export checks
+
+Run the unit test suite with `node --test`.
+
+With all four refreshed blocks present, run the following to check the amphitheater, Sterchi Lofts and its signs, and the roof elevations in Blender:
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P tools/check_landmarks.py
+```
+
+The roof check samples a 4 m square at 1 m intervals. The 2016 USGS median elevations above the river are 40.4 m at the Andrew Johnson terrace (428, 176) and 45.0 m at First Presbyterian Church (404, −166).
+
+To check the four-block World's Fair Park export, look across the lake at the amphitheater and up at the crossover from Henley Street:
+
+```bash
+node tools/check.mjs out/park/a4-worlds-fair-lake.glb out/lake_ "-276,18,224,-309,18,158,48" "-262,16.6,146,-308,21,160,45"
+node tools/check.mjs out/park/b3-sunsphere.glb out/henley_ "-124,26.11,46,-139,30.5,23,48" "-124,26.11,46,-139,30.5,23,48@night"
+```
+
+To check a block from `scenes/` in three.js and Blender, run both commands below:
+
+```bash
+node tools/check.mjs scenes/c2-market-square.glb out/square_ "109,38.5,-221,70,44,-290" "109,38.5,-221,70,44,-290@night"
+python tools/check_blender.py scenes/c2-market-square.glb square.png
+```
+
+The first loads a scene with stock three.js and photographs it from the points you give. The second does the same in Blender and prints its size and part counts. `node tools/photo.mjs` photographs the browser version. For example, this view shows the shops opposite Krutch Park:
+
+```bash
+node tools/photo.mjs out/krutch_ 960x640 "233.433,38.400,-187.923,243.581,40.721,-205.157@.1@49.191@-2.19"
+```
+
+After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](../references/README.md), by area.
+
+[Back to the README](../README.md)

@@ -4,13 +4,13 @@
 import * as T from 'three';
 import { Geo, rng, clamp } from './common.js';
 import { face, plank, lit, shade, roofTop } from './crossover.js'; import { glazed } from './courtblock.js';
-// the station's own axes: u runs up Church Avenue, v towards it, y is height. pipeline/traced.json's `slabs` hold the same two decks
+// the station's own axes: u runs up Church Avenue, v toward it, y is height. pipeline/traced.json's `slabs` hold the same two decks
 const OX = 600, OZ = -256, RY = .52925, CU = Math.cos(RY), SU = Math.sin(RY), at = (u, v) => [OX + u * CU + v * SU, OZ - u * SU + v * CU];
 // on Church Avenue in front of the station: along the planted walk, where the bridge has no railing of its own, and beside the hall, where no wooden poles stand
 export const busFront = (x, z, hall = false) => { const u = (x - OX) * CU - (z - OZ) * SU, v = (x - OX) * SU + (z - OZ) * CU; return hall ? u > -14 && u < 74 && v > 8 && v < 17 : u > -112 && u < 1 && v > 9 && v < 12.5; };
 // on the platform or the planted walk: the lamps and street furniture of the roads underneath stay off it
 export const onStation = (x, z) => { const u = (x - OX) * CU - (z - OZ) * SU, v = (x - OX) * SU + (z - OZ) * CU; return u > -129 && u < 91 && v > -40 && v < (u < .4 ? 11.6 : 9.6); };
-// the platform's paving, for the bridge decks' own surface in city.js: put(three corners, metres across and along at each)
+// the platform's paving, for the bridge decks' own surface in city.js: put(three corners, meters across and along at each)
 export function busPaving(put) { for (const [part, tint] of [[lanes, 2.2], [G => flat(G, ISLAND, dk, .15), 2.02]]) { const f = (a, b, c) => put([a, b, c].map(([u, y, v]) => { const [x, z] = at(u, v); return [x, y, z]; }), [a, b, c].map(p => [p[2] + 19, p[0]]), tint); part({ quad: (a, b, c, d) => { f(a, b, c); f(a, c, d); }, tri: f }); } }
 const line = pts => u => { let i = 0; while (i + 2 < pts.length && u > pts[i + 1][0]) i++; const [a, b] = [pts[i], pts[i + 1]]; return a[1] + (b[1] - a[1]) * clamp((u - a[0]) / (b[0] - a[0]), 0, 1); };
 const DECK = [[-128, 22.3], [-114, 22.38], [-98, 22.52], [-82, 22.7], [-66, 22.85], [-50, 23.02], [-34, 23.18], [-22, 23.28], [-10, 23.33], [-2, 23.22], [6, 23.08], [18, 22.98], [32, 22.8], [48, 22.64], [64, 22.5], [76, 22.42], [90, 22.3]];
@@ -37,7 +37,7 @@ const ISLAND = (() => { const V0 = -29.6, V1 = -8.8, vc = (V0 + V1) / 2, hv = (V
 const EAST = [[90, NORTH], [89.5, -30], [87, -20], [85, -13], [83.5, -7], [80, -3], [76, -.8], [65.8, -.8]], NOSE = [[-104, 1.2], [-108.5, 2.6], [-111, 6], [-111, 11]];
 const NRAIL = [[[-127.5, 11], [-127.5, NORTH + .1], [31, NORTH + .1]], [[54, NORTH + .1], [89.8, NORTH + .1]]], SRAIL = [[...NOSE].reverse().concat([[-104, 1], [.2, 1]]), EAST.map(p => [p[0] - .15, p[1]])], WRAIL = [[-96, -72], [-66, -42.5], [-36.5, -8]];
 
-// ---- the platform and the planted walk beside it: paving, kerbs, girders and bents over the parkway
+// ---- the platform and the planted walk beside it: paving, curbs, girders and bents over the parkway
 const flat = (G, P, f, l) => { for (const [a, b, c] of T.ShapeUtils.triangulateShape(P.map(p => new T.Vector2(...p)), [])) G.tri(...[a, c, b].map(i => [P[i][0], f(P[i][0]) + l, P[i][1]])); };
 function lanes(G) { sheet(G, -127.6, -104, NORTH, 1.2, dk, 0); sheet(G, -104, .4, NORTH, 1.2, dk, 0); sheet(G, .4, 76, NORTH, -.8, dk, 0); flat(G, [[76, NORTH], [76, -.8], ...EAST.slice(0, 6).reverse()], dk, 0); flat(G, [[-127.6, 1.2], [-127.6, 11.2], ...[...NOSE].reverse()], dk, 0); }
 function platform(G, W) {
@@ -92,7 +92,7 @@ function buildings(G, W) {
   for (const [u0, u1] of [[-8.9, 10.2], [22.7, 27.8]]) { const f = dk(u0) - .3, v0 = -22.9, v1 = -15.6, cap = 28.4; core(u0, u1, v0, v1, f, 27.7); G.set('#d3d1c9', .85, 0, 0, 15).box((u0 + u1) / 2, 27.72, (v0 + v1) / 2, u1 - u0 - .4, .1, v1 - v0 - .4); box4(u0, u1, v0, v1, (L, k) => { if ((k === 'e' && u1 < 20) || (k === 'w' && u0 > 20)) return; G.set('#b4ab9a', .92, 0, 0, 15).box(L / 2, f + .4, -.1, L, .8, .3); panels(G, L, 0, L, 26.4, cap - .1, '#cfcdc5'); G.set('#e0ded6', .7).box(L / 2, cap - .04, -.12, L + .06, .12, .34); if (k === 'n' || k === 's') { const w = Math.min(3, L * .4); panels(G, L, L - w, L, f + .8, 26.4, '#cfcdc5'); glassRow(G, r, 0, L - w, f + .8, 26.4, 1.9, 3); } else panels(G, L, 0, L, f + .8, 26.4, '#cfcdc5'); }); }
   G.set('#c8c6bf', .8, .1).box(-5.5, 28.4, -20, 4.6, 1.5, 3).set('#83868a', .6, .4).box(3, 28.1, -19, 2.4, .8, 1.8);
   { const u0 = 10.9, u1 = 22.2, v0 = -23.6, v1 = -14, f = dk(16) - .3, y = 30; core(u0, u1, v0, v1, f, y); box4(u0, u1, v0, v1, (L) => { G.set('#b4ab9a', .92, 0, 0, 15).box(L / 2, f + .35, -.1, L, .7, .3); glassRow(G, r, 0, L, f + .7, 26.9, 2.3, 2); G.set('#c6c8c5', .5, .3).box(L / 2, 27.02, -.05, L, .24, .3); glassRow(G, r, 0, L, 27.14, y, 2.3, 2); }); teal(G, 10.2, 22.7, -24.2, -13.4, 30.45); }
-  // the hall: two storeys of grey metal panels over a stone foot, long strips of window, a planted roof behind a white rim
+  // the hall: two stories of gray metal panels over a stone foot, long strips of window, a planted roof behind a white rim
   const V0 = -.75, V1 = 9.45, y1 = 27.1, foot = (u, v) => g(u, v) - .8; core(.4, 10.6, V0, V1 - .75, 17, 20.7); core(.4, 10.6, V0, V1, 20.7, y1 - .2); core(22.5, 65.6, V0, V1, 17, y1 - .2);
   face(G, [.4, V1], [10.2, V1], L => { const y = 17; panels(G, L, 0, L, 20.7, y1 + .5); glassRow(G, r, 0, L, y + .5, 20.6, 1.95, 2, { z: -.9 }); G.set('#c9c4b7', .8).box(L / 2, 20.62, -.45, L, .12, .95); for (const x of [.5, 4.9, 9.3]) G.set('#cfccc3', .6, .1).cyl(x, 19, -.1, .2, 3.4, 12); G.set('#6a675f', .9, 0, 0, 5).box(L / 2, 17.9, -.45, L, .1, .9); });
   face(G, [22.9, V1], [65.6, V1], L => { const y = Math.min(...[23, 33, 43, 53, 65].map(u => foot(u, V1 + .4))), e = 33.8; con(G, '#bdb4a3').box(L / 2, (y + 18.25) / 2, -.06, L, 18.25 - y, .34); for (const [a, b] of [[18.25, 19.62], [23, 24.12]]) { glassRow(G, r, .5, e, a, b, 1.55, 1, { frame: '#23272b' }); panels(G, L, e, 34.6, a, b); panels(G, L, 0, .5, a, b); } panels(G, L, 0, 34.6, 19.62, 23); panels(G, L, 0, L, 24.12, y1 + .5); panels(G, L, 37.9, L, 18.25, 24.12); panels(G, L, 34.6, 37.9, 21.7, 24.12);
@@ -111,7 +111,7 @@ function buildings(G, W) {
 }
 
 // ---- what stands about under the roofs: benches back to back, blank stop signs, bins, lamps under the cloth
-// a city bus, twelve metres long, nose towards +u: no real operator's colours or lettering
+// a city bus, twelve meters long, nose toward +u: no real operator's colors or lettering
 function bus(G, r, u, v, col) {
   const y = dk(u) + .02, body = (c, k = 1) => G.set(shade(c, k), .38, .15, 0, 5), dark = () => G.set('#1a2023', .14, .5), W2 = 1.27, L2 = 6;
   G.push(u, y, v, 0, 0, Math.atan2(dk(u + 6) - dk(u - 6), 12));

@@ -1,6 +1,6 @@
 // Austin Peay Memorial Administration Building, on The Hill.
-// Local +x runs up the line of offices towards the double gable,
-// +z faces Ayres Hall. Levels are metres in the game datum.
+// Local +x runs up the line of offices toward the double gable,
+// +z faces Ayres Hall. Levels are meters in the game datum.
 import { campusPosts, peayPosts } from './campusLamps.js';
 import * as T from 'three';
 import { Geo, rng } from './common.js';

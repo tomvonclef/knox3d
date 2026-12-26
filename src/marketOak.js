@@ -1,4 +1,4 @@
-// Low fork in the south grove. The crown centre used by T7 is west
+// Low fork in the south grove. The crown center used by T7 is west
 // of the trunk. Shift it and its pit after the city's seeded placement.
 const C = Math.cos(.423), S = Math.sin(.423);
 const point = (u, h, v) => [100 + C * u + S * v, h, -223 - S * u + C * v];

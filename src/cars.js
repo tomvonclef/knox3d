@@ -1,8 +1,8 @@
 // Parked cars, where the aerial photo shows them. Full bodies by the hero's feet, lighter ones further off, bare shells for shadows and the distance. They do not survive being stepped on.
 import * as T from 'three';
 import { propMat, patch, U, rng, clamp } from './common.js'; import { carGeo, KINDS } from './carbody.js';
-// What the aerial photo saw, turned into a paint cars come in. It tells light from dark, and red or blue from grey, but shade and haze leave most cars a muddy brown,
-// so a dull colour only decides how light the car is, and the rest is drawn from what is common on American roads. [colour, share]
+// What the aerial photo saw, turned into a paint cars come in. It tells light from dark, and red or blue from gray, but shade and haze leave most cars a muddy brown,
+// so a dull color only decides how light the car is, and the rest is drawn from what is common on American roads. [color, share]
 const PAINTS = [[185, [['#e8e9e7', 78], ['#dcd9d0', 9], ['#b4b8bb', 13]]], [140, [['#b0b4b7', 46], ['#dcd9d0', 12], ['#8b9094', 24], ['#9c917f', 6], ['#7f94a6', 12]]], [100, [['#6d7276', 34], ['#a6abaf', 20], ['#3f4347', 12], ['#3f5f80', 13], ['#7d1218', 9], ['#5e6a60', 6], ['#8a7d6a', 6]]], [66, [['#33373b', 32], ['#5d6266', 20], ['#101214', 16], ['#1a2a47', 14], ['#5c1016', 10], ['#24382e', 5], ['#4a3a2c', 3]]], [0, [['#0c0d0f', 56], ['#26292d', 20], ['#141f36', 14], ['#3d0b10', 7], ['#18261f', 3]]]];
 const HUES = [[8, '#a01219'], [24, '#b2431a'], [48, '#c99a1e'], [150, '#1f5236'], [200, '#2b6f86'], [250, '#1f4f8f'], [300, '#3a2a5c'], [345, '#7a1330'], [361, '#a01219']];
 function paintOf(rgb, r) {
@@ -28,7 +28,7 @@ export class Cars {
     }).filter(c => !W.parkingArtifact(c.x, c.z));
     this.part(); for (const c of this.all) { const q = (c.x >> 4) + ',' + (c.z >> 4); if (!this.grid.has(q)) this.grid.set(q, []); this.grid.get(q).push(c); }
   }
-  // The photo gives a car's middle to half a metre and not its length, so a pickup can come out with its nose in the car ahead. Shorten one of the two, then slide them apart.
+  // The photo gives a car's middle to half a meter and not its length, so a pickup can come out with its nose in the car ahead. Shorten one of the two, then slide them apart.
   part() {
     const near = new Map(), key = (i, j) => i * 4096 + j; for (const c of this.all) { const k = key(c.x >> 3, c.z >> 3); if (!near.has(k)) near.set(k, []); near.get(k).push(c); }
     const over = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(b.y - a.y) > 1.4 || dx * dx + dz * dz > 36) return null; let m = 1e9, ax = null; for (const c of [a, b]) for (const t of [c.a, c.a + Math.PI / 2]) { const nx = Math.sin(t), nz = Math.cos(t), r = o => { const K = KINDS[o.k]; return Math.abs(Math.sin(o.a) * nx + Math.cos(o.a) * nz) * K.L * .5 * o.s + Math.abs(Math.cos(o.a) * nx - Math.sin(o.a) * nz) * K.W * o.s; }, d = dx * nx + dz * nz, g = r(a) + r(b) + .12 - Math.abs(d); if (g <= 0) return null; if (g < m) { m = g; ax = d < 0 ? [-nx, -nz] : [nx, nz]; } } return [m, ...ax]; };
@@ -39,9 +39,9 @@ export class Cars {
   }
   load(scene) {
     const night = '{ vec3 wp=(vec4(vHz,0.)*viewMatrix).xyz+cameraPosition; totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(wp.xz+1024.)/2048.).rgb*uNight*uNight*1.8; }';
-    // trim keeps its own colour; paint takes the car's, with a little road dust low on the doors
+    // trim keeps its own color; paint takes the car's, with a little road dust low on the doors
     const dust = 'float d=fbm(vOb.zy*vec2(1.7,3.)+vOb.x), k=smoothstep(.62,.2,vOb.y)*(.06+.22*d)*step(.1,vOb.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.155,.13),k);', mat = propMat({ v: { color_vertex: 'if(aM.w<-.5) vColor.rgb=color;' }, fpars: 'uniform sampler2D uLamp;', emis: night, color: `{ ${dust} gRo=mix(gRo,.8,k); }` });
-    // Close by, paint is a colour under clear lacquer, and glass shows what is behind it: the far windows, the seats and their headrests
+    // Close by, paint is a color under clear lacquer, and glass shows what is behind it: the far windows, the seats and their headrests
     const fine = patch(new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: .06 }), {
       uniforms: { uLamp: U.uLamp }, vpars: 'attribute vec4 aM; varying vec4 vM; varying vec3 vOb,vOn,vEy;',
       v: { begin_vertex: 'vM=aM; vOb=position; vOn=normal; { vec3 q=cameraPosition-instanceMatrix[3].xyz; mat3 I=mat3(instanceMatrix); vEy=vec3(dot(q,I[0])/dot(I[0],I[0]),dot(q,I[1])/dot(I[1],I[1]),dot(q,I[2])/dot(I[2],I[2])); }', color_vertex: 'if(aM.w<-.5) vColor.rgb=color;' },
@@ -72,7 +72,7 @@ vec3 cabin(){ vec3 d=normalize(vOb-vEy), i=1./(d+vec3(1e-4)), o=vOb; float b=vM.
     this.cat.set(x, z); for (const s of this.cast) s.userData.n = 0; for (const c of this.all) { if (Math.abs(c.x - x) > SR || Math.abs(c.z - z) > SR || Math.hypot(c.x - x, c.z - z) > SR) { c.si = -1; continue; } const s = this.cast[c.k]; s.setMatrixAt(c.si = s.userData.n++, this.mat(c)); }
     for (const s of this.cast) { const b = s.instanceMatrix; b.clearUpdateRanges(); b.addUpdateRange(0, s.userData.n * 16); b.needsUpdate = true; }
   }
-  // swap detail in around the hero whenever they have moved a little. sx, sz: where the shadow map is centred, if that is far from them
+  // swap detail in around the hero whenever they have moved a little. sx, sz: where the shadow map is centered, if that is far from them
   update(x, z, sx = x, sz = z) {
     if (!this.lo) return; if (Math.hypot(sx - this.cat.x, sz - this.cat.y) > 60) this.casters(sx, sz);
     if (Math.hypot(x - this.at.x, z - this.at.y) < 18) return; this.at.set(x, z); const n = KINDS.map(() => 0), near = []; let ns = 0;

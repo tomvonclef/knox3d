@@ -13,8 +13,8 @@ export const summitIslands = [
 
 export function summitMedians(g, W) {
   const grey = '#b6aea1', edge = '#ded6c3', paver = '#a56654';
-  // At five transects the red centre sits 16–22 cm above the
-  // flanking gutters. Follow the changing grade at metre intervals.
+  // At five transects the red center sits 16–22 cm above the
+  // flanking gutters. Follow the changing grade at meter intervals.
   function section(u, v, scale) {
     const sectionPoint = (offset, rise) => {
       const [x, z] = summitPoint(u, v + scale * offset);
@@ -107,7 +107,7 @@ export function willowSplitter(g, W) {
 }
 
 // The long roof west of Willow is open below the deck. The 2016
-// returns separate a flat centre from a much higher perimeter. Three
+// returns separate a flat center from a much higher perimeter. Three
 // transverse ribs and two clipped corners are visible in the aerial.
 const angle = .185, ca = Math.cos(angle), sa = Math.sin(angle);
 export const supports = [5.02, 16.72, 28.13];

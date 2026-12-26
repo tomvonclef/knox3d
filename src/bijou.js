@@ -156,7 +156,7 @@ function lamar(G) {
 }
 
 // Red standing seams cover only the steep slopes around the dark roof membranes.
-// Eaves rise by just over three metres at the fly tower.
+// Eaves rise by just over three meters at the fly tower.
 function hall(G, a, b, eave, peak, nose) {
   const left = .91, right = 24.72;
   block(G.set(brick, .85, 0, 0, 16), left, right, a, b, 27, eave - .04);

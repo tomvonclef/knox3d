@@ -43,7 +43,7 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
   gEm+=lampOn(w,v)*(1.-g); return w; }
  if(kd>1.5&&kd<2.5){ // party wall: patched common brick, old whitewash, no windows
   float pa=vn(vec2(u*.21+sd,v*.27)), e=smoothstep(.55,.57+fv,pa+.05*fine); w=mix(w,w*mix(vec3(.72,.74,.78),vec3(1.22,1.14,1.02),h2),e*.7); if(h1>.55){ float ws=smoothstep(.4,.8,fbm(vec2(u*1.7+sd,v*.22)))*smoothstep(-.1,.5,sin(u*.4+sd))*(.5+.5*streak); w=mix(w,vec3(.5,.47,.42)*(.7+.4*fine),ws*.42); } float tar=smoothstep(H-1.3-.5*vn(vec2(u*2.,sd)),H-1.,v)*step(.45,h0); w=mix(w,vec3(.09,.085,.08),tar*.75); gEm=lampOn(w,v); return w; }
- // ---- the grid of bays and floors, in metres
+ // ---- the grid of bays and floors, in meters
  float bw=2.5,fh=4.,g0=4.8,lit=.36,dp=.24; vec2 b=vec2(.56,1.08); float ar=0.; vec2 mu=vec2(0.); // mu: mullions across, panes per light
  if(st<1.5){ if(wt<.5){ } else if(wt<1.5){ bw=3.5; b=vec2(1.12,1.08); } else if(wt<2.5){ bw=4.9; b=vec2(1.85,1.12); } else if(wt<3.5){ bw=2.5; b=vec2(.6,1.28); ar=2.; } else if(wt<4.5){ bw=2.6; b=vec2(.6,1.12); ar=1.; } else if(wt<5.5){ bw=4.6; b=vec2(1.75,1.2); fh=4.3; } else if(wt<6.5){ bw=1.95; b=vec2(.5,1.05); } else { bw=3.; b=vec2(.62,.95); fh=3.5; } if(st>.5) fh*=.95; }
  else if(st<2.5){ fh=3.85; lit=.42; dp=.35; if(wt<2.5){ bw=4.6; b=vec2(9.,gt>2.5?1.02:gt>.5?1.38:.95); if(gt>.5) dp=.12; } else if(wt<4.5){ bw=2.9; b=vec2(1.05,1.05); dp=.55; } else if(wt<6.5){ bw=1.7; b=vec2(.56,1.45); dp=.5; } else { bw=3.7; g0=3.2; b=vec2(1.5,1.25); dp=.7; } }
@@ -140,7 +140,7 @@ const PROF = [
   [[0, -1.25], [.09, -1.15], [.09, -.7], [.2, -.6], [.2, .05], [.24, .07], [.24, .15], [0, .18]],
   [[0, -.2], [.06, -.2], [.06, .05], [0, .08]],
 ];
-// Buildings that a photograph pins down: [x, z, {r: reach in metres, st: style, w: window type, top, pier, band, sash, c: cornice, gt: glass tint, col, trim, side, skip: modelled elsewhere}]
+// Buildings that a photograph pins down: [x, z, {r: reach in meters, st: style, w: window type, top, pier, band, sash, c: cornice, gt: glass tint, col, trim, side, skip: modeled elsewhere}]
 const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c', trim: '#d6cbb4', hall: 1, bare: 1 }, KNOWN = [
   [531.15, -796.85, { r: .52, skip: 1 }], // Open forecourt in eastSummit.js
   // Tickle Engineering. The two faces above Neyland Drive are in tickle.js.
@@ -194,7 +194,7 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [196.83, -237.6, { r: .6, skip: 1 }],
   // Sterchi Lofts.
   [63.95, -643.6, { r: .6, skip: 1 }],
-  // The three warehouses facing the railway and two low neighbours.
+  // The three warehouses facing the railway and two low neighbors.
   [170.175, -866.55, { r: .75, bare: 1, st: 0, w: 1, col: '#673a2c' }],
   [175.45, -872, { r: .75, bare: 1, st: 0, w: 1, col: '#763e31' }],
   [121.025, -817.85, { r: .6, skip: 1 }],
@@ -324,7 +324,7 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [385.7, 35.4, { r: 3, over: 40, st: 3, gt: 1, col: '#7a9bb0' }], [385.7, 35.4, { r: 3, over: 15, lid: 1, st: 3, gt: 3, col: '#7a9bb0' }], [385.6, 35.3, { r: 3, skip: 1 }], [383.3, 41.2, { r: 2, skip: 1 }], [475.9, -2.4, { r: 2, skip: 1 }], [526.8, -.1, { r: 2, st: 0, w: 1, c: 3, sash: 1, band: 1, pier: 0, top: 0, col: '#23262e', trim: '#a3262b' }], [421, 31, { r: 12, st: 6, col: '#b0a48f' }], [432.5, 12, { r: 3, skip: 1 }], [440.9, 42.3, { r: 3, skip: 1 }], [-78.8, -190.6, { r: 2, st: 2, w: 2, col: '#8f9290' }], [-100.5, -229.8, { r: 2, st: 2, w: 2, col: '#8f9290' }],
   [177, -41, { r: 2, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 1, col: '#a08168', trim: '#b9aa96' }], [179.5, -41, { r: 1.5, st: 2, w: 3, col: '#24211f' }], [47, 14, { r: 9, st: 2, w: 7, col: '#6f6562' }], [34, 15, { r: 5, st: 2, w: 6, col: '#b3b0ab' }], [141, -83, { r: 10, st: 2, w: 0, col: '#d3d1cb' }], [121, -85, { r: 8, st: 2, w: 0, col: '#c9c6be' }],
   [248, -94, { r: 12, st: 2, w: 0, col: '#83503f', gab: 60, roof: [104, 116, 112] }], [444, 115, { r: 24, st: 2, w: 0, gt: 1, col: '#d2c7b4' }], [441, 167, { r: 20, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 0, col: '#643a30', trim: '#d8cfbd' }], [292, 214, { r: 22, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [342, 282, { r: 46, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [352, 186, { r: 14, st: 0, w: 4, c: 1, sash: 0, band: 1, col: '#8a4334', trim: '#ddd5c4' }],
-  // the Convention Center: brick and louvred glass, two blank halls and a drum on its roof
+  // the Convention Center: brick and louvered glass, two blank halls and a drum on its roof
   [-181.1, 168.1, { r: 5, st: 0, gt: 3, w: 0, c: 3, pier: 0, band: 0, top: 0, col: '#81503f', trim: '#8c8578', hall: 1 }], [-146.3, 81.9, { r: 2, skip: 1 }], [-202, 131, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-159, 181, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-99.5, 200, { r: 4, st: 2, w: 6, col: '#a9a294' }],
   [-396, 91, { r: 6, poly: candyOutline, st: 0, gt: 2, w: 5, c: 3, sash: 2, band: 0, pier: 0, top: 0, col: '#74362d', trim: '#a99b7c', cor: '#2a2725', hall: 1, bare: 1 }], // the Candy Factory
   // the Old City: South Central Street's west side, and the tall one across from it
@@ -344,7 +344,7 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [-221, -323, { r: 8, st: 0, w: 0, c: 1, sash: 0, band: 2, pier: 0, col: '#7f473d', trim: '#ded8ca' }], [-238, -334, { r: 6, skip: 1 }], [-203, -325, { r: 6, skip: 1 }], [-229, -293, { r: 6, skip: 1 }], [-288, -333, { st: 0, w: 1, c: 1, sash: 0, band: 2, pier: 0, col: '#83463d', trim: '#e2dccd' }], [-226, -387, { r: 14, st: 2, w: 5, gt: 2, col: '#83705f' }], [-240, -381, { r: 6, st: 2, w: 0, col: '#83705f' }],
   // the Southern Railway's station, freight office and freight shed: built in depot.js
   [9.9, -846.5, { r: 1.2, skip: 1 }], [-7.3, -833.0, { r: 1.2, skip: 1 }], [27.1, -859.8, { r: 1.2, skip: 1 }], [-13.6, -828.1, { r: 1.2, skip: 1 }], [33.4, -864.6, { r: 1.2, skip: 1 }], [-67.3, -793.0, { r: 1.2, skip: 1 }], [-52.4, -804.6, { r: 1.2, skip: 1 }], [-44.5, -810.8, { r: 1.2, skip: 1 }], [46.6, -750.2, { r: 1.2, skip: 1 }], [23.8, -757.8, { r: 1.2, skip: 1 }],
-  // the flour mill on Central Street, now flats: its white front and its silos are in depot.js. In front of it, the flats approved in 2026: grey boards over a brick podium
+  // the flour mill on Central Street, now flats: its white front and its silos are in depot.js. In front of it, the flats approved in 2026: gray boards over a brick podium
   [172.8, -982.4, { r: 1.2, skip: 1 }], [186.9, -964.1, { r: 1.2, skip: 1 }], [227.4, -995.4, { r: 1.2, skip: 1 }], [161.9, -996.5, { r: 1.2, st: 1, w: 1, c: 0, sash: 0, band: 1, pier: 0, top: 0, col: '#b3a88f', trim: '#c6bda8' }],
   [176.8, -1008.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [182.2, -995.8, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [190.6, -984.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [199.7, -991.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [198.1, -969.2, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [206.8, -976.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }],
   [102.2, -912.7, { r: 1.5, st: 2, w: 7, col: '#8d908f' }], [95.3, -920.0, { r: 1.5, st: 0, w: 1, c: 0, sash: 0, band: 1, pier: 1, top: 0, col: '#74463a', trim: '#8a8a88' }],

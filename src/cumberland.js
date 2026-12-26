@@ -1,4 +1,4 @@
-// Cumberland Avenue through the UT entrances. Work in metres east of
+// Cumberland Avenue through the UT entrances. Work in meters east of
 // James Agee Street along the straight section to Circle Drive. Positive
 // offsets face campus. The yellow pair separates the two directions,
 // while a white line opens a westbound turn lane beside it.
@@ -25,7 +25,7 @@ export function campusPaint(bar) {
       mark(x - r, y - h, x + r, y + h);
     }
   };
-  // West of the junction the centre line shifts across by one lane
+  // West of the junction the center line shifts across by one lane
   // as the eastbound left pocket opens.
   line(-100, 5.04, -86, 4.54, true);
   line(-86, 4.54, -38.5, 1.91, true);
@@ -59,7 +59,7 @@ export function campusPaint(bar) {
 
 // High returns across the eastbound lanes at Agee and westbound lanes
 // at Circle Drive. Heads face the approaching traffic. The arm tapers
-// from the kerb toward the innermost lane.
+// from the curb toward the innermost lane.
 export const campusMasts = [
   { a: 9.07, curb: 12.61, end: 4.19, y: 34.48, heads: [9.86, 6.65] },
   { a: 91.08, curb: -9.88, end: .48, y: 33.93, heads: [-6.07, -2.65, -.23] }

@@ -1,5 +1,5 @@
 // West Jackson Avenue on either side of Gay. u increases toward State,
-// v toward the storefronts. Heights in metres above the river, sampled
+// v toward the storefronts. Heights in meters above the river, sampled
 // along the road in the 2016 East Tennessee lidar (before reconstruction).
 const yaw = .66, c = Math.cos(yaw), s = Math.sin(yaw);
 export const jacksonPoint = (u,v) => [-6.2+c*u+s*v,-680.5-s*u+c*v];
@@ -92,7 +92,7 @@ export function rampWalk() {
     const [x,z] = jacksonPoint(u,v);
     return [x,h,z];
   };
-  // Support both lanes even where the terrain is six metres below.
+  // Support both lanes even where the terrain is six meters below.
   for (let j=0;j<14;j++) {
     const v = -4.2+(j+.5)*.76;
     const stations = [-10,-8,-7,0,7,8,10];
@@ -158,7 +158,7 @@ export function drawRamps(G) {
     for (let j=0;j<13;j++) band(7.32,9.67,-3.01+j*.505,.265,.005,.014);
     // Only the inbound half of each ramp carries a stop bar.
     band(10.48,10.89,sign>0?-2.69:.46,2.96,.004,.015);
-    // A rounded kerb fans out into the southern sidewalk. Build
+    // A rounded curb fans out into the southern sidewalk. Build
     // the depressed portion separately so a wheel can cross it.
     const slab = (a,b,l,r,y1,y2) => {
       const point = (d,v,h) => [sign*d,level(d)+h,v];
@@ -187,7 +187,7 @@ export function drawRamps(G) {
     band(7.43,9.58,3.72,.46,.035,.023);
     for (let j=0;j<22;j++) for(let k=0;k<4;k++)
       G.cyl(sign*(7.49+j*.096),level(7.49+j*.096)+.061,3.78+k*.11,.022,.011,7);
-    // Raised kerb nosing, tapering to the flush access opening.
+    // Raised curb nosing, tapering to the flush access opening.
     concrete();
     for (let i=1;i<12;i++) {
       const a=5.7+1.55*i/12,b=5.7+1.55*(i+1)/12;

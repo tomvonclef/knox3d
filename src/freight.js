@@ -1,5 +1,5 @@
 // Parked stock seen from the Gay Street viaduct, August 2018. Apply
-// the observed order to existing rail centres, never across a turnout.
+// the observed order to existing rail centers, never across a turnout.
 // Local +Z follows the car. Stations here run northeast from the camera.
 export function yardStock(x, z) {
   const u = (x + 42) * .785 - (z + 735) * .62;
@@ -52,7 +52,7 @@ function hopper(g, kind) {
     g.bar([.21 - x, 2.58 - y, 7.246], [.21 + x, 2.58 + y, 7.246], .014, 4);
   }
   g.cyl(.21, 2.58, 7.192, .047, .181, 8, 1, Math.PI / 2);
-  // Three sloped discharge bays above the centre sill.
+  // Three sloped discharge bays above the center sill.
   for (const z of [-3.8, 0, 3.8]) {
     for (const side of [-1, 1]) {
       metal(g, body).box(side * .925, 1.217, z, 1.366, .112, 3.568, 0, 0, side * .714);

@@ -1,6 +1,6 @@
 import { deckShapes } from './decks.js';
 
-// Metres along North Gay from Jackson, matching the deck paint in land.js.
+// Meters along North Gay from Jackson, matching the deck paint in land.js.
 // Both rows share the same diagonal. Leave the first west bay accessible.
 export function viaductParking(W, lift = .036) {
   const source = W.city.decks.find(([,,, name]) => name === 'North Gay Street');

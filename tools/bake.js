@@ -1,6 +1,6 @@
 // Runs in the browser beside the built city. Most of the city's look is drawn by shader code, which no other program can read, so this
 // lays every surface out flat on a texture sheet, runs the same shaders over the sheet, and writes one tile as an ordinary glTF file:
-// base colour, occlusion-roughness-metalness, normal and night-light textures, in metres, y up.
+// base color, occlusion-roughness-metalness, normal and night-light textures, in meters, y up.
 import * as T from 'three';
 import { Glb, weld } from './glb.js';
 import { weldBaked } from './tangents.js';
@@ -49,8 +49,8 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
     }
     const at = m.isInstancedMesh ? Array.from({ length: m.count }, (_, i) => { m.getMatrixAt(i, M4); return new T.Matrix4().multiplyMatrices(m.matrixWorld, M4); }) : [m.matrixWorld]; const hits = [];
     at.forEach((W, k) => { if (m.isInstancedMesh) { if (!inBox(W.elements[12], W.elements[14])) return; hits.push([W, k, null]); return; } const one = m.name && kind === 'prop' ? whole(m) : null /* a set piece kept in one block */, t = [], sd = kind === 'building' ? g.attributes.aS : null, reach = kind === 'building' || kind === 'prop' ? 130 : 0;
-      // Each bridge triangle belongs to the block containing its centre.
-      // A wide deck can need markings whose centres fall in the next block.
+      // Each bridge triangle belongs to the block containing its center.
+      // A wide deck can need markings whose centers fall in the next block.
       const margin = kind === 'paint' ? 32 : reach; for (let i = 0; i < n; i += 3) { let X = 0, Y = 0, Z = 0; for (let j = 0; j < 3; j++) { v.fromBufferAttribute(P, g.index ? g.index.getX(i + j) : i + j).applyMatrix4(W); X += v.x / 3; Y += v.y / 3; Z += v.z / 3; } if (X < x0 - margin || X > x1 + margin || Z < z0 - margin || Z > z1 + margin) continue;
       if (kind === 'paint' && onDeck(g.attributes.aA.getW(g.index ? g.index.getX(i) : i))) { t.push(i); continue; }
       if (one ? inBox(...one) : reach ? mine(X, Y, Z, sd ? Math.round(sd.getY(g.index ? g.index.getX(i) : i)) : undefined) : inBox(X, Z)) t.push(i); } if (t.length) hits.push([W, k, t]); }); if (!hits.length) return;
@@ -71,7 +71,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const G0 = 4, GL = x1 - x0 + G0 * 2, groundUV = (x, z) => [(x - x0 + G0) / GL, 1 - (z - z0 + G0) / GL];
   for (const S of soups) { const P = S.a.get('position'), C = S.a.get('aC') || S.a.get('color'), M = S.a.get('aM'), cs = S.a.get('aC') ? S.size.get('aC') : 3, W = S.a.get('aS'), pk = S.a.get('aC') ? 20 : 1; S.chart = new Int32Array(S.n); if (S.kind === 'ground') continue;
     // A single-valued surface such as Neyland's seating can be laid out
-    // from above. Keep its full shader even without a vertex colour or aM.
+    // from above. Keep its full shader even without a vertex color or aM.
     if (S.mat.userData.bakeTop) {
       S.chart.fill(charts.length);
       charts.push({ S, n3: up, pat: S.own, ts: Array.from(S.chart.keys()) });
@@ -79,7 +79,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
     }
     let cur = null, last = []; for (let t = 0; t < S.n; t++) { const o = t * 9, A = [P[o], P[o + 1], P[o + 2]], B = [P[o + 3], P[o + 4], P[o + 5]], D = [P[o + 6], P[o + 7], P[o + 8]]; e1.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]); e2.set(D[0] - A[0], D[1] - A[1], D[2] - A[2]); nn.crossVectors(e1, e2); const ar = nn.length(); if (ar < 1e-9) { S.chart[t] = -1; continue; } nn.divideScalar(ar);
       const plain = M && Math.round(M[t * 12 + 3] * pk) === 0, av = C && [0, 1, 2].map(q => (C[t * 3 * cs + q] + C[(t * 3 + 1) * cs + q] + C[(t * 3 + 2) * cs + q]) / 3), dif = C ? Math.max(...[0, 1, 2].flatMap(c => [0, 1, 2].map(q => Math.abs(C[(t * 3 + c) * cs + q] - av[q])))) : 0, big = Math.max(e1.length(), e2.length(), e1.distanceTo(e2)), kd = W ? W[t * 12] * 4096 + W[t * 12 + 1] : 0, pat = M ? Math.round(M[t * 12 + 3] * pk) : -1;
-      // plain colours and small bits share one patch of colour; only surfaces with a pattern worth seeing get a picture of their own
+      // plain colors and small bits share one patch of color; only surfaces with a pattern worth seeing get a picture of their own
       const small = S.kind === 'prop' && (dif < .1 || big < 1) && (!M || plain || big < ({ 16: .45, 23: .45, 26: .45, 27: .45, 28: .45, 13: .5 }[pat] ?? 1.3)), thin = ar / big < 1.6 / density; const key = p => p.map(q => Math.round(q * 200)).join(), K = [A, B, D].map(key), on = (c, p) => Math.abs(c.n3.x * (p[0] - c.o[0]) + c.n3.y * (p[1] - c.o[1]) + c.n3.z * (p[2] - c.o[2])) < .02;
       cur = small && !thin ? null : last.find(c => c.kd === kd && c.pat === pat && (thin || c.n3.dot(nn) > .9995) && on(c, A) && on(c, B) && on(c, D) && K.some(k => c.vs.has(k)));
       if (cur) { cur.ts.push(t); K.forEach(k => cur.vs.add(k)); S.chart[t] = cur.id; continue; }
@@ -93,7 +93,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
     const side = W ? Math.round(W[slot + 2]) : 0;
     const k = st >= 0 ? st > 19 ? .42 : side === 2 ? .36 : side ? .75 : 1 : S.kind === 'deck' ? .6 : .8;
     let d = density * k;
-    // Two 12 cm centre stripes need more than one texel each.
+    // Two 12 cm center stripes need more than one texel each.
     if (S.kind === 'deck') d = Math.max(d, Math.min(16, density * 2));
     // The old courthouse uses the paired arches in facade.js (st 0,
     // gt 1) even on the returns. Keep the thin cream surrounds sharp
@@ -159,7 +159,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
         ...(m.material.alphaTest > 0 ? { alphaMode: 'MASK', alphaCutoff: m.material.alphaTest } : {}),
         pbrMetallicRoughness: { baseColorTexture: t, metallicFactor: 0, roughnessFactor: .7 }, emissiveTexture: t, emissiveFactor: [0, 0, 0], extras: { nightEmissiveFactor: [1, 1, 1], nightEmissiveStrength: 1.5 } })); }
       const w = weld({ position: rel(o.position), normal: o.normal, uv: o.uv }); total += w.index.length / 3; glb.node({ name: m.name || 'sign_' + sg + '_' + glb.j.nodes.length, mesh: glb.mesh(m.name || 'sign', [{ ...w, material: made.get(im) }]) }, sg); } }
-  // ---- 4. trees: one shape per kind and leaf colour, placed as many times as there are trees
+  // ---- 4. trees: one shape per kind and leaf color, placed as many times as there are trees
   if (trees.length) { const map = trees[0].m.material.map, c = new OffscreenCanvas(map.image.width, map.image.height), g2 = c.getContext('2d'); g2.drawImage(map.image, 0, 0); const leaf = glb.texture(new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()), 'image/png', 'leaves'), flip = map.flipY; const NAMES = ['oak', 'maple', 'elm', 'pine', 'shrub'], shapes = new Map(), mats = new Map(), tr = glb.node({ name: 'trees' }, root), col = new T.Color(), hs = {}, pos = new T.Vector3(), rot = new T.Quaternion(), scl = new T.Vector3(); let k = 0, placed = 0;
     const bark = glb.material({ name: 'bark', pbrMetallicRoughness: { baseColorFactor: [.13, .11, .088, 1], metallicFactor: 0, roughnessFactor: .95 } });
     for (const { m, ids } of trees) { const G = m.geometry; if (!shapes.has(G)) { const A = G.attributes, n = G.index ? G.index.count : A.position.count, s = [0, 1].map(() => ({ position: [], normal: [], uv: [], color: [] })); for (let i = 0; i < n; i += 3) { const id = j => G.index ? G.index.getX(i + j) : i + j, L = A.aLeaf.getX(id(0)) > .05 ? 1 : 0, o = s[L]; for (let j = 0; j < 3; j++) { const q = id(j), y = A.position.getY(q); o.position.push(A.position.getX(q), y, A.position.getZ(q)); o.normal.push(A.normal.getX(q), A.normal.getY(q), A.normal.getZ(q)); o.uv.push(A.uv.getX(q), flip ? 1 - A.uv.getY(q) : A.uv.getY(q)); const f = Math.min(1, Math.max(0, (y - .3) / .65)), h = A.aLeaf.getX(q) * (.62 + .48 * f * f * (3 - 2 * f)) / 1.35, a = A.aLeaf.getY(q); o.color.push(...[[.72, 1.22], [1.02, 1.06], [.8, .72]].map(([p, r]) => Math.min(1, (p + (r - p) * a) * h))); } }

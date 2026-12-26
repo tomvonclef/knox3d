@@ -1,4 +1,4 @@
-// Ayres Hall, University of Tennessee. Metres along the long axis of
+// Ayres Hall, University of Tennessee. Meters along the long axis of
 // the two wings and across The Hill. The tower is offset to the north
 // of the ridge line. Its openings are clear through in both directions.
 import { campusGlobe } from './campusLamps.js';
@@ -192,7 +192,7 @@ function portal(G, north) {
   // fanlight. Its arch and the base of the oriel are higher.
   const sill = north ? northSill : southSill, lift = north ? 0 : 1.418;
   // The door is set behind the masonry. The pointed vault narrows
-  // towards the threshold, with a patterned tile floor underneath.
+  // toward the threshold, with a patterned tile floor underneath.
   G.push(0, 0, -.739);
   pane(stone(G, BASE), 0, 47.579 + lift / 2, 4.52, 5.84 + lift, -.005);
   doorway(G, sill, 3.445, 4, true);
@@ -514,7 +514,7 @@ function center(G) {
 }
 
 
-// The north flights flare out towards the cross path. Their upper and
+// The north flights flare out toward the cross path. Their upper and
 // lower ends are visible on the 2025 orthophoto. Rounded bends beneath
 // foliage are approximate, with the rises fitted to the local terrain.
 const hillside = [

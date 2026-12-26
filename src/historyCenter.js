@@ -138,7 +138,7 @@ function archedBay(G, random, x, door, poster) {
   if (door) return;
   G.set(TRIM).box(x, bottom - .09, .104, 1.9, .17, .28);
   if (poster) {
-    // Abstract colours of the temporary 2025 window wraps.
+    // Abstract colors of the temporary 2025 window wraps.
     const colors = ['#9f6944', '#9aaa6f', '#bf7282', '#b24360', '#d69bae', '#ead6b4'];
     for (let i = 0; i < 6; i++) {
       const u = i * .43, offset = (i % 2 ? 1 : -1) * .095;

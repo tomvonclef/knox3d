@@ -1,6 +1,6 @@
 // The two river-facing walls of the John D. Tickle Engineering Building.
-// Local x runs along the short end towards the river. The field survey
-// puts the east wall about a metre beyond the mapped roof edge.
+// Local x runs along the short end toward the river. The field survey
+// puts the east wall about a meter beyond the mapped roof edge.
 import { Geo } from './common.js';
 import { lit, shade } from './crossover.js';
 
@@ -8,7 +8,7 @@ export function tickle(add) {
   const G = new Geo(), brick = '#73372d', frame = '#332f31', sill = '#bcafa2';
   const masonry = () => G.set(brick, .89, 0, 0, 16);
   const rect = (x, y, z, w, h) => G.quad([x, y, z], [x + w, y, z], [x + w, y + h, z], [x, y + h, z]);
-  // Three upper storeys are visible above the trees. Repeat the bay
+  // Three upper stories are visible above the trees. Repeat the bay
   // spacing below the stone course on the partly hidden lower floors.
   function lights(x, y, z, w, h, n, tint, transom) {
     G.set(frame, .5, .36);
@@ -70,7 +70,7 @@ export function tickle(add) {
 const cx = -247.06, cz = 803.65, step = 6;
 const radial = (degrees, r, y) => [cx + r * Math.cos(degrees * Math.PI / 180), y, cz + r * Math.sin(degrees * Math.PI / 180)];
 const walkHeight = a => 10.04 + Math.max(0, Math.abs(a - 80) - 47) * .0018;
-// At the east end the retaining wall straightens out towards the building.
+// At the east end the retaining wall straightens out toward the building.
 const offset = a => a < 20 ? .0043 * (20 - a) ** 2 : 0;
 
 export function tickleWalk() {

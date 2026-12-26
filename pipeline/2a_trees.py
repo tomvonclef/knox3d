@@ -5,7 +5,7 @@ from scipy import ndimage as ndi
 from sklearn.ensemble import HistGradientBoostingClassifier
 W, OUT = sys.argv[1:3]; N, H = 2048, 1024; t0 = time.time(); log = lambda *a: print(f'[{time.time()-t0:5.1f}s]', *a, flush=True)
 C = np.load(f'{W}/city.npz'); im = np.load(f'{W}/naip4096.npy').astype(np.float32); nd = C['dsm'] - C['dtm']; dtm = C['dtm']; g = ndi.gaussian_filter
-# ---- what each metre looks like, near and a little around
+# ---- what each meter looks like, near and a little around
 R, G, B, I = im; lum = (R + G + B)/3; dn = lambda m: m.reshape(N, 2, N, 2).mean((1, 3)); F = []
 for s in (.8, 2.4, 6): r, gr, b, i = [dn(g(m, s)) for m in im]; l = (r + gr + b)/3; F += [l, i, (i - r)/(i + r + 1), (gr - (r + b)/2)/(l + 1), (r - b)/(l + 1)]
 for s in (1.5, 4): m = g(lum, s); F += [dn(np.sqrt(np.maximum(g(lum*lum, s) - m*m, 0))), dn(np.sqrt(np.maximum(g(I*I, s) - g(I, s)**2, 0)))]

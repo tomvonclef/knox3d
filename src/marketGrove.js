@@ -54,7 +54,7 @@ function standard(g) {
     [.057, 5.29], [.11, 5.43], [.114, 5.57]], 8);
   g.set('#e1dfd0', .33, 0, .084, 9).lathe([[.113, 5.54], [.227, 5.72], [.215, 5.91], [.102, 6.09]], 8);
   iron(g).lathe([[.109, 6.07], [.073, 6.173], [.012, 6.22]], 7);
-  // Hanging baskets face the centre of the square.
+  // Hanging baskets face the center of the square.
   g.bar([0, 3.48, 0], [.62, 3.48, 0], .021, 4, 1, true);
   for (const d of [-1, 1]) g.bar([.531, 3.48, 0], [.531 + .219 * d, 2.937, 0], .009, 3, 1, true);
   g.set('#967049', .91).lathe([[.04, 2.734], [.194, 2.795], [.267, 2.954]], 7, .531);

@@ -1,5 +1,5 @@
 // West 5th Avenue over the rail corridor. Coordinates follow the
-// October 2025 aerial, in metres on the city grid.
+// October 2025 aerial, in meters on the city grid.
 export function fifthPaint(bar) {
   const path = (points, width = .145, yellow = false) => {
     for (let i = 1; i < points.length; i++) bar(...points[i - 1], ...points[i], width, null, yellow ? 5 : 1);
@@ -31,7 +31,7 @@ export function fifthPaint(bar) {
   }
 }
 
-// Follow the rounded tip and both visible kerbs. The grass and walk
+// Follow the rounded tip and both visible curbs. The grass and walk
 // rise toward Van Street. Sample terrain along the long south edge.
 export function fifthIsland(g, W) {
   const path = [[-638.15, -939.76], [-643.9, -937.02], [-647.33, -935.64],

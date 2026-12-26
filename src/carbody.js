@@ -1,7 +1,7 @@
 // Everyday cars, lofted from a side profile: sedan, crossover, SUV and pickup. Front is +z, wheels stand on y = 0.
 // Each comes in four levels from the same profile: 3 a full body with cut-out arches, lamps that wrap the corners and spoked wheels, 2 the same with a quarter
 // of the triangles, 1 about a hundred for the rest of the lot, 0 a bare shell for the distance and for casting shadows.
-// aM is roughness, metalness, height of the window sill (glass only) and what it is: 0 paint, -1 trim with its own colour, -2 glass.
+// aM is roughness, metalness, height of the window sill (glass only) and what it is: 0 paint, -1 trim with its own color, -2 glass.
 import * as T from 'three';
 const lerp = (a, b, t) => a + (b - a) * t, cl = v => v < 0 ? 0 : v > 1 ? 1 : v, sm = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const at = (P, z) => { if (z <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (z <= P[i][0]) return lerp(P[i - 1][1], P[i][1], (z - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P[P.length - 1][1]; };

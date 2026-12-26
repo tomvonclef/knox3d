@@ -18,8 +18,8 @@ function girder(G, a, b, w, n, t = .09) {
   for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { G.bar(P(k, i), P(k, i + 1), t, 4); if (i) G.bar(P(k, i), P(k + 1, i), t * .55, 3); G.bar(P(k + (i & 1), i), P(k + 1 - (i & 1), i + 1), t * .55, 3); }
 }
 
-// Tennessee Amphitheater. The local x axis runs down the stage towards the pond, z along
-// the line between the two masts. Heights below are in map metres, measured on the 2016 LiDAR.
+// Tennessee Amphitheater. The local x axis runs down the stage toward the pond, z along
+// the line between the two masts. Heights below are in map meters, measured on the 2016 LiDAR.
 const theater = { ox: -308.375, oz: 160.15, az: Math.atan2(9.9, 21.85) };
 const lip = s => s > 0 ? [[12.7, 20.5], [15, 17], [20, 17.95], [25, 18.1], [31, 17.5], [36, 15.5], [41, 12.4]]
   : [[12.7, 20.5], [15, 20.8], [18.7, 17.1], [22, 19.35], [26, 22.1], [31, 24.8], [36, 26.8], [40, 28.1]];
@@ -35,7 +35,7 @@ export function amphitheaterWalk() {
       const [v0, u0] = shore[i - 1], [v1, u1] = shore[i], length = Math.hypot(v1 - v0, u1 - u0);
       const dx = (u1 - u0) / length, dz = (v1 - v0) / length;
       // The measured offset is along local x. Project it onto the line
-      // normal to this stretch of shoreline. Overlap the edges by a centimetre
+      // normal to this stretch of shoreline. Overlap the edges by a centimeter
       // so rounding in walk.js won't leave gaps.
       const strip = (lo, hi, y) => {
         const d = (lo + hi) / 2, e = Math.abs(dx) * (hi - lo) / 2 + .01;
@@ -157,7 +157,7 @@ function amphitheater(W, add) {
     if (k < 8) G.cyl(5.4, 26.98, (k + .5) * 1.09, .15, .47, 6, 1, 0, 0, 1.1);
   }
 
-  // The apron and its five concentric steps share a centre. At y=15.5
+  // The apron and its five concentric steps share a center. At y=15.5
   // the measured radius is 14.97 m and each 17 cm drop adds about 32 cm.
   const edgeOf = (r, a, y) => [10.73 + r * Math.cos(a), y, r * Math.sin(a)];
   for (let i = 0; i < 40; i++) {

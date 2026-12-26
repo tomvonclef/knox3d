@@ -63,7 +63,7 @@ function lobby(G, grade, random) {
 
 function tower(G, random) {
   // Two floors return toward the park below the setbacks. The core between
-  // them projects nearly seven metres beyond the two upper window walls.
+  // them projects nearly seven meters beyond the two upper window walls.
   const concrete = () => G.set(STONE, .89, 0, 0, 15);
   box(concrete(), W, E, N, S, LOW, 88.78);
   box(G.set(CORE, .91, 0, 0, 16), LEFT, RIGHT, S, PARK, LOW, HIGH);
@@ -73,7 +73,7 @@ function tower(G, random) {
     box(G.set(STONE), a, b, PARK - .33, PARK + .22, LEDGE, LEDGE + .57);
   }
   // Three dark strips at each end face the park. On Gay, the two narrow
-  // strips either side flank six regular bays at just over 3 m centres.
+  // strips either side flank six regular bays at just over 3 m centers.
   function windows(a, b, bays, first, last, narrow = false) {
     face(G, a, b, L => {
       const low = first ? LEDGE : LOW, top = last < 12 ? LEDGE - .23 : 90.16;

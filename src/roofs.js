@@ -6,7 +6,7 @@ import { Tiles } from './street.js';
 const GAL = '#9a9d9b', DK = '#2b2e2f', M = {};
 const fan = (G, x, y, z, r) => { G.set('#1c1f20', .85, .1).cyl(x, y + .07, z, r, .16, 8).set('#6b706f', .5, .5); const h = y + .17; G.quad([x - r, h, z + .04], [x + r, h, z + .04], [x + r, h, z - .04], [x - r, h, z - .04]).quad([x - .04, h, z + r], [x + .04, h, z + r], [x + .04, h, z - r], [x - .04, h, z - r]); };
 const curb = (G, w, d) => G.set('#56544e', .95).box(0, .14, 0, w + .1, .28, d + .1);
-// packaged unit: plain box, coil side in louvres, sloped intake hood, fans on top
+// packaged unit: plain box, coil side in louvers, sloped intake hood, fans on top
 const rtu = (w, h, d, fans, hood) => () => { const G = new Geo(); curb(G, w, d); G.part = 1; G.set('#ffffff', .62, .15, 0, 5).box(0, .28 + h / 2, 0, w, h, d); G.part = 0; G.set('#5c6160', .72, .3, 0, 17);
   G.box(w * .27, .28 + h * .5, 0, w * .36, h * .74, d + .03).box(w * .5 + .008, .28 + h * .5, 0, .02, h * .74, d * .8);
   if (hood) G.set('#b1b2ab', .6, .2).quad([-w / 2, .28 + h * .85, -d * .4], [-w / 2 - .5, .28 + h * .42, -d * .4], [-w / 2 - .5, .28 + h * .42, d * .4], [-w / 2, .28 + h * .85, d * .4]).tri([-w / 2, .28 + h * .85, d * .4], [-w / 2 - .5, .28 + h * .42, d * .4], [-w / 2, .28 + h * .42, d * .4]).tri([-w / 2, .28 + h * .85, -d * .4], [-w / 2, .28 + h * .42, -d * .4], [-w / 2 - .5, .28 + h * .42, -d * .4]);

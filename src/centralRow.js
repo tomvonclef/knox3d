@@ -34,7 +34,7 @@ function light(g, r, wall, x, w, y, h, frame, nx = 1, ny = 2, arch = 0) {
   glazed(g, r, x, y + h / 2, w, h, nx, ny, { frame, z: -.128, on: .143, blind: y > 26 ? .062 : 0 });
 }
 
-// Small violet-grey glass blocks, above the gold shopfront only.
+// Small violet-gray glass blocks, above the gold shopfront only.
 // A continuous bed of pointing shows between the slightly proud faces.
 export function glassBlocks(g, x, y, w, h) {
   const rows = 13, columns = Math.round(w / .12);
@@ -400,7 +400,7 @@ function curbLights(g, W) {
     g.push(u, y, setback);
     iron(g, '#212126').lathe([[.172, -.096], [.172, .107], [.123, .178],
       [.107, .646], [.064, .812], [.049, 4.282]], 9);
-    // Two short banner arms project towards the shops.
+    // Two short banner arms project toward the shops.
     for (const h of [2.635, 4.016]) {
       g.cyl(0, h, 0, .082, .113, 8);
       g.bar([0, h, 0], [0, h, .754], .025, 5);

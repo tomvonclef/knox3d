@@ -1,4 +1,4 @@
-// Distances here are relative to the centre of the steel, heights above the river.
+// Distances here are relative to the center of the steel, heights above the river.
 const blue = '#164583', grey = '#979c9e', steel = '#abb1b4';
 const radial = (i,r,h) => [r*Math.cos(.108+i*Math.PI/3),h,r*Math.sin(.108+i*Math.PI/3)];
 
@@ -13,7 +13,7 @@ export function lowerTower(G,rail) {
     G.set('#8f9293',.9).tri([0,19.12,0],b.map((v,j)=>j===1?19.12:v),a.map((v,j)=>j===1?19.12:v));
     rail([a[0],19.12,a[2]],[b[0],19.12,b[2]]);
     // The low service rooms project beyond the shaft. Block courses
-    // continue around the corners, with louvres set into the outer walls.
+    // continue around the corners, with louvers set into the outer walls.
     G.push(0,0,0,0,-(.108+(i+.5)*Math.PI/3));
     G.set(grey,.94).box(4.74,17.03,0,3.26,3.8,7.36);
     G.set('#81888b',.87);

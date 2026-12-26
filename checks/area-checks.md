@@ -1,0 +1,55 @@
+# Area check notes
+
+Targeted verification procedures and survey comparisons moved from the main README. See [Checks](../docs/checks.md) for general inspection and export checks.
+
+## Hesler entrance
+
+Compare the day and night views with:
+
+```bash
+node tools/photo.mjs out/hesler- 720x540 "-551.66,43.9,633.75,-565.53,44.48,647.53@.42@31" "-551.66,43.9,633.75,-565.53,44.48,647.53@3@31"
+```
+
+Check the asymmetric flare and the angled joint with the Circle Drive sidewalk from above with:
+
+```bash
+node tools/photo.mjs out/hesler-approach- 720x540 "-553.3,55.8,619.4,-562.15,42,634.72@.32@62"
+```
+
+## North stadium ramp, Vision and Dabney–Buehler
+
+The runtime scene and the exported scenes use the sections in `src/surveyProfiles.js`. These override the simplified building parts in the baked map. Raw footprints still describe the earlier massing.
+
+- At Neyland, look south from (−455, 76, 665). The north ramp has two opposing grades near 6.4%, open sides and turning platforms below the stadium canopy. The four levels, lower turns, support spacing and guards are approximations. No access from the street or new navigation link is assumed.
+- At Vision on East Hill Avenue, look southeast from (890, 86, −242). The two inclined sections meet a shelf near 50 m and rise to a 74.4 m plateau. The end towers reach about 80 m. Rib and sill spacing and the southeast taper are estimates.
+- At Dabney–Buehler, look south from (−460, 126, 410). The north connector rises about 5 m before dropping to a 31.1 m inset between the wings. The game surface follows this roof. The inset has no new pedestrian access.
+
+Heights are meters above the model datum. Run `node --test test/surveyProfiles.test.js` to check the mesh sections and the inset surface. Keep the part selectors in `src/city.js` in sync with the footprints when rebuilding the map.
+
+## State Street and Cooper Street
+
+The Cooper Street lot west of Broadway is open at ground level. Riverview Tower's State Street base reaches 31.7 m above the model datum. The Tennessee Theatre stage house projects about 6.6 m over State Street. Its roof is at 61.3 m and the underside is estimated at 36.9 m, roughly 5.5 m above the roadway. Use `walkAt` under the projection and `surfAt` for its roof. The helpers in `src/stateStreet.js` identify the overhead part and the passage below it.
+
+The 2016 survey resolves three horizontal bands on the base and three vents on the stage roof. Pier spacing, colors and hidden surfaces are approximate. The references for [State Street](../references/gay-street.md#state-street) and [Cooper Street](../references/old-city.md#cooper-street) document the checks. The baked building, surface and navigation data and GIS footprints were patched locally. The city pipeline applies the same footprint corrections before regenerating the land layers. Run `node --test test/stateStreet.test.js` to check the lot, street and tower.
+
+## Civic Auditorium, Volunteer Hall and Exhibition Hall roofs
+
+The Civic Auditorium and Coliseum has a transverse arch above flat side roofs. The 46 m span covers the narrow middle of the building. Eighteen shallow curved bays rise to about 40.35 m above the model datum. The framing above the stage is schematic. The map surface follows the solid roof below those narrow beams. GIS footprints show the flat base and stage sections. Use the rendered model for the curved shell.
+
+The east courtyard of Volunteer Hall is a paved deck at 46.3 m with lower roofs along the south and east sides. The upper wall follows the setback behind them. The east bay of the World's Fair Exhibition Hall reaches 36.8 m above the datum, above the adjacent 31.7 m roof. These roof elevations do not change street navigation.
+
+The city bake calls `pipeline/survey_roofs.py` before writing the surface and parts. Run `node --test test/civicRoof.test.js` for profile and clearance checks and `node tools/gis.mjs` to regenerate the footprints. See the aerial references for the [Civic Auditorium](../references/east-side.md#civic-auditorium-and-coliseum), [Volunteer Hall](../references/university.md#volunteer-hall) and [Exhibition Hall](../references/worlds-fair-park.md#exhibition-hall).
+
+Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute height differences times cell area fell from 7,412 to 716 m³ at the Civic complex (880 cells), 2,511 to 93 m³ at Volunteer Hall (271 cells) and 1,379 to 20 m³ at the Exhibition Hall (223 cells). The comparison uses the mean of the 2014 and 2016 survey tops where they agreed within 2 m. It measures the original problem areas only. A top surface cannot measure enclosed volume under overhangs or open framing.
+
+## Volunteer Hall and World's Fair Exhibition Hall details
+
+`pipeline/survey_roofs.py` sets the street recesses, lower end terraces and roof enclosures around Volunteer Hall's elevated courts. At Exhibition Hall it separates the inclined west roof from the main roof and adjusts the white raised bay. The shared surface grid follows these levels. The GIS export records building footprints and flat part heights, with the inclined roof represented by its low edge.
+
+`src/hallDetail.js` adds the court paving, planting wells, circular center feature, benches, bay windows and gables. It also builds the Exhibition Hall canopy, park entrance glazing, columns, vents, seams and equipment groups, including roof trim on adjacent structures. Colors, concealed elevations, window spacing, planting, furniture and individual mechanical units are estimates. The circular feature's function is unknown. Fine details are visual geometry. They do not add separate walking surfaces or door access.
+
+To check the overhead views, center north-up orthographic cameras on (−847, 377) and (−231, −12) with widths of 130 and 120 meters. For the wider reference images use (−864, 377) at 182 meters and (−245, −45) at 222 meters. Compare against the NAIP references for [Volunteer Hall](../references/university.md#volunteer-hall) and [Exhibition Hall](../references/worlds-fair-park.md#exhibition-hall), allowing for roof displacement in the aerial photos. Run `node --test test/hallDetail.test.js` to check the terraces, court, roof slope, street approaches and geometry.
+
+During the detail pass, a one-meter grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual facade details. The largest residuals include roof edges and recesses.
+
+For street checks use `tools/photo.mjs` with views `"-827,37,427,-845,56,415@0@76"` and `"-292,18.3,-21,-280,20,-7@0@69"`. Check that the caps sit behind the gables and no generated storefront awning crosses the park entrance.

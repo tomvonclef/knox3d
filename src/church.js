@@ -1,6 +1,6 @@
 // First Presbyterian Church on State Street, with the halls behind and beside it.
 // Roof planes, eaves and outlines are measured on the LiDAR. The front, the glazed link and the corner of the hall are read off two photographs taken in 2025; the sides, the backs and the halls' lower windows no photograph shows are a guess in the same manner.
-// Set out in its own frame: u runs in from State Street, v along it to the south-east, both in metres.
+// Set out in its own frame: u runs in from State Street, v along it to the south-east, both in meters.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { shade, lit } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
@@ -120,7 +120,7 @@ function cornerHall(G, W, r) {
   side(G, 1, u1, () => { brick(G, YELLOW, 1.02); solid(G, poly([[-v1, lo], [-v0, lo], [-v0, E - .08], [-m, R - .12], [-v1, E - .08]]), -.3, .3); }); stone(G, .9); belt(G, u0 + .1, 6, v0, v1 - .1, lo, 31.14, .06); belt(G, u0 + .2, .6, v0 + .2, v1 - .2, lo, 31.14, .3); side(G, 0, u0 - .34, () => rubble(G, r, v0 - .3, v1 + .3, 28, 31.14, shade(ROUGH, .86))); side(G, 3, v1, () => { rubble(G, r, .9, 6, 27, 31.14, shade(ROUGH, .86), .08); }); side(G, 3, v1 + .34, () => rubble(G, r, -.34, .9, 27.4, 31.14, shade(ROUGH, .86))); side(G, 2, v0 - .34, () => rubble(G, r, -.9, .34, 28.4, 31.14, shade(ROUGH, .86))); stone(G, 1.02); belt(G, u0, .6, v0, v1, 31.14, 31.28, .4);
   slate(G); for (const e of [-1, 1]) up(G, [-.86, E, m + e * 5.83], [u1 + .4, E, m + e * 5.83], [u1 + .4, R, m], [-.86, R, m]); G.set(shade(SLATE, .8), .6, .2).bar([-.86, R + .03, m], [u1 + .4, R + .03, m], .08, 5); G.set('#33342f', .5, .3); for (const e of [-1, 1]) G.box((u1 - .4) / 2, E - .02, m + e * 5.85, u1 + 1.2, .14, .14);
 }
-// a hall of three storeys: slate round a flat white roof, a stone top floor with small windows, round heads below it, plain sashes at the bottom
+// a hall of three stories: slate round a flat white roof, a stone top floor with small windows, round heads below it, plain sashes at the bottom
 function hall(G, W, r, u0, u1, v0, v1, hide) {
   const eu = [u0 - .35, u1 + .35, v0 - .35, v1 + .35], lo = 24.2, E = 39.9, T1 = 41.46, w = 3.4; brick(G, YELLOW, .94);
   for (let k = 0; k < 4; k++) { const a = k < 2 ? v0 : u0, b = k < 2 ? v1 : u1, s = [1, -1, -1, 1][k], plane = [u0, u1, v0, v1][k], n = Math.round((b - a - .6) / 2.67); G.push(...[[plane, 0, 0, 0, -Q], [plane, 0, 0, 0, Q], [0, 0, plane, 0, Math.PI], [0, 0, plane]][k]); const H = [];
@@ -143,7 +143,7 @@ function back(G, r) {
   G.push(61.5, 0, 0, 0, Q); stone(G, .97).box(-7.5, 26.6, .04, 38.1, .16, .1);
   for (let i = 0; i < 5; i++) { const x = -(-1.6 + i * 4.7), y = 27.5, w = 3.3, h = 5.6; arched(G, r, x, y, w, h, .07, { frame: '#d9d5c9', nx: 4, ny: 3 }); stone(G); ring(G, x, y + h - w / 2, w / 2 + .24, w / 2, .02, .14); for (const e of [-1, 1]) G.box(x + e * (w / 2 + .12), y + (h - w / 2) / 2, .08, .24, h - w / 2, .16); G.box(x, y - .1, .12, w + .5, .2, .26); for (const e of [-1.1, 0, 1.1]) { glazed(G, r, x + e, 24.6, .8, 1.35, 1, 1, { z: .03, frame: '#d9d5c9', blind: .3 }); stone(G).box(x + e, 23.85, .06, .95, .12, .16); } }
   G.pop();
-  // the ends and the side towards the church: small windows, a guess
+  // the ends and the side toward the church: small windows, a guess
   for (const [k, plane, a, b] of [[2, -11.6, 43, 49.5], [3, 26.6, 43, 49.5], [2, -16.5, 51.5, 58.5], [3, 31.3, 51.5, 58.5]]) side(G, k, plane, s => { for (const y of [32.2, 28.4, 24.6]) for (let u = a + 1; u < b; u += 2.6) { glazed(G, r, s * u, y, 1, 1.5, 1, 2, { z: .03, frame: '#bdb7a8', blind: .4 }); stone(G).box(s * u, y - .83, .06, 1.2, .12, .16); } });
 }
 // the churchyard's gate: brick piers with stone caps, and an iron leaf with a wheel and a cross in it

@@ -58,7 +58,7 @@ function creamFront(g, r, w, count) {
   metal(g, '#aea183').box(half, top - .027, .042, w + .108, .069, .494);
 }
 
-// The balcony is just over a metre deep. Its slab is clearly resolved
+// The balcony is just over a meter deep. Its slab is clearly resolved
 // by the returns at 25.77, above the sloping sidewalk.
 function balcony(g, w) {
   const mid = w / 2, edge = 1.087;

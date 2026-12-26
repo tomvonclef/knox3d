@@ -1,4 +1,4 @@
-// Old houses: front porch, a wing under its own gable or a two-storey bay, dormers, chimneys, corner boards. It all goes into the city's wall mesh, so none of it costs a draw call.
+// Old houses: front porch, a wing under its own gable or a two-story bay, dormers, chimneys, corner boards. It all goes into the city's wall mesh, so none of it costs a draw call.
 import { Color } from 'three';
 import { rng, clamp } from './common.js';
 const lin = h => { const c = new Color(h); return [c.r, c.g, c.b]; }, pick = (a, r) => a[(r() * a.length) | 0];
@@ -22,11 +22,11 @@ export function planHome(W, kit, P, y0, y1, seed, pip) {
 }
 const h2w = (h, x, z) => [h.ox + h.nz * x + h.nx * z, h.oz - h.nx * x + h.nz * z];
 
-// x runs along the front, z out towards the street from the front wall. R is the roof the city drew: {y1, rh, um, wm, hu, hw, hr, bd, gable, col, w}
+// x runs along the front, z out toward the street from the front wall. R is the roof the city drew: {y1, rh, um, wm, hu, hw, hr, bd, gable, col, w}
 export function dress(h, W, t, sid, col, R, fine, beds) {
   const { r, D, w, floor: F, seed, trim, side: S } = h, y1 = R.y1, H = y1 - F, P3 = p => { const [x, z] = h2w(h, p[0], p[2]); return [x, p[1], z]; }; let o = t;
   const roofY = (x, z) => { const [a, b] = h2w(h, x, z), u = a * R.bd[0] + b * R.bd[1], v = -a * R.bd[1] + b * R.bd[0]; if (!R.rh) return y1; return y1 + R.rh * clamp(R.gable ? 1 - Math.abs(v - R.wm) / R.hw : Math.min(1 - Math.abs(v - R.wm) / R.hw, (R.hu - Math.abs(u - R.um)) / Math.max(R.hu - R.hr, .1)), 0, 1); };
-  // m: [colour, style, code, [u, v, L, H] or a function of the point]
+  // m: [color, style, code, [u, v, L, H] or a function of the point]
   const tri = (a, b, c, hint, m) => { const e = [0, 1, 2].map(i => b[i] - a[i]), f = [0, 1, 2].map(i => c[i] - a[i]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n); if (l < 1e-6) return; let q = [a, b, c], s = 1 / l; if (n[0] * hint[0] + n[1] * hint[1] + n[2] * hint[2] < 0) { q = [a, c, b]; s = -s; } const N = [(n[0] * h.nz + n[2] * h.nx) * s, n[1] * s, (-n[0] * h.nx + n[2] * h.nz) * s]; for (const p of q) { o.p.push(...P3(p)); o.n.push(...N); o.c.push(...m[0]); o.w.push(...(typeof m[3] === 'function' ? m[3](p) : m[3] || [0, 0, 1, 1])); o.s.push(m[1], seed, 3, m[2] || 0); } };
   const quad = (a, b, c, d, hint, m) => { tri(a, b, c, hint, m); tri(a, c, d, hint, m); }, T = c => [c, 23], roof = [R.col, 21, 0, R.w], mul = (c, k) => c.map(v => v * k);
   const box = (xa, xb, ya, yb, za, zb, c, low) => { const m = Array.isArray(c[0]) ? c : T(c); quad([xa, ya, zb], [xb, ya, zb], [xb, yb, zb], [xa, yb, zb], [0, 0, 1], m); for (const [x, s] of [[xa, -1], [xb, 1]]) quad([x, ya, za], [x, ya, zb], [x, yb, zb], [x, yb, za], [s, 0, 0], m); quad([xa, yb, za], [xb, yb, za], [xb, yb, zb], [xa, yb, zb], [0, 1, 0], m); if (low !== 0) quad([xa, ya, za], [xb, ya, za], [xb, ya, zb], [xa, ya, zb], [0, -1, 0], m); if (low === 2) quad([xa, ya, za], [xb, ya, za], [xb, yb, za], [xa, yb, za], [0, 0, -1], m); };

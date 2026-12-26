@@ -62,7 +62,7 @@ function upper(g, r) {
     }
     stone(g).box(s * 1.75, 48.946, -.428, .277, 13.799, .147)
       .box(s * 1.474, 48.953, -.901, .27, 13.707, .479);
-    // Carved tablets between the two lower storeys.
+    // Carved tablets between the two lower stories.
     stone(g, '#b5a898').box(x, 45.299, -1.109, .91, .612, .078);
     stone(g, ashlar).box(x, 45.299, -1.08, .812, .517, .059);
     for (const k of [-1, 1]) {
