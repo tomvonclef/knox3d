@@ -6,6 +6,15 @@ Knox3D is under active development. Other contributors may have updated `main` s
 
 Start from the latest `origin/main`. On a clean `main`, run `git merge --ff-only origin/main`. If the checkout has local work, preserve it and use a fresh worktree based on `origin/main` when needed. Verify that `git merge-base --is-ancestor origin/main HEAD` succeeds before proceeding.
 
+## Working together in the cloud
+
+Codex and Claude Code use separate cloud workspaces. Neither can see the other's uncommitted work.
+
+1. Check open GitHub issues and pull requests for overlap. Claim the task in an issue before editing. Record the agent, branch and affected files. Update the issue when the scope changes or you hand off work.
+2. Branch from the latest `origin/main`. Use `codex/<task>` for Codex and `claude/<task>` for Claude Code. Push only to your own feature branch. Never push directly to `main` or change the other agent's branch.
+3. If work overlaps, agree in the issue on file ownership, shared interfaces and merge order before editing the shared parts. For model changes, include the map area and generated data such as `city.dat` and `nav.dat`.
+4. Run the relevant project checks. Open a pull request against `main`, link the issue and report the results. Before merging, sync with the latest `origin/main`, preserve both agents' changes, rerun affected checks and wait for review and any required CI checks.
+
 ## Master model and application detail
 
 - Preserve the highest source-supported detail in the master. Model visible recesses, moldings, stairs, handrails and ground connections in three dimensions. Keep the original measurements, colors and image provenance. Distinguish estimates from observed features.
@@ -14,7 +23,7 @@ Start from the latest `origin/main`. On a clean `main`, run `git merge --ff-only
 
 ## Publish after model updates
 
-- Merge validated changes into `main` in Knox3D, BikeKnox and patch.gg whenever there is no blocker. Fetch the current remote branch first, respect required reviews and checks, and verify the resulting remote commit. Use a fast-forward when possible. Never force-push to `main`.
+- Merge validated changes through pull requests into `main` in Knox3D, BikeKnox and patch.gg whenever there is no blocker. Fetch the current remote branch first, respect required reviews and checks, and verify the resulting remote commit. Use a fast-forward for local updates when possible.
 - After each Knox3D model update, update both BikeKnox and Sunsphere Siege to the validated model commit and redeploy both. Verify the live builds and report any deployment failure.
 - For `tomvonclef/bikeknox`, run the model updater, build and check the ride on desktop and mobile, then run `npm run deploy` and verify the published GitHub Pages assets. A push to main alone leaves Pages unchanged.
 - Update `tomvonclef/patch.gg/sunsphere-siege` and refresh the existing public [Sunsphere Siege ChatGPT Site](https://sunsphere-siege.tellastorius.chatgpt.site) using Sites. Preserve its audience, site-specific files and local vendor package name. Compare the vendored source and data to the selected model revision, test and build, publish and confirm the deployment succeeded.
