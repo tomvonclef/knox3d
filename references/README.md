@@ -1,6 +1,6 @@
 # Reference photographs and surveys
 
-Working notes from comparing the model with photographs, aerials and the 2016 LiDAR, one file for each part of the city. Each has the numbered photographs, a camera for repeating each comparison, and notes on what was measured and what is an estimate. [CREDITS.md](../CREDITS.md) has the short list of authors and licences.
+Working notes from comparing the model with photographs, aerials and the 2016 LiDAR, one file for each part of the city. Each has the numbered photographs, a camera for repeating each comparison, and notes on what was measured and what is an estimate. [CREDITS.md](../CREDITS.md) has the short list of authors and licenses.
 
 The photographs were only looked at. None of them, or part of one, is in the model or the repository. Some comparisons also used pictures supplied by the project owner whose authors are unknown: game screenshots, map and aerial screenshots, including one from Google Maps, and street photographs. Those were used only for visual comparison.
 
@@ -20,13 +20,13 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 
 ## Cameras
 
-The first pair of numbers in each camera table gives the recorded GPS position converted to map `x,z` in metres. For the last column use the argument as written with `node tools/photo.mjs` and the indicated aspect ratio. These are working views. A fourth field after the last `@` gives roll when available. The location stored in the file can differ from the location that matches the buildings or piers. Many of the April 2025 files reuse an old GPS fix, so several views list the same position.
+The first pair of numbers in each camera table gives the recorded GPS position converted to map `x,z` in meters. For the last column use the argument as written with `node tools/photo.mjs` and the indicated aspect ratio. These are working views. A fourth field after the last `@` gives roll when available. The location stored in the file can differ from the location that matches the buildings or piers. Many of the April 2025 files reuse an old GPS fix, so several views list the same position.
 
 `node tools/spot.mjs --photo` picks one at random from every file here. Keep the four columns in each table, with the aspect as `width:height` and the camera in backticks, so it can read them.
 
 ## Navigation map
 
-The additional marks in `src/surveyMap.js` use the same surveyed coordinates and sources as the Atchley house, Cumberland walks, West Jackson lot and East Summit islands. Line weights are adjusted for legibility at two metres per pixel.
+The additional marks in `src/surveyMap.js` use the same surveyed coordinates and sources as the Atchley house, Cumberland walks, West Jackson lot and East Summit islands. Line weights are adjusted for legibility at two meters per pixel.
 
 ## Inspections
 

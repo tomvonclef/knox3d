@@ -29,7 +29,7 @@ See [how to use them](README.md#cameras).
 
 ### St. John’s portals
 
-The Cumberland rose and west belfry door follow the two 6240 × 4160 views of St. John’s by Antony-22 credited above. Projecting the visible jambs, column bases and centre of the rose into the cathedral frame puts the glass centre near 40.68 m above model zero. The seven shaped panes, seven-lobed centre and flanking quatrefoils follow the 2025a detail. At a spacing of 0.943 m, the six column bases project to within 4.2 pixels of their picked centres on the full-size 2025a image (median 2.7 pixels). This measures the fit to the same image used to choose the spacing. The two views give an estimate of the return from the stone shafts to the door leaves. The exact recess depths, mirrored east entrance, stone profiles, glass colours and illumination are inferred.
+The Cumberland rose and west belfry door follow the two 6240 × 4160 views of St. John’s by Antony-22 credited above. Projecting the visible jambs, column bases and center of the rose into the cathedral frame puts the glass center near 40.68 m above model zero. The seven shaped panes, seven-lobed center and flanking quatrefoils follow the 2025a detail. At a spacing of 0.943 m, the six column bases project to within 4.2 pixels of their picked centers on the full-size 2025a image (median 2.7 pixels). This measures the fit to the same image used to choose the spacing. The two views give an estimate of the return from the stone shafts to the door leaves. The exact recess depths, mirrored east entrance, stone profiles, glass colors and illumination are inferred.
 
 ### St. John’s cameras
 
@@ -41,7 +41,7 @@ Eleven controls per view give median errors of 4.43, 3.13 and 3.55 pixels at 120
 
 ### Duncan Federal Building
 
-The curved façade fits a 21.05 m radius. Fifteen controls, including window transitions adjusted against the photo, miss by at most 2.93 pixels at 1280 wide. Nine risers meet the sloping pavement, which the original terrain grid rounded uphill. Rear openings and rooftop equipment are approximate. Only the legible street address, building name and bus route numbers are reproduced.
+The curved facade fits a 21.05 m radius. Fifteen controls, including window transitions adjusted against the photo, miss by at most 2.93 pixels at 1280 wide. Nine risers meet the sloping pavement, which the original terrain grid rounded uphill. Rear openings and rooftop equipment are approximate. Only the legible street address, building name and bus route numbers are reproduced.
 
 ### Walnut Building
 

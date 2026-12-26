@@ -34,7 +34,7 @@ See [how to use them](README.md#cameras). The Sunsphere view is on the upper dec
 
 ### Sunsphere globe
 
-The Sunsphere model has twelve rows of glazing around the globe, with thirty panes per row. These are estimates from the photographs. The 2016 USGS survey places the floor of the central recess about a metre below the lip. The small fixtures and surface weathering are approximations.
+The Sunsphere model has twelve rows of glazing around the globe, with thirty panes per row. These are estimates from the photographs. The 2016 USGS survey places the floor of the central recess about a meter below the lip. The small fixtures and surface weathering are approximations.
 
 ### Sunsphere court and third-level entrance
 
@@ -46,7 +46,7 @@ The Sunsphere model has twelve rows of glazing around the globe, with thirty pan
 
 ### Clinch Avenue viaduct
 
-In the reflecting pool view the recorded position falls about 65 m from the fitted pier and parapet view. Beneath the viaduct the drive, walkways, water and curb lines follow the aerial and park views. Ten single globes replace fifteen generic paired posts. The 2025 aerial shows shadows and paving in place of 32 vehicle detections around the plaza and park drive. At 960 pixels wide the root mean square residuals per coordinate are 3.5, 4.0 and 6.3 pixels over eight points each on the approach, pool and drive views. The marker and two piers give 2.2 pixels over 15 points. The roundabout and lane widths follow the aerial and survey intensity image. The viaduct has one lane each way, with continuous white stripes about 3.3 m either side of the centre.
+In the reflecting pool view the recorded position falls about 65 m from the fitted pier and parapet view. Beneath the viaduct the drive, walkways, water and curb lines follow the aerial and park views. Ten single globes replace fifteen generic paired posts. The 2025 aerial shows shadows and paving in place of 32 vehicle detections around the plaza and park drive. At 960 pixels wide the root mean square residuals per coordinate are 3.5, 4.0 and 6.3 pixels over eight points each on the approach, pool and drive views. The marker and two piers give 2.2 pixels over 15 points. The roundabout and lane widths follow the aerial and survey intensity image. The viaduct has one lane each way, with continuous white stripes about 3.3 m either side of the center.
 
 ### Museum of Art
 
@@ -54,7 +54,7 @@ At the Knoxville Museum of Art, the April 2019 entrance view fits the survey in 
 
 ### Water and screens
 
-The ripple map and the pattern of holes in the Henley Street Crossover screens are procedural. The lake and pond outlines come from the existing OpenStreetMap data. River edges follow the model’s terrain. The reflection colours and the shape of the hill pattern in the screens are estimates. Compare the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view.
+The ripple map and the pattern of holes in the Henley Street Crossover screens are procedural. The lake and pond outlines come from the existing OpenStreetMap data. River edges follow the model’s terrain. The reflection colors and the shape of the hill pattern in the screens are estimates. Compare the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view.
 
 ### Candy Factory
 

@@ -1,17 +1,17 @@
 # Knox3D credits
 
-Meshes and lower-detail exports made from the model carry the same attribution as the master. Include the relevant credits and licence notices when you share them. [LICENSE.md](LICENSE.md) has the terms.
+Meshes and lower-detail exports made from the model carry the same attribution as the master. Include the relevant credits and license notices when you share them. [LICENSE.md](LICENSE.md) has the terms.
 
 ## Map data
 
-- Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same licence.
+- Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same license.
 - Elevation, rooftops, bridges, the stadium's shape, tree heights and buildings missing from OpenStreetMap: USGS 3D Elevation Program LiDAR, 2016. Public domain.
 - Aerial photography: USDA National Agriculture Imagery Program, October 2025, and USGS imagery for the surroundings. Public domain. Used only to measure what is on the ground. No part of any photo is in the model.
 - Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
 
 ## Ground and roof materials
 
-All are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), from Patch's asset library, which selected the 1K JPEG maps. `pipeline/2c_mats.py` packs them at 512 px and recolours them.
+All are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), from Patch's asset library, which selected the 1K JPEG maps. `pipeline/2c_mats.py` packs them at 512 px and recolors them.
 
 | Material | Author | Source |
 |---|---|---|
@@ -29,7 +29,7 @@ All are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), from Patc
 
 ## Reference photographs
 
-These were only looked at while modelling. No photograph or part of one is in the model or the repository. [The reference notes](references/README.md) link to each picture and say what it was used for.
+These were only looked at while modeling. No photograph or part of one is in the model or the repository. [The reference notes](references/README.md) link to each picture and say what it was used for.
 
 On Wikimedia Commons:
 
@@ -43,7 +43,7 @@ On Wikimedia Commons:
 
 On Pexels: Betty Krachey, Giant Asparagus and William Finn.
 
-Photographs and articles from Inside of Knoxville (Knoxville Urban Guy), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery and University of Tennessee Athletics were also consulted. No open licence is assumed for them.
+Photographs and articles from Inside of Knoxville (Knoxville Urban Guy), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery and University of Tennessee Athletics were also consulted. No open license is assumed for them.
 
 ## Artwork shown in the model
 

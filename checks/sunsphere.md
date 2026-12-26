@@ -1,8 +1,8 @@
 # Sunsphere court, December 2026
 
-Directed follow-up near the Clinch Avenue inspection, centred on (-254, 101). This visit does not count as another random draw. See [sources](../references/worlds-fair-park.md#sunsphere-court-and-third-level-entrance).
+Directed follow-up near the Clinch Avenue inspection, centered on (-254, 101). This visit does not count as another random draw. See [sources](../references/worlds-fair-park.md#sunsphere-court-and-third-level-entrance).
 
-The 2016 USGS point returns put the park paving at about 15.1–15.3 m above the model datum, the eastern walk at about 22.6 m and the approach nearer the Convention Center at 23.6 m. The western overlook projected about 14 m from the steel centre. The 2025 aerial shows a changed roof. The 2024 project description confirms reuse of the overlook.
+The 2016 USGS point returns put the park paving at about 15.1–15.3 m above the model datum, the eastern walk at about 22.6 m and the approach nearer the Convention Center at 23.6 m. The western overlook projected about 14 m from the steel center. The 2025 aerial shows a changed roof. The 2024 project description confirms reuse of the overlook.
 
 The south section, about 23 m south of the steel axis, rises from 15.3 m at 10 m west to 18.3 m at 2 m west. It remains near 18.4 m until the next rise. The court edge curves around the south and east. A broad stair, landing and curved upper run replace the old planted terraces and radial stairs. Four false vehicle detections have been removed. The steel and globe retain their absolute elevations.
 
