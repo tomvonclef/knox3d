@@ -156,7 +156,7 @@ The Henley Street Crossover’s glass canopy and perforated screens use double-s
 
 ## Stream the city in Babylon Lite
 
-[Releases](https://github.com/tomvonclef/knox3d/releases) hold 31 blocks converted for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite)'s mesh LoD: the sixteen in `scenes/`, three to the north, five around James White's Fort, the Women's Basketball Hall of Fame, the river bridges, Volunteer Landing and Neyland Stadium, and seven for the university campus. [`city.yml`](.github/workflows/city.yml) makes a release after each push to `main` that changes the model or the tools. It is tagged `city-` and the full commit. Prereleases are trials from other branches. A game's build fetches the city that matches its version of this package:
+[Releases](https://github.com/tomvonclef/knox3d/releases) hold 33 blocks converted for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite)'s mesh LoD: the sixteen in `scenes/`, three to the north, seven around James White's Fort, the Women's Basketball Hall of Fame, both river bridges, Volunteer Landing and Neyland Stadium, and seven for the university campus. [`city.yml`](.github/workflows/city.yml) makes a release after each push to `main` that changes the model or the tools. It is tagged `city-` and the full commit. Prereleases are trials from other branches. A game's build fetches the city that matches its version of this package:
 
 ```js
 import { downloadCity, latestCity } from 'knox3d/downloadCity.js';
