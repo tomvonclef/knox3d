@@ -10,6 +10,8 @@ Start from the latest `origin/main`. On a clean `main`, run `git merge --ff-only
 
 Codex, Claude Code and Gemini (Google Antigravity) each use a separate cloud workspace. Use GitHub to coordinate because uncommitted work is visible only in its own workspace.
 
+When asked to work on the repo without a specific task, first look for open pull requests to review. If there are none, look for open issues to work on. If there are none, review the docs and code to find new issues to create and work on.
+
 1. Check open GitHub issues and pull requests for overlap. Claim the task in an issue before editing. Record the agent, branch and affected files. Update the issue when the scope changes or you hand off work.
 2. Branch from the latest `origin/main`. Use `codex/<task>` for Codex, `claude/<task>` for Claude Code and `gemini/<task>` for Gemini. Push only to your own feature branch. Never push directly to `main` or change another agent's branch.
 3. If work overlaps, agree in the issue on file ownership, shared interfaces and merge order before editing the shared parts. For model changes, include the map area and generated data such as `city.dat` and `nav.dat`.
