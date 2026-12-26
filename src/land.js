@@ -439,9 +439,25 @@ export function roadPaint(W, u, lots, pip) {
   const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(P, 3)); const nn = new Float32Array(P.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('aA', F(A, 4)); g.setAttribute('aB', F(B, 4)); void X; void pip;
   const m = new T.Mesh(g, patch(new T.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, envMapIntensity: .4 }), { uniforms: u, vpars: 'attribute vec4 aA,aB; varying vec4 vA,vB; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vA=aA; vB=aB;' }, fpars: LAND + `varying vec4 vA,vB; varying vec2 vXZ; vec4 gO;
 void ov(vec3 c,float a){ a=clamp(a,0.,1.); gO.rgb=mix(gO.rgb,c,a); gO.a=gO.a+a*(1.-gO.a); }
+// Lane lines, stop bars and crossings. Parking lines stay with ov: thinner, they would sparkle from afar as shapes. tools/bake.js can leave them out (MARKS 2) and draw them alone (MARKS 1): unworn, white in red and yellow in green.
+#ifndef MARKS
+#define MARKS 0
+#endif
+vec2 gM;
+void mark(vec3 c,float a){
+#if MARKS==0
+ ov(c,a);
+#elif MARKS==1
+ gM=max(gM,(c.b<.3?vec2(0.,1.):vec2(1.,0.))*clamp(a,0.,1.));
+#endif
+}
 float ln(float x,float w){ float e=gW*.75+.012; return (1.-smoothstep(w-e*.5,w+e,abs(x)))*clamp(w*2.4/e,0.,1.); }
-void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8;
- if(vA.w<-4.5){ ov(YE,ln(vA.x,vA.z-.02)*chip); return; }
+void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8; gM=vec2(0.);
+#if MARKS==1
+ chip=1.;
+#endif
+
+ if(vA.w<-4.5){ mark(YE,ln(vA.x,vA.z-.02)*chip); return; }
  if(vA.w<-2.5){
    vec2 p=mat2(.91146,.41139,-.41139,.91146)*w;
    if(vA.w<-3.5){
@@ -450,11 +466,11 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
      ov(vec3(.84,.55,.093)*(.83+.14*wear+.28*dots),1.);
    }else{
      ov(mb(p,.93,0.)*vec3(.245,.092,.052),1.);
-     ov(WH,ln(abs(vA.x)-vA.z+.128,.126)*(.55+.45*chip));
+     mark(WH,ln(abs(vA.x)-vA.z+.128,.126)*(.55+.45*chip));
    }
    return;
  }
- if(vA.w<-1.5){ ov(WH,ln(vA.x,.05)*chip*.7); return; } if(vA.w<0.){ ov(WH,ln(vA.x,vA.z-.02)*chip*mix(.95,.6,smoothstep(.5,.7,big))); return; }
+ if(vA.w<-1.5){ ov(WH,ln(vA.x,.05)*chip*.7); return; } if(vA.w<0.){ mark(WH,ln(vA.x,vA.z-.02)*chip*mix(.95,.6,smoothstep(.5,.7,big))); return; }
  // whole numbers again: interpolation leaves noise in them that the hashes below would turn into speckle
  float x=vA.x, s=vA.y, hw=floor(vA.z*20.+.5)*.05, f=floor(vA.w+.5);
  bool noBays=f>511.5; if(noBays) f-=512.;
@@ -505,10 +521,10 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
  if(noBays&&one>.5) return;
  // paint
  float on=smoothstep(vB.x-.03,vB.x+.03,s)*(1.-smoothstep(vB.y-.03,vB.y+.03,s)); if(on>0.){ float tr=1.-.45*exp(-pow(abs(lx)-.86,2.)*9.); float pk=(!noBays&&cl>2.5&&hw>=4.&&nl<=3.)?1.:0.; float inn=hw-pk*2.35;
-  if(one<.5&&(cl<4.||noBays)) ov(YE,(ln(x-.15,.062)+ln(x+.15,.062))*chip*on); else if(one<.5) ov(YE,ln(x,.06)*step(mod(s,12.),3.6)*chip*on*step(4.,hw)); float dash=smoothstep(0.,.05,mod(s,12.2))*(1.-smoothstep(3.05,3.1,mod(s,12.2))); float k=round((x+hw)/lw); float ox=x+hw-k*lw; if(k>.5&&k<nl-.5&&(one>.5||abs(x)>lw*.4||abs(k*lw-hw)>.4)) ov(WH,ln(ox,.058)*dash*chip*tr*on*(pk>.5?0.:1.));
-  if(clinch) ov(WH,ln(abs(x)-3.3,.078)*chip*on);
-  else if(pk>.5){ ov(WH,ln(abs(x)-inn,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(inn,abs(x))*step(abs(x),hw-.45)*chip*on*.7); } else if(cl<3.){ ov(WH,ln(x-hw+.75,.06)*chip*on); ov(one>.5?YE:WH,ln(x+hw-.75,.06)*chip*on); } }
-}`, f: { color_fragment: 'road(); if(gO.a<.004) discard; diffuseColor.rgb=gO.rgb/max(gO.a,.001)*mix(1.,1.,gO.a); diffuseColor.a=gO.a*(1.-smoothstep(900.,1700.,length(vHz)));', roughnessmap_fragment: 'float roughnessFactor=gR;', emissivemap_fragment: LIT } }));
+  if(one<.5&&(cl<4.||noBays)) mark(YE,(ln(x-.15,.062)+ln(x+.15,.062))*chip*on); else if(one<.5) mark(YE,ln(x,.06)*step(mod(s,12.),3.6)*chip*on*step(4.,hw)); float dash=smoothstep(0.,.05,mod(s,12.2))*(1.-smoothstep(3.05,3.1,mod(s,12.2))); float k=round((x+hw)/lw); float ox=x+hw-k*lw; if(k>.5&&k<nl-.5&&(one>.5||abs(x)>lw*.4||abs(k*lw-hw)>.4)) mark(WH,ln(ox,.058)*dash*chip*tr*on*(pk>.5?0.:1.));
+  if(clinch) mark(WH,ln(abs(x)-3.3,.078)*chip*on);
+  else if(pk>.5){ ov(WH,ln(abs(x)-inn,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(inn,abs(x))*step(abs(x),hw-.45)*chip*on*.7); } else if(cl<3.){ mark(WH,ln(x-hw+.75,.06)*chip*on); ov(one>.5?YE:WH,ln(x+hw-.75,.06)*chip*on); } }
+}`, f: { color_fragment: 'road();\n#if MARKS==1\ngO=vec4(gM,0.,1.);\n#endif\nif(gO.a<.004) discard; diffuseColor.rgb=gO.rgb/max(gO.a,.001)*mix(1.,1.,gO.a); diffuseColor.a=gO.a*(1.-smoothstep(900.,1700.,length(vHz)));', roughnessmap_fragment: 'float roughnessFactor=gR;', emissivemap_fragment: LIT } }));
   m.receiveShadow = true; m.renderOrder = 1; return m;
 }
 export { HALF };

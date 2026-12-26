@@ -75,8 +75,8 @@ test('the blocks are squares that never overlap, each named for its id', () => {
 
 test('a block without its own texture settings leaves them to the exporter', () => {
   const name = 'x', box = [0, 1, 2, 3];
-  assert.deepEqual(exportArguments({ name, box }), ['x', '0,1,2,3']);
-  assert.deepEqual(exportArguments({ name, box, density: 8, ground: 2048 }), ['x', '0,1,2,3', '--density', '8', '--ground', '2048']);
+  assert.deepEqual(exportArguments({ name, box }), ['x', '0,1,2,3', '--marks']);
+  assert.deepEqual(exportArguments({ name, box, density: 8, ground: 2048 }), ['x', '0,1,2,3', '--density', '8', '--ground', '2048', '--marks']);
 });
 
 test('a city is packed only when every block is there and from the same version', () => {

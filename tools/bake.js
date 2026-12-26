@@ -6,6 +6,7 @@ import { Glb, weld } from './glb.js';
 import { weldBaked } from './tangents.js';
 import { addParked } from './parked.js';
 import { deckPainter, onDeck } from './deckPaint.js';
+import { drape, fill, outlines, simplify, soften } from './roadMarks.js';
 import { addWater } from './water.js';
 import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
@@ -14,7 +15,7 @@ const GLOW = 4; // night-light textures hold a quarter of the real brightness; t
 const COL = 'vec3 bkS(vec3 c){ c=clamp(c,0.,1.); return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); }\n';
 const jpg = async (px, w, h, q) => { const c = new OffscreenCanvas(w, h), d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) d.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 3; i < d.length; i += 4) d[i] = 255; c.getContext('2d').putImageData(new ImageData(d, w, h), 0, 0); return new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: q })).arrayBuffer()); };
 
-export async function bakeTile({ name, box, density = 24, sheet = 4096, ground = 4096, cars = false, origin }) {
+export async function bakeTile({ name, box, density = 24, sheet = 4096, ground = 4096, cars = false, marks = false, origin }) {
   const R = window.V.r, U = window.U, [x0, z0, x1, z1] = box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, inBox = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1, rep = { name, box, skipped: {} }, skip = (k, n) => { rep.skipped[k] = (rep.skipped[k] || 0) + n; };
   const dark = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true; const keepU = { lamp: U.uLamp.value, night: U.uNight.value, cut: U.uCut.value }; U.uLamp.value = dark; U.uNight.value = 1; U.uCut.value = 0; // street lamps are left to whoever lights the scene
   // ---- 1. collect the triangles that stand on this tile, by material
@@ -107,7 +108,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   rep.charts = charts.length - swatches.size; rep.swatches = swatches.size; rep.sheets = pages; const pageH = p => p < pages - 1 ? sheet : Math.min(sheet, 2 ** Math.ceil(Math.log2(Math.max(lastH, 64))));
   // ---- 3. run the city's own materials over the sheets
   const cam = new T.Camera(), flat = new T.Scene(); flat.fog = window.V.scene.fog; flat.matrixWorldAutoUpdate = false; let kid = 0;
-  const bakeMat = (m, blend) => { const b = m.clone(); b.defines = { ...(m.defines || {}) }; const id = 'bake' + kid++; b.customProgramCacheKey = () => id; b.depthTest = b.depthWrite = false; b.polygonOffset = false; b.transparent = false; if (blend) { b.blending = T.CustomBlending; b.blendSrc = T.SrcAlphaFactor; b.blendDst = T.OneMinusSrcAlphaFactor; b.blendSrcAlpha = T.OneFactor; b.blendDstAlpha = T.OneFactor; } else b.blending = T.NoBlending; if (m.isInst) b.vertexColors = true;
+  const bakeMat = (m, blend, MARKS = 0) => { const b = m.clone(); b.defines = { ...(m.defines || {}), ...(MARKS && { MARKS }) }; const id = 'bake' + kid++; b.customProgramCacheKey = () => id; b.depthTest = b.depthWrite = false; b.polygonOffset = false; b.transparent = false; if (blend) { b.blending = T.CustomBlending; b.blendSrc = T.SrcAlphaFactor; b.blendDst = T.OneMinusSrcAlphaFactor; b.blendSrcAlpha = T.OneFactor; b.blendDstAlpha = T.OneFactor; if (MARKS === 1) { b.blendEquation = T.MaxEquation; b.side = T.DoubleSide; } } else b.blending = T.NoBlending; if (m.isInst) b.vertexColors = true;
     b.onBeforeCompile = (s, r) => { m.onBeforeCompile.call(m, s, r); const V0 = 'varying vec3 bkT,bkN,bkE;\n'; s.vertexShader = 'attribute vec2 aBU; attribute vec3 aBT,aBF;\n' + V0 + s.vertexShader; const i = s.vertexShader.lastIndexOf('}'); s.vertexShader = s.vertexShader.slice(0, i) + `vec3 bkP=(modelMatrix*vec4(position,1.)).xyz; bkT=aBT; bkN=normal; bkE=bkP+aBF*30.-vec3(0.,4.,0.);
 #ifdef USE_FOG
  vHz=bkP-bkE;
@@ -115,8 +116,8 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
  gl_Position=vec4(aBU*2.-1.,0.,1.); }`;
       s.fragmentShader = 'layout(location=1) out highp vec4 bk1; layout(location=2) out highp vec4 bk2; layout(location=3) out highp vec4 bk3;\n' + V0 + COL + s.fragmentShader.replace(/\bcameraPosition\b/g, 'bkE').replace('#include <lights_physical_fragment>', `{ vec3 bN=normalize(bkN), bT=normalize(bkT-bN*dot(bkT,bN)), bB=cross(bN,bT); float bA=${blend ? 'diffuseColor.a' : '1.'};
  gl_FragColor=vec4(bkS(diffuseColor.rgb+totalEmissiveRadiance*(1.-uNight)),bA); bk1=vec4(1.,clamp(roughnessFactor,0.,1.),clamp(metalnessFactor,0.,1.),bA); bk2=vec4(vec3(dot(normal,bT),dot(normal,bB),dot(normal,bN))*.5+.5,bA); vec3 bE=totalEmissiveRadiance; float bM=max(bE.r,max(bE.g,bE.b)); if(bM>0.&&bE.r==bM&&bE.g<bM*.74&&bE.b<bE.g) bE=mix(bE,bM*vec3(1.,.9,.5),.85); /* the game's camera pales lamplight; elsewhere it would look orange */ bk3=vec4(bkS(bE/${GLOW}.),bA); return; }\n#include <lights_physical_fragment>`); }; return b; };
-  const matOf = new Map(); const mk = (S, tris, uvs, tans, face, extra) => { const g = new T.BufferGeometry(); for (const [k, src] of S.a) { const s = S.size.get(k), o = new Float32Array((tris.length + extra.length * 2) * 3 * s); let w = 0; for (const t of tris) for (let i = t * 3 * s; i < (t + 1) * 3 * s; i++) o[w++] = src[i]; for (const e of extra) for (const q of [0, 1, 2, 0, 2, 3]) { if (k === 'position') for (let c = 0; c < 3; c++) o[w++] = e.p[c] + (e.ax[c] * [-1, 1, 1, -1][q] + e.ay[c] * [-1, -1, 1, 1][q]) * .15; else if (k === 'normal') for (let c = 0; c < 3; c++) o[w++] = e.n[c]; else for (let c = 0; c < s; c++) o[w++] = k === e.cn && c < 3 ? e.c[c] : src[e.t * 3 * s + c]; } g.setAttribute(k, new T.BufferAttribute(o, s)); }
-    g.setAttribute('aBU', new T.BufferAttribute(uvs, 2)); g.setAttribute('aBT', new T.BufferAttribute(tans, 3)); g.setAttribute('aBF', new T.BufferAttribute(face, 3)); if (!matOf.has(S.mat)) matOf.set(S.mat, bakeMat(S.mat, S.kind === 'paint')); const b = matOf.get(S.mat); if (S.a.has('color') && !S.mat.vertexColors) b.vertexColors = true; const m = new T.Mesh(g, b); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = S.kind === 'paint' ? 1 : 0; return m; };
+  const matOf = new Map(); const mk = (S, tris, uvs, tans, face, extra, MARKS = 0) => { const g = new T.BufferGeometry(); for (const [k, src] of S.a) { const s = S.size.get(k), o = new Float32Array((tris.length + extra.length * 2) * 3 * s); let w = 0; for (const t of tris) for (let i = t * 3 * s; i < (t + 1) * 3 * s; i++) o[w++] = src[i]; for (const e of extra) for (const q of [0, 1, 2, 0, 2, 3]) { if (k === 'position') for (let c = 0; c < 3; c++) o[w++] = e.p[c] + (e.ax[c] * [-1, 1, 1, -1][q] + e.ay[c] * [-1, -1, 1, 1][q]) * .15; else if (k === 'normal') for (let c = 0; c < 3; c++) o[w++] = e.n[c]; else for (let c = 0; c < s; c++) o[w++] = k === e.cn && c < 3 ? e.c[c] : src[e.t * 3 * s + c]; } g.setAttribute(k, new T.BufferAttribute(o, s)); }
+    g.setAttribute('aBU', new T.BufferAttribute(uvs, 2)); g.setAttribute('aBT', new T.BufferAttribute(tans, 3)); g.setAttribute('aBF', new T.BufferAttribute(face, 3)); const mats = matOf.get(S.mat) ?? {}; matOf.set(S.mat, mats); const b = mats[MARKS] ??= bakeMat(S.mat, S.kind === 'paint', MARKS); if (S.a.has('color') && !S.mat.vertexColors) b.vertexColors = true; const m = new T.Mesh(g, b); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = S.kind === 'paint' ? 1 : 0; return m; };
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { t: { value: null }, px: { value: new T.Vector2() } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'uniform sampler2D t; uniform vec2 px; varying vec2 u; void main(){ vec4 c=texture2D(t,u); if(c.a<.5){ vec4 s=vec4(0.); for(int i=-1;i<2;i++) for(int j=-1;j<2;j++){ vec4 q=texture2D(t,u+vec2(i,j)*px); if(q.a>=.5) s+=vec4(q.rgb,1.); } if(s.a>0.) c=vec4(s.rgb/s.a,1.); } gl_FragColor=c; }', depthTest: false, depthWrite: false })); quad.frustumCulled = false; const qs = new T.Scene(); qs.add(quad);
   const run = async (meshes, w, h, base) => {
     const o = { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false }, A = new T.WebGLRenderTarget(w, h, { ...o, count: 4 }), D = [0, 1].map(() => new T.WebGLRenderTarget(w, h, o)), out = []; for (const m of meshes) flat.add(m);
@@ -126,13 +127,45 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const base = [[.4, .4, .4], [1, .9, 0], [.5, .5, 1], [0, 0, 0]], glb = new Glb({ copyright: 'Modelling: CC0 1.0. Map data: (c) OpenStreetMap contributors, ODbL 1.0. Elevation and imagery: USGS and USDA, public domain' });
   const addMat = (nm, [c, o, n, e], x = {}) => { const m = { name: nm, pbrMetallicRoughness: { baseColorTexture: { index: glb.texture(c, 'image/jpeg', nm + '_color') }, metallicRoughnessTexture: { index: glb.texture(o, 'image/jpeg', nm + '_orm') } }, normalTexture: { index: glb.texture(n, 'image/jpeg', nm + '_normal') }, ...x }; if (e) { m.emissiveTexture = { index: glb.texture(e, 'image/jpeg', nm + '_night') }; m.emissiveFactor = [0, 0, 0]; m.extras = { nightEmissiveFactor: [1, 1, 1], nightEmissiveStrength: GLOW }; } return glb.material(m); };
   const root = glb.node({ name, translation: [cx, 0, cz], extras: { units: 'metres', up: '+Y', east: '+X', south: '+Z', ...origin } }), rel = P => P.map((q, i) => i % 3 === 0 ? q - cx : i % 3 === 2 ? q - cz : q); let total = 0;
+  // Lines and crossings as shapes of their own, in plain worn colors
+  const addMarks = async (painted, ground) => {
+    const side = 64, scale = 32, n = side * scale + 1, shapes = [[], []]; // tiles in meters, samples to a meter and to a side
+    const colors = [[.56, .55, .52], [.5, .29, .055]];
+    const target = new T.WebGLRenderTarget(n, n, { depthBuffer: false, count: 4 }), px = new Uint8Array(n * n * 4), samples = new Uint8Array(n * n);
+    for (let X = x0; X < x1; X += side) for (let Z = z0; Z < z1; Z += side) {
+      // The first and last samples lie on the tile's edges, so that neighbors share them.
+      const uv = q => (q * scale + .5) / n, meshes = [];
+      for (const [S, tris] of painted) {
+        const P = S.a.get('position'), u = [];
+        const near = tris.filter(t => { const at = k => [0, 3, 6].map(j => P[t * 9 + j + k]), a = at(0), b = at(2); return Math.max(...a) > X - 1 && Math.min(...a) < X + side + 1 && Math.max(...b) > Z - 1 && Math.min(...b) < Z + side + 1; });
+        if (!near.length) continue;
+        for (const t of near) for (let j = 0; j < 9; j += 3) u.push(uv(P[t * 9 + j] - X), uv(P[t * 9 + j + 2] - Z));
+        const each = (...v) => new Float32Array(near.flatMap(() => [...v, ...v, ...v]));
+        meshes.push(mk(S, near, new Float32Array(u), each(1, 0, 0), each(0, 1, 0), [], 1));
+      }
+      if (!meshes.length) continue;
+      for (const m of meshes) flat.add(m);
+      R.setRenderTarget(target); R.setClearColor(0, 0); R.clear(); R.render(flat, cam); R.readRenderTargetPixels(target, 0, 0, n, n, px);
+      for (const m of meshes) { flat.remove(m); m.geometry.dispose(); }
+      for (const kind of [0, 1]) {
+        for (let i = 0; i < samples.length; i++) samples[i] = 255 * (px[i * 4 + kind] / 255) ** 2.2;
+        const loops = outlines(soften(samples, n, n), n, n, 90).map(loop => simplify(loop, .6));
+        for (const t of fill(loops.filter(loop => loop.length > 2), 20)) shapes[kind].push(t.map(([x, z]) => [X + x / scale, Z + z / scale]));
+      }
+    }
+    R.setRenderTarget(null); target.dispose();
+    const prims = shapes.map(marks => drape(marks, ground, .02, .014)).flatMap((P, kind) => P.length ? [{ position: new Float32Array(rel(P)), normal: Float32Array.from(P, (_, i) => +(i % 3 === 1)), index: Uint32Array.from({ length: P.length / 3 }, (_, i) => i), material: glb.material({ name: name + (kind ? '_marks_yellow' : '_marks_white'), pbrMetallicRoughness: { baseColorFactor: [...colors[kind], 1], metallicFactor: 0, roughnessFactor: .8 } }) }] : []);
+    if (prims.length) glb.node({ name: 'road_marks', mesh: glb.mesh('road_marks', prims) }, root);
+    return prims.reduce((sum, p) => sum + p.index.length / 3, 0);
+  };
   { // the ground is one sheet seen from above, with the road markings painted on
-    const L = []; const gs = soups.filter(S => S.kind === 'ground'); const pos = [], nor = [], uv = []; for (const S of [...gs, ...paint]) { const P = S.a.get('position'), tris = [], u = [], ta = [], fa = []; for (let t = 0; t < S.n; t++) { const k = t * 9; if (S.kind === 'paint' && onDeck(S.a.get('aA')[t * 12 + 3])) {
+    const L = [], painted = []; const gs = soups.filter(S => S.kind === 'ground'); const pos = [], nor = [], uv = []; for (const S of [...gs, ...paint]) { const P = S.a.get('position'), tris = [], u = [], ta = [], fa = []; for (let t = 0; t < S.n; t++) { const k = t * 9; if (S.kind === 'paint' && onDeck(S.a.get('aA')[t * 12 + 3])) {
         // Also coat the ground at the ends where the road meets the bank.
         const x = (P[k] + P[k + 3] + P[k + 6]) / 3, z = (P[k + 2] + P[k + 5] + P[k + 8]) / 3;
         if (!inBox(x, z) || P[k + 1] > W0.groundAt(P[k], P[k + 2]) + .25) continue;
-      } tris.push(t); for (let j = 0; j < 3; j++) { u.push(...groundUV(P[k + j * 3], P[k + j * 3 + 2])); ta.push(1, 0, 0); fa.push(0, 1, 0); } } L.push(mk(S, tris, new Float32Array(u), new Float32Array(ta), new Float32Array(fa), [])); if (S.kind === 'ground') { for (const q of P) pos.push(q); for (const q of S.a.get('normal')) nor.push(q); for (let i = 0; i < u.length; i += 2) uv.push(u[i], 1 - u[i + 1]); } }
+      } tris.push(t); for (let j = 0; j < 3; j++) { u.push(...groundUV(P[k + j * 3], P[k + j * 3 + 2])); ta.push(1, 0, 0); fa.push(0, 1, 0); } } L.push(mk(S, tris, new Float32Array(u), new Float32Array(ta), new Float32Array(fa), [], marks && S.kind === 'paint' ? 2 : 0)); if (marks && S.kind === 'paint') painted.push([S, tris]); if (S.kind === 'ground') { for (const q of P) pos.push(q); for (const q of S.a.get('normal')) nor.push(q); for (let i = 0; i < u.length; i += 2) uv.push(u[i], 1 - u[i + 1]); } }
     if (pos.length) { const im = await run(L, ground, ground, base), m = addMat(name + '_ground', im), w = weldBaked({ position: rel(pos), normal: nor, uv }); glb.node({ name: 'ground', mesh: glb.mesh('ground', [{ ...w, material: m }]) }, root); total += w.index.length / 3; }
+    if (painted.length) total += rep.markTriangles = await addMarks(painted, pos);
     rep.waterTriangles = await addWater(glb, root, water, box, pos);
     total += rep.waterTriangles;
   }

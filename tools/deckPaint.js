@@ -5,7 +5,7 @@ export const onDeck = flag => flag >= 0 && (Math.round(flag) & 256) !== 0;
 
 // Each point carries barycentric weights on both triangles. The first
 // three interpolate road markings, the last three the deck's atlas UV.
-export function overlap(road, deck) {
+export function clipTriangle(road, deck) {
   const x = deck[0], z = deck[2], a = deck[3] - x, b = deck[5] - z;
   const c = deck[6] - x, d = deck[8] - z, det = a * d - b * c;
   if (Math.abs(det) < 1e-8) return [];
@@ -27,7 +27,11 @@ export function overlap(road, deck) {
     }
     poly = clipped;
   }
-  if (poly.length < 3) return [];
+  return poly.length < 3 ? [] : poly;
+}
+
+export function overlap(road, deck) {
+  const poly = clipTriangle(road, deck);
   // The viewer lifts paint and decks a few centimeters. Compare heights
   // within the overlap itself, so steep approaches still paint correctly.
   const out = [];
