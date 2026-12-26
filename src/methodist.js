@@ -1,4 +1,4 @@
-// Church Street United Methodist at Henley. The centre of the nave is
+// Church Street United Methodist at Henley. The center of the nave is
 // v=1.08. The north entrance was rebuilt after the 2016 laser survey.
 import * as T from 'three';
 import { Geo, mix, propMat } from './common.js';
@@ -192,7 +192,7 @@ function nave(G) {
 
 function portico(G) {
   // Facing Henley. The recessed porch sits below the tower, with two
-  // lower wings and a row of open arches towards West Hill.
+  // lower wings and a row of open arches toward West Hill.
   G.push(6.15, 0, 1.08, 0, Q);
   dressed(G).box(0, 38.35, -.91, 6.52, 7.12, 1.8);
   lancet(G, 0, 35.84, 3.56, 4.34, 'oak');

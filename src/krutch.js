@@ -109,7 +109,7 @@ function walks(W, g) {
     const center = (left + right) / 2;
     deck([center, a], [center, b], h(a), h(b), right - left);
   }
-  // The east edge of the planted bank drops sharply towards the
+  // The east edge of the planted bank drops sharply toward the
   // parking area. Stop at its foot before the coarse terrain grid
   // would take a walker underneath the slope.
   const toe = [[36.9, 33], [38.45, 38.9], [37.27, 42.6], [35.92, 46.44]];
@@ -117,7 +117,7 @@ function walks(W, g) {
 
   // OSM 1308877352. Tie the outer edge of the west path into the
   // planted strip beside the water. The survey stays nearly level
-  // here as the four-metre ground grid drops towards the stream.
+  // here as the four-meter ground grid drops toward the stream.
   let prev;
   for (const [v, x, bank, h] of [
     [47.5, 28.2, 31.68, 36.794], [49, 29.6, 31.97, 36.763],
@@ -182,8 +182,8 @@ function stone(g, rand, x, y, z, a, b, h, angle, base) {
 }
 
 // [u, v, water, rise to upper edge]. Build a continuous toe underneath
-// each group of stones. Some four-metre terrain triangles dip over a
-// metre below the outer edge of a pond before reaching the bank.
+// each group of stones. Some four-meter terrain triangles dip over a
+// meter below the outer edge of a pond before reaching the bank.
 function bank(W, g, rand, line) {
   const edge = [];
   for (let k = 0; k + 1 < line.length; k++) {
@@ -238,7 +238,7 @@ function channel(W, g, rand, rows) {
 
 // Tree canopies obscure the stream from above. Near the first pool
 // 3DEP has water returns near 36.52 and a bank rising to 37.75 several
-// metres inside the mapped outline. Keep the outer mask for navigation.
+// meters inside the mapped outline. Keep the outer mask for navigation.
 // Each surveyed section runs from west to east across the planted slope.
 function slopes(W, g) {
   const strip = (sections, colours) => {

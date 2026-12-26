@@ -167,8 +167,8 @@ export function burwell(add) {
   }
 }
 
-// The narrow three-storey neighbour immediately behind the blade. Its street
-// parapet is two metres above the roof. The 2019 photo shows four round arches.
+// The narrow three-story neighbor immediately behind the blade. Its street
+// parapet is two meters above the roof. The 2019 photo shows four round arches.
 function southNeighbor(add) {
   const G = new Geo(), red = '#985444', sash = '#333334';
   G.set(red, .88, 0, 0, 16).box(23.23, 39.26, 11.49, 41.26, 14.48, 10.72);

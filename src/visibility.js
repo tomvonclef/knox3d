@@ -49,7 +49,7 @@ function behind({ min, max }, planes) {
   return true;
 }
 
-// Extend the camera frustum towards the sun. A caster outside this
+// Extend the camera frustum toward the sun. A caster outside this
 // volume can't shadow a visible point. Keep the planes facing the
 // light and span each silhouette edge with a plane parallel to the rays.
 function shadowVolume() {

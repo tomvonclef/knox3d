@@ -1,5 +1,5 @@
 // October 2025 NAIP, rotated to the Southern Railway axes. Coordinates
-// are quarter metres from the upper left of the inspection crop.
+// are quarter meters from the upper left of the inspection crop.
 function point(i,j) {
   const u=(i-360)/4, v=(j-146)/4;
   return [95+.79016*u+.61291*v,-925-.61291*u+.79016*v];
@@ -7,7 +7,7 @@ function point(i,j) {
 
 export function depotLotPaint(bar) {
   const line=(x,y,a,b)=>bar(...point(x,y),...point(a,b),.105,false,2);
-  // Station parking. The opposing angled rows share a centre stripe.
+  // Station parking. The opposing angled rows share a center stripe.
   line(166,209,365,209);
   for(let x=168;x<=360;x+=12) {
     line(x,209,x+13,188);

@@ -1,4 +1,4 @@
-// Additional survey features in city metres, north at the top. Render once
+// Additional survey features in city meters, north at the top. Render once
 // into the base map so each client can pan or rotate it along with its pins.
 import { outline, site } from './atchleyPlan.js';
 import { campusPaint } from './cumberland.js';
@@ -39,7 +39,7 @@ export function drawSurvey(ctx) {
   campusPaint((x, z, a, b, width, road, type) => {
     if (type === 3) line([[x, z], [a, b]], width, brick);
   });
-  // The main seams are legible even on a two-metre grid. Short stall
+  // The main seams are legible even on a two-meter grid. Short stall
   // dividers would merge into a single dark area at this scale.
   jacksonLotPaint((x, z, a, b, width, road, type) => {
     if (type === 2 && Math.hypot(x - a, z - b) > 20) line([[x, z], [a, b]], 1.25, '#b1a58f');

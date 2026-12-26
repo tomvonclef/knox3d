@@ -5,7 +5,7 @@ const GAY_FIRST = 44.4, GAY_BAY = 76.83;
 export const GAY_LAMP_OFFSET = 4.86;
 export const GAY_LAMPS = Array.from({ length: 24 }, (_, i) => GAY_FIRST + (i - 1.5) * GAY_BAY / 4);
 export const isHenley = d => /Henley/.test(d[3] || '') && d[0].length > 200;
-// Pair of lamps at each station, in metres from the north end of the mapped deck.
+// Pair of lamps at each station, in meters from the north end of the mapped deck.
 export const HENLEY_LAMPS = [7, 33, 67, 89.5, 105.6, 128.5, 150.8, 171.5, 199.6, 222.8, 245, 267, 295.9, 318.3, 339, 366.55, 388.8, 410.8, 433.45, 461.5, 490.2, 523.6];
 const PIERS = [67, 128.5, 199.6, 295.9, 366.55, 433.45, 490.2], CON = '#c6c1b4', DIM = '#b3aea1';
 // The river shows both road bridges upside down: the mirrored ray meets each bridge's upright plane, and what stands there replaces the sky
@@ -32,7 +32,7 @@ export function deckProfile(W, d) {
   return { L, at, hw, V, gnd, turn };
 }
 
-// Stations in metres from the north end. A wider solid panel crosses
+// Stations in meters from the north end. A wider solid panel crosses
 // each pier, with a lantern on either edge. The 2025 west view shows
 // ten rounded openings between ordinary posts.
 export function henleyPanels(L) {
@@ -119,7 +119,7 @@ export function henley(W, add) {
   const G = new Geo(), { L, at, hw, V, gnd, turn } = deckProfile(W, d);
   // The river piers stand 199.6, 295.9, 366.55 and 433.45 m along the LiDAR parapet line.
   // The second land pier lies in the median between the two carriageways of Neyland Drive.
-  // Keep the two ribs centred under the mapped deck, which bends slightly near the north bank.
+  // Keep the two ribs centered under the mapped deck, which bends slightly near the north bank.
   const con = (c = CON) => G.set(c, .92, 0, 0, 15), rib = 6.1, wet = s => s > 180 && s < 440;
   PIERS.forEach((s, k) => {
     const p = at(s), water = wet(s), g = water ? -.75 : gnd(s) - 1.5, top = p[1] - 1.46, h = top - g;

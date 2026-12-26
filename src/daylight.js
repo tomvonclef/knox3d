@@ -1,6 +1,6 @@
 // Daylight Building at Union and Walnut, April 2025. u runs east along
 // Union and v south along Walnut. The mapped south edge is the awning,
-// with the actual shopfront two metres further back under it.
+// with the actual shopfront two meters further back under it.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
@@ -19,7 +19,7 @@ const face = (g, x, y, z, w, h) => {
   g.quad([l, b, z], [r, b, z], [r, t, z], [l, t, z]);
 };
 
-// Sashes sit behind the returns. The rear wall, exposed another storey
+// Sashes sit behind the returns. The rear wall, exposed another story
 // by the falling grade, has two ranks of shaded windows below them.
 function walls(g) {
   const random = rng(703);

@@ -26,7 +26,7 @@ function repairNormals(soup) {
 }
 
 // One chart U axis per triangle. The ground has a single eastward axis.
-// A null entry is a colour swatch, shared between unrelated surfaces.
+// A null entry is a color swatch, shared between unrelated surfaces.
 export function weldBaked(soup, axes) {
   if (axes && axes.length * 9 !== soup.position.length) throw Error('Expected one bake axis per triangle');
   // Triangles in the same chart share the same axis array. Store just a

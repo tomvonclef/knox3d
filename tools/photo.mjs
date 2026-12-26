@@ -1,4 +1,7 @@
-// node tools/photo.mjs out/prefix_ 1200x800 "x,y,z,tx,ty,tz[@tod[@fov[@roll]]]" ... : pictures of the city itself from points in map coordinates. tod: 0 midday to 4 sunrise. fov: degrees from top to bottom, 55 unless given. roll in degrees about the local Z axis
+// Usage: node tools/photo.mjs out/prefix_ 1200x800 "x,y,z,tx,ty,tz[@tod[@fov[@roll]]]" ...
+// Renders browser views of the city from map coordinates.
+// Optional parameters: tod (0 midday to 4 sunrise), fov (vertical degrees, default 55),
+// and roll (degrees about the local Z axis).
 import { mkdirSync } from 'node:fs'; import { dirname, resolve } from 'node:path'; import { open, listen } from './browser.mjs';
 const [out, size, ...views] = process.argv.slice(2), [width, height] = size.split('x').map(Number); mkdirSync(dirname(resolve(out)), { recursive: true }); const { b, url, close } = await open(+(process.env.PORT || 5397));
 try { const p = await b.newPage({ viewport: { width, height } }), log = listen(p); await p.goto(`${url}?cars&q=${process.env.Q || 'high'}&view=${views[0].split('@')[0]}`); await p.waitForFunction(() => document.title === 'ready', null, { timeout: 360000 });

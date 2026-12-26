@@ -1,5 +1,5 @@
 // Fidelity Building, 502 South Gay at Union Avenue. Local u follows Gay
-// south; negative v follows Union downhill towards State Street.
+// south; negative v follows Union downhill toward State Street.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';

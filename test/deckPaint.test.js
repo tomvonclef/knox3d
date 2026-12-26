@@ -12,7 +12,7 @@ test('the bridge bit survives the no-parking flag and excludes crossing bars', (
 });
 
 test('paint follows the local deck slope and skips other levels and zero-area overlaps', () => {
-  // Both triangles climb 25 cm per metre. Their centres are at very different heights.
+  // Both triangles climb 25 cm per meter. Their centers are at very different heights.
   const road = [0, 10.05, 0, 0, 10.05, 20, 20, 15.05, 0];
   const deck = [15, 13.75, 1, 16, 14, 1, 15, 13.75, 2];
   const points = overlap(road, deck);

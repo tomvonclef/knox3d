@@ -1,5 +1,5 @@
 // Single globes along the walks on The Hill. Coordinates in the
-// street plan refer to the centre of the glass. The first measurements
+// street plan refer to the center of the glass. The first measurements
 // come from the paired posts at the Ayres approach.
 export function campusGlobe(G, y, h) {
   const length = h - y - .94;

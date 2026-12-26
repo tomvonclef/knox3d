@@ -1,5 +1,5 @@
 // Clinch Avenue over World's Fair Park. The measured parapets are slightly
-// skew to the mapped centre line. Stations increase west from Henley.
+// skew to the mapped center line. Stations increase west from Henley.
 import * as T from 'three';
 import { paintSign } from './signs.js';
 import { Geo, mix } from './common.js';
@@ -29,8 +29,8 @@ export const terraceEnd = [edge,54].map(u => {
 const marker = [92.78, 10.54];
 
 // Surface reflections in the north end of the lake. Work in station and
-// cross-street metres, shearing each pier back into a rectangle for the
-// ray test. Reuse the two pairs of surveyed ends and adjacent vault colours.
+// cross-street meters, shearing each pier back into a rectangle for the
+// ray test. Reuse the two pairs of surveyed ends and adjacent vault colors.
 const paint = i => new T.Color(vault[i]).toArray().map(v => v.toFixed(4)).join(',');
 export const CLINCH_REFLECTION = `
 void clinchPool(vec3 p, vec3 r, vec3 light, inout vec3 sky, inout vec3 deep, inout float glint) {
@@ -137,7 +137,7 @@ export function clinchWalk(W) {
   if (!src) return [decks, fences];
   const { road, rows } = profile(src[0]);
   // Both walks already have mapped decks. Fill the corner between the
-  // curved approach and the convention centre's upper terrace.
+  // curved approach and the convention center's upper terrace.
   const entry = (a, b, t) => {
     const [x, z] = at(a - .05, (-8 - t) / 2), [x1, z1] = at(b + .05, (-8 - t) / 2);
     decks.push([x, road(a) + .13, z, x1, road(b) + .13, z1, t - 8 + .04]);
@@ -212,7 +212,7 @@ function piers(G, road) {
 }
 
 function arches(G, road) {
-  // Each coloured vault joins the two long, skewed walls under it.
+  // Each colored vault joins the two long, skewed walls under it.
   for (let i = 0; i < south.length - 1; i++) {
     const slice = (ends, k, t) => {
       const a = ends[i] + .74, b = ends[i + 1] - .74, u = mix(a, b, t);
@@ -261,7 +261,7 @@ function walkway(G, road, rows) {
   };
   rail(rows[0][0], north[0], half, half);
   for (const k of sides) rail(k > 0 ? north.at(-1) : south.at(-1), rows.at(-1)[0], k * half, k * half);
-  // The one-in-fifty slope up to the convention centre has a retaining
+  // The one-in-fifty slope up to the convention center has a retaining
   // wall above the Sunsphere court. The terrain smooths out its 4.7 m drop.
   const top = (u, t) => P(u, -t, t === 8.06 ? road(u) + .13 : terrace(-t)), low = (u, t) => P(u, -t, 17.2);
   G.set('#aaa498', .86, 0, 0, 5);
@@ -272,7 +272,7 @@ function walkway(G, road, rows) {
   G.quad(top(54, end), top(edge, end), low(edge, end), low(54, end));
   rail(edge, edge, -end, -bend, (_, t) => terrace(t));
 
-  // The south sidewalk flares out to the convention centre and stair.
+  // The south sidewalk flares out to the convention center and stair.
   for (let i = 1; i < ramp.length; i++) {
     const [a, v] = ramp[i - 1], [b, w] = ramp[i];
     const A = (t, d) => P(a, -t, road(a) + d), B = (t, d) => P(b, -t, road(b) + d);
@@ -353,7 +353,7 @@ const shore = [[118.9, -31], [117.5, -24.31], [107.38, -9.91], [104.98, -2.06], 
 const grade = 15.16;
 
 // Bank vegetation follows the terrain slope. The vertical curb and
-// concrete paving replace that slope beside the convention centre.
+// concrete paving replace that slope beside the convention center.
 export function onClinchPromenade(x, z) {
   const u = station(x, z), t = cross(x, z) - centre(u);
   if (u < 98 || u > shore[0][0] || t < shore[0][1] || t > shore.at(-1)[1]) return false;
@@ -366,7 +366,7 @@ export function onClinchPromenade(x, z) {
 
 // Approximate the skew shore strips with rectangular walking surfaces.
 // Project the paving depth onto each edge's normal. Extend the ends so
-// that adjacent pieces meet, including after walk.js rounds to centimetres.
+// that adjacent pieces meet, including after walk.js rounds to centimeters.
 function edgeDeck(u, t, v, q, depth, y) {
   const [x, z] = at(u, t), [a, b] = at(v, q), [p, r] = at(u + depth, t);
   const l = Math.hypot(a - x, b - z), dx = (a - x) / l, dz = (b - z) / l;
@@ -463,7 +463,7 @@ function promenade(G, W) {
 
 // The traffic island north of Clinch has a clipped crown over dark mulch,
 // a concrete ring and a low curb. Its through lane curves round the south
-// side before turning away towards the lawn, with two narrow yellow lines.
+// side before turning away toward the lawn, with two narrow yellow lines.
 function island(G, W) {
   const center = [-278.94, 42.98];
   const surface = (x, z, dy) => [station(x, z), W.groundAt(x, z) + dy, cross(x, z)];
@@ -487,7 +487,7 @@ function island(G, W) {
     strip(a, b, 6.1, .035, 6.16, -.06);
   }
   // The curb and double yellow were measured in the view looking
-  // from the circle towards the convention centre marker.
+  // from the circle toward the convention center marker.
   for (let i = 0; i < 50; i++) {
     const a = .42 + .041 * i, b = a + .041;
     G.set(yellow, .79, 0, 0, 5);
@@ -499,7 +499,7 @@ function island(G, W) {
   }
 
   // The view approaching from the north shows a second painted curb
-  // and a pair of yellow lines bending west towards the zebra crossing.
+  // and a pair of yellow lines bending west toward the zebra crossing.
   function edge(z, dx, dy) {
     const q = z - 16, x = -277.41 + q * (.23 + .0314 * q);
     return surface(x + dx, z, dy * Math.min(1, z - 13, 26 - z) + Math.min(0, dy));
@@ -551,7 +551,7 @@ function crossing(G, base) {
 }
 
 function wayfinding(G) {
-  // Surveyed convention centre marker north of the blue span.
+  // Surveyed convention center marker north of the blue span.
   G.push(...P(...marker, 0)).set('#8e8a84', .8, 0, 0, 15).box(0, 15.6, 0, .79, 1.18, .79)
     .set('#862030').box(0, 16.215, 0, .79, .058, .79).box(0, 22.25, 0, .79, .055, .79)
     .set('#d5d9df').box(0, 19.23, 0, .785, 5.98, .785).box(0, 22.36, 0, .798, .17, .798).pop();

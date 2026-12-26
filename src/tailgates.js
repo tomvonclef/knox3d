@@ -11,7 +11,7 @@ footprint.push([1.92, 3.12]); // the bin beside the table
 export function tentSites(W) {
   const R = rng(139263311), used = [], roads = roadIndex(W);
   const { cars, tents } = W.cars, trees = W.trees;
-  // Leave room for the whole roof. A clear centre can still put a leg
+  // Leave room for the whole roof. A clear center can still put a leg
   // through a wall, as at the river corner of Tickle Engineering.
   function clear(x, y, z, angle) {
     if (roads.edge(x, z) < 3.2) return false;

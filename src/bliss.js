@@ -56,7 +56,7 @@ function front(g, r) {
   stone(g);
   solid(g, wall, -.651, .651);
   // Four broad stepped piers give the front its uninterrupted vertical
-  // lines. The two outer wings extend another metre towards the neighbors.
+  // lines. The two outer wings extend another meter toward the neighbors.
   for (const x of [2.641, 8.683, 14.705, 20.745]) {
     stone(g).box(x, 54.27, -.01, 1.994, 26.737, .353);
     stone(g, '#d8ccb8').box(x, 54.397, .083, 1.611, 26.747, .386);

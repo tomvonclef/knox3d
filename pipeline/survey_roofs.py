@@ -13,7 +13,7 @@ def correct(parts, surface):
     def part(seed, first):
         return next(p for p in parts if p[4] == seed and p[0][0][0] == first)
 
-    # Work on 2 m cell centres, without changing the walk grid below.
+    # Work on 2 m cell centers, without changing the walk grid below.
     def cells(x,z,r,angle):
         j,i = np.mgrid[(1024+z-r)//2:(1024+z+r)//2,(1024+x-r)//2:(1024+x+r)//2]
         dx,dz = 2*i-1023-x,2*j-1023-z
@@ -116,7 +116,7 @@ def hall_detail(parts, surface):
     stamp(edit(242,[(-6.8,15.1),(1.6,15.1),(1.6,22.5),(-6.8,22.5)],72.9,gray))
     frame = (-231,-12,.418)
     white = [218,221,219]
-    # Keep the connections to the neighbouring buildings. The east shoulder
+    # Keep the connections to the neighboring buildings. The east shoulder
     # is straight along the high bay. The west side has a lower apron.
     base = edit(437,None,27.4,[111,121,130])
     # The inclined west skirt stops below the level membrane.

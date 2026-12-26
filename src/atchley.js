@@ -50,7 +50,7 @@ export function atchleyRoof(g) {
     const p = [x, y, lo], q = [x, y, hi], s = [back, h, lo], t = [back, h, hi];
     if (x > 0) {
       // Low hips on both ends of the porch. A single plane would
-      // leave its corners about half a metre above the measured slope.
+      // leave its corners about half a meter above the measured slope.
       const l = [back, h, lo + x - back], r = [back, h, hi - x + back];
       s[1] = t[1] = y;
       roof(g).quad(p, l, r, q).tri(p, s, l).tri(q, r, t);

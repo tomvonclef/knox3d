@@ -57,7 +57,7 @@ export function andrewJohnson(W, add) {
 
   // Ten identical hotel floors followed by two with carved window heads.
   // Each of the end walls has five single sashes. The paired sashes face
-  // the street and continue around both returns in the recessed centre.
+  // the street and continue around both returns in the recessed center.
   function towerFace(a, b, centers, paired, corner) {
     face(G, a, b, L => {
       belt(L, 44.05, .26, .5); belt(L, 43.75, .27, .22);
@@ -120,7 +120,7 @@ export function andrewJohnson(W, add) {
     }
   });
 
-  // Setback two-storey crown. A shallower return at the back steps clear
+  // Setback two-story crown. A shallower return at the back steps clear
   // of the circular panels on its two short ends.
   brick();
   block(recess, 2.78, -12.87, 12.87, 81.38, 89.23);

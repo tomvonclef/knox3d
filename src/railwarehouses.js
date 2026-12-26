@@ -261,7 +261,7 @@ function railway(g, r) {
 }
 
 function roofs(g) {
-  // All three roof heights refer to the back and front eaves, in metres
+  // All three roof heights refer to the back and front eaves, in meters
   // above river datum. The party walls run just above the sheet roofing.
   for (const [a, b, y, h] of [[west, 38.55, 37.84, 39.94], [38.55, 47.42, 40.39, 42.51], [47.42, east, 37.44, 39.7]]) {
     const z = back((a + b) / 2), height = v => y + (v - z) * (h - y) / (front - z);
@@ -330,7 +330,7 @@ function narrow(W, add) {
     }
     g.pop();
   }
-  // Just over eight metres of this wall are visible past the next block
+  // Just over eight meters of this wall are visible past the next block
   // in the telephoto view. The small red door has a sheet-metal hood.
   brick(g, '#6c392e').box(5, 30.22, .026, 10, 15.78, .23);
   for (const y of [28.48, 32.49, 37.17]) {
@@ -466,7 +466,7 @@ function forecourt(g, W) {
   g.set('#b3b2ae', .57, .26).box(0, 0, .104, .329, .491, .038);
   g.pop();
   // The tow-away plate wraps the street lamp. Its face looks east
-  // across the curb, towards the traffic approaching from Central.
+  // across the curb, toward the traffic approaching from Central.
   g.push(lamp[0], grade(...lamp) + 2.41, lamp[1], 0, 1.17);
   g.set('#b3b2ae', .57, .26).box(0, 0, .104, .326, .488, .038);
   g.pop();

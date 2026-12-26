@@ -1,5 +1,5 @@
-# How light or dark each stretch of paving is, and which way it leans in colour, against the average for its kind. Fresh asphalt is near black, old
-# asphalt pale grey, and one car park changes from one to the other along a straight edge. The photo is cut into flat regions and only each region's
+# How light or dark each stretch of paving is, and which way it leans in color, against the average for its kind. Fresh asphalt is near black, old
+# asphalt pale gray, and one car park changes from one to the other along a straight edge. The photo is cut into flat regions and only each region's
 # median is kept: cars, lines, shadows and trees are left out, so nothing of the picture itself remains.
 # usage: 2d_tone.py <workdir> <out>
 import sys, time, numpy as np; from multiprocessing import Pool; from PIL import Image; from scipy import ndimage as ndi; from skimage.segmentation import felzenszwalb

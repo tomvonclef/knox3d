@@ -328,7 +328,7 @@ function southWing(G, d, end) {
   const [l, r] = between(join, from);
   box(brick(G), l, r, n, 64.28, 29.62, 45.97);
   if (d < 0) elevation(G, [r, n], [l, n], 2, 'low', true);
-  // Chamfered bays return towards the entrance forecourt.
+  // Chamfered bays return toward the entrance forecourt.
   const edge = [[join, 64.05], [from, 67.4]];
   if (d < 0) edge.reverse();
   face(G, ...edge, L => {
@@ -610,7 +610,7 @@ function streetSigns(mesh) {
 }
 
 // From Walnut at Main. Hedges turn the corner, with a break beside
-// the freestanding entrance board. The hydrant stands by the kerb.
+// the freestanding entrance board. The hydrant stands by the curb.
 const hedges = [
   [-103.14, 45.16, -103.14, 51.18, .84],
   [-102.04, 53.45, -102.04, 59.09, .88],

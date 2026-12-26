@@ -72,7 +72,7 @@ function tower(G, W) {
   // the plaza south of it is a deck: its edge over the street, with a gap in the rail for the footbridge
   face(G, [4, 77.1], [53.4, 77.1], L => { G.set('#a39d90', .92, 0, 0, 15).box(L / 2, 27.2, -.65, L, 9.1, 1.3).set('#6f6b63', .95); for (let i = 1; i < 8; i++) G.box(i * L / 8, 27.2, .005, .05, 9.1, .02); G.set('#8d887c', .9, 0, 0, 15).box(L / 2, 31.62, -.6, L + .1, .3, 1.5); });
   for (const [a, b] of DECK) { G.set('#3a3d40', .5, .5); const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) G.box(a + (b - a) * i / n, 32.3, 76.5, .05, 1.1, .05); for (const y of [32.05, 32.4, 32.83]) G.box((a + b) / 2, y, 76.5, b - a, .045, .045); }
-  // on the roof: a drum for the lifts and a grey box
+  // on the roof: a drum for the lifts and a gray box
   G.set('#55585b', .7, .2, 0, 5).cyl(25.4, 128.4, 17, 8.4, 3.2, 8, 1, 0, Math.PI / 8).set('#8d9092', .8).box(25.4, 130.1, 17, 12.6, .2, 12.6);
   // The 2016 lift box is 10 m square with its roof at 135.75. The larger
   // white sign screen in the 2025 photos rises to 139 m on its 12 m plinth.
@@ -85,7 +85,7 @@ function tower(G, W) {
     G.pop();
   }
 }
-// The yellow building on State Street: painted render over two storeys at the front and three at the back, a stepped gable at each end, a low roof between
+// The yellow building on State Street: painted render over two stories at the front and three at the back, a stepped gable at each end, a low roof between
 function yellow(G, W) {
   const r = rng(804), Y = '#d6c196', TRIM = '#8a6a4c', DK = '#3a3a38', h = (u, v) => W.groundAt(462.6 + u * .9167 + v * .3996, 14.3 - u * .3996 + v * .9167), lowest = 13.5, wall = (a, b, y1, f) => face(G, a, b, L => { G.set(Y, .92, 0, 0, 15).box(L / 2, (y1 + lowest) / 2, -.15, L, y1 - lowest, .3); f?.(L); }), win = (x, y, w, t, nx = 1, ny = 2) => glazed(G, r, x, y, w, t, nx, ny, { z: .02, frame: '#5a4a3a', sill: '#b89f74', blind: .25 });
   // the back, measured square on in a photograph: x runs from its south corner
@@ -100,9 +100,9 @@ function yellow(G, W) {
   const R = (a, b, c, d) => G.set('#3d3c3b', .95, 0, 0, 15).quad(a, b, c, d); R([.3, 24.05, .3], [33.8, 24.05, .3], [33.8, 25.4, -7], [.3, 25.4, -7]); R([33.8, 24.2, -13], [.3, 24.2, -13], [.3, 25.4, -7], [33.8, 25.4, -7]); G.set('#3d3c3b', .95, 0, 0, 15).box(11.9, 24, -14, 23.2, .1, 2.1);
   G.set('#7a4737', .92, 0, 0, 16).box(.38, 25.05, -7.3, .12, 1.5, 15.2).box(33.62, 24.9, -7, .1, 1.3, 7).box(24.9, 25.2, -12.6, 1.3, 1.9, .9).set(DK, .8).box(24.9, 26.2, -12.6, 1.5, .1, 1.1);
 }
-// the wall that holds the car park south of it up over the lower one: a kerb a metre wide on top, as the ground under it takes two to fall
+// the wall that holds the car park south of it up over the lower one: a curb a meter wide on top, as the ground under it takes two to fall
 function retaining(G) { for (const [a, b, t0, t1] of [[[507.6, 26.9], [494.6, .5], 19, 19.95], [[480.8, 44.4], [507.6, 26.9], 19.2, 19]]) face(G, a, b, L => { G.set('#9a958a', .92, 0, 0, 15); const q = (z, k) => k > 0 ? G.quad([0, 12, z], [L, 12, z], [L, t1, z], [0, t0, z]) : G.quad([L, 12, z], [0, 12, z], [0, t0, z], [L, t1, z]); q(.3, 1); q(-1.2, -1); G.quad([0, t0, .3], [L, t1, .3], [L, t1, -1.2], [0, t0, -1.2]).quad([0, 12, -1.2], [0, 12, .3], [0, t0, .3], [0, t0, -1.2]).quad([L, 12, .3], [L, 12, -1.2], [L, t1, -1.2], [L, t1, .3]); for (let i = 1; i < Math.floor(L / 4.6); i++) G.set('#6f6b63', .95).box(i * L / Math.floor(L / 4.6), 15.6, .3, .04, 6.6, .02); }); }
-// a hoarding on one steel post, in the car park below the yellow building; its two posters are plain colour
+// a hoarding on one steel post, in the car park below the yellow building; its two posters are plain color
 function hoarding(G, W) {
   const g = W.groundAt(513.3, -22) - .3; G.push(513.3, 0, -22, 0, -.025).set('#5b4033', .75, .2, 0, 5).cyl(0, (g + 23.4) / 2, 0, .55, 23.4 - g, 14).box(0, 23.7, 0, 14.4, .55, .5).set('#4a4d50', .6, .4).box(0, 23.25, 1.5, 14.8, .06, .8).box(0, 23.25, -1.5, 14.8, .06, .8);
   for (const s of [1, -1]) { G.push(0, 0, 0, 0, s > 0 ? 0 : Math.PI).set('#c9ccca', .6).box(0, 26.2, .45, 14.7, 4.5, .1).set(s > 0 ? '#43678c' : '#b9b3a2', .75, 0, 0, 5).box(0, 26.2, .52, 14.4, 4.2, .04).set(s > 0 ? '#7d9ab3' : '#7f8f7a', .75, 0, 0, 5).box(0, 24.9, .545, 14.4, 1.2, .02); for (let i = -3; i <= 3; i++) G.set('#4a4d50', .6, .4).bar([i * 2.2, 23.3, .4], [i * 2.2, 23.3, 1.9], .04, 4).bar([i * 2.2, 23.6, .25], [i * 2.2, 28.3, .25], .06, 4); G.pop(); } G.pop();
@@ -152,7 +152,7 @@ function riverview(add) {
   const edge = outline(12.4, 12.4);
   const wall = (x, z, u, v, lo, hi) => G.quad([x, lo, z], [u, lo, v], [u, hi, v], [x, hi, z]);
   for (let k = -4; k <= 16; k++) {
-    // First band centred at 46.86. The terrace parapets reach the tops of the bands.
+    // First band centered at 46.86. The terrace parapets reach the tops of the bands.
     const y = 46.86 + k * 3.81 - .665, top = k === 16 ? 111.2 : y + 3.81;
     const north = k < 14 ? 16.55 : k < 16 ? 14.52 : 12.4;
     const south = k < 13 ? 16.55 : k < 15 ? 14.52 : 12.4;

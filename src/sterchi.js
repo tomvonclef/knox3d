@@ -158,14 +158,14 @@ function lofts(add) {
   g.pop();
   const mesh = add(g, 64, 0, -644, .61);
   mesh.name = 'sterchi_lofts'; mesh.material = lit();
-  // The centre is north of the exported map. Keep the whole building and its signs
+  // The center is north of the exported map. Keep the whole building and its signs
   // in C1 using a point inside the Gay Street frontage.
   mesh.userData.exportAnchor = [54, -634];
   lettering(mesh);
 }
 
 // Cradle of Country Music Park. The white walk and four lobes are laid
-// out in map metres on the October 2025 aerial. Their heights come from
+// out in map meters on the October 2025 aerial. Their heights come from
 // two views from Summit Hill in August 2026, since the laser predates them.
 const seats = [
   [[109.13, -530.77], [108.21, -533.37], [108.06, -536.68], [109.19, -538.04],

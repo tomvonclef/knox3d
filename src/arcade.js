@@ -1,5 +1,5 @@
 // The Arcade Building, 618 S Gay. The origin is at the middle of the
-// parapet, +x down Gay and +z towards the street. Heights are in map metres.
+// parapet, +x down Gay and +z toward the street. Heights are in map meters.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { paintSign } from './signs.js';

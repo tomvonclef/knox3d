@@ -124,7 +124,7 @@ function door(g, x, z, angle, bottom, pale = false) {
   g.pop();
 }
 
-// The middle block is two storeys high. The end rooms have different
+// The middle block is two stories high. The end rooms have different
 // pitches and depths. All three align on the Hill Avenue side.
 function mansion(g) {
   house(g, -5.36, 4.19, -3.24, 3.77, 20.5, 23.54, 29.66, 32.12);
@@ -390,7 +390,7 @@ function parterre(g, W) {
 
 function garden(g, W) {
   // The pickets rise with Hill Avenue, including the short gate below
-  // the two large pointed posts. The surveyed tops rise ~7 cm per metre.
+  // the two large pointed posts. The surveyed tops rise ~7 cm per meter.
   fenceLayout(W, (x, y, z, cap) => {
     const w = cap ? .166 : .096, top = cap ? 1.46 : 1.16;
     g.set(trim, .81).box(x, y + top / 2 - .03, z, w, top + .12, w);

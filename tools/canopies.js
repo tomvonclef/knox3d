@@ -27,7 +27,7 @@ async function perforations() {
 }
 
 // Preserve the single named assembly and both sides of its thin sheets.
-// Geometry colours and material properties are already in linear space.
+// Geometry colors and material properties are already in linear space.
 export async function addCanopies(glb, root, mesh, cx, cz, makeMask = perforations) {
   const { attributes: a, index, drawRange } = mesh.geometry;
   const end = Math.min(index?.count ?? a.position.count, drawRange.start + drawRange.count);

@@ -139,10 +139,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       let A = 0; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; A += a.x * b.y - b.x * a.y; } if ((A > 0) !== (ri === 0)) ring.reverse(); // outer rings wind so that the normal below faces out
       const n = ring.length, seg = []; for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], L = a.distanceTo(b); if (L > .05) seg.push({ a, b, L, an: Math.atan2(b.y - a.y, b.x - a.x) }); }
       const inn = new Map(), ins = lk.man ? lk.man[1] : .27; if (par || lk.man) seg.forEach((e, i) => { const f = seg[(i + seg.length - 1) % seg.length], n1 = [(e.b.y - e.a.y) / e.L, -(e.b.x - e.a.x) / e.L], n0 = [(f.b.y - f.a.y) / f.L, -(f.b.x - f.a.x) / f.L], k = ins / Math.max(.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]), p = new T.Vector2(e.a.x - (n0[0] + n1[0]) * k, e.a.y - (n0[1] + n1[1]) * k); inn.set(e.a, p); inn.set(f.b, p); });
-      // near-straight neighbours share one run of windows
+      // near-straight neighbors share one run of windows
       const m = seg.length; if (!m) return; let s0 = 0; const turn = (p, q2) => Math.abs(((q2.an - p.an + Math.PI * 3) % (Math.PI * 2)) - Math.PI); for (let i = 0; i < m; i++) if (turn(seg[(i + m - 1) % m], seg[i]) > .5) { s0 = i; break; }
       const ord = seg.slice(s0).concat(seg.slice(0, s0)), base = y0 + 1.5, up = base - W.groundAt(cx, cz) > 3.2, runs = []; let i = 0; while (i < m) { let j = i + 1, L = ord[i].L; while (j < m && turn(ord[j - 1], ord[j]) < .5) L += ord[j++].L; runs.push({ s: ord.slice(i, j), L }); i = j; }
-      // a run faces a street, a yard, or hides against its neighbour
+      // a run faces a street, a yard, or hides against its neighbor
       for (const r of runs) { const at = f => { let d = f * r.L; for (const e of r.s) { if (d <= e.L) return [e.a.x + (e.b.x - e.a.x) * d / e.L, e.a.y + (e.b.y - e.a.y) * d / e.L, (e.b.y - e.a.y) / e.L, -(e.b.x - e.a.x) / e.L]; d -= e.L; } const e = r.s.at(-1); return [e.b.x, e.b.y, (e.b.y - e.a.y) / e.L, -(e.b.x - e.a.x) / e.L]; }; let hit = 0; for (const f of [.12, .5, .88]) { const [x, z, nx, nz] = at(f), e = kit.partAt(x + nx * 1.2, z + nz * 1.2, part); if (e && e.y1 > base + Math.max(2, H * .3, H - 14) && e.y0 < base + 6) hit++; } const [x, z, nx, nz] = at(.5), st = kit.street(x, z, nx, nz), town = cx > -330 && cz < 350; r.st = st; r.at = at;
         r.k = sid > 2 && sid !== 5 || ri || lk.hall ? 3 : hit > 1 && (sid !== 2 || H < 25) && H < 60 ? 2 : !town ? 3 : st && st[1] !== 5 ? (up ? 3 : 0) : sid === 2 || H > 34 && !lk.ks ? 3 : 1; if (lk.mk && marketFront(x, z) || parkFront(x, z)) r.k = 2, r.mk = 1; r.c = (r.k === 1 || r.k === 2) && (sid === 0 && lk.pt || sid === 1) ? lk.side : col; const gs = [.1, .3, .5, .7, .9].map(f => { const [x, z, nx, nz] = at(f); return W.walkAt(x + nx * 2.2, z + nz * 2.2); }).sort((a, b) => a - b); r.g = gs[3]; }
       // floors count up from the main street: on a slope the downhill side shows a basement
@@ -190,7 +190,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // rooftop plant, tanks and vents
     if (flat && par && sid !== 6 && sid !== 7 && !lk.bare) out.roofs.add(P, yr, H, sid, seed, ra0);
   }
-  // move an outline inwards by w, as the slopes of a skirted roof climb. Every edge that shrinks to nothing on the way is dropped, and a ring that pinches itself carries on as two, so the slopes always meet
+  // move an outline inward by w, as the slopes of a skirted roof climb. Every edge that shrinks to nothing on the way is dropped, and a ring that pinches itself carries on as two, so the slopes always meet
   function shrink(ring, w) {
     const bands = [], tops = [], todo = [[ring.slice(), 0]];
     for (let it = 0; it < 90 && todo.length; it++) { const [R, d] = todo.pop(); if (d > w - 1e-3) { tops.push([R, d]); continue; }
@@ -205,7 +205,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   // what covers a flat roof: 0 white membrane, 1 stone ballast, 2 bitumen rolls, 3 rusty gravel, 4 metal, 5 parking
   // [cap, inner face] of a parapet: glazed tile, stone or folded metal on top; roofing turned up behind, or bare wall
   function capOf(sid, seed, col, ro) { const f = seed * .7548 % 1, g = seed * .3247 % 1, L = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }; const cap = sid === 0 ? L(['#8a4b34', '#9d9484', '#6d706e', '#b9b4a6', '#54402f'][f * 5 | 0]) : sid === 1 ? L(['#b8ad98', '#9a9284', '#7b7d79'][f * 3 | 0]) : L(['#8f928f', '#b6b4ab', '#5f6361', '#a59f92'][f * 4 | 0]); return [cap, g < .62 ? ro.map(q2 => q2 * .82) : g < .84 ? L('#2f2d2b') : col.map(q2 => q2 * .8)]; }
-  // the photo is stretched bright, and the air in it adds blue: take both out before calling the colour paint
+  // the photo is stretched bright, and the air in it adds blue: take both out before calling the color paint
   function albedo(q) { const P = [0, 1, 2].map(i => Math.max(.012, Math.pow(q[i] / 255, 2.2) - [.022, .036, .05][i])), Y = P[0] * .3 + P[1] * .59 + P[2] * .11, K = Math.pow(Y, .36) * .91; return P.map(v => (v * .75 + Y * .25) * K); }
   // bluish dark roofs are black membrane under a blue sky, not blue metal
   function roofKind([a, b, c], sid, seed) { const l = (a + b + c) / 3, w = (a - c) / (l + 1), f = seed * .618 % 1; 

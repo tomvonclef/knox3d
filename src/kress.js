@@ -1,5 +1,5 @@
 // S. H. Kress & Co., 417 South Gay Street. Front coordinates follow
-// the street north from the party wall with Miller’s, z towards Gay.
+// the street north from the party wall with Miller’s, z toward Gay.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';

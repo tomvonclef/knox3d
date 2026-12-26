@@ -1,4 +1,4 @@
-// Project solid facade quads onto a vertical plane one metre ahead of
+// Project solid facade quads onto a vertical plane one meter ahead of
 // the eye. A strip uses the less favourable height and the greater depth
 // of its two ends. Perspective along each straight edge is monotone, so
 // these bounds hold everywhere between them.

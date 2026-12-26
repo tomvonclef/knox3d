@@ -15,7 +15,7 @@ export function jacksonLotPaint(bar) {
     bar(...lotPoint(79.78, -30.67 + d), ...lotPoint(136.97, -37.22 + d), .136, null, 5);
   }
   // The left and right rows have different angles and pitches. Cross
-  // stripes meet the centre seam, leaving the driveway open between them.
+  // stripes meet the center seam, leaving the driveway open between them.
   for (let j = 0; j <= 10; j++) {
     const y = -71.62 + j * 2.94;
     line(82.36, y + 3.26, 87.53, y);

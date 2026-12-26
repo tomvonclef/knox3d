@@ -1,4 +1,4 @@
-// The flats on the hill off Hall of Fame Drive, built in 1973: brown brick blocks of three storeys under flat white roofs, which step up the slope half a storey at a time, with an open stair under a teal gable between each pair.
+// The flats on the hill off Hall of Fame Drive, built in 1973: brown brick blocks of three stories under flat white roofs, which step up the slope half a story at a time, with an open stair under a teal gable between each pair.
 // Footprints, roof heights and ridges are parts of style 10 in city.dat, measured on the LiDAR. The brick, roofs and vents follow the aerial photo. No open photograph shows the walls, so the windows, doors and stairs are a guess at what such flats have.
 import { Geo, rng } from './common.js';
 import { face, shade, roofTop, lit } from './crossover.js'; import { glazed } from './courtblock.js';
@@ -25,7 +25,7 @@ function block(G, W, r, b, taken) {
   const c = mid(b.P), k = b.P.reduce((m, p, i) => { const q = b.P[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > m[0] ? [l, (q[0] - p[0]) / l, (q[1] - p[1]) / l] : m; }, [0, 1, 0]), [, ux, uz] = k; roofTop(G, b.P, b.y - .03, shade('#c3beb1', .94 + r() * .08));
   for (const e of area(b.P) < -112 ? [-1, 1] : [0]) { const o = r() < .5, vx = o ? ux : -uz, vz = o ? uz : ux; for (let i = 0; i < 4; i++) { const t = (i - 1.5) * 1.05 + r() * .3, x = c[0] + ux * e * 4.6 + vx * t, z = c[1] + uz * e * 4.6 + vz * t; if (!inside(b.P, x, z)) continue; const h = .3 + r() * .25, w = i === 2 ? .17 : .07; G.set(i === 2 ? '#77736a' : '#3f3b36', .8).cyl(x, b.y + h / 2 - .05, z, w, h, 7); if (i === 2) G.cyl(x, b.y + h - .02, z, w * 1.6, .08, 7); } }
 }
-// An open stair: landings half a storey apart at its two mouths, flights side by side between them, a door to a flat on every landing. Local x runs along the ridge, z out of the front mouth.
+// An open stair: landings half a story apart at its two mouths, flights side by side between them, a door to a flat on every landing. Local x runs along the ridge, z out of the front mouth.
 function stair(G, W, r, s, blocks) {
   const [a, b, c] = s.P, t = s.ang, ux = Math.cos(t), uz = Math.sin(t), [x0, z0] = mid(s.P), d = (p, q, x, z) => Math.abs((q[0] - p[0]) * x + (q[1] - p[1]) * z), hu = Math.max(d(a, b, ux, uz), d(b, c, ux, uz)) / 2, hv = Math.max(d(a, b, -uz, ux), d(b, c, -uz, ux)) / 2;
   const by = e => blocks.find(q => inside(q.P, x0 + ux * e * (hu + 1), z0 + uz * e * (hu + 1)))?.y, yA = by(-1) ?? by(1), yB = by(1) ?? yA; if (yA === undefined) return; const fA = yA - TOP; let fB = yB - TOP; if (Math.abs(fA - fB) < .4) fB = fA + FLOOR / 2; while (fB > fA + FLOOR * .75) fB -= FLOOR; while (fB < fA) fB += FLOOR;

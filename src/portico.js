@@ -130,7 +130,7 @@ function inscriptions(m, W, y) {
 }
 
 // The old, 5.2 m wide line ends in the tower windows. Use it to identify
-// just this crossing. The two storeys over W Hill have level sills in
+// just this crossing. The two stories over W Hill have level sills in
 // 2584597SW and are visible from the west in the April 2025 photograph.
 export const countyBridge = ([p, width]) => width === 52 && p[0] === 3036 && p[1] === 1974;
 const rails = [
@@ -289,7 +289,7 @@ function forecourt(G, h) {
     }
     G.pop();
   }
-  // Keep the centre of the ramp clear. Each wing slopes down to meet
+  // Keep the center of the ramp clear. Each wing slopes down to meet
   // the road at the inside corner and the paving along the back edge.
   for (const d of [-1, 1]) {
     const edge = (u, v, y) => p(.71 + d * u, v, y);

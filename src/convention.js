@@ -42,7 +42,7 @@ function entrance(G, W) {
   for (let k = 0, ys = [lo, ...rows]; k + 1 < ys.length; k++) { pane(G, r, true); G.quad([GABLE, ys[k], SOUTH], [WALL, ys[k], SOUTH], [WALL, ys[k + 1], SOUTH], [GABLE, ys[k + 1], SOUTH]); G.set(FRAME, .5, .4, 0, 5).box((GABLE + WALL) / 2, ys[k + 1], SOUTH, WALL - GABLE, .07, .1); }
 }
 const world = (s, n) => [O[0] + s * Math.cos(RY) + n * Math.sin(RY), O[1] - s * Math.sin(RY) + n * Math.cos(RY)];
-// The brick front, from the spine south to where the plan starts to step: five bays of glass and louvres under a deep blank band
+// The brick front, from the spine south to where the plan starts to step: five bays of glass and louvers under a deep blank band
 function front(G, W) {
   const N0 = -66.5, L = SOUTH - N0, r = rng(31), g = n => W.groundAt(...world(WALL - .5, n)), HEAD = 30, TOP = 32.2, brick = (k = 1) => G.set(shade(BRICK, k), .93, 0, 0, 16);
   G.push(WALL, 0, N0, 0, -Math.PI / 2); const X = n => n - N0, q = (a, b, c, d) => G.quad([a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0]); let x = 0; brick();

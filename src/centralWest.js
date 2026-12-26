@@ -153,7 +153,7 @@ function pubLettering(mesh, a, b) {
 }
 
 // The yellow pedestrian sign shares a gooseneck post in the 2015
-// south-facing image. The head reaches back towards Jackson.
+// south-facing image. The head reaches back toward Jackson.
 function crossingLamp(g, W) {
   const [u, v] = toJackson(15.23, 4.19);
   const foot = W.walkAt(207.4 + u * Math.cos(turn) + v * Math.sin(turn),

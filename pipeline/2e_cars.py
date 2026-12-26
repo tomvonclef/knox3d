@@ -13,17 +13,17 @@ W, OUT = sys.argv[1:3]; T0 = time.time(); H, N, M = 1024, 2048, 4096; TH = .13
 def log(*a): print(f'[{time.time()-T0:5.1f}s]', *a, flush=True)
 C = np.load(f'{W}/city.npz'); Q = np.load(f'{W}/land.npz'); J = json.loads(gzip.open(f'{OUT}/city.dat').read()); up = lambda a: a.repeat(2, 0).repeat(2, 1)
 raw = np.load(f'{W}/naip4096.npy').astype(np.float32); ndvi = ndi.gaussian_filter((raw[3] - raw[0])/(raw[3] + raw[0] + 1), 1); im = raw[:3]; lum = im.mean(0); bld = up(C['bmask'] > 0); wet = up(C['river'] | C['pond']); lot, road = Q['lot'], Q['road']; ras_ = lambda f: rasterize([(LineString(np.array(r_[0]).reshape(-1, 2)/10).buffer(r_[1]/20 + 1), 1) for r_ in J['roads'] if f(r_)], (M, M), transform=Affine(.5, 0, -H, 0, .5, -H), dtype='uint8') > 0; big_ = ras_(lambda r_: r_[2] <= 2)
-# moving traffic is left out: no cars on highways and primary roads, and only the strip along the kerb elsewhere
+# moving traffic is left out: no cars on highways and primary roads, and only the strip along the curb elsewhere
 road = road & ~ras_(lambda r_: r_[2] <= 1) & (ndi.distance_transform_edt(Q['road']) < 6.4); hard_ = ~(Q['soft'] | Q['foot'] | bld | wet | Q['road'] | (Q['kind'] > 0)); hard_ = ndi.distance_transform_edt(~(ndi.distance_transform_edt(hard_) > 7)) < 8; lot = (lot | hard_) & ~bld & ~wet & ~big_ & ~(rasterize([(Polygon(g[1]), g[0] in ('lawn', 'bed')) for g in json.load(open(Path(__file__).with_name('traced.json')))['ground']], (M, M), transform=Affine(.5, 0, -H, 0, .5, -H), dtype='uint8') > 0); deck = up(C['deckOn'])
 dom = (lot | road) & ~bld & ~wet & ~deck; leaf = ndi.binary_dilation(ndi.binary_opening((ndvi > .12) & Q['canopy'], iterations=2), iterations=1)
-# what stands out from the paving around it: lighter or coloured, and darker, kept apart so that a white car and its shadow don't pass for one
+# what stands out from the paving around it: lighter or colored, and darker, kept apart so that a white car and its shadow don't pass for one
 big = ndi.percentile_filter(lum[::4, ::4], 50, 17); sh = ndi.zoom(ndi.gaussian_filter((ndi.percentile_filter(lum[::4, ::4], 70, 7) < 78).astype(np.float32), .7), 4, order=1) > .5; sh |= up(C['S'] > .45) & (ndi.zoom(ndi.percentile_filter(lum[::4, ::4], 60, 5), 4, order=1) < 112)     # deep shade
 pave = (lot | Q['road']) & ~bld & ~wet & ~deck & ~leaf & ~sh; med = None                                              # the paving's own brightness, with cars, paint and shade voted out
 for _ in range(5):
     w = pave*(1. if med is None else np.exp(-((lum - med)/24)**2)); med = ndi.gaussian_filter(lum*w, 15)/(ndi.gaussian_filter(w, 15) + 1e-3)
 med = np.where(sh, 62, np.maximum(med, 95)); chro = np.abs(im - lum - (ndi.uniform_filter(im, (1, 61, 61)) - ndi.uniform_filter(lum, 61))).max(0)
 nrm = med*.55 + 30; free = dom & ~leaf; dl = np.where(free, np.clip((np.maximum(lum - med - 12, 0) + np.maximum(chro - 14, 0)*1.3)/np.where(sh, nrm, np.maximum((250 - med)*.8, 40)), 0, .8), .1); dd = np.where(free & ~sh, np.clip((med - lum - 14)/nrm, 0, .8), .1)
-# stalls, kerbs and cars in one place all share a direction, or lie square to it
+# stalls, curbs and cars in one place all share a direction, or lie square to it
 gx, gz = ndi.sobel(lum, 1), ndi.sobel(lum, 0); mg = np.hypot(gx, gz)*dom*~bld; a4 = np.exp(4j*np.arctan2(gz, gx))*np.minimum(mg, 160); s4 = ndi.gaussian_filter(a4.real, 22) + 1j*ndi.gaussian_filter(a4.imag, 22); ori = np.angle(s4)/4            # -45..45 degrees
 K = 18; best = np.full((M, M), -9, np.float32); bang = np.zeros((M, M), np.float32); y, x = np.mgrid[-8:9, -8:9]/2
 for k in range(K):
@@ -32,7 +32,7 @@ for k in range(K):
     off = np.abs((t - ori + np.pi/4) % (np.pi/2) - np.pi/4); r = r - np.clip(off - .1, 0, 1)*.5; m = r > best; best[m] = r[m]; bang[m] = t
 log('matched'); best[~dom] = -9; peak = (best == ndi.maximum_filter(best, 3)) & (best > .08); zz, xx = np.nonzero(peak); o = np.argsort(-best[zz, xx]); zz, xx = zz[o], xx[o]
 q = np.round((bang[zz, xx] - ori[zz, xx])/(np.pi/2)); A = ori[zz, xx] + q*np.pi/2; X, Z = xx/2 + .25 - H, zz/2 + .25 - H; B = best[zz, xx]
-# tailgate tents: orange canopies three metres across and more
+# tailgate tents: orange canopies three meters across and more
 om = (im[0] - im[2] > 62) & (im[0] > 185) & (im[1] > 90) & free & ~big_; Lb, n = ndi.label(ndi.binary_closing(om, iterations=1)); ar = np.bincount(Lb.ravel())/4; tents = []
 for i, sl in enumerate(ndi.find_objects(Lb), 1):
     if not 5 < ar[i] < 90: continue
@@ -58,7 +58,7 @@ def pick(score, th):
             if (abs(u) < 4.6 and abs(v) < 2.05) if same else (abs(u) < 3.5 and abs(v) < 3.5): bad = True; break
         if not bad: keep.append(i); G.setdefault((int(X[i]//8), int(Z[i]//8)), []).append(i)
     return keep, G
-# cars stand in rows: side by side in a lot, nose to tail along a kerb. What fits a row counts for more, a loner has to be clear
+# cars stand in rows: side by side in a lot, nose to tail along a curb. What fits a row counts for more, a loner has to be clear
 sc = B.copy()
 for th in (.17, .15):
     keep, G = pick(sc, th); sup = np.zeros(len(X))
@@ -72,7 +72,7 @@ keep, G = pick(sc, .15); P = np.stack([X, Z, A, sc], 1)[keep]; onsoft = ndi.unif
 # a car stands in a lot, on a street or in a wide open yard. Elsewhere it is a strip of white sidewalk, a railing or a planter
 near_ = lambda m, r: ndi.distance_transform_edt(~m) < r*2; yard = ~(Q['soft'] | bld | wet | Q['road'] | (Q['kind'] > 0) | Q['foot']); yard = near_(ndi.distance_transform_edt(yard) > 16, 8.5); lab_, _ = ndi.label(yard); yard = (np.bincount(lab_.ravel()) > 12000)[lab_] & yard
 ok_ = near_(lot | Q['lotm'], 2) | near_(Q['road'], .6) | yard; P = P[ok_[((P[:, 1]+H)*2).astype(int).clip(0, M-1), ((P[:, 0]+H)*2).astype(int).clip(0, M-1)]]; inlot = lot[((P[:, 1]+H)*2).astype(int).clip(0, M-1), ((P[:, 0]+H)*2).astype(int).clip(0, M-1)]; log('cars', len(P), 'in lots', inlot.sum())
-# colour: the middle of what lies under each car, with the haze taken off
+# color: the middle of what lies under each car, with the haze taken off
 cols = []; w = (sh & (lot | Q['road']) & ~bld & ~wet & ~leaf).astype(np.float32); W_ = ndi.gaussian_filter(w, 14) + 1e-3; ref = np.stack([ndi.gaussian_filter(im[c]*w, 14)/W_ for c in range(3)]); ref = np.where(W_ > .06, ref, np.array([48, 60, 78])[:, None, None])     # shade is blue: judge a car there against the paving beside it. Dark paint mirrors the sky from above, so some blue comes off that too
 for x0, z0, a, _ in P:
     u, v = np.meshgrid(np.linspace(-1.7, 1.7, 8), np.linspace(-.5, .5, 3)); a_, b_ = ((z0 + u*np.sin(a) + v*np.cos(a) + H)*2).astype(int).clip(0, M-1), ((x0 + u*np.cos(a) - v*np.sin(a) + H)*2).astype(int).clip(0, M-1); c = im[:, a_, b_].reshape(3, -1); l = c.mean(0); c = c[:, np.argsort(l)[len(l)//3:]].mean(1); j_, i_ = int((z0+H)*2), int((x0+H)*2); dim = sh[max(j_-3, 0):j_+4, max(i_-3, 0):i_+4].mean() > .5; c = c*np.minimum(128/ref[:, min(j_, M-1), min(i_, M-1)], 3.4) if dim else c; m = c.mean()

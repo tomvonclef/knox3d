@@ -362,7 +362,7 @@ function terrace(G, W) {
   G.set('#55613a', .96).quad([-24.3, 32.97, 25.94], [-24.3, 32.83, 31.21],
     [24.3, 32.83, 31.21], [24.3, 32.97, 25.94]);
   // Carry the fill to the pavement without a lip where the terrain grid
-  // smooths down towards the light well.
+  // smooths down toward the light well.
   G.set('#a99e8e', .91, 0, 0, 15);
   for (const [l, r, south, east] of pavement(W)) {
     G.quad([l, 32.83, 31.21], [l, south, WALK], [r, east, WALK], [r, 32.83, 31.21]);

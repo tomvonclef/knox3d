@@ -71,7 +71,7 @@ function side(G, east) {
     G.push(0, 0, z);
     G.set(...stone);
     if (!east && a === -48.55) {
-      // Recessed service doors below the centre bay.
+      // Recessed service doors below the center bay.
       G.box(-3.4, 34.55, 0, 6.8, 9.1, len).box(-4.2, 26, 0, 5.2, 8, len)
         .box(-.8, 26, -3.25, 1.6, 8, len - 6.5)
         .set('#514e4c').box(-1.57, 26.94, 4.44, .12, 3.5, 2.78)
@@ -94,7 +94,7 @@ function side(G, east) {
       G.pop();
     }
     G.set(...stone).box(.12, 34.1, 0, .18, 6.36, 1.05);
-    // Round louvred vents break the eaves above the centre pier.
+    // Round louvered vents break the eaves above the center pier.
     if (len > 12) {
       G.cyl(-.07, 39.14, 0, 1.07, .84, 32, 1, 0, 0, Math.PI / 2)
         .set('#53514a').cyl(.37, 39.14, 0, .59, .11, 24, 1, 0, 0, Math.PI / 2);
@@ -126,7 +126,7 @@ function side(G, east) {
 
 export function basketballHall(add) {
   const G = new Geo();
-  // Low centre roof and the chamfered north end under the ball.
+  // Low center roof and the chamfered north end under the ball.
   G.set('#858580', .85, 0, 0, 5).box(848.95, 30.44, -37.9, 10, 16.88, 46.64);
   for (const x of [845.97, 849.6, 852]) for (const z of [-55, -42, -27])
     G.set('#a29e96', .63, .22, 0, 5).box(x, 39.42, z, 1.5, 1.1, 2.2);

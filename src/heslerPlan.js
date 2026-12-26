@@ -63,7 +63,7 @@ export function heslerWalk() {
 }
 
 export function heslerLevels(city) {
-  // Part 67 is the exposed lower storey of 68. Their separately
+  // Part 67 is the exposed lower story of 68. Their separately
   // simplified rings left thin ledges near the downhill corner.
   const [lower,upper,wing] = city.parts.slice(67,70);
   if (wing?.[4]!==683 || lower?.[4]!==683 || upper?.[4]!==683 || upper[0][0][0]!==-5900) return;

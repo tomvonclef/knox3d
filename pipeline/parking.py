@@ -189,7 +189,7 @@ def correct_parking(data):
         (-1818, 8202): [-1796, 8214, 119], (-1738, 8322): [-1756, 8334, 123],
         # The car opposite the Post Office is parallel to the Main Street curb.
         (1368, 2158): [1364, 2155, 158],
-        # Centre the car opposite the Daylight Building 1.4 m from the curb.
+        # Center the car opposite the Daylight Building 1.4 m from the curb.
         (-458, -1408): [-467, -1395, 155],
         # Rotate into the diagonal stall off Circle Drive in front of Austin Peay.
         (-5848, 5858): [-5867, 5855, 122],

@@ -1,6 +1,6 @@
 // James White's Fort, 205 East Hill Avenue. The eight gables and log
 // stockade replace the single outline that enclosed the entire yard.
-// u runs along the street, v from the rear fence towards the main house.
+// u runs along the street, v from the rear fence toward the main house.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, plank, shade } from './crossover.js';

@@ -33,7 +33,7 @@ export async function loadWorld(read) {
   // and tents. Suppress the finished objects at these map positions only.
   const omissions = new Set((W.cars.omit || []).map(([x, z]) => x * 32768 + z));
   // East of the viaduct these three detections cross the steep bank
-  // beside the drive, with over a metre of relief across a car.
+  // beside the drive, with over a meter of relief across a car.
   for (const [x,z] of [[-108,-7072],[-78,-7168],[-82,-7092]]) omissions.add(x*32768+z);
   W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
@@ -113,7 +113,7 @@ export async function loadWorld(read) {
     W.ground[k] = Math.min(W.ground[k], h);
   }
   // Under James White Parkway at the north edge the survey's ground had been
-  // drawn up towards the decks. The LiDAR beside them is flat: run straight
+  // drawn up toward the decks. The LiDAR beside them is flat: run straight
   // from its west side to its east.
   for (let z = -HALF; z <= -884; z += 4) for (let x = 360; x <= 440; x += 4) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4, t = (x - 360) / 80;
@@ -128,7 +128,7 @@ export async function loadWorld(read) {
   }
   openForecourt(W);
   // Here the only raised walks are the strips in tickleWalk(). On the
-  // steep grade around them even a cell's centre can stand 1.4 m above
+  // steep grade around them even a cell's center can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.
   const lawnCells = new Set();
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {

@@ -70,7 +70,7 @@ export function candyFront(G, face) {
   const r = rng(764);
   for (const [a, b] of [[1, 2], [7, 8]]) face(candyOutline[a], candyOutline[b], w => {
     // Four bays on each wing, with paired brick pilasters around the
-    // windows and a buff frame running across the shorter top storey.
+    // windows and a buff frame running across the shorter top story.
     const pitch = w / 4;
     G.set(trim, .87).box(0, 42.97, .066, w, .47, .16).box(0, 39.92, .072, w, .43, .17)
       .set('#393835', .68, .36).box(0, 43.4, .074, w + .16, .171, .25);
