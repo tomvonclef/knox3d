@@ -2,6 +2,7 @@
 // Floor heights, sloping sides, blank panels and stair towers come from LiDAR wall returns;
 // roofs and towers come from aerial photography. State Street's added floors and the brick
 // on Walnut Street follow city planning cases (8-A-18-DT and 12-B-13-DT).
+// Two garages also show in photographs from the hotel across the valley. What no source shows is guessed to match.
 // Each garage is laid out from `at` along the downtown grid: e runs east along cross streets,
 // s runs south along Gay Street. Sides are named for the direction they face.
 import * as T from 'three';

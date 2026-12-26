@@ -3,9 +3,10 @@ import { U, terminalPoint as at, terminalUV as uv, westDock, tables } from './te
 // Southern Railway buildings below the Gay Street viaduct: passenger station and platform roof,
 // freight office (with crow-stepped gables), freight shed (now Jackson Terminal), and old flour mill.
 // Roof planes, eaves and outlines come from LiDAR; gables, windows and doors come from four
-// photographs solved against those roofs. The office rear, east roof posts, shed north side and
-// platform roof braces are estimated. Local frame: u runs east-northeast along the tracks,
-// v across them away from Depot Avenue, in meters.
+// photographs solved against those roofs. Estimated: the back of the freight office and the posts under
+// the east end of its roof (roofed over since the photograph), the shed's north side, and the posts and
+// braces of the platform roof. Local frame: u runs east-northeast along the tracks, v across them away
+// from Depot Avenue, in meters.
 import { Geo, rng } from './common.js';
 import { shade, lit, plank } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 import { side, up, belt, teeth, ring, disc, rubble, poly } from './church.js';

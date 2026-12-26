@@ -30,6 +30,8 @@ Start from the latest `origin/main`. On a clean `main`, run `git merge --ff-only
 
 ## Detailed guides
 
+These hold rules, not background. Before you inspect, photograph or change something, read the guide that covers it, including the entry for each file or landmark you touch.
+
 - [Modeling workflow](docs/modeling-workflow.md): spot checks, matching a place to a photograph, and common modeling pitfalls.
 - [Code architecture](docs/architecture.md): core modules, terrain, visibility culling, exporting, streaming and pipeline notes.
 - [Downtown and Old City landmarks](docs/landmarks-downtown.md): per-file rules for Gay Street, Market Square, Main Street, Locust and Walnut, Old City and Summit Hill.
