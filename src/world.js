@@ -97,9 +97,19 @@ export async function loadWorld(read) {
   W.rim = Float32Array.from(new Uint16Array(rim), v => v / 100 - 20); const rimAt = (x, z) => tri(W.rim, 305, (x + 1216) / 8, (z + 1216) / 8), ease = t => { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); };
   W.farAt = (x, z) => tri(W.farNear, 129, (x + 4096) / 64, (z + 4096) / 64);
   W.outAt = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)) - HALF; if (d <= 0) return W.groundAt(x, z); const f = W.farAt(x, z); if (d >= 192) return f; const cx = Math.min(Math.max(x, -HALF), HALF), cz = Math.min(Math.max(z, -HALF), HALF), y = rimAt(x, z) + (W.groundAt(cx, cz) - rimAt(cx, cz)) * (1 - ease(d / 40)); return y + (f - y) * ease(d / 64 - 2); };
+  // Check before shifting, since bitwise conversion truncates negative fractions toward zero.
+  const inGrid = (x, z) => x >= -HALF && x < HALF && z >= -HALF && z < HALF;
   // top surface (roofs, decks, ground), 2 m cells
-  W.surfAt = (x, z) => { const ramp = rampSurface(x,z) ?? terminalWalk(x,z); if (ramp !== undefined) return ramp; const i = (x + HALF) >> 1, j = (z + HALF) >> 1; return i < 0 || j < 0 || i > 1023 || j > 1023 ? 400 : W.surf[j * 1024 + i]; };
-  W.cell = (x, z) => { const i = (x + HALF) >> 2, j = (z + HALF) >> 2; return i < 0 || j < 0 || i > 511 || j > 511 ? -1 : j * 512 + i; };
+  W.surfAt = (x, z) => {
+    const ramp = rampSurface(x,z) ?? terminalWalk(x,z);
+    if (ramp !== undefined) return ramp;
+    if (!inGrid(x, z)) return 400;
+    return W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
+  };
+  W.cell = (x, z) => {
+    if (!inGrid(x, z)) return -1;
+    return ((z + HALF) >> 2) * 512 + ((x + HALF) >> 2);
+  };
   lowerNeylandGround(W);
   lowerDuncanGround(W);
   lowerAlumniGround(W);

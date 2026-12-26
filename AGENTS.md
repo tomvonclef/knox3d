@@ -102,6 +102,8 @@ Ask `src/world.js` for heights instead of reading the data files:
 - `W.surfAt(x, z)`: the top of whatever is there, roofs and bridge decks included
 - `W.walkAt(x, z)`: where a person walks. On a bridge open to walkers, that is the deck. Anywhere closed to them (`W.cost0` is 0 there, such as buildings and the Henley Street Bridge) it is the ground underneath, so use `surfAt` for those decks
 
+Both grids cover `-1024 <= x < 1024` and `-1024 <= z < 1024`. Outside that square, `W.cell` returns `-1`, `W.surfAt` returns `400` and `W.walkAt` returns the ground height.
+
 Row 0, column 0 of every grid and map image is the northwest corner, `(-1024, -1024)`. To find a pixel, use `column = (x + 1024) / size` and `row = (z + 1024) / size`:
 
 | File in `public/data` | Meters per cell |
