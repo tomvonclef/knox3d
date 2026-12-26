@@ -128,7 +128,7 @@ function vertexColor(primitive) {
 // One MeshLoD arena per sheet, including its single- and double-sided surfaces.
 // Weld vertices only where position, normal and UV or color all match. The same
 // point can have several of each.
-function combine({ entries, image, night, ground, exact, landmark, roofUnits }) {
+function combine({ entries, image, night, ground, exact, landmark, roofUnits, water }) {
   const position = [], normal = [], uv = [], indices = [], palette = new Map();
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   const p = [a, b, c], n = [new Vector3(), new Vector3(), new Vector3()], face = new Vector3();
@@ -193,6 +193,7 @@ function combine({ entries, image, night, ground, exact, landmark, roofUnits }) 
     exact,
     landmark,
     roofUnits,
+    water,
     night,
     colors,
   };
@@ -232,6 +233,10 @@ export async function collectParts(doc) {
     groups.get(key).entries.push(entry);
   };
   for (const { primitive, matrix, index, sheet, night, landmark, roofUnits } of jobs) {
+    if (!sheet && /_water$/.test(primitive.getMaterial()?.getName())) {
+      add('water', { exact: true, water: true }, { primitive, matrix, index });
+      continue;
+    }
     if (!sheet) {
       add('exact', { exact: true, landmark, roofUnits }, { primitive, matrix, index });
       continue;
@@ -364,7 +369,7 @@ export async function convertBlock({ id, box, input, dir, tools }) {
       const work = [writeTexture(), writeGeometry()];
       await Promise.allSettled(work); // both write to temp, which goes away on failure
       const [sizes, geometry] = await Promise.all(work);
-      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...(part.roofUnits && { roofUnits: true }), ...sizes, ...geometry });
+      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...(part.roofUnits && { roofUnits: true }), ...(part.water && { water: true }), ...sizes, ...geometry });
     }
   } finally {
     await rm(temp, { recursive: true, force: true });

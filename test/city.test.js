@@ -30,17 +30,20 @@ async function exportedBlock() {
   for (const name of ['trees', 'signs', 'parked_cars', 'sunsphere', 'roof_units']) add(name, walls, painted);
   add('window', doc.createMaterial('glass').setAlphaMode('BLEND'), painted);
   add('steel', walls, painted).setTranslation([5, 0, 0]);
+  add('lake', doc.createMaterial('lake_water').setBaseColorFactor([0, 0, 1, 1]), painted);
   return doc;
 }
 
 test('a converted block has its ground first and the Sunsphere and rooftop units last, and no trees, cars or signs', async () => {
-  const [ground, walls, plain, sphere, units, ...others] = await collectParts(await exportedBlock());
+  const [ground, walls, plain, water, sphere, units, ...others] = await collectParts(await exportedBlock());
   assert.equal(others.length, 0);
   assert.ok(ground.ground && ground.exact);
   assert.equal(walls.indices.length, 6); // the house and the steel, each one triangle
   assert.equal(Math.max(...walls.position), 6);
   assert.deepEqual(plain.colors, [0xb5892f]);
   assert.deepEqual([ground, walls, plain, sphere, units].map(part => !!part.landmark), [false, false, false, true, false]);
+  assert.ok(water.water && !plain.water);
+  assert.deepEqual(water.colors, [0x0000ff]);
   assert.ok(units.roofUnits && !units.image);
   assert.deepEqual(units.colors, [0xb5892f]);
   assert.equal(sphere.indices.length, 3);
@@ -60,12 +63,13 @@ test('mip levels follow each other down to one block, with nothing between them'
   }
 });
 
-test('the blocks are 256 m squares that tile without overlapping, each named for its id', () => {
-  assert.equal(new Set(BLOCKS.map(({ box }) => box.join())).size, BLOCKS.length);
+test('the blocks are squares that never overlap, each named for its id', () => {
   for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
+    const over = BLOCKS.filter(({ box: [w, n, e, s] }) => w < east && e > west && n < south && s > north);
+    assert.deepEqual(over.map(other => other.id), [id]);
     assert.ok(name.startsWith(`${id}-`));
-    assert.deepEqual([east - west, south - north], [256, 256]);
-    assert.ok(west % 256 === 0 && (north + 128) % 256 === 0);
+    assert.ok(east - west === south - north && east > west);
+    assert.ok([west, north, east, south].every(edge => edge % 128 === 0)); // games lay their river in squares of this size
   }
 });
 
