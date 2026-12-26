@@ -29,7 +29,7 @@ See [how to use them](README.md#cameras).
 
 ### St. John’s portals
 
-The Cumberland rose and west belfry door follow the two 6240 × 4160 views of St. John’s by Antony-22 credited above. Projecting the visible jambs, column bases and centre of the rose into the cathedral frame puts the glass centre near 40.68 m above model zero. The seven shaped panes, seven-lobed centre and flanking quatrefoils follow the 2025a detail. At a spacing of 0.943 m, the six column bases project to within 4.2 pixels of their picked centres on the full-size 2025a image (median 2.7 pixels). This measures the fit to the same image used to choose the spacing. The two views give an estimate of the return from the stone shafts to the door leaves. The exact recess depths, mirrored east entrance, stone profiles, glass colours and illumination are inferred.
+The Cumberland rose and west belfry door follow the two 6240 × 4160 views of St. John’s by Antony-22 credited above. Projecting the visible jambs, column bases and center of the rose into the cathedral frame puts the glass center near 40.68 m above model zero. The seven shaped panes, seven-lobed center and flanking quatrefoils follow the 2025a detail. At a spacing of 0.943 m, the six column bases project to within 4.2 pixels of their picked centers on the full-size 2025a image (median 2.7 pixels). This measures the fit to the same image used to choose the spacing. The two views give an estimate of the return from the stone shafts to the door leaves. The exact recess depths, mirrored east entrance, stone profiles, glass colors and illumination are inferred.
 
 ### St. John’s cameras
 
@@ -45,8 +45,8 @@ The curved facade fits a 21.05 m radius. Fifteen controls, including window tran
 
 ### Walnut Building
 
-At Walnut the fit to 24 ledge points moves the camera 6.72 m and misses by at most 2.25 pixels at 960 wide. The repeated floors are 3.195 m apart in 2570597SE. Both Walnut title boards and the projecting Yassin’s signs use lettering observed on the original. The rear and the slope behind the temporary construction fence are estimates. The October 2025 aerial identifies spurious car positions nearby, including a dumpster and hoist.
+At Walnut the fit to 24 ledge points moves the camera 6.72 m and misses by at most 2.25 pixels at 960 wide. The repeated floors are 3.195 m apart in `2570597SE`. Both Walnut title boards and the projecting Yassin’s signs use lettering observed on the original. The rear and the slope behind the temporary construction fence are estimates. The October 2025 aerial identifies spurious car positions nearby, including a dumpster and hoist.
 
 ### Church Street United Methodist
 
-The tower, nave, roof and traffic arm in `2570597SE` fix the 2025 camera. Thirteen controls have a maximum error of 2.8 pixels at 1280 wide, after excluding two ambiguous corners. The 2009 camera uses a Commons location and has a 6.3 pixel RMS error per coordinate at 500 × 750. It helps with the signs and southern approach. The reconstructed north addition follows the 2025 photo and October aerial. Tracery and rear windows are approximate. The services on the board are those seen in the photograph. The Henley median tapers over 27.6 m and carries the lamp seen through the crossing.
+The tower, nave, roof and traffic arm in `2570597SE` fix the 2025 camera. Thirteen controls have a maximum error of 2.8 pixels at 1280 wide, after excluding two ambiguous corners. The 2009 camera uses a Commons location and has a 6.3-pixel RMS error per coordinate at 500 × 750. It helps with the signs and southern approach. The reconstructed north addition follows the 2025 photo and October aerial. Tracery and rear windows are approximate. The services on the board are those seen in the photograph. The Henley median tapers over 27.6 m and carries the lamp seen through the crossing.

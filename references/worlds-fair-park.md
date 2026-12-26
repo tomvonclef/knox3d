@@ -5,7 +5,6 @@ The Sunsphere, the amphitheater, the Clinch Avenue viaduct, the Museum of Art, L
 ## Photographs
 
 - Sunsphere frame and glass joints — [Lee Ann Ratledge, April 2014](https://commons.wikimedia.org/wiki/File:The_Sunsphere_-_Knoxville,_Tennessee_-_April_19._2014.jpg), CC BY 4.0, and [Betty Krachey, December 2024](https://www.pexels.com/photo/knoxville-sunsphere-against-clear-blue-sky-29797719/), Pexels. [William Finn, March 2026](https://www.pexels.com/photo/sunsphere-tower-structural-detail-in-knoxville-36707869/) shows the blue steelwork. The [overhead view by Giant Asparagus](https://www.pexels.com/video/stunning-aerial-view-of-knoxville-sunsphere-35897376/), published January 2026, shows the extent of the metal cap.
-- The Sunsphere model has twelve rows of glazing around the globe, with thirty panes per row. These are estimates from the photographs. The 2016 USGS survey places the floor of the central recess about a metre below the lip. The small fixtures and surface weathering are approximations.
 - Ɱ, CC BY-SA 4.0, [Sunsphere 01](https://commons.wikimedia.org/wiki/File:Sunsphere_01.jpg), [Knoxville Amphitheater](https://commons.wikimedia.org/wiki/File:Knoxville_Amphitheater.jpg) and [L&N Station](https://commons.wikimedia.org/wiki/File:L%26N_Station_(Knoxville).jpg). Burdettekevin, CC BY-SA 4.0, [Tennessee Amphitheater 1](https://commons.wikimedia.org/wiki/File:TN_ampitheater_1.jpg) and [2](https://commons.wikimedia.org/wiki/File:TN_ampitheater_2.jpg). Bigmacthealmanac, [Tennessee Amphitheater in Knoxville, 2015](https://commons.wikimedia.org/wiki/File:Tennessee_Amphitheater_in_Knoxville,_2015.jpg), CC BY-SA 4.0. Gary Todd, [Tennessee Ampitheatre](https://commons.wikimedia.org/wiki/File:Tennessee_Ampitheatre.jpg), CC0.
 - w_lemay, [The Sunsphere](https://commons.wikimedia.org/wiki/File:The_Sunsphere,_Knoxville,_TN_-_52473764359.jpg), [the L&N sign](https://commons.wikimedia.org/wiki/File:L%26N_Sign,_Old_Louisville_and_Nashville_Railroad_Passenger_Station,_Henley_Street_and_Western_Avenue,_Knoxville,_TN.jpg) and [the L&N passenger station](https://commons.wikimedia.org/wiki/File:Old_Louisville_and_Nashville_Railroad_Passenger_Station,_Henley_Street_and_Western_Avenue,_Knoxville,_TN_-_52472990762.jpg), and Doug Kerr, [Sunsphere](https://commons.wikimedia.org/wiki/File:Sunsphere_-_Knoxville,_Tennessee_(14670635981).jpg), all CC BY-SA 2.0. WeaponizingArchitecture, [Knoxville in 2024](https://commons.wikimedia.org/wiki/File:Knoxville,_Tennessee_(2024).jpg), CC BY 4.0.
 - Warren LeMay (w_lemay), CC BY-SA 2.0, photographed the Clinch Avenue Bridge in World’s Fair Park on September 11, 2022. Compare [eastern approach](https://commons.wikimedia.org/wiki/File:Clinch_Avenue_Bridge,_World%E2%80%99s_Fair_Park,_Knoxville,_TN.jpg), [reflecting pool](https://commons.wikimedia.org/wiki/File:Clinch_Avenue_Bridge,_World%E2%80%99s_Fair_Park,_Knoxville,_TN_-_52473948065.jpg), [park drive](https://commons.wikimedia.org/wiki/File:Clinch_Avenue_Bridge,_World%E2%80%99s_Fair_Park,_Knoxville,_TN_-_52472987622.jpg), [convention marker](https://commons.wikimedia.org/wiki/File:Clinch_Avenue_Bridge,_World%E2%80%99s_Fair_Park,_Knoxville,_TN_-_52473766324.jpg), [promenade](https://commons.wikimedia.org/wiki/File:Clinch_Avenue_Bridge,_World%E2%80%99s_Fair_Park,_Knoxville,_TN_-_52473766099.jpg), [park signs](https://commons.wikimedia.org/wiki/File:Clinch_Avenue_Bridge,_World%E2%80%99s_Fair_Park,_Knoxville,_TN_-_52472986877.jpg), [deck](https://commons.wikimedia.org/wiki/File:Clinch_Avenue_Bridge,_World%E2%80%99s_Fair_Park,_Knoxville,_TN_-_52473485071.jpg).
@@ -24,14 +23,18 @@ See [how to use them](README.md#cameras). The Sunsphere view is on the upper dec
 | Clinch reflecting pool | −318.2, 72.2 | 3:4 | `-257.81,24.07,97.18,-286.77,21.72,89.36@0@65.89@-0.49` |
 | Clinch park drive | −275.7, 8.4 | 3:4 | `-276.33,17.63,14.54,-283.60,17.50,43.64@0@64.07@0.34` |
 | Clinch convention marker | −262.8, 40.3 | 4:3 | `-270.78,16.62,51.09,-288.13,19.11,75.57@0@45.08@-1.02` |
-| Museum of Art 2019 | no GPS | 732:441 | `-478.87,29.60,24.89,-449.20,32.02,20.49@0@36.19@-0.53` |
-| Museum of Art 2012 | no GPS | 732:477 | `-462.37,29.91,70.67,-448.89,31.68,43.87@0@24.24@0.19` |
-| Museum of Art from the Sunsphere | no GPS | 3:2 | `-270.36,75.11,91.38,-286.20,69.97,82.85@0@21.72@0.90` |
+| Museum of Art 2019 | — | 732:441 | `-478.87,29.60,24.89,-449.20,32.02,20.49@0@36.19@-0.53` |
+| Museum of Art 2012 | — | 732:477 | `-462.37,29.91,70.67,-448.89,31.68,43.87@0@24.24@0.19` |
+| Museum of Art from the Sunsphere | — | 3:2 | `-270.36,75.11,91.38,-286.20,69.97,82.85@0@21.72@0.90` |
 | L&N Station 2025a | −362.6, −238.2 | 4:3 | `-361.57,27.97,-236.89,-358.52,31.41,-197.16@0@84.478` |
 | L&N Station 2025b | −339.0, −238.7 | 4:3 | `-336.48,28.96,-239.54,-353.03,36.26,-203.86@0@51.464` |
 | L&N Station 2025c | −311.5, −260.1 | 4:3 | `-310.37,29.95,-262.95,-332.17,35.67,-229.91@0@52.428` |
 
 ## Notes
+
+### Sunsphere globe
+
+The Sunsphere model has twelve rows of glazing around the globe, with thirty panes per row. These are estimates from the photographs. The 2016 USGS survey places the floor of the central recess about a meter below the lip. The small fixtures and surface weathering are approximations.
 
 ### Sunsphere court and third-level entrance
 
@@ -51,7 +54,7 @@ At the Knoxville Museum of Art, the April 2019 entrance view fits the survey in 
 
 ### Water and screens
 
-The ripple map and the pattern of holes in the Henley Street Crossover screens are procedural. The lake and pond outlines come from the existing OpenStreetMap data. River edges follow the model’s terrain. The reflection colours and the shape of the hill pattern in the screens are estimates. Compare the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view.
+The ripple map and the pattern of holes in the Henley Street Crossover screens are procedural. The lake and pond outlines come from the existing OpenStreetMap data. River edges follow the model’s terrain. The reflection colors and the shape of the hill pattern in the screens are estimates. Compare the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view.
 
 ### Candy Factory
 

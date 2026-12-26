@@ -121,7 +121,7 @@ npm install
 npx playwright install chromium
 ```
 
-Then export blocks by their ID in `tools/blocks.json`, or any square by its west, north, east and south edges in map metres:
+Then export blocks by their ID in `tools/blocks.json`, or any square by its west, north, east and south edges in map meters:
 
 ```bash
 node tools/export.mjs c2 b3
@@ -141,14 +141,14 @@ Allow several minutes per block without a graphics card. Exporting several block
 
 | Option | Default | What it sets |
 |---|---|---|
-| `--density` | 16, or the block's own in `tools/blocks.json` | texture pixels per metre on street fronts. Most sides, back walls and roofs get fewer. The fine arches on the old courthouse use up to three times the setting, with the boost capped at 24 pixels per metre. |
+| `--density` | 16, or the block's own in `tools/blocks.json` | texture pixels per meter on street fronts. Most sides, back walls and roofs get fewer. The fine arches on the old courthouse use up to three times the setting, with the boost capped at 24 pixels per meter. |
 | `--sheet` | 4096 | size of each texture sheet |
 | `--ground` | 4096, or the block's own | size of the ground's texture |
 | `--cars` | off | include parked cars. Each body style shares geometry, with a separate node per vehicle. Allow roughly 4,900 drawn triangles per car. |
 
 Most of what you see in the browser is painted by shader code as each frame is drawn: bricks, windows, paving, road wear. No other program can read that. The exporter lays every surface out flat on a texture sheet, runs the same code over it once, and saves the result as pictures.
 
-The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. The exporter recovers missing normals on thin trim from the winding of each triangle before merging vertices. With `--cars` each vehicle belongs to the block containing its centre after parking adjustments. Paint is rounded to five bits per colour channel and windows use dark reflective glass.
+The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. The exporter recovers missing normals on thin trim from the winding of each triangle before merging vertices. With `--cars` each vehicle belongs to the block containing its center after parking adjustments. Paint is rounded to five bits per color channel and windows use dark reflective glass.
 
 New exports include separate `lake`, `pond_*` and `river` meshes wherever the block contains these water surfaces. The ripples line up across blocks. The water is still and reflects the lighting you supply. For a section of the Tennessee River, use `node tools/export.mjs riverfront -256,768,0,1024 --density 8 --ground 2048`.
 
@@ -164,10 +164,10 @@ await downloadCity(commit, 'public/mesh', { full: true }); // about 340 MB, or 2
 ```
 
 - `latestCity()` returns the commit of the newest release from `main`. Use the same commit for the package, so that walls and walking surfaces match.
-- `manifest.json` lists each block's parts. `file` is its shapes. `albedo` is a WebP of plain colours, or with `sheet` a compressed texture of that size, whose layout and file names are in `src/blockTextures.js`. `full` is the size of the larger copy for laptops. `night` is the size of a picture of the windows and signs that shine after dark, and `nightStrength` how many times brighter than its colours they are. `total` and `pinned` are bytes of GPU memory, for everything and for what always stays loaded.
+- `manifest.json` lists each block's parts. `file` is its shapes. `albedo` is a WebP of plain colors, or with `sheet` a compressed texture of that size, whose layout and file names are in `src/blockTextures.js`. `full` is the size of the larger copy for laptops. `night` is the size of a picture of the windows and signs that shine after dark, and `nightStrength` how many times brighter than its colors they are. `total` and `pinned` are bytes of GPU memory, for everything and for what always stays loaded.
 - Parts with `landmark: 'sunsphere'` are the Sunsphere alone, so a game whose Sunsphere moves can leave them out.
 - Parts with `water: true` are the lake, ponds and river, for a game to make shiny.
-- Parts with `roofUnits: true` are the rooftop cooling equipment, in plain colours, so a game where it breaks can put its own there. The exported blocks hold it as `roof_units`.
+- Parts with `roofUnits: true` are the rooftop cooling equipment, in plain colors, so a game where it breaks can put its own there. The exported blocks hold it as `roof_units`.
 - Trees, signs, parked cars and see-through surfaces aren't included.
 
 To make it yourself on Linux x64, with Node 24, CMake, a C++ compiler and `npx playwright install chromium`:
@@ -198,23 +198,23 @@ import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows
 - **Car impacts** accept a contact height as the last argument to `cars.crush(x, z, radius, onHit, y)`. Omit it for the original horizontal radius check.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
 
-For a navigation map in the browser, pass a loaded image or bitmap of `data/mini.webp` to `surveyMap(base)` from `knox3d/surveyMap.js`. Cache the returned 1024 × 1024 canvas. It shows the Atchley house, East Summit median and canopy supports, West Jackson parking rows and four Cumberland crossings. A pixel spans two metres. Map a city point to `[(x + 1024) / 2, (z + 1024) / 2]`.
+For a navigation map in the browser, pass a loaded image or bitmap of `data/mini.webp` to `surveyMap(base)` from `knox3d/surveyMap.js`. Cache the returned 1024 × 1024 canvas. It shows the Atchley house, East Summit median and canopy supports, West Jackson parking rows and four Cumberland crossings. A pixel spans two meters. Map a city point to `[(x + 1024) / 2, (z + 1024) / 2]`.
 
 ## Coordinates
 
-One unit is one metre. `x` is east, `y` is up, `z` is south, and the origin is at 35.9626974, -83.9204966. [AGENTS.md](AGENTS.md) has the exact conversion to latitude, longitude and elevation, and the resolution of every map file.
+One unit is one meter. `x` is east, `y` is up, `z` is south, and the origin is at 35.9626974, -83.9204966. [AGENTS.md](AGENTS.md) has the exact conversion to latitude, longitude and elevation, and the resolution of every map file.
 
-Generated buildings use their GIS ID in the scene. For example, `b0412` in `gis/buildings.geojson` becomes `building_b0412`. Detailed landmarks have their own mesh names, including `sterchi_lofts`, `first_presbyterian_church` and `andrew_johnson_building`. The GeoJSON `walls` field describes a generated façade style. Churches and several other buildings share the stone masonry style.
+Generated buildings use their GIS ID in the scene. For example, `b0412` in `gis/buildings.geojson` becomes `building_b0412`. Detailed landmarks have their own mesh names, including `sterchi_lofts`, `first_presbyterian_church` and `andrew_johnson_building`. The GeoJSON `walls` field describes a generated facade style. Churches and several other buildings share the stone masonry style.
 
 The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points under the covered amphitheater seats and four under the Hall of Fame steps so the 4 m terrain stays below those surfaces. One tree below the terrace changes ground elevation by 0.1 m in `gis/trees.geojson`. The original `ground.dat` grid and `nav.dat` stay unchanged. The additional walkable surfaces and barriers are in `src/walk.js`.
 
 ## How a photograph is measured
 
-A photo says what a building looks like but not how big anything is, and the LiDAR is the other way round: it knows every roof to about 10 centimetres and sees almost nothing of the walls. Together they give both.
+A photo says what a building looks like but not how big anything is, and the LiDAR is the other way round: it knows every roof to about 10 centimeters and sees almost nothing of the walls. Together they give both.
 
-The corners of a roof are at known places on the map, so a program can work out where the photographer stood, which way the camera pointed and how far it was zoomed, by finding the one camera that puts all those corners where the photo has them. From then on every pixel is a line of sight. Follow the line through a windowsill to the wall it's in, and you have the sill's height in metres. In the station's photo from the Gay Street viaduct, the corners land, on average, less than 2 pixels from where they should.
+The corners of a roof are at known places on the map, so a program can work out where the photographer stood, which way the camera pointed and how far it was zoomed, by finding the one camera that puts all those corners where the photo has them. From then on every pixel is a line of sight. Follow the line through a windowsill to the wall it's in, and you have the sill's height in meters. In the station's photo from the Gay Street viaduct, the corners land, on average, less than 2 pixels from where they should.
 
-When a photograph has GPS coordinates, convert them with [the map frame](AGENTS.md#map-coordinates) first. An old GPS fix, a nearby building or the wrong deck can put the camera several metres away. For example, the Gay Street Bridge view from Volunteer Landing in [the riverfront notes](references/riverfront.md#cameras) uses the piers to check the recorded position.
+When a photograph has GPS coordinates, convert them with [the map frame](AGENTS.md#map-coordinates) first. An old GPS fix, a nearby building or the wrong deck can put the camera several meters away. For example, the Gay Street Bridge view from Volunteer Landing in [the riverfront notes](references/riverfront.md#cameras) uses the piers to check the recorded position.
 
 The same camera then photographs the model, so photo and model can be laid side by side and the differences fixed, worst first. No part of a photo goes into the model.
 
@@ -224,37 +224,39 @@ The same camera then photographs the model, so photo and model can be laid side 
 - Simpler versions for distant views, and collision shapes.
 - Sharp ground: its texture is 6 to 12 cm to a pixel, so it looks soft from a standing person's height.
 
-## Licences
+## Licenses
 
-| Part | Licence |
+| Part | License |
 |---|---|
-| The code and the 3D modelling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed |
-| `gis/`, `public/data/`, and the building and water outlines, roads and places in exported scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same licence |
+| The code and the 3D modeling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed |
+| `gis/`, `public/data/`, and the building and water outlines, roads and places in exported scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same license |
 | Heights and terrain | USGS 3D Elevation Program, public domain |
-| Colours measured from aerial photos | USDA NAIP, public domain |
+| Colors measured from aerial photos | USDA NAIP, public domain |
 | Ground and roof textures | the CC0 materials listed in [CREDITS.md](CREDITS.md) |
 
-In short: credit OpenStreetMap, share changes to its data under the same licence, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
+In short: credit OpenStreetMap, share changes to its data under the same license, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
 
 ### Random inspections
 
-For the Hesler entrance, compare the day and night views with `node tools/photo.mjs out/hesler- 720x540 "-551.66,43.9,633.75,-565.53,44.48,647.53@.42@31" "-551.66,43.9,633.75,-565.53,44.48,647.53@3@31"`.
-
-Check the asymmetric flare and the angled joint with the Circle Drive sidewalk from above with `node tools/photo.mjs out/hesler-approach- 720x540 "-553.3,55.8,619.4,-562.15,42,634.72@.32@62"`.
-
 Use `node tools/spot.mjs` for a street view in both directions or `node tools/spot.mjs --photo` for a random camera from [the reference views](references/README.md). Each prints a ready-to-run `tools/photo.mjs` command. Neither changes the [inspection history](checks/locations.json). After comparing the model with available data, record the location, viewpoint, source, discrepancy and any corrections there. See [Spot checks](AGENTS.md#spot-checks) for the fields.
 
-Add `--inspect` to either command to inspect that pick in the viewer. The printed `node tools/inspect.mjs …` command repeats the same location. The tool sends the public map coordinates to Wikimedia Commons and Panoramax to find photos. It saves nearby results, archive searches and dated aerial links to `references.json`. A failed lookup is recorded so you can follow the links separately. Check the licence and open the original before drawing conclusions.
+Add `--inspect` to either command to inspect that pick in the viewer. The printed `node tools/inspect.mjs …` command repeats the same location. The tool sends the public map coordinates to Wikimedia Commons and Panoramax to find photos. It saves nearby results, archive searches and dated aerial links to `references.json`. A failed lookup is recorded so you can follow the links separately. Check the license and open the original before drawing conclusions.
 
 - Compare the PNG pairs in `out/check-…` and read `visibility.json`. Each view is rendered normally and again with wall occlusion disabled. The cameras include 60 cm steps either side and a view from above. A connected change of 12 pixels or a total of 60 pixels above the channel tolerance triggers review. Also look for objects dropping out between cameras. Both renders share the same level of detail and frustum.
 - Read `geometry.json` for nonfinite and collapsed triangles in the surrounding 128 m square. Generated wall edges are checked against the terrain triangles. Review unsupported gaps above 8 cm and walls with under 1.8 m visible height. A buried floor is informational. Inspect custom landmarks and transitions to paths and stairs visually, including the downhill side.
-- Use `Q=high` for a second pass at higher detail. The default is Low. These samples cannot establish coverage of every object or viewing angle.
+- Use `Q=high` for a second pass at higher detail. The default is `low`. These samples cannot establish coverage of every object or viewing angle.
 
-Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Run `node tools/spot.mjs --coverage` to see the 16 by 16 grid, starting at A1 in the northwest. Each square spans 128 m. A check records a sample in that square, without claiming the whole square has been verified. The sampler favours the least visited 512 m districts that have eligible views, then picks a random unvisited square and a camera. It skips views within 70 m of a prior subject or camera, even across grid edges.
+Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Run `node tools/spot.mjs --coverage` to see the 16 by 16 grid, starting at A1 in the northwest. Each square spans 128 m. A check records a sample in that square, without claiming the whole square has been verified. The sampler favors the least visited 512 m districts that have eligible views, then picks a random unvisited square and a camera. It skips views within 70 m of a prior subject or camera, even across grid edges.
 
-Recent checks include the Main Street entrance to the City-County Building, the cafe patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
+Recent checks include the Main Street entrance to the City-County Building, the café patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation, use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
+
+### Hesler entrance
+
+Compare the day and night views with `node tools/photo.mjs out/hesler- 720x540 "-551.66,43.9,633.75,-565.53,44.48,647.53@.42@31" "-551.66,43.9,633.75,-565.53,44.48,647.53@3@31"`.
+
+Check the asymmetric flare and the angled joint with the Circle Drive sidewalk from above with `node tools/photo.mjs out/hesler-approach- 720x540 "-553.3,55.8,619.4,-562.15,42,634.72@.32@62"`.
 
 ### Export checks
 
@@ -293,36 +295,23 @@ After the eye and target coordinates, the optional values give time of day, vert
 
 ### North stadium ramp, Vision and Dabney–Buehler
 
-The runtime scene and the exported scenes use the sections in `src/surveyProfiles.js`.
-These override the simplified building parts in the baked map. Raw footprints
-still describe the earlier massing.
+The runtime scene and the exported scenes use the sections in `src/surveyProfiles.js`. These override the simplified building parts in the baked map. Raw footprints still describe the earlier massing.
 
-- At Neyland, look south from (−455, 76, 665). The north ramp has two opposing
-  grades near 6.4%, open sides and turning platforms below the stadium canopy.
-  The four levels, lower turns, support spacing and guards are approximations.
-  No access from the street or new navigation link is assumed.
-- At Vision on East Hill Avenue, look southeast from (890, 86, −242).
-  The two inclined sections meet a shelf near 50 m and rise to a 74.4 m
-  plateau. The end towers reach about 80 m. Rib and sill spacing and the
-  southeast taper are estimates.
-- At Dabney–Buehler, look south from (−460, 126, 410). The north connector
-  rises about 5 m before dropping to a 31.1 m inset between the wings.
-  The game surface follows this roof. The inset has no new pedestrian access.
+- At Neyland, look south from (−455, 76, 665). The north ramp has two opposing grades near 6.4%, open sides and turning platforms below the stadium canopy. The four levels, lower turns, support spacing and guards are approximations. No access from the street or new navigation link is assumed.
+- At Vision on East Hill Avenue, look southeast from (890, 86, −242). The two inclined sections meet a shelf near 50 m and rise to a 74.4 m plateau. The end towers reach about 80 m. Rib and sill spacing and the southeast taper are estimates.
+- At Dabney–Buehler, look south from (−460, 126, 410). The north connector rises about 5 m before dropping to a 31.1 m inset between the wings. The game surface follows this roof. The inset has no new pedestrian access.
 
-Heights are metres above the model datum. Run
-`node --test test/surveyProfiles.test.js` to check the mesh sections and
-the inset surface. Keep the part selectors in `src/city.js` in sync with
-the footprints when rebuilding the map.
+Heights are meters above the model datum. Run `node --test test/surveyProfiles.test.js` to check the mesh sections and the inset surface. Keep the part selectors in `src/city.js` in sync with the footprints when rebuilding the map.
 
 ### State Street and Cooper Street
 
 The Cooper Street lot west of Broadway is open at ground level. Riverview Tower's State Street base reaches 31.7 m above the model datum. The Tennessee Theatre stage house projects about 6.6 m over State Street. Its roof is at 61.3 m and the underside is estimated at 36.9 m, roughly 5.5 m above the roadway. Use `walkAt` under the projection and `surfAt` for its roof. The helpers in `src/stateStreet.js` identify the overhead part and the passage below it.
 
-The 2016 survey resolves three horizontal bands on the base and three vents on the stage roof. Pier spacing, colours and hidden surfaces are approximate. The references for [State Street](references/gay-street.md#state-street) and [Cooper Street](references/old-city.md#cooper-street) document the checks. The baked building, surface and navigation data and GIS footprints were patched locally. The city pipeline applies the same footprint corrections before regenerating the land layers. Run `node --test test/stateStreet.test.js` to check the lot, street and tower.
+The 2016 survey resolves three horizontal bands on the base and three vents on the stage roof. Pier spacing, colors and hidden surfaces are approximate. The references for [State Street](references/gay-street.md#state-street) and [Cooper Street](references/old-city.md#cooper-street) document the checks. The baked building, surface and navigation data and GIS footprints were patched locally. The city pipeline applies the same footprint corrections before regenerating the land layers. Run `node --test test/stateStreet.test.js` to check the lot, street and tower.
 
 ### Civic Auditorium, Volunteer Hall and Exhibition Hall roofs
 
-The Civic Auditorium and Coliseum now has a transverse arch above flat side roofs. The 46 m span covers the narrow middle of the building. Eighteen shallow curved bays rise to about 40.35 m above the model datum. The framing above the stage is schematic. The map surface follows the solid roof below those narrow beams. GIS footprints show the flat base and stage sections. Use the rendered model for the curved shell.
+The Civic Auditorium and Coliseum has a transverse arch above flat side roofs. The 46 m span covers the narrow middle of the building. Eighteen shallow curved bays rise to about 40.35 m above the model datum. The framing above the stage is schematic. The map surface follows the solid roof below those narrow beams. GIS footprints show the flat base and stage sections. Use the rendered model for the curved shell.
 
 The east courtyard of Volunteer Hall is a paved deck at 46.3 m with lower roofs along the south and east sides. The upper wall follows the setback behind them. The east bay of the World’s Fair Exhibition Hall reaches 36.8 m above the datum, above the adjacent 31.7 m roof. These roof elevations do not change street navigation.
 
@@ -330,14 +319,14 @@ The city bake calls `pipeline/survey_roofs.py` before writing the surface and pa
 
 Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute height differences times cell area fell from 7,412 to 716 m³ at the Civic complex (880 cells), 2,511 to 93 m³ at Volunteer Hall (271 cells) and 1,379 to 20 m³ at the Exhibition Hall (223 cells). The comparison uses the mean of the 2014 and 2016 survey tops where they agreed within 2 m. It measures the original problem areas only. A top surface cannot measure enclosed volume under overhangs or open framing.
 
-### Volunteer Hall and World’s Fair Exhibition Hall
+### Volunteer Hall and World’s Fair Exhibition Hall details
 
 `pipeline/survey_roofs.py` sets the street recesses, lower end terraces and roof enclosures around Volunteer Hall’s elevated courts. At Exhibition Hall it separates the inclined west roof from the main roof and adjusts the white raised bay. The shared surface grid follows these levels. The GIS export records building footprints and flat part heights, with the inclined roof represented by its low edge.
 
-`src/hallDetail.js` adds the court paving, planting wells, circular centre feature, benches, bay windows and gables. It also builds the Exhibition Hall canopy, park entrance glazing, columns, vents, seams and equipment groups, including roof trim on adjacent structures. Colours, concealed elevations, window spacing, planting, furniture and individual mechanical units are estimates. The circular feature’s function is unknown. Fine details are visual geometry. They do not add separate walking surfaces or door access.
+`src/hallDetail.js` adds the court paving, planting wells, circular center feature, benches, bay windows and gables. It also builds the Exhibition Hall canopy, park entrance glazing, columns, vents, seams and equipment groups, including roof trim on adjacent structures. Colors, concealed elevations, window spacing, planting, furniture and individual mechanical units are estimates. The circular feature’s function is unknown. Fine details are visual geometry. They do not add separate walking surfaces or door access.
 
-To check the overhead views, centre north-up orthographic cameras on (−847, 377) and (−231, −12) with widths of 130 and 120 metres. For the wider reference images use (−864, 377) at 182 metres and (−245, −45) at 222 metres. Compare against the NAIP references for [Volunteer Hall](references/university.md#volunteer-hall) and [Exhibition Hall](references/worlds-fair-park.md#exhibition-hall), allowing for roof displacement in the aerial photos. Run `node --test test/hallDetail.test.js` to check the terraces, court, roof slope, street approaches and geometry.
+To check the overhead views, center north-up orthographic cameras on (−847, 377) and (−231, −12) with widths of 130 and 120 meters. For the wider reference images use (−864, 377) at 182 meters and (−245, −45) at 222 meters. Compare against the NAIP references for [Volunteer Hall](references/university.md#volunteer-hall) and [Exhibition Hall](references/worlds-fair-park.md#exhibition-hall), allowing for roof displacement in the aerial photos. Run `node --test test/hallDetail.test.js` to check the terraces, court, roof slope, street approaches and geometry.
 
-During the detail pass, a one-metre grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual façade details. The largest residuals include roof edges and recesses.
+During the detail pass, a one-meter grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual facade details. The largest residuals include roof edges and recesses.
 
 For street checks use `tools/photo.mjs` with views `"-827,37,427,-845,56,415@0@76"` and `"-292,18.3,-21,-280,20,-7@0@69"`. Check that the caps sit behind the gables and no generated storefront awning crosses the park entrance.
