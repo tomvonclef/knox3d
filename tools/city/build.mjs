@@ -37,9 +37,14 @@ async function installPrograms() {
   return { mesh: join(PROGRAMS, 'convert'), ktx: join(PROGRAMS, 'ktx/bin/ktx') };
 }
 
-async function build({ id, name, box, density, ground }, tools, source) {
-  const exports = join(OUT, 'exports'), dir = join(OUT, 'blocks');
-  await run('node', ['tools/export.mjs', name, box.join(), '--density', String(density), '--ground', String(ground), '--out', exports]);
+// density and ground are left to the exporter where a block doesn't set them
+export const exportArguments = ({ name, box, density, ground }) => [
+  name, box.join(), ...Object.entries({ density, ground }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])),
+];
+
+async function build(block, tools, source) {
+  const { id, name, box } = block, exports = join(OUT, 'exports'), dir = join(OUT, 'blocks');
+  await run('node', ['tools/export.mjs', ...exportArguments(block), '--out', exports]);
   await mkdir(dir, { recursive: true });
   for (const old of await readdir(dir)) if (old === `${id}.json` || old.startsWith(`${id}-`)) await rm(join(dir, old));
   const tile = await convertBlock({ id, box, input: join(exports, `${name}.glb`), dir, tools });
@@ -48,11 +53,13 @@ async function build({ id, name, box, density, ground }, tools, source) {
   console.log(`${id}: ${tile.parts.length} parts`);
 }
 
-const asked = process.argv.slice(2), known = BLOCKS.map(({ id }) => id);
-if (asked[0] === 'programs') await installPrograms();
-else {
-  const ids = asked[0] === 'all' ? known : asked, unknown = ids.filter(id => !known.includes(id));
-  if (!ids.length || unknown.length) throw new Error(`Blocks are ${known.join(' ')}, or all`);
-  const tools = await installPrograms(), source = version();
-  for (const id of ids) await build(BLOCKS.find(block => block.id === id), tools, source);
+if (import.meta.main) {
+  const asked = process.argv.slice(2), known = BLOCKS.map(({ id }) => id);
+  if (asked[0] === 'programs') await installPrograms();
+  else {
+    const ids = asked[0] === 'all' ? known : asked, unknown = ids.filter(id => !known.includes(id));
+    if (!ids.length || unknown.length) throw new Error(`Blocks are ${known.join(' ')}, or all`);
+    const tools = await installPrograms(), source = version();
+    for (const id of ids) await build(BLOCKS.find(block => block.id === id), tools, source);
+  }
 }

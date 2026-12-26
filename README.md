@@ -114,7 +114,7 @@ After `npm run build`, run `node tools/spot.mjs --map --viewer > dist/history.ht
 The exporter runs the city in a headless browser, so it needs Playwright once:
 
 ```bash
-npm install --no-save playwright
+npm install
 ```
 
 ```bash

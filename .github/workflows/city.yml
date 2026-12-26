@@ -23,7 +23,13 @@ jobs:
     timeout-minutes: 20
     outputs:
       blocks: ${{ steps.blocks.outputs.ids }}
+      released: ${{ steps.released.outputs.released }}
     steps:
+      - name: See if a trial already released this commit
+        id: released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: if gh release view "city-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then echo 'released=true' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v6
         with:
           filter: blob:none
@@ -47,9 +53,11 @@ jobs:
 
   block:
     needs: prepare
+    if: needs.prepare.outputs.released != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
         id: ${{ fromJSON(needs.prepare.outputs.blocks) }}
     steps:
@@ -108,8 +116,20 @@ jobs:
           KIND: ${{ github.ref == 'refs/heads/main' && '--latest' || '--prerelease' }}
         run: |
           tag=city-$GITHUB_SHA
-          if gh release view "$tag" > /dev/null 2>&1; then echo 'Already released'; exit; fi
           gh release create "$tag" out/city/release/* --target "$GITHUB_SHA" "$KIND" --title "Converted city, ${GITHUB_SHA:0:7}" --notes \
             "The city at $GITHUB_SHA, converted for Babylon Lite and other viewers that stream .mlod files. \`src/downloadCity.js\` fetches it.
 
           Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL 1.0](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/LICENSE.md)."
+
+  promote:
+    needs: prepare
+    if: needs.prepare.outputs.released == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Make the trial's city the latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "city-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

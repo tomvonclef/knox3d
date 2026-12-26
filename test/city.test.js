@@ -4,6 +4,7 @@ import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { formats, mipChain } from '../src/blockTextures.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
+import { exportArguments } from '../tools/city/build.mjs';
 import { ktx2Blocks } from '../tools/city/check.mjs';
 import { collectParts } from '../tools/city/convert.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
@@ -62,6 +63,12 @@ test('the blocks are 256 m squares that tile without overlapping, each named for
     assert.deepEqual([east - west, south - north], [256, 256]);
     assert.ok(west % 256 === 0 && (north + 128) % 256 === 0);
   }
+});
+
+test('a block without its own texture settings leaves them to the exporter', () => {
+  const name = 'x', box = [0, 1, 2, 3];
+  assert.deepEqual(exportArguments({ name, box }), ['x', '0,1,2,3']);
+  assert.deepEqual(exportArguments({ name, box, density: 8, ground: 2048 }), ['x', '0,1,2,3', '--density', '8', '--ground', '2048']);
 });
 
 test('a city is packed only when every block is there and from the same version', () => {
