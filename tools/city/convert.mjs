@@ -1,0 +1,334 @@
+// Converts the solid, unmoving part of one of Knox3D's exported blocks into shapes that Babylon Lite streams (.mlod)
+// and compressed textures.
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, open, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
+import { Document, NodeIO } from '@gltf-transform/core';
+import sharp from 'sharp';
+import { Color, Matrix3, Matrix4, Vector3 } from 'three';
+import { formats, sheetName } from '../../src/blockTextures.js';
+import { inspectMlod, ktx2Blocks } from './check.mjs';
+
+const run = promisify(execFile);
+const pack = promisify(gzip);
+const io = new NodeIO();
+
+// Its own parts, last in the block, so that a game whose Sunsphere moves can leave it out
+const LANDMARK = 'sunsphere';
+
+function excluded(node) {
+  // Games plant their own trees and place their own cars and signs.
+  for (let n = node; n; n = n.getParentNode()) {
+    if (/^(trees|signs|parked_cars)$/i.test(n.getName())) return true;
+  }
+  return false;
+}
+
+// MeshLoD carries UVs, but no glTF COLOR_0. Give each color its own cell and
+// every triangle one point at the middle of it. The converter keeps the borders
+// between those points, and a texture lookup can't reach a neighboring cell.
+const cell = 4,
+  columns = 64;
+export const paletteRows = colors => Math.ceil(colors.length / columns);
+function swatches(colors) {
+  const width = cell * columns,
+    height = cell * paletteRows(colors);
+  const bytes = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = Math.floor(y / cell) * columns + Math.floor(x / cell);
+      bytes.writeUIntBE(colors[Math.min(colors.length - 1, i)], (y * width + x) * 3, 3);
+    }
+  }
+  return sharp(bytes, { raw: { width, height, channels: 3 } });
+}
+
+// Knox3D bakes each plain color into an 8-pixel cell of the sheet and maps
+// triangles to about one pixel inside it. Those cells blur together in a smaller
+// sheet or a distant mipmap, so read their color from the original.
+function flatColors({ data, width, height }, uv, index) {
+  const colors = new Int32Array(index.length / 3).fill(-1);
+  for (let t = 0; t < colors.length; t++) {
+    let left = Infinity,
+      right = -Infinity,
+      top = Infinity,
+      bottom = -Infinity;
+    for (let k = 0; k < 3; k++) {
+      const u = uv[2 * index[3 * t + k]] * width,
+        v = uv[2 * index[3 * t + k] + 1] * height;
+      left = Math.min(left, u);
+      right = Math.max(right, u);
+      top = Math.min(top, v);
+      bottom = Math.max(bottom, v);
+    }
+    if (right - left >= 1.4 || bottom - top >= 1.4) continue;
+    const x = Math.round((left + right) / 2),
+      y = Math.round((top + bottom) / 2);
+    colors[t] = 0;
+    for (let c = 0; c < 3; c++) {
+      let sum = 0;
+      for (const [i, j] of [
+        [x - 1, y - 1],
+        [x, y - 1],
+        [x - 1, y],
+        [x, y],
+      ]) {
+        const px = Math.min(width - 1, Math.max(0, i)),
+          py = Math.min(height - 1, Math.max(0, j));
+        sum += data[3 * (py * width + px) + c];
+      }
+      colors[t] = colors[t] * 256 + Math.round(sum / 4);
+    }
+  }
+  return colors;
+}
+
+function vertexColor(primitive) {
+  const colors = primitive.getAttribute('COLOR_0');
+  const factor = new Color().fromArray(primitive.getMaterial()?.getBaseColorFactor() ?? [1, 1, 1]);
+  const rgb = new Color(),
+    value = [];
+  return i => {
+    rgb.copy(factor);
+    if (colors) {
+      colors.getElement(i, value);
+      rgb.r *= value[0];
+      rgb.g *= value[1];
+      rgb.b *= value[2];
+    }
+    return rgb.getHex();
+  };
+}
+
+// One MeshLoD arena per sheet, including its single- and double-sided surfaces.
+// Weld vertices only where position, normal and UV or color all match. The same
+// point can have several of each.
+function combine({ entries, image, ground, exact, landmark }) {
+  const position = [], normal = [], uv = [], indices = [], palette = new Map();
+  const a = new Vector3(), b = new Vector3(), c = new Vector3();
+  const p = [a, b, c], n = [new Vector3(), new Vector3(), new Vector3()], face = new Vector3();
+  const welded = new Map(), key = new Float32Array(8), bytes = Buffer.from(key.buffer);
+  for (const { primitive, matrix, index, colors } of entries) {
+    const pos = primitive.getAttribute('POSITION').getArray();
+    const nor = primitive.getAttribute('NORMAL')?.getArray();
+    const tex = primitive.getAttribute('TEXCOORD_0')?.getArray();
+    if (image && !tex) throw new Error('Baked texture without TEXCOORD_0');
+    const normals = new Matrix3().getNormalMatrix(matrix);
+    const mirrored = matrix.determinant() < 0;
+    const paint = image ? null : colors ? (_, t) => colors[t] : vertexColor(primitive);
+    for (let t = 0; t < index.length / 3; t++) {
+      for (let k = 0; k < 3; k++) p[k].fromArray(pos, 3 * index[3 * t + k]).applyMatrix4(matrix);
+      face.crossVectors(new Vector3().subVectors(b, a), new Vector3().subVectors(c, a));
+      if (face.lengthSq() <= 1e-18) continue;
+      face.normalize();
+      if (mirrored) face.negate();
+      const corners = [0, 1, 2].map(k => {
+        const i = index[3 * t + k];
+        if (nor) n[k].fromArray(nor, 3 * i).applyMatrix3(normals).normalize();
+        else n[k].copy(face);
+        p[k].toArray(key, 0);
+        n[k].toArray(key, 3);
+        if (image) key.set([tex[2 * i], tex[2 * i + 1]], 6);
+        else {
+          const color = paint(i, t);
+          if (!palette.has(color)) palette.set(color, palette.size);
+          key.set([palette.get(color), 0], 6);
+        }
+        if (!key.every(Number.isFinite)) throw new Error('Non-finite GLB attributes');
+        const id = bytes.toString('latin1');
+        let vertex = welded.get(id);
+        if (vertex === undefined) {
+          welded.set(id, (vertex = position.length / 3));
+          position.push(key[0], key[1], key[2]);
+          normal.push(key[3], key[4], key[5]);
+          uv.push(key[6], key[7]);
+        }
+        return vertex;
+      });
+      if (mirrored) corners.reverse();
+      indices.push(...corners);
+    }
+  }
+  const colors = [...palette.keys()];
+  if (!image) {
+    // Colors are known now. Point each vertex at the middle of its cell.
+    if (colors.length > columns * 1024) throw Error('Too many colors for a palette');
+    for (let i = 0; i < uv.length; i += 2) {
+      uv[i + 1] = (Math.floor(uv[i] / columns) + 0.5) / paletteRows(colors);
+      uv[i] = ((uv[i] % columns) + 0.5) / columns;
+    }
+  }
+  return {
+    position: new Float32Array(position),
+    normal: new Float32Array(normal),
+    uv: new Float32Array(uv),
+    indices: new Uint32Array(indices),
+    image,
+    ground,
+    exact,
+    landmark,
+    colors,
+  };
+}
+
+export async function collectParts(doc) {
+  const root = doc.getRoot();
+  const scene = root.getDefaultScene() ?? root.listScenes()[0];
+  if (!scene) throw new Error('Missing GLB scene');
+  const sheets = new Map(), jobs = [];
+  scene.traverse(node => {
+    const mesh = node.getMesh();
+    if (!mesh) return;
+    const skip = excluded(node);
+    const matrix = new Matrix4().fromArray(node.getWorldMatrix());
+    for (const primitive of mesh.listPrimitives()) {
+      if (primitive.getMode() !== 4) throw new Error('Expected TRIANGLES in Knox3D export');
+      const vertices = primitive.getAttribute('POSITION').getCount();
+      const index = primitive.getIndices()?.getArray() ?? Uint32Array.from({ length: vertices }, (_, i) => i);
+      if (index.length % 3) throw new Error('Incomplete triangle in Knox3D export');
+      if (index.some(i => i >= vertices)) throw new Error('Invalid triangle index');
+      const mat = primitive.getMaterial();
+      if (skip || (mat && (mat.getAlphaMode() !== 'OPAQUE' || /^sign_/i.test(mat.getName())))) continue;
+      const sheet = mat?.getBaseColorTexture();
+      if (sheet && !sheets.has(sheet)) {
+        if (!sheet.getImage()) throw new Error('Missing embedded texture');
+        sheets.set(sheet, null);
+      }
+      jobs.push({ primitive, matrix, index, sheet, landmark: node.getName() === LANDMARK });
+    }
+  });
+
+  const groups = new Map();
+  const add = (kind, props, entry) => {
+    const key = props.landmark ? `${LANDMARK} ${typeof kind === 'string' ? kind : 'sheet'}` : kind;
+    if (!groups.has(key)) groups.set(key, { entries: [], ...props });
+    groups.get(key).entries.push(entry);
+  };
+  for (const { primitive, matrix, index, sheet, landmark } of jobs) {
+    if (!sheet) {
+      add('exact', { exact: true, landmark }, { primitive, matrix, index });
+      continue;
+    }
+    const image = sheet.getImage(),
+      ground = /_ground_color$/.test(sheet.getName());
+    const uv = primitive.getAttribute('TEXCOORD_0')?.getArray();
+    if (!uv) throw new Error('Baked texture without TEXCOORD_0');
+    if (ground) {
+      add(sheet, { image, ground, exact: true }, { primitive, matrix, index });
+      continue;
+    }
+    if (!sheets.get(sheet)) {
+      const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      sheets.set(sheet, { data, width: info.width, height: info.height });
+    }
+    const colors = flatColors(sheets.get(sheet), uv, index);
+    const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
+    const painted = pick(false),
+      flat = pick(true);
+    if (painted.length) add(sheet, { image, ground, landmark, exact: false }, { primitive, matrix, index: painted });
+    if (flat.length) add('flat', { exact: !!landmark, landmark }, { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) });
+  }
+  if (groups.size > 12) throw new Error('Unexpected number of sheets. Repack before converting this block.');
+  const parts = [...groups.values()].map(combine).filter(part => part.indices.length);
+  if (!parts.length) throw new Error('No usable static geometry');
+  // the ground first, for whoever stands on it, and the landmark last
+  const order = ({ ground, landmark }) => (ground ? 0 : landmark ? 2 : 1);
+  parts.sort((a, b) => order(a) - order(b));
+  return parts;
+}
+
+async function geometryGlb({ position, normal, uv, indices }) {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const attr = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
+  const primitive = doc
+    .createPrimitive()
+    .setAttribute('POSITION', attr('VEC3', position))
+    .setAttribute('NORMAL', attr('VEC3', normal))
+    .setAttribute('TEXCOORD_0', attr('VEC2', uv))
+    .setIndices(attr('SCALAR', indices));
+  doc.createScene().addChild(doc.createNode().setMesh(doc.createMesh().addPrimitive(primitive)));
+  return io.writeBinary(doc);
+}
+
+async function checkOutput(path, triangles) {
+  const file = await open(path);
+  try {
+    const { buffer, bytesRead } = await file.read(Buffer.alloc(160));
+    if (
+      bytesRead !== 160 ||
+      buffer.toString('ascii', 0, 7) !== 'MESHLOD' ||
+      buffer.readUInt16LE(8) !== 1 ||
+      buffer.readBigUInt64LE(152) !== BigInt(triangles)
+    ) {
+      throw new Error('Unexpected mesh-lod-tool output at ' + path);
+    }
+  } finally {
+    await file.close();
+  }
+}
+
+// Sheets are compressed for the GPU, with mipmaps made offline from the full size. ASTC comes straight from the encoder.
+// BC1 goes through UASTC, the one route ktx offers.
+const SIDE = 2048; // of the ordinary sheets. Laptops get them as exported, up to 4096
+const CREATE = ['create', '--assign-tf', 'srgb', '--assign-primaries', 'bt709', '--generate-mipmap', '--mipmap-filter', 'lanczos4'];
+
+async function compress(input, stem, temp, ktx, uastcQuality) {
+  const png = join(temp, 'sheet.png'), uastc = join(temp, 'sheet-uastc.ktx2');
+  const { width, height } = await input.png({ compressionLevel: 1 }).toFile(png), size = [width, height];
+  const packed = Object.fromEntries(formats.map(({ id }) => [id, join(temp, `sheet-${id}.ktx2`)]));
+  await run(ktx, [...CREATE, '--format', 'ASTC_8x8_SRGB_BLOCK', '--astc-quality', 'medium', '--astc-perceptual', png, packed.astc]);
+  await run(ktx, [...CREATE, '--format', 'R8G8B8_SRGB', '--encode', 'uastc', '--uastc-quality', String(uastcQuality), png, uastc]);
+  await run(ktx, ['transcode', '--target', 'bc1', uastc, packed.bc1]);
+  for (const format of formats) {
+    const blocks = ktx2Blocks(new Uint8Array(await readFile(packed[format.id])), format, size);
+    await writeFile(sheetName(stem, format), await pack(blocks, { level: 9 }));
+  }
+  return size;
+}
+
+// Returns the sizes that the manifest gives for the sheet
+async function writeSheets({ image, ground, landmark }, stem, temp, ktx) {
+  const input = () => sharp(image).removeAlpha(), { width, height } = await sharp(image).metadata();
+  const large = Math.max(width, height) > SIDE, smaller = input();
+  if (large) smaller.resize({ width: SIDE, height: SIDE, fit: 'inside' }).sharpen({ sigma: .6, m1: .4, m2: 1 });
+  const sheet = await compress(smaller, stem, temp, ktx, 1);
+  if (ground || landmark || !large) return { sheet };
+  return { sheet, full: await compress(input(), `${stem}-full`, temp, ktx, 0) };
+}
+
+// tools: the paths of mesh-lod-tool and ktx. Returns the block's row of the manifest.
+export async function convertBlock({ id, box, input, dir, tools }) {
+  if (!/^[a-z0-9_-]+$/i.test(id)) throw new Error('Invalid block ID');
+  const parts = await collectParts(await io.readBinary(await readFile(input))), tile = { id, box, parts: [] };
+  await mkdir(dir, { recursive: true });
+  const temp = await mkdtemp(join(tmpdir(), 'city-'));
+  try {
+    for (const [i, part] of parts.entries()) {
+      const name = `${id}-${i}`, file = `${name}.mlod`, albedo = part.image ? name : `${name}.webp`, triangles = part.indices.length / 3;
+      const writeGeometry = async () => {
+        const source = join(temp, `${name}.glb`), out = join(dir, file);
+        await writeFile(source, await geometryGlb(part));
+        // the ground must meet the heights that people walk on from the first frame, so it is never simplified
+        await run(tools.mesh, ['--input', source, '--output', out, '--page-target-kib', '256', ...(part.exact ? ['--simplify-ratio', '1'] : [])]);
+        await checkOutput(out, triangles);
+        return inspectMlod(await readFile(out));
+      };
+      const writeTexture = async () => {
+        if (part.image) return writeSheets(part, join(dir, name), temp, tools.ktx);
+        const { width, height } = await swatches(part.colors).webp({ lossless: true }).toFile(join(dir, albedo));
+        return { textureBytes: width * height * 4 };
+      };
+      const work = [writeTexture(), writeGeometry()];
+      await Promise.allSettled(work); // both write to temp, which goes away on failure
+      const [sizes, geometry] = await Promise.all(work);
+      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...sizes, ...geometry });
+    }
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+  return tile;
+}

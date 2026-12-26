@@ -9,17 +9,30 @@
     "./*": "./src/*"
   },
   "license": "(CC0-1.0 AND ODbL-1.0)",
-  "files": ["src", "public", "AGENTS.md", "CREDITS.md", "LICENSE.md", "LICENSES"],
+  "files": [
+    "src",
+    "public",
+    "AGENTS.md",
+    "CREDITS.md",
+    "LICENSE.md",
+    "LICENSES"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "export": "node tools/export.mjs",
-    "gis": "node tools/gis.mjs"
+    "gis": "node tools/gis.mjs",
+    "city": "node tools/city/build.mjs",
+    "city:pack": "node tools/city/pack.mjs",
+    "test": "node --test"
   },
   "peerDependencies": {
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.2.1",
+    "playwright": "1.63.0",
+    "sharp": "0.34.3",
     "three": "^0.186.1",
     "vite": "^8.4.5"
   }

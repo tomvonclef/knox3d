@@ -20,7 +20,7 @@ These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Op
 - the two map coordinates at the start of each row of `crossings` in `src/jacksonCrossing.js`
 - the Circle Drive crossing and walkway coordinates in `src/land.js` and `src/street.js`, the hillside approaches in `src/ayresHall.js`, and map alignments for the walks in `src/southCollege.js` and `src/alumni.js`
 - the mapped water edges, approaches and bridge alignments in `src/krutch.js` and the Krutch Park planting positions in `src/trees.js`
-- the building and water outlines, roads and place names in exported blocks, including the files in `scenes/`
+- the building and water outlines, roads and place names in exported blocks, including the files in `scenes/` and the converted city in the releases
 
 You may use it for anything, including commercial work, if you:
 

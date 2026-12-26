@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Document } from '@gltf-transform/core';
+import sharp from 'sharp';
+import { formats, mipChain } from '../src/blockTextures.js';
+import { BLOCKS } from '../tools/city/blocks.mjs';
+import { ktx2Blocks } from '../tools/city/check.mjs';
+import { collectParts } from '../tools/city/convert.mjs';
+import { collect, filesOf } from '../tools/city/pack.mjs';
+
+// A block as Knox3D exports it: ground and walls on sheets, and a plain colour as a tiny patch of a sheet
+async function exportedBlock() {
+  const doc = new Document(), buffer = doc.createBuffer(), scene = doc.createScene();
+  const image = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#b5892f' } }).png().toBuffer();
+  const sheet = name => doc.createMaterial(name).setBaseColorTexture(doc.createTexture(`${name}_color`).setImage(image).setMimeType('image/png'));
+  const ground = sheet('block_ground'), walls = sheet('block_sheet0'), corners = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
+  const add = (name, material, uv) => {
+    const attribute = (type, values) => doc.createAccessor().setBuffer(buffer).setType(type).setArray(new Float32Array(values));
+    const shape = doc.createPrimitive().setMaterial(material).setAttribute('POSITION', attribute('VEC3', corners)).setAttribute('TEXCOORD_0', attribute('VEC2', uv));
+    const node = doc.createNode(name).setMesh(doc.createMesh().addPrimitive(shape));
+    scene.addChild(node);
+    return node;
+  };
+  const painted = [0, 0, 1, 0, 0, 1], plain = [.5, .5, .51, .5, .5, .51];
+  add('house', walls, painted);
+  add('door', walls, plain);
+  add('terrain', ground, painted);
+  for (const name of ['trees', 'signs', 'parked_cars', 'sunsphere']) add(name, walls, painted);
+  add('window', doc.createMaterial('glass').setAlphaMode('BLEND'), painted);
+  add('steel', walls, painted).setTranslation([5, 0, 0]);
+  return doc;
+}
+
+test('a converted block has its ground first and the Sunsphere last, and no trees, cars or signs', async () => {
+  const [ground, walls, plain, sphere, ...others] = await collectParts(await exportedBlock());
+  assert.equal(others.length, 0);
+  assert.ok(ground.ground && ground.exact);
+  assert.equal(walls.indices.length, 6); // the house and the steel, each one triangle
+  assert.equal(Math.max(...walls.position), 6);
+  assert.deepEqual(plain.colors, [0xb5892f]);
+  assert.deepEqual([ground, walls, plain, sphere].map(part => !!part.landmark), [false, false, false, true]);
+  assert.equal(sphere.indices.length, 3);
+});
+
+test('a compressed texture of the wrong size or kind is refused', () => {
+  for (const format of formats) assert.throws(() => ktx2Blocks(new Uint8Array(200), format, [64, 64]), /Invalid KTX2/);
+});
+
+test('mip levels follow each other down to one block, with nothing between them', () => {
+  for (const format of formats) {
+    const { levels, bytes } = mipChain(2048, 1024, format);
+    assert.equal(levels.length, 12);
+    assert.equal(levels.reduce((end, { offset, size }) => { assert.equal(offset, end); return end + size; }, 0), bytes);
+    assert.equal(levels.at(-1).size, format.bytes);
+  }
+});
+
+test('the blocks are 256 m squares that tile without overlapping, each named for its id', () => {
+  assert.equal(new Set(BLOCKS.map(({ box }) => box.join())).size, BLOCKS.length);
+  for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
+    assert.ok(name.startsWith(`${id}-`));
+    assert.deepEqual([east - west, south - north], [256, 256]);
+    assert.ok(west % 256 === 0 && (north + 128) % 256 === 0);
+  }
+});
+
+test('a city is packed only when every block is there and from the same version', () => {
+  const records = BLOCKS.map(({ id }) => ({ source: 'a', tile: { id, parts: [] } }));
+  assert.equal(collect(records).source, 'a');
+  assert.throws(() => collect(records.with(3, null)), new RegExp(`Not converted yet: ${BLOCKS[3].id}`));
+  assert.throws(() => collect(records.with(3, { ...records[3], source: 'b' })), /different versions: a, b/);
+});
+
+test('full-size textures are kept apart from the files that every game needs', () => {
+  const parts = [{ file: 'c2-1.mlod', albedo: 'c2-1', sheet: [2048, 2048], full: [4096, 4096] }, { file: 'c2-2.mlod', albedo: 'c2-2.webp' }];
+  assert.deepEqual(filesOf({ parts }), {
+    base: ['c2-1.mlod', 'c2-1.astc.gz.bin', 'c2-1.bc1.gz.bin', 'c2-2.mlod', 'c2-2.webp'],
+    full: ['c2-1-full.astc.gz.bin', 'c2-1-full.bc1.gz.bin'],
+  });
+});

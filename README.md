@@ -154,6 +154,28 @@ New exports include separate `lake`, `pond_*` and `river` meshes wherever the bl
 
 The Henley Street Crossover’s glass canopy and perforated screens use double-sided materials with alpha blending. Signs with cutout letters, such as the JFG rooftop sign, keep their transparent backgrounds.
 
+## Stream the city in Babylon Lite
+
+[Releases](https://github.com/tomvonclef/knox3d/releases) hold 19 blocks converted for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite)'s mesh LoD: the sixteen in `scenes/` and three more to the north. [`city.yml`](.github/workflows/city.yml) makes a release after each push to `main` that changes the model or the tools. It is tagged `city-` and the full commit. Prereleases are trials from other branches. A game's build fetches the city that matches its version of this package:
+
+```js
+import { downloadCity, latestCity } from 'knox3d/downloadCity.js';
+await downloadCity(commit, 'public/mesh', { full: true }); // about 340 MB, or 215 MB without full
+```
+
+- `latestCity()` returns the commit of the newest release from `main`. Use the same commit for the package, so that walls and walking surfaces match.
+- `manifest.json` lists each block's parts. `file` is its shapes. `albedo` is a WebP of plain colours, or with `sheet` a compressed texture of that size, whose layout and file names are in `src/blockTextures.js`. `full` is the size of the larger copy for laptops. `total` and `pinned` are bytes of GPU memory, for everything and for what always stays loaded.
+- Parts with `landmark: 'sunsphere'` are the Sunsphere alone, so a game whose Sunsphere moves can leave them out.
+- Trees, signs, parked cars and see-through surfaces aren't included.
+
+To make it yourself on Linux x64, with Node 24, CMake, a C++ compiler and `npx playwright install chromium`:
+
+```bash
+npm run city -- b3
+```
+
+That exports the block and converts it into `out/city/blocks/`. `all` does every block, and `npm run city:pack` then makes the archives in `out/city/release/`. It refuses blocks from different commits. `tools/city/blocks.mjs` lists the blocks.
+
 ## Use it in a three.js project
 
 ```bash

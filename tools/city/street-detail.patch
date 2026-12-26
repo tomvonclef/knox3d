@@ -1,0 +1,41 @@
+--- a/meshoptimizer/demo/clusterlod.h
++++ b/meshoptimizer/demo/clusterlod.h
+@@ -669 +669 @@
+-			if (simplified.size() > merged.size() * config.simplify_threshold)
++			if (error > 1.25f || simplified.size() > merged.size() * config.simplify_threshold)
+--- a/MegameshCLI/src/hierarchy.cpp
++++ b/MegameshCLI/src/hierarchy.cpp
+@@ -236 +236,26 @@
++    // The packer closes a page at every terminal/fine boundary. Keep all
++    // terminal groups together so short runs do not consume whole GPU slots.
++    // Terminal groups have no parents, so this preserves dependency order.
++    std::stable_partition(groups.begin(), groups.end(),
++                          [](const HierarchyGroup& g) { return !g.terminal; });
++    std::vector<std::uint32_t> remap(groups.size());
++    std::vector<HierarchyCluster> ordered;
++    ordered.reserve(clusters.size());
++    for (std::size_t id = 0; id < groups.size(); ++id) {
++        auto& group = groups[id];
++        const auto begin = group.firstCluster;
++        group.firstCluster = static_cast<std::uint32_t>(ordered.size());
++        for (std::uint32_t i = 0; i < group.clusterCount; ++i) {
++            auto& cluster = clusters[begin + i];
++            remap[cluster.groupId] = static_cast<std::uint32_t>(id);
++            cluster.groupId = static_cast<std::uint32_t>(id);
++            if (cluster.refinedGroupId >= 0) {
++                const auto old = static_cast<std::size_t>(cluster.refinedGroupId);
++                cluster.refinedGroupId = static_cast<std::int32_t>(remap[old]);
++            }
++            ordered.push_back(std::move(cluster));
++        }
++    }
++    clusters.swap(ordered);
++
+     int maxDepth = 0;
+--- a/MegameshCLI/CMakeLists.txt
++++ b/MegameshCLI/CMakeLists.txt
+@@ -51,3 +51,3 @@
+ target_compile_definitions(mesh-lod-converter-core PUBLIC
+-    MLOD_TOOL_VERSION="${PROJECT_VERSION}"
++    MLOD_TOOL_VERSION="${PROJECT_VERSION}-bikeknox.1"
+     MLOD_FORMAT_VERSION_MAJOR=1

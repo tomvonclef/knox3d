@@ -1,0 +1,115 @@
+# Converts the city for games that stream it, and puts it in a release named after the commit.
+# src/downloadCity.js fetches it. Releases from main count as the latest. Others are marked as trials.
+name: Converted city
+on:
+  push:
+    branches: [main, tomvonclef-claude/sleepy-wright-gys42q]
+    paths: [src/**, public/**, tools/**, index.html, vite.config.js, package.json, package-lock.json, .github/workflows/city.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: city-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PROGRAMS: out/programs
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      blocks: ${{ steps.blocks.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/scenes/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - uses: actions/cache@v5
+        with:
+          path: ${{ env.PROGRAMS }}
+          key: programs-${{ hashFiles('tools/city/install-tools.sh', 'tools/city/street-detail.patch') }}
+      - run: npm run city -- programs
+      - id: blocks
+        run: node -e "import('./tools/city/blocks.mjs').then(({ BLOCKS }) => console.log('ids=' + JSON.stringify(BLOCKS.map(b => b.id))))" >> "$GITHUB_OUTPUT"
+
+  block:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        id: ${{ fromJSON(needs.prepare.outputs.blocks) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/scenes/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps --only-shell chromium
+      - uses: actions/cache/restore@v5
+        with:
+          path: ${{ env.PROGRAMS }}
+          key: programs-${{ hashFiles('tools/city/install-tools.sh', 'tools/city/street-detail.patch') }}
+      - run: npm run city -- ${{ matrix.id }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: block-${{ matrix.id }}
+          path: out/city/blocks/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  release:
+    needs: block
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/scenes/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: block-*
+          path: out/city/blocks
+          merge-multiple: true
+      - run: npm run city:pack
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ github.ref == 'refs/heads/main' && '--latest' || '--prerelease' }}
+        run: |
+          tag=city-$GITHUB_SHA
+          if gh release view "$tag" > /dev/null 2>&1; then echo 'Already released'; exit; fi
+          gh release create "$tag" out/city/release/* --target "$GITHUB_SHA" "$KIND" --title "Converted city, ${GITHUB_SHA:0:7}" --notes \
+            "The city at $GITHUB_SHA, converted for Babylon Lite and other viewers that stream .mlod files. \`src/downloadCity.js\` fetches it.
+
+          Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL 1.0](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/LICENSE.md)."

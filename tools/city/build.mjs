@@ -1,0 +1,58 @@
+// Exports blocks and converts them for streaming, into out/city/: npm run city -- c2 b3 ... | all
+// Then npm run city:pack puts all of them into the archives that games download. Linux x64.
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BLOCKS } from './blocks.mjs';
+import { convertBlock } from './convert.mjs';
+
+const HERE = fileURLToPath(new URL('.', import.meta.url)), ROOT = resolve(HERE, '../..');
+const OUT = join(ROOT, 'out/city'), PROGRAMS = join(ROOT, 'out/programs');
+
+// Runs a program with its output on show
+function run(program, args) {
+  return new Promise((done, fail) => {
+    spawn(program, args, { cwd: ROOT, stdio: 'inherit' }).on('error', fail)
+      .on('exit', code => (code ? fail(new Error(`${program} ${args[0]} stopped with code ${code}`)) : done()));
+  });
+}
+
+// Every block records the version that it came from, and the packer refuses to mix them.
+function version() {
+  const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+  return git('rev-parse', 'HEAD') + (git('status', '--porcelain') ? '+changes' : '');
+}
+
+async function installPrograms() {
+  const sum = createHash('sha256'), stamp = join(PROGRAMS, 'version');
+  for (const file of ['install-tools.sh', 'street-detail.patch']) sum.update(readFileSync(join(HERE, file)));
+  const wanted = sum.digest('hex');
+  if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== wanted) {
+    await run('bash', [join(HERE, 'install-tools.sh'), PROGRAMS]);
+    await writeFile(stamp, wanted);
+  }
+  return { mesh: join(PROGRAMS, 'convert'), ktx: join(PROGRAMS, 'ktx/bin/ktx') };
+}
+
+async function build({ id, name, box, density, ground }, tools, source) {
+  const exports = join(OUT, 'exports'), dir = join(OUT, 'blocks');
+  await run('node', ['tools/export.mjs', name, box.join(), '--density', String(density), '--ground', String(ground), '--out', exports]);
+  await mkdir(dir, { recursive: true });
+  for (const old of await readdir(dir)) if (old === `${id}.json` || old.startsWith(`${id}-`)) await rm(join(dir, old));
+  const tile = await convertBlock({ id, box, input: join(exports, `${name}.glb`), dir, tools });
+  await writeFile(join(dir, `${id}.json`), JSON.stringify({ source, tile }));
+  await rm(join(exports, `${name}.glb`));
+  console.log(`${id}: ${tile.parts.length} parts`);
+}
+
+const asked = process.argv.slice(2), known = BLOCKS.map(({ id }) => id);
+if (asked[0] === 'programs') await installPrograms();
+else {
+  const ids = asked[0] === 'all' ? known : asked, unknown = ids.filter(id => !known.includes(id));
+  if (!ids.length || unknown.length) throw new Error(`Blocks are ${known.join(' ')}, or all`);
+  const tools = await installPrograms(), source = version();
+  for (const id of ids) await build(BLOCKS.find(block => block.id === id), tools, source);
+}
