@@ -55,8 +55,16 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       if (kind === 'paint' && onDeck(g.attributes.aA.getW(g.index ? g.index.getX(i) : i))) { t.push(i); continue; }
       if (one ? inBox(...one) : reach ? mine(X, Y, Z, sd ? Math.round(sd.getY(g.index ? g.index.getX(i) : i)) : undefined) : inBox(X, Z)) t.push(i); } if (t.length) hits.push([W, k, t]); }); if (!hits.length) return;
     const tris = hits.reduce((s, h) => s + (h[2] ? h[2].length : n / 3), 0); if (!mat.isMeshStandardMaterial) return skip('effects drawn only in the browser', tris); if (mat.transparent && kind !== 'paint') return skip('other transparent effects', tris);
-    const own = kind === 'prop' ? m.name : '', bk = mat.uuid + own; if (!byMat.has(bk)) byMat.set(bk, { mat, kind, own, size: new Map(), a: new Map(), pos: [], nor: [], n: 0 }); const S = byMat.get(bk), all = Object.entries(g.attributes).filter(([k]) => k !== 'uv1' && k !== 'tangent'); for (const [k, A] of all) if (!S.a.has(k)) { S.a.set(k, []); S.size.set(k, A.itemSize); } if (m.instanceColor && !S.a.has('color')) { S.a.set('color', []); S.size.set('color', 3); }
+    const collect = (hits, own) => {
+    const bk = mat.uuid + own; if (!byMat.has(bk)) byMat.set(bk, { mat, kind, own, size: new Map(), a: new Map(), pos: [], nor: [], n: 0 }); const S = byMat.get(bk), all = Object.entries(g.attributes).filter(([k]) => k !== 'uv1' && k !== 'tangent'); for (const [k, A] of all) if (!S.a.has(k)) { S.a.set(k, []); S.size.set(k, A.itemSize); } if (m.instanceColor && !S.a.has('color')) { S.a.set('color', []); S.size.set('color', 3); }
     for (const [W, k, list] of hits) { N3.getNormalMatrix(W); const ct = list ? list.length : n / 3; for (let q = 0; q < ct; q++) { const i = list ? list[q] : q * 3; for (let j = 0; j < 3; j++) { const id = g.index ? g.index.getX(i + j) : i + j; for (const [an, A] of all) { const o = S.a.get(an); if (an === 'position') { v.fromBufferAttribute(A, id).applyMatrix4(W); o.push(v.x, v.y, v.z); } else if (an === 'normal') { v.fromBufferAttribute(A, id).applyMatrix3(N3).normalize(); o.push(v.x, v.y, v.z); } else for (let c = 0; c < A.itemSize; c++) o.push(A.getComponent(id, c) * (an === 'color' && m.instanceColor ? m.instanceColor.array[k * 3 + c] : 1)); } if (m.instanceColor && !g.attributes.color) S.a.get('color').push(...m.instanceColor.array.slice(k * 3, k * 3 + 3)); } S.n++; } }
+    };
+    const own = kind === 'prop' ? m.name : '', units = g.userData.roofUnits;
+    if (!units) return collect(hits, own);
+    // Rooftop equipment goes into a mesh of its own, so that a game can leave it out and put its own there.
+    const isUnit = i => units.some(({ start, count }) => i >= start && i < start + count);
+    const split = wanted => hits.map(([W, k, list]) => [W, k, list.filter(i => isUnit(i) === wanted)]).filter(([, , list]) => list.length);
+    for (const [part, name] of [[split(false), own], [split(true), 'roof_units']]) if (part.length) collect(part, name);
   });
   // ---- 2. cut surfaces into flat pieces and give each a place on a sheet
   const charts = [], swatches = new Map(), soups = [...byMat.values()].filter(S => S.kind !== 'paint'), paint = [...byMat.values()].filter(S => S.kind === 'paint'), e1 = new T.Vector3(), e2 = new T.Vector3(), nn = new T.Vector3(), up = new T.Vector3(0, 1, 0);

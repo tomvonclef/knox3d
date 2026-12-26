@@ -27,20 +27,22 @@ async function exportedBlock() {
   add('house', walls, painted);
   add('door', walls, plain);
   add('terrain', ground, painted);
-  for (const name of ['trees', 'signs', 'parked_cars', 'sunsphere']) add(name, walls, painted);
+  for (const name of ['trees', 'signs', 'parked_cars', 'sunsphere', 'roof_units']) add(name, walls, painted);
   add('window', doc.createMaterial('glass').setAlphaMode('BLEND'), painted);
   add('steel', walls, painted).setTranslation([5, 0, 0]);
   return doc;
 }
 
-test('a converted block has its ground first and the Sunsphere last, and no trees, cars or signs', async () => {
-  const [ground, walls, plain, sphere, ...others] = await collectParts(await exportedBlock());
+test('a converted block has its ground first and the Sunsphere and rooftop units last, and no trees, cars or signs', async () => {
+  const [ground, walls, plain, sphere, units, ...others] = await collectParts(await exportedBlock());
   assert.equal(others.length, 0);
   assert.ok(ground.ground && ground.exact);
   assert.equal(walls.indices.length, 6); // the house and the steel, each one triangle
   assert.equal(Math.max(...walls.position), 6);
   assert.deepEqual(plain.colors, [0xb5892f]);
-  assert.deepEqual([ground, walls, plain, sphere].map(part => !!part.landmark), [false, false, false, true]);
+  assert.deepEqual([ground, walls, plain, sphere, units].map(part => !!part.landmark), [false, false, false, true, false]);
+  assert.ok(units.roofUnits && !units.image);
+  assert.deepEqual(units.colors, [0xb5892f]);
   assert.equal(sphere.indices.length, 3);
   assert.deepEqual([ground, walls, plain].map(part => part.night?.strength), [undefined, 4, undefined]);
 });

@@ -16,8 +16,8 @@ const run = promisify(execFile);
 const pack = promisify(gzip);
 const io = new NodeIO();
 
-// Its own parts, last in the block, so that a game whose Sunsphere moves can leave it out
-const LANDMARK = 'sunsphere';
+// Each has its own parts, last in the block, so that a game whose Sunsphere moves, or whose rooftop equipment breaks, can leave them out
+const LANDMARK = 'sunsphere', ROOF_UNITS = 'roof_units';
 
 function excluded(node) {
   // Games plant their own trees and place their own cars and signs.
@@ -49,7 +49,8 @@ function swatches(colors) {
 // Knox3D bakes each plain color into an 8-pixel cell of the sheet and maps
 // triangles to about one pixel inside it. Those cells blur together in a smaller
 // sheet or a distant mipmap, so read their color from the original.
-function flatColors({ data, width, height }, uv, index) {
+function flatColors(sheet, uv, index) {
+  const { data, width, height } = sheet;
   const colors = new Int32Array(index.length / 3).fill(-1);
   for (let t = 0; t < colors.length; t++) {
     let left = Infinity,
@@ -86,6 +87,21 @@ function flatColors({ data, width, height }, uv, index) {
   return colors;
 }
 
+// One color for each triangle, the mean of its picture
+export function meanColors({ data, width, height }, uv, index) {
+  const steps = 6, points = [];
+  for (let a = 0; a < steps; a++) for (let b = 0; a + b < steps; b++) points.push([(a + 1 / 3) / steps, (b + 1 / 3) / steps]);
+  return Int32Array.from({ length: index.length / 3 }, (_, t) => {
+    const [a, b, c] = [0, 1, 2].map(k => [uv[2 * index[3 * t + k]] * width, uv[2 * index[3 * t + k] + 1] * height]), sum = [0, 0, 0];
+    for (const [i, j] of points) {
+      const [x, y] = [0, 1].map(k => Math.floor(a[k] + (b[k] - a[k]) * i + (c[k] - a[k]) * j));
+      const at = 3 * (Math.min(height - 1, Math.max(0, y)) * width + Math.min(width - 1, Math.max(0, x)));
+      for (let k = 0; k < 3; k++) sum[k] += data[at + k];
+    }
+    return sum.reduce((color, value) => color * 256 + Math.round(value / points.length), 0);
+  });
+}
+
 // The exporter keeps what shines at night in the emissive slot, switched off, with its strength in the extras.
 function nightOf(material) {
   const image = material?.getEmissiveTexture()?.getImage(), strength = material?.getExtras().nightEmissiveStrength;
@@ -112,7 +128,7 @@ function vertexColor(primitive) {
 // One MeshLoD arena per sheet, including its single- and double-sided surfaces.
 // Weld vertices only where position, normal and UV or color all match. The same
 // point can have several of each.
-function combine({ entries, image, night, ground, exact, landmark }) {
+function combine({ entries, image, night, ground, exact, landmark, roofUnits }) {
   const position = [], normal = [], uv = [], indices = [], palette = new Map();
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   const p = [a, b, c], n = [new Vector3(), new Vector3(), new Vector3()], face = new Vector3();
@@ -176,6 +192,7 @@ function combine({ entries, image, night, ground, exact, landmark }) {
     ground,
     exact,
     landmark,
+    roofUnits,
     night,
     colors,
   };
@@ -204,19 +221,19 @@ export async function collectParts(doc) {
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
         sheets.set(sheet, null);
       }
-      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), landmark: node.getName() === LANDMARK });
+      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), landmark: node.getName() === LANDMARK, roofUnits: node.getName() === ROOF_UNITS });
     }
   });
 
   const groups = new Map();
   const add = (kind, props, entry) => {
-    const key = props.landmark ? `${LANDMARK} ${typeof kind === 'string' ? kind : 'sheet'}` : kind;
+    const key = props.landmark ? `${LANDMARK} ${typeof kind === 'string' ? kind : 'sheet'}` : props.roofUnits ? ROOF_UNITS : kind;
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
-  for (const { primitive, matrix, index, sheet, night, landmark } of jobs) {
+  for (const { primitive, matrix, index, sheet, night, landmark, roofUnits } of jobs) {
     if (!sheet) {
-      add('exact', { exact: true, landmark }, { primitive, matrix, index });
+      add('exact', { exact: true, landmark, roofUnits }, { primitive, matrix, index });
       continue;
     }
     const image = sheet.getImage(),
@@ -231,6 +248,10 @@ export async function collectParts(doc) {
       const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       sheets.set(sheet, { data, width: info.width, height: info.height });
     }
+    if (roofUnits) { // small and seen from afar: plain colors spare the block another texture
+      add('flat', { exact: true, roofUnits }, { primitive, matrix, index, colors: meanColors(sheets.get(sheet), uv, index) });
+      continue;
+    }
     const colors = flatColors(sheets.get(sheet), uv, index);
     const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
     const painted = pick(false),
@@ -241,8 +262,8 @@ export async function collectParts(doc) {
   if (groups.size > 12) throw new Error('Unexpected number of sheets. Repack before converting this block.');
   const parts = [...groups.values()].map(combine).filter(part => part.indices.length);
   if (!parts.length) throw new Error('No usable static geometry');
-  // the ground first, for whoever stands on it, and the landmark last
-  const order = ({ ground, landmark }) => (ground ? 0 : landmark ? 2 : 1);
+  // the ground first, for whoever stands on it, and what a game may leave out last
+  const order = ({ ground, landmark, roofUnits }) => (ground ? 0 : landmark || roofUnits ? 2 : 1);
   parts.sort((a, b) => order(a) - order(b));
   return parts;
 }
@@ -343,7 +364,7 @@ export async function convertBlock({ id, box, input, dir, tools }) {
       const work = [writeTexture(), writeGeometry()];
       await Promise.allSettled(work); // both write to temp, which goes away on failure
       const [sizes, geometry] = await Promise.all(work);
-      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...sizes, ...geometry });
+      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...(part.roofUnits && { roofUnits: true }), ...sizes, ...geometry });
     }
   } finally {
     await rm(temp, { recursive: true, force: true });
