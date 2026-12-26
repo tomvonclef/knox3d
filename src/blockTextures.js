@@ -6,6 +6,15 @@ export const formats = [
 
 export const sheetName = (albedo, format) => `${albedo}.${format.id}.gz.bin`;
 
+// The files that a block's row of the manifest names: those that every game needs, and the full-size textures.
+export function filesOf({ parts = [] } = {}) {
+  const sheets = stem => formats.map(format => sheetName(stem, format));
+  return {
+    base: parts.flatMap(({ file, albedo, sheet, night }) => [file, ...(sheet ? sheets(albedo) : [albedo]), ...(night ? sheets(`${albedo}-night`) : [])]),
+    full: parts.flatMap(({ albedo, full }) => (full ? sheets(`${albedo}-full`) : [])),
+  };
+}
+
 // A sheet file holds its complete mip chain, largest level first, and no header.
 // Both the converter and the game work out the layout from its size.
 export function mipChain(width, height, { block, bytes }) {

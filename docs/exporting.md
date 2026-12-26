@@ -71,6 +71,7 @@ await downloadCity(commit, 'public/mesh', { full: true }); // about 340 MB, or 2
 ```
 
 - `latestCity()` returns the commit of the newest release from `main`. Use the same commit for the package, so that walls and walking surfaces match.
+- `downloadCity()` skips archive downloads only when `manifest.json` matches the requested commit and `full` setting and every geometry and texture file it names is present. If any asset is missing, it re-downloads and repairs the folder. When refreshing a destination, it removes only stale assets listed by the previous `manifest.json` (such as retired blocks or full textures after switching `full` off), leaving unrelated files and subdirectories untouched, and writes `manifest.json` last so an interrupted download is never treated as complete.
 - `manifest.json` lists each block's parts. `file` is its shapes. `albedo` is a WebP of plain colors, or with `sheet` a compressed texture of that size, whose layout and file names are in `src/blockTextures.js`. `full` is the size of the larger copy for laptops. `night` is the size of a picture of the windows and signs that shine after dark, and `nightStrength` how many times brighter than its colors they are. `total` and `pinned` are bytes of GPU memory, for everything and for what always stays loaded.
 - Parts with `landmark: 'sunsphere'` are the Sunsphere alone, so a game whose Sunsphere moves can leave them out.
 - Parts with `water: true` are the lake, ponds and river, for a game to make shiny.
