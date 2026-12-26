@@ -64,7 +64,7 @@ The walk across West Hill Avenue has an upper surface near 35.1 m in the survey,
 
 ### Old Knox County Courthouse
 
-In the 2025 photograph, constraining the eye to the sidewalk outside the federal building gave a median miss of 5.2 pixels and a maximum of 13.8 across twelve controls at 1200 × 800. The Gay Street view fixes the arch at the corner, with a median error of 2.1 pixels. The eight controls in the 2021 view of the monuments fit within a median of 7.2 pixels at 1200 × 900, with a 40 pixel miss on the irregular boulder. The stonework, bronze figure and rear sides are approximate. The two crowns at the steps are about 5 m higher than the 2016 scan to match the April 2025 photograph. Only the legible marker headings, entrance directions and parking labels are reproduced.
+In the 2025 photograph, constraining the eye to the sidewalk outside the federal building gave a median miss of 5.2 pixels and a maximum of 13.8 across twelve controls at 1200 × 800. The Gay Street view fixes the arch at the corner, with a median error of 2.1 pixels. The eight controls in the 2021 view of the monuments fit within a median of 7.2 pixels at 1200 × 900, with a 40-pixel miss on the irregular boulder. The stonework, bronze figure and rear sides are approximate. The two crowns at the steps are about 5 m higher than the 2016 scan to match the April 2025 photograph. Only the legible marker headings, entrance directions and parking labels are reproduced.
 
 ### Baker courthouse
 

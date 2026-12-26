@@ -19,13 +19,13 @@ See [how to use them](README.md#cameras).
 | James White’s Fort 04 | — | 3:2 | `738.61,29.77,7.21,755.48,31.47,-29.02@0@41.751@2.702` |
 | James White’s Fort 03 | — | 3:2 | `755.13,29.97,13.92,760.23,30.44,-25.76@0@46.341@-0.531` |
 | James White’s Fort 23 | — | 3:2 | `758.63,29.79,-22.94,743.20,34.29,13.69@0@53.816@-1.358` |
-| Hall of Fame, west side | no GPS | 1280:623 | `422.028,34.125,-47.232,822.022,35.935,-44.962@.6@5.84` |
+| Hall of Fame, west side | — | 1280:623 | `422.028,34.125,-47.232,822.022,35.935,-44.962@.6@5.84` |
 
 ## Notes
 
 ### James White’s Fort
 
-The camera poses use visible roof planes, openings and chimneys. The 2016 survey on tile 2584597SW separates eight buildings inside the enclosure. Each ridge fit has 75–230 points within 7 cm. The high point of the main chimney is 35.55 m. The lawn, brick walks and trees use the 2025 aerial and views of the courtyard. In view 23 a truck hides part of the east fence. A 1.70 m opening there is inferred, as are the unphotographed walls, the exact well position and the continuation of the cropped quilt pattern. Cabins remain closed.
+The camera poses use visible roof planes, openings and chimneys. The 2016 survey on tile `2584597SW` separates eight buildings inside the enclosure. Each ridge fit has 75–230 points within 7 cm. The high point of the main chimney is 35.55 m. The lawn, brick walks and trees use the 2025 aerial and views of the courtyard. In view 23 a truck hides part of the east fence. A 1.70 m opening there is inferred, as are the unphotographed walls, the exact well position and the continuation of the cropped quilt pattern. Cabins remain closed.
 
 ### Fort planting
 
@@ -45,7 +45,7 @@ Rechecked the model against its source, 2016 USGS tiles `2584597SW` and `2584597
 
 ### East Summit Hill Drive at Willow Avenue
 
-Compared the streets and overhead views with [USDA NAIP, October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237053,3984413,237413,3984653/1200x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [USGS 3DEP tile 2584597NW, 2016](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2584597NW.laz). The median has three sections here. Five lidar profiles place its centre about 16–22 cm above adjacent pavement after removing the road grade. The white lane lines, rounded ends, short Willow turn, triangular splitter and narrow Town View bars follow the aerial. Individual paving seams, paint widths and the splitter height are estimates.
+Compared the streets and overhead views with [USDA NAIP, October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237053,3984413,237413,3984653/1200x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [USGS 3DEP tile 2584597NW, 2016](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2584597NW.laz). The median has three sections here. Five LiDAR profiles place its centre about 16–22 cm above adjacent pavement after removing the road grade. The white lane lines, rounded ends, short Willow turn, triangular splitter and narrow Town View bars follow the aerial. Individual paving seams, paint widths and the splitter height are estimates.
 
 Seven NAIP dates from 2012 to 2025, including [April 11, 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237113,3984525,237191,3984603/260x260.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), show the long roof west of Willow and its shadow from different directions. The 2016 laser gives a median elevation of 40.661 m for 565 points within 10 cm of the flat deck and 41.987 m for 215 high returns on the rim, in local coordinates. These describe the fitted surface. The ribs and two clipped corners follow the 2025 image. The open underside is an interpretation. The bases, equipment, lamps and finishes beneath the roof are inferred.
 

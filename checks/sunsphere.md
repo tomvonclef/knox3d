@@ -10,22 +10,27 @@ The user’s side view shows the intermediate gallery, service rooms, bracing, p
 
 Both views are approximations. The side camera was estimated from steel joints and footings. Residual offsets remain, especially in the background Convention Center. The camera for the entrance was adjusted for the canopy and the amphitheater. The imagery is not registered to survey precision. Bay divisions, underside connections, stair counts, panel layout, planters and concealed walls are estimates. Glass is shaded and opaque. There is no walkable interior. The maintenance gallery has no public walking route.
 
-Recheck the two views and the overhead layout with these cameras in tools/photo.mjs.
-    -288.51,24.15,87.37,-253.34,21.71,106.43@.35@34.66
-    -228,25.59,99.6,-248,29.15,100.15@.27@44
-    -252,58,117,-253,15,105@.37@67
-    -264,17,100,-247,17,99@.33@68
-    -268,17.2,122,-250,18,123@.44@66
+Recheck the two views and the overhead layout with these cameras in `tools/photo.mjs`:
+
+```text
+-288.51,24.15,87.37,-253.34,21.71,106.43@.35@34.66
+-228,25.59,99.6,-248,29.15,100.15@.27@44
+-252,58,117,-253,15,105@.37@67
+-264,17,100,-247,17,99@.33@68
+-268,17.2,122,-250,18,123@.44@66
+```
 
 ## Waterfront follow-up
 
-The user supplied another lakeside reference after the rebuild. Looking east, the reference has two flanking trees, a continuous clipped hedge and low steps at the water. The current view shows a single sparse tree across the window, a bare strip of paving and a vertical edge. The overhanging foliage belongs to the foreground of the photograph. Check that separately before assigning trees to either bank. This remains open. Reproduce the comparison with these views.
+The user supplied another lakeside reference after the rebuild. Looking east, the reference has two flanking trees, a continuous clipped hedge and low steps at the water. The current view shows a single sparse tree across the window, a bare strip of paving and a vertical edge. The overhanging foliage belongs to the foreground of the photograph. Check that separately before assigning trees to either bank. This remains open. Reproduce the comparison with these views:
 
-    -314,16.2,106,-253,22.7,100@.4@32
-    -298,19,102,-253,21,102@.4@47
+```text
+-314,16.2,106,-253,22.7,100@.4@32
+-298,19,102,-253,21,102@.4@47
+```
 
 ## Clinch terrace follow-up (reported obstruction)
 
 Two user-supplied BikeKnox views showed the ramp ending above the pavement and a rider trapped against the brick corner. A user-supplied aerial looking across Clinch Avenue (source and photographer unknown) shows continuous pavement with a guard along the drop. The retaining structure underneath is approximate. The photos are reference only.
 
-Checked against elevation tile 2570597SE and rendered from (-230.8,25.07,86) toward (-239,24.45,98), overhead, under the deck and beside the brick corner. Joined the terrace at 23.50 m to the landing at 23.61 m. Check across z 86–99 in both directions at x −235.5, −233, −231 and −229. Keep the lower walk separate and retain the ticket door barrier.
+Checked against elevation tile `2570597SE` and rendered from (−230.8, 25.07, 86) toward (−239, 24.45, 98), overhead, under the deck and beside the brick corner. Joined the terrace at 23.50 m to the landing at 23.61 m. Check across z 86–99 in both directions at x −235.5, −233, −231 and −229. Keep the lower walk separate and retain the ticket door barrier.

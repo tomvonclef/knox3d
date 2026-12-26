@@ -4,7 +4,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Map data
 
-- Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the Open Database License (https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same licence.
+- Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same licence.
 - Elevation, rooftops, bridges, the stadium's shape, tree heights and buildings missing from OpenStreetMap: USGS 3D Elevation Program LiDAR, 2016. Public domain.
 - Aerial photography: USDA National Agriculture Imagery Program, October 2025, and USGS imagery for the surroundings. Public domain. Used only to measure what is on the ground. No part of any photo is in the model.
 - Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
@@ -29,7 +29,7 @@ All are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), from Patc
 
 ## Reference photographs
 
-These were only looked at while modelling. No photograph or part of one is in the model or the repository. [The reference notes](https://github.com/tomvonclef/knox3d/tree/main/references) link to each picture and say what it was used for.
+These were only looked at while modelling. No photograph or part of one is in the model or the repository. [The reference notes](references/README.md) link to each picture and say what it was used for.
 
 On Wikimedia Commons:
 
@@ -38,7 +38,7 @@ On Wikimedia Commons:
 - [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/): Doug Kerr, Knoxville Area Transit and Warren LeMay (w_lemay)
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Lee Ann Ratledge, Quintin Soloviev and WeaponizingArchitecture
 - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): Brian Stansberry and Eric Scott Whitehead (OnceAnArtifact)
-- CC0: CaptainTeebs, Gary Todd, Knoxvillearts, Northern-Virginia-Photographer and Ɱ
+- [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): CaptainTeebs, Gary Todd, Knoxvillearts, Northern-Virginia-Photographer and Ɱ
 - Public domain: Bruce McCarty, Jack Boucher and the Historic American Buildings Survey, and William Lee Stoddart's 1919 Farragut Hotel plan
 
 On Pexels: Betty Krachey, Giant Asparagus and William Finn.

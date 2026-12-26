@@ -8,11 +8,17 @@ Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `
 
 ## What each one does
 
-- `0_*`, `1_*` fetch and grid the sources. `2_city.py` fuses OpenStreetMap, USDA aerial photos and USGS LiDAR into terrain, buildings, bridges and routes, carries each bridge on to its abutment where the map stops it short, digs out the ground under bridges, which the LiDAR counts as solid, and carries the level at the foot of each wall in under its building, so the 4 m ground mesh doesn't poke out through it. It brings the foot of an upper storey down to the lowest roof under its edge, so that no wall hangs in the air. `1b_missing.py` traces buildings that OpenStreetMap lacks, from the spots in `seeds.json`; run it by hand only when those change, and carry over each entry's `n` in `missing.json`. A building's `n` seeds its look and its place in the list is its number, so an entry you take out must leave its place free (kind `free`).
+- `0_*`, `1_*` fetch and grid the sources.
+- `1b_missing.py` traces buildings that OpenStreetMap lacks, from the spots in `seeds.json`; run it by hand only when those change, and carry over each entry's `n` in `missing.json`. A building's `n` seeds its look and its place in the list is its number, so an entry you take out must leave its place free (kind `free`).
+- `2_city.py` fuses OpenStreetMap, USDA aerial photos and USGS LiDAR into terrain, buildings, bridges and routes. It carries each bridge on to its abutment where the map stops it short, digs out the ground under bridges (which the LiDAR counts as solid), carries the level at the foot of each wall in under its building so the 4 m ground mesh doesn't poke out through it, and brings the foot of an upper storey down to the lowest roof under its edge so that no wall hangs in the air.
 - `1d_rim.py` measures the ground and the bridges in a ring 192 m wide just outside the square, so that the city's edge joins the coarse land beyond without a step. `2_city.py` reads its heights to carry each bridge that leaves the square on to its far end, and to find the true ground under a bridge on the last row.
 - `2a_trees.py` finds every tree on the aerial photo, taught by the LiDAR, with its height, spread and colour.
-- `2b_land.py` decides what each patch of ground is made of, telling dry October grass from old asphalt with a classifier taught by the ground OpenStreetMap already names (hidden ground round small houses is taken for yard, and a steep bank is never paved), and finds the things lying on it: tracks, boats, pools, fountains, courts, playgrounds, tables. `2c_mats.py` packs the scanned materials. `3_surround.py` does the land beyond the map. 
-- `traced.json` holds what the open map draws wrongly and was put right by hand from the LiDAR and the aerial: footways whose height was read off the roof above them, a building cut into its wings or metres out of place, crosswalks that aren't there, medians, planting beds and paving, the flats off Hall of Fame Drive, block by block, and the ramps on the roofs of parking garages, which `2_city.py` writes into `city.dat` as sloping pieces of a part's roof. `fill` is ground beside a building that the flight's gaps had turned into a pit, and `b` in a wing of `parts` is the height it starts at when it stands on another. `slabs` are decks wider than a road, such as the bus station's platform: an outline and heights in the deck's own axes, stamped over the ground as something to walk on, with the ground beneath let down to the streets below. A building cut into more pieces than it had says how many to `keep` in their old places; the rest go to the end of the list, so that no other building is renumbered. `2_city.py` reads it, and `2f_ground.py` stamps its ground shapes over what `2b_land.py` learned, drawn at 12 cm so that a path a metre wide survives in half-metre pixels. It then measures every kerb from the outline of the streets itself, for `kerb.webp`: worked out from half-metre pixels, kerbs came out wavy at eye level.
+- `2b_land.py` decides what each patch of ground is made of, telling dry October grass from old asphalt with a classifier taught by the ground OpenStreetMap already names (hidden ground round small houses is taken for yard, and a steep bank is never paved), and finds the things lying on it: tracks, boats, pools, fountains, courts, playgrounds, tables. `2c_mats.py` packs the scanned materials. `3_surround.py` does the land beyond the map.
+- `traced.json` holds what the open map draws wrongly and was put right by hand from the LiDAR and the aerial: footways whose height was read off the roof above them, buildings cut into wings or metres out of place, crosswalks that aren't there, medians, planting beds and paving, the flats off Hall of Fame Drive (block by block), and the ramps on the roofs of parking garages (which `2_city.py` writes into `city.dat` as sloping pieces of a part's roof).
+  - `fill` is ground beside a building that the flight's gaps had turned into a pit, and `b` in a wing of `parts` is the height it starts at when it stands on another.
+  - `slabs` are decks wider than a road, such as the bus station's platform: an outline and heights in the deck's own axes, stamped over the ground as something to walk on, with the ground beneath let down to the streets below.
+  - A building cut into more pieces than it had says how many to `keep` in their old places; the rest go to the end of the list, so that no other building is renumbered.
+  - `2_city.py` reads `traced.json`, and `2f_ground.py` stamps its ground shapes over what `2b_land.py` learned, drawn at 12 cm so that a path a metre wide survives in half-metre pixels. It then measures every kerb from the outline of the streets itself, for `kerb.webp`: worked out from half-metre pixels, kerbs came out wavy at eye level.
 - `1c_lean.py` straightens the aerial photo, in which tall things lean east. It needs a first run of `2_city.py`; everything after it reads the straightened photo.
 - The `upper_outlines` entries in `traced.json` restore recesses lost when the fitter encloses a height level in a rectangle. Each selects a single storey by an interior point and its base in metres above the river. Keep the matching `facade.js` skip point at the average of the new corners so the Andrew Johnson Building has just one tower.
 - A roof on posts starts at its eaves in `city.dat`, so a person can walk under it.
@@ -28,7 +34,7 @@ The ground survey ends in the channel. Interpolating through the gap raises the 
 
 Run `node pipeline/2g_walk.mjs` to generate the four strips for the inclined span and its landing, 23 rail segments and both runs of the lawn wall. The south ramp rises 11.74 m over 79.83 m in plan and spans 11.5 m across. Ground returns to either side give the slope of the lot beneath. Applying the correction during load keeps `ground.dat`, `nav.dat` and the routing costs unchanged. Run `node tools/gis.mjs` to include the 98 lowered terrain vertices in the heightmaps.
 
-For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinates below give cell centers in map metres. Take every 4 m from the first x through the last at that z. On the ramp use the separate decks in `src/walk.js`.
+For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinates below give cell centres in map metres. Take every 4 m from the first x through the last at that z. On the ramp use the separate decks in `src/walk.js`.
 
 | z | First x | Last x |
 |---:|---:|---:|
@@ -62,9 +68,9 @@ The six entries for Main Street and the courthouse in `parking.py` cover paving 
 
 `2e_cars.py` calls `correct_parking` in `parking.py` after fitting rows. The two corrections are recorded in decimetres with the vehicle axis in degrees. The `omit` pairs identify false detections by their map positions in decimetres. Leave them in the candidate sequence so the random draws for the other cars and tents remain stable. The viewer applies the exclusions after choosing models, paints and tents. The 2025 aerial controls those pairs, so compare them again when the input photograph changes.
 
-The circular lawn above the driveway has its own walk, ledge and exposed wall in `src/tickle.js`. Run `node pipeline/2g_walk.mjs` and `node tools/gis.mjs` after changing the heights. `src/world.js` lowers eleven terrain vertices beneath the wall and uses the ground mesh for eleven navigation cells where the drop would otherwise look like a bridge. The cell heights in `W.navH` follow the updated cell centers. Routing costs and `nav.dat` stay the same.
+The circular lawn above the driveway has its own walk, ledge and exposed wall in `src/tickle.js`. Run `node pipeline/2g_walk.mjs` and `node tools/gis.mjs` after changing the heights. `src/world.js` lowers eleven terrain vertices beneath the wall and uses the ground mesh for eleven navigation cells where the drop would otherwise look like a bridge. The cell heights in `W.navH` follow the updated cell centres. Routing costs and `nav.dat` stay the same.
 
-| z | Cell centers along x in metres |
+| z | Cell centres along x in metres |
 |---:|---|
 | 798 | -230 |
 | 802 | -230 |
@@ -77,13 +83,13 @@ The circular lawn above the driveway has its own walk, ledge and exposed wall in
 
 The 2016 surface raster sees the roof over the arch. Keep the roof there. The exception in `2_city.py` sets nine cost cells to 13 for paving, joining the walk from (246, 70) to (258, 98) in model metres. No height sample changes. `bakerWalk(W)` in `src/baker.js` supplies four short decks under the clock, with the sides inset from the arch. Check both approaches after running `node pipeline/2g_walk.mjs`. The nine parking candidates and one tent on the sidewalk and plaza stay in the source arrays, with their locations in `parking.py` so they can be skipped without rearranging other vehicles.
 
-### Updating the grounds on The Hill and at James White’s Fort
+## Updating the grounds on The Hill and at James White’s Fort
 
 A fresh run of `2b_land.py` followed by `2f_ground.py` applies every ground polygon in `traced.json`. It writes the complete land image and a transparent 1 × 1 `land-overlay.webp` to clear any earlier patch. The browser and the block exporter both load the result through `src/land.js`.
 
 To reproduce the smaller update over the files in commit `291f244`, start with that revision’s `city.dat`, `land.webp`, `kind.webp` and `kerb.webp` under `PUBLIC_DATA`. Use the original `frame.json` and the map extract `osm.xml` in `WORKDIR`. Run this version of the ground script.
 
-```sh
+```bash
 python3 pipeline/2f_ground.py WORKDIR PUBLIC_DATA --overlay 20
 ```
 
@@ -91,6 +97,6 @@ The last 20 rows of `ground` include 12 patches by Austin Peay and eight at the 
 
 At the fort, `2_city.py` restores 30 passable cells in the yard. The eight buildings and sharpened palisade have separate collision boundaries in `src/fort.js`. Keep the route from the parking area clear. Three grade corrections below Alumni Memorial and five by South College feed the runtime terrain. Regenerate the stair and fence data with `node pipeline/2g_walk.mjs`, then the terrain grids and tree elevations with `node tools/gis.mjs`.
 
-### Krutch Park crossings
+## Krutch Park crossings
 
 `src/krutchGround.js` lowers the four terrain samples at x = 172 m from z = −180 to −168 m. They keep the channel below the southern crossing. Regenerate the walk mesh data with `node pipeline/2g_walk.mjs` and both terrain grids and ground elevations in the GIS directory with `node tools/gis.mjs`. The bridge decks and barriers are in `src/walk.js`. The base navigation costs and heights remain unchanged. The pond outlines already in `city.dat` continue to supply the three main water levels.

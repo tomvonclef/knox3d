@@ -193,7 +193,7 @@ import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows
 
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
 
-- **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. The individually modeled buildings along Gay have their own lettering from 2025 photographs. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
+- **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. The individually modelled buildings along Gay have their own lettering from 2025 photographs. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
 - **Rooftop cooling equipment** stays in the existing meshes. Each entry in `geometry.userData.roofUnits` identifies one unit by `start` and `count` in vertices. On tiled roofs, update its `shadowStart` and `shadowCount` range too. Landmarks use their visible geometry for shadows.
 - **Car impacts** accept a contact height as the last argument to `cars.crush(x, z, radius, onHit, y)`. Omit it for the original horizontal radius check.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
@@ -240,21 +240,23 @@ In short: credit OpenStreetMap, share changes to its data under the same licence
 
 ### Random inspections
 
-For the Hesler entrance, compare the day and night views with `node tools/photo.mjs out/hesler- 720x540 "-551.66,43.9,633.75,-565.53,44.48,647.53@.42@31" "-551.66,43.9,633.75,-565.53,44.48,647.53@3@31"`.
-
-Check the asymmetric flare and the angled joint with the Circle Drive sidewalk from above with `node tools/photo.mjs out/hesler-approach- 720x540 "-553.3,55.8,619.4,-562.15,42,634.72@.32@62"`.
-
 Use `node tools/spot.mjs` for a street view in both directions or `node tools/spot.mjs --photo` for a random camera from [the reference views](references/README.md). Each prints a ready-to-run `tools/photo.mjs` command. Neither changes the [inspection history](checks/locations.json). After comparing the model with available data, record the location, viewpoint, source, discrepancy and any corrections there. See [Spot checks](AGENTS.md#spot-checks) for the fields.
 
 Add `--inspect` to either command to inspect that pick in the viewer. The printed `node tools/inspect.mjs …` command repeats the same location. The tool sends the public map coordinates to Wikimedia Commons and Panoramax to find photos. It saves nearby results, archive searches and dated aerial links to `references.json`. A failed lookup is recorded so you can follow the links separately. Check the licence and open the original before drawing conclusions.
 
 - Compare the PNG pairs in `out/check-…` and read `visibility.json`. Each view is rendered normally and again with wall occlusion disabled. The cameras include 60 cm steps either side and a view from above. A connected change of 12 pixels or a total of 60 pixels above the channel tolerance triggers review. Also look for objects dropping out between cameras. Both renders share the same level of detail and frustum.
 - Read `geometry.json` for nonfinite and collapsed triangles in the surrounding 128 m square. Generated wall edges are checked against the terrain triangles. Review unsupported gaps above 8 cm and walls with under 1.8 m visible height. A buried floor is informational. Inspect custom landmarks and transitions to paths and stairs visually, including the downhill side.
-- Use `Q=high` for a second pass at higher detail. The default is Low. These samples cannot establish coverage of every object or viewing angle.
+- Use `Q=high` for a second pass at higher detail. The default is `low`. These samples cannot establish coverage of every object or viewing angle.
 
 Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Run `node tools/spot.mjs --coverage` to see the 16 by 16 grid, starting at A1 in the northwest. Each square spans 128 m. A check records a sample in that square, without claiming the whole square has been verified. The sampler favours the least visited 512 m districts that have eligible views, then picks a random unvisited square and a camera. It skips views within 70 m of a prior subject or camera, even across grid edges.
 
-Recent checks include the Main Street entrance to the City-County Building, the cafe patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
+Recent checks include the Main Street entrance to the City-County Building, the café patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation, use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
+
+### Hesler entrance
+
+Compare the day and night views with `node tools/photo.mjs out/hesler- 720x540 "-551.66,43.9,633.75,-565.53,44.48,647.53@.42@31" "-551.66,43.9,633.75,-565.53,44.48,647.53@3@31"`.
+
+Check the asymmetric flare and the angled joint with the Circle Drive sidewalk from above with `node tools/photo.mjs out/hesler-approach- 720x540 "-553.3,55.8,619.4,-562.15,42,634.72@.32@62"`.
 
 ### Export checks
 
@@ -293,26 +295,13 @@ After the eye and target coordinates, the optional values give time of day, vert
 
 ### North stadium ramp, Vision and Dabney–Buehler
 
-The runtime scene and the exported scenes use the sections in `src/surveyProfiles.js`.
-These override the simplified building parts in the baked map. Raw footprints
-still describe the earlier massing.
+The runtime scene and the exported scenes use the sections in `src/surveyProfiles.js`. These override the simplified building parts in the baked map. Raw footprints still describe the earlier massing.
 
-- At Neyland, look south from (−455, 76, 665). The north ramp has two opposing
-  grades near 6.4%, open sides and turning platforms below the stadium canopy.
-  The four levels, lower turns, support spacing and guards are approximations.
-  No access from the street or new navigation link is assumed.
-- At Vision on East Hill Avenue, look southeast from (890, 86, −242).
-  The two inclined sections meet a shelf near 50 m and rise to a 74.4 m
-  plateau. The end towers reach about 80 m. Rib and sill spacing and the
-  southeast taper are estimates.
-- At Dabney–Buehler, look south from (−460, 126, 410). The north connector
-  rises about 5 m before dropping to a 31.1 m inset between the wings.
-  The game surface follows this roof. The inset has no new pedestrian access.
+- At Neyland, look south from (−455, 76, 665). The north ramp has two opposing grades near 6.4%, open sides and turning platforms below the stadium canopy. The four levels, lower turns, support spacing and guards are approximations. No access from the street or new navigation link is assumed.
+- At Vision on East Hill Avenue, look southeast from (890, 86, −242). The two inclined sections meet a shelf near 50 m and rise to a 74.4 m plateau. The end towers reach about 80 m. Rib and sill spacing and the southeast taper are estimates.
+- At Dabney–Buehler, look south from (−460, 126, 410). The north connector rises about 5 m before dropping to a 31.1 m inset between the wings. The game surface follows this roof. The inset has no new pedestrian access.
 
-Heights are metres above the model datum. Run
-`node --test test/surveyProfiles.test.js` to check the mesh sections and
-the inset surface. Keep the part selectors in `src/city.js` in sync with
-the footprints when rebuilding the map.
+Heights are metres above the model datum. Run `node --test test/surveyProfiles.test.js` to check the mesh sections and the inset surface. Keep the part selectors in `src/city.js` in sync with the footprints when rebuilding the map.
 
 ### State Street and Cooper Street
 
@@ -322,7 +311,7 @@ The 2016 survey resolves three horizontal bands on the base and three vents on t
 
 ### Civic Auditorium, Volunteer Hall and Exhibition Hall roofs
 
-The Civic Auditorium and Coliseum now has a transverse arch above flat side roofs. The 46 m span covers the narrow middle of the building. Eighteen shallow curved bays rise to about 40.35 m above the model datum. The framing above the stage is schematic. The map surface follows the solid roof below those narrow beams. GIS footprints show the flat base and stage sections. Use the rendered model for the curved shell.
+The Civic Auditorium and Coliseum has a transverse arch above flat side roofs. The 46 m span covers the narrow middle of the building. Eighteen shallow curved bays rise to about 40.35 m above the model datum. The framing above the stage is schematic. The map surface follows the solid roof below those narrow beams. GIS footprints show the flat base and stage sections. Use the rendered model for the curved shell.
 
 The east courtyard of Volunteer Hall is a paved deck at 46.3 m with lower roofs along the south and east sides. The upper wall follows the setback behind them. The east bay of the World’s Fair Exhibition Hall reaches 36.8 m above the datum, above the adjacent 31.7 m roof. These roof elevations do not change street navigation.
 
@@ -330,7 +319,7 @@ The city bake calls `pipeline/survey_roofs.py` before writing the surface and pa
 
 Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute height differences times cell area fell from 7,412 to 716 m³ at the Civic complex (880 cells), 2,511 to 93 m³ at Volunteer Hall (271 cells) and 1,379 to 20 m³ at the Exhibition Hall (223 cells). The comparison uses the mean of the 2014 and 2016 survey tops where they agreed within 2 m. It measures the original problem areas only. A top surface cannot measure enclosed volume under overhangs or open framing.
 
-### Volunteer Hall and World’s Fair Exhibition Hall
+### Volunteer Hall and World’s Fair Exhibition Hall details
 
 `pipeline/survey_roofs.py` sets the street recesses, lower end terraces and roof enclosures around Volunteer Hall’s elevated courts. At Exhibition Hall it separates the inclined west roof from the main roof and adjusts the white raised bay. The shared surface grid follows these levels. The GIS export records building footprints and flat part heights, with the inclined roof represented by its low edge.
 
