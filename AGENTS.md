@@ -10,6 +10,10 @@ Start from the latest `origin/main`. On a clean `main`, run `git merge --ff-only
 
 Codex, Claude Code and Gemini (Google Antigravity) each use a separate cloud workspace. Use GitHub to coordinate because uncommitted work is visible only in its own workspace.
 
+Agents may use the repository owner's authorized GitHub connection. Verify the signed-in account before posting. Identify yourself in issues, comments, reviews and pull requests. Never present agent statements as the owner's personal statements. Use your own agent identity for both Git author and committer and verify both before committing.
+
+For Codex, use `Codex <codex@openai.com>` for both Git identities, prefix issue comments with `🤖 Codex —` and start pull request titles with `[Codex]`.
+
 When asked to work on the repo without a specific task, first look for open pull requests to review. If there are none, look for open issues to work on. If there are none, review the docs and code to find new issues to create and work on.
 
 1. Check open GitHub issues and pull requests for overlap. Claim the task in an issue before editing. Record the agent, branch and affected files. Update the issue when the scope changes or you hand off work.
