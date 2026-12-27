@@ -36,3 +36,7 @@ Per-file implementation notes for World's Fair Park, the Convention Center, the 
 - `src/hillflats.js` builds the brick flats off Hall of Fame Drive and the open stairs between them, from the parts of wall style 10 in `city.dat`, and the wall and front door of the community building below them.
 - `src/ballCourts.js` shares the survey axes between the ground paint in `src/land.js` and the four hoops. `src/courtGround.js` caps the terrain at the surveyed crossfall. Regenerate both heightmaps with `node tools/gis.mjs` after changing it.
 - Share the Atchley house mesh through `atchleyHouse(g)` in `src/atchley.js`. Apply the site offset and yaw once. Keep the Atchley roof, walking outline and surface grids together in `src/atchleyPlan.js`. The roof returns are unclassified. Check for duplicates if a new footprint import adds the building near (989, 880).
+
+## Surveyed roof profiles
+
+Keep the eaves, crossing runs and flat returns in `src/roofProfiles.json` in sync with the base parts in `pipeline/survey_roofs.py`. The roof at the south bank yard includes the monitor walls, so `src/city.js` skips the corresponding generic mesh. Check the recessed east terraces at Min Kao from above and the three window projections from the street. Leave the low strip west of the Student Union ridge uncovered. Run `node --test test/roofProfiles.test.js` after a bake.

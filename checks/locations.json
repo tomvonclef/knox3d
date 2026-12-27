@@ -239,5 +239,53 @@
     "aspect": "3:2",
     "source": "Random photo N9. Ɱ, James White’s Fort 18, July 9 2019, CC BY-SA 4.0, original 6000 × 4000 from Commons linked in references/east-side.md.",
     "finding": "Compared normal and unculled forward, left, right and overhead views. No disappearance clusters or collapsed triangles. The wall detector missed the custom cabins. Sampled the main house perimeter and found daylight below the front step. Seated a shallower threshold in the lawn, corrected shutter brace direction and added battens, hinges and sash rails. Hardware dimensions are estimates. Trees are thinner than in the photograph."
+  },
+  {
+    "date": "2026-12-26",
+    "place": "Min Kao east gables and plant court",
+    "at": [
+      -374,
+      443
+    ],
+    "eye": [
+      -318,
+      423
+    ],
+    "camera": "-318,13,423,-377,33,442@0@52",
+    "aspect": "18:13",
+    "source": "Warren LeMay, two Min Kao views, October 2022. See references/university.md. USGS 2016, USDA NAIP 2021 and 2025.",
+    "finding": "Three brick gables, window stacks and lower recessed terraces replace the straight upper wall. Equipment dimensions and glazing depths remain approximate. Overhead camera -369,158,449,-370,38,449@0@55."
+  },
+  {
+    "date": "2026-12-26",
+    "place": "Student Union south wing",
+    "at": [
+      -702,
+      700
+    ],
+    "eye": [
+      -638,
+      675
+    ],
+    "camera": "-638,67,675,-702,44,700@0@54",
+    "aspect": "18:13",
+    "source": "Warren LeMay, two Circle Drive views, October 2022. See references/university.md. USGS 2016, USDA NAIP 2021 and 2025.",
+    "finding": "Ground views obscure this ridge. Matched the steep red roof and flat returns to two aerials and the lidar cross sections. Lower facades remain generic. Overhead camera -701,133,696,-702,42,696@0@53."
+  },
+  {
+    "date": "2026-12-26",
+    "place": "Council Place industrial roof",
+    "at": [
+      727,
+      576
+    ],
+    "eye": [
+      650,
+      505
+    ],
+    "camera": "650,17,505,716,12,569@0@38",
+    "aspect": "18:13",
+    "source": "Antony-22, Gay Street Bridge 2025d. See references/riverfront.md. USGS 2016, USDA NAIP 2021 and 2025.",
+    "finding": "The monitor rises above shallow shoulder roofs. A transverse strip extends east. The bridge obscures portions of the yard and the cladding is estimated. Overhead camera 726,140,576,727,12,576@0@54."
   }
 ]

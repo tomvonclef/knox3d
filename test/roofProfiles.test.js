@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Geo } from '../src/common.js';
+import { surveyedRoofs } from '../src/roofProfiles.js';
+import { loadWorld } from '../src/world.js';
+import { read } from '../src/read-node.js';
+import { within } from '../tools/parts.js';
+
+const world = await loadWorld(read);
+const frame = (x,z,b) => (u,v) =>
+  [x+Math.cos(b)*u+Math.sin(b)*v,z-Math.sin(b)*u+Math.cos(b)*v];
+const kao=frame(-374,443,.425), union=frame(-702,700,.42), works=frame(727,576,.421);
+const top = point => world.surfAt(...point);
+
+test('Min Kao has three raised east ends above recessed terraces', () => {
+  const ring=world.city.parts[124][0][0];
+  for (const z of [-16,3,23]) {
+    assert.ok(within(ring,...kao(12,z)));
+    assert.ok(top(kao(12,z))>43);
+  }
+  for (const z of [-6,12,31]) {
+    assert.ok(!within(ring,...kao(12,z)));
+    assert.ok(Math.abs(top(kao(12,z))-19.7)<.1);
+  }
+  assert.ok(top(kao(0,14))>47);
+});
+
+test('the Union ridge ends before both lower flat roofs', () => {
+  for(const z of [-24,0,24]) {
+    assert.ok(top(union(-1,z))>48);
+    assert.ok(top(union(-10,z))<41);
+  }
+  for(const z of [-36,31]) assert.ok(top(union(-1,z))<41);
+});
+
+test('the monitor stands above its shoulders and the cross roof', () => {
+  assert.ok(top(works(-10,-15))>16);
+  assert.ok(Math.abs(top(works(-18,-15))-13)<.5);
+  assert.ok(Math.abs(top(works(21,-2))-13)<.5);
+  assert.ok(top(works(24,8))<11);
+});
+
+test('profile geometry has finite vertices, balanced frames and extractable plant', () => {
+  const g=new Geo();
+  surveyedRoofs(g);
+  assert.equal(g.st.length,1);
+  assert.equal(g.roofUnits.length,3);
+  assert.ok(g.p.length>0 && g.p.every(Number.isFinite));
+  assert.ok(g.n.every(Number.isFinite));
+  assert.equal(g.p.length,g.n.length);
+});

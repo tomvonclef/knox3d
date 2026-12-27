@@ -1,3 +1,4 @@
+import { surveyedRoofs } from './roofProfiles.js';
 import { hallDetail } from './hallDetail.js';
 import { civicRoof } from './civicRoof.js';
 import { stagePart, stage, podium } from './stateStreet.js';
@@ -103,7 +104,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const kit = facadeKit(W, pip); const beds = []; kit.fronts.push(...crossoverFronts(W), ...blockFronts(W), ...parkFronts(W)); out.fronts = kit.fronts; out.blanks = kit.blanks;
   northRamp(yard, W.groundAt);
   hallDetail(yard,W.city.parts);
+  surveyedRoofs(yard);
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
+    // The monitor's pitched cap and walls are one mesh in surveyedRoofs.
+    if (seed === 538 && y1d === 160) continue;
     if (stagePart(part)) { stage(yard); continue; }
     if (seed === 17 && y1d === 317 && rings[0][0] === 4548) { podium(yard); continue; }
     if (seed === 453 && [9233, 9348, 10150].includes(rings[0][0])) {
@@ -120,6 +124,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const courtyard = seed === 182 && rings[0][0] === -9124;
     // The survey levels on these flat roofs refer to the membrane.
     if (seed === 619 || seed === 566 ||
+        seed === 625 || seed === 538 || (seed === 366 && y1d === 403) ||
         (seed === 182 && [494,497].includes(y1d)) ||
         (seed === 937 && [581,636].includes(y1d)) || (seed === 562 && [524,574].includes(y1d)))
       lk = { ...lk, lid: 1, bare: 1 };
