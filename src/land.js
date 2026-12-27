@@ -2,7 +2,7 @@ import { depotLotPaint } from './depotLot.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
-import { crossingPath, drawCrossing, junctionPavers, reach, LOOK } from './crossings.js';
+import { crossingPath, drawCrossing, junctionPavers, painted as marked, reach, LOOK } from './crossings.js';
 import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
 import { fifthPaint } from './fifth.js';
 import { laneLayout, laneMiddle, packMarks, sideLanes } from './stripes.js';
@@ -408,7 +408,7 @@ export function roadPaint(W, u, lots, pip) {
     const frame = layout.frame(r);
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
-      const S = [a[0]]; for (const s of r.s) if (s > a[0] + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
+      const bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...bare.flatMap(s => [s - 1.6, s + 1.6])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
         // a ramp crosses this edge line where it joins
         o.joined = [lo + .75, hi - .75].map(v => r.cl < 3 && layout.joined(r, s, x - dz * v, z + dx * v)); return o; });
@@ -424,7 +424,7 @@ export function roadPaint(W, u, lots, pip) {
           const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
           if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
           return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
-        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid));
+        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), bare.some(q => Math.abs(q - mid) < 1.6));
         for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim, [v[5], v[6], code, v[7]]); }
       } } }
   const near0 = (r, x, z) => { let best = [1e9, 0]; for (let k = 0; k + 1 < r.p.length; k++) { const [ax, az] = r.p[k], ex = r.p[k + 1][0] - ax, ez = r.p[k + 1][1] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < best[0]) best = [d, r.s[k] + t * (r.s[k + 1] - r.s[k])]; } return best[1]; };
@@ -590,7 +590,7 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
  bool clinch=noBays&&f>255.5;
  if(clinch) x-=(.0126*s-1.75)*smoothstep(0.,46.,s)*(1.-smoothstep(201.,220.,s));
  if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.); 
- float q=floor(vC.z+.5), center=mod(q,4.); q=floor(q/4.); float bl=mod(q,2.); q=floor(q/2.); float br=mod(q,2.); q=floor(q/2.); float eL=mod(q,4.); q=floor(q/4.); float eR=mod(q,4.); q=floor(q/4.); float nl=mod(q,16.); q=floor(q/16.); float split=mod(q,8.); q=floor(q/8.); float own=mod(q,8.), ownSolid=floor(q/8.);
+ float q=floor(vC.z+.5), center=mod(q,4.); q=floor(q/4.); float bl=mod(q,2.); q=floor(q/2.); float br=mod(q,2.); q=floor(q/2.); float eL=mod(q,4.); q=floor(q/4.); float eR=mod(q,4.); q=floor(q/4.); float nl=mod(q,16.); q=floor(q/16.); float split=mod(q,8.); q=floor(q/8.); float own=mod(q,8.), ownSolid=mod(floor(q/8.),2.), bare=floor(q/16.);
  // tx, tw: the moving lanes between the parking bays
  float bw=hw<4.3?1.95:hw<4.8?2.1:2.35, tx=x-(bl-br)*bw*.5, tw=hw-(bl+br)*bw*.5;
  float lw=tw*2./nl, li=clamp(floor((tx+tw)/lw),0.,nl-1.), lx=(tx+tw)-(li+.5)*lw; float ea=s-vB.z, eb=vB.w-s, stop=exp(-max(min(ea,eb)-9.,0.)*.06); float end=smoothstep(.0,5.,min(ea,eb)); float sd=floor(vA.z*20.+.5)*.37+cl;
@@ -634,7 +634,7 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
  }
  // The one-way loop carries no white lane stripes. Its own curved pair
  // of yellow lines and raised curb are in the Clinch Avenue mesh.
- if(noBays&&one>.5) return;
+ if(noBays&&one>.5||bare>.5) return;
  // paint
  float on=smoothstep(vB.x-.03,vB.x+.03,s)*(1.-smoothstep(vB.y-.03,vB.y+.03,s)); if(on>0.){ float tr=1.-.45*exp(-pow(abs(lx)-.86,2.)*9.), cx=tx+tw-split*lw;
   if(clinch){ mark(YE,(ln(x-.15,.062)+ln(x+.15,.062))*chip*on); mark(WH,ln(abs(x)-3.3,.078)*chip*on); return; }

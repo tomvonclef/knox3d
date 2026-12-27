@@ -186,10 +186,11 @@ export function laneMiddle(m, lane, lo, hi, bay, s) {
 // One number for the shader, unpacked in road() in land.js.
 // Edge lines: 0 none, 1 white, 2 yellow on the left and lane dashes on the
 // right, 3 white and dotted. own is a line between two lanes that is not
-// dashed like the others: { k, style }, counted from the left.
-export const packMarks = (m, left, right, own) => m.center + 4 * m.left + 8 * m.right +
+// dashed like the others: { k, style }, counted from the left. bare leaves out
+// all the lines, on a crosswalk.
+export const packMarks = (m, left, right, own, bare) => m.center + 4 * m.left + 8 * m.right +
   16 * left + 64 * right + 256 * m.lanes + 4096 * m.split +
-  (own ? 32768 * own.k + 262144 * (own.style === BAY.solid) : 0);
+  (own ? 32768 * own.k + 262144 * (own.style === BAY.solid) : 0) + (bare ? 524288 : 0);
 
 // Turn and merge lanes beside the mapped roadway, and lane lines of their own
 // style, as pipeline/2h_widths.py measured them.

@@ -14,7 +14,7 @@ const points = r => Array.from({ length: r[0].length / 2 }, (_, i) => [r[0][2 * 
 const road = r => ({ name: r[3], p: points(r), w: r[1] / 10, cl: r[2], one: !!r[5],
   nl: Math.max(r[5] ? 1 : 2, r[6] || Math.round(r[1] / 34)) });
 const unpack = code => ({ center: code & 3, left: code >> 2 & 1, right: code >> 3 & 1,
-  edges: [code >> 4 & 3, code >> 6 & 3], lanes: code >> 8 & 15, split: code >> 12 & 7 });
+  edges: [code >> 4 & 3, code >> 6 & 3], lanes: code >> 8 & 15, split: code >> 12 & 7, bare: code >> 19 & 1 });
 const drives = W.city.roads.filter(r => r[2] <= 4);
 // every ribbon vertex, not the crossing bars
 const ribbon = [];
@@ -100,6 +100,12 @@ test('two opposite roadways divide the pavement between them', () => {
     const x = (ax + bx) / 2, z = (az + bz) / 2;
     for (const q of near(x, z, 1)) if (Math.abs(q.half) > 1) assert.ok(Math.abs(q.px) > q.half - .9, `${x}, ${z}`);
   }
+});
+
+test('lane lines stop at a crosswalk in the middle of a block', () => {
+  const here = near(738.9, -324.3, 1.5);       // Howard Baker Jr. Avenue
+  assert.ok(here.some(q => q.bare));
+  assert.ok(ribbon.some(q => !q.bare && Math.hypot(q.x - 738.9, q.z + 324.3) < 6));
 });
 
 test('a ramp gives way to the road it joins', () => {
