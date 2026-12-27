@@ -1,7 +1,7 @@
 // The industrial row between Broadway and North Gay, including the
 // showroom at 517. The two street lines aren't parallel.
 import { Geo } from './common.js';
-import { claytons, showroomAwning } from './claytons.js';
+import { claytons, showroomAwning, showroomInterior } from './claytons.js';
 import { northGayAnchor } from './roofSites.js';
 import sites from './roofTiers.json' with { type: 'json' };
 
@@ -144,10 +144,10 @@ function crossCaps(g) {
 
 // Draw the masonry at the face of the piers, with the glazing and its
 // mullions recessed into the pockets between them. Positive z faces out.
-function opening(g, x, bottom, width, height, cols, rows, color = pane) {
+function opening(g, x, bottom, width, height, cols, rows) {
   const y = bottom + height / 2;
   g.set('#373b39', .7).box(x, y, .044, width, height, .11);
-  g.set(color, .25, .32, color === '#85a5af' ? .56 : 0).box(x, y, .103, width - .12, height - .13, .05);
+  g.set(pane, .25, .32).box(x, y, .103, width - .12, height - .13, .05);
   g.set('#9c9b8f', .47, .38);
   for (let i = 0; i <= cols; i++) g.box(x - width / 2 + i * width / cols, y, .159, .049, height, .086);
   for (let i = 0; i <= rows; i++) g.box(x, bottom + i * height / rows, .155, width, .044, .08);
@@ -155,72 +155,23 @@ function opening(g, x, bottom, width, height, cols, rows, color = pane) {
   g.box(x, bottom + height + .11, .208, width + .22, .202, .44);
 }
 
-// Two shallow display rooms behind the sidewalk glazing. The fit-out is
-// illustrative. Its silhouettes give depth without a photograph or a
-// transparent surface that could sort in front of the rest of the row.
-function display(g, x, floor, second) {
-  const lamp = second ? -1.59 : 1.61, centre = second ? .62 : -.63;
-  g.push(x, floor, 0);
-  g.set('#805f42', .85, 0, .32).box(0, -.05, -.78, 5.09, .105, 1.99);
-  g.set('#efe1bc', .94, 0, .76).box(0, 1.2, -1.72, 5.04, 2.46, .11);
-  g.set('#f4eee0', .83, 0, .5).box(0, 2.411, -.78, 5.08, .084, 1.98);
-  for (const dir of [-1, 1]) {
-    g.set('#ba956a', .92, 0, .48).box(dir * 2.487, 1.207, -.74, .09, 2.435, 1.91);
-    g.set('#635951', .58, .18).box(dir * 2.478, 1.2, .218, .088, 2.45, .15);
-  }
-  // Back wall frame and a suspended light strip.
-  g.set('#604b37', .75, 0, .3).box(centre, 1.62, -1.626, 1.53, .88, .07);
-  g.set('#d7cdb3', .89, 0, .81).box(centre, 1.62, -1.58, 1.41, .755, .04);
-  g.set(second ? '#879497' : '#b29068', .94, 0, .6).box(centre, 1.62, -1.557, 1.23, .59, .023);
-  g.set('#ffebbf', .66, 0, 2.2).box(0, 2.346, -.86, 3.73, .057, .18);
-  // A three-seat couch and an end table with a turned lamp.
-  g.set('#473727', .76, 0, .24);
-  for (const sign of [-1, 1]) g.box(centre + sign * 1.12, .085, -.78, .128, .17, .77);
-  g.box(lamp, .35, -.75, .104, .7, .104).box(lamp, .046, -.75, .5, .092, .47);
-  g.box(lamp, .684, -.75, .734, .08, .698);
-  g.set('#ae8651', .54, .21, .23).cyl(lamp, .808, -.75, .133, .17, 12, .78);
-  g.cyl(lamp, 1.088, -.75, .035, .54, 8);
-  g.set('#fff0bd', .84, 0, 2.65).cyl(lamp, 1.346, -.75, .291, .414, 16, .71);
-  const cloth = second ? '#997461' : '#c2a885';
-  g.set(second ? '#62463a' : '#997e62', .95, 0, .39).box(centre, .25, -.73, 2.78, .23, 1.01);
-  g.set(cloth, .95, 0, .58);
-  for (const sign of [-1, 1]) g.box(centre + sign * 1.303, .494, -.73, .22, .395, 1.034);
-  for (const dx of [-.788, 0, .788]) {
-    g.box(centre + dx, .454, -.659, .773, .195, .91);
-    g.box(centre + dx, .709, -1.109, .77, .63, .233, -.13);
-  }
-  g.set(second ? '#826455' : '#826a53', .96, 0, .43)
-    .box(centre + (second ? .87 : -.87), .754, -.794, .495, .463, .19, -.21, 0, .22);
-  g.set('#a5a29a', .38, .35).box(0, 1.204, .229, .045, 2.43, .078);
-  for (const h of [.034, 2.365]) g.box(0, h, .226, 5.072, .09, .103);
-  g.pop();
-}
-
 function showroom(g, w) {
-  const base = 33.84, lintel = 36.51;
-  // Two display windows, then the glazed entrance on the north end.
+  const base = 33.84;
   for (const x of [-w / 2 + .29, -2.82, 2.82, w / 2 - .29]) {
-    g.set('#674031', .9, 0, 0, 28).box(x, 34.38, .195, .58, 4.86, .49);
-    g.set('#53504c').box(x, 33.01, .245, .64, 1.57, .54);
+    g.set('#272427', .91, 0, 0, 28).box(x, 34.38, .195, .58, 4.86, .49);
+    g.set('#343033').box(x, 33.01, .245, .64, 1.57, .54);
   }
-  for (const x of [-5.59, 0]) {
-    g.set('#514941').box(x, 33.22, .14, 5.05, 1.77, .39);
-    display(g, x, base + .23, x === 0);
-  }
-  const door = 5.59;
-  opening(g, door, base, 5.005, lintel - base, 4, 1, '#85a5af');
-  g.set('#c7c7b9', .38, .45).box(door, base + 2.13, .21, 4.99, .083, .08);
-  for (const sign of [-1, 1]) {
-    g.box(door + sign * .625, base + .12, .204, 1.21, .205, .052);
-    g.box(door + sign * .125, base + 1, .272, .034, .66, .062);
-  }
-  g.set(stone).box(door, base - .12, .42, 5.08, .22, .89);
-  // Keep the metal flutes behind the raised lettering.
-  g.set('#d7cfb7', .78, .05, .19).box(0, 38.48, .197, w - .14, 3.85, .455);
-  for (let i = 1; i < 184; i++) {
-    const x = (w - .14) * (i / 184 - .5);
-    g.set('#c1b9a4', .75, .08, .125).quad([x, 37.2, .42], [x + .016, 37.2, .443],
-      [x + .016, 40.39, .443], [x, 40.39, .42]);
+  for (const x of [-5.59, 0]) g.set('#29282a', .92, 0, 0, 28).box(x, 33.22, .14, 5.05, 1.77, .39);
+  showroomInterior(g, base);
+  g.set(stone).box(5.59, base - .12, .42, 5.08, .22, .89);
+  // Narrow ribs carry the cutouts. Both slopes are visible from the street.
+  g.set('#d7cfb7', .78, .05, .19).box(0, 38.48, .201, w - .14, 3.85, .475);
+  const ribs = Math.round((w - .14) / .041);
+  for (let i = 1; i < ribs; i++) {
+    const x = (w - .14) * (i / ribs - .5);
+    g.set('#cec6b1', .75, .08, .13)
+      .quad([x - .014, 37.2, .437], [x, 37.2, .443], [x, 40.39, .443], [x - .014, 40.39, .437])
+      .quad([x, 37.2, .443], [x + .014, 37.2, .437], [x + .014, 40.39, .437], [x, 40.39, .443]);
   }
   g.set('#b6afa0', .53, .25).box(0, 40.425, .211, w, .107, .59);
   for (const x of [-5.6, 0, 5.6]) {

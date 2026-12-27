@@ -48,7 +48,7 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 //   16 brick, 19 standing-seam metal roofing, 20 scored paving (square to the riverfront),
 //   21 asphalt shingles, 23 painted brick, 24 basket weave, 26 Flemish bond,
 //   27 Austin Peay brick, 28 South College brick, 29 Sunsphere glazing,
-//   30 Sunsphere cap, 31 Jackson Avenue pavers.
+//   30 Sunsphere cap, 31 Jackson Avenue pavers, 32 worn sign paint.
 export const FIRED = `
 // Derive a brick's true albedo from its hex color: real red brick reflects about a fifth
 // of incident light (twice what a shaded photo suggests) and leans orange rather than maroon.
@@ -61,6 +61,16 @@ export const PATTERN = FIRED + `
 float asphalt(vec2 q,float w){ float y=q.y/.143, r=floor(y), x=q.x/.31+r*.5+h21(vec2(r,7.))*.35, k=clamp(1.25-w*9.,0.,1.); float t=h21(vec2(floor(x),r)), b=h21(vec2(floor(x*.41+r*1.7),r+3.)); float sh=(1.-smoothstep(.0,.2+w*3.,fract(y)))*k, sl=smoothstep(.46-w,.495,abs(fract(x)-.5))*k; return mix(1.,.74+.34*t+.2*b,clamp(1.2-w*4.,0.,1.))*(1.-.42*sh)*(1.-.22*sl); }
 vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec2 q=a.y>max(a.x,a.z)?p.xz:(a.x>a.z?p.zy:p.xy); float fw=max(fwidth(q.x),fwidth(q.y));
  if(id<.5) return c;
+ // Worn sign paint. The broad chips are in the mesh. Only show fine
+ // grain when it spans pixels, keeping flat swatches stable in exports.
+ if(id>31.5 && id<32.5){
+   float nearGrain=step(.00001,fw)*(1.-smoothstep(.007,.023,fw));
+   float y=q.y+.025*vn(q*vec2(3.,6.))+.009*vn(q*vec2(8.,12.));
+   float grain=vn(vec2(q.x*3.,y*39.)), fibre=vn(vec2(q.x*7.,y*118.));
+   float bare=smoothstep(.73,.97,fibre+.25*(grain-.5));
+   vec3 paint=c*(.69+.38*grain+.26*fibre);
+   return mix(c,mix(paint,vec3(.46,.37,.28),.55*bare),nearGrain);
+ }
  // Jackson ramp paving. Running bond with the long edge across the street.
  if(id>30.5 && id<31.5){
    vec2 k=vec2(dot(p.xz,vec2(.613117,.789992)),dot(p.xz,vec2(.789992,-.613117)))/vec2(.2032,.1016);

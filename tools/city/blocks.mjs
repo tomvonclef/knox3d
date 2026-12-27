@@ -6,8 +6,12 @@ const downtown = JSON.parse(readFileSync(new URL('../blocks.json', import.meta.u
 const north = [
   // The Broadway and North Gay facades share a roof at the north edge.
   { id: 'b0', name: 'b0-gay-street-viaduct', box: [-384, -1024, 0, -640], density: 8, ground: 2048,
-    // At 517, keep the raised letters and striped awning down to the scalloped hem.
-    exactColors: [{ node: 'north_gay_517_and_adjoining_roofs', min: [-212.7, 36.4, -1018], max: [-211.3, 40.1, -1001] }] },
+    // At 517 preserve the painted cutouts, striped fabric and the small
+    // red OPEN tubes in the window. Let the rest of the room stream.
+    exactColors: [
+      { node: 'north_gay_517_and_adjoining_roofs', min: [-212.7, 36.4, -1018], max: [-211.3, 40.1, -1001] },
+      { node: 'north_gay_517_and_adjoining_roofs', min: [-212.96, 34.11, -1011.93], max: [-212.82, 34.4, -1011.12] }
+    ] },
   { id: 'c0', name: 'c0-old-city', box: [0, -896, 256, -640], density: 8, ground: 2048 },
   { id: 'd0', name: 'd0-hall-of-fame-drive', box: [256, -896, 512, -640], density: 8, ground: 2048 },
 ];

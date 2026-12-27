@@ -47,22 +47,26 @@ def check_points(block, name, points, folder=root / 'scenes'):
 
 
 def check_showroom(obj):
-    # West from North Gay. The first five rays hit the C, y, W, F and
-    # final E. The sixth goes through the O to the fluted backing.
+    # West from North Gay. Check both lines plus the painted offset
+    # and keyline left of the F. The opening in the O reveals the ribs.
     local = obj.matrix_world.inverted()
     west = local.to_3x3() @ Vector((-1, 0, 0))
     for z, y, expected in [
-        (-1002.864, 39.4, -212.449), (-1006.014, 38.73, -212.458),
-        (-1009.853, 39.7, -212.469), (-1006.544, 38.35, -212.459),
-        (-1015.733, 37.64, -212.485), (-1011.923, 39.3, -212.617),
+        (-1002.863, 39.4, -212.557), (-1006.013, 38.73, -212.566),
+        (-1009.853, 39.7, -212.577), (-1006.543, 38.35, -212.567),
+        (-1015.733, 37.64, -212.593), (-1006.333, 37.86, -212.567),
+        (-1006.381, 37.86, -212.567), (-1011.923, 39.3, -212.603),
         # The sloped fabric and the bottom of a scallop.
         (-1009.514, 37, -212.113), (-1009.386, 36.45, -211.404),
+        # Through the two displays and entry, then at the OPEN sign.
+        (-1004.749, 34.48, -213.969), (-1009.568, 34.78, -214.526),
+        (-1015.290, 35.27, -217.147), (-1011.232, 34.285, -212.887),
     ]:
         hit, point, _, _ = obj.ray_cast(local @ Vector((-205, -z, y)), west)
         assert hit, (obj.name, z, y)
         x = (obj.matrix_world @ point).x
-        assert abs(x - expected) < .02, (obj.name, z, y, x, expected)
-    print('517 North Gay letters, sign backing and striped canopy in b0 passed')
+        assert abs(x - expected) < .005, (obj.name, z, y, x, expected)
+    print('517 North Gay lettering, ribs, striped canopy and display windows in b0 passed')
 
 
 if __name__ == '__main__':

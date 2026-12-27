@@ -6,6 +6,8 @@ import { read } from '../src/read-node.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { garageLook } from '../src/garages.js';
 import { g10Geometry, g10Walk } from '../src/g10.js';
+import { Geo } from '../src/common.js';
+import { claytons } from '../src/claytons.js';
 import { northGayRow } from '../src/northGay.js';
 import { convention } from '../src/convention.js';
 import { conventionDomeGeometry, conventionRoofGeometry } from '../src/conventionRoofs.js';
@@ -220,24 +222,63 @@ function shopFront(x, y) {
   return { z: 3 - hit.distance, hex: color.getHexString() };
 }
 
-test('the two display rooms have a recessed back behind their mullions', () => {
-  for (const center of [-5.59, 0]) {
-    assert.ok(shopFront(center, 36.18).z > 0);
-    near(shopFront(center + 1.65, 36.18).z, -1.665, .02);
+test('both windows and the doors at 517 have views into the showroom', () => {
+  for (const x of [-5.59, 0, 5.59]) {
+    assert.ok(shopFront(x, 35.38).z > 0);
+    assert.ok(shopFront(x + .34, 35.4).z < -4);
+  }
+  // Left chair, lamp and pale sofa. Darker sofa, table and OPEN at the second sill.
+  for (const [x, y, depth, hex] of [
+    [-7.18, 34.73, -1.09, 'b1aba0'], [-6.16, 35.12, -.96, 'ffdea0'], [-4.62, 34.48, -.947, 'a69c88'],
+    [.2, 34.78, -1.492, '76685e'], [.121, 34.29, -.07, '78533a'], [1.86, 34.285, .153, 'e42415']
+  ]) {
+    const face = shopFront(x, y);
+    near(face.z, depth, .02);
+    assert.equal(face.hex, hex);
   }
 });
 
-test('Clayton’s raised script, WHOLESALE and FURNITURE survive on the building mesh', () => {
-  // The C and the tail of the y, then the W, F and last E.
-  for (const [x, y] of [[-6.51, 39.4], [-3.36, 38.73], [.48, 39.7], [-2.83, 38.35], [6.36, 37.64]]) {
+test('the dark offset, light edge and red paint on the F share the same plane', () => {
+  // Enter from the left of the upright, then from below the foot.
+  for (const [x, y, hex] of [
+    [-3.04, 37.86, '211f23'], [-2.992, 37.86, 'efe6d5'], [-2.9, 37.86, '843630'],
+    [-2.78, 37.465, '211f23'], [-2.78, 37.525, 'efe6d5'], [-2.78, 37.59, '843630']
+  ]) {
     const face = shopFront(x, y);
-    near(face.z, .567, .002);
-    assert.equal(face.hex, '8f392e');
+    near(face.z, .459, .001);
+    assert.equal(face.hex, hex);
   }
-  // Through the a and O, the corrugated backing is still visible.
-  for (const [x, y] of [[-4.565, 39.15], [2.55, 39.3]]) {
-    near(shopFront(x, y).z, .425, .02);
+  // C, y, W, F and the last E. The a and O still have holes through to the ribs.
+  for (const [x, y] of [[-6.51, 39.4], [-3.36, 38.73], [.48, 39.7], [-2.83, 38.35], [6.36, 37.64]]) {
+    near(shopFront(x, y).z, .459, .001);
   }
+  for (const [x, y] of [[-4.565, 39.15], [2.55, 39.3]]) near(shopFront(x, y).z, .441, .004);
+});
+
+test('thin letter fronts cover the cutouts once, including worn patches', () => {
+  const g = new Geo();
+  claytons(g);
+  const p = new Vector3(), a = new Vector3(), b = new Vector3(), color = new Color();
+  let front = 0, back = 0, worn = 0;
+  for (let i = 0; i < g.p.length; i += 9) {
+    p.fromArray(g.p, i);
+    a.fromArray(g.p, i + 3);
+    b.fromArray(g.p, i + 6);
+    for (const v of [p, a, b]) assert.ok(Math.min(Math.abs(v.z - .441), Math.abs(v.z - .459)) < .0001);
+    const ink = color.fromArray(g.c, i).getHexString();
+    const area = a.sub(p).cross(b.sub(p)).z / 2;
+    if (ink === '59483d') {
+      assert.ok(area <= 0);
+      back -= area;
+    } else {
+      near(p.z, .459, .0001);
+      assert.ok(area > 0);
+      front += area;
+      if (ink === 'cdbca5' || ink === '927b68') worn += area;
+    }
+  }
+  near(front, back, .00001);
+  assert.ok(worn > front * .035 && worn < front * .12);
 });
 
 test('517 carries the green, gold, red and navy repeat over the lip into a scalloped hem', () => {
@@ -254,25 +295,27 @@ test('517 carries the green, gold, red and navy repeat over the lip into a scall
   assert.ok(shopFront(.17, 36.45).z < .5);
 });
 
-test('b0 preserves the letters, stripes and both striped end panels at 517', () => {
-  const { min, max } = BLOCKS.find(b => b.id === 'b0').exactColors.find(area => area.node === row.name);
+test('b0 preserves the lettering, OPEN tubes and fabric including its ends at 517', () => {
+  const boxes = BLOCKS.find(b => b.id === 'b0').exactColors.filter(area => area.node === row.name);
   const { position, color } = row.geometry.attributes;
   const dyes = new Set(['235950', 'ddb264', 'a64341', '27314c']);
-  const letters = new Set(['8f392e', 'eedbb9', '402c29', 'dec3a0', 'b97659']);
+  const letters = new Set(['843630', '211f23', 'efe6d5', '652824', 'ae584e', '927b68', 'cdbca5', '59483d']);
   const sample = new Color();
-  let fabric = 0, lettering = 0;
+  let fabric = 0, lettering = 0, tubes = 0;
   for (let i = 0; i < position.count; i += 3) {
     const hex = sample.fromBufferAttribute(color, i).getHexString();
     if (dyes.has(hex)) fabric++;
     else if (letters.has(hex)) lettering++;
+    else if (hex === 'e42415') tubes++;
     else continue;
     for (let v = i; v < i + 3; v++) {
       const [x, z] = gay(position.getX(v), position.getZ(v));
-      assert.ok([x, position.getY(v), z].every((p, k) => p >= min[k] && p <= max[k]));
+      assert.ok(boxes.some(({ min, max }) =>
+        [x, position.getY(v), z].every((p, k) => p >= min[k] && p <= max[k])));
     }
   }
   assert.equal(fabric, 72 * 6 * 4 + 2 * 5 * 6 * 2);
-  assert.ok(lettering > 0);
+  assert.ok(lettering > 0 && tubes > 0);
 });
 
 test('all roof tier meshes have finite attributes and distinct nonzero triangles', () => {

@@ -43,7 +43,7 @@ On Wikimedia Commons:
 
 On Pexels: Betty Krachey, Giant Asparagus and William Finn.
 
-Photographs and articles from Inside of Knoxville (Knoxville Urban Guy and Leslie Bateman), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery, Steven Bridges and the University of Tennessee College of Education, Health, and Human Sciences, UT News and University of Tennessee Athletics were also consulted. Two additional reference photographs show the pool and shower area at Embassy Suites. No open license is assumed for these reference images.
+Photographs and articles from Inside of Knoxville (Knoxville Urban Guy and Leslie Bateman), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery, Steven Bridges and the University of Tennessee College of Education, Health, and Human Sciences, UT News and University of Tennessee Athletics were also consulted. A winter view of the storefront is from the Clayton’s Furniture website. Two additional reference photographs show the pool and shower area at Embassy Suites. No open license is assumed for these reference images.
 
 ## Artwork shown in the model
 
