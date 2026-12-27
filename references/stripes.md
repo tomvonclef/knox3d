@@ -15,7 +15,7 @@ Both aerials are in the public domain.
 - **Parking and centerlines:** each named street in the `markings` table was compared with both aerials along its length. The table records the centerline, the number of lanes and the sides with marked parking.
 - **South Gay Street:** two lanes between curb parking on both sides.
 - **North Gay Street bridge:** angled parking to 131 m along the west curb and 139 m along the east. The parked cars beyond the first rows stand where the 2025 aerial shows them.
-- **Center turn lanes:** North Broadway, Chapman Highway, West Church Avenue and the south end of Henley Street.
+- **Center turn lanes:** North Broadway, West Church Avenue and part of 11th Street. Chapman Highway and the south end of Henley Street have a double yellow line off the middle, with the odd lane on one side.
 - **Howard Baker Jr. Avenue and East Blount Avenue:** the edges of each raised or painted median were measured at the stations listed in `src/medians.js`, to about 0.3 m.
 - **Town View Drive:** four lanes and no parking, 14.0 m from curb to curb. OpenStreetMap gives no width, and the map drew it 8 m wide. `pipeline/2h_widths.py` holds the measured width and moves the curbs.
 - **Ramps:** the wedge between a ramp and the highway has white chevrons in every aerial. They point against the traffic. The lines along both sides of it are white. A ramp's own edge line stops at the highway's.

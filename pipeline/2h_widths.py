@@ -1,5 +1,5 @@
 """Pavement that the open map leaves out, measured from the NAIP aerials: streets
-without a width or lane count, and the turn and merge lanes beside a road.
+without a width, and the turn and merge lanes beside a road.
 Writes both into city.dat, moves the curbs in kerb.webp and paints the added
 pavement on the printed map, mini.webp.
 
