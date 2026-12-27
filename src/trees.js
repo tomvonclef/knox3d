@@ -89,7 +89,7 @@ const LAWN = [
 
 // Every growth form, by its kind: grow()'s first six, then the dense courthouse oval (6) and the oval pruned above head height (7).
 // hi is for near the camera and lo for far away. leaves: how dense they are, 46 in the viewer at its best. A game can plant these where buildTrees does.
-export function treeShapes(leaves) {
+export function treeShapes(leaves = 46) {
   const n = leaves;
   const hi = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 15, .3, false) : grow(k, Math.round(n * (k === 3 ? 3 : 3.2)), k === 3 ? .07 : .098, true)), lo = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 6, .46, false) : grow(k, k === 3 ? 26 : 34, k === 3 ? .12 : .175, false));
   hi.push(grow(5, n * 10, .079, true));
