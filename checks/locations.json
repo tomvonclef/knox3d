@@ -254,7 +254,7 @@
     "camera": "-318,13,423,-377,33,442@0@52",
     "aspect": "18:13",
     "source": "Warren LeMay, two Min Kao views, October 2022. See references/university.md. USGS 2016, USDA NAIP 2021 and 2025.",
-    "finding": "Three brick gables, window stacks and lower recessed terraces replace the straight upper wall. Equipment dimensions and glazing depths remain approximate. Overhead camera -369,158,449,-370,38,449@0@55."
+    "finding": "Three brick gables, window stacks and lower recessed terraces replace the straight upper wall. The north terrace now separates the two end gables. Equipment dimensions and glazing depths remain approximate. Overhead camera -369,158,449,-370,38,449@0@55."
   },
   {
     "date": "2026-12-26",
@@ -270,7 +270,7 @@
     "camera": "-638,67,675,-702,44,700@0@54",
     "aspect": "18:13",
     "source": "Warren LeMay, two Circle Drive views, October 2022. See references/university.md. USGS 2016, USDA NAIP 2021 and 2025.",
-    "finding": "Ground views obscure this ridge. Matched the steep red roof and flat returns to two aerials and the lidar cross sections. Lower facades remain generic. Overhead camera -701,133,696,-702,42,696@0@53."
+    "finding": "Ground views obscure this ridge. Matched the steep red roof and flat returns to two aerials and the lidar cross sections. The ridge follows the measured angle independently of the footprint. Lower facades remain generic. Overhead camera -701,133,696,-702,42,696@0@53."
   },
   {
     "date": "2026-12-26",
@@ -286,6 +286,6 @@
     "camera": "650,17,505,716,12,569@0@38",
     "aspect": "18:13",
     "source": "Antony-22, Gay Street Bridge 2025d. See references/riverfront.md. USGS 2016, USDA NAIP 2021 and 2025.",
-    "finding": "The monitor rises above shallow shoulder roofs. A transverse strip extends east. The bridge obscures portions of the yard and the cladding is estimated. Overhead camera 726,140,576,727,12,576@0@54."
+    "finding": "The monitor rises above shallow shoulder roofs. A transverse strip extends east above shallow shed roofs. The west link sits below the adjoining eaves. The bridge obscures portions of the yard and the cladding is estimated. Overhead camera 726,140,576,727,15,576@0@54."
   }
 ]

@@ -52,12 +52,22 @@ function kao(g) {
         g.set('#526776').box(15.7,y,z+side*.96,.11,2.55,1.8);
         g.set('#344556').box(15.34,y,z+side*2.05,.63,2.55,.08);
       }
+      g.set('#abb4bb').box(15.77,y+.53,z,.07,.085,3.9);
+      for(const dz of [-1.9,0,1.9])
+        g.box(15.77,y,z+dz,.09,2.67,.095);
       g.set('#d5d8d4').box(15.42,y-1.39,z,.76,.14,4.19);
       for (const side of [-1,1])
         g.set('#dbc8ae').box(15.12,y-1.39,z+side*3.94,.19,.13,3.7);
     }
     g.set('#d5d8d4').box(15.41,38.3,z,.94,.24,4.28);
   }
+  // Cap only the exposed terrace edges, leaving the bays open above.
+  for (const [a,b] of [[-10,-2.5],[9.3,16.7],[28.5,33]]) {
+    g.set(brick).box(14.85,20.05,(a+b)/2,.3,.7,b-a);
+    g.set('#d5c8ad').box(14.85,20.45,(a+b)/2,.38,.1,b-a);
+  }
+  g.set(brick).box(-14.75,20.05,-39.85,9.7,.7,.3);
+  g.set('#d5c8ad').box(-14.75,20.45,-39.85,9.7,.1,.38);
   // Northern plant well, kept open between the pitched wings.
   g.set('#90928b').box(-15.35,39.8,-15.1,8.9,2.55,13.6);
   for(const x of [-18.65,-15.4,-12.15]) {
@@ -92,17 +102,26 @@ export function surveyedRoofs(g) {
     const [x,z,yaw]=profile.frame;
     g.push(x,0,z,0,yaw);
     const works=name==='works', union=name==='union';
-    for(const run of profile.runs)
-      gable(g,profile.base,run,works?'#cbc8ba':union?'#a75c42':steel,
+    for(const run of profile.runs) {
+      // The aerial distinguishes the pale cross roof from weathered sheds.
+      let skin=union?'#995d4e':steel;
+      if(works) {
+        const [across,,,,,eave]=run;
+        skin=eave<12?'#a7a69e':across?'#e5e2d9':'#cbc8ba';
+      }
+      gable(g,profile.base,run,skin,
         works?'#c6b49a':brick,works ? .86 : union ? 1.6 : 1.05);
+    }
     if(name==='kao') kao(g);
     if(union) {
-      // The low flat roof continues past both gable ends.
-      for(const z of [-30.3,27.9])
-        g.set('#d3c4ae').box(-.9,42.85,z,12.34,.26,.3);
-      for(let j=0;j<7;j++) {
-        const z=-25+j*8;
-        g.set('#b7a184').box(5.28,41.58,z,.28,2.56,.44);
+      // Follow the measured pitch axis independently of the base polygon.
+      const [,axis,half,start,end,eave]=profile.runs[0];
+      for(const z of [start,end])
+        g.set('#d3c4ae').box(axis,eave-.15,z,2*half+.18,.3,.3);
+      for(const side of [-1,1]) {
+        const x=axis+side*half;
+        g.set('#d3c4ae').box(x,eave-.16,(start+end)/2,.34,.28,end-start);
+        g.set(edge).box(x+side*.18,eave-.04,(start+end)/2,.15,.16,end-start);
       }
     }
     if(works) {

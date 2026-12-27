@@ -39,6 +39,6 @@ Per-file implementation notes for World's Fair Park, the Convention Center, the 
 
 ## Surveyed roof profiles
 
-Keep the eaves, crossing runs and flat returns in `src/roofProfiles.json` in sync with the base parts in `pipeline/survey_roofs.py`. The roof at the south bank yard includes the monitor walls, so `src/city.js` skips the corresponding generic mesh. Check the recessed east terraces at Min Kao from above and the three window projections from the street. Leave the low strip west of the Student Union ridge uncovered. Run `node --test test/roofProfiles.test.js` after a bake.
+Keep the eaves, crossing runs and flat returns in `src/roofProfiles.json` in sync with the base parts in `pipeline/survey_roofs.py`. The roof at the south bank yard includes the monitor walls, so `src/city.js` skips the corresponding generic mesh. Check the north recess and three east terraces at Min Kao from above and the three window projections from the street. Keep the Council Place link below both adjoining sheds. Leave the low strip west of the Student Union ridge uncovered. Run `node --test test/roofProfiles.test.js` after a bake.
 
 Keep Min Kao's equipment on its own mesh. The yard is split by triangle for culling, which drops the per-unit ranges. The block exporter and Explorer read those ranges from the finished mesh to separate the equipment from the roof.

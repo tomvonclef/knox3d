@@ -152,7 +152,11 @@ def roof_profiles(parts, surface):
     bays = [(15,-22),(15,-10),(9.6,-10),(9.6,-2.5),(15,-2.5),
             (15,9.3),(9.6,9.3),(9.6,16.7),(15,16.7),(15,28.5),
             (9.6,28.5),(9.6,33)]
-    kao[0][0] = ring[:14] + corners(*frame, bays) + ring[18:]
+    # A fourth terrace lies between the two northern gables.
+    north = corners(*frame, [(-19.6,-40),(-19.6,-34.1),(-9.9,-34.1),(-9.9,-40)])
+    terrace = np.reshape(north,(-1,2))[::-1].flatten().tolist()
+    parts.append([[terrace],kao[1],197,kao[3],625,[148,148,144],0])
+    kao[0][0] = ring[:2] + north + ring[2:14] + corners(*frame, bays) + ring[18:]
     for a,b in [(-10,-2.5),(9.3,16.7),(28.5,33)]:
         terrace = corners(*frame, [(9.6,a),(15,a),(15,b),(9.6,b)])
         parts.append([[terrace],kao[1],197,kao[3],625,[148,148,144],0])
