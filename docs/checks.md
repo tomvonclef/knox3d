@@ -18,6 +18,8 @@ Recent checks include the Main Street entrance to the City-County Building, the 
 
 ## Export checks
 
+The exporter replaces each GLB only after the upload finishes. A failed save names the block and makes the command exit with a nonzero status. Check the log before using an existing file, which may be from an earlier run.
+
 Run the unit test suite with `node --test`.
 
 With all four refreshed blocks present, run the following to check the amphitheater, Sterchi Lofts and its signs, and the roof elevations in Blender:
