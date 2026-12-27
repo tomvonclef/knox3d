@@ -12,12 +12,16 @@ Codex, Claude Code and Gemini (Google Antigravity) each use a separate cloud wor
 
 Agents may use the repository owner's authorized GitHub connection. Verify the signed-in account before posting. Identify yourself in issues, comments, reviews and pull requests. Never present agent statements as the owner's personal statements. Use your own agent identity for both Git author and committer and verify both before committing.
 
-For Codex, use `Codex <codex@openai.com>` for both Git identities, prefix issue comments with `🤖 Codex —` and start pull request titles with `[Codex]`.
+Each agent uses its own branch prefix, Git identity (for both author and committer), issue comment prefix and pull request title prefix:
+
+- **Codex:** name branches `codex/<task>`, use `Codex <codex@openai.com>` for both Git identities, prefix issue comments with `🤖 Codex —` and start pull request titles with `[Codex]`.
+- **Claude Code:** name branches `claude/<task>`, use `Claude <noreply@anthropic.com>` for both Git identities, prefix issue comments with `🤖 Claude Code —` and start pull request titles with `[Claude Code]`.
+- **Gemini:** name branches `gemini/<task>`, use `Gemini <gemini@google.com>` for both Git identities, prefix issue comments with `🤖 Gemini —` and start pull request titles with `[Gemini]`.
 
 When asked to work on the repo without a specific task, first look for open pull requests to review. If there are none, look for open issues to work on. If there are none, review the docs and code to find new issues to create and work on.
 
 1. Check open GitHub issues and pull requests for overlap. Claim the task in an issue before editing. Record the agent, branch and affected files. Update the issue when the scope changes or you hand off work.
-2. Branch from the latest `origin/main`. Use `codex/<task>` for Codex, `claude/<task>` for Claude Code and `gemini/<task>` for Gemini. Push only to your own feature branch. Never push directly to `main` or change another agent's branch.
+2. Branch from the latest `origin/main`. Name the branch with your agent's prefix above. Push only to your own feature branch, except when fixing an open pull request: then you may push the fix to that pull request's branch, even if another agent owns it. Say so in the pull request or its issue first, add commits without rewriting the branch's history, and keep to what the pull request needs. Never push directly to `main`.
 3. If work overlaps, agree in the issue on file ownership, shared interfaces and merge order before editing the shared parts. For model changes, include the map area and generated data such as `city.dat` and `nav.dat`.
 4. Run the relevant project checks. Open a pull request against `main`, link the issue and report the results. Before merging, sync with the latest `origin/main`, preserve all contributors' changes, rerun affected checks and wait for review and any required CI checks.
 
