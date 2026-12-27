@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
+import { BLOCKS } from '../tools/city/blocks.mjs';
+import { exportArguments } from '../tools/city/build.mjs';
 import { saveGlb } from '../tools/save-glb.mjs';
 
 async function output(t) {
@@ -36,19 +38,18 @@ test('an interrupted upload keeps the previous block and a retry replaces it', a
   assert.equal(await readFile(target, 'utf8'), 'complete');
 });
 
-test('HTTP 500 names the failed job and makes the export command fail', async t => {
-  const dir = await output(t);
-  // Run the CLI in a child because it exits explicitly. Substitute only the browser and bake.
+// Run the CLI in a child because it exits explicitly. Substitute only the browser and bake.
+function runExport(status, ...args) {
   const browser = `
     export const ROOT = process.cwd();
     export function listen() { return []; }
     export function open() {
-      globalThis.fetch = async () => new Response('disk full', { status: 500 });
+      globalThis.fetch = async () => new Response('disk full', { status: ${status} });
       const page = { goto() {}, waitForFunction() {}, evaluate(fn, opts) { return fn(opts); }, close() {} };
       return { b: { newPage: () => page }, url: 'http://localhost/', close() {} };
     }
   `;
-  const bake = 'export function bakeTile() { return { blob: new Blob(), rep: {} }; }';
+  const bake = 'export function bakeTile(opts) { return { blob: new Blob(), rep: { opts } }; }';
   const setup = `
     import { registerHooks } from 'node:module';
     const modules = ${JSON.stringify({ './browser.mjs': browser, '/tools/bake.js': bake })};
@@ -57,9 +58,34 @@ test('HTTP 500 names the failed job and makes the export command fail', async t 
       return { shortCircuit: true, url: 'data:text/javascript,' + encodeURIComponent(modules[id]) };
     } });
   `;
-  const result = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(setup),
-    'tools/export.mjs', 'park', '0,0,1,1', '--out', dir], { cwd: new URL('../', import.meta.url), encoding: 'utf8' });
+  return spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(setup),
+    'tools/export.mjs', ...args], { cwd: new URL('../', import.meta.url), encoding: 'utf8' });
+}
+
+test('HTTP 500 names the failed job and makes the export command fail', async t => {
+  const dir = await output(t);
+  const result = runExport(500, 'park', '0,0,1,1', '--out', dir);
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stdout, /park .*HTTP 500 disk full/);
   assert.deepEqual(await readdir(dir), []);
+});
+
+test('the exporter accepts a box with a negative west edge, before or after the options', async t => {
+  const dir = await output(t), box = [-664, 500, -408, 756];
+  const options = ['--density', '12', '--ground', '2048', '--marks', '--out', dir];
+  for (const args of [['the-hill', box.join(), ...options], [...options, 'the-hill', box.join()]]) {
+    const result = runExport(200, ...args);
+    assert.equal(result.status, 0, result.stderr);
+    const { opts } = JSON.parse(result.stdout.slice(result.stdout.indexOf('{')));
+    assert.deepEqual([opts.name, opts.box, opts.density, opts.ground, opts.marks, opts.cars], ['the-hill', box, 12, 2048, true, false]);
+  }
+});
+
+test('the exporter accepts the arguments the city build gives it for a western block', async t => {
+  const dir = await output(t);
+  const west = BLOCKS.find(b => b.box[0] < 0);
+  const result = runExport(200, ...exportArguments(west), '--out', dir);
+  assert.equal(result.status, 0, result.stderr);
+  const { opts } = JSON.parse(result.stdout.slice(result.stdout.indexOf('{')));
+  assert.deepEqual([opts.name, opts.box, opts.marks], [west.name, west.box, true]);
 });

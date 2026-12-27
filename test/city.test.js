@@ -27,21 +27,23 @@ async function exportedBlock() {
   add('house', walls, painted);
   add('door', walls, plain);
   add('terrain', ground, painted);
-  for (const name of ['trees', 'signs', 'parked_cars', 'sunsphere', 'roof_units']) add(name, walls, painted);
+  for (const name of ['trees', 'parked_cars', 'sunsphere', 'roof_units']) add(name, walls, painted);
+  add('henley_street_crossover_canopies', doc.createMaterial('henley_glass_22').setAlphaMode('BLEND').setBaseColorFactor([0, 1, 0, .82]), painted);
   add('window', doc.createMaterial('glass').setAlphaMode('BLEND'), painted);
   add('steel', walls, painted).setTranslation([5, 0, 0]);
   add('lake', doc.createMaterial('lake_water').setBaseColorFactor([0, 0, 1, 1]), painted);
   return doc;
 }
 
-test('a converted block has its ground first and the Sunsphere and rooftop units last, and no trees, cars or signs', async () => {
-  const [ground, walls, plain, water, sphere, units, ...others] = await collectParts(await exportedBlock());
+test('a converted block has its ground first and the Sunsphere and rooftop units last, and no trees or cars', async () => {
+  const [ground, walls, plain, canopies, water, sphere, units, ...others] = await collectParts(await exportedBlock());
   assert.equal(others.length, 0);
   assert.ok(ground.ground && ground.exact);
   assert.equal(walls.indices.length, 6); // the house and the steel, each one triangle
   assert.equal(Math.max(...walls.position), 6);
   assert.deepEqual(plain.colors, [0xb5892f]);
   assert.deepEqual([ground, walls, plain, sphere, units].map(part => !!part.landmark), [false, false, false, true, false]);
+  assert.deepEqual(canopies.colors, [0x00ff00]);
   assert.ok(water.water && !plain.water);
   assert.deepEqual(water.colors, [0x0000ff]);
   assert.ok(units.roofUnits && !units.image);
@@ -57,6 +59,17 @@ test('b1 preserves the textured walls beside the church and still simplifies sol
   assert.ok(ordinary.some(part => part.image && !part.exact));
   assert.ok(summit.some(part => part.colors && !part.exact));
   assert.deepEqual(summit, ordinary.map(part => part.image ? { ...part, exact: true } : part));
+});
+
+test('a landmark painted on two sheets keeps a part for each', async () => {
+  const doc = await exportedBlock();
+  const [walls, sphere] = ['house', 'sunsphere'].map(name => doc.getRoot().listNodes().find(node => node.getName() === name).getMesh().listPrimitives()[0]);
+  const image = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#2f58b5' } }).png().toBuffer();
+  const texture = doc.createTexture('block_sheet1_color').setImage(image).setMimeType('image/png');
+  const second = sphere.clone().setMaterial(doc.createMaterial('block_sheet1').setBaseColorTexture(texture));
+  doc.getRoot().listNodes().find(node => node.getName() === 'sunsphere').getMesh().addPrimitive(second);
+  const parts = (await collectParts(doc)).filter(part => part.landmark);
+  assert.deepEqual(parts.map(part => part.image), [walls.getMaterial().getBaseColorTexture().getImage(), texture.getImage()]);
 });
 
 test('a compressed texture of the wrong size or kind is refused', () => {

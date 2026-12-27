@@ -85,5 +85,5 @@ vec3 cabin(){ vec3 d=normalize(vOb-vEy), i=1./(d+vec3(1e-4)), o=vOb; float b=vM.
   }
   // A height-aware caller can avoid damaging other levels of a parking
   // garage or cars in the street below a rooftop impact.
-  crush(x, z, R, hit, y) { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) for (const c of this.grid.get(((x >> 4) + i) + ',' + ((z >> 4) + j)) || []) if (!c.dead && (y === undefined || Math.abs(c.y - y) <= 2) && Math.hypot(c.x - x, c.z - z) < R) { c.dead = true; this.mat(c); if (c.si >= 0) { const s = this.cast[c.k]; s.setMatrixAt(c.si, M); s.instanceMatrix.needsUpdate = true; } if (c.slot >= 0) { c.hm.setMatrixAt(c.slot, M); c.hm.instanceMatrix.needsUpdate = true; } else this.far(c, M); hit(c); } }
+  crush(x, z, R, hit, y) { for (let j = (z - R) >> 4; j <= (z + R) >> 4; j++) for (let i = (x - R) >> 4; i <= (x + R) >> 4; i++) for (const c of this.grid.get(i + ',' + j) || []) if (!c.dead && (y === undefined || Math.abs(c.y - y) <= 2) && Math.hypot(c.x - x, c.z - z) < R) { c.dead = true; this.mat(c); if (c.si >= 0) { const s = this.cast[c.k]; s.setMatrixAt(c.si, M); s.instanceMatrix.needsUpdate = true; } if (c.slot >= 0) { c.hm.setMatrixAt(c.slot, M); c.hm.instanceMatrix.needsUpdate = true; } else this.far(c, M); hit(c); } }
 }

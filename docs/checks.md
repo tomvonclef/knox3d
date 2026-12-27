@@ -56,6 +56,8 @@ The first loads a scene with stock three.js and photographs it from the points y
 node tools/photo.mjs out/krutch_ 960x640 "233.433,38.400,-187.923,243.581,40.721,-205.157@.1@49.191@-2.19"
 ```
 
+Both `tools/check.mjs` and `tools/photo.mjs` still save the pictures when the page logs an error or a warning, then print the messages and exit with a nonzero status. They print the expected arguments if any are missing.
+
 After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](../references/README.md), by area.
 
 [Back to the README](../README.md)
