@@ -37,7 +37,8 @@ export function signArrow(p, x, y, length, direction) {
   p.restore();
 }
 
-export function paintSign(w, h, background, draw, glow) {
+// glow: how brightly it shines at night, or shader code of its own, with night to tell an export about how brightly that is
+export function paintSign(w, h, background, draw, glow, night = typeof glow === 'number' ? glow : 0) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const p = c.getContext('2d');
   p.fillStyle = background; p.fillRect(0, 0, w, h);
@@ -49,7 +50,7 @@ export function paintSign(w, h, background, draw, glow) {
   const material = patch(new T.MeshStandardMaterial({ map, roughness: .54 }), {
     key: 'painted-sign-' + emission, f: { emissivemap_fragment: emission }
   });
-  material.userData.paintedSign = true;
+  Object.assign(material.userData, { paintedSign: true, night });
   return material;
 }
 

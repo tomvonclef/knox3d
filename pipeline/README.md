@@ -87,13 +87,15 @@ The 2016 surface raster sees the roof over the arch. Keep the roof there. The ex
 
 A fresh run of `2b_land.py` followed by `2f_ground.py` applies every ground polygon in `traced.json`. It writes the complete land image and a transparent 1 × 1 `land-overlay.webp` to clear any earlier patch. The browser and the block exporter both load the result through `src/land.js`.
 
-To reproduce the smaller update over the files in commit `291f244`, start with that revision’s `city.dat`, `land.webp`, `kind.webp` and `kerb.webp` under `PUBLIC_DATA`. Use the original `frame.json` and the map extract `osm.xml` in `WORKDIR`. Run this version of the ground script.
+To reproduce the smaller update over the files in commit `291f244`, cut `ground` after the fort's rows, remove any `land-overlay.webp` and start with that revision’s `city.dat`, `land.webp`, `kind.webp` and `kerb.webp` under `PUBLIC_DATA`. Use the original `frame.json` and the map extract `osm.xml` in `WORKDIR`. Run this version of the ground script.
 
 ```bash
 python3 pipeline/2f_ground.py WORKDIR PUBLIC_DATA --overlay 20
 ```
 
-The last 20 rows of `ground` include 12 patches by Austin Peay and eight at the fort. The overlay holds 40 tiles. The base land image stays intact. Only Circle Drive changes the curb mask. To revise an incremental edit, start from the same base files and count all outstanding rows. A new overlay replaces the previous one.
+Those 20 rows, ahead of the ten for Min Kao, include 12 patches by Austin Peay and eight at the fort. Their overlay holds 40 tiles. The base land image stays intact. Only Circle Drive changes the curb mask.
+
+The ten rows after them are the grounds of the Min Kao building. They were stamped over the shipped files with `--overlay 10`, giving 93 tiles. The script keeps the patches already in `land-overlay.webp`, so for a further edit append rows to `ground`, start from the shipped files and count only the new rows. To revise an earlier edit, start from the files as they were before it. `osm.xml` only needs to cover the area of the new rows.
 
 At the fort, `2_city.py` restores 30 passable cells in the yard. The eight buildings and sharpened palisade have separate collision boundaries in `src/fort.js`. Keep the route from the parking area clear. Three grade corrections below Alumni Memorial and five by South College feed the runtime terrain. Regenerate the stair and fence data with `node pipeline/2g_walk.mjs`, then the terrain grids and tree elevations with `node tools/gis.mjs`.
 
@@ -103,4 +105,8 @@ At the fort, `2_city.py` restores 30 passable cells in the yard. The eight build
 
 ### Crossed roof profiles
 
-After the earlier survey corrections, `roof_profiles` in `survey_roofs.py` adjusts parts 124, 218, 219 and 278 and appends four low terrace pieces. Run it once on fresh data. The renderer and two-metre surface grid share `src/roofProfiles.json`. Its frames are x, z and yaw in radians. Each run stores a crosswise flag, lateral centre, half span, start, end, eave and ridge. Heights use the model datum. The higher intersecting plane wins. The GIS export retains part tops. The ground and navigation grids are unchanged.
+After the earlier survey corrections, `roof_profiles` in `survey_roofs.py` adjusts parts 124, 218, 219 and 278 and appends four low terrace pieces. Run it once on fresh data. The renderer and two-metre surface grid share `src/roofProfiles.json`. Its frames are x, z and yaw in radians. Each run stores a crosswise flag, lateral centre, half span, start, end, eave and ridge. Heights use the model datum. The higher intersecting plane wins. The GIS export retains part tops. These profiles leave the ground and navigation grids unchanged.
+
+### Min Kao's round corner
+
+`kao_corner` in `survey_roofs.py` runs after the roof profiles. It adds the drum and the glass tower, which the map outline leaves out, to `city.dat` and `surf.dat`. `kao_walk` closes the five walk cells centered inside the drum: (−386, 406), (−382, 406), (−378, 406), (−382, 410) and (−378, 410). `parking.py` omits seven false cars: five umbrellas on the terrace and two marks on the planted wedge beside it.

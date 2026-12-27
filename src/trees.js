@@ -1,6 +1,7 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
+import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
 import { peayBeds } from './austinPeay.js';
 import { ayresBeds, westAyresBeds } from './ayresHall.js';
@@ -86,8 +87,11 @@ const LAWN = [
   [237.21, 226.98, 39.83, 2.02], [241.42, 230.39, 38.77, 1.76]
 ];
 
-export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => false) {
-  const map = leafSheet(), n = q.leaves, hi = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 15, .3, false) : grow(k, Math.round(n * (k === 3 ? 3 : 3.2)), k === 3 ? .07 : .098, true)), lo = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 6, .46, false) : grow(k, k === 3 ? 26 : 34, k === 3 ? .12 : .175, false));
+// Every growth form, by its kind: grow()'s first six, then the dense courthouse oval (6) and the oval pruned above head height (7).
+// hi is for near the camera and lo for far away. leaves: how dense they are, 46 in the viewer at its best. A game can plant these where buildTrees does.
+export function treeShapes(leaves = 46) {
+  const n = leaves;
+  const hi = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 15, .3, false) : grow(k, Math.round(n * (k === 3 ? 3 : 3.2)), k === 3 ? .07 : .098, true)), lo = [0, 1, 2, 3, 4].map(k => k === 4 ? grow(4, 6, .46, false) : grow(k, k === 3 ? 26 : 34, k === 3 ? .12 : .175, false));
   hi.push(grow(5, n * 10, .079, true));
   lo.push(grow(5, 61, .155, false));
   // Four mature hardwoods on the courthouse lawn. Keep the branching
@@ -111,6 +115,11 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   }
   hi.push(pruned(n * 14, .107, true));
   lo.push(pruned(68, .154, false));
+  return { hi, lo };
+}
+
+export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => false) {
+  const map = leafSheet(), { hi, lo } = treeShapes(q.leaves);
   const VP = 'attribute vec2 aLeaf; varying vec2 vL; varying float vTop; varying vec2 vXZ;', BV = `{ vec3 o=instanceMatrix[3].xyz; float s=length(instanceMatrix[1].xyz), sd=fract(o.x*.137+o.z*.311)*6.283; float cr=smoothstep(.2,.5,position.y); if(aLeaf.x<.05) transformed.xz*=mix(min(1.,.82*s/length(instanceMatrix[0].xyz)),1.,smoothstep(.16,.45,position.y)); transformed.xz*=1.+cr*(.15*sin(position.y*8.+sd*2.)+.12*sin(atan(position.z,position.x)*2.+sd)); transformed.y+=cr*.05*sin(position.x*9.+sd*3.); transformed.xz+=vec2(cos(sd),sin(sd))*.07*position.y*position.y; float w=max(position.y-.15,0.); vec2 wd=vec2(sin(uTime*1.3+o.x*.06+position.y*3.),cos(uTime*1.05+o.z*.07+position.x*4.))*.022*w*uWind; transformed.xz+=wd; vec2 aw=o.xz-uHero.xz; float d=length(aw); float k=(1.-smoothstep(3.,11.,d))*step(uHero.y-6.,o.y+s); transformed.xz+=(d>.01?aw/d:vec2(1.,0.))*k*w*.75; transformed.y-=k*w*.35; vL=aLeaf; if(aLeaf.x<.05) vL.y=length(instanceMatrix[0].xyz); vTop=position.y; vXZ=o.xz; }`;
   // far mips of an alpha-tested spray thin out to nothing, so the cut-off follows the mip level
   const CUT = 'float lod=max(0.,log2(max(length(dFdx(vMapUv)*vec2(2.,1.)),length(dFdy(vMapUv)*vec2(2.,1.)))*512.)); lf.a*=1.+lod*.13;';
@@ -342,6 +351,9 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     [144.34, -180.55, 37.06, 0.49],
     [144.32, -175.92, 36.99, 0.47]
   ], true);
+  // The bank and forecourt at Min Kao, last so that other seeds stay fixed.
+  tile(-400, 425, 1, KAO_TREES, true);
+  tile(-400, 425, 4, kaoShrubs(W), true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -413,7 +425,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       if (x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
           x === -487.6 && z === 581.2 || x === -474.8 && z === 578.3) { count--; return; }
       if (marketCanopy.some(([a, b]) => x === a && z === b) ||
-          replacedOnWalnut(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
+          replacedOnWalnut(x, z) || kaoTree(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
           x === -584.4 && z === 605.4 || x === -589.7 && z === 594.1 ||
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.
@@ -441,6 +453,6 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     if (kind === 4 && !measured) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance
     for (const m of mesh) if (m.isMesh) { m.computeBoundingSphere(); m.boundingSphere.radius += 6; scene.add(m); } { // the light tree throws the near trees' shadows: it has instances only while the shadow map is drawn
       const s = new T.InstancedMesh(lo[kind], tm, ids.length); s.instanceMatrix = mesh[0].instanceMatrix; s.instanceColor = mesh[0].instanceColor; s.customDepthMaterial = dmat; s.castShadow = true; s.boundingSphere = mesh[0].boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = count; }; s.onAfterShadow = () => { s.count = 0; }; mesh[0].add(s); }
-    out.trees.push({ x: cx, z: cz, hi: mesh[0], lo: mesh[1] });
+    out.trees.push({ x: cx, z: cz, kind, hi: mesh[0], lo: mesh[1] });
   }
 }

@@ -27,21 +27,23 @@ async function exportedBlock() {
   add('house', walls, painted);
   add('door', walls, plain);
   add('terrain', ground, painted);
-  for (const name of ['trees', 'signs', 'parked_cars', 'sunsphere', 'roof_units']) add(name, walls, painted);
+  for (const name of ['trees', 'parked_cars', 'sunsphere', 'roof_units']) add(name, walls, painted);
+  add('henley_street_crossover_canopies', doc.createMaterial('henley_glass_22').setAlphaMode('BLEND').setBaseColorFactor([0, 1, 0, .82]), painted);
   add('window', doc.createMaterial('glass').setAlphaMode('BLEND'), painted);
   add('steel', walls, painted).setTranslation([5, 0, 0]);
   add('lake', doc.createMaterial('lake_water').setBaseColorFactor([0, 0, 1, 1]), painted);
   return doc;
 }
 
-test('a converted block has its ground first and the Sunsphere and rooftop units last, and no trees, cars or signs', async () => {
-  const [ground, walls, plain, water, sphere, units, ...others] = await collectParts(await exportedBlock());
+test('a converted block has its ground first and the Sunsphere and rooftop units last, and no trees or cars', async () => {
+  const [ground, walls, plain, canopies, water, sphere, units, ...others] = await collectParts(await exportedBlock());
   assert.equal(others.length, 0);
   assert.ok(ground.ground && ground.exact);
   assert.equal(walls.indices.length, 6); // the house and the steel, each one triangle
   assert.equal(Math.max(...walls.position), 6);
   assert.deepEqual(plain.colors, [0xb5892f]);
   assert.deepEqual([ground, walls, plain, sphere, units].map(part => !!part.landmark), [false, false, false, true, false]);
+  assert.deepEqual(canopies.colors, [0x00ff00]);
   assert.ok(water.water && !plain.water);
   assert.deepEqual(water.colors, [0x0000ff]);
   assert.ok(units.roofUnits && !units.image);

@@ -166,7 +166,7 @@ function lettering(mesh) {
       p.fillStyle = i ? '#3e3028' : '#f1dba8';
       [...'WALNUT  BUILDING'].forEach((letter, j) => p.fillText(letter, 75 + j * 90 + i, 62 + i, 78));
     }
-  }, 'totalEmissiveRadiance+=diffuseColor.rgb*(.23+.14*uNight);');
+  }, 'totalEmissiveRadiance+=diffuseColor.rgb*(.23+.14*uNight);', .37);
   title.alphaTest = .37;
   add('walnut_building_church', 3.329, 39.209, n - .016, 5.22, .54, Math.PI, title);
   add('walnut_building_walnut', w - .019, 39.209, 4.49, 5.24, .54, -Q, title);
@@ -176,12 +176,12 @@ function lettering(mesh) {
     p.fillText("Yassin's", 342, 119, 658);
     p.fillStyle = '#edd9a7'; p.font = 'bold 72px sans-serif';
     p.fillText('FALAFEL', 452, 286, 310); p.fillText('HOUSE', 452, 359, 247);
-  }, 'totalEmissiveRadiance+=diffuseColor.rgb*.29;');
+  }, 'totalEmissiveRadiance+=diffuseColor.rgb*.29;', .29);
   shop.alphaTest = .37;
   add('yassins_window', 14.008, 36.253, 2.524, 2.538, 1.594, Math.PI, shop);
   const open = paintSign(280, 105, 'transparent', p => {
     p.font = 'italic bold 92px sans-serif'; p.fillStyle = '#f94d45'; p.fillText('OPEN', 140, 52, 264);
-  }, 'totalEmissiveRadiance+=diffuseColor.rgb*1.04;');
+  }, 'totalEmissiveRadiance+=diffuseColor.rgb*1.04;', 1.04);
   open.alphaTest = .34;
   add('yassins_open', 9.41, 37.397, 2.521, .69, .263, Math.PI, open);
   const cafe = paintSign(356, 356, 'transparent', p => {

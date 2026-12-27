@@ -40,6 +40,11 @@ EDGES = [
     (-2532, 498), (-2752, 272),
     # Cumberland crosswalk, moving southbound traffic and tree south of the Bijou.
     (3388, 78), (3522, 442), (3462, 512),
+    # Furniture on the Dougherty podium and paving at its north wall.
+    (-3638, 4772), (-3352, 4862), (-3322, 4882),
+    # Umbrellas on the round roof terrace at Min Kao, and the planted wedge beside it.
+    (-3762, 4062), (-3792, 4068), (-3798, 4112), (-3842, 4022), (-3812, 4038),
+    (-3748, 3962), (-3722, 4008),
     # The two apparent cars at the State and Jackson crossing.
     (1052, -7612), (1108, -7652),
     # Tree and curb at the Market Street crossing beside the Customs House.

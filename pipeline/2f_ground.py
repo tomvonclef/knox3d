@@ -1,7 +1,8 @@
 """Medians, planting beds, drives and paving that the learned map in 2b_land.py gets wrong, stamped over it from traced.json. Then every kerb, measured from the outline of the streets itself.
    python 2f_ground.py <workdir> <out>     (after 2b_land.py)
    Add --overlay N on the shipped files to stamp only the last N ground rows,
-   retaining the exact decoded pixels elsewhere in the lossy land image."""
+   retaining the exact decoded pixels elsewhere in the lossy land image. Patches
+   already in land-overlay.webp stay, so N counts only the new rows."""
 import sys, json, gzip, numpy as np, shapely; from PIL import Image; from scipy import ndimage as ndi; from rasterio.features import rasterize; from rasterio.transform import Affine; from shapely.geometry import LineString, Polygon; from shapely.ops import unary_union; from osm import Osm
 W, OUT = sys.argv[1:3]; H = 1024; M = 4096; PAD = 40
 from pathlib import Path
@@ -13,6 +14,16 @@ if overlay:
     touched = np.zeros((M, M), bool)
 J = all_shapes[-count:] if overlay else all_shapes
 KIND = dict(walk=0, plaza=1, pavers=2, brick_walk=2); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
+kept = np.zeros((M, M), bool)
+if overlay and Path(f'{OUT}/land-overlay.webp').exists():
+    sheet = np.array(Image.open(f'{OUT}/land-overlay.webp').convert('RGBA'))
+    for a in range(0, sheet.shape[0] - 32, 33):
+        for b in range(0, sheet.shape[1], 32):
+            i, j, _, used = map(int, sheet[a, b])
+            if not used: continue
+            at_, px = np.s_[j*32:(j+1)*32, i*32:(i+1)*32], sheet[a+1:a+33, b:b+32]
+            on = px[..., 3] > 0
+            L[at_][on, 1:] = px[on][:, 1:3]; kept[at_] |= on
 for g in J:                                             # polygons near one another share a window, so their edges are worked out together
     b = Polygon(g[1]).bounds
     for q in groups:
@@ -66,7 +77,7 @@ Image.fromarray(np.rint(R).astype('u1')).save(f'{OUT}/kerb.webp', lossless=True,
 tile = 32
 if overlay:
     old = np.asarray(Image.open(f'{OUT}/land.webp').convert('RGB'))
-    changed = touched & (L[..., 1:] != old[..., 1:]).any(axis=2)
+    changed = (touched | kept) & (L[..., 1:] != old[..., 1:]).any(axis=2)
     rows, cols = np.nonzero(changed.reshape(M//tile, tile, M//tile, tile).any(axis=(1, 3)))
 if overlay and len(rows):
     stride = 16
