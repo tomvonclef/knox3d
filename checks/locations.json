@@ -499,5 +499,20 @@
     "aspect": "3:2",
     "source": "USGS 2016 and USDA NAIP 2025. See references/school-terrace.md.",
     "finding": "Opening, east curve and rail checked against the 2010 Stansberry view and later surveys. Trees obscure the lower view. Both low bridge views exceed the street rendering target."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Market Street sidewalks, Clinch to Church",
+    "at": [
+      195,
+      -45
+    ],
+    "eye": [
+      185,
+      -58
+    ],
+    "camera": "185,52,-58,195,36,-45@0@50",
+    "source": "w_lemay, Market Street and Tennessee General Building, 2022, and the NAIP aerial of October 11, 2025. See references/sidewalks.md.",
+    "finding": "Every street had the same gray slabs. Gave each named street its own paving, joints and curb, with the brick strip behind the curb here. Removed the false curb lines along the measured rectangles in src/curbs.js. Panel sizes, tones and yellow curb are estimates."
   }
 ]

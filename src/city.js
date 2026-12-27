@@ -41,7 +41,7 @@ const cvs = (w, h = w) => { const c = document.createElement('canvas'); c.width 
 // tick(what, share) is awaited between stages; signs is a kit of shop signs, or nothing
 export async function buildCity(W, tex, q, tick = async () => { }, { signs = null } = {}) {
   const scene = new T.Group(), far = new T.Scene(), R = rng(42), core = W.city.core, aniso = q.aniso, out = { scene, far, trees: [], lamps: [], decks: [], pip, roofs: new Roofs(h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }) };
-  const img = await loadLand(tex, aniso), IMG = LAND; await tick('Reading the ground', .45);
+  const img = await loadLand(tex, aniso, W.city.roads), IMG = LAND; await tick('Reading the ground', .45);
 
   // ---- street lamps: posts, plus a baked map of their pools of light that the ground and walls both read
   // light adds up linearly and falls off as it does under a real lamp: h^3/(h^2+d^2)^1.5
