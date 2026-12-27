@@ -57,6 +57,13 @@ test('MLOD rejects inconsistent metadata and truncated files', () => {
   }
 });
 
+test('inspectMlod verifies the triangle count when expected', () => {
+  const bytes = fixture([slot]);
+  new DataView(bytes.buffer, bytes.byteOffset).setBigUint64(152, 42n, true);
+  assert.deepEqual(inspectMlod(bytes, 42), { pinned: slot, total: slot, pages: 1 });
+  assert.throws(() => inspectMlod(bytes, 41), /Invalid MLOD triangle count/);
+});
+
 const [astc, bc1] = formats;
 
 // Header and level index for a 16 x 8 ASTC sheet. The smallest level comes first.
