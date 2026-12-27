@@ -1,6 +1,7 @@
-import { CylinderGeometry, Mesh } from 'three';
+import { CylinderGeometry, Mesh, MeshStandardMaterial } from 'three';
 import { DRUM } from './kaoDrum.js';
-import { BRICK, FRAME } from './kaoWalls.js';
+import { BOX, FRAME, TERRACE, local, site } from './kaoGround.js';
+import { BRICK } from './kaoWalls.js';
 import { paintSign } from './signs.js';
 
 // Everything round the foot of the Min H. Kao building: the University of
@@ -14,9 +15,7 @@ export const SIGN = { bearing: 40.5, half: 28, r: 10.4, top: 13.05, text: 'THE U
 export const PIERS = [[-382.6, 399.2], [-373.3, 406.4]];
 export const FRONT = { r: 13.45, top: 10.85, from: 12, to: 72 };
 export const around = (r, t) => [DRUM.x + r * Math.sin(rad(t)), DRUM.z - r * Math.cos(rad(t))];
-const cos = Math.cos(FRAME[2]), sin = Math.sin(FRAME[2]);
-export const site = (u, v) => [FRAME[0] + u * cos + v * sin, FRAME[1] - u * sin + v * cos];
-export const local = (x, z) => [(x - FRAME[0]) * cos - (z - FRAME[1]) * sin, (x - FRAME[0]) * sin + (z - FRAME[1]) * cos];
+export { TERRACE, local, site };
 
 // A curved slab between two radii.
 function arc(g, r0, r1, y0, y1, t0, t1) {
@@ -110,8 +109,6 @@ function entrance(g) {
   g.box(12, 12.4, -25, .07, .07, 3.3).box(12.3, 13, -25, 1, .14, 3.8);
 }
 
-// Flat-roofed brick box against the north wall beside the drum.
-const BOX = [-17.3, -44.3, 1, -40, 13.6];
 function lowRoof(g) {
   const [u0, v0, u1, v1, top] = BOX, u = (u0 + u1) / 2, v = (v0 + v1) / 2;
   g.set(...BRICK).box(u, (8.5 + top) / 2, v, u1 - u0, top - 8.5, v1 - v0);
@@ -144,12 +141,6 @@ function services(g) {
   g.set('#d5d7d2', .6, .1).box(19.6, 11, 10.6, 3.6, 3.4, 3.2).set('#7f8685', .6, .2).box(19.6, 10.8, 13.4, 2, 2.2, 1.1);
 }
 
-// The paved terrace along the Dougherty building stands a meter above the
-// lawn, behind a wall the terrain grid is too coarse for: u0, v0, u1, v1, top.
-export const TERRACE = [
-  [12, 34.6, 14.9, 73.5, 12.12], [14.9, 34.6, 17.8, 37, 12.12], [14.9, 55.4, 20.9, 61.6, 12.12],
-  [14.9, 71.3, 20.9, 73.5, 12.12], [14.9, 61.6, 21.9, 65.9, 15.35], [14.9, 65.9, 21.9, 71.3, 14.15]
-];
 function terrace(g) {
   for (const [u0, v0, u1, v1, top] of TERRACE) {
     const u = (u0 + u1) / 2, v = (v0 + v1) / 2, w = u1 - u0, d = v1 - v0;
@@ -168,6 +159,10 @@ function lamp(g, [u, v], y) {
   g.set('#e8e3d2', .5, 0, .5).cyl(u, y + 4.25, v, .2, .45, 8, .8).set('#23292a', .5, .5).cyl(u, y + 4.58, v, .27, .2, 8, .2);
 }
 
+// Guard rail over the bank, along the Middle Way walk.
+export const RAIL = [[-447.5, 424.4], [-439, 424.5], [-430.5, 424.7], [-425.5, 428], [-419.5, 428.6]];
+const railFoot = (W, x, z) => [x, Math.max(W.groundAt(x, z), 22.9), z];
+
 export function kaoGrounds(g, W) {
   drumFoot(g);
   bankWall(g, W);
@@ -178,12 +173,10 @@ export function kaoGrounds(g, W) {
   terrace(g);
   for (const p of [[-34, 22], [-34, 5], [-34, -12]]) lamp(g, p, W.groundAt(...site(...p)));
   g.pop();
-  // guard rail over the bank, on the edge of the Middle Way walk
-  const rail = [[-447.5, 424.4], [-439, 424.5], [-430.5, 424.7], [-425.5, 428], [-419.5, 428.6]];
   g.set('#2b3032', .5, .5);
-  for (let i = 0; i + 1 < rail.length; i++) {
-    const [ax, az] = rail[i], [bx, bz] = rail[i + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.6);
-    const P = t => { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; return [x, Math.max(W.groundAt(x, z), 22.9), z]; };
+  for (let i = 0; i + 1 < RAIL.length; i++) {
+    const [ax, az] = RAIL[i], [bx, bz] = RAIL[i + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.6);
+    const P = t => railFoot(W, ax + (bx - ax) * t, az + (bz - az) * t);
     for (let k = 0; k < n; k++) {
       const a = P(k / n), b = P((k + 1) / n), up = (p, h) => [p[0], p[1] + h, p[2]];
       g.bar(up(a, -1), up(a, 1.05), .028).bar(up(a, 1.05), up(b, 1.05), .028).bar(up(a, .15), up(b, .15), .018);
@@ -211,11 +204,20 @@ export function kaoSign() {
     for (let i = 1; i < 6; i++) { p.beginPath(); p.moveTo(w * i / 6, 0); p.lineTo(w * i / 6, H); p.stroke(); }
   }, 0);
   // CylinderGeometry measures from +z toward +x, clockwise bearings run from -z
-  const geo = new CylinderGeometry(SIGN.r + .015, SIGN.r + .015, h, 24, 1, true, Math.PI - rad(SIGN.bearing + SIGN.half), 2 * rad(SIGN.half));
-  const m = new Mesh(geo, mat);
+  const strip = r => new CylinderGeometry(r, r, h, 24, 1, true, Math.PI - rad(SIGN.bearing + SIGN.half), 2 * rad(SIGN.half));
+  const m = new Mesh(strip(SIGN.r + .025), mat);
   m.position.set(DRUM.x, SIGN.top - .06 - h / 2, DRUM.z);
   m.receiveShadow = true;
-  return m;
+  // A named stone backing owns the face, so that a block export keeps the
+  // lettering with the wall and not with the drum's center.
+  const back = new Mesh(strip(SIGN.r + .008), new MeshStandardMaterial({ color: '#c9bda5', roughness: .85 }));
+  const [x, z] = around(SIGN.r, SIGN.bearing);
+  back.name = 'kao_sign';
+  back.position.copy(m.position);
+  m.position.set(0, 0, 0);
+  m.userData.exportAnchor = back.userData.exportAnchor = [x, z];
+  back.add(m);
+  return back;
 }
 
 // Crowns measured in the 2016 returns: x, z, top, radius.
@@ -269,7 +271,17 @@ export function kaoGroundWalk(W) {
   for (const [p, q] of [[[a, b], [c, b]], [[c, b], [c, d]], [[c, d], [a, d]], [[a, d], [a, b]]]) rail(site(...p), site(...q), 9.2, 3.2);
   for (let i = 0; i + 1 < BANK.length; i++) { const y = Math.min(W.groundAt(...BANK[i]), W.groundAt(...BANK[i + 1])); rail(BANK[i], BANK[i + 1], y - .3, 1.4 + Math.abs(W.groundAt(...BANK[i]) - W.groundAt(...BANK[i + 1]))); }
   // the terrace, with a barrier along its drop
-  decks.push([...P(13.45, 34.7, 12.12), ...P(13.45, 73.4, 12.12), 2.8], [...P(17.9, 55.5, 12.12), ...P(17.9, 61.5, 12.12), 5.8]);
-  for (const [p, q] of [[[14.9, 37], [14.9, 55.4]], [[20.9, 55.4], [20.9, 61.6]], [[14.9, 55.4], [20.9, 55.4]], [[14.9, 61.6], [21.9, 61.6]], [[21.9, 61.6], [21.9, 71.3]], [[14.9, 61.6], [14.9, 71.3]]]) rail(site(...p), site(...q), 10.8, 2.4);
+  decks.push([...P(13.45, 34.7, 12.12), ...P(13.45, 73.4, 12.12), 2.8], [...P(17.9, 55.5, 12.12), ...P(17.9, 61.5, 12.12), 5.8],
+    [...P(16.35, 34.7, 12.12), ...P(16.35, 36.9, 12.12), 2.9], [...P(17.9, 71.4, 12.12), ...P(17.9, 73.4, 12.12), 5.9]);
+  for (const [p, q] of [[[14.9, 37], [14.9, 55.4]], [[20.9, 55.4], [20.9, 61.6]], [[14.9, 55.4], [20.9, 55.4]], [[14.9, 61.6], [21.9, 61.6]], [[21.9, 61.6], [21.9, 71.3]], [[14.9, 61.6], [14.9, 71.3]],
+    [[14.9, 71.3], [21.9, 71.3]], [[20.9, 71.3], [20.9, 73.5]], [[15, 34.6], [17.8, 34.6]], [[17.8, 34.6], [17.8, 37]], [[17.8, 37], [14.9, 37]]]) rail(site(...p), site(...q), 10.8, 2.4);
+  // the low roof by the drum, the middle handrail and the Middle Way guard rail
+  const [e, f, k, l] = BOX;
+  for (const [p, q] of [[[e, f], [k, f]], [[k, f], [k, l]], [[e, l], [e, f]]]) rail(site(...p), site(...q), 8.5, 5.2);
+  rail(site(u0 - .3, v), site(u1 + .35, v), foot - .1, 2.8);
+  for (let i = 0; i + 1 < RAIL.length; i++) {
+    const y = [RAIL[i], RAIL[i + 1]].map(p => railFoot(W, ...p)[1]), low = Math.min(...y) - 1;
+    rail(RAIL[i], RAIL[i + 1], low, Math.max(...y) + 1.05 - low);
+  }
   return [decks, walls];
 }

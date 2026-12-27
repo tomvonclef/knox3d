@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from 'three';
+import { FRAME } from './kaoGround.js';
 import profiles from './roofProfiles.json' with { type: 'json' };
 
 // Brick elevations of the Min H. Kao building and its auditorium, in the
@@ -6,7 +7,7 @@ import profiles from './roofProfiles.json' with { type: 'json' };
 // and -v faces Cumberland Avenue. The outline, eaves and terraces are the
 // surveyed ones. The floor spacing comes from the drum's sunshades. See
 // references/university.md for the openings that no photograph shows.
-export const FRAME = [-374, 443, .425];
+export { FRAME };
 export const BANDS = [14.1, 18.35, 22.6, 26.85, 31.1, 35.35];
 export const EAVE = 38.75, TERRACE = 19.8, COPING = 20.4;
 export const BRICK = ['#9a6049', .9, 0, 0, 16];

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Geo } from '../src/common.js';
 import { DRUM } from '../src/kaoDrum.js';
-import { BANK, KAO_TREES, PIERS, SIGN, STEPS, kaoGrounds, kaoGroundWalk, kaoShrubs, kaoTree } from '../src/kaoGrounds.js';
+import { BANK, around, KAO_TREES, PIERS, SIGN, STEPS, kaoGrounds, kaoGroundWalk, kaoShrubs, kaoTree } from '../src/kaoGrounds.js';
 import { EAVE, LINK_TOP, kaoWalls, kaoWing } from '../src/kaoWalls.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
@@ -65,4 +65,34 @@ test('the steps climb from the pavement to the landing', () => {
 
 test('the lawn below the Dougherty terrace is level, without a mound', () => {
   for (const p of [[15.5, 38], [15.5, 44], [16, 50]]) assert.ok(Math.abs(world.groundAt(...at(...p)) - 11) < .3);
+});
+
+test('walk, surface and nav heights follow the terrace, low roofs and skybridge', () => {
+  assert.ok(Math.abs(world.walkAt(...at(15.5, 38)) - world.groundAt(...at(15.5, 38))) < .3);
+  assert.ok(Math.abs(world.surfAt(-343.19, 478.45) - 12.12) < .01);
+  assert.equal(Math.round(world.surfAt(-398.6, 408) * 10), 136);
+  for (const [x, z] of [[-382, 470], [-378, 470], [-374, 474], [-374, 478]]) assert.ok(world.cost0[world.cell(x, z)] > 0, `${x}, ${z}`);
+});
+
+test('every raised pad has a walk strip and the low roofs are fenced', () => {
+  const [decks, walls] = kaoGroundWalk(world);
+  for (const [u, v] of [[13.4, 50], [16.4, 36], [18, 58], [18, 72.5]]) {
+    const [x, z] = at(u, v);
+    assert.ok(decks.some(([ax, ay, az, bx, , bz, w]) => {
+      const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), t = ((x - ax) * dx + (z - az) * dz) / L;
+      return ay === 12.12 && t >= 0 && t <= L && Math.abs((x - ax) * dz - (z - az) * dx) / L < w / 2;
+    }), `${u}, ${v}`);
+  }
+  const crosses = ([ax, az, bx, bz], p, q) => {
+    const s = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    return s([ax, az], [bx, bz], p) * s([ax, az], [bx, bz], q) < 0 && s(p, q, [ax, az]) * s(p, q, [bx, bz]) < 0;
+  };
+  for (const [p, q] of [[[-8, -46], [-8, -42]], [[18, 72.5], [18, 69]], [[19.5, 58], [23, 58]], [[17, -26.2], [17, -24.8]]])
+    assert.ok(walls.some(w => crosses(w, at(...p), at(...q))), `${p} to ${q}`);
+  assert.ok(walls.some(w => crosses(w, [-440, 423.5], [-440, 425.5])));
+});
+
+test('the export anchor of the sign lies on its own wall, clear of the drum center', () => {
+  const [x, z] = around(SIGN.r, SIGN.bearing);
+  assert.ok(x > -382 && x < -372 && z > 397 && z < 408);
 });

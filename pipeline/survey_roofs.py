@@ -239,7 +239,10 @@ def kao_corner(parts, surface):
 
 
 def kao_walk(cost):
-    """Close the 4 m walk cells whose centers fall inside the drum."""
+    """Close the 4 m walk cells under the drum. Open the passage from the
+    courtyard that runs below the bridge in src/kaoWalls.js."""
     x,z,r = KAO_CORNER[0][:3]
     j,i = np.mgrid[0:cost.shape[0],0:cost.shape[1]]
     cost[np.hypot(4*i-1022-x,4*j-1022-z) < r] = 0
+    for x,z in [(-378,470),(-374,470),(-374,474)]:
+        cost[(z+1024)//4,(x+1024)//4] = 13
