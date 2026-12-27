@@ -50,6 +50,17 @@ test('a converted block has its ground first and the Sunsphere and rooftop units
   assert.deepEqual([ground, walls, plain].map(part => part.night?.strength), [undefined, 4, undefined]);
 });
 
+test('a landmark painted on two sheets keeps a part for each', async () => {
+  const doc = await exportedBlock();
+  const [walls, sphere] = ['house', 'sunsphere'].map(name => doc.getRoot().listNodes().find(node => node.getName() === name).getMesh().listPrimitives()[0]);
+  const image = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#2f58b5' } }).png().toBuffer();
+  const texture = doc.createTexture('block_sheet1_color').setImage(image).setMimeType('image/png');
+  const second = sphere.clone().setMaterial(doc.createMaterial('block_sheet1').setBaseColorTexture(texture));
+  doc.getRoot().listNodes().find(node => node.getName() === 'sunsphere').getMesh().addPrimitive(second);
+  const parts = (await collectParts(doc)).filter(part => part.landmark);
+  assert.deepEqual(parts.map(part => part.image), [walls.getMaterial().getBaseColorTexture().getImage(), texture.getImage()]);
+});
+
 test('a compressed texture of the wrong size or kind is refused', () => {
   for (const format of formats) assert.throws(() => ktx2Blocks(new Uint8Array(200), format, [64, 64]), /Invalid KTX2/);
 });
