@@ -43,7 +43,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 77,633 | 8 |
 | [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 106,261 | 9 |
 | [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 114,631 | 15 |
-| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, Embassy Suites, the Holston and Arnstein buildings | 505,948 | 74 |
+| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, Embassy Suites, the Holston and Arnstein buildings | 505,640 | 74 |
 | [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 257,794 | 34 |
 | [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 188,704 | 18 |
 | [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 314,872 | 38 |

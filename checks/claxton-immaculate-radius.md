@@ -23,3 +23,15 @@ The survey also informed the geometry, so these are fit measurements. For a broa
 - Use the camera arguments in the linked references with `node tools/photo.mjs`. In the two rooftop views look for daylight through the cabana, the raised rim and entry steps, stair rails, glazed doors and timber shower recess. The wide view also checks the relative heights of the sign wall, entrance fascia and cabana.
 - Use `node --test test/landmarkSections.test.js` for the surface, mesh, entry, GIS and equipment checks. [Blender checks](../docs/checks.md#export-checks) cast rays against the exported b1 and c2 meshes. Export the [campus cutout](../docs/landmarks-park-and-campus.md#claxton-hall) separately to check the dormers and taller flat strips in Blender.
 - In Blender Cycles, inspect the raised rim at the step and the timber above the service door. The section test samples six spots around the coping and one on the timber. Each ray must hit just one exposed face at the surface. Separate rays check the transparent layer at all four rail positions in the viewer.
+
+## Export and game checks
+
+The [converted city at 9eca8f4](https://github.com/tomvonclef/knox3d/releases/tag/city-9eca8f4c282ef234ee016b7231391f7d56bcee02) is the model revision tested in Sunsphere Explorer. Both the installed package and the full 33-block manifest use that commit. The data check covered 185 mesh files and the complete mip chains in 304 compressed texture files.
+
+| Place | GLB | Triangles on import |
+|---|---|---:|
+| Immaculate Conception | `b1-tva-towers.glb` | 117,442 |
+| Embassy Suites | `c2-market-square.glb` | 505,640 |
+| Claxton Hall | `claxton-hall.glb` from the campus cutout command | 33,248 |
+
+These figures count the whole exported scene, including trees. The stock glTF viewer and Blender agreed on all three. In Explorer, compared with the converted city at `dd69336`, eight false cars disappear and every other car record is byte-for-byte unchanged. Claxton's previous roof unit is replaced by four groups. The 264 shop signs are unchanged.
