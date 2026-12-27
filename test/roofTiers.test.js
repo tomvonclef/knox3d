@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { Color, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
 import { DECKS, FENCES } from '../src/walk.js';
@@ -204,20 +204,51 @@ test('the two drop-off canopies have clear pavement and individually collidable 
   assert.ok(W.surfAt(-181, 277) < 20);
 });
 
-test('the two display rooms have a recessed back behind their mullions', () => {
-  const a = Math.atan2(1, -sites.northGay.east[1]);
-  const mid = (1.95 - 14.9) / 2;
-  const front = new Vector3(64.48 + .081 * mid, 36.18, mid);
+// Look from the street straight into the showroom, including its trim.
+function shopFront(x, y) {
+  const { east, bays } = sites.northGay;
+  const a = Math.atan2(1, -east[1]);
+  const mid = (bays.showroom[0][0] + bays.showroom.at(-1)[0]) / 2;
+  const start = new Vector3(east[0] + east[1] * mid, y, mid);
   const outward = new Vector3(Math.sin(a), 0, Math.cos(a));
-  const side = new Vector3(Math.cos(a), 0, -Math.sin(a));
-  const depth = offset => {
-    const start = front.clone().addScaledVector(side, offset).addScaledVector(outward, 3);
-    return new Raycaster(start, outward.clone().negate()).intersectObject(row)[0].distance - 3;
-  };
+  start.addScaledVector(new Vector3(Math.cos(a), 0, -Math.sin(a)), x).addScaledVector(outward, 3);
+  const [hit] = new Raycaster(start, outward.negate()).intersectObject(row);
+  const color = new Color().fromBufferAttribute(row.geometry.attributes.color, hit.face.a);
+  return { z: 3 - hit.distance, hex: color.getHexString() };
+}
+
+test('the two display rooms have a recessed back behind their mullions', () => {
   for (const center of [-5.59, 0]) {
-    assert.ok(depth(center) < 0);
-    near(depth(center + 1.65), 1.665, .02);
+    assert.ok(shopFront(center, 36.18).z > 0);
+    near(shopFront(center + 1.65, 36.18).z, -1.665, .02);
   }
+});
+
+test('Clayton’s raised script, WHOLESALE and FURNITURE survive on the building mesh', () => {
+  // The C and the tail of the y, then the W, F and last E.
+  for (const [x, y] of [[-6.51, 39.4], [-3.36, 38.73], [.48, 39.7], [-2.83, 38.35], [6.36, 37.64]]) {
+    const face = shopFront(x, y);
+    near(face.z, .567, .002);
+    assert.equal(face.hex, '8f392e');
+  }
+  // Through the a and O, the corrugated backing is still visible.
+  for (const [x, y] of [[-4.565, 39.15], [2.55, 39.3]]) {
+    near(shopFront(x, y).z, .425, .02);
+  }
+});
+
+test('517 carries the green, gold, red and navy repeat over the lip into a scalloped hem', () => {
+  const bands = [[.023, '235950'], [.053, 'ddb264'], [.087, 'a64341'],
+    [.14, '235950'], [.1686, 'ddb264'], [.202, '27314c']];
+  for (const [x, dye] of bands) {
+    const slope = shopFront(x, 37), drop = shopFront(x, 36.55);
+    near(slope.z, .921, .002);
+    near(drop.z, 1.63, .002);
+    assert.equal(slope.hex, dye);
+    assert.equal(drop.hex, dye);
+  }
+  near(shopFront(.01, 36.45).z, 1.63, .002);
+  assert.ok(shopFront(.17, 36.45).z < .5);
 });
 
 test('all roof tier meshes have finite attributes and distinct nonzero triangles', () => {

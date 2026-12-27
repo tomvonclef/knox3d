@@ -431,5 +431,22 @@
     "aspect": "384:215",
     "source": "Supplied shower close-up and Inside of Knoxville, March 2020. See references/gay-street.md.",
     "finding": "Checked the string lights, timber recess, shower, entry rail, pool coping and lounge doors from pool level. Heights of the fittings are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Clayton’s Wholesale Furniture, 517 North Gay Street",
+    "at": [
+      -213.03,
+      -1009.37
+    ],
+    "eye": [
+      -206.97,
+      -1004.63
+    ],
+    "camera": "-206.97,35.21,-1004.63,-212.98,37.26,-1008.43@4.6@70",
+    "reverse": "-206.31,35.19,-1012.76,-212.38,37.13,-1010.51@4.86@69",
+    "aspect": "17:9",
+    "source": "Clayton’s winter photograph uploaded April 2023 and Inside of Knoxville, September 2026. See references/roof-tiers.md.",
+    "finding": "Checked the raised script, two rows of lettering, narrow gold stripes, green, red and navy bands and scalloped edge. Foliage obscures the right end at street level. Letter depth, weathering and fabric repeat are estimates."
   }
 ]

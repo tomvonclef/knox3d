@@ -1,6 +1,7 @@
 // The industrial row between Broadway and North Gay, including the
 // showroom at 517. The two street lines aren't parallel.
 import { Geo } from './common.js';
+import { claytons, showroomAwning } from './claytons.js';
 import { northGayAnchor } from './roofSites.js';
 import sites from './roofTiers.json' with { type: 'json' };
 
@@ -214,7 +215,7 @@ function showroom(g, w) {
     g.box(door + sign * .125, base + 1, .272, .034, .66, .062);
   }
   g.set(stone).box(door, base - .12, .42, 5.08, .22, .89);
-  // Corrugated sign face left empty for the application.
+  // Keep the metal flutes behind the raised lettering.
   g.set('#d7cfb7', .78, .05, .19).box(0, 38.48, .197, w - .14, 3.85, .455);
   for (let i = 1; i < 184; i++) {
     const x = (w - .14) * (i / 184 - .5);
@@ -226,16 +227,10 @@ function showroom(g, w) {
     g.set(steel).box(x, 40.49, .56, .087, .094, .87).box(x, 40.39, .98, .55, .191, .26);
     g.set('#fcebbe', .65, 0, .54).box(x, 40.29, .98, .46, .042, .21);
   }
-  // The fabric returns down over the frame at the lower edge.
-  const n = 78, a = w - .26;
-  for (let i = 0; i < n; i++) {
-    const x = a * (i / n - .5), u = x + a / n;
-    g.set(i % 3 === 1 ? '#774739' : '#31413c', .89);
-    g.quad([x, 37.24, .39], [x, 36.68, 1.63], [u, 36.68, 1.63], [u, 37.24, .39]);
-    g.quad([x, 36.68, 1.63], [x, 36.46, 1.63], [u, 36.46, 1.63], [u, 36.68, 1.63]);
-    g.tri([x, 36.46, 1.63], [(x + u) / 2, 36.422, 1.63], [u, 36.46, 1.63]);
-  }
-  for (const x of [-a / 2, -2.82, 2.82, a / 2]) {
+  claytons(g);
+  const a = w - .26;
+  showroomAwning(g, a);
+  for (const x of [-a / 2 + .065, -2.82, 2.82, a / 2 - .065]) {
     g.set(steel).bar([x, 36.58, .29], [x, 36.62, 1.6], .043).bar([x, 37.21, .4], [x, 36.62, 1.6], .043);
   }
 }

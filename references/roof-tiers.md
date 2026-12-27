@@ -37,7 +37,25 @@ The west approach falls gently to the bridge before the deck rises. Between loca
 | 517 North Gay in the evening | — | 3:2 | `-203.98,35.28,-1009.19,-213.08,36.45,-1009.45@2.84@68` |
 | Broadway side of the North Gay row | — | 3:2 | `-293.27,31.25,-996.11,-275.84,35,-1013.8@-0.38@55` |
 
-In the October 2025 orthophoto the light roof, two darker roofs and higher south roof run across the block. The north return ends short of Broadway. On the showroom bay the ridge reaches 40.36 m between eaves near 39.8 m. The next bay steps up to 42.65 m. Five groups of light patches on the south roof appear in April 2021, April 2023 and October 2025. The patches do not appear in the April 2016 view. They change the colour of that plane only. The three taller housings and nine smaller caps on that bay follow clusters of elevated survey returns. The short alley roofs reach 40.92 and 40.96 m. The points on the lower surfaces below the east projection support a recess. The extent of that recess and its supports are estimates. The display furniture, rear window and loading-door divisions, lighting, colours, cap shapes and equipment types are also estimates. The sign face is blank.
+In the October 2025 orthophoto the light roof, two darker roofs and higher south roof run across the block. The north return ends short of Broadway. On the showroom bay the ridge reaches 40.36 m between eaves near 39.8 m. The next bay steps up to 42.65 m. Five groups of light patches on the south roof appear in April 2021, April 2023 and October 2025. The patches do not appear in the April 2016 view. They change the colour of that plane only. The three taller housings and nine smaller caps on that bay follow clusters of elevated survey returns. The short alley roofs reach 40.92 and 40.96 m. The points on the lower surfaces below the east projection support a recess. The extent of that recess and its supports are estimates. The display furniture, rear window and loading-door divisions, lighting, colours, cap shapes and equipment types are also estimates.
+
+### Lettering and awning at 517
+
+The name in script and WHOLESALE share the upper line. The wider FURNITURE starts above the pier between the two displays. The [store’s winter photograph](https://claytonfurniture.net/wp-content/uploads/2023/04/store_snow.jpg), uploaded in April 2023, shows the single descender of the y, the high crossbar of the t and the shadows below the letters. Its capture date is unknown. The opening photograph in [Inside of Knoxville, September 2026](https://insideofknoxville.com/2026/09/gay-streets-huge-historic-claytons-furniture-building-is-up-for-grabs/) shows the weathered red faces and pale edges. The view from inside the doorway in that article shows the underside of the awning, including the fine gold stripes that disappear in the shade in a street view.
+
+The supplied views identified the missing features. The photographs are visual references only. The shapes in [claytons.js](../src/claytons.js) are original outlines drawn in code, with no traced pixels, font files, downloaded artwork or photo textures. They remain on `north_gay_517_and_adjoining_roofs` in b0 in both the master and the converted city. The display letters are independent of the optional painted shop signs.
+
+The model puts the red faces about 14 cm out from the sheet metal. The chipped paint is procedural. Letter sizes, spacing, projection, lighting and the exact colours are estimates. The sloping fabric continues into a scalloped front with striped end panels. Its 72 repeats and 48 scallops across 16.65 m approximate the visible spacing. Each repeat uses green, gold, red, green, gold and navy. The narrow gold stripes are about a centimetre wide.
+
+| Detail | Aspect | Camera |
+|---|---|---|
+| North Gay in morning light | 17:9 | `-206.18,36.57,-1009.28,-212.78,37.31,-1009.28@4.51@69` |
+| Oblique view from the south | 17:9 | `-206.97,35.21,-1004.63,-212.98,37.26,-1008.43@4.6@70` |
+| Looking back from the north | 17:9 | `-206.31,35.19,-1012.76,-212.38,37.13,-1010.51@4.86@69` |
+| Letter edges and scallops | 17:9 | `-209.22,36.57,-1006.84,-212.7,38.62,-1006.95@4.62@58` |
+| Below the fabric | 17:9 | `-211.85,35.52,-1006.27,-211.78,36.89,-1004.76@4.53@51` |
+
+The street tree obscures part of WHOLESALE from across the street. Inspect the whole face by isolating the named building in Blender. The [export checks](../checks/roof-tiers.md#the-showroom-front-at-517) test the raised letters through the tree line.
 
 ### Raised edges and the northern setback
 

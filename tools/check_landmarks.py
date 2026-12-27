@@ -43,6 +43,26 @@ def check_points(block, name, points, folder=root / 'scenes'):
         height = (obj.matrix_world @ point).z
         print(f'{name} at {x}, {z} measured {height:.2f} m, expected {expected:.2f} m')
         assert abs(height - expected) < .15, (name, x, z, height, expected)
+    return obj
+
+
+def check_showroom(obj):
+    # West from North Gay. The first five rays hit the C, y, W, F and
+    # final E. The sixth goes through the O to the fluted backing.
+    local = obj.matrix_world.inverted()
+    west = local.to_3x3() @ Vector((-1, 0, 0))
+    for z, y, expected in [
+        (-1002.864, 39.4, -212.449), (-1006.014, 38.73, -212.458),
+        (-1009.853, 39.7, -212.469), (-1006.544, 38.35, -212.459),
+        (-1015.733, 37.64, -212.485), (-1011.923, 39.3, -212.617),
+        # The sloped fabric and the bottom of a scallop.
+        (-1009.514, 37, -212.113), (-1009.386, 36.45, -211.404),
+    ]:
+        hit, point, _, _ = obj.ray_cast(local @ Vector((-205, -z, y)), west)
+        assert hit, (obj.name, z, y)
+        x = (obj.matrix_world @ point).x
+        assert abs(x - expected) < .02, (obj.name, z, y, x, expected)
+    print('517 North Gay letters, sign backing and striped canopy in b0 passed')
 
 
 if __name__ == '__main__':
@@ -96,7 +116,7 @@ if __name__ == '__main__':
             (-279.064, 926.360, 20.47), (-403.501, 1122.756, 23.97),
             (-376.113, 1006.899, 20.31),
             (-369.715, 1009.741, 20.36), (-365.146, 1011.770, 24.60)], folder)
-        check_points('b0', 'north_gay_517_and_adjoining_roofs', [
+        row = check_points('b0', 'north_gay_517_and_adjoining_roofs', [
             (-227.388, -1056.158, 40.58), (-266.550, -1042.768, 40.90),
             (-266.808, -1013.800, 40.43), (-253.763, -1001.045, 42.58),
             (-217.966, -984.205, 40.96), (-223.536, -1066.940, 40.72),
@@ -104,6 +124,7 @@ if __name__ == '__main__':
             (-268.908, -1051.107, 40.72), (-220.093, -1046.831, 40.55),
             (-243.200, -1033.521, 40.58), (-246.370, -1018.623, 40.47),
             (-245.541, -1003.572, 40.30), (-243.586, -1002.918, 42.85)], folder)
+        check_showroom(row)
         check_points('b0', 'roof_units', [
             (-246.924, -1014.102, 41.36), (-246.870, -1012.232, 41.91),
             (-247.004, -1010.517, 41.38)], folder)
