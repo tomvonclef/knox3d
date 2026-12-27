@@ -40,6 +40,24 @@ test('Walters has separated high units and two lower banks', () => {
   near(top(walters, 17, 55), 41.46);
 });
 
+test('Walters coping follows the projections without bridging across the returns', () => {
+  for (const [x, z] of [[.3, 22], [13, .3], [41, -2.2], [41, 73.8], [59.6, 30], [54.3, 64]]) {
+    near(top(walters, x, z), 38.41);
+  }
+  for (const [x, z] of [[41, .3], [41, 71], [54.3, 30]]) {
+    assert.equal(top(walters, x, z), undefined);
+  }
+});
+
+test('Green follows both surveyed falls and steps back at the play yard', () => {
+  near(top(green, 68, 30), 68.56);
+  assert.equal(top(green, 69, 37), undefined);
+  near(top(green, 105, 26.5), 68.52);
+  near(top(green, 105, 37.5), 68.63);
+  near(top(green, 105, 40.5), 69.20);
+  near(top(green, 105, 53.5), 69.47);
+});
+
 test('Green intermediate roofs stop short of the courtyard and high L', () => {
   near(top(green, 105, 30), 68.57);
   near(top(green, 105, 48), 69.32);
