@@ -1,155 +1,57 @@
-// The raised letters and striped canvas at 517 North Gay. Local x runs
+// The thin cutouts and striped canvas at 517 North Gay. Local x runs
 // towards the entrance, z out to the pavement. See references/roof-tiers.md.
-import { ExtrudeGeometry, Shape, ShapeUtils, Vector2 } from 'three';
-import { rng } from './common.js';
+import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import words from './claytons.json' with { type: 'json' };
 
-// Original outlines in sign-maker's units, with a 100-unit cap height.
-// A pair ends a straight line, two pairs give a quadratic, three a cubic.
-function outline([x, y], ...edges) {
-  const s = new Shape();
-  s.moveTo(x, y);
-  for (const e of edges) {
-    if (e.length === 2) s.lineTo(...e);
-    else if (e.length === 4) s.quadraticCurveTo(...e);
-    else s.bezierCurveTo(...e);
-  }
-  return s;
-}
-
-function pierced(face, hole) {
-  face.holes.push(hole);
-  return face;
-}
-
-// Draw both lines with the same cut letters. The upper row is condensed.
-const caps = {
-  W: [104, outline([0, 100], [24, 100], [33, 48], [42, 96], [63, 96], [72, 48],
-    [80, 100], [104, 100], [84, 0], [61, 0], [52, 48], [43, 0], [20, 0])],
-  H: [76, outline([0, 100], [24, 100], [24, 63], [52, 63], [52, 100], [76, 100],
-    [76, 0], [52, 0], [52, 41], [24, 41], [24, 0], [0, 0])],
-  O: [80, pierced(
-    outline([40, -1], [13, -1, 0, 15, 0, 50], [0, 85, 13, 101, 40, 101],
-      [67, 101, 80, 85, 80, 50], [80, 15, 67, -1, 40, -1]),
-    outline([40, 20], [52, 20, 55, 29, 55, 50], [55, 71, 52, 80, 40, 80],
-      [28, 80, 25, 71, 25, 50], [25, 29, 28, 20, 40, 20]))],
-  L: [62, outline([0, 100], [24, 100], [24, 22], [62, 22], [62, 0], [0, 0])],
-  E: [65, outline([0, 100], [65, 100], [65, 79], [24, 79], [24, 61], [58, 61],
-    [58, 41], [24, 41], [24, 21], [65, 21], [65, 0], [0, 0])],
-  S: [71, outline([3, 10], [12, 31], [32, 17, 48, 18, 48, 28],
-    [48, 40, 2, 36, 2, 70], [2, 101, 36, 111, 69, 91], [60, 71],
-    [43, 83, 26, 83, 26, 73], [26, 61, 71, 64, 71, 32], [71, -3, 35, -10, 3, 10])],
-  A: [83, pierced(outline([0, 0], [28, 100], [56, 100], [83, 0], [58, 0], [54, 18],
-    [29, 18], [25, 0]), outline([34, 38], [49, 38], [42, 72]))],
-  F: [64, outline([0, 100], [64, 100], [64, 79], [24, 79], [24, 58],
-    [57, 58], [57, 38], [24, 38], [24, 0], [0, 0])],
-  U: [78, outline([0, 100], [24, 100], [24, 36], [24, 14, 54, 14, 54, 36],
-    [54, 100], [78, 100], [78, 35], [78, -14, 0, -14, 0, 35])],
-  R: [78, pierced(outline([0, 100], [39, 100], [80, 100, 86, 56, 58, 42],
-    [78, 0], [51, 0], [34, 36], [24, 36], [24, 0], [0, 0]),
-    outline([24, 57], [37, 57], [53, 57, 53, 79, 37, 79], [24, 79]))],
-  N: [78, outline([0, 0], [0, 100], [22, 100], [55, 46], [55, 100], [78, 100],
-    [78, 0], [56, 0], [23, 55], [23, 0])],
-  I: [25, outline([0, 0], [0, 100], [25, 100], [25, 0])],
-  T: [75, outline([0, 100], [75, 100], [75, 78], [50, 78], [50, 0],
-    [25, 0], [25, 78], [0, 78])]
+// These are paint colours, including the dark drop shadow. The only
+// physical extrusion is the thin cut edge of the whole silhouette.
+const finishes = {
+  shadow: '#211f23', ivory: '#efe6d5', red: '#843630', grain: '#652824',
+  faded: '#ae584e', wood: '#927b68', primer: '#cdbca5'
 };
 
-// The name is in script. Keep the loop in the l, the low y,
-// the crossed t, and the small separate apostrophe.
-const script = [
-  outline([89, 17], [67, -12, 0, -7, 0, 48], [0, 82, 22, 107, 57, 107],
-    [83, 107, 100, 77, 82, 71], [75, 69, 70, 74, 69, 82],
-    [64, 110, 22, 95, 22, 49], [22, 9, 57, 0, 85, 24]),
-  pierced(outline([106, 35], [89, 54, 86, 105, 113, 105], [139, 105, 136, 58, 118, 33],
-    [121, 6, 135, 6, 143, 16], [147, 10], [132, -10, 111, -3, 106, 35]),
-    outline([111, 49], [121, 69, 122, 95, 115, 95], [106, 95, 106, 68, 111, 49])),
-  pierced(outline([190, 49], [190, 58], [208, 58], [208, 24], [208, 10, 214, 8, 221, 15],
-    [221, 6], [211, -5, 198, 0, 192, 10], [173, -10, 147, -1, 147, 26],
-    [147, 53, 172, 70, 190, 49]),
-    outline([176, 11], [189, 11, 195, 49, 179, 49], [165, 49, 159, 11, 176, 11])),
-  outline([227, 60], [247, 60], [247, 25], [247, 10, 269, 10, 270, 25],
-    [270, 62], [290, 62], [290, -23], [270, -23], [270, 9],
-    [254, -5, 227, -3, 227, 21]),
-  pierced(outline([298, 9], [313, 24], [309, 66], [299, 66], [299, 74], [309, 74],
-    [310, 113, 344, 115, 343, 76], [386, 76], [386, 68], [342, 68], [338, 43, 329, 26],
-    [335, 4, 347, 10, 355, 17], [359, 10], [345, -4, 325, -1, 317, 14], [302, 4]),
-    outline([324, 42], [334, 68], [323, 68])),
-  pierced(outline([364, 28], [364, 64, 424, 72, 424, 36], [424, -5, 364, -15, 364, 28]),
-    outline([389, 10], [405, 10, 411, 49, 399, 49], [383, 49, 376, 10, 389, 10])),
-  outline([431, 0], [431, 57], [448, 57], [448, 47], [459, 65, 481, 62, 481, 42],
-    [481, 20], [481, 6, 492, 6, 501, 14], [505, 9], [491, -8, 464, -2, 464, 18],
-    [464, 34], [464, 56, 448, 33, 448, 15], [448, 0]),
-  outline([488, 67], [495, 74], [479, 83, 492, 101, 503, 91],
-    [514, 80, 500, 68, 488, 67]),
-  outline([509, 15], [517, 30, 524, 44, 525, 58], [537, 60],
-    [533, 47, 559, 38, 559, 23], [559, 8, 548, 2, 527, 3], [527, 10],
-    [550, 12, 537, 28, 531, 36], [515, 11]),
-  outline([515, -2], [523, 2, 533, -5], [531, -11], [522, -8, 517, -9])
-];
-
-// Short streaks where the red paint has worn through. Cut them into
-// the face itself so there is no decal to flicker or drop at export.
-function paint(g, points, random) {
-  const [a, b, c] = [...points].sort((p, q) => p[1] - q[1]);
-  const at = (p, q, y) => p[0] + (y - p[1]) * (q[0] - p[0]) / (q[1] - p[1]);
-  function span(y) {
-    const x = at(a, c, y), u = y < b[1] ? at(a, b, y) : at(b, c, y);
-    return [Math.min(x, u), Math.max(x, u)];
-  }
-  const chips = [];
-  for (let y = a[1] + .023 + random() * .08; y < c[1] - .018; y += .061 + random() * .095) {
-    const [l, r] = span(y - .012), [p, q] = span(y + .012);
-    const left = Math.max(l, p), room = Math.min(r, q) - left;
-    if (room < .067) continue;
-    const w = Math.min(room - .014, .042 + .117 * random());
-    const x = left + .007 + random() * (room - w - .014);
-    chips.push([new Vector2(x, y), new Vector2(x + w * .28, y - .009),
-      new Vector2(x + w, y + random() * .016 - .008), new Vector2(x + w * .6, y + .007)]);
-  }
-  g.set('#8f392e', .79, .04, .24, 5);
-  if (!chips.length) return g.tri(...points);
-  const outer = points.map(([x, y]) => new Vector2(x, y));
-  const vertices = outer.concat(...chips).map(p => [p.x, p.y, a[2]]);
-  for (const [i, j, k] of ShapeUtils.triangulateShape(outer, chips)) g.tri(vertices[i], vertices[j], vertices[k]);
-  for (let i = 0; i < chips.length; i++) {
-    g.set(random() < .28 ? '#dec3a0' : '#b97659', .89, .03, .15);
-    g.quad(...vertices.slice(3 + 4 * i, 7 + 4 * i));
-  }
-}
-
-// The dark returns run back through the ridges to the sheet metal.
-// A narrow, separate ivory bevel wraps the red faces and their openings.
-function letter(g, shape, x, y, sx, sy, random) {
-  const depth = 10;
-  const mesh = new ExtrudeGeometry(shape, {
-    depth, bevelSegments: 1, bevelThickness: 1, bevelSize: 1.65, curveSegments: 10
-  });
-  const p = mesh.attributes.position;
-  const point = i => [x + sx * p.getX(i), y + sy * p.getY(i), .424 + .013 * p.getZ(i)];
-  for (let i = 0; i < p.count; i += 3) {
-    const tri = [point(i), point(i + 1), point(i + 2)];
-    const face = Number(p.getZ(i) > depth) + Number(p.getZ(i + 1) > depth) + Number(p.getZ(i + 2) > depth);
-    if (face === 3) paint(g, tri, random);
-    else {
-      if (face) g.set('#eedbb9', .58, .24, .1);
-      else g.set('#402c29', .72, .21);
-      g.tri(...tri);
-    }
-  }
-}
-
 export function claytons(g) {
-  const random = rng(517);
-  for (const shape of script) letter(g, shape, -6.64, 38.86, .0117, .011, random);
-  for (const [word, left, base, sx, sy, gap] of [
-    ['WHOLESALE', .34, 38.87, .00918, .009, .101],
-    ['FURNITURE', -2.98, 37.54, .0131, .01065, .17]
-  ]) {
-    let x = left;
-    for (const char of word) {
-      const [width, shape] = caps[char];
-      letter(g, shape, x, base, sx, sy, random);
-      x += width * sx + gap;
+  // Mount the 18 mm cutouts on the crests of the flutes (z = .443).
+  // Leave 16 mm proud of the crests. All paint shares one plane.
+  const back = .441, front = .459;
+  for (const word of words) {
+    for (const [ink, polygons] of Object.entries(word)) {
+      const board = ink === 'board';
+      // Batch each finish so the many small flecks share one geometry build.
+      const points = [];
+      const add = (p, z) => points.push(p.x / 1000, 37 + p.y / 1000, z);
+      const grain = ['red', 'grain', 'faded', 'shadow'].includes(ink);
+      g.set(board ? '#59483d' : finishes[ink], .84, .025, board ? 0 : .16, grain ? 32 : 5);
+      for (const rings of polygons) {
+        // pipeline/claytons.py supplies the cut lines in mm, including holes.
+        const paths = rings.map(ring => {
+          const path = [];
+          for (let i = 0; i < ring.length; i += 2) {
+            path.push(new Vector2(ring[i], ring[i + 1]));
+          }
+          return path;
+        });
+        if (board) for (const path of paths) {
+          let a = path.at(-1);
+          for (const b of path) {
+            add(a, back); add(b, back); add(b, front);
+            add(a, back); add(b, front); add(a, front);
+            a = b;
+          }
+        }
+        const vertices = paths.flat();
+        for (const [a, b, c] of ShapeUtils.triangulateShape(paths[0], paths.slice(1))) {
+          const z = board ? back : front;
+          add(vertices[board ? c : a], z);
+          add(vertices[b], z);
+          add(vertices[board ? a : c], z);
+        }
+      }
+      const geometry = new BufferGeometry();
+      geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
+      geometry.computeVertexNormals();
+      g.add(geometry);
     }
   }
 }
@@ -191,4 +93,152 @@ export function showroomAwning(g, width) {
     });
   }
   g.set('#484546', .74, .2).bar([-half, 36.62, 1.58], [half, 36.62, 1.58], .031, 10);
+}
+
+// The two windows look into one room. The seats, lamps and framed
+// colour fields suggest depth without trying to reproduce the stock.
+function seat(g, x, z, angle, seats, cloth, pillow) {
+  const width = seats * .69 + .4;
+  g.push(x, 0, z, 0, angle);
+  const pad = (x, y, z, w, h, d, tilt = 0, roll = 0) =>
+    g.add(new RoundedBoxGeometry(w, h, d, 1, .074), g.tf(x, y, z, 1, 1, 1, tilt, 0, roll));
+  g.set('#32271f', .82, 0, .09);
+  for (const side of [-1, 1]) g.box(side * (width / 2 - .14), .077, 0, .111, .154, .78);
+  g.set(cloth, .98, 0, .38, 5);
+  g.box(0, .241, 0, width - .03, .214, .91);
+  for (const side of [-1, 1]) pad(side * (width / 2 - .1), .49, .008, .213, .47, .968);
+  for (let i = 0; i < seats; i++) {
+    const u = .69 * (i - (seats - 1) / 2);
+    pad(u, .435, .102, .683, .204, .778);
+    pad(u, .728, -.321, .688, .71, .281, -.16);
+  }
+  if (pillow) {
+    g.set(pillow, .95, 0, .3, 5);
+    for (const side of [-1, 1]) pad(side * .754, .73, -.051, .415, .432, .186, -.34, side * .24);
+  }
+  g.pop();
+}
+
+function table(g, x, z, width, height, lamp = false) {
+  g.push(x, 0, z);
+  g.set('#4b3327', .85, 0, .24);
+  for (const side of [-1, 1]) for (const end of [-1, 1]) {
+    g.box(side * (width / 2 - .073), height / 2, end * .188, .069, height, .067);
+  }
+  g.set('#78533a', .79, 0, .25, 5).box(0, height - .039, 0, width, .091, .518);
+  if (lamp) {
+    g.set('#5f4939', .47, .29, .16);
+    g.cyl(0, height + .034, 0, .124, .055, 10).cyl(0, height + .198, 0, .091, .285, 10, .49);
+    g.cyl(0, height + .39, 0, .022, .216, 8);
+    g.set('#ffdea0', .92, 0, 1.7).cyl(0, height + .627, 0, .228, .34, 12, .73);
+  }
+  g.pop();
+}
+
+// Small red tube sign just inside the second sill. Keep its open counters.
+function openSign(g) {
+  g.push(1.845, .35, .145, 0, 0, 0, .82);
+  g.set('#272325', .76).box(.329, -.018, 0, .734, .052, .081);
+  g.set('#e42415', .53, .06, 1.6);
+  const stroke = (...pairs) => {
+    const at = i => [pairs[i] + pairs[i + 1] * .18, pairs[i + 1], 0];
+    for (let i = 2; i < pairs.length; i += 2) g.bar(at(i - 2), at(i), .011, 6, 1, true);
+  };
+  stroke(.062, 0, .018, .015, 0, .058, 0, .16, .02, .204, .062, .219,
+    .107, .204, .128, .16, .128, .058, .109, .015, .062, 0);
+  stroke(.18, 0, .18, .216, .255, .216, .292, .197, .304, .159, .289, .118, .255, .103, .18, .103);
+  stroke(.475, .216, .36, .216, .36, .003, .475, .003);
+  stroke(.36, .11, .457, .11);
+  stroke(.528, 0, .528, .216, .656, 0, .656, .216);
+  g.pop();
+}
+
+// Clear sight lines through the frames avoid transparent layers in the
+// streamed city. Keep the cooler entrance distinct from the wood floor.
+export function showroomInterior(g, base) {
+  g.push(0, base, 0);
+  const metal = '#a29f91';
+  g.set('#50382b', .76, 0, .18, 5).box(-2.56, -.061, -2.14, 11.02, .122, 4.69);
+  g.set('#85714f', .92, 0, .29, 5).box(-2.56, 1.44, -4.54, 11.02, 2.96, .15);
+  g.box(-8.048, 1.44, -2.15, .14, 2.94, 4.68);
+  g.set('#70342a', .9, 0, .22).box(2.82, 1.44, -2.15, .16, 2.94, 4.68);
+  g.set('#84969a', .88, 0, .47).box(2.93, 1.44, -2.15, .074, 2.94, 4.68);
+  g.set('#71695c', .91, 0, .31).box(-2.57, 2.835, -2.17, 11, .14, 4.74);
+  for (const x of [-6.2, -.28]) {
+    g.set('#e4c78c', .8, 0, 1.17).box(x, 2.745, -2.06, .152, .052, 3.76);
+  }
+  for (const [x, y, w, h, ink] of [
+    [-7.18, 1.6, 1.02, 1.31, '#897961'], [-5.81, 1.75, 1.35, .95, '#657070'],
+    [-4.41, 2.04, .89, .74, '#a08059'], [-3.37, 1.66, .85, 1.15, '#646062'],
+    [-1.88, 1.81, 1.41, .8, '#736151'], [-.57, 1.7, .86, 1.08, '#6f7570']
+  ]) {
+    g.set('#382b24', .84, 0, .17).box(x, y, -4.416, w, h, .095);
+    g.set('#c6b291', .97, 0, .31).box(x, y, -4.347, w - .06, h - .06, .049);
+    g.set(ink, .99, 0, .34, 5).box(x, y, -4.299, w - .19, h - .19, .05);
+  }
+
+  // The brighter opening at the back of the second window.
+  g.set('#b5a78f', .86, 0, .4).box(1.22, 1.162, -4.361, 2.12, 2.36, .27);
+  g.set('#87989c', .63, 0, .68).box(1.22, 1.109, -4.227, 1.926, 2.23, .086);
+  g.set('#464b48', .72, 0, .32).box(1.044, 1.244, -4.155, .957, 1.297, .091);
+  g.set('#b5a78f', .8, 0, .31).box(1.24, .568, -4.066, 1.69, 1.093, .164);
+
+  seat(g, -7.18, -.86, .47, 1, '#b1aba0');
+  table(g, -6.16, -1.16, .52, .67, true);
+  seat(g, -4.628, -.783, -.088, 3, '#a69c88', '#515564');
+  g.set('#60524b', .92, 0, .3).box(-5.56, .502, -3.44, 2.42, 1.004, .923);
+  for (const x of [-7.35, -3.894]) table(g, x, -3.13, .64, .786, true);
+
+  seat(g, -2.005, -1.065, .33, 1, '#77645a');
+  seat(g, -.014, -1.287, -.04, 3, '#76685e', '#bcb19b');
+  seat(g, 1.967, -1.343, -.49, 1, '#a48b75');
+  table(g, -.026, -.329, 1.53, .461);
+  g.set('#573b2e', .92, 0, .3).box(-.046, .487, -3.58, 2.37, .974, .872);
+  table(g, -1.731, -2.86, .602, .741, true);
+  table(g, 1.621, -2.86, .602, .822, true);
+  for (const x of [-5.59, 0]) {
+    g.set(metal, .39, .43).box(x, 1.478, .229, .044, 2.398, .078);
+    for (const side of [-1, 1]) g.box(x + side * 2.468, 1.48, .225, .097, 2.436, .137);
+    for (const h of [.286, 2.646]) g.box(x, h, .227, 5.07, .075, .119);
+  }
+  openSign(g);
+
+  entrance(g, metal);
+  g.pop();
+}
+
+// Recessed entrance, centre doors with push bars, blue framed opening
+// beyond, and a chest in the sidelight. Small details are illustrative.
+function entrance(g, metal) {
+  g.push(5.59, 0, 0);
+  g.set('#5a666b', .61, .08, .28).box(0, -.061, -2.14, 5.52, .122, 4.689);
+  g.set('#879a9e', .9, 0, .64).box(0, 1.44, -4.534, 5.52, 2.96, .154);
+  g.box(2.517, 1.44, -2.14, .164, 2.94, 4.68).box(0, 2.835, -2.17, 5.52, .14, 4.74);
+  g.set('#cee7f1', .7, 0, 1.32).box(0, 2.741, -2.07, .186, .059, 3.84);
+  g.set('#6e838b', .63, .17, .53).box(-.237, 1.148, -4.325, 2.49, 2.295, .22);
+  g.set('#2e566b', .55, .12, .49);
+  for (let i = -2; i <= 2; i++) g.box(-.237 + i * .609, 1.15, -4.156, .078, 2.32, .12);
+  for (const y of [.09, .86, 1.55, 2.27]) g.box(-.237, y, -4.141, 2.5, .08, .147);
+  for (const [x, z] of [[-1.846, -2.69], [1.715, -1.28]]) {
+    g.set('#43352d', .72, 0, .34).box(x, .486, z, 1.073, .82, .614);
+    g.box(x, .054, z, .98, .108, .561);
+    g.set('#947253', .64, 0, .28).box(x, .899, z, 1.17, .069, .681);
+    for (const y of [.229, .487, .745]) {
+      g.set('#78533a', .64, 0, .28).box(x, y, z + .321, .971, .222, .056);
+      g.set('#382b24', .36, .38).box(x, y, z + .371, .18, .029, .056);
+    }
+  }
+  g.set('#375449', .61, .16, .23).cyl(1.71, 1.093, -1.26, .117, .326, 10, .72);
+  for (const [u, y, dz] of [[-.21, 1.5, 0], [-.09, 1.66, -.05], [.053, 1.524, .12], [.211, 1.624, -.1]]) {
+    g.set('#40533d', .87, 0, .34).bar([1.71, 1.18, -1.26], [1.71 + u, y, -1.26 + dz], .016);
+    g.set('#aa623b', .91, 0, .45).sph(1.71 + u, y, -1.26 + dz, .069, 6, 4, .94);
+  }
+  g.set(metal, .41, .46);
+  for (let i = -2; i <= 2; i++) g.box(i * 1.226, 1.334, .188, .064, 2.668, .13);
+  for (const h of [.054, .865, 2.594]) g.box(0, h, .198, 4.989, .089, .136);
+  for (const side of [-1, 1]) {
+    g.box(side * .611, .131, .215, 1.18, .224, .062);
+    g.box(side * .124, 1, .298, .041, .563, .095);
+  }
+  g.pop();
 }

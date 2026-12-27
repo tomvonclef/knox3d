@@ -43,9 +43,11 @@ In the October 2025 orthophoto the light roof, two darker roofs and higher south
 
 The name in script and WHOLESALE share the upper line. The wider FURNITURE starts above the pier between the two displays. The [store’s winter photograph](https://claytonfurniture.net/wp-content/uploads/2023/04/store_snow.jpg), uploaded in April 2023, shows the single descender of the y, the high crossbar of the t and the shadows below the letters. Its capture date is unknown. The opening photograph in [Inside of Knoxville, September 2026](https://insideofknoxville.com/2026/09/gay-streets-huge-historic-claytons-furniture-building-is-up-for-grabs/) shows the weathered red faces and pale edges. The view from inside the doorway in that article shows the underside of the awning, including the fine gold stripes that disappear in the shade in a street view.
 
-The supplied views identified the missing features. The photographs are visual references only. The shapes in [claytons.js](../src/claytons.js) are original outlines drawn in code, with no traced pixels, font files, downloaded artwork or photo textures. They remain on `north_gay_517_and_adjoining_roofs` in b0 in both the master and the converted city. The display letters are independent of the optional painted shop signs.
+The flat black offset follows the left and lower edges, including the square ends under the F. A narrow ivory line separates it from the red face. The actual shadow on the fluted metal falls in the direction of the light. Earlier versions treated the black as deep side faces and projected the lettering about 14 cm from the wall. The revised cutouts are 18 mm thick, seated 2 mm into the ribs. All the paint is on one plane 16 mm beyond their crests. These dimensions are visual estimates. The script and the first R in FURNITURE have more exposed pale patches than the first U. Sizes, wear, lighting and exact colours are approximate.
 
-The model puts the red faces about 14 cm out from the sheet metal. The chipped paint is procedural. Letter sizes, spacing, projection, lighting and the exact colours are estimates. The sloping fabric continues into a scalloped front with striped end panels. Its 72 repeats and 48 scallops across 16.65 m approximate the visible spacing. Each repeat uses green, gold, red, green, gold and navy. The narrow gold stripes are about a centimetre wide.
+The supplied views identified features to check. Photographs are for visual comparison only. The [original outlines and wear generator](../pipeline/claytons.py) use no traced pixels, font files, downloaded artwork or photographic textures. The [lettering and displays](../src/claytons.js) stay on `north_gay_517_and_adjoining_roofs` in b0, independent of the optional painted shop signs. The sloping fabric continues into a scalloped front with striped end panels. Its 72 repeats and 48 scallops across 16.65 m approximate the visible spacing. Each repeat uses green, gold, red, green, gold and navy. The narrow gold stripes are about a centimetre wide.
+
+The store’s winter view and Bateman’s street and interior photographs show two displays, lighter seating at the left, darker upholstery behind the second sill, lamps at different depths and a cooler entrance. The model shows one room behind both windows. A chair, sofas, tables, a few framed colour fields and the red OPEN tubes stand in for changing merchandise and fixtures. The entry has a blue frame at the back and a small chest at the side. Clear openings between the metal frames avoid transparent glass sorting over the furniture. The room ends about 4.5 m behind the façade. This is a simplified view from the street. The full floor plan and inventory are unknown.
 
 | Detail | Aspect | Camera |
 |---|---|---|
@@ -54,8 +56,12 @@ The model puts the red faces about 14 cm out from the sheet metal. The chipped p
 | Looking back from the north | 17:9 | `-206.31,35.19,-1012.76,-212.38,37.13,-1010.51@4.86@69` |
 | Letter edges and scallops | 17:9 | `-209.22,36.57,-1006.84,-212.7,38.62,-1006.95@4.62@58` |
 | Below the fabric | 17:9 | `-211.85,35.52,-1006.27,-211.78,36.89,-1004.76@4.53@51` |
+| Paint on the F and U | 16:9 | `-209.93,38.55,-1007.19,-212.56,38.15,-1007.56@4.76@36` |
+| Along the ribs | 16:9 | `-211.73,38.17,-1003.33,-212.56,38.51,-1006.69@4.67@40` |
+| Second display | 16:9 | `-209.19,35.26,-1008.43,-214.09,35.18,-1009.35@.22@37` |
+| Entrance | 16:9 | `-209.16,35.36,-1014.72,-214.42,35,-1014.8@.22@40` |
 
-The street tree obscures part of WHOLESALE from across the street. Inspect the whole face by isolating the named building in Blender. The [export checks](../checks/roof-tiers.md#the-showroom-front-at-517) test the raised letters through the tree line.
+The street tree obscures part of WHOLESALE from across the street. Inspect the whole face by isolating the named building in Blender. The [export checks](../checks/roof-tiers.md#the-showroom-front-at-517) test the sign and window depths through the tree line.
 
 ### Raised edges and the northern setback
 
