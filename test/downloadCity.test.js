@@ -285,3 +285,67 @@ test('retry after interrupted refresh removes stale assets using recovery metada
     await rm(work, { recursive: true, force: true });
   }
 });
+
+test('rejects archives containing unexpected files before touching destination', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-extra-'));
+  try {
+    const commit = 'f111111';
+    const tile = tileFixture('c2', { sheet: true });
+    const stage = join(work, 'stage');
+    await mkdir(stage, { recursive: true });
+    const { base } = filesOf(tile);
+    for (const name of base) await writeFile(join(stage, name), `${commit}:${name}`);
+    await writeFile(join(stage, 'other.txt'), 'malicious');
+    const tarPath = join(work, 'city.tar');
+    execFileSync('tar', ['-cf', tarPath, '-C', stage, ...base, 'other.txt']);
+    const tarBytes = await readFile(tarPath);
+    const blobs = new Map([
+      [`/download/city-${commit}/city.tar`, tarBytes],
+      [`/download/city-${commit}/city.json`, Buffer.from(`${JSON.stringify({
+        version: 1,
+        source: commit,
+        tiles: [tile],
+        archives: { 'city.tar': { sha256: sha256(tarBytes), bytes: tarBytes.length } },
+      }, null, 1)}\n`)],
+    ]);
+    const dest = join(work, 'mesh');
+    await mkdir(dest, { recursive: true });
+    await writeFile(join(dest, 'other.txt'), 'caller-owned');
+
+    await withMockFetch([blobs], async () => {
+      await assert.rejects(
+        () => downloadCity(commit, dest),
+        /unexpected files: other\.txt/,
+      );
+      assert.equal(await readFile(join(dest, 'other.txt'), 'utf8'), 'caller-owned');
+      assert.deepEqual(await readdir(dest), ['other.txt']);
+    });
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test('rejects collisions with unowned files before journaling recovery metadata', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-collide-'));
+  try {
+    const commit = 'f222222';
+    const rel = await makeRelease(work, commit, [tileFixture('a1', { sheet: true, full: true })]);
+    const dest = join(work, 'mesh');
+    await mkdir(dest, { recursive: true });
+    await writeFile(join(dest, 'a1-sheet-full.bc1.gz.bin'), 'caller-owned');
+
+    await withMockFetch([rel], async () => {
+      await downloadCity(commit, dest, { full: false });
+      await assert.rejects(
+        () => downloadCity(commit, dest, { full: true }),
+        /unowned files.*a1-sheet-full\.bc1\.gz\.bin/,
+      );
+      assert.equal(await readFile(join(dest, 'a1-sheet-full.bc1.gz.bin'), 'utf8'), 'caller-owned');
+      const entries = new Set(await readdir(dest));
+      assert.ok(entries.has('manifest.json'));
+      assert.ok(!entries.has('manifest.json.prev'));
+    });
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});

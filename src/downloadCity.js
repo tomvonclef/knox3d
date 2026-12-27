@@ -116,11 +116,17 @@ export async function downloadCity(commit, dir, { full = false } = {}) {
     }
     const missingFromArchive = await missingFiles(fresh, required);
     if (missingFromArchive.length) throw new Error(`City archive for ${commit} is missing: ${missingFromArchive.join(', ')}`);
+    const expected = new Set(required);
     const names = await readdir(fresh), next = new Set(names);
+    const unexpected = names.filter(name => !expected.has(name) || !isSafeEntry(name));
+    if (unexpected.length) throw new Error(`City archive for ${commit} has unexpected files: ${unexpected.join(', ')}`);
     const priorOwned = new Set([
       ...(prior.manifest ? requiredFiles(prior.manifest) : []),
       ...(await readRecoveryFiles(prevManifestFile)),
     ]);
+    const existing = new Set(await readdir(dir).catch(() => []));
+    const collisions = names.filter(name => existing.has(name) && !priorOwned.has(name));
+    if (collisions.length) throw new Error(`Refusing to overwrite unowned files in ${dir}: ${collisions.join(', ')}`);
     const recoveryFiles = [...new Set([...priorOwned, ...names])].filter(isSafeEntry);
     // file by file, since dir may be a link, or on another disk. The manifest goes last: without it, the city isn't complete.
     await mkdir(dir, { recursive: true });
