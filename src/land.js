@@ -237,7 +237,7 @@ vec3 roofTop(vec3 c,vec2 w,float an,float ty,float sd){ setW(w); float cs=cos(an
  return o; }
 `;
 
-export async function loadLand(tex, aniso, roads) {
+export async function loadLand(tex, aniso, roads = []) {
   const load = async (n, mip, filter, one) => { const t = await tex(`data/${n}.webp`); if (one) t.format = T.RedFormat; t.flipY = false; t.colorSpace = T.NoColorSpace; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.generateMipmaps = mip; t.minFilter = mip ? T.LinearMipmapLinearFilter : filter; t.magFilter = T.LinearFilter; t.anisotropy = mip ? aniso : 1; return t; };
   const strip = async (n, srgb) => { const t = await tex(`data/${n}.webp`), c = document.createElement('canvas'); c.width = PX; c.height = PX * NL; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(t.image, 0, 0); const a = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, PX, PX * NL).data.buffer), PX, PX, NL); a.format = T.RGBAFormat; a.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; a.wrapS = a.wrapT = T.RepeatWrapping; a.magFilter = T.LinearFilter; a.minFilter = T.LinearMipmapLinearFilter; a.generateMipmaps = true; a.anisotropy = aniso; a.needsUpdate = true; t.dispose(); return a; };
   const [tK, tL, tI, tS, tT, tM, tN, patch] = await Promise.all([load('kerb', true, 0, true), load('land', true), load('kind', false, T.LinearFilter), load('shade', true), load('tone', true), strip('mat_c', true), strip('mat_n', false), tex('data/land-overlay.webp')]);
@@ -270,7 +270,7 @@ export async function loadLand(tex, aniso, roads) {
   const brush = paint.getContext('2d', { willReadFrequently: true });
   brush.drawImage(kind, 0, 0);
   const cells = brush.getImageData(0, 0, kind.width, kind.height).data;
-  paintSidewalks(cells, roads);
+  paintSidewalks(cells, roads, kind.width);
   const kinds = new T.DataTexture(new Uint8Array(cells.buffer), kind.width, kind.height);
   kinds.colorSpace = T.NoColorSpace; kinds.minFilter = kinds.magFilter = T.LinearFilter; kinds.needsUpdate = true;
   kind.close?.(); tI.dispose();

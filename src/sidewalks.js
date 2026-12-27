@@ -130,7 +130,7 @@ const TURN = 3.2044, angleByte = a => Math.round((a % Math.PI + Math.PI) % Math.
 // Writes into the RGBA pixels of kind.webp (2048 x 2048, 1 m): the number of
 // the paving goes in alpha and, except on squares, the direction of the
 // street goes in blue. Red and green stay as they are.
-export function paintSidewalks(px, roads, size = 2048) {
+export function paintSidewalks(px, roads = [], size = 2048) {
   const half = size / 2, best = new Float32Array(size * size).fill(1e9);
   for (let i = 3; i < px.length; i += 4) px[i] = 0;
   for (const [p, width, kind, name, bridge] of roads) {
