@@ -6,11 +6,12 @@ import { read } from '../src/read-node.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { garageLook } from '../src/garages.js';
 import { g10Geometry, g10Walk } from '../src/g10.js';
-import { northGayGeometry } from '../src/northGay.js';
+import { northGayRow } from '../src/northGay.js';
 import { convention } from '../src/convention.js';
 import { conventionDomeGeometry, conventionRoofGeometry } from '../src/conventionRoofs.js';
 import { coversG10, roofTierAnchor, porticoRails, underPortico } from '../src/roofSites.js';
 import sites from '../src/roofTiers.json' with { type: 'json' };
+import { BLOCKS } from '../tools/city/blocks.mjs';
 import { groupParts } from '../tools/parts.js';
 
 const W = await loadWorld(read);
@@ -18,7 +19,9 @@ const at = ({ frame: [x, z, a] }) => (u, v) =>
   [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)];
 const park = at(sites.g10), gay = at(sites.northGay), hall = at(sites.convention);
 const mesh = g => new Mesh(g.done(), new MeshBasicMaterial({ side: DoubleSide }));
-const garage = mesh(g10Geometry()), row = mesh(northGayGeometry());
+const garage = mesh(g10Geometry());
+let row;
+northGayRow(g => (row = mesh(g)));
 const roof = mesh(conventionRoofGeometry(W.city.parts[203][0][0])), dome = mesh(conventionDomeGeometry());
 const above = (m, u, v) => new Raycaster(new Vector3(u, 100, v), new Vector3(0, -1, 0)).intersectObject(m)[0]?.point.y;
 const near = (value, target, tolerance = .06) =>
@@ -249,6 +252,27 @@ test('517 carries the green, gold, red and navy repeat over the lip into a scall
   }
   near(shopFront(.01, 36.45).z, 1.63, .002);
   assert.ok(shopFront(.17, 36.45).z < .5);
+});
+
+test('b0 preserves the letters, stripes and both striped end panels at 517', () => {
+  const { min, max } = BLOCKS.find(b => b.id === 'b0').exactColors.find(area => area.node === row.name);
+  const { position, color } = row.geometry.attributes;
+  const dyes = new Set(['235950', 'ddb264', 'a64341', '27314c']);
+  const letters = new Set(['8f392e', 'eedbb9', '402c29', 'dec3a0', 'b97659']);
+  const sample = new Color();
+  let fabric = 0, lettering = 0;
+  for (let i = 0; i < position.count; i += 3) {
+    const hex = sample.fromBufferAttribute(color, i).getHexString();
+    if (dyes.has(hex)) fabric++;
+    else if (letters.has(hex)) lettering++;
+    else continue;
+    for (let v = i; v < i + 3; v++) {
+      const [x, z] = gay(position.getX(v), position.getZ(v));
+      assert.ok([x, position.getY(v), z].every((p, k) => p >= min[k] && p <= max[k]));
+    }
+  }
+  assert.equal(fabric, 72 * 6 * 4 + 2 * 5 * 6 * 2);
+  assert.ok(lettering > 0);
 });
 
 test('all roof tier meshes have finite attributes and distinct nonzero triangles', () => {

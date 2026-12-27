@@ -52,6 +52,31 @@ test('a converted block has its ground first and the Sunsphere and rooftop units
   assert.deepEqual([ground, walls, plain].map(part => part.night?.strength), [undefined, 4, undefined]);
 });
 
+test('b0 keeps the sign and fabric at 517 without pinning other walls or changing the part count', async () => {
+  const doc = await exportedBlock(), root = doc.getRoot();
+  const mesh = doc.createMesh();
+  for (const name of ['house', 'door']) {
+    mesh.addPrimitive(root.listNodes().find(node => node.getName() === name).getMesh().listPrimitives()[0].clone());
+  }
+  // Both instances have the same name and share their mesh. Only the flat triangle on the storefront goes into the exact part.
+  for (const y of [36.6, 41]) {
+    const row = doc.createNode('north_gay_517_and_adjoining_roofs').setMesh(mesh).setScale([.1, .1, .1]);
+    root.listScenes()[0].addChild(row.setTranslation([-212, y, -1010]));
+  }
+  const ordinary = await collectParts(doc);
+  const converted = await collectParts(doc, BLOCKS.find(block => block.id === 'b0'));
+  assert.equal(converted.length, ordinary.length);
+  const [ground, walls, plain, exact] = converted;
+  assert.ok(ground.ground && walls.image && !walls.exact);
+  assert.equal(walls.indices.length, 12);
+  assert.ok(!plain.exact && exact.exact);
+  assert.equal(plain.indices.length, 6);
+  assert.equal(exact.indices.length, 6);
+  assert.ok(plain.position.includes(41));
+  assert.ok(!exact.position.includes(41));
+  assert.deepEqual(exact.colors, [0x00ff00, 0xb5892f]);
+});
+
 test('b1 preserves the textured walls beside the church and still simplifies solid colors', async () => {
   const doc = await exportedBlock();
   const ordinary = await collectParts(doc);

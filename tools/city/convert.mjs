@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
-import { Color, Matrix3, Matrix4, Vector3 } from 'three';
+import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
 import { formats, sheetName } from '../../src/blockTextures.js';
 import { inspectMlod, ktx2Blocks } from './check.mjs';
 import { packSigns } from './signs.mjs';
@@ -202,7 +202,26 @@ function combine({ entries, image, night, ground, exact, landmark, roofUnits, wa
   };
 }
 
-export async function collectParts(doc, { exactSheets = false } = {}) {
+// Thin stripes and letter edges can stretch when simplified. Test triangle
+// centres in map coordinates, leaving the rest of the building free to stream.
+function splitDetails(entry, areas) {
+  const { primitive, matrix, index, colors } = entry;
+  const boxes = areas.map(({ min, max }) => new Box3(new Vector3(...min), new Vector3(...max)));
+  const positions = primitive.getAttribute('POSITION').getArray(), centre = new Vector3(), v = new Vector3();
+  const plain = { primitive, matrix, index: [], colors: [] }, detail = { primitive, matrix, index: [], colors: [] };
+  for (let t = 0; t < colors.length; t++) {
+    const i = 3 * t;
+    centre.set(0, 0, 0);
+    for (let j = i; j < i + 3; j++) centre.add(v.fromArray(positions, 3 * index[j]));
+    centre.multiplyScalar(1 / 3).applyMatrix4(matrix);
+    const part = boxes.some(box => box.containsPoint(centre)) ? detail : plain;
+    part.index.push(index[i], index[i + 1], index[i + 2]);
+    part.colors.push(colors[t]);
+  }
+  return [plain, detail];
+}
+
+export async function collectParts(doc, { exactSheets = false, exactColors = [] } = {}) {
   const root = doc.getRoot();
   const scene = root.getDefaultScene() ?? root.listScenes()[0];
   if (!scene) throw new Error('Missing GLB scene');
@@ -210,7 +229,7 @@ export async function collectParts(doc, { exactSheets = false } = {}) {
   scene.traverse(node => {
     const mesh = node.getMesh();
     if (!mesh) return;
-    const skip = excluded(node);
+    const skip = excluded(node), areas = exactColors.filter(area => area.node === node.getName());
     const matrix = new Matrix4().fromArray(node.getWorldMatrix());
     for (const primitive of mesh.listPrimitives()) {
       if (primitive.getMode() !== 4) throw new Error('Expected TRIANGLES in Knox3D export');
@@ -234,7 +253,8 @@ export async function collectParts(doc, { exactSheets = false } = {}) {
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
         sheets.set(sheet, null);
       }
-      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), landmark: node.getName() === LANDMARK, roofUnits: node.getName() === ROOF_UNITS });
+      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), areas,
+        landmark: node.getName() === LANDMARK, roofUnits: node.getName() === ROOF_UNITS });
     }
   });
 
@@ -244,7 +264,7 @@ export async function collectParts(doc, { exactSheets = false } = {}) {
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
-  for (const { primitive, matrix, index, sheet, night, landmark, roofUnits } of jobs) {
+  for (const { primitive, matrix, index, sheet, night, areas, landmark, roofUnits } of jobs) {
     if (!sheet && /_water$/.test(primitive.getMaterial()?.getName())) {
       add('water', { exact: true, water: true }, { primitive, matrix, index });
       continue;
@@ -275,7 +295,12 @@ export async function collectParts(doc, { exactSheets = false } = {}) {
       flat = pick(true);
     // In b1, simplifying the textured triangles folds Crowne Plaza's window bands. The much larger plain part can still stream.
     if (painted.length) add(sheet, { image, night, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
-    if (flat.length) add('flat', { exact: !!landmark, landmark }, { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) });
+    if (flat.length) {
+      const entry = { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) };
+      const [plain, detail] = areas.length ? splitDetails(entry, areas) : [entry];
+      if (plain.index.length) add('flat', { exact: !!landmark, landmark }, plain);
+      if (detail?.index.length) add('exact', { exact: true, landmark }, detail);
+    }
   }
   if (groups.size > 12) throw new Error('Unexpected number of sheets. Repack before converting this block.');
   const parts = [...groups.values()].map(combine).filter(part => part.indices.length), painted = await packSigns(signs);
@@ -342,9 +367,9 @@ async function writeSheets({ image, night, ground, landmark }, stem, temp, ktx) 
 }
 
 // tools: the paths of mesh-lod-tool and ktx. Returns the block's row of the manifest.
-export async function convertBlock({ id, box, input, dir, tools, exactSheets }) {
+export async function convertBlock({ id, box, input, dir, tools, exactSheets, exactColors }) {
   if (!/^[a-z0-9_-]+$/i.test(id)) throw new Error('Invalid block ID');
-  const parts = await collectParts(await io.readBinary(await readFile(input)), { exactSheets }), tile = { id, box, parts: [] };
+  const parts = await collectParts(await io.readBinary(await readFile(input)), { exactSheets, exactColors }), tile = { id, box, parts: [] };
   await mkdir(dir, { recursive: true });
   const temp = await mkdtemp(join(tmpdir(), 'city-'));
   try {

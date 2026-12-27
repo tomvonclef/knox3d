@@ -60,6 +60,15 @@ Compare the [street and close views](../references/roof-tiers.md#lettering-and-a
 - The Blender test below now looks west from North Gay. Five rays land on the C, y, W, F and last E. One goes through the O to the metal. The last two hit the sloping awning and the hem. The 2 cm tolerance checks export placement. It does not imply survey precision.
 - Comparing triangles by position, normal, colour and material leaves 15,296 unchanged in the row. All changes are confined to the shopfront between heights 36.42 and 40.06 m. The row including equipment grows from 15,750 to 27,272 triangles. The new b0 export at the settings below has 300,914 triangles. The sign and fabric use the existing building material.
 
+### Streaming the storefront in b0
+
+The first Explorer conversion stretched some of the narrow gold stripes into broad patches. Keeping just the awning at full detail straightened them, but still left a fold in the A of WHOLESALE. In the [b0 settings](../tools/city/blocks.mjs) the `exactColors` box covers the two lines of letters and the cloth. It applies only to the named row. The original GLB and normal three.js renderer are unaffected.
+
+- `npm run city -- b0` includes lane markings. The six parts contain 307,913 triangles. The exact palette holds 7,001 road triangles plus 12,395 storefront triangles. The main plain-colour part still streams 238,994 triangles.
+- Relative to simplifying the same revised storefront, reserving the whole row added 1,088 KiB of pinned mesh pages. Protecting just the storefront adds 576 KiB of pinned pages and reduces the total size of all mesh pages by 512 KiB. These figures come from the converter manifest.
+- `test/city.test.js` checks that the converter distinguishes two placements of one mesh and keeps textured triangles on their sheet. `test/roofTiers.test.js` checks the actual sign and all 1,848 fabric triangles against the map-space box.
+- Compare the daylight view `?bare&blocks=b0&eye=-202.98,35.66,-1009.44&at=-213.1,37,-1009.35&time=0.23&fov=51` in Explorer at laptop and phone settings. Look on either side of the street lamp. The gold stripes should stay thin all the way across the hem.
+
 ## Blender
 
 The glass frontage in b3 had 6,958 triangles in glTF and 6,918 after a Blender import. Five frame rails had been drawn twice at the folds in the glass spine. Each repeated bar had eight triangles. After removing the second copy, all 6,918 unique triangles still have exactly the same vertex coordinates, winding, normals and material attributes. The mesh test now covers the front as well as the four new meshes. The Blender check samples the ridge at three points.
