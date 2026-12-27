@@ -1,3 +1,4 @@
+import { schoolPart } from './schoolRoofs.js';
 import { kaoDrum, kaoCorner } from './kaoDrum.js';
 import { kaoWalls, kaoWing } from './kaoWalls.js';
 import { kaoGrounds, kaoSign } from './kaoGrounds.js';
@@ -117,6 +118,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
     if (roofTierAnchor(part)) continue;
+    const school = schoolPart(part);
+    if (school === 'plant') continue;
     // The monitor's pitched cap and walls are one mesh in surveyedRoofs.
     if (seed === 538 && y1d === 160) continue;
     if (kaoCorner(part) || kaoWing(part)) continue;
@@ -138,6 +141,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // arena continuation had no rooftop units past the garage.
     if (seed === 826 && sid0 === 0 && y1d === 204 && cz > 1024) lk = { ...lk, bare: 1 };
     // The survey levels on these flat roofs refer to the membrane.
+    if (school) lk = { ...lk, lid: 1, bare: 1, y1: school === 'upper' ? 71.63 : y1 };
     if (seed === 619 || seed === 566 ||
         seed === 625 || seed === 538 || (seed === 366 && y1d === 403) ||
         (seed === 182 && [494,497].includes(y1d)) ||

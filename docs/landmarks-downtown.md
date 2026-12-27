@@ -56,3 +56,7 @@ Per-file implementation notes for landmarks along Gay Street, Market Square, Mai
 - `src/freight.js` identifies cars by distance along and across the Gay Street view. In `src/scenery.js`, keep the seeded car type and tint draws ahead of any local substitution or omission. Recheck the clear track and the edge of the ballast in `src/land.js` from the 2018 railway camera.
 - West 5th Avenue uses the 27 deck stations ordered from east to west. Keep the sidewalk, barrier and lighting calculations in `src/fifth.js` in step with that survey profile. Use deck tint −2 for the road surface and keep the regular parking overlay off this span.
 - `src/eastSummit.js` uses two local frames. Median stations increase east from Willow Avenue, while the forecourt follows the long roof edge. Keep the splitter clear of the right turn and the three support cells closed in `openForecourt`. The open canopy replaces the solid facade at part 767. East Summit clients can use `belowForecourt(x, z, y, margin)` for a roof raster with coarse edges; keep the support barriers active underneath and regenerate `src/walk.js` with `node pipeline/2g_walk.mjs` when moving them.
+
+## City County river terrace
+
+The [surveyed opening](../references/school-terrace.md) in `cityCountyTower` runs back to the tower. Keep the rounded east bay separate from the paving. Check the rail and the recess in d4 after changing the podium.

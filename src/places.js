@@ -1,3 +1,4 @@
+import { schoolRoofs } from './schoolRoofs.js';
 // One-off buildings and structures measured from photographs and the LiDAR: the Tennessee Amphitheater and church towers.
 import { cityCountyPortico } from './portico.js';
 import { drawRamps } from './jacksonRamps.js';
@@ -248,6 +249,7 @@ function summit(W, add) {
   add(G, 0, 0, 0).name = 'summit_hill_plaza';
 }
 export function buildPlaces(W, add) {
+  schoolRoofs(add);
   const ramps = new Geo();
   drawRamps(ramps);
   add(ramps,0,0,0).name = 'jackson_avenue_ramps';

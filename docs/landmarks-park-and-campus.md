@@ -68,3 +68,9 @@ At Claxton, `connectedTrim` joins continuous ridges and eaves and leaves out the
 The [court and dormer comparisons](../references/university.md#claxton-hall-and-the-education-wings) include repeatable camera positions. `src/tailgates.js` keeps the entrance approach clear and accounts for the two places where the new plan changes a random draw. See the [incremental bake](../pipeline/README.md#claxton-immaculate-conception-and-the-radius-pool-deck) for ground contact, GIS and parking checks.
 
 For a standalone Blender scene outside the sixteen downtown blocks, run `node tools/export.mjs claxton-hall -759,803,-660,903 --density 20 --ground 2048 --out out/claxton`.
+
+## Walters and Green Magnet
+
+Keep the [survey frames](../references/school-terrace.md) in `src/schoolRoofs.js` aligned with the generic walls. In `src/city.js`, suppress the two Walters plant proxies and procedural equipment on both schools. The levels refer to the membrane. Export y5 and f1 with the school parts and roof meshes together.
+
+Walters has 19 replaceable casings. Each `roofUnit` range includes its own folded cap. Keep the curbs and the pair of long ducts in the permanent roof geometry. Check the ranges in `test/schoolTerrace.test.js` before regenerating Explorer scenery.
