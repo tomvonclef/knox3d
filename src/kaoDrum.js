@@ -3,6 +3,8 @@
 // Centers, radii and levels are fitted to 2016 USGS returns. Umbrella places
 // combine those returns with the October 2025 NAIP view. See
 // references/university.md for what is estimated.
+import { BRICK } from './kaoWalls.js';
+
 export const DRUM = { x: -383.6, z: 409.1, r: 7.1, top: 32.3, shades: [17.5, 21.75, 26, 30.3] };
 export const TOWER = { x: -376.35, z: 416.7, r: 3.2, top: 42.8 };
 // x, z and canopy radius. The last three stood nearer the wall in 2025.
@@ -43,7 +45,7 @@ function umbrella(g, x, z, r) {
 function drum(g) {
   const { x, z, r, top, shades } = DRUM;
   const sill = shades[0] - 1.35;
-  g.set('#954c38', .9, 0, 0, 16).cyl(x, (8 + sill) / 2, z, r, sill - 8, SEG);
+  g.set(...BRICK).cyl(x, (8 + sill) / 2, z, r, sill - 8, SEG);
   g.set('#c9bca4').cyl(x, sill - .06, z, r + .06, .16, SEG);
   shades.forEach((y, i) => {
     // recessed strip of windows with its mullions
@@ -87,16 +89,29 @@ function tower(g) {
   g.push(x, 0, z, 0, yaw);
   const P = (k, y, q = r) => { const a = (k + .5) * TAU / 8; return [q * Math.cos(a), y, q * Math.sin(a)]; };
   // CylinderGeometry starts half a face round from P
-  g.set('#8f7a68', .9).cyl(0, 9.6, 0, r + .05, 3.6, 8, 1, 0, Math.PI / 8);
-  g.set('#53656d', .14, .1).cyl(0, (11 + top) / 2, 0, r, top - 11, 8, 1, 0, Math.PI / 8);
-  const rows = 21, step = (top - 11.4) / rows;
+  const turn = Math.PI / 8, shaft = 36.2, porch = 32.6;
+  g.set(...BRICK).cyl(0, 9.3, 0, r + .05, 2.2, 8, 1, 0, turn);
+  g.set('#28323a', .14, .1).cyl(0, (10.4 + porch) / 2, 0, r, porch - 10.4, 8, 1, 0, turn);
+  // an open gallery level with the roof terrace, then the pale lift shaft
+  g.set('#4a4f52', .8).cyl(0, (porch + shaft) / 2, 0, r - .9, shaft - porch, 8, 1, 0, turn);
+  g.set('#ccd1d2', .5, .2).cyl(0, (shaft + top) / 2, 0, r, top - shaft, 8, 1, 0, turn);
+  for (const y of [porch, shaft]) g.set('#c2c8c9', .5, .25).cyl(0, y + .15, 0, r + .16, .95, 8, 1, 0, turn);
   for (let k = 0; k < 8; k++) {
-    g.set(...frame).bar(P(k, 11), P(k, top), .1);
+    g.set(...frame).bar(P(k, 10.4), P(k, shaft), .1);
     const a = P(k, 0, r + .02), b = P(k + 1, 0, r + .02), m = [(a[0] + b[0]) / 2, (a[2] + b[2]) / 2];
-    g.bar([m[0], 11, m[1]], [m[0], top, m[1]], .05);
-    for (let j = 0; j <= rows; j++) {
-      const y = 11.4 + j * step, floor = j % 3 === 0;
-      g.set(...(floor ? ['#b5b8b8', .5, .3] : frame)).bar([a[0], y, a[2]], [b[0], y, b[2]], floor ? .12 : .045);
+    g.bar([m[0], 10.4, m[1]], [m[0], porch, m[1]], .045);
+    for (let y = 10.9, j = 0; y < porch - .3; y += 1.0625, j++) {
+      const floor = [14.1, 18.35, 22.6, 26.85, 31.1].some(f => Math.abs(f - y) < .54);
+      g.set(...(floor ? ['#b5b8b8', .5, .3] : frame)).bar([a[0], y, a[2]], [b[0], y, b[2]], floor ? .15 : .04);
+    }
+    g.set(...frame).bar([a[0], porch + 1.65, a[2]], [b[0], porch + 1.65, b[2]], .035);
+    // green glass on the two faces toward the intersection
+    if (k === 6 || k === 7) {
+      const A = P(k, 0, r + .03), B = P(k + 1, 0, r + .03), at = (f, y) => [A[0] + (B[0] - A[0]) * f, y, A[2] + (B[2] - A[2]) * f];
+      g.set('#7fa59c', .15, .1).quad(at(.08, 37.4), at(.08, 42), at(.92, 42), at(.92, 37.4));
+      g.set(...frame);
+      for (let y = 37.4; y <= 42.01; y += .92) g.bar(at(.08, y), at(.92, y), .035);
+      for (const f of [.08, .5, .92]) g.bar(at(f, 37.4), at(f, 42), .035);
     }
   }
   g.set('#c9cac7', .7).cyl(0, top + .08, 0, r + .15, .3, 8, 1, 0, Math.PI / 8);

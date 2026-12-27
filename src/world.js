@@ -9,6 +9,7 @@ import { atchleySurface } from './atchleyPlan.js';
 import { lowerCourtGround } from './courtGround.js';
 import { lowerKrutchGround } from './krutchGround.js';
 import { lowerAlumniGround } from './alumniGround.js';
+import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
 
@@ -113,6 +114,7 @@ export async function loadWorld(read) {
   lowerNeylandGround(W);
   lowerDuncanGround(W);
   lowerAlumniGround(W);
+  lowerKaoGround(W);
   lowerKrutchGround(W);
   lowerCourtGround(W);
   // The footpath behind South College lies below the planting bed.

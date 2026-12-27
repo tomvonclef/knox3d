@@ -4,7 +4,7 @@ Knox3D models downtown Knoxville, Tennessee, at real scale using open data from 
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
-The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner and its roof terrace are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
+The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner, roof terrace, brick walls, sign and grounds are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
 
 [Scenes](#scenes) · [Web viewer](#see-it-in-a-browser) · [Exporting & streaming](docs/exporting.md) · [How accurate it is](ACCURACY.md) · [Checks](docs/checks.md)
 
