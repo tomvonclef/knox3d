@@ -574,5 +574,35 @@
     "camera": "880,72,-598,946,58,-621@0@50",
     "source": "USDA NAIP aerials of October 11, 2025 and April 2023. See references/stripes.md.",
     "finding": "Drawn 8 m wide with parking bays. Widened to the measured 14 m, with four lanes."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Crosswalks at Gay and Church",
+    "at": [
+      296,
+      -76
+    ],
+    "eye": [
+      318,
+      -28
+    ],
+    "camera": "318,52,-28,296,34,-76@0@50",
+    "source": "USDA NAIP aerials of October 11, 2025 and April 2023. See references/stripes.md.",
+    "finding": "Every crosswalk had the same bars. Paved the junction and its crosswalks in rose, with the tan square in the middle."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Merge lane and chevrons on Neyland Drive",
+    "at": [
+      415,
+      -440
+    ],
+    "eye": [
+      372,
+      -520
+    ],
+    "camera": "372,30,-520,415,6,-440@0@50",
+    "source": "USDA NAIP aerials of October 11, 2025 and April 2023. See references/stripes.md.",
+    "finding": "The lane between two ramps was missing and the wedges had single diagonals. Added the lane with its dotted line, and chevrons."
   }
 ]

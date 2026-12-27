@@ -14,13 +14,19 @@ const markings = {
   'South Gay Street': 'Y2LR',
   'South Gay Street@5924,6884': 'Y4',
   'South Gay Street@3794,1133': 'Y4',
+  'South Gay Street@3366,175': 'Y3/2L:52 Y3/1L',
   'North Gay Street': 'Y2',
   'North Gay Street@-1117,-8066': 'Y2LR',
   'Henley Street@to 360,3914': 'Y5/2',
   'Chapman Highway@3054,8760': 'Y5/2',
+  'Chapman Highway@3336,9271': 'Y6/4',
+  'Main Street@-2111,3378': 'N2:105 N3',
+  'West Summit Hill Drive@3511,-6995': 'N3',
+  'West Summit Hill Drive@413,-4666': 'N3',
+  'Sevier Avenue Southeast@6225,7546': 'N2L:125 N2',
 
   // Fort Sanders
-  '11th Street': 'Y2', '11th Street@-6068,-1576': 'T3',
+  '11th Street': 'Y2', '11th Street@-6240,-2054': 'Y3/2', '11th Street@-6068,-1576': 'T3',
   '12th Street': 'N1LR', '12th Street@two-way': 'N2R',
   '13th Street': 'N1LR', '13th Street@two-way': 'Y2LR',
   '14th Street': 'N1LR',
@@ -38,17 +44,18 @@ const markings = {
   'Clinch Avenue@625,-818': 'Y2LR',
   'Clinch Avenue@1591,-1254': 'N1LR',
   'Clinch Avenue@4404,-2544': 'Y2',
+  'Clinch Avenue@-3900,1252': 'Y3/1', 'Clinch Avenue@to -1819,291': 'Y3/2',
   'Commerce Avenue Southwest': 'Y2L',
   'Locust Street Southwest@-768,-1301': 'N2R', 'Locust Street Southwest@16,526': 'N2R',
   'Market Street Southwest': 'N1L', 'Market Street Southwest@narrow': 'N1',
   'State Street@3926,-1179': 'N2LR',
   'Union Avenue@-1507,-1351': 'N2LR', 'Union Avenue@195,-1742': 'Y2LR', 'Union Avenue@narrow': 'N1',
-  'Walnut Street@1849,2020': 'N2L',
-  'West Church Avenue': 'T3', 'West Church Avenue@2962,-765': 'Y3/2:105 T3', 'West Church Avenue@16,526': 'Y2',
+  'Walnut Street@1849,2020': 'N2L', 'Walnut Street@195,-1742': 'Y2:195 Y3/1',
+  'West Church Avenue': 'T3', 'West Church Avenue@2962,-765': 'Y3/2:105 T3', 'West Church Avenue@16,526': 'Y2', 'West Church Avenue@3926,-1179': 'T3:55 Y3/1',
   'West Hill Avenue@323,3847': 'N2L', 'West Hill Avenue@1342,3384': 'Y2R',
 
   // Old City and the streets north of the tracks
-  'South Central Street': 'N2LR', 'South Central Street@two-way': 'Y2LR',
+  'South Central Street': 'N2LR', 'South Central Street@2666,-6645': 'N2LR:240 N2:332 N2L:475 N2LR', 'South Central Street@two-way': 'Y2LR',
   'North Central Street': 'Y2LR',
   'East Jackson Avenue': 'Y2LR',
   'West Jackson Avenue': 'Y2', 'West Jackson Avenue@2074,-8556': 'Y2L', 'West Jackson Avenue@-910,-6164': 'Y2R',
@@ -61,6 +68,7 @@ const markings = {
   'West Vine Avenue': 'N1R', 'West Vine Avenue@two-way': 'N2',
   'Williams Street Northwest': 'N2', 'Williams Street Northwest@74,-8988': 'N2R',
   'Town View Drive': 'Y4', 'Howard Baker Jr. Avenue': 'N2', 'Howard Baker Jr. Avenue@two-way': 'Y2',
+  'Howard Baker Jr. Avenue@8672,-3969': 'N2:140 N3', 'Blackstock Avenue Southwest': 'Y2', 'Blackstock Avenue Southwest@-7732,-9515': 'Y3/2:50 Y2',
 
   // The park, the campus and the south bank
   'Worlds Fair Park Drive': 'Y2', 'Worlds Fair Park Drive@to -6294,-1379': 'Y2R',
@@ -103,19 +111,33 @@ function listed(road) {
 
 // The aerial's parked cars include curbs, shadows and leaves on streets where
 // nobody can park. Tells whether x, z lies on such a side of a street.
-// Back streets that this table leaves out keep every car.
+// Back streets that this table leaves out keep every car. Nothing parks on a
+// crosswalk, where white bars were read as cars, or in the wedge at a ramp.
 export function trafficLanes(city) {
-  const CELL = 32, grid = new Map(), over = 1.3;
+  const CELL = 32, grid = new Map(), crossings = new Map(), { beside } = sideLanes(city);
+  for (const [x, z, , look = 1] of city.cross ?? []) {
+    if (!look || look === 9) continue;
+    const key = `${Math.floor(x / 10 / CELL)},${Math.floor(z / 10 / CELL)}`;
+    if (!crossings.has(key)) crossings.set(key, []);
+    crossings.get(key).push([x / 10, z / 10]);
+  }
+  const onCrossing = (x, z) => {
+    const u = Math.floor(x / CELL), v = Math.floor(z / CELL);
+    for (let i = u - 1; i <= u + 1; i++) for (let k = v - 1; k <= v + 1; k++) {
+      if (crossings.get(`${i},${k}`)?.some(c => Math.hypot(c[0] - x, c[1] - z) < 3)) return true;
+    }
+    return false;
+  };
   city.roads.forEach((r, i) => {
     const road = readRoad(r, i);
     if (road.cl > 4 || road.bridge) return;
-    const { p, w, cl, one } = road, marks = streetMarks(road), reach = w / 2 + over;
+    const { p, w, cl, one } = road, marks = streetMarks(road), over = cl === 0 && one ? 3.5 : 1.3, reach = w / 2 + over + 4;
     const strict = cl < 3 || (listed(road) && (one || marks[0].center !== NONE));
     let s = 0;
     for (let k = 1; k < p.length; k++) {
       const [ax, az] = p[k - 1], [bx, bz] = p[k], l = Math.hypot(bx - ax, bz - az);
       if (l < .01) continue;
-      const seg = { ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, l, s, w, marks, strict };
+      const seg = { ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, l, s, w, marks, strict, over, road };
       for (let u = Math.floor((Math.min(ax, bx) - reach) / CELL); u <= Math.floor((Math.max(ax, bx) + reach) / CELL); u++) {
         for (let v = Math.floor((Math.min(az, bz) - reach) / CELL); v <= Math.floor((Math.max(az, bz) + reach) / CELL); v++) {
           const key = `${u},${v}`;
@@ -127,10 +149,11 @@ export function trafficLanes(city) {
     }
   });
   return (x, z) => {
+    if (onCrossing(x, z)) return true;
     let found = false;
     for (const q of grid.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []) {
       const t = (x - q.ax) * q.dx + (z - q.az) * q.dz, v = (x - q.ax) * -q.dz + (z - q.az) * q.dx;
-      if (t < 0 || t > q.l || Math.abs(v) > q.w / 2 + over) continue;
+      if (t < 0 || t > q.l || Math.abs(v) > q.w / 2 + q.over + beside(q.road, q.s + t, Math.sign(v))) continue;
       const m = q.marks.find(m => q.s + t < m.until) ?? q.marks.at(-1);
       if (q.strict && !(v < 0 ? m.left : m.right)) found = true;
       else if (Math.abs(v) < q.w / 2) return false;
@@ -150,10 +173,51 @@ export function streetMarks(road) {
   return [{ center: cl === 3 && !one ? DOUBLE : NONE, lanes, left: false, right: false, until: Infinity, split: 1 }];
 }
 
+// How far right of the road's line the middle of a lane lies, counted from
+// the left, the way road() in land.js divides the pavement from lo to hi. The
+// lane 'bay' is the one beside the roadway.
+export function laneMiddle(m, lane, lo, hi, bay, s) {
+  if (lane === 'bay') return bay.side * ((hi - lo) / 2 - .75 + bay.width(s) / 2) + (lo + hi) / 2;
+  const hw = (hi - lo) / 2, park = hw < 4.3 ? 1.95 : hw < 4.8 ? 2.1 : 2.35;
+  const left = lo + (m.left ? park : 0), right = hi - (m.right ? park : 0);
+  return left + (right - left) * (Math.min(lane, m.lanes - 1) + .5) / m.lanes;
+}
+
 // One number for the shader, unpacked in road() in land.js.
-// Edge lines: 0 none, 1 white, 2 yellow, 3 white and dotted.
-export const packMarks = (m, left, right) => m.center + 4 * m.left + 8 * m.right +
-  16 * left + 64 * right + 256 * m.lanes + 4096 * m.split;
+// Edge lines: 0 none, 1 white, 2 yellow on the left and lane dashes on the
+// right, 3 white and dotted. own is a line between two lanes that is not
+// dashed like the others: { k, style }, counted from the left.
+export const packMarks = (m, left, right, own) => m.center + 4 * m.left + 8 * m.right +
+  16 * left + 64 * right + 256 * m.lanes + 4096 * m.split +
+  (own ? 32768 * own.k + 262144 * (own.style === BAY.solid) : 0);
+
+// Turn and merge lanes beside the mapped roadway, and lane lines of their own
+// style, as pipeline/2h_widths.py measured them.
+export const BAY = { dotted: 1, solid: 2, dashed: 3 };
+export function sideLanes(city) {
+  const bays = new Map(), lines = new Map();
+  for (const [i, side, shape, parts] of city.bays ?? []) {
+    const S = [], w = [];
+    for (let k = 0; k < shape.length; k += 2) { S.push(shape[k] / 10); w.push(shape[k + 1] / 10); }
+    bays.set(i, { side, from: S[0], to: S.at(-1), width(s) {
+      if (s < S[0] || s > S.at(-1)) return 0;
+      let k = 0;
+      while (k < S.length - 2 && S[k + 1] < s) k++;
+      return w[k] + (w[k + 1] - w[k]) * (s - S[k]) / (S[k + 1] - S[k]);
+    }, style(s) {
+      for (let k = 0; k < parts.length; k += 3) if (s >= parts[k] && s < parts[k + 1]) return parts[k + 2];
+      return 0;
+    } });
+  }
+  for (const [i, k, from, to, style] of city.lines ?? []) {
+    if (!lines.has(i)) lines.set(i, []);
+    lines.get(i).push({ k, from, to, style });
+  }
+  // pavement of a bay beside the road r at s, on its right (1) or left (-1)
+  const beside = (r, s, side) => { const b = bays.get(r.i); return b?.side === side ? b.width(s) : 0; };
+  const line = (r, s) => lines.get(r.i)?.find(q => s >= q.from && s < q.to);
+  return { bays, beside, line };
+}
 
 const EDGE = .75;                 // edge line to the edge of the pavement
 const MEDIAN = .7;                // bare strip between two opposite roadways
@@ -163,7 +227,7 @@ const MEDIAN = .7;                // bare strip between two opposite roadways
 // one paints. near() and at() come from roadPaint(), height(r, s) is the
 // road surface at the middle of the road.
 // dividers come from medians.js: measured strips between two roadways.
-export function laneLayout(roads, { near, at, height, dividers = [] }) {
+export function laneLayout(roads, { near, at, height, dividers = [], beside = () => 0 }) {
   const rank = (a, b) => a.cl - b.cl || b.nl - a.nl || !a.name - !b.name || b.L - a.L || a.i - b.i;
   const level = (r, s, o, t) => Math.abs(height(r, s) - height(o, t)) < 2.2;
   const ends = r => [[r.p[0], at(r, 0).slice(2)], [r.p.at(-1), at(r, r.L).slice(2).map(v => -v)]];
@@ -188,7 +252,7 @@ export function laneLayout(roads, { near, at, height, dividers = [] }) {
   const opposite = (r, h) => r.one && h.o.one && h.dot < -.8;
   // distance outside the edge line of the other road, negative inside
   function outside({ o, t, ex, ez }, x, z) {
-    const [qx, qz] = at(o, t), across = Math.abs((x - qx) * -ez + (z - qz) * ex);
+    const [qx, qz] = at(o, t), v = (x - qx) * -ez + (z - qz) * ex, across = Math.abs(v) - beside(o, t, Math.sign(v));
     const along = (x - qx) * ex + (z - qz) * ez, end = t < .01 || t > o.L - .01;
     return Math.max(across - (o.w / 2 - (o.cl < 3 ? EDGE - .06 : .1)), (end ? Math.abs(along) : -Math.min(t, o.L - t)) - .5);
   }
@@ -253,11 +317,12 @@ export function laneLayout(roads, { near, at, height, dividers = [] }) {
   const joined = (r, s, x, z) => others(r, s, x, z, 12).some(h => Math.abs(h.dot) > .5 && h.o.cl < 3 &&
     !opposite(r, h) && rank(r, h.o) < 0 && !continues(r, h.o) && outside(h, x, z) < 0);
 
-  // Diagonal stripes in the wedge between a ramp and the road it leaves or
-  // joins, white in every aerial: [ax, az, bx, bz, road]. Lanes that run on
-  // side by side without parting get none
+  // White chevrons in the wedge between a ramp and the road it leaves or
+  // joins, pointing against the traffic: [ax, az, bx, bz, road] for each arm.
+  // Lanes that run on side by side without parting get none. faces(r, s, side)
+  // tells whether an edge line borders such a wedge, where it is white
   function gores() {
-    const list = [];
+    const list = [], edges = new Set(), key = (r, s, side) => `${r.i},${Math.round(s)},${side}`;
     for (const r of roads) {
       if (r.cl > 1 || r.L < 12) continue;
       const seen = new Map(), n = Math.floor(r.L);
@@ -269,32 +334,36 @@ export function laneLayout(roads, { near, at, height, dividers = [] }) {
           const [mx, mz] = at(o, h.t), side = Math.sign((mx - x) * -dz + (mz - z) * dx) || 1;
           const v = side * (r.w / 2 - EDGE), qx = x - dz * v, qz = z + dx * v;
           const across = (qx - mx) * -h.ez + (qz - mz) * h.ex, own = Math.sign((x - mx) * -h.ez + (z - mz) * h.ex);
-          const gap = across * own - (o.w / 2 - EDGE);
+          const gap = across * own - (o.w / 2 - EDGE) - beside(o, h.t, own);
           if (!seen.has(o)) seen.set(o, []);
-          seen.get(o)[s] = { gap, qx, qz, own, ex: h.ex, ez: h.ez, s };
+          seen.get(o)[s] = { gap, qx, qz, own, side, t: h.t, ex: h.ex, ez: h.ez, s };
         }
       }
       for (const [o, row] of seen) for (const way of [1, -1]) {
         // walk away from each point where the two edge lines meet
         for (let k = 0; k < row.length; k++) {
           if (!row[k] || row[k].gap > .4 || !row[k + way] || row[k + way].gap <= .4) continue;
-          const bars = [];
+          const bars = [], borders = [];
           let widest = 0;
           for (let j = 1; j < 80; j++) {
             const q = row[k + way * j];
-            if (!q || q.gap > 3.8 || q.gap < .3) break;
+            if (!q || q.gap > 5 || q.gap < .3) break;
             widest = Math.max(widest, q.gap);
             const near = row[k + way * (j - 8)] ?? q, far = row[k + way * (j + 8)] ?? q;
-            if (j % 5 || q.gap < .7 || far.gap - near.gap < .4) continue;
-            const { qx, qz, own, ex, ez, gap } = q, lean = way * gap * .5;
-            bars.push([qx + ex * lean, qz + ez * lean, qx + ez * own * gap - ex * lean, qz - ex * own * gap - ez * lean,
-              r]);
+            for (const d of [-1, 0, 1]) borders.push(key(r, q.s + d, q.side), key(o, q.t + d, q.own));
+            if (j % 6 || q.gap < 1 || far.gap - near.gap < .4) continue;
+            const { qx, qz, own, ex, ez, gap } = q, back = gap * .55;
+            const mx = qx + ez * own * gap / 2, mz = qz - ex * own * gap / 2, tip = [mx - ex * back, mz - ez * back];
+            for (const [ax, az] of [[qx, qz], [2 * mx - qx, 2 * mz - qz]]) {
+              const l = Math.hypot(tip[0] - ax, tip[1] - az), over = 1 + .16 / l;
+              bars.push([ax, az, ax + (tip[0] - ax) * over, az + (tip[1] - az) * over, r]);
+            }
           }
-          if (widest > 2.6) list.push(...bars);
+          if (widest > 2.6) { list.push(...bars); for (const b of borders) edges.add(b); }
         }
       }
     }
-    return list;
+    return { bars: list, faces: (r, s, side) => edges.has(key(r, s, side)) };
   }
   return { frame, clear, joined, gores };
 }

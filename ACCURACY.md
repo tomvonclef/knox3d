@@ -11,7 +11,7 @@
 See [Accuracy by area](docs/accuracy-by-area.md) for site-by-site notes on measured features, verified signage and estimates across each district:
 
 - [Sidewalks](docs/accuracy-by-area.md#sidewalks) — paving, joints and curbs, street by street
-- [Lane lines](docs/accuracy-by-area.md#lane-lines) — centerlines, parking, ramps and medians
+- [Lane lines](docs/accuracy-by-area.md#lane-lines) — centerlines, parking, crosswalks, arrows, ramps and medians
 - [World's Fair Park](docs/accuracy-by-area.md#worlds-fair-park) — L&N Station, Knoxville Museum of Art, Clinch Avenue Viaduct, Church Street United Methodist, Tennessee Amphitheater
 - [Gay Street and Krutch Park](docs/accuracy-by-area.md#gay-street-and-krutch-park) — Riviera, Arcade, Burwell, Tennessee Theatre, Farragut, Holston, Miller's, Fidelity, History Center, Bijou, Andrew Johnson
 - [Market Square, Union and Walnut](docs/accuracy-by-area.md#market-square-union-and-walnut) — TVA towers, Market Square storefronts, General Building, Daylight, Kress, Duncan Federal, YWCA, St. John's Cathedral

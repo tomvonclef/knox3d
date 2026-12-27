@@ -2,8 +2,10 @@ import { depotLotPaint } from './depotLot.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
+import { crossingPath, drawCrossing, junctionPavers, reach, LOOK } from './crossings.js';
+import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
 import { fifthPaint } from './fifth.js';
-import { laneLayout, packMarks } from './stripes.js';
+import { laneLayout, laneMiddle, packMarks, sideLanes } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
 // The aerial photo was only ever evidence for those maps: nothing here samples it.
@@ -366,9 +368,9 @@ export function roadPaint(W, u, lots, pip) {
   const grid = new Map(), key = (x, z) => (x >> 5) * 4096 + (z >> 5); for (const r of roads) for (let k = 0; k + 1 < r.p.length; k++) { const [a, b] = [r.p[k], r.p[k + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 16) + 1, seen = new Set(); for (let t = 0; t <= n; t++) { const q = key(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); if (!seen.has(q)) { seen.add(q); if (!grid.has(q)) grid.set(q, []); grid.get(q).push([r, k]); } } }
   const near = (x, z, R, f) => { const seen = new Set(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const h of grid.get(key(x + i * 32, z + j * 32)) || []) { const id = h[0].i * 4096 + h[1]; if (seen.has(id)) continue; seen.add(id); const [r, k] = h, a = r.p[k], b = r.p[k + 1], ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez || 1, t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / l2, 0, 1), d = Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z); if (d < R) f(r, r.s[k] + Math.sqrt(l2) * t, d, ex / Math.sqrt(l2), ez / Math.sqrt(l2)); } };
   for (const r of roads) for (const e of [0, 1]) { const q = e ? r.p[r.p.length - 1] : r.p[0], hit = new Map(); near(q[0], q[1], 1.3, (o, s) => { if (o !== r && (!hit.has(o) || true)) hit.set(o, s); }); let legs = 1, wx = 0; for (const [o, s] of hit) { legs += s > 2 && s < o.L - 2 ? 2 : 1; wx = Math.max(wx, o.w / 2); } if (legs > 2 && r.cl > 0) { r.J.push([e ? r.L : 0, wx]); for (const [o, s] of hit) if (s > 2 && s < o.L - 2 && o.cl > 0) o.J.push([s, r.w / 2]); } }
-  const cross = W.city.cross.map(c => { let best = null; near(c[0] / 10, c[1] / 10, 3, (r, s, d, dx, dz) => { if (!best || d < best.d) best = { r, s, d, dx, dz, x: c[0] / 10, z: c[1] / 10, sig: c[2] === 2 }; }); return best; }).filter(b => b); for (const c of cross) c.r.C.push(c);
+  const cross = W.city.cross.map(c => { let best = null; near(c[0] / 10, c[1] / 10, 3, (r, s, d, dx, dz) => { if (!best || d < best.d) best = { r, s, d, dx, dz, x: c[0] / 10, z: c[1] / 10, sig: c[2] === 2 }; }); return best && crossingPath(best, c[3] ?? LOOK.zebra, c[4] ?? 0, c[5] ?? 0); }).filter(b => b); for (const c of cross) if (c.look) c.r.C.push(c);
   // a signal in the middle of a junction paints nothing, and one crossing mapped twice is painted once
-  const painted = []; for (const c of cross) { let mid = false; if (c.sig) near(c.x, c.z, 3, (r, t, d, dx, dz) => { if (Math.abs(dx * c.dz - dz * c.dx) > .5) mid = true; }); if (c.sig && (mid || cross.some(o => !o.sig && Math.hypot(o.x - c.x, o.z - c.z) < 15)) || painted.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 4.5 && Math.abs(o.dx * c.dz - o.dz * c.dx) < .5)) continue; painted.push(c); }
+  const painted = []; for (const c of cross) { if (!c.look) continue; let mid = false; if (c.sig) near(c.x, c.z, 3, (r, t, d, dx, dz) => { if (Math.abs(dx * c.dz - dz * c.dx) > .5) mid = true; }); if (c.sig && (mid || cross.some(o => !o.sig && Math.hypot(o.x - c.x, o.z - c.z) < 15)) || painted.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 4.5 && Math.abs(o.dx * c.dz - o.dz * c.dx) < .5)) continue; painted.push(c); }
   // two streets that cross between their ends leave the middle bare as well
   for (const r of roads) if (!r.br && r.cl > 0) for (let k = 0; k + 1 < r.p.length; k++) {
     const [ax, az] = r.p[k], [bx, bz] = r.p[k + 1], L = r.s[k + 1] - r.s[k], ux = (bx - ax) / (L || 1), uz = (bz - az) / (L || 1), seen = new Set();
@@ -383,7 +385,10 @@ export function roadPaint(W, u, lots, pip) {
   for (const r of roads) if (r.br) { let best = 3; for (const [d] of W.city.decks) { let e = 0; for (const f of [0, .5, 1]) { const [x, z] = at(r, r.L * f); e = Math.max(e, along(d, x, z)[0]); if (e >= best) break; } if (e < best) { best = e; r.dk = d; } } r.H = new Map(); }
   const deckY = (r, s) => { if (!r.H.has(s)) { const [x, z] = at(r, clamp(s, 0, r.L)); r.H.set(s, along(r.dk, x, z)[1]); } return r.H.get(s); };
   const yAt = (r, x, z, s) => !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
-  const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
+  for (const c of cross) { const [x, z] = at(c.r, c.s); c.v = (c.x - x) * -c.dz + (c.z - z) * c.dx; }
+  const extra = sideLanes(W.city);
+  const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
+  const wedges = layout.gores();
   for (const r of roads) {
     // The Fifth Avenue deck carries its own wheel tracks and paint.
     if (r.br && W.city.roads[r.i][3] === 'West 5th Avenue') continue;
@@ -402,7 +407,7 @@ export function roadPaint(W, u, lots, pip) {
     const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
     const frame = layout.frame(r);
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
-    const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4); }
+    const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
       const S = [a[0]]; for (const s of r.s) if (s > a[0] + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
         // a ramp crosses this edge line where it joins
@@ -413,15 +418,21 @@ export function roadPaint(W, u, lots, pip) {
       if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
       const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [fifth ? Math.max(la, 73.54) : la, unmarked || northGay ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) {
         const mid = (S2[k] + S2[k + 1]) / 2, marks = frame.marks(mid), edged = r.cl < 3 && !marks.left && !marks.right;
-        const [left, right] = [0, 1].map(e => !edged ? 0 : rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e ? 2 : 1), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right);
+        const [left, right] = [0, 1].map(e => {
+          if (!edged) return 0;
+          // a bay's own line parts it from the road: none where it tapers
+          const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
+          if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
+          return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
+        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid));
         for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], ...fl], lim, [v[5], v[6], code, v[7]]); }
       } } }
   const near0 = (r, x, z) => { let best = [1e9, 0]; for (let k = 0; k + 1 < r.p.length; k++) { const [ax, az] = r.p[k], ex = r.p[k + 1][0] - ax, ez = r.p[k + 1][1] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < best[0]) best = [d, r.s[k] + t * (r.s[k + 1] - r.s[k])]; } return best[1]; };
   // Kinds are negative whole numbers. On a bridge they are a quarter
   // higher, which tells onDeck() in tools/deckPaint.js to paint the deck.
-  const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0, extra = PLAIN) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, 0, w / 2, rd?.br ? .25 - k : -k], [0, 0, 0, 0], extra); } } };
+  const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0, extra = PLAIN) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, k > 5 ? L * (m > 1 ? t1 : t0) : 0, w / 2, rd?.br ? .25 - k : -k], [0, 0, 0, 0], extra); } } };
   // the striped wedge at each ramp, cut off where the pavement ends
-  for (const [ax, az, bx, bz, r] of layout.gores()) bar(ax, az, bx, bz, .45, r.br ? r : null, 1, near0(r, (ax + bx) / 2, (az + bz) / 2), [0, 0, r.br ? 0 : 1, 1]);
+  for (const [ax, az, bx, bz, r] of wedges.bars) bar(ax, az, bx, bz, .45, r.br ? r : null, 1, near0(r, (ax + bx) / 2, (az + bz) / 2), [0, 0, r.br ? 0 : 1, 1]);
   // Circle Drive. Keep the full width of the walkway where the
   // crossing below the north stairs runs diagonally across the drive.
   function hillCrossing(ax, az, bx, bz, width, count) {
@@ -457,6 +468,8 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
   medianPaint(bar, W.city);
+  if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);
+  const taken = [];
   for (const c of painted) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
     if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
@@ -473,8 +486,33 @@ export function roadPaint(W, u, lots, pip) {
       strip(hw - c.d - .48, hw - c.d + .11, 2.57, 4);
       continue;
     }
-    for (let o = -hw + .55; o < hw - .2; o += 1.2) bar(x - dz * o - dx * 1.45, z + dx * o - dz * 1.45, x - dz * o + dx * 1.45, z + dx * o + dz * 1.45, .58, r, 1, c.s);
-    let j = null; for (const q of r.J) if (Math.abs(q[0] - c.s) < 26 && (!j || Math.abs(q[0] - c.s) < Math.abs(j[0] - c.s))) j = q; if (!j) continue; const d = j[0] > c.s ? 1 : -1; if (r.one && d < 0) continue; const X = x - dx * d * 3.1, Z = z - dz * d * 3.1, o0 = r.one ? -hw + .5 : .3, o1 = hw - .5; bar(X - dz * d * o0, Z + dx * d * o0, X - dz * d * o1, Z + dx * d * o1, .5, r, 1, c.s - d * 3.1); }
+    drawCrossing(c, bar, taken);
+    let j = null; for (const q of r.J) if (Math.abs(q[0] - c.s) < 26 && (!j || Math.abs(q[0] - c.s) < Math.abs(j[0] - c.s))) j = q; if (!j) continue; const d = j[0] > c.s ? 1 : -1; if (r.one && d < 0) continue; const back = 3.1 + reach(c), X = x - dx * d * back, Z = z - dz * d * back, o0 = r.one ? -hw + .5 : .3, o1 = hw - .5; bar(X - dz * d * o0, Z + dx * d * o0, X - dz * d * o1, Z + dx * d * o1, .5, r, 1, c.s - d * back); }
+  // the outer line of each turn or merge lane
+  for (const r of roads) {
+    const bay = extra.bays.get(r.i);
+    if (!bay) continue;
+    const point = s => { const [x, z, dx, dz] = at(r, s), v = bay.side * (r.w / 2 - .75 + bay.width(s)); return [x - dz * v, z + dx * v]; };
+    const end = Math.min(bay.to, r.L), n = Math.ceil((end - bay.from) / 4);
+    for (let k = 0; k < n; k++) {
+      const [a, b] = [k, k + 1].map(q => point(bay.from + (end - bay.from) * q / n));
+      bar(...a, ...b, .12, null, bay.side < 0 ? 5 : 1);
+    }
+  }
+  // arrows in the lanes
+  const lanesOf = arrowRoads(W.city.roads);
+  for (const [k, [, , list]] of arrows.entries()) {
+    const r = roads.find(q => q.i === lanesOf[k]);
+    if (!r) continue;
+    const frame = layout.frame(r);
+    for (const { s, lane, way, shape, slight } of parseArrows(list)) {
+      const [x, z, dx, dz] = at(r, s), lo = frame.lo(s), hi = frame.hi(s), v = laneMiddle(frame.marks(s), lane, lo, hi, extra.bays.get(r.i), s);
+      for (const t of arrowShape(shape, slight)) for (const [a, b] of t) {
+        const u = a * way, q = v + b * way, X = x + dx * u - dz * q, Z = z + dz * u + dx * q;
+        vert(X, yAt(r, X, Z, s + u) + .005, Z, [0, 0, .5, r.br ? -.75 : -1], [0, 0, 0, 0]);
+      }
+    }
+  }
   for (const l of lots) for (const [ax, az, bx, bz] of l) {
     // The east end of the old parking row is inside the excavation
     // behind the Daylight Building. Keep the lines west of the fence.
@@ -505,12 +543,30 @@ void mark(vec3 c,float a){
 #endif
 }
 float ln(float x,float w){ float e=gW*.75+.012; return (1.-smoothstep(w-e*.5,w+e,abs(x)))*clamp(w*2.4/e,0.,1.); }
+// Paved crossings: 6 rose, 7 pale, 8 the stadium's checkerboard, 9 plain color.
+// vC.x is 0 for white lines at both edges, 1 for none and 2 for tan without.
+void pavers(vec2 w,float wear,float chip,vec3 WH){
+ float tone=.86+.28*wear;
+ if(vA.w<-8.5){ ov(vC.rgb*tone,.92); return; }
+ if(vA.w<-7.5){
+  vec2 q=vec2(vA.y,vA.x+vA.z)/1.2; float e=gW/1.2+.02;
+  vec2 f=abs(fract(q)-.5)*2.-.5; float k=smoothstep(-e,e,f.x)*2.-1.; k*=smoothstep(-e,e,f.y)*2.-1.;
+  ov(mix(vec3(.76,.74,.69),vec3(.72,.23,.03),k*.5+.5)*tone,.95); return;
+ }
+ vec2 g=vec2(vA.y,vA.x);
+ vec3 c=vA.w<-6.5?(vC.x>1.5?vec3(.43,.315,.24):vec3(.43,.39,.34)):vec3(.25,.182,.165);
+ float size=vA.w<-6.5?.6:.22;
+ vec2 j=abs(fract(g/size)-.5)*size; float joint=smoothstep(size*.5-.012-gW,size*.5,max(j.x,j.y))*(1.-smoothstep(size*.12,size*.5,gW));
+ ov(c*tone*(.93+.14*h21(floor(g/size)))*(1.-.3*joint),1.);
+ if(vC.x<.5) mark(WH,ln(abs(vA.x)-vA.z+.15,.14)*(.5+.5*chip));
+}
 void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8; gM=vec2(0.);
 #if MARKS==1
  chip=1.;
 #endif
 
  if(vA.w<0.&&vC.z>.5&&texture2D(tK,(w+1024.)/2048.).r<.494) return; // the wedge at a ramp stops at the grass
+ if(vA.w<-5.5){ pavers(w,wear,chip,WH); return; }
  if(vA.w<-4.5){ mark(YE,ln(vA.x,vA.z-.02)*chip); return; }
  if(vA.w<-2.5){
    vec2 p=mat2(.91146,.41139,-.41139,.91146)*w;
@@ -534,7 +590,7 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
  bool clinch=noBays&&f>255.5;
  if(clinch) x-=(.0126*s-1.75)*smoothstep(0.,46.,s)*(1.-smoothstep(201.,220.,s));
  if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.); 
- float q=floor(vC.z+.5), center=mod(q,4.); q=floor(q/4.); float bl=mod(q,2.); q=floor(q/2.); float br=mod(q,2.); q=floor(q/2.); float eL=mod(q,4.); q=floor(q/4.); float eR=mod(q,4.); q=floor(q/4.); float nl=mod(q,16.), split=floor(q/16.);
+ float q=floor(vC.z+.5), center=mod(q,4.); q=floor(q/4.); float bl=mod(q,2.); q=floor(q/2.); float br=mod(q,2.); q=floor(q/2.); float eL=mod(q,4.); q=floor(q/4.); float eR=mod(q,4.); q=floor(q/4.); float nl=mod(q,16.); q=floor(q/16.); float split=mod(q,8.); q=floor(q/8.); float own=mod(q,8.), ownSolid=floor(q/8.);
  // tx, tw: the moving lanes between the parking bays
  float bw=hw<4.3?1.95:hw<4.8?2.1:2.35, tx=x-(bl-br)*bw*.5, tw=hw-(bl+br)*bw*.5;
  float lw=tw*2./nl, li=clamp(floor((tx+tw)/lw),0.,nl-1.), lx=(tx+tw)-(li+.5)*lw; float ea=s-vB.z, eb=vB.w-s, stop=exp(-max(min(ea,eb)-9.,0.)*.06); float end=smoothstep(.0,5.,min(ea,eb)); float sd=floor(vA.z*20.+.5)*.37+cl;
@@ -588,10 +644,10 @@ void road(){ setW(vXZ); if(sidewalk(vXZ)>0.) discard; gO=vec4(0.); vec2 w=vXZ; f
   else if(center>1.5) mark(YE,ln(cx,.06)*broken*chip*on);
   else if(center>.5) mark(YE,(ln(cx-.15,.062)+ln(cx+.15,.062))*chip*on);
   float dash=smoothstep(0.,.05,mod(s,12.2))*(1.-smoothstep(3.05,3.1,mod(s,12.2))), k=floor((tx+tw)/lw+.5);
-  if(k>.5&&k<nl-.5&&(one>.5||center>.5)&&!(center>.5&&abs(k-split)<.5)&&!(center>2.5&&abs(k-split-1.)<.5)) mark(WH,ln(tx+tw-k*lw,.058)*dash*chip*tr*on);
+  if(k>.5&&k<nl-.5&&(one>.5||center>.5)&&!(center>.5&&abs(k-split)<.5)&&!(center>2.5&&abs(k-split-1.)<.5)) mark(WH,ln(tx+tw-k*lw,.058)*(own>.5&&abs(k-own)<.5?ownSolid>.5?1.:step(mod(s,3.6),.9):dash)*chip*tr*on);
   if(bl+br>.5){ float bay=max(bl>.5?bw-x-hw:-9.,br>.5?x-hw+bw:-9.); ov(WH,ln(bay,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(0.,bay)*step(bay,bw-.45)*chip*on*.7); }
   float gap=step(mod(s,3.6),.9);
-  if(eR>.5) mark(WH,ln(x-hw+.75,.06)*(eR>2.5?gap:1.)*chip*on);
+  if(eR>.5) mark(WH,ln(x-hw+.75,.06)*(eR>2.5?gap:eR>1.5?dash:1.)*chip*on);
   if(eL>1.5&&eL<2.5) ov(YE,ln(x+hw-.75,.06)*chip*on); else if(eL>.5) ov(WH,ln(x+hw-.75,.06)*(eL>2.5?gap:1.)*chip*on); }
 }`, f: { color_fragment: 'road();\n#if MARKS==1\ngO=vec4(gM,0.,1.);\n#endif\nif(gO.a<.004) discard; diffuseColor.rgb=gO.rgb/max(gO.a,.001)*mix(1.,1.,gO.a); diffuseColor.a=gO.a*(1.-smoothstep(900.,1700.,length(vHz)));', roughnessmap_fragment: 'float roughnessFactor=gR;', emissivemap_fragment: LIT } }));
   m.receiveShadow = true; m.renderOrder = 1; return m;

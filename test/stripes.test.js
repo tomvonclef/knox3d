@@ -14,7 +14,7 @@ const points = r => Array.from({ length: r[0].length / 2 }, (_, i) => [r[0][2 * 
 const road = r => ({ name: r[3], p: points(r), w: r[1] / 10, cl: r[2], one: !!r[5],
   nl: Math.max(r[5] ? 1 : 2, r[6] || Math.round(r[1] / 34)) });
 const unpack = code => ({ center: code & 3, left: code >> 2 & 1, right: code >> 3 & 1,
-  edges: [code >> 4 & 3, code >> 6 & 3], lanes: code >> 8 & 15, split: code >> 12 });
+  edges: [code >> 4 & 3, code >> 6 & 3], lanes: code >> 8 & 15, split: code >> 12 & 7 });
 const drives = W.city.roads.filter(r => r[2] <= 4);
 // every ribbon vertex, not the crossing bars
 const ribbon = [];
@@ -123,7 +123,8 @@ test('no car from the aerial stands in a traffic lane, and marked bays keep thei
   const { cars } = W.cars;
   let dropped = 0;
   for (let i = 0; i < cars.length; i += 6) dropped += W.inTraffic(cars[i] / 10, cars[i + 1] / 10);
-  assert.ok(dropped > 900 && dropped < 1200, dropped);
+  assert.ok(dropped > 1200 && dropped < 1450, dropped);
+  assert.ok(W.inTraffic(-603.7, 974.5), 'white paint on the stadium crossing is not a car');
   const point = (r, off) => {
     const [a, b] = points(r), l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
     return [(a[0] + b[0]) / 2 - dz * off, (a[1] + b[1]) / 2 + dx * off];
