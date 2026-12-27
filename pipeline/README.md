@@ -103,4 +103,8 @@ At the fort, `2_city.py` restores 30 passable cells in the yard. The eight build
 
 ### Crossed roof profiles
 
-After the earlier survey corrections, `roof_profiles` in `survey_roofs.py` adjusts parts 124, 218, 219 and 278 and appends four low terrace pieces. Run it once on fresh data. The renderer and two-metre surface grid share `src/roofProfiles.json`. Its frames are x, z and yaw in radians. Each run stores a crosswise flag, lateral centre, half span, start, end, eave and ridge. Heights use the model datum. The higher intersecting plane wins. The GIS export retains part tops. The ground and navigation grids are unchanged.
+After the earlier survey corrections, `roof_profiles` in `survey_roofs.py` adjusts parts 124, 218, 219 and 278 and appends four low terrace pieces. Run it once on fresh data. The renderer and two-metre surface grid share `src/roofProfiles.json`. Its frames are x, z and yaw in radians. Each run stores a crosswise flag, lateral centre, half span, start, end, eave and ridge. Heights use the model datum. The higher intersecting plane wins. The GIS export retains part tops. These profiles leave the ground and navigation grids unchanged.
+
+### Min Kao's round corner
+
+`kao_corner` in `survey_roofs.py` runs after the roof profiles. It adds the drum and the glass tower, which the map outline leaves out, to `city.dat` and `surf.dat`. `kao_walk` closes the five walk cells centered inside the drum: (−386, 406), (−382, 406), (−378, 406), (−382, 410) and (−378, 410). `parking.py` omits seven false cars: five umbrellas on the terrace and two marks on the planted wedge beside it.

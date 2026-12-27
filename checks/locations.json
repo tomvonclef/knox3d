@@ -287,5 +287,21 @@
     "aspect": "18:13",
     "source": "Antony-22, Gay Street Bridge 2025d. See references/riverfront.md. USGS 2016, USDA NAIP 2021 and 2025.",
     "finding": "The monitor rises above shallow shoulder roofs. A transverse strip extends east above shallow shed roofs. The west link sits below the adjoining eaves. The bridge obscures portions of the yard and the cladding is estimated. Overhead camera 726,140,576,727,15,576@0@54."
+  },
+  {
+    "date": "2026-12-26",
+    "place": "Min Kao round corner and roof terrace",
+    "at": [
+      -383.6,
+      409.1
+    ],
+    "eye": [
+      -340,
+      372
+    ],
+    "camera": "-340,13,372,-380,24,412@0@55",
+    "aspect": "9:8",
+    "source": "USGS 2016, USDA NAIP 2021 and 2025, and two photographs supplied by the repository owner. See references/university.md.",
+    "finding": "The drum and glass tower were missing and the terrace umbrellas appeared as parked cars on paving. Added both volumes, the terrace and eight umbrellas, and removed seven false cars. The paving and lawn around the base still follow the aerial classification, and the curved entrance wall is not modeled. Overhead camera -379,150,410,-383,32,409@0@14."
   }
 ]

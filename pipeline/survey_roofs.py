@@ -70,6 +70,7 @@ def correct(parts, surface):
     grid[raised] = np.maximum(grid[raised],36.8)
     hall_detail(parts, surface)
     roof_profiles(parts, surface)
+    kao_corner(parts, surface)
 
 
 def hall_detail(parts, surface):
@@ -197,3 +198,30 @@ def roof_profiles(parts, surface):
                 plant = (abs(u-axis)<1.02)&(abs(v+15.1)<6.1)
                 top[plant] = np.maximum(top[plant],43.6)
         surface[j[inside],i[inside]] = top[inside]
+
+
+# Min Kao's round corner and glass tower: x, z, radius, top and sides. The same
+# numbers draw them in src/kaoDrum.js.
+KAO_CORNER = [(-383.6,409.1,7.1,32.3,32), (-376.35,416.7,3.2,42.8,8)]
+
+
+def kao_corner(parts, surface):
+    """Add both volumes, which the map outline leaves out as paving."""
+    if any(p[4] == 625 and p[2] == 323 for p in parts):
+        raise ValueError('The Min Kao corner is already present')
+    kao = parts[124]
+    for x,z,r,top,n in KAO_CORNER:
+        turn = -.425+math.pi/8 if n == 8 else 0
+        ring = [round(10*v) for k in range(n) for a in [turn-2*math.pi*k/n]
+                for v in (x+r*math.cos(a),z+r*math.sin(a))]
+        parts.append([[ring],kao[1],round(top*10),kao[3],625,[176,177,174],0])
+        j,i = np.mgrid[(1024+z-12)//2:(1024+z+12)//2,(1024+x-12)//2:(1024+x+12)//2].astype(int)
+        inside = np.hypot(2*i-1023-x,2*j-1023-z) < r
+        surface[j[inside],i[inside]] = np.maximum(surface[j[inside],i[inside]],top)
+
+
+def kao_walk(cost):
+    """Close the 4 m walk cells whose centers fall inside the drum."""
+    x,z,r = KAO_CORNER[0][:3]
+    j,i = np.mgrid[0:cost.shape[0],0:cost.shape[1]]
+    cost[np.hypot(4*i-1022-x,4*j-1022-z) < r] = 0
