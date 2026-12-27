@@ -41,3 +41,37 @@ Use `node tools/photo.mjs out/review_ 720x480` with the cameras in [the inspecti
 Trees partly obscure the low river approach. It exceeds the street target in both versions (479 → 480 calls and 5,224,591 → 5,224,511 triangles). Use `382,49,348,354,36,300` to inspect the paving and curved return above the trees. That view also exceeds the target at 449 calls and 5,745,476 triangles.
 
 Run `node --test test/schoolTerrace.test.js` for vertical rays, ownership and blocked walk cells. The visible repairs leave city.dat, surf.dat, nav.dat and GIS unchanged. These remain coarse proxies, unsuitable for rooftop navigation or measuring the new details. The schools stream in y5 and f1. The terrace is in d4, also checked in stock three.js and Blender.
+
+## Follow-up on windows and materials
+
+### City County Building photographs
+
+The supplied 3,905 × 2,599 PNG has identical RGB pixels to Stansberry’s [straight-on photograph](https://commons.wikimedia.org/wiki/File:Knoxville-city-county-building-tn1.jpg). Count it once. Three more views by Brian Stansberry, all [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), help distinguish structure from reflections.
+
+- [Gay Street Bridge and buildings](https://commons.wikimedia.org/wiki/File:Gay-street-bridge-buildings-knoxville-tn1.jpg) and [the wider bridge view](https://commons.wikimedia.org/wiki/File:Gay-street-bridge-knoxville-tn1.jpg), 17 April 2010. The lamps interrupt the view. Check the regular divisions on the right above the CITY COUNTY BUILDING sign, the darker inset and the projecting edge. These are related views from the same day.
+- [South waterfront at night](https://commons.wikimedia.org/wiki/File:Knoxville-south-waterfront-night-tn1.jpg), 26 December 2011. Lighted interiors separate the three upper stories and the continuous story beneath. The orange cast is unsuitable for colour sampling.
+
+The upper outside corner panes are about half width. In the supplied original the first left edge is near column 304, the next verticals are at 321, 355, 388 and 421, and the recess starts near 1699. On the right the last narrow pane ends near 3660. The top floor’s divisions align down three stories. The bridge angles confirm the same module. The lower uninterrupted band beneath the overhang has partly obscured ends, so its count is a fit. On the podium the left run spans columns 146–1601 and the right 2362–3648. Ignore the flagpole near 2270 when counting the row below.
+
+| River elevation | Earlier bays | Revised bays |
+|---|---:|---:|
+| Each projecting floor, west / recess / east | 33 / 11 / 34 | 42 / 14 / 42 |
+| Continuous floor below the projection | 75 | 92 |
+| Terrace level, west / east | 33 / 28 | 41 / 34 |
+| Continuous podium row | 77 | 96 |
+
+The frames now have relief. Their 90 mm face, projection 81 mm beyond the glass and 62 mm transoms are estimates. Reflected trees and sky change the apparent glass colour across the same row. Keep the existing palette and do not paint those reflections into a texture. These counts concern the straight river-facing rows only. The old canopy, temporary furniture and other pre-2016 details do not establish the present layout.
+
+### Comparison camera
+
+With a centred principal point, fit the parapet and underside corners, top and bottom recess edges, podium corners and two upper terrace corners. In the original image, approximate left/right controls in pixels are (303,515)/(3661,513), (300,839)/(3654,855), (1699,575)/(2174,575), (1699,826)/(2174,833), (146,962)/(3652,986), (146,1193)/(3648,1230) and (1601,974)/(2362,980). The 14-point least squares fit has maximum residual 2.67 pixels at width 1280. These are fitted coordinates, not GPS. Use 3:2 and `590.192,25.101,665.13,372.751,26.89,329.397@0@14.35@.696`. The comparison checks the large edges independently of the pane count. It does not date the glass or measure the frame sections.
+
+### School sight lines and dated aerials
+
+The [February 2026 stadium frame](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Neyland_Stadium,_home_of_Tennessee_Volunteers.jpg) by Quintin Soloviev stops short of a useful Walters elevation. Harrison Keely’s [November 2026 campus panorama](https://commons.wikimedia.org/wiki/File:Aerial_of_the_University_of_Tennessee_Knoxville_campus_near_downtown_Knoxville_9.jpg) and surrounding sequence look across the west campus. Distance and intervening buildings preclude identifying panes. Lee Ann Ratledge’s [December 2014 Coliseum view](https://commons.wikimedia.org/wiki/File:Knoxville_Civic_Auditorium_and_Coliseum_-_Knoxville,_Tennessee_-_December_27,_2014.jpg) does not isolate Green Magnet behind the auditorium. All three are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Stansberry’s [Hall of Fame Drive](https://commons.wikimedia.org/wiki/File:Knoxville-hall-of-fame-drive-tn1.jpg), 28 December 2011, CC BY 3.0, faces downtown at night. No school facade was inferred from these images.
+
+Additional public-domain USDA NAIP frames from [18 April 2016](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_1_20160418), [3 April 2021](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_060_20210403) and [11 April 2023](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_060_20230411_20240104) were compared with October 2025. Use the same centres as above with crop radii 60, 87 and 98 m respectively for Walters, Green and City County. The 2016 tile is 1 m per pixel and the two intermediate tiles 0.6 m.
+
+Walters shows separate equipment banks throughout. Bright roof finishes and shadows vary between flights. Green’s light wings enclose a partly open yard. The yard and playground surfaces changed between 2021 and 2023. The 2023 shadows make the intermediate roof breaks particularly clear. None of these views resolves the schools’ wall materials, arched openings, door surrounds or window counts. All four flights show the open City County court and the smaller curved east edge.
+
+The fitted eye is inside the modeled bridge structure. The full-scene check raises both eye and target 6.899 m, to `590.192,32,665.13,372.751,33.789,329.397@0@14.35@.696`. It retains the framing horizontally but shifts the facade vertically. Lamps and trees obscure parts of the podium. Do not infer a bridge grade from this fit. The raised view draws 343 calls and 4,604,305 triangles, just over the 340-call target. Use `398,48,398,354,45,302@0@26` for a closer check. The refreshed d4 imports with 180,484 triangles in both stock three.js and Blender.

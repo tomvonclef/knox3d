@@ -76,3 +76,33 @@ test('Walters exports each casing and lid together, leaving curbs and ducts fixe
     assert.ok(Math.max(...heights) > 39);
   }
 });
+
+test('river glazing keeps the photographed divisions and recessed glass on each floor', () => {
+  const p = county.geometry.getAttribute('position');
+  function row(left, right, depth, bottom, bays, halfLeft = false, halfRight = false) {
+    // Count the front edges of the upright metal frames, excluding the
+    // two transoms. Glass stops 81 mm behind the leading edges.
+    const edges = new Set(), glazing = new Set();
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i) - bottom, z = p.getZ(i) - depth;
+      if (x < left - .001 || x > right + .001) continue;
+      if (Math.abs(y) < .001 && Math.abs(z - .155) < .001) edges.add(x);
+      if (Math.abs(y - .04) < .001 && Math.abs(z - .074) < .001) glazing.add(x);
+    }
+    assert.equal(edges.size, 2 * (bays - 1));
+    assert.equal(glazing.size, bays + 1);
+    const lines = [...glazing].sort((a, b) => a - b);
+    const width = lines[2] - lines[1];
+    near(lines[1] - left, width * (halfLeft ? .5 : 1), .002);
+    near(right - lines.at(-2), width * (halfRight ? .5 : 1), .002);
+  }
+  row(.52, 147.55, 52.69, 31.4, 96);
+  row(.52, 63.35, 52.7, 35.12, 41);
+  row(95.1, 147.55, 52.7, 35.12, 34);
+  row(2.45, 145.62, 29.7, 43.42, 92);
+  for (const bottom of [47.56, 51.53, 55.5]) {
+    row(0, 63.4, 30.53, bottom, 42, true);
+    row(63.4, 84.1, 26.5, bottom, 14, true, true);
+    row(84.1, 148.07, 30.53, bottom, 42, false, true);
+  }
+});
