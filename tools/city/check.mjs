@@ -66,15 +66,15 @@ export function inspectMlod(bytes, triangles) {
 }
 
 // Counts the triangles, at every level of detail, that span two colors. In a part with plain colors, each triangle starts at one
-// point of the palette, and the converter keeps the borders between colors. So any at all mean that it has stopped being careful
-// with shapes too, as it was when it tore holes in towers. Give it a file that inspectMlod() accepts.
+// point of the palette, and the converter keeps the borders between colors. Any mixed triangle means the converter has stopped
+// preserving shapes too, as when it tore holes in towers. Give it a file that inspectMlod() accepts.
 export async function mixedColors(bytes) {
   await MeshoptDecoder.ready;
   const file = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), pages = file.getUint32(180, true);
   const table = Number(file.getBigUint64(256 + 5 * 64 + 8, true));
   let mixed = 0;
   for (let i = 0; i < pages; i++) {
-    const start = Number(file.getBigUint64(table + i * 64, true)), page = new DataView(bytes.buffer, bytes.byteOffset + start), u32 = offset => page.getUint32(offset, true);
+    const start = Number(file.getBigUint64(table + i * 64, true)), page = new DataView(bytes.buffer, bytes.byteOffset + start, bytes.byteLength - start), u32 = offset => page.getUint32(offset, true);
     check(u32(0) === 0x47504c4d && u32(48) === CORNER && u32(52) === 2, 'page header'); // MLPG
     const unpack = (count, stride, at, size, mode) => {
       const out = new Uint8Array(count * stride);
