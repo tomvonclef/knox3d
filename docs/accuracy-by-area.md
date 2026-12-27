@@ -6,6 +6,11 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 
 - **Each named street has its own sidewalk.** Compare the clay bricks on Gay Street with the salmon squares on its 100 and 200 blocks, the brick strips on Market Street and the patched slabs on South Central. Photographs and the 2025 aerial show the materials and patterns. Sizes, tones, wear and yellow curbs are judged by eye, and streets without a photograph have a plausible plain concrete. The [sidewalk notes](../references/sidewalks.md) say which is which.
 
+## Lane lines
+
+- **Lane lines follow the aerials.** South Gay Street has two lanes between parked cars, North Broadway has a center turn lane, and the elevated decks of I-40 and James White Parkway carry their own paint. Marked parking appears only where the 2023 or 2025 aerial shows it. Streets hidden by trees in both have the usual marking for their size.
+- **Howard Baker Jr. and East Blount avenues have their medians**, measured to about 0.3 m. Heights and planting are estimates. [The notes](../references/stripes.md) list what is missing, such as turn arrows and the chevrons at ramps.
+
 ## World's Fair Park
 
 - **At the Convention Center,** the glass spine faces Henley. The lower roof separates the north and south halls. The south wing, two canopies and octagonal drum have independent heights. The support spacing and mechanical details are estimates. See the [survey comparison](../checks/roof-tiers.md).

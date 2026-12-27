@@ -25,7 +25,7 @@ export class Cars {
         c.s = Math.min(c.s, 4.8 / KINDS[k].L);
       }
       return c;
-    }).filter(c => !W.parkingArtifact(c.x, c.z));
+    }).filter((c, i) => !W.parkingArtifact(c.x, c.z) && !(spots[i][3] === undefined && W.inTraffic?.(c.x, c.z)));
     this.part(); for (const c of this.all) { const q = (c.x >> 4) + ',' + (c.z >> 4); if (!this.grid.has(q)) this.grid.set(q, []); this.grid.get(q).push(c); }
   }
   // The photo gives a car's middle to half a meter and not its length, so a pickup can come out with its nose in the car ahead. Shorten one of the two, then slide them apart.

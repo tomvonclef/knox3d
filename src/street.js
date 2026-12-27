@@ -1,6 +1,7 @@
 import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
+import { raisedMedians } from './medians.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
 import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
@@ -408,6 +409,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   summitMedians(medians, W);
   willowSplitter(medians, W);
   S.geo(medians, 620, -785);
+  for (const [g, x, z] of raisedMedians(W)) S.geo(g, x, z);
   const campusBases = campusMasts.map(({ a, curb }) => campusPoint(a, curb));
   const campusHeads = new Geo();
   campusSignals(campusHeads, W);

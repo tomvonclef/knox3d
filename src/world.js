@@ -1,3 +1,4 @@
+import { trafficLanes } from './stripes.js';
 import { baySurface } from './northBay.js';
 import { stairFootprint } from './gayStair.js';
 import { terminalGround, terminalWalk, terminalParkingConflict } from './terminalPlan.js';
@@ -29,6 +30,7 @@ export async function loadWorld(read) {
   const W = { city: JSON.parse(new TextDecoder().decode(city)) };
   heslerLevels(W.city);
   joinGayWalks(W.city);
+  W.inTraffic = trafficLanes(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
   // Retain false aerial detections through the seeded draws for car paint
   // and tents. Suppress the finished objects at these map positions only.

@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { roadPaint } from '../src/land.js';
+import { read } from '../src/read-node.js';
+import { streetMarks } from '../src/stripes.js';
+import { dividers, medians, raisedMedians } from '../src/medians.js';
+import { loadWorld } from '../src/world.js';
+
+const W = await loadWorld(read);
+const paint = roadPaint(W, {}, [], () => false).geometry.attributes;
+const points = r => Array.from({ length: r[0].length / 2 }, (_, i) => [r[0][2 * i] / 10, r[0][2 * i + 1] / 10]);
+const road = r => ({ name: r[3], p: points(r), w: r[1] / 10, cl: r[2], one: !!r[5],
+  nl: Math.max(r[5] ? 1 : 2, r[6] || Math.round(r[1] / 34)) });
+const unpack = code => ({ center: code & 3, left: code >> 2 & 1, right: code >> 3 & 1,
+  edges: [code >> 4 & 3, code >> 6 & 3], lanes: code >> 8 & 15, split: code >> 12 });
+const drives = W.city.roads.filter(r => r[2] <= 4);
+// every ribbon vertex, not the crossing bars
+const ribbon = [];
+for (let i = 0; i < paint.aA.count; i++) if (paint.aA.getW(i) > 0) {
+  ribbon.push({ x: paint.position.getX(i), y: paint.position.getY(i), z: paint.position.getZ(i), v: paint.aA.getX(i),
+    bridge: (paint.aA.getW(i) & 256) > 0, px: paint.aC.getX(i), half: paint.aC.getY(i), clear: paint.aC.getW(i), ...unpack(paint.aC.getZ(i)) });
+}
+const near = (x, z, d) => ribbon.filter(q => Math.hypot(q.x - x, q.z - z) < d);
+
+test('every key in the marking table names a street, and every point key exactly one', () => {
+  const src = readFileSync(new URL('../src/stripes.js', import.meta.url), 'utf8');
+  let count = 0;
+  for (const [, name, part] of src.matchAll(/'([^'@\n]+)(?:@([^'\n]+))?': '/g)) {
+    count++;
+    const found = drives.filter(r => r[3] === name);
+    assert.ok(found.length, name);
+    const point = /^(to )?(-?\d+),(-?\d+)$/.exec(part ?? '');
+    if (!point) continue;
+    const key = point.slice(2).map(Number);
+    const hits = found.filter(r => r[1] >= 70 && (point[1] ? r[0].slice(-2) : r[0].slice(0, 2)).every((v, i) => v === key[i]));
+    assert.equal(hits.length, 1, `${name}@${part}`);
+  }
+  assert.ok(count > 90);
+  for (const r of drives) for (const m of streetMarks(road(r))) {
+    assert.ok(m.lanes > 0 && m.lanes < 16 && m.split < 8 && (m.center === 0 || m.split < m.lanes), r[3]);
+  }
+});
+
+test('Gay Street has two lanes between curb parking and Town View four without any', () => {
+  for (const [name, count, lanes, bays] of [['South Gay Street', 5, 2, true], ['Town View Drive', 3, 4, false]]) {
+    const marks = drives.filter(r => r[3] === name).map(r => streetMarks(road(r))[0]).filter(m => m.lanes === lanes);
+    assert.ok(marks.length >= count);
+    for (const m of marks) assert.deepEqual([m.center, m.left, m.right], [1, bays, bays]);
+  }
+  assert.ok(drives.filter(r => r[3] === 'Town View Drive').every(r => r[1] === 140));
+});
+
+test('a street with an odd number of lanes keeps its yellow lines off the middle of a lane', () => {
+  for (const r of drives.filter(r => !r[5] && r[2] < 3)) {
+    const q = road(r), [m] = streetMarks(q);
+    if (m.lanes % 2) assert.ok(m.center === 3 || m.split !== m.lanes / 2, r[3]);
+  }
+  const broadway = drives.find(r => r[3] === 'North Broadway' && r[6] === 3 && !r[5]);
+  assert.equal(streetMarks(road(broadway))[0].center, 3);
+});
+
+test('paint on every elevated highway lies on its deck', () => {
+  let checked = 0;
+  for (const r of drives.filter(r => r[4] && r[3] !== 'West 5th Avenue')) {
+    const p = points(r), L = p.slice(1).reduce((d, q, i) => d + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+    if (L < 40) continue;
+    let s = L / 2, i = 1;
+    for (; i < p.length - 1; i++) { const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (s <= d) break; s -= d; }
+    const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]), [x, z] = [0, 1].map(k => p[i - 1][k] + (p[i][k] - p[i - 1][k]) * s / d);
+    // the deck that runs under the middle of this road
+    let deck = null, best = 1;
+    for (const [q] of W.city.decks) for (let k = 0; k + 5 < q.length; k += 3) {
+      const a = [q[k] / 10, q[k + 1] / 10], e = [q[k + 3] / 10 - a[0], q[k + 4] / 10 - a[1]];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * e[0] + (z - a[1]) * e[1]) / (e[0] ** 2 + e[1] ** 2 || 1)));
+      const off = Math.hypot(a[0] + e[0] * t - x, a[1] + e[1] * t - z);
+      if (off < best) { best = off; deck = (q[k + 2] + (q[k + 5] - q[k + 2]) * t) / 10; }
+    }
+    if (deck === null) continue;
+    const here = near(x, z, 4).filter(q => q.bridge && Math.abs(q.v) < 2);
+    assert.ok(here.some(q => Math.abs(q.y - deck) < .5), `${r[3] || 'ramp'} at ${x.toFixed()}, ${z.toFixed()}`);
+    checked++;
+  }
+  assert.ok(checked > 15);
+});
+
+test('two opposite roadways divide the pavement between them', () => {
+  // East Blount Avenue, Hall of Fame Drive and Western Avenue
+  for (const [x, z] of [[451.3, 839.1], [444.2, -911.9]]) {
+    const here = near(x, z, 9);
+    assert.ok(here.length);
+    for (const q of here) assert.ok(q.half < 7.01);
+    assert.ok(here.some(q => Math.abs(q.px - q.v) > .5), 'the painted lanes move off the middle');
+  }
+  const strips = dividers(W.city);
+  assert.equal(strips.length, medians.length);
+  // no lane paint on the raised part
+  for (const rows of strips) for (const [ax, az, bx, bz] of rows.filter((_, i) => i % 8 === 4)) {
+    const x = (ax + bx) / 2, z = (az + bz) / 2;
+    for (const q of near(x, z, 1)) if (Math.abs(q.half) > 1) assert.ok(Math.abs(q.px) > q.half - .9, `${x}, ${z}`);
+  }
+});
+
+test('a ramp gives way to the road it joins', () => {
+  assert.ok(ribbon.some(q => q.clear < 0));
+  assert.ok(ribbon.some(q => q.edges.includes(3)));      // dotted where it crosses the edge line
+  for (const q of ribbon) assert.ok(Number.isFinite(q.px) && q.half > 0 && q.clear >= -3 && q.clear <= 3);
+});
+
+test('the raised medians stand a curb above the street', () => {
+  const islands = raisedMedians(W);
+  assert.equal(islands.length, medians.flatMap(m => m.islands).filter(i => !i.painted).length);
+  for (const [g] of islands) {
+    assert.ok(g.p.length && g.p.every(Number.isFinite));
+    let top = -1;
+    for (let i = 0; i < g.p.length; i += 3) top = Math.max(top, g.p[i + 1] - W.groundAt(g.p[i], g.p[i + 2]));
+    assert.ok(top > .14 && top < .25);
+  }
+});
+
+test('no car from the aerial stands in a traffic lane, and marked bays keep theirs', () => {
+  const { cars } = W.cars;
+  let dropped = 0;
+  for (let i = 0; i < cars.length; i += 6) dropped += W.inTraffic(cars[i] / 10, cars[i + 1] / 10);
+  assert.ok(dropped > 900 && dropped < 1200, dropped);
+  const point = (r, off) => {
+    const [a, b] = points(r), l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
+    return [(a[0] + b[0]) / 2 - dz * off, (a[1] + b[1]) / 2 + dx * off];
+  };
+  const town = drives.find(r => r[3] === 'Town View Drive' && r[0][0] === 8036);
+  for (const v of [-6, 0, 6]) assert.ok(W.inTraffic(...point(town, v)));
+  const gay = drives.find(r => r[3] === 'South Gay Street' && streetMarks(road(r))[0].left && r[0].length > 4);
+  for (const side of [-1, 1]) assert.ok(!W.inTraffic(...point(gay, side * (gay[1] / 20 - 1))));
+});
