@@ -16,6 +16,7 @@ const north = [
   { id: 'd0', name: 'd0-hall-of-fame-drive', box: [256, -896, 512, -640], density: 8, ground: 2048 },
 ];
 const around = [
+  { id: 'f1', name: 'f1-green-magnet', box: [640, -896, 1024, -512], density: 8, ground: 2048 },
   { id: 'e3', name: 'e3-james-whites-fort', box: [512, -128, 768, 128], density: 8, ground: 2048 },
   { id: 'f3', name: 'f3-womens-basketball', box: [768, -128, 1024, 128], density: 8, ground: 2048 },
   { id: 'c5', name: 'c5-henley-bridge', box: [0, 384, 256, 640], density: 8, ground: 2048 },

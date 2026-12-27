@@ -8,6 +8,7 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 
 | File | Covers |
 |---|---|
+| [Schools and river terrace](school-terrace.md) | Walters Academic Building, Green Magnet Academy and the City County Building terrace. |
 | [Gay Street](gay-street.md) | From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Embassy Suites and its Radius pool deck, Gay and Union, the History Center, and State Street behind it. |
 | [Market Square, Krutch Park and the TVA towers](market-square.md) | Also the Daylight Building on Union and the General Building at 625 Market Street. |
 | [Main Street and Hill Avenue](main-street.md) | The courthouses, the City-County Building, the Post Office, First Baptist, Bank of America, the Andrew Johnson Building and Blount Mansion. |
