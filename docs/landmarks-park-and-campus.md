@@ -72,3 +72,5 @@ For a standalone Blender scene outside the sixteen downtown blocks, run `node to
 ## Walters and Green Magnet
 
 Keep the [survey frames](../references/school-terrace.md) in `src/schoolRoofs.js` aligned with the generic walls. In `src/city.js`, suppress the two Walters plant proxies and procedural equipment on both schools. The levels refer to the membrane. Export y5 and f1 with the school parts and roof meshes together.
+
+Walters has 19 replaceable casings. Each `roofUnit` range includes its own folded cap. Keep the curbs and the pair of long ducts in the permanent roof geometry. Check the ranges in `test/schoolTerrace.test.js` before regenerating Explorer scenery.

@@ -17,11 +17,15 @@ export function schoolRoofs(add) {
   const W = new Geo(), G = new Geo();
   // Walters. The darker base and folded lip are estimates. Leave daylight
   // between the individual casings, especially at the centre of the roof.
-  function unit(a, b, c, d, top) {
+  function unit(a, b, c, d, top, duct = false) {
     const x = (a + b) / 2, z = (c + d) / 2, w = b - a, depth = d - c;
     W.set('#60625f', .8).box(x, 37.63, z, w - .18, .34, depth - .18);
-    W.set('#b2b0a8', .57, .22).box(x, (37.78 + top) / 2, z, w, top - 37.78, depth);
-    W.set('#d2d1c9', .55, .2).box(x, top, z, w + .09, .09, depth + .09);
+    const casing = () => {
+      W.set('#b2b0a8', .57, .22).box(x, (37.78 + top) / 2, z, w, top - 37.78, depth);
+      W.set('#d2d1c9', .55, .2).box(x, top, z, w + .09, .09, depth + .09);
+    };
+    if (duct) casing();
+    else W.roofUnit(casing);
   }
   for (const run of [
     [7, 10.6, 14, 22, 40.7], [11, 21.8, 16, 21, 41.45], [23, 29, 16, 21, 41.45],
@@ -31,7 +35,7 @@ export function schoolRoofs(add) {
     [12, 22, 54, 57, 41.46], [23, 32, 53, 55.5, 40.6], [36, 38.5, 51, 58, 40.6],
     [44, 53, 55, 57.6, 41.4], [47, 54, 47.5, 50, 40.6],
     [51, 57.5, 23.5, 25, 39.5], [52, 57.5, 27, 29, 39.5], [51, 57.5, 33, 37, 39.5],
-    [39, 40.6, 25, 47, 38.7], [43.3, 44.7, 26, 47, 38.7]
+    [39, 40.6, 25, 47, 38.7, true], [43.3, 44.7, 26, 47, 38.7, true]
   ]) unit(...run);
   add(W, -708.5, 0, 568.5, .4).name = 'walters_roof_plant';
 

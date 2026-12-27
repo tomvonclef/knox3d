@@ -66,3 +66,13 @@ test('school roofs and their base parts share a single streamed block', () => {
     }
   }
 });
+
+test('Walters exports each casing and lid together, leaving curbs and ducts fixed', () => {
+  const { userData, attributes: { position } } = walters.geometry;
+  assert.equal(userData.roofUnits.length, 19);
+  for (const { start, count } of userData.roofUnits) {
+    const heights = Array.from({ length: count }, (_, i) => position.getY(start + i));
+    near(Math.min(...heights), 37.78);
+    assert.ok(Math.max(...heights) > 39);
+  }
+});
