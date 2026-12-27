@@ -1,3 +1,4 @@
+import { calhounPart } from './calhouns.js';
 import { schoolPart } from './schoolRoofs.js';
 import { kaoDrum, kaoCorner } from './kaoDrum.js';
 import { kaoWalls, kaoWing } from './kaoWalls.js';
@@ -117,6 +118,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
+    if (calhounPart(part)) continue;
     if (roofTierAnchor(part)) continue;
     const school = schoolPart(part);
     if (school === 'plant') continue;

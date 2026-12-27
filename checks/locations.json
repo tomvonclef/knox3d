@@ -604,5 +604,14 @@
     "camera": "372,30,-520,415,6,-440@0@50",
     "source": "USDA NAIP aerials of October 11, 2025 and April 2023. See references/stripes.md.",
     "finding": "The lane between two ramps was missing and the wedges had single diagonals. Added the lane with its dotted line, and chevrons."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Calhoun’s on the River",
+    "at": [419, 412],
+    "eye": [446.11, 474.25],
+    "camera": "446.11,8.5,474.25,419,7.8,412@0@33",
+    "source": "Brian Stansberry, City County Building, 2010, USGS 2016 and USDA 2016–2025. See references/riverfront.md.",
+    "finding": "Replaced the generic brick arches with the surveyed cross roof, balcony, metal skirt and covered west deck. Exposed the pier line."
   }
 ]
