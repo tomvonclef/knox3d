@@ -2,6 +2,10 @@
 
 Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, what is matched to dated photographs, and what is estimated. See [ACCURACY.md](../ACCURACY.md) for the city-wide summary and [`references/`](../references/README.md) for source links and cameras.
 
+## Sidewalks
+
+- **Each named street has its own sidewalk.** Compare the clay bricks on Gay Street with the salmon squares on its 100 and 200 blocks, the brick strips on Market Street and the patched slabs on South Central. Photographs and the 2025 aerial show the materials and patterns. Sizes, tones, wear and yellow curbs are judged by eye, and streets without a photograph have a plausible plain concrete. The [sidewalk notes](../references/sidewalks.md) say which is which.
+
 ## World's Fair Park
 
 - **At the Convention Center,** the glass spine faces Henley. The lower roof separates the north and south halls. The south wing, two canopies and octagonal drum have independent heights. The support spacing and mechanical details are estimates. See the [survey comparison](../checks/roof-tiers.md).

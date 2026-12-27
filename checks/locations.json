@@ -448,5 +448,20 @@
     "aspect": "17:9",
     "source": "Clayton’s winter photograph uploaded April 2023 and Inside of Knoxville, September 2026. See references/roof-tiers.md.",
     "finding": "Checked the raised script, two rows of lettering, narrow gold stripes, green, red and navy bands and scalloped edge. Foliage obscures the right end at street level. Letter depth, weathering and fabric repeat are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Market Street sidewalks, Clinch to Church",
+    "at": [
+      195,
+      -45
+    ],
+    "eye": [
+      185,
+      -58
+    ],
+    "camera": "185,52,-58,195,36,-45@0@50",
+    "source": "w_lemay, Market Street and Tennessee General Building, 2022, and the NAIP aerial of October 11, 2025. See references/sidewalks.md.",
+    "finding": "Every street had the same gray slabs. Gave each named street its own paving, joints and curb, with the brick strip behind the curb here. Removed the false curb lines along the measured rectangles in src/curbs.js. Panel sizes, tones and yellow curb are estimates."
   }
 ]
