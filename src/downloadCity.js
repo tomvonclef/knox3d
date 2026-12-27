@@ -42,7 +42,8 @@ function requiredFiles(manifest, { includeFull = Boolean(manifest?.full) } = {})
 }
 
 function isSafeEntry(name) {
-  return typeof name === 'string' && name.length > 0 && name !== '.' && name !== '..' && basename(name) === name && name !== 'manifest.json';
+  return typeof name === 'string' && name.length > 0 && name !== '.' && name !== '..' && basename(name) === name
+    && name !== 'manifest.json' && name !== 'manifest.json.new' && name !== 'manifest.json.prev';
 }
 
 async function missingFiles(dir, files) {
@@ -65,6 +66,17 @@ async function readPriorManifest(manifestFile) {
   }
 }
 
+async function readRecoveryFiles(file) {
+  const text = await readFile(file, 'utf8').catch(() => '');
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed?.files) ? parsed.files.filter(isSafeEntry) : [];
+  } catch {
+    return [];
+  }
+}
+
 async function unpack(url, { sha256 }, into) {
   const archive = `${into}.tar`;
   await get(url, async ({ body }) => {
@@ -82,6 +94,7 @@ async function unpack(url, { sha256 }, into) {
 // Unrelated files and subdirectories in dir are preserved; only stale assets from the previous manifest are removed.
 export async function downloadCity(commit, dir, { full = false } = {}) {
   const from = `${RELEASES}/download/city-${commit}`, manifestFile = join(dir, 'manifest.json');
+  const prevManifestFile = `${manifestFile}.prev`;
   const { archives, ...city } = await get(`${from}/city.json`, response => response.json()).catch(error => {
     throw error.missing ? new Error(`Knox3D has no converted city for ${commit}. Pick a version from ${RELEASES}`) : error;
   });
@@ -89,7 +102,10 @@ export async function downloadCity(commit, dir, { full = false } = {}) {
   const manifest = { ...city, full }, text = `${JSON.stringify(manifest, null, 1)}\n`;
   const required = requiredFiles(manifest);
   const prior = await readPriorManifest(manifestFile);
-  if (prior.text === text && !(await missingFiles(dir, required)).length) return manifest;
+  if (prior.text === text && !(await missingFiles(dir, required)).length) {
+    await rm(prevManifestFile, { force: true });
+    return manifest;
+  }
 
   const temp = await mkdtemp(join(tmpdir(), 'knox3d-')), fresh = join(temp, 'city');
   try {
@@ -101,9 +117,17 @@ export async function downloadCity(commit, dir, { full = false } = {}) {
     const missingFromArchive = await missingFiles(fresh, required);
     if (missingFromArchive.length) throw new Error(`City archive for ${commit} is missing: ${missingFromArchive.join(', ')}`);
     const names = await readdir(fresh), next = new Set(names);
-    const priorOwned = prior.manifest ? requiredFiles(prior.manifest, { includeFull: true }) : [];
+    const priorOwned = new Set([
+      ...(prior.manifest ? requiredFiles(prior.manifest) : []),
+      ...(await readRecoveryFiles(prevManifestFile)),
+    ]);
+    const recoveryFiles = [...new Set([...priorOwned, ...names])].filter(isSafeEntry);
     // file by file, since dir may be a link, or on another disk. The manifest goes last: without it, the city isn't complete.
     await mkdir(dir, { recursive: true });
+    if (recoveryFiles.length) {
+      await writeFile(`${prevManifestFile}.new`, `${JSON.stringify({ files: recoveryFiles })}\n`);
+      await rename(`${prevManifestFile}.new`, prevManifestFile);
+    }
     await rm(manifestFile, { force: true });
     for (const old of priorOwned) {
       if (isSafeEntry(old) && !next.has(old)) await rm(join(dir, old), { force: true });
@@ -111,6 +135,7 @@ export async function downloadCity(commit, dir, { full = false } = {}) {
     for (const name of names) await cp(join(fresh, name), join(dir, name));
     await writeFile(`${manifestFile}.new`, text);
     await rename(`${manifestFile}.new`, manifestFile);
+    await rm(prevManifestFile, { force: true });
   } finally {
     await rm(temp, { recursive: true, force: true });
   }

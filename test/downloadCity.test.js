@@ -215,3 +215,73 @@ test('preserves unrelated files and subdirectories across fresh, mixed, dedicate
     await rm(work, { recursive: true, force: true });
   }
 });
+
+test('base-only install does not claim caller-provided full textures on later repair or refresh', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-full-owner-'));
+  try {
+    const commit1 = 'd111111';
+    const commit2 = 'd222222';
+    const rel1 = await makeRelease(work, commit1, [tileFixture('a1', { sheet: true, full: true })]);
+    const rel2 = await makeRelease(work, commit2, [tileFixture('b2', { sheet: true, full: true })]);
+    const dest = join(work, 'mesh');
+    await mkdir(dest, { recursive: true });
+    await writeFile(join(dest, 'a1-sheet-full.bc1.gz.bin'), 'caller-owned');
+
+    await withMockFetch([rel1, rel2], async () => {
+      // Base-only install leaves the caller-provided full texture intact
+      await downloadCity(commit1, dest, { full: false });
+      assert.equal(await readFile(join(dest, 'a1-sheet-full.bc1.gz.bin'), 'utf8'), 'caller-owned');
+
+      // Repairing the base-only install still preserves the caller-provided full texture
+      await rm(join(dest, 'a1-plain.mlod'));
+      await downloadCity(commit1, dest, { full: false });
+      assert.equal(await readFile(join(dest, 'a1-sheet-full.bc1.gz.bin'), 'utf8'), 'caller-owned');
+
+      // Upgrading from a base-only install to commit2 still preserves the caller-provided full texture
+      await downloadCity(commit2, dest, { full: false });
+      assert.equal(await readFile(join(dest, 'a1-sheet-full.bc1.gz.bin'), 'utf8'), 'caller-owned');
+      assert.ok(!(await readdir(dest)).includes('a1-plain.mlod'));
+    });
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test('retry after interrupted refresh removes stale assets using recovery metadata', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-recover-'));
+  try {
+    const commit1 = 'e111111';
+    const commit2 = 'e222222';
+    const rel1 = await makeRelease(work, commit1, [tileFixture('a1', { sheet: true, full: true })]);
+    const rel2 = await makeRelease(work, commit2, [tileFixture('b2', { sheet: true, full: true })]);
+    const dest = join(work, 'mesh');
+
+    await withMockFetch([rel1, rel2], async () => {
+      await downloadCity(commit1, dest, { full: true });
+      await writeFile(join(dest, 'unrelated.txt'), 'keep');
+
+      // Simulate an interrupted refresh that persisted manifest.json.prev and removed manifest.json
+      // before deleting commit1's assets.
+      const prevManifest = JSON.parse(await readFile(join(dest, 'manifest.json'), 'utf8'));
+      const owned = prevManifest.tiles.flatMap(tile => {
+        const { base, full } = filesOf(tile);
+        return [...base, ...full];
+      });
+      await writeFile(join(dest, 'manifest.json.prev'), `${JSON.stringify({ files: owned })}\n`);
+      await rm(join(dest, 'manifest.json'));
+
+      // Retry finishes commit2, removes commit1's stale geometry and full textures, and cleans up manifest.json.prev
+      await downloadCity(commit2, dest, { full: false });
+      const entries = new Set(await readdir(dest));
+      assert.ok(entries.has('manifest.json'));
+      assert.ok(entries.has('b2-plain.mlod'));
+      assert.ok(entries.has('unrelated.txt'));
+      assert.ok(!entries.has('manifest.json.prev'));
+      assert.ok(!entries.has('a1-plain.mlod'));
+      assert.ok(!entries.has('a1-sheet-full.astc.gz.bin'));
+      assert.ok(!entries.has('a1-sheet-full.bc1.gz.bin'));
+    });
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
