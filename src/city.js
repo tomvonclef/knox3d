@@ -134,6 +134,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Volunteer Hall has a paved courtyard above the garage. Keep the
     // garage walls but omit both the stall shader and parked vehicles.
     const courtyard = seed === 182 && rings[0][0] === -9124;
+    // Splitting G10 changes the footprint used to scatter plant. The
+    // arena continuation had no rooftop units past the garage.
+    if (seed === 826 && sid0 === 0 && y1d === 204 && cz > 1024) lk = { ...lk, bare: 1 };
     // The survey levels on these flat roofs refer to the membrane.
     if (seed === 619 || seed === 566 ||
         seed === 625 || seed === 538 || (seed === 366 && y1d === 403) ||

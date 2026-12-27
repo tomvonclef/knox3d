@@ -14,7 +14,7 @@ Per-file implementation notes for World's Fair Park, the Convention Center, the 
 - `src/artMuseum.js` builds the Knoxville Museum of Art, including the recessed entrance and the two garden pergolas. Use `artMuseumWalk()` for the forecourt and garden paths, terrace closure and walls. The six matching tree detections in `src/trees.js` come from the pergolas.
 - `src/candy.js` shares the Candy Factory outline between the shell in `src/facade.js` and the detailed east side in `src/civic.js`. Keep the short returns blank behind the glazing.
 - `src/crossover.js` builds the Henley Street Crossover with its canopies, and the hotel, tower and conference center at its ends.
-- `src/convention.js` builds the Convention Center's glass spine and its front on Henley Street. The hall behind it is parts of `city.dat`, set in `traced.json` so that their front wall stays 45 cm behind this one. From inside the outline, as at (-130, 150), one-sided walls look like a black, kinked canopy: check that a camera is outdoors before you call something a fault.
+- `src/convention.js` builds the Convention Center's glass spine and its front on Henley Street. Each of the six bands includes its last longitudinal rail. Only the first band needs a starting rail. Drawing both edges of every band duplicates 40 triangles at the five folds. Keep the front wall of the hall in `city.dat` 45 cm behind this one. From inside the outline, as at (-130, 150), one-sided walls look like a black, kinked canopy: check that a camera is outdoors before you call something a fault.
 - `src/methodist.js` builds Church Street United Methodist on Henley, including the signal arms, stairways and tapered median. Keep the surveyed bases of the lanterns aligned with `METHODIST_LAMPS` and regenerate `src/walk.js` after changing the steps or median. The north wing postdates the laser survey.
 
 ## University of Tennessee and Neyland Stadium
@@ -55,7 +55,7 @@ The sign, lantern piers, entrance steps, walls, paved terrace and planting are i
 
 ## Neyland Parking Garage G10
 
-`src/g10.js` builds the structure above and below the sloping top deck, including the longitudinal split and the west pedestrian bridge. Evaluate both elevations at the slot. Interpolating across it would tilt the entire river aisle. The bridge top and its two rails come from `g10Walk()`. Keep the landing clear of parked cars. The generic wall pass in `src/garages.js` must skip G10 too.
+`src/g10.js` builds the structure above and below the sloping top deck, including the longitudinal split and the west pedestrian bridge. Evaluate both elevations at the slot. Interpolating across it would tilt the entire river aisle. The bridge top and its two rails come from `g10Walk()`. Keep the landing clear of parked cars. The generic wall pass in `src/garages.js` must skip G10 too. Keep the original southern continuation free of generated rooftop equipment. The change of footprint would otherwise populate it with new units.
 
 The [G10 survey and cameras](../references/roof-tiers.md#neyland-parking-garage-g10) cover both ends. The anchor keeps the southern turn in a6. `coversG10` removes the duplicate distant box after the seeded choices so its neighbours keep their original colours and materials.
 

@@ -32,7 +32,7 @@ blender -b --factory-startup --python-exit-code 1 -P tools/check_landmarks.py
 
 The b1 and c2 checks cast individual rays into the named meshes at the church cross and ridge, the lounge roof, pool water and glazed entrance fascia. These are model heights in metres. See [Summit Hill](../references/summit-hill.md) and [Radius](../references/gay-street.md#embassy-suites-pool-deck) for the survey dates and estimated details.
 
-The b4 checks sample the Convention Center halls, lower service roof, south drop-off canopies and dome. To check both ends of G10 and the North Gay row, [export a6 and b0](../checks/roof-tiers.md#blender) and append `-- --tiers out/tiers` to the Blender command. Use `node --test test/roofTiers.test.js` to check the bridge, old eaves, portico clearance and visibility rules separately.
+The b3 check samples the ridge of the glass spine. The b4 checks sample the Convention Center halls, lower service roof, south drop-off canopies and dome. To check both ends of G10 and the North Gay row, [export a6 and b0](../checks/roof-tiers.md#blender) and append `-- --tiers out/tiers` to the Blender command. Use `node --test test/roofTiers.test.js` to check the bridge, old eaves, portico clearance and visibility rules separately.
 
 The d2 and d4 roof check samples a 4 m square at 1 m intervals. The 2016 USGS median elevations above the river are 40.4 m at the Andrew Johnson terrace (428, 176) and 45.0 m at First Presbyterian Church (404, −166).
 

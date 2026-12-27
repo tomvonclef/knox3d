@@ -7,6 +7,7 @@ import { DECKS, FENCES } from '../src/walk.js';
 import { garageLook } from '../src/garages.js';
 import { g10Geometry, g10Walk } from '../src/g10.js';
 import { northGayGeometry } from '../src/northGay.js';
+import { convention } from '../src/convention.js';
 import { conventionDomeGeometry, conventionRoofGeometry } from '../src/conventionRoofs.js';
 import { coversG10, roofTierAnchor, porticoRails, underPortico } from '../src/roofSites.js';
 import sites from '../src/roofTiers.json' with { type: 'json' };
@@ -157,7 +158,9 @@ test('the two display rooms have a recessed back behind their mullions', () => {
 test('all roof tier meshes have finite attributes and distinct nonzero triangles', () => {
   const p = new Vector3(), a = new Vector3(), b = new Vector3();
   const point = v => v.toArray().map(n => Math.round(n * 1000)).join(',');
-  for (const { geometry } of [garage, row, roof, dome]) {
+  let glass;
+  convention(W, g => (glass = mesh(g)));
+  for (const { geometry } of [garage, row, roof, dome, glass]) {
     for (const attr of Object.values(geometry.attributes)) assert.ok(attr.array.every(Number.isFinite));
     const seen = new Set(), pos = geometry.attributes.position;
     for (let i = 0; i < pos.count; i += 3) {

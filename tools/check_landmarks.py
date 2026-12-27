@@ -71,6 +71,11 @@ if __name__ == '__main__':
         (185.944, -227.336, 96.92), (204.311, -235.428, 92.92),
         (198.602, -233.131, 98.15)])
 
+    # Each fold between two faces of the glass spine has a single rail.
+    check_points('b3', 'convention_center_front', [
+        (-161.732, 71.181, 41.55), (-192.948, 85.396, 41.55),
+        (-220.888, 98.118, 41.55)])
+
     # Sample the upper roofs and the exposed podium independently. The
     # cooler and mechanical units are in the separate roof_units mesh.
     check_points('b4', 'knoxville_convention_center_roofs', [
