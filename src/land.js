@@ -3,6 +3,7 @@ import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { drawDriveways, drivewayShader, openings } from './driveways.js';
+import { coverShader, drawCovers } from './covers.js';
 import { crossingPath, drawCrossing, junctionPavers, painted as marked, reach, LOOK } from './crossings.js';
 import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
 import { fifthPaint } from './fifth.js';
@@ -529,6 +530,7 @@ export function roadPaint(W, u, lots, pip) {
     }
     bar(ax, az, bx, bz, .1, false, 2);
   }
+  drawCovers(W.city, vert, W.groundAt);   // last, so that no paving covers them
   // paint that runs off a deck's edge would hang down to the river: leave out whatever is steeper than any street
   { let o = 0; const cp = (a, n, i) => { for (let k = 0; k < n * 3; k++) a[o * n * 3 + k] = a[i * n * 3 + k]; }; for (let i = 0; i * 9 < P.length; i++) { const j = i * 9, y0 = Math.min(P[j + 1], P[j + 4], P[j + 7]), y1 = Math.max(P[j + 1], P[j + 4], P[j + 7]), l = Math.max(Math.hypot(P[j] - P[j + 3], P[j + 2] - P[j + 5]), Math.hypot(P[j] - P[j + 6], P[j + 2] - P[j + 8])); if (y1 - y0 > .6 + l * .3) continue; cp(P, 3, i); cp(A, 4, i); cp(B, 4, i); cp(C, 4, i); o++; } P.length = o * 9; A.length = B.length = C.length = o * 12; }
   const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(P, 3)); const nn = new Float32Array(P.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('aA', F(A, 4)); g.setAttribute('aB', F(B, 4)); g.setAttribute('aC', F(C, 4)); void X; void pip;
@@ -565,7 +567,8 @@ void pavers(vec2 w,float wear,float chip,vec3 WH){
  if(vC.x<.5) mark(WH,ln(abs(vA.x)-vA.z+.15,.14)*(.5+.5*chip));
 }
 ${drivewayShader}
-void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); driveway(vXZ); return; } if(sidewalk(vXZ)>0.) discard; vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8; gM=vec2(0.);
+${coverShader}
+void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) cover(vXZ); else driveway(vXZ); return; } if(sidewalk(vXZ)>0.) discard; vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8; gM=vec2(0.);
 #if MARKS==1
  chip=1.;
 #endif

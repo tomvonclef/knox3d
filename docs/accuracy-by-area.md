@@ -5,6 +5,7 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 ## Sidewalks
 
 - **Each named street has its own sidewalk.** Compare the clay bricks on Gay Street with the salmon squares on its 100 and 200 blocks, the brick strips on Market Street and the patched slabs on South Central. Photographs and the 2025 aerial show the materials and patterns. Sizes, tones, wear and yellow curbs are judged by eye, and streets without a photograph have a plausible plain concrete. The [sidewalk notes](../references/sidewalks.md) say which is which.
+- **The walks have covers, gratings and tree pits.** Those at the Emporium, the Custom House, Kendrick Place, the YMCA, South Central and The Daniel follow photographs. The other 2,300 or so are placed by rule.
 - **Driveways cut the curb.** About 420 driveways, alleys and lot entrances have a concrete apron or open straight onto the asphalt. At Kendrick Place, old red brick runs along Locust and Union behind a curb measured in the 2016 survey.
 
 ## Lane lines

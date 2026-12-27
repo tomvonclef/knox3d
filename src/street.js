@@ -12,6 +12,7 @@ import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 import { generalLamps } from './generalBuilding.js';
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
+import { besideCover } from './covers.js';
 import { besideDriveway } from './driveways.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { DAYLIGHT_LAMPS } from './daylight.js';
@@ -564,7 +565,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'meter' && (Math.hypot(x - 285.06, z + 78.67) < .1 ||
         Math.hypot(x - 279.10, z + 76.35) < .1)) return;
     if (kind === 'meter' && W.driveway?.(x, z, .3)) return;
-    [x, z] = besideDriveway(W.driveway, x, z);
+    [x, z] = besideDriveway(W.driveway, ...besideCover(W.cover, x, z));
     S.put(kind, x, y, z, ...rest);
   };
   kerbs(W, 6.4, .55, kn, (x, z, a, d, r) => { if (inTown(x, z) && r[1] >= 80 && free(x, z) && R() < .6) furniture('meter', x, W.walkAt(x, z), z, a, 1, null, 1, (R() - .5) * .05); });
@@ -575,7 +576,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
       if (!inGarden && !gayJunction(x,z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45) S.put('box', x, y, z, a, 1); });
+  } else if (k < .45) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
