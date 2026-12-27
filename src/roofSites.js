@@ -1,0 +1,50 @@
+// Shared by the live renderer, the block exporter and Explorer's filler
+// geometry. A roof crossing the map boundary belongs to one block.
+import sites from './roofTiers.json' with { type: 'json' };
+
+export const g10Anchor = [-312, 947];
+export const northGayAnchor = [-242, -1009];
+export const conventionAnchor = [-181, 165];
+
+export function roofTierAnchor(part) {
+  const seed = part[4], style = part[3][0];
+  if (seed === sites.g10.seed && style === 6) return g10Anchor;
+  if (seed === sites.northGay.seed && style === 0) return northGayAnchor;
+  if (seed === sites.convention.seed && style === 2) return conventionAnchor;
+}
+
+// The coarse garage/arena box is centred almost 171 m beyond the map,
+// too far for the usual near-edge test. Check two points well inside the
+// southern garage instead. Small adjacent buildings must still draw.
+export function coversG10([x, z, angle, length, width]) {
+  if (z < 1024 || length < 40) return false;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const inside = (u, v) => Math.abs((u - x) * c + (v - z) * s) < length / 2 &&
+    Math.abs((v - z) * c - (u - x) * s) < width / 2;
+  return inside(-359, 1071) && inside(-375, 1113);
+}
+
+// Model and walking collision share the positions of the canopy posts.
+const { frame: [cx, cz, a], porches } = sites.convention;
+const c = Math.cos(a), s = Math.sin(a);
+export function porticoColumns(draw) {
+  for (const [i, [x, u, z, v, top]] of porches.entries()) {
+    const n = i ? 4 : 6;
+    for (let j = 0; j <= n; j += 2) {
+      const b = z + (v - z) * j / n + (j === 0 ? .38 : j === n ? -.38 : 0);
+      for (const p of i ? [x + .66, u - .66] : [x + .65]) draw(p, b, top);
+    }
+  }
+}
+
+export function porticoRails() {
+  const xy = (u, v) => [cx + u * c + v * s, cz - u * s + v * c], rails = [];
+  porticoColumns((x, z, top) => rails.push([...xy(x - .23, z), ...xy(x + .23, z), 17, top - 17]));
+  return rails;
+}
+
+export function underPortico(x, z, y) {
+  if (x < -220 || x > -160 || z < 234 || z > 288) return false;
+  const u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c;
+  return porches.some(([w, e, n, b, top]) => u >= w && u <= e - .48 && v >= n && v <= b && y < top - .36);
+}

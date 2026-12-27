@@ -131,10 +131,36 @@ git archive dd69336 public/data | tar -x -C out/section-base
 python pipeline/landmark_sections.py out/section-base/public/data out/section-data
 for name in city surf nav cars
 do
-  cmp "out/section-data/$name.dat" "public/data/$name.dat"
+  git show "709aff7:public/data/$name.dat" | cmp "out/section-data/$name.dat" -
 done
-node pipeline/2g_walk.mjs
-node tools/gis.mjs --out out/section-gis
-cmp out/section-gis/buildings.geojson gis/buildings.geojson
+
 node --test test/landmarkSections.test.js
 ```
+
+### G10, North Gay and the Convention Center
+
+Run `correct_tiers(parts, surf2, g4)` after `correct_sections` in `2_city.py`. The bake and the renderer share [roofTiers.json](../src/roofTiers.json). The previous data is the output at `709aff7`, including the survey sections above. The incremental script checks the original part numbers, seeds and top levels before doing any work. Use a clean bake for changed survey inputs.
+
+- G10 replaces parts 8–10 and keeps the arena connector in part 1278. The upper storey on each ramp is represented by an envelope in GIS. Sample the crossfall and both independent lips for the surface.
+- The lower adjoining buildings stay in 969. The high south bay occupies 970. Append the other bays in contact order, then the two projecting roofs. Only the showroom belongs to 517.
+- At the Convention Center, keep 204 and 1211. Trim the last leg of 203. Replace 205–207 and append the lower wing, open drop-off roofs, projecting north bay, east room and cooling screen. The original generic roof and added dome no longer stack.
+- Restore pavement using the existing ground triangles where a removed eave left a roof-height fringe. Clip the 2 m and 4 m windows at both grid edges. The south canopy extends past z = 272. The 6,251 changed surface cells comprise 1,586 at G10, 620 at North Gay and 4,045 at the Convention Center. Navigation closes 19 cells and opens ten under the portico. Its height channel stays byte-identical. The car list stays intact. `W.parkingArtifact` excludes the one detection across the west bridge approach after the seeded choices. The G10 north rail and Broadway wall each have a detection that the old eave used to exclude. Keep those out before the shuffle in `src/city.js` to preserve the other parked cars and game-day tents.
+
+Reproduce the three data files from the previous revision and check the downstream outputs from the project root.
+
+```bash
+mkdir -p out/tier-base
+git archive 709aff7 public/data | tar -x -C out/tier-base
+python pipeline/roof_tiers.py out/tier-base/public/data out/tier-data
+for name in city surf nav
+do
+  cmp "out/tier-data/$name.dat" "public/data/$name.dat"
+done
+node pipeline/2g_walk.mjs
+git diff --exit-code -- src/walk.js
+node tools/gis.mjs --out out/tier-gis
+cmp out/tier-gis/buildings.geojson gis/buildings.geojson
+node --test test/landmarkSections.test.js test/roofTiers.test.js
+```
+
+The [reference photographs](../references/roof-tiers.md) and [checks](../checks/roof-tiers.md) explain the measurements, the estimates and the limits of the comparison.

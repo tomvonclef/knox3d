@@ -1,0 +1,50 @@
+# G10, North Gay and Convention Center checks
+
+On 27 December 2026 we compared the model at [709aff7](https://github.com/tomvonclef/knox3d/commit/709aff7e578f04d64903e161c196b6daa174b3a7) with the same survey cells after the repairs. See the [photographs and measurements](../references/roof-tiers.md) for the evidence at each site and the [pipeline notes](../pipeline/README.md#g10-north-gay-and-the-convention-center) for the data rebuild.
+
+## Height differences on the five original patches
+
+| Site | 1 m cells | Original median, model minus survey | Mean absolute difference, before → after | Sum of absolute differences × 1 m², before → after | Cells still over 2.5 m |
+|---|---:|---:|---:|---:|---:|
+| G10, north ramp | 1,474 | −3.60 m | 3.59 → 0.06 m | 5,284.7 → 89.1 m³ | 5 |
+| North Gay at 517 | 1,154 | −3.76 m | 3.82 → 0.11 m | 4,403.6 → 132.3 m³ | 0 |
+| Convention Center, three lower areas | 634 | +6.00 m | 5.98 → 0.17 m | 3,789.0 → 106.6 m³ | 2 |
+| **Combined** | **3,262** | | **4.13 → 0.10 m** | **13,477.3 → 328.1 m³** | **7** |
+
+This is a 97.6% reduction in the integrated height difference over the original problem areas. The absolute values prevent high and low roofs from cancelling each other. The result measures agreement with the survey used to fit the roofs. It cannot establish enclosed volume, independent accuracy, hidden floor layouts or the current condition of every roof.
+
+### Repeat the comparison
+
+1. Transform the Eastern Tennessee point cloud to EPSG:26917 in plan. Keep NAVD88 elevations from 230 to 480 m and omit noise classes 7 and 18. Within each 1 m cell take the highest return and separately record whether a class 6 roof return exists.
+2. Use the high-detail model. At each cell centre sample the highest opaque triangle in world space, skipping instances, water and transparent effects. Add 247.72 m to model heights. Include a margin beyond the detailed map when filtering the model. Apply a 3 × 3 median separately to the survey and model surfaces.
+3. Use the **old** `city.dat` rings, with the highest overlapping part on top. At cell `[j,i]`, sample `x = i − 1023.5` and `z = j − 1023.5`. In mapped buildings with both surfaces above 230 m, select differences over 2.5 m separately for each sign. Apply a 3 × 3 binary opening and label four-connected patches. Keep patches of at least 65 cells with at least 52% class 6 coverage.
+4. Freeze the positions before changing the buildings. The three Convention Center patches contain 255, 232 and 147 cells. Their respective totals go from 1,528.0, 1,357.6 and 903.4 m³ to 28.6, 49.9 and 28.1 m³. Take the same samples from the new model, including cells that are now below the selection threshold.
+
+Five residuals straddle the ramp and level aisle at G10. Raw returns put the break near local u = 33 m. At u = 33.2–33.5 m the level aisle is already visible. Moving the edge to fit the filtered grid would cover it. Two residuals sit along the cooling screen and the north parapet. The 2 m game surface cannot resolve every thin rail or coping.
+
+As a wider check, take class 6 returns at least 1.5 m inside the revised footprints. Include both ends of G10 and the North Gay return beyond the map edge. Use the corresponding unfiltered 1 m mesh sample. Mean absolute differences drop from 1.95 to 0.06 m at G10, 3.19 to 0.11 m on North Gay and 1.76 to 0.28 m across the Convention Center. The last figure includes the existing glazed frontage. The dome profile was fitted separately to 402 returns above the ledge, including 142 class 6 returns. Median absolute radial residual is 0.028 m.
+
+## Visual and movement checks
+
+Use the [camera table](../references/roof-tiers.md) at 960 × 640 and the same time of day on both revisions. North-up checks use 170 m squares centred at (−312, 948), (−245, −1009) and (−199, 166).
+
+- At G10 the old flat structure hid the long slot. From the greenway the four gaps now expose slab soffits, lights and posts. From above, follow the ramp down to the central landing and up to the second end. The vehicles and temporary tents in the October 2025 aerial are transient. Check the west cover from the approach and the ground under the bridge separately.
+- At North Gay the showroom sits below the next roof. Look for the striped valance, warm recessed displays and cooler glazed entrance, then the extra lower level on Broadway. Compare the five light patches on the south membrane with the three recent aerials. A parked vehicle can obscure the displays in a street view. The fascia is intentionally blank.
+- At the Convention Center keep the water-side wall and entrance spine in view. From above, the lower roof is visible around the north projection, along the east room, and inside the mechanical screen. Check the new south edge from the drop-off and the cap against the octagonal ledge from the street. A walker can pass under the two canopies. Ten individual posts and the pavilion wall remain solid.
+
+`node --test test/roofTiers.test.js` checks the three original GIS groups, deck gradients, openings and bridge rails, canopy clearance, display recesses, low roofs, dome, equipment ranges and mesh integrity. The data rebuild changes nine original parts and adds sixteen. The other building IDs, roads, trees, terrain, original car detections and navigation heights are unchanged. In the distant scenery, splitting the long G10 footprint also redistributes generic rooftop equipment on the adjoining arena beyond the detailed map.
+
+To check for changes outside these buildings, compare the visible opaque, non-water instances in the high-detail city and landmark groups. Use the world matrix of each instance rounded to four decimal places, along with its position and index counts. Preserve duplicates when comparing. Of 47,703 original placements, 47,701 match. The two removed instances were at (−421, 1194.75) and (−295.45, 993.23) near G10. The former was a second, low-detail representation of the garage. The separate parked-car check excludes a detection at the bridge entrance. See the [bake notes](../pipeline/README.md#g10-north-gay-and-the-convention-center) for how the other parked cars and tents keep their positions.
+
+## Blender
+
+The Convention Center’s front is in b3. All geometry buffers in a fresh b3 export match the previous build, so the checked-in b3 stays in place. The updated b4 contains the podium, new roofs and dome. The two edge blocks can be generated on demand. Run these commands from the repository root.
+
+```bash
+node tools/export.mjs b3 b4 --out out/tiers
+node tools/export.mjs b0-gay-street-viaduct -384,-1024,0,-640 --density 8 --ground 2048 --out out/tiers
+node tools/export.mjs a6-neyland-stadium -640,640,-256,1024 --density 8 --ground 2048 --out out/tiers
+blender -b --factory-startup --python-exit-code 1 -P tools/check_landmarks.py -- --tiers out/tiers
+```
+
+The Blender check reads the tracked central scenes and additional a6 and b0 files from the supplied directory. It casts rays into `neyland_parking_garage`, `north_gay_517_and_adjoining_roofs`, `building_b0203`, `knoxville_convention_center_roofs` and `convention_center_dome`. Check the separate `roof_units` mesh as well when inspecting a block. The outside ends are held in the same block as the rest of each building even where the terrain grid stops.

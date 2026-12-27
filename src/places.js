@@ -8,6 +8,9 @@ import { courtyard, cityCountyArc, cityCountyTower } from './courtyard.js';
 import { civic } from './civic.js';
 import { crossover } from './crossover.js'; import { plaza } from './plaza.js'; import { convention } from './convention.js'; import { courtBlock } from './courtblock.js'; import { gayStreet } from './gaystreet.js'; import { hillFlats } from './hillflats.js'; import { church } from './church.js'; import { depot } from './depot.js'; import { garages } from './garages.js'; import { busStation } from './busstation.js';
 import { immaculate } from './immaculate.js';
+import { conventionRoofs } from './conventionRoofs.js';
+import { northGayRow } from './northGay.js';
+import { neylandGarage } from './g10.js';
 import { claxton } from './claxton.js';
 import { SUMMIT } from './park.js';
 import * as T from 'three';
@@ -251,4 +254,7 @@ export function buildPlaces(W, add) {
   amphitheater(W, add); viaduct(W, add); henley(W, add); railBridges(W, add); civic(W, add); courtyard(W, add); cityCountyArc(add); cityCountyPortico(add, W); cityCountyTower(add); summit(W, add); crossover(W, add); convention(W, add); courtBlock(W, add); gayStreet(W, add); hillFlats(W, add); church(W, add); depot(W, add); garages(W, add); busStation(W, add); plaza(W, add);
   immaculate(add);
   claxton(add);
+  neylandGarage(add);
+  northGayRow(add);
+  conventionRoofs(W, add);
 }

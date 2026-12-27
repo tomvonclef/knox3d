@@ -2,6 +2,7 @@ import { kaoDrum, kaoCorner } from './kaoDrum.js';
 import { kaoWalls, kaoWing } from './kaoWalls.js';
 import { kaoGrounds, kaoSign } from './kaoGrounds.js';
 import { kaoEquipment, surveyedRoofs } from './roofProfiles.js';
+import { roofTierAnchor } from './roofSites.js';
 import { hallDetail } from './hallDetail.js';
 import { civicRoof } from './civicRoof.js';
 import { stagePart, stage, podium } from './stateStreet.js';
@@ -113,6 +114,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   kaoGrounds(yard, W);
   scene.add(kaoSign());
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
+    // Keep the collision and GIS parts, but draw the surveyed parking
+    // decks, connected roof bays and upper exhibition rooms in places.js.
+    if (roofTierAnchor(part)) continue;
     // The monitor's pitched cap and walls are one mesh in surveyedRoofs.
     if (seed === 538 && y1d === 160) continue;
     if (kaoCorner(part) || kaoWing(part)) continue;
@@ -283,6 +287,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   stalls.push(stripes);
   for (let i = 0; i < cars.length; i += 6) {
     const x = cars[i] / 10, z = cars[i + 1] / 10, a = cars[i + 2] / 57.2958;
+    // Clearing the old eave pixels exposes two detections against the
+    // north G10 rail and Broadway wall. Neither ever occupied a slot.
+    // Discard before drawing orientations or shuffling the game-day tents.
+    if ((x === -288.2 && z === 912.2) || (x === -279.2 && z === -991.2)) continue;
     // The new wall at Tickle changes the ground clearance beneath a false
     // detection. Give it its original slot until the seeded draws are done.
     if (W.parkingArtifact(x, z) || (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {

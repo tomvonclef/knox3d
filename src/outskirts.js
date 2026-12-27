@@ -1,6 +1,7 @@
 // Knoxville beyond the play area, out to 4 km: woods, streets, bridges and four thousand real building footprints, all drawn from land classes.
 import * as T from 'three';
 import { U, patch, propMat, Geo, rng, clamp } from './common.js';
+import { coversG10 } from './roofSites.js';
 import { LAND } from './land.js';
 import { leafSheet, grow } from './trees.js';
 export async function outskirts(W, terrain, u, tex, q) {
@@ -19,7 +20,23 @@ export async function outskirts(W, terrain, u, tex, q) {
     const twice = ([x, z, a, l, w]) => Math.abs(x) < 1150 && Math.abs(z) < 1150 && [-.35, 0, .35].some(u => [-.35, 0, .35].some(v => { const X = (x + Math.cos(a) * l * u - Math.sin(a) * w * v) * 10, Z = (z + Math.sin(a) * l * u + Math.cos(a) * w * v) * 10; return parts.some(r => within(r, X, Z)); }));
     const g = [[], []]; for (const b of W.farB) if (!twice(b)) g[b[3] * b[4] < 330 && b[5] < 9 ? 0 : 1].push(b); const gable = new T.BufferGeometry(); { const p = [], T3 = (...v) => { for (const a of v) p.push(...a); }, a = [-.5, 0, -.5], b = [.5, 0, -.5], c = [.5, 0, .5], d = [-.5, 0, .5], A = [-.5, 1, -.5], B = [.5, 1, -.5], C = [.5, 1, .5], D = [-.5, 1, .5], E = [-.5, 1.62, 0], F = [.5, 1.62, 0]; T3(a, A, B, a, B, b, c, C, D, c, D, d, d, D, A, d, A, a, b, B, C, b, C, c, A, E, F, A, F, B, C, F, E, C, E, D, D, E, A, B, F, C); gable.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gable.computeVertexNormals(); }
     const box = new T.BoxGeometry(1, 1, 1).toNonIndexed(); box.translate(0, .5, 0); const mat = patch(new T.MeshStandardMaterial({ roughness: .92, envMapIntensity: .6 }), { vpars: 'varying vec3 vO,vNo,vS3; varying float vId;', v: { begin_vertex: 'vO=position; vNo=normal; vS3=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); vId=fract(instanceMatrix[3].x*.137+instanceMatrix[3].z*.071);' }, fpars: 'varying vec3 vO,vNo,vS3; varying float vId;', f: { color_fragment: `diffuseColor.rgb*=vColor.rgb; vec3 rf=mix(vec3(.09,.085,.08),mix(vec3(.17,.1,.075),vec3(.24,.23,.21),step(.6,vId)),step(.35,vId)); vec3 pm=vO*vS3; if(vNo.y>.2) diffuseColor.rgb=(vNo.y>.95?mix(vec3(.5,.49,.46),vec3(.16),step(.55,vId)):rf)*(.75+.5*vn(pm.xz*.3+vId*90.)); else { float uu=abs(vNo.x)>abs(vNo.z)?pm.z:pm.x; vec2 c=vec2(uu/3.2,pm.y/3.4); vec2 f=abs(fract(c)-.5); float e=1.-smoothstep(.1,.6,fwidth(uu)); float w=step(f.x,.22)*step(f.y,.27)*step(pm.y,vS3.y-.4); diffuseColor.rgb*=(.8+.35*vn(vec2(uu,pm.y)*.4+vId*50.))*mix(1.,.3,w*e+.18*(1.-e)); float lt=step(.62,h21(floor(c)+floor(vId*400.))); totalEmissiveRadiance+=vec3(2.1,1.3,.6)*lt*mix(.12,w,e)*uNight; }` } });
-    const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color(), pal = ['#c9c2b2', '#a4553f', '#8d4a38', '#d8d2c4', '#b9a98c', '#9aa0a0', '#e2ddd0', '#7d6a58'], pal2 = ['#a86a52', '#8f5645', '#b9ae9c', '#c9c3b6', '#93948f', '#b59a78']; g.forEach((L, i) => { const I = new T.InstancedMesh(i ? box : gable, mat, L.length); L.forEach(([x, z, a, l, w, h], n) => { const y = Math.min(hAt(x, z), hAt(x + w / 2, z + w / 2), hAt(x - w / 2, z - w / 2)) - 1; I.setMatrixAt(n, M.compose(new T.Vector3(x, y, z), Q.setFromAxisAngle(up, -a), new T.Vector3(l, i ? h + 1 : Math.min(h, 6.5) * .72 + 1, w))); const p = i ? pal2 : pal; I.setColorAt(n, col.set(p[(R() * p.length) | 0]).multiplyScalar(.6 + R() * .35)); }); I.frustumCulled = false; out.add(I); }); }
+    const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color(), pal = ['#c9c2b2', '#a4553f', '#8d4a38', '#d8d2c4', '#b9a98c', '#9aa0a0', '#e2ddd0', '#7d6a58'], pal2 = ['#a86a52', '#8f5645', '#b9ae9c', '#c9c3b6', '#93948f', '#b59a78'];
+    g.forEach((L, i) => {
+      const colours = i ? pal2 : pal;
+      const I = new T.InstancedMesh(i ? box : gable, mat, L.length);
+      I.count = 0;
+      for (const building of L) {
+        // Keep both random draws so the rest of the skyline stays put.
+        col.set(colours[(R() * colours.length) | 0]).multiplyScalar(.6 + R() * .35);
+        if (coversG10(building)) continue;
+        const [x, z, a, l, w, h] = building;
+        const y = Math.min(hAt(x, z), hAt(x + w / 2, z + w / 2), hAt(x - w / 2, z - w / 2)) - 1;
+        I.setMatrixAt(I.count, M.compose(new T.Vector3(x, y, z), Q.setFromAxisAngle(up, -a), new T.Vector3(l, i ? h + 1 : Math.min(h, 6.5) * .72 + 1, w)));
+        I.setColorAt(I.count++, col);
+      }
+      I.frustumCulled = false;
+      out.add(I);
+    }); }
   // bridges out of town, but for those that start in the square: the city's own decks run on to their far ends
   { const g = new Geo(), ends = W.city.decks.flatMap(([d]) => [d.slice(0, 3), d.slice(-3)].map(q => [q[0] / 10, q[2] / 10, q[1] / 10])); for (const [c, w] of W.farBridges) { const P = []; for (let i = 0; i < c.length; i += 2) P.push([c[i], 0, c[i + 1]]); const inside = p => Math.abs(p[0]) < 1054 && Math.abs(p[2]) < 1054; if (P.some(inside)) continue; const E0 = P[0], E1 = P[P.length - 1], e = p => ends.find(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < 12)?.[1] ?? hAt(p[0], p[2]) + (Math.max(Math.abs(p[0]), Math.abs(p[2])) < 1216 ? .5 : 1.5), h0 = e(E0), h1 = e(E1); let tot = 0; const s = [0]; for (let i = 1; i < P.length; i++) s.push(tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][2] - P[i - 1][2])); P.forEach((p, i) => { p[1] = Math.max(h0 + (h1 - h0) * s[i] / tot, 6 * Math.sin(Math.PI * s[i] / tot), hAt(p[0], p[2]) + .6); });
       for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / L * w / 2, nz = (b[0] - a[0]) / L * w / 2; if (inside(a) && inside(b)) continue; g.set('#a09d96', .93, 0, 0, 15).quad([a[0] - nx, a[1], a[2] - nz], [a[0] + nx, a[1], a[2] + nz], [b[0] + nx, b[1], b[2] + nz], [b[0] - nx, b[1], b[2] - nz]); for (const k of [-1, 1]) { const v = [[a[0] + nx * k, a[1] + .8, a[2] + nz * k], [b[0] + nx * k, b[1] + .8, b[2] + nz * k], [b[0] + nx * k, b[1] - 1.8, b[2] + nz * k], [a[0] + nx * k, a[1] - 1.8, a[2] + nz * k]]; g.set('#bdb5a6', .9, 0, 0, 5); g.quad(...v);

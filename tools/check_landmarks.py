@@ -1,15 +1,16 @@
 """Check the exported landmarks in Blender. Run with python tools/check_landmarks.py and bpy installed."""
 from pathlib import Path
 from statistics import median
+import sys
 
 import bpy
 from mathutils import Vector
 
 root = Path(__file__).resolve().parents[1]
 
-def load(block):
+def load(block, folder=root / 'scenes'):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    path, = (root / 'scenes').glob(block + '-*.glb')
+    path, = folder.glob(block + '-*.glb')
     bpy.ops.import_scene.gltf(filepath=str(path))
     bpy.context.view_layer.update()
     return bpy.data.objects
@@ -30,10 +31,10 @@ def check_roof(block, building, x, z, survey):
     print(f'{building} roof {h:.2f} m, 2016 LiDAR {survey:.1f} m')
     assert abs(h - survey) < 1, (building, h, survey)
 
-def check_points(block, name, points):
+def check_points(block, name, points, folder=root / 'scenes'):
     # A 4 m median would blur the slender cross and mix the pool with
     # the deck. Cast individual rays into the named, exported mesh.
-    obj = load(block)[name]
+    obj = load(block, folder)[name]
     local = obj.matrix_world.inverted()
     down = local.to_3x3() @ Vector((0, 0, -1))
     for x, z, expected in points:
@@ -69,3 +70,27 @@ if __name__ == '__main__':
     check_points('c2', 'embassy_suites', [
         (185.944, -227.336, 96.92), (204.311, -235.428, 92.92),
         (198.602, -233.131, 98.15)])
+
+    # Sample the upper roofs and the exposed podium independently. The
+    # cooler and mechanical units are in the separate roof_units mesh.
+    check_points('b4', 'knoxville_convention_center_roofs', [
+        (-204.481, 120.260, 37.47), (-206.033, 143.915, 37.99),
+        (-160.803, 105.286, 32.82), (-156.935, 180.680, 39.54),
+        (-176.110, 250.969, 28.82), (-184.339, 254.615, 22.65),
+        (-180.902, 267.311, 24.08)])
+    check_points('b4', 'building_b0203', [
+        (-169.657, 122.333, 31.70), (-184.727, 157.445, 31.70)])
+    check_points('b4', 'convention_center_dome', [
+        (-99.066, 199.964, 38.43), (-93.397, 197.453, 34.38)])
+
+    # The edge blocks are built on demand, outside the tracked scenes.
+    if '--tiers' in sys.argv:
+        folder = Path(sys.argv[sys.argv.index('--tiers') + 1])
+        check_points('a6', 'neyland_parking_garage', [
+            (-310.136, 912.559, 23.81), (-340.175, 980.187, 20.47),
+            (-279.064, 926.360, 20.47), (-403.501, 1122.756, 23.97),
+            (-369.715, 1009.741, 20.36), (-365.146, 1011.770, 24.60)], folder)
+        check_points('b0', 'north_gay_517_and_adjoining_roofs', [
+            (-227.388, -1056.158, 40.58), (-266.550, -1042.768, 40.90),
+            (-266.808, -1013.800, 40.43), (-253.763, -1001.045, 42.58),
+            (-217.966, -984.205, 40.96)], folder)

@@ -5,6 +5,7 @@
 // Two garages also show in photographs from the hotel across the valley. What no source shows is guessed to match.
 // Each garage is laid out from `at` along the downtown grid: e runs east along cross streets,
 // s runs south along Gay Street. Sides are named for the direction they face.
+import { roofTierAnchor, g10Anchor } from './roofSites.js';
 import * as T from 'three';
 import { Geo, rng, clamp } from './common.js';
 import { lit, face, shade } from './crossover.js';
@@ -51,6 +52,7 @@ export function deckOf(part) {
 }
 // what one garage is like: its row above, or a mix of the same parts picked by its place on the map
 export function garageLook(part) {
+  if (roofTierAnchor(part) === g10Anchor) return { skip: true }; // G10 has its own inclined slabs and rails
   const [P, A] = ringOf(part), [x, z] = G0(P), row = LIST.find(q => Math.hypot((q.near || q.at)[0] - x, (q.near || q.at)[1] - z) < 3); if (row) return row; if (part[3][0] !== 6) return null;
   if (A < 420 && LIST.some(q => { const e = (x - q.at[0]) * D[0] + (z - q.at[1]) * D[1], s = (z - q.at[1]) * D[0] - (x - q.at[0]) * D[1]; return [...(q.box || []), ...(q.stair || []), ...(q.solar || []), ...(q.link ? [q.link] : [])].some(b => e > b[0] - 2 && e < b[1] + 2 && s > b[2] - 2 && s < b[3] + 2); })) return { skip: 1 }; // a tower that its garage's row already has
   const r = rng(Math.round(x * 3 + z * 7) + 9e4); for (let i = 0; i < 4; i++) r(); const cap = A < 420, po = [-.4, -.1, .03, .14][r() * 4 | 0];

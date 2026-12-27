@@ -314,12 +314,6 @@ function cityHall(W, add) {
   const n = 10, st = (36.7 - g) / n; for (let i = 0; i < n; i++) G.set(i & 1 ? '#cfcabd' : '#c5bfb1', .92, 0, 0, 15).box(0, g + (36.7 - g - i * st) / 2, 5.9 + i * .42, 9, 36.7 - g - i * st, .43); for (const x of [-5, 5]) G.set(WHT, .85, 0, 0, 15).box(x, g + (37 - g) / 2, 7.6, 1, 37 - g, 4.2); G.pop();
   add(G, 0, 0, 0).name = 'old_city_hall';
 }
-// the Convention Center's little dome, ribbed in gray metal
-function dome(W, add) {
-  const G = new Geo(), x = -99.3, z = 200, y = 38.6, R = 5.3, N = 24, P = (i, j) => { const t = i / 6 * 1.45, a = j / N * 6.2832, r = R * Math.cos(t); return [x + Math.cos(a) * r, y + R * .62 * Math.sin(t), z + Math.sin(a) * r]; };
-  G.set('#8d9290', .45, .55, 0, 5); for (let i = 0; i < 6; i++) for (let j = 0; j < N; j++) G.quad(P(i, j + 1), P(i, j), P(i + 1, j), P(i + 1, j + 1)); G.set('#6d7270', .5, .5); for (let j = 0; j < N; j += 2) for (let i = 0; i < 6; i++) G.bar(P(i, j), P(i + 1, j), .07, 3);
-  G.set('#7b7f7c', .6, .4).cyl(x, y + R * .62 + .1, z, .8, .4, 10).cyl(x, y, z, R + .25, .35, N); add(G, 0, 0, 0).name = 'convention_center_dome';
-}
 // the Candy Factory: balconies up both long sides, the stone doorway on Clinch, two stair heads, a fire wall and a field of condensers
 function candy(W, add) {
   const G = new Geo(), top = 43.5, IRON = '#1d1c1b', R = rng(396), SW = candyOutline[0], SE = candyOutline[1], NW = candyOutline[9], NE = candyOutline[8], ry = .416;
@@ -999,4 +993,4 @@ function boards(add) {
   }
   add(G, 0, 0, 0).name = 'tower_boards';
 }
-export function civic(W, add) { ballCourts(W, add); gridTower(add); boards(add); terrace(W, add); station(W, add); cityHall(W, add); dome(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }
+export function civic(W, add) { ballCourts(W, add); gridTower(add); boards(add); terrace(W, add); station(W, add); cityHall(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }

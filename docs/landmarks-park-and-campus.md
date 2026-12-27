@@ -4,6 +4,8 @@ Per-file implementation notes for World's Fair Park, the Convention Center, the 
 
 ## World's Fair Park and Convention Center
 
+- `src/conventionRoofs.js` adds the stepped roofs to part 203. Leave the exposed service court at 31.70 m. The old 38.90 m boxes would fill it and bury the dome. Use `conventionDomeGeometry` for both the drum and the spherical cap. The lower drop-off canopies share their posts and headroom with `src/roofSites.js`. Refresh `src/walk.js` after moving the posts. Compare the [lake and overhead views](../references/roof-tiers.md#knoxville-convention-center).
+
 - `src/sunsphere.js` builds the Sunsphere; `src/landmarks.js`, `src/park.js`, `src/civic.js`, `src/stadium.js` and `src/market.js` build the other set pieces.
 - Keep the Sunsphere steel on its fixed survey datum. The third-level entrance in `src/sunsphereEntry.js` has its own walk and rails above the lower promenade. Keep the lower gallery, service rooms and solar canopy in `src/sunsphereBase.js` tied to that entry. Check the gold lettering from the east with the amphitheater on the left. Keep the step edges and landings shared by `court` and `courtWalk` in `src/park.js`. Recheck both heights and regenerate `src/walk.js` after changing the approach.
 - Check the Clinch terrace in both directions from the brick corner to the entrance. Keep the walking surface, rails and ticket approach in Knox3D so games share the same boundaries.
@@ -50,6 +52,12 @@ Min Kao's round corner is in `src/kaoDrum.js`: the five-story drum, its roof ter
 The brick walls are in `src/kaoWalls.js`, in the roof frame of `src/roofProfiles.json`. It draws the main block, auditorium, four terraces, the link to the Dougherty building, window stacks, Middle Way entrance and skybridge. `kaoWing` names the six generic parts it replaces. They stay in `city.dat`, so keep the outline there and in `MAIN`, `HALL`, `TERRACES` and `LINK` the same. The link is repeated as `KAO_LINK` in `pipeline/survey_roofs.py`.
 
 The sign, lantern piers, entrance steps, walls, paved terrace and planting are in `src/kaoGrounds.js`. The terrain grid is too coarse for the steps and the terrace wall, so `src/kaoGround.js` lowers it below them and corrects the walking and top surface heights to match. The terrace and low roofs are listed there too, for the surface grid, the drawing and the barriers. `tools/gis.mjs` swaps the detected crowns on the site for `KAO_TREES`. Keep the three walk cells below the skybridge open in `kao_walk`. Its paving, lawn and beds are the last ten rows of `ground` in `pipeline/traced.json`. After moving a wall, stair or terrace, run `node pipeline/2g_walk.mjs` and `node tools/gis.mjs`, then `node --test test/kaoGrounds.test.js`. Compare the sign from (-364, 392) and the bank from Cumberland Avenue.
+
+## Neyland Parking Garage G10
+
+`src/g10.js` builds the structure above and below the sloping top deck, including the longitudinal split and the west pedestrian bridge. Evaluate both elevations at the slot. Interpolating across it would tilt the entire river aisle. The bridge top and its two rails come from `g10Walk()`. Keep the landing clear of parked cars. The generic wall pass in `src/garages.js` must skip G10 too.
+
+The [G10 survey and cameras](../references/roof-tiers.md#neyland-parking-garage-g10) cover both ends. The anchor keeps the southern turn in a6. `coversG10` removes the duplicate distant box after the seeded choices so its neighbours keep their original colours and materials.
 
 ## Claxton Hall
 

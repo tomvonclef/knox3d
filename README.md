@@ -4,6 +4,8 @@ Knox3D models downtown Knoxville, Tennessee, at real scale using open data from 
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
+The [G10 decks, North Gay row at 517 and Convention Center roofs](references/roof-tiers.md) use the original LiDAR returns to separate ramps, shallow ridges, service courts and lower canopies. See the [height comparison and Blender checks](checks/roof-tiers.md). The two buildings at the edge of the map are in the full model. The [export commands](checks/roof-tiers.md#blender) include both ends of each building.
+
 The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner, roof terrace, brick walls, sign and grounds are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
 
 [Scenes](#scenes) · [Web viewer](#see-it-in-a-browser) · [Exporting & streaming](docs/exporting.md) · [How accurate it is](ACCURACY.md) · [Checks](docs/checks.md)
@@ -50,13 +52,13 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 264,866 | 35 |
 | [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 214,584 | 30 |
 | [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 123,254 | 11 |
-| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 102,932 | 11 |
+| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 120,234 | 12 |
 | [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 176,422 | 21 |
 | [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 172,930 | 22 |
 
 `c2` has twice the texture detail of the others.
 
-The sixteen blocks were exported on 25 December 2026. On 27 December, `b1` and `c2` were refreshed for [Immaculate Conception](references/summit-hill.md) and the [Embassy Suites roof deck](references/gay-street.md#embassy-suites-pool-deck). [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
+The sixteen blocks were exported on 25 December 2026. On 27 December, `b1` and `c2` were refreshed for [Immaculate Conception](references/summit-hill.md) and the [Embassy Suites roof deck](references/gay-street.md#embassy-suites-pool-deck). [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). Block `b4` was refreshed on 27 December for the Convention Center roof tiers and drop-off. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model's rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 

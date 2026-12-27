@@ -1,0 +1,54 @@
+# G10, the North Gay row and the Convention Center
+
+[Survey checks](../checks/roof-tiers.md) · [Rebuild the data](../pipeline/README.md#g10-north-gay-and-the-convention-center) · [Dimensions](../src/roofTiers.json)
+
+## Evidence and coordinates
+
+The heights come from the [2016 USGS Eastern Tennessee 3DEP survey, delivery 2](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json). Use the original returns to separate adjacent levels, particularly the two lips of the parking ramp. Check class 6 against the surrounding returns and class 2 pavement. A break in the surface raster alone can be a tree or a parked vehicle.
+
+The [USDA NAIP archive](https://planetarycomputer.microsoft.com/dataset/naip) shows roof edges, joints and changes since the flight. The tile prefix is `tn_m_3508301_ne_17_`. The items used here end in `1_20160418`, `060_20181019_20190201`, `060_20210403`, `060_20230411_20240104` and `030_20251011`. These US government surveys are public domain. The street photographs below are for visual checks only. No photograph, photograph texture, artwork, third-party model or proprietary survey has been added.
+
+All dimensions are in metres. Subtract 247.72 from NAVD88 elevation to get model height. For a site frame `[x0,z0,a]`, the plan coordinates are `x = x0 + u cos(a) + v sin(a)` and `z = z0 − u sin(a) + v cos(a)`. Use the cameras with `node tools/photo.mjs out/roof_ 960x640`. They are comparison views. The panorama does not have a single rectilinear field of view and the other eye positions are estimates.
+
+## Neyland Parking Garage G10
+
+1. [Springtime on Neyland Greenway](https://commons.wikimedia.org/wiki/File:Springtime_on_Neyland_Greenway_-_panoramio.jpg), yourmanstan, 25 March 2016, CC BY-SA 3.0. Stand on the river side. Look for four open bands between concrete faces, light fittings visible in the bays and the low wall along the grass.
+2. [Aerial view of Neyland Stadium](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Neyland_Stadium,_home_of_Tennessee_Volunteers.jpg), Quintin Soloviev, 24 February 2026, CC BY 4.0. Check the relationship to the stands and the length of the decks. Compare the 2018 and 2025 orthophotos at the northern turn and again at the southern end.
+3. The [university building index](https://services5.arcgis.com/BXVf0KVnxj1jGako/arcgis/rest/services/UTK_Buildings/FeatureServer/9/query?f=json&geometry=-83.923630%2C35.954176&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=NAME%2CBuildingCode%2CAddress%2CShortName&returnGeometry=false) identifies G10 at 1500 Phillip Fulmer Way. The existing GIS group `b0008` also includes the connection to the arena. Its old group label does not identify this deck.
+
+| View | GPS x, z | Aspect | Camera |
+|---|---|---|---|
+| G10 from Neyland Greenway | −273.33, 969.28 | 3:2 | `-273.33,8.55,969.28,-285.81,13.5,963.73@0.37@68` |
+| G10 north turn | — | 3:2 | `-215.71,70,901.98,-309.21,20,952.36@0.18@49` |
+| G10 footbridge | — | 3:2 | `-381.62,22.2,1004.51,-358.75,21.9,1014.61@0.28@49` |
+
+The upper ramp falls from about 24 m to 20.5 m, then rises again toward the far end at station 240.5. The river aisle stays near 20.5 m. At the north end the two surfaces are a storey apart. The divot at the east edge, west setback, stair heads, light poles and curved cover at the bridge are separate features. The bridge deck runs from 20.26 to 20.55 m below the 24.60 m roof. The 3.36 m floor pitch, hidden structural members, individual stalls, fixtures and rail details are approximations. The model does not provide drivable interiors.
+
+## North Gay Street at 517
+
+4. [Gay Street’s huge historic Clayton’s Furniture building is up for grabs](https://insideofknoxville.com/2026/09/gay-streets-huge-historic-claytons-furniture-building-is-up-for-grabs/), Leslie Bateman, Inside of Knoxville, 28 September 2026. Compare the opening photograph with the evening camera. The broad light fascia, striped awning, two display bays and glazed entrance distinguish the storefront. The interior photographs and account of the lower Broadway side help explain the grade change. No open license is assumed.
+5. The [Tennessee address locator](https://tnmap.tn.gov/arcgis/rest/services/LOCATORS/TN_ADDRESSPOINTS/GeocodeServer/reverseGeocode?f=json&location=-83.923525%2C35.971771&distance=95&outSR=4326) and the article identify the storefront. Only the showroom bay is attributed to 517. The larger unnamed GIS group `b0969` contains adjoining premises.
+
+| View | GPS x, z | Aspect | Camera |
+|---|---|---|---|
+| 517 North Gay by day | — | 3:2 | `-201.56,35.39,-1009.32,-213.3,37.03,-1009.28@-0.13@58` |
+| 517 North Gay in the evening | — | 3:2 | `-203.98,35.28,-1009.19,-213.08,36.45,-1009.45@2.84@68` |
+| Broadway side of the North Gay row | — | 3:2 | `-293.27,31.25,-996.11,-275.84,35,-1013.8@-0.38@55` |
+
+In the October 2025 orthophoto the light roof, two darker roofs and higher south roof run across the block. The north return ends short of Broadway. On the showroom bay the ridge reaches 40.36 m between eaves near 39.8 m. The next bay steps up to 42.65 m. Five groups of light patches on the south roof appear in April 2021, April 2023 and October 2025. The patches do not appear in the April 2016 view. They change the colour of that plane only. The three taller housings and nine smaller caps on that bay follow clusters of elevated survey returns. The short alley roofs reach 40.92 and 40.96 m. The points on the lower surfaces below the east projection support a recess. The extent of that recess and its supports are estimates. The display furniture, rear window and loading-door divisions, lighting, colours, cap shapes and equipment types are also estimates. The sign face is blank.
+
+## Knoxville Convention Center
+
+6. [The Sunsphere and Convention Center](https://commons.wikimedia.org/wiki/File:The_Sunsphere_and_Convention_Center_in_Downtown_Knoxville,_Tennessee.JPG), Scott Basford (Blinutne), 29 May 2008 per EXIF, CC BY-SA 3.0. Across the water, check the low park wall, brick piers, bands of glass and the position of the Sunsphere.
+7. [Glazed entrance](https://commons.wikimedia.org/wiki/File:Knoxville_Convention_Center_01.jpg) and [opposite end of the glass spine](https://commons.wikimedia.org/wiki/File:Knoxville_Convention_Center.jpg), Ɱ, 16 May 2019, CC BY-SA 4.0. The existing sloping glass frontage remains distinct from the opaque roof volumes behind it. This is the Convention Center on Henley, a separate building from the Exhibition Hall on the other side of the park.
+
+| View | GPS x, z | Aspect | Camera |
+|---|---|---|---|
+| Convention Center across the water | — | 3:2 | `-270.2,17.65,223.74,-226.47,25.09,169.38@-0.35@48` |
+| Convention Center park wall | — | 3:2 | `-222.29,20.2,233.14,-219.9,23,191.62@-0.31@53` |
+| Convention Center west roofs | — | 3:2 | `-268.23,81,191.15,-184.13,31,163.74@-0.26@64` |
+| Convention Center south drop-off | — | 3:2 | `-197.57,20.24,279.07,-179.17,22.78,258.89@-0.26@51` |
+
+The roof breaks are largely hidden from the street. Use the 2023 and 2025 vertical views for the exposed lower membrane, the two rows of taller parapets, narrow lantern, three-sided mechanical screen, equipment and grouped collectors. The survey separates the 31.70 m podium, 32.62–32.98 m east roof, 37.29–38.03 m north roof and projecting bay, and 39.12–39.54 m south roof. The taller south parapet reaches 41.40 m. The lower clipped wing falls from 29.04 to 28.61 m. The two canopy tops are 22.65 and 24.08 m above the model datum. Check the dome and lower wing in both the 2018 and 2025 images.
+
+The old raised extrusion under the dome conflicted with its profile. A robust sphere fit on the cap gives a 5.77 m radius, centre height 32.57 m and apex near 38.34 m, with an octagonal ledge at 34.38 m. The thin top fitting rises slightly higher. The number of module divisions, collector tilt, maintenance platforms, mechanical internals, glass framing and column spacing are estimates. The masks used to rank the discrepancies cannot establish those details.

@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { loadWorld } from '../src/world.js';
+import { read } from '../src/read-node.js';
+import { DECKS, FENCES } from '../src/walk.js';
+import { garageLook } from '../src/garages.js';
+import { g10Geometry, g10Walk } from '../src/g10.js';
+import { northGayGeometry } from '../src/northGay.js';
+import { conventionDomeGeometry, conventionRoofGeometry } from '../src/conventionRoofs.js';
+import { coversG10, roofTierAnchor, porticoRails, underPortico } from '../src/roofSites.js';
+import sites from '../src/roofTiers.json' with { type: 'json' };
+import { groupParts } from '../tools/parts.js';
+
+const W = await loadWorld(read);
+const at = ({ frame: [x, z, a] }) => (u, v) =>
+  [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)];
+const park = at(sites.g10), gay = at(sites.northGay), hall = at(sites.convention);
+const mesh = g => new Mesh(g.done(), new MeshBasicMaterial({ side: DoubleSide }));
+const garage = mesh(g10Geometry()), row = mesh(northGayGeometry());
+const roof = mesh(conventionRoofGeometry(W.city.parts[203][0][0])), dome = mesh(conventionDomeGeometry());
+const above = (m, u, v) => new Raycaster(new Vector3(u, 100, v), new Vector3(0, -1, 0)).intersectObject(m)[0]?.point.y;
+const near = (value, target, tolerance = .06) =>
+  assert.ok(Math.abs(value - target) < tolerance, `${value} differs from ${target}`);
+const cost = p => W.cost0[W.cell(...p)];
+
+test('roof tiers still belong to the three original GIS groups, including the two map edges', () => {
+  const { groups } = groupParts(W.city);
+  const named = { b0008: 6, b0969: 7, b0203: 9 };
+  for (const { id, parts } of groups) {
+    const custom = parts.map(q => q.p).filter(roofTierAnchor);
+    if (!custom.length) continue;
+    assert.equal(custom.length, named[id], id);
+    const anchor = roofTierAnchor(custom[0]);
+    assert.ok(anchor.every(x => Math.abs(x) < 1024));
+    for (const part of custom) {
+      assert.deepEqual(roofTierAnchor(part), anchor);
+      if (id === 'b0008') assert.ok(garageLook(part).skip);
+    }
+    delete named[id];
+  }
+  assert.deepEqual(named, {});
+  assert.equal(W.farB.filter(coversG10).length, 1);
+  assert.ok(!coversG10([-363, 1071, 0, 48, 9]));
+});
+
+test('G10 rises to both end turns, with a separate level river aisle and a cut-in', () => {
+  for (const [u, v, h] of [[8, 8, 23.81], [8, 42, 22.33], [8, 82, 20.47], [42, 8, 20.47], [20, -6, 28.05]]) {
+    near(above(garage, u, v), h);
+    near(W.surfAt(...park(u, v)), h, .1);
+    assert.equal(cost(park(u, v)), 0);
+  }
+  // South of the 2 km grid the mesh continues to the second turn.
+  for (const [u, v, h] of [[14, 146, 24.71], [30, 146, 24.76], [8, 161, 20.57], [8, 238, 23.97], [42, 229, 20.47]])
+    near(above(garage, u, v), h);
+  assert.equal(above(garage, 50, 94), undefined);
+  assert.ok(W.surfAt(...park(50, 94)) < 9);
+  const opening = y => new Raycaster(new Vector3(56, y, 31), new Vector3(-1, 0, 0), 0, 9).intersectObject(garage).length;
+  for (const y of [9.5, 12.5, 15.5, 18.5]) assert.equal(opening(y), 0);
+  for (const y of [10.5, 13.5, 17.5, 20.5]) assert.ok(opening(y));
+});
+
+function inWalkTable(source, table) {
+  for (const row of source)
+    assert.ok(table.some(r => r.length === row.length && r.every((n, i) => Math.abs(n - row[i]) < .006)));
+}
+
+test('G10 bridge has a graded deck under its canopy, two rails and an unobstructed approach', () => {
+  near(above(garage, -7, 121), 20.36);
+  near(above(garage, -2, 121), 24.6);
+  near(above(garage, 3.5, 121), 20.54);
+  const [decks, rails] = g10Walk();
+  assert.equal(decks.length, 1);
+  assert.equal(rails.length, 2);
+  inWalkTable(decks, DECKS);
+  inWalkTable(rails, FENCES);
+  assert.ok(W.parkingArtifact(-376.2, 1007.2));
+});
+
+test('North Gay retains the five distinct sections, short alley returns, awning and a clear sidewalk', () => {
+  for (const [u, v, y] of [
+    [46, -52, 40.6], [8, -35.6, 40.83], [37, -21.4, 40.37], [10, -6.7, 40.36], [10, -13, 39.89],
+    [24, 5, 42.58], [24, 15, 42.37], [32, 19, 40.92], [61, 19, 40.96], [29.8, -6.3, 41.8],
+  ]) {
+    near(above(row, u, v), y, .11);
+    const p = gay(u, v);
+    if (p[1] > -1024) near(W.surfAt(...p), y, .12);
+  }
+  near(above(row, 64.9, -5), 37.04);
+  assert.ok(W.surfAt(...gay(64.9, -5)) < 34);
+  assert.equal(above(row, 65.6, -6.6), undefined);
+  assert.equal(above(row, 54, 20), undefined);
+  near(above(row, 11.86, 7.86), 43.67, .1);
+  // A change in membrane colour alone must not create a step.
+  near(above(row, 29, 7.6), above(row, 29, 8.1), .03);
+  assert.equal(row.geometry.userData.roofUnits.length, 12);
+});
+
+test('Convention Center has separate membranes, a low service court, skylight and open cooling well', () => {
+  for (const [u, v, y] of [
+    [-63, 24, 37.47], [-74, 45, 37.99], [-17, 28, 32.82], [-44, 98.5, 39.54],
+    [-25, 79, 39.18], [-80, 47, 33.12], [-81.7, 98.7, 38.57], [-90, 155, 28.82],
+  ]) {
+    near(above(roof, u, v), y);
+    near(W.surfAt(...hall(u, v)), y, .12);
+  }
+  for (const [x, z] of [[-32, 40], [-34, 56], [-60, 66], [-79, 92.5]]) {
+    assert.equal(above(roof, x, z), undefined);
+    near(W.surfAt(...hall(x, z)), 31.7);
+  }
+  near(above(roof, -85.6, 96), 39.22);
+  assert.equal(roof.geometry.userData.roofUnits.length, 11);
+});
+
+test('the rotunda sits on a low octagonal ledge and falls away from the crown', () => {
+  near(above(dome, 1.1, 139.57), 38.4);
+  near(above(dome, 6.1, 139.57), 35.5, .12);
+  near(above(dome, 7.3, 139.57), 34.38);
+  assert.equal(above(dome, 10.1, 139.57), undefined);
+  near(W.surfAt(...hall(1.1, 139.57)), 38.34, .12);
+});
+
+test('the two drop-off canopies have clear pavement and individually collidable posts', () => {
+  const posts = porticoRails();
+  assert.equal(posts.length, 10);
+  inWalkTable(posts, FENCES);
+  for (const [u, v, h] of [[-99, 155, 22.65], [-101, 168, 24.08], [-100, 173, 24.08], [-100, 179, 24.08]]) {
+    const p = hall(u, v);
+    near(above(roof, u, v), h);
+    near(W.surfAt(...p), h);
+    assert.ok(underPortico(...p, 20));
+    assert.ok(!underPortico(...p, h));
+    assert.ok(cost(p) > 0);
+    near(W.walkAt(...p), 18.5, .2);
+  }
+  assert.equal(cost(hall(-90, 155)), 0);
+  assert.ok(!underPortico(...hall(-90, 155), 20));
+  assert.ok(W.surfAt(-181, 277) < 20);
+});
+
+test('the two display rooms have a recessed back behind their mullions', () => {
+  const a = Math.atan2(1, -sites.northGay.east[1]);
+  const mid = (1.95 - 14.9) / 2;
+  const front = new Vector3(64.48 + .081 * mid, 36.18, mid);
+  const outward = new Vector3(Math.sin(a), 0, Math.cos(a));
+  const side = new Vector3(Math.cos(a), 0, -Math.sin(a));
+  const depth = offset => {
+    const start = front.clone().addScaledVector(side, offset).addScaledVector(outward, 3);
+    return new Raycaster(start, outward.clone().negate()).intersectObject(row)[0].distance - 3;
+  };
+  for (const center of [-5.59, 0]) {
+    assert.ok(depth(center) < 0);
+    near(depth(center + 1.65), 1.665, .02);
+  }
+});
+
+test('all roof tier meshes have finite attributes and distinct nonzero triangles', () => {
+  const p = new Vector3(), a = new Vector3(), b = new Vector3();
+  const point = v => v.toArray().map(n => Math.round(n * 1000)).join(',');
+  for (const { geometry } of [garage, row, roof, dome]) {
+    for (const attr of Object.values(geometry.attributes)) assert.ok(attr.array.every(Number.isFinite));
+    const seen = new Set(), pos = geometry.attributes.position;
+    for (let i = 0; i < pos.count; i += 3) {
+      p.fromBufferAttribute(pos, i);
+      a.fromBufferAttribute(pos, i + 1);
+      b.fromBufferAttribute(pos, i + 2);
+      const face = [point(p), point(a), point(b)].sort().join('/');
+      assert.ok(!seen.has(face), 'duplicate face at ' + face);
+      seen.add(face);
+      assert.ok(a.sub(p).cross(b.sub(p)).lengthSq() > 1e-12, 'collapsed face at ' + face);
+    }
+  }
+});

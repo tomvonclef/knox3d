@@ -1,5 +1,5 @@
 // The Knoxville Convention Center's glass spine and its front on Henley Street. Outlines, eaves and ridge are from the LiDAR; the front's bays, joints and doors are read off a photograph taken across Henley.
-// The rest of the building is parts of city.dat, painted by facade.js. No name on the name wall.
+// conventionRoofs.js draws the raised roofs above the city.dat podium. No name on the name wall.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';

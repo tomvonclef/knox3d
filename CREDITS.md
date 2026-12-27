@@ -6,7 +6,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 - Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same license.
 - Elevation, rooftops, bridges, the stadium's shape, tree heights and buildings missing from OpenStreetMap: USGS 3D Elevation Program LiDAR, 2016. Public domain.
-- Aerial photography: USDA National Agriculture Imagery Program, April 2021 and October 2025, and USGS imagery for the surroundings. Public domain. Used only to measure what is on the ground. No part of any photo is in the model.
+- Aerial photography: USDA National Agriculture Imagery Program, April 2016, October 2018, April 2021, April 2023 and October 2025, and USGS imagery for the surroundings. Public domain. Used only to measure what is on the ground. No part of any photo is in the model.
 - Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
 
 ## Ground and roof materials
@@ -34,7 +34,7 @@ These were only looked at while modeling. No photograph or part of one is in the
 On Wikimedia Commons:
 
 - [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): allen (Mapillary), Antony-22, AppalachianCentrist, Bigmacthealmanac, Burdettekevin, Cebtopp, ChicagoAreaTom, Col919, Michaelkaplan22, Neomrbungle, Nheyob, TomasVial, Walker Kinsler, Wikionright and Ɱ
-- [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): Craig D. Thomas, Fredlyfish4, Nascarking, Nfutvol, Robbielc3, Sharpkj and yourmanstan
+- [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): Craig D. Thomas, Fredlyfish4, Nascarking, Nfutvol, Robbielc3, Scott Basford (Blinutne), Sharpkj and yourmanstan
 - [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/): Doug Kerr, Knoxville Area Transit and Warren LeMay (w_lemay)
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Lee Ann Ratledge, Quintin Soloviev and WeaponizingArchitecture
 - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): Brian Stansberry and Eric Scott Whitehead (OnceAnArtifact)
@@ -43,7 +43,7 @@ On Wikimedia Commons:
 
 On Pexels: Betty Krachey, Giant Asparagus and William Finn.
 
-Photographs and articles from Inside of Knoxville (Knoxville Urban Guy), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery, Steven Bridges and the University of Tennessee College of Education, Health, and Human Sciences, UT News and University of Tennessee Athletics were also consulted. Two additional reference photographs show the pool and shower area at Embassy Suites. No open license is assumed for these reference images.
+Photographs and articles from Inside of Knoxville (Knoxville Urban Guy and Leslie Bateman), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery, Steven Bridges and the University of Tennessee College of Education, Health, and Human Sciences, UT News and University of Tennessee Athletics were also consulted. Two additional reference photographs show the pool and shower area at Embassy Suites. No open license is assumed for these reference images.
 
 ## Artwork shown in the model
 

@@ -43,6 +43,8 @@ Per-file implementation notes for landmarks along Gay Street, Market Square, Mai
 
 ## Old City, Depot and Summit Hill
 
+- `src/northGay.js` builds the [industrial row at 517](../references/roof-tiers.md#north-gay-street-at-517). The north return is shorter than the next four runs. The street end tapers along North Gay, and the Broadway side descends an extra storey. Keep the showroom fascia blank. The shared side of a bay only needs a wall over its exposed height. The twelve tall units can be hidden separately from the low roof caps. Keep part 969 for the adjoining lower buildings. Export the whole row in b0 using `northGayAnchor`, even where the bounds extend north of the ground grid.
+
 - `src/immaculate.js` builds `immaculate_conception_church` on Summit Hill. The segmented roof, rear rooms, apse and entrance tower share their survey frame in `src/roofSections.json`. The clock cases sit against the tapered spire. `immaculateWalk()` provides six strips for the steps and landings plus nine barriers for the doors and rails. Regenerate `src/walk.js` with `node pipeline/2g_walk.mjs` after moving a portal. See the [church survey and cameras](../references/summit-hill.md).
 
 - `src/sterchi.js` builds Sterchi Lofts, the Cradle of Country Music Park and the Summit Hill crossing. `sterchiWalk(W)` adds the seats, piers and posts. Align the Arts District banner with the lamp in `src/street.js`.
