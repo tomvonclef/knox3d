@@ -4,7 +4,7 @@ These scripts turn OpenStreetMap, USGS LiDAR and USDA aerial photos into `public
 
 They need Python with numpy, scipy, Pillow, shapely, pyproj, rasterio, laspy and scikit-image, and a work folder with room for the downloads.
 
-Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `2_city.py`, `1c_lean.py`, `2_city.py` again, `2a_trees.py`, `2b_land.py`, `2f_ground.py`, `2h_widths.py`, `2i_crossings.py`, `2d_tone.py`, `2e_cars.py`, `2c_mats.py`, `3_surround.py`.
+Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `2_city.py`, `1c_lean.py`, `2_city.py` again, `2a_trees.py`, `2b_land.py`, `2f_ground.py`, `2h_widths.py`, `2i_crossings.py`, `2j_driveways.py`, `2d_tone.py`, `2e_cars.py`, `2c_mats.py`, `3_surround.py`.
 
 ## What each one does
 
@@ -26,6 +26,7 @@ Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `
 - `2d_tone.py` measures how light or dark each stretch of paving is. `2e_cars.py` finds the parked cars, the rows of stalls they stand in and the orange tailgate tents. It leaves alone the lawns and beds in `traced.json`. A car counts only in a lot, along the curb of a street or in a wide open yard: elsewhere it is a planter, a railing or a strip of white sidewalk.
 - `2h_widths.py` sets the measured width of streets that have none in OpenStreetMap and adds the turn and merge lanes that it leaves out. Then it moves their curbs in `kerb.webp` and paints the pavement on `mini.webp`. It works on `public/data` directly and needs no work folder.
 - `2i_crossings.py` gives each crossing in `city.dat` its markings and walking direction. It takes the OpenStreetMap extract as its argument: `python3 2i_crossings.py <workdir>/osm.xml`.
+- `2j_driveways.py` finds where service roads cross the curb and writes each opening to `drives` in `city.dat`. `CLOSED`, `APRON` and `MOUTH` hold the corrections read from the aerials. It works on `public/data` directly.
 - `2g_walk.mjs` writes `src/walk.js` from the model itself: the footbridges, stairs, rails and fences that the map data leaves out, for a walker to stand on or bump into. This includes the Hall of Fame terrace and stairs and the paths beside the Tennessee Amphitheater. The local terrain corrections for these two places are applied in `src/world.js` when the grid is loaded. Run `node tools/gis.mjs` if those heights change.
 
 ## Tennessee River below Neyland Stadium

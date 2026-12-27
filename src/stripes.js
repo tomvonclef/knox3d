@@ -2,6 +2,9 @@
 // references/stripes.md lists the aerials behind this table and says which
 // entries are estimates. roadPaint() in land.js draws the result.
 
+import { sidewalk } from './curbs.js';
+import { drivewayFinder } from './driveways.js';
+
 // center  Y double yellow, D dashed yellow, T two-way left-turn lane, N none
 // lanes   moving lanes, a turn lane included. Y3/2 puts the yellow line to
 //         the right of the second lane from the left instead of midway
@@ -112,7 +115,8 @@ function listed(road) {
 // The aerial's parked cars include curbs, shadows and leaves on streets where
 // nobody can park. Tells whether x, z lies on such a side of a street.
 // Back streets that this table leaves out keep every car. Nothing parks on a
-// crosswalk, where white bars were read as cars, or in the wedge at a ramp.
+// crosswalk, where white bars were read as cars, in the wedge at a ramp,
+// across a driveway or on a sidewalk with a measured curb.
 export function trafficLanes(city) {
   const CELL = 32, grid = new Map(), crossings = new Map(), { beside } = sideLanes(city);
   for (const [x, z, , look = 1] of city.cross ?? []) {
@@ -148,8 +152,9 @@ export function trafficLanes(city) {
       s += l;
     }
   });
+  const driveway = drivewayFinder(city);
   return (x, z) => {
-    if (onCrossing(x, z)) return true;
+    if (onCrossing(x, z) || driveway(x, z, -.5) || sidewalk(x, z) > 0) return true;
     let found = false;
     for (const q of grid.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []) {
       const t = (x - q.ax) * q.dx + (z - q.az) * q.dz, v = (x - q.ax) * -q.dz + (z - q.az) * q.dx;
@@ -228,7 +233,9 @@ const MEDIAN = .7;                // bare strip between two opposite roadways
 // one paints. near() and at() come from roadPaint(), height(r, s) is the
 // road surface at the middle of the road.
 // dividers come from medians.js: measured strips between two roadways.
-export function laneLayout(roads, { near, at, height, dividers = [], beside = () => 0 }) {
+// narrowed(r) comes from curbs.js: { from, to, right } where a measured curb
+// stands inside the mapped road.
+export function laneLayout(roads, { near, at, height, dividers = [], beside = () => 0, narrowed = () => null }) {
   const rank = (a, b) => a.cl - b.cl || b.nl - a.nl || !a.name - !b.name || b.L - a.L || a.i - b.i;
   const level = (r, s, o, t) => Math.abs(height(r, s) - height(o, t)) < 2.2;
   const ends = r => [[r.p[0], at(r, 0).slice(2)], [r.p.at(-1), at(r, r.L).slice(2).map(v => -v)]];
@@ -287,6 +294,8 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         const own = Math.max(0, gap * r.w / (r.w + h.o.w) - MEDIAN / 2);
         if (v < 0) a = Math.max(a, -own); else b = Math.min(b, own);
       }
+      const q = narrowed(r);
+      if (q && s > q.from && s < q.to) b = Math.min(b, q.right);
       lo.push(a); hi.push(b);
     }
     // reach the narrow width before the other roadway starts, then ease

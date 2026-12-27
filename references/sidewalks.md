@@ -35,17 +35,29 @@ All are by w_lemay (Warren LeMay), 2022, [CC BY-SA 2.0](https://creativecommons.
 
 The USDA NAIP aerial of October 11, 2025 shows the salmon squares on the 100 block and the brick strips on Market Street from above. It also shows walks in front of several downtown parking lots where the land map runs the lot out to the curb.
 
+## Kendrick Place
+
+The mapped street runs up to the wall here, so `src/curbs.js` sets the curb from the 2016 survey (USGS tile `2570597SE`). Ground returns step up by 0.1 to 0.2 m where the walk begins:
+
+| Street | Curb, from the middle of the mapped street | Points used |
+|---|---|---|
+| Locust, west side | 2.7 to 3.1 m | Three 4 m stretches between 88 and 100 m along it |
+| Union, south side | 4.9 to 5.7 m | Six 4 m stretches between 8 and 52 m along it; the others show no clear step |
+
+The brick is therefore about 1.8 m wide on Locust. On Union it is a strip up to 2 m wide between the bays of the building. The corner's 4 m radius is estimated. The north side of Union gave no clear step and keeps the mapped edge.
+
 ## Estimates
 
 - **Where one paving gives way to another** within a street is set at the nearest corner, not surveyed.
 - **State, Wall, Walnut, East Church, Volunteer, Circle Drive** and the other streets in the list without a photograph above have a plausible concrete for their age and district. The same goes for Cumberland west of the Phillip Fulmer corner.
 - **Streets outside the list** share two plain walks, one for main roads and one for the rest.
-- **Walks in front of parking lots** are 1.4 to 5 m wide in the model, whatever the lot. Driveways do not cut the curb.
+- **Walks in front of parking lots** are 1.4 to 5 m wide in the model, whatever the lot.
+- **Driveways** start from the service roads of the open map. Widths come from the parking lots in the land map and the April 2023 and October 2025 aerials, good to about a meter. Whether an opening is a concrete apron or asphalt straight in is by eye from the same aerials. The 1.2 to 1.8 m depth of the aprons, their flared sides and their joints are plausible, not measured.
 
 ## Known gaps
 
-- At Kendrick Place the mapped street runs up to the wall, so only slivers of the old brick show. The real walk needs a measured curb in `src/curbs.js`.
-- The brick crossings with orange borders at [Gay and Church](https://www.flickr.com/photos/warrenlemay/52472981957/) are not drawn.
+- The crossings at [Gay and Church](https://www.flickr.com/photos/warrenlemay/52472981957/) have their rose paving but not the orange borders.
+- Driveways that the open map leaves out do not cut the curb. The driveways meet the street with a drawn edge: the ground itself has no raised curb to lower.
 - Tree pits, cellar gratings, glass vault lights and utility covers in the walks are missing.
 
 ## Cameras
