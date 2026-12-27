@@ -8,7 +8,7 @@ const green = '#102e27', wine = '#68292b', trim = '#A47749', ivory = '#e4dac2';
 function painted(w, h, draw) {
   return paintSign(w, h, green, draw, `
       float lamp = smoothstep(.22,.88,diffuseColor.g);
-      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.,.78,.48) * (lamp*(.08+3.8*uNight) + .32*uNight);`);
+      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.,.78,.48) * (lamp*(.08+3.8*uNight) + .32*uNight);`, 2.4);
 }
 
 function bulbs(p, path, spacing, size) {

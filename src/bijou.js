@@ -431,7 +431,7 @@ function lettering(m) {
   const bistro = paintSign(400, 126, '#1d161a', p => {
     p.fillStyle = '#fc3727'; p.font = 'bold italic 74px Georgia, serif';
     p.fillText('TheBistro', 200, 65, 369);
-  }, 'totalEmissiveRadiance += diffuseColor.rgb * (.33 + 3.4 * uNight);');
+  }, 'totalEmissiveRadiance += diffuseColor.rgb * (.33 + 3.4 * uNight);', 3.7);
   panel('the_bistro', bistro, 17.63, 32.52, .483, 1.23, .38);
   panel('the_bistro', bistro, 23.59, 32.49, .631, 1.23, .38);
   const screen = paintSign(800, 440, '#bf5730', p => {

@@ -11,6 +11,7 @@ import sharp from 'sharp';
 import { Color, Matrix3, Matrix4, Vector3 } from 'three';
 import { formats, sheetName } from '../../src/blockTextures.js';
 import { inspectMlod, ktx2Blocks } from './check.mjs';
+import { packSigns } from './signs.mjs';
 
 const run = promisify(execFile);
 const pack = promisify(gzip);
@@ -19,13 +20,15 @@ const io = new NodeIO();
 // Each has its own parts, last in the block, so that a game whose Sunsphere moves, or whose rooftop equipment breaks, can leave them out
 const LANDMARK = 'sunsphere', ROOF_UNITS = 'roof_units';
 
-function excluded(node) {
-  // Games plant their own trees and place their own cars and signs.
-  for (let n = node; n; n = n.getParentNode()) {
-    if (/^(trees|signs|parked_cars)$/i.test(n.getName())) return true;
-  }
+const under = (node, names) => {
+  for (let n = node; n; n = n.getParentNode()) if (names.test(n.getName())) return true;
   return false;
-}
+};
+// Games place their own cars, and plant the trees from the shapes and kinds that src/trees.js gives them.
+const excluded = node => under(node, /^(trees|parked_cars)$/i);
+const isSign = (node, material) => under(node, /^signs$/i) || /^sign_/i.test(material?.getName() ?? '');
+// The glass and screens of the Henley Street Crossover are mostly solid. Nothing see-through can stream, so they become solid.
+const isScreen = material => /^henley_(glass|screen)/.test(material?.getName() ?? '');
 
 // MeshLoD carries UVs, but no glTF COLOR_0. Give each color its own cell and
 // every triangle one point at the middle of it. The converter keeps the borders
@@ -203,7 +206,7 @@ export async function collectParts(doc) {
   const root = doc.getRoot();
   const scene = root.getDefaultScene() ?? root.listScenes()[0];
   if (!scene) throw new Error('Missing GLB scene');
-  const sheets = new Map(), jobs = [];
+  const sheets = new Map(), jobs = [], signs = [];
   scene.traverse(node => {
     const mesh = node.getMesh();
     if (!mesh) return;
@@ -216,7 +219,16 @@ export async function collectParts(doc) {
       if (index.length % 3) throw new Error('Incomplete triangle in Knox3D export');
       if (index.some(i => i >= vertices)) throw new Error('Invalid triangle index');
       const mat = primitive.getMaterial();
-      if (skip || (mat && (mat.getAlphaMode() !== 'OPAQUE' || /^sign_/i.test(mat.getName())))) continue;
+      if (skip) continue;
+      if (isSign(node, mat)) {
+        signs.push({ primitive, matrix, index });
+        continue;
+      }
+      if (isScreen(mat)) {
+        jobs.push({ primitive, matrix, index });
+        continue;
+      }
+      if (mat && mat.getAlphaMode() !== 'OPAQUE') continue;
       const sheet = mat?.getBaseColorTexture();
       if (sheet && !sheets.has(sheet)) {
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
@@ -265,10 +277,11 @@ export async function collectParts(doc) {
     if (flat.length) add('flat', { exact: !!landmark, landmark }, { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) });
   }
   if (groups.size > 12) throw new Error('Unexpected number of sheets. Repack before converting this block.');
-  const parts = [...groups.values()].map(combine).filter(part => part.indices.length);
+  const parts = [...groups.values()].map(combine).filter(part => part.indices.length), painted = await packSigns(signs);
+  if (painted) parts.push(painted);
   if (!parts.length) throw new Error('No usable static geometry');
   // the ground first, for whoever stands on it, and what a game may leave out last
-  const order = ({ ground, landmark, roofUnits }) => (ground ? 0 : landmark || roofUnits ? 2 : 1);
+  const order = ({ ground, landmark, roofUnits, signs }) => (ground ? 0 : landmark || roofUnits || signs ? 2 : 1);
   parts.sort((a, b) => order(a) - order(b));
   return parts;
 }
@@ -369,7 +382,7 @@ export async function convertBlock({ id, box, input, dir, tools }) {
       const work = [writeTexture(), writeGeometry()];
       await Promise.allSettled(work); // both write to temp, which goes away on failure
       const [sizes, geometry] = await Promise.all(work);
-      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...(part.roofUnits && { roofUnits: true }), ...(part.water && { water: true }), ...sizes, ...geometry });
+      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...(part.roofUnits && { roofUnits: true }), ...(part.water && { water: true }), ...(part.signs && { signs: true }), ...sizes, ...geometry });
     }
   } finally {
     await rm(temp, { recursive: true, force: true });
