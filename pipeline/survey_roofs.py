@@ -69,6 +69,7 @@ def correct(parts, surface):
     raised = (u>=-8.6)&(u<11.4)&(v>=-9.6)&(v<9.8)
     grid[raised] = np.maximum(grid[raised],36.8)
     hall_detail(parts, surface)
+    roof_profiles(parts, surface)
 
 
 def hall_detail(parts, surface):
@@ -134,3 +135,65 @@ def hall_detail(parts, surface):
     stamp(edit(439,[(-27,10.4),(-27,-18.9),(11,-18.9),(11,-38.5),
                     (16,-38.5),(16,2),(11.4,2),(11.4,9.9),(-8.6,9.9)],31.7,white))
     stamp(next(p for p in parts if p[4]==619 and p[2]==368))
+
+
+def roof_profiles(parts, surface):
+    """Sample the same crossing gables as the renderer on the 2 m grid."""
+    import json
+    from pathlib import Path
+    profiles = json.loads((Path(__file__).resolve().parents[1] / 'src/roofProfiles.json').read_text())
+    if [parts[i][4] for i in (124, 278, 218, 219)] != [625, 366, 538, 538]:
+        raise ValueError('Roof profile part slots changed')
+
+    # Min Kao's east bays are separated above the shared low terrace.
+    kao = parts[124]
+    frame = profiles['kao']['frame']
+    ring = kao[0][0]
+    bays = [(15,-22),(15,-10),(9.6,-10),(9.6,-2.5),(15,-2.5),
+            (15,9.3),(9.6,9.3),(9.6,16.7),(15,16.7),(15,28.5),
+            (9.6,28.5),(9.6,33)]
+    # A fourth terrace lies between the two northern gables.
+    north = corners(*frame, [(-19.6,-40),(-19.6,-34.1),(-9.9,-34.1),(-9.9,-40)])
+    terrace = np.reshape(north,(-1,2))[::-1].flatten().tolist()
+    parts.append([[terrace],kao[1],197,kao[3],625,[148,148,144],0])
+    kao[0][0] = ring[:2] + north + ring[2:14] + corners(*frame, bays) + ring[18:]
+    for a,b in [(-10,-2.5),(9.3,16.7),(28.5,33)]:
+        terrace = corners(*frame, [(9.6,a),(15,a),(15,b),(9.6,b)])
+        parts.append([[terrace],kao[1],197,kao[3],625,[148,148,144],0])
+
+    # Narrow the existing monitor to the raised central strip.
+    works = profiles['works']['frame']
+    parts[219][0] = [corners(*works,[(-13.85,-30),(-6.75,-30),(-6.75,-3.3),(-13.85,-3.3)])]
+    parts[219][2] = 160
+    for name,index in [('kao',124),('union',278),('works',218)]:
+        profile = profiles[name]
+        x,z,angle = profile['frame']
+        part = parts[index]
+        part[2] = round(profile['base']*10)
+        j,i = np.mgrid[(1024+z-100)//2:(1024+z+100)//2,
+                       (1024+x-100)//2:(1024+x+100)//2]
+        X,Z = 2*i-1023,2*j-1023
+        def mask(r):
+            polygon = Polygon(np.asarray(r).reshape(-1,2)/10)
+            if not polygon.is_valid:
+                raise ValueError('Invalid outline for '+name)
+            return contains_xy(polygon,X,Z)
+        if name == 'kao':
+            old = mask(ring)
+            surface[j[old],i[old]] = 19.7
+        inside = mask(part[0][0])
+        c,s = math.cos(angle),math.sin(angle)
+        u,v = c*(X-x)-s*(Z-z),s*(X-x)+c*(Z-z)
+        top = np.full(u.shape, float(profile['base']))
+        for across,center,half,start,end,eave,ridge in profile['runs']:
+            lateral,along = (v,u) if across else (u,v)
+            d = abs(lateral-center)/half
+            hit = (d<=1)&(along>=start)&(along<=end)
+            top[hit] = np.maximum(top[hit],ridge-(ridge-eave)*d[hit])
+        if name == 'kao':
+            well = (abs(u+15.35)<4.45)&(abs(v+15.1)<6.8)
+            top[well] = np.maximum(top[well],41.1)
+            for axis in [-18.65,-15.4,-12.15]:
+                plant = (abs(u-axis)<1.02)&(abs(v+15.1)<6.1)
+                top[plant] = np.maximum(top[plant],43.6)
+        surface[j[inside],i[inside]] = top[inside]
