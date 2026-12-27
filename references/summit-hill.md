@@ -13,6 +13,8 @@ The nave runs from v = −17.42 to +14.55 in the (−87, −473) frame, yaw 0.41
 
 The three doors have separate landings and six descending treads. Their heights and widths are fitted to the sloping ground, with estimated rail dimensions. The landing ends at the back of its first tread so the two surfaces meet without overlap. The coarse grid opens two former wall cells in front and closes five behind. The rear room replaces one false vehicle. The pavement, car positions and utility lines can obscure the bottom of the facade.
 
+In the two entrance views the approach to the middle door is clear. Opening the former wall cells let the street generator place a wooden pole and wires in front of that door. `src/street.js` now excludes that candidate near (−95.83, −493.06) on West Vine Avenue. This coordinate identifies a generated point in the map. The photographs serve as visual checks. The poles on the adjoining spans stay in place.
+
 ## Cameras
 
 The 2025 camera GPS gives a starting point. The other eyes are approximate model views.

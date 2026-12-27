@@ -38,7 +38,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | Block | What's in it | Triangles | MB |
 |---|---|---|---|
 | [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the northwest edge | 131,042 | 16 |
-| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 117,442 | 14 |
+| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 117,308 | 14 |
 | [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 160,325 | 21 |
 | [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 77,633 | 8 |
 | [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 106,261 | 9 |

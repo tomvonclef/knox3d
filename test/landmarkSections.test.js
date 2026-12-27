@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Mesh, MeshBasicMaterial, DoubleSide, Vector3, Raycaster } from 'three';
+import { Group, Mesh, MeshBasicMaterial, DoubleSide, Vector3, Raycaster } from 'three';
 import { Geo } from '../src/common.js';
 import { claxtonGeometry } from '../src/claxton.js';
 import { immaculateGeometry, immaculateWalk } from '../src/immaculate.js';
@@ -10,6 +10,7 @@ import sites from '../src/roofSections.json' with { type: 'json' };
 import { facadeKit } from '../src/facade.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
+import { buildStreet, roadIndex, Tiles } from '../src/street.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { groupParts, within } from '../tools/parts.js';
 
@@ -120,6 +121,23 @@ test('the spire is centred on the nave, above the porch, with an exposed forecou
     near(y, 48.46);
     near(h, world.groundAt(x, z), 0.18);
   }
+});
+
+test('opening the church approach adds no pole and preserves the height and lean of later poles', (t) => {
+  const entrance = (x, z) => Math.hypot(x + 95.83, z + 493.06) < 1;
+  const put = t.mock.method(Tiles.prototype, 'put');
+  function poles(map) {
+    put.mock.resetCalls();
+    const city = { lamps: [], fronts: [], market: { signs: [] }, roofs: { build: () => new Tiles() }, trees: [] };
+    buildStreet(map, city, new Group(), { shadow: 4096 }, roadIndex(map), null);
+    return put.mock.calls.map(c => c.arguments).filter(([kind]) => kind === 'pole');
+  }
+  // Before the correction the generic wall occupied the forecourt.
+  const original = poles({ ...world, surfAt: (x, z) => entrance(x, z) ? 52 : world.surfAt(x, z) });
+  const current = poles(world);
+  assert.ok(current.some(([, x, , z]) => Math.hypot(x + 63.08, z + 508.01) < 1), 'next span on West Vine');
+  assert.ok(!current.some(([, x, , z]) => entrance(x, z)));
+  assert.deepEqual(current, original);
 });
 
 test('the new Radius lounge clears the pool and the original shaft remains higher', () => {

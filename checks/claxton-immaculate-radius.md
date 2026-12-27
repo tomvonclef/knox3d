@@ -17,6 +17,12 @@ The comparison on 27 December 2026 checks the same cells that raised the three q
 
 The survey also informed the geometry, so these are fit measurements. For a broader check, all cells with roof returns inside the original part footprints give median absolute differences of 1.50 → 0.13 m at Claxton (1,679 cells) and 3.67 → 0.20 m at the church (571 cells).
 
+## Checking the surrounding streets
+
+Opening the church forecourt admitted one extra utility pole on West Vine Avenue. Choosing its height and lean advanced the random sequence for 462 later poles. The generator now skips the candidate before either draw. All 610 wooden poles have the same placement, height and lean as in `dd69336`. The regression test compares the pole placements with the entrance open and with the former wall height.
+
+For a wider check, group the visible opaque, non-instanced triangles by the 8 m square containing each centroid. Compare counts and order-independent checksums of the three world-space vertices rounded to millimetres. Of 123,148 occupied squares, 91 changed. The changed squares cover Claxton Hall (55), the church (23) and Embassy Suites (13). This check tests the geometry. The separate car, sign and equipment comparisons below cover the game scenery.
+
 ## Repeating the model checks
 
 - Use the [incremental bake](../pipeline/README.md#claxton-immaculate-conception-and-the-radius-pool-deck) to verify the generated data. Only the two original footprint records changed in place. Seventeen new parts use the existing three building IDs. All other GIS features and the ground grid are unchanged.
@@ -30,7 +36,7 @@ Use the [converted city](https://github.com/tomvonclef/knox3d/releases) for the 
 
 | Place | GLB | Triangles on import |
 |---|---|---:|
-| Immaculate Conception | `b1-tva-towers.glb` | 117,442 |
+| Immaculate Conception | `b1-tva-towers.glb` | 117,308 |
 | Embassy Suites | `c2-market-square.glb` | 505,640 |
 | Claxton Hall | `claxton-hall.glb` from the campus cutout command | 33,052 |
 
