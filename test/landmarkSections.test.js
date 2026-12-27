@@ -4,6 +4,7 @@ import { Mesh, MeshBasicMaterial, DoubleSide, Vector3, Raycaster } from 'three';
 import { Geo } from '../src/common.js';
 import { claxtonGeometry } from '../src/claxton.js';
 import { immaculateGeometry, immaculateWalk } from '../src/immaculate.js';
+import { embassyWalk, radiusRails } from '../src/embassy.js';
 import { radius } from '../src/radius.js';
 import sites from '../src/roofSections.json' with { type: 'json' };
 import { facadeKit } from '../src/facade.js';
@@ -32,6 +33,14 @@ const pool = mesh(deck);
 function above(m, u, v) {
   const ray = new Raycaster(new Vector3(u, 120, v), new Vector3(0, -1, 0));
   return ray.intersectObject(m)[0]?.point.y;
+}
+
+function checkWalk(decks, rails) {
+  for (const [rows, table] of [
+    [decks, DECKS],
+    [rails, FENCES],
+  ])
+    for (const row of rows) assert.ok(table.some((r) => r.every((q, i) => Math.abs(q - row[i]) < 0.006)));
 }
 
 test('the section footprints keep their building IDs and suppress the flat shells', () => {
@@ -106,11 +115,7 @@ test('the spire is centred on the nave, above the porch, with an exposed forecou
   const [decks, rails] = immaculateWalk();
   assert.equal(decks.length, 6);
   assert.equal(rails.length, 9);
-  for (const [rows, table] of [
-    [decks, DECKS],
-    [rails, FENCES],
-  ])
-    for (const row of rows) assert.ok(table.some((r) => r.every((q, i) => Math.abs(q - row[i]) < 0.006)));
+  checkWalk(decks, rails);
   for (const [, y, , x, h, z] of decks.filter((_, i) => i % 2)) {
     near(y, 48.46);
     near(h, world.groundAt(x, z), 0.18);
@@ -131,6 +136,59 @@ test('the new Radius lounge clears the pool and the original shaft remains highe
   const ray = new Raycaster(new Vector3(74.86, 94.1, -97.5), new Vector3(0, 0, -1));
   const wall = ray.intersectObject(pool)[0];
   assert.ok(wall && wall.distance > 3, 'open cabana between the curtains');
+});
+
+test('each transparent windbreak sits on its own turn of the opaque rail', () => {
+  const glass = new Geo();
+  radiusRails(new Geo(), glass);
+  const panes = mesh(glass);
+  assert.equal(panes.geometry.attributes.position.count, 24);
+  for (const [origin, direction, distance] of [
+    [[81, 93.1, -90], [1, 0, 0], 1.224],
+    [[77, 93.1, -81], [0, 0, 1], 1.064],
+    [[44, 93.1, -81], [0, 0, 1], 1.064],
+    [[71, 94.8, -93], [0, 0, -1], 1.39],
+  ]) {
+    const ray = new Raycaster(new Vector3(...origin), new Vector3(...direction));
+    near(ray.intersectObject(panes)[0]?.distance, distance, 0.002);
+  }
+});
+
+test('the Radius deck continues below the cabana and stops at the service court', () => {
+  const [decks, rails] = embassyWalk();
+  checkWalk(decks, rails);
+  const floor = ([x, z]) =>
+    decks.some(([a, y, b, c, h, d, w]) => {
+      const length = Math.hypot(c - a, d - b),
+        along = ((x - a) * (c - a) + (z - b) * (d - b)) / length,
+        across = ((x - a) * (d - b) - (z - b) * (c - a)) / length;
+      return y === 92.57 && h === y && along >= 0 && along <= length && Math.abs(across) <= w / 2;
+    });
+  for (const u of [74.86, 79.25]) {
+    for (const v of [-96, -98, -100]) assert.ok(floor(es(u, v)));
+  }
+  assert.ok(!floor(es(69.8, -97)));
+  assert.ok(rails.some(([, , , , y, h]) => y === 92.57 && h > 3));
+});
+
+test('the coping and the boards above the service door have no stacked faces', () => {
+  // Sample just off the seams, on both sides of the inset by the steps.
+  for (const [u, v] of [
+    [73.89, -86.28],
+    [73.76, -91.58],
+    [73.86, -91.81],
+    [75.53, -93.66],
+    [78.36, -96.11],
+    [81.03, -89.23],
+  ]) {
+    const ray = new Raycaster(new Vector3(u, 93.2, v), new Vector3(0, -1, 0), 0, 0.15);
+    const faces = ray.intersectObject(pool);
+    assert.equal(faces.length, 1, 'coping at ' + [u, v]);
+    assert.ok(faces[0].face.normal.y > 0.99);
+    near(faces[0].point.y, 93.0695);
+  }
+  const boards = new Raycaster(new Vector3(71, 95.16, -82.7), new Vector3(-1, 0, 0), 0, 0.42);
+  assert.equal(boards.intersectObject(pool).length, 1);
 });
 
 test('each mesh is finite and has no collapsed faces', () => {

@@ -57,6 +57,10 @@ const sill = 48.46,
   drop = 0.156,
   run = 0.29,
   steps = 6;
+// The top tread is centred 8 cm beyond the rail. End the landing at its
+// back edge. An overlap here also extends the walker's level surface
+// past the first riser once the game adds its 35 cm end allowance.
+const landingEnd = (reach) => reach + 0.08 - (run + 0.02) / 2;
 
 export function immaculateWalk() {
   const decks = [],
@@ -73,7 +77,7 @@ export function immaculateWalk() {
       return [a, y, b];
     };
     const start = reach + 0.08;
-    decks.push([...at(0, sill), ...at(start, sill), w + 1.12]);
+    decks.push([...at(0, sill), ...at(landingEnd(reach), sill), w + 1.12]);
     decks.push([...at(start, sill), ...at(start + steps * run, sill - steps * drop), w + 1.12]);
     for (const side of [-1, 1]) {
       const a = u + side * (w / 2 + 0.43);
@@ -117,7 +121,8 @@ function portal(g, principal) {
     const top = sill - i * drop;
     stone(g).box(0, (top + 47.12) / 2, 0.08 + reach + i * run, w + 1.12, top - 47.12, run + 0.02);
   }
-  stone(g).box(0, 47.78, reach / 2, w + 1.14, 1.36, reach);
+  const depth = landingEnd(reach);
+  stone(g).box(0, 47.78, depth / 2, w + 1.14, 1.36, depth);
   for (const s of [-1, 1]) {
     const x = s * (w * 0.5 + 0.43);
     g.set(metal, 0.45, 0.48).bar([x, 49.36, reach], [x, 48.45, reach + 1.68], 0.034, 6);

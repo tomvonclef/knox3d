@@ -119,6 +119,8 @@ After the earlier survey corrections, `roof_profiles` in `survey_roofs.py` adjus
 
 At the 2 m grid centres the highest overlapping section wins. A dormer ridge counts when it crosses a cell over the pitched wing. This keeps the low terrace clear. The cross is assigned to the cell containing the tower centre. The old entrance fringes are restored from the terrain triangles. On the hotel only the lounge, entrance fascia and cabana are stamped over the older data. The shaft, main deck and open service court keep their earlier survey heights.
 
+`node pipeline/2g_walk.mjs` also saves the three stair flights and landings from `immaculateWalk()` and two strips of deck from `embassyWalk()`. At Radius, the 2 m grid records the canopy above the seats. The separate walking surface keeps people on the terrace beneath it and stops short of the service court. Barriers follow the glazing, posts and shower screen.
+
 On the original `dd69336` data this changes 545, 213 and 96 surface cells respectively. The 4 m cost grid closes nine cells at Claxton and five under the church. Four cells by the low gable and two in the church forecourt open. The height channel of `nav.dat` and the whole of `ground.dat` stay unchanged. Eight false parking detections go into the omission list. The original car array and the order of seeded draws stay intact.
 
 To reproduce just this correction from the preceding bake, run the following from the project root with the Python pipeline dependencies. The input must still have the original unsplit buildings. The script rejects an already subdivided city. Use the full pipeline for new surveys.

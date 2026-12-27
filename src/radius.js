@@ -1,7 +1,6 @@
 // Radius at 507 Gay. Look west across the pool. +x points north, +z
 // towards the east parapet and y=0 is the deck. The two user-supplied
 // views establish the arrangement. Furniture and trim sizes are estimates.
-import { face } from './crossover.js';
 import profiles from './roofSections.json' with { type: 'json' };
 
 const steel = '#b5b8b3',
@@ -33,16 +32,54 @@ function basin(g) {
       b = water(pool[(i + 1) % pool.length]);
     g.tri([0.35, 0.35, 8.45], b, a);
   }
-  // The rim has a dark raised outside, porcelain coping and a tile return.
-  for (let i = 0; i < pool.length; i++) {
-    const [x, , z] = water(pool[i]),
-      [X, , Z] = water(pool[(i + 1) % pool.length]);
-    face(g, [x, z], [X, Z], (L) => {
-      g.set('#785442', 0.9, 0, 0, 16).box(L / 2, 0.209, 0, L + 0.26, 0.42, 0.35);
-      g.set(stone).box(L / 2, 0.456, 0, L + 0.35, 0.087, 0.51);
-      g.set('#79a8ac').box(L / 2, 0.382, 0.184, L, 0.079, 0.035);
-    });
-  }
+  // Carry one profile around the waterline. Miter the corners, including
+  // the inward step by the rail. Overlapping box tops cast black patches
+  // in Cycles where two pieces of coping occupy the same plane.
+  const normals = pool.map((p, i) => {
+    const [x, , z] = water(p),
+      [X, , Z] = water(pool[(i + 1) % pool.length]),
+      length = Math.hypot(X - x, Z - z);
+    return [(z - Z) / length, (X - x) / length];
+  });
+  const joints = pool.map((p, i) => {
+    const [x, , z] = water(p),
+      [a, b] = normals[(i + pool.length - 1) % pool.length],
+      [c, d] = normals[i],
+      scale = 1 + a * c + b * d;
+    return (offset, height) => [x + ((a + c) * offset) / scale, height, z + ((b + d) * offset) / scale];
+  });
+  const strip = (profile) => {
+    for (const [i, start] of joints.entries()) {
+      const end = joints[(i + 1) % joints.length];
+      for (let j = 1; j < profile.length; j++) {
+        const a = profile[j - 1],
+          b = profile[j];
+        g.quad(start(...a), start(...b), end(...b), end(...a));
+      }
+    }
+  };
+  g.set('#785442', 0.9, 0, 0, 16);
+  strip([
+    [0.175, 0.3425],
+    [0.175, 0],
+    [-0.175, 0],
+    [-0.175, 0.4125],
+  ]);
+  g.set(stone);
+  strip([
+    [-0.175, 0.4125],
+    [-0.255, 0.4125],
+    [-0.255, 0.4995],
+    [0.255, 0.4995],
+    [0.255, 0.4125],
+    [0.2015, 0.4125],
+  ]);
+  g.set('#79a8ac');
+  strip([
+    [0.2015, 0.4125],
+    [0.2015, 0.3425],
+    [0.175, 0.3425],
+  ]);
   for (const x of [1.37, 3.4]) {
     // Return the stainless rails into the water on the pool side.
     const rail = [
@@ -117,9 +154,9 @@ function entrance(g) {
         0.055
       );
   };
-  wall(-7.91, 2.32, 1.49, 2.98);
-  wall(-4.94, 0.45, 1.49, 2.98);
-  wall(-3.42, 0.59, 1.49, 2.98);
+  wall(-7.91, 2.32, 1.113, 2.226);
+  wall(-4.94, 0.45, 1.113, 2.226);
+  wall(-3.42, 0.59, 1.113, 2.226);
   wall(-6.1, 5.98, 2.606, 0.76);
   g.set(oak).box(-3.14, 1.46, 1, 0.075, 2.91, 1.87);
   for (let i = 0; i < 19; i++) g.set('#5d3d2c').box(-3.094, 0.15 + i * 0.15, 1, 0.018, 0.011, 1.88);
@@ -141,6 +178,7 @@ function entrance(g) {
   }
 }
 
+export const curtainPosts = [4.05, 8.4, 12.8].map((z) => front + z);
 function cabana(g) {
   // The white canopy has an open front, gathered curtains and two
   // raised panels on top. The old closed volume hid the seating.
@@ -152,7 +190,8 @@ function cabana(g) {
     g.set('#676a6c').box(x, 3.22, at, 2.16, 0.25, 3.22);
     g.set('#969591').box(x, 3.41, at, 1.72, 0.14, 2.15);
   }
-  for (const at of [4.05, 8.4, 12.8]) {
+  for (const u of curtainPosts) {
+    const at = u - front;
     for (const edge of [7.85, 11.48]) {
       g.set(steel).box(edge, 1.5, at, 0.11, 3, 0.11);
       for (let i = -2; i <= 2; i++)

@@ -11,7 +11,7 @@ The previous model lowered the main walls to 52 m, put a second gable over the g
 
 The nave runs from v = −17.42 to +14.55 in the (−87, −473) frame, yaw 0.419 radians. Its pitches rise from 56.48 m eaves at roughly 0.98 m/m, then flatten to about 0.31 m/m above 63.06 m, reaching 63.86 m at the ridge. Each long side has seven tall lancets and three low roof vents. The lower rear rooms continue below a faceted upper apse. The brick, stone bands, buttresses, belfry louvers, clock trim, pointed openings, patterned arch surrounds and rear window sizes are approximations. The east return is less visible than the west.
 
-The three doors have separate landings and six descending treads. Their heights and widths are fitted to the sloping ground, with estimated rail dimensions. The coarse grid opens two former wall cells in front and closes five behind. The rear room replaces one false vehicle. The pavement, car positions and utility lines can obscure the bottom of the facade.
+The three doors have separate landings and six descending treads. Their heights and widths are fitted to the sloping ground, with estimated rail dimensions. The landing ends at the back of its first tread so the two surfaces meet without overlap. The coarse grid opens two former wall cells in front and closes five behind. The rear room replaces one false vehicle. The pavement, car positions and utility lines can obscure the bottom of the facade.
 
 ## Cameras
 

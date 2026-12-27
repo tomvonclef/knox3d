@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
-import { radius } from './radius.js';
+import { radius, curtainPosts } from './radius.js';
 import sections from './roofSections.json' with { type: 'json' };
 import { paintSign } from './signs.js';
 
@@ -14,6 +14,7 @@ const LOW = 43.46, LEDGE = 51.86, HIGH = sections.embassy.deck;
 const STRIP = '#363132', STONE = '#a69c87', CORE = '#826851', TOP = '#bdb9aa';
 const IRON = '#353638', FASCIA = '#535254', PANEL = '#999893';
 const LEFT = 46.78, RIGHT = 73.47;
+const COURT_EAST = 70.97, COURT_SOUTH = -94.21, DOORS = 68.64, SCREEN = -94.39;
 function box(G, u, v, a, b, y, h) {
   G.box((u + v) / 2, (h + y) / 2, (a + b) / 2, v - u, h - y, b - a);
 }
@@ -134,8 +135,8 @@ function tower(G, random) {
 function rooftop(G, glass) {
   G.set('#a49786', .89, 0, 0, 15);
   for (const [x, z, a, b] of [
-    [W, E, N, -101.71], [W, 49.63, -101.71, -94.21], [70.97, E, -101.71, -94.21],
-    [W, E, -94.21, S],
+    [W, E, N, -101.71], [W, 49.63, -101.71, COURT_SOUTH], [COURT_EAST, E, -101.71, COURT_SOUTH],
+    [W, E, COURT_SOUTH, S],
   ]) box(G, x, z, a, b, 88.78, HIGH);
   G.set('#53595c', .52, .21);
   box(G, 50, 71, -102.54, -102.25, HIGH, 94.08);
@@ -146,7 +147,7 @@ function rooftop(G, glass) {
     });
   }
   G.set('#425058', .22, .31, -.086);
-  box(G, 38.9, 68.64, -94.39, -85.9, HIGH, 96.6);
+  box(G, 38.9, DOORS, SCREEN, -85.9, HIGH, 96.6);
   box(G, 38.9, 52.75, -85.9, -80.35, HIGH, 96.6);
   G.set(TOP, .9, 0, 0, 15);
   for (const rect of sections.embassy.lounge)
@@ -156,13 +157,19 @@ function rooftop(G, glass) {
     G.set('#504843').box(u, 97.43, v, 2.44, .064, 1.78);
   }
   radius(G);
-  // Across the service court the bar has a narrow glazed windbreak.
-  face(G, [68.64, -94.39], [72.58, -94.39], L => {
+  radiusRails(G, glass);
+}
+
+// The transparent mesh has its own transform stack. Run the same face
+// on each mesh so the glass meets the posts on all four edges.
+export function radiusRails(G, glass) {
+  const bar = [[DOORS, SCREEN], [72.58, SCREEN]];
+  face(G, ...bar, L => {
     G.set('#594335').box(L / 2, HIGH + .48, 0, L, .96, .16);
     for (const y of [1, 3.31]) G.set('#a9aaad').box(L / 2, HIGH + y, 0, L, .09, .11);
     for (let i = 0; i <= 2; i++) G.box(i * L / 2, HIGH + 2.13, 0, .083, 2.35, .1);
-    panel(glass, L / 2, HIGH + 2.16, L, 2.27, 0);
   });
+  face(glass, ...bar, L => panel(glass, L / 2, HIGH + 2.16, L, 2.27, 0));
   for (const [a, b] of [[[E, S], [E, N]], [[RIGHT, S], [E, S]], [[W, S], [LEFT, S]]]) {
     face(G, a, b, L => {
       G.set('#919899', .37, .47).box(L / 2, HIGH + 1.09, .034, L, .068, .086);
@@ -170,9 +177,36 @@ function rooftop(G, glass) {
       for (let i = 0; i <= n; i++) G.box(i * L / n, HIGH + .53, .034, .052, 1.1, .065);
       G.box(L / 2, HIGH + .072, .034, L, .144, .13);
       for (let i = 0; i <= n; i++) G.box(i * L / n, HIGH + .21, .034, .13, .39, .14);
-      panel(glass, L / 2, HIGH + .58, L, .98, .034);
     });
+    face(glass, a, b, L => panel(glass, L / 2, HIGH + .58, L, .98, .034));
   }
+}
+
+// The surface grid records the roof over the cabana. Give walkers the
+// deck below it too, without bridging the opening to the service court.
+export function embassyWalk() {
+  const c = Math.cos(A), s = Math.sin(A);
+  const plan = (u, v) => [X + u * c + v * s, Z - u * s + v * c];
+  function deck(u0, u1, v0, v1) {
+    const mid = (u0 + u1) / 2;
+    const [x, z] = plan(mid, v0), [a, b] = plan(mid, v1);
+    return [x, HIGH, z, a, HIGH, b, u1 - u0];
+  }
+  const wall = (u, v, a, b, h) => [...plan(u, v), ...plan(a, b), HIGH, h];
+  return [
+    [deck(COURT_EAST, E, N, S), deck(DOORS, COURT_EAST, COURT_SOUTH, S)],
+    [
+      wall(E, N, E, S, 1.12), wall(RIGHT, S, E, S, 1.12),
+      wall(DOORS, SCREEN, 72.58, SCREEN, 3.35),
+      wall(72.69, -101.71, 81.44, -101.71, 2.95),
+      ...curtainPosts.map(u => wall(u - .18, -98.05, u + .18, -98.05, 2.85)),
+      // South screen, ends of the shower recess and its north return.
+      wall(70.43, -80.89, 79.1, -80.89, 2.86),
+      wall(70.56, -81.13, 70.56, -83.45, 2.98),
+      wall(70.56, -85.04, 70.56, -87.09, 2.98),
+      wall(DOORS, -87.09, 70.56, -87.09, 2.98),
+    ],
+  ];
 }
 
 function blade(G) {
