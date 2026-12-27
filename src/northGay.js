@@ -4,10 +4,10 @@ import { Geo } from './common.js';
 import { northGayAnchor } from './roofSites.js';
 import sites from './roofTiers.json' with { type: 'json' };
 
-const { frame, bays, west, returnWest, east, plant, setbacks, lightMembrane } = sites.northGay;
+const { frame, bays, west, returnWest, notch, east, plant, housing, copings, setbacks, lightMembrane } = sites.northGay;
 const front = z => east[0] + east[1] * z;
 const brick = '#894e38', stone = '#c6b99f', steel = '#64615b', pane = '#455253';
-const roof = { return: '#84817c', north: '#c2bdb4', middle: '#525555', showroom: '#646464', south: '#656763' };
+const roof = { return: '#cdc9bf', north: '#c2bdb4', middle: '#525555', showroom: '#646464', south: '#656763' };
 const floor = 26.2;
 
 // The five light patches recur in the 2021, 2023 and 2025 aerials.
@@ -34,9 +34,36 @@ function southMembrane(g) {
   }
 }
 
+// The last stretch of the north return narrows at its west wall.
+// Its roof pitches across the bay rather than along the street.
+function returnEnd(g) {
+  const { north, left, low, pitch } = notch;
+  const end = bays.return[0][0];
+  const at = (u, v) => [u, low + pitch * (u - left), v];
+  const a = at(left, north), b = at(left, end), c = at(front(end), end), d = at(front(north), north);
+  const base = ([u, , v]) => [u, floor, v];
+  g.set('#57595b', .94, 0, 0, 5).quad(a, b, c, d);
+  g.set(brick, .93, 0, 0, 28)
+    .quad(base(a), base(b), b, a)
+    .quad(base(d), base(a), a, d)
+    .quad(base(c), base(d), d, c);
+  // The transverse cap closes the change in pitch at the south end.
+  g.set('#bfb8aa', .64, .1).bar(c, d, .125);
+  const n = north + .47, s = end - .3;
+  g.set(steel).box(left + .19, 40.02, (n + s) / 2, .39, .73, s - n);
+  g.set(stone).box(left + .19, 40.41, (n + s) / 2, .49, .086, s - n);
+  for (let v = north + 1.3; v < end - .4; v += 1.85) {
+    const e = front(v);
+    g.set('#757576', .78).quad(
+      [left, low + .013, v], [left, low + .013, v + .04],
+      [e, at(e, v)[1] + .013, v + .04], [e, at(e, v)[1] + .013, v]);
+  }
+}
+
 // Contiguous skins. Close only the exposed step at a party wall. In
 // particular the white bay projects west beyond the narrow north return.
 function shell(g) {
+  returnEnd(g);
   let last;
   for (const [key, line] of Object.entries(bays)) {
     const left = key === 'return' ? returnWest : west;
@@ -46,11 +73,14 @@ function shell(g) {
       g.set(brick, .94, 0, 0, 28).quad([x, bottom, z], [x, top, z], [u, top, z], [u, bottom, z]);
     };
     if (last) {
-      if (last.left > left) wall(left, last.left, north, floor, height);
+      if (last.left > left) {
+        wall(left, last.left, north, floor, height);
+        // Narrow flashing on the exposed lip below the sloping cap.
+        g.set(steel).box((left + last.left) / 2, height, north, last.left - left, .13, .22);
+      }
       wall(last.left, front(north), north, last.y, height);
-    } else wall(left, front(north), north, floor, height);
+    } else wall(left, notch.left, north, floor, height);
     if (key === 'south') wall(left, front(south), south, high, floor);
-    const rim = Math.max(height, last?.y ?? height);
     last = { y: high, left };
     for (let i = 1; i < line.length; i++) {
       const [z, a] = line[i - 1], [v, b] = line[i];
@@ -73,11 +103,40 @@ function shell(g) {
           .quad([x, a + .013, z], [x, b + .013, v], [x + .04, b + .013, v], [x + .04, a + .013, z]);
       }
     }
-    const width = front(north) - left, x = left + width / 2;
-    g.set(steel).box(x, rim + .045, north, width, .172, .24);
-    g.set(stone).box(x, rim + .146, north, width + .1, .055, .33);
-    if (key === 'south') {
-      g.box((left + front(south)) / 2, high + .09, south, front(south) - left + .1, .17, .27);
+  }
+}
+
+// The raised strips run across the roof and miss the pier lines below.
+// At the light roof the strip also skews and falls towards North Gay.
+// Each section gives west and east v, west and east top, width and foot.
+function crossCaps(g) {
+  for (const [key, rows] of Object.entries(copings)) {
+    for (const [v0, v1, y0, y1, width, foot] of rows) {
+      const start = key !== 'return' ? west : v0 < bays.return[0][0] ? notch.left : returnWest;
+      const ring = (half, drop, overhang) => {
+        const a = start - overhang;
+        const p = drop === null ? foot : y0 - drop;
+        const q = drop === null ? foot : y1 - drop;
+        return [[a, p, v0 - half], [a, p, v0 + half],
+          [front(v1 + half) + overhang, q, v1 + half],
+          [front(v1 - half) + overhang, q, v1 - half]];
+      };
+      const d = width / 2;
+      let lower = ring(d, null, -.04);
+      const course = upper => {
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4;
+          g.quad(lower[i], lower[j], upper[j], upper[i]);
+        }
+        lower = upper;
+      };
+      g.set(steel, .8).quad(...lower.slice().reverse());
+      course(ring(d - .07, .13, -.04));
+      g.set('#97938a', .61, .16);
+      course(ring(d - .02, .085, .036));
+      g.set(stone, .72, .09);
+      course(ring(d - .02, 0, .036));
+      g.quad(...lower);
     }
   }
 }
@@ -224,7 +283,8 @@ function street(g, key, w, rear) {
 
 function elevations(g) {
   for (const [key, line] of Object.entries(bays)) {
-    const start = line[0][0], end = line.at(-1)[0], mid = (start + end) / 2;
+    const start = key === 'return' ? notch.north : line[0][0];
+    const end = line.at(-1)[0], mid = (start + end) / 2;
     const w = Math.hypot(front(end) - front(start), end - start);
     g.push(front(mid), 0, mid, 0, Math.atan2(1, -east[1]));
     if (key === 'showroom') showroom(g, w);
@@ -258,6 +318,33 @@ function alley(g) {
     for (const p of [w + .23, e - .23])
       g.cyl(p, (y + base) / 2, end + .135, .064, y - base, 8);
   }
+}
+
+// The large housing rises to a ridge across its full width. Keep it
+// in the equipment layer and retain the curb when that layer is hidden.
+function pitchedHousing(g) {
+  const { bounds: [w, e], profile } = housing;
+  const [north, ridge, south] = profile;
+  const base = 40.38;
+  const x = (w + e) / 2, z = (north[0] + south[0]) / 2;
+  const width = e - w, depth = south[0] - north[0];
+  g.set('#655f56', .64, .15).box(x, base - .16, z, width + .18, .39, depth + .18);
+  g.roofUnit(() => {
+    const at = (u, [v, y]) => [u, y, v];
+    const end = (u, v) => [u, base, v];
+    const [a, b, c] = profile.map(p => at(w, p));
+    const [d, f, h] = profile.map(p => at(e, p));
+    g.set('#abaea8', .68, .18)
+      .quad(end(w, north[0]), end(w, south[0]), c, a).tri(a, c, b)
+      .quad(end(e, south[0]), end(e, north[0]), d, h).tri(h, d, f)
+      .quad(end(e, north[0]), end(w, north[0]), a, d)
+      .quad(end(w, south[0]), end(e, south[0]), h, c);
+    g.set('#777d7b', .48, .25).quad(a, b, f, d).quad(b, c, h, f);
+    g.set('#c1c1b9', .55, .23).bar(b, f, .074);
+    for (const u of [w, x, e]) {
+      g.bar(at(u, north), at(u, ridge), .052).bar(at(u, ridge), at(u, south), .052);
+    }
+  });
 }
 
 function vents(g) {
@@ -297,9 +384,11 @@ function vents(g) {
 export function northGayGeometry() {
   const g = new Geo();
   shell(g);
+  crossCaps(g);
   elevations(g);
   alley(g);
   vents(g);
+  pitchedHousing(g);
   return g;
 }
 

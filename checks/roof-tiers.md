@@ -7,9 +7,9 @@ On 27 December 2026 we compared the model at [709aff7](https://github.com/tomvon
 | Site | 1 m cells | Original median, model minus survey | Mean absolute difference, before → after | Sum of absolute differences × 1 m², before → after | Cells still over 2.5 m |
 |---|---:|---:|---:|---:|---:|
 | G10, north ramp | 1,474 | −3.60 m | 3.59 → 0.06 m | 5,284.7 → 89.1 m³ | 5 |
-| North Gay at 517 | 1,154 | −3.76 m | 3.82 → 0.11 m | 4,403.6 → 132.3 m³ | 0 |
+| North Gay at 517 | 1,154 | −3.76 m | 3.82 → 0.11 m | 4,403.6 → 129.6 m³ | 0 |
 | Convention Center, three lower areas | 634 | +6.00 m | 5.98 → 0.17 m | 3,789.0 → 106.6 m³ | 2 |
-| **Combined** | **3,262** | | **4.13 → 0.10 m** | **13,477.3 → 328.1 m³** | **7** |
+| **Combined** | **3,262** | | **4.13 → 0.10 m** | **13,477.3 → 325.3 m³** | **7** |
 
 This is a 97.6% reduction in the integrated height difference over the original problem areas. The absolute values prevent high and low roofs from cancelling each other. The result measures agreement with the survey used to fit the roofs. It cannot establish enclosed volume, independent accuracy, hidden floor layouts or the current condition of every roof.
 
@@ -22,7 +22,23 @@ This is a 97.6% reduction in the integrated height difference over the original 
 
 Five residuals straddle the ramp and level aisle at G10. Raw returns put the break near local u = 33 m. At u = 33.2–33.5 m the level aisle is already visible. Moving the edge to fit the filtered grid would cover it. Two residuals sit along the cooling screen and the north parapet. The 2 m game surface cannot resolve every thin rail or coping.
 
-As a wider check, take class 6 returns at least 1.5 m inside the revised footprints. Include both ends of G10 and the North Gay return beyond the map edge. Use the corresponding unfiltered 1 m mesh sample. Mean absolute differences drop from 1.95 to 0.06 m at G10, 3.19 to 0.11 m on North Gay and 1.76 to 0.28 m across the Convention Center. The last figure includes the existing glazed frontage. The dome profile was fitted separately to 402 returns above the ledge, including 142 class 6 returns. Median absolute radial residual is 0.028 m.
+As a wider check, take class 6 returns at least 1.5 m inside the revised footprints. Include both ends of G10 and the North Gay return beyond the map edge. Use the corresponding unfiltered 1 m mesh sample. Mean absolute differences drop from 1.95 to 0.06 m at G10, 3.19 to 0.10 m on North Gay and 1.76 to 0.28 m across the Convention Center. The last figure includes the existing glazed frontage. The dome profile was fitted separately to 402 returns above the ledge, including 142 class 6 returns. Median absolute radial residual is 0.028 m.
+
+### Checking individual North Gay readings
+
+After the first pass at the row, ten building-class readings were still more than 0.5 m from a face near v = −13.1. Two more were beside a flat-topped unit. The raised cross strips and a pitched housing remove those twelve outliers. The 1,154 original squares on North Gay contain 4,114 direct returns, including 1,736 marked class 6. The median distance from a return to the nearest triangle in the finished building is 0.078 m. The mean absolute vertical gap on class 6 returns is 0.099 m. All 1,736 are within 0.5 m of a face.
+
+For this check include the row and its attached roof units. Exclude the ground. Use the exact position of each point, transformed to the building frame. Measure the nearest triangle in three dimensions. Separately, cast a ray vertically down from 150 m above the model datum at the point's plan coordinates. The first distance can be to a wall or an underside. The second can pick up a higher roof. A ray can also miss, as it did for two class 2 ground points outside the Broadway wall.
+
+For the housing, use the 67 returns inside the [recorded bounds](../src/roofTiers.json) from 40.71 to 42.09 m above the model datum. The average absolute vertical difference drops from 0.73 m for the provisional flat unit to 0.03 m with the pitched cover. A separate test on the 164 high points along the [showroom coping](../references/roof-tiers.md#raised-edges-and-the-northern-setback) gives 0.57 m before and 0.05 m after. Both groups were used to determine the shape. On the short northern return, check for space beside the wall at u = 39.4, v = −71 and for a roof over u = 39.4, v = −55.
+
+### Where the row continues beyond the terrain
+
+Repeat the opening on a 256 m square centred at x = −243, z = −1015 with the outlines of parts 969 and 970 at 709aff7. The largest low patch has 3,370 cells. It overlaps the North Gay patch above, so do not add this result to the five-patch total. Its mean absolute difference fell from 3.95 to 0.14 m.
+
+On this larger patch, the [first roof](https://github.com/tomvonclef/knox3d/commit/e0ce7f9109d9c3c993d8f82a1fc57446f2f8fc40) gave 0.13 m with six cells over 2.5 m. The setback leaves 19 over that threshold. All 13 additional cell centres lie within 0.51 m of the revised GIS boundary. Twelve squares contain both roof returns above 39 m and lower returns below 36 m. The square at x = −219.5, z = −1082.5, for instance, includes heights of 35.36 and 40.24 m. The filtered grid can carry the roof across the wall onto the pavement.
+
+Keep the setback where the direct measurements and overhead views put it. For the 3,150 centres at least 1 m inside the new outline, the mean absolute difference improved from 0.116 to 0.109 m with no cells over 2.5 m on either pass.
 
 ## Visual and movement checks
 

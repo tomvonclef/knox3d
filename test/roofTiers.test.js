@@ -99,8 +99,8 @@ test('G10 pavement meets the west bridge across the width of its sloping approac
 
 test('North Gay retains the five distinct sections, short alley returns, awning and a clear sidewalk', () => {
   for (const [u, v, y] of [
-    [46, -52, 40.6], [8, -35.6, 40.83], [37, -21.4, 40.37], [10, -6.7, 40.36], [10, -13, 39.89],
-    [24, 5, 42.58], [24, 15, 42.37], [32, 19, 40.92], [61, 19, 40.96], [29.8, -6.3, 41.8],
+    [46, -52, 40.6], [8, -35.6, 40.83], [37, -21.4, 40.37], [10, -6.7, 40.36], [10, -13.9, 39.84],
+    [24, 5, 42.58], [24, 15, 42.37], [32, 19, 40.92], [61, 19, 40.96],
   ]) {
     near(above(row, u, v), y, .11);
     const p = gay(u, v);
@@ -114,6 +114,52 @@ test('North Gay retains the five distinct sections, short alley returns, awning 
   // A change in membrane colour alone must not create a step.
   near(above(row, 29, 7.6), above(row, 29, 8.1), .03);
   assert.equal(row.geometry.userData.roofUnits.length, 12);
+});
+
+test('the northernmost return pulls back at its west wall and falls across the street axis', () => {
+  assert.equal(above(row, 39.4, -71), undefined);
+  assert.equal(above(row, 49, -78.85), undefined);
+  near(above(row, 39.4, -55), 40.3, .09);
+  near(above(row, 40.4, -72), 40.45);
+  near(above(row, 42, -71), 39.79);
+  near(above(row, 56, -71), 40.15);
+  const ring = W.city.parts[1285][0][0];
+  assert.equal(ring.length, 12);
+  const { notch, returnWest, bays } = sites.northGay;
+  for (const west of [notch.left, returnWest]) {
+    const [x, z] = gay(west, bays.return[0][0]);
+    assert.ok(ring.some((n, i) => i % 2 === 0 && Math.hypot(x - n / 10, z - ring[i + 1] / 10) < .075));
+  }
+});
+
+test('North Gay copings cross the roof independently of the storefront bays', () => {
+  for (const [u, v, y] of [
+    [49, -77.73, 40.44], [49, -63.05, 40.72],
+    [5, -43.73, 40.72], [54, -43.27, 40.55], [32, -28.2, 40.58],
+    [10, -13, 40.48], [30, -13.1, 40.47], [46, -13.1, 40.46],
+    [32, 1.84, 40.30], [34, 2.34, 42.85], [37, 17.4, 42.76],
+  ]) near(above(row, u, v), y, .03);
+  // Both lower skins are still exposed beside the raised strip.
+  near(above(row, 49, -14.9), 39.70);
+  near(above(row, 34, -12.4), 39.93);
+  near(W.surfAt(...gay(10, -13)), 39.85);
+});
+
+test('the broad housing above the showroom has two slopes in the mesh and game surface', () => {
+  for (const u of [27.7, 29, 31.9]) {
+    near(above(row, u, -8.55), 41.36);
+    near(above(row, u, -6.7), 41.85, .09);
+    near(above(row, u, -4.97), 41.38);
+  }
+  near(above(row, 32.28, -6.3), 40.33);
+  const [x, z, yaw] = sites.northGay.frame;
+  for (const px of [-249, -247, -245]) {
+    for (const pz of [-1013, -1011]) {
+      const u = (px - x) * Math.cos(yaw) - (pz - z) * Math.sin(yaw);
+      const v = (px - x) * Math.sin(yaw) + (pz - z) * Math.cos(yaw);
+      near(W.surfAt(px, pz), above(row, u, v), .05);
+    }
+  }
 });
 
 test('Convention Center has separate membranes, a low service court, skylight and open cooling well', () => {

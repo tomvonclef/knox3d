@@ -39,6 +39,14 @@ The west approach falls gently to the bridge before the deck rises. Between loca
 
 In the October 2025 orthophoto the light roof, two darker roofs and higher south roof run across the block. The north return ends short of Broadway. On the showroom bay the ridge reaches 40.36 m between eaves near 39.8 m. The next bay steps up to 42.65 m. Five groups of light patches on the south roof appear in April 2021, April 2023 and October 2025. The patches do not appear in the April 2016 view. They change the colour of that plane only. The three taller housings and nine smaller caps on that bay follow clusters of elevated survey returns. The short alley roofs reach 40.92 and 40.96 m. The points on the lower surfaces below the east projection support a recess. The extent of that recess and its supports are estimates. The display furniture, rear window and loading-door divisions, lighting, colours, cap shapes and equipment types are also estimates. The sign face is blank.
 
+### Raised edges and the northern setback
+
+The strip across the north side of the showroom roof sits about 1.8 m south of the end of the display bay. Do not move the doors to line up with it. The 2016 laser returns form a narrow band near local v = −13.1. The median height of 164 returns with u between 3 and 59, v between −13.6 and −12.6 and height between 40.30 and 40.90 m is 40.47 m. Compare this separation in the 2016, 2023 and 2025 overhead views. Other raised bands cross the row at v near −77.7, −63.05, −43.5 and −28.2 m. The strip at −43.5 drifts towards the south and falls by about 22 cm from Broadway to North Gay. Two different lips at the step up to the south roof reach about 40.30 and 42.85 m. The last edge sits at about 42.76 m. Widths, metal returns and the shape of the flashing are estimates.
+
+A broad housing spans u = 27.42 to 32.08 m. Its two sides rise from about 41.34 m at v = −8.64 and 41.35 m at v = −4.87 to a ridge of 41.84 m near v = −6.69. Its use is uncertain. The model follows the two pitches and leaves off the fans used on generic condensers.
+
+The west edge of the short north return moves in from u = 38.7 to 40.2 at v = −63.05. It ends at v = −78.35. The 2023 and 2025 aerials show the west edge of the darker roof offset from the paler roof next to it. Compare their relative positions within each flight, since the two flights have different viewing offsets. From u = 42 to 56 the median laser height on that darker roof rises from roughly 39.8 to 40.2 m. The exposed west lip and the north cap are higher.
+
 ## Knoxville Convention Center
 
 6. [The Sunsphere and Convention Center](https://commons.wikimedia.org/wiki/File:The_Sunsphere_and_Convention_Center_in_Downtown_Knoxville,_Tennessee.JPG), Scott Basford (Blinutne), 29 May 2008 per EXIF, CC BY-SA 3.0. Across the water, check the low park wall, brick piers, bands of glass and the position of the Sunsphere.

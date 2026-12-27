@@ -115,8 +115,14 @@ def garage(parts, surface, ground):
 
 def bay_plan(site, key, line):
     a, b = line[0][0], line[-1][0]
-    left = site['returnWest'] if key == 'return' else site['west']
     right, slope = site['east']
+    if key == 'return':
+        start = site['notch']['north']
+        inner = site['notch']['left']
+        left = site['returnWest']
+        return Polygon([(inner, start), (right+slope*start, start), (right+slope*b, b),
+                        (left, b), (left, a), (inner, a)])
+    left = site['west']
     return Polygon([(left, a), (right+slope*a, a), (right+slope*b, b), (left, b)])
 
 
@@ -146,6 +152,10 @@ def north_gay(parts, surface, ground):
             parts.append(p)
         k = contains_xy(plan, u, v)
         grid[k] = np.interp(v[k], *zip(*line))
+        if key == 'return':
+            notch = site['notch']
+            tail = k & (v < line[0][0])
+            grid[tail] = notch['low'] + notch['pitch'] * (u[tail] - notch['left'])
     for w, e, end, top, _ in site['setbacks']:
         plan = box(w, stop, e, end)
         # One sits on part 969. The other has a recessed ground-level
@@ -155,6 +165,13 @@ def north_gay(parts, surface, ground):
         grid[contains_xy(plan, u, v)] = top
     for x, z, w, d, top in site['plant']:
         grid[(abs(u-x) <= w/2) & (abs(v-z) <= d/2)] = top
+    # Sample the two slopes of the broad ridge housing. Leave the
+    # narrow copings out of the 2 m grid, as with the other parapets.
+    housing = site['housing']
+    w, e = housing['bounds']
+    line = housing['profile']
+    inside = (u >= w) & (u <= e) & (v >= line[0][0]) & (v <= line[-1][0])
+    grid[inside] = np.interp(v[inside], *zip(*line))
 
 
 def convention(parts, surface, ground):

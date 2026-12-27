@@ -4,7 +4,7 @@ Knox3D models downtown Knoxville, Tennessee, at real scale using open data from 
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
-The [G10 decks, North Gay row at 517 and Convention Center roofs](references/roof-tiers.md) use the original LiDAR returns to separate ramps, shallow ridges, service courts and lower canopies. See the [height comparison and Blender checks](checks/roof-tiers.md). The two buildings at the edge of the map are in the full model. The [export commands](checks/roof-tiers.md#blender) include both ends of each building.
+The [G10 decks, North Gay row at 517 and Convention Center roofs](references/roof-tiers.md) use the original LiDAR returns to separate ramps, shallow ridges, raised roof edges, service courts and lower canopies. See the [height comparison and Blender checks](checks/roof-tiers.md). The two buildings at the edge of the map are in the full model. The [export commands](checks/roof-tiers.md#blender) include both ends of each building.
 
 The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner, roof terrace, brick walls, sign and grounds are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
 
