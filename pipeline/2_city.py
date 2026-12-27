@@ -468,7 +468,7 @@ surf = np.maximum(np.maximum(G, np.where(deckOn, deckH, -99)), np.maximum(np.whe
 for r in TRACE['roofs']: k = rast([Polygon(r['p'])], at=True) > 0; surf[k] = np.maximum(surf[k], r['y'])
 surf[stage] = np.maximum(surf[stage], 61.3)
 surf2 = surf.reshape(1024, 2, 1024, 2).max(axis=(1, 3)); 
-from survey_roofs import correct
+from survey_roofs import correct, kao_walk
 correct(parts, surf2)
 u = u16(surf2); dat('surf.dat', np.diff(u.astype('<i4'), axis=1, prepend=0).astype('<i2'))
 dat('ground.dat', np.diff(u16(g4).astype('<i4'), axis=1, prepend=0).astype('<i2'))
@@ -496,6 +496,7 @@ for z, first, last in [(-14, 738, 742), (-10, 734, 742), (-6, 734, 746),
                        (10, 746, 754), (14, 750, 758), (18, 750, 754)]:
     for x in range(first, last + 1, 4):
         cost[(z + 1024) // 4, (x + 1024) // 4] = 13
+kao_walk(cost)
 dat('nav.dat', cost.astype('u1'), u16(nh))
 # ---- trees -------------------------------------------------------------------------------------------------------
 can = nd * (bmask == 0) * (rast([q.buffer(1.2) for q, _ in B]) == 0) * (~deckOn) * (~river) * (rast([stad.buffer(3)]) == 0) * (roadm*(nd < 7) == 0)
