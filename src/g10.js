@@ -4,7 +4,7 @@ import { Geo } from './common.js';
 import { g10Anchor } from './roofSites.js';
 import sites from './roofTiers.json' with { type: 'json' };
 
-const { frame, widths, ramp, pitch, turn, notch, waist, heads, east, tower, link, landing, canopy, canopyEast, canopyTop } = sites.g10;
+const { frame, widths, ramp, pitch, turn, notch, waist, heads, east, tower, link, approach, landing, canopy, canopyEast, canopyTop } = sites.g10;
 const [west, valley, split, river] = widths;
 const [bend, step] = turn;
 const [pinch, widen, narrow] = waist, end = ramp.at(-1)[0];
@@ -226,8 +226,32 @@ function headhouse(g) {
   }
 }
 
+// The pavement falls towards the garage before the bridge rises. At
+// the joint the 4 m ground grid has already dropped toward the bank.
+// Carry the crossfall at the road into a level edge at the bridge.
+function apron(g) {
+  const [a, , n, s, y] = landing;
+  const rows = [...approach, [a, y, y]];
+  const point = ([x, lo, hi], t) => [x, mix(lo, hi, t), mix(n, s, t)];
+  const side = (p, q) => g.set(cast, .93, 0, 0, 15)
+    .quad(q, p, lift(p, -.75), lift(q, -.75));
+  for (let j = 1; j < rows.length; j++) {
+    const start = rows[j - 1], end = rows[j];
+    for (let i = 0; i < 4; i++) {
+      const t = i / 4, u = (i + 1) / 4;
+      const p = point(start, t), q = point(start, u), r = point(end, u), h = point(end, t);
+      slab(g, [p, q, r, h], .75, '#afa99c');
+      if (j === 1) side(p, q);
+      if (j === rows.length - 1) side(r, h);
+    }
+    side(point(end, 0), point(start, 0));
+    side(point(start, 1), point(end, 1));
+  }
+}
+
 function bridge(g) {
   const [a, b, n, s, y, h] = landing;
+  apron(g);
   slab(g, [[a, y, n], [a, y, s], [b, h, s], [b, h, n]], .43, concrete);
   for (const v of [n, s]) {
     const p = [a, y, v], q = [b, h, v];
@@ -264,8 +288,12 @@ export function g10Walk() {
   const [x, z, yaw] = frame, c = Math.cos(yaw), q = Math.sin(yaw);
   const at = (u, v) => [x + c * u + q * v, z - q * u + c * v];
   const [a, b, n, s, y, h] = landing, v = (n + s) / 2;
-  const [ax, az] = at(a, v), [bx, bz] = at(b, v);
-  return [[[ax, y, az, bx, h, bz, s - n]], [n, s].map(t => [...at(a, t), ...at(b, t), y - .35, h - y + 1.52])];
+  const stations = [...approach, [a, y, y], [b, h, h]].map(([u, lo, hi]) => {
+    const [px, pz] = at(u, v);
+    return [px, (lo + hi) / 2, pz];
+  });
+  const decks = stations.slice(1).map((end, i) => [...stations[i], ...end, s - n]);
+  return [decks, [n, s].map(t => [...at(a, t), ...at(b, t), y - .35, h - y + 1.52])];
 }
 
 export function g10Geometry() {

@@ -55,7 +55,7 @@ The sign, lantern piers, entrance steps, walls, paved terrace and planting are i
 
 ## Neyland Parking Garage G10
 
-`src/g10.js` builds the structure above and below the sloping top deck, including the longitudinal split and the west pedestrian bridge. Evaluate both elevations at the slot. Interpolating across it would tilt the entire river aisle. The bridge top and its two rails come from `g10Walk()`. Keep the landing clear of parked cars. The generic wall pass in `src/garages.js` must skip G10 too. Keep the original southern continuation free of generated rooftop equipment. The change of footprint would otherwise populate it with new units.
+`src/g10.js` builds the structure above and below the sloping top deck, including the longitudinal split and the west pedestrian bridge. Evaluate both elevations at the slot. Interpolating across it would tilt the entire river aisle. The west approach falls from the street to the bridge. Give it two short walking segments so that its slope can reverse at the joint. The apron, bridge and two rails use the same endpoints as `g10Walk()`. Keep the landing clear of parked cars. The generic wall pass in `src/garages.js` must skip G10 too. Keep the original southern continuation free of generated rooftop equipment. The change of footprint would otherwise populate it with new units.
 
 The [G10 survey and cameras](../references/roof-tiers.md#neyland-parking-garage-g10) cover both ends. The anchor keeps the southern turn in a6. `coversG10` removes the duplicate distant box after the seeded choices so its neighbours keep their original colours and materials.
 

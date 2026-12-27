@@ -101,6 +101,11 @@ def garage(parts, surface, ground):
     # An open-sided footbridge. Only the canopy casts its full height
     # into the grid. The walk and rail lines are emitted by g10Walk.
     a, b, n, s, y, h = site['landing']
+    stations, north, south = zip(*site['approach'], (a, y, y))
+    k = contains_xy(box(stations[0], n, a, s), u, v)
+    lo = np.interp(u[k], stations, north)
+    hi = np.interp(u[k], stations, south)
+    grid[k] = lo + (hi-lo)*(v[k]-n)/(s-n)
     k = contains_xy(box(a, n, b, s), u, v)
     grid[k] = np.interp(u[k], [a, b], [y, h])
     arc, e = site['canopy'], site['canopyEast']

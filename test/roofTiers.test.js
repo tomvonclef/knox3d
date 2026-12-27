@@ -71,11 +71,30 @@ test('G10 bridge has a graded deck under its canopy, two rails and an unobstruct
   near(above(garage, -2, 121), 24.6);
   near(above(garage, 3.5, 121), 20.54);
   const [decks, rails] = g10Walk();
-  assert.equal(decks.length, 1);
+  assert.equal(decks.length, 3);
+  for (let i = 1; i < decks.length; i++) {
+    assert.deepEqual(decks[i - 1].slice(3, 6), decks[i].slice(0, 3));
+  }
   assert.equal(rails.length, 2);
   inWalkTable(decks, DECKS);
   inWalkTable(rails, FENCES);
   assert.ok(W.parkingArtifact(-376.2, 1007.2));
+});
+
+test('G10 pavement meets the west bridge across the width of its sloping approach', () => {
+  for (const v of [118.55, 119.65, 121.05, 122.45, 123.55]) {
+    near(above(garage, -15.99, v), W.groundAt(...park(-16, v)), .026);
+    near(above(garage, -12.81, v), above(garage, -12.79, v), .002);
+  }
+  near(above(garage, -14, 121.05), 20.31, .01);
+  // The south corner can poke through a single flat slab by almost 2 cm.
+  for (const u of [-15.8, -15.1, -14.5, -14, -13.6]) {
+    for (const v of [120.5, 122.7, 123.35, 123.8]) {
+      assert.ok(above(garage, u, v) > W.groundAt(...park(u, v)) + .005);
+    }
+  }
+  const cells = [[-377, 1005, 20.31], [-377, 1007, 20.34], [-377, 1009, 20.34], [-375, 1005, 20.27], [-375, 1007, 20.27]];
+  for (const [x, z, y] of cells) near(W.surfAt(x, z), y, .006);
 });
 
 test('North Gay retains the five distinct sections, short alley returns, awning and a clear sidewalk', () => {
