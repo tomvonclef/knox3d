@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Geo } from '../src/common.js';
-import { surveyedRoofs } from '../src/roofProfiles.js';
+import { kaoEquipment, surveyedRoofs } from '../src/roofProfiles.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
 import { within } from '../tools/parts.js';
@@ -40,12 +40,27 @@ test('the monitor stands above its shoulders and the cross roof', () => {
   assert.ok(top(works(24,8))<11);
 });
 
-test('profile geometry has finite vertices, balanced frames and extractable plant', () => {
+test('profile geometry has finite vertices, balanced frames', () => {
   const g=new Geo();
   surveyedRoofs(g);
   assert.equal(g.st.length,1);
-  assert.equal(g.roofUnits.length,3);
+  assert.equal(g.roofUnits,undefined);
   assert.ok(g.p.length>0 && g.p.every(Number.isFinite));
   assert.ok(g.n.every(Number.isFinite));
   assert.equal(g.p.length,g.n.length);
+});
+
+test('the final equipment mesh exposes all three ranges to Explorer', () => {
+  const {geometry}=kaoEquipment();
+  const units=geometry.userData.roofUnits;
+  assert.equal(units.length,3);
+  let end=0;
+  for(const {start,count} of units) {
+    assert.equal(start,end);
+    assert.ok(count>0 && count%3===0);
+    end+=count;
+  }
+  assert.equal(end,geometry.attributes.position.count);
+  geometry.computeBoundingBox();
+  assert.ok(geometry.boundingBox.min.y>41 && geometry.boundingBox.max.y<44);
 });

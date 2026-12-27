@@ -1,3 +1,5 @@
+import { Mesh } from 'three';
+import { Geo } from './common.js';
 import profiles from './roofProfiles.json' with { type: 'json' };
 
 const steel = '#788490', edge = '#545e69', brick = '#985d47';
@@ -60,6 +62,16 @@ function kao(g) {
   g.set('#90928b').box(-15.35,39.8,-15.1,8.9,2.55,13.6);
   for(const x of [-18.65,-15.4,-12.15]) {
     g.set('#525955').box(x,41.25,-15.1,2.18,.4,12.7);
+  }
+}
+
+// Keep these ranges out of chunk(), which splits the yard by triangle.
+// The block exporter and Explorer both read ranges on the final mesh.
+export function kaoEquipment(material) {
+  const g=new Geo();
+  const [x,z,yaw]=profiles.kao.frame;
+  g.push(x,0,z,0,yaw);
+  for(const x of [-18.65,-15.4,-12.15]) {
     g.roofUnit(()=>{
       for(let j=0;j<5;j++) {
         const z=-20+j*2.45;
@@ -69,6 +81,10 @@ function kao(g) {
       }
     });
   }
+  g.pop();
+  const mesh=new Mesh(g.done(),material);
+  mesh.castShadow=mesh.receiveShadow=true;
+  return mesh;
 }
 
 export function surveyedRoofs(g) {

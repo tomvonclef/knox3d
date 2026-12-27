@@ -1,4 +1,4 @@
-import { surveyedRoofs } from './roofProfiles.js';
+import { kaoEquipment, surveyedRoofs } from './roofProfiles.js';
 import { hallDetail } from './hallDetail.js';
 import { civicRoof } from './civicRoof.js';
 import { stagePart, stage, podium } from './stateStreet.js';
@@ -218,7 +218,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   function pip(x, z, P) { let c = false; for (const r of P) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.y > z) !== (b.y > z) && x < (b.x - a.x) * (z - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }
-  const pm = propMat(); out.pm = pm; { const m = new T.Mesh(yard.done(), pm); m.castShadow = m.receiveShadow = true; scene.add(...chunk(m, 700)); }
+  const pm = propMat(); out.pm = pm; { const m = new T.Mesh(yard.done(), pm); m.castShadow = m.receiveShadow = true; scene.add(...chunk(m, 700), kaoEquipment(pm)); }
   await tick('Laying brick on Gay Street', .62);
 
   // ---- bridges and viaducts
