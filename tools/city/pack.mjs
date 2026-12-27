@@ -5,19 +5,12 @@ import { createReadStream } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formats, sheetName } from '../../src/blockTextures.js';
+import { filesOf } from '../../src/blockTextures.js';
 import { BLOCKS } from './blocks.mjs';
 
-const OUT = fileURLToPath(new URL('../../out/city', import.meta.url)), FROM = join(OUT, 'blocks'), TO = join(OUT, 'release');
+export { filesOf };
 
-// The files that a block's row of the manifest names: those that every game needs, and the full-size textures
-export function filesOf({ parts }) {
-  const sheets = stem => formats.map(format => sheetName(stem, format));
-  return {
-    base: parts.flatMap(({ file, albedo, sheet, night }) => [file, ...(sheet ? sheets(albedo) : [albedo]), ...(night ? sheets(`${albedo}-night`) : [])]),
-    full: parts.flatMap(({ albedo, full }) => (full ? sheets(`${albedo}-full`) : [])),
-  };
-}
+const OUT = fileURLToPath(new URL('../../out/city', import.meta.url)), FROM = join(OUT, 'blocks'), TO = join(OUT, 'release');
 
 export function collect(records) {
   const ids = BLOCKS.map(({ id }) => id), missing = ids.filter((_, i) => !records[i]);
