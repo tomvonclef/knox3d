@@ -164,3 +164,11 @@ node --test test/landmarkSections.test.js test/roofTiers.test.js
 ```
 
 The [reference photographs](../references/roof-tiers.md) and [checks](../checks/roof-tiers.md) explain the measurements, the estimates and the limits of the comparison.
+
+### Painted letters at 517 North Gay
+
+`python pipeline/claytons.py` draws the sign for [the showroom at 517](../references/roof-tiers.md#lettering-and-awning-at-517). It uses the original curves and seeded paint loss. It reads no photos, fonts or survey files. Run it from the repository root after changing those outlines. This step is independent of the city, walking and roof data. The checked-in output was made with Shapely 2.2.0 and GEOS 3.14.1. The coverage operations need Shapely 2.1 or later and GEOS 3.12 or later.
+
+`src/claytons.json` holds one entry for each word. Each finish contains polygons with one exterior ring followed by any holes. Rings are alternating x and y values in millimetres, measured along the street front and up from the 37 m model datum. The `board` polygons supply the back and cut edges. The other polygons cover the front once, including the black offset and the ivory line. The generator checks their shared boundaries before writing. The [mesh builder](../src/claytons.js) triangulates in integer coordinates, then converts to metres.
+
+Run `node --test test/roofTiers.test.js test/city.test.js` after rebuilding. Follow the [showroom checks](../checks/roof-tiers.md#the-showroom-front-at-517) for the master, Blender and the converted block.
