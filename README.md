@@ -54,11 +54,11 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 123,254 | 11 |
 | [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 120,642 | 13 |
 | [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 176,422 | 21 |
-| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 172,930 | 22 |
+| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 173,476 | 22 |
 
 `c2` has twice the texture detail of the others.
 
-The sixteen blocks were exported on 25 December 2026. On 27 December, `b1` and `c2` were refreshed for [Immaculate Conception](references/summit-hill.md) and the [Embassy Suites roof deck](references/gay-street.md#embassy-suites-pool-deck). [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). Blocks `b3` and `b4` were refreshed on 27 December for the Convention Center glass spine, roof tiers and drop-off. All sixteen still have the plain slabs that every street had before the [sidewalks](references/sidewalks.md) were told apart later that day. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
+The sixteen blocks were exported on 25 December 2026. On 27 December, `b1` and `c2` were refreshed for [Immaculate Conception](references/summit-hill.md) and the [Embassy Suites roof deck](references/gay-street.md#embassy-suites-pool-deck). [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). Blocks `b3` and `b4` were refreshed on 27 December for the Convention Center glass spine, roof tiers and drop-off. Block `d4` was refreshed for the [City County river terrace](references/school-terrace.md). All sixteen still have the plain slabs that every street had before the [sidewalks](references/sidewalks.md) were told apart later that day. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model's rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 
@@ -104,7 +104,7 @@ See [Exporting and streaming](docs/exporting.md) for:
 - Exporting custom blocks (`tools/export.mjs`), World's Fair Park, The Hill and Neyland Stadium
 - Baking options (`--density`, `--sheet`, `--ground`, `--cars`) and water/canopy handling
 - Converting `.glb` scenes to `.blend` or OpenUSD (`tools/convert.py`)
-- Downloading or building 33 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
+- Downloading or building 34 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
 
 ## Use it in a three.js project
 

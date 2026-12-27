@@ -194,26 +194,41 @@ export function cityCountyTower(add) {
   around(base, (L, i) => { if (i !== 3) offices(L, 22, [26.5, 31]); });
 
   // Two-story glazed podium. The middle of the upper floor opens onto
-  // a terrace, with the curved white canopy above its set-back windows.
+  // an open terrace. Only the east room projects into it.
   slab(.3, length - .3, 28.8, river, 30.83, 31.51, concrete);
   around(rect(.52, length - .52, 29.2, river - .21), L => panes(L, 31.4, 34.91, '#475d75'));
   slab(.3, length - .3, 28.8, river, 34.79, 35.17, '#a7a59e');
-  for (const [left, right] of [[.5, 62.5], [95.1, length - .5]]) {
-    slab(left, right, 29, river - .2, 38.95, 39.22, '#8b8b88');
-    around(rect(left, right, 29, river - .2), L => {
-      panes(L, 35.12, 39, '#465c74');
-      belt(L, 38.91, 40.33);
-    });
-  }
-  const arc = Array.from({ length: 13 }, (_, i) => [62.5 + i * 32.6 / 12, 41 + 7 * Math.sin(i * Math.PI / 12)]);
+  const westRoom = rect(.52, 63.35, 29, river - .2);
+  slab(.52, 63.35, 29, river - .2, 38.95, 39.22, '#8b8b88');
+  // The east return reaches v=51.2 at its nose. The original wide
+  // curve filled the court all the way back to the tower.
+  const arc = Array.from({ length: 17 }, (_, i) => {
+    const angle = Math.PI * i / 16;
+    return [89.35 - 5.25 * Math.cos(angle), 46 + 5.2 * Math.sin(angle)];
+  });
+  const eastRoom = [[84.1, 29], ...arc, [95.1, 46], [95.1, 52.7],
+    [length - .52, 52.7], [length - .52, 29]];
+  slab(84.1, 95.1, 29, 46, 38.95, 39.22, '#8b8b88');
+  slab(95.1, length - .52, 29, 52.7, 38.95, 39.22, '#8b8b88');
   for (let i = 1; i < arc.length; i++) {
-    const a = arc[i - 1], b = arc[i];
-    face(G, a, b, L => {
-      panes(L, 35.12, 39.18, '#283a49', 2, false);
-      belt(L, 39.1, 40.54, '#d9d6cc');
-    });
-    G.set('#939699').quad([a[0], 39.25, 29], [a[0], 39.25, a[1]], [b[0], 39.25, b[1]], [b[0], 39.25, 29]);
+    const [x, z] = arc[i - 1], [u, v] = arc[i];
+    G.tri([89.35, 39.22, 46], [x, 39.22, z], [u, 39.22, v]);
+    G.tri([89.35, 38.95, 46], [u, 38.95, v], [x, 38.95, z]);
   }
+  for (const room of [westRoom, eastRoom]) around(room, L => {
+    panes(L, 35.12, 39, '#465c74', Math.max(1, Math.round(L / 1.9)));
+    belt(L, 38.91, 40.33);
+  });
+
+  // Pale terrace paving with a planted border and indented side beds.
+  slab(63.4, 84.05, 30, 52.55, 35.16, 35.2, '#898765');
+  slab(66.1, 81.3, 30.1, 49.85, 35.19, 35.24, '#c4c1b9');
+  for (const a of [63.7, 81.3]) for (const z of [32, 39, 46])
+    slab(a, a + 2.4, z, z + 3.3, 35.18, 35.24, '#c4c1b9');
+  // Surveyed top rail. Leave the view through the infill open.
+  G.set('#858b89', .4, .48);
+  for (const y of [35.32, 36.22]) G.box(79.225, y, 52.66, 31.75, .075, .09);
+  for (let i = 0; i <= 20; i++) G.box(63.35 + 31.75 * i / 20, 35.7, 52.66, .05, 1.08, .06);
 
   // Three projecting floors, with matching side returns at the recess.
   const crown = [[0, 0], [0, depth], [63.4, depth], [63.4, 26.5], [84.1, 26.5], [84.1, depth],

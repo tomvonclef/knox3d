@@ -451,6 +451,57 @@
   },
   {
     "date": "2026-12-27",
+    "place": "Walters Academic Building",
+    "at": [
+      -670,
+      586
+    ],
+    "eye": [
+      -598,
+      649
+    ],
+    "camera": "-598,108,649,-670,37,586",
+    "reverse": "-625,26,643,-668,31,592",
+    "aspect": "3:2",
+    "source": "USGS 2016 and USDA NAIP 2025. See references/school-terrace.md.",
+    "finding": "Separated equipment banks and high centre units. The street view shows generic arched windows and a partly buried lower row. No licensed ground comparison."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Green Magnet Academy",
+    "at": [
+      828,
+      -666
+    ],
+    "eye": [
+      907,
+      -574
+    ],
+    "camera": "907,157,-574,828,68,-666",
+    "reverse": "875,65,-580,821,66,-641",
+    "aspect": "3:2",
+    "source": "USGS 2016 and USDA NAIP 2025. See references/school-terrace.md.",
+    "finding": "Two intermediate east roofs added. The low view shows generic industrial walls. No licensed ground comparison."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "City County Building riverfront terrace",
+    "at": [
+      363,
+      323
+    ],
+    "eye": [
+      391,
+      382
+    ],
+    "camera": "391,90,382,363,28,323",
+    "reverse": "312.6,16.95,423.3,328,27.12,337.37@0@46.473",
+    "aspect": "3:2",
+    "source": "USGS 2016 and USDA NAIP 2025. See references/school-terrace.md.",
+    "finding": "Opening, east curve and rail checked against the 2010 Stansberry view and later surveys. Trees obscure the lower view. Both low bridge views exceed the street rendering target."
+  },
+  {
+    "date": "2026-12-27",
     "place": "Market Street sidewalks, Clinch to Church",
     "at": [
       195,
