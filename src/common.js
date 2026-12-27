@@ -185,7 +185,7 @@ export function propMat(o = {}) {
 T.ShaderChunk.color_fragment = '';
 
 // ---- mesh builder
-const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = new V3(), _n = new V3(), _c = new T.Color(), _s = new V3(1, 1, 1), Y = new V3(0, 1, 0);
+const _q = new T.Quaternion(), _e = new T.Euler(), _v = new V3(), _n = new V3(), _c = new T.Color(), Y = new V3(0, 1, 0);
 const cache = new Map(); const base = (k, f) => { if (!cache.has(k)) { const g = f(); cache.set(k, g.index ? g.toNonIndexed() : g); } return cache.get(k); };
 export class Geo {
   constructor() { this.p = []; this.n = []; this.c = []; this.m = []; this.x = []; this.st = [new T.Matrix4()]; this.part = 0; this.col = [1, 1, 1]; this.mt = [.8, 0, 0, 0]; }
@@ -201,7 +201,7 @@ export class Geo {
   dome(x, y, z, r, w = 16, h = 6, sy = 1) { return this.add(base(`d${w},${h}`, () => new T.SphereGeometry(1, w, h, 0, Math.PI * 2, 0, Math.PI / 2)), this.tf(x, y, z, r, r * sy, r)); }
   tor(x, y, z, r, t, a = 6, b = 24, rx = Math.PI / 2, ry, rz, arc = Math.PI * 2) { return this.add(base(`t${(t / r).toFixed(3)},${a},${b},${arc.toFixed(2)}`, () => new T.TorusGeometry(1, t / r, a, b, arc)), this.tf(x, y, z, r, r, r, rx, ry, rz)); }
   // square or round bar between two points
-  bar(a, b, w, seg = 4, w2 = 1, open = false) { const A = new V3(...a), B = new V3(...b), d = B.clone().sub(A), L = d.length(); const q = new T.Quaternion().setFromUnitVectors(Y, d.normalize()); return this.add(base(`c${seg},${w2},${open}`, () => new T.CylinderGeometry(w2, 1, 1, seg, 1, open)), new T.Matrix4().compose(A.add(B).multiplyScalar(.5), q, new V3(w, L, w))); }
+  bar(a, b, w, seg = 4, w2 = 1, open = false) { const A = new V3(...a), B = new V3(...b), d = B.clone().sub(A), L = d.length(); if (L < 1e-6) return this; const q = new T.Quaternion().setFromUnitVectors(Y, d.divideScalar(L)); return this.add(base(`c${seg},${w2},${open}`, () => new T.CylinderGeometry(w2, 1, 1, seg, 1, open)), new T.Matrix4().compose(A.add(B).multiplyScalar(.5), q, new V3(w, L, w))); }
   // truss: n-sided lattice from y0 to y1, radius r0 to r1
   truss(y0, y1, r0, r1, sides = 4, bays = 4, w = .18, x = 0, z = 0, ph = Math.PI / 4) {
     const P = (k, j) => { const t = j / bays, a = ph + k * Math.PI * 2 / sides, r = r0 + (r1 - r0) * t; return [x + Math.cos(a) * r, y0 + (y1 - y0) * t, z + Math.sin(a) * r]; };

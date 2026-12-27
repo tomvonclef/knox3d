@@ -1,7 +1,7 @@
 // Converts the solid, unmoving part of one of Knox3D's exported blocks into shapes that Babylon Lite streams (.mlod)
 // and compressed textures.
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, open, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -228,7 +228,7 @@ export async function collectParts(doc) {
 
   const groups = new Map();
   const add = (kind, props, entry) => {
-    const key = props.landmark ? `${LANDMARK} ${typeof kind === 'string' ? kind : 'sheet'}` : props.roofUnits ? ROOF_UNITS : kind;
+    const key = props.landmark ? `${LANDMARK} ${typeof kind === 'string' ? kind : kind.getName()}` : props.roofUnits ? ROOF_UNITS : kind;
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
@@ -287,23 +287,6 @@ async function geometryGlb({ position, normal, uv, indices }) {
   return io.writeBinary(doc);
 }
 
-async function checkOutput(path, triangles) {
-  const file = await open(path);
-  try {
-    const { buffer, bytesRead } = await file.read(Buffer.alloc(160));
-    if (
-      bytesRead !== 160 ||
-      buffer.toString('ascii', 0, 7) !== 'MESHLOD' ||
-      buffer.readUInt16LE(8) !== 1 ||
-      buffer.readBigUInt64LE(152) !== BigInt(triangles)
-    ) {
-      throw new Error('Unexpected mesh-lod-tool output at ' + path);
-    }
-  } finally {
-    await file.close();
-  }
-}
-
 // Sheets are compressed for the GPU, with mipmaps made offline from the full size. ASTC comes straight from the encoder.
 // BC1 goes through UASTC, the one route ktx offers.
 const SIDE = 2048; // of the ordinary sheets. Laptops get them as exported, up to 4096
@@ -358,8 +341,7 @@ export async function convertBlock({ id, box, input, dir, tools }) {
         await writeFile(source, await geometryGlb(part));
         // the ground must meet the heights that people walk on from the first frame, so it is never simplified
         await run(tools.mesh, ['--input', source, '--output', out, '--page-target-kib', '256', ...(part.exact ? ['--simplify-ratio', '1'] : [])]);
-        await checkOutput(out, triangles);
-        return inspectMlod(await readFile(out));
+        return inspectMlod(await readFile(out), triangles);
       };
       const writeTexture = async () => {
         if (part.image) return writeSheets(part, join(dir, name), temp, tools.ktx);

@@ -9,7 +9,7 @@ function check(ok, field) {
   if (!ok) throw new Error('Invalid MLOD ' + field);
 }
 
-export function inspectMlod(bytes) {
+export function inspectMlod(bytes, triangles) {
   check(bytes instanceof Uint8Array && bytes.byteLength >= 256, 'header');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const u32 = offset => view.getUint32(offset, true);
@@ -17,6 +17,7 @@ export function inspectMlod(bytes) {
   check(String.fromCharCode(...bytes.subarray(0, 8)) === 'MESHLOD\0', 'magic');
   check(u32(8) === 1 && u32(16) === 0x01020304 && u32(20) === 256, 'format');
   check(u64(56) === bytes.byteLength, 'file size');
+  if (triangles !== undefined) check(u64(152) === triangles, 'triangle count');
 
   // The converter writes seven 64-byte directory records in section ID order.
   const directory = u64(32);
