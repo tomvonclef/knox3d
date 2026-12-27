@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Geo } from '../src/common.js';
 import { kaoEquipment, surveyedRoofs } from '../src/roofProfiles.js';
+import { kaoWalls } from '../src/kaoWalls.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
 import { within } from '../tools/parts.js';
@@ -26,6 +27,26 @@ test('Min Kao has three raised east ends above recessed terraces', () => {
   assert.ok(Math.abs(top(kao(-15,-37))-19.7)<.1);
   for(const u of [-25,-3]) assert.ok(top(kao(u,-37))>42);
   assert.ok(top(kao(0,14))>47);
+});
+
+test('the Min Kao well is open between its walls, with equipment on the grille', () => {
+  // cells are 2 m wide, so take the lowest along the gap north of the grille
+  assert.ok(Math.abs(Math.min(...[-22,-21,-20,-19,-18,-17].map(u => top(kao(u,-20.8))))-36.85)<.1);
+  assert.ok(Math.abs(top(kao(-14,-9))-41.3)<.1);
+  assert.ok(Math.abs(top(kao(-7,-18))-43.5)<.1);
+  for(const v of [-15,-10.3,-5.8]) assert.ok(Math.abs(top(kao(-19.4,v))-43.52)<.1);
+  // no roof plane may be left across the well below the equipment
+  const g=new Geo(), into=([x,z]) => { const X=x+374,Z=z-443; return [X*Math.cos(.425)-Z*Math.sin(.425),X*Math.sin(.425)+Z*Math.cos(.425)]; };
+  surveyedRoofs(g); kaoWalls(g);
+  let covered=0;
+  for(let i=0;i<g.p.length;i+=9) {
+    const p=[0,3,6].map(k => [...into([g.p[i+k],g.p[i+k+2]]),g.p[i+k+1]]);
+    const [a,b,c]=p, area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    if(Math.abs(area)<1e-6 || Math.max(...p.map(q => q[2]))<37.5) continue;
+    const at=[-19.7,-20.6], side=(q,r) => ((r[0]-q[0])*(at[1]-q[1])-(r[1]-q[1])*(at[0]-q[0]))*Math.sign(area);
+    if(side(a,b)>0 && side(b,c)>0 && side(c,a)>0) covered++;
+  }
+  assert.equal(covered,0);
 });
 
 test('the Union ridge ends before both lower flat roofs', () => {
@@ -56,10 +77,10 @@ test('profile geometry has finite vertices, balanced frames', () => {
   assert.equal(g.p.length,g.n.length);
 });
 
-test('the final equipment mesh exposes all three ranges to Explorer', () => {
+test('the final equipment mesh exposes all five ranges to Explorer', () => {
   const {geometry}=kaoEquipment();
   const units=geometry.userData.roofUnits;
-  assert.equal(units.length,3);
+  assert.equal(units.length,5);
   let end=0;
   for(const {start,count} of units) {
     assert.equal(start,end);

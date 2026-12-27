@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from 'three';
+import profiles from './roofProfiles.json' with { type: 'json' };
 
 // Brick elevations of the Min H. Kao building and its auditorium, in the
 // frame of src/roofProfiles.json: u crosses the building, v runs along it
@@ -129,11 +130,11 @@ function shelf(g, a, b, s, e, levels) {
   g.pop();
 }
 
-function cap(g, ring, y, color) {
-  const P = ring.map(p => new Vector2(...p));
+function cap(g, ring, y, color, hole = []) {
+  const all = [...ring, ...hole], V = r => r.map(p => new Vector2(...p));
   g.set(color, .92);
-  for (const t of ShapeUtils.triangulateShape(P, [])) {
-    const [a, b, c] = t.map(i => ring[i]);
+  for (const t of ShapeUtils.triangulateShape(V(ring), hole.length ? [V(hole)] : [])) {
+    const [a, b, c] = t.map(i => all[i]);
     const up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0;
     g.tri(...(up ? [a, b, c] : [a, c, b]).map(([u, v]) => [u, y, v]));
   }
@@ -204,7 +205,9 @@ export function kaoWalls(g) {
   g.push(x, 0, z, 0, yaw);
   MAIN.forEach((a, i) => face(g, a, MAIN[(i + 1) % MAIN.length], 7, EAVE, OPEN[i]));
   HALL.forEach((a, i) => face(g, a, HALL[(i + 1) % HALL.length], 17, EAVE, HALL_OPEN[i]));
-  cap(g, MAIN, EAVE - .15, '#8b8d89');
+  // open over the mechanical well that src/roofProfiles.js draws
+  const [u0, v0, u1, v1] = profiles.kao.well.rect;
+  cap(g, MAIN, EAVE - .15, '#8b8d89', [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
   cap(g, HALL, EAVE - .15, '#8b8d89');
   for (const [i, t] of BAYS) bay(g, MAIN[i], MAIN[i + 1], t);
   shelf(g, MAIN[23], MAIN[24], 9, 29.6, UP);

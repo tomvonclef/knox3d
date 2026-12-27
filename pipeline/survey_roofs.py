@@ -192,11 +192,15 @@ def roof_profiles(parts, surface):
             hit = (d<=1)&(along>=start)&(along<=end)
             top[hit] = np.maximum(top[hit],ridge-(ridge-eave)*d[hit])
         if name == 'kao':
-            well = (abs(u+15.35)<4.45)&(abs(v+15.1)<6.8)
-            top[well] = np.maximum(top[well],41.1)
-            for axis in [-18.65,-15.4,-12.15]:
-                plant = (abs(u-axis)<1.02)&(abs(v+15.1)<6.1)
-                top[plant] = np.maximum(top[plant],43.6)
+            # The mechanical well: floor, sloping deck, flat ledge, then the
+            # grille and the equipment that stands on it.
+            well = profile['well']
+            box = lambda r: (u>r[0])&(v>r[1])&(u<r[2])&(v<r[3])
+            top[box(well['rect'])] = well['floor']
+            r = well['deck']; hit = box(r)
+            top[hit] = (r[4]-(r[4]-r[5])*(v-r[1])/(r[3]-r[1]))[hit]
+            for r in [well['ledge'],*well['grille'],*well['units'],*well['fans']]:
+                top[box(r)] = r[4]
         surface[j[inside],i[inside]] = top[inside]
 
 

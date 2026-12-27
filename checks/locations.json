@@ -319,5 +319,21 @@
     "aspect": "3:2",
     "source": "USGS 2016, USDA NAIP 2021 and 2025, Penland Studio project page and photographs supplied by the repository owner. See references/university.md.",
     "finding": "Generic walls, a missing sign, stair and piers, and a mound of grass over the terrace by the Dougherty building. Replaced the walls and added the forecourt, planted bank, terrace and surveyed trees. The south wall, courtyard windows and the use of the two low boxes on Estabrook are estimates. Other cameras -331,14,472,-362,20,470@0@75, -449,24.5,404,-400,22,414@0@62 and -385,75,372,-378,15,425@0@55."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Min Kao mechanical well",
+    "at": [
+      -392,
+      424
+    ],
+    "eye": [
+      -372,
+      452
+    ],
+    "camera": "-372,62,452,-393,40,424@0@40",
+    "aspect": "1:1",
+    "source": "USGS 2016 and USDA NAIP 2021 and 2025. See references/university.md.",
+    "finding": "Fifteen identical fan boxes stood on a flat deck, and the roofs closed over the well. Opened the well to its floor and added the beam grille, three ribbed units, two fan banks, sloping deck and east flat roof. Overhead camera -392,130,425,-392,38,424.5@0@16."
   }
 ]
