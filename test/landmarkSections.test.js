@@ -191,18 +191,21 @@ test('the coping and the boards above the service door have no stacked faces', (
   assert.equal(boards.intersectObject(pool).length, 1);
 });
 
-test('each mesh is finite and has no collapsed faces', () => {
+test('each mesh is finite and has no collapsed or duplicate faces', () => {
   const p = new Vector3(),
     a = new Vector3(),
     b = new Vector3();
   for (const { geometry: g } of [hall, church, pool]) {
     for (const attr of Object.values(g.attributes)) assert.ok(attr.array.every(Number.isFinite));
-    const vertices = g.attributes.position;
+    const vertices = g.attributes.position, faces = new Set();
     for (let i = 0; i < vertices.count; i += 3) {
       p.fromBufferAttribute(vertices, i);
-      a.fromBufferAttribute(vertices, i + 1).sub(p);
-      b.fromBufferAttribute(vertices, i + 2).sub(p);
-      assert.ok(a.cross(b).lengthSq() > 1e-18);
+      a.fromBufferAttribute(vertices, i + 1);
+      b.fromBufferAttribute(vertices, i + 2);
+      const key = [p, a, b].map((v) => v.toArray().join(',')).sort().join('/');
+      assert.ok(!faces.has(key), 'repeated face at ' + key);
+      faces.add(key);
+      assert.ok(a.sub(p).cross(b.sub(p)).lengthSq() > 1e-18);
     }
   }
 });

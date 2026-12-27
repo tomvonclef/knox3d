@@ -26,12 +26,14 @@ The survey also informed the geometry, so these are fit measurements. For a broa
 
 ## Export and game checks
 
-The [converted city at 9eca8f4](https://github.com/tomvonclef/knox3d/releases/tag/city-9eca8f4c282ef234ee016b7231391f7d56bcee02) is the model revision tested in Sunsphere Explorer. Both the installed package and the full 33-block manifest use that commit. The data check covered 185 mesh files and the complete mip chains in 304 compressed texture files.
+Use the [converted city](https://github.com/tomvonclef/knox3d/releases) for the exact commit pinned by Sunsphere Explorer. The installed package and the full 33-block manifest must agree. The check covers 185 mesh files and the complete mip chains in 304 compressed texture files.
 
 | Place | GLB | Triangles on import |
 |---|---|---:|
 | Immaculate Conception | `b1-tva-towers.glb` | 117,442 |
 | Embassy Suites | `c2-market-square.glb` | 505,640 |
-| Claxton Hall | `claxton-hall.glb` from the campus cutout command | 33,248 |
+| Claxton Hall | `claxton-hall.glb` from the campus cutout command | 33,052 |
 
-These figures count the whole exported scene, including trees. The stock glTF viewer and Blender agreed on all three. In Explorer, compared with the converted city at `dd69336`, eight false cars disappear and every other car record is byte-for-byte unchanged. Claxton's previous roof unit is replaced by four groups. The 264 shop signs are unchanged.
+These figures count the whole exported scene, including trees. The first Claxton cutout contained 33,276 triangles and Blender imported 33,248. Three gable edges had been drawn twice and adjoining lengths of trim shared end caps. The revised cutout joins the straight runs and omits the internal edges. It has no repeated triangle indices, and Blender and the stock glTF viewer both report 33,052 triangles. The mesh test also rejects repeated faces by vertex position.
+
+In Explorer, compared with the converted city at `dd69336`, eight false cars disappear and every other car record is byte-for-byte unchanged. Claxton's previous roof unit is replaced by four groups. The 264 shop signs are unchanged.

@@ -217,12 +217,55 @@ function highWings(g) {
   }
 }
 
+// A continuous ridge needs one length of metal. A shared gable edge
+// between two sections is inside the roof and needs no flashing.
+function connectedTrim(g) {
+  const spans = new Map(), ends = new Map();
+  const point = (axis, t, x, y) => axis === 'u' ? [t, y, x] : [x, y, t];
+  function span(axis, x, y, start, end, radius) {
+    const key = [axis, x, y, radius].join(',');
+    if (!spans.has(key)) spans.set(key, { axis, x, y, radius, runs: [] });
+    spans.get(key).runs.push([start, end]);
+  }
+  for (const [axis, start, end, profile] of Object.values(roofs)) {
+    for (const [x, y] of profile) span(axis, x, y, start, end, 0.11);
+    for (const t of [start, end]) {
+      for (let i = 1; i < profile.length; i++) {
+        const a = profile[i - 1], b = profile[i];
+        const key = [axis, t, ...a, ...b].join(',');
+        if (ends.has(key)) ends.delete(key);
+        else ends.set(key, [axis, t, a, b]);
+      }
+    }
+  }
+  g.set(zinc);
+  for (const [axis, t, [a, y], [b, h]] of ends.values()) {
+    if (y === h) span(axis === 'u' ? 'v' : 'u', t, y, a, b, 0.085);
+    else g.bar(point(axis, t, a, y), point(axis, t, b, h), 0.085);
+  }
+  for (const { axis, x, y, radius, runs } of spans.values()) {
+    const draw = (a, b) => g.bar(point(axis, a, x, y), point(axis, b, x, y), radius);
+    runs.sort(([a], [b]) => a - b);
+    let [start, end] = runs[0];
+    for (const [a, b] of runs.slice(1)) {
+      if (a <= end) end = Math.max(end, b);
+      else {
+        draw(start, end);
+        start = a;
+        end = b;
+      }
+    }
+    draw(start, end);
+  }
+}
+
 export function claxtonGeometry() {
   const g = new Geo();
   for (const [name, run] of Object.entries(roofs)) {
     const flat = name === 'terrace' || name === 'well' || name === 'return' || name === 'ledge';
-    section(g, run, 22.5, brick, tile, zinc, flat ? '#979287' : '#aaa7a1');
+    section(g, run, 22.5, brick, tile, null, flat ? '#979287' : '#aaa7a1');
   }
+  connectedTrim(g);
   college(g);
   highWings(g);
   return g;

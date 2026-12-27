@@ -55,6 +55,8 @@ The sign, lantern piers, entrance steps, walls, paved terrace and planting are i
 
 `src/claxton.js` builds `claxton_hall` as a named landmark in block x6. The lower gable wing, dormers, cross gable, low side roof, link, taller wings, chamfered entrance bay and rear well use the local frame in `src/roofSections.json`. `section` in `src/roofSections.js` follows the transverse profile along either axis. Keep the four `roofUnit` ranges on this mesh so converters can separate them from the tiled slopes and the membrane strips.
 
+At Claxton, `connectedTrim` joins continuous ridges and eaves and leaves out the gable edges where adjoining sections meet. Duplicate trim can disappear during Blender import, so compare the imported triangle count with the GLB as well as checking the silhouette.
+
 The [court and dormer comparisons](../references/university.md#claxton-hall-and-the-education-wings) include repeatable camera positions. `src/tailgates.js` keeps the entrance approach clear and accounts for the two places where the new plan changes a random draw. See the [incremental bake](../pipeline/README.md#claxton-immaculate-conception-and-the-radius-pool-deck) for ground contact, GIS and parking checks.
 
 For a standalone Blender scene outside the sixteen downtown blocks, run `node tools/export.mjs claxton-hall -759,803,-660,903 --density 20 --ground 2048 --out out/claxton`.
