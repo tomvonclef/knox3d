@@ -24,7 +24,7 @@ The exporter replaces each GLB only after the upload finishes. A failed save nam
 
 Run the unit test suite with `node --test`.
 
-With blocks a4, b1, b4, c1, c2, d2 and d4 present, use Blender to check the amphitheater, Sterchi Lofts and its signs, the church, the hotel and the roof elevations.
+With blocks a4, b1, b3, b4, c1, c2, d2 and d4 present, use Blender to check the amphitheater, Sterchi Lofts and its signs, the church, the hotel and the roof elevations.
 
 ```bash
 blender -b --factory-startup --python-exit-code 1 -P tools/check_landmarks.py
