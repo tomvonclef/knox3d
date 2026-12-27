@@ -23,6 +23,18 @@ Opening the church forecourt admitted one extra utility pole on West Vine Avenue
 
 For a wider check, group the visible opaque, non-instanced triangles by the 8 m square containing each centroid. Compare counts and order-independent checksums of the three world-space vertices rounded to millimetres. Of 123,148 occupied squares, 91 changed. The changed squares cover Claxton Hall (55), the church (23) and Embassy Suites (13). This check tests the geometry. The separate car, sign and equipment comparisons below cover the game scenery.
 
+## Streaming the windows beside the church
+
+The larger church changed how the converter simplified b1. In the first converted view from West Vine, the horizontal window bands on Crowne Plaza to the left of the church bent diagonally across the wall. They stayed bent after twelve frames at that position and straightened after moving closer and returning. The original GLB and the same view on `dd69336` both had straight windows.
+
+For the phone check, load `?q=phone&blocks=b1,c2,x6&bare&debug` in Sunsphere Explorer at 480 × 270. Start with `app.look("eye=-157.44,70.63,-627.5&at=-94.64,64,-486.46&fov=65")`. Keep the same page open. Pass the following queries to `app.look()` in order, allowing several frames at each position. The first and last views in this list should agree.
+
+1. `eye=-131.535,57.43,-569.321&at=-94.64,64,-486.46&fov=65`
+2. `eye=-110.34,46.63,-521.72&at=-94.64,64,-486.46&fov=65`
+3. `eye=-131.535,57.43,-569.321&at=-94.64,64,-486.46&fov=65`
+
+Keeping the 4,060 textured triangles in b1 at full detail fixes the first view. The mesh file stays at 192 KiB. It now uses one page with 256 KiB resident on the GPU, compared with 192 KiB initially and 320 KiB when fully loaded before. The 78,062 triangles in the large solid-color part still use multiple levels of detail.
+
 ## Repeating the model checks
 
 - Use the [incremental bake](../pipeline/README.md#claxton-immaculate-conception-and-the-radius-pool-deck) to verify the generated data. Only the two original footprint records changed in place. Seventeen new parts use the existing three building IDs. All other GIS features and the ground grid are unchanged.

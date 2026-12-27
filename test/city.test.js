@@ -50,6 +50,15 @@ test('a converted block has its ground first and the Sunsphere and rooftop units
   assert.deepEqual([ground, walls, plain].map(part => part.night?.strength), [undefined, 4, undefined]);
 });
 
+test('b1 preserves the textured walls beside the church and still simplifies solid colors', async () => {
+  const doc = await exportedBlock();
+  const ordinary = await collectParts(doc);
+  const summit = await collectParts(doc, BLOCKS.find(block => block.id === 'b1'));
+  assert.ok(ordinary.some(part => part.image && !part.exact));
+  assert.ok(summit.some(part => part.colors && !part.exact));
+  assert.deepEqual(summit, ordinary.map(part => part.image ? { ...part, exact: true } : part));
+});
+
 test('a compressed texture of the wrong size or kind is refused', () => {
   for (const format of formats) assert.throws(() => ktx2Blocks(new Uint8Array(200), format, [64, 64]), /Invalid KTX2/);
 });

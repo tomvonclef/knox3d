@@ -199,7 +199,7 @@ function combine({ entries, image, night, ground, exact, landmark, roofUnits, wa
   };
 }
 
-export async function collectParts(doc) {
+export async function collectParts(doc, { exactSheets = false } = {}) {
   const root = doc.getRoot();
   const scene = root.getDefaultScene() ?? root.listScenes()[0];
   if (!scene) throw new Error('Missing GLB scene');
@@ -261,7 +261,8 @@ export async function collectParts(doc) {
     const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
     const painted = pick(false),
       flat = pick(true);
-    if (painted.length) add(sheet, { image, night, ground, landmark, exact: false }, { primitive, matrix, index: painted });
+    // In b1, simplifying the textured triangles folds Crowne Plaza's window bands. The much larger plain part can still stream.
+    if (painted.length) add(sheet, { image, night, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
     if (flat.length) add('flat', { exact: !!landmark, landmark }, { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) });
   }
   if (groups.size > 12) throw new Error('Unexpected number of sheets. Repack before converting this block.');
@@ -345,9 +346,9 @@ async function writeSheets({ image, night, ground, landmark }, stem, temp, ktx) 
 }
 
 // tools: the paths of mesh-lod-tool and ktx. Returns the block's row of the manifest.
-export async function convertBlock({ id, box, input, dir, tools }) {
+export async function convertBlock({ id, box, input, dir, tools, exactSheets }) {
   if (!/^[a-z0-9_-]+$/i.test(id)) throw new Error('Invalid block ID');
-  const parts = await collectParts(await io.readBinary(await readFile(input))), tile = { id, box, parts: [] };
+  const parts = await collectParts(await io.readBinary(await readFile(input)), { exactSheets }), tile = { id, box, parts: [] };
   await mkdir(dir, { recursive: true });
   const temp = await mkdtemp(join(tmpdir(), 'city-'));
   try {
