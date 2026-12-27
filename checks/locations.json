@@ -514,5 +514,14 @@
     "camera": "185,52,-58,195,36,-45@0@50",
     "source": "w_lemay, Market Street and Tennessee General Building, 2022, and the NAIP aerial of October 11, 2025. See references/sidewalks.md.",
     "finding": "Every street had the same gray slabs. Gave each named street its own paving, joints and curb, with the brick strip behind the curb here. Removed the false curb lines along the measured rectangles in src/curbs.js. Panel sizes, tones and yellow curb are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Calhoun’s on the River",
+    "at": [419, 412],
+    "eye": [446.11, 474.25],
+    "camera": "446.11,8.5,474.25,419,7.8,412@0@33",
+    "source": "Brian Stansberry, City County Building, 2010, USGS 2016 and USDA 2016–2025. See references/riverfront.md.",
+    "finding": "Replaced the generic brick arches with the surveyed cross roof, balcony, metal skirt and covered west deck. Exposed the pier line."
   }
 ]

@@ -85,6 +85,16 @@ export async function loadWorld(read) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
+  // Calhoun's. The gridded bank bridges the gap beneath the cantilever.
+  // Class 9 returns begin at the lip. Leave the approach and both ends
+  // intact and tuck the waterline behind the visible row of piers.
+  for (let z = 400; z <= 432; z += 4) for (let x = 400; x <= 440; x += 4) {
+    const dx = x-392.9, dz = z-396.1;
+    const u = dx*Math.cos(.417)-dz*Math.sin(.417), v = dx*Math.sin(.417)+dz*Math.cos(.417);
+    if (u < .5 || u > 34.5 || v < 25 || v > 35) continue;
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.min(W.ground[k], -.55);
+  }
   const nh = new Uint16Array(nav.slice(512 * 512)); W.navH = Float32Array.from(nh, v => v / 100 - 20);
   const n = trees.byteLength / 11; W.nTrees = n;
   W.trees = { x: new Int16Array(trees.slice(0, 2 * n)), z: new Int16Array(trees.slice(2 * n, 4 * n)), y: new Uint16Array(trees.slice(4 * n, 6 * n)), h: new Uint8Array(trees.slice(6 * n, 7 * n)), r: new Uint8Array(trees.slice(7 * n, 8 * n)), c: new Uint8Array(trees.slice(8 * n)) };   // r: crown radius x 20
