@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { onDeck } from '../tools/deckPaint.js';
 import { roadPaint } from '../src/land.js';
 import { read } from '../src/read-node.js';
 import { streetMarks } from '../src/stripes.js';
@@ -131,4 +132,21 @@ test('no car from the aerial stands in a traffic lane, and marked bays keep thei
   for (const v of [-6, 0, 6]) assert.ok(W.inTraffic(...point(town, v)));
   const gay = drives.find(r => r[3] === 'South Gay Street' && streetMarks(road(r))[0].left && r[0].length > 4);
   for (const side of [-1, 1]) assert.ok(!W.inTraffic(...point(gay, side * (gay[1] / 20 - 1))));
+});
+
+test('stripes on an elevated ramp are marked for the deck, and those on the ground are not', () => {
+  const bars = (x, z) => {
+    const list = [];
+    for (let i = 0; i < paint.aA.count; i += 3) {
+      if (paint.aA.getW(i) >= 0 || Math.abs(paint.aA.getZ(i) - .225) > .001) continue;
+      if (Math.hypot(paint.position.getX(i) - x, paint.position.getZ(i) - z) < 25) list.push(i);
+    }
+    return list;
+  };
+  const above = i => paint.position.getY(i) - W.groundAt(paint.position.getX(i), paint.position.getZ(i));
+  const deck = bars(-548, -705), ground = bars(-730, -712);
+  assert.ok(deck.length && ground.length);
+  assert.ok(deck.some(i => above(i) > 2));
+  for (const i of deck) assert.ok(onDeck(paint.aA.getW(i)));
+  for (const i of ground) assert.ok(!onDeck(paint.aA.getW(i)) && above(i) < .1);
 });

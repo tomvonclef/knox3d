@@ -4,11 +4,12 @@ import { deckPainter, onDeck, overlap } from '../tools/deckPaint.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} differs from ${b}`);
 
-test('the bridge bit survives the no-parking flag and excludes crossing bars', () => {
+test('the bridge bit survives the no-parking flag and excludes crossing bars on the ground', () => {
   assert.equal(onDeck(256 + 3 * 32 + 2), true);
   assert.equal(onDeck(866), true); // Clinch Avenue
   assert.equal(onDeck(512 + 4 * 32 + 1), false); // Circle Drive
-  for (const flag of [0, 98, -1, -2, -3, -4]) assert.equal(onDeck(flag), false);
+  for (const flag of [0, 98, -1, -2, -3, -4, -5]) assert.equal(onDeck(flag), false);
+  for (const flag of [-.75, -1.75, -2.75, -3.75, -4.75]) assert.equal(onDeck(flag), true);
 });
 
 test('paint follows the local deck slope and skips other levels and zero-area overlaps', () => {
