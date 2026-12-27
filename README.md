@@ -39,26 +39,26 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 | Block | What's in it | Triangles | MB |
 |---|---|---|---|
-| [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the northwest edge | 131,042 | 16 |
-| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 117,308 | 14 |
-| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 160,325 | 21 |
+| [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the northwest edge | 130,986 | 16 |
+| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 116,696 | 14 |
+| [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 160,345 | 21 |
 | [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 77,633 | 8 |
-| [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 106,261 | 9 |
-| [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 114,631 | 15 |
-| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, Embassy Suites, the Holston and Arnstein buildings | 505,640 | 74 |
-| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 257,794 | 34 |
+| [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 106,317 | 9 |
+| [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 114,519 | 15 |
+| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, Embassy Suites, the Holston and Arnstein buildings | 505,460 | 74 |
+| [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 257,474 | 34 |
 | [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 188,704 | 18 |
-| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 314,832 | 38 |
-| [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 264,866 | 35 |
-| [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 214,584 | 30 |
+| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 315,064 | 38 |
+| [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 264,972 | 35 |
+| [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 215,095 | 30 |
 | [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 123,254 | 11 |
-| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 120,642 | 13 |
-| [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 176,422 | 21 |
-| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 180,484 | 23 |
+| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 120,438 | 13 |
+| [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 175,598 | 21 |
+| [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 180,470 | 23 |
 
 `c2` has twice the texture detail of the others.
 
-The sixteen blocks were exported on 25 December 2026. On 27 December, `b1` and `c2` were refreshed for [Immaculate Conception](references/summit-hill.md) and the [Embassy Suites roof deck](references/gay-street.md#embassy-suites-pool-deck). [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). Blocks `b3` and `b4` were refreshed on 27 December for the Convention Center glass spine, roof tiers and drop-off. Block `d4` was refreshed for the [City County river terrace and glazing](references/school-terrace.md). All sixteen still have the plain slabs that every street had before the [sidewalks](references/sidewalks.md) were told apart later that day. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
+The sixteen blocks were exported on 27 December 2026, with the [sidewalks](references/sidewalks.md) of each street and the [lane lines, crosswalks and arrows](references/stripes.md) read from the aerials. [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model's rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 
