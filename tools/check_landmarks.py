@@ -30,6 +30,20 @@ def check_roof(block, building, x, z, survey):
     print(f'{building} roof {h:.2f} m, 2016 LiDAR {survey:.1f} m')
     assert abs(h - survey) < 1, (building, h, survey)
 
+def check_points(block, name, points):
+    # A 4 m median would blur the slender cross and mix the pool with
+    # the deck. Cast individual rays into the named, exported mesh.
+    obj = load(block)[name]
+    local = obj.matrix_world.inverted()
+    down = local.to_3x3() @ Vector((0, 0, -1))
+    for x, z, expected in points:
+        hit, point, _, _ = obj.ray_cast(local @ Vector((x, -z, 150)), down)
+        assert hit, (name, x, z)
+        height = (obj.matrix_world @ point).z
+        print(f'{name} at {x}, {z} measured {height:.2f} m, expected {expected:.2f} m')
+        assert abs(height - expected) < .15, (name, x, z, height, expected)
+
+
 if __name__ == '__main__':
     if not bpy.app.background:
         raise RuntimeError('Run this check in a fresh background Blender process.')
@@ -49,3 +63,9 @@ if __name__ == '__main__':
     deps = bpy.context.evaluated_depsgraph_get()
     hit, point, *_ = bpy.context.scene.ray_cast(deps, (426.9, -169.7, 200), (0, 0, -1))
     assert hit and 39 < point.z < 42, point
+    check_points('b1', 'immaculate_conception_church', [
+        (-94.570, -486.432, 89.54), (-88.325, -472.410, 63.97)])
+    assert 'building_b0397' not in bpy.data.objects
+    check_points('c2', 'embassy_suites', [
+        (185.944, -227.336, 96.92), (204.311, -235.428, 92.92),
+        (198.602, -233.131, 98.15)])

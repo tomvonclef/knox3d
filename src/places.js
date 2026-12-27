@@ -7,6 +7,8 @@ import { railBridges } from './railbridge.js';
 import { courtyard, cityCountyArc, cityCountyTower } from './courtyard.js';
 import { civic } from './civic.js';
 import { crossover } from './crossover.js'; import { plaza } from './plaza.js'; import { convention } from './convention.js'; import { courtBlock } from './courtblock.js'; import { gayStreet } from './gaystreet.js'; import { hillFlats } from './hillflats.js'; import { church } from './church.js'; import { depot } from './depot.js'; import { garages } from './garages.js'; import { busStation } from './busstation.js';
+import { immaculate } from './immaculate.js';
+import { claxton } from './claxton.js';
 import { SUMMIT } from './park.js';
 import * as T from 'three';
 import { Geo, clamp } from './common.js';
@@ -234,16 +236,6 @@ function amphitheater(W, add) {
   add(G, 0, 0, 0).name = 'tennessee_amphitheater';
 }
 
-// brick belfry with a slate spire
-function spire(G, x, y, z, ry, w, h, sh, brick, slate, trim) {
-  G.push(x, y, z, 0, ry); G.set(brick, .92, 0, 0, 16).box(0, h / 2, 0, w, h, w); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) G.box(a * w * .47, h * .42, b * w * .47, w * .24, h * .84, w * .24);
-  for (let k = 0; k < 4; k++) { G.push(0, 0, 0, 0, k * Math.PI / 2); G.set(trim, .85, 0, 0, 15).box(0, h * .8, w * .5, w * .44, h * .27, .22).set('#2b2723', .9).box(-w * .1, h * .79, w * .5 + .06, w * .15, h * .22, .2).box(w * .1, h * .79, w * .5 + .06, w * .15, h * .22, .2).set('#2b2723', .6).box(0, h * .36, w * .5 + .03, w * .18, h * .2, .1); G.pop(); }
-  G.set(trim, .85, 0, 0, 15).box(0, h * .62, 0, w * 1.05, .35, w * 1.05).box(0, h - .1, 0, w * 1.12, .55, w * 1.12); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) G.cyl(a * w * .47, h + 1.1, b * w * .47, w * .11, 2.2, 6, .15);
-  G.set(slate, .8, 0, 0, 8).lathe([[w * .56, h], [w * .43, h + sh * .16], [w * .02, h + sh]], 8).set('#8f8a7c', .4, .7).bar([0, h + sh - .2, 0], [0, h + sh + 2.2, 0], .07, 4).bar([-.6, h + sh + 1.5, 0], [.6, h + sh + 1.5, 0], .06, 4); G.pop();
-}
-// a gabled nave roof over existing walls, ridge along its length
-function gable(G, a, b, w, y, r, col) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, q = (p, o, h) => [p[0] - dz * o, y + h, p[1] + dx * o]; G.set(col, .85, 0, 0, 8); for (const s of [1, -1]) { const A = q(a, s * w, 0), B = q(b, s * w, 0), C = q(b, 0, r), D = q(a, 0, r); if (s > 0) G.quad(A, B, C, D); else G.quad(D, C, B, A); } G.set('#7d5546', .92, 0, 0, 16).tri(q(a, w * .96, 0), q(a, 0, r - .2), q(a, -w * .96, 0)).tri(q(b, -w * .96, 0), q(b, 0, r - .2), q(b, w * .96, 0)); }
-
 // The brick plaza between the two white towers on Summit Hill: four round planters, a sunken stair behind a parapet, benches on the planters' rims
 function summit(W, add) {
   const G = new Geo(), g = W.groundAt, con = (c = '#a89f90') => G.set(c, .92, 0, 0, 15);
@@ -257,5 +249,6 @@ export function buildPlaces(W, add) {
   drawRamps(ramps);
   add(ramps,0,0,0).name = 'jackson_avenue_ramps';
   amphitheater(W, add); viaduct(W, add); henley(W, add); railBridges(W, add); civic(W, add); courtyard(W, add); cityCountyArc(add); cityCountyPortico(add, W); cityCountyTower(add); summit(W, add); crossover(W, add); convention(W, add); courtBlock(W, add); gayStreet(W, add); hillFlats(W, add); church(W, add); depot(W, add); garages(W, add); busStation(W, add); plaza(W, add);
-  { const G = new Geo(); gable(G, [-94, -488], [-79, -456], 9.6, 52, 8.5, '#68716f'); spire(G, -99, W.groundAt(-99, -486) - .5, -484, -.42, 7.6, 28, 17, '#644639', '#5d6668', '#cfc7b8'); add(G, 0, 0, 0).name = 'immaculate_conception_church'; }
+  immaculate(add);
+  claxton(add);
 }

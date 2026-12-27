@@ -4,6 +4,8 @@ Per-file implementation notes for landmarks along Gay Street, Market Square, Mai
 
 ## Gay Street and Krutch Park
 
+- `src/embassy.js` builds `embassy_suites` at 507 Gay, also called the William F. Conley Building in the GIS. `src/radius.js` works at deck level, looking west from the pool. Its raised coping, steps, rails, glazed doors, shower, bar, open cabana, chairs, lighting and sign strokes are separate forms on the hotel mesh. Only the faint reflection on the clear windbreak uses a viewer-only transparent layer. Rails and mounting shoes remain in the opaque export. The [photo comparison](../references/gay-street.md#embassy-suites-pool-deck) explains why a roof survey from 2016 cannot set the hotel lounge height.
+
 - `src/gaystreet.js` builds the east side of Gay Street across from Krutch Park, the pylons on the park's edge and its pump house. The two-sided Riviera blade and the shop signs use that same street frame. `src/arcade.js` builds 618 S Gay. In `src/street.js`, the twin lamps use a station along Gay and a side of the street to identify each post.
 - `src/burwell.js`, `src/theatre.js`, `src/farragut.js` and `src/holston.js` share the street grid at Gay and Clinch. The theatre blade sits on the Burwell's south pier. Its two faces have opposite normals so both are readable. `src/signs.js` paints the lettering for these buildings on canvases that the block exporter can keep.
 - `src/fidelity.js`, `src/millers.js`, `src/gayUnion.js` and `src/bliss.js` share a survey frame at Gay and Union. Keep the seven cabinets and the one-way arrows in `src/unionSignals.js` aligned with the sidewalk rectangles in `src/curbs.js` and the lamp pairs in `src/street.js`. After moving the street clock or the Woodruff's railings, run the walk generator.
@@ -40,6 +42,8 @@ Per-file implementation notes for landmarks along Gay Street, Market Square, Mai
 - `src/busstation.js` builds the bus station on Church Avenue in its own axes: the platform and the planted walk over the parkway, the membrane roofs, the hall. The deck heights stand twice, there and under `slabs` in `traced.json`, which gives them to `nav.dat` and lowers the ground under them: change both. Its paving is part of the bridge decks' mesh in `src/city.js`. Lamps and street furniture along a road under the platform would land on top of it, so `src/street.js` asks `onStation` first.
 
 ## Old City, Depot and Summit Hill
+
+- `src/immaculate.js` builds `immaculate_conception_church` on Summit Hill. The segmented roof, rear rooms, apse and entrance tower share their survey frame in `src/roofSections.json`. The clock cases sit against the tapered spire. `immaculateWalk()` provides six strips for the steps and landings plus nine barriers for the doors and rails. Regenerate `src/walk.js` with `node pipeline/2g_walk.mjs` after moving a portal. See the [church survey and cameras](../references/summit-hill.md).
 
 - `src/sterchi.js` builds Sterchi Lofts, the Cradle of Country Music Park and the Summit Hill crossing. `sterchiWalk(W)` adds the seats, piers and posts. Align the Arts District banner with the lamp in `src/street.js`.
 - `src/jfg.js` draws the JFG factory and Jackson Ateliers on either side of State Street. The track-facing roof letters follow the angle of the survey returns on the steel frame. The ad on the building across Jackson is an overlay; keep its host wall.

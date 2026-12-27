@@ -174,6 +174,11 @@ EDGES = [
     (-8328, -3128),
     # South Sunsphere footings and pedestrian approach, USDA 2025.
     (-2612, 1138), (-2482, 1152), (-2428, 1242), (-2392, 1242),
+    # Walk, lawn and entrance bay at Claxton. Keep the original draw order.
+    (-7418, 8478), (-7392, 8522), (-7348, 8558), (-7332, 8512),
+    (-7342, 8462), (-7288, 8432), (-6992, 8498),
+    # Behind Immaculate Conception the rear room extends over this detection.
+    (-798, -4558),
 ]
 
 

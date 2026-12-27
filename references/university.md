@@ -1,6 +1,6 @@
 # University of Tennessee
 
-The Hill, Hesler, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
+The Hill, Hesler, Claxton Hall, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
 
 ## Photographs
 
@@ -114,3 +114,19 @@ The walls and grounds of Min Kao use the 2016 returns for position and height, i
 - Measured: the outline, terraces, west gable, skybridge, auditorium canopy (32.4 m), the arc of the sign wall (radius 10.4 m, top 13.05 m), both lantern piers, the front wall, the eleven-riser flight from 8.5 to 10.28 m, the wall above Cumberland Avenue, the service yard, the paved terrace by the Dougherty building (12.12 m, about 1 m above the lawn), the two low flat roofs at its south end, and the crowns in `KAO_TREES`.
 - From photographs only: the window stacks, stone bands, lanterns, engraved lettering, hedge and planted bank. [Penland Studio](https://penlandstudio.com/projects/civic-institutional/), the landscape designer, shows the site plan and several views. It names Bullock, Smith & Partners with Lindsay & Maples as architects. The plan is dated 2 January 2008 and is a design, so it was used only to know what to look for. The repository owner also supplied a night view of the sign. None of these pictures was traced or stored.
 - Estimated: floor levels are carried across from the drum's sunshades at 4.25 m. Window sizes, the courtyard ribbons, the south wall, both long sides of the auditorium, the skybridge glazing, tower doors, use of the two low boxes, shrub positions and all colors.
+
+## Claxton Hall and the education wings
+
+The original flat roof crossed both the low dormer wing and the higher ranges. Compare the [court from ground level](https://cehhs.utk.edu/wp-content/uploads/2024/07/Claxton_Education_Building_003-copy-scaled-1.jpg) and [college entrance](https://cehhs.utk.edu/wp-content/uploads/2025/09/294966_200504_Claxton_Education_Building_001-1.jpg) from UT's College of Education, Health, and Human Sciences, the [door surround](https://www.utk.edu/news/wp-content/uploads/sites/5/2026/02/20241111_Veterans_Day_BW_025.jpg.jpeg) and the [view from Hodges Library](https://www.utk.edu/news/wp-content/uploads/sites/5/2025/10/377660_20220928_Hodges_View_003.jpg.jpeg) from UT News. The court view shows the projecting stone bay and windows in the gable across the lawn. The close views of the College of Education lettering by themselves do not locate a doorway on that gable. These photographs were visual checks only.
+
+USDA NAIP on [3 April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235844,3982859,235964,3982979/360x360.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235844,3982859,235964,3982979/360x360.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the stepped footprints, tiled slopes, flat crowns and open court. The assignment of the two roof heights comes from the [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json). In the local frame at (−705, 858), yaw 0.681 radians, the long lower ridge runs at u = 2 from v = −43.1 to 0. Its eaves are at 36.35 m and its crest at 41.17 m. Four returns along the court side and five on the opposite side break the pitched planes. The cross gable separates the shorter end from the 32.82 m side roof.
+
+The higher wings have two 44.05 m flat strips between slopes, a lower 39.7 m well and four groups of mechanical equipment. In front of the paired gables, the chamfered bay reaches v ≈ −25 and the roof behind its parapet is at about 39.3 m. The bay, window groups, mullions, brick panels, grille and dormer cheeks have modeled depth. Window module sizes, unobstructed end elevations, threshold details, plant casings, colors and trim are estimates. Seven apparent cars on the court, entry or new wall were omitted, preserving the seeded draws for the rest of the city.
+
+These are approximate model views. No recorded camera position was used.
+
+| View | GPS x,z | Aspect | Camera argument |
+|---|---|---|---|
+| Claxton Hall court and stone bay | — | 3:2 | `-754.536,30.95,828.636,-731.362,34.25,838.174@0.14@56` |
+| Claxton Hall lower windows and upper gables | — | 3:2 | `-750.423,30.85,836.888,-732.411,34.54,842.757@0.18@61` |
+| Claxton Hall dormer rows and equipment | — | 3:2 | `-752.767,58,811.758,-715.81,35,852.601@0.14@49` |

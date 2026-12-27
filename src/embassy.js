@@ -4,11 +4,13 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
+import { radius } from './radius.js';
+import sections from './roofSections.json' with { type: 'json' };
 import { paintSign } from './signs.js';
 
-const A = .415, X = 171.9, Z = -122.8;
+const [X, Z, A] = sections.embassy.frame;
 const W = 38.08, E = 82.19, N = -102.82, S = -79.97, PARK = -73.07;
-const LOW = 43.46, LEDGE = 51.86, HIGH = 92.57;
+const LOW = 43.46, LEDGE = 51.86, HIGH = sections.embassy.deck;
 const STRIP = '#363132', STONE = '#a69c87', CORE = '#826851', TOP = '#bdb9aa';
 const IRON = '#353638', FASCIA = '#535254', PANEL = '#999893';
 const LEFT = 46.78, RIGHT = 73.47;
@@ -113,21 +115,23 @@ function tower(G, random) {
   }
   windows([W, S], [W, PARK], 2, 0, 2);
   windows([E, PARK], [E, S], 2, 0, 2);
-  // Mechanical shaft and the two pairs of receivers high on its brick face.
-  G.set(CORE, .9, 0, 0, 16);
-  box(G, 52.82, 67.57, -84.23, PARK + .05, 92.55, 99.42);
+  // Mechanical shaft and the receivers on its park face.
+  G.set('#4a3831', .9, 0, 0, 16);
+  box(G, ...sections.embassy.shaft, 92.55, 99.42);
   G.set(PANEL, .61, .23);
-  for (const x of [52.92, 67.48]) G.box(x, 99.77, -78.6, .23, .78, 11.28);
+  // The pool elevation has a dark brick parapet with a thin cap.
+  box(G.set('#483831', .9, 0, 0, 16), 67.36, 67.57, -84.23, PARK + .05, 99.41, 100.10);
+  G.set('#444347').box(67.48, 100.13, -78.6, .26, .075, 11.28);
+  G.set(PANEL, .61, .23).box(52.92, 99.77, -78.6, .23, .78, 11.28);
   for (const z of [-84.15, PARK - .04]) G.box(60.2, 99.77, z, 14.35, .78, .21);
   for (const [a, b] of [[46.85, 52.68], [67.7, 73.39]]) box(G, a, b, S, PARK, HIGH, 95.46);
   for (const x of [65.14, 66.29]) G.set('#c6c6be').box(x, 97.67, PARK + .31, .48, 2.28, .31);
-  for (const z of [-74.78, -75.87]) G.box(67.81, 97.56, z, .27, 2.11, .43);
   G.set('#2a2b2b').box(63.29, 95.13, PARK + .13, 1.02, .85, .18);
 }
 
 // Pool outline, the L-shaped lounge and the separate service court follow
 // the October 2025 aerial. The lounge height is estimated above the old deck.
-function rooftop(G) {
+function rooftop(G, glass) {
   G.set('#a49786', .89, 0, 0, 15);
   for (const [x, z, a, b] of [
     [W, E, N, -101.71], [W, 49.63, -101.71, -94.21], [70.97, E, -101.71, -94.21],
@@ -145,34 +149,28 @@ function rooftop(G) {
   box(G, 38.9, 68.64, -94.39, -85.9, HIGH, 96.6);
   box(G, 38.9, 52.75, -85.9, -80.35, HIGH, 96.6);
   G.set(TOP, .9, 0, 0, 15);
-  box(G, 38.7, 68.86, -94.55, -85.76, 96.45, 96.92);
-  box(G, 38.7, 52.81, -85.76, -80.23, 96.45, 96.92);
-  for (let k = 0; k < 6; k++) G.set(PANEL).box(68.69, 94.54, -94.34 + 1.68 * k, .17, 4.02, .092);
+  for (const rect of sections.embassy.lounge)
+    box(G, ...rect, 96.45, sections.embassy.cap);
   for (const [u, v] of [[43.83, -84.32], [57.32, -87.45]]) {
     G.set(PANEL).box(u, 97.14, v, 2.86, .56, 2.14);
     G.set('#504843').box(u, 97.43, v, 2.44, .064, 1.78);
   }
-  G.set(TOP).box(77.08, 94.1, -99.89, 9.14, 3.19, 4.1);
-  for (const x of [74.83, 79.24]) {
-    G.set(FASCIA).box(x, 95.69, -99.89, 3.22, .28, 2.16);
-    G.set(PANEL).box(x, 95.86, -99.89, 2.15, .14, 1.72);
-  }
-  const pool = [[73.81, -86.24], [73.81, -91.69], [75.45, -91.69], [75.45, -93.69],
-    [78.4, -96.14], [81.08, -93.32], [81.08, -89.17], [77.89, -86.24]];
-  G.set('#6aadc1', .17, .34);
-  const water = ([x, z]) => [x, HIGH + .15, z];
-  for (let i = 0; i < pool.length; i++) G.tri(water([77, -91]), water(pool[(i + 1) % pool.length]), water(pool[i]));
-  for (let i = 0; i < pool.length; i++) {
-    face(G, pool[i], pool[(i + 1) % pool.length], L =>
-      G.set('#e1daca').box(L / 2, HIGH + .11, 0, L + .32, .27, .62));
-  }
+  radius(G);
+  // Across the service court the bar has a narrow glazed windbreak.
+  face(G, [68.64, -94.39], [72.58, -94.39], L => {
+    G.set('#594335').box(L / 2, HIGH + .48, 0, L, .96, .16);
+    for (const y of [1, 3.31]) G.set('#a9aaad').box(L / 2, HIGH + y, 0, L, .09, .11);
+    for (let i = 0; i <= 2; i++) G.box(i * L / 2, HIGH + 2.13, 0, .083, 2.35, .1);
+    panel(glass, L / 2, HIGH + 2.16, L, 2.27, 0);
+  });
   for (const [a, b] of [[[E, S], [E, N]], [[RIGHT, S], [E, S]], [[W, S], [LEFT, S]]]) {
     face(G, a, b, L => {
       G.set('#919899', .37, .47).box(L / 2, HIGH + 1.09, .034, L, .068, .086);
       const n = Math.ceil(L / 1.86);
       for (let i = 0; i <= n; i++) G.box(i * L / n, HIGH + .53, .034, .052, 1.1, .065);
-      G.set('#82989b', .24, .53);
-      panel(G, L / 2, HIGH + .49, L, .94, .034);
+      G.box(L / 2, HIGH + .072, .034, L, .144, .13);
+      for (let i = 0; i <= n; i++) G.box(i * L / n, HIGH + .21, .034, .13, .39, .14);
+      panel(glass, L / 2, HIGH + .58, L, .98, .034);
     });
   }
 }
@@ -213,7 +211,8 @@ export function embassy(WORLD, add) {
   const grade = (u, v) => WORLD.groundAt(X + c * u + s * v, Z - s * u + c * v);
   lobby(G, grade, random);
   tower(G, random);
-  rooftop(G);
+  const panes = new Geo().set('#afcbd0');
+  rooftop(G, panes);
   const paint = blade(G);
   const mesh = add(G, X, 0, Z, A);
   mesh.name = 'embassy_suites';
@@ -225,5 +224,13 @@ export function embassy(WORLD, add) {
     [W, S, LEFT, S, LEDGE + .14, HIGH], [RIGHT, S, E, S, LEDGE + .14, HIGH],
     [LEFT, PARK, RIGHT, PARK, LEDGE, HIGH],
   ];
+  // Keep the rails, posts and shoes in the opaque exported mesh. The
+  // live viewer can also show the faint reflection on the clear panels.
+  const glass = new T.Mesh(panes.done(), new T.MeshStandardMaterial({
+    color: '#afcbd0', transparent: true, opacity: .15, roughness: .23,
+    metalness: .32, depthWrite: false, side: T.DoubleSide,
+  }));
+  glass.name = 'radius_windbreak';
+  mesh.add(glass);
   paint(mesh);
 }

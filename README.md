@@ -38,12 +38,12 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | Block | What's in it | Triangles | MB |
 |---|---|---|---|
 | [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the northwest edge | 131,042 | 16 |
-| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 84,165 | 10 |
+| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 117,442 | 14 |
 | [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 160,325 | 21 |
 | [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 77,633 | 8 |
 | [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 106,261 | 9 |
 | [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 114,631 | 15 |
-| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 493,114 | 73 |
+| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, Embassy Suites, the Holston and Arnstein buildings | 505,948 | 74 |
 | [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 257,794 | 34 |
 | [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 188,704 | 18 |
 | [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 314,872 | 38 |
@@ -56,7 +56,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
-All sixteen files were exported together on 25 December 2026, so they share the current trees, building fronts and landmarks. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
+The sixteen blocks were exported on 25 December 2026. On 27 December, `b1` and `c2` were refreshed for [Immaculate Conception](references/summit-hill.md) and the [Embassy Suites roof deck](references/gay-street.md#embassy-suites-pool-deck). [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model's rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 

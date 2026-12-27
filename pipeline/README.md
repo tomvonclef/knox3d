@@ -110,3 +110,29 @@ After the earlier survey corrections, `roof_profiles` in `survey_roofs.py` adjus
 ### Min Kao's round corner
 
 `kao_corner` in `survey_roofs.py` runs after the roof profiles. It adds the drum and the glass tower, which the map outline leaves out, to `city.dat` and `surf.dat`. `kao_walk` closes the five walk cells centered inside the drum: (−386, 406), (−382, 406), (−378, 406), (−382, 410) and (−378, 410). `parking.py` omits seven false cars: five umbrellas on the terrace and two marks on the planted wedge beside it.
+
+### Claxton, Immaculate Conception and the Radius pool deck
+
+`landmark_sections.py` runs after the Min Kao corrections. A section in `src/roofSections.json` has an axis, a start, an end and a sequence of lateral coordinate and height pairs. The frame is x, z and yaw. The cross section of a run along v uses u as its lateral coordinate. A run along u uses v. The survey datum, local coordinates and camera comparisons are in the [Claxton](../references/university.md#claxton-hall-and-the-education-wings), [church](../references/summit-hill.md) and [hotel](../references/gay-street.md#embassy-suites-pool-deck) notes.
+
+`correct_sections` divides the two original footprints into connected wings and adds the elevated lounge. The original part numbers 14 and 397 stay with the main wings. The remaining parts go at the end so other building IDs stay fixed. The exported GIS records one eave and an optional ridge rise per part. The mesh retains the slope breaks, dormers, apse, cross and equipment.
+
+At the 2 m grid centres the highest overlapping section wins. A dormer ridge counts when it crosses a cell over the pitched wing. This keeps the low terrace clear. The cross is assigned to the cell containing the tower centre. The old entrance fringes are restored from the terrain triangles. On the hotel only the lounge, entrance fascia and cabana are stamped over the older data. The shaft, main deck and open service court keep their earlier survey heights.
+
+On the original `dd69336` data this changes 545, 213 and 96 surface cells respectively. The 4 m cost grid closes nine cells at Claxton and five under the church. Four cells by the low gable and two in the church forecourt open. The height channel of `nav.dat` and the whole of `ground.dat` stay unchanged. Eight false parking detections go into the omission list. The original car array and the order of seeded draws stay intact.
+
+To reproduce just this correction from the preceding bake, run the following from the project root with the Python pipeline dependencies. The input must still have the original unsplit buildings. The script rejects an already subdivided city. Use the full pipeline for new surveys.
+
+```bash
+mkdir -p out/section-base
+git archive dd69336 public/data | tar -x -C out/section-base
+python pipeline/landmark_sections.py out/section-base/public/data out/section-data
+for name in city surf nav cars
+do
+  cmp "out/section-data/$name.dat" "public/data/$name.dat"
+done
+node pipeline/2g_walk.mjs
+node tools/gis.mjs --out out/section-gis
+cmp out/section-gis/buildings.geojson gis/buildings.geojson
+node --test test/landmarkSections.test.js
+```
