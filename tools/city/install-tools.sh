@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs the two programs that convert the city: MegameshCLI, built with a street-scale error limit, and Khronos's ktx.
+# Installs the two programs that convert the city: MegameshCLI, built to simplify buildings
+# carefully (street-detail.patch), and Khronos's ktx.
 # Linux x64 only. Writes convert and ktx/ into the folder named first.
 # Use the exact meshoptimizer and cgltf commits from its Dependencies.cmake.
 set -euo pipefail
