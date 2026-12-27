@@ -187,10 +187,7 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [132.77, 265.45, { r: .6, skip: 1 }],
   [138.08, 267.93, { r: .6, skip: 1 }],
   [138.18, 255.35, { r: .6, skip: 1 }],
-  // Embassy Suites and the canopy on Gay.
-  [186.58, -227.12, { r: .6, skip: 1 }],
-  [190.29, -229.89, { r: .6, skip: 1 }],
-  [194.85, -219.8, { r: .6, skip: 1 }],
+  // Canopy on Gay at Embassy Suites.
   [196.83, -237.6, { r: .6, skip: 1 }],
   // Sterchi Lofts.
   [63.95, -643.6, { r: .6, skip: 1 }],
@@ -324,8 +321,8 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [385.7, 35.4, { r: 3, over: 40, st: 3, gt: 1, col: '#7a9bb0' }], [385.7, 35.4, { r: 3, over: 15, lid: 1, st: 3, gt: 3, col: '#7a9bb0' }], [385.6, 35.3, { r: 3, skip: 1 }], [383.3, 41.2, { r: 2, skip: 1 }], [475.9, -2.4, { r: 2, skip: 1 }], [526.8, -.1, { r: 2, st: 0, w: 1, c: 3, sash: 1, band: 1, pier: 0, top: 0, col: '#23262e', trim: '#a3262b' }], [421, 31, { r: 12, st: 6, col: '#b0a48f' }], [432.5, 12, { r: 3, skip: 1 }], [440.9, 42.3, { r: 3, skip: 1 }], [-78.8, -190.6, { r: 2, st: 2, w: 2, col: '#8f9290' }], [-100.5, -229.8, { r: 2, st: 2, w: 2, col: '#8f9290' }],
   [177, -41, { r: 2, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 1, col: '#a08168', trim: '#b9aa96' }], [179.5, -41, { r: 1.5, st: 2, w: 3, col: '#24211f' }], [47, 14, { r: 9, st: 2, w: 7, col: '#6f6562' }], [34, 15, { r: 5, st: 2, w: 6, col: '#b3b0ab' }], [141, -83, { r: 10, st: 2, w: 0, col: '#d3d1cb' }], [121, -85, { r: 8, st: 2, w: 0, col: '#c9c6be' }],
   [248, -94, { r: 12, st: 2, w: 0, col: '#83503f', gab: 60, roof: [104, 116, 112] }], [444, 115, { r: 24, st: 2, w: 0, gt: 1, col: '#d2c7b4' }], [441, 167, { r: 20, st: 0, w: 7, c: 0, sash: 0, band: 0, pier: 0, col: '#643a30', trim: '#d8cfbd' }], [292, 214, { r: 22, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [342, 282, { r: 46, st: 2, w: 0, gt: 2, col: '#b3ada2' }], [352, 186, { r: 14, st: 0, w: 4, c: 1, sash: 0, band: 1, col: '#8a4334', trim: '#ddd5c4' }],
-  // the Convention Center: brick and louvered glass, two blank halls and a drum on its roof
-  [-181.1, 168.1, { r: 5, st: 0, gt: 3, w: 0, c: 3, pier: 0, band: 0, top: 0, col: '#81503f', trim: '#8c8578', hall: 1 }], [-146.3, 81.9, { r: 2, skip: 1 }], [-202, 131, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-159, 181, { r: 4, st: 2, w: 6, col: '#dcb79c' }], [-99.5, 200, { r: 4, st: 2, w: 6, col: '#a9a294' }],
+  // the Convention Center: brick and louvered glass under the surveyed roofs
+  [-182.19, 155.89, { r: 2, st: 0, gt: 3, w: 0, c: 3, pier: 0, band: 0, top: 0, col: '#81503f', trim: '#8c8578', hall: 1, bare: 1, lid: 1 }], [-146.3, 81.9, { r: 2, skip: 1 }],
   [-396, 91, { r: 6, poly: candyOutline, st: 0, gt: 2, w: 5, c: 3, sash: 2, band: 0, pier: 0, top: 0, col: '#74362d', trim: '#a99b7c', cor: '#2a2725', hall: 1, bare: 1 }], // the Candy Factory
   // the Old City: South Central Street's west side, and the tall one across from it
   [222.1, -714.6, { r: 4, st: 0, w: 2, c: 0, sash: 0, band: 0, pier: 0, top: 0, col: '#8d4636', trim: '#cbbb84', cor: '#59605f', side: '#8a4a38' }], [218.8, -721.7, { r: 4, st: 0, w: 6, c: 2, sash: 1, band: 0, pier: 0, top: 0, col: '#87402f', trim: '#c9b67c', cor: '#5f443b', side: '#8a4a38' }], [225.6, -731.5, { r: 3, skip: 1 }], [218.8, -729.8, { r: 3, y1: 29.9, st: 0, w: 6, c: 2, sash: 3, band: 0, pier: 0, top: 1, col: '#97503e', trim: '#6f8468', cor: '#684c42', side: '#9a5a42' }],
@@ -338,7 +335,7 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   // the Y on Clinch: dark brick and cream stone under red tile
   [-106.7, -24.5, { r: 1.5, st: 2, w: 1, c: 3, col: '#6b4a3e' }], [-112.5, -38.1, { r: 1.5, ...YM, w: 0, c: 3, band: 0 }], ...[[-102.9, -57.2], [-93.5, -36.2], [-68.3, -63.9], [-58.6, -56.3], [-66.3, -41.9], [-87.2, -56], [-85, -45]].map(([x, z]) => [x, z, { r: 1.5, ...YM }]),
   // around World's Fair Park and Summit Hill
-  [-307, 161, { r: 13, skip: 1 }], [-113, -276, { r: 16, st: 2, w: 0, gt: 3, col: '#e2e0da' }], [-90, -482, { r: 12, y1: 52, col: '#8a5644' }],
+  [-307, 161, { r: 13, skip: 1 }], [-113, -276, { r: 16, st: 2, w: 0, gt: 3, col: '#e2e0da' }],
   // the old L&N Station and its depot, old City Hall, Summit Towers
   [-360.5, -202, { r: 18, skip: 1 }], [-423, -150, { st: 0, w: 4, c: 2, sash: 0, band: 1, col: '#84483d', trim: '#d9ccb0' }],
   [-221, -323, { r: 8, st: 0, w: 0, c: 1, sash: 0, band: 2, pier: 0, col: '#7f473d', trim: '#ded8ca' }], [-238, -334, { r: 6, skip: 1 }], [-203, -325, { r: 6, skip: 1 }], [-229, -293, { r: 6, skip: 1 }], [-288, -333, { st: 0, w: 1, c: 1, sash: 0, band: 2, pier: 0, col: '#83463d', trim: '#e2dccd' }], [-226, -387, { r: 14, st: 2, w: 5, gt: 2, col: '#83705f' }], [-240, -381, { r: 6, st: 2, w: 0, col: '#83705f' }],
@@ -364,6 +361,11 @@ export function facadeKit(W, pipIn) {
   const fronts = []; // street walls, for awnings, signs and balconies: {a, b, nx, nz, L, y, H, st, seed, col}
   // what one building looks like, from its seed unless a photograph says otherwise
   const recipe = (cx, cz, sid, seed, H, col) => {
+    // Named meshes replace all sections, including the rooftop at 507 Gay.
+    // Seeds can recur in other neighbourhoods.
+    if ((seed === 712 && Math.hypot(cx + 705, cz - 858) < 52) ||
+        (seed === 449 && Math.hypot(cx + 87, cz + 473) < 28) ||
+        (seed === 896 && Math.hypot(cx - 190, cz + 228) < 31)) return { skip: 1 };
     const r = rng(seed * 7919 + 13); for (let i = 0; i < 3; i++) r(); if (sid === 1 && H < 26 && cz < -540 && cx > -80 && cx < 460 && r() < .85) { sid = 0; col = lin(['#83402f', '#9c4d38', '#8e4b3b', '#a75b41'][(r() * 4) | 0]); } // the Old City is brick
     const o = { st: sid, w: 0, top: 0, pier: 0, band: 0, sash: 0, c: 3, col, trim: TRIM[(r() * TRIM.length) | 0], side: SIDE[(r() * SIDE.length) | 0] }, a = r();
     if (sid < 2) { o.w = a < .24 ? 0 : a < .46 ? 1 : a < .6 ? 2 : a < .7 ? 3 : a < .82 ? 4 : a < .9 ? 5 : 6; if (H > 30) o.w = [0, 1, 6, 7][(r() * 4) | 0]; o.top = r() < .25 ? 2 : r() < .3 ? 1 : 0; o.pier = r() < .45 ? 1 : 0; o.band = (r() * 4) | 0; o.sash = (r() * 4) | 0; o.c = H < 6 ? 3 : [0, 0, 1, 1, 2, 2, 3][(r() * 7) | 0]; if (sid === 0 && cx > -330 && r() < .3 && H < 24) { o.col = PAINT[(r() * PAINT.length) | 0]; o.pt = 1; } else { const k = .82 + r() * .4, g = r() * .3, l = (o.col[0] + o.col[1] + o.col[2]) / 3; const hue = sid === 0 ? KILN[(r() * KILN.length) | 0] : KILN[0]; o.col = o.col.map((v, i) => (v + (l - v) * g) * k * (i === 2 ? .92 + r() * .2 : 1) * hue[i]); } if (r() < .4) o.trim = (sid === 0 ? fired(o.col) : o.col).map(v => Math.min(1, v * 1.2 + .015)); }

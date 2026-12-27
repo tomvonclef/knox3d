@@ -4,6 +4,8 @@ Knox3D models downtown Knoxville, Tennessee, at real scale using open data from 
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
+The [G10 decks, North Gay row at 517 and Convention Center roofs](references/roof-tiers.md) use the original LiDAR returns to separate ramps, shallow ridges, raised roof edges, service courts and lower canopies. See the [height comparison and Blender checks](checks/roof-tiers.md). The two buildings at the edge of the map are in the full model. The [export commands](checks/roof-tiers.md#blender) include both ends of each building.
+
 The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner, roof terrace, brick walls, sign and grounds are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
 
 [Scenes](#scenes) · [Web viewer](#see-it-in-a-browser) · [Exporting & streaming](docs/exporting.md) · [How accurate it is](ACCURACY.md) · [Checks](docs/checks.md)
@@ -38,25 +40,25 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 | Block | What's in it | Triangles | MB |
 |---|---|---|---|
 | [`a1-northwest-edge`](scenes/a1-northwest-edge.glb) | Streets at the northwest edge | 131,042 | 16 |
-| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 84,165 | 10 |
+| [`b1-tva-towers`](scenes/b1-tva-towers.glb) | TVA towers, Summit Towers, Immaculate Conception Church | 117,308 | 14 |
 | [`c1-summit-hill`](scenes/c1-summit-hill.glb) | Sterchi Lofts, the Knox County Schools tower | 160,325 | 21 |
 | [`d1-old-city`](scenes/d1-old-city.glb) | The edge of the Old City, Marble Alley Lofts | 77,633 | 8 |
 | [`a2-l-and-n-station`](scenes/a2-l-and-n-station.glb) | L&N Station and its depot, World's Fair Park's north lawn | 106,261 | 9 |
 | [`b2-henley-street`](scenes/b2-henley-street.glb) | Henley Street, Duncan School of Law | 114,631 | 15 |
-| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, the Holston and Arnstein buildings | 493,114 | 73 |
+| [`c2-market-square`](scenes/c2-market-square.glb) | Market Square, Krutch Park, Embassy Suites, the Holston and Arnstein buildings | 505,640 | 74 |
 | [`d2-tennessee-theatre`](scenes/d2-tennessee-theatre.glb) | Tennessee Theatre, Farragut Hotel, First Presbyterian Church | 257,794 | 34 |
 | [`a3-art-museum`](scenes/a3-art-museum.glb) | Knoxville Museum of Art, the Candy Factory | 188,704 | 18 |
-| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 314,872 | 38 |
+| [`b3-sunsphere`](scenes/b3-sunsphere.glb) | The Sunsphere, the Tennessean, the Henley Street Crossover | 314,832 | 38 |
 | [`c3-locust-and-walnut`](scenes/c3-locust-and-walnut.glb) | Hilton, Duncan Federal Building, East Tennessee History Center | 264,866 | 35 |
 | [`d3-gay-street`](scenes/d3-gay-street.glb) | Riverview Tower, First Tennessee Plaza, Bijou Theatre | 214,584 | 30 |
 | [`a4-worlds-fair-lake`](scenes/a4-worlds-fair-lake.glb) | Tennessee Amphitheater, the 11th Street garage | 123,254 | 11 |
-| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 102,932 | 11 |
+| [`b4-convention-center`](scenes/b4-convention-center.glb) | Convention Center, Church Street United Methodist Church | 120,642 | 13 |
 | [`c4-post-office`](scenes/c4-post-office.glb) | Post office, Medical Arts Building | 176,422 | 21 |
 | [`d4-courthouse`](scenes/d4-courthouse.glb) | Knox County Courthouse, Andrew Johnson Hotel, City County Building, Blount Mansion | 172,930 | 22 |
 
 `c2` has twice the texture detail of the others.
 
-All sixteen files were exported together on 25 December 2026, so they share the current trees, building fronts and landmarks. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
+The sixteen blocks were exported on 25 December 2026. On 27 December, `b1` and `c2` were refreshed for [Immaculate Conception](references/summit-hill.md) and the [Embassy Suites roof deck](references/gay-street.md#embassy-suites-pool-deck). [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). Blocks `b3` and `b4` were refreshed on 27 December for the Convention Center glass spine, roof tiers and drop-off. The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model's rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 
@@ -119,7 +121,7 @@ import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows
 
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
 
-- **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. The individually modeled buildings along Gay have their own lettering from 2025 photographs. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
+- **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. Individually modeled buildings along Gay have their own lettering. The [raised letters and striped canopy at Clayton’s](references/roof-tiers.md#lettering-and-awning-at-517) are part of the building mesh in b0. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
 - **Rooftop cooling equipment** stays in the existing meshes. Each entry in `geometry.userData.roofUnits` identifies one unit by `start` and `count` in vertices. On tiled roofs, update its `shadowStart` and `shadowCount` range too. Landmarks use their visible geometry for shadows.
 - **Car impacts** accept a contact height as the last argument to `cars.crush(x, z, radius, onHit, y)`. Omit it for the original horizontal radius check.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.

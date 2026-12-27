@@ -36,6 +36,8 @@ export async function loadWorld(read) {
   // East of the viaduct these three detections cross the steep bank
   // beside the drive, with over a meter of relief across a car.
   for (const [x,z] of [[-108,-7072],[-78,-7168],[-82,-7092]]) omissions.add(x*32768+z);
+  // One detection is across the upper mouth of the G10 footbridge.
+  omissions.add(-3762 * 32768 + 10072);
   W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
   rampGround(W.ground, HALF);

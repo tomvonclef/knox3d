@@ -335,5 +335,118 @@
     "aspect": "1:1",
     "source": "USGS 2016 and USDA NAIP 2021 and 2025. See references/university.md.",
     "finding": "Fifteen identical fan boxes stood on a flat deck, and the roofs closed over the well. Opened the well to its floor and added the beam grille, three ribbed units, two fan banks, sloping deck and east flat roof. Overhead camera -392,130,425,-392,38,424.5@0@16."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Claxton Hall entrance court",
+    "at": [
+      -731.362,
+      838.174
+    ],
+    "eye": [
+      -754.536,
+      828.636
+    ],
+    "camera": "-754.536,30.95,828.636,-731.362,34.25,838.174@0.14@56",
+    "aspect": "3:2",
+    "source": "UT College of Education, Health, and Human Sciences, Steven Bridges, May 2020, and UT News. See references/university.md.",
+    "finding": "The low gable faces the lawn. Modeled the chamfered entrance on the taller wing and removed seven false vehicles from the court and wall line."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Claxton Hall roof sections",
+    "at": [
+      -715.81,
+      852.601
+    ],
+    "eye": [
+      -752.767,
+      811.758
+    ],
+    "camera": "-752.767,58,811.758,-715.81,35,852.601@0.14@49",
+    "aspect": "3:2",
+    "source": "USGS 2016 and USDA NAIP 2021 and 2025. See references/university.md.",
+    "finding": "The old flat roof bridged distinct wings. Separated the cross gable, nine dormers, lower side terrace, upper strips, well and four mechanical groups."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Immaculate Conception entrance",
+    "at": [
+      -94.59,
+      -486.478
+    ],
+    "eye": [
+      -110.294,
+      -521.739
+    ],
+    "camera": "-110.294,46.63,-521.739,-94.59,64,-486.478@0.05@61",
+    "aspect": "3:2",
+    "source": "Brian Stansberry and Nheyob. See references/summit-hill.md.",
+    "finding": "The old tower was offset from the portal. Replaced it with the central belfry, clock cases and spire. Checked the three approaches, door barriers and stair rails."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Immaculate Conception nave and apse",
+    "at": [
+      -89.134,
+      -475.334
+    ],
+    "eye": [
+      -115.802,
+      -429.521
+    ],
+    "camera": "-115.802,46.69,-429.521,-89.134,59,-475.334@0.09@52",
+    "aspect": "3:2",
+    "source": "Brian Stansberry, Antony-22, USGS 2016 and USDA NAIP 2021 and 2025. See references/summit-hill.md.",
+    "finding": "Removed a duplicate gable. Rebuilt the changing pitches, lancets, vents and lower rear volume. Opened the forecourt and removed a vehicle under the rear room."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Embassy Suites, Radius pool deck",
+    "at": [
+      198.093,
+      -233.71
+    ],
+    "eye": [
+      222.587,
+      -242.765
+    ],
+    "camera": "222.587,97.747,-242.765,198.093,95.72,-233.71@3.52@37.839",
+    "aspect": "384:215",
+    "source": "Two supplied photos, Inside of Knoxville, USDA NAIP 2021 and 2025 and Antony-22 on Gay Street. See references/gay-street.md.",
+    "finding": "The older flight predates Radius. Kept the lounge, added the projecting glazed entrance, opened the cabana and rebuilt the raised angular pool, seats and counter."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Embassy Suites, shower and pool entry",
+    "at": [
+      202.15,
+      -229.296
+    ],
+    "eye": [
+      205.99,
+      -242.232
+    ],
+    "camera": "205.99,94.04,-242.232,202.15,94.13,-229.296@3.42@21.7",
+    "aspect": "384:215",
+    "source": "Supplied shower close-up and Inside of Knoxville, March 2020. See references/gay-street.md.",
+    "finding": "Checked the string lights, timber recess, shower, entry rail, pool coping and lounge doors from pool level. Heights of the fittings are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Clayton’s Wholesale Furniture, 517 North Gay Street",
+    "at": [
+      -213.03,
+      -1009.37
+    ],
+    "eye": [
+      -206.97,
+      -1004.63
+    ],
+    "camera": "-206.97,35.21,-1004.63,-212.98,37.26,-1008.43@4.6@70",
+    "reverse": "-206.31,35.19,-1012.76,-212.38,37.13,-1010.51@4.86@69",
+    "aspect": "17:9",
+    "source": "Clayton’s winter photograph uploaded April 2023 and Inside of Knoxville, September 2026. See references/roof-tiers.md.",
+    "finding": "Checked the raised script, two rows of lettering, narrow gold stripes, green, red and navy bands and scalloped edge. Foliage obscures the right end at street level. Letter depth, weathering and fabric repeat are estimates."
   }
 ]

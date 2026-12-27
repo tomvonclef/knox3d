@@ -110,3 +110,57 @@ After the earlier survey corrections, `roof_profiles` in `survey_roofs.py` adjus
 ### Min Kao's round corner
 
 `kao_corner` in `survey_roofs.py` runs after the roof profiles. It adds the drum and the glass tower, which the map outline leaves out, to `city.dat` and `surf.dat`. `kao_walk` closes the five walk cells centered inside the drum: (−386, 406), (−382, 406), (−378, 406), (−382, 410) and (−378, 410). `parking.py` omits seven false cars: five umbrellas on the terrace and two marks on the planted wedge beside it.
+
+### Claxton, Immaculate Conception and the Radius pool deck
+
+`landmark_sections.py` runs after the Min Kao corrections. A section in `src/roofSections.json` has an axis, a start, an end and a sequence of lateral coordinate and height pairs. The frame is x, z and yaw. The cross section of a run along v uses u as its lateral coordinate. A run along u uses v. The survey datum, local coordinates and camera comparisons are in the [Claxton](../references/university.md#claxton-hall-and-the-education-wings), [church](../references/summit-hill.md) and [hotel](../references/gay-street.md#embassy-suites-pool-deck) notes.
+
+`correct_sections` divides the two original footprints into connected wings and adds the elevated lounge. The original part numbers 14 and 397 stay with the main wings. The remaining parts go at the end so other building IDs stay fixed. The exported GIS records one eave and an optional ridge rise per part. The mesh retains the slope breaks, dormers, apse, cross and equipment.
+
+At the 2 m grid centres the highest overlapping section wins. A dormer ridge counts when it crosses a cell over the pitched wing. This keeps the low terrace clear. The cross is assigned to the cell containing the tower centre. The old entrance fringes are restored from the terrain triangles. On the hotel only the lounge, entrance fascia and cabana are stamped over the older data. The shaft, main deck and open service court keep their earlier survey heights.
+
+`node pipeline/2g_walk.mjs` also saves the three stair flights and landings from `immaculateWalk()` and two strips of deck from `embassyWalk()`. At Radius, the 2 m grid records the canopy above the seats. The separate walking surface keeps people on the terrace beneath it and stops short of the service court. Barriers follow the glazing, posts and shower screen.
+
+On the original `dd69336` data this changes 545, 213 and 96 surface cells respectively. The 4 m cost grid closes nine cells at Claxton and five under the church. Four cells by the low gable and two in the church forecourt open. The height channel of `nav.dat` and the whole of `ground.dat` stay unchanged. Eight false parking detections go into the omission list. The original car array and the order of seeded draws stay intact.
+
+To reproduce just this correction from the preceding bake, run the following from the project root with the Python pipeline dependencies. The input must still have the original unsplit buildings. The script rejects an already subdivided city. Use the full pipeline for new surveys.
+
+```bash
+mkdir -p out/section-base
+git archive dd69336 public/data | tar -x -C out/section-base
+python pipeline/landmark_sections.py out/section-base/public/data out/section-data
+for name in city surf nav cars
+do
+  git show "709aff7:public/data/$name.dat" | cmp "out/section-data/$name.dat" -
+done
+
+node --test test/landmarkSections.test.js
+```
+
+### G10, North Gay and the Convention Center
+
+Run `correct_tiers(parts, surf2, g4)` after `correct_sections` in `2_city.py`. The bake and the renderer share [roofTiers.json](../src/roofTiers.json). The previous data is the output at `709aff7`, including the survey sections above. The incremental script checks the original part numbers, seeds and top levels before doing any work. Use a clean bake for changed survey inputs.
+
+- G10 replaces parts 8–10 and keeps the arena connector in part 1278. The upper storey on each ramp is represented by an envelope in GIS. Sample the crossfall and both independent lips for the surface. At the west footbridge, interpolate the road crossfall into the level joint. Five surface cells fall on the apron, all of which change after rounding to centimetres. The walk table has two segments down to the joint and one up to the garage.
+- The lower adjoining buildings stay in 969. The high south bay occupies 970. Append the other bays in contact order, then the two projecting roofs. Only the showroom belongs to 517. The west wall steps in by 1.5 m on part 1285. Keep that corner in the GIS outline beyond the terrain boundary. Six 2 m surface cells sample the slopes of the broad housing above the showroom. The narrower copings stay in the detailed mesh.
+- At the Convention Center, keep 204 and 1211. Trim the last leg of 203. Replace 205–207 and append the lower wing, open drop-off roofs, projecting north bay, east room and cooling screen. The original generic roof and added dome no longer stack.
+- Restore pavement using the existing ground triangles where a removed eave left a roof-height fringe. Clip the 2 m and 4 m windows at both grid edges. The south canopy extends past z = 272. The 6,256 changed surface cells comprise 1,591 at G10, 620 at North Gay and 4,045 at the Convention Center. Navigation closes 19 cells and opens ten under the portico. Its height channel stays byte-identical. The car list stays intact. `W.parkingArtifact` excludes the one detection across the west bridge approach after the seeded choices. The G10 north rail and Broadway wall each have a detection that the old eave used to exclude. Keep those out before the shuffle in `src/city.js` to preserve the other parked cars and game-day tents.
+
+Reproduce the three data files from the previous revision and check the downstream outputs from the project root.
+
+```bash
+mkdir -p out/tier-base
+git archive 709aff7 public/data | tar -x -C out/tier-base
+python pipeline/roof_tiers.py out/tier-base/public/data out/tier-data
+for name in city surf nav
+do
+  cmp "out/tier-data/$name.dat" "public/data/$name.dat"
+done
+node pipeline/2g_walk.mjs
+git diff --exit-code -- src/walk.js
+node tools/gis.mjs --out out/tier-gis
+cmp out/tier-gis/buildings.geojson gis/buildings.geojson
+node --test test/landmarkSections.test.js test/roofTiers.test.js
+```
+
+The [reference photographs](../references/roof-tiers.md) and [checks](../checks/roof-tiers.md) explain the measurements, the estimates and the limits of the comparison.

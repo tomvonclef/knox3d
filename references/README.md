@@ -8,14 +8,16 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 
 | File | Covers |
 |---|---|
-| [Gay Street](gay-street.md) | From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Gay and Union, the History Center, and State Street behind it. |
+| [Gay Street](gay-street.md) | From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Embassy Suites and its Radius pool deck, Gay and Union, the History Center, and State Street behind it. |
 | [Market Square, Krutch Park and the TVA towers](market-square.md) | Also the Daylight Building on Union and the General Building at 625 Market Street. |
 | [Main Street and Hill Avenue](main-street.md) | The courthouses, the City-County Building, the Post Office, First Baptist, Bank of America, the Andrew Johnson Building and Blount Mansion. |
 | [Locust and Walnut streets](locust-and-walnut.md) | St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Building and Church Street United Methodist. |
 | [World’s Fair Park](worlds-fair-park.md) | The Sunsphere, the amphitheater, the Clinch Avenue viaduct, the Museum of Art, L&N Station, the Candy Factory and the Exhibition Hall. |
+| [Summit Hill](summit-hill.md) | Immaculate Conception Catholic Church, the three entrances, apse and clock tower. |
 | [Old City and the railroad](old-city.md) | Jackson Avenue and its ramps, South Central, Jackson Terminal and the station, the rail yard, Cooper Street and the West 5th Avenue bridge. |
+| [G10, North Gay and the Convention Center](roof-tiers.md) | The parking decks at Neyland, the industrial row at 517 and the roof tiers above World’s Fair Park. |
 | [Riverfront and Neyland Stadium](riverfront.md) | The Henley and Gay Street bridges, Volunteer Landing, the stadium, the boathouse, Tickle Engineering, and Atchley Street across the river. |
-| [University of Tennessee](university.md) | The Hill, Hesler, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md). |
+| [University of Tennessee](university.md) | The Hill, Hesler, Claxton Hall, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md). |
 | [East side](east-side.md) | James White’s Fort, the Women’s Basketball Hall of Fame, the Civic Auditorium and Coliseum, Hall of Fame Drive and East Summit Hill. |
 
 ## Cameras
@@ -29,5 +31,7 @@ The first pair of numbers in each camera table gives the recorded GPS position c
 The additional marks in `src/surveyMap.js` use the same surveyed coordinates and sources as the Atchley house, Cumberland walks, West Jackson lot and East Summit islands. Line weights are adjusted for legibility at two meters per pixel.
 
 ## Inspections
+
+See the [Claxton, Immaculate Conception and Radius comparison](../checks/claxton-immaculate-radius.md) for the fixed survey areas, height differences and export checks.
 
 [locations.json](../checks/locations.json) records every inspection.

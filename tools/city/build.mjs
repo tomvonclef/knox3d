@@ -43,11 +43,11 @@ export const exportArguments = ({ name, box, density, ground }) => [
 ];
 
 async function build(block, tools, source) {
-  const { id, name, box } = block, exports = join(OUT, 'exports'), dir = join(OUT, 'blocks');
+  const { id, name } = block, exports = join(OUT, 'exports'), dir = join(OUT, 'blocks');
   await run('node', ['tools/export.mjs', ...exportArguments(block), '--out', exports]);
   await mkdir(dir, { recursive: true });
   for (const old of await readdir(dir)) if (old === `${id}.json` || old.startsWith(`${id}-`)) await rm(join(dir, old));
-  const tile = await convertBlock({ id, box, input: join(exports, `${name}.glb`), dir, tools });
+  const tile = await convertBlock({ ...block, input: join(exports, `${name}.glb`), dir, tools });
   await writeFile(join(dir, `${id}.json`), JSON.stringify({ source, tile }));
   await rm(join(exports, `${name}.glb`));
   console.log(`${id}: ${tile.parts.length} parts`);

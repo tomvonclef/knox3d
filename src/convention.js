@@ -1,5 +1,5 @@
 // The Knoxville Convention Center's glass spine and its front on Henley Street. Outlines, eaves and ridge are from the LiDAR; the front's bays, joints and doors are read off a photograph taken across Henley.
-// The rest of the building is parts of city.dat, painted by facade.js. No name on the name wall.
+// conventionRoofs.js draws the raised roofs above the city.dat podium. No name on the name wall.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';
@@ -9,14 +9,20 @@ const GABLE = -1.8, WALL = -.95, EAVE = 32.15, SOUTH = -1.5, NORTH = 8.6, END = 
 const SEC = [[NORTH, EAVE], [5.9, 35.3], [5.9, 38.5], [3.6, 41.45], [1.3, 38.5], [1.3, 35.3], [-1.35, 32.2]];     // its cross-section, [n, y] from the north eave to the south one
 
 const pane = (G, r, deep) => { const k = r(); G.set(deep ? (k < .5 ? '#829b9d' : k < .8 ? '#6f888c' : '#98afaf') : k < .5 ? '#8aa5a8' : k < .8 ? '#7d979c' : '#99b1b1', .1 + r() * .08, .5, k < .35 ? -.14 : 0); };
-// a steep roof, a band of upright glass, a second roof over it: seven faces drawn pane by pane
+// a steep roof, a band of upright glass, a second roof over it: six faces drawn pane by pane
 function spine(G) {
   const r = rng(77), X = [GABLE]; for (let x = -.4; x < END - .5; x += 2.125) X.push(x); X.push(END);
   const slot = i => i < 2 || (i - 1) % 4 === 0;       // where the south side's band is glass: the bay at the end, then one in four
   for (let j = 0; j + 1 < SEC.length; j++) {
     const [z0, y0] = SEC[j], [z1, y1] = SEC[j + 1], band = j === 4, at = t => [z0 + (z1 - z0) * t, y0 + (y1 - y0) * t], cuts = band ? [0, .41, .78, 1] : (m => Array.from({ length: m + 1 }, (_, i) => i / m))(Math.max(1, Math.round(Math.hypot(z1 - z0, y1 - y0) / 1.3)));
     for (let i = 0; i + 1 < X.length; i++) for (let k = 0; k + 1 < cuts.length; k++) { const [za, ya] = at(cuts[k]), [zb, yb] = at(cuts[k + 1]); if (band && k < 2 && !slot(i)) G.set(shade(PANEL, .95 + r() * .08), .55, .15, 0, 5); else pane(G, r, z0 === z1); G.quad([X[i], ya, za], [X[i + 1], ya, za], [X[i + 1], yb, zb], [X[i], yb, zb]); }
-    G.set(FRAME, .5, .4, 0, 5); X.forEach((x, i) => G.bar([x, y0, z0], [x, y1, z1], i % 2 && i > 1 ? .04 : .075, 4, 1, true)); cuts.forEach((t, k) => { const [z, y] = at(t); G.bar([GABLE, y, z], [END, y, z], k % (cuts.length - 1) ? .035 : .1, 4, 1, true); });
+    G.set(FRAME, .5, .4, 0, 5);
+    X.forEach((x, i) => G.bar([x, y0, z0], [x, y1, z1], i % 2 && i > 1 ? .04 : .075, 4, 1, true));
+    // At a fold the previous face already drew this face's first rail.
+    for (let k = j ? 1 : 0; k < cuts.length; k++) {
+      const [z, y] = at(cuts[k]);
+      G.bar([GABLE, y, z], [END, y, z], k === 0 || k === cuts.length - 1 ? .1 : .035, 4, 1, true);
+    }
   }
   // the far end's gable, down to the roof it stands on
   gable(G, r, END, 32.1, [-1.2, 1.3, 3.6, 5.9, 8.4], [33.4, 35.3, 36.9, 38.5]);

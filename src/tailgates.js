@@ -32,6 +32,10 @@ export function tentSites(W) {
     const a = R() * 6.28, r = 150 + R() * 210, x = -431 + Math.cos(a) * r, z = 843 + Math.sin(a) * r * .9;
     if (Math.abs(z) > 1000 || Math.abs(x) > 1000) continue;
     const k = W.cost0[W.cell(x, z)], y = W.groundAt(x, z);
+    // The new Claxton bay covers a former candidate and the old end
+    // wall has receded. Keep the same orientation draws elsewhere.
+    if (Math.hypot(x + 734.95, z - 851.84) < .05) { R(); continue; }
+    if (Math.hypot(x + 726.13, z - 819.23) < .05) continue;
     if (!k || k < 12 || W.surfAt(x, z) - y > 1 || y < 2) continue;
     // Draw the original orientation before rejecting a site so later
     // candidates keep their positions and orientations.
@@ -43,6 +47,8 @@ export function tentSites(W) {
   // Also keep the flagstaff, the lawn and the paths at Ayres Hall clear.
   return used.filter(([x, , z]) => {
     if (Math.hypot(x + 583.3, z - 599.9) < .3 || Math.hypot(x + 565.5, z - 568.8) < .3) return false;
+    // Leave Claxton’s entrance lawn and its approach clear.
+    if (Math.hypot(x + 742.3, z - 837.1) < 12) return false;
     // Keep the sight line across Circle Drive to the Hesler entrance clear.
     if (Math.hypot(x + 547.46, z - 622.88) < .3) return false;
     const a = x + 511.5, b = z - 561;

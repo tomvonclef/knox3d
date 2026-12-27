@@ -4,6 +4,8 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 
 ## World's Fair Park
 
+- **At the Convention Center,** the glass spine faces Henley. The lower roof separates the north and south halls. The south wing, two canopies and octagonal drum have independent heights. The support spacing and mechanical details are estimates. See the [survey comparison](../checks/roof-tiers.md).
+
 - **At L&N Station,** the roof heights, gables, gallery and terrace follow the survey and street photographs. The ironwork and stone details are simplified. One parked car has moved 1.17 m to clear the gallery.
 - **At the Knoxville Museum of Art,** the entrance sits between marble walls with banners based on the 2019 view. Their illustrations are original abstractions. On the park side, the large windows, terrace and garden pergolas follow the survey.
 - **On the Clinch Avenue Viaduct,** the colored arches span the park drive, reflecting pool and promenade. The parapets, piers and lamps follow the 2016 survey and September 2022 photographs. The lettering includes the Knoxville Convention Center marker. The bird mural is omitted.
@@ -41,6 +43,8 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 
 ## Old City, North Gay and Summit Hill
 
+- **At 517 North Gay,** the showroom is one bay in a row of industrial roofs with separate ridges and a step up at the south party wall. The street and Broadway have different grades. The [two lines of raised lettering and the striped fabric](../references/roof-tiers.md#lettering-and-awning-at-517) follow the signs and colours visible in photographs. The exact paint, lettering dimensions and fabric repeat are estimates. The [raised strips and the short roof at the north end](../references/roof-tiers.md#raised-edges-and-the-northern-setback) follow the survey independently of the display bay below. Rear openings and the supports below the two short alley roofs are estimates.
+
 - **Where Gay meets Summit Hill,** the Arts District banner marks the entrance to the Cradle of Country Music Park. The curved seats face a turquoise canopy. Look north to the painted wall of Sterchi Lofts. On West Jackson Avenue, compare the five warehouse fronts with their loading docks facing the railroad.
 - **At North Gay and Jackson,** the painted stairs wrap around a square pier beside Jackson Terminal. The [inspection notes](../checks/jackson-ramps.md#painted-stair-entrance) cover the reconstructed mural, upper sidewalk and parking.
 - **In the Old City,** the JFG Coffee sign stands on its steel frame above West Jackson Avenue. From Gay Street, look down on the covered hoppers with parallel roof walks and the tank cars with paired hatches. Look across the rail yard for the painted JFG advertisement and the faded lettering on Jackson Ateliers.
@@ -51,6 +55,8 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 - **On East Summit Hill Drive,** the raised median bends around turn lanes at Willow Avenue and Town View Drive. West of Willow, look through the two aisles beneath the open canopy. The clipped roof corners and high rim follow the survey.
 
 ## University of Tennessee and Neyland Stadium
+
+- **At Neyland Parking Garage G10,** the long ramp rises at both ends beside a level river aisle. The deck and headhouse outlines follow LiDAR. The structural rhythm, lamps and stall divisions are estimates. The far end extends beyond the terrain and walking grid.
 
 - **The Hill and Middle Drive** have Ayres Hall's clock tower, two long flights of stairs, the carved entrance at Austin Peay, the garden walk at South College and the five arched doors of Alumni Memorial. The east arch frames a single door. Look above the lanterns for three lobes cut into each of the fifteen window heads. At the parking end of South College, follow the paired tactile plates through the curved curb opening. Look up for the fluted iron tie plates and the single ring of bricks over each top-floor window. Cross Circle Drive at the yellow curb. Across town at **James White's Fort**, enter from the east parking area and walk between the log buildings, the well and the covered passage.
 - **Campus details** include alternating long and short bricks at Alumni Memorial, darker courses on The Hill and the stone caps at Ayres Hall. Parking and wayfinding arrows are drawn as shapes so they stay visible on devices with limited fonts.

@@ -1,6 +1,6 @@
 [
   {"id": "a1", "name": "a1-northwest-edge", "box": [-512, -640, -256, -384], "density": 8, "ground": 2048},
-  {"id": "b1", "name": "b1-tva-towers", "box": [-256, -640, 0, -384], "density": 8, "ground": 2048},
+  {"id": "b1", "name": "b1-tva-towers", "box": [-256, -640, 0, -384], "density": 8, "ground": 2048, "exactSheets": true},
   {"id": "c1", "name": "c1-summit-hill", "box": [0, -640, 256, -384], "density": 8, "ground": 2048},
   {"id": "d1", "name": "d1-old-city", "box": [256, -640, 512, -384], "density": 8, "ground": 2048},
   {"id": "a2", "name": "a2-l-and-n-station", "box": [-512, -384, -256, -128], "density": 8, "ground": 2048},

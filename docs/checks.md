@@ -4,6 +4,8 @@ Verification workflows for inspecting the browser model, exported glTF scenes an
 
 ## Random inspections
 
+See the [Claxton, Immaculate Conception and Radius comparison](../checks/claxton-immaculate-radius.md) for the fixed survey areas, height differences and export checks.
+
 Use `node tools/spot.mjs` for a street view in both directions or `node tools/spot.mjs --photo` for a random camera from [the reference views](../references/README.md). Each prints a ready-to-run `tools/photo.mjs` command. Neither changes the [inspection history](../checks/locations.json). After comparing the model with available data, record the location, viewpoint, source, discrepancy and any corrections there. See [Spot checks](modeling-workflow.md#spot-checks) for the fields.
 
 Add `--inspect` to either command to inspect that pick in the viewer. The printed `node tools/inspect.mjs …` command repeats the same location. The tool sends the public map coordinates to Wikimedia Commons and Panoramax to find photos. It saves nearby results, archive searches and dated aerial links to `references.json`. A failed lookup is recorded so you can follow the links separately. Check the license and open the original before drawing conclusions.
@@ -22,13 +24,17 @@ The exporter replaces each GLB only after the upload finishes. A failed save nam
 
 Run the unit test suite with `node --test`.
 
-With all four refreshed blocks present, run the following to check the amphitheater, Sterchi Lofts and its signs, and the roof elevations in Blender:
+With blocks a4, b1, b3, b4, c1, c2, d2 and d4 present, use Blender to check the amphitheater, Sterchi Lofts and its signs, the church, the hotel and the roof elevations.
 
 ```bash
 blender -b --factory-startup --python-exit-code 1 -P tools/check_landmarks.py
 ```
 
-The roof check samples a 4 m square at 1 m intervals. The 2016 USGS median elevations above the river are 40.4 m at the Andrew Johnson terrace (428, 176) and 45.0 m at First Presbyterian Church (404, −166).
+The b1 and c2 checks cast individual rays into the named meshes at the church cross and ridge, the lounge roof, pool water and glazed entrance fascia. These are model heights in metres. See [Summit Hill](../references/summit-hill.md) and [Radius](../references/gay-street.md#embassy-suites-pool-deck) for the survey dates and estimated details.
+
+The b3 check samples the ridge of the glass spine. The b4 checks sample the Convention Center halls, lower service roof, south drop-off canopies and dome. To check both ends of G10 and the North Gay row, [export a6 and b0](../checks/roof-tiers.md#blender) and append `-- --tiers out/tiers` to the Blender command. Use `node --test test/roofTiers.test.js` to check the bridge, old eaves, portico clearance, lettering, awning colours and visibility rules separately. In Blender the b0 check also casts eight westward rays through the sign and fabric at 517.
+
+The d2 and d4 roof check samples a 4 m square at 1 m intervals. The 2016 USGS median elevations above the river are 40.4 m at the Andrew Johnson terrace (428, 176) and 45.0 m at First Presbyterian Church (404, −166).
 
 To check the four-block World's Fair Park export, look across the lake at the amphitheater and up at the crossover from Henley Street:
 
