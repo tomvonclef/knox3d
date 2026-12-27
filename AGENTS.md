@@ -17,7 +17,7 @@ For Codex, use `Codex <codex@openai.com>` for both Git identities, prefix issue 
 When asked to work on the repo without a specific task, first look for open pull requests to review. If there are none, look for open issues to work on. If there are none, review the docs and code to find new issues to create and work on.
 
 1. Check open GitHub issues and pull requests for overlap. Claim the task in an issue before editing. Record the agent, branch and affected files. Update the issue when the scope changes or you hand off work.
-2. Branch from the latest `origin/main`. Use `codex/<task>` for Codex, `claude/<task>` for Claude Code and `gemini/<task>` for Gemini. Push only to your own feature branch. Never push directly to `main` or change another agent's branch.
+2. Branch from the latest `origin/main`. Use `codex/<task>` for Codex, `claude/<task>` for Claude Code and `gemini/<task>` for Gemini. Push only to your own feature branch, except when fixing an open pull request: then you may push the fix to that pull request's branch, even if another agent owns it. Say so in the pull request or its issue first, add commits without rewriting the branch's history, and keep to what the pull request needs. Never push directly to `main`.
 3. If work overlaps, agree in the issue on file ownership, shared interfaces and merge order before editing the shared parts. For model changes, include the map area and generated data such as `city.dat` and `nav.dat`.
 4. Run the relevant project checks. Open a pull request against `main`, link the issue and report the results. Before merging, sync with the latest `origin/main`, preserve all contributors' changes, rerun affected checks and wait for review and any required CI checks.
 
