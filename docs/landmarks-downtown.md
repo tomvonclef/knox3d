@@ -60,3 +60,5 @@ Per-file implementation notes for landmarks along Gay Street, Market Square, Mai
 ## City County river terrace
 
 The [surveyed opening](../references/school-terrace.md) in `cityCountyTower` runs back to the tower. Keep the rounded east bay separate from the paving. Check the rail and the recess in d4 after changing the podium.
+
+Use `riverGlass` for the straight river windows only. The [photographic counts and half-width ends](../references/school-terrace.md#follow-up-on-windows-and-materials) apply separately to each run. Check mullion depth and spacing with `node --test test/schoolTerrace.test.js`. Keep the side walls and curved bay on their existing divisions.

@@ -36,7 +36,7 @@ On Wikimedia Commons:
 - [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): allen (Mapillary), Antony-22, AppalachianCentrist, Bigmacthealmanac, Burdettekevin, Cebtopp, ChicagoAreaTom, Col919, Michaelkaplan22, Neomrbungle, Nheyob, TomasVial, Walker Kinsler, Wikionright and Ɱ
 - [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): Craig D. Thomas, Fredlyfish4, Nascarking, Nfutvol, Robbielc3, Scott Basford (Blinutne), Sharpkj and yourmanstan
 - [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/): Doug Kerr, Knoxville Area Transit and Warren LeMay (w_lemay)
-- [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Lee Ann Ratledge, Quintin Soloviev and WeaponizingArchitecture
+- [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Harrison Keely, Lee Ann Ratledge, Quintin Soloviev and WeaponizingArchitecture
 - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): Brian Stansberry and Eric Scott Whitehead (OnceAnArtifact)
 - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): CaptainTeebs, Gary Todd, Knoxvillearts, Northern-Virginia-Photographer and Ɱ
 - Public domain: Bruce McCarty, Jack Boucher and the Historic American Buildings Survey, and William Lee Stoddart's 1919 Farragut Hotel plan

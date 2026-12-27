@@ -123,6 +123,27 @@ export function cityCountyTower(add) {
   function belt(L, lo, hi, col = concrete) {
     G.set(col, .87, 0, 0, 15).box(L / 2, (lo + hi) / 2, .07, L + .03, hi - lo, .39);
   }
+  // Only the straight river elevations have a photographic bay count.
+  // On the crown an outer half-light turns each corner. Reuse the old
+  // shade sequence and draw extra panes separately to keep other faces stable.
+  const extra = rng(4861);
+  function riverGlass(L, lo, hi, tint, count, halfLeft = false, halfRight = false) {
+    const pitch = L / (count - (halfLeft ? .5 : 0) - (halfRight ? .5 : 0));
+    const joint = i => i === 0 ? 0 : i === count ? L : (i - (halfLeft ? .5 : 0)) * pitch;
+    const oldCount = Math.round(L / 1.9);
+    G.set(metal, .51, .29);
+    strip(0, L, lo, hi, 0);
+    for (let i = 0; i < count; i++) {
+      const pick = i < oldCount ? random : extra;
+      const a = joint(i), b = joint(i + 1);
+      G.set(shade(tint, .82 + .32 * pick()), .14, .58, pick() < .13 ? -.17 : 0);
+      strip(a, b, lo + .04, hi - .04, .074);
+      if (i) G.set(metal, .47, .35).box(a, (lo + hi) / 2, .085, .09, hi - lo, .14);
+    }
+    G.set('#62645f', .4, .55);
+    for (const y of [lo + .7, hi - .64]) G.box(L / 2, y, .094, L, .062, .086);
+  }
+
   // Single surface for each pane. The surrounding metal is recessed,
   // with the two horizontal transoms proud of the glass.
   function panes(L, lo, hi, tint, count = Math.round(L / 1.9), transoms = true) {
@@ -186,7 +207,8 @@ export function cityCountyTower(add) {
   around(main, (L, i) => {
     if (i !== 1) offices(L, 31.35, [35.2, 39.05, 42.9]);
     else panes(L, 35.1, 42.9, '#263136', 78, false);
-    panes(L, 43.42, 46.87, '#354961');
+    if (i === 1) riverGlass(L, 43.42, 46.87, '#354961', 92);
+    else panes(L, 43.42, 46.87, '#354961');
   });
   slab(1.35, length - 1.35, 2.4, 30, 42.87, 43.53, concrete);
   slab(1.78, length - 1.78, 29.9, 50.65, 15.1, 22, '#a39f98');
@@ -196,7 +218,10 @@ export function cityCountyTower(add) {
   // Two-story glazed podium. The middle of the upper floor opens onto
   // an open terrace. Only the east room projects into it.
   slab(.3, length - .3, 28.8, river, 30.83, 31.51, concrete);
-  around(rect(.52, length - .52, 29.2, river - .21), L => panes(L, 31.4, 34.91, '#475d75'));
+  around(rect(.52, length - .52, 29.2, river - .21), (L, i) => {
+    if (i === 1) riverGlass(L, 31.4, 34.91, '#475d75', 96);
+    else panes(L, 31.4, 34.91, '#475d75');
+  });
   slab(.3, length - .3, 28.8, river, 34.79, 35.17, '#a7a59e');
   const westRoom = rect(.52, 63.35, 29, river - .2);
   slab(.52, 63.35, 29, river - .2, 38.95, 39.22, '#8b8b88');
@@ -215,8 +240,10 @@ export function cityCountyTower(add) {
     G.tri([89.35, 39.22, 46], [x, 39.22, z], [u, 39.22, v]);
     G.tri([89.35, 38.95, 46], [u, 38.95, v], [x, 38.95, z]);
   }
-  for (const room of [westRoom, eastRoom]) around(room, L => {
-    panes(L, 35.12, 39, '#465c74', Math.max(1, Math.round(L / 1.9)));
+  for (const room of [westRoom, eastRoom]) around(room, (L, i) => {
+    if (room === westRoom && i === 1) riverGlass(L, 35.12, 39, '#465c74', 41);
+    else if (room === eastRoom && i === room.length - 3) riverGlass(L, 35.12, 39, '#465c74', 34);
+    else panes(L, 35.12, 39, '#465c74', Math.max(1, Math.round(L / 1.9)));
     belt(L, 38.91, 40.33);
   });
 
@@ -237,7 +264,10 @@ export function cityCountyTower(add) {
   around(crown, (L, i) => {
     const inset = i >= 2 && i <= 4;
     for (const y of [47.35, 51.32, 55.29]) {
-      panes(L, y + .21, y + 3.75, inset ? '#1f2839' : '#465e7b');
+      const tint = inset ? '#1f2839' : '#465e7b';
+      if (i === 1 || i === 5) riverGlass(L, y + .21, y + 3.75, tint, 42, i === 1, i === 5);
+      else if (i === 3) riverGlass(L, y + .21, y + 3.75, tint, 14, true, true);
+      else panes(L, y + .21, y + 3.75, tint);
       if (y > 48) belt(L, y - .35, y + .34, inset ? '#908f8c' : concrete);
     }
   });
