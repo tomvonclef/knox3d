@@ -9,7 +9,7 @@ import { gzip } from 'node:zlib';
 import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
-import { formats, sheetName } from '../../src/blockTextures.js';
+import { formats, sheetName, swatchSurface } from '../../src/blockTextures.js';
 import { inspectMlod, ktx2Blocks, mixedColors } from './check.mjs';
 import { packSigns } from './signs.mjs';
 
@@ -43,16 +43,34 @@ function swatches(colors) {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = Math.floor(y / cell) * columns + Math.floor(x / cell);
-      bytes.writeUIntBE(colors[Math.min(colors.length - 1, i)], (y * width + x) * 3, 3);
+      bytes.writeUIntBE(colors[Math.min(colors.length - 1, i)] & 0xffffff, (y * width + x) * 3, 3);
     }
   }
   return sharp(bytes, { raw: { width, height, channels: 3 } });
 }
 
+// Glass and trim can share a plain color, so a shiny one counts as another color, marked by a bit above the 24 of its color.
+// sheens: the roughness and metalness of the triangles of each, summed, with their number
+const SHINY = 1 << 24, GLOSSY = 128; // of 255. Anything less rough is shiny
+function addSheen(sheens, color, roughness, metalness) {
+  const key = roughness < GLOSSY ? color + SHINY : color;
+  if (!sheens.has(key)) sheens.set(key, [0, 0, 0]);
+  const sum = sheens.get(key);
+  sum[0] += roughness;
+  sum[1] += metalness;
+  sum[2]++;
+  return key;
+}
+// The same cells as the palette's, with full occlusion in red, roughness in green and metalness in blue
+const sheenOf = (key, sheens) => {
+  const [roughness, metalness, count] = sheens.get(key) ?? [255, 0, 1];
+  return 0xff0000 + Math.round(roughness / count) * 256 + Math.round(metalness / count);
+};
+
 // Knox3D bakes each plain color into an 8-pixel cell of the sheet and maps
 // triangles to about one pixel inside it. Those cells blur together in a smaller
 // sheet or a distant mipmap, so read their color from the original.
-function flatColors(sheet, uv, index) {
+function flatColors(sheet, uv, index, surface, sheens) {
   const { data, width, height } = sheet;
   const colors = new Int32Array(index.length / 3).fill(-1);
   for (let t = 0; t < colors.length; t++) {
@@ -71,8 +89,7 @@ function flatColors(sheet, uv, index) {
     if (right - left >= 1.4 || bottom - top >= 1.4) continue;
     const x = Math.round((left + right) / 2),
       y = Math.round((top + bottom) / 2);
-    colors[t] = 0;
-    for (let c = 0; c < 3; c++) {
+    const read = (data, c) => {
       let sum = 0;
       for (const [i, j] of [
         [x - 1, y - 1],
@@ -84,8 +101,10 @@ function flatColors(sheet, uv, index) {
           py = Math.min(height - 1, Math.max(0, j));
         sum += data[3 * (py * width + px) + c];
       }
-      colors[t] = colors[t] * 256 + Math.round(sum / 4);
-    }
+      return Math.round(sum / 4);
+    };
+    colors[t] = read(data, 0) * 65536 + read(data, 1) * 256 + read(data, 2);
+    if (surface) colors[t] = addSheen(sheens, colors[t], read(surface, 1), read(surface, 2));
   }
   return colors;
 }
@@ -111,6 +130,9 @@ function nightOf(material) {
   return image && strength ? { image, strength } : null;
 }
 
+// Red is occlusion, green roughness and blue metalness, in the exporter's sheet that matches the colors.
+const surfaceOf = material => material?.getMetallicRoughnessTexture()?.getImage() ?? null;
+
 function vertexColor(primitive) {
   const colors = primitive.getAttribute('COLOR_0');
   const factor = new Color().fromArray(primitive.getMaterial()?.getBaseColorFactor() ?? [1, 1, 1]);
@@ -131,7 +153,7 @@ function vertexColor(primitive) {
 // One MeshLoD arena per sheet, including its single- and double-sided surfaces.
 // Weld vertices only where position, normal and UV or color all match. The same
 // point can have several of each.
-function combine({ entries, image, night, ground, exact, landmark, roofUnits, water }) {
+function combine({ entries, image, night, surface, ground, exact, landmark, roofUnits, water }, sheens) {
   const position = [], normal = [], uv = [], indices = [], palette = new Map();
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   const p = [a, b, c], n = [new Vector3(), new Vector3(), new Vector3()], face = new Vector3();
@@ -198,6 +220,7 @@ function combine({ entries, image, night, ground, exact, landmark, roofUnits, wa
     roofUnits,
     water,
     night,
+    surface: image ? surface : colors.some(color => color >= SHINY) ? colors.map(color => sheenOf(color, sheens)) : undefined,
     colors,
   };
 }
@@ -225,7 +248,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
   const root = doc.getRoot();
   const scene = root.getDefaultScene() ?? root.listScenes()[0];
   if (!scene) throw new Error('Missing GLB scene');
-  const sheets = new Map(), jobs = [], signs = [];
+  const sheets = new Map(), sheens = new Map(), jobs = [], signs = [];
   scene.traverse(node => {
     const mesh = node.getMesh();
     if (!mesh) return;
@@ -253,7 +276,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
         sheets.set(sheet, null);
       }
-      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), areas,
+      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), surface: surfaceOf(mat), areas,
         landmark: node.getName() === LANDMARK, roofUnits: node.getName() === ROOF_UNITS });
     }
   });
@@ -264,7 +287,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
-  for (const { primitive, matrix, index, sheet, night, areas, landmark, roofUnits } of jobs) {
+  for (const { primitive, matrix, index, sheet, night, surface, areas, landmark, roofUnits } of jobs) {
     if (!sheet && /_water$/.test(primitive.getMaterial()?.getName())) {
       add('water', { exact: true, water: true }, { primitive, matrix, index });
       continue;
@@ -282,19 +305,21 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
       continue;
     }
     if (!sheets.get(sheet)) {
-      const { data, info } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-      sheets.set(sheet, { data, width: info.width, height: info.height });
+      const { data, info: { width, height } } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      const measures = surface && await sharp(surface).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      if (measures && (measures.info.width !== width || measures.info.height !== height)) throw new Error('A sheet of roughness must match its colors');
+      sheets.set(sheet, { data, width, height, surface: measures?.data });
     }
     if (roofUnits) { // small and seen from afar: plain colors spare the block another texture
       add('flat', { exact: true, roofUnits }, { primitive, matrix, index, colors: meanColors(sheets.get(sheet), uv, index) });
       continue;
     }
-    const colors = flatColors(sheets.get(sheet), uv, index);
+    const colors = flatColors(sheets.get(sheet), uv, index, sheets.get(sheet).surface, sheens);
     const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
     const painted = pick(false),
       flat = pick(true);
     // In b1, simplifying the textured triangles folds Crowne Plaza's window bands. The much larger plain part can still stream.
-    if (painted.length) add(sheet, { image, night, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
+    if (painted.length) add(sheet, { image, night, surface, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
     if (flat.length) {
       const entry = { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) };
       const [plain, detail] = areas.length ? splitDetails(entry, areas) : [entry];
@@ -303,7 +328,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     }
   }
   if (groups.size > 12) throw new Error('Unexpected number of sheets. Repack before converting this block.');
-  const parts = [...groups.values()].map(combine).filter(part => part.indices.length), painted = await packSigns(signs);
+  const parts = [...groups.values()].map(group => combine(group, sheens)).filter(part => part.indices.length), painted = await packSigns(signs);
   if (painted) parts.push(painted);
   if (!parts.length) throw new Error('No usable static geometry');
   // the ground first, for whoever stands on it, and what a game may leave out last
@@ -330,17 +355,20 @@ async function geometryGlb({ position, normal, uv, indices }) {
 // BC1 goes through UASTC, the one route ktx offers.
 const SIDE = 2048; // of the ordinary sheets. Laptops get them as exported, up to 4096
 const NIGHT_SIDE = 1024; // of the pictures of what shines after dark
-const CREATE = ['create', '--assign-tf', 'srgb', '--assign-primaries', 'bt709', '--generate-mipmap', '--mipmap-filter', 'lanczos4'];
+const SURFACE_SIDE = 1024; // of the sheets of roughness and metalness. Glass and walls differ by whole panes, so these stay small
+const CREATE = ['create', '--assign-primaries', 'bt709', '--generate-mipmap', '--mipmap-filter', 'lanczos4'];
 
-async function compress(input, stem, temp, ktx, uastcQuality) {
+// linear: the picture holds measures, not colors
+async function compress(input, stem, temp, ktx, uastcQuality, linear = false) {
+  const create = [...CREATE, '--assign-tf', linear ? 'linear' : 'srgb'], kind = linear ? 'UNORM' : 'SRGB';
   const png = join(temp, 'sheet.png'), uastc = join(temp, 'sheet-uastc.ktx2');
   const { width, height } = await input.png({ compressionLevel: 1 }).toFile(png), size = [width, height];
   const packed = Object.fromEntries(formats.map(({ id }) => [id, join(temp, `sheet-${id}.ktx2`)]));
-  await run(ktx, [...CREATE, '--format', 'ASTC_8x8_SRGB_BLOCK', '--astc-quality', 'medium', '--astc-perceptual', png, packed.astc]);
-  await run(ktx, [...CREATE, '--format', 'R8G8B8_SRGB', '--encode', 'uastc', '--uastc-quality', String(uastcQuality), png, uastc]);
+  await run(ktx, [...create, '--format', `ASTC_8x8_${kind}_BLOCK`, '--astc-quality', 'medium', ...(linear ? [] : ['--astc-perceptual']), png, packed.astc]);
+  await run(ktx, [...create, '--format', `R8G8B8_${kind}`, '--encode', 'uastc', '--uastc-quality', String(uastcQuality), png, uastc]);
   await run(ktx, ['transcode', '--target', 'bc1', uastc, packed.bc1]);
   for (const format of formats) {
-    const blocks = ktx2Blocks(new Uint8Array(await readFile(packed[format.id])), format, size);
+    const blocks = ktx2Blocks(new Uint8Array(await readFile(packed[format.id])), format, size, linear);
     await writeFile(sheetName(stem, format), await pack(blocks, { level: 9 }));
   }
   return size;
@@ -356,13 +384,32 @@ async function writeNight({ image, strength }, stem, temp, ktx) {
   return { night: size, nightStrength: strength };
 }
 
+// How rough and how metallic the sheet is, so that glass can shine beside brick. The exporter leaves occlusion near one, so it is
+// set to one here. Sheets where nothing is glossy are left out: a game's own roughness does as well for them.
+const GLOSSY_SHARE = .002; // the least of the sheet that has to be shiny
+export async function isGlossy(surface) {
+  const { data } = await sharp(surface).removeAlpha().extractChannel(1).raw().toBuffer({ resolveWithObject: true });
+  let glossy = 0;
+  for (const roughness of data) if (roughness < GLOSSY) glossy++;
+  return glossy >= data.length * GLOSSY_SHARE;
+}
+
+async function writeSurface(image, stem, temp, ktx) {
+  if (!await isGlossy(image)) return {};
+  const input = sharp(image).removeAlpha().resize(within(SURFACE_SIDE)).linear([0, 1, 1], [255, 0, 0]);
+  return { surface: await compress(input, `${stem}-surface`, temp, ktx, 1, true) };
+}
+
 // Returns the sizes that the manifest gives for the sheet
-async function writeSheets({ image, night, ground, landmark }, stem, temp, ktx) {
+async function writeSheets({ image, night, surface, landmark }, stem, temp, ktx) {
   const input = () => sharp(image).removeAlpha(), { width, height } = await sharp(image).metadata();
   const large = Math.max(width, height) > SIDE, smaller = input();
   if (large) smaller.resize(within(SIDE)).sharpen({ sigma: .6, m1: .4, m2: 1 });
-  const sizes = { sheet: await compress(smaller, stem, temp, ktx, 1), ...(night && await writeNight(night, stem, temp, ktx)) };
-  if (ground || landmark || !large) return sizes;
+  const sizes = {
+    sheet: await compress(smaller, stem, temp, ktx, 1), ...(night && await writeNight(night, stem, temp, ktx)),
+    ...(surface && await writeSurface(surface, stem, temp, ktx)),
+  };
+  if (landmark || !large) return sizes;
   return { ...sizes, full: await compress(input(), `${stem}-full`, temp, ktx, 0) };
 }
 
@@ -387,7 +434,10 @@ export async function convertBlock({ id, box, input, dir, tools, exactSheets, ex
       const writeTexture = async () => {
         if (part.image) return writeSheets(part, join(dir, name), temp, tools.ktx);
         const { width, height } = await swatches(part.colors).webp({ lossless: true }).toFile(join(dir, albedo));
-        return { textureBytes: width * height * 4 };
+        const textureBytes = width * height * 4;
+        if (!part.surface) return { textureBytes };
+        await swatches(part.surface).webp({ lossless: true }).toFile(join(dir, swatchSurface(albedo)));
+        return { textureBytes, surface: [width, height] };
       };
       const work = [writeTexture(), writeGeometry()];
       await Promise.allSettled(work); // both write to temp, which goes away on failure

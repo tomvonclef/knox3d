@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Triangle, Vector3 } from 'three';
 import { eleventhStreet } from '../src/eleventhBridge.js';
 import { DECK, FLOORS, FLIGHTS, HANDRAILS, LEVELS, PLAZA_RING, RAIL, RAMP, SPAN, STEPS, TOWERS, WALLS,
   arch, east, eleventhBridge, eleventhLevels, eleventhWalk, floorAt, local, point, stepSide, west } from '../src/eleventhPlan.js';
@@ -125,9 +126,29 @@ test('walk.js holds the same decks and barriers', () => {
   }
 });
 
+test('the spans that hide distant buildings stay on solid brick at both landings', () => {
+  let g;
+  const mesh = eleventhStreet(W, G => { g = G; return { userData: {} }; });
+  const brick = [], nearest = new Vector3();
+  for (let i = 0; i < g.p.length; i += 9) {
+    if (g.m[i / 3 * 4 + 3] !== 27) continue;
+    brick.push(new Triangle(...[0, 3, 6].map(k => new Vector3().fromArray(g.p, i + k))));
+  }
+  const spans = mesh.userData.solidWalls;
+  assert.ok(spans.some(([, z]) => z < 0) && spans.some(([, z]) => z > 0));
+  for (const [x, z, u, v, lo, hi] of spans) {
+    assert.ok(hi > lo);
+    for (const t of [0, .25, .5, .75, 1]) for (const y of [lo, (lo + hi) / 2, hi]) {
+      const p = new Vector3(x + (u - x) * t, y, z + (v - z) * t);
+      assert.ok(brick.some(f => f.closestPointToPoint(p, nearest).distanceTo(p) < .00001),
+        `no brick at ${p.toArray()}`);
+    }
+  }
+});
+
 test('the mesh has finite vertices, unit normals and upward-facing wall caps', () => {
   let g;
-  const mesh = eleventhStreet(W, G => { g = G; return {}; });
+  const mesh = eleventhStreet(W, G => { g = G; return { userData: {} }; });
   assert.equal(mesh.name, 'eleventh_street_bridge');
   assert.equal(g.st.length, 1);
   assert.ok(g.p.every(Number.isFinite));

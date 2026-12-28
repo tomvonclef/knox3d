@@ -4,13 +4,22 @@
 import * as T from 'three';
 import { facadeVisibility } from './facadeVisibility.js';
 
-function wall([x, z, u, v, lo, hi], matrix) {
+function wall([x, z, u, v, lo, hi], matrix, combined) {
   const point = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(matrix);
   const p = [point(x, lo, z), point(x, hi, z), point(u, hi, v), point(u, lo, v)];
   // A nonfinite plane makes every corner comparison false, so one
   // malformed span can hide the pavement and every sign in town.
   if (!p.every(q => Number.isFinite(q.lengthSq())) || hi <= lo || (x === u && z === v)) {
     throw new RangeError('Invalid solid wall coordinates');
+  }
+  // A bend can hide a building even when neither panel covers it alone.
+  // Project both sides of upright, double-sided panels. Tilted walls
+  // still need their own planes.
+  const [start, top, , end] = p;
+  if (combined && start.x === top.x && start.z === top.z && start.y === end.y && start.y < top.y) {
+    combined.add([[start.x, start.z, end.x, end.z, start.y, top.y],
+      [end.x, end.z, start.x, start.z, start.y, top.y]]);
+    return;
   }
   const middle = p[0].clone().lerp(p[2], .5);
   const depth = new T.Plane().setFromCoplanarPoints(p[0], p[1], p[2]);
@@ -90,6 +99,7 @@ function shadowVolume() {
 
 export function hideBehindWalls(scene, sun, city, landmarks) {
   const casters = shadowVolume(), facades = facadeVisibility(), identity = new T.Matrix4();
+  const combined = facadeVisibility(120);
   const walls = [], objects = [], active = [], hidden = [];
   for (const root of [city, landmarks]) {
     root.updateMatrixWorld(true);
@@ -97,7 +107,10 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
       if (!m.isMesh || !m.layers.isEnabled(0) || !m.frustumCulled) return;
       // Generated city tiles store their facade spans in world coordinates.
       if (m.userData.facadeWalls && m.matrixWorld.equals(identity)) facades.add(m.userData.facadeWalls);
-      for (const row of m.userData.solidWalls || []) walls.push(wall(row, m.matrixWorld));
+      for (const row of m.userData.solidWalls || []) {
+        const update = wall(row, m.matrixWorld, m.userData.combineWalls && combined);
+        if (update) walls.push(update);
+      }
       // Only the city and stationary landmarks. The boats, moving cars,
       // and empty instances populated just for the shadow pass stay out.
       if (m.isInstancedMesh && (!m.count || root === landmarks)) return;
@@ -113,10 +126,17 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
   }
 
   const near = new T.Plane(), projection = new T.Matrix4(), view = new T.Frustum();
+  function occluded(box) {
+    if (facades.hides(box) || active.some(planes => behind(box, planes))) return true;
+    // Keep meshes that cross the frame edge. In multisampled views,
+    // skipping them can change a few pixels along the edge.
+    return combined.hides(box) && !view.planes.some(plane => box.intersectsPlane(plane));
+  }
   scene.onBeforeRender = (renderer, scene, camera) => {
     near.setFromNormalAndCoplanarPoint(camera.getWorldDirection(near.normal), camera.position);
     near.constant -= camera.near;
     facades.update(camera.position, near);
+    combined.update(camera.position, near);
     active.length = 0;
     for (const update of walls) update(camera.position, near, active);
     view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -125,7 +145,7 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
     const shadows = sun.shadow.getFrustum();
     for (const { m, box } of objects) {
       if (!m.visible || !m.layers.isEnabled(0)) continue;
-      if (view.intersectsBox(box) && !facades.hides(box) && !active.some(planes => behind(box, planes))) continue;
+      if (view.intersectsBox(box) && !occluded(box)) continue;
       if (m.castShadow && shadows.intersectsBox(box) && casters.intersects(box)) continue;
       m.layers.disable(0);
       hidden.push(m);
