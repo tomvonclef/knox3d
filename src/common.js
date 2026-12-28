@@ -207,6 +207,19 @@ export class Geo {
   add(g, mat) { const M = mat ? this.M.clone().multiply(mat) : this.M, N = new T.Matrix3().getNormalMatrix(M), P = g.attributes.position, Q = g.attributes.normal; for (let i = 0; i < P.count; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(M); this.p.push(_v.x, _v.y, _v.z); _n.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); this.n.push(_n.x, _n.y, _n.z); this.c.push(...this.col); this.m.push(...this.mt); this.x.push(this.part); } return this; }
   tf(x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) { return new T.Matrix4().compose(new V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new V3(sx, sy, sz)); }
   box(x, y, z, w, h, d, rx, ry, rz) { return this.add(base('b', () => new T.BoxGeometry(1, 1, 1)), this.tf(x, y, z, w, h, d, rx, ry, rz)); }
+  // Record a continuous opaque face in the current elevation's frame.
+  // A tilted wall cannot be represented by an upright visibility span.
+  recordWall(walls, x, z, u, v, bottom, top) {
+    const m = this.M.elements;
+    if (m[1] || m[9] || m[4] || m[6] || m[5] <= 0) return;
+    const a = new V3(x, bottom, z).applyMatrix4(this.M);
+    const b = new V3(u, top, v).applyMatrix4(this.M);
+    const dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+    const inset = .2;
+    if (length <= 2 * inset || b.y - a.y <= 2 * inset) return;
+    const t = inset / length;
+    walls.push([a.x + dx * t, a.z + dz * t, b.x - dx * t, b.z - dz * t, a.y + inset, b.y - inset]);
+  }
   // Only for closed, opaque boxes. Keep the four visibility spans inside
   // the faces and in mesh coordinates, even if the mesh itself is rotated.
   solidBox(walls, x0, x1, y0, y1, z0, z1) {
