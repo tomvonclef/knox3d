@@ -41,3 +41,9 @@ Use the [same 2025 NAIP image and 2016 USGS returns](#flat-roofs-and-mechanical-
 - At the garage, the covered strip falls from about 40.67 to 40.54. The exposed stalls lie near 39.1. Use the 2025 view to place groups of parked cars, with space for the aisle and end turns.
 
 The equipment types, duct routes, grille details, wall finishes, pool corners, stall spacing and individual vehicles are estimates. The lower walls use the roof edges as a guide where the flight cannot resolve the ground floor. The GIS shows the main envelopes. The surface grid resolves major steps but omits small fittings. Run `node tools/gis.mjs --out out/hilton-gis` and compare the building features with `gis/buildings.geojson`.
+
+### West drive
+
+The 2016 USGS returns give a line of cover against the terrace. In the same frame the high points rise from about 33.2 near (−26, −32), through 34.7 near (−24, −22) and 35.3 near (−17, −19), to 36.2 near (−12, −10). Follow the existing terrace arc and use the local terrain at each post. The garage fascia terminates against the west end wall below the small upper enclosure.
+
+The canopy bay divisions, section, joints, door and grille details, garage recess depth, finishes and raised letters are estimates. The tower grid uses two groups of six bays around the central pier. The drive has four marked bays with estimated occupancy. Verify the model from `-4,32.5,16,17,43,14@.2@86` and the pool side from `6,56,19,25,40,8@.25@62`.

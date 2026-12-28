@@ -1,3 +1,4 @@
+import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
@@ -123,6 +124,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   kaoWalls(yard);
   kaoGrounds(yard, W);
   scene.add(kaoSign());
+  const drive = new Geo(), driveSpans = [];
   let hasHiltonGarage = false;
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
     // Keep the collision and GIS parts, but draw the surveyed parking
@@ -192,16 +194,21 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       // floors count up from the main street: on a slope the downhill side shows a basement
       if (ri === 0) { let m = null; for (const r of runs) if (r.k === 0 && (!m || r.L * (r.st[1] < 3 ? 3 : 1) > m.L * (m.st[1] < 3 ? 3 : 1))) m = r; lift = home ? home.floor - base : lk.fl ? lk.fl - base : up || lk.hall || sid > 2 && sid !== 5 ? 0 : clamp((m || runs.reduce((a, b) => b.L > a.L ? b : a)).g - base, 0, Math.max(0, H - 5)); }
       const h2 = (seed * .7548) % 1, sb = base + lift, Hs = H - lift, g0 = sid < 2 && Hs > 7.4 && Hs < 11 ? Math.max(3.4, Hs * .47) : Math.min(4.8 + .5 * h2, Hs * .8), ck = sid < 2 ? clamp(Hs / 15, .5, 1) : 1;
-      runs.forEach((r, ii) => { kd = r.k; let u = 0; const nb = runs.length > 1 ? [runs[(ii + runs.length - 1) % runs.length], runs[(ii + 1) % runs.length]] : [], fine = kd === 0 || kd === 3; r.s.forEach((e, k) => { const nx = (e.b.y - e.a.y) / e.L, nz = -(e.b.x - e.a.x) / e.L; quad(e.a, e.b, y0, y1, nx, nz, r.c, u, u + e.L, r.L, sid, -lift); u += e.L;
+      runs.forEach((r, ii) => { kd = r.k; let u = 0; const nb = runs.length > 1 ? [runs[(ii + runs.length - 1) % runs.length], runs[(ii + 1) % runs.length]] : [], fine = kd === 0 || kd === 3; r.s.forEach((e, k) => { const nx = (e.b.y - e.a.y) / e.L, nz = -(e.b.x - e.a.x) / e.L;
+          const custom = layout && driveWall(drive, layout.draw, e, y0, y1, driveSpans);
+          if (custom) r.custom = true;
+          else quad(e.a, e.b, y0, y1, nx, nz, r.c, u, u + e.L, r.L, sid, -lift);
+          u += e.L;
           if (lk.man) { const [rise, d, hx] = lk.man, l = Math.hypot(rise, d), N = [nx * rise / l, d / l, nz * rise / l], A = inn.get(e.a), B = inn.get(e.b), t1 = y1 + rise, c = new T.Color(hx), rc = [c.r, c.g, c.b], O = [nx * .35, nz * .35], S = (q, y, k, n, c, s) => v(q.x + O[0] * k, y, q.y + O[1] * k, ...n, c, 0, 0, 1, H, s); for (const [q, y, k] of [[e.a, y1 - .1, 1], [A, t1, 0], [B, t1, 0], [e.a, y1 - .1, 1], [B, t1, 0], [e.b, y1 - .1, 1]]) S(q, y, k, N, rc, 21); for (const [q, y] of [[A, t1], [A, y1], [B, y1], [A, t1], [B, y1], [B, t1]]) S(q, y, 0, [-nx, 0, -nz], capc[1], 22); cornice(t, seed, e.a, e.b, nx, nz, y1, kit.PROF[1], lk.trim, 0, .2, .2, .8); }
           // Only full exterior quads emitted above. An open canopy or a
           // garage has no such face. Stay inside the edges of the mesh.
-          if (ri === 0 && e.L >= 6 && y1 - y0 >= 4) {
+          if (!custom && ri === 0 && e.L >= 6 && y1 - y0 >= 4) {
             (t.walls ??= []).push([e.a.x - nz * .15, e.a.y + nx * .15,
               e.b.x + nz * .15, e.b.y - nx * .15, y0 + .15, y1 - .15]);
           }
-          if (par) { o = t.x; const ia = inn.get(e.a), ib = inn.get(e.b); quad(ib, ia, y1 - par, y1, -nx, -nz, capc[1], u, u - e.L, 1, 22); capAt(e.a, e.b, ia, ib, nx, nz, ri === 0 && !(fine && sid < 2) ? .05 : 0); o = t; if (ri === 0 && e.L > .8) { const big = fine && sid < 2, pr = kit.PROF[big ? lk.c : 3], d = Math.max(...pr.map(p => p[0])) * ck, ex = n => n && n.k !== 2 && (n.k !== 1) === fine ? d : 0; cornice(t, seed, e.a, e.b, nx, nz, y1, pr, big ? lk.cor || lk.trim : sid < 2 ? [.36, .34, .3] : col.map(q2 => q2 * 1.06), big && lk.c === 0 && r.L < 90 ? (1.15 + h2 * .5) * ck : 0, k ? 0 : ex(nb[0]), k < r.s.length - 1 ? 0 : ex(nb[1]), ck);
+          if (par) { o = t.x; const ia = inn.get(e.a), ib = inn.get(e.b); quad(ib, ia, y1 - par, y1, -nx, -nz, capc[1], u, u - e.L, 1, 22); capAt(e.a, e.b, ia, ib, nx, nz, ri === 0 && !(fine && sid < 2) ? .05 : 0); o = t; if (!custom && ri === 0 && e.L > .8) { const big = fine && sid < 2, pr = kit.PROF[big ? lk.c : 3], d = Math.max(...pr.map(p => p[0])) * ck, ex = n => n && n.k !== 2 && (n.k !== 1) === fine ? d : 0; cornice(t, seed, e.a, e.b, nx, nz, y1, pr, big ? lk.cor || lk.trim : sid < 2 ? [.36, .34, .3] : col.map(q2 => q2 * 1.06), big && lk.c === 0 && r.L < 90 ? (1.15 + h2 * .5) * ck : 0, k ? 0 : ex(nb[0]), k < r.s.length - 1 ? 0 : ex(nb[1]), ck);
             if (kd === 0 && sid < 2 && Hs > 7) cornice(t, seed, e.a, e.b, nx, nz, sb + g0, [[0, -.3], [.1, -.28], [.14, -.06], [.24, .0], [.24, .07], [0, .12]], lk.trim); } } });
+        if (r.custom) return;
         if (kd === 2 && sid < 2 && ri === 0 && !r.mk) { const [x, z, nx, nz] = r.at(.5), e = kit.partAt(x + nx * 1.2, z + nz * 1.2, part); kit.blanks.push({ x, z, nx, nz, L: r.L, h0: e ? e.y1 : base, h1: y1, seed }); }
         if (kd === 0 && r.L > 5 && !up && !(seed === 619 && y1d === 207)) { const [x, z, nx, nz] = r.at(.5); kit.fronts.push({ x, z, nx, nz, L: r.L, y: sb, H: Hs, g0, sid, seed, st: r.st, at: r.at, lk }); } });
     });
@@ -260,6 +267,13 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }
   const pm = propMat(); out.pm = pm; { const m = new T.Mesh(yard.done(), pm); m.castShadow = m.receiveShadow = true; scene.add(...chunk(m, 700), kaoEquipment(pm)); }
+  if (drive.p.length) {
+    const mesh = new T.Mesh(drive.done(), pm);
+    mesh.name = 'hilton_drive';
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.userData.facadeWalls = driveSpans;
+    scene.add(mesh);
+  }
   await tick('Laying brick on Gay Street', .62);
 
   // ---- bridges and viaducts
@@ -313,6 +327,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       mids.push([x1, z1]);
     }
   }
+  if (hasHiltonGarage) stripes.push(...driveStripes());
   stalls.push(stripes);
   for (let i = 0; i < cars.length; i += 6) {
     const x = cars[i] / 10, z = cars[i + 1] / 10, a = cars[i + 2] / 57.2958;
@@ -446,7 +461,10 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     for (const spot of regasParking()) {
       if (!near.some(([x,z]) => Math.hypot(x - spot[0], z - spot[1]) < 5.1)) out.cars.spots.push(spot);
     }
-    if (hasHiltonGarage) out.cars.spots.push(...hiltonParking());
+    if (hasHiltonGarage) {
+      out.cars.spots.push(...hiltonParking());
+      driveParking(W, out.cars.spots);
+    }
   }
   return out;
 }

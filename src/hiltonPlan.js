@@ -89,3 +89,42 @@ export function hiltonLevels(W) {
     W.navH[k] = W.groundAt(x, z);
   }
 }
+
+// Each canopy station gives the wall, post and spring height. Follow the
+// rising pavement from the garage to the north face of the hotel.
+export function driveStations() {
+  const stops = [];
+  for (let i = 0; i <= 5; i++) {
+    const v = -34.12 + 10.17 * i / 5;
+    stops.push([[-24.6, v], [-27.18, v], 32.72 + .13 * i]);
+  }
+  const corner = [-24.6, -23.95];
+  stops.push([corner, [-26.43, -22.12], 33.54]);
+  arc.slice().reverse().forEach(([u, v], i) => {
+    const a = i * Math.PI / 24, x = Math.sin(a), z = Math.cos(a);
+    // Stop the last support clear of the entrance.
+    const end = i === 12;
+    stops.push([[u + .1 * x, end ? -8.65 : v - .1 * z],
+      [u - 2.58 * x, end ? -8.94 : v + 2.58 * z], 33.72 + i * .166]);
+  });
+  // Extend the roof back to the door without another post in the doorway.
+  stops.push([[-10.42, -7.55], [-12.88, -7.55], 35.78]);
+  return stops;
+}
+
+export function hiltonWalk(W) {
+  return driveStations().slice(0, -1).map(([, [u, v], y]) => {
+    const g = W.groundAt(...point(u, v));
+    return [...point(u - .065, v), ...point(u + .065, v), g, y - g];
+  });
+}
+
+// Four-meter routing cells straddle the wall along the inside of the
+// curve. Give walkers the narrower strip on the existing pavement.
+export function hiltonApproach(W) {
+  const centers = driveStations().map(([wall, post]) => {
+    const [x, z] = point((wall[0] + post[0]) / 2, (wall[1] + post[1]) / 2);
+    return [x, W.groundAt(x, z), z];
+  });
+  return centers.slice(1).map((b, i) => [...centers[i], ...b, 1.82]);
+}
