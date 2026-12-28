@@ -85,6 +85,16 @@ test('roofs meet their walls: no gap shows from straight above', () => {
   }
 });
 
+test('no slit between two parts of a front lets you see through a building', () => {
+  // look along Florida Street and across the Delaney's plaza from shallow angles
+  const ray = new T.Raycaster(), look = (on, [a, b], [p, q], h) => { const from = new T.Vector3(a * FT, FIELD + h * FT, b * FT), to = new T.Vector3(p * FT, FIELD + h * FT, q * FT); ray.set(from, to.clone().sub(from).normalize()); ray.far = from.distanceTo(to); return ray.intersectObject(on).length; };
+  for (const h of [14, 40, 60, 70]) for (let v = -70; v < 540; v += 1.3) {
+    if (v > 246 && v < 323) continue; // the way in from Willow Avenue
+    for (const slant of [-60, 0, 60]) assert.ok(look(solid.yardley, [430, v + slant], [330, v - slant * .47], h), `Yardley at ${v.toFixed(1)}, ${h}, ${slant}`);
+  }
+  for (const h of [5, 25, 40, 70, 100, 120]) for (let v = h > 47 ? 50 : 0; v < 246; v += 1.7) for (const u of [-440, -230]) assert.ok(look(solid.delaney, [u, v], [-340, v], h), `Delaney at ${v.toFixed(1)}, ${h}`);
+});
+
 test('hidden-wall spans stand inside opaque walls, clear of the field', () => {
   for (const [name, list] of [['street', streetWalls], ['outfield', outfieldWalls], ['delaney', delaneyWalls], ['yardley', yardleyWalls]]) for (const [x, z, a, b, lo, hi] of list) {
     assert.ok(lo < hi); const ray = new T.Raycaster(), n = new T.Vector3(b - z, 0, x - a).normalize();

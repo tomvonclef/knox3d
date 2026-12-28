@@ -98,8 +98,9 @@ export const YARDLEY = {
   long: [[294.3, 364.8], [360.2, 364.8], [360.2, 558.3], [297.5, 558.3], [297.5, 466], [294.3, 426.3]],
   wingWest: [[140.5, 439.7], [186.3, 393.2], [257.8, 464.5], [297.5, 466], [297.5, 527.7], [236.5, 527.7]]
 };
-export const YARD_TOPS = { base: 32.7, north: 89.5, corner: 84, wing: 82.8, willow: 89.5, bridge: 73, south: 79, long: 72.6, wingWest: 72.6 };
-export const LINK_FOOT = 34;
+// Tops above the grass. The street side of the elevation, from the pavement at Jackson Avenue, and the field side, from the concourse, agree within half a foot
+export const YARD_TOPS = { base: 32.7, north: 94.2, corner: 88.7, wing: 87.3, willow: 94.2, bridge: 78.2, south: 83.7, long: 77.2, wingWest: 77.2 };
+export const LINK_FOOT = 38.5;
 export const POOL = [[258.3, 320.8], [186.3, 392.8], [257.8, 464.5], [297.5, 466], [294.3, 426.3], [294.3, 351.9], [280.1, 351.9], [280.1, 320.8]];
 export const SHEDS = [[[89.1, 452.7], [55.4, 432.7], [43.8, 452.3], [77.5, 472.3]], [[87.1, 477.9], [98.5, 458.4], [138.3, 481.8], [126.9, 501.4]]];
 
@@ -134,15 +135,15 @@ const brick = '#8a4a38', dark = '#3a3d40', pale = [203, 201, 194], white = [226,
 const board = [BOARD.from, [BOARD.from[0] + BOARD.way[0] * 124, BOARD.from[1] + BOARD.way[1] * 124]];
 export const SEEDS = { yardley: 294, delaney: 66, park: 892, stands: 606 };
 export const PARTS = new Map([
-  [913, ['Yardley Flats Apartments', 294, 0, brick, white, -4, 32.7, YARDLEY.base]], [914, ['', 294, 0, brick, white, 32.7, 82.8, YARDLEY.wing]], [915, ['', 294, 0, brick, white, 32.7, 89.5, YARDLEY.north]],
+  [913, ['Yardley Flats Apartments', 294, 0, brick, white, -4, 32.7, YARDLEY.base]], [914, ['', 294, 0, brick, white, 32.7, YARD_TOPS.wing, YARDLEY.wing]], [915, ['', 294, 0, brick, white, 32.7, YARD_TOPS.north, YARDLEY.north]],
   [919, ['Beauford Delaney Building', 66, 0, tan, pale, -4, 48.2, DELANEY]],
   [922, ['Covenant Health Park', 892, 0, brick, pale, -6, 36, SHOPS.west]], [923, ['', 892, 0, brick, pale, -2, 36, SHOPS.middle]], [924, ['', 892, 0, brick, pale, 8, 36, SHOPS.east]],
   [925, ['', 892, 2, dark, pale, 36, 59.4, CLUBHOUSE]], [926, ['', 892, 5, dark, pale, 35, 56, CANOPY.west]], [927, ['', 892, 5, dark, pale, 35, 56, CANOPY.east]],
   [928, ['', 892, 5, brick, pale, 18, 34, KITCHENS.west]], [929, ['', 892, 5, brick, pale, 18, 34, KITCHENS.east]],
   [930, ['', 66, 2, tan, pale, 48.2, 130, TOWER]], [931, ['', 66, 5, dark, pale, 48.2, 58, LOUNGE]], [932, ['', 66, 5, dark, pale, 130, 147, PENTHOUSE]],
-  [933, ['', 294, 0, brick, white, 32.7, 84, YARDLEY.corner]], [934, ['', 294, 0, brick, white, 32.7, 89.5, YARDLEY.willow]], [935, ['', 294, 5, '#c9c9c4', white, LINK_FOOT, 73, YARDLEY.bridge]],
-  [936, ['', 294, 0, brick, white, -4, 79, YARDLEY.south]], [937, ['', 294, 5, '#77797b', white, -4, 72.6, YARDLEY.long]],
-  [998, ['', 294, 5, '#77797b', white, -4, 72.6, YARDLEY.wingWest]], [999, ['', 892, 5, tan, pale, 0, 11, SHEDS[0]]], [1000, ['', 892, 5, tan, pale, 0, 11, SHEDS[1]]],
+  [933, ['', 294, 0, brick, white, 32.7, YARD_TOPS.corner, YARDLEY.corner]], [934, ['', 294, 0, brick, white, 32.7, YARD_TOPS.willow, YARDLEY.willow]], [935, ['', 294, 5, '#c9c9c4', white, LINK_FOOT, YARD_TOPS.bridge, YARDLEY.bridge]],
+  [936, ['', 294, 0, brick, white, -4, YARD_TOPS.south, YARDLEY.south]], [937, ['', 294, 5, '#77797b', white, -4, YARD_TOPS.long, YARDLEY.long]],
+  [998, ['', 294, 5, '#77797b', white, -4, YARD_TOPS.wingWest, YARDLEY.wingWest]], [999, ['', 892, 5, tan, pale, 0, 11, SHEDS[0]]], [1000, ['', 892, 5, tan, pale, 0, 11, SHEDS[1]]],
   [1001, ['', 892, 5, dark, pale, 27.5, 30, BAR]], [1002, ['', 892, 5, '#a9acac', [150, 154, 154], 45.7, 61.3, square(TANK, 9)]],
   [1003, ['', 892, 5, '#23362d', [40, 56, 48], 10, 36.6, strip(EYE[0], EYE[1], -1.5)]], [1004, ['', 892, 5, dark, [48, 50, 52], BOARD.low, BOARD.high, strip(...board, 3)]],
   ...LIGHTS.map(([u, v, h], i) => [1005 + i, ['', 892, 5, '#a9acac', [150, 154, 154], h > 110 ? 54 : 0, h, square([u, v], .8)]]),
