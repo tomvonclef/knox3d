@@ -12,21 +12,25 @@ const pt = (u, v) => [355.5 + u * Math.cos(RY) + v * Math.sin(RY), 30.3 - u * Ma
 
 test('First Tennessee Plaza south deck stays level to the railing and is written to src/walk.js', () => {
   const decks = plazaDeck();
-  assert.equal(decks.length, 1);
   for (const row of decks) {
     assert.ok(DECKS.some(d => d.every((v, i) => Math.abs(v - row[i]) < .01)));
   }
-  const [x0, y0, z0, x1, y1, z1, width] = decks[0];
-  assert.equal(y0, 31.45);
-  assert.equal(y1, 31.45);
-  assert.ok(width >= 8);
-  const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+  const at = (u, v) => {
+    const [x, z] = pt(u, v), found = decks.filter(([x0, , z0, x1, , z1, width]) => {
+      const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz), t = ((x - x0) * dx + (z - z0) * dz) / (len * len);
+      return t >= 0 && t <= 1 && Math.abs((x - x0) * -dz + (z - z0) * dx) / len <= width / 2 + 1e-6;
+    });
+    for (const d of found) assert.equal(d[1], d[4]);
+    return found.length ? Math.max(...found.map(d => d[1])) : null;
+  };
   // Points along the south deck (including u=25, v=76 where the 4 m ground grid dipped to 29.86) lie inside the deck.
-  for (const [u, v] of [[6, 72], [25, 72], [25, 76], [35, 76], [44, 76], [50, 76]]) {
-    const [x, z] = pt(u, v);
-    const t = ((x - x0) * dx + (z - z0) * dz) / (len * len);
-    const across = Math.abs((x - x0) * (-dz) + (z - z0) * dx) / len;
-    assert.ok(t >= 0 && t <= 1 && across <= width / 2 + 1e-6, `(${u}, ${v}) outside deck: t=${t}, across=${across}`);
+  for (const [u, v] of [[6, 72], [25, 72], [25, 76], [35, 76], [44, 76], [50, 76]]) assert.equal(at(u, v), 31.45, `(${u}, ${v})`);
+  // The survey drops beside the garage.
+  assert.equal(at(52.5, 74), 31.09);
+  // Walking onto the deck from the plaza is level to within 12 cm.
+  for (let u = 5; u < 53; u += .5) {
+    const v = u > 48 && u < 51.6 ? 64 : 70, step = at(u, v + .05) - W.walkAt(...pt(u, v - .05));
+    assert.ok(Math.abs(step) < .12, `step of ${step} at u=${u}`);
   }
 });
 
@@ -46,8 +50,13 @@ test('First Tennessee Plaza south railing meets the deck at 31.45 m and leaves t
     return side(ax, az, bx, bz, cx, cz) * side(ax, az, bx, bz, dx, dz) < 0
       && side(cx, cz, dx, dz, ax, az) * side(cx, cz, dx, dz, bx, bz) < 0;
   });
-  for (const u of [10, 25, 40, 48, 52]) assert.ok(crosses(u, 75, u, 78), `rail should block u=${u}`);
-  assert.equal(crosses(44, 75, 44, 78), false, 'footbridge opening at u=42..46 stays open');
+  for (const u of [10, 25, 39, 46, 48, 52]) assert.ok(crosses(u, 75, u, 78), `rail should block u=${u}`);
+  // The gap must match the footbridge: no rail across its deck, no opening beside it.
+  const [d] = W.city.decks.filter(d => Math.hypot(d[0][0] / 10 - pt(42.4, 74)[0], d[0][1] / 10 - pt(42.4, 74)[1]) < 1);
+  assert.ok(d, 'footbridge deck');
+  const mid = (d[0][0] / 10 - 355.5) * Math.cos(RY) - (d[0][1] / 10 - 30.3) * Math.sin(RY), half = d[1] / 20 + .4;
+  for (let u = mid - half + .1; u < mid + half - .1; u += .2) assert.equal(crosses(u, 75, u, 78), false, `rail crosses the footbridge at u=${u}`);
+  for (const u of [mid - half - .2, mid + half + .2]) assert.ok(crosses(u, 75, u, 78), `open drop beside the footbridge at u=${u}`);
 });
 
 test('First Tennessee Plaza geometry has finite vertices and unit normals', () => {

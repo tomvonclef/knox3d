@@ -5,7 +5,9 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { paintSign } from './signs.js';
 import { face, lit, shade } from './crossover.js'; import { glazed } from './courtblock.js';
-const DECK = [[4, 42], [46, 53.3]], WALL = [[507.6, 26.9, 494.6, .5], [480.8, 44.4, 507.6, 26.9]], RY = .4217, BAND = '#4a4b4d', RAIL = '#2b2f33', ROW = 1.848, BAY = 1.553;
+// DECK: the two runs of railing, either side of the footbridge, whose drawn deck is 6 m wide about u = 42.4.
+// APRON: the level deck behind the coping, as u0, u1, v0 and height. By the garage the LiDAR drops from 31.45 to 31.09 m.
+const DECK = [[4, 39.4], [45.4, 53.3]], APRON = [[4, 51.6, 70, 31.45], [48, 51.6, 64, 31.45, 70], [51.6, 53.4, 70, 31.09]], WALL = [[507.6, 26.9, 494.6, .5], [480.8, 44.4, 507.6, 26.9]], RY = .4217, BAND = '#4a4b4d', RAIL = '#2b2f33', ROW = 1.848, BAY = 1.553;
 
 // a wall of mirror glass from `a` to `b`: panes in the shaft's own grid. y0 and y1 may be functions of the way along, for a wall under a slope
 function glassWall(G, r, a, b, y0, y1, { col = '#4e6068', top = 38.5, back = 0, dark = 0 } = {}) {
@@ -70,7 +72,8 @@ function tower(G, W) {
   }
   for (const a of hi) for (const b of lo) if (Math.abs(Math.hypot(a[0] - b[0], a[2] - b[2]) - g * .707) < .1) G.bar(a, b, .035, 3); G.set('#dfe3e2', .3, .05); for (const a of hi) for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.tri([a[0] + p * g / 2, y1 + .05, a[2] + q * g / 2], [a[0], y1 + .6, a[2]], [a[0] - q * g / 2, y1 + .05, a[2] + p * g / 2]);
   // the plaza south of it is a deck: its edge over the street, with a gap in the rail for the footbridge
-  G.set('#9e988c', .92, 0, 0, 15).box(28.7, 29, 73.25, 49.4, 4.9, 6.5);
+  // these slabs stop at the back of the retaining wall, so no two faces share a plane
+  G.set('#9e988c', .92, 0, 0, 15); for (const [u0, u1, v0, y, v1 = 75.8] of APRON) G.box((u0 + u1) / 2, (y + 26.55) / 2, (v0 + v1) / 2, u1 - u0, y - 26.55, v1 - v0);
   face(G, [4, 77.1], [53.4, 77.1], L => { G.set('#a39d90', .92, 0, 0, 15).box(L / 2, 27.2, -.65, L, 9.1, 1.3).set('#6f6b63', .95); for (let i = 1; i < 8; i++) G.box(i * L / 8, 27.2, .005, .05, 9.1, .02); G.set('#8d887c', .9, 0, 0, 15).box(L / 2, 31.62, -.6, L + .1, .3, 1.5); });
   for (const [a, b] of DECK) { G.set('#3a3d40', .5, .5); const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) G.box(a + (b - a) * i / n, 32.3, 76.5, .05, 1.1, .05); for (const y of [32.05, 32.4, 32.83]) G.box((a + b) / 2, y, 76.5, b - a, .045, .045); }
   // on the roof: a drum for the lifts and a gray box
@@ -251,10 +254,10 @@ export function plaza(W, add) {
   towerSigns(m); riverview(add);
 }
 const plazaPt = (u, v) => [355.5 + u * Math.cos(RY) + v * Math.sin(RY), 30.3 - u * Math.sin(RY) + v * Math.cos(RY)];
-// Level south plaza deck bridging the 4 m ground grid drop back to the railing at v = 76.5.
-export const plazaDeck = () => {
-  const [x0, z0] = plazaPt(4, 72.25), [x1, z1] = plazaPt(53.3, 72.25);
-  return [[x0, 31.45, z0, x1, 31.45, z1, 8.5]];
-};
+// The south deck for walkers: the 4 m ground grid sags toward Main Street, so these carry on level to the railing at v = 76.5.
+export const plazaDeck = () => APRON.map(([u0, u1, v0, y, v1 = 76.5]) => {
+  const [x0, z0] = plazaPt(u0, (v0 + v1) / 2), [x1, z1] = plazaPt(u1, (v0 + v1) / 2);
+  return [x0, y, z0, x1, y, z1, v1 - v0];
+});
 // what a walker cannot step over here, for pipeline/2g_walk.mjs: [x0, z0, x1, z1, foot, height]
 export const plazaWalk = () => [...DECK.map(q => [...q.flatMap(u => plazaPt(u, 76.5)), 31.45, 1.35]), ...WALL.map(q => [...q, 18.9, 1.1])];
