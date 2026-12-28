@@ -1,6 +1,6 @@
 import { hydrant } from './fixtures.js';
 import { label } from './terminalSigns.js';
-import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, depotGrade, depotSlab, depotTrunks } from './terminalPlan.js';
+import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, depotGrade, depotSlab, depotWells, curbBack, wellEdge } from './terminalPlan.js';
 // Southern Railway buildings below the Gay Street viaduct: passenger station and platform roof,
 // freight office (with crow-stepped gables), freight shed (now Jackson Terminal), and old flour mill.
 // Roof planes, eaves and outlines come from LiDAR; gables, windows and doors come from
@@ -281,32 +281,51 @@ function office(G, W, r) {
 // West Depot Avenue. Along the low curb, dirt collects in a narrow
 // seam and fans out unevenly onto the slabs beneath the trees.
 function depotPaving(G, point) {
-  const { start, panels, seam, rail } = depotPath, edge = rail - .11;
+  const { start, panels, rail } = depotPath, edge = rail - .11;
   const r = rng(4019);
   const litter = ['#443325', '#67482b', '#84623d', '#946333', '#b68b52', '#5c4a32'];
   for (let i = 0; i < panels; i++) {
     const a = start + i * depotSlab + .006, b = a + depotSlab - .012;
     G.set(shade('#9c9287', .87 + .21 * r()), .97, 0, 0, 35);
-    // Shade the slab itself at joints and edges, leaving the top at walk grade.
+    // One pour across the whole width. Only cut the curb side of a
+    // panel where it meets a tree well. Keep the cross joints shaded.
+    const well = depotWells.find(w => w.left < b && w.right > a);
+    const cuts = [a, a + .10, b - .10, b];
+    if (well) {
+      for (const u of [well.left, well.right]) if (u > a && u < b) cuts.push(u);
+      cuts.sort((x, y) => x - y);
+    }
+    const inWell = u => well && u >= well.left && u <= well.right;
     let prev;
-    for (const u of [a, a + .12, b - .12, b]) {
-      const joint = u === a || u === b ? .81 : 1;
-      const row = [[edge, .12], [edge - .035 - .041 * r(), .27], [edge - .2 - .24 * r(), 1],
-        [seam + .26, 1], [seam, .72]].map(([v, tone]) => ({ p: point(u, v), tone: tone * joint }));
-      if (prev) for (let j = 1; j < row.length; j++) {
-        const corners = [prev[j - 1], row[j - 1], row[j], prev[j]];
-        let n = G.c.length;
-        G.quad(...corners.map(v => v.p));
-        for (const k of [0, 1, 2, 0, 2, 3]) {
-          for (let c = 0; c < 3; c++) G.c[n++] *= corners[k].tone;
+    for (const u of cuts) {
+      const joint = .81 + .19 * Math.min(1, (u - a) / .10, (b - u) / .10);
+      const bands = [[edge, .12], [edge - .035 - .041 * r(), .27], [edge - .2 - .24 * r(), 1]];
+      if (well) bands.push([wellEdge, 1]);
+      bands.push([curbBack, 1]);
+      const row = bands.map(([v, tone]) => ({ p: point(u, v), tone: tone * joint }));
+      if (prev) {
+        const count = inWell((prev[0].p[0] + u) / 2) ? row.length - 1 : row.length;
+        for (let j = 1; j < count; j++) {
+          const corners = [prev[j - 1], row[j - 1], row[j], prev[j]];
+          let n = G.c.length;
+          G.quad(...corners.map(v => v.p));
+          for (const k of [0, 1, 2, 0, 2, 3]) {
+            for (let c = 0; c < 3; c++) G.c[n++] *= corners[k].tone;
+          }
         }
       }
       prev = row;
     }
-    // Expose the recessed base through the expansion joints.
     G.set('#615649', .98, 0, 0, 15);
-    for (const u of [a, b]) G.quad(point(u, seam), point(u, edge),
-      point(u, edge, -.02), point(u, seam, -.02));
+    for (const u of [a, b]) {
+      const v = inWell(u) ? wellEdge : curbBack;
+      G.quad(point(u, v), point(u, edge), point(u, edge, -.02), point(u, v, -.02));
+    }
+    if (well) {
+      // Stop the vertical lip at each expansion joint.
+      const l = Math.max(a, well.left), h = Math.min(b, well.right);
+      G.quad(point(l, wellEdge), point(h, wellEdge), point(h, wellEdge, -.02), point(l, wellEdge, -.02));
+    }
 
     // Dry fragments curl up from the edge. Only a few scatter across
     // the clear path. Keep each piece on its own slab, out of the joints.
@@ -314,7 +333,7 @@ function depotPaving(G, point) {
     for (let j = 0; j < count; j++) {
       const u = a + .046 + (b - a - .092) * r();
       const angle = r() * 2 * Math.PI, size = .012 + .024 * r() ** 2;
-      const d = size + (j < 6 ? 2.7 * r() : .25 * r() ** 8);
+      const d = size + (j < 6 ? (well ? edge - wellEdge - .08 : 2.7) * r() : .25 * r() ** 8);
       const x = Math.cos(angle) * size, z = Math.sin(angle) * size;
       const tip = point(u + x, edge - d + z, .003 + size * .32);
       const tail = point(u - x, edge - d - z, .002);
@@ -328,29 +347,13 @@ function depotPaving(G, point) {
 // The concrete outside the clear walk ends in a bevelled stone curb.
 // Leave the darker base exposed at the seven street trees and joints.
 function streetCurb(G, point) {
-  const { start, panels, seam, curb } = depotPath;
-  const back = curb + .21, r = rng(726);
-  const wells = [...depotTrunks.values()].filter(t => t[3] === undefined).map(([, u]) => u);
+  const { start, panels, curb } = depotPath;
+  const back = curbBack, r = rng(726);
   const surface = (a, b, v, w, h = 0, k = h) =>
     G.quad(point(a, v, h), point(b, v, h), point(b, w, k), point(a, w, k));
   for (let i = 0; i < panels; i++) {
     const u = start + i * depotSlab, end = u + depotSlab;
-    let a = u + .006;
     const b = end - .006;
-    const panel = (left, right) => {
-      if (right <= left) return;
-      G.set(shade('#93897e', .9 + .18 * r()), .97, 0, 0, 35);
-      surface(left, right, seam, back);
-      G.set('#5c5143', .97);
-      for (const x of [left, right]) G.quad(point(x, seam), point(x, back),
-        point(x, back, -.02), point(x, seam, -.02));
-    };
-    for (const tree of wells) {
-      if (tree + .65 <= a || tree - .65 >= b) continue;
-      panel(a, tree - .65);
-      a = tree + .65;
-    }
-    panel(a, b);
     // Return the face below the road where the terrain falls away.
     for (const [left, right, joint] of [[u, b, false], [b, end, true]]) {
       G.set(joint ? '#55493f' : shade('#938676', .86 + .21 * r()), .94, 0, 0, 15);
@@ -359,11 +362,25 @@ function streetCurb(G, point) {
       surface(left, right, curb, curb, -.024, -.39);
     }
   }
-  G.set('#685b4c', .97);
-  for (const u of wells) {
-    surface(u - .65, u + .65, back, back, -.02, 0);
-    surface(u - .65, u + .65, seam, seam, 0, -.02);
+  // The base lies 2 cm below the walk. Scatter small pieces of mulch
+  // directly on it, keeping the edges of the recess visible.
+  const mulch = ['#372818', '#483326', '#704d30', '#85643f', '#88674b', '#a2845d'];
+  for (const { left, right } of depotWells) {
+    G.set('#685b4c', .97);
+    surface(left, right, back, back, -.02, 0);
+    for (const u of [left, right]) G.quad(point(u, wellEdge), point(u, back),
+      point(u, back, -.02), point(u, wellEdge, -.02));
+    for (let j = 0; j < 125; j++) {
+      const u = left + .06 + r() * (right - left - .12);
+      const v = back + .06 + r() * (wellEdge - back - .12);
+      const a = 2 * Math.PI * r(), length = .01 + .031 * r();
+      const x = Math.cos(a) * length, z = Math.sin(a) * length;
+      G.set(mulch[Math.floor(r() * mulch.length)], 1)
+        .tri(point(u - x, v - z, -.019), point(u + x, v + z, -.015),
+          point(u + .66 * z, v - .66 * x, -.019));
+    }
   }
+  G.set('#685b4c', .97);
   for (const u of [start, start + panels * depotSlab]) {
     G.quad(point(u, back), point(u, curb + .025), point(u, curb, -.024), point(u, back, -.024));
     G.quad(point(u, back, -.024), point(u, curb, -.024), point(u, curb, -.39), point(u, back, -.39));
@@ -372,15 +389,15 @@ function streetCurb(G, point) {
 
 // The looped pickets stand on a low concrete curb along the drop.
 function depotBank(G) {
-  const { start, end, curb, rail } = depotPath;
+  const { start, end, rail } = depotPath;
   const point = (u, v, h = 0) => [u, depotGrade(u) + h, v];
   const slope = Math.atan2(depotGrade(end) - depotGrade(start), end - start);
   const strip = (a, b, v, w, h, depth) => {
     const mid = (a + b) / 2;
     G.box(mid, depotGrade(mid) + h, v, (b - a) / Math.cos(slope), depth, w, 0, 0, slope);
   };
-  G.set('#574d42', .98, 0, 0, 15);
-  strip(start, end, (curb + .21 + rail) / 2, rail - curb - .21, -.51, .98);
+  G.set('#67533e', .98, 0, 0, 36);
+  strip(start, end, (curbBack + rail) / 2, rail - curbBack, -.51, .98);
   streetCurb(G, point);
   depotPaving(G, point);
   G.set('#766853', .95, 0, 0, 15);

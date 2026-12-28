@@ -4,7 +4,7 @@ import { packTriangles } from '../src/meshBuffers.js';
 import { depot } from '../src/depot.js';
 import { read } from '../src/read-node.js';
 import { buildScenery } from '../src/scenery.js';
-import { depotGrade, terminalUV } from '../src/terminalPlan.js';
+import { curbBack, depotGrade, depotPath, depotWells, terminalUV, wellEdge } from '../src/terminalPlan.js';
 import { loadWorld } from '../src/world.js';
 
 const world = await loadWorld(read);
@@ -53,6 +53,32 @@ test('the weathered sidewalk follows the West Depot walking grade across every s
     paving++;
   }
   assert.ok(paving > 0);
+});
+
+test('West Depot slabs keep one color across the walk and leave seven full tree openings', () => {
+  const walk = depotMeshes().find(mesh => mesh.name === 'southern_depot_walk');
+  const { position, color, aM } = walk.geometry.attributes;
+  const rows = new Map();
+  assert.equal(depotWells.length, 7);
+  assert.ok(depotPath.rail - .11 - wellEdge > 2);
+  for (let i = 0; i < position.count; i += 3) {
+    if (aM.getW(i) !== 35) continue;
+    const triangle = [i, i + 1, i + 2].map(j => terminalUV(position.getX(j), position.getZ(j)));
+    for (const [k, [u, v]] of triangle.entries()) {
+      if (v > depotPath.rail - .7) continue; // uneven dirt along the fence
+      const key = Math.round(u * 1000);
+      const rgb = [color.getX(i + k), color.getY(i + k), color.getZ(i + k)];
+      if (rows.has(key)) assert.deepEqual(rgb, rows.get(key));
+      else rows.set(key, rgb);
+    }
+    if (triangle.some(([, v]) => v < wellEdge - .002)) {
+      const us = triangle.map(([u]) => u);
+      for (const { left, right } of depotWells)
+        assert.ok(Math.max(...us) <= left + .002 || Math.min(...us) >= right - .002);
+    }
+  }
+  assert.ok(rows.size >= depotPath.panels * 2);
+  for (const { left, right } of depotWells) assert.ok((right - left) * (wellEdge - curbBack) > 4);
 });
 
 test('scenery has valid normals through the center of the World’s Fair Park fountain', () => {
