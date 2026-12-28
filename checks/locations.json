@@ -623,5 +623,16 @@
     "reverse": "42,25.6,-651,63,24,-665",
     "source": "USGS 2016, Warren LeMay 2022 and USDA 2025. See references/gay-street.md.",
     "finding": "Separated the lower drive from Gay Street, restored the open brick frontage and galleries and suppressed six car detections. The retaining face and gate remain estimates."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Knoxville Station canopy and platform",
+    "at": [577, -265],
+    "detail": [539.1, -241.2],
+    "eye": [544.3, -202.6],
+    "camera": "544.3,22.1,-202.6,570,25,-253@0@52",
+    "reverse": "593.6,19.7,-231.4,537,24,-217@0@52",
+    "source": "USGS 2016 and USDA NAIP 2025. See references/knoxville-station.md.",
+    "finding": "The fabric rises about 30 cm near the modeled seams. The survey misses the mast shafts and the columns beneath the deck. Kept the estimated supports."
   }
 ]
