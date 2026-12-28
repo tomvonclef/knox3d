@@ -19,6 +19,7 @@ import { baker } from './baker.js';
 import { methodist } from './methodist.js';
 import { stJohns } from './stJohns.js';
 import { ywca } from './ywca.js';
+import { kendrick } from './kendrick.js';
 import { duncan } from './duncan.js';
 import { sullivan } from './sullivan.js';
 import { jacksonCrossing } from './jacksonCrossing.js';
@@ -104,6 +105,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   sullivan(W, add);
   duncan(W, add);
   ywca(W, add);
+  kendrick(W, add);
   stJohns(W, add);
   methodist(W, add);
   baker(W, add);

@@ -1,6 +1,6 @@
 # Locust and Walnut streets
 
-St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Building and Church Street United Methodist.
+St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Building, Church Street United Methodist and Kendrick Place.
 
 ## Photographs
 
@@ -8,6 +8,7 @@ St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Buildi
 - Antony-22, CC BY-SA 4.0, Knoxville YWCA Building [a](https://commons.wikimedia.org/wiki/File:Knoxville_YWCA_Building_2025a.jpg), [b](https://commons.wikimedia.org/wiki/File:Knoxville_YWCA_Building_2025b.jpg) and [c](https://commons.wikimedia.org/wiki/File:Knoxville_YWCA_Building_2025c.jpg), and the [John J. Duncan Federal Building](https://commons.wikimedia.org/wiki/File:John_J._Duncan_Federal_Building_2025.jpg), April 1, 2025.
 - Antony-22, April 1, 2025, CC BY-SA 4.0. [Walnut Building](https://commons.wikimedia.org/wiki/File:Walnut_Building_Knoxville_2025.jpg).
 - Antony-22, CC BY-SA 4.0, [Church Street United Methodist Church from Henley](https://commons.wikimedia.org/wiki/File:Church_Street_United_Methodist_Church_Knoxville_2025.jpg), April 1, 2025. Craig D. Thomas, CC BY-SA 3.0, [south approach](https://commons.wikimedia.org/wiki/File:ChurchStreetUMC.jpg), January 31, 2009. Lee Ann Ratledge, CC BY 4.0, [2014 view](https://commons.wikimedia.org/wiki/File:Church_Street_United_Methodist_Church_-_Knoxville,_Tennessee_-_April_19,_2014.jpg) and Brian Stansberry, CC BY 3.0, [2010 view](https://commons.wikimedia.org/wiki/File:Church-street-methodist-knox-tn1.jpg) for the profile.
+- w_lemay (Warren LeMay), 2022, CC BY-SA 2.0. Kendrick Place: the gate on Locust Street [1](https://www.flickr.com/photos/warrenlemay/52472994322/) and [2](https://www.flickr.com/photos/warrenlemay/52473954985/), and the corner of Union and Locust [3](https://www.flickr.com/photos/warrenlemay/52473772749/).
 
 ## Cameras
 
@@ -24,6 +25,8 @@ See [how to use them](README.md#cameras).
 | Walnut Building 2025 | 95.22, 0.01 | 2:3 | `89.73,35.52,3.9,140.58,57.38,24.86@.42@67.73@-.01` |
 | Church Street United Methodist 2025 | 29.4, 153.5 | 3:2 | `7.79,32.01,275.96,-14.29,43.28,326.33@.42@33.13@.19` |
 | ChurchStreetUMC 2009 | 18.4, 379.7 (Commons) | 2:3 | `16.15,35.6,380.81,-28.78,52.44,349.08@.42@67.43@-1.03` |
+| Kendrick Place 1, from Locust | not used | 3:4 | `-79.99,34.6,-145.65,-95.64,38,-138.52@.33@69` |
+| Kendrick Place 3, from Union | not used | 4:3 | `-98.89,32.4,-163.73,-97.07,35.1,-150.82@.45@55` |
 
 ## Notes
 
@@ -50,3 +53,19 @@ At Walnut the fit to 24 ledge points moves the camera 6.72 m and misses by at mo
 ### Church Street United Methodist
 
 The tower, nave, roof and traffic arm in `2570597SE` fix the 2025 camera. Thirteen controls have a maximum error of 2.8 pixels at 1280 wide, after excluding two ambiguous corners. The 2009 camera uses a Commons location and has a 6.3-pixel RMS error per coordinate at 500 × 750. It helps with the signs and southern approach. The reconstructed north addition follows the 2025 photo and October aerial. Tracery and rear windows are approximate. The services on the board are those seen in the photograph. The Henley median tapers over 27.6 m and carries the lamp seen through the crossing.
+
+### Kendrick Place
+
+Two rows of seven houses on Union Avenue at Locust Street, back to back across a court 2.6 m wide.
+
+**Measured.** The walls, roofs and party walls come from the 2016 survey (`2570597SE`) and the USDA NAIP aerial of October 11, 2025. The survey puts the walls up to 1.5 m south of the mapped outline. Each roof slopes 0.75 to 1.15 m down to the court. The parapets step down from 40.45 to 38.1 m along the Union row and from 42.9 to 41.1 m along the other. The rooftop boxes, the chimneys and the room on the fourth house of the south row are where the survey has returns above the roofs.
+
+**Read from the photographs.** Both ends of the gate and both parapets fix a flat plane on Locust in photo 1. On it, the stone courses, belts, sills and window heads are good to about 0.1 m. The two views by eye above show the red brick, rock-faced stone, brick arches, dentils, louvered shutters, window guards, balconies, copper canopy, gate and corner downpipe. The doors of the first two houses are red and black.
+
+**Estimated.** No open photograph shows the south row's garden front, the west ends, the third to seventh houses on Union up close, or the inside of the court past the canopy. They repeat what the first houses have. That covers:
+
+- the other doors' colors and exact places
+- all but one window on each Locust wall
+- the court's windows and back doors, and which windows are shuttered
+- the steps, which fill the rise from the model's ground to the door
+- the walls of the rooftop room, and the wall and rail at the west end of the court

@@ -44,7 +44,7 @@ The mapped street runs up to the wall here, so `src/curbs.js` sets the curb from
 | Locust, west side | 2.7 to 3.1 m | Three 4 m stretches between 88 and 100 m along it |
 | Union, south side | 4.9 to 5.7 m | Six 4 m stretches between 8 and 52 m along it; the others show no clear step |
 
-The brick is therefore about 1.8 m wide on Locust. On Union it is a strip up to 2 m wide between the bays of the building. The corner's 4 m radius is estimated. The north side of Union gave no clear step and keeps the mapped edge.
+The brick is therefore about 1.8 m wide on Locust. On Union it is a strip up to 2 m wide between the bays of the building. The corner's 4 m radius is estimated. The building itself is in [Locust and Walnut streets](locust-and-walnut.md#kendrick-place). The north side of Union gave no clear step and keeps the mapped edge.
 
 ## Estimates
 

@@ -634,5 +634,15 @@
     "reverse": "593.6,19.7,-231.4,537,24,-217@0@52",
     "source": "USGS 2016 and USDA NAIP 2025. See references/knoxville-station.md.",
     "finding": "The fabric rises about 30 cm near the modeled seams. The survey misses the mast shafts and the columns beneath the deck. Kept the estimated supports."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Kendrick Place",
+    "at": [-104, -138],
+    "eye": [-98.89, -163.73],
+    "camera": "-98.89,32.4,-163.73,-97.07,35.1,-150.82@.45@55",
+    "reverse": "-79.99,34.6,-145.65,-95.64,38,-138.52@.33@69",
+    "source": "USGS 2016, Warren LeMay 2022 and USDA 2025. See references/locust-and-walnut.md.",
+    "finding": "Replaced pale clapboard with the measured brick rowhouses, their stone base, bays, balconies, court and gate. The garden front, west ends and most of the court are estimates."
   }
 ]
