@@ -27,6 +27,7 @@ See [how to use them](README.md#cameras).
 | South Central east 2010 | — | 3657:2160 | `196.07,25.21,-856.87,222.58,27.94,-827.05@0@18.709@.615` |
 | South Central west 2010 | — | 3592:2160 | `258.72,24.2,-706.37,231.54,26.59,-735.62@0@21.883@.309` |
 | Railway from Gay Street 2018 | — | 3:2 | `-42.02,34.49,-734.92,-11.39,31.12,-760.44@0@18.093@-1.398` |
+| Regas Square from Interstate 40 | -136, -969 | 8:5 | `-136,40,-969,-85,49.2,-890@0@38` |
 
 ## Notes
 
@@ -83,6 +84,17 @@ The rail-mounted entrance sign uses independently drawn mesh lettering. The smal
 The short level handrail, angled grip and small notice behind the parapet follow a supplied close-up. The bracket dimensions, mounting hardware and plaque layout are estimates, and the fine print is unresolved.
 
 The project owner confirmed that the concrete stops at the bridge edge. The revised setback and widths of the west flights and top landing are estimated, without a site survey.
+
+### Regas Square
+
+333 West Depot Avenue, finished about 2018 and so missing from the 2016 survey. Marble City Market opened on the ground floor in November 2021. Warren LeMay's [Regas Square Building](https://www.flickr.com/photos/warrenlemay/52490409829/) shows the older restaurant building on Gay Street.
+
+- **Pictures:** slinky309, CC BY-SA 4.0, November 16, 2025, four 360° frames from Interstate 40 on Panoramax: [north-west](https://api.panoramax.xyz/#focus=pic&pic=a68ad4c8-88f0-4e53-9144-1bb17005d636) of the building, [west along the alley](https://api.panoramax.xyz/#focus=pic&pic=7cbbda84-6580-46fe-a2dc-f698ad944a03), [toward the corner tower](https://api.panoramax.xyz/#focus=pic&pic=e3ed473b-955a-4247-8ee6-885fbb786edb) and [from the north](https://api.panoramax.xyz/#focus=pic&pic=49d224e2-576c-4fdb-b3b3-127987306bbd). They show the floors above the barrier. No openly licensed picture of the Depot Avenue front turned up on Commons, Flickr or Panoramax.
+- **Drawings:** the Design Review Board's public case files, by Design Innovation Architects. [4-D-17-DT](https://knoxplanning.org/cases/4-D-17-DT) (April 2017) has every elevation at 1/8 inch to the foot. [9-E-18-DT](https://knoxplanning.org/cases/9-E-18-DT) (September 2018) brings part of the shop on Williams Street forward. [10-D-15-DT](https://knoxplanning.org/cases/10-D-15-DT) (October 2015) has the plans, materials and a color rendering, and [12-C-15-DT](https://knoxplanning.org/cases/12-C-15-DT) squares off the corner. The drawings were only looked at.
+- **Measured on the drawings:** column lines 28 feet apart, floors 12 feet apart, wall positions, windows, balconies, parapets and the corner roof.
+- **Placed on the map:** the recesses on the alley land within 0.6 m of the notches in the OpenStreetMap outline. The drawn pavement on Depot Avenue meets the surveyed ground within 0.4 m at both ends.
+- **Read off the pictures:** dark red brick, a tan top floor, gray metal, dark panels between paired windows, the tan parapet running on above the glass bays, and the lower gray tops of the recesses.
+- **Estimated:** the exact shades, since the back stood in shade, and the stone. Balcony depths, shop doors, mullions, the lobby canopy and the size of the rooms on the roof. Tenant signs, roof equipment and courtyard furniture are left out.
 
 ### West Depot Avenue before construction
 

@@ -14,6 +14,14 @@ const north = [
     ] },
   { id: 'c0', name: 'c0-old-city', box: [0, -896, 256, -640], density: 8, ground: 2048 },
   { id: 'd0', name: 'd0-hall-of-fame-drive', box: [256, -896, 512, -640], density: 8, ground: 2048 },
+  // The strip along the map's north edge is only 128 m deep.
+  { id: 'c0a', name: 'c0a-mill-and-mine', box: [0, -1024, 128, -896], density: 8, ground: 1024 },
+  { id: 'c0b', name: 'c0b-flour-mill', box: [128, -1024, 256, -896], density: 8, ground: 1024 },
+  { id: 'd0a', name: 'd0a-east-jackson-avenue', box: [256, -1024, 384, -896], density: 8, ground: 1024 },
+  // Covenant Health Park starts east of here. Its squares wait until the field and stands are modeled.
+  { id: 'e0a', name: 'e0a-east-summit-hill', box: [512, -896, 640, -768], density: 8, ground: 1024 },
+  { id: 'e0b', name: 'e0b-hall-of-fame-junction', box: [512, -768, 640, -640], density: 8, ground: 1024 },
+  { id: 'e0c', name: 'e0c-hall-of-fame-flats', box: [512, -640, 640, -512], density: 8, ground: 1024 },
 ];
 const around = [
   { id: 'f1', name: 'f1-green-magnet', box: [640, -896, 1024, -512], density: 8, ground: 2048 },
@@ -30,7 +38,17 @@ const around = [
   { id: 'c5', name: 'c5-henley-bridge', box: [0, 384, 256, 640], density: 8, ground: 2048 },
   { id: 'd5', name: 'd5-volunteer-landing', box: [256, 384, 512, 640], density: 8, ground: 2048 },
   { id: 'e5', name: 'e5-gay-street-bridge', box: [512, 384, 768, 640], density: 8, ground: 2048 },
+  { id: 'b6', name: 'b6-second-creek-mouth', box: [-256, 640, 0, 896], density: 8, ground: 2048 },
+  { id: 'c6', name: 'c6-henley-bridge-south', box: [0, 640, 256, 896], density: 8, ground: 2048 },
+  { id: 'd6', name: 'd6-riverwalk', box: [256, 640, 512, 896], density: 8, ground: 2048 },
   { id: 'e6', name: 'e6-south-riverfront', box: [512, 640, 768, 896], density: 8, ground: 2048 },
+  // The last strip before the map's south edge is 128 m deep.
+  { id: 'c7a', name: 'c7a-railway-landing', box: [0, 896, 128, 1024], density: 8, ground: 1024 },
+  { id: 'c7b', name: 'c7b-west-blount-avenue', box: [128, 896, 256, 1024], density: 8, ground: 1024 },
+  { id: 'd7a', name: 'd7a-303-flats', box: [256, 896, 384, 1024], density: 8, ground: 1024 },
+  { id: 'd7b', name: 'd7b-tapp-optical', box: [384, 896, 512, 1024], density: 8, ground: 1024 },
+  { id: 'e7a', name: 'e7a-kerns-food-hall', box: [512, 896, 640, 1024], density: 8, ground: 1024 },
+  { id: 'e7b', name: 'e7b-flagship-way', box: [640, 896, 768, 1024], density: 8, ground: 1024 },
   { id: 'a6', name: 'a6-neyland-stadium', box: [-640, 640, -256, 1024], density: 8, ground: 2048 }, // larger, to hold the stadium whole
 ];
 // Fort Sanders and the University of Tennessee, west of the columns above: x and y come before a

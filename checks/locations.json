@@ -684,5 +684,25 @@
     "reverse": "42.15,34.64,23.92,60.27,38.43,31.49@0@40.07@-1.74",
     "source": "mike22234 and \u2c6e 2019, Antony-22 2025 and USGS 2016. See references/locust-and-walnut.md.",
     "finding": "Replaced a brick box with small windows by the measured concrete frame, tall glazing, stair tower and brick drums, and added the entrance steps. The south side and most of the west side are estimates."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Regas Square",
+    "at": [-74.6, -881.1],
+    "eye": [-136, -969],
+    "camera": "-136,40,-969,-85,49.2,-890@0@38",
+    "reverse": "-60,75,-790,-62,42,-880@0@55",
+    "source": "Panoramax, November 2025, and Design Review Board cases 10-D-15-DT, 12-C-15-DT, 4-D-17-DT and 9-E-18-DT. See references/old-city.md.",
+    "finding": "Replaced a plain stone box, 5.5 m too low, with the approved building: corner tower, brick and glass bays, balconies, courtyard and arcades. Colors and rooflines are checked on the November 2025 Panoramax frames. The street level follows the drawings alone."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "303 Flats",
+    "at": [263.9, 910.7],
+    "eye": [300, 985],
+    "camera": "300,20.3,985,250,27.2,910@0@65",
+    "reverse": "210,60,830,265,22,910@0@60",
+    "source": "Viewer only. No openly licensed photograph found.",
+    "finding": "Student flats were drawn as a corrugated metal shed. Gave them brick and flat windows as a guess."
   }
 ]

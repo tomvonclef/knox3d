@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as T from 'three';
+import { Geo } from '../src/common.js';
+import { read } from '../src/read-node.js';
+import { DECK, FLOORS, PARAPET, WALLS, height, place, regasSquare, solidWalls } from '../src/regas.js';
+import { loadWorld } from '../src/world.js';
+
+const W = await loadWorld(read), g = regasSquare(new Geo(), W);
+// the drawings' feet: along Depot Avenue, and back from it
+const plan = (x, z) => { const a = x + 10.3, b = z + 901.4; return [(.78622 * a - .61795 * b + 108.75) / .3048, (-.61795 * a - .78622 * b - .75) / .3048]; };
+const points = [];
+for (let i = 0; i < g.p.length; i += 3) points.push([...plan(g.p[i], g.p[i + 2]), g.p[i + 1]]);
+const geometry = new T.BufferGeometry();
+geometry.setAttribute('position', new T.Float32BufferAttribute(g.p, 3));
+const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ side: T.DoubleSide }));
+
+test('Regas Square is finite, light enough to stream and stays on its lot', () => {
+  assert.ok(g.p.every(Number.isFinite));
+  assert.ok(g.p.length / 9 < 90000, `${g.p.length / 9} triangles`);
+  for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) > .99, `normal ${i / 3}`);
+  for (const [u, d, y] of points) assert.ok(u > -7 && u < 359.5 && d > -14 && d < 123.5 && y > 26 && y < 60.2, `${u}, ${d}, ${y}`);
+});
+
+test('floors, parapet and corner stand at the heights in the approved drawings', () => {
+  const top = keep => points.reduce((high, p) => (keep(p) ? Math.max(high, p[2]) : high), 0), near = (a, b, what) => assert.ok(Math.abs(a - b) < .15, `${what}: ${a}, not ${b}`);
+  near(top(([u, d]) => u > 64 && u < 93.5 && d < -3), height(PARAPET), 'Depot Avenue parapet');
+  near(top(([u, d]) => u < 12 && d < -12), height(201.6), 'corner roof');
+  const [x, z] = place(175, 20), down = new T.Raycaster(new T.Vector3(x, 80, z), new T.Vector3(0, -1, 0));
+  near(down.intersectObject(mesh)[0].point.y, height(FLOORS[0]), 'courtyard');
+  for (let i = 1; i < 5; i++) near(height(FLOORS[i]) - height(FLOORS[i - 1]), 3.658, 'twelve feet a floor');
+  assert.ok(Math.abs(W.surfAt(...place(60, 60)) - height(DECK)) < .1, 'the map has the same roof');
+});
+
+test('the front meets the pavement along the slope of Depot Avenue', () => {
+  for (const [u, y] of [[0, 100.45], [355, 96.25]]) {
+    const ground = W.groundAt(...place(u, -8));
+    assert.ok(Math.abs(ground - height(y)) < .4, `${u}: ground ${ground}, drawn ${height(y)}`);
+  }
+  const foot = points.reduce((low, p) => Math.min(low, p[2]), 99);
+  for (let u = 0; u <= 355; u += 15) for (const d of [-4, 121]) assert.ok(foot < W.groundAt(...place(u, d)) - .3, `gap under the wall at ${u}, ${d}`);
+});
+
+test('each wall is one run of stretches with its openings inside them', () => {
+  for (const [name, { run }] of Object.entries(WALLS)) run.forEach(([kind, a, b, , openings = []], i) => {
+    if (i) assert.equal(a, run[i - 1][2], `${name} ${i}`);
+    const [lo, hi] = [Math.min(a, b), Math.max(a, b)];
+    for (const q of openings) assert.ok(Math.min(...q) > lo + .5 && Math.max(...q) < hi - .5, `${name} ${kind} ${q}`);
+  });
+});
+
+test('no wall lets you see into the hollow building', () => {
+  const ray = new T.Raycaster();
+  const look = (from, to, y) => {
+    const [p, q] = [from, to].map(at => { const [x, z] = place(...at); return new T.Vector3(x, height(y), z); });
+    ray.set(p, q.clone().sub(p).normalize()); ray.far = p.distanceTo(q);
+    assert.ok(ray.intersectObject(mesh).length, `${from} to ${to} at ${y}`);
+  };
+  for (const y of [103, 126, 162, 178]) {
+    const open = y < 112 ? 15 : 0; // the arcades at street level
+    for (let u = 5 + open; u < 340; u += 23) look([u, -30], [u, 60], y), look([u, 150], [u, 70], y);
+    for (let d = 3 + open; d < 95; d += 13) look([-30, d], [60, d], y), look([390, d], [300, d], y);
+  }
+});
+
+test('hidden-wall spans lie inside the building', () => {
+  for (const [x, z, a, b, lo, hi] of solidWalls) {
+    for (const [u, d] of [plan(x, z), plan(a, b)]) assert.ok(u > 10 && u < 345 && d > 8 && d < 101, `${u}, ${d}`);
+    assert.ok(lo > 31 && lo < hi && hi < height(DECK));
+  }
+});

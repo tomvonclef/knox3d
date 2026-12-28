@@ -151,6 +151,25 @@ test('four 128 m blocks line up with Knoxville Station, the Coliseum and Green M
   assert.equal(block('f1b').box[2], schoolEast);
 });
 
+test('the south bank and the north edge have no gaps between the blocks', () => {
+  const covered = (x, z) => BLOCKS.some(({ box: [w, n, e, s] }) => x >= w && x < e && z >= n && z < s);
+  const missing = ([west, north, east, south]) => {
+    const gaps = [];
+    for (let z = north; z < south; z += 128) for (let x = west; x < east; x += 128) if (!covered(x + 64, z + 64)) gaps.push([x, z]);
+    return gaps;
+  };
+  assert.deepEqual(missing([-256, 640, 768, 896]), []); // Second Creek to the south riverfront
+  assert.deepEqual(missing([0, 896, 768, 1024]), []); // the railway bridge to Flagship Way
+  assert.deepEqual(missing([512, -896, 640, -384]), []); // Hall of Fame Drive, between d0 and f1
+  // Covenant Health Park has no field or stands yet, so its squares stay out until it does
+  assert.deepEqual(missing([-384, -1024, 768, -896]), [[384, -1024], [512, -1024], [640, -1024]]);
+  assert.ok(!covered(528.5, -967.7));
+});
+
+test('a 128 m block has as many ground pixels to the meter as a 256 m one', () => {
+  for (const { id, box: [west, , east], ground } of BLOCKS) if (east - west === 128) assert.equal(ground / 128, 2048 / 256, id);
+});
+
 test('the blocks are squares that never overlap, each named for its id', () => {
   for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
     const over = BLOCKS.filter(({ box: [w, n, e, s] }) => w < east && e > west && n < south && s > north);
