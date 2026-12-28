@@ -17,6 +17,11 @@ const north = [
 ];
 const around = [
   { id: 'f1', name: 'f1-green-magnet', box: [640, -896, 1024, -512], density: 8, ground: 2048 },
+  // The strip north of Knoxville Station and the Coliseum is only 128 m deep.
+  { id: 'e1a', name: 'e1a-ball-courts', box: [512, -512, 640, -384], density: 8, ground: 1024 },
+  { id: 'e1b', name: 'e1b-hall-of-fame-drive', box: [640, -512, 768, -384], density: 8, ground: 1024 },
+  { id: 'f1a', name: 'f1a-civic-garages', box: [768, -512, 896, -384], density: 8, ground: 1024 },
+  { id: 'f1b', name: 'f1b-howard-baker-east', box: [896, -512, 1024, -384], density: 8, ground: 1024 },
   { id: 'e2', name: 'e2-knoxville-station', box: [512, -384, 768, -128], density: 8, ground: 2048 },
   { id: 'f2', name: 'f2-civic-coliseum', box: [768, -384, 1024, -128], density: 8, ground: 2048 },
   { id: 'e3', name: 'e3-james-whites-fort', box: [512, -128, 768, 128], density: 8, ground: 2048 },

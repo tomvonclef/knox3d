@@ -134,6 +134,23 @@ test('the Coliseum, Hill Avenue and Highland blocks meet their neighbors along s
   assert.equal(box('f2')[2], 1024);
 });
 
+test('four 128 m blocks line up with Knoxville Station, the Coliseum and Green Magnet', () => {
+  const block = id => BLOCKS.find(b => b.id === id);
+  const [schoolWest, , schoolEast, north] = block('f1').box;
+  for (const [neighbor, left, right] of [['e2', 'e1a', 'e1b'], ['f2', 'f1a', 'f1b']]) {
+    const { box: [west, south, east], ground } = block(neighbor);
+    assert.deepEqual(block(left).box, [west, north, west + 128, south]);
+    assert.deepEqual(block(right).box, [west + 128, north, east, south]);
+    for (const id of [left, right]) {
+      assert.equal(block(id).ground / 128, ground / (east - west), id);
+    }
+  }
+  assert.equal(block('e1a').box[0], block('d1').box[2]);
+  assert.equal(block('e1b').box[0], schoolWest);
+  assert.equal(block('e1b').box[2], block('f1a').box[0]);
+  assert.equal(block('f1b').box[2], schoolEast);
+});
+
 test('the blocks are squares that never overlap, each named for its id', () => {
   for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
     const over = BLOCKS.filter(({ box: [w, n, e, s] }) => w < east && e > west && n < south && s > north);
