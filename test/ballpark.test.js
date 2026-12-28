@@ -61,6 +61,8 @@ test('the field is open ground, and nothing in the survey pokes through what was
     if (z <= -1022) continue;
     if (lid === 0 && P.inside(P.GRASS, u, v)) { cells++; near(W.surfAt(x, z), FIELD, `top at ${u}, ${v}`, .02); near(W.walkAt(x, z), FIELD, `walk at ${u}, ${v}`, .3); assert.ok(W.cost0[W.cell(x, z)] > 0, `closed at ${u}, ${v}`); }
   }
+  // nor does it slope out over the water in front of the creek wall
+  for (let t = 180; t < 325; t += 2) for (const s of [P.LEDGE + 1, P.LEDGE + 5]) { const h = (W.groundAt(...P.place(...P.creek(t, s))) - FIELD) / FT; assert.ok(h < -12, `ground at ${h.toFixed(1)} feet beside the wall at ${t}, ${s}`); }
   assert.ok(cells > 1500, `${cells} points on the grass`);
 });
 

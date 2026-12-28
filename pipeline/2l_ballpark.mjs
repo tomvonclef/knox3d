@@ -24,8 +24,10 @@ const LOW = height(P.DUGOUT - .9);
 function ground(u, v, y, reach, floor) {
   if (P.DUGOUTS.some(([a, b]) => near([a, b], u, v) < 34)) return LOW;
   if (near(P.WALL, u, v) < 2 && P.creekAt(u, v)[1] < -4) return LOW; // a post in the crack between two outlines
+  // a post of the yard within reach of the creek wall would slope out in front of it
+  const [t, s] = P.creekAt(u, v), brink = inside(P.YARD, u, v) && t > 0 && s > -5;
+  if (brink) return height(P.CREEK_BED);
   if (inside(P.WALL, u, v) || inside(P.PENS, u, v) || inside(P.YARD, u, v)) return floor;
-  const [t, s] = P.creekAt(u, v);
   if (t > 0 && t < P.CREEK_END && s > 0 && s < 115) {
     if (s <= P.BED) return Math.min(y, height(P.CREEK_BED));
     if (s <= P.BANK) return height(P.CREEK_BED + (P.CONCOURSE - .6 - P.CREEK_BED) * (s - P.BED) / (P.BANK - P.BED));

@@ -44,9 +44,25 @@ Two copies of Explorer ran side by side at `b5cf393` on an Apple M3 Mac, one wit
 
 The Mac was in use, so read differences under about 2 ms as noise. The phone level ran on the Mac at 390 × 844. No real phone has been tested, and a phone also has to download and hold the extra blocks.
 
+## Covenant Health Park
+
+`d0b`, `e0d` and `f0a` followed on the same day ([issue 101](https://github.com/tomvonclef/knox3d/issues/101)), which makes 61 blocks and 80.9% of the map. They hold the Beauford Delaney Building, the ballpark and Yardley Flats. All three buildings cross the map's north edge and stream whole.
+
+- Each block exported without a warning and was drawn in stock three.js.
+- `tools/inspect.mjs` compared ten views with wall culling on and off. Eight had no changed pixel. Two views of Yardley changed by 4 and 5 scattered pixels, below the level that calls for review. The five views of the ballpark took 14 to 27 fewer draws with culling.
+- Explorer at `ec0d5bd` ran with the three blocks and six neighbors from a trial build at `e0b8bc6`, at `laptop` quality. Four views showed no gap at the seams, no second building in the same place and no failed request. The ground beyond the edge is Explorer's own. It plants a few shrubs on the left-field terrace, which its woods should leave out. A white cone of ground in front of the creek wall is fixed since.
+
+| Archive | 58 blocks, `3c1fc9c` | 61 blocks, `e0b8bc6` |
+|---|---:|---:|
+| Shapes and 2048 textures | 488 MB | 507 MB |
+| Full-size textures | 257 MB | 266 MB |
+| Roughness and metalness | 10 MB | 11 MB |
+| Together | 755 MB | 784 MB |
+
+By block, `d0b` takes 8.6 MB, `e0d` 10.7 MB and `f0a` 10.0 MB. Frame times and phones have not been tested with them.
+
 ## What is still missing
 
-- **Covenant Health Park,** x = 384 to 768 and z = −1024 to −896. The model draws the site as one flat roof, with no field or stands, and part of it lies beyond the map's edge.
 - **Fort Sanders north of Highland,** x = −1024 to −512 and z = −1024 to −128.
 - **The hillside east of Hill Avenue and the riverfront below it,** x = 768 to 1024 and z = 128 to 1024.
 - At about 690, 960 the roof of a low building meets the hillside behind it at grade, and its rooftop units stand at eye level.

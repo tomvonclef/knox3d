@@ -84,7 +84,7 @@ If the previous release is missing, incompatible or damaged, the workflow rebuil
 
 ```js
 import { downloadCity, latestCity } from 'knox3d/downloadCity.js';
-await downloadCity(commit, 'public/mesh', { full: true, surface: true }); // about 750 MB, or 485 MB without either
+await downloadCity(commit, 'public/mesh', { full: true, surface: true }); // about 785 MB, or 505 MB without either
 ```
 
 - `latestCity()` returns the commit of the newest release from `main`. Use the same commit for the package, so that walls and walking surfaces match.
