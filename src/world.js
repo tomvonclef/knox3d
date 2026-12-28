@@ -9,6 +9,7 @@ import { atchleySurface } from './atchleyPlan.js';
 import { lowerCourtGround } from './courtGround.js';
 import { lowerKrutchGround } from './krutchGround.js';
 import { lowerAlumniGround } from './alumniGround.js';
+import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
@@ -36,6 +37,8 @@ export async function loadWorld(read) {
   // East of the viaduct these three detections cross the steep bank
   // beside the drive, with over a meter of relief across a car.
   for (const [x,z] of [[-108,-7072],[-78,-7168],[-82,-7092]]) omissions.add(x*32768+z);
+  // Shadow and masonry in the open court north of Sterchi Lofts.
+  for (const [x,z] of [[432,-6568],[368,-6472],[402,-6518],[342,-6518],[618,-6732],[572,-6702]]) omissions.add(x*32768+z);
   // One detection is across the upper mouth of the G10 footbridge.
   omissions.add(-3762 * 32768 + 10072);
   W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
@@ -102,6 +105,8 @@ export async function loadWorld(read) {
   const q = v => v / 20 - 400; W.farNear = Float32Array.from(new Uint16Array(far.slice(0, 129 * 129 * 2)), q); W.farR = new Float32Array(far.slice(129 * 129 * 2, 129 * 129 * 2 + 34 * 4)); W.farH = Float32Array.from(new Uint16Array(far.slice(129 * 129 * 2 + 34 * 4)), q);
   // bare ground, bilinear over the same 4 m grid the terrain mesh draws
   W.groundAt = (x, z) => {
+    const h = courtHeight(x,z);
+    if (h !== undefined) return h;
     const u = Math.min(Math.max((x + HALF) / 4, 0), 511.999), v = Math.min(Math.max((z + HALF) / 4, 0), 511.999), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * 513 + i, g = W.ground;
     return a + b < 1 ? g[k] + (g[k + 1] - g[k]) * a + (g[k + 513] - g[k]) * b : g[k + 514] + (g[k + 513] - g[k + 514]) * (1 - a) + (g[k + 1] - g[k + 514]) * (1 - b);
   };
@@ -123,6 +128,7 @@ export async function loadWorld(read) {
     if (!inGrid(x, z)) return -1;
     return ((z + HALF) >> 2) * 512 + ((x + HALF) >> 2);
   };
+  gradeCourt(W);
   lowerNeylandGround(W);
   lowerDuncanGround(W);
   lowerAlumniGround(W);
@@ -166,7 +172,7 @@ export async function loadWorld(read) {
     }
   }
   // where feet go for people: nav height on decks, terrain elsewhere
-  W.walkAt = (x, z) => { const ramp = rampSurface(x,z) ?? terminalWalk(x,z); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };
