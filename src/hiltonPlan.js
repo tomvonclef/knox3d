@@ -3,6 +3,11 @@
 export const frame = [40.8, 14.4, .414];
 const [cx, cz, a] = frame, c = Math.cos(a), s = Math.sin(a);
 export const point = (u, v) => [cx + u * c + v * s, cz - u * s + v * c];
+// Estimate the setback under the upper floors independently of their
+// footprint. Pier and jamb distances run east from the west end wall.
+export const entrance = { depth: 4.6, pier: 2.75, inset: 1.25, lining: .22, jamb: 15.72, head: 40.65 };
+const west = -26.09, front = -8.72, rear = front + entrance.depth;
+const left = west + entrance.pier, right = west + entrance.jamb;
 const ring = points => points.flatMap(p => point(...p).map(n => Math.round(n * 10)));
 const arc = Array.from({ length: 13 }, (_, i) => {
   const t = i * Math.PI / 24;
@@ -75,7 +80,18 @@ export function hiltonLevels(W) {
     if (h || fringe || inside(old, x, z)) W.surf[k] = h ?? W.groundAt(x, z);
   }
   for (let z = -34; z <= 34; z += 4) for (let x = 2; x <= 90; x += 4) {
-    if (inside(tower, x, z) || inside(deck, x, z)) continue;
+    if (inside(tower, x, z)) {
+      // The overhang is still the top surface. Route on the pavement only
+      // where a cell center clears the three walls of the entry.
+      const u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c;
+      if (u > left + .4 && u < right - .4 && v < rear - .4) {
+        const k = W.cell(x, z);
+        W.cost0[k] = 13;
+        W.navH[k] = W.groundAt(x, z);
+      }
+      continue;
+    }
+    if (inside(deck, x, z)) continue;
     // A walk cell spans four surface samples. Keep half-covered cells
     // closed at the curved drive and beside the narrow return wing.
     let covered = 0;
@@ -108,15 +124,27 @@ export function driveStations() {
       [u - 2.58 * x, end ? -8.94 : v + 2.58 * z], 33.72 + i * .166]);
   });
   // Extend the roof back to the door without another post in the doorway.
-  stops.push([[-10.42, -7.55], [-12.88, -7.55], 35.78]);
+  for (let i = 1; i <= 3; i++) {
+    const v = -8.94 + (rear + .06 + 8.94) * i / 3;
+    stops.push([[-10.25, v], [-12.88, v], 35.72 + i * .02]);
+  }
   return stops;
 }
 
+export const postCount = 20;
 export function hiltonWalk(W) {
-  return driveStations().slice(0, -1).map(([, [u, v], y]) => {
+  const barriers = driveStations().slice(0, postCount).map(([, [u, v], y]) => {
     const g = W.groundAt(...point(u, v));
     return [...point(u - .065, v), ...point(u + .065, v), g, y - g];
   });
+  const lining = west + entrance.lining, step = front + entrance.inset;
+  const edges = [[lining, front], [lining, step], [left, step], [left, rear], [right, rear], [right, front]];
+  for (let i = 1; i < edges.length; i++) {
+    const a = point(...edges[i - 1]), b = point(...edges[i]);
+    const g = Math.min(W.groundAt(...a), W.groundAt(...b)) - .1;
+    barriers.push([...a, ...b, g, entrance.head - g]);
+  }
+  return barriers;
 }
 
 // Four-meter routing cells straddle the wall along the inside of the
@@ -126,5 +154,8 @@ export function hiltonApproach(W) {
     const [x, z] = point((wall[0] + post[0]) / 2, (wall[1] + post[1]) / 2);
     return [x, W.groundAt(x, z), z];
   });
+  // Stop short of the closed doors, inside the final suspended bay.
+  const end = point(-11.72, rear - .38);
+  centers[centers.length - 1] = [end[0], W.groundAt(...end), end[1]];
   return centers.slice(1).map((b, i) => [...centers[i], ...b, 1.82]);
 }

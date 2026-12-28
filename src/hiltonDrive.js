@@ -1,6 +1,6 @@
 // The west drive faces the pool terrace, north hotel elevation and garage.
 // In each facade frame x runs to the viewer's right and +z faces outside.
-import { driveStations, frame, point } from './hiltonPlan.js';
+import { driveStations, entrance, frame, point, postCount } from './hiltonPlan.js';
 import { hilton, hiltonPodium, hiltonGarage } from './hilton.js';
 
 const pearl = '#cccac5', metal = '#88939a', charcoal = '#3f4850', mullion = '#423b38';
@@ -125,31 +125,81 @@ function endWall(G, w, base, top) {
   nameplate(G, w * .5, top - 4.55, .02);
 }
 
+// Work in the north wall frame. The drive is on +z, the lobby on -z.
+// Only the exposed western bays step back. Keep the joint at the terrace.
+function lobby(G, w, base, spans) {
+  const { depth, head } = entrance, back = -depth;
+  const a = w - entrance.jamb, b = w - entrance.pier;
+  const soffit = (x, right, y, from, to) =>
+    G.quad([x,y,from], [x,y,to], [right,y,to], [right,y,from]);
+  const cheek = (x, y, top, from, to) =>
+    G.quad([x,y,from], [x,y,to], [x,top,to], [x,top,from]);
+
+  // At the upper floors the window grid bridges the entire opening. Below
+  // it the left return runs to the back wall and the right pier steps in
+  // again at pedestrian height.
+  G.set('#929da3', .87, .03, 0, 5);
+  face(G, 0, base, a, head, -1.08);
+  G.recordWall(spans, a, -1.08, 0, -1.08, base, head);
+  G.set('#687882', .8, .06).box(.29, (head + base) / 2, -.31, .58, head - base, 1.66);
+  G.set('#adb0ab', .86, 0, 0, 5);
+  face(G, a, base, b, head, back);
+  G.recordWall(spans, b, back, a, back, base, head);
+  for (const y of [35.98, 38.36]) {
+    G.set('#757c7e', .78).box((a + b) / 2, y, back + .018, b - a, .052, .036);
+  }
+  G.set('#858e93', .86).box(a - .14, (head + base) / 2, back / 2, .28, head - base, depth + .1);
+  G.set('#657681', .82, .05, 0, 5);
+  const step = 36.2, inset = -entrance.inset, lining = w - entrance.lining;
+  cheek(b, base, head, back, inset);
+  cheek(b, step, head, inset, .43);
+  G.recordWall(spans, a, back, a, 0, base, head);
+  G.recordWall(spans, b, inset, b, back, base, head);
+  G.recordWall(spans, lining, inset, b, inset, base, step);
+  G.recordWall(spans, w, .43, b, .43, step, head);
+  // Line the inside of the short wing. The end wall faces the street
+  // and is single-sided, so it cannot close this view from the doors.
+  cheek(lining, base, step, inset, 0);
+  face(G, lining, base, w, step, 0);
+  face(G, b, base, lining, step, inset);
+  face(G, b, step, w, head, .43);
+  cheek(w, step, head, .43, 0);
+  G.set('#95948e', .88);
+  soffit(b, w, step, .43, inset);
+  soffit(0, a, head, -.21, -1.08);
+  soffit(a, b, head, -.21, back);
+  // Two rows of downlights make the depth of the sheltered walk legible.
+  for (const z of [-.92, back + .91]) for (let i = 0; i < 6; i++) {
+    const x = a + (i + .5) * (b - a) / 6;
+    // Open at the ceiling. The lens closes the inside of the trim ring.
+    const y = head - .073;
+    G.set('#464c50', .54, .3).lathe([[.125, y], [.173, y], [.173, head]], 12, x, 0, z);
+    const rim = k => [x + .125 * Math.cos(k * Math.PI / 6), y, z + .125 * Math.sin(k * Math.PI / 6)];
+    G.set('#ffebbb', .35, .1, .58);
+    for (let k = 1; k < 11; k++) G.tri(rim(0), rim(k), rim(k + 1));
+  }
+
+  // Door, transom and hardware move as a unit with the rear plane.
+  const center = w - 14.3;
+  G.push(center, 0, back);
+  G.set('#303e47', .19, .39).box(0, 33.78, .06, 2.39, 3.02, .12);
+  G.set('#777776', .49, .43);
+  for (const x of [-1.2, 0, 1.2]) G.box(x, 33.78, .16, .085, 3.1, .11);
+  for (const y of [34.61, 35.31]) G.box(0, y, .15, 2.48, .09, .12);
+  for (const dx of [-.15, .15]) {
+    G.cyl(dx, 33.4, .27, .022, .58, 8);
+    for (const y of [33.16, 33.64]) G.bar([dx,y,.12], [dx,y,.27], .019, 8, 1, true);
+  }
+  G.pop();
+}
+
 function windows(G, w, base, top, spans) {
   const band = 5.8, pitch = (w - band) / 12, left = pitch * 6, right = left + band;
-  const level = 40.65, floor = (top - level) / 14;
-  // Glass is opaque in this mesh. Keep the lower span behind the recess.
-  G.recordWall(spans, w, 0, 0, 0, level + 1.06, top);
-  G.recordWall(spans, w, -1.08, 0, -1.08, base, level);
-  G.set('#929da3', .87, .03, 0, 5);
-  face(G, 0, base, w, level, -1.08);
-  // Door leaves align with the covered walk. The taller return closes
-  // the joint where the curved wall meets the recessed entrance.
-  G.set('#858e93', .86).box(w - 15.72, (level + base) / 2, -.57, .29, level - base, 1.15);
-  const center = w - 14.3;
-  G.set('#303e47', .19, .39).box(center, 33.78, -1.02, 2.39, 3.02, .12);
-  G.set('#777776', .49, .43);
-  for (const x of [center - 1.2, center, center + 1.2]) G.box(x, 33.78, -.92, .085, 3.1, .11);
-  for (const y of [34.61, 35.31]) G.box(center, y, -.93, 2.48, .09, .12);
-  for (const dx of [-.15, .15]) G.box(center + dx, 33.4, -.85, .044, .58, .22);
-  // Deep soffit and side returns below the hotel rooms.
-  G.set('#676c6d', .83);
-  G.quad([0,level,0], [0,level,-1.08], [w,level,-1.08], [w,level,0]);
-  for (const x of [0, w]) {
-    G.set('#687882', .8, .06).box(x ? x - .29 : .29, (level + base) / 2, -.31, .58, level - base, 1.66);
-  }
+  const level = entrance.head, floor = (top - level) / 14, sill = level + 1.06;
+  G.recordWall(spans, w, 0, 0, 0, sill, top);
+  G.recordWall(spans, w, .43, 0, .43, level, sill);
+  lobby(G, w, base, spans);
   G.set('#586976', .73, .1).box(w / 2, level + .53, .11, w, 1.06, .64);
-  for (let i = 0; i < 6; i++) G.set('#ffebbb', .35, .1, .45).cyl(w - 2 - 2.14 * i, level - .025, -.6, .125, .05, 10);
   for (let side = 0; side < 2; side++) {
     const start = side ? right : 0;
     for (let k = 0; k < 14; k++) {
@@ -168,10 +218,10 @@ function windows(G, w, base, top, spans) {
     for (let i = 0; i <= 6; i++) {
       const x = start + i * pitch;
       G.set(i === (side ? 6 : 0) ? '#c49584' : mullion, .76, .23)
-        .box(x, (top + level) / 2, .16, .31, top - level, .46);
+        .box(x, (top + sill) / 2, .16, .31, top - sill, .46);
     }
   }
-  G.set('#b3bec4', .85, .04, 0, 5).box(w / 2, (top + level) / 2, .23, band, top - level, .54);
+  G.set('#b3bec4', .85, .04, 0, 5).box(w / 2, (top + sill) / 2, .23, band, top - sill, .54);
   for (let i = 1; i < 14; i++) G.set('#797e82', .8).box(w / 2, level + i * floor, .516, band, .04, .032);
   nameplate(G, w / 2, top - 5.33, .53);
 }
@@ -184,9 +234,11 @@ export function coveredDrive(G, W) {
   for (let i = 0; i < stops.length; i++) {
     const [wall, post, y] = stops[i], [u, v] = post;
     const foot = W.groundAt(...point(u, v)) - .09;
-    if (i < stops.length - 1) {
+    if (i < postCount) {
       G.set('#525757', .58, .37).cyl(u, (y + foot) / 2, v, .061, y - foot, 8);
       G.set('#797a75', .78).cyl(u, foot + .16, v, .123, .32, 8);
+    } else if (i < stops.length - 1) {
+      G.set(charcoal, .6, .29).cyl(u, (entrance.head + y) / 2, v, .031, entrance.head - y, 8);
     }
     const at = ([x,z], h) => [x,h,z];
     G.set(charcoal, .63, .3).bar(at(wall,y), at(post,y), .074);

@@ -72,10 +72,26 @@ Compare the west approach with 4eb2494 at 740 × 740, high quality, with cars. R
 
 The first pass left paired end caps on straight runs of canopy trim. The adjoining rails now have open ends at the supports. At low quality the combined city and landmark geometry buffers increased from 559,869,984 to 560,544,660 bytes. Only continuous surfaces contribute visibility spans. The garage openings use the recessed walls. Restoring the opaque spans reduced the first camera from 361 calls and 3,661,787 triangles to 310 and 3,469,435 before the parking adjustment.
 
-With the same building geometry, twelve wall-culling pairs at 480 × 360 showed no missing surfaces or shadows. Two cameras had differences over three channel levels at the frame edges, three pixels on the right looking from (7, 35, 8) and seven on the left from (−4, 32.5, 14). Include the view back along the covered walk from `24,34,9,25,34,13@.12@76`. The regenerated walk data has twenty narrow ground strips and twenty post barriers. The last bay rests at the door without a post across it.
+With the same building geometry, twelve wall-culling pairs at 480 × 360 showed no missing surfaces or shadows. Two cameras had differences over three channel levels at the frame edges, three pixels on the right looking from (7, 35, 8) and seven on the left from (−4, 32.5, 14). Include the view back along the covered walk from `24,34,9,25,34,13@.12@76`. At this stage the walk had twenty narrow ground strips and twenty post barriers.
 
 | View | Camera | Before calls / triangles | After calls / triangles |
 |---|---|---:|---:|
 | West drive | `-4,32.5,16,17,43,14@.2@86` | 320 / 3,575,196 | 310 / 3,484,541 |
 | Curved wall | `1,33,12,15,36,6@.2@59` | 297 / 3,439,127 | 279 / 3,269,179 |
 | Door approach | `7,35,8,25,36,8@.3@76` | 321 / 4,220,442 | 331 / 4,270,993 |
+
+## West entrance beneath the Hilton
+
+Compare with 83ae0fe at 740 × 740, high quality, with cars. The entrance now sits 4.6 m behind the windows. Look across the ceiling from `24.8,34,12.7,15,36,13@.31@90` to check that the vertical frames stop above the beam. The first pass showed intersections on its underside. The final pass also removes hidden light caps and splits opaque spans around the opening.
+
+| View | Camera | Before calls / triangles | First pass | Final |
+|---|---|---:|---:|---:|
+| From the west | `-6,32.55,15.5,17,44,11@.33@92` | 327 / 3,915,823 | 333 / 3,909,687 | 330 / 3,908,985 |
+| Door approach | `7,35,8,25,36,8@.3@76` | 331 / 4,270,993 | 355 / 4,447,446 | 348 / 4,426,126 |
+| Curved wall | `1,33,12,15,36,6@.2@59` | 279 / 3,269,179 | 290 / 3,285,693 | 283 / 3,284,103 |
+| Pier and canopy | `12.1,35.7,6.3,23,36.8,15@.4@76` | 204 / 2,370,657 | 246 / 2,751,898 | 233 / 2,713,438 |
+| Along the walk | `24.9,34.2,8.15,24.5,36,15@.25@88` | 317 / 3,594,903 | 292 / 3,426,406 | 282 / 3,325,772 |
+
+The walk has 22 ground strips, 20 posts and five barrier segments along the walls and stepped pier. Three ground cells reopen below the unchanged roof. Check the walk at (18, 18), (22, 14) and (26, 14) and the closed building at (22, 18). The Hilton tests check these heights, the collision lines, the ceiling, the doorway and the opaque spans.
+
+Low-quality city and landmark geometry grows from 11,519,403 vertices and 560,544,660 bytes to 11,520,239 vertices and 560,593,076 bytes. The deeper opening exposes more of the city from the pier. Compare wall culling on and off at 480 × 360 from the five cameras above, the two west approaches at (8, 35.5, 4) and (−4, 32.5, 14), the drive at (7, 34.5, 10), and both directions inside the recess at (22.8, 33.9, 15.7) and (24.8, 34, 12.7).
