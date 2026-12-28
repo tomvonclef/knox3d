@@ -1,6 +1,6 @@
 # University of Tennessee
 
-The Hill, Hesler, Claxton Hall, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
+The Hill, Hesler, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
 
 ## Photographs
 
@@ -73,6 +73,34 @@ Warren LeMay’s [view 16](https://commons.wikimedia.org/wiki/File:Hesler_Biolog
 ### Cumberland Avenue at James Agee Street and Circle Drive
 
 The [USDA NAIP aerial of October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235739,3983183,236159,3983423/1400x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) at 30 cm per pixel shows the turn pockets, broken lane lines, pedestrian crossings and moving cars. We compared the model along both directions and overhead. Two overhead arms follow the positions and heights of returns in [USGS 3DEP tile 2570597SE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597SE.laz). The signal housings, head spacing, paint widths and obscured pieces under trees are estimates. The lights show a fixed phase. The four south-side road lamps follow the updated curb. Their locations are estimates, since returns near the trees do not reliably separate poles from foliage.
+
+### 11th Street pedestrian bridge
+
+Warren LeMay’s [view 1](https://commons.wikimedia.org/wiki/File:Cumberland_Avenue_Pedestrian_Bridge,_University_of_Tennessee_at_Knoxville,_Fort_Sanders,_Knoxville,_TN.jpg) and [view 2](https://commons.wikimedia.org/wiki/File:Cumberland_Avenue_Pedestrian_Bridge,_University_of_Tennessee_at_Knoxville,_Fort_Sanders,_Knoxville,_TN_-_52497825978.jpg) look west from the south sidewalk. Both show the truss, mesh railings, brick towers and limestone bases on October 30, 2022 (CC BY-SA 2.0). Fredlyfish4 photographed [Cumberland Avenue from the bridge](https://commons.wikimedia.org/wiki/File:Cumberland_Ave_Knoxville.JPG) on April 28, 2014 (CC BY-SA 3.0).
+
+The [garage and bridge](https://volopedia.lib.utk.edu/?p=3084) opened in 2004. The bridge was [repaired and reopened](https://facilities.utk.edu/2025/08/13/11th-street-pedestrian-bridge-reopens-ahead-of-fall-semester) in August 2025. The [USDA NAIP aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236138,3983315,236198,3983410/960x1520.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=epsg:26917&dst_crs=epsg:26917) from October 11, 2025 shows the straight deck, round plaza, ramp and steps. We found no openly licensed street photograph that shows how the repair affected the bridge’s appearance.
+
+The 2016 USGS survey (tile `2570597SE`) gives the following positions and heights in meters. The origin is (−455.65, 400). Distance u runs along the bridge, 13.7° east of grid south. Distance v runs across it toward the east.
+
+| Feature | Survey measurements |
+|---|---|
+| Deck | Level at 26.7. The road beneath the middle of the span is at 13.9. Rails reach 27.85 at v ±2.25. |
+| Eight towers | Pairs at u −16.75, −12.4, 16.3 and 20.55. The stone shoulders reach 20.1 and the tops reach 29.85. |
+| Four lower pylons | Pairs at u −26.7 and 26.3, with tops at 28.47. |
+| Lower chord | Rises from 23.65 at the towers to about 26.0 at midspan. |
+| Landings | The garage plaza is at 26.63. Across the bridge, the west ramp descends to 25.86 and the east steps descend in four flights to 23.91. |
+
+Within 3 m along the span and 2 m across it from the origin, the median of 87 deck returns between 26 and 27.1 m is 26.68 m. The 53 returns below 18 m have a median of 13.91 m. That puts the walking surface about 12.8 m above the road. The steelwork hangs lower. The earlier road height of 14.2 m was at the old map position (−461.1, 399.5).
+
+View 1 shows six truss panels about 4.5 m wide, each with a central post. The fitted camera is 21 m from the GPS position. At 1280 pixels wide, the tower points miss by up to 8 pixels. Use the view to compare the truss pattern. Beam and brace sizes, steel beneath the deck, mesh spacing, tower windows, stone courses, brickwork, planters, paving, handrails, riser counts and colors are estimates.
+
+At the curved stairs, [USGS 3DEP returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) still reach 23.44–23.53 m near u −36.3. The lawn levels out at about 23.1 m near u −35. The model fits 21 risers between the plaza and lawn. The ground grid dips beneath the treads to keep the lower steps exposed. Across the bridge, two apparent tree crowns coincided with the capped walls beside the east steps. We removed those entries from `KAO_TREES`.
+
+| View | GPS x,z | Aspect | Camera argument |
+|---|---|---|---|
+| South sidewalk, view 1 | −377.7, 382.3 | 4:3 | `-393.03,14.58,397.29,-442.3,20.73,391.42@0@54.9@-4.72` |
+| Curved stairs from above | Model only | 4:3 | `-474,42,364,-473,24,363@0@40` |
+| Stairs from the lawn | Model only | 4:3 | `-473.35,24.84,369.6,-474.1,25.1,364@0@58` |
 
 ### Volunteer Hall
 

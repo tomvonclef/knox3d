@@ -60,7 +60,7 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
-The 16 sample blocks were exported on December 27, 2026. They include the [sidewalk paving](references/sidewalks.md) and [lane lines, crosswalks and arrows](references/stripes.md). They predate the driveway openings, tree pits, gratings, utility covers, lower court at Sterchi Lofts and the brick sidewalk and rowhouses at Kendrick Place. To include later changes, export the relevant blocks again. Run `node tools/export.mjs b2 b3` for Kendrick Place and the adjoining sidewalks or `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park. The viewer adds streaks and grime with a shader that the exported files omit.
+The 16 sample blocks were exported on December 27, 2026. They include the [sidewalk paving](references/sidewalks.md) and [lane lines, crosswalks and arrows](references/stripes.md). They predate the driveway openings, tree pits, gratings, utility covers, lower court at Sterchi Lofts, the brick sidewalk and rowhouses at Kendrick Place, First Presbyterian Graveyard, the Medical Arts Building and Lawson McGhee Library. To include later changes, export the relevant blocks again. Run `node tools/export.mjs b2 b3` for Kendrick Place and the adjoining sidewalks or `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park. The viewer adds streaks and grime with a shader that the exported files omit.
 
 [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall).
 
@@ -130,7 +130,7 @@ import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows
 - **Car impacts** accept a contact height as the last argument to `cars.crush(x, z, radius, onHit, y)`. Omit it for the original horizontal radius check.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
 
-For a navigation map in the browser, pass a loaded image or bitmap of `data/mini.webp` to `surveyMap(base)` from `knox3d/surveyMap.js`. Cache the returned 1024 × 1024 canvas. It shows the Atchley house, East Summit median and canopy supports, West Jackson parking rows and four Cumberland crossings. A pixel spans two meters. Map a city point to `[(x + 1024) / 2, (z + 1024) / 2]`.
+For a navigation map in the browser, pass a loaded image or bitmap of `data/mini.webp` to `surveyMap(base)` from `knox3d/surveyMap.js`. Cache the returned 1024 × 1024 canvas. It shows the Atchley house, East Summit median and canopy supports, West Jackson parking rows, four Cumberland crossings and the [11th Street pedestrian bridge](references/university.md#11th-street-pedestrian-bridge). The base image alone places the bridge about five meters too far west. A pixel spans two meters. Map a city point to `[(x + 1024) / 2, (z + 1024) / 2]`.
 
 ## Coordinates
 

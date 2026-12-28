@@ -10,10 +10,10 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 |---|---|
 | [Knoxville Station](knoxville-station.md) | The canopy masts on Church Avenue and the platform supports above James White Parkway. |
 | [Schools and river terrace](school-terrace.md) | Walters Academic Building, Green Magnet Academy and the City County Building terrace. |
-| [Gay Street](gay-street.md) | From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Embassy Suites and its Radius pool deck, Gay and Union, the History Center, and State Street behind it. |
+| [Gay Street](gay-street.md) | From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Embassy Suites and its Radius pool deck, Gay and Union, the History Center, and State Street behind it, with First Presbyterian Graveyard. |
 | [Market Square, Krutch Park and the TVA towers](market-square.md) | Also the Daylight Building on Union and the General Building at 625 Market Street. |
-| [Main Street and Hill Avenue](main-street.md) | The courthouses, the City-County Building, the Post Office, First Baptist, Bank of America, the Andrew Johnson Building and Blount Mansion. |
-| [Locust and Walnut streets](locust-and-walnut.md) | St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Building, Church Street United Methodist and Kendrick Place. |
+| [Main Street and Hill Avenue](main-street.md) | The courthouses, the City-County Building, the Post Office, First Baptist, Bank of America, the Andrew Johnson Building, Blount Mansion and the Medical Arts Building. |
+| [Locust and Walnut streets](locust-and-walnut.md) | St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Building, Church Street United Methodist, Kendrick Place and Lawson McGhee Library. |
 | [World’s Fair Park](worlds-fair-park.md) | The Sunsphere, the amphitheater, the Clinch Avenue viaduct, the Museum of Art, L&N Station, the Candy Factory and the Exhibition Hall. |
 | [Summit Hill](summit-hill.md) | Immaculate Conception Catholic Church, the three entrances, apse and clock tower. |
 | [Old City and the railroad](old-city.md) | Jackson Avenue and its ramps, South Central, Jackson Terminal and the station, the rail yard, Cooper Street and the West 5th Avenue bridge. |
@@ -21,7 +21,7 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 | [Lane lines, crosswalks, arrows and medians](stripes.md) | Centerlines, lanes, marked parking, turn and merge lanes, ramp chevrons, crosswalks and raised medians, across every area. |
 | [G10, North Gay and the Convention Center](roof-tiers.md) | The parking decks at Neyland, the industrial row at 517 and the roof tiers above World’s Fair Park. |
 | [Riverfront and Neyland Stadium](riverfront.md) | The Henley and Gay Street bridges, Volunteer Landing, the stadium, the boathouse, Tickle Engineering, and Atchley Street across the river. |
-| [University of Tennessee](university.md) | The Hill, Hesler, Claxton Hall, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md). |
+| [University of Tennessee](university.md) | The Hill, Hesler, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md). |
 | [East side](east-side.md) | James White’s Fort, the Women’s Basketball Hall of Fame, the Civic Auditorium and Coliseum, Hall of Fame Drive and East Summit Hill. |
 
 ## Cameras

@@ -136,7 +136,7 @@ function towerSigns(plaza) {
 // three balconies at each end and four terraces on alternate long sides.
 // The lowest rows extend the rhythm down to the street by eye.
 function riverview(add) {
-  const G = new Geo(), r = rng(602), radius = 9.5;
+  const G = new Geo(), r = rng(602), radius = 9.5, base = 20.3, walls = [];
   function outline(north, south) {
     const edge = [];
     for (const s of [-1, 1]) {
@@ -164,8 +164,10 @@ function riverview(add) {
       const balcony = round && (x < 0 ? k >= 9 && k <= 11 : k >= 6 && k <= 8);
       if (k === -4) {
         G.set('#555963', .7, .23, 0, 5);
-        wall(x, z, u, v, 20.3, y);
+        wall(x, z, u, v, base, y);
       }
+      // Stop at the first terrace. The curved ends have balconies.
+      if (k === 12 && !round) G.recordWall(walls, x, z, u, v, base, top);
       G.set(balcony ? '#9ca2ac' : '#78808c', .23, .65);
       wall(x, z, u, v, y, y + (balcony ? 2.1 : 1.33));
       if (balcony) {
@@ -201,6 +203,7 @@ function riverview(add) {
   G.set('#afa99b').box(0, 117.42, 0, 22.65, .16, 18.43).cyl(-6.32, 124.05, .45, .11, 13.35, 6, .37);
   const m = add(G, 444.66, 0, 116.1, .431);
   m.name = 'riverview_tower'; m.material = lit();
+  m.userData.solidWalls = walls;
   const group = new T.Group();
   group.name = 'riverview_tower_signs'; group.position.copy(m.position); group.rotation.copy(m.rotation);
   m.parent.add(group);

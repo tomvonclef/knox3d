@@ -43,12 +43,21 @@ async function makeRelease(root, commit, tiles, { omitBase = [], omitFull = [] }
     archives['city-full-textures.tar'] = { sha256: sha256(fullTar), bytes: fullTar.length };
     blobs.set(`/download/city-${commit}/city-full-textures.tar`, fullTar);
   }
+  const surfaceFiles = tiles.flatMap(tile => filesOf(tile).surface);
+  if (surfaceFiles.length) {
+    for (const name of surfaceFiles) await writeFile(join(stage, name), `${commit}:surface:${name}`);
+    const surfaceTarPath = join(root, `${commit}-city-surface-textures.tar`);
+    execFileSync('tar', ['-cf', surfaceTarPath, '-C', stage, ...surfaceFiles]);
+    const surfaceTar = await readFile(surfaceTarPath);
+    archives['city-surface-textures.tar'] = { sha256: sha256(surfaceTar), bytes: surfaceTar.length };
+    blobs.set(`/download/city-${commit}/city-surface-textures.tar`, surfaceTar);
+  }
   const cityJson = Buffer.from(`${JSON.stringify({ version: 1, source: commit, tiles, archives }, null, 1)}\n`);
   blobs.set(`/download/city-${commit}/city.json`, cityJson);
   return blobs;
 }
 
-function tileFixture(id, { sheet = true, night = false, full = false } = {}) {
+function tileFixture(id, { sheet = true, night = false, full = false, surface = false } = {}) {
   return {
     id,
     parts: [
@@ -59,6 +68,7 @@ function tileFixture(id, { sheet = true, night = false, full = false } = {}) {
         sheet: 2048,
         ...(night ? { night: 1024 } : {}),
         ...(full ? { full: 4096 } : {}),
+        ...(surface ? { surface: 1024 } : {}),
       }] : []),
     ],
   };
@@ -344,6 +354,49 @@ test('rejects collisions with unowned files before journaling recovery metadata'
       const entries = new Set(await readdir(dest));
       assert.ok(entries.has('manifest.json'));
       assert.ok(!entries.has('manifest.json.prev'));
+    });
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test('surface sheets arrive only when asked for, and leave when no longer wanted', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-surface-'));
+  try {
+    const commit = 'surf111', dest = join(work, 'mesh'), surface = 'b3-sheet-surface.astc.gz.bin';
+    const release = await makeRelease(work, commit, [tileFixture('b3', { full: true, surface: true })]);
+    const archive = `/download/city-${commit}/city-surface-textures.tar`;
+    await withMockFetch([release], async requests => {
+      const plain = await downloadCity(commit, dest, { full: true });
+      assert.ok(!('surface' in plain)); // the same manifest that games already hold
+      assert.ok(!requests.includes(archive));
+      assert.ok(!(await readdir(dest)).includes(surface));
+
+      await downloadCity(commit, dest, { full: true, surface: true });
+      assert.ok(requests.includes(archive));
+      assert.equal(await readFile(join(dest, surface), 'utf8'), `${commit}:surface:${surface}`);
+
+      requests.length = 0;
+      await downloadCity(commit, dest, { full: true, surface: true });
+      assert.deepEqual(requests, [`/download/city-${commit}/city.json`]);
+
+      await downloadCity(commit, dest, { full: true });
+      assert.ok(!(await readdir(dest)).includes(surface));
+    });
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+});
+
+test('a city from before there were surface sheets still installs when they are asked for', async () => {
+  const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-older-'));
+  try {
+    const commit = 'older11', dest = join(work, 'mesh');
+    const release = await makeRelease(work, commit, [tileFixture('b3', { full: true })]);
+    await withMockFetch([release], async requests => {
+      await downloadCity(commit, dest, { full: true, surface: true });
+      assert.ok(!requests.some(url => url.includes('surface')));
+      assert.ok((await readdir(dest)).includes('manifest.json'));
     });
   } finally {
     await rm(work, { recursive: true, force: true });

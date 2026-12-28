@@ -4,6 +4,7 @@ import { outline, site } from './atchleyPlan.js';
 import { campusPaint } from './cumberland.js';
 import { apron, canopyOutline, canopyPoint, splitterOutline, summitIslands, summitPoint, supports } from './eastSummit.js';
 import { jacksonLotPaint } from './jacksonLot.js';
+import { EAST_STEPS, FLOORS, STEPS, point as bridgePoint } from './eleventhPlan.js';
 
 export function drawSurvey(ctx) {
   const wall = '#968878', kerb = '#897967', brick = '#bb8765';
@@ -39,6 +40,15 @@ export function drawSurvey(ctx) {
   campusPaint((x, z, a, b, width, road, type) => {
     if (type === 3) line([[x, z], [a, b]], width, brick);
   });
+  // The base map shows the old footbridge west of the surveyed span.
+  // Restore the two banks, leaving Cumberland Avenue visible in between.
+  const bridge = ring => ring.map(p => bridgePoint(...p)), paving = '#fffaec';
+  polygon(bridge([[-33, -7], [-13, -8], [-13, 0], [-33, 0]]), '#a4b57e');
+  polygon(bridge([[15, -8], [26, -6], [26, 0], [15, 0]]), '#a4b57e');
+  for (const { ring } of FLOORS.slice(1)) polygon(bridge(ring), paving);
+  line(bridge(STEPS.line), 2 * STEPS.half, paving);
+  for (const ring of EAST_STEPS) polygon(bridge(ring), paving);
+  polygon(bridge(FLOORS[0].ring), paving, kerb);
   // The main seams are legible even on a two-meter grid. Short stall
   // dividers would merge into a single dark area at this scale.
   jacksonLotPaint((x, z, a, b, width, road, type) => {

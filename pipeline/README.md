@@ -62,6 +62,12 @@ For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinate
 | 1010 | -414 | -402 |
 | 1014 | -410 | -406 |
 
+## 11th Street pedestrian bridge
+
+OpenStreetMap way 190311538 runs about 5 m west of the bridge. The 7 m sampling window in `2_city.py` picked up mostly pavement, placing the middle of the deck at 14.9 m. The 2016 survey puts the entire deck at 26.7 m. When the city loads, `straightenBridge()` in `src/eleventhPlan.js` finds the old deck by its width and first point and replaces its centerline. Check that match after a new bake with `node --test test/eleventhBridge.test.js`.
+
+`eleventhLevels()` updates the top surface and 14 terrain vertices around the landings. Each 4 m routing cell samples the diagonal between its northeast and southwest vertices. Recalculate only the 26 walkable cells whose diagonals touch those vertices. The street stays open below the bridge. The deck, stairs and ramp have separate walking surfaces in `src/walk.js`. The source files `city.dat`, `surf.dat`, `ground.dat` and `nav.dat` remain unchanged.
+
 ## City County Building entrance and walk over West Hill Avenue
 
 The generic footbridge from the map rose to 38.3 m at the tower. `countyBridge()` identifies it so that `porticoWalk()` can supply the surveyed level route, the switchback stair and the entrance instead. The mapped building outlines, terrain and routing grid remain intact. Regenerate `src/walk.js` with `node pipeline/2g_walk.mjs` after changing `src/mainSteps.js` or `src/portico.js`. The local axes start at map x = 298.75, z = 185.9, rotated 0.424 radians around y. The walk runs along positive local z. Check the side passage and roadway underneath as well as the parapets upstairs.

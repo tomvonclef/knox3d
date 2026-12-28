@@ -1,6 +1,6 @@
 # Locust and Walnut streets
 
-St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Building, Church Street United Methodist and Kendrick Place.
+St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Building, Church Street United Methodist, Kendrick Place and Lawson McGhee Library.
 
 ## Photographs
 
@@ -9,6 +9,7 @@ St. John’s Cathedral, the YWCA, the Duncan Federal Building, the Walnut Buildi
 - Antony-22, April 1, 2025, CC BY-SA 4.0. [Walnut Building](https://commons.wikimedia.org/wiki/File:Walnut_Building_Knoxville_2025.jpg).
 - Antony-22, CC BY-SA 4.0, [Church Street United Methodist Church from Henley](https://commons.wikimedia.org/wiki/File:Church_Street_United_Methodist_Church_Knoxville_2025.jpg), April 1, 2025. Craig D. Thomas, CC BY-SA 3.0, [south approach](https://commons.wikimedia.org/wiki/File:ChurchStreetUMC.jpg), January 31, 2009. Lee Ann Ratledge, CC BY 4.0, [2014 view](https://commons.wikimedia.org/wiki/File:Church_Street_United_Methodist_Church_-_Knoxville,_Tennessee_-_April_19,_2014.jpg) and Brian Stansberry, CC BY 3.0, [2010 view](https://commons.wikimedia.org/wiki/File:Church-street-methodist-knox-tn1.jpg) for the profile.
 - w_lemay (Warren LeMay), 2022, CC BY-SA 2.0. Kendrick Place: the gate on Locust Street [1](https://www.flickr.com/photos/warrenlemay/52472994322/) and [2](https://www.flickr.com/photos/warrenlemay/52473954985/), and the corner of Union and Locust [3](https://www.flickr.com/photos/warrenlemay/52473772749/).
+- Lawson McGhee Library, May 16, 2019: Ɱ, CC BY-SA 4.0, [from the northwest](https://commons.wikimedia.org/wiki/File:Lawson_McGhee_Library_01.jpg). mike22234, CC BY-SA 2.0, [the entrance side](https://commons.wikimedia.org/wiki/File:Lawson_McGhee_Library_06.jpg), [from the northeast](https://commons.wikimedia.org/wiki/File:Lawson_McGhee_Library_07.jpg) and [the doors](https://commons.wikimedia.org/wiki/File:Lawson_McGhee_Library_09.jpg). Antony-22, CC BY-SA 4.0, [from the northeast](https://commons.wikimedia.org/wiki/File:Knox_County_Public_Library_2025.jpg), April 1, 2025.
 
 ## Cameras
 
@@ -27,6 +28,9 @@ See [how to use them](README.md#cameras).
 | ChurchStreetUMC 2009 | 18.4, 379.7 (Commons) | 2:3 | `16.15,35.6,380.81,-28.78,52.44,349.08@.42@67.43@-1.03` |
 | Kendrick Place 1, from Locust | not used | 3:4 | `-79.99,34.6,-145.65,-95.64,38,-138.52@.33@69` |
 | Kendrick Place 3, from Union | not used | 4:3 | `-98.89,32.4,-163.73,-97.07,35.1,-150.82@.45@55` |
+| Library from the northeast, 2025 | 95.2, 0.0 | 3:2 | `105.83,35.56,-.56,99.68,38.61,18.22@0@50.47@-.37` |
+| Library from the northeast, 07 | — | 3:2 | `106.97,35.65,-.58,100.36,39.31,17.94@0@48.83@-.27` |
+| Library from the northwest, 06 | — | 3:2 | `42.15,34.64,23.92,60.27,38.43,31.49@0@40.07@-1.74` |
 
 ## Notes
 
@@ -69,3 +73,10 @@ At Union Avenue and Locust Street, two rows of seven houses back onto a court 2.
 - the court's windows and back doors, and which windows are shuttered
 - the steps, which fill the rise from the model's ground to the door
 - the walls of the rooftop room, and the wall and rail at the west end of the court
+
+### Lawson McGhee Library
+
+- **Survey.** The 2016 USGS tile `2570597SE` gives a flat roof at 46.2 m, 43.2 m long and 38.4 m deep, with the stair tower at 50.4 m on Church Avenue. On Walnut Street the tall drum reaches 47.3 m, and the lower brick beside it 41.3 m. A plant room and a stepped rooflight stand on the roof.
+- **From the northeast.** Two cameras solved from the parapet, the column lines and the towers fit most points within 5 pixels at 1253 wide. The columns stand 6.35 m apart: four tall bays, the stair tower and two more bays. The strip windows, ribbed panels, glazing and low wall are read from these views.
+- **From the northwest.** This view fits less well, up to 43 pixels at the stair tower. The floor of the entrance is set at 34.35 m instead, from the six risers in the photograph of the doors above the surveyed sidewalk. Heights below the upper windows on this part can be off by about half a meter.
+- **Estimates:** the whole south side, the brick on the west side beyond its first three masses, the depth of the windows, which panes are lit and the furniture of the terrace. The banners of 2025, the hanging sign, the flag and the maple by the entrance are left out.

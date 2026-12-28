@@ -14,6 +14,7 @@ import { gayStair, gayParapet } from './gayStair.js';
 import { viaductParking } from './viaductParking.js';
 import { abutmentClearance } from './jacksonRamps.js';
 import { heslerBridge } from './heslerPlan.js';
+import { eleventhBridge } from './eleventhPlan.js';
 import { fifthIsland, fifthDeck, fifthProfile, fifthBulbs } from './fifth.js';
 // Downtown Knoxville from the baked data: terrain, facades, bridges, markings, trees, river, ridgelines.
 import * as T from 'three';
@@ -252,7 +253,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     gayStair(g);
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     for (const dk of shapes.D) {
-      if (countyBridge(dk.src) || heslerBridge(dk.src)) { nth++; continue; }
+      if (countyBridge(dk.src) || heslerBridge(dk.src) || eleventhBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker
       if (name === 'North Gay Street') bridgeParking.push(...viaductParking(W, lift));

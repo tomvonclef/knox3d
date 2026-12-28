@@ -1,4 +1,5 @@
 import { hesler } from './hesler.js';
+import { eleventhStreet } from './eleventhBridge.js';
 import { forecourt } from './eastSummit.js';
 import { atchley } from './atchley.js';
 // Set pieces at their real places: the Sunsphere's court, the big basketball, the theatre's blade sign, the river bridges, boats and tailgates.
@@ -20,6 +21,9 @@ import { methodist } from './methodist.js';
 import { stJohns } from './stJohns.js';
 import { ywca } from './ywca.js';
 import { kendrick } from './kendrick.js';
+import { graveyard } from './graveyard.js';
+import { medicalArts } from './medicalArts.js';
+import { mcGhee } from './mcGhee.js';
 import { duncan } from './duncan.js';
 import { sullivan } from './sullivan.js';
 import { jacksonCrossing } from './jacksonCrossing.js';
@@ -87,6 +91,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   ayresHall(W, add);
   austinPeay(W, add);
   hesler(W, add);
+  eleventhStreet(W, add);
   fort(W, add);
   daylight(W, add);
   kress(W, add);
@@ -106,6 +111,9 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   duncan(W, add);
   ywca(W, add);
   kendrick(W, add);
+  graveyard(W, add);
+  medicalArts(W, add);
+  mcGhee(W, add);
   stJohns(W, add);
   methodist(W, add);
   baker(W, add);

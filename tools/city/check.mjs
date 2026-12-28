@@ -90,8 +90,8 @@ export async function mixedColors(bytes) {
 
 // Take the blocks out of a Khronos KTX2 file from the encoder. Check the
 // format, so a sheet can't upload in the wrong color space or lack mipmaps.
-const vulkan = { astc: [172], bc1: [132, 134] };
-export function ktx2Blocks(bytes, format, [width, height]) {
+const vulkan = { astc: [172], bc1: [132, 134] }, vulkanLinear = { astc: [171], bc1: [131, 133] };
+export function ktx2Blocks(bytes, format, [width, height], linear = false) {
   const ok = (value, field) => {
     if (!value) throw new Error('Invalid KTX2 ' + field);
   };
@@ -103,7 +103,7 @@ export function ktx2Blocks(bytes, format, [width, height]) {
   );
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const u32 = offset => view.getUint32(offset, true);
-  ok(vulkan[format.id].includes(u32(12)) && u32(44) === 0, 'format');
+  ok((linear ? vulkanLinear : vulkan)[format.id].includes(u32(12)) && u32(44) === 0, 'format');
   ok(u32(20) === width && u32(24) === height, 'dimensions');
   // WebGPU requires whole blocks at the largest level.
   ok(width % format.block === 0 && height % format.block === 0, 'block alignment');
