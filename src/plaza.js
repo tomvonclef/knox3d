@@ -70,6 +70,7 @@ function tower(G, W) {
   }
   for (const a of hi) for (const b of lo) if (Math.abs(Math.hypot(a[0] - b[0], a[2] - b[2]) - g * .707) < .1) G.bar(a, b, .035, 3); G.set('#dfe3e2', .3, .05); for (const a of hi) for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.tri([a[0] + p * g / 2, y1 + .05, a[2] + q * g / 2], [a[0], y1 + .6, a[2]], [a[0] - q * g / 2, y1 + .05, a[2] + p * g / 2]);
   // the plaza south of it is a deck: its edge over the street, with a gap in the rail for the footbridge
+  G.set('#9e988c', .92, 0, 0, 15).box(28.7, 29, 73.25, 49.4, 4.9, 6.5);
   face(G, [4, 77.1], [53.4, 77.1], L => { G.set('#a39d90', .92, 0, 0, 15).box(L / 2, 27.2, -.65, L, 9.1, 1.3).set('#6f6b63', .95); for (let i = 1; i < 8; i++) G.box(i * L / 8, 27.2, .005, .05, 9.1, .02); G.set('#8d887c', .9, 0, 0, 15).box(L / 2, 31.62, -.6, L + .1, .3, 1.5); });
   for (const [a, b] of DECK) { G.set('#3a3d40', .5, .5); const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) G.box(a + (b - a) * i / n, 32.3, 76.5, .05, 1.1, .05); for (const y of [32.05, 32.4, 32.83]) G.box((a + b) / 2, y, 76.5, b - a, .045, .045); }
   // on the roof: a drum for the lifts and a gray box
@@ -246,5 +247,11 @@ export function plaza(W, add) {
   Q.push(462.6, 0, 14.3, 0, .4111); yellow(Q, W); Q.pop(); retaining(Q); hoarding(Q, W); const n = add(Q, 0, 0, 0); n.material = lit(); n.name = 'state_street_yellow_building';
   towerSigns(m); riverview(add);
 }
+const plazaPt = (u, v) => [355.5 + u * Math.cos(RY) + v * Math.sin(RY), 30.3 - u * Math.sin(RY) + v * Math.cos(RY)];
+// Level south plaza deck bridging the 4 m ground grid drop back to the railing at v = 76.5.
+export const plazaDeck = () => {
+  const [x0, z0] = plazaPt(4, 72.25), [x1, z1] = plazaPt(53.3, 72.25);
+  return [[x0, 31.45, z0, x1, 31.45, z1, 8.5]];
+};
 // what a walker cannot step over here, for pipeline/2g_walk.mjs: [x0, z0, x1, z1, foot, height]
-export const plazaWalk = () => [...DECK.map(q => [...q.flatMap(u => [355.5 + u * Math.cos(RY) + 76.5 * Math.sin(RY), 30.3 - u * Math.sin(RY) + 76.5 * Math.cos(RY)]), 31.7, 1.1]), ...WALL.map(q => [...q, 18.9, 1.1])];
+export const plazaWalk = () => [...DECK.map(q => [...q.flatMap(u => plazaPt(u, 76.5)), 31.45, 1.35]), ...WALL.map(q => [...q, 18.9, 1.1])];

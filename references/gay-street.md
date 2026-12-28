@@ -122,3 +122,17 @@ These comparison cameras are estimates. The first two correspond to the supplied
 [USGS 3DEP Eastern Tennessee, 2016](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) gives the heights. In the Sterchi frame at (64, −644), rotated 0.61 radians, u runs back from Gay and v runs south. Near u = −20, LiDAR places the coping between 38.41 and 38.59 m. Sidewalk returns rise from about 30.65 to 30.94 m along the frontage. Returns in the lower court fall from about 24 m near the wall to 23.3 m toward the open end. Two bands along the north side near v = −24 are at about 30.67 and 34.95 m. The three-bay division, closed service gate, gallery extents, supports, colors, retaining face and pavement are estimates. The model omits the seasonal decorations visible in the photograph.
 
 Compare the lower approach at `67.5,24.7,-667.3,42.93,21.02,-650.09@0@62`, the reverse at `42,25.6,-651,63,24,-665`, the Gay Street side at `22,32,-636,37,34.45,-648@0@51` and the plan at `48,84,-654,48,24,-654.01`. These views are for inspection. None has been calibrated to the photograph.
+
+### First Tennessee Plaza
+
+Openly licensed Wikimedia Commons views checked for the base and plaza edge:
+
+- [Plaza-tower-knoxville-tn1.jpg](https://commons.wikimedia.org/wiki/File:Plaza-tower-knoxville-tn1.jpg), April 17, 2010, Brian Stansberry, CC BY 3.0 — shows the north glass bays, dark metal band and west white space-frame canopy over the Gay Street entrance.
+- [First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_April_19,_2014.jpg](https://commons.wikimedia.org/wiki/File:First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_April_19,_2014.jpg), April 19, 2014, Lee Ann Ratledge, CC BY 4.0 — oblique view from the northwest.
+- [First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_December_27,_2014.jpg](https://commons.wikimedia.org/wiki/File:First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_December_27,_2014.jpg), December 27, 2014 — shows the south glass roof slope, with the parking garage obscuring most of the street-level base and retaining wall.
+
+**Measured.** The tower outline, 1.848 m glass row pitch, two glass roof slopes and the 31.45 m south plaza deck elevation come from the 2016 USGS LiDAR. Because the 4 m `ground.dat` grid smooths the drop to Main Street 4 to 6 m inward onto the deck, `src/plaza.js` adds a level deck apron at 31.45 m and `plazaDeck()` carries the walking surface to the railing at local v = 76.5, where `plazaWalk()` seats the fence at 31.45 m with the footbridge gap open at u = 42 to 46.
+
+**Remaining estimates.** No open street-level photograph resolves the recessed glazing below the Gay Street canopy or under the south glass roof, nor the jointing and finish of the concrete retaining wall below the plaza edge along Main Street. Those surfaces, the connector to the garage and the yellow building’s sides and State Street front remain estimates.
+
+Inspection cameras (uncalibrated): west entrance and north bays from Gay Street at `342,35,50,368,38,44@0@55`; south plaza edge and railing along Main Street at `386,33.5,104,424,32,83@0@55`.
