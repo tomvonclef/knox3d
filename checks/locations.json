@@ -687,6 +687,16 @@
   },
   {
     "date": "2026-12-28",
+    "place": "First Tennessee Plaza, south deck",
+    "at": [426, 83],
+    "eye": [415.17, 80.25],
+    "camera": "415.17,33.10,80.25,426.25,32.00,82.95@0@60",
+    "reverse": "428.04,33.10,72.29,434.56,31.00,77.04@0@60",
+    "source": "USGS 2016 surface grid and the mapped footbridge. See references/gay-street.md.",
+    "finding": "Leveled the deck where the ground grid sagged toward Main Street, and moved the railing gap onto the footbridge, whose west half the rail had crossed. The deck's finish and the retaining wall's jointing are estimates."
+  },
+  {
+    "date": "2026-12-28",
     "place": "Regas Square",
     "at": [-74.6, -881.1],
     "eye": [-136, -969],
