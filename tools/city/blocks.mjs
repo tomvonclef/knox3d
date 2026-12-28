@@ -10,7 +10,9 @@ const north = [
     // red OPEN tubes in the window. Let the rest of the room stream.
     exactColors: [
       { node: 'north_gay_517_and_adjoining_roofs', min: [-212.7, 36.4, -1018], max: [-211.3, 40.1, -1001] },
-      { node: 'north_gay_517_and_adjoining_roofs', min: [-212.96, 34.11, -1011.93], max: [-212.82, 34.4, -1011.12] }
+      { node: 'north_gay_517_and_adjoining_roofs', min: [-212.96, 34.11, -1011.93], max: [-212.82, 34.4, -1011.12] },
+      // Marble City Market's blue lettering
+      { node: 'regas_square', min: [-37.05, 32.95, -884.91], max: [-31.57, 33.7, -880.59] }
     ] },
   { id: 'c0', name: 'c0-old-city', box: [0, -896, 256, -640], density: 8, ground: 2048 },
   { id: 'd0', name: 'd0-hall-of-fame-drive', box: [256, -896, 512, -640], density: 8, ground: 2048 },

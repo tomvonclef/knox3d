@@ -2,7 +2,9 @@
 // the 2016 survey. Plan, floors, bays, windows and materials come from the
 // elevations approved by the Design Review Board in 2017 and 2018. Colors
 // and rooflines are checked on street-level pictures of November 2025.
+// The market's entrance and sign follow two photographs of 2024 and 2026.
 // See references/old-city.md for what is measured and what is a guess.
+import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, roofTop, shade } from './crossover.js';
 
@@ -20,7 +22,7 @@ export const FLOORS = [121.25, 133.25, 145.25, 157.25, 169.25], DECK = 183.42, P
 const BAND = 116.25, HEAD = 112.25, PENTHOUSE = 185.25, FOOT = 91;
 const GRID = [0, 26.6, 46, 74, 102, 131.2, 159.2, 187.2, 215.2, 243.2, 271.2, 299.2, 327.2, 355.2];
 
-const BRICK = '#6b3a31', COURSE = '#47302c', PALE = '#8c7c66', ZINC = '#7e8286', PANEL = '#45474b', STONE = '#b3aa98', STUCCO = '#aaa598', DARK = '#26282a', ROOF = '#aaa89f';
+const BRICK = '#6b3a31', COURSE = '#47302c', PALE = '#8c7c66', ZINC = '#7e8286', PANEL = '#45474b', ALUMINUM = '#8d9294', STONE = '#b8b2a5', STUCCO = '#aaa598', DARK = '#26282a', ROOF = '#aaa89f';
 const GLASS = ['#27303a', '#303b46', '#3a4650', '#222a32'];
 
 // The outside walls, each read from left to right as seen from the street:
@@ -61,13 +63,13 @@ const stone = (g, k = 1) => g.set(shade(STONE, k), .92, 0, 0, 15);
 const flat = (g, x0, x1, y0, y1, z) => { if (x1 - x0 > .004 && y1 - y0 > .004) g.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]); };
 
 // Glass between slim dark bars. cuts and rails are shares of the width and height.
-function glazing(g, r, x0, x1, y0, y1, z, cuts = [], rails = [], { bar = .05, glow = .08, deep = .07 } = {}) {
+function glazing(g, r, x0, x1, y0, y1, z, cuts = [], rails = [], { bar = .05, glow = .08, deep = .07, frame = DARK } = {}) {
   const X = [0, ...cuts, 1].map(t => x0 + (x1 - x0) * t), Y = [0, ...rails, 1].map(t => y0 + (y1 - y0) * t);
   for (let i = 1; i < X.length; i++) {
     const on = r() < glow ? -.3 : 0, tint = GLASS[Math.floor(r() * 4)];
     for (let j = 1; j < Y.length; j++) { g.set(on ? '#352f27' : tint, .09, .5, on); flat(g, X[i - 1], X[i], Y[j - 1], Y[j], z); }
   }
-  g.set(DARK, .5, .3);
+  g.set(frame, .5, .3);
   X.forEach((x, i) => box(g, i ? x - bar / 2 : x, i < X.length - 1 ? x + bar / 2 : x, y0, y1, z - .02, z + deep));
   X.slice(0, 1).concat(X.slice(-1)).forEach((x, i) => box(g, i ? x - bar : x, i ? x : x + bar, y0, y1, z - .02, z + deep));
   Y.forEach((y, j) => box(g, x0, x1, j ? y - bar : y, j ? y : y + bar, z - .02, z + deep));
@@ -220,26 +222,121 @@ function elevation(g, r, { line, run }) {
 }
 
 // ---- street level: stone to shoulder height, brick above, and glass between
-function pier(g, x, z0, z1, w = 2.8 * FT) {
+function pier(g, x, z0, z1, w = 4.4 * FT) {
   stone(g); box(g, x - w / 2, x + w / 2, height(FOOT), height(105.5), z0, z1);
   stone(g, 1.08); box(g, x - w / 2 - .03, x + w / 2 + .03, height(105.5), height(105.5) + .12, z0 - .02, z1 + .03);
-  brick(g, 1, PALE); box(g, x - w / 2 + .05, x + w / 2 - .05, height(105.5) + .1, height(HEAD), z0, z1 - .05);
+  brick(g, 1, PALE); box(g, x - w / 2 + .05, x + w / 2 - .05, height(105.5) + .1, height(BAND), z0, z1 - .05);
 }
 // The stone band under the second floor and the plain sign board below it
+function band(g, x0, x1, z) {
+  stone(g); box(g, x0, x1, height(BAND), height(FLOORS[0]), z - .9, z + .06);
+  // three courses of long blocks, their joints staggered
+  const rows = [116.25, 117.9, 119.6, 121.25].map(height), long = 1.04;
+  stone(g, .72);
+  for (let i = 0; i < 3; i++) {
+    if (i) flat(g, x0, x1, rows[i] - .01, rows[i] + .01, z + .064);
+    for (let x = x0 + (i % 2 ? long / 2 : long); x < x1; x += long) flat(g, x - .008, x + .008, rows[i], rows[i + 1], z + .064);
+  }
+}
 function fascia(g, x0, x1, z) {
-  stone(g); box(g, x0, x1, height(BAND), height(FLOORS[0]), z - .5, z + .06);
-  stone(g, .8); for (const h of [117.9, 119.6]) box(g, x0, x1, height(h) - .012, height(h) + .012, z, z + .064);
-  g.set(STUCCO, .95); box(g, x0, x1, height(HEAD), height(BAND), z - .5, z - .02);
+  band(g, x0, x1, z);
+  g.set(STUCCO, .95); box(g, x0, x1, height(HEAD), height(BAND) + .02, z - 1, z - .62);
 }
 function shopfront(g, r, W, at, x0, x1, z, doors = []) {
   const low = Math.min(...[0, .5, 1].map(t => W.groundAt(...at(x0 + (x1 - x0) * t, z + .5)))) - .3, base = height(100.45) - 1.4, y0 = Math.max(low, base);
   stone(g, .95); box(g, x0, x1, height(FOOT), y0 + .45, z - .3, z + .04);
   const n = Math.max(2, Math.round((x1 - x0) / 1.5));
-  glazing(g, r, x0, x1, y0 + .45, height(HEAD), z, Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), [.68], { bar: .07, glow: .5 });
+  glazing(g, r, x0, x1, y0 + .45, height(HEAD), z, Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), [.62], { bar: .07, glow: .5, frame: ALUMINUM });
   for (const x of doors) {
     g.set('#6f7472', .4, .5); box(g, x - .95, x + .95, y0 + .3, y0 + 2.55, z + .02, z + .1);
     for (const s of [-1, 1]) { g.set('#4a4234', .1, .4, -.2); flat(g, Math.min(x + s * .05, x + s * .87), Math.max(x + s * .05, x + s * .87), y0 + .4, y0 + 2.45, z + .11); }
   }
+}
+
+// ---- Marble City Market, between column lines 10 and 11
+const MARKET = 9, FLOOR = 99.4, TRANSOM = 107.3;
+// Its terrace, level with the floor above the falling pavement: where it runs along the front, how far
+// it stands out from the wall, its steps, and the rails on both sides of the way in
+export const TERRACE = { from: 215.2, to: 272.6, back: -.85, out: 1.9, steps: 3, tread: .36, rails: [[215.6, 252.6], [261.6, 272.2]] };
+
+// Letters as strokes, in heights of a capital: [width, ...lines]
+const bend = (x, y, rx, ry, from, to, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const a = (from + (to - from) * i / n) * Math.PI / 180; return [x + rx * Math.cos(a), y + ry * Math.sin(a)]; });
+const LETTERS = {
+  M: [1.08, [[.07, 0], [.07, 1], [.54, .28], [1.01, 1], [1.01, 0]]],
+  A: [1.08, [[.03, 0], [.54, 1], [1.05, 0]], [[.22, .28], [.86, .28]]],
+  R: [.92, [[.07, 0], [.07, .93], ...bend(.52, .67, .32, .26, 90, -90), [.07, .41]], [[.5, .41], [.88, 0]]],
+  B: [.92, [[.07, .07], [.07, .93], ...bend(.52, .73, .27, .2, 90, -90), [.07, .53]], [[.5, .53], ...bend(.54, .3, .3, .23, 90, -90), [.07, .07]]],
+  L: [.8, [[.07, 1], [.07, .07], [.76, .07]]],
+  E: [.82, [[.76, .93], [.07, .93], [.07, .07], [.76, .07]], [[.07, .5], [.68, .5]]],
+  C: [1.04, bend(.55, .5, .47, .43, 42, 318, 18)],
+  I: [.16, [[.08, 0], [.08, 1]]],
+  T: [.9, [[0, .93], [.9, .93]], [[.45, .93], [.45, 0]]],
+  Y: [1, [[.02, 1], [.5, .45], [.98, 1]], [[.5, .45], [.5, 0]]],
+  3: [.62, bend(.3, .73, .25, .2, 150, -90), bend(.3, .29, .28, .22, 90, -150)],
+  ' ': [.42],
+};
+// The word Market in handwriting: a few loose strokes
+const SCRIPT = [
+  [[0, -.22], [.2, .5], [.3, .95], [.36, .4], [.42, .12], [.62, .7], [.74, .95], [.72, .4], [.8, .1], [.96, .24]],
+  [[1.28, .46], [1.1, .48], [1, .24], [1.1, .1], [1.26, .3], [1.32, .46], [1.28, .16], [1.42, .16], [1.52, .5], [1.52, .12], [1.62, .4], [1.8, .48]],
+  [[1.84, .08], [1.96, .6], [2.08, 1.02]], [[2.3, .56], [2, .34], [2.12, .2], [2.32, .08]],
+  [[2.4, .26], [2.6, .4], [2.52, .55], [2.38, .36], [2.46, .1], [2.72, .2]], [[2.84, .08], [2.92, .6], [3.04, 1.08]], [[2.62, .82], [3.1, .92], [3.7, .98]],
+];
+// Lines w wide on a wall, each piece reaching a little past the bend so that corners close
+function stroke(g, points, x, y, size, w, z) {
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]].map(p => [x + p[0] * size, y + p[1] * size]), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (L < 1e-4) continue;
+    const dx = (b[0] - a[0]) / L * w / 2, dy = (b[1] - a[1]) / L * w / 2, from = i > 1 ? .42 : 0, to = i < points.length - 1 ? .42 : 0;
+    const p = [a[0] - dx * from, a[1] - dy * from], q = [b[0] + dx * to, b[1] + dy * to];
+    g.quad([p[0] + dy, p[1] - dx, z], [q[0] + dy, q[1] - dx, z], [q[0] - dy, q[1] + dx, z], [p[0] - dy, p[1] + dx, z]);
+  }
+}
+const wide = (text, gap) => [...text].reduce((n, c) => n + LETTERS[c][0] + gap, -gap);
+function letters(g, text, x, y, size, w, z, gap) {
+  for (const c of text) { for (const line of LETTERS[c].slice(1)) stroke(g, line, x, y, size, w, z); x += (LETTERS[c][0] + gap) * size; }
+}
+
+function market(g, r, W, at, x, z) {
+  const y0 = height(FLOOR), head = height(HEAD), rail = (TRANSOM - FLOOR) / (HEAD - FLOOR), silver = { frame: ALUMINUM, bar: .08, glow: 1 };
+  for (const [a, b] of [[245.3, 251.9], [262.7, 269.1]]) glazing(g, r, x(a), x(b), y0 + .12, head, z, [], [rail], silver);
+  for (const [a, b] of [[251.9, 254.2], [260.5, 262.7]]) glazing(g, r, x(a), x(b), y0 + .12, head, z - .05, [.55], [rail], silver);
+  glazing(g, r, x(254.2), x(260.5), height(TRANSOM), head, z, [], [], silver);
+  stone(g, .95); box(g, x(245.3), x(269.1), height(FOOT), y0 + .12, z - .4, z + .1);
+  // a pair of silver doors with a push bar and a pull on each
+  const m = x(257.35), w = x(260.5) - m;
+  for (const s of [-1, 1]) {
+    const a = Math.min(m, m + s * w), b = Math.max(m, m + s * w);
+    g.set('#4a3d2c', .1, .4, -.3); flat(g, a + .14, b - .14, y0 + .42, height(TRANSOM) - .16, z + .03);
+    g.set(ALUMINUM, .4, .5);
+    box(g, a + .01, a + .15, y0, height(TRANSOM), z, z + .07); box(g, b - .15, b - .01, y0, height(TRANSOM), z, z + .07);
+    box(g, a + .15, b - .15, y0, y0 + .43, z, z + .07); box(g, a + .15, b - .15, height(TRANSOM) - .16, height(TRANSOM), z, z + .07); box(g, a + .15, b - .15, y0 + 1.02, y0 + 1.08, z, z + .08);
+    g.set('#c3c7c8', .3, .7); box(g, m + s * .19 - .015, m + s * .19 + .015, y0 + .95, y0 + 1.35, z + .1, z + .13);
+  }
+  g.set('#d9d7cf', .6, 0, -.1); letters(g, '333', m - wide('333', .2) * .1, height(TRANSOM) + .14, .2, .032, z + .07, .2);
+  // blue letters on the sign board, with a brighter edge from the light behind them
+  const board = -.62, size = .465, y = height(114.05) - size / 2, left = x(245.95), gap = .13, script = left + wide('MARBLE CITY', gap) * size + .12;
+  for (const [col, glow, more, up] of [['#3f86c4', -.55, .035, .03], ['#173f73', -.12, 0, .05]]) {
+    g.set(col, .5, .1, glow); letters(g, 'MARBLE CITY', left, y, size, .092 + more, board + up, gap);
+    for (const line of SCRIPT) stroke(g, new T.CatmullRomCurve3(line.map(p => new T.Vector3(...p, 0))).getPoints(line.length * 3).map(p => [p.x, p.y]), script, y, .49, .036 + more, board + up);
+  }
+  // the terrace on its brown steps, down to the pavement
+  const { from, to, back, out, steps, tread, rails } = TERRACE, ground = u => W.groundAt(...at(x(u), out + steps * tread));
+  const low = Math.min(ground(from), ground(to), ground(257)), rise = (y0 - ground(257)) / (steps + 1);
+  g.set('#a39e93', .93, 0, 0, 15); box(g, x(from), x(to), low - .6, y0, back - .1, out);
+  for (let i = 1; i <= steps; i++) { g.set(shade('#765540', .94 + i % 2 * .08), .92, 0, 0, 15); box(g, x(from), x(to), low - .6, y0 - i * rise, out - .1, out + i * tread); }
+  g.set('#1b1c1d', .5, .4);
+  for (const run of rails) {
+    const [a, b] = run.map(x), n = Math.round((b - a) / 1.9), z1 = out - .12;
+    for (let i = 0; i <= n; i++) { const p = a + (b - a) * i / n; box(g, p - .025, p + .025, y0, y0 + 1.07, z1 - .025, z1 + .025); }
+    for (const h of [.5, 1.05]) g.bar([a, y0 + h, z1], [b, y0 + h, z1], .025, 4);
+  }
+  // rails down the steps beside the way in, and across the terrace's two ends
+  for (const u of [252.6, 261.6]) {
+    const foot = out + steps * tread, y = y0 - rise * (steps + 1);
+    g.bar([x(u), y0 + 1.05, out - .12], [x(u), y + 1, foot], .025, 4).bar([x(u), y0 + .5, out - .12], [x(u), y + .45, foot], .025, 4); box(g, x(u) - .025, x(u) + .025, y - .1, y + 1, foot - .025, foot + .025);
+  }
+  for (const u of [from + .4, to - .4]) for (const h of [.5, 1.05]) g.bar([x(u), y0 + h, back + .6], [x(u), y0 + h, out - .12], .025, 4);
 }
 
 function street(g, r, W) {
@@ -247,10 +344,12 @@ function street(g, r, W) {
   face(g, place(-1.4, -3.8), place(356.2, -3.8), (L, at) => {
     const x = u => (u + 1.4) * FT;
     fascia(g, 0, L, 0);
-    for (const u of GRID) pier(g, Math.min(Math.max(x(u), 1.4 * FT), L - 1.4 * FT), -.9, .02);
-    const front = -1.8 * FT - .3, deep = -10 * FT;
+    for (const u of GRID) pier(g, Math.min(Math.max(x(u), 1.4 * FT), L - 1.4 * FT), -.95, -.3);
+    const front = -.85, deep = -10 * FT;
+    for (const [a, b] of [[-1.4, 25.8], [92.8, 119.4], [236.2, 262.6], [331, 356.2]]) band(g, x(a), x(b), .8);
     shopfront(g, r, W, at, x(12), x(60), deep, [x(20), x(48)]);
-    for (let i = 3; i < 10; i++) shopfront(g, r, W, at, i === 3 ? x(60) : x(GRID[i]) + .4, x(GRID[i + 1]) - .4, front, [x((GRID[i] + GRID[i + 1]) / 2) + (i === 3 ? -.6 : 0)]);
+    market(g, r, W, at, x, front);
+    for (let i = 3; i < 10; i++) if (i !== MARKET) shopfront(g, r, W, at, i === 3 ? x(60) : x(GRID[i]) + .4, x(GRID[i + 1]) - .4, front, i === MARKET - 1 ? [] : [x((GRID[i] + GRID[i + 1]) / 2) + (i === 3 ? -.6 : 0)]);
     shopfront(g, r, W, at, x(271.2), x(344.4), deep, [x(285), x(313)]);
     for (const u of [60, 271.2]) { brick(g, .95, PALE); box(g, x(u) - .12, x(u) + .12, height(FOOT), height(HEAD), deep, front + .1); }
     g.set(shade(STUCCO, .9), .95); box(g, 0, L, height(HEAD) - .02, height(HEAD) + .1, deep - .1, -.02);
@@ -261,7 +360,7 @@ function street(g, r, W) {
   face(g, place(-1.4, 101.4), place(-1.4, -3.8), (L, at) => {
     const x = d => (101.4 - d) * FT;
     fascia(g, 0, L, 0);
-    for (const d of [100, 87.4, 73.8, 60.8, 47.2, 13.8, -2.4]) pier(g, x(d), -.9, .02);
+    for (const d of [100, 87.4, 73.8, 60.8, 47.2, 13.8, -2.4]) pier(g, x(d), -.95, -.3);
     shopfront(g, r, W, at, 0, x(6.2), -12 * FT, [x(54), x(28)]);
     g.set(shade(STUCCO, .9), .95); box(g, 0, L, height(HEAD) - .02, height(HEAD) + .1, -12 * FT - .1, -.02);
   });
@@ -269,7 +368,7 @@ function street(g, r, W) {
   face(g, place(356.2, -3.8), place(356.2, 121), (L, at) => {
     const x = d => (d + 3.8) * FT;
     fascia(g, 0, L, 0);
-    for (const d of [-2.4, 13.8, 47.2, 73.8, 100, 119.4]) pier(g, x(d), -.9, .02);
+    for (const d of [-2.4, 13.8, 47.2, 73.8, 100, 119.4]) pier(g, x(d), -.95, -.3);
     shopfront(g, r, W, at, x(6.2), x(50), -11.8 * FT, [x(40)]);
     stone(g, .97); box(g, x(50), x(100), height(FOOT), height(105.5), -.5, -.06);
     brick(g, 1, PALE); box(g, x(50), x(100), height(105.5), height(HEAD), -.5, -.1);
@@ -356,4 +455,14 @@ export function regas(W, add) {
   const mesh = add(regasSquare(new Geo(), W), 0, 0, 0);
   mesh.name = 'regas_square'; mesh.material = lit();
   mesh.userData.solidWalls = solidWalls;
+}
+
+// The terrace and its steps to stand on, and the rails that close it
+export function regasWalk(W) {
+  const { from, to, back, out, steps, tread, rails } = TERRACE, y0 = height(FLOOR), at = (u, z) => place(u, -3.8 - z / FT);
+  const p = (u, z, y) => { const [X, Z] = at(u, z); return [X, y, Z]; }, middle = (back + out) / 2, foot = out + steps * tread, low = W.groundAt(...at(257, foot));
+  const decks = [[...p(from, middle, y0), ...p(to, middle, y0), out - back], [...p(257.1, foot, low), ...p(257.1, out, y0), 9 * FT]];
+  const row = (a, b, h = 1.07) => [...a, ...b, low - .2, y0 - low + .2 + h];
+  return [decks, [...rails.map(([a, b]) => row(at(a, out), at(b, out))), row(at(from, back), at(from, out)), row(at(to, back), at(to, out)),
+    row(at(252.6, out), at(252.6, foot)), row(at(261.6, out), at(261.6, foot))]];
 }
