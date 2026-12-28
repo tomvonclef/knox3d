@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as T from 'three';
 import { Geo } from '../src/common.js';
 import { alleyWalk, regasBlock, regasPart } from '../src/regasBlock.js';
-import { blockPoint, regasPaint, regasParking, regasTrees } from '../src/regasSite.js';
+import { blockAngle, blockPoint, regasPaint, regasParking, regasTrees } from '../src/regasSite.js';
 import { Cars } from '../src/cars.js';
 import { read } from '../src/read-node.js';
 import { courtGlass, DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls } from '../src/regas.js';
@@ -148,10 +148,33 @@ test('each removable condenser has a distinct footprint on the high roof', () =>
   assert.equal(boxes.length, 98);
 });
 
-test('only the restaurant and the three neighboring service roofs use the block overrides', () => {
+// A frame can stop above the walk or disappear behind the glazing's
+// stone base. Check the actual door face near the foot and near the head.
+function checkDoor(model, from, to) {
+  const [x,z] = from, [u,v] = to, direction = new T.Vector3(u-x, 0, v-z);
+  const distance = direction.length(), floor = W.groundAt(u, v);
+  direction.normalize();
+  for (const h of [.06, 2.05]) {
+    const ray = new T.Raycaster(new T.Vector3(x, floor+h, z), direction);
+    const [hit] = ray.intersectObject(model);
+    assert.ok(hit && Math.abs(hit.distance-distance) < .045, `door at ${u}, ${v}, height ${h}`);
+  }
+}
+
+test('the Regas arcades and service doors follow the grade at each threshold', () => {
+  const front = (u, d) => checkDoor(mesh, place(u, d-3), place(u, d-.1/.3048));
+  for (const u of [20, 48, 285, 313]) front(u, 6.2);
+  for (const u of [88-.6/.3048, 116.6, 145.2, 173.2, 201.2]) front(u, -3.8+.85/.3048);
+  for (const d of [28, 54]) checkDoor(mesh, place(8, d), place(10.6-.1/.3048, d));
+  checkDoor(mesh, place(347, 40), place(344.4+.1/.3048, 40));
+  for (const d of [84, 90]) checkDoor(mesh, place(359, d), place(356.2-.02/.3048, d));
+  for (const u of [40.8, 67]) checkDoor(mesh, place(u, 104), place(u, 101.4+.06/.3048));
+});
+
+test('only the historic restaurant, Magnolia shop and two neighboring roofs use the block overrides', () => {
   const ids = kind => W.city.parts.flatMap((p,i) => regasPart(p) === kind ? [i] : []);
-  assert.deepEqual(ids('historic'), [522,523,1054]);
-  assert.deepEqual(ids('roof'), [509,973,1053]);
+  assert.deepEqual(ids('historic'), [522,523,1053,1054]);
+  assert.deepEqual(ids('roof'), [509,973]);
   const models = [];
   regasBlock(W, g => {
     assert.ok(g.p.every(Number.isFinite));
@@ -172,6 +195,28 @@ test('only the restaurant and the three neighboring service roofs use the block 
   };
   assert.ok(heightAt(60,42) < heightAt(60,40), 'the equipment well sits below the hip');
   assert.ok(heightAt(57,44) > heightAt(60,42), 'equipment above the flat membrane');
+  assert.ok(Math.abs(heightAt(44,60) - 33.8) < .01, 'shop roof below the parapet');
+  for (const x of [45.4, 62.3]) checkDoor(historic, blockPoint(x,72), blockPoint(x,71.26));
+  for (const z of [59.3, 52.7, 46.1]) checkDoor(historic, blockPoint(75,z), blockPoint(74.46,z));
+  checkDoor(historic, blockPoint(72.35,25.8), blockPoint(72.35,26.41));
+});
+
+test('all three Magnolia shades clear the walk and stop before the restaurant pier', () => {
+  const [x0,z0] = blockPoint(0,0), c = Math.cos(blockAngle), s = Math.sin(blockAngle);
+  const bays = new Set();
+  regasBlock(W, g => {
+    for (let i = 0; i < g.p.length; i += 3) {
+      const x = g.p[i], y = g.p[i+1], z = g.p[i+2];
+      const u = c*(x-x0) - s*(z-z0), d = s*(x-x0) + c*(z-z0);
+      if (d < 71.9 || u < 39 || u > 52) continue;
+      assert.ok(u > 40 && u < 50.18, 'shade confined to shop frontage');
+      const clearance = y - W.walkAt(x,z);
+      assert.ok(clearance >= 2.39, `low edge at ${x}, ${z}`);
+      if (clearance < 2.5) bays.add(Math.floor((u-40)/3.4));
+    }
+    return new T.Mesh(g.done());
+  });
+  assert.deepEqual([...bays].sort(), [0,1,2]);
 });
 
 test('crossings stay distinct and the viaduct bars follow the deck', () => {

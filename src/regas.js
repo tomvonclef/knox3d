@@ -251,14 +251,31 @@ function fascia(g, x0, x1, z) {
   g.set(STUCCO, .95); box(g, x0, x1, height(HEAD), height(BAND) + .02, z - 1, z - .62);
 }
 function shopfront(g, r, W, at, x0, x1, z, doors = []) {
-  const low = Math.min(...[0, .5, 1].map(t => W.groundAt(...at(x0 + (x1 - x0) * t, z + .5)))) - .3, base = height(100.45) - 1.4, y0 = Math.max(low, base);
-  stone(g, .95); box(g, x0, x1, height(FOOT), y0 + .45, z - .3, z + .04);
+  // A single arcade can climb nearly half a metre. Keep the glazing
+  // level above its highest paving and step each door down to the walk.
   const n = Math.max(2, Math.round((x1 - x0) / 1.5));
-  glazing(g, r, x0, x1, y0 + .45, height(HEAD), z, Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), [.62], { bar: .07, glow: .5, frame: ALUMINUM });
+  const grade = x => W.groundAt(...at(x, z + .15));
+  const sill = Math.max(...Array.from({ length: n + 1 }, (_, i) => grade(x0 + (x1 - x0) * i / n))) + .15;
+  stone(g, .95); box(g, x0, x1, height(FOOT), sill, z - .3, z + .04);
+  glazing(g, r, x0, x1, sill, height(HEAD), z, Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), [.62], { bar: .07, glow: .5, frame: ALUMINUM });
   for (const x of doors) {
-    g.set('#6f7472', .4, .5); box(g, x - .95, x + .95, y0 + .3, y0 + 2.55, z + .02, z + .1);
-    for (const s of [-1, 1]) { g.set('#4a4234', .1, .4, -.2); flat(g, Math.min(x + s * .05, x + s * .87), Math.max(x + s * .05, x + s * .87), y0 + .4, y0 + 2.45, z + .11); }
+    const floor = grade(x);
+    g.set('#6f7472', .4, .5);
+    box(g, x - .95, x + .95, floor - .05, floor + 2.25, z + .02, z + .1);
+    for (const s of [-1, 1]) {
+      const mid = x + s * .46;
+      g.set('#4a4234', .1, .4, -.2); flat(g, mid - .41, mid + .41, floor + .16, floor + 2.15, z + .12);
+      g.set(ALUMINUM, .35, .6); box(g, mid - .41, mid + .41, floor + .96, floor + 1.03, z + .09, z + .16);
+    }
   }
+}
+
+function serviceDoor(g, W, at, x, width, z, top) {
+  const floor = W.groundAt(...at(x, z + .1));
+  g.set('#565a5b', .5, .4);
+  box(g, x-width/2, x+width/2, floor-.06, Math.max(height(top), floor+2.1), z-.08, z);
+  g.set(ALUMINUM, .4, .55);
+  box(g, x-width/2+.12, x-width/2+.16, floor+.9, floor+1.23, z, z+.07);
 }
 
 // ---- Marble City Market, between column lines 10 and 11
@@ -404,7 +421,7 @@ function street(g, r, W) {
     stone(g, .97); box(g, x(50), x(100), height(FOOT), height(105.5), -.5, -.06);
     brick(g, 1, PALE); box(g, x(50), x(100), height(105.5), height(HEAD), -.5, -.1);
     brick(g, .9, PALE); box(g, x(50) - .15, x(50) + .15, height(FOOT), height(HEAD), -11.8 * FT, -.1);
-    g.set('#4d5052', .5, .4); for (const d of [84, 90]) box(g, x(d) - .5, x(d) + .5, height(FOOT), height(103.5), -.1, -.02);
+    for (const d of [84, 90]) serviceDoor(g, W, at, x(d), 1, -.02, 103.5);
     g.set('#17181a', 1); flat(g, x(101.4), x(rampBack), height(FOOT), height(HEAD), -3.9);
     jamb(x(101.4), HEAD, -3.9, -.8);
     jamb(x(rampBack), HEAD, -3.9, shared);
@@ -441,11 +458,11 @@ function street(g, r, W) {
     stone(g); box(g, 0, L, height(BAND), height(FLOORS[0]), -.4, .05); box(g, 0, L, height(FOOT), height(105.5), -.4, .02);
     brick(g, 1, PALE); box(g, 0, L, height(105.5), height(BAND), -.4, 0);
   });
-  face(g, place(72.6, 101.4), place(-1.4, 101.4), L => {
+  face(g, place(72.6, 101.4), place(-1.4, 101.4), (L, at) => {
     const x = u => (72.6 - u) * FT;
     stone(g); box(g, 0, L, height(BAND), height(FLOORS[0]), -.4, .05); box(g, 0, L, height(FOOT), height(105.5), -.4, .02);
     brick(g, 1, PALE); box(g, 0, L, height(105.5), height(BAND), -.4, 0);
-    g.set('#565a5b', .5, .4); for (const [u, w] of [[67, 2.4], [40.8, 1]]) box(g, x(u) - w / 2, x(u) + w / 2, height(98), height(108.4), -.02, .06);
+    for (const [u, w] of [[67, 2.4], [40.8, 1]]) serviceDoor(g, W, at, x(u), w, .06, 108.4);
   });
 }
 
