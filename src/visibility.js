@@ -4,7 +4,8 @@
 import * as T from 'three';
 import { facadeVisibility } from './facadeVisibility.js';
 
-function wall([x, z, u, v, lo, hi], matrix, combined) {
+function wall([x, z, u, v, lo, hi], mesh, combined) {
+  const matrix = mesh.matrixWorld;
   const point = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(matrix);
   const p = [point(x, lo, z), point(x, hi, z), point(u, hi, v), point(u, lo, v)];
   // A nonfinite plane makes every corner comparison false, so one
@@ -16,10 +17,15 @@ function wall([x, z, u, v, lo, hi], matrix, combined) {
   // Project both sides of upright, double-sided panels. Tilted walls
   // still need their own planes.
   const [start, top, , end] = p;
-  if (combined && start.x === top.x && start.z === top.z && start.y === end.y && start.y < top.y) {
-    combined.add([[start.x, start.z, end.x, end.z, start.y, top.y],
-      [end.x, end.z, start.x, start.z, start.y, top.y]]);
-    return;
+  const { material, userData } = mesh;
+  const upright = start.x === top.x && start.z === top.z && start.y === end.y && start.y < top.y;
+  const opaque = material.side === T.DoubleSide && !material.transparent &&
+    !material.alphaTest && !material.alphaHash && !material.transmission;
+  if (upright && (userData.combineWalls || opaque)) {
+    combined.add([[start.x, start.z, end.x, end.z, start.y, top.y]], mesh);
+    // Short stair panels only need the combined test. Keep the individual
+    // planes for long walls that can cross the camera's near plane.
+    if (userData.combineWalls) return;
   }
   const middle = p[0].clone().lerp(p[2], .5);
   const depth = new T.Plane().setFromCoplanarPoints(p[0], p[1], p[2]);
@@ -27,6 +33,7 @@ function wall([x, z, u, v, lo, hi], matrix, combined) {
   const clipped = p.map(q => q.clone()), centre = new T.Vector3();
   return (eye, near, active) => {
     if (eye.distanceToSquared(middle) > 120 ** 2 || Math.abs(depth.distanceToPoint(eye)) < 2) return;
+    if (!mesh.visible || !mesh.layers.isEnabled(0) || !material.visible) return;
     // A near-clipped facade can expose objects behind it. Keep only
     // the full-height span at least 20 cm in front of the near plane.
     const a = Math.min(near.distanceToPoint(p[0]), near.distanceToPoint(p[1]));
@@ -108,7 +115,7 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
       // Generated city tiles store their facade spans in world coordinates.
       if (m.userData.facadeWalls && m.matrixWorld.equals(identity)) facades.add(m.userData.facadeWalls);
       for (const row of m.userData.solidWalls || []) {
-        const update = wall(row, m.matrixWorld, m.userData.combineWalls && combined);
+        const update = wall(row, m, combined);
         if (update) walls.push(update);
       }
       // Only the city and stationary landmarks. The boats, moving cars,
