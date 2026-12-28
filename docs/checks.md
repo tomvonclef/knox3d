@@ -18,6 +18,18 @@ Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Ru
 
 Recent checks include the Main Street entrance to the City-County Building, the café patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation, use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
 
+## Mesh normals
+
+Run `node --test test/meshNormals.test.js test/kendrick.test.js` to check the station, scenery and Kendrick Place. Test the source geometry before baking. The exporter can supply a fallback normal that hides a problem in the master.
+
+For a citywide check, load the viewer with parked cars at low, medium and high quality. Traverse both `V.scene` and `city.far`, including hidden meshes, and check each distinct geometry’s normal attribute for zero or nonfinite vectors. For a suspect vertex, check the incident triangles in the builder’s own coordinates. A transform followed by rounding can make collinear points look like a very thin triangle. Preserve faces with area and fix their normals or triangulation at the source.
+
+These views show the stepped gable at Southern Station and the center of the World’s Fair Park fountain.
+
+```sh
+node tools/photo.mjs out/normals_ 800x600 "42,39,-874,29,38,-866@0@45" "-365,38,-62,-365,12,-63@0@55"
+```
+
 ## Export checks
 
 The exporter replaces each GLB only after the upload finishes. A failed save names the block and makes the command exit with a nonzero status. Check the log before using an existing file, which may be from an earlier run.
