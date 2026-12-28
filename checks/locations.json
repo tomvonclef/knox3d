@@ -703,7 +703,17 @@
     "camera": "-136,40,-969,-85,49.2,-890@0@38",
     "reverse": "-60,75,-790,-62,42,-880@0@55",
     "source": "Panoramax, November 2025, and Design Review Board cases 10-D-15-DT, 12-C-15-DT, 4-D-17-DT and 9-E-18-DT. See references/old-city.md.",
-    "finding": "Replaced a plain stone box, 5.5 m too low, with the approved building: corner tower, brick and glass bays, balconies, courtyard and arcades. Colors and rooflines are checked on the November 2025 Panoramax frames. Marble City Market's entrance follows photographs of 2024 and 2026, and the other shopfronts the drawings alone. Closed a 43 cm gap at the west arcade, narrow seams around the market doors and open sides at the parking entrances. Four street views matched with wall culling on and off. The overhead view had 12 changed pixels below tolerance. A separate grade flag on neighboring part 523 near (-131, -863) remains for review."
+    "finding": "Replaced a plain stone box, 5.5 m too low, with the approved building: corner tower, brick and glass bays, balconies, courtyard and arcades. Colors and rooflines are checked on the November 2025 Panoramax frames. Marble City Market's entrance follows photographs of 2024 and 2026, and the other shopfronts the drawings alone. Closed a 43 cm gap at the west arcade, narrow seams around the market doors and open sides at the parking entrances. Four street views matched with wall culling on and off. The overhead view had 12 changed pixels below tolerance. The owner’s close and overhead views supplied the patio, glass, roof equipment and night details. The patio comparison had no changed street pixels and one overhead pixel below tolerance."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Regas block at Gay and Magnolia",
+    "at": [-135, -884],
+    "eye": [-191.79, -892.01],
+    "camera": "-191.79,42,-892.01,-137.65,40.1,-886.23@.4@47",
+    "reverse": "-96.65,53,-895.56,-146.58,34,-883.03@.5@55",
+    "source": "Owner-supplied aerial and street views and Warren LeMay’s October 2022 photograph. See references/old-city.md.",
+    "finding": "Replaced the stacked restaurant parts, including the former grade warning on part 523, with a continuous street frontage and a roof well. Corrected adjacent roofs, crossing bars on the viaduct, parking, planting and walk materials. No collapsed triangles or grade flags in the comparison. No significant differences with wall occlusion disabled."
   },
   {
     "date": "2026-12-28",

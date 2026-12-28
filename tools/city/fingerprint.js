@@ -19,6 +19,7 @@ export async function fingerprint({ byMat, pics, canopies, water, trees }) {
     for (const { name, geometry, matrixWorld, material, userData } of meshes) {
       inputs.push([name, matrixWorld.elements, userData.screenFrame, userData.water,
         material.side, material.alphaTest, material.userData.night, geometry.drawRange]);
+      if (userData.glassPanels) inputs.push(['glassPanels', material.opacity]);
       if (geometry.index) inputs.push(await digest(geometry.index.array));
       for (const [key, attr] of Object.entries(geometry.attributes))
         inputs.push([key, attr.itemSize, attr.normalized, await digest(attr.array)]);

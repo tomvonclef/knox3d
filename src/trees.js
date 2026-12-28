@@ -3,6 +3,7 @@ import * as T from 'three';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
+import { regasTrees } from './regasSite.js';
 import { peayBeds } from './austinPeay.js';
 import { ayresBeds, westAyresBeds } from './ayresHall.js';
 import { collegeBeds } from './southCollege.js';
@@ -351,9 +352,10 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     [144.34, -180.55, 37.06, 0.49],
     [144.32, -175.92, 36.99, 0.47]
   ], true);
-  // The bank and forecourt at Min Kao, last so that other seeds stay fixed.
+  // Append measured crowns at the end to preserve existing seeds.
   tile(-400, 425, 1, KAO_TREES, true);
   tile(-400, 425, 4, kaoShrubs(W), true);
+  tile(-78, -857, 1, regasTrees(W), true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });

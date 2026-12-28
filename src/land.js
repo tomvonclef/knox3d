@@ -1,3 +1,4 @@
+import { regasPaint, regasStall } from './regasSite.js';
 import { depotLotPaint } from './depotLot.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
@@ -59,6 +60,19 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L.g=3.; L.b=min(9.5-abs(lot.x-18.75),8.5-abs(lot.y));
      kd=0.; sX=-3.; S=vec3(.96,.0,.55);
    }
+ }
+ // The small lawn inside the Gay corner and the planting islands at
+ // the head and foot of the parking aisle off Common Avenue.
+ if(w.x< -75. && w.x> -156. && w.y> -937. && w.y< -804.){
+   vec2 rel=w-vec2(-62.273,-879.338);
+   vec2 block=vec2(dot(rel,vec2(-.78622,.61795)),dot(rel,vec2(-.61795,-.78622)));
+   vec2 bed=abs(block-vec2(66.4,-3.1))-vec2(4.2,9.6);
+   float grass=1.05-length(max(bed,vec2(0.)))-min(max(bed.x,bed.y),0.);
+   for(int i=0;i<2;i++){
+     vec2 end=abs(block-vec2(21.7,i==0?40.8:71.))-vec2(1.66,.13);
+     grass=max(grass,.83-length(max(end,vec2(0.))));
+   }
+   if(grass>-.48){ L.b=max(L.b,grass); sk=0.; sX=-3.; S.b=max(.59,S.b); }
  }
  // The sidewalk of the street here, by the same vote. Its direction is that of
  // the street, not of the building beside it.
@@ -474,7 +488,10 @@ export function roadPaint(W, u, lots, pip) {
     mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
   }
   if (W.city.roads.some(r => r[3] === 'West Jackson Avenue')) jacksonLotPaint(bar);
-  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) depotLotPaint(bar);
+  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
+    depotLotPaint(bar);
+    regasPaint(bar, roads.find(r => r.br && r.name === 'North Gay Street'));
+  }
   if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
@@ -486,6 +503,8 @@ export function roadPaint(W, u, lots, pip) {
     const { r, dx, dz, x, z } = c, hw = r.w / 2;
     if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
     if (x === 588.9 && z === -793.2 || x === 575.4 && z === -791.7 || x === 696.5 && z === -783.5) continue;
+    // regasPaint supplies all four arms, including the two skew crossings.
+    if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
     if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;
     if (jacksonPaint(x, z, bar)) continue;
@@ -532,7 +551,7 @@ export function roadPaint(W, u, lots, pip) {
     // The east end of the old parking row is inside the excavation
     // behind the Daylight Building. Keep the lines west of the fence.
     const x = (ax + bx) / 2, z = (az + bz) / 2;
-    if (jacksonStall(x, z)) continue;
+    if (jacksonStall(x, z) || regasStall(x, z)) continue;
     if (x > -66 && x < 21 && z > -222 && z < -135) {
       const u = (x - 10.3) * .908966 - (z + 176.3) * .416871;
       const v = (x - 10.3) * .416871 + (z + 176.3) * .908966;

@@ -63,7 +63,7 @@ const markings = {
   'East Jackson Avenue': 'Y2LR',
   'West Jackson Avenue': 'Y2', 'West Jackson Avenue@2074,-8556': 'Y2L', 'West Jackson Avenue@-910,-6164': 'Y2R',
   'Willow Avenue': 'N2', 'Willow Avenue@2382,-7563': 'Y2R',
-  'West Depot Avenue': 'Y2LR:290 Y2', 'East Depot Avenue': 'Y2',
+  'West Depot Avenue': 'Y2LR:296 Y2', 'East Depot Avenue': 'Y2',
   'West Magnolia Avenue': 'N1', 'West Magnolia Avenue@two-way': 'Y2',
   'South Broadway Street': 'Y2',
   'Cooper Street': 'Y2', 'Morgan Street': 'Y2', 'Arthur Street': 'Y2', 'Marion Street': 'Y2',

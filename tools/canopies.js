@@ -31,22 +31,22 @@ async function perforations() {
 export async function addCanopies(glb, root, mesh, cx, cz, makeMask = perforations) {
   const { attributes: a, index, drawRange } = mesh.geometry;
   const end = Math.min(index?.count ?? a.position.count, drawRange.start + drawRange.count);
-  const [x, z, dx, dz] = mesh.userData.screenFrame;
+  const panels = mesh.userData.glassPanels;
   const normalMatrix = new Matrix3().getNormalMatrix(mesh.matrixWorld);
   const parts = new Map(), v = new Vector3();
   let triangles = 0;
   for (let i = drawRange.start; i + 2 < end; i += 3) {
-    const first = index ? index.getX(i) : i, screen = a.aM.getW(first) === 30;
+    const first = index ? index.getX(i) : i, screen = !panels && a.aM.getW(first) === 30;
     const roughness = a.aM.getX(first), metalness = a.aM.getY(first);
     const key = [screen, roughness, metalness].join();
     if (!parts.has(key)) {
-      const pbr = { metallicFactor: metalness, roughnessFactor: roughness, baseColorFactor: [1, 1, 1, screen ? 1 : .82] };
+      const pbr = { metallicFactor: metalness, roughnessFactor: roughness, baseColorFactor: [1, 1, 1, panels ? mesh.material.opacity : screen ? 1 : .82] };
       if (screen) pbr.baseColorTexture = { index: glb.texture(await makeMask(), 'image/png', 'henley_perforations', true) };
       const material = glb.material({
-        name: screen ? 'henley_screen' : 'henley_glass_' + Math.round(roughness * 100),
+        name: panels ? mesh.name : screen ? 'henley_screen' : 'henley_glass_' + Math.round(roughness * 100),
         alphaMode: 'BLEND', doubleSided: true, pbrMetallicRoughness: pbr,
         emissiveFactor: [0, 0, 0],
-        extras: { nightEmissiveFactor: screen ? [.14, .23, .18] : [.11, .22, .17], nightEmissiveStrength: 1 }
+        extras: panels ? undefined : { nightEmissiveFactor: screen ? [.14, .23, .18] : [.11, .22, .17], nightEmissiveStrength: 1 }
       });
       parts.set(key, { material, position: [], normal: [], color: [], uv: screen ? [] : null });
     }
@@ -55,6 +55,7 @@ export async function addCanopies(glb, root, mesh, cx, cz, makeMask = perforatio
       const id = index ? index.getX(j) : j;
       v.fromBufferAttribute(a.position, id);
       if (screen) {
+        const [x, z, dx, dz] = mesh.userData.screenFrame;
         const s = (v.x - x) * dx + (v.z - z) * dz;
         const h = v.y - 29.05 - .0156 * Math.max(s, 0);
         part.uv.push(s / span, .75 - h / span);

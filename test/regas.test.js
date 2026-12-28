@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
 import { Geo } from '../src/common.js';
+import { alleyWalk, regasBlock, regasPart } from '../src/regasBlock.js';
+import { blockPoint, regasPaint, regasParking, regasTrees } from '../src/regasSite.js';
+import { Cars } from '../src/cars.js';
 import { read } from '../src/read-node.js';
-import { DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls } from '../src/regas.js';
+import { courtGlass, DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls } from '../src/regas.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { loadWorld } from '../src/world.js';
 
@@ -107,5 +110,101 @@ test('hidden-wall spans lie inside the building', () => {
   for (const [x, z, a, b, lo, hi] of solidWalls) {
     for (const [u, d] of [plan(x, z), plan(a, b)]) assert.ok(u > 10 && u < 345 && d > 8 && d < 101, `${u}, ${d}`);
     assert.ok(lo > 31 && lo < hi && hi < height(DECK));
+  }
+});
+
+test('the grill and fire tables stand on the private deck behind the glass guard', () => {
+  const y = height(FLOORS[0]), down = new T.Raycaster();
+  const top = (u, d) => {
+    const [x, z] = place(u, d);
+    down.set(new T.Vector3(x, y + 2, z), new T.Vector3(0, -1, 0));
+    return down.intersectObject(mesh)[0].point.y - y;
+  };
+  for (const [u, d, h] of [[147, 23, 1.33], [161, 6, .53], [196, 12, .02], [175, -3.25, 1.15]])
+    assert.ok(Math.abs(top(u, d) - h) < .03, `${u},${d}`);
+  for (const [u, d] of [[167, 26], [180, 9.3]]) assert.ok(top(u, d) > .47);
+  const [x,z] = place(175,-8), [a,b] = place(175,0);
+  const ray = new T.Raycaster(new T.Vector3(x,y+.95,z), new T.Vector3(a-x,0,b-z).normalize(), 0, 2.2);
+  assert.equal(ray.intersectObject(mesh).length, 0);
+  const guard = courtGlass();
+  assert.equal(ray.intersectObject(guard).length, 1);
+  assert.ok(guard.material.transparent && !guard.material.depthWrite);
+  assert.ok(g.glass.p.length > 0, 'balconies have separate transparent sheets');
+});
+
+test('each removable condenser has a distinct footprint on the high roof', () => {
+  const boxes = [];
+  for (const { start, count } of g.roofUnits) {
+    const body = points.slice(start, start + count);
+    for (const [u,d,y] of body) {
+      assert.ok(y > height(DECK) && y < height(PARAPET));
+      assert.ok(u < 117.9 || u > 237.7 || d > 40);
+      assert.ok(d < 101.4);
+    }
+    const box = new T.Box3().setFromPoints(body.map(p => new T.Vector3(...p)));
+    assert.ok(!boxes.some(other => other.intersectsBox(box)));
+    boxes.push(box);
+  }
+  assert.equal(boxes.length, 98);
+});
+
+test('only the restaurant and the three neighboring service roofs use the block overrides', () => {
+  const ids = kind => W.city.parts.flatMap((p,i) => regasPart(p) === kind ? [i] : []);
+  assert.deepEqual(ids('historic'), [522,523,1054]);
+  assert.deepEqual(ids('roof'), [509,973,1053]);
+  const models = [];
+  regasBlock(W, g => {
+    assert.ok(g.p.every(Number.isFinite));
+    for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.hypot(...g.n.slice(i, i+3)) > .99);
+    const mesh = new T.Mesh(g.done());
+    models.push(mesh);
+    return mesh;
+  });
+  assert.equal(models.length, 3);
+  for (const row of alleyWalk(W)) {
+    assert.ok(FENCES.some(q => row.every((v, i) => Math.round(v * 100) / 100 === q[i])));
+  }
+  const [historic] = models;
+  const heightAt = (u,v) => {
+    const [x,z] = blockPoint(u,v);
+    const ray = new T.Raycaster(new T.Vector3(x,70,z), new T.Vector3(0,-1,0));
+    return ray.intersectObject(historic)[0].point.y;
+  };
+  assert.ok(heightAt(60,42) < heightAt(60,40), 'the equipment well sits below the hip');
+  assert.ok(heightAt(57,44) > heightAt(60,42), 'equipment above the flat membrane');
+});
+
+test('crossings stay distinct and the viaduct bars follow the deck', () => {
+  const bridge = { br: true, L: 156.78 }, marks = new Set();
+  let deck = 0, zebra = 0;
+  regasPaint((x,z,a,b,width,road,kind,s) => {
+    const key = [[x,z],[a,b]].sort().join('/');
+    assert.ok(!marks.has(key));
+    marks.add(key);
+    if (road) {
+      assert.equal(road, bridge);
+      assert.ok(s < bridge.L && s > bridge.L-4);
+      deck++;
+    }
+    if (kind === 1 && width >= .36) zebra++;
+  }, bridge);
+  assert.equal(deck, 25);
+  assert.equal(zebra, 25 + 19 + 2*15 + 2*11);
+});
+
+test('parked vehicles clear the travel lanes, roofs and planting', () => {
+  const spots = regasParking(), cars = new Cars(W, spots, 400), trees = regasTrees(W);
+  assert.equal(cars.all.length, spots.length);
+  // Park on the right, looking toward Gay on the apartment side.
+  const [a,b] = blockPoint(1,0), [c,d] = blockPoint(0,0);
+  for (const [x,z,yaw] of spots.slice(0, 15)) {
+    const side = (x-c)*(b-d) - (z-d)*(a-c);
+    const along = Math.sin(yaw)*(a-c) + Math.cos(yaw)*(b-d);
+    assert.ok(side > 27.4 ? along < 0 : along > 0);
+  }
+  for (const {x,z} of cars.all) {
+    assert.ok(!W.inTraffic(x,z));
+    assert.ok(W.surfAt(x,z) - W.walkAt(x,z) < 1.8);
+    assert.ok(trees.every(([u,v]) => Math.hypot(u-x,v-z) > 1.6));
   }
 });

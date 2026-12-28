@@ -37,7 +37,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   window.V.scene.traverse(m => {
     if (!m.isMesh || !m.visible) return; const g = m.geometry, mat = m.material, P = g.attributes.position, kind = kindOf(g), n = Math.min(g.index ? g.index.count : P.count, g.drawRange.start + g.drawRange.count); // past the drawn range lie the boxes that only cast shadows
     if (m.userData.water) { water.push(m); return; }
-    if (m.userData.crossoverCanopies) {
+    if (m.userData.crossoverCanopies || m.userData.glassPanels) {
       const owner = whole(m.parent) ?? whole(m);
       if (owner && inBox(...owner)) canopies.push(m);
       return;
