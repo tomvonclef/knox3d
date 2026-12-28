@@ -62,6 +62,10 @@ For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinate
 | 1010 | -414 | -402 |
 | 1014 | -410 | -406 |
 
+## 11th Street pedestrian bridge
+
+`2_city.py` reads a deck's height from a 7 m window around its mapped line. The line of this bridge (way 190311538) lies about 5 m west of the deck, so over the road most of the window was pavement and the deck sagged to 14.9 m. The 2016 returns put it level at 26.7 m. `straightenBridge()` in `src/eleventhPlan.js` swaps in the surveyed line when the city loads, and `eleventhLevels()` corrects eleven terrain nodes, the surface heights and the routing heights around both landings. `city.dat`, `surf.dat` and `ground.dat` are unchanged. `straightenBridge()` recognizes the old deck by its first point, so check `test/eleventhBridge.test.js` after a new bake. Other footbridges whose mapped line is off by a few meters can fail the same way.
+
 ## City County Building entrance and walk over West Hill Avenue
 
 The generic footbridge from the map rose to 38.3 m at the tower. `countyBridge()` identifies it so that `porticoWalk()` can supply the surveyed level route, the switchback stair and the entrance instead. The mapped building outlines, terrain and routing grid remain intact. Regenerate `src/walk.js` with `node pipeline/2g_walk.mjs` after changing `src/mainSteps.js` or `src/portico.js`. The local axes start at map x = 298.75, z = 185.9, rotated 0.424 radians around y. The walk runs along positive local z. Check the side passage and roadway underneath as well as the parapets upstairs.

@@ -1,6 +1,6 @@
 # University of Tennessee
 
-The Hill, Hesler, Claxton Hall, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
+The Hill, Hesler, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
 
 ## Photographs
 
@@ -73,6 +73,24 @@ Warren LeMay’s [view 16](https://commons.wikimedia.org/wiki/File:Hesler_Biolog
 ### Cumberland Avenue at James Agee Street and Circle Drive
 
 The [USDA NAIP aerial of October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235739,3983183,236159,3983423/1400x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) at 30 cm per pixel shows the turn pockets, broken lane lines, pedestrian crossings and moving cars. We compared the model along both directions and overhead. Two overhead arms follow the positions and heights of returns in [USGS 3DEP tile 2570597SE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597SE.laz). The signal housings, head spacing, paint widths and obscured pieces under trees are estimates. The lights show a fixed phase. The four south-side road lamps follow the updated curb. Their locations are estimates, since returns near the trees do not reliably separate poles from foliage.
+
+### 11th Street pedestrian bridge
+
+- Warren LeMay (w_lemay), October 30, 2022, CC BY-SA 2.0: [view 1](https://commons.wikimedia.org/wiki/File:Cumberland_Avenue_Pedestrian_Bridge,_University_of_Tennessee_at_Knoxville,_Fort_Sanders,_Knoxville,_TN.jpg), [view 2](https://commons.wikimedia.org/wiki/File:Cumberland_Avenue_Pedestrian_Bridge,_University_of_Tennessee_at_Knoxville,_Fort_Sanders,_Knoxville,_TN_-_52497825978.jpg). Both look west from the south sidewalk and show the truss, mesh railings, brick towers and limestone bases. Fredlyfish4, CC BY-SA 3.0, [Cumberland Avenue from the bridge](https://commons.wikimedia.org/wiki/File:Cumberland_Ave_Knoxville.JPG), April 28, 2014.
+- USDA NAIP, [October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236138,3983315,236198,3983410/960x1520.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=epsg:26917&dst_crs=epsg:26917): the straight deck, the round plaza by the garage, and the ramp and steps on the Hill.
+- The [garage and bridge](https://volopedia.lib.utk.edu/?p=3084) opened in 2004. The bridge was [repaired and reopened](https://facilities.utk.edu/2025/08/13/11th-street-pedestrian-bridge-reopens-ahead-of-fall-semester) in August 2025. No open photograph after the repair was found, so changes to its look are unknown.
+
+Heights and positions come from the 2016 USGS returns in tile `2570597SE`. The local frame has its origin at (−455.65, 400), with u running 13.7° east of map south along the bridge and v across it.
+
+- **Measured:** the level deck at 26.7 m over a road at 14.2 m, rails at 27.85 m on v ±2.25, eight towers at u −16.75, −12.4, 16.3 and 20.55 with tops at 29.85 m and stone shoulders at 20.1 m, four lower pylons at u −26.7 and 26.3 with tops at 28.47 m, the lower chord from 26.0 m at midspan to 23.65 m at the towers, the plaza at 26.63 m, the ramp down to 25.86 m, the four landings of the east steps, the curved steps to the lawn, and the walls beside them.
+- **From view 1:** six equal truss panels of about 4.5 m between the inner towers, with a post at the middle of each. The fitted camera is 21 m from its GPS position. Points on the towers miss by up to 8 pixels at 1280 wide.
+- **Estimated:** brace and beam sizes, steel under the deck, the mesh pattern, tower windows and stone courses, planters, paving, handrails, riser counts, the walls' brick and all colors.
+
+Two crowns in `KAO_TREES` turned out to be the capped walls beside the east steps and were removed.
+
+| View | GPS x,z | Aspect | Camera argument |
+|---|---|---|---|
+| 11th Street bridge from the south sidewalk | −377.7, 382.3 | 4:3 | `-393.03,14.58,397.29,-442.3,20.73,391.42@0@54.9@-4.72` |
 
 ### Volunteer Hall
 

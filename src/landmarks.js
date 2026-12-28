@@ -1,4 +1,5 @@
 import { hesler } from './hesler.js';
+import { eleventhStreet } from './eleventhBridge.js';
 import { forecourt } from './eastSummit.js';
 import { atchley } from './atchley.js';
 // Set pieces at their real places: the Sunsphere's court, the big basketball, the theatre's blade sign, the river bridges, boats and tailgates.
@@ -87,6 +88,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   ayresHall(W, add);
   austinPeay(W, add);
   hesler(W, add);
+  eleventhStreet(W, add);
   fort(W, add);
   daylight(W, add);
   kress(W, add);

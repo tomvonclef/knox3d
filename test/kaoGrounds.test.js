@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Geo } from '../src/common.js';
 import { DRUM } from '../src/kaoDrum.js';
-import { BANK, around, KAO_TREES, PIERS, SIGN, STEPS, kaoGrounds, kaoGroundWalk, kaoShrubs, kaoTree } from '../src/kaoGrounds.js';
+import { eleventhWalk } from '../src/eleventhPlan.js';
+import { BANK, RAIL, around, KAO_TREES, PIERS, SIGN, STEPS, kaoGrounds, kaoGroundWalk, kaoShrubs, kaoTree } from '../src/kaoGrounds.js';
 import { EAVE, LINK_TOP, kaoWalls, kaoWing } from '../src/kaoWalls.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
@@ -89,7 +90,11 @@ test('every raised pad has a walk strip and the low roofs are fenced', () => {
   };
   for (const [p, q] of [[[-8, -46], [-8, -42]], [[18, 72.5], [18, 69]], [[19.5, 58], [23, 58]], [[17, -26.2], [17, -24.8]]])
     assert.ok(walls.some(w => crosses(w, at(...p), at(...q))), `${p} to ${q}`);
-  assert.ok(walls.some(w => crosses(w, [-440, 423.5], [-440, 425.5])));
+  // West of the guard rail the wall of the bridge's steps takes over.
+  assert.ok(walls.some(w => crosses(w, [-432, 423.5], [-432, 426])));
+  const steps = eleventhWalk(world)[1];
+  for (const x of [-440, -436]) assert.ok(steps.some(w => crosses(w, [x, 423], [x, 427])), `${x}`);
+  assert.ok(steps.some(w => Math.hypot(w[2] - RAIL[0][0], w[3] - RAIL[0][1]) < .5));
 });
 
 test('the export anchor of the sign lies on its own wall, clear of the drum center', () => {
