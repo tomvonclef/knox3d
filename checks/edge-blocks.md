@@ -14,6 +14,7 @@ On 28 December 2026 we added 15 blocks to the streamed city ([issue 95](https://
 - Each of the 15 exported without an error or warning. Their glTF files come to 58 MB before conversion.
 - `b6`, `c6`, `d6` and `c0b` were drawn in stock three.js. The boathouse, both bridges, the riverbank and the painted mill front come out whole.
 - `node --test test/city.test.js` checks for gaps and overlaps, and that the 128 m squares have as many ground pixels to the meter as the 256 m ones.
+- The trial build ran in a local copy of Sunsphere Explorer at `86435db`, `laptop` quality, on an Apple M3 Mac. All 58 blocks loaded without a failed request. Twelve views across the new seams showed no gaps, plain gray squares or doubled decks. Phones and frame rate weren't checked.
 - 303 Flats was drawn as a corrugated metal shed. It now has brick and flat windows, a guess until a photograph turns up.
 
 ## Size
