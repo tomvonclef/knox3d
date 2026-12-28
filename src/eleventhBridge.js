@@ -1,18 +1,19 @@
 import { ShapeUtils, Vector2 } from 'three';
 import { Geo } from './common.js';
-import { CHORD, DECK, FLIGHTS, FLOORS, FRAME, HALF, LANDING_RING, LEVELS, PANELS, PLAZA, PYLONS, RAIL, RUN, SIDE, SPAN, STEPS,
-  TOWERS, WALLS, arch, east, point, stepAt, stepSide } from './eleventhPlan.js';
+import { CHORD, DECK, FLIGHTS, FLOORS, FRAME, HALF, HANDRAILS, LANDING_RING, LEVELS, PANELS, PLAZA, PYLONS, RAIL, RUN, SIDE, SPAN, STEPS,
+  LAWN_RISE, RISERS, TOWERS, WALLS, arch, east, point } from './eleventhPlan.js';
 
 // The 11th Street pedestrian bridge: a steel truss with an arched lower
 // chord between brick towers on limestone bases, and brick landings at both
-// ends. Places and heights are surveyed, looks are from Warren LeMay's
-// photographs of October 30, 2022 (references/university.md).
+// ends. The 2016 survey gives positions and heights. Warren LeMay's photos
+// of October 30, 2022 show the truss and masonry (references/university.md).
 const brick = g => g.set('#66402f', .89, 0, 0, 27);
 const stone = g => g.set('#c8c0ab', .86, 0, 0, 15);
 const joint = g => g.set('#8f866f', .92);
 const steel = g => g.set('#a9b0b4', .55, .25);
 const paving = g => g.set('#aaa69b', .9, 0, 0, 15);
 const sides = [-1, 1];
+const level = () => CHORD;
 // Drawn with x = v, z = u, in the frame that `eleventhStreet` pushes.
 const P = ([u, v], y) => [v, y, u];
 
@@ -48,8 +49,8 @@ function wall(g, a, b, foot, w = .36) {
     const q = (p, end, s, y) => P([p[0] + end * e[0] + n[0] * half * s, p[1] + end * e[1] + n[1] * half * s], y);
     const A = s => [q(a, -1, s, lo[0]), q(a, -1, s, hi[0])], B = s => [q(b, 1, s, lo[1]), q(b, 1, s, hi[1])];
     const [[a0, a1], [b0, b1], [c0, c1], [d0, d1]] = [A(-1), B(-1), B(1), A(1)];
-    g.quad(a0, a1, b1, b0).quad(c0, c1, d1, d0).quad(b0, b1, c1, c0).quad(d0, d1, a1, a0).quad(a1, d1, c1, b1);
-    if (over) g.quad(a0, b0, c0, d0);
+    g.quad(a0, b0, b1, a1).quad(c0, d0, d1, c1).quad(b0, c0, c1, b1).quad(d0, a0, a1, d1).quad(a1, b1, c1, d1);
+    if (over) g.quad(a0, d0, c0, b0);
   };
   brick(g); prism(w / 2, [foot(a), foot(b)], [a[2] - .14, b[2] - .14]);
   stone(g); prism(w / 2 + .07, [a[2] - .14, b[2] - .14], [a[2], b[2]], .05);
@@ -98,7 +99,9 @@ function truss(g, x, u0, u1, panels, low) {
   const n = panels * 2, step = (u1 - u0) / n, at = i => u0 + i * step, top = RAIL - .09;
   const beam = (a, b, w) => g.bar(a, b, w, 4);
   steel(g).box(x, top, (u0 + u1) / 2, .17, .17, u1 - u0);
-  for (let i = 0; i < n; i++) beam([x, low(at(i)), at(i)], [x, low(at(i + 1)), at(i + 1)], .135);
+  // A straight chord needs no internal end caps between panels.
+  if (low === level) beam([x, CHORD, u0], [x, CHORD, u1], .135);
+  else for (let i = 0; i < n; i++) beam([x, low(at(i)), at(i)], [x, low(at(i + 1)), at(i + 1)], .135);
   for (let i = 0; i <= n; i++) {
     const main = i % 2 === 0, foot = main ? low(at(i)) : DECK - .4, z = at(i) + (i ? i === n ? -.08 : 0 : .08);
     g.box(x, (foot + RAIL + .14) / 2, z, .17, RAIL + .14 - foot, .17);
@@ -149,30 +152,36 @@ function flights(g, foot) {
   FLIGHTS.forEach((s, i) => {
     const n = 4, rise = (LEVELS[i] - LEVELS[i + 1]) / n, run = RUN / (n - 1);
     for (let k = 1; k <= n; k++) {
-      const y = LEVELS[i] - k * rise, a = s + (k - 1) * run, b = k === n ? a + .01 : a + run;
+      const y = LEVELS[i] - k * rise, a = s + (k - 1) * run, b = a + run;
       const q = (t, w, h) => P(east(t, w), h);
       stone(g).quad(q(a, 1.6, y + rise), q(a, 1.6, y), q(a, -1.6, y), q(a, -1.6, y + rise));
       if (k < n) paving(g).quad(q(a, -1.6, y), q(a, 1.6, y), q(b, 1.6, y), q(b, -1.6, y));
     }
   });
-  const { n, half, top, foot: low } = STEPS, rise = (top - low) / n;
-  for (let k = 0; k < n; k++) {
-    const a = k / n, b = (k + 1) / n, y = top - (k + 1) * rise, q = (t, s, h) => P(stepSide(t, s * half), h);
-    stone(g).quad(q(a, -1, y + rise), q(a, -1, y), q(a, 1, y), q(a, 1, y + rise));
-    paving(g).quad(q(a, -1, y), q(b, -1, y), q(b, 1, y), q(a, 1, y));
+  // The lawn forms the last landing. Extend the last riser and the two
+  // exposed sides into the ground so the flight closes on the slope.
+  const base = p => P(p, foot(p));
+  for (let k = 0; k < RISERS.length; k++) {
+    const [a, b] = RISERS[k], y = STEPS.top - (k + 1) * LAWN_RISE, last = k === RISERS.length - 1;
+    stone(g).quad(P(a, y + LAWN_RISE), last ? base(a) : P(a, y), last ? base(b) : P(b, y), P(b, y + LAWN_RISE));
+    if (last) break;
+    const [c, d] = RISERS[k + 1];
+    paving(g).quad(P(a, y), P(c, y), P(d, y), P(b, y));
+    brick(g).quad(base(a), base(c), P(c, y), P(a, y)).quad(base(d), base(b), P(b, y), P(d, y));
   }
   // slim handrails down the middle of each stair
   g.set('#33383a', .5, .5);
-  const post = (p, y) => g.bar(P(p, y), P(p, y + .92), .024, 5);
-  FLIGHTS.forEach((s, i) => {
-    const a = east(s - .2, 0), b = east(s + RUN + .2, 0);
-    post(a, LEVELS[i]); post(b, LEVELS[i + 1]);
-    g.bar(P(a, LEVELS[i] + .92), P(b, LEVELS[i + 1] + .92), .026, 5);
-  });
-  for (let k = 0; k < 6; k++) {
-    const y = t => top + (low - top) * t, a = k / 6, b = (k + 1) / 6;
-    post(stepAt(a), y(a));
-    g.bar(P(stepAt(a), y(a) + .92), P(stepAt(b), y(b) + .92), .026, 5);
+  for (const line of HANDRAILS) {
+    // Sink the posts into the treads beneath the sloping rail.
+    for (const p of line) g.bar(P(p, p[2] - LAWN_RISE), P(p, p[2] + .92), .024, 5);
+    let a = line[0];
+    for (let i = 1; i < line.length; i++) {
+      const b = line[i], c = line[i + 1];
+      // Keep the post but run one tube through collinear rail sections.
+      if (c && b.every((v, j) => Math.abs(2 * v - a[j] - c[j]) < 1e-6)) continue;
+      g.bar(P(a, a[2] + .92), P(b, b[2] + .92), .026, 5);
+      a = b;
+    }
   }
 }
 
@@ -195,7 +204,6 @@ function planters(g) {
 export function eleventhStreet(W, add) {
   const g = new Geo(), ground = p => W.groundAt(...point(p[0], p[1])), foot = p => ground(p) - .7;
   span(g, SPAN[0], SPAN[1], PANELS, arch);
-  const level = () => CHORD;
   for (const [a, b, n] of [[-16, -13.15, 1], [17.05, 19.8, 1], [-25.95, -17.5, 2], [21.3, 25.55, 1]]) span(g, a, b, n, level);
   deck(g);
   for (const s of sides) {
@@ -205,13 +213,8 @@ export function eleventhStreet(W, add) {
     cap(g, s * 1.9, 29.9, 28.28, .9, 28.45);
   }
   for (const f of FLOORS.slice(1)) floor(g, f, foot);
-  // The end wall of the abutment faces the road below the deck.
-  for (const [u, half] of [[-27.4, 2.3], [25.6, 2.25]]) {
-    const q = v => [[u, v], foot([u, v])], [a, y0] = q(-half), [b, y1] = q(half);
-    brick(g).quad(P(a, y0), P(b, y1), P(b, DECK - .2), P(a, DECK - .2));
-  }
   for (const line of WALLS) for (let i = 1; i < line.length; i++) wall(g, line[i - 1], line[i], foot);
-  flights(g);
+  flights(g, foot);
   planters(g);
   const mesh = add(g, FRAME[0], 0, FRAME[1], FRAME[2]);
   mesh.name = 'eleventh_street_bridge';

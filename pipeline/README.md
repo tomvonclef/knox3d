@@ -64,7 +64,9 @@ For crowd routing, the lower lot changes 83 cell heights in `W.navH`. Coordinate
 
 ## 11th Street pedestrian bridge
 
-`2_city.py` reads a deck's height from a 7 m window around its mapped line. The line of this bridge (way 190311538) lies about 5 m west of the deck, so over the road most of the window was pavement and the deck sagged to 14.9 m. The 2016 returns put it level at 26.7 m. `straightenBridge()` in `src/eleventhPlan.js` swaps in the surveyed line when the city loads, and `eleventhLevels()` corrects eleven terrain nodes, the surface heights and the routing heights around both landings. `city.dat`, `surf.dat` and `ground.dat` are unchanged. `straightenBridge()` recognizes the old deck by its first point, so check `test/eleventhBridge.test.js` after a new bake. Other footbridges whose mapped line is off by a few meters can fail the same way.
+OpenStreetMap way 190311538 runs about 5 m west of the bridge. The 7 m sampling window in `2_city.py` picked up mostly pavement, placing the middle of the deck at 14.9 m. The 2016 survey puts the entire deck at 26.7 m. When the city loads, `straightenBridge()` in `src/eleventhPlan.js` finds the old deck by its width and first point and replaces its centerline. Check that match after a new bake with `node --test test/eleventhBridge.test.js`.
+
+`eleventhLevels()` updates the top surface and 14 terrain vertices around the landings. Each 4 m routing cell samples the diagonal between its northeast and southwest vertices. Recalculate only the 26 walkable cells whose diagonals touch those vertices. The street stays open below the bridge. The deck, stairs and ramp have separate walking surfaces in `src/walk.js`. The source files `city.dat`, `surf.dat`, `ground.dat` and `nav.dat` remain unchanged.
 
 ## City County Building entrance and walk over West Hill Avenue
 

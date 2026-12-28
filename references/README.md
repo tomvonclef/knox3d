@@ -21,7 +21,7 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 | [Lane lines, crosswalks, arrows and medians](stripes.md) | Centerlines, lanes, marked parking, turn and merge lanes, ramp chevrons, crosswalks and raised medians, across every area. |
 | [G10, North Gay and the Convention Center](roof-tiers.md) | The parking decks at Neyland, the industrial row at 517 and the roof tiers above World’s Fair Park. |
 | [Riverfront and Neyland Stadium](riverfront.md) | The Henley and Gay Street bridges, Volunteer Landing, the stadium, the boathouse, Tickle Engineering, and Atchley Street across the river. |
-| [University of Tennessee](university.md) | The Hill, Hesler, Claxton Hall, Cumberland Avenue, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md). |
+| [University of Tennessee](university.md) | The Hill, Hesler, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md). |
 | [East side](east-side.md) | James White’s Fort, the Women’s Basketball Hall of Fame, the Civic Auditorium and Coliseum, Hall of Fame Drive and East Summit Hill. |
 
 ## Cameras

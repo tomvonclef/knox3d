@@ -1,8 +1,7 @@
 // The 11th Street pedestrian bridge over Cumberland Avenue, from the plaza
-// beside the 11th Street Garage to the Hill. No drawing code here, because
-// src/world.js loads it. U runs south along the bridge from the middle of
-// the road, V runs east across it. Measured on the 2016 USGS returns; see
-// references/university.md.
+// beside the 11th Street Garage to the Hill. The renderer and src/world.js
+// share this plan. From the middle of the road, u runs south along the
+// bridge and v runs east across it. See references/university.md.
 const turn = 13.7 * Math.PI / 180;
 export const FRAME = [-455.65, 400, turn];
 const sin = Math.sin(turn), cos = Math.cos(turn);
@@ -19,7 +18,7 @@ const ENDS = [-33.3, 25.6];
 
 // OpenStreetMap draws the bridge about five meters too far west, so the
 // heights sampled along its line were mostly those of the road below.
-export const eleventhBridge = ([p, w, , name]) => w === 45 && name === 'Eleventh Street Pedestrian Bridge';
+export const eleventhBridge = ([, w, , name]) => w === 45 && name === 'Eleventh Street Pedestrian Bridge';
 const mapped = ([p, w]) => w === 52 && p[0] === -4487 && p[1] === 4253;
 export const mappedLine = [[-448.7, 425.3], [-453.5, 423], [-457.9, 411.5], [-463.7, 387.4], [-466.7, 369.1]];
 export function straightenBridge(city) {
@@ -47,7 +46,7 @@ const WIDE = 1.6, WALL = 1.76, FOOT = FLIGHTS[3] + RUN;
 
 // The steps that curve down from the plaza to the lawn.
 export const STEPS = { top: PLAZA, foot: 23.1, n: 21, half: 1,
-  line: [[-42.3, -8.5], [-41, -9.15], [-39.5, -9.55], [-38, -9.65], [-36.1, -9.35]] };
+  line: [[-41.72, -8.79], [-41, -9.15], [-39.5, -9.55], [-38, -9.65], [-34.95, -9.2]] };
 export function stepAt(t) {
   const { line } = STEPS, L = [0];
   for (let i = 1; i < line.length; i++) L.push(L[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
@@ -61,13 +60,33 @@ export function stepSide(t, w) {
   return [p[0] - (b[1] - a[1]) / l * w, p[1] + (b[0] - a[0]) / l * w];
 }
 
+// Each riser spans the full width. The last one meets the lawn.
+export const RISERS = Array.from({ length: STEPS.n }, (_, i) => {
+  const t = i / (STEPS.n - 1);
+  return [stepSide(t, -STEPS.half), stepSide(t, STEPS.half)];
+});
+const treads = RISERS.slice(1).map(([a, b], i) => [RISERS[i][0], a, b, RISERS[i][1]]);
+export const LAWN_RISE = (STEPS.top - STEPS.foot) / STEPS.n;
+
+// The handrail and walking strips share the same grade through the bend.
+const CURVE = Array.from({ length: 7 }, (_, i) => {
+  const t = i / 6;
+  return [...stepAt(t), STEPS.top + (STEPS.foot - STEPS.top) * t];
+});
+export const HANDRAILS = [
+  CURVE,
+  ...FLIGHTS.map((s, i) => [[...east(s - .2, 0), LEVELS[i]], [...east(s + RUN + .2, 0), LEVELS[i + 1]]])
+];
+
 export const PLAZA_RING = [[-27.4, 2.3], [-33.4, 2.3], [-33.6, 3.2], [-45.6, 3.2], [-45.6, .4], [-61, -2.3], [-61, -4.6],
-  [-48.6, -4.2], [-47.3, -5.6], [-48.2, -7.2], [-48.8, -8.4], [-49.6, -9.8], [-51.7, -11.6], [-53, -14.2], [-54.6, -18], [-43, -9.2], [-41.9, -7.7],
+  [-48.6, -4.2], [-47.3, -5.6], [-48.2, -7.2], [-48.8, -8.4], [-49.6, -9.8], [-51.7, -11.6], [-53, -14.2], [-54.6, -18], [-43, -9.2],
+  ...RISERS[0],
   [-39, -7.9], [-36, -7.6], [-34.6, -6.6], [-33.6, -4.6], [-33.2, -2.3], [-27.4, -2.3]];
-export const LANDING_RING = [[25.6, 2.25], [26.81, 3.4], [29.9, 2.6], [29.9, 1.9], [31.45, 1.9], [31.45, -1.9],
-  [29.9, -1.9], [29.83, -2.68], [26.7, -3.32], [25.6, -2.25]];
+export const LANDING_RING = [[25.6, HALF], east(0, -WIDE), east(0, WIDE), [29.9, 1.9], [31.45, 1.9], [31.45, -1.9],
+  [29.9, -1.9], west(0, WIDE), west(0, -WIDE), [25.6, -HALF]];
 
 const quad = (f, a, b) => [f(a, -WIDE), f(b, -WIDE), f(b, WIDE), f(a, WIDE)];
+export const EAST_STEPS = FLIGHTS.map(s => quad(east, s, s + RUN));
 // Level or evenly sloping floors: outline, height at its start and end, and
 // the middle of both ends for the walking strips.
 export const FLOORS = [
@@ -91,8 +110,8 @@ export const WALLS = [
   ...[-1, 1].map(s => [[-27.4, s * 2.3, RAIL], [-33.2, s * 2.3, RAIL]]),
   [[-33.2, 2.3, RAIL], [-33.6, 3.2, RAIL]],
   [[-45.6, 3.2, 27.9], [-45.6, .4, 27.9], [-61, -2.25, 27.9], [-66, -3.05, 28.1], [-66, 5, 28.1]],
-  [[-33.2, -2.3, RAIL], [-33.6, -4.6, RAIL], [-34.6, -6.6, RAIL], [-36, -7.6, RAIL], [-39, -7.9, RAIL], [-41.9, -7.7, RAIL]],
-  [[-54.4, -18, 27.8], [-43, -9.2, 27.8]],
+  [[-33.2, -2.3, RAIL], [-33.6, -4.6, RAIL], [-34.6, -6.6, RAIL], [-36, -7.6, RAIL], [-39, -7.9, RAIL], [...stepSide(0, 1.2), RAIL]],
+  [[-54.4, -18, 27.8], [-43, -9.2, 27.8], [...stepSide(0, -1.2), 27.6]],
   [0, .25, .5, .75, 1].map(t => [...stepSide(t, -1.2), 27.6 - 3.5 * t]),
   ...[-1, 1].map(s => [[26.7, s * 2.6, 27.9], [...(s < 0 ? west : east)(0, -WALL), 27.9]]),
   [[...west(0, -WALL), 27.9], [...west(RAMP.fall, -WALL), 27.1], [...west(RAMP.end, -WALL), 27.1], [...west(RAMP.end, WALL), 27.1], [...west(RAMP.gate[1], WALL), 27.1]],
@@ -116,12 +135,17 @@ export function floorAt(u, v) {
     const [p, q] = line, du = q[0] - p[0], dv = q[1] - p[1];
     return a + (b - a) * Math.min(1, Math.max(0, ((u - p[0]) * du + (v - p[1]) * dv) / (du * du + dv * dv)));
   }
-  for (let i = 0; i < 4; i++) if (inside(quad(east, FLIGHTS[i], FLIGHTS[i] + RUN), u, v)) return (LEVELS[i] + LEVELS[i + 1]) / 2;
+  for (let i = 0; i < EAST_STEPS.length; i++) if (inside(EAST_STEPS[i], u, v)) return (LEVELS[i] + LEVELS[i + 1]) / 2;
+  for (let i = 0; i < treads.length; i++) if (inside(treads[i], u, v)) return STEPS.top - (i + 1) * LAWN_RISE;
 }
 
-// Terrain nodes where the grid had smeared the high ground beside the two
-// landings, with the median of the survey's ground returns around each.
-const GROUND = [[-484, 352, 26.6], [-472, 352, 26.5], [-468, 352, 26.55], [-468, 356, 26.55], [-472, 368, 23.08], [-476, 356, 26.55], [-444, 428, 24.5], [-440, 428, 24.3], [-436, 428, 23.9], [-432, 428, 23.8], [-428, 428, 23.8]];
+// Keep the 4 m terrain below the treads. The grid mixes the walls and the
+// upper plaza into the lawn at the foot of the curved flight.
+const GROUND = [
+  [-484, 352, 26.6], [-472, 352, 26.5], [-468, 352, 26.55], [-468, 356, 26.55], [-476, 356, 26.55],
+  [-476, 364, 24.1], [-472, 364, 24.75], [-476, 368, 23.1], [-472, 368, 23.05],
+  [-444, 428, 24.5], [-440, 428, 24.3], [-436, 428, 23.9], [-432, 428, 23.8], [-428, 428, 23.8]
+];
 export function eleventhLevels(W) {
   const near = [];
   for (let z = 330; z < 440; z += 2) for (let x = -490; x < -424; x += 2) near.push([x + 1, z + 1, W.groundAt(x + 1, z + 1)]);
@@ -137,9 +161,11 @@ export function eleventhLevels(W) {
     else if (old(x, z) && W.surf[k] < 25) W.surf[k] = now;
     else if (Math.abs(now - was) > .05 && Math.abs(W.surf[k] - was) < 1) W.surf[k] = now;
   }
-  for (let z = 330; z < 440; z += 4) for (let x = -490; x < -424; x += 4) {
-    const c = W.cell(x, z), g = W.groundAt(((c % 512) + .5) * 4 - 1024, (Math.floor(c / 512) + .5) * 4 - 1024);
-    if (W.cost0[c] && Math.abs(W.navH[c] - g) > .05) W.navH[c] = g;
+  // The routing grid follows the street beneath a footbridge. Each cell
+  // center lies on the diagonal between its NE and SW terrain vertices.
+  for (const [x, z] of GROUND) for (const d of [-2, 2]) {
+    const c = W.cell(x + d, z - d);
+    if (W.cost0[c]) W.navH[c] = W.groundAt(x + d, z - d);
   }
 }
 
@@ -160,8 +186,22 @@ export function eleventhWalk(W) {
       for (let j = 0; j + 1 < cut.length; j += 2) strip([a, (cut[j] + cut[j + 1]) / 2], [b, (cut[j] + cut[j + 1]) / 2], ...y, cut[j + 1] - cut[j]);
     }
   }
+  // The rectangular strips across each landing stop short of its oblique
+  // edges. Carry the paving up to each flight and the head of the ramp.
+  for (const arm of [east, west]) strip(arm(-.6, 0), arm(0, 0), 26.66, 26.66, 3.2);
+  strip(stepAt(-.15), stepAt(.01), PLAZA, PLAZA, 2 * STEPS.half);
   FLIGHTS.forEach((s, i) => strip(east(s, 0), east(s + RUN, 0), LEVELS[i], LEVELS[i + 1], 3.2));
-  for (let i = 0; i < 4; i++) strip(stepAt(i / 4), stepAt((i + 1) / 4), ...[i, i + 1].map(k => STEPS.top + (STEPS.foot - STEPS.top) * k / 4), 2 * STEPS.half);
+  // Overlap the strips at the outside of each bend without changing grade.
+  for (let i = 1; i < CURVE.length; i++) {
+    const a = CURVE[i - 1], b = CURVE[i];
+    const at = t => a.map((v, j) => v + t * (b[j] - v));
+    const p = i === 1 ? a : at(-.1), q = i === CURVE.length - 1 ? b : at(1.1);
+    strip(p, q, p[2], q[2], 2 * STEPS.half);
+  }
+  for (const line of HANDRAILS) for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i];
+    fence(a, b, Math.min(a[2], b[2]), Math.max(a[2], b[2]) + .92);
+  }
   for (const line of WALLS) for (let i = 1; i < line.length; i++) {
     const [a, b] = [line[i - 1], line[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3), p = t => a.map((v, k) => v + (b[k] - v) * t);
     for (let j = 0; j < n; j++) {
