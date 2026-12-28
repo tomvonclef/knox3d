@@ -24,8 +24,8 @@ export const FLOORS = [121.25, 133.25, 145.25, 157.25, 169.25], DECK = 183.42, P
 const BAND = 116.25, HEAD = 112.25, PENTHOUSE = 185.25, FOOT = 91;
 const GRID = [0, 26.6, 46, 74, 102, 131.2, 159.2, 187.2, 215.2, 243.2, 271.2, 299.2, 327.2, 355.2];
 
-const BRICK = '#6b3a31', COURSE = '#47302c', PALE = '#8c7c66', ZINC = '#7e8286', PANEL = '#45474b', ALUMINUM = '#8d9294', STONE = '#b8b2a5', STUCCO = '#aaa598', DARK = '#26282a', ROOF = '#aaa89f';
-const GLASS = ['#43565e', '#607779', '#83999b', '#293c44'];
+const BRICK = '#874436', COURSE = '#583838', PALE = '#ab977a', ZINC = '#949699', PANEL = '#747376', ALUMINUM = '#cad0ce', STONE = '#d2ccbd', STUCCO = '#c2bba9', DARK = '#26282a', ROOF = '#d0cec4';
+const GLASS = ['#537278', '#709691', '#a6bfbe', '#293c44'];
 
 // The outside walls, each read from left to right as seen from the street:
 // its line, and its stretches as [kind, from, to, how far out, openings].
@@ -64,18 +64,33 @@ const zinc = (g, k = 1) => g.set(shade(ZINC, k), .5, .35);
 const stone = (g, k = 1) => g.set(shade(STONE, k), .92, 0, 0, 15);
 const flat = (g, x0, x1, y0, y1, z) => { if (x1 - x0 > .004 && y1 - y0 > .004) g.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]); };
 
+// A frame member has a face and two returns. The back is against
+// opaque glass and the ends terminate in the adjoining frame.
+function frameBar(g, a, b, lo, hi, z, depth, upright) {
+  const front = z + depth;
+  flat(g, a, b, lo, hi, front);
+  if (upright) {
+    for (const x of [a, b]) g.quad([x, lo, z], [x, lo, front], [x, hi, front], [x, hi, z]);
+  } else {
+    for (const y of [lo, hi]) g.quad([a, y, z], [a, y, front], [b, y, front], [b, y, z]);
+  }
+}
+
 // Glass between slim dark bars. cuts and rails are shares of the width and height.
 function glazing(g, r, x0, x1, y0, y1, z, cuts = [], rails = [], { bar = .05, glow = .08, deep = .07, frame = DARK, warm = false } = {}) {
   const X = [0, ...cuts, 1].map(t => x0 + (x1 - x0) * t), Y = [0, ...rails, 1].map(t => y0 + (y1 - y0) * t);
   for (let i = 1; i < X.length; i++) {
-    const on = r() < glow ? -.3 : 0, tint = GLASS[Math.floor(r() * 4)];
-    for (let j = 1; j < Y.length; j++) { g.set(tint, .12, .28, warm ? -.77 : on); flat(g, X[i - 1], X[i], Y[j - 1], Y[j], z); }
+    const on = r() < glow ? -.3 : 0, pane = Math.floor(r() * GLASS.length);
+    // Curtains and blinds break the light across adjacent panes, even
+    // in the same room. Use the pane tint to keep the pattern stable.
+    g.set(GLASS[pane], .12, .18, warm ? -[.56, .67, .43, .77][pane] : on);
+    flat(g, X[i - 1], X[i], y0, y1, z);
   }
   g.set(frame, .5, .3);
-  for (const x of X.slice(1, -1)) box(g, x - bar / 2, x + bar / 2, y0, y1, z - .02, z + deep);
-  box(g, x0, x0 + bar, y0, y1, z - .02, z + deep);
-  box(g, x1 - bar, x1, y0, y1, z - .02, z + deep);
-  Y.forEach((y, j) => box(g, x0, x1, j ? y - bar : y, j ? y : y + bar, z - .02, z + deep));
+  for (const x of X.slice(1, -1)) frameBar(g, x - bar / 2, x + bar / 2, y0 + bar, y1 - bar, z, deep, true);
+  frameBar(g, x0, x0 + bar, y0 + bar, y1 - bar, z, deep, true);
+  frameBar(g, x1 - bar, x1, y0 + bar, y1 - bar, z, deep, true);
+  Y.forEach((y, j) => frameBar(g, x0, x1, j ? y - bar : y, j ? y : y + bar, z, j && j < Y.length - 1 ? deep + .008 : deep, false));
 }
 
 // Seams of the interlocking metal tile, upright and a little uneven
@@ -133,13 +148,14 @@ function brickwork(g, r, x0, x1, windows, top = PARAPET, upper = PALE, start = 0
 }
 
 // Floor-to-ceiling glass with a band of metal at each floor
-function bay(g, r, x0, x1, top, tower = false) {
+function bay(g, r, x0, x1, top, tower = false, courtCorner = false) {
   const y = height, n = Math.max(2, Math.round((x1 - x0) / 1.45)), cuts = Array.from({ length: n - 1 }, (_, i) => (i + 1) / n);
   const levels = tower ? [...FLOORS, PENTHOUSE] : FLOORS;
   tile(g, r, x0, x1, y(FLOORS[0] - 1.6), y(FLOORS[0] + 1), 0);
   levels.forEach((f, i) => {
     const a = f + 1, b = i < 4 ? f + 9 : f === PENTHOUSE ? 193.4 : f + 9.6, next = i < levels.length - 1 ? levels[i + 1] + 1 : top;
-    glazing(g, r, x0, x1, y(a), y(b), -.06, cuts, [i < 4 ? .26 : .22, ...(i < 4 ? [] : [.8])], { deep: .1, glow: .06, frame: ALUMINUM, warm: tower && i >= 4 });
+    const warm = tower && (i >= 4 || i === 1) || courtCorner && (i === 0 || i === 2 || i === 3);
+    glazing(g, r, x0, x1, y(a), y(b), -.06, cuts, [i < 4 ? .74 : .78], { deep: .1, glow: .06, frame: ALUMINUM, warm });
     tile(g, r, x0, x1, y(b), y(next), 0);
   });
   zinc(g, .8); box(g, x0 - .02, x1 + .02, y(top), y(top) + .07, -.4, .05);
@@ -157,10 +173,25 @@ function railing(g, x0, x1, y, z, ends = []) {
   flat(glass, x0, x1, y + .06, top - .04, z);
   for (const [x, back] of ends) glass.quad([x, y + .06, back], [x, y + .06, z], [x, top - .04, z], [x, top - .04, back]);
   glass.pop();
-  g.set('#55585a', .45, .5); box(g, x0, x1, top - .04, top, z - .025, z + .025);
+  g.set('#bfc3c3', .36, .45); box(g, x0, x1, top - .04, top, z - .025, z + .025);
   for (const [x, back] of ends) box(g, x - .02, x + .02, top - .04, top, back, z);
   const n = Math.max(1, Math.round((x1 - x0) / 1.3));
   for (let i = 0; i <= n; i++) { const x = x0 + .02 + (x1 - x0 - .04) * i / n; box(g, x - .02, x + .02, y, top, z - .02, z + .02); }
+}
+
+// Leave the slider and a route between the two chairs clear. Seats vary
+// between photographs, including pale covers and several dark frames.
+function balconySeats(g, left, right, y, z, floor) {
+  if (right - left < 2.8 || (Math.round(left) + floor) % 5 === 0) return;
+  const pale = (Math.round(right) + floor) % 3 === 0;
+  for (const side of [-1, 1]) {
+    g.push(side < 0 ? left + .58 : right - .58, y, z, 0, -side * 1.18);
+    g.set(pale ? '#c9c0a8' : '#4d5554', .87);
+    g.box(0, .4, 0, .65, .14, .62).box(0, .63, -.25, .65, .4, .12, -.12);
+    g.set('#3e4140', .6, .34);
+    for (const x of [-.28, .28]) g.box(x, .17, 0, .04, .34, .48).box(x, .54, 0, .048, .15, .56);
+    g.pop();
+  }
 }
 
 // Sliding doors behind a balcony on every floor
@@ -174,7 +205,8 @@ function balconies(g, r, x0, x1, start = 0) {
     let x = x0; zinc(g, .92);
     for (const [p, q] of [...spans, [x1, x1]]) { flat(g, x, p, y(f), y(head), z); x = q; }
     for (const [p, q] of spans) glazing(g, r, p, q, y(f), y(head), z + .02, q - p > 1.4 ? [.5] : [], [], { bar: .08, glow: .08 });
-    zinc(g, .95); box(g, x0 + .02, x1 - .02, y(f) - .3, y(f), z, out);
+    g.set('#cecac2', .7); box(g, x0 + .02, x1 - .02, y(f) - .3, y(f), z, out);
+    balconySeats(g, x0, x1, y(f), -.02, i);
     railing(g, x0 + .06, x1 - .06, y(f), out - .06, [[x0 + .06, 0], [x1 - .06, 0]]);
     // the cheeks of the opening
     brick(g, .85, i === 4 ? PALE : BRICK);
@@ -201,11 +233,15 @@ function recess(g, r, x0, x1, windows) {
 
 const DRAW = {
   brick: (g, r, a, b, windows, start) => brickwork(g, r, a, b, windows, PARAPET, PALE, start),
-  glass: (g, r, a, b) => bay(g, r, a, b, METAL),
+  glass: (g, r, a, b, _, __, courtCorner) => bay(g, r, a, b, METAL, false, courtCorner),
   tower: (g, r, a, b) => bay(g, r, a, b, 199, true),
   corner(g, r, a, b) {
     bay(g, r, a, b, 199, true);
-    for (const f of FLOORS) { zinc(g, .95); box(g, a + .02, b, height(f) - .3, height(f), -.05, 1.45); railing(g, a + .05, b - .06, height(f), 1.38, [[b - .06, 0]]); }
+    for (const [i, f] of FLOORS.entries()) {
+      zinc(g, .95); box(g, a + .02, b, height(f) - .3, height(f), -.05, 1.45);
+      railing(g, a + .05, b - .06, height(f), 1.38, [[b - .06, 0]]);
+      balconySeats(g, a, b, height(f), .69, i);
+    }
   },
   balcony: (g, r, a, b, _, start) => balconies(g, r, a, b, start),
   recess: (g, r, a, b, windows) => recess(g, r, a, b, windows),
@@ -217,7 +253,8 @@ function elevation(g, r, { line, run }) {
   face(g, place(...line(first)), place(...line(last)), () => {
     run.forEach(([kind, a, b, out, windows = []], i) => {
       g.push(0, 0, out * FT);
-      DRAW[kind](g, r, at(a), at(b), windows.map(q => q.map(at)), run === WALLS.court.run ? 1 : 0);
+      const courtCorner = run === WALLS.courtEast.run || run === WALLS.southEast.run && i === 0;
+      DRAW[kind](g, r, at(a), at(b), windows.map(q => q.map(at)), run === WALLS.court.run ? 1 : 0, courtCorner);
       g.pop();
       // where one stretch stands in front of the next, its side shows
       const next = run[i + 1];
@@ -230,18 +267,20 @@ function elevation(g, r, { line, run }) {
 }
 
 // ---- street level: stone to shoulder height, brick above, and glass between
-function pier(g, x, z0, z1, w = 4.4 * FT) {
+function pier(g, x, z0, z1, head = BAND) {
+  const w = 4.4 * FT;
   stone(g); box(g, x - w / 2, x + w / 2, height(FOOT), height(105.5), z0, z1);
   stone(g, 1.08); box(g, x - w / 2 - .03, x + w / 2 + .03, height(105.5), height(105.5) + .12, z0 - .02, z1 + .03);
-  brick(g, 1, PALE); box(g, x - w / 2 + .05, x + w / 2 - .05, height(105.5) + .1, height(BAND), z0, z1 - .05);
+  brick(g, 1, PALE); box(g, x - w / 2 + .05, x + w / 2 - .05, height(105.5) + .12, height(head), z0, z1 - .05);
 }
-// The stone band under the second floor and the plain sign board below it
-function band(g, x0, x1, z) {
-  stone(g); box(g, x0, x1, height(BAND), height(FLOORS[0]), z - .9, z + .06);
-  // three courses of long blocks, their joints staggered
-  const rows = [116.25, 117.9, 119.6, 121.25].map(height), long = 1.04;
+// The stone is only the middle part of the five-foot zone below the
+// second floor on Depot. The bay skirts and courtyard brick lap the slab.
+function band(g, x0, x1, z, depot = false) {
+  const bottom = depot ? 117.55 : BAND, top = depot ? 119.65 : FLOORS[0];
+  stone(g); box(g, x0, x1, height(bottom), height(top), depot ? -.9 : z - .9, z + .06);
+  const rows = (depot ? [bottom, 118.6, top] : [116.25, 117.9, 119.6, 121.25]).map(height), long = 1.04;
   stone(g, .72);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < rows.length - 1; i++) {
     if (i) flat(g, x0, x1, rows[i] - .01, rows[i] + .01, z + .064);
     for (let x = x0 + (i % 2 ? long / 2 : long); x < x1; x += long) flat(g, x - .008, x + .008, rows[i], rows[i + 1], z + .064);
   }
@@ -249,6 +288,19 @@ function band(g, x0, x1, z) {
 function fascia(g, x0, x1, z) {
   band(g, x0, x1, z);
   g.set(STUCCO, .95); box(g, x0, x1, height(HEAD), height(BAND) + .02, z - 1, z - .62);
+}
+
+function depotFascia(g, x) {
+  const top = height(119.65), bottom = height(117.55);
+  // The trim steps out under the glass stacks, keeping one face at
+  // each position. Close the reveals behind the projecting corners.
+  for (const [a, b, out] of [[-1.4,25.8,.8], [25.8,92.8,0], [92.8,119.4,.8],
+    [119.4,236.2,0], [236.2,262.6,.8], [262.6,331,0], [331,356.2,.8]]) {
+    band(g, x(a), x(b), out, true);
+    if (out) zinc(g); else brick(g);
+    box(g, x(a), x(b), top, height(FLOORS[0]), -.84, out - .01);
+  }
+  g.set(STUCCO, .95); box(g, 0, x(356.2), height(HEAD), bottom, -1, -.62);
 }
 function shopfront(g, r, W, at, x0, x1, z, doors = []) {
   // A single arcade can climb nearly half a metre. Keep the glazing
@@ -388,10 +440,9 @@ function street(g, r, W) {
   // Depot Avenue: set back behind the piers at both ends
   face(g, place(-1.4, -3.8), place(356.2, -3.8), (L, at) => {
     const x = u => (u + 1.4) * FT;
-    fascia(g, 0, L, 0);
-    for (const u of GRID) pier(g, Math.min(Math.max(x(u), 1.4 * FT), L - 1.4 * FT), -.95, -.3);
+    depotFascia(g, x);
+    for (const u of GRID) pier(g, Math.min(Math.max(x(u), 1.4 * FT), L - 1.4 * FT), -.95, -.3, 117.55);
     const front = -.85, deep = -10 * FT;
-    for (const [a, b] of [[-1.4, 25.8], [92.8, 119.4], [236.2, 262.6], [331, 356.2]]) band(g, x(a), x(b), .8);
     shopfront(g, r, W, at, x(westShop), x(60), deep, [x(20), x(48)]);
     market(g, r, W, at, x, front);
     for (let i = 3; i < 10; i++) if (i !== MARKET) shopfront(g, r, W, at, i === 3 ? x(60) : x(GRID[i]) + .4, x(GRID[i + 1]) - .4, front, i === MARKET - 1 ? [] : [x((GRID[i] + GRID[i + 1]) / 2) + (i === 3 ? -.6 : 0)]);
@@ -479,19 +530,22 @@ function club(g) {
     }
     function entry(a, b, leaves, depth = .13) {
       const left = x(a), right = x(b), mid = (left + right) / 2;
-      const width = right - left, frame = '#b4b9b9', warm = a >= 132 && a < 199;
+      const width = right - left, frame = '#dde0de', warm = a >= 132 && a < 199;
       const cuts = leaves === 2 ? [.21, .5, .79] : leaves === 1 ? (width < 1.5 ? [] : [.34, .66]) : [.5];
       glazing(g, r, left, right, floor, head, -depth, cuts, [.76], { frame, warm, bar: .069, glow: .08 });
       brick(g, .8);
       for (const p of [left, right]) g.quad([p, floor, 0], [p, floor, -depth], [p, head, -depth], [p, head, 0]);
       g.quad([left, head, 0], [right, head, 0], [right, head, -depth], [left, head, -depth]);
       brickPanel(a, b, head);
-      g.set(frame, .37, .5);
+      g.set(frame, .37, .22);
       for (let i = 0; i < leaves; i++) {
         const w = width * (leaves === 1 ? (width < 1.5 ? .99 : .32) : .29), c = mid + (i - (leaves - 1) / 2) * w;
         for (const side of [-1, 1]) g.box(c + side * (w / 2 - .037), floor + 1.1, .046 - depth, .072, 2.2, .073);
         for (const h of [.07, 2.14]) g.box(c, floor + h, .045 - depth, w - .12, .12, .071);
         g.box(c, floor + 1, .09 - depth, w - .09, .028, .037);
+        const pull = c + (i || leaves === 1 ? -1 : 1) * (w / 2 - .104);
+        for (const h of [.9, 1.24]) g.bar([pull, floor+h, .06-depth], [pull, floor+h, .16-depth], .014, 6);
+        g.bar([pull, floor+.9, .16-depth], [pull, floor+1.24, .16-depth], .016, 8);
       }
     }
     entry(117.9, 129.4, 2, .85);
@@ -509,22 +563,32 @@ function club(g) {
       g.set('#292523', .45, .3).cyl(x(u), floor + 2.27, .1, .056, .32, 8);
       for (const h of [2.09, 2.45]) g.set('#e9bb73', .2, 0, -.75).cyl(x(u), floor + h, .1, .05, .044, 8);
     }
+    // Illuminated exit boxes above the single-leaf doors.
+    for (const u of [137.2, 183.35]) {
+      const cx = x(u), y = head + .15;
+      g.set('#ddede4', .55, 0, .32).box(cx, y, .05, .37, .17, .1);
+      g.set('#417f66', .8);
+      for (const [a,b,c,d] of [
+        [-.125,-.05,-.125,.05], [-.125,.05,-.075,.05], [-.125,0,-.08,0], [-.125,-.05,-.075,-.05],
+        [-.05,-.05,.005,.05], [-.05,.05,.005,-.05], [.035,-.05,.035,.05], [.095,-.05,.095,.05], [.06,.05,.13,.05]
+      ]) g.bar([cx+a,y+b,.104], [cx+c,y+d,.104], .008, 4, 1, true);
+    }
   });
 }
 
 const guard = g => face(g, place(119.4, -3.25), place(236.2, -3.25), L => {
   const y = height(FLOORS[0]);
   brick(g); box(g, 0, L, y - .04, y + .65, -.16, .16);
-  stone(g, 1.2); box(g, 0, L, y + .65, y + .72, -.2, .2);
-  g.set(ALUMINUM, .35, .6); box(g, 0, L, y + 1.12, y + 1.15, -.02, .02);
-  for (let i = 0; i <= 20; i++) g.box(L * i / 20, y + .92, 0, .028, .4, .035);
+  stone(g, 1.3); box(g, 0, L, y + .65, y + .72, -.2, .2);
+  g.set('#969c9c', .32, .6); box(g, 0, L, y + 1.132, y + 1.15, -.015, .015);
+  for (let i = 0; i <= 20; i++) g.box(L * i / 20, y + .926, 0, .017, .412, .026);
 });
 
 export function courtGlass(g = new Geo()) {
   const y = height(FLOORS[0]);
   face(g, place(119.4, -3.25), place(236.2, -3.25), L => {
     g.set('#b3c7cc', .13, .18);
-    for (let i = 0; i < 20; i++) flat(g, L * i / 20 + .014, L * (i + 1) / 20 - .014, y + .72, y + 1.12, 0);
+    for (let i = 0; i < 20; i++) flat(g, L * i / 20 + .0085, L * (i + 1) / 20 - .0085, y + .72, y + 1.132, 0);
   });
   const material = new T.MeshStandardMaterial({ side: T.DoubleSide, color: '#b3c7cc', transparent: true, opacity: .19, roughness: .13, metalness: .18, depthWrite: false });
   const mesh = new T.Mesh(g.done(), material);
@@ -534,51 +598,140 @@ export function courtGlass(g = new Geo()) {
   return mesh;
 }
 
+// One liftable case above the common curb. The dark fan opening and
+// bright central cap show from above. Guard and louver profiles are estimates.
+function condenser(g) {
+  g.set('#555e67', .58, .3).box(0, .505, 0, .86, .73, .86);
+  for (let side = 0; side < 4; side++) {
+    g.push(0, 0, 0, 0, side * Math.PI / 2);
+    g.set('#838d93', .52, .37);
+    for (let j = 0; j < 7; j++) {
+      const y = .25 + .082 * j;
+      g.quad([-.36,y,.46],[.36,y,.46],[.36,y+.037,.43],[-.36,y+.037,.43]);
+    }
+    g.pop();
+  }
+  g.set('#a1a7ab', .4, .4).box(0, .905, 0, .94, .07, .94);
+  const rim = (i, r, h) => [r * Math.cos(i * Math.PI / 10), h, -r * Math.sin(i * Math.PI / 10)];
+  g.set('#282e36', .6, .3).cyl(0, .951, 0, .364, .022, 20, 1, 0, 0, 0, true);
+  for (let j = 0; j < 20; j++) {
+    g.tri([0,.962,0], rim(j,.364,.962), rim(j+1,.364,.962));
+  }
+  g.set('#818992', .42, .45);
+  for (let j = 0; j < 20; j++) {
+    g.quad(rim(j,.342,.98), rim(j,.38,.94), rim(j+1,.38,.94), rim(j+1,.342,.98));
+    if (j % 2 === 0) g.bar(rim(j,.06,.99), rim(j,.36,.972), .009, 4, 1, true);
+  }
+  g.set('#b5b9be', .36, .42).cyl(0, .987, 0, .082, .05, 12);
+}
+
 // Condenser banks on the pale membrane. Each row starts at u,d in feet.
 // Shadowed pairs, fan diameters and the small exhaust curbs are estimates.
 function equipment(g) {
+  // Rows read from the aerial, in feet from the same grid as the walls.
+  // Each starts at the fan nearest Gay. Gaps between groups carry pipes.
   const banks = [
-    [77, 21, 4], [65, 26, 6], [99, 26, 5, true], [83, 51, 3], [84, 57, 4],
-    [87, 71, 3], [80, 76, 5], [84, 82, 4], [84, 90, 4],
-    [313, 34, 5], [311, 40, 6], [316, 55, 5], [316, 60, 5],
-    [282, 16, 5, true], [268, 23, 4, true], [263, 25, 3, true],
-    [261, 54, 2], [261, 60, 2], [264, 70, 2], [264, 76, 2],
-    [255, 59, 2, true], [180, 83, 2], [176, 89, 3], [132, 82, 3],
-    [136, 90, 3], [116, 87, 4], [75, 35, 2]
+    // Williams wing and the pairs on either side of the stair
+    [314,27,2], [314,32,2], [309,39,5], [314,44,2], [314,54,4], [314,59,4],
+    [281,16,1], [281,21,1], [281,27,1], [266,25,1], [266,29,2], [266,39,2],
+    [258,54,1], [247,58,1], [258,58,2], [247,63,2], [258,63,2], [262,70,2], [262,76,2],
+    // Above the rear recesses
+    [170,82,3], [170,88,3], [135,80,2], [135,84.5,2], [135,89,2], [135,93.5,1],
+    // Gay wing
+    [74,20,4], [65,26,6], [66,30,1], [65,35,2], [102,32,2], [102,37,2],
+    [80,51.5,2], [81,56.5,5], [92,62,3], [94,75.5,1], [92,80,2], [92,84.5,2],
+    [92,89,2], [79.5,85.5,2], [79.5,90,2]
   ];
-  const fan = i => [.32 * Math.cos(i * Math.PI / 6), .926, -.32 * Math.sin(i * Math.PI / 6)];
-  for (const [u, d, n, vertical] of banks) {
-    const w = (n - 1) * 1.49;
-    g.push(u * FT, 0, -d * FT, 0, vertical ? Math.PI / 2 : 0);
+  for (const [u, d, n] of banks) {
+    const w = (n - 1) * 1.53;
+    g.push(u * FT, 0, -d * FT);
     g.set('#74777b', .7, .25).box(w / 2, .07, 0, w + 1, .14, 1);
     for (let i = 0; i < n; i++) g.roofUnit(() => {
-      g.push(i * 1.49);
-      g.set('#646b73', .5, .3).box(0, .52, 0, .82, .76, .82);
-      g.set('#a1a7ab', .4, .4).box(0, .885, 0, .87, .07, .87);
-      g.set('#272a30', .6, .3);
-      for (let j = 0; j < 12; j++) g.tri([0, .927, 0], fan(j), fan(j + 1));
+      g.push(i * 1.53);
+      condenser(g);
       g.pop();
     });
     g.pop();
   }
-  for (const [u, d] of [[35, 80], [59, 87], [73, 91], [111, 69], [153, 90], [186, 70],
-    [212, 89], [236, 64], [275, 90], [301, 88], [339, 86], [339, 67], [332, 25], [297, 23], [109, 40]]) {
+  // Low insulated runs and collector boxes. Routing under the shadows
+  // is estimated. Keep the pipes below the removable fans.
+  for (const [u,d,ends] of [
+    [307,30, [[314,27],[314,32],[309,39]]],
+    [303,46, [[309,39],[314,44],[314,54],[314,59]]],
+    [278,33, [[281,16],[281,21],[281,27],[271,29],[266,39]]],
+    [252,72, [[258,54],[258,63],[247,58],[247,63],[262,70],[262,76]]],
+    [175,73, [[170,82],[175,82],[180,82],[180,88]]],
+    [136,73, [[135,80],[140,84.5],[135,89],[135,93.5]]],
+    [79,32, [[74,20],[79,26],[66,30],[70,35]]],
+    [76,55, [[80,51.5],[81,56.5],[92,62]]],
+    [85,79, [[94,75.5],[92,80],[92,89],[84.5,85.5],[79.5,90]]]
+  ]) {
+    const x = u * FT, z = -d * FT;
+    g.set('#87949b', .55, .4).box(x, .36, z, 1.58, .72, .96);
+    g.set('#bcc4c6', .4, .5).box(x, .74, z, 1.64, .06, 1.02);
+    for (const [a,b] of ends) {
+      const ex = a * FT, ez = -b * FT, bend = [x + (ex-x)*.18, .12, ez];
+      g.set('#49494a', .66).bar([x,.12,z], bend, .059, 5, 1, true);
+      g.bar(bend, [ex,.12,ez], .059, 5, 1, true);
+    }
+  }
+  for (const [u,d] of [[242,69],[88,67]]) {
+    g.set('#b3a079').cyl(u*FT,.54,-d*FT,.81,1.08,16);
+    g.set('#d5c79d').cyl(u*FT,1.1,-d*FT,.86,.08,16);
+  }
+  // Water darkens the membrane around the perimeter drains. Break up
+  // the edge of each shallow valley, without altering the deck datum.
+  const r = rng(2308);
+  for (const [u,d] of [[333,7],[294,7],[257,7],[222,47],[183,47],[142,47],[76,7],[40,7],
+    [336,112],[296,112],[238,112],[205,112],[146,112],[111,112],[85,112],[30,92]]) {
+    g.push(u*FT, .018, -d*FT, 0, d > 90 ? Math.PI : 0);
+    g.set('#66615b', .98).cyl(0,.018,0,.18,.036,8);
+    const trough = d === 47 || u === 238 || u === 205;
+    const extent = 2.5 + r()*1.65, depth = trough ? .35 : .4 + r()*.65;
+    for (const side of [-1, 1]) {
+      let a = [0,0,-.15], b = [0,0,depth];
+      for (let i = 1; i <= 18; i++) {
+        const t = i/18, x = side*t*extent, edge = (trough ? .7 : -.59)*t + r()*.12;
+        const c = [x,0,edge-.16*r()], e = [x,0,edge+depth*(1-t)*(.5+r())];
+        g.set(shade('#8f8576',.71+.26*r()+.5*t), .98);
+        g.quad(a,b,e,c);
+        a = c;
+        b = e;
+      }
+      if (trough) g.set('#ab9e8c',.98).tri([0,0,-.15],[side*extent,0,-.77],[side*.45,0,-.32]);
+    }
+    g.pop();
+  }
+  for (const [u, d] of [[35, 80], [59, 87], [111, 69], [153, 90], [186, 70],
+    [212, 89], [236, 64], [275, 90], [301, 88], [339, 86], [339, 67], [332, 25], [289, 31], [109, 42]]) {
     g.set('#888f96', .42, .45).box(u * FT, .21, -d * FT, .93, .42, .87);
     g.set('#50555c', .48, .3).cyl(u * FT, .56, -d * FT, .24, .28, 8, .86);
   }
-  for (const [u, d, n] of [[62, 54, 4], [62, 61, 4], [63, 69, 2], [63, 77, 2], [289, 55, 4], [289, 61, 4]])
+  for (const [u, d, n] of [[48, 51, 3], [50, 68, 2], [50, 75, 2], [283, 54, 4], [295, 45, 2]])
     for (let i = 0; i < n; i++) g.set('#98a3ae', .33, .45).box(u * FT + i * 2, .13, -d * FT, 1.2, .26, 1.42);
+  for (const [u,d] of [[58,60],[78,67],[301,60],[304,53]]) {
+    const x = u*FT, z = -d*FT;
+    g.set('#75808b',.55,.38).box(x,.25,z,2.35,.5,1.06);
+    g.set('#acb3b6',.5,.43).box(x,.53,z,2.42,.06,1.13);
+    for (const dx of [-.93,0,.93]) g.set('#8b9398',.4,.3).box(x+dx,.575,z,.047,.03,1.13);
+  }
   // White service pads follow the offsets around the mechanical groups.
-  g.set('#dddacf');
-  for (const [a, b, d] of [[30, 105, 47], [105, 175, 60], [175, 237, 52], [237, 291, 48], [291, 312, 48]]) {
-    const n = Math.round((b - a) / 3), step = (b - a) * FT / n;
+  g.set('#f5f3e8');
+  for (const [a, b, d] of [[30, 105, 46], [105, 175, 58], [175, 230, 52], [230, 267, 49], [267, 291, 57]]) {
+    const n = Math.round((b - a) / 4.8), step = (b - a) * FT / n;
     for (let i = 0; i < n; i++) {
       const x = a * FT + i * step, z = -d * FT;
       g.quad([x, .025, z + .45], [x + step - .035, .025, z + .45], [x + step - .035, .025, z - .45], [x, .025, z - .45]);
     }
   }
-  for (const [u, d, length] of [[30, 37, 10], [105, 47, 13], [175, 52, 8], [237, 48, 4], [312, 48, 17]])
+  for (const [u, d, length] of [[30, 33, 13], [105, 46, 12], [175, 52, 6], [230, 49, 3], [267, 49, 8], [291, 57, 8]])
     g.box(u * FT, .013, -(d + length / 2) * FT, .89, .026, length * FT);
+  // Raised expansion joint and the short duct at the stair bulkhead.
+  g.set('#999a92', .78).box(132*FT,.078,-80.5*FT,.19,.156,81*FT);
+  g.set('#9fa8ac', .6, .4).box(283.8*FT,.84,-71*FT,2.14,1.68,2.12);
+  g.set('#bcc5c7', .48, .45).box(283.8*FT,1.74,-71*FT,2.15,.13,2.18);
+  g.set('#74797c', .48, .46);
+  for (const u of [281.4,284.1,286.8]) g.box(u*FT,1.81,-71*FT,.041,.044,2.2);
 }
 
 // The roofs, the courtyard over the shops, and what stands on top
@@ -603,6 +756,12 @@ function tops(g, r, W) {
   zinc(g, .97); slab(-3.6, 25.5, 183.4, 199, 14.6, 15); slab(25.4, 25.8, 183.4, 199, -5.5, 15); slab(-4.3, -3.9, 183.4, 199, 14, 15);
   g.set('#6a6867', .5, .3); slab(-6.4, 27.4, 198.9, 201.6, -13.8, 17);
   g.set(ROOF, .92, 0, 0, 15); slab(-5.8, 26.8, 201.6, 201.75, -13.2, 16.4);
+  // Two thin rods rise above the cap in both Depot views.
+  for (const u of [2, 18]) {
+    const x = X(u), z = Z(-8), y = height(201.75);
+    g.set('#6a6a69', .52, .33).cyl(x,y+.06,z,.11,.12,8);
+    g.set('#9a9da2', .4, .55).cyl(x,y+1.29,z,.026,2.38,6,.42);
+  }
   // the rooms on the roof: the penthouse, with a glazed front to its terrace, and the stair
   zinc(g); slab(25.8, 52.8, DECK, 197, 6, 27); slab(1.6, 25.8, DECK, 197, 15, 27);
   g.set(ROOF, .92, 0, 0, 15); slab(1.8, 52.6, 197, 197.12, 6.2, 26.8);

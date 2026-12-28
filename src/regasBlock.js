@@ -44,6 +44,15 @@ function serviceRoofs(g) {
   plant(g, -1, 35, y, 2.7, 2.1, 1.25, 2);
   plant(g, -5, 51, y + .06, 1.9, 1.6, 1, 1);
   plant(g, -4, 62, y + .08, 2.1, 1.7, .9, 1);
+  // Small service curbs, exhausts and wall returns around the raised bays.
+  g.set('#c6c4bc', .86).box(-29.1, y+.42, 35.6, .18, .84, 13.2);
+  g.box(-19.8, y+.35, 42.1, 12.5, .7, .2).box(2.3, y+.36, 43, 12, .72, .2);
+  for (const [x,z] of [[-8,34],[-5,38],[1,32],[3,35],[4,38],[-7,60],[-8,62],[-3,55]]) {
+    g.set('#999995').box(x,y+.23,z,.64,.46,.68);
+    g.set('#686968').cyl(x,y+.58,z,.19,.27,8);
+  }
+  for (const x of [-7.4,-6.9,-6.4]) g.set('#807d72').box(x,y+.14,58,.095,.12,17);
+  for (const z of [51.4,61]) g.box(-5.8,y+.14,z,2.3,.12,.12);
 }
 
 // Across Williams the roof has two long raised bays with equipment
@@ -54,27 +63,45 @@ function williamsRoof(g) {
     g.set('#a29e94').box(x, 33.55, 5.9, 8.8, .23, .18);
   }
   for (const z of [-15, -9, -2, 4, 11]) plant(g, -88, z, 32.4, 1.6, 1.73, 1, 1);
+  for (const x of [-89.3, -86.7]) g.set('#818380').box(x,32.51,-.7,.15,.22,35.5);
+  for (const z of [-17,-13,-6,1,7,15]) g.set('#d3d2cc').box(-88,32.79,z,2.43,.78,.25);
   plant(g, -86.3, 20.7, 32.4, 2.4, 1.8, .9, 2);
 }
 
 // Draw the script as bends of channel, carried by a braced steel frame.
 function regasSign(g) {
   g.push(63.3, 41.6, 60.2, 0, .69);
-  for (let x = -6; x <= 6; x += 3) {
-    g.set('#958e87', .6, .4).box(x, .85, 0, .07, 6.7, .07);
-    g.bar([x, -2.5, -2.3], [x, 4, 0], .045);
+  g.set('#aaa59c', .5, .48);
+  for (const x of [-4.6,-2.3,0,2.3,4.6]) {
+    g.box(x, 2.03, 0, .062, 9.04, .062);
+    g.bar([x, -2.49, -2.3], [x, 6.5, 0], .039);
   }
-  for (const y of [1, 2, 3.1, 4]) g.box(0, y, 0, 12, .052, .06);
-  g.box(-3, 5, 0, 6.06, .054, .06);
-  for (const x of [-6,-3,0]) g.box(x, 4.6, 0, .064, 1.2, .07);
+  for (const y of [.84, 2.57, 4.18, 5.28, 6.52]) g.box(0, y, 0, 9.26, .052, .06);
+  g.box(-2.3, 7, 0, 4.66, .054, .06);
+  for (const x of [-4.6,-2.3,0]) g.box(x, 6.76, 0, .06, .48, .06);
+  // Narrow block letters on the lower pair of rails, visible above
+  // the hip in the elevated view. Coordinates are fractions of a letter.
+  const square = [
+    [[[1,.85],[.85,1],[.2,1],[0,.86],[0,.63],[1,.37],[1,.14],[.82,0],[.15,0],[0,.15]]],
+    [[[.22,0],[0,.11],[0,.89],[.23,1],[.77,1],[1,.89],[1,.11],[.77,0],[.22,0]],[[.57,.18],[1.11,-.05]]],
+    [[[0,1],[0,.13],[.22,0],[.78,0],[1,.13],[1,1]]],
+    [[[0,0],[.5,1],[1,0]],[[.15,.33],[.85,.33]]],
+    [[[0,0],[0,1],[.8,1],[1,.86],[1,.61],[.8,.5],[0,.5]],[[.44,.5],[1,0]]],
+    [[[1,1],[0,1],[0,0],[1,0]],[[0,.5],[.84,.5]]]
+  ];
+  g.set(RED, .45, .27);
+  for (const [i, paths] of square.entries()) for (const path of paths) {
+    const xyz = ([x,y]) => [(i-2.5)*1.08+(x-.5)*.62, .96+y*1.54, .12];
+    for (let k = 1; k < path.length; k++) g.bar(xyz(path[k-1]), xyz(path[k]), .092, 6, 1, true);
+  }
   // Cubic segments share endpoints, in metres in the sign plane.
   function line(x, y, ...arcs) {
     g.set(RED, .46, .23);
     for (const [u,v,a,b,p,q] of arcs) {
-      let prev = [x,y,.11];
+      let prev = [x*.73,2.91+y*.87,.11];
       for (let j = 1; j <= 10; j++) {
         const t = j/10, s = 1-t, interp = (w,h,k,l) => s*s*s*w + 3*s*s*t*h + 3*s*t*t*k + t*t*t*l;
-        const next = [interp(x,u,a,p), interp(y,v,b,q), .11];
+        const next = [interp(x,u,a,p)*.73, 2.91+interp(y,v,b,q)*.87, .11];
         g.bar(prev, next, .074, 5, 1, true);
         prev = next;
       }
@@ -119,6 +146,55 @@ function shopBay(g, W, at, left, right, head, transom, door, tint) {
   g.set('#41443e', .5, .3).box(mid, foot+h/2, .23, .065, h, .09);
 }
 
+// Round the solid corner about the center of the radius in the roof plan.
+// Continue the rock-faced base and both cornice courses through the turn.
+const turn = (i, r = 1.9) => [72.3 + r*Math.sin(i*Math.PI/20), 69.1 + r*Math.cos(i*Math.PI/20)];
+function corner(g) {
+  function arc(r, bottom, top, color, pattern, lip = 0) {
+    g.set(color, .9, 0, 0, pattern);
+    for (let i = 0; i < 10; i++) {
+      const a = turn(i,r), b = turn(i+1,r);
+      const p = ([x,z],y) => [x,y,z];
+      g.quad(p(a,bottom),p(b,bottom),p(b,top),p(a,top));
+      if (lip) for (const y of [bottom,top]) {
+        g.quad(p(a,y),p(b,y),p(turn(i+1,r-lip),y),p(turn(i,r-lip),y));
+      }
+    }
+  }
+  arc(1.9,28,39,BRICK,16);
+  for (let i=0; i<8; i++) arc(1.99+.014*(i%2),30.4+i*.53,30.918+i*.53,STONE,15,.11);
+  arc(1.98,37.86,38.18,STONE,15,.08);
+  arc(2.07,38.84,39.06,STONE,15,.17);
+  face(g, turn(3,2.02),turn(7,2.02), L => g.set('#ded2be').box(L/2,38.53,0,L,.34,.08));
+}
+
+// Recessed arch with a pair of engaged columns and radiating stone blocks.
+function arch(g, x, floor) {
+  const spring = 34.35, radius = 1.67;
+  g.set('#45342c').box(x,(spring+floor)/2,.09,2*radius,spring-floor,.18);
+  g.set('#344747').box(x,floor+1.16,.2,2.36,2.32,.12);
+  for (const dx of [-1.18,0,1.18]) g.set(TRIM).box(x+dx,floor+1.16,.28,.1,2.32,.12);
+  g.box(x,floor+2.35,.29,2.46,.12,.12);
+  for (const side of [-1,1]) {
+    const u = x+side*(radius+.34);
+    g.set(STONE,.92,0,0,15).box(u,(floor+spring)/2,.29,.83,spring-floor,.69);
+    for (const dx of [-.18,.18]) g.cyl(u+dx,(floor+spring)/2,.61,.17,spring-floor,12);
+    for (const h of [floor+.13,floor+.42,spring-.38,spring-.11]) g.box(u,h,.4,.97,.23,.92);
+    g.box(u,37.11,.23,.57,1.53,.46);
+    g.box(u,36.45,.37,.92,.36,.73);
+  }
+  const n = 21, point = (j,r,z) => [x+r*Math.cos(j*Math.PI/n),spring+r*Math.sin(j*Math.PI/n),z];
+  for (let i = 0; i < n; i++) {
+    g.set('#45342c').tri([x,spring,.18],point(i,radius,.18),point(i+1,radius,.18));
+    g.set(i===10 ? '#d0bda3' : STONE,.9,0,0,15);
+    const r = i===10 ? 2.7 : 2.43, z = i===10 ? .94 : .8;
+    const a=point(i,radius,z), b=point(i+1,radius,z), c=point(i+1,r,z), d=point(i,r,z);
+    g.quad(a,b,c,d).quad(a,point(i,radius,.16),point(i+1,radius,.16),b);
+    g.quad(d,c,point(i+1,r,0),point(i,r,0));
+    if (i===10) for (const j of [i,i+1]) g.quad(point(j,radius,z),point(j,r,z),point(j,r,.8),point(j,radius,.8));
+  }
+}
+
 // The upper windows align with the pale panels above the stone belt.
 function frontage(g, W, a, b, groups, entry) {
   face(g, a, b, (L, at) => {
@@ -127,6 +203,10 @@ function frontage(g, W, a, b, groups, entry) {
     g.set(STONE, .94, 0, 0, 15).box(L/2, 38.95, 0, L, .22, .52).box(L/2, 38.02, 0, L, .32, .43);
     for (const [i,n] of groups.entries()) {
       const left = i*w, mid = left + w/2;
+      if (i === entry) {
+        arch(g, mid, W.groundAt(...blockPoint(...at(mid,.42))) - .08);
+        continue;
+      }
       g.set(STONE, .94, 0, 0, 15).box(left + .32, 32, .05, .66, 5.16, .25);
       for (let j = 0; j < n; j++) {
         const x = left + .66 + (j+.5)*(w-.73)/n, span = (w-.73)/n*.67;
@@ -136,15 +216,7 @@ function frontage(g, W, a, b, groups, entry) {
         for (const side of [-1,1]) g.box(x+side*span/2, 36.66, .07, .063, 2.32, .08);
       }
       g.set(TRIM).box(mid+.3, 34.84, .055, w-.7, .29, .17);
-      shopBay(g, W, at, left+.66, left+w-.06, 34.7, 33.36, i === entry || n === 4, i % 2 ? '#47545a' : '#35484c');
-      if (i === entry) {
-        g.set(STONE, .9, 0, 0, 15);
-        for (const s of [-1,1]) g.box(mid+.3+s*1.35, 31.83, .16, .39, 3.22, .42);
-        for (let j = 0; j < 18; j++) {
-          const a = Math.PI*(j+.5)/18;
-          g.box(mid+.3+1.35*Math.cos(a), 33.36+1.35*Math.sin(a), .16, .42, .24, .42, 0, 0, a);
-        }
-      }
+      shopBay(g, W, at, left+.66, left+w-.06, 34.7, 33.36, n === 4 || n === 2, i % 2 ? '#47545a' : '#35484c');
     }
   });
 }
@@ -219,19 +291,23 @@ function restaurant(g, W, walls) {
   for (const x of [47.4,49.2,51]) g.set('#939b9b', .19, .3).box(x, 36.64, 31.9, 1.66, .24, 3.94);
   // The alley end has a recessed canopy and a service door.
   g.set('#cec6b8').box(69.85, 34.83, 25.55, 8.1, .24, 2);
+  for (let i = 0; i < 18; i++) {
+    const x = 66.04 + i*.45;
+    g.set('#eeeeea', .7, .28).box(x,34.97,25.55,.041,.04,2);
+  }
   const foot = W.groundAt(...blockPoint(72.35, 26.4)) - .05, head = 32.905;
   g.set('#424649').box(72.35, (head+foot)/2, 26.48, 1.29, head-foot, .085);
   g.set(TRIM, .45, .4).box(72.35, foot+.15, 26.42, 1.24, .3, .07).box(71.9, foot+1.1, 26.39, .04, .35, .08);
   plant(g, 56.6, 31, 35.69, 2, 1.8, 1, 1);
   plant(g, 45.7, 57, 33.8, 3, 2.2, 1.2, 2);
 
-  // Magnolia frontage, clipped corner and long Gay return, then the back.
+  // Magnolia frontage, curved corner and long Gay return, then the back.
   const eaves = [[50.2,71],[72.3,71],[74.2,69.1],[74.2,36],[42,36],[42,43.7],[50.2,43.7]];
   const well = [[55.2,66],[68.3,66],[69.2,65.1],[69.2,41],[47,41],[47,41.8],[55.2,41.8]];
   magnoliaShop(g, W, eaves[0], walls);
-  frontage(g, W, eaves[0], eaves[1], [3,4,3]);
-  frontage(g, W, eaves[1], eaves[2], [1]);
-  frontage(g, W, eaves[2], eaves[3], [3,4,4,3,3], 3);
+  frontage(g, W, eaves[0], eaves[1], [3,2,3]);
+  corner(g);
+  frontage(g, W, eaves[2], eaves[3], [3,4,4,0,3], 3);
   for (let i = 3; i < eaves.length; i++) face(g, eaves[i], eaves[(i+1)%eaves.length], L => {
     g.set(BRICK, .93, 0, 0, 16).box(L/2, 33.5, -.19, L, 11, .38);
     g.set(STONE).box(L/2, 38.95, 0, L, .22, .52);
@@ -239,12 +315,24 @@ function restaurant(g, W, walls) {
   for (let i = 0; i < eaves.length; i++) {
     const j = (i+1)%eaves.length, at = ([x,z], y) => [x,y,z];
     g.recordWall(walls, ...eaves[i], ...eaves[j], 28, 39);
-    g.set('#876956', .94, 0, 0, 21).quad(at(eaves[i],39), at(eaves[j],39), at(well[j],41.4), at(well[i],41.4));
+    g.set('#876956', .94, 0, 0, 21);
+    if (i === 1) {
+      for (let k = 0; k < 10; k++) g.tri(at(turn(k),39), at(turn(k+1),39), at(well[k<5 ? 1 : 2],41.4));
+      g.tri(at(turn(5),39), at(well[2],41.4), at(well[1],41.4));
+    } else g.quad(at(eaves[i],39), at(eaves[j],39), at(well[j],41.4), at(well[i],41.4));
     face(g, well[i], well[j], L => g.set('#8d8176').box(L/2,40.25,0,L,2.32,.15));
   }
   roofTop(g, well, 39.1, '#9c968c');
   for (const z of [44,49,54,59]) plant(g, 57, z, 39.1, 2.1, 1.7, 1.17, 2);
   plant(g, 64, 46, 39.1, 2.5, 2.3, 1.3, 2);
+  // Small penetrations and the duct running along the well, visible
+  // behind the sign. Leave its diagonal feet on the membrane.
+  g.set('#c2c1ba', .57, .37).box(59.2,39.34,51.5,.7,.48,16.8);
+  for (const z of [44,49,54,59]) g.box(58.45,39.33,z,.88,.46,.61);
+  for (const [x,z] of [[56.5,62],[62,50],[65,53],[60,43],[67,58],[67,64]]) {
+    g.set('#676766').box(x,39.22,z,.68,.24,.64);
+    g.set('#b3b4b0',.53,.38).cyl(x,39.72,z,.17,.76,10).cyl(x,40.15,z,.25,.1,10);
+  }
   regasSign(g);
 }
 

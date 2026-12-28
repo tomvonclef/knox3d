@@ -75,14 +75,37 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  }
  // The small lawn inside the Gay corner and the planting islands at
  // the head and foot of the parking aisle off Common Avenue.
- if(w.x< -75. && w.x> -156. && w.y> -937. && w.y< -804.){
+ if(w.x<58. && w.x> -156. && w.y> -1007. && w.y< -794.){
    vec2 rel=w-vec2(-62.273,-879.338);
    vec2 block=vec2(dot(rel,vec2(-.78622,.61795)),dot(rel,vec2(-.61795,-.78622)));
    vec2 bed=abs(block-vec2(66.4,-3.1))-vec2(4.2,9.6);
    float grass=1.05-length(max(bed,vec2(0.)))-min(max(bed.x,bed.y),0.);
    for(int i=0;i<2;i++){
-     vec2 end=abs(block-vec2(21.7,i==0?40.8:71.))-vec2(1.66,.13);
+     vec2 end=abs(block-vec2(21.7,i==0?30.95:69.84))-vec2(1.66,.13);
      grass=max(grass,.83-length(max(end,vec2(0.))));
+   }
+   // Planted ends and middle of the row behind the alley shops.
+   for(int i=0;i<3;i++){
+     vec2 p=abs(block-vec2(28.4,38.8+15.4*float(i)))-vec2(1.65,.24);
+     grass=max(grass,1.04-length(max(p,vec2(0.))));
+   }
+   // The asphalt ends at the through sidewalk on Magnolia. Preserve
+   // the narrow paved walk beside the restaurant and the planted ends.
+   vec2 commonLot=vec2(13.9,21.45)-abs(block-vec2(23.1,49.65));
+   vec2 west=vec2(12.3,21.9)-abs(block-vec2(-91.2,47.1));
+   float lot=max(min(commonLot.x,commonLot.y),min(west.x,west.y));
+   if(lot>-.3){
+     L.g=max(L.g,lot);
+     sX=min(sX,-lot);
+     Tn=mix(Tn,vec3(.72),.68*smoothstep(-.3,.3,lot));
+   }
+   // Round bed in the parking area and the tapered grass bank above
+   // the station walk. Leave the landing and its two drives paved.
+   grass=max(grass,8.4-length((block-vec2(-81.7,-69.7))*vec2(.91,1.13)));
+   if(block.x> -71. && block.x<66. && block.y< -39. && block.y> -51.){
+     float bank=block.y+44.8+.009*block.x;
+     float ends=min(66.-block.x,abs(block.x+34.6)-5.);
+     L.b=min(ends,bank);
    }
    if(grass>-.48){ L.b=max(L.b,grass); sk=0.; sX=-3.; S.b=max(.59,S.b); }
  }

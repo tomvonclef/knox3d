@@ -638,6 +638,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // clear before drawing height and lean so the other poles stay put.
     if (Math.hypot(x + 95.83, z + 493.06) < 1) { last = null; continue; }
     if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); let y = W.walkAt(x, z) - .1; const a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
+    // Both Regas views show a clear run between Williams and Gay.
+    // End the wire here, after sampling height and lean for this post.
+    if (r[3] === 'West Depot Avenue' && x > -100 && x < 6) { last = null; continue; }
     // No pole or wire crosses the museum forecourt. Keep both random draws.
     if (gayJunction(x,z) || rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.
