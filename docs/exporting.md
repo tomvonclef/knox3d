@@ -63,7 +63,7 @@ python tools/convert.py scenes/c2-market-square.glb
 
 ## Stream the city in Babylon Lite
 
-The [streaming export](../tools/city/blocks.mjs) converts 58 blocks for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite). Together they cover 79.6875% of the 2,048 m × 2,048 m map. The 16 downtown blocks in `scenes/` form the core.
+The [streaming export](../tools/city/blocks.mjs) converts 61 blocks for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite). Together they cover 80.859375% of the 2,048 m × 2,048 m map. The 16 downtown blocks in `scenes/` form the core.
 
 - Four 128 m squares cover the basketball courts and Civic garages north of Knoxville Station and the Coliseum. From west to east, they are `e1a`, `e1b`, `f1a` and `f1b`. The eastern three border Green Magnet (`f1`). Each square uses a 1,024 × 1,024 ground texture, matching the eight pixels per meter of the blocks to the south.
 - East of Knoxville Station (`e2`), the Civic Coliseum block (`f2`) reaches the map edge.
@@ -72,11 +72,11 @@ The [streaming export](../tools/city/blocks.mjs) converts 58 blocks for [Babylon
 - The mouth of Second Creek (`b6`) holds Tickle Engineering and the Basler Boathouse. `c6` carries the Henley Street Bridge across the river and `d6` holds Riverwalk Apartments.
 - Six 128 m squares follow the map's south edge from the railway bridge to Flagship Way: `c7a`, `c7b`, `d7a`, `d7b`, `e7a` and `e7b`.
 - Six more fill the north: `c0a`, `c0b` and `d0a` from The Mill & Mine to East Jackson Avenue, and `e0a`, `e0b` and `e0c` down Hall of Fame Drive.
-- Covenant Health Park's squares, from x = 384 to 768 and z = −1024 to −896, are left out. The model draws the site as one flat roof with no field or stands. [The block check](../checks/edge-blocks.md) lists the other gaps.
+- Three 128 m squares hold Covenant Health Park at the north edge: `d0b` with the Beauford Delaney Building, `e0d` with the ballpark and `f0a` with Yardley Flats. Home plate and the main stands lie past the edge of the map, and stream whole with `e0d`. Outside z = −1024 a game has to draw its own land, as it does around the other edges. [The block check](../checks/edge-blocks.md) lists the gaps that remain.
 
 When a push to `main` changes the model or tools, [the city workflow](../.github/workflows/city.yml) publishes a [release](https://github.com/tomvonclef/knox3d/releases) tagged `city-<full commit SHA>`. Prereleases are trial builds from other branches. A game can download the release that matches its version of Knox3D.
 
-Each release contains all 58 blocks. Before baking textures, the workflow scans each block’s triangles, materials and sign pixels. It compares those inputs and the block settings with the latest release from `main`. It rebuilds new or changed blocks and copies the rest, including full-size textures, after verifying both archives. In `city.json`, `inputs` stores each block’s fingerprint and `reusedFrom` identifies the release commit that supplied each copied block.
+Each release contains all 61 blocks. Before baking textures, the workflow scans each block’s triangles, materials and sign pixels. It compares those inputs and the block settings with the latest release from `main`. It rebuilds new or changed blocks and copies the rest, including full-size textures, after verifying both archives. In `city.json`, `inputs` stores each block’s fingerprint and `reusedFrom` identifies the release commit that supplied each copied block.
 
 Changes to shared inputs such as terrain, shaders, map data, dependencies and export tools rebuild the whole city. [The planner](../tools/city/plan.mjs) treats new files as shared. Add a builder to `scanned` only if the scan captures everything it contributes to the export. Keep `market.js` and `stadium.js` shared because their shader patches can change without changing the material properties the scan reads. To see the fingerprints locally, install Playwright Chromium and run `node tools/city/scan.mjs`.
 
@@ -84,7 +84,7 @@ If the previous release is missing, incompatible or damaged, the workflow rebuil
 
 ```js
 import { downloadCity, latestCity } from 'knox3d/downloadCity.js';
-await downloadCity(commit, 'public/mesh', { full: true, surface: true }); // about 750 MB, or 485 MB without either
+await downloadCity(commit, 'public/mesh', { full: true, surface: true }); // about 785 MB, or 505 MB without either
 ```
 
 - `latestCity()` returns the commit of the newest release from `main`. Use the same commit for the package, so that walls and walking surfaces match.

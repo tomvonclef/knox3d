@@ -18,7 +18,10 @@ const north = [
   { id: 'c0a', name: 'c0a-mill-and-mine', box: [0, -1024, 128, -896], density: 8, ground: 1024 },
   { id: 'c0b', name: 'c0b-flour-mill', box: [128, -1024, 256, -896], density: 8, ground: 1024 },
   { id: 'd0a', name: 'd0a-east-jackson-avenue', box: [256, -1024, 384, -896], density: 8, ground: 1024 },
-  // Covenant Health Park starts east of here. Its squares wait until the field and stands are modeled.
+  // Covenant Health Park. Its field and stands cross the map's north edge, and stream whole with e0d.
+  { id: 'd0b', name: 'd0b-delaney', box: [384, -1024, 512, -896], density: 8, ground: 1024 },
+  { id: 'e0d', name: 'e0d-covenant-health-park', box: [512, -1024, 640, -896], density: 8, ground: 1024 },
+  { id: 'f0a', name: 'f0a-yardley-flats', box: [640, -1024, 768, -896], density: 8, ground: 1024 },
   { id: 'e0a', name: 'e0a-east-summit-hill', box: [512, -896, 640, -768], density: 8, ground: 1024 },
   { id: 'e0b', name: 'e0b-hall-of-fame-junction', box: [512, -768, 640, -640], density: 8, ground: 1024 },
   { id: 'e0c', name: 'e0c-hall-of-fame-flats', box: [512, -640, 640, -512], density: 8, ground: 1024 },

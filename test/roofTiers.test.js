@@ -11,6 +11,7 @@ import { claytons } from '../src/claytons.js';
 import { northGayRow } from '../src/northGay.js';
 import { convention } from '../src/convention.js';
 import { conventionDomeGeometry, conventionRoofGeometry } from '../src/conventionRoofs.js';
+import { ballparkPart } from '../src/ballparkPlan.js';
 import { coversG10, roofTierAnchor, porticoRails, underPortico } from '../src/roofSites.js';
 import sites from '../src/roofTiers.json' with { type: 'json' };
 import { BLOCKS } from '../tools/city/blocks.mjs';
@@ -35,7 +36,7 @@ test('roof tiers still belong to the three original GIS groups, including the tw
   const named = { b0008: 6, b0969: 7, b0203: 9 };
   for (const { id, parts } of groups) {
     const custom = parts.map(q => q.p).filter(roofTierAnchor);
-    if (!custom.length) continue;
+    if (!custom.length || ballparkPart(custom[0])) continue; // the ballpark has test/ballpark.test.js
     assert.equal(custom.length, named[id], id);
     const anchor = roofTierAnchor(custom[0]);
     assert.ok(anchor.every(x => Math.abs(x) < 1024));

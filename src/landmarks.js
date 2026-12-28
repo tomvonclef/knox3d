@@ -26,6 +26,8 @@ import { medicalArts } from './medicalArts.js';
 import { mcGhee } from './mcGhee.js';
 import { regasBlock } from './regasBlock.js';
 import { regas } from './regas.js';
+import { ballpark } from './ballpark.js';
+import { ballparkFlats } from './ballparkFlats.js';
 import { duncan } from './duncan.js';
 import { sullivan } from './sullivan.js';
 import { jacksonCrossing } from './jacksonCrossing.js';
@@ -117,6 +119,8 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   medicalArts(W, add);
   mcGhee(W, add);
   regas(W, add);
+  ballpark(W, add);
+  ballparkFlats(W, add);
   regasBlock(W, add);
   stJohns(W, add);
   methodist(W, add);
