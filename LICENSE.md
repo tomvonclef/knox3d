@@ -17,6 +17,7 @@ These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Op
 - the map data in `pipeline/*.json` and `src/walk.js`, the shoreline (`shore`) in `src/clinch.js`, the entrances (`GATES`) in `src/garages.js`, and the path (`PATH`) in `src/busstation.js`
 - mapped street names, road endpoints and crossing coordinates used to match features in `src/stripes.js`, `src/arrows.js`, `src/medians.js`, `src/crossings.js`, `pipeline/2h_widths.py`, `pipeline/2i_crossings.py` and `pipeline/2j_driveways.py`
 - the bridge and footprint identifiers and map alignment in `src/heslerPlan.js`
+- the old bridge alignment (`mappedLine`) and the matching start point in `src/eleventhPlan.js`
 - the nave outline (`outline`) in `src/firstBaptist.js`
 - the two map coordinates at the start of each row of `crossings` in `src/jacksonCrossing.js`
 - the Circle Drive crossing and walkway coordinates in `src/land.js` and `src/street.js`, the hillside approaches in `src/ayresHall.js`, and map alignments for the walks in `src/southCollege.js` and `src/alumni.js`
