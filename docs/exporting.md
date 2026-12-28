@@ -61,6 +61,22 @@ pip install bpy
 python tools/convert.py scenes/c2-market-square.glb
 ```
 
+## Try the moving block window
+
+From a Git checkout with `scenes/` present, run `npm ci` and `npm run dev:stream`. Open the local `/experiments/block-streaming/` page in a WebGPU browser. The first run prepares copies of the 16 downtown GLBs in `out/block-streaming/`, keeping the geometry and limiting texture dimensions to 1,024 pixels. It leaves the source exports and normal viewer alone.
+
+Drag or use WASD to travel, scroll to zoom and click a block to jump there. Start by visiting **c2**, then **d1**, then **c2** again. The outline marks the block under the camera target. Amber blocks are loading, green ones are resident and dark ones are unloaded. Use **Retry** after a failed download.
+
+**Try repeating terrain** repeats the same square in every direction for long trips. Travel west from the Sunsphere to cross into a copy of d3. The opposite edges of the survey have unrelated elevations and streets, so expect gaps or overlaps at those joins. The camera and loaded roots share a local origin that moves one block at a time.
+
+The [scheduler](../experiments/block-streaming/window.js) checks nine addresses per move. It prioritizes distances under 192 m from the target to a block's nearest point, retains loaded blocks until 248 m and runs at most two loads at once. It aborts obsolete downloads and removes late arrivals. Babylon Lite removes each GLB container from its only scene on eviction. Revisits load fresh containers. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
+
+This preview uses ordinary glTF meshes. The 61-block MeshLoD release below, navigation, collisions and distant scenery are outside the experiment. A fast jump or wide view can expose missing terrain while blocks load. A larger survey would need an addressable source of unique blocks and tiled world data.
+
+### Check the experiment
+
+Run `node --test test/blockWindow.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. The check needs WebGPU. It saves views in `out/block-check/`, crosses the western boundary in repeat mode and checks two round trips for matching mesh counts, GPU buffer counts and sizes, and texture counts. It tracks WebGPU creation and destruction calls. The buffer total excludes texture storage and driver overhead.
+
 ## Stream the city in Babylon Lite
 
 The [streaming export](../tools/city/blocks.mjs) converts 61 blocks for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite). Together they cover 80.859375% of the 2,048 m × 2,048 m map. The 16 downtown blocks in `scenes/` form the core.
