@@ -33,13 +33,13 @@ When asked to work on the repo without a specific task, first look for open pull
 
 ### Geometry review after each model change
 
-After every model change, review the affected area for geometry that adds cost without changing the result.
+After every model change, review the affected area for geometry that adds cost without changing the result. For opaque meshes, the viewer already shares identical vertices and drops most exact zero-area or repeated triangles when it loads. As it draws, it trims off-camera runs from large meshes. Look for what it leaves behind, and fix that where the geometry is built.
 
-- Look for zero-area triangles, duplicate opaque faces and repeated paint. Share vertices only when all their attributes match.
-- Check whether large meshes still submit off-camera triangles. Compare triangle counts and buffer sizes before and after cleanup from the same views.
+- Look for zero-area triangles, duplicate opaque faces and repeated paint, including copies in separate meshes. Keep thin faces that have area. Share vertices only when all their attributes match.
+- Check whether large meshes still submit off-camera triangles. Compare the draw calls and triangles that `tools/photo.mjs` prints before and after cleanup from the same views. Compare buffer sizes too if vertices changed.
 - Check other angles, shadows, transparent layers, walking surfaces and collisions before removing anything. If a face’s purpose is unclear, keep it and note the location for follow-up.
 
-See [Geometry buffers and visibility checks](docs/architecture.md#geometry-buffers) for the existing optimizations and tests.
+See [Geometry buffers](docs/architecture.md#geometry-buffers) and [Visibility and occlusion culling](docs/architecture.md#visibility-and-occlusion-culling) for the existing optimizations and tests.
 
 ## Publish after model updates
 
