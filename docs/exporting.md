@@ -72,6 +72,12 @@ The [streaming export](../tools/city/blocks.mjs) converts 43 blocks for [Babylon
 
 When a push to `main` changes the model or tools, [the city workflow](../.github/workflows/city.yml) publishes a [release](https://github.com/tomvonclef/knox3d/releases) tagged `city-<full commit SHA>`. Prereleases are trial builds from other branches. A game can download the release that matches its version of Knox3D.
 
+Each release contains the whole city. In preparation, the workflow builds the scene once and scans the triangles, materials, sign pixels and other inputs assigned to each block before texture baking. It compares each fingerprint and block configuration with the latest main release. Only changed or new blocks enter the conversion matrix. The workflow verifies both previous archives before copying matching blocks, including full textures. The new `city.json` records the fingerprints in `inputs` and the previous release commit for each copied block in `reusedFrom`.
+
+Shared changes (including terrain, shaders, map data, dependencies and export tools) rebuild everything. [The planner](../tools/city/plan.mjs) treats new source files as shared until a maintainer verifies that the scan captures all their effects and adds them to `scanned`. Keep shader and global texture changes out of that list. Run `node tools/city/scan.mjs` with Playwright Chromium installed to compare fingerprints locally.
+
+A missing, incompatible or damaged previous release triggers a full build. If the scan fails, the full build still runs and publishes without fingerprints. Select **Run workflow → full** to force a full build. For an already published commit this checks the rebuild and packaging without replacing its release.
+
 ```js
 import { downloadCity, latestCity } from 'knox3d/downloadCity.js';
 await downloadCity(commit, 'public/mesh', { full: true }); // about 540 MB, or 350 MB without full

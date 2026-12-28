@@ -12,12 +12,21 @@ export { filesOf };
 
 const OUT = fileURLToPath(new URL('../../out/city', import.meta.url)), FROM = join(OUT, 'blocks'), TO = join(OUT, 'release');
 
-export function collect(records) {
+export function collect(records, inputs) {
   const ids = BLOCKS.map(({ id }) => id), missing = ids.filter((_, i) => !records[i]);
   if (missing.length) throw new Error(`Not converted yet: ${missing.join(' ')}`);
   const sources = new Set(records.map(({ source }) => source));
   if (sources.size > 1) throw new Error(`Blocks from different versions: ${[...sources].join(', ')}`);
-  return { version: 1, source: records[0].source, tiles: records.map(({ tile }) => tile) };
+  const manifest = { version: 1, source: records[0].source, tiles: records.map(({ tile }) => tile) };
+  for (const [i, { tile, reusedFrom, input }] of records.entries()) {
+    if (tile.id !== ids[i]) throw new Error(`Wrong block for ${ids[i]}`);
+    if (reusedFrom && (!input || inputs?.[tile.id] !== input)) throw new Error(`Unverified reuse of ${tile.id}`);
+  }
+  if (inputs && ids.every(id => inputs[id])) {
+    manifest.inputs = inputs;
+    manifest.reusedFrom = Object.fromEntries(records.filter(r => r.reusedFrom).map(r => [r.tile.id, r.reusedFrom]));
+  }
+  return manifest;
 }
 
 async function describe(path) {
@@ -28,7 +37,9 @@ async function describe(path) {
 
 async function pack() {
   const records = await Promise.all(BLOCKS.map(({ id }) => readFile(join(FROM, `${id}.json`), 'utf8').then(JSON.parse, () => null)));
-  const manifest = collect(records), files = manifest.tiles.map(filesOf), archives = {};
+  const inputs = process.env.CITY_INPUTS && JSON.parse(process.env.CITY_INPUTS);
+  const manifest = collect(records, inputs), files = manifest.tiles.map(filesOf), archives = {};
+  if (inputs && manifest.source !== process.env.GITHUB_SHA) throw new Error('Wrong city commit');
   const named = new Set([...files.flatMap(({ base, full }) => [...base, ...full]), ...BLOCKS.map(({ id }) => `${id}.json`)]);
   const stray = (await readdir(FROM)).filter(name => !named.has(name));
   if (stray.length) throw new Error(`Not in any block: ${stray.join(' ')}`);

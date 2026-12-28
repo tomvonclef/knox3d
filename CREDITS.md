@@ -2,6 +2,10 @@
 
 Meshes and lower-detail exports made from the model carry the same attribution as the master. Include the relevant credits and license notices when you share them. [LICENSE.md](LICENSE.md) has the terms.
 
+## Build tools
+
+- Incremental city builds by OpenAI Codex, CC0 1.0.
+
 ## Map data
 
 - Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same license.

@@ -15,7 +15,7 @@ const GLOW = 4; // night-light textures hold a quarter of the real brightness; t
 const COL = 'vec3 bkS(vec3 c){ c=clamp(c,0.,1.); return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); }\n';
 const jpg = async (px, w, h, q) => { const c = new OffscreenCanvas(w, h), d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) d.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 3; i < d.length; i += 4) d[i] = 255; c.getContext('2d').putImageData(new ImageData(d, w, h), 0, 0); return new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: q })).arrayBuffer()); };
 
-export async function bakeTile({ name, box, density = 24, sheet = 4096, ground = 4096, cars = false, marks = false, origin }) {
+export async function bakeTile({ name, box, density = 24, sheet = 4096, ground = 4096, cars = false, marks = false, origin, inspect }) {
   const R = window.V.r, U = window.U, [x0, z0, x1, z1] = box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, inBox = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1, rep = { name, box, skipped: {} }, skip = (k, n) => { rep.skipped[k] = (rep.skipped[k] || 0) + n; };
   const dark = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true; const keepU = { lamp: U.uLamp.value, night: U.uNight.value, cut: U.uCut.value }; U.uLamp.value = dark; U.uNight.value = 1; U.uCut.value = 0; // street lamps are left to whoever lights the scene
   const matOf = new Map();
@@ -70,6 +70,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
     const split = wanted => hits.map(([W, k, list]) => [W, k, list.filter(i => isUnit(i) === wanted)]).filter(([, , list]) => list.length);
     for (const [part, name] of [[split(false), own], [split(true), 'roof_units']]) if (part.length) collect(part, name);
   });
+  if (inspect) return await inspect({ byMat, pics, canopies, water, trees });
   // ---- 2. cut surfaces into flat pieces and give each a place on a sheet
   const charts = [], swatches = new Map(), soups = [...byMat.values()].filter(S => S.kind !== 'paint'), paint = [...byMat.values()].filter(S => S.kind === 'paint'), e1 = new T.Vector3(), e2 = new T.Vector3(), nn = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   const G0 = 4, GL = x1 - x0 + G0 * 2, groundUV = (x, z) => [(x - x0 + G0) / GL, 1 - (z - z0 + G0) / GL];
