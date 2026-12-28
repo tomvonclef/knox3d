@@ -38,9 +38,24 @@ Use the [same 2025 NAIP image and 2016 USGS returns](#flat-roofs-and-mechanical-
 
 - The tower membrane is near 83.7 and the rim near 84.7. The large room spans roughly u −10 to −1.5 and v −7.1 to 1.25. Its roof falls from about 88.95 to 88.8 inside the raised edge. The pale narrow roof reaches 86.6. Fit the east headhouse to the mapped end bay, with a recessed top near 86.85 inside a lip at 87.4. The returns sit about a meter west and south of the mapped projection. The former axis-aligned cap cut through the side walls.
 - The lower roof near 42.2 turns around a curved drive at the west end. Fit an elliptical quarter arc with radii 14.4 and 15.5 m, ending at the pool terrace. The blue pool occupies roughly 11 × 5 m. The middle roof steps up to 43.3–43.5. The service yard opens between u 34.6 and 48.4, from the garage to v −22.3. A lower return near 37.9 joins the tower on the east.
-- At the garage, the covered strip falls from about 40.67 to 40.54. The exposed stalls lie near 39.1. Use the 2025 view to place groups of parked cars, with space for the aisle and end turns.
+- The [garage](#clinch-avenue-garage) has two open parking levels connected by ramps. The upper level falls slightly across its width. The lower row along the hotel lies near 39.1.
 
 The equipment types, duct routes, grille details, wall finishes, pool corners, stall spacing and individual vehicles are estimates. The lower walls use the roof edges as a guide where the flight cannot resolve the ground floor. The GIS shows the main envelopes. The surface grid resolves major steps but omits small fittings. Run `node tools/gis.mjs --out out/hilton-gis` and compare the building features with `gis/buildings.geojson`.
+
+### Clinch Avenue garage
+
+Use the Hilton frame for part 141. In the October 2025 aerial the upper slab is pale, with parking stripes, a central aisle and narrow breaks at both ends. The 2016 returns resolve the paired ramps inside those breaks. At v = −58.55 the outer lanes go below the upper slab. The inner lanes meet it. Both pairs reach the shared landing around v = −45.65.
+
+| Lane | Approximate u | Height at v = −58 | At −52 | At −48 | At −45 |
+|---|---|---:|---:|---:|---:|
+| West outer | −39.9 to −34.45 | 37.7 | 38.4 | 38.9 | 39.1 |
+| West inner | −34.45 to −28.15 | 40.5 | 39.9 | 39.4 | 39.1 |
+| East inner | 38.73 to 44.72 | 40.5 | 39.8 | 39.4 | 39.1 |
+| East outer | 44.72 to 49.34 | 37.7 | 38.4 | 38.8 | 39.1 |
+
+The upper pavement extends across the full Clinch frontage near 40.68 and drops to 40.54 along its central edge at v = −52.25. The Clinch parapet reaches 41.5–41.7. At the opposite corners the small roofs near 43 have different plans. The west roof steps back near u = −34.6. The east roof ends near v = −39.3.
+
+Use the lower curb along Clinch near u 31–43 as a guide for the entrance. The lane widths, depth behind the openings, intermediate floor spacing, piers, finishes, lights and paint are estimates. The end walls remain plain. The garage interior beyond the first five metres of the vehicle entrance and ramp mouths is outside this exterior model.
 
 ### West drive
 

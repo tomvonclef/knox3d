@@ -179,6 +179,13 @@ for p, one in drives:
             v = sample(kerb, x, z)
             out.append((x + n[0] * v, z + n[1] * v, *n, wide, KIND['apron'], i))
 
+# The Clinch Avenue garage has a lowered curb but no mapped service road.
+# Use the local curb direction and the two lanes from the Hilton survey.
+x, z = 45.0, -68.7
+_, i, (dx, dz) = street(x, z)
+if city['roads'][i][3] == 'Clinch Avenue':
+    out.append((x, z, dz, -dx, 11.4, KIND['apron'], i))
+
 # One opening where two driveways run side by side
 kept = []
 for a in sorted(out, key=lambda a: -a[4]):

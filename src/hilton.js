@@ -1,4 +1,4 @@
-import { frame, point } from './hiltonPlan.js';
+import { frame, garage, point, rampHeight } from './hiltonPlan.js';
 
 // Hilton Knoxville. All three roofs use the Church Avenue frame in
 // hiltonPlan.js. See references/roof-layouts.md for registrations and levels.
@@ -64,24 +64,85 @@ export function hiltonPodium(G, put, y) {
 
 // The 2025 aerial shows the densest groups on the west half. Leave
 // both end turns free. Append after the city shuffle to preserve its seed.
-const stall = i => -29 + i * 2.69;
+const stall = i => -27.55 + i * 2.69;
 export function hiltonParking() {
   const spots = [];
-  for (const [v, occupied] of [[-49.5, [0, 1, 2, 3, 4, 5, 7, 8, 11, 13, 19]],
+  for (const [v, occupied] of [[-49.3, [0, 1, 2, 3, 4, 5, 7, 8, 11, 13, 19]],
     [-37.2, [1, 2, 4, 5, 6, 10, 12, 16, 17]]]) {
-    for (const i of occupied) spots.push([...point(stall(i + .5), v), frame[2] + (i % 3 ? 0 : Math.PI), 39.1]);
+    for (const i of occupied) spots.push([...point(stall(i + .5), v), frame[2] + (i % 3 ? 0 : Math.PI), garage.low]);
   }
+  // Only the western end of the higher row shows a vehicle.
+  spots.push([...point(stall(.5), -55.55), frame[2], 40.6]);
   return spots;
 }
 
+// The top two parking levels share a landing at each end. Slabs stop at
+// the ramps so the lower lanes can pass under the Clinch Avenue deck.
 export function hiltonGarage(G, put, y) {
-  enclosure(G, -36.5, -70.1, 45.5, -52.5, y, 40.67, 40.9, stucco, '#d7d7d0', .13);
-  enclosure(G, -39.3, -39.4, -31.8, -34.6, y, 42.7, 43, stucco, '#ada8a0');
-  enclosure(G, 45.3, -42, 49, -34.7, y, 42.73, 43, stucco, '#aeaaa2');
-  // Stall paint is a single face. The aisle and the end turns remain open.
-  G.set('#dfdfd2', .94);
-  for (const v of [-52.1, -39.6]) for (let i = 0; i <= 22; i++) {
-    const u = stall(i), h = y + .025;
-    G.quad([u, h, v], [u, h, v + 4.95], [u + .1, h, v + 4.95], [u + .1, h, v]);
+  const { west, east, north, south, mouth, landing, edge, lanes } = garage;
+  const left = lanes[0][2], right = lanes[1][2];
+  const concrete = '#bbb9b2', light = '#d5d5cf', stripe = '#f5f4e6';
+  const slab = (a, b, v, z, h, k = h) =>
+    G.quad([a,h,v], [a,k,z], [b,k,z], [b,h,v]);
+  G.set(light, .9, 0, 0, 5);
+  slab(west, east, north, mouth, 40.68, 40.6);
+  slab(left, right, mouth, edge, 40.6, 40.54);
+  G.set(concrete, .94, 0, 0, 5);
+  slab(west, east, landing, south, y);
+  slab(left, right, edge, landing, y);
+
+  // A divider closes the exposed difference in level and rises above
+  // both lanes. Its sloped cap runs down to the shared turnaround.
+  function divider(u, v, z, h, k, bottom) {
+    const a = u - .1, b = u + .1;
+    G.set('#aca9a1', .89);
+    G.quad([a,bottom,v], [a,bottom,z], [a,k,z], [a,h,v]);
+    G.quad([b,bottom,z], [b,bottom,v], [b,h,v], [b,k,z]);
+    G.quad([a,bottom,z], [b,bottom,z], [b,k,z], [a,k,z]);
+    G.quad([b,bottom,v], [a,bottom,v], [a,h,v], [b,h,v]);
+    G.set(zinc, .71, .11);
+    slab(a, b, v, z, h, k);
+  }
+  for (const [outer, split, inner] of lanes) {
+    const lo = rampHeight(mouth, true), hi = rampHeight(mouth, false);
+    G.set(light, .93, 0, 0, 5);
+    slab(Math.min(inner, split), Math.max(inner, split), mouth, landing, hi, y);
+    const a = Math.min(outer, split), b = Math.max(outer, split);
+    G.set(concrete, .93, 0, 0, 5);
+    slab(a, b, mouth, landing, lo, y);
+    // Set the dark back well behind the lip, with a ceiling and paved floor.
+    slab(a, b, mouth - 5, mouth, lo);
+    G.set('#45484a', .96);
+    slab(a, b, mouth, mouth - 5, hi - .28);
+    G.set('#22252a', .98).quad([a,lo,mouth-5], [b,lo,mouth-5],
+      [b,hi-.28,mouth-5], [a,hi-.28,mouth-5]);
+    const side = split + Math.sign(outer - split) * .1;
+    const [v0, v1] = outer < split ? [mouth - 5, mouth] : [mouth, mouth - 5];
+    G.set('#696762', .92).quad([side,lo,v0], [side,lo,v1], [side,hi-.28,v1], [side,hi-.28,v0]);
+    G.set(stucco, .88).quad([a,hi-.28,mouth], [b,hi-.28,mouth], [b,hi,mouth], [a,hi,mouth]);
+    G.box((a+b)/2, hi + .53, mouth - .12, b-a, 1.08, .24);
+    G.set('#e8dfc6', .44, .08, .48).box((a+b)/2, hi-.34, mouth-1.4, 1.35, .12, .21);
+    divider(split, mouth, landing, 41.66, 40.12, lo);
+    divider(inner, mouth, landing, 41.66, 40.12, y);
+  }
+  // Raised edge between the two rows of cars, with a separate coping.
+  G.set(stucco, .88);
+  G.quad([left+.1,y,edge], [right-.1,y,edge], [right-.1,41.53,edge], [left+.1,41.53,edge]);
+  G.quad([right-.1,40.54,edge-.28], [left+.1,40.54,edge-.28],
+    [left+.1,41.53,edge-.28], [right-.1,41.53,edge-.28]);
+  G.set(zinc, .65, .16).box((left+right)/2, 41.58, edge-.14, right-left-.2, .1, .32);
+
+  // Offset west stair head and the smaller, square east enclosure.
+  enclosure(G, -39.48, -37.1, -31.8, -34.59, y, 42.93, 43.13, stucco, '#ada8a0');
+  enclosure(G, -34.6, -38.85, -31.8, -37.12, y, 42.88, 43.06, stucco, '#ada8a0');
+  enclosure(G, 45.3, -39.3, 49, -34.62, y, 42.9, 43.12, stucco, '#aeaaa2');
+  // Paint follows the crossfall on both rows of the upper deck.
+  G.set(stripe, .94);
+  for (let i = 0; i <= 24; i++) {
+    const u = stall(i);
+    slab(u, u + .1, -52, -47.05, y + .025);
+    slab(u, u + .1, -39.6, -34.65, y + .025);
+    slab(u, u + .1, -70.1, -65.1, 40.702, 40.669);
+    slab(u, u + .1, -57.9, -52.95, 40.619, 40.572);
   }
 }

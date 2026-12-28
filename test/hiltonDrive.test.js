@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Mesh, Raycaster, Vector3 } from 'three';
+import { garageWalls } from '../src/hiltonGarage.js';
 import { Geo } from '../src/common.js';
 import { coveredDrive, driveWall, driveParking, driveStripes } from '../src/hiltonDrive.js';
 import { driveStations, entrance, frame, hiltonApproach, hiltonWalk, point, postCount } from '../src/hiltonPlan.js';
@@ -23,6 +24,7 @@ function elevation(i) {
   }).length;
 }
 const counts = [141, 167, 1016, 95].map(elevation);
+garageWalls(walls, spans, W.city.parts[141][1] / 10 - 1.5);
 const roof = new Mesh(canopy.done()), hotel = new Mesh(walls.done());
 const hit = (mesh, u, v, y, dir) => {
   const [x, z] = point(u, v);
@@ -30,7 +32,7 @@ const hit = (mesh, u, v, y, dir) => {
 };
 
 test('Hilton replaces only the drive elevations and recesses the soffit and garage decks', () => {
-  assert.deepEqual(counts, [2, 2, 13, 0]);
+  assert.deepEqual(counts, [0, 2, 13, 0]);
   const north = new Vector3(-Math.sin(frame[2]), 0, -Math.cos(frame[2]));
   const lobby = hit(hotel, -18, -13, 37, north.clone().negate());
   const room = hit(hotel, -18, -13, 45, north.clone().negate());
@@ -127,4 +129,21 @@ test('Hilton visibility spans stay behind opaque surfaces at both jambs', () => 
       assert.ok(wall && wall.distance < 2.001);
     }
   }
+});
+
+test('Clinch has two recessed vehicle lanes and closed side returns', () => {
+  const south = new Vector3(Math.sin(frame[2]), 0, Math.cos(frame[2]));
+  const along = new Vector3(Math.cos(frame[2]), 0, -Math.sin(frame[2]));
+  for (const u of [34, 40]) {
+    const back = hit(hotel, u, -73, 32.7, south);
+    assert.ok(Math.abs(back.distance - 7.41) < .02);
+  }
+  const west = hit(hotel, 34, -67, 32.7, along.clone().negate());
+  const east = hit(hotel, 40, -67, 32.7, along);
+  assert.ok(Math.abs(west.distance - 2.66) < .02);
+  assert.ok(Math.abs(east.distance - 3.14) < .02);
+  // The same height meets solid concrete away from the portal and in
+  // the uphill service yard, where the lowest deck is below grade.
+  assert.ok(hit(hotel, 25, -73, 32.4, south).distance < 2.45);
+  assert.ok(hit(hotel, 40, -32, 32.9, south.clone().negate()).distance < 2.3);
 });

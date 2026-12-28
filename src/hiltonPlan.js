@@ -8,6 +8,28 @@ export const point = (u, v) => [cx + u * c + v * s, cz - u * s + v * c];
 export const entrance = { depth: 4.6, pier: 2.75, inset: 1.25, lining: .22, jamb: 15.72, head: 40.65 };
 const west = -26.09, front = -8.72, rear = front + entrance.depth;
 const left = west + entrance.pier, right = west + entrance.jamb;
+// Split-level garage. The outer lanes fall under the Clinch deck as the
+// adjacent lanes climb to it. Use the same break lines for the surface grid.
+export const garage = {
+  west: -39.9, east: 49.34, north: -70.59, south: -34.24,
+  mouth: -58.55, edge: -52.25, landing: -45.65, low: 39.1,
+  lanes: [[-39.9, -34.45, -28.15], [49.34, 44.72, 38.73]],
+};
+export function rampHeight(v, outer) {
+  const { low, mouth, landing } = garage;
+  return low + (outer ? -1.45 : 1.5) * (landing - v) / (landing - mouth);
+}
+function garageHeight(u, v) {
+  if (u < -31.8 && v > (u < -34.6 ? -37.1 : -38.85)) return 43;
+  if (u > 45.3 && v > -39.3) return 43;
+  if (v <= garage.mouth) return 40.6;
+  if (v >= garage.landing) return garage.low;
+  for (const [outside, split, inside] of garage.lanes) {
+    const dir = Math.sign(inside - outside);
+    if ((u - inside) * dir < 0) return rampHeight(v, (u - split) * dir < 0);
+  }
+  return v < garage.edge ? 40.6 : garage.low;
+}
 const ring = points => points.flatMap(p => point(...p).map(n => Math.round(n * 10)));
 const arc = Array.from({ length: 13 }, (_, i) => {
   const t = i * Math.PI / 24;
@@ -64,10 +86,7 @@ export function hiltonLevels(W) {
       return u > -4.9 && u < 29 && v > -27.4 && v < -8.85 ? 43.45 : 42.2;
     }
     if (inside(returnWing, x, z)) return 37.9;
-    if (inside(deck, x, z)) {
-      if ((u < -31.8 && v > -39.4) || (u > 45.3 && v > -42)) return 43;
-      return v < -52.5 && Math.abs(u - 4.5) < 41 ? 40.6 : 39.1;
-    }
+    if (inside(deck, x, z)) return garageHeight(u, v);
   };
   // Sample at the centers of the two-meter cells across the block.
   for (let z = -71; z <= 33; z += 2) for (let x = -25; x <= 91; x += 2) {

@@ -155,7 +155,40 @@ test('Hilton rooms have recessed tops and the podium clears the drive and east y
     for (const d of [-2.6, 2.6]) {
       const from = new Vector3(x + Math.sin(angle) * d, 50, z + Math.cos(angle) * d);
       const hit = new Raycaster(from, new Vector3(0, -1, 0)).intersectObject(mesh)[0];
-      assert.ok(!hit || hit.point.y < y + .05);
+      assert.ok(hit && Math.abs(hit.point.y - y) < .06);
     }
+  }
+});
+
+test('Hilton garage has opposing ramps at both ends and an open lower passage', async () => {
+  const { read } = await import('../src/read-node.js');
+  const { loadWorld } = await import('../src/world.js');
+  const { drawLayout, roofLayout } = await import('../src/roofLayouts.js');
+  const { point, frame } = await import('../src/hiltonPlan.js');
+  const W = await loadWorld(read);
+  const g = new Geo();
+  drawLayout(g, roofLayout(W.city.parts[141]), 39.1);
+  const mesh = new Mesh(g.done());
+  function deck(u, v, y = 50) {
+    const [x,z] = point(u, v);
+    const hits = new Raycaster(new Vector3(x,y,z), new Vector3(0,-1,0)).intersectObject(mesh);
+    assert.ok(hits.length, 'missing garage pavement at ' + [u,v]);
+    return hits[0].point.y;
+  }
+  for (const [outer, inner] of [[-37, -31], [47, 42]]) {
+    for (const [v, below, above] of [[-58,37.7,40.5], [-52,38.4,39.9], [-48,38.9,39.4], [-45,39.1,39.1]]) {
+      assert.ok(Math.abs(deck(outer, v) - below) < .1);
+      assert.ok(Math.abs(deck(inner, v) - above) < .1);
+    }
+    assert.ok(Math.abs(deck(outer, -61) - 40.62) < .03);
+    assert.ok(Math.abs(deck(outer, -61, 40) - 37.65) < .01);
+  }
+  // Query the surface at cell centres, away from dividers and paint.
+  for (const [u,v] of [[-37,-55],[-31,-55],[47,-55],[42,-55]]) {
+    const [x,z] = point(u,v).map(n => Math.floor(n/2)*2+1);
+    const [x0,z0,a] = frame;
+    const h = deck((x-x0)*Math.cos(a)-(z-z0)*Math.sin(a), (z-z0)*Math.cos(a)+(x-x0)*Math.sin(a));
+    assert.ok(Math.abs(W.surfAt(x,z) - h) < .01);
+    assert.equal(W.cost0[W.cell(x,z)], 0);
   }
 });

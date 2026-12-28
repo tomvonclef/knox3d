@@ -1,4 +1,6 @@
 import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
+import { garageWalls } from './hiltonGarage.js';
+import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
@@ -132,7 +134,13 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // decks, connected roof bays and upper exhibition rooms in places.js.
     const layout = roofLayout(part);
     if (layout?.skip) continue;
-    if (layout?.draw === hiltonGarage) hasHiltonGarage = true;
+    if (layout?.draw === hiltonGarage) {
+      // A flat lid would cut off the two descending ramps.
+      hasHiltonGarage = true;
+      garageWalls(drive, driveSpans, y0d / 10 - 1.5);
+      drawLayout(yard, layout, garage.low);
+      continue;
+    }
     const regas = regasPart(part);
     if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
