@@ -32,6 +32,7 @@ import { buildStadium } from './stadium.js';
 import { rampBlocksParking } from './neylandRamp.js';
 import { regasParking } from './regasSite.js';
 import { regasPart } from './regasBlock.js';
+import { roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
 import { crossoverFronts } from './crossover.js'; import { blockFronts } from './courtblock.js'; import { parkFront, parkFronts } from './gaystreet.js';
@@ -124,6 +125,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
+    const layout = roofLayout(part);
+    if (layout?.skip) continue;
     const regas = regasPart(part);
     if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
@@ -222,8 +225,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         if (home) dress(home, W, t, sid, col, { ring, y1, rh, um, wm, hu, hw, hr, bd, gable, col: rcol, w: rw }, q.leaves > 30, beds);
       }
       if (home && ty > 3) dress(home, W, t, sid, col, { ring, y1, rh: 0, bd, col: rcol, w: rw }, q.leaves > 30, beds); }
-    // rooftop plant, tanks and vents
-    if (flat && par && sid !== 6 && sid !== 7 && !lk.bare) out.roofs.add(P, yr, H, sid, seed, ra0);
+    if (flat && par && sid !== 6 && sid !== 7 && !lk.bare) {
+      if (layout) out.roofs.measured.push(...drawLayout(yard, layout, yr));
+      else out.roofs.add(P, yr, H, sid, seed, ra0);
+    }
   }
   // move an outline inward by w, as the slopes of a skirted roof climb. Every edge that shrinks to nothing on the way is dropped, and a ring that pinches itself carries on as two, so the slopes always meet
   function shrink(ring, w) {

@@ -8,6 +8,7 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 
 | File | Covers |
 |---|---|
+| [Flat roof layouts](roof-layouts.md) | Mechanical rooms, roof slopes, covers and cooling equipment across sixteen sites. |
 | [Knoxville Station](knoxville-station.md) | The canopy masts on Church Avenue and the platform supports above James White Parkway. |
 | [Schools and river terrace](school-terrace.md) | Walters Academic Building, Green Magnet Academy and the City County Building terrace. |
 | [Gay Street](gay-street.md) | From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Embassy Suites and its Radius pool deck, Gay and Union, the History Center, and State Street behind it, with First Presbyterian Graveyard. |
