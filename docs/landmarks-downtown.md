@@ -15,7 +15,8 @@ Per-file implementation notes for landmarks along Gay Street, Market Square, Mai
 - `src/andrewJohnson.js` replaces the four parts of the Andrew Johnson Building with the recessed west front, north atrium, tower and roof terraces. The name and office plaque are on the south end of the Gay Street frontage. The 2010 microwave dishes are absent from the 2025 roof.
 - `src/embassy.js` builds the hotel on Gay Street with the double-sided blade, rooftop pool and canopy. Keep the canopy piers clear of the globe lamps.
 - `src/krutch.js` shares its 63 deck strips and eight barriers with `krutchWalk`. Regenerate walk geometry and terrain after changes to `src/krutchGround.js`. The mapped ponds still supply the main water surfaces.
-- `src/church.js` builds First Presbyterian Church on State Street and its halls. `back()` is the block above the parkway: its east windows are read off a 2014 skyline photo, its other windows are guesses.
+- `src/church.js` builds First Presbyterian Church on State Street and its halls. `back()` is the block above the parkway: its east windows are read off a 2014 skyline photo, its other windows are guesses. The windows toward the graveyard follow a 2010 photograph.
+- `src/graveyard.js` sets the stones, tombs and railings on the lawn beside the church, in the frame of `src/church.js`. `SEEN` and the lists after it are measured from two photographs. `estimated()` fills the parts they leave out from a seed and keeps clear of the measured stones and `TRUNKS`. Run `node pipeline/2g_walk.mjs` after moving any of them.
 
 ## Market Square, Union and Walnut
 
