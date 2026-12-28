@@ -303,7 +303,20 @@ function station(W, add) {
 }
 function cityHall(W, add) {
   const G = new Geo(), ry = -.122, y0 = 49;
-  hip(G, -228.8, y0 + .3, -293.4, 16.6, 9.6, ry, 4.6, TIN); hip(G, -239.6, y0 + .3, -336.6, 10.6, 9.4, ry + Math.PI / 2, 4.6, TIN); hip(G, -204.5, y0 + .3, -325.2, 29.3, 7.6, ry, 4.4, TIN); hip(G, -288, 50.2, -333, 11.8, 8.7, ry, 5, TIN);
+  hip(G, -228.8, y0 + .3, -293.4, 16.6, 9.6, ry, 4.6, TIN); hip(G, -239.6, y0 + .3, -336.6, 10.6, 9.4, ry + Math.PI / 2, 4.6, TIN);
+  // Close the gap above the flat membrane at the inner faces of the hips.
+  G.set('#804639', .94, 0, 0, 16)
+    .box(-228.8, 48.42, -293.4, 30.8, 1.12, 17.88, 0, ry)
+    .box(-239.6, 48.42, -336.6, 16.23, 1.12, 19.81, 0, ry);
+  // The east wing has two separate ridges and a lower link to the west.
+  G.push(-222.3, 0, -315.5, 0, ry);
+  hip(G, 13.28, 52.32, -14.14, 10.16, 6.72, 0, 3.26, TIN);
+  hip(G, 34.03, 52.72, -14.14, 10.9, 6.81, 0, 3.78, TIN);
+  G.set('#804639', .94, 0, 0, 16).box(13.28, 50.06, -14.14, 19.56, 4.43, 12.58)
+    .box(34.03, 50.25, -14.14, 20.9, 4.84, 12.55);
+  G.set('#938f85').box(-4.16, 50.2, -10.21, 14.96, 4.66, 4.32);
+  G.pop();
+  hip(G, -288, 50.2, -333, 11.8, 8.7, ry, 5, TIN);
   // the west block's cupola, chimneys
   G.push(-288, 0, -333, 0, ry); G.set(WHT, .8).box(0, 53.6, 7, 3, 2.6, 3.4).set(GLASS, .15, .3).box(0, 53.8, 8.74, 1.8, 1.4, .1).set(TIN, .82, 0, 0, 8).lathe([[2.5, 54.9], [.05, 56.4]], 4, 0, 0, 7); G.pop();
   // the south wing: pale stone skin, antae, six columns under a pediment, and a broad stair

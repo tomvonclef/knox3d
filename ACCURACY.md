@@ -3,6 +3,7 @@
 ## Overview
 
 - **Measured everywhere:** outlines, heights, roof shapes, terrain, bridge decks, trees, and what each patch of ground is made of. The LiDAR is from 2016 and the aerial photo from October 2025.
+- **Rooftop equipment** follows [aerial and height checks](references/roof-layouts.md) at sixteen sites. Small fittings and their functions are estimates. Other generic roofs still use procedural layouts.
 - **In the web viewer,** a wall can hide much of the city behind it. This is particularly useful beside the JFG factory and Jackson Ateliers. The viewer checks the full bounds of each stationary object against the camera view and solid walls. For an offscreen object to cast a visible shadow, it must overlap the shadow map and the volume swept out from the camera view toward the sun. The viewer checks both, allowing room for the shadow filter. The GLB exporter still receives the full scene.
 - **Matched to photographs:** the Sunsphere, Market Square, the Henley Street Crossover, the bridges, much of Gay Street and Henley Street, the front of First Presbyterian Church and the arched windows at its back, World's Fair Park, two of the parking garages (State Street and First Tennessee Plaza), and the Southern Railway station with its freight buildings and the flour mill beyond.
 

@@ -77,7 +77,7 @@ function tower(G, W) {
   face(G, [4, 77.1], [53.4, 77.1], L => { G.set('#a39d90', .92, 0, 0, 15).box(L / 2, 27.2, -.65, L, 9.1, 1.3).set('#6f6b63', .95); for (let i = 1; i < 8; i++) G.box(i * L / 8, 27.2, .005, .05, 9.1, .02); G.set('#8d887c', .9, 0, 0, 15).box(L / 2, 31.62, -.6, L + .1, .3, 1.5); });
   for (const [a, b] of DECK) { G.set('#3a3d40', .5, .5); const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) G.box(a + (b - a) * i / n, 32.3, 76.5, .05, 1.1, .05); for (const y of [32.05, 32.4, 32.83]) G.box((a + b) / 2, y, 76.5, b - a, .045, .045); }
   // on the roof: a drum for the lifts and a gray box
-  G.set('#55585b', .7, .2, 0, 5).cyl(25.4, 128.4, 17, 8.4, 3.2, 8, 1, 0, Math.PI / 8).set('#8d9092', .8).box(25.4, 130.1, 17, 12.6, .2, 12.6);
+  G.set('#55585b', .7, .2, 0, 5).cyl(25.4, 128.23, 17, 8.4, 3.54, 8, 1, 0, Math.PI / 8).set('#8d9092', .8).box(25.4, 130.1, 17, 12.6, .2, 12.6);
   // The 2016 lift box is 10 m square with its roof at 135.75. The larger
   // white sign screen in the 2025 photos rises to 139 m on its 12 m plinth.
   G.set('#8d9092', .85).box(25.4, 132.96, 16.9, 10, 5.52, 10);
