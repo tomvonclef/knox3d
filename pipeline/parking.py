@@ -553,19 +553,28 @@ with Path(__file__).with_name('parking_review.json').open() as review:
         EDGES.extend(map(tuple, pairs))
 
 
+# Clearance failures after body selection. Generated garage centers use
+# the same decimeter keys as the aerial candidates in W.parkingArtifact.
+with Path(__file__).with_name('parking_clearance.json').open() as review:
+    for groups in json.load(review).values():
+        for pairs in groups.values():
+            EDGES.extend(map(tuple, pairs))
+
+
 def correct_parking(data):
     # The two cars by the boathouse park parallel to the track.
     corrections = {
         # The public lot north of Jackson has two angled double rows.
+        # Pull four cars back from the modeled east warehouse wall.
         # The rail boundary and east wall have separate parking angles.
         (1588, -8422): [1576, -8430, 164], (1602, -8402): [1594, -8408, 164],
         (1528, -8288): [1527, -8294, 110], (1458, -8378): [1455, -8387, 110],
-        (1612, -8472): [1612, -8467, 164], (1662, -8598): [1663, -8614, 142],
+        (1612, -8472): [1612, -8467, 164], (1662, -8598): [1654, -8607, 142],
         (1512, -8528): [1508, -8519, 164], (1668, -8408): [1663, -8400, 164],
-        (1608, -8672): [1616, -8676, 142], (1628, -8628): [1648, -8634, 142],
+        (1608, -8672): [1607, -8669, 142], (1628, -8628): [1639, -8627, 142],
         (1412, -8438): [1419, -8434, 110], (1412, -8358): [1415, -8352, 110],
-        (1682, -8378): [1680, -8378, 164], (1288, -8502): [1289, -8503, 73],
-        (1588, -8718): [1584, -8717, 142], (1532, -8258): [1545, -8271, 110],
+        (1682, -8378): [1680, -8378, 164], (1288, -8502): [1291, -8497, 73],
+        (1588, -8718): [1570, -8706, 142], (1532, -8258): [1545, -8271, 110],
         (1792, -8442): [1791, -8449, 142],
         (-1818, 8202): [-1796, 8214, 119], (-1738, 8322): [-1756, 8334, 123],
         # The car opposite the Post Office is parallel to the Main Street curb.

@@ -1,4 +1,5 @@
 // Parked cars, where the aerial photo shows them. Full bodies by the hero's feet, lighter ones further off, bare shells for shadows and the distance. They do not survive being stepped on.
+import { settleTyres } from './tyreContact.js';
 import * as T from 'three';
 import { propMat, patch, U, rng, clamp } from './common.js'; import { carGeo, KINDS } from './carbody.js';
 // What the aerial photo saw, turned into a paint cars come in. It tells light from dark, and red or blue from gray, but shade and haze leave most cars a muddy brown,
@@ -14,10 +15,11 @@ const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.
 const SR = 520; // how far off a parked car still throws a shadow: the shadow map reaches about 380 m, centred up to 115 m ahead
 export class Cars {
   constructor(W, spots, max) {
+    this.walkAt = W.walkAt;
     this.max = [.2, 1].map(f => KINDS.map(k => Math.ceil(max * f * k.part * 1.25))); this.at = new T.Vector2(1e6, 0); this.grid = new Map(); const r = rng(4), r2 = rng(11), ends = []; let e = 0; for (const k of KINDS) ends.push(e += k.part);
     this.all = spots.map(([x, z, a, y, rgb, placement]) => {
       const u = r() * e, k = ends.findIndex(v => u < v), sx = Math.sin(a), cz = Math.cos(a), g = (f, s) => W.walkAt(x + sx * f + cz * s, z + cz * f - sx * s);   // stand on the slope of the street
-      const c = { x, z, a, y: y ?? (g(1.4, 0) + g(-1.4, 0) + g(0, .8) + g(0, -.8)) / 4, px: y === undefined ? clamp((g(-1.4, 0) - g(1.4, 0)) / 2.8, -.16, .16) : 0, rz: y === undefined ? clamp((g(0, .8) - g(0, -.8)) / 1.6, -.1, .1) : 0, k, col: paintOf(rgb ?? [1, 1, 1].fill(40 + 200 * r2()), r2), dead: false, slot: -1, hm: null, s: .97 + r() * .06 };
+      const c = { x, z, a, onGround: y === undefined, y: y ?? (g(1.4, 0) + g(-1.4, 0) + g(0, .8) + g(0, -.8)) / 4, px: y === undefined ? clamp((g(-1.4, 0) - g(1.4, 0)) / 2.8, -.16, .16) : 0, rz: y === undefined ? clamp((g(0, .8) - g(0, -.8)) / 1.6, -.1, .1) : 0, k, col: paintOf(rgb ?? [1, 1, 1].fill(40 + 200 * r2()), r2), dead: false, slot: -1, hm: null, s: .97 + r() * .06 };
       if (placement?.viaduct) {
         c.viaduct = true;
         c.px = placement.px;
@@ -36,6 +38,7 @@ export class Cars {
       if (a === b || pass && a.x > b.x) continue; const o = over(a, b); if (!o) continue; if (!pass) { const c = KINDS[a.k].L > KINDS[b.k].L ? a : b; if (KINDS[c.k].L > 4.9) c.k = c.k === 3 && o[0] < .6 ? 2 : 1; continue; }
       const h = Math.min(o[0], .8) / 2; a.x -= o[1] * h; a.z -= o[2] * h; b.x += o[1] * h; b.z += o[2] * h;
     }
+    for (const c of this.all) if (c.onGround) settleTyres(c, KINDS[c.k], this.walkAt);
   }
   load(scene) {
     const night = '{ vec3 wp=(vec4(vHz,0.)*viewMatrix).xyz+cameraPosition; totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(wp.xz+1024.)/2048.).rgb*uNight*uNight*1.8; }';

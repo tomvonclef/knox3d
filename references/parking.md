@@ -29,3 +29,22 @@ The reviewed positions are in [parking_review.json](../pipeline/parking_review.j
 At Atchley, the earlier test point (970.2, 876.8) is in canopy shadow. The distinct vehicle at (957.8, 867.2) in the same lot provides a clearer positive control.
 
 On the fleet from the first pass, applying these exclusions leaves 4,850 of 12,605 cars. All surviving paints match. The overlap solver changes 54 body choices and shifts 36 centers. The riverfront check includes truck cabs, trailer ends and stored equipment. None of those marks should produce a separate passenger car.
+
+## Clearance in the assembled city
+
+I checked the 4,850 cars left by the aerial review against the city and landmark meshes. The aerial above helps distinguish roadside parking from traffic, equipment, driveways and walkways. It cannot establish vertical clearance. For that I used the actual car transforms and triangles in the model.
+
+- Ground cars now fit the four tire centers after the overlap solver finishes moving and resizing them. The measured heights set the pitch, roll and height. A small downward adjustment on uneven ground approximates tire compression. Garage cars start at deck height without the earlier 3 cm lift. The North Gay viaduct retains its own grade.
+- At West Jackson, four cars moved 1.14 to 1.78 m down their stall axes to clear the warehouse. The pickup beside the railway moved 0.63 m. These are clearance adjustments to the photographed positions. All 17 cars still fit. On North Gay, six obstructed spaces stay empty. Only the bridge list is shortened, after the city shuffle. The remaining bridge cars can acquire different body styles and paints.
+- [parking_clearance.json](../pipeline/parking_clearance.json) records 1,839 aerial exclusions and 248 garage exclusions by original center in decimeters. Each is listed once. The groups record a solid obstruction, overlap with another car, sidewalk or unsuitable ground, travel lane or crossing, insufficient support, burial, or further visual review. The last group contains 60 uncertain placements. The six bridge omissions are local to the bridge in `src/city.js` to avoid excluding a car underneath.
+- To repeat the check, build each quality level and match each surviving source spot in order to `Cars.all`. Transform nearby scene triangles into vehicle coordinates with the inverse of `Cars.mat`. Include instanced geometry and landmarks, excluding paint ribbons. Test an oriented box from 11.5 cm above the tire base to the roof using the full body length and half-width plus 2.5 cm. Check pairs of cars on the same level on both longitudinal and lateral axes. Cast down at the four tread centers and check the ends and corners on elevated decks. Rerun after exclusions because the overlap solver can choose a different body.
+- For ground parking, sample a 9 × 21 footprint grid and the wheels against the curb and lot distances, planting, special surfaces, sidewalk extensions and street paving widths. Check road class, angle, distance from the centerline and proximity to crossings. These are conservative estimates. Unmarked yards, driveway boundaries and local shader corrections can be ambiguous.
+
+The resulting high and medium layouts each have 2,322 aerial cars, 421 garage cars and 14 viaduct cars. Low has 1,488, 377 and 14. Across all three, the largest measured gap under a tire center was 4.96 mm or less. The deepest tread penetration was under 35 mm. The checks used limits of 5 mm above and 36 mm below the surface. They cover this revision and should be repeated when changing geometry, vehicle shapes or the order of parking candidates.
+
+| Camera | Check |
+| --- | --- |
+| `-5,42,-677,-23,30,-697@0@55` | North Gay bridge furniture and angled bays |
+| `158,48,-828,158,23,-849@0@57` | West Jackson warehouse and railway row |
+| `362,96,-252,362,52,-295@0@52` | State Street deck changes and parapets |
+| `-760,89,185,-760,36,166@0@52` | Cars straddling the curb and sidewalk |
