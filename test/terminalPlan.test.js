@@ -4,7 +4,7 @@ import { Group } from 'three';
 import { buildStreet, roadIndex, Tiles } from '../src/street.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { terminalPoint as at, terminalUV, westDock, tables, depotPath, depotGrade, depotParking } from '../src/terminalPlan.js';
+import { terminalPoint as at, terminalUV, westDock, tables, depotPath, depotGrade, depotParking, wellEdge, depotWells } from '../src/terminalPlan.js';
 import { regasParking } from '../src/regasSite.js';
 import { DECKS, FENCES } from '../src/walk.js';
 
@@ -53,9 +53,9 @@ test('West Depot slabs and ironwork meet the station bridge without blocking the
 });
 
 test('Southern Depot sidewalk ends above the parking lane and the cars sit inside their bays', () => {
-  const { start, end, curb, treeRow, seam } = depotPath;
+  const { start, end, curb, treeRow } = depotPath;
   const { first, pitch, width, spaces } = depotParking;
-  assert.ok(curb < treeRow && treeRow < seam);
+  assert.ok(curb < treeRow && treeRow < wellEdge);
   assert.ok(first - pitch / 2 >= start && first + (spaces - .5) * pitch <= end);
   for (let u = start + .1; u < end; u += .25) {
     const road = at(u, curb - .05);
@@ -78,12 +78,13 @@ test('street fixtures clear the Southern Depot parking lane', t => {
   const put = t.mock.method(Tiles.prototype, 'put');
   const city = { lamps: [], fronts: [], market: { signs: [] }, roofs: { build: () => new Tiles() }, trees: [] };
   buildStreet(W, city, new Group(), { shadow: 4096 }, roadIndex(W), null);
-  const { start, end, curb, seam } = depotPath;
+  const { start, end, curb } = depotPath;
   const moved = new Set();
   for (const { arguments: [kind, x, y, z] } of put.mock.calls) {
     const [u, v] = terminalUV(x, z);
-    if (u < start || u > end || v < curb - depotParking.width || v > seam) continue;
+    if (u < start || u > end || v < curb - depotParking.width || v > wellEdge) continue;
     assert.ok(v > curb, kind + ' in the parking lane');
+    assert.ok(depotWells.every(w => u < w.left - .2 || u > w.right + .2), kind + ' in a tree well');
     if (kind === 'meter' || kind === 'pole') {
       assert.ok(Math.abs(y + (kind === 'pole' ? .1 : 0) - depotGrade(u)) < .001);
       moved.add(kind);
