@@ -644,5 +644,15 @@
     "reverse": "-79.99,34.6,-145.65,-95.64,38,-138.52@.33@69",
     "source": "USGS 2016, Warren LeMay 2022 and USDA 2025. See references/locust-and-walnut.md.",
     "finding": "Replaced pale clapboard with the measured brick rowhouses, their stone base, bays, balconies, court and gate. The garden front, west ends and most of the court are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "11th Street pedestrian bridge",
+    "at": [-455, 400],
+    "eye": [-393.03, 397.29],
+    "camera": "-393.03,14.58,397.29,-442.3,20.73,391.42@0@54.9@-4.72",
+    "source": "USGS 2016, Warren LeMay 2022 and USDA 2025. See references/university.md.",
+    "detail": [-474, 364],
+    "finding": "The old bridge sagged to 0.7 m above Cumberland Avenue. On the surveyed line, the level deck sits about 12.8 m above the road at midspan. The curved stairs now meet the plaza and lawn. The riser count, handrails, steel sizes, mesh, planters and colors are estimates."
   }
 ]

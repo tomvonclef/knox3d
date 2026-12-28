@@ -6,6 +6,7 @@ import { stairFootprint } from './gayStair.js';
 import { terminalGround, terminalWalk, terminalParkingConflict } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
 import { heslerLevels } from './heslerPlan.js';
+import { eleventhLevels, straightenBridge } from './eleventhPlan.js';
 import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
 // The baked city as plain arrays: heights, nav grid, buildings. No rendering here, so it also runs in node.
@@ -32,6 +33,7 @@ export async function loadWorld(read) {
   const [city, ground, surf, nav, trees, stad, far, farb, farbr, extra, cars, rim] = await Promise.all(['city', 'ground', 'surf', 'nav', 'trees', 'stadium', 'far', 'farb', 'farbr', 'extra', 'cars', 'rim'].map(async n => gunzip(await read(`data/${n}.dat`))));
   const W = { city: JSON.parse(new TextDecoder().decode(city)) };
   heslerLevels(W.city);
+  straightenBridge(W.city);
   joinGayWalks(W.city);
   W.inTraffic = trafficLanes(W.city);
   W.driveway = drivewayFinder(W.city);
@@ -139,6 +141,7 @@ export async function loadWorld(read) {
   lowerDuncanGround(W);
   lowerAlumniGround(W);
   lowerKaoGround(W);
+  eleventhLevels(W);
   lowerKrutchGround(W);
   lowerCourtGround(W);
   // The footpath behind South College lies below the planting bed.
