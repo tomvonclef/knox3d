@@ -8,7 +8,8 @@ import { lit } from './crossover.js';
 const BRICK = '#5d352d', IVORY = '#ded5c4', IRON = '#262328', GLASS = '#28313c';
 const bays = [-44.66, -40.36, -36.94, -35.34, -32.09, -27.86];
 export function farragut(add) {
-  const G = new Geo(), r = rng(1919);
+  const G = new Geo(), r = rng(1919), walls = [];
+  const base = 31, top = 68.05;
   // Local +z outward in each elevation.
   const panel = (a, b, y, h, z = 0) => G.quad([a, y, z], [b, y, z], [b, y + h, z], [a, y + h, z]);
   function window(x, y, w, h) {
@@ -24,8 +25,9 @@ export function farragut(add) {
   }
   function street(a, b, centers) {
     const width = b - a, mid = (a + b) / 2;
-    G.set(IVORY); panel(a, b, 31, 14.25); panel(a, b, 59.72, 6.98);
-    G.set(BRICK, .9, 0, 0, 16); panel(a, b, 45.25, 14.47); panel(a, b, 66.7, 1.35);
+    G.set(IVORY); panel(a, b, base, 45.25 - base); panel(a, b, 59.72, 6.98);
+    G.set(BRICK, .9, 0, 0, 16); panel(a, b, 45.25, 14.47); panel(a, b, 66.7, top - 66.7);
+    G.recordWall(walls, a, 0, b, 0, base, top);
     for (const [y, h, depth] of [[41.86, .08, .09], [45.1, .21, .14], [45.31, .13, .26], [59.77, .15, .14], [66.41, .31, .19], [66.68, .17, .33]]) {
       G.set(IVORY).box(mid, y, 0, width + depth * 2, h, depth * 2);
     }
@@ -100,7 +102,9 @@ export function farragut(add) {
     [40.36, -47, Math.PI, 14.92], [25.44, -47, -Math.PI / 2, 8.46], [25.44, -38.54, Math.PI, 7.56],
     [17.88, -38.54, Math.PI / 2, 8.46], [17.88, -47, Math.PI, 15.12]]) {
     G.push(x, 0, z, 0, yaw);
-    G.set(BRICK, .93, 0, 0, 16); panel(0, width, 31, 37.05);
+    G.set(BRICK, .93, 0, 0, 16); panel(0, width, base, top - base);
+    // The east wall and each wing end have their own continuous face.
+    if (width >= 14) G.recordWall(walls, 0, 0, width, 0, base, top);
     for (let c = 2.04; c < width - 1.34; c += 3.62) for (let i = 0; i < 7; i++) {
       const y = 45.6 + i * 2.91;
       G.set('#cbc4b5'); panel(c - .64, c + .64, y, 1.98, .04);
@@ -114,6 +118,7 @@ export function farragut(add) {
   for (const [a, b] of [[2.76, 17.88], [25.44, 40.36], [47.89, 62.85]]) roof(a, b, -47, -38.54);
   const hotel = add(G, 271.2, 0, -152.4, Math.atan2(.4075, .9132));
   hotel.name = 'farragut_hotel'; hotel.material = lit();
+  hotel.userData.solidWalls = walls;
   signs(hotel);
 }
 
