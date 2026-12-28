@@ -65,3 +65,17 @@ With wall culling on and off at 480 × 360, ten pairs differed by at most one ei
 - `41,185,3,41,42,2.99@.21@46`
 
 The loaded grids change 1,564 surface samples and twelve walking costs. Eleven cells reopen and one closes. Check the clear yard at (66, −30), the west drive at (6, 2) and the lower return at (68, 8). The pool is on a closed roof. Ground routes stay below it.
+
+## Hilton west drive
+
+Compare the west approach with 4eb2494 at 740 × 740, high quality, with cars. Run `node --test test/hiltonDrive.test.js` for the individual canopy bays, walking heights, collision posts, parking clearance, recessed garage and tower, nonzero triangles, repeated faces and opaque visibility spans.
+
+The first pass left paired end caps on straight runs of canopy trim. The adjoining rails now have open ends at the supports. At low quality the combined city and landmark geometry buffers increased from 559,869,984 to 560,544,660 bytes. Only continuous surfaces contribute visibility spans. The garage openings use the recessed walls. Restoring the opaque spans reduced the first camera from 361 calls and 3,661,787 triangles to 310 and 3,469,435 before the parking adjustment.
+
+With the same building geometry, twelve wall-culling pairs at 480 × 360 showed no missing surfaces or shadows. Two cameras had differences over three channel levels at the frame edges, three pixels on the right looking from (7, 35, 8) and seven on the left from (−4, 32.5, 14). Include the view back along the covered walk from `24,34,9,25,34,13@.12@76`. The regenerated walk data has twenty narrow ground strips and twenty post barriers. The last bay rests at the door without a post across it.
+
+| View | Camera | Before calls / triangles | After calls / triangles |
+|---|---|---:|---:|
+| West drive | `-4,32.5,16,17,43,14@.2@86` | 320 / 3,575,196 | 310 / 3,484,541 |
+| Curved wall | `1,33,12,15,36,6@.2@59` | 297 / 3,439,127 | 279 / 3,269,179 |
+| Door approach | `7,35,8,25,36,8@.3@76` | 321 / 4,220,442 | 331 / 4,270,993 |

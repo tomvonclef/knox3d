@@ -1,5 +1,6 @@
 // Roofs and fronts the footprints leave out, measured from photographs: the old L&N Station and the old City Hall on Summit Hill.
 import * as T from 'three';
+import { coveredDrive } from './hiltonDrive.js';
 import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
 import { ballCourts } from './ballCourts.js';
@@ -960,15 +961,16 @@ function terrace(W, add) {
 // Hotel tower on Church Avenue, from photographs taken across World's Fair Park:
 // a deep concrete grid down both long sides (matching window type 7 in facade.js) and blank ends.
 // Colors follow the 2024 repaint: pink west end, pale gray beside it, light ledges over dark window bands.
-function gridTower(add) {
-  const G = new Geo(), r = rng(41), Y0 = 30.3, Y1 = 83.6, H = Y1 - Y0, P = [[24.6, 31.2], [23.1, 27.9], [19.1, 29.6], [13.4, 16.9], [59.4, -3.3], [62.8, 4.3], [65.3, 3.3], [67.7, 8.6], [65.8, 9.4], [67.2, 12.5]], PINK = '#d3a898', GREY = '#b9b6b0', LEDGE = '#c6b9b4', FIN = '#5b504d';
+function gridTower(W, add) {
+  const G = new Geo(), r = rng(41), Y0 = 30.3, Y1 = 83.6, H = Y1 - Y0, P = [[24.6, 31.2], [23.1, 27.9], [19.1, 29.6], [13.4, 16.9], [59.4, -3.3], [62.8, 4.3], [65.3, 3.3], [67.7, 8.6], [65.8, 9.4], [67.2, 12.5]], GREY = '#b9b6b0', LEDGE = '#c6b9b4', FIN = '#5b504d';
   // wall from corner i to corner j: a point t meters along, y up, o out
   const wall = (i, j) => { const [a, b] = [P[i], P[j]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L; return { L, ry: Math.atan2(-dz, dx), at: (t, y, o) => [a[0] + dx * t - dz * o, y, a[1] + dz * t + dx * o] }; }, tone = (c, k) => '#' + new T.Color(c).multiplyScalar(k).getHexString();
   // stucco in courses with a thin joint between, from t0(y) to t1(y)
   const courses = (w, c, t0, t1, o, y1 = Y1 - .1, y0 = Y0 - 1, pat = 15) => { const n = Math.round((y1 - y0) / 1.6), h = (y1 - y0) / n; for (let k = 0; k < n; k++) { const a = y0 + k * h + .02, b = a + h - .04; G.set(tone(c, .95 + r() * .09), .93, 0, 0, pat).quad(w.at(t0(a), a, o), w.at(t1(a), a, o), w.at(t1(b), b, o), w.at(t0(b), b, o)); } };
-  const W3 = wall(3, 2); courses(W3, PINK, () => -.06, () => W3.L + .06, .14, Y1 - .1, Y0 - 1, 5); for (const [i, j] of [[2, 1], [1, 0]]) { const w = wall(i, j); courses(w, GREY, () => 0, () => w.L, .08); }
+  coveredDrive(G, W);
+  for (const [i, j] of [[2, 1], [1, 0]]) { const w = wall(i, j); courses(w, GREY, () => 0, () => w.L, .08); }
   // fins and ledges
-  for (const [i, j] of [[0, 9], [4, 3]]) { const w = wall(i, j), n = Math.floor(w.L / 3.7 + .3), cw = w.L / n, nf = Math.floor((H - 4.4) / 3.2 + .5), f = (H - 4.4) / nf; for (let k = 0; k <= n; k++) { const e = k === 0 || k === n, [x, y, z] = w.at(k * cw + (k ? e ? -.3 : 0 : .3), (Y0 + Y1) / 2 - .4, .24); G.set(tone(e ? GREY : FIN, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, e ? .62 : .36, H + .8, e ? .56 : .3, 0, w.ry); } for (let k = 0; k <= nf + 1; k++) { const [x, y, z] = w.at(w.L / 2, k > nf ? Y1 - .5 : Y0 + 3.2 + k * f + .05, .16); G.set(k > nf ? '#6a6563' : tone(LEDGE, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, w.L, k > nf ? .9 : .66, .38, 0, w.ry); } }
+  { const w = wall(0, 9), n = Math.floor(w.L / 3.7 + .3), cw = w.L / n, nf = Math.floor((H - 4.4) / 3.2 + .5), f = (H - 4.4) / nf; for (let k = 0; k <= n; k++) { const e = k === 0 || k === n, [x, y, z] = w.at(k * cw + (k ? e ? -.3 : 0 : .3), (Y0 + Y1) / 2 - .4, .24); G.set(tone(e ? GREY : FIN, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, e ? .62 : .36, H + .8, e ? .56 : .3, 0, w.ry); } for (let k = 0; k <= nf + 1; k++) { const [x, y, z] = w.at(w.L / 2, k > nf ? Y1 - .5 : Y0 + 3.2 + k * f + .05, .16); G.set(k > nf ? '#6a6563' : tone(LEDGE, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, w.L, k > nf ? .9 : .66, .38, 0, w.ry); } }
   // The shaft continues above the coping in the roof frame in hilton.js.
   for (const [i, j] of [[8, 7], [7, 6], [6, 5]]) {
     const w = wall(i, j);
@@ -1009,4 +1011,4 @@ function boards(add) {
   }
   add(G, 0, 0, 0).name = 'tower_boards';
 }
-export function civic(W, add) { ballCourts(W, add); gridTower(add); boards(add); terrace(W, add); station(W, add); cityHall(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }
+export function civic(W, add) { ballCourts(W, add); gridTower(W, add); boards(add); terrace(W, add); station(W, add); cityHall(W, add); candy(W, add); courthouse(W, add); federal(W, add); shed(W, add); landing(W, add); }
