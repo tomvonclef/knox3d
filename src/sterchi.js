@@ -1,3 +1,4 @@
+import { courtPoint, edge } from './sterchiCourt.js';
 // North end of Gay. The 2016 survey gives the three roof levels and
 // the parapets of Sterchi Lofts. The park below was rebuilt since then.
 import * as T from 'three';
@@ -131,9 +132,52 @@ function sideWindow(g, r, x, y, tall) {
   g.set('#655e56', .78).box(x, y - h / 2 - .05, .086, w + .15, .1, .23);
 }
 
+// Open brick frontage and galleries north of the lofts. The wall's back
+// and the rail spacing are estimates. See references/gay-street.md.
+function courtFront(g) {
+  const masonry = () => g.set('#854632', .92, 0, 0, 16);
+  const metal = () => g.set('#c3c5bf', .51, .28);
+  const mid = -18.55, length = 16.5;
+  masonry().box(edge, 26.53, mid, .84, 8.48, length);
+  stone(g).box(edge, 30.76, mid, .94, .37, length);
+  for (let j=0; j<=3; j++) {
+    const v = -26.2 + j*5.1;
+    masonry().box(edge, 34.63, v, .85, 7.73, 1.04);
+    for (const y of [31,32.09,34.28]) stone(g).box(edge, y, v, .91, .16, 1.09);
+    if (j===3) break;
+    const m = v+2.55;
+    masonry().box(edge,34.38,m,.57,.76,4.1).box(edge,37.95,m,.57,.94,4.1);
+    stone(g).box(edge,34.8,m,.66,.12,4.1).box(edge,37.34,m,.63,.3,4.1)
+      .box(edge,38.46,m,.76,.12,4.1);
+    masonry().box(edge,38.26,m,.7,.09,4.1);
+    for (let k=-9; k<=9; k++) g.box(edge,38.16,m+.21*k,.65,.12,.105);
+    metal();
+    if (j===0) {
+      // A closed service gate at the end of the upper walk.
+      for (let k=-16; k<=16; k++) g.box(edge,32.45,m+k*.123,.026,3.1,.025);
+      for (const y of [31,32.15,33.92]) g.box(edge,y,m,.067,.065,4.08);
+      for (const t of [-1.99,0,1.99]) g.box(edge,32.45,m+t,.065,3.1,.061);
+      continue;
+    }
+    for (let k=-2; k<=2; k++) g.box(edge,31.5,m+k, .054,1.16,.054);
+    for (let k=0; k<=9; k++) g.box(edge,31.01+k*.12,m,.05,k===9?.065:.022,4.09);
+  }
+  // Laser returns trace two stacked landings against the north wall.
+  for (const y of [30.67,34.95]) {
+    stone(g).box(-9.55,y-.1,-24.85,20.1,.2,3.3);
+    metal();
+    for (let k=0; k<=13; k++) g.box(.44-1.53*k,y+.52,-23.25,.055,1.1,.055);
+    for (let k=0; k<=8; k++) g.box(-9.55,y+.1+k*.12,-23.25,20.1,.035,.04)
+      .box(.44,y+.1+k*.12,-24.85,.04,.035,3.24);
+  }
+  for (let k=0; k<5; k++) g.set('#514f48',.64,.32)
+    .box(.35-k*4.9,29,-23.4,.16,11.8,.16);
+}
+
 function lofts(add) {
   const g = new Geo(), r = rng(365);
   buff(g).box((front + rear) / 2, 45.52, center, rear - front, 48.17, south - north);
+  courtFront(g);
   roof(g);
   terracotta(g, r);
   for (const s of [-1, 1]) {
@@ -443,5 +487,17 @@ export function sterchiWalk(W) {
       fences.push([...point(i), ...point(i + 1), y - .17, 2.55]);
     }
   }
-  return [[], fences];
+  fences.push([...courtPoint(edge,-26.8), ...courtPoint(edge,-10.35), 23, 9.1]);
+  const decks = [];
+  for (const y of [30.67,34.95]) {
+    const end = u => { const [x,z] = courtPoint(u,-24.85); return [x,y,z]; };
+    decks.push([...end(-19.6), ...end(.5), 3.3]);
+    fences.push([...courtPoint(-19.6,-23.25), ...courtPoint(.44,-23.25), y, 1.1],
+      [...courtPoint(.44,-23.25), ...courtPoint(.44,-26.45), y, 1.1]);
+  }
+  for (let k=0; k<5; k++) {
+    const u = .35-k*4.9;
+    fences.push([...courtPoint(u-.08,-23.4), ...courtPoint(u+.08,-23.4), 23.1, 7.57]);
+  }
+  return [decks, fences];
 }

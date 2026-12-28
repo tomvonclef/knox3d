@@ -172,6 +172,13 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   if(gd<18.) walkO=mix(walkO,max(walkO,gd-6.5),smoothstep(1.5,2.9,walkO)); }
  if(pave>0&&!mk){ float reach=PV_D[pave].y; if(walkO>-.02&&reach>0.) L.g=min(L.g,-L.r<2.99||walkO>3.?walkO-reach:9.);
   if(PV_D[pave].z>.5&&kd<2.5&&sX>-1.) sX=min(sX,-1.); }
+ // The Gay Street sidewalk ends at the Sterchi retaining wall.
+ if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
+   vec2 court=mat2(.819648,.572867,-.572867,.819648)*(w-vec2(64.,-644.));
+   if(court.x> -19.92 && court.x<8. && court.y> -27. && court.y< -10.){
+     L=vec3(-3.); kd=0.; sX=-3.; pave=0; q=court;
+   }
+ }
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  // Paved lower drive through the Gay Street viaduct. Suppress the
  // grass strip from the old embankment without repainting the bridge.

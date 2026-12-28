@@ -114,3 +114,11 @@ These comparison cameras are estimates. The first two correspond to the supplied
 | Radius across the pool | — | 384:215 | `222.587,97.747,-242.765,198.093,95.72,-233.71@3.52@37.839` |
 | Radius shower and coping | — | 384:215 | `205.99,94.04,-242.232,202.15,94.13,-229.296@3.42@21.7` |
 | Radius from above | — | 384:215 | `210.773,102.67,-247.225,202.841,92.57,-235.217@0.29@61` |
+
+### Court north of Sterchi Lofts
+
+[Warren LeMay’s street view of Sterchi](https://www.flickr.com/photos/warrenlemay/52489645687/), October 30, 2022, CC BY-SA 2.0, shows the south end of the open brick frontage, stepped cornice, pale lintel and horizontal rails. It does not resolve the entire north end or the retaining wall below. The [October 2025 USDA aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236623,3984355,236723,3984455/800x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a shadowed court between the buildings, with the gallery along the north side. The clear parking rows lie beyond the court.
+
+[USGS 3DEP Eastern Tennessee, 2016](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) gives the heights. In the Sterchi frame at (64, −644), rotated 0.61 radians, u runs back from Gay and v runs south. Near u = −20 the coping returns run from 38.41 to 38.59 m. Sidewalk returns rise from about 30.65 to 30.94 m along the frontage. Returns in the lower court fall from about 24 m near the wall to 23.3 m toward the open end. Two bands along the north side near v = −24 are at about 30.67 and 34.95 m. The three-bay division, closed service gate, gallery extents, supports, colors, retaining face and pavement are estimates. The photo shows seasonal decorations which are omitted.
+
+Compare the lower approach at `67.5,24.7,-667.3,42.93,21.02,-650.09@0@62`, the reverse at `42,25.6,-651,63,24,-665`, the Gay Street side at `22,32,-636,37,34.45,-648@0@51` and the plan at `48,84,-654,48,24,-654.01`. These are inspection cameras, without a solved photographic pose.
