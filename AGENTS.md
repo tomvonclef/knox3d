@@ -31,6 +31,16 @@ When asked to work on the repo without a specific task, first look for open pull
 - Apply game-specific triangle, texture and draw-call budgets in the consuming application or an opt-in export preset. Derive reduced meshes from the master and keep the originals available. Keep application-specific reductions reversible.
 - Compare reduced views with the full-detail model at the same camera. Test approach and retreat through each detail transition for disappearing objects, holes, altered silhouettes and changes to ground contact. Check walking surfaces and collisions independently.
 
+### Geometry review after each model change
+
+After every model change, review the affected area for geometry that adds cost without changing the result.
+
+- Look for zero-area triangles, duplicate opaque faces and repeated paint. Share vertices only when all their attributes match.
+- Check whether large meshes still submit off-camera triangles. Compare triangle counts and buffer sizes before and after cleanup from the same views.
+- Check other angles, shadows, transparent layers, walking surfaces and collisions before removing anything. If a face’s purpose is unclear, keep it and note the location for follow-up.
+
+See [Geometry buffers and visibility checks](docs/architecture.md#geometry-buffers) for the existing optimizations and tests.
+
 ## Publish after model updates
 
 - Merge validated changes through pull requests into `main` whenever there is no blocker. Fetch the current remote branch first, respect required reviews and checks, and verify the resulting remote commit. Use a fast-forward for local updates when possible. Never force-push to `main`.
