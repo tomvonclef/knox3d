@@ -3,10 +3,9 @@ import test from 'node:test';
 import * as T from 'three';
 import { Geo } from '../src/common.js';
 import { read } from '../src/read-node.js';
-import { DECK, FLOORS, PARAPET, TERRACE, WALLS, height, place, regasSquare, regasWalk, solidWalls } from '../src/regas.js';
+import { DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls } from '../src/regas.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { loadWorld } from '../src/world.js';
-import { BLOCKS } from '../tools/city/blocks.mjs';
 
 const W = await loadWorld(read), g = regasSquare(new Geo(), W);
 // the drawings' feet: along Depot Avenue, and back from it
@@ -81,15 +80,12 @@ test('the market has a level terrace up to its doors, closed by rails except at 
   for (const row of [...decks.map(d => [d[0], d[2], d[3], d[5], d[1], d[6]]), ...rails]) assert.ok(DECKS.concat(FENCES).some(q => q.length > 5 && Math.hypot(q[0] - row[0], (q.length > 6 ? q[2] : q[1]) - row[1]) < .02), 'src/walk.js is current');
 });
 
-test('the streamed block keeps the lettering on the sign exact', () => {
-  const { exactColors } = BLOCKS.find(b => b.id === 'b0'), area = exactColors.find(e => e.node === 'regas_square');
-  let letters = 0;
-  for (let i = 0; i < g.p.length; i += 9) {
-    const c = [0, 1, 2].map(k => (g.p[i + k] + g.p[i + 3 + k] + g.p[i + 6 + k]) / 3), blue = g.c[i + 2] > g.c[i] * 4 && g.c[i + 2] > .1;
-    if (!blue) continue;
-    letters++; assert.ok(c.every((v, k) => v > area.min[k] && v < area.max[k]), `${c}`);
-  }
-  assert.ok(letters > 200, `${letters} blue triangles`);
+test('the market name fits on the sign board between its piers', () => {
+  assert.ok(SIGN.from > 243.2 + 2.2 && SIGN.from + SIGN.width / .3048 < 271.2 - 2.2, 'between the piers');
+  assert.ok(SIGN.foot > 112.25 && SIGN.foot + SIGN.height / .3048 < 116.25, 'on the board');
+  const strokes = signStrokes();
+  assert.ok(strokes.length > 40);
+  for (const { points, width } of strokes) for (const [x, y] of points) assert.ok(x > width / 2 && x < SIGN.width - width / 2 && y > width / 2 && y < SIGN.height - width / 2, `${x}, ${y}`);
 });
 
 test('hidden-wall spans lie inside the building', () => {

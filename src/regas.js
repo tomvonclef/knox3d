@@ -7,6 +7,7 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, roofTop, shade } from './crossover.js';
+import { paintSign } from './signs.js';
 
 // Everything below is in the drawings' feet. u runs from column line 1 toward
 // Williams Street, d from column line A back from Depot Avenue, and heights
@@ -297,6 +298,37 @@ function letters(g, text, x, y, size, w, z, gap) {
   for (const c of text) { for (const line of LETTERS[c].slice(1)) stroke(g, line, x, y, size, w, z); x += (LETTERS[c][0] + gap) * size; }
 }
 
+// The market's name on its sign board, as strokes in meters from the board's lower left corner:
+// first a brighter edge, for the light behind the letters, then the letters themselves
+export const SIGN = { from: 245.6, width: 7.06, foot: 112.55, height: .9 };
+export function signStrokes() {
+  const size = .465, gap = .13, y = .21, x = .1, script = x + wide('MARBLE CITY', gap) * size + .12, out = [];
+  for (const [color, more] of [['#4a97d8', .035], ['#173f73', 0]]) {
+    let at = x;
+    for (const c of 'MARBLE CITY') { for (const line of LETTERS[c].slice(1)) out.push({ color, width: .092 + more, points: line.map(([a, b]) => [at + a * size, y + b * size]) }); at += (LETTERS[c][0] + gap) * size; }
+    for (const line of SCRIPT) {
+      const curve = new T.CatmullRomCurve3(line.map(q => new T.Vector3(...q, 0))).getPoints(line.length * 4);
+      out.push({ color, width: .036 + more, points: curve.map(q => [script + q.x * .49, y + q.y * .49]) });
+    }
+  }
+  return out;
+}
+// Painted, because games get night light from painted signs only
+function sign(mesh) {
+  const k = 290, material = paintSign(Math.round(SIGN.width * k), Math.round(SIGN.height * k), 'transparent', p => {
+    p.lineJoin = 'round';
+    for (const { color, width, points } of signStrokes()) {
+      p.strokeStyle = color; p.lineWidth = width * k; p.beginPath();
+      points.forEach(([a, b], i) => p[i ? 'lineTo' : 'moveTo'](a * k, (SIGN.height - b) * k));
+      p.stroke();
+    }
+  }, 2.5);
+  material.alphaTest = .4;
+  const plane = new T.Mesh(new T.PlaneGeometry(SIGN.width, SIGN.height), material), z = -3.8 + .57 / FT, [x, d] = place(SIGN.from + SIGN.width / 2 / FT, z);
+  plane.position.set(x, height(SIGN.foot) + SIGN.height / 2, d); plane.rotation.y = Math.atan2(-D[1], D[0]);
+  plane.name = 'marble_city_market_sign'; mesh.add(plane);
+}
+
 function market(g, r, W, at, x, z) {
   const y0 = height(FLOOR), head = height(HEAD), rail = (TRANSOM - FLOOR) / (HEAD - FLOOR), silver = { frame: ALUMINUM, bar: .08, glow: 1 };
   for (const [a, b] of [[245.3, 251.9], [262.7, 269.1]]) glazing(g, r, x(a), x(b), y0 + .12, head, z, [], [rail], silver);
@@ -314,12 +346,6 @@ function market(g, r, W, at, x, z) {
     g.set('#c3c7c8', .3, .7); box(g, m + s * .19 - .015, m + s * .19 + .015, y0 + .95, y0 + 1.35, z + .1, z + .13);
   }
   g.set('#d9d7cf', .6, 0, -.1); letters(g, '333', m - wide('333', .2) * .1, height(TRANSOM) + .14, .2, .032, z + .07, .2);
-  // blue letters on the sign board, with a brighter edge from the light behind them
-  const board = -.62, size = .465, y = height(114.05) - size / 2, left = x(245.95), gap = .13, script = left + wide('MARBLE CITY', gap) * size + .12;
-  for (const [col, glow, more, up] of [['#3f86c4', -.55, .035, .03], ['#173f73', -.12, 0, .05]]) {
-    g.set(col, .5, .1, glow); letters(g, 'MARBLE CITY', left, y, size, .092 + more, board + up, gap);
-    for (const line of SCRIPT) stroke(g, new T.CatmullRomCurve3(line.map(p => new T.Vector3(...p, 0))).getPoints(line.length * 3).map(p => [p.x, p.y]), script, y, .49, .036 + more, board + up);
-  }
   // the terrace on its brown steps, down to the pavement
   const { from, to, back, out, steps, tread, rails } = TERRACE, ground = u => W.groundAt(...at(x(u), out + steps * tread));
   const low = Math.min(ground(from), ground(to), ground(257)), rise = (y0 - ground(257)) / (steps + 1);
@@ -455,6 +481,7 @@ export function regas(W, add) {
   const mesh = add(regasSquare(new Geo(), W), 0, 0, 0);
   mesh.name = 'regas_square'; mesh.material = lit();
   mesh.userData.solidWalls = solidWalls;
+  sign(mesh);
 }
 
 // The terrace and its steps to stand on, and the rails that close it
