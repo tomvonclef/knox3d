@@ -26,6 +26,7 @@ See [how to use them](README.md#cameras).
 | South Central Street 2015 | 208.94, −849.18 (published) | 1813:1314 | `209.67,23.84,-848.38,221.14,34.30,-811.51@0@48.863@-2.612` |
 | South Central east 2010 | — | 3657:2160 | `196.07,25.21,-856.87,222.58,27.94,-827.05@0@18.709@.615` |
 | South Central west 2010 | — | 3592:2160 | `258.72,24.2,-706.37,231.54,26.59,-735.62@0@21.883@.309` |
+| Southern Depot from West Depot Avenue | — | 1280:853 | `-82.5794,31.0953,-816.0451,-52.7477,32.3531,-819.2199@0@60.9648@-0.1113` |
 | Railway from Gay Street 2018 | — | 3:2 | `-42.02,34.49,-734.92,-11.39,31.12,-760.44@0@18.093@-1.398` |
 | Marble City Market entrance, 2024 | — | 4:3 | `-27.14,29.90,-873.61,-33.96,31.40,-882.28@0@60` |
 | Regas, Depot Avenue and the adjoining roofs from above | — | 160:123 | `-62.273,350,-879.338,-62.26682,36,-879.33014@.65@27.8` |
@@ -76,6 +77,18 @@ In the Gay Street rail yard, the 6,000 × 4,001 August 2018 view by Lee Ann Ratl
 ### Jackson Avenue ramps at Gay Street
 
 [Jackson Avenue Ramps Open as the New Year Begins](https://insideofknoxville.com/2021/01/jackson-avenue-ramps-open-as-the-new-year-begins/), Knoxville Urban Guy, Inside of Knoxville, January 4, 2021. The opening photographs identify the reused brick roadway, raised sidewalks, open balustrades, lamps, under-deck beams and masonry. The profile uses [USGS 3DEP Eastern Tennessee 2016 tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz), public domain. See [the crossing check](../checks/jackson-ramps.md) for limitations.
+
+### Southern Depot from West Depot Avenue
+
+The owner supplied a 1280 × 853 street photograph on December 28, 2026. Its capture date and GPS position are unknown. The nearest stepped front is the freight office. The passenger station and its entrance bridge are farther east. The street photograph shows SOUTHERN DEPOT on the frieze, a striped canopy over the centered glazed doors, narrow burgundy sashes, two downpipes, pale stone courses and a looped iron fence above the hedge. The small board on the fence reads SOUTHERN DEPOT PARKING AHEAD. Both inscriptions are drawn from strokes.
+
+Brian Stansberry’s [Southern Railway Freight Depot](https://commons.wikimedia.org/wiki/File:Southern-freight-depot-knoxville-tn1.jpg), December 5, 2010, CC BY 3.0, shows the other side. It retains a solid green canopy and a different arrangement of windows. Neither photograph is included here.
+
+The camera above was fitted to eight points on the two buildings, including the two ends of the name panel, wing ridge and station gables. Their largest reprojection error was under 2 pixels at 1280 wide. The office peak was checked separately. The top of the coping appears about 17 pixels lower in the render than in the photograph. The [2016 USGS Eastern Tennessee returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) put it at 39.63 m above the river. The 1,180 east wing returns within 30 cm of the existing roof plane have a median absolute residual of 6 cm. The projecting corners of the end walls were cut back beneath that plane.
+
+The sidewalk falls from 29.65 to 28.20 m over 103.2 m, meeting the west side of the station bridge. The straight grade differs by up to 15 cm from the median returns in 10 m sections. The photograph shows mottled concrete, dark cross joints and a line of brown leaves at the foot of the iron fence. The model estimates the spacing of the joints at 1.72 m and generates the stains and leaf fragments, concentrating them within a few centimeters of the fence curb. The owner confirmed a curb with asphalt immediately beyond it. The model puts the curb just outside the row of street trees, with a paved strip around seven recessed soil openings. The 1.30 m by 1.05 m openings, 21 cm curb width, bevel and 2.50 m asphalt parking strip are estimates based on the sidewalk, tree positions and street alignment. The curb face follows the difference between the walk and the coarse street surface, nearly flush at the west end and up to 28 cm high farther along. The three parked cars opposite Regas use the existing 6.4 m spacing.
+
+The fence ends, loop spacing, canopy projection, stone relief, tree centers under overlapping crowns, hedge height and street fixture positions are estimates. The generated poles and meters follow the new curb. The post stickers and the exact vehicles in the photograph are omitted.
 
 ### Jackson Terminal loading dock
 

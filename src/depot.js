@@ -1,28 +1,33 @@
+import { hydrant } from './fixtures.js';
 import { label } from './terminalSigns.js';
-import { U, terminalPoint as at, terminalUV as uv, westDock, tables } from './terminalPlan.js';
+import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, depotGrade, depotSlab, depotTrunks } from './terminalPlan.js';
 // Southern Railway buildings below the Gay Street viaduct: passenger station and platform roof,
 // freight office (with crow-stepped gables), freight shed (now Jackson Terminal), and old flour mill.
-// Roof planes, eaves and outlines come from LiDAR; gables, windows and doors come from four
-// photographs solved against those roofs. Estimated: the back of the freight office and the posts under
-// the east end of its roof (roofed over since the photograph), the shed's north side, and the posts and
+// Roof planes, eaves and outlines come from LiDAR; gables, windows and doors come from
+// photographs solved against those roofs. Estimated: the freight office porch posts,
+// the ends of the iron fence, the shed's north side, and the posts and
 // braces of the platform roof. Local frame: u runs east-northeast along the tracks, v across them away
 // from Depot Avenue, in meters.
 import { Geo, rng } from './common.js';
 import { shade, lit, plank } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 import { side, up, belt, teeth, ring, disc, rubble, poly } from './church.js';
 const O = [0, -800], TURN = Math.atan2(-U[1], U[0]), Q = Math.PI / 2;
-const CREAM = '#968c83', BUFF = '#a79c86', COPE = '#b3aba0', ROCK = '#877b73', GREEN = '#16271f', SLATE = '#666563', PIPE = '#a59a8b', RED = '#693631', DOOR = '#4a2422', DARK = '#23282a';
+const CREAM = '#968c83', BUFF = '#b6aaa1', COPE = '#b3aba0', ROCK = '#877b73', GREEN = '#16271f', SLATE = '#666563', PIPE = '#a59a8b', RED = '#693631', DOOR = '#4a2422', DARK = '#23282a';
 const tint = (G, c, k = 1) => G.set(shade(c, k), .9, 0, 0, 23), cope = (G, k = 1) => G.set(shade(COPE, k), .85, 0, 0, 15), slate = (G, c = SLATE, k = 1) => G.set(shade(c, k), .88, 0, 0, 21);
 const fan = (G, ...P) => { for (let i = 1; i + 1 < P.length; i++) up(G, P[0], P[i], P[i + 1]); };
 // a wall cut round its openings: [x, y, w, h, head], x at the middle, y at the foot, head 0 flat, 1 low arch, 2 round
 const cut = (G, x0, x1, y0, y1, holes, d = .32) => { const s = rect(Math.min(x0, x1), y0, Math.max(x0, x1), y1); for (const h of holes) s.holes.push(hole(...h.slice(0, 4), h[4] || 0)); solid(G, s, -d, d); };
 // a gable in steps: half-width `w` at the top, `n` steps of `dw` by `dh` below it, down to `bot`, stone on every tread
 function stepped(G, paint, c, top, w, dw, dh, n, bot, holes, t = .36) {
+  // Give aligned corners the same exact rise and run in the float
+  // mesh. Rounding each vertex independently can leave a sliver
+  // across three steps that collapses when rotated into city space.
+  const snap = v => Math.round(v * 65536) / 65536;
+  dw = snap(dw);
+  dh = snap(dh);
   const p = [[-w - n * dw, bot], [w + n * dw, bot]]; for (let k = n; k >= 0; k--) { p.push([w + k * dw, top - k * dh]); if (k) p.push([w + (k - 1) * dw, top - k * dh]); }
   const l = p.slice(2).reverse().map(([x, y]) => [-x, y]);
-  // Triangulate at the precision of the extruded mesh. Otherwise rounding
-  // can collapse thin faces between the aligned corners of successive steps.
-  const s = poly([...p, ...l].map(([x, y]) => [Math.fround(c + x), Math.fround(y)]));
+  const s = poly([...p, ...l].map(([x, y]) => [snap(c + x), snap(y)]));
   for (const h of holes) s.holes.push(hole(...h.slice(0, 4), h[4] || 0));
   paint(); solid(G, s, -t, t); cope(G);
   for (let k = 0; k <= n; k++) for (const e of k ? [-1, 1] : [0]) { const a = k ? w + (k - 1) * dw : -w, b = w + k * dw; G.box(c + e * (a + b) / 2 + e * .03, top - k * dh + .05, -t / 2, b - a + .14, .15, t + .16); }
@@ -110,42 +115,322 @@ function station(G, W, r) {
 
 // ---- the freight office: one tall room between two long low wings
 const F0 = { a: -45.1, b: -31.9, sv: -30.95, nv: -40.55, w: -69.9, e: -25.2, x: -12.9 }, FC = -38.5, FM = -35.65;
+// Depot Avenue, looking south. The three groups of openings line up
+// with the gable axis on this side. The track side has a different plan.
+function depotFront(G, r, paint) {
+  const frame = '#583539', stone = '#c6bdb3';
+  // The maroon sash and projecting meeting rail are visible from the walk.
+  function windowTrim([x, y, w, h]) {
+    G.set(frame, .6).box(x, y + h / 2, -.1, w, .065, .105)
+      .box(x, y + .045, -.1, w, .09, .09);
+    for (const s of [-1, 1]) G.box(x + s * (w / 2 - .038), y + h / 2, -.12, .076, h, .1);
+  }
+  const high = [-3.82, -1.23, 0, 1.23, 3.82].map(x =>
+    [x, 29.4, Math.abs(x) > 3 ? 1.12 : x ? .67 : .98, 1.84]);
+  const low = [-3.82, 3.82].map(x => [x, 25.55, 1.13, 2.04, 1]);
+  const entry = [0, 23.86, 3.06, 4, 1];
+  paint();
+  cut(G, -6.6, 6.6, FL, 32.1, [...high, ...low, entry]);
+  base(G, r, -6.6, 6.6, FL, 25.38, [[0, 3.1]], stone);
+  cope(G, 1.12).box(0, 31.35, .02, 13.2, .21, .12)
+    .box(0, 29.33, .02, 3.42, .14, .26);
+  for (const h of high) {
+    sash(G, r, h, { frame, blind: 0, sill: Math.abs(h[0]) > 3 ? stone : 0 });
+    windowTrim(h);
+  }
+
+  // Shallow segmental brick hoods follow the rise of the cut openings.
+  // Keep the projecting key separate from the arched transom below.
+  function hood([x, y, w, h], span, depth) {
+    const rise = .16 * w, radius = ((w / 2) ** 2 + rise ** 2) / (2 * rise);
+    const edge = offset => Array.from({ length: 17 }, (_, i) => {
+      const t = span * (i / 16 - .5);
+      return [x + t, y + h + offset + Math.sqrt(radius ** 2 - t ** 2) - radius];
+    });
+    cope(G, 1.06);
+    solid(G, poly([...edge(depth), ...edge(depth + .115).reverse()]), -.015, .13);
+  }
+  for (const h of low) {
+    const [x, y, w, height] = h;
+    hood(h, 1.48, .22);
+    windowTrim(h);
+    glazed(G, r, x, y + height / 2, w, height, 1, 2, { z: -.18, frame, blind: 0 });
+    G.set(frame).box(x, y + height / 2, -.14, .035, height, .05);
+    cope(G).box(x, y - .075, .04, 1.32, .15, .21);
+  }
+  hood(entry, 3.57, .36);
+  cope(G, 1.18);
+  solid(G, poly([[-.13, 27.88], [.13, 27.88], [.2, 28.51], [-.2, 28.51]]), -.02, .23);
+  glazed(G, r, 0, 27.42, entry[2], 1.02, 4, 1, { frame, z: -.21, blind: 0, on: 0 });
+  cope(G).box(0, 23.88, .05, 3.06, .12, .78);
+  G.set('#382f2e').box(0, 23.955, .49, 1.65, .025, .75);
+  for (const s of [-1, 1]) {
+    const x = s * .69;
+    cope(G).box(s * 1.46, 25.45, -.08, .14, 3.18, .26);
+    G.set(frame, .55).box(x, 25.4, -.23, 1.38, 3.08, .12);
+    glazed(G, r, x, 25.49, 1.17, 2.69, 1, 1, { frame, z: -.16, blind: 0, on: 0 });
+    G.set('#6c4141').box(x, 24.04, -.11, 1.34, .2, .085)
+      .box(s * .055, 25.46, -.1, .09, 2.96, .09);
+    G.set('#9e8971', .36, .65).box(s * .15, 25.06, -.075, .035, .38, .055);
+    G.set('#2b2220').cyl(s * 2.32, 25.63, .04, .12, .08, 12, 1, Q);
+    pipe(G, s * 5.45, 31.52, 25.36);
+    G.bar([s * 5.45, 25.36, .12], [s * 5.45, 25.16, .29], .065, 8)
+      .bar([s * 5.45, 25.16, .29], [s * 5.45, 23.81, .29], .065, 8);
+  }
+  // Alternating fabric panels continue over the lip of the canopy.
+  const half = 1.59, edge = 1.2;
+  for (let i = 0; i < 21; i++) {
+    const a = half * (2 * i / 21 - 1), b = a + 2 * half / 21;
+    G.set(i % 2 ? '#957771' : '#c6bba5', .88)
+      .quad([a, 26.32, edge], [b, 26.32, edge], [b, 27.13, .03], [a, 27.13, .03])
+      .quad([a, 26.14, edge], [b, 26.14, edge], [b, 26.32, edge], [a, 26.32, edge]);
+  }
+  for (const x of [-half, half]) {
+    G.set('#aa9982').tri([x, 26.32, edge], [x, 27.13, .03], [x, 26.32, .03]);
+    G.set(frame).bar([x, 26.3, edge], [x, 27.12, .02], .035, 6)
+      .bar([x, 26.3, edge], [x, 26.3, .02], .035, 6);
+  }
+  const slits = [-1.23, 0, 1.23].map(x => [x, 33.74, x ? .63 : .88, 2.78]);
+  // The uppermost 2016 returns are at 39.63 m, below the apparent
+  // peak in the street photograph. Include the coping in that height.
+  stepped(G, paint, 0, 39.51, .48, .9, .86, 7, 32.1, slits);
+  for (const h of slits) {
+    sash(G, r, h, { frame, sill: 0, blind: 0 });
+    windowTrim(h);
+  }
+  cope(G, 1.23).box(0, 36.59, .05, 6.26, .14, .16)
+    .box(0, 33.65, .045, 12.25, .18, .28)
+    .box(0, 33.49, .04, 11.6, .1, .17)
+    .box(0, 32.26, .04, 11.6, .11, .18);
+  for (const x of [-5.85, 5.85]) {
+    paint();
+    G.box(x, 32.94, .12, .79, 1.52, .29);
+    cope(G).box(x, 33.69, .14, 1, .16, .4).box(x, 32.54, .16, .86, .12, .32);
+  }
+  paint();
+  ring(G, 0, 36.64, .93, .8, 0, .1);
+  tint(G, BUFF, .72);
+  disc(G, 0, 36.66, .48, .02, .03);
+  cope(G).box(0, 37.56, .11, .22, .82, .17);
+  G.set('#181519', .56);
+  label(G, 'SOUTHERN DEPOT', 32.98, .07, 4.86, .4);
+}
+
 function office(G, W, r) {
-  const { a, b, sv, nv, w, e, x } = F0, P = () => tint(G, BUFF), stone = '#a5988c', T1 = 32.1;
+  const { a, b, sv, nv, w, e, x } = F0, P = () => tint(G, BUFF), stone = '#bcb2a8', T1 = 32.1;
   for (const k of [3, 2]) {
-    side(G, k, k === 3 ? sv : nv, s => { const f = h => [s * h[0], ...h.slice(1)], hi = [[-43, 29.3, 1.25, 1.95], [-40.35, 29.3, .72, 1.95], [-39.05, 29.3, 1, 1.95], [-37.75, 29.3, .72, 1.95], [-35.1, 29.3, 1.15, 1.95]].map(f), lo = [[-42.9, 25.45, 1.05, 2.15, 1], [-38.95, 23.86, 3, 4.35, 1], [-34.9, 25.45, 1, 2.15, 1]].map(f), p = Math.min(s * a, s * b), q = Math.max(s * a, s * b), m = s * FC;
+    if (k === 2) {
+      G.push(FC, 0, nv, 0, Math.PI);
+      depotFront(G, rng(1904), P);
+      G.pop();
+    } else side(G, k, sv, s => { const f = h => [s * h[0], ...h.slice(1)], hi = [[-43, 29.3, 1.25, 1.95], [-40.35, 29.3, .72, 1.95], [-39.05, 29.3, 1, 1.95], [-37.75, 29.3, .72, 1.95], [-35.1, 29.3, 1.15, 1.95]].map(f), lo = [[-42.9, 25.45, 1.05, 2.15, 1], [-38.95, 23.86, 3, 4.35, 1], [-34.9, 25.45, 1, 2.15, 1]].map(f), p = Math.min(s * a, s * b), q = Math.max(s * a, s * b), m = s * FC;
       P(); cut(G, p, q, FL, T1, [...hi, ...lo]); for (const h of hi) sash(G, r, h); for (const h of [lo[0], lo[2]]) { sash(G, r, h); P(); ring(G, h[0], h[1] + h[3] - .4, .78, .62, 0, .07); }
       const D = lo[1]; tint(G, BUFF, .8).box(D[0], 25.3, -.36, 3, 3, .04); door(G, r, [D[0], 23.86, 1.9, 2.95], { light: .5 }); G.set(GREEN, .7).box(D[0], 26.9, -.18, 3, .16, .14); glazed(G, r, D[0], 27.55, 2.96, 1.1, 5, 1, { z: -.24, frame: GREEN, blind: 0 }); P(); for (const o of [-1, 1]) G.box(D[0] + o * 1.25, 25.3, -.2, .5, 3, .3); ring(G, D[0], 26.7, 1.95, 1.8, 0, .06);
-      if (k === 3) { G.set('#123f33', .8, 0, 0, 14); const y0 = 26.15, y1 = 27.1, h = 1.65; G.quad([D[0] - h, y0, 1.25], [D[0] + h, y0, 1.25], [D[0] + h, y1, .05], [D[0] - h, y1, .05]).quad([D[0] - h, y0 - .2, 1.25], [D[0] + h, y0 - .2, 1.25], [D[0] + h, y0, 1.25], [D[0] - h, y0, 1.25]); for (const o of [-1, 1]) G.tri([D[0] + o * h, y0, 1.25], [D[0] + o * h, y1, .05], [D[0] + o * h, y0, .05]); }
+      { G.set('#123f33', .8, 0, 0, 14); const y0 = 26.15, y1 = 27.1, h = 1.65; G.quad([D[0] - h, y0, 1.25], [D[0] + h, y0, 1.25], [D[0] + h, y1, .05], [D[0] - h, y1, .05]).quad([D[0] - h, y0 - .2, 1.25], [D[0] + h, y0 - .2, 1.25], [D[0] + h, y0, 1.25], [D[0] - h, y0, 1.25]); for (const o of [-1, 1]) G.tri([D[0] + o * h, y0, 1.25], [D[0] + o * h, y1, .05], [D[0] + o * h, y0, .05]); }
       base(G, r, p, q, FL, 25.4, [[D[0], 2.05]], stone);
       // the gable above the gutter: a panel with a moulded edge, a pier at each end, three slits under a blind arch
       const sl = [[m - 1.12, 33.62, .74, 2.68], [m, 33.62, .9, 2.85], [m + 1.12, 33.62, .74, 2.68]]; stepped(G, P, m, 39.65, .5, .9, .87, 7, T1 - .1, sl); for (const h of sl) sash(G, r, h, { sill: 0, blind: .1 });
       cope(G).box(m, 33.58, .06, 12.2, .12, .2).box(m, 33.32, .03, 10.6, .07, .1).box(m, 32.62, .03, 10.6, .07, .1).box(m, 36.5, .02, 5.6, .1, .08); for (const o of [-1, 1]) { P(); G.box(m + o * 6.1, 32.9, .08, .75, 1.5, .24); cope(G).box(m + o * 6.1, 33.74, .1, 1, .24, .42).box(m + o * 6.1, 33.5, .08, .86, .12, .32); }
       P(); ring(G, m, 36.62, .98, .82, 0, .1); tint(G, BUFF, .85); disc(G, m, 36.62, .5, 0, .02); cope(G).box(m, 37.5, .08, .2, .75, .16).box(m, 37.92, .08, .1, .3, .12); pipe(G, m + 5.1, T1 - .3, 24.1); });
     // the wings: a door to every pair of narrow windows, all with low arched heads, under a wide eave on brackets
-    side(G, k, k === 3 ? sv - .12 : nv + .12, s => { const H = [], D = []; for (const u of [-52.3, -60.9, -69.4]) { if (u > -69) D.push([s * u, 23.86, 1.55, 2.85]); H.push([s * (u + 3.4), 25.45, .85, 2.05, 1], [s * (u + 5), 25.45, .85, 2.05, 1]); } const p = Math.min(s * w, s * a), q = Math.max(s * w, s * a); P(); cut(G, p, q, FL, 28.6, [...H, ...D]); for (const h of H) sash(G, r, h); for (const h of D) door(G, r, h, { leaves: 1 }); base(G, r, p, q, FL, 25.4, D.map(h => [h[0], 1.6]), stone);
-      const E = [[s * -30.45, 25.4, 1.9, 2.2], [s * -27.65, 25.4, 1.9, 2.2]], p1 = Math.min(s * b, s * e), q1 = Math.max(s * b, s * e); P(); cut(G, p1, q1, FL, 28.6, E); for (const h of E) sash(G, r, h, { nx: 2, sill: 0, blind: .6 }); base(G, r, p1, q1, FL, 25.4, [], stone);
+    side(G, k, k === 3 ? sv - .12 : nv + .12, s => { const H = [], D = []; for (const u of [-52.3, -60.9, -69.4]) { if (u > -69) D.push([s * u, 23.86, 1.55, 2.85]); H.push([s * (u + 3.4), 25.45, .85, 2.05, 1], [s * (u + 5), 25.45, .85, 2.05, 1]); } const p = Math.min(s * w, s * a), q = Math.max(s * w, s * a); P(); cut(G, p, q, FL, 28.92, [...H, ...D]); for (const h of H) sash(G, r, h); for (const h of D) door(G, r, h, { leaves: 1 }); base(G, r, p, q, FL, 25.4, D.map(h => [h[0], 1.6]), stone);
+      const E = [[s * -30.45, 25.4, 1.9, 2.2], [s * -27.65, 25.4, 1.9, 2.2]], p1 = Math.min(s * b, s * e), q1 = Math.max(s * b, s * e); P(); cut(G, p1, q1, FL, 28.92, E); for (const h of E) sash(G, r, h, { nx: 2, sill: 0, blind: .6 }); base(G, r, p1, q1, FL, 25.4, [], stone);
       for (const [i, j] of [[-68.2, -46.2], [-31, -14]]) for (let u = i; u <= j; u += u < -46 ? 3.14 : 2.8) if (u < e + .4) strut(G, s * u, 27.72, 2);
       // beyond the east wall the stone base runs on by itself, with a dip in it and two ways through, and carries posts under the end of the roof
       for (const [i, j, t] of [[-25.2, -24.4, 25.45], [-22.2, -20.3, 25.45], [-20.3, -18.3, 25], [-18.3, -16.5, 25.45], [-14.4, x, 25.45]]) { const c0 = Math.min(s * i, s * j), c1 = Math.max(s * i, s * j); G.set(shade(stone, .8), .95, 0, 0, 15).box((c0 + c1) / 2, (FL + t - .1) / 2, -.3, c1 - c0, t - .1 - FL, .5); base(G, r, c0, c1, FL, t, [], stone); G.push((c0 + c1) / 2, 0, -.6, 0, Math.PI); rubble(G, r, (c0 - c1) / 2, (c1 - c0) / 2, FL, t - .1, stone, .02); G.pop(); G.set(shade(stone, 1.18), .9, 0, 0, 15).box((c0 + c1) / 2, t + .03, -.28, c1 - c0 + .06, .14, .82); }
       for (const u of [-24.8, -21.2, -17.4, x - .4]) { const z = u > -14; G.set(GREEN, .75).box(s * u, z ? 26.55 : 26.9, -.28, .2, z ? 2.3 : 2.95, .2); for (const o of z ? [-s] : [-1, 1]) G.bar([s * u, 26.9, -.28], [s * u + o * 1.1, 27.95, -.28], .06); G.bar([s * u, 27.2, -.28], [s * u, 28.1, 1.5], .06); } G.set(GREEN, .75).box(s * (e - 14.6) / 2, 28.36, -.28, -14.6 - e, .22, .2).box(s * -13.7, 27.62, -.28, 2, .16, .2); });
   }
   // the wings' ends: the east wall under the porch, its lights high up; the west wall by the viaduct
-  side(G, 1, e, () => { const L = [[33.4, 26.4, 1.05, 1.1, 1], [35, 26.4, 1.05, 1.1, 1], [36.6, 26.4, 1.05, 1.1, 1], [39.3, 26.4, 1.1, 1.1, 1]]; P(); cut(G, -sv + .1, -nv - .1, FL, 29.6, [...L, [37.9, 23.86, 1.05, 2.4, 1]]); for (const h of L) sash(G, r, h, { blind: 0, sill: 0 }); door(G, r, [37.9, 23.86, 1.05, 2.4], { col: '#2c4a38' }); });
-  side(G, 0, w, () => { P(); cut(G, nv + .1, sv - .1, FL, 29.2, []); base(G, r, nv + .1, sv - .1, FL, 25.4, [], stone); });
+  side(G, 1, e, () => { const L = [[33.4, 26.4, 1.05, 1.1, 1], [35, 26.4, 1.05, 1.1, 1], [36.6, 26.4, 1.05, 1.1, 1], [39.3, 26.4, 1.1, 1.1, 1]]; P(); cut(G, -sv + .1, -nv - .1, FL, 28.92, [...L, [37.9, 23.86, 1.05, 2.4, 1]]); for (const h of L) sash(G, r, h, { blind: 0, sill: 0 }); door(G, r, [37.9, 23.86, 1.05, 2.4], { col: '#2c4a38' }); });
+  side(G, 0, w, () => { P(); cut(G, nv + .1, sv - .1, FL, 28.92, []); base(G, r, nv + .1, sv - .1, FL, 25.4, [], stone); });
   G.set(shade(stone, .8), .95, 0, 0, 15); for (const [i, j] of [[sv - .5, -34.2], [-36.6, nv + .5]]) { side(G, 1, x, () => { base(G, r, -i, -j, FL, 25.2, [], stone); G.set(shade(stone, .85), .95, 0, 0, 15).box(-(i + j) / 2, 24.1, -.3, i - j, 1.9, .5); }); } G.set('#8b8579', .92, 0, 0, 20).box((e + x) / 2, 23.72, FM, x - e, .4, sv - nv);
+  // Close the end walls along the pitch, under the slate. A level
+  // wall high enough to fill the peak breaks through at the corners.
+  for (const [k, u] of [[1, e], [0, w]]) side(G, k, u, s => {
+    const c = s * FM;
+    P();
+    solid(G, poly([[c - 4.62, 28.92], [c + 4.62, 28.92], [c, 31.25]]), -.32, .32);
+  });
   // wing roofs: gables shingled at both ends over a narrow skirt
   const R = 31.35, Y = d => R - .493 * d, E = 7.12, g = 4.66; for (const [i, j, o] of [[-70, a, -1], [b, -15.4, 1]]) {
-    const n = o > 0 ? j : i, f = o > 0 ? i : j; slate(G, '#6a6866'); for (const h of [-1, 1]) { fan(G, [f, R, FM], [n + o * .45, R, FM], [n + o * .45, Y(g), FM + h * g], [f, Y(g), FM + h * g]); fan(G, [f, Y(g), FM + h * g], [n, Y(g), FM + h * g], [n + o * 3, Y(E), FM + h * E], [f + o * .25, Y(E), FM + h * E], [f, Y(E), FM + h * E]); } fan(G, [n, Y(g), FM - g], [n, Y(g), FM + g], [n + o * 3, Y(E), FM + E], [n + o * 3, Y(E), FM - E]);
+    const n = o > 0 ? j : i, f = o > 0 ? i : j;
+    const gutterStart = f - o * .87, gutterEnd = n + o * 3;
+    slate(G, '#555764'); for (const h of [-1, 1]) { fan(G, [f, R, FM], [n + o * .45, R, FM], [n + o * .45, Y(g), FM + h * g], [f, Y(g), FM + h * g]); fan(G, [f, Y(g), FM + h * g], [n, Y(g), FM + h * g], [n + o * 3, Y(E), FM + h * E], [gutterStart, Y(E), FM + h * E], [gutterStart, Y(4.9), FM + h * 4.9]); } fan(G, [n, Y(g), FM - g], [n, Y(g), FM + g], [n + o * 3, Y(E), FM + E], [n + o * 3, Y(E), FM - E]);
     G.set('#3c3f3e', .9, 0, 0, 8).tri([n, Y(g) - .02, FM + o * g], [n, Y(g) - .02, FM - o * g], [n, R - .1, FM]); G.set('#212624', .8, 0, 0, 17).box(n + o * .03, 30.3, FM, .08, 1.1, .75); for (const h of [-1, 1]) { G.set('#a69c8d', .7).bar([n + o * .45, R - .12, FM], [n + o * .45, Y(g) - .1, FM + h * g], .11); }
-    G.set('#47484a', .7, .2).bar([f, R + .03, FM], [n + o * .45, R + .03, FM], .08, 5); for (const h of [-1, 1]) G.set('#a69c8d', .6).box((f + n + o * 3) / 2, 27.78, FM + h * E, Math.abs(n + o * 3 - f), .17, .16).set('#6f6a5f', .85, 0, 0, 3).box((f + n + o * 3) / 2, 27.7, FM + h * (E - 1.2), Math.abs(n + o * 3 - f), .05, 2.4); G.set('#a69c8d', .6).box(n + o * 3, 27.78, FM, .16, .17, 2 * E).set('#6f6a5f', .85, 0, 0, 3).box(n + o * 1.5, 27.7, FM, 3, .05, 2 * E); }
-  for (const u of [-51, -57.5, -63.5, -29]) for (const h of [-1, 1]) vent(G, u, FM + h * 1.9, Y(1.9) + .03, h > 0 ? 0 : Math.PI, .46); for (const u of [-66.1, -49.3]) for (const h of [-1, 1]) { const v = FM + h * 4.1; P(); G.box(u, 29.8, v, .72, 2.4, .72); cope(G).box(u, 30.75, v, .86, .14, .86).box(u, 31, v, .92, .2, .92); G.set('#1b1a19', 1).box(u, 31.12, v, .5, .04, .5); }
+    G.set('#47484a', .7, .2).bar([f, R + .03, FM], [n + o * .45, R + .03, FM], .08, 5); for (const h of [-1, 1]) G.set('#a69c8d', .6).box((gutterStart + gutterEnd) / 2, 27.78, FM + h * E, Math.abs(gutterEnd - gutterStart), .17, .16).set('#6f6a5f', .85, 0, 0, 3).box((f + n + o * 3) / 2, 27.7, FM + h * (E - 1.2), Math.abs(n + o * 3 - f), .05, 2.4); G.set('#a69c8d', .6).box(n + o * 3, 27.78, FM, .16, .17, 2 * E).set('#6f6a5f', .85, 0, 0, 3).box(n + o * 1.5, 27.7, FM, 3, .05, 2 * E); }
+  for (const u of [-51, -57.5, -63.5, -29]) for (const h of [-1, 1]) {
+    if (u === -29 && h < 0) continue; // uninterrupted slate facing Depot Avenue
+    vent(G, u, FM + h * 1.9, Y(1.9) + .03, h > 0 ? 0 : Math.PI, .46);
+  }
+  for (const u of [-66.1, -49.3]) for (const h of [-1, 1]) { const v = FM + h * 4.1; P(); G.box(u, 29.8, v, .72, 2.4, .72); cope(G).box(u, 30.75, v, .86, .14, .86).box(u, 31, v, .92, .2, .92); G.set('#1b1a19', 1).box(u, 31.12, v, .5, .04, .5); }
+  // Green end brackets return to the masonry underneath the overhang.
+  for (const u of [a, b]) for (const h of [-1, 1]) {
+    const v = FM + h * 4.91;
+    G.set(GREEN, .75).box(u, 27.61, v + h, .16, .15, 2.14)
+      .box(u, 27.02, v, .16, 1.3, .18)
+      .bar([u, 26.48, v], [u, 27.59, v + h * 1.76], .095);
+  }
   // the tall roof runs across between the gables, down to the gutter, with a brick dormer each way
-  cornice(G, a, b, nv, sv, T1, .85); slate(G, '#4a4947'); for (const h of [-1, 1]) { fan(G, [FC, 38.6, nv + .3], [FC, 38.6, sv - .3], [FC + h * 6.75, 32.1, sv - .3], [FC + h * 6.75, 32.1, nv + .3]); }
+  cornice(G, a, b, nv, sv, T1, .85); slate(G, '#444352'); for (const h of [-1, 1]) { fan(G, [FC, 38.6, nv + .3], [FC, 38.6, sv - .3], [FC + h * 6.75, 32.1, sv - .3], [FC + h * 6.75, 32.1, nv + .3]); }
   G.set('#3a3a39', .7, .2).bar([FC, 38.64, nv + .3], [FC, 38.64, sv - .3], .08, 5); vent(G, FC + 1.5, -33.7, 37.2, Q, .77);
   for (const k of [0, 1]) side(G, k, k ? b : a, s => { const m = s * -35.72; P(); cut(G, m - 1.88, m + 1.88, T1 - .1, 35.2, [[m, 32.4, 1.25, 1.95]], .3); solid(G, poly([[m - 1.88, 35.15], [m + 1.88, 35.15], [m + 1.05, 35.35], [m + .3, 36.2], [m - .3, 36.2], [m - 1.05, 35.35]]), -.3, .3); sash(G, r, [m, 32.4, 1.25, 1.95], { blind: 0 }); ring(G, m, 34.42, 1, .82, 0, .06); cope(G).box(m, 34.36, .02, 3.8, .12, .1).box(m, 36.26, -.14, .8, .14, .46).box(m, 35.2, .08, .18, 1.3, .12); for (const o of [-1, 1]) G.box(m + o * 1.5, 35.26, -.14, .92, .14, .46).bar([m + o * 1.05, 35.36, -.14], [m + o * .32, 36.2, -.14], .1);
-    G.set('#2f3230', .9, 0, 0, 8); for (const o of [-1, 1]) G.tri([m + o * 1.8, 32.1, -.2], [m + o * 1.8, 35.1, -.2], [m + o * 1.8, 35.1, -3.2]); slate(G, '#4a4947'); G.quad([m - 1.9, 35.1, -.2], [m, 35.9, -.2], [m, 35.9, -4], [m - 1.9, 35.1, -3.2]).quad([m, 35.9, -.2], [m + 1.9, 35.1, -.2], [m + 1.9, 35.1, -3.2], [m, 35.9, -4]);
+    G.set('#2f3230', .9, 0, 0, 8); for (const o of [-1, 1]) G.tri([m + o * 1.8, 32.1, -.2], [m + o * 1.8, 35.1, -.2], [m + o * 1.8, 35.1, -3.2]); slate(G, '#444352'); G.quad([m - 1.9, 35.1, -.2], [m, 35.9, -.2], [m, 35.9, -4], [m - 1.9, 35.1, -3.2]).quad([m, 35.9, -.2], [m + 1.9, 35.1, -.2], [m + 1.9, 35.1, -3.2], [m, 35.9, -4]);
     const h = [m + (k ? -1 : 1) * 3.6, 30.1, .95, 1.1]; P(); cut(G, Math.min(s * nv, s * sv), Math.max(s * nv, s * sv), FL, T1, [h]); sash(G, r, h, { blind: 0 }); });
+}
+
+// West Depot Avenue. Along the low curb, dirt collects in a narrow
+// seam and fans out unevenly onto the slabs beneath the trees.
+function depotPaving(G, point) {
+  const { start, panels, seam, rail } = depotPath, edge = rail - .11;
+  const r = rng(4019);
+  const litter = ['#443325', '#67482b', '#84623d', '#946333', '#b68b52', '#5c4a32'];
+  for (let i = 0; i < panels; i++) {
+    const a = start + i * depotSlab + .006, b = a + depotSlab - .012;
+    G.set(shade('#9c9287', .87 + .21 * r()), .97, 0, 0, 35);
+    // Shade the slab itself at joints and edges, leaving the top at walk grade.
+    let prev;
+    for (const u of [a, a + .12, b - .12, b]) {
+      const joint = u === a || u === b ? .81 : 1;
+      const row = [[edge, .12], [edge - .035 - .041 * r(), .27], [edge - .2 - .24 * r(), 1],
+        [seam + .26, 1], [seam, .72]].map(([v, tone]) => ({ p: point(u, v), tone: tone * joint }));
+      if (prev) for (let j = 1; j < row.length; j++) {
+        const corners = [prev[j - 1], row[j - 1], row[j], prev[j]];
+        let n = G.c.length;
+        G.quad(...corners.map(v => v.p));
+        for (const k of [0, 1, 2, 0, 2, 3]) {
+          for (let c = 0; c < 3; c++) G.c[n++] *= corners[k].tone;
+        }
+      }
+      prev = row;
+    }
+    // Expose the recessed base through the expansion joints.
+    G.set('#615649', .98, 0, 0, 15);
+    for (const u of [a, b]) G.quad(point(u, seam), point(u, edge),
+      point(u, edge, -.02), point(u, seam, -.02));
+
+    // Dry fragments curl up from the edge. Only a few scatter across
+    // the clear path. Keep each piece on its own slab, out of the joints.
+    const count = 54 + Math.floor(r() * 36);
+    for (let j = 0; j < count; j++) {
+      const u = a + .046 + (b - a - .092) * r();
+      const angle = r() * 2 * Math.PI, size = .012 + .024 * r() ** 2;
+      const d = size + (j < 6 ? 2.7 * r() : .25 * r() ** 8);
+      const x = Math.cos(angle) * size, z = Math.sin(angle) * size;
+      const tip = point(u + x, edge - d + z, .003 + size * .32);
+      const tail = point(u - x, edge - d - z, .002);
+      G.set(litter[Math.floor(r() * litter.length)], 1)
+        .tri(tip, tail, point(u - .57 * z, edge - d + .57 * x, .002));
+      if (size > .023) G.tri(tail, tip, point(u + .44 * z, edge - d - .44 * x, .003));
+    }
+  }
+}
+
+// The concrete outside the clear walk ends in a bevelled stone curb.
+// Leave the darker base exposed at the seven street trees and joints.
+function streetCurb(G, point) {
+  const { start, panels, seam, curb } = depotPath;
+  const back = curb + .21, r = rng(726);
+  const wells = [...depotTrunks.values()].filter(t => t[3] === undefined).map(([, u]) => u);
+  const surface = (a, b, v, w, h = 0, k = h) =>
+    G.quad(point(a, v, h), point(b, v, h), point(b, w, k), point(a, w, k));
+  for (let i = 0; i < panels; i++) {
+    const u = start + i * depotSlab, end = u + depotSlab;
+    let a = u + .006;
+    const b = end - .006;
+    const panel = (left, right) => {
+      if (right <= left) return;
+      G.set(shade('#93897e', .9 + .18 * r()), .97, 0, 0, 35);
+      surface(left, right, seam, back);
+      G.set('#5c5143', .97);
+      for (const x of [left, right]) G.quad(point(x, seam), point(x, back),
+        point(x, back, -.02), point(x, seam, -.02));
+    };
+    for (const tree of wells) {
+      if (tree + .65 <= a || tree - .65 >= b) continue;
+      panel(a, tree - .65);
+      a = tree + .65;
+    }
+    panel(a, b);
+    // Return the face below the road where the terrain falls away.
+    for (const [left, right, joint] of [[u, b, false], [b, end, true]]) {
+      G.set(joint ? '#55493f' : shade('#938676', .86 + .21 * r()), .94, 0, 0, 15);
+      surface(left, right, back, curb + .025);
+      surface(left, right, curb + .025, curb, 0, -.024);
+      surface(left, right, curb, curb, -.024, -.39);
+    }
+  }
+  G.set('#685b4c', .97);
+  for (const u of wells) {
+    surface(u - .65, u + .65, back, back, -.02, 0);
+    surface(u - .65, u + .65, seam, seam, 0, -.02);
+  }
+  for (const u of [start, start + panels * depotSlab]) {
+    G.quad(point(u, back), point(u, curb + .025), point(u, curb, -.024), point(u, back, -.024));
+    G.quad(point(u, back, -.024), point(u, curb, -.024), point(u, curb, -.39), point(u, back, -.39));
+  }
+}
+
+// The looped pickets stand on a low concrete curb along the drop.
+function depotBank(G) {
+  const { start, end, curb, rail } = depotPath;
+  const point = (u, v, h = 0) => [u, depotGrade(u) + h, v];
+  const slope = Math.atan2(depotGrade(end) - depotGrade(start), end - start);
+  const strip = (a, b, v, w, h, depth) => {
+    const mid = (a + b) / 2;
+    G.box(mid, depotGrade(mid) + h, v, (b - a) / Math.cos(slope), depth, w, 0, 0, slope);
+  };
+  G.set('#574d42', .98, 0, 0, 15);
+  strip(start, end, (curb + .21 + rail) / 2, rail - curb - .21, -.51, .98);
+  streetCurb(G, point);
+  depotPaving(G, point);
+  G.set('#766853', .95, 0, 0, 15);
+  strip(start, end, rail, .22, -.42, 1.04);
+  const iron = '#19191b', panels = Math.round((end - start) / 2.4);
+  G.set(iron, .62, .35);
+  for (const h of [.21, 1.1]) strip(start, end, rail, .038, h, .054);
+  for (let i = 0; i <= panels; i++) {
+    const u = start + i * (end - start) / panels;
+    G.box(...point(u, rail, .68), .085, 1.19, .085)
+      .box(...point(u, rail, 1.285), .1, .036, .1)
+      .box(...point(u, rail, .115), .14, .034, .14);
+    if (i === panels) break;
+    const pitch = (end - start) / panels / 9;
+    for (let j = 0; j < 9; j++) {
+      const c = u + (j + .5) * pitch;
+      let prev = point(c - .073, rail, .21);
+      for (let k = 0; k <= 8; k++) {
+        const a = k * Math.PI / 8;
+        const next = point(c - .073 * Math.cos(a), rail, 1.19 + .083 * Math.sin(a));
+        G.bar(prev, next, .011, 5, 1, true);
+        prev = next;
+      }
+      G.bar(prev, point(c + .073, rail, .21), .011, 5, 1, true);
+    }
+  }
+
+  // The two fixtures are on the street side, outside the clear path.
+  hydrant(G, ...point(-26.7, -65.72), Math.PI);
+  G.push(...point(-36.1, -66.1), 0, -Q);
+  G.set('#596062', .6, .5).cyl(0, .05, 0, .106, .1, 10)
+    .cyl(0, .63, 0, .044, 1.2, 8).cyl(0, 1.15, 0, .068, .14, 8);
+  G.set('#42474a', .55, .4).box(0, 1.34, 0, .21, .27, .14)
+    .cyl(0, 1.47, 0, .106, .14, 12, 1, Q);
+  G.set('#1c2428').box(0, 1.42, .075, .15, .1, .018);
+  G.pop();
+
+  // The small parking board faces people coming from Gay Street.
+  const u = -47.3;
+  G.push(u, depotGrade(u) - .17, rail, 0, -Q);
+  G.set(iron).box(0, .94, -.02, .046, 1.84, .046);
+  G.set('#2e3844').box(0, 1.86, .02, .63, .45, .033);
+  G.set('#e9e2ce');
+  for (const s of [-1, 1]) {
+    G.box(.296 * s, 1.86, .041, .009, .423, .008)
+      .box(0, 1.86 + .207 * s, .041, .59, .009, .008);
+  }
+  for (const [text, y, width] of [['SOUTHERN', 2.005, .55], ['DEPOT', 1.91, .35],
+    ['PARKING', 1.815, .49], ['AHEAD', 1.72, .35]]) label(G, text, y, .046, width, .065);
+  G.pop();
 }
 
 // ---- the freight shed on Jackson Avenue
@@ -298,8 +583,14 @@ export function depotWalk() {
   fences.push(rail(left,back,left,front,23.2,1.85),rail(left,front,right,front,23.2,2.9),
     rail(left,back,right,back,23.2,1.85));
   for (const u of tables) fences.push(rail(u-.9,79.27,u+.9,79.27,y,.9));
+  const path = depotPath, mid = (path.curb + path.rail) / 2;
+  decks.push([...p(path.start, depotGrade(path.start), mid), ...p(path.end, depotGrade(path.end), mid), path.rail - path.curb]);
+  for (let u = path.start; u < path.end; u += 6) {
+    const end = Math.min(u + 6, path.end);
+    fences.push(rail(u, path.rail, end, path.rail, depotGrade(end), 1.4));
+  }
   return [decks, fences];
 }
 export function depot(W, add) {
-  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = lit(); }
+  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [depotBank, 'southern_depot_walk'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = lit(); }
 }

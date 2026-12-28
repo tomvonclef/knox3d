@@ -1,5 +1,6 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
+import { terminalPoint, depotGrade, depotPath, depotTrunks } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
@@ -356,6 +357,14 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(-400, 425, 1, KAO_TREES, true);
   tile(-400, 425, 4, kaoShrubs(W), true);
   tile(-78, -857, 1, regasTrees(W), true);
+  // The hedge grows below the iron fence, with its tips just below
+  // the loops. Add it last to keep the other plantings deterministic.
+  const hedge = [];
+  for (let u = depotPath.start + .35; u < depotPath.end - .5; u += .36) {
+    const [x, z] = terminalPoint(u, depotPath.rail + .72 + .12 * Math.sin(u * 7));
+    hedge.push([x, z, depotGrade(u) + 1.28 + .08 * Math.sin(u * 2.3), .57]);
+  }
+  tile(-53, -838, 4, hedge, true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -387,6 +396,14 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
         // caught turning go back to a deep green, after the same random
         // draws so that no other tree changes.
         const turned = warm && h1(id, 11) < .1; col.getHSL(hsl); if (!turned) col.setHSL(.225 + h1(id, 13) * .055, .36 + h1(id, 17) * .14, warm ? .105 + h1(id, 19) * .05 : clamp(hsl.l * .95, .085, .165)); }
+      // The canopy detections straddle the West Depot walk. Keep the
+      // western overhang on the bank and the other trunks by the curb.
+      const depotTree = depotTrunks.get(x);
+      if (depotTree && depotTree[0] === z) {
+        const [, u, radius, v = depotPath.treeRow] = depotTree, [a, b] = terminalPoint(u, v);
+        const w = radius / reach[kind];
+        M.compose(new T.Vector3(a, W.groundAt(a, b) - .1, b), Q, new T.Vector3(w, h, w));
+      }
       // The 2016 crowns reach 49.34 m and 51.77 m respectively.
       // Move the roots from the paths into the mapped planting beds,
       // after assigning the existing size, color and orientation.
