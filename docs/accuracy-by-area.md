@@ -76,6 +76,8 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 
 ## University of Tennessee and Neyland Stadium
 
+[Hodges Library and the Haslam Business Building](../references/university.md#hodges-library-and-haslam-business-building) use surveyed terraces and roof slopes. Glazing, dormers and fan details are estimates. GIS retains the original simplified parts.
+
 - **At Neyland Parking Garage G10,** the long ramp rises at both ends beside a level river aisle. The deck and headhouse outlines follow LiDAR. The structural rhythm, lamps and stall divisions are estimates. The far end extends beyond the terrain and walking grid.
 
 - **The Hill and Middle Drive** have Ayres Hall's clock tower, two long flights of stairs, the carved entrance at Austin Peay, the garden walk at South College and the five arched doors of Alumni Memorial. The east arch frames a single door. Look above the lanterns for three lobes cut into each of the fifteen window heads. At the parking end of South College, follow the paired tactile plates through the curved curb opening. Look up for the fluted iron tie plates and the single ring of bricks over each top-floor window. Cross Circle Drive at the yellow curb. Across town at **James White's Fort**, enter from the east parking area and walk between the log buildings, the well and the covered passage.

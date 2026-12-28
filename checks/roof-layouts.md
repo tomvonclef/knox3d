@@ -125,3 +125,18 @@ The Clinch corner and dusk views remain above the 340-call street target. Before
 Run the Hilton drive, roof unit, driveway and cover tests. The ramp profiles change 104 surface samples. The building rings, ground walking costs and navigation heights are unchanged. The Clinch entrance is a visual recess. The garage remains closed to routing. Check that parking paint ends before both lanes from the camera at (42.89, 33.1, −72.81).
 
 Regenerating covers against both the original and revised driveways isolates one displaced cover at (42.92, −66.08). Keep only that removal and the added driveway at (45, −68.7) in the decoded city file. The other cover differences also occur on the unmodified checkout.
+
+## Hodges and Haslam
+
+Compare [the campus survey](../references/university.md#hodges-library-and-haslam-business-building) with an archive of 8eadde1. Run `node tools/photo.mjs out/campus_ 660x660` with these views. Counts include surrounding blocks.
+
+| View | Camera | Before | After |
+|---|---|---:|---:|
+| Hodges overhead | `-874,248.5,822,-874,65,821.99@.2@45` | 69 / 718,621 | 71 / 716,050 |
+| Haslam overhead | `-760,195.4,750,-760,53,749.99@.2@45` | 94 / 982,093 | 97 / 979,999 |
+| Hodges southeast | `-770,137,903,-874,60,820@.2@52` | 90 / 1,017,767 | 92 / 1,014,590 |
+| Haslam southeast | `-682,110,796,-760,51,750@.2@50` | 115 / 1,192,221 | 118 / 1,190,127 |
+
+Also check the south terraces at `-842,64,913,-861,58,829@.2@55` and west atrium at `-828,80,739,-760,48,750@.2@52`. At 480 × 360, toggling wall culling changed no color channel by more than 2 of 255 across all six views. The low quality city and land buffers, counting each geometry once, fell from 563,628,228 to 563,017,884 bytes. Run `node --test test/campusRoofs.test.js` for terrace and ridge heights, walking samples, equipment ranges and duplicate faces.
+
+For a height check, take the highest 2016 return in each occupied metre square at least 1.5 m inside parts 22 and 19. Compare it with the highest static, non-instanced city or land triangle at the cell center, sampling both versions at low quality. On Hodges, 1,396 of 6,668 samples differed by more than 2 m before and 531 after. On Haslam the count fell from 1,063 of 2,715 to 557. This measures agreement with the fitting data. At an edge the cell maximum can pick up a higher terrace than the center, and the comparison includes returns from trees and equipment.

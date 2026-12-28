@@ -1,6 +1,6 @@
 # University of Tennessee
 
-The Hill, Hesler, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
+The Hill, Hesler, Hodges Library, Haslam Business Building, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
 
 ## Photographs
 
@@ -158,3 +158,14 @@ These are approximate model views. No recorded camera position was used.
 | Claxton Hall court and stone bay | — | 3:2 | `-754.536,30.95,828.636,-731.362,34.25,838.174@0.14@56` |
 | Claxton Hall lower windows and upper gables | — | 3:2 | `-750.423,30.85,836.888,-732.411,34.54,842.757@0.18@61` |
 | Claxton Hall dormer rows and equipment | — | 3:2 | `-752.767,58,811.758,-715.81,35,852.601@0.14@49` |
+
+## Hodges Library and Haslam Business Building
+
+Use the [October 11, 2025 USDA NAIP image and 2016 USGS Eastern Tennessee point cloud](roof-layouts.md) at their native resolution. Compare 152 m square around (−874, 822) and 118 m square around (−760, 750). Allow roughly 2–3 m eastward lean at roof height. The [comparison cameras](../checks/roof-layouts.md#hodges-and-haslam) look straight down with grid north at the top. The pitched faces and steps come from elevation sections. Window divisions, coping depth, individual fan housings, glazing bars, dormer profiles and colors are estimates.
+
+Use the axes in [campusPlan.js](../src/campusPlan.js). Local u runs east along the building and v across it to the south. Elevations are metres above the river.
+
+- **John C. Hodges Library.** Origin (−875, 823), angle 0.402 radians. The east steps follow roughly 8.2 m bays, broken by the broader spine. Along v = 20 the six terraces rise westward from 50.1 through 54.5, 58.8, 62.9 and 67.3 to 74.16. The three fan outlines are east of the high roof between u = 5 and 16.5. Returns there approach 73–74. Keep the long dark strips on either side. A separate double row sits on the low east terrace.
+- **James A. Haslam II Business Building.** Origin (−760, 750), angle 0.4 radians. The west roof peaks near 46.9 and the glazed span near 48.3. The upper membrane is around 52.2. The broad ridge runs east–west at v = 3.55, peaking near 59.5. The two narrower returns reach roughly 57. Preserve the setback on the atrium side. The north equipment reaches about 56.6, with open roof still visible between groups.
+
+The original map parts remain available for GIS. The viewer and exports use the surveyed upper shapes. The two-metre surface grid follows the major steps and ridges and omits small details.

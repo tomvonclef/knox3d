@@ -19,6 +19,7 @@ Per-file implementation notes for World's Fair Park, the Convention Center, the 
 
 ## University of Tennessee and Neyland Stadium
 
+- Keep [Hodges and Haslam](../references/university.md#hodges-library-and-haslam-business-building) in the local frames in `src/campusPlan.js`. The terrace table and ridge sections drive both `src/campusRoofs.js` and the surface samples in `src/world.js`. In `src/city.js` replace only the upper parts and keep the two equipment meshes outside the split yard so their unit ranges survive. Check `node --test test/campusRoofs.test.js` and compare the southeast views after moving an edge.
 - At Massey Hall, McClung Tower and Stokely Management Center use the [roof layouts](../references/roof-layouts.md). The two D-shaped rooms at Stokely face each other. Keep the equipment on the separate north room and the main deck clear.
 - `src/ayresHall.js`, `src/austinPeay.js`, `src/southCollege.js` and `src/alumni.js` replace the Hill and Middle Drive shells. Keep the posts in `src/campusLamps.js` paired with their light sources.
 - For Alumni Memorial, use view 7 for the proportions of the five entrances and view 12 for the depth of the stone and ironwork. The entrance faces north; its leftmost door in the photograph is east.

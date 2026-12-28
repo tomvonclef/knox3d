@@ -893,5 +893,25 @@
     "reverse": "490,23.7,-925,535,33,-965@0@75",
     "source": "City cases 2-B-25-SU and 11-A-21-PD, USDA NAIP of October 11, 2025, and TomasVial's photographs of November 16, 2025. See references/old-city.md.",
     "finding": "Replaced one flat roof over the whole site with the field, stands, clubhouse, fence, scoreboard, lights, the Beauford Delaney Building and Yardley Flats. The ground is lowered to the field on both sides of the map's edge. Third base, Yardley and the street fronts follow drawings alone."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "John C. Hodges Library",
+    "at": [-874, 822],
+    "eye": [-874, 822],
+    "camera": "-874,248.5,822,-874,65,821.99@.2@45",
+    "reverse": "-770,137,903,-874,60,820@.2@52",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
+    "finding": "Replaced diagonal shortcuts across the terraces with square bays and moved the plant off the highest roof."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "James A. Haslam II Business Building",
+    "at": [-760, 750],
+    "eye": [-760, 750],
+    "camera": "-760,195.4,750,-760,53,749.99@.2@45",
+    "reverse": "-828,80,739,-760,48,750@.2@52",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
+    "finding": "Rebuilt the missing atrium and west ridge, set back the upper walls and separated the cross gables from the two equipment courts."
   }
 ]
