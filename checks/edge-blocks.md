@@ -16,6 +16,19 @@ On 28 December 2026 we added 15 blocks to the streamed city ([issue 95](https://
 - `node --test test/city.test.js` checks for gaps and overlaps, and that the 128 m squares have as many ground pixels to the meter as the 256 m ones.
 - 303 Flats was drawn as a corrugated metal shed. It now has brick and flat windows, a guess until a photograph turns up.
 
+## Size
+
+A trial build of all 58 blocks at `c3964f1` compares with 43 blocks at `1de68c9` as follows.
+
+| Archive | 43 blocks | 58 blocks |
+|---|---:|---:|
+| Shapes and 2048 textures | 436 MB | 484 MB |
+| Full-size textures | 241 MB | 256 MB |
+| Roughness and metalness | 9 MB | 10 MB |
+| Together | 686 MB | 750 MB |
+
+GitHub Pages allows 1 GB for the whole Explorer site, which also holds the classic version and the game's own files.
+
 ## What is still missing
 
 - **Covenant Health Park,** x = 384 to 768 and z = −1024 to −896. The model draws the site as one flat roof, with no field or stands, and part of it lies beyond the map's edge.
