@@ -34,6 +34,8 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 - **At the Bijou Theatre,** the bulb sign and fan crowns light the Lamar House at night. The marquee shows the Melvins concert on June 23, 2022. The Bistro windows, the Cumberland Avenue signal and the north fire escape are visible from the street.
 - **At Gay and Hill,** the Andrew Johnson Building has a recessed center, paired windows, a glazed atrium and a row of five arched openings above the entrance. The name on the frieze and the Knox County Probation plaque follow the April 2025 street view.
 
+- **In First Presbyterian Graveyard,** three obelisks, five tombs and 85 slabs stand where two photographs from 2010 show them, usually within a meter. The rows toward Clinch Avenue are estimates. William Blount's slab and James White's bronze tablet follow close photographs, but where they stand on the lawn is a guess.
+
 ## Market Square, Union and Walnut
 
 - **Above Market Square,** the west tower carries the blue TVA sign visible in April 2025. The east tower has the orange UT initials photographed in June 2025. The 2016 survey resolves the east sign cabinet, outlines and roof structures. The tower windows and joints follow the measured views. The glass at the base is estimated.

@@ -654,5 +654,15 @@
     "source": "USGS 2016, Warren LeMay 2022 and USDA 2025. See references/university.md.",
     "detail": [-474, 364],
     "finding": "The old bridge sagged to 0.7 m above Cumberland Avenue. On the surveyed line, the level deck sits about 12.8 m above the road at midspan. The curved stairs now meet the plaza and lawn. The riser count, handrails, steel sizes, mesh, planters and colors are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "First Presbyterian Graveyard",
+    "at": [388, -190],
+    "eye": [381.95, -199.56],
+    "camera": "381.95,31.37,-199.56,390.71,31.49,-181.58@0@45.15@.09",
+    "reverse": "382.74,32.77,-174.37,380.53,29.72,-194.02@0@49.66@-1.35",
+    "source": "Brian Stansberry 2010 and USGS 2016. See references/gay-street.md.",
+    "finding": "The lawn had no graves. Added the obelisks, tombs, slabs, railings and flagstones from two photographs, and gave the church wall behind its seven windows. The rows toward Clinch Avenue and the places of the White and Blount graves are estimates."
   }
 ]
