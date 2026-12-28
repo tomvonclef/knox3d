@@ -1,6 +1,6 @@
 # Gay Street
 
-From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Gay and Union, the History Center, and State Street behind it.
+From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Gay and Union, the History Center, and State Street behind it, with First Presbyterian Graveyard.
 
 ## Photographs
 
@@ -15,6 +15,8 @@ From the 100 block and Cradle of Country Music Park to the Bijou, with the Tenne
 - Antony-22, April 1, 2025, CC BY-SA 4.0. [Fidelity A](https://commons.wikimedia.org/wiki/File:Fidelity_Building_Knoxville_2025a.jpg), [B](https://commons.wikimedia.org/wiki/File:Fidelity_Building_Knoxville_2025b.jpg), [C](https://commons.wikimedia.org/wiki/File:Fidelity_Building_Knoxville_2025c.jpg), [Gay Street D](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025d.jpg), [F](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025f.jpg) and [G](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025g.jpg). Brian Stansberry, CC BY 3.0. [Woodruff’s](https://commons.wikimedia.org/wiki/File:Woodruffs-knoxville-tn1.jpg), April 17, 2010, and [Gay Street clock](https://commons.wikimedia.org/wiki/File:Gay-street-clock-2007-tn1.jpg), June 5, 2010.
 - ChicagoAreaTom, June 29, 2019, CC BY-SA 4.0. [S. H. Kress Store](https://commons.wikimedia.org/wiki/File:S.H._Kress_Store_Gay_Street_Knoxville_TN.jpg).
 - TomasVial, CC BY-SA 4.0, Cradle of Country Music Park, August 14, 2026, [park board](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_01.jpg), [crossing](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_02.jpg) and [telephoto](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_03.jpg). yourmanstan, CC BY-SA 3.0, [100 block of Gay Street](https://commons.wikimedia.org/wiki/File:100th_Block_Gay_St_Knoxville,_TN_-_panoramio.jpg), July 17, 2014.
+
+- Brian Stansberry, CC BY 3.0, First Presbyterian Church Cemetery, April 24, 2010: [toward the church](https://commons.wikimedia.org/wiki/File:First-presbyterian-church-cemetery-tn1.jpg), [toward the garage](https://commons.wikimedia.org/wiki/File:First-presbyterian-cemetery-tn2.jpg), and the graves of [James White](https://commons.wikimedia.org/wiki/File:James-white-grave-tn1.jpg), [William Blount](https://commons.wikimedia.org/wiki/File:William-blount-grave-tn1.jpg) and [Hugh Lawson White](https://commons.wikimedia.org/wiki/File:Hugh-lawson-white-grave-tn1.jpg).
 
 ## Cameras
 
@@ -47,6 +49,8 @@ See [how to use them](README.md#cameras).
 | Kress 2019 | 182.23, −325.23 | 749:1032 | `194.10,37.28,-322.59,155.38,43.46,-330.50@0@62.414@-1.286` |
 | Cradle of Country Music Park 02 | 109.2, −512.1 | 16:9 | `112.15,37.75,-511.37,106.66,39.43,-550.96@0@46.291@.453` |
 | Cradle of Country Music Park 03 | 100.7, −492.3 | 16:9 | `104.95,38.11,-484.98,104.62,39.86,-524.94@0@15.563@.799` |
+| Graveyard toward the church, 2010 | — | 1253:844 | `381.95,31.37,-199.56,390.71,31.49,-181.58@0@45.15@.09` |
+| Graveyard toward the garage, 2010 | — | 4:3 | `382.74,32.77,-174.37,380.53,29.72,-194.02@0@49.66@-1.35` |
 
 ## Notes
 
@@ -98,6 +102,17 @@ USDA NAIP aerial photography via Microsoft Planetary Computer for visual checks.
 - Tennessee Theatre stage roof and three vents — [2018](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9171355,35.9639738,-83.9159823,35.9649112.png?collection=naip&item=tn_m_3508301_ne_17_060_20181019_20190201&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368), [2021](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9171355,35.9639738,-83.9159823,35.9649112.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368), [2023](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9171355,35.9639738,-83.9159823,35.9649112.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368), [2025](https://planetarycomputer.microsoft.com/api/data/v1/item/crop/-83.9171355,35.9639738,-83.9159823,35.9649112.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&bidx=1&bidx=2&bidx=3&width=368&height=368).
 
 [DLR Group’s project description](https://www.dlrgroup.com/work/the-tennessee-theatre/) confirms the stage extends over the street. The low edge of the scanned wall constrains the approximate soffit level. The Riverview deck is partly obscured by the tower in overhead views. Its outer face and slab edges are clearer in the survey.
+
+### First Presbyterian Graveyard
+
+Positions use the church's frame in `src/church.js`: `u` runs in from State Street and `v` away from Clinch Avenue. The 5 mm focal length in the EXIF data sets the field of view.
+
+- **Toward the church.** Fitted to the corners of the church and hall, the cornice in the 2016 survey and the window spacing. The windows and church corner fall within 7 pixels sideways at 1253 wide. The hall's eave misses by 25 pixels in height. The big trunk lands about a meter from an upright cluster in the survey.
+- **Toward the garage.** Fitted to the obelisks and trunk that the first view places, so it is looser. Most anchors miss by 5 to 50 pixels at 1604 wide. Both views put the row of slabs near `u` 8 m within about a meter of each other.
+- **Measured from the two views:** 85 upright slabs, three obelisks, four stones on plinths, the capped pedestal, five tombs under slabs and the flagstones. Expect errors of up to a meter, more toward the garage. Heights come from the same views.
+- **From close photographs:** the scrolled tops, James White's granite block with the first three lines of its bronze tablet, and three raised slabs beside a fence, one of them William Blount's. No photograph shows where on the lawn these two graves are, so their places are guesses. The rest of the tablet is drawn as plain bars.
+- **Estimates:** every stone toward Clinch Avenue and east of the hall's corner, all widths, colors and tilts, and which top each slab has. The survey shows the railing by the ramp and the fence by the hall about 1 m high. Their ironwork is simplified. The azalea, lilacs and other shrubs in the photographs are missing.
+- **The church wall behind** has seven windows with a wide one in the middle. The model had eight equal ones, about 1 m too high. The tracery and stained glass are still missing, and the opposite side is a guess.
 
 ## Embassy Suites pool deck
 
