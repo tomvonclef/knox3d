@@ -1,6 +1,6 @@
 import { hydrant } from './fixtures.js';
 import { label } from './terminalSigns.js';
-import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, depotGrade } from './terminalPlan.js';
+import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, depotGrade, depotSlab } from './terminalPlan.js';
 // Southern Railway buildings below the Gay Street viaduct: passenger station and platform roof,
 // freight office (with crow-stepped gables), freight shed (now Jackson Terminal), and old flour mill.
 // Roof planes, eaves and outlines come from LiDAR; gables, windows and doors come from
@@ -278,6 +278,54 @@ function office(G, W, r) {
     const h = [m + (k ? -1 : 1) * 3.6, 30.1, .95, 1.1]; P(); cut(G, Math.min(s * nv, s * sv), Math.max(s * nv, s * sv), FL, T1, [h]); sash(G, r, h, { blind: 0 }); });
 }
 
+// West Depot Avenue. Along the low curb, dirt collects in a narrow
+// seam and fans out unevenly onto the slabs beneath the trees.
+function depotPaving(G, point) {
+  const { start, panels, curb, rail } = depotPath, edge = rail - .11;
+  const r = rng(4019);
+  const litter = ['#443325', '#67482b', '#84623d', '#946333', '#b68b52', '#5c4a32'];
+  for (let i = 0; i < panels; i++) {
+    const a = start + i * depotSlab + .006, b = a + depotSlab - .012;
+    G.set(shade('#9c9287', .87 + .21 * r()), .97, 0, 0, 35);
+    // Shade the slab itself at joints and edges, leaving the top at walk grade.
+    let prev;
+    for (const u of [a, a + .12, b - .12, b]) {
+      const joint = u === a || u === b ? .81 : 1;
+      const row = [[edge, .12], [edge - .035 - .041 * r(), .27], [edge - .2 - .24 * r(), 1],
+        [curb + .26, 1], [curb, .72]].map(([v, tone]) => ({ p: point(u, v), tone: tone * joint }));
+      if (prev) for (let j = 1; j < row.length; j++) {
+        const corners = [prev[j - 1], row[j - 1], row[j], prev[j]];
+        let n = G.c.length;
+        G.quad(...corners.map(v => v.p));
+        for (const k of [0, 1, 2, 0, 2, 3]) {
+          for (let c = 0; c < 3; c++) G.c[n++] *= corners[k].tone;
+        }
+      }
+      prev = row;
+    }
+    // Expose the recessed base through the expansion joints.
+    G.set('#615649', .98, 0, 0, 15);
+    for (const u of [a, b]) G.quad(point(u, curb), point(u, edge),
+      point(u, edge, -.02), point(u, curb, -.02));
+    G.quad(point(a, curb), point(b, curb), point(b, curb, -.02), point(a, curb, -.02));
+
+    // Dry fragments curl up from the edge. Only a few scatter across
+    // the clear path. Keep each piece on its own slab, out of the joints.
+    const count = 54 + Math.floor(r() * 36);
+    for (let j = 0; j < count; j++) {
+      const u = a + .046 + (b - a - .092) * r();
+      const angle = r() * 2 * Math.PI, size = .012 + .024 * r() ** 2;
+      const d = size + (j < 6 ? 2.7 * r() : .25 * r() ** 8);
+      const x = Math.cos(angle) * size, z = Math.sin(angle) * size;
+      const tip = point(u + x, edge - d + z, .003 + size * .32);
+      const tail = point(u - x, edge - d - z, .002);
+      G.set(litter[Math.floor(r() * litter.length)], 1)
+        .tri(tip, tail, point(u - .57 * z, edge - d + .57 * x, .002));
+      if (size > .023) G.tri(tail, tip, point(u + .44 * z, edge - d - .44 * x, .003));
+    }
+  }
+}
+
 // The looped pickets stand on a low concrete curb along the drop.
 function depotBank(G, W) {
   const { start, end, curb, rail } = depotPath;
@@ -287,14 +335,10 @@ function depotBank(G, W) {
     const mid = (a + b) / 2;
     G.box(mid, depotGrade(mid) + h, v, (b - a) / Math.cos(slope), depth, w, 0, 0, slope);
   };
-  G.set('#92877b', .96, 0, 0, 15);
+  G.set('#574d42', .98, 0, 0, 15);
   strip(start, end, (curb + rail) / 2, rail - curb, -.51, .98);
-  for (let i = 0; i < 60; i++) {
-    const a = start + (end - start) * i / 60, b = start + (end - start) * (i + 1) / 60;
-    G.set(i % 3 ? '#a69e95' : '#a09991', .95, 0, 0, 15);
-    strip(a + .006, b - .006, (curb + rail) / 2, rail - curb, -.03, .06);
-  }
-  G.set('#867b6c', .95, 0, 0, 15);
+  depotPaving(G, point);
+  G.set('#766853', .95, 0, 0, 15);
   strip(start, end, rail, .22, -.42, 1.04);
   const iron = '#19191b', panels = Math.round((end - start) / 2.4);
   G.set(iron, .62, .35);

@@ -4,6 +4,7 @@ import { packTriangles } from '../src/meshBuffers.js';
 import { depot } from '../src/depot.js';
 import { read } from '../src/read-node.js';
 import { buildScenery } from '../src/scenery.js';
+import { depotGrade, terminalUV } from '../src/terminalPlan.js';
 import { loadWorld } from '../src/world.js';
 
 const world = await loadWorld(read);
@@ -17,13 +18,18 @@ function checkNormals(geometry, name) {
   }
 }
 
-test('Southern Station has valid normals on both sides of the stepped gables', () => {
+function depotMeshes() {
   const meshes = [];
   depot(world, geo => {
     const mesh = { geometry: geo.done() };
     meshes.push(mesh);
     return mesh;
   });
+  return meshes;
+}
+
+test('Southern Station has valid normals on both sides of the stepped gables', () => {
+  const meshes = depotMeshes();
   for (const mesh of meshes) checkNormals(mesh.geometry, mesh.name);
   // Valid local normals alone cannot detect a face that flattens
   // when its three corners are rounded in city coordinates.
@@ -33,6 +39,20 @@ test('Southern Station has valid normals on both sides of the stepped gables', (
     packTriangles(geometry);
     assert.equal(geometry.index.count, count, name + ' lost collapsed or duplicate faces');
   }
+});
+
+test('the weathered sidewalk follows the West Depot walking grade across every slab', () => {
+  const walk = depotMeshes().find(mesh => mesh.name === 'southern_depot_walk');
+  const { position, normal, aM } = walk.geometry.attributes;
+  let paving = 0;
+  for (let i = 0; i < position.count; i++) {
+    if (aM.getW(i) !== 35) continue;
+    const [u] = terminalUV(position.getX(i), position.getZ(i));
+    assert.ok(Math.abs(position.getY(i) - depotGrade(u)) < .001);
+    assert.ok(normal.getY(i) > .99);
+    paving++;
+  }
+  assert.ok(paving > 0);
 });
 
 test('scenery has valid normals through the center of the World’s Fair Park fountain', () => {

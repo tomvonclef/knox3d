@@ -1,6 +1,6 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
-import { terminalPoint, depotGrade, depotPath } from './terminalPlan.js';
+import { terminalPoint, depotGrade, depotPath, depotTrunks } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
@@ -82,13 +82,6 @@ const BANK = [
   [-284, 1091, 6.6, 3.1], [-287, 1100, 5.8, 3], [-291, 1112, 9.8, 4.1],
 ];
 const PINES = [[-345, 190, 34], [-365, 215, 26], [-120, -430, 34]]; // stands of evergreens seen in photographs
-// Source x -> [source z, position along West Depot, estimated radius, optional bank offset].
-const depotTrunks = new Map([
-  [-83.4, [-812.3, -58.65, 6.43, -60.84]], [-72.5, [-823.2, -42.94, 4.88]],
-  [-64.1, [-828.8, -32.8, 4.1]], [-54.4, [-839.3, -21, 4.3]],
-  [-45.4, [-846.1, -9, 4.4]], [-34.4, [-853.5, 4, 3.9]],
-  [-22.3, [-858.7, 17, 4.4]], [-13.6, [-864.5, 28, 3.7]]
-]);
 // The tall tree and the four smaller ones just inside the City County
 // Building wall. Centers from the scan, heights and radii in April 2025.
 const LAWN = [
@@ -407,7 +400,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       // western overhang on the bank and the other trunks by the curb.
       const depotTree = depotTrunks.get(x);
       if (depotTree && depotTree[0] === z) {
-        const [, u, radius, v = -65.61] = depotTree, [a, b] = terminalPoint(u, v);
+        const [, u, radius, v = depotPath.treeRow] = depotTree, [a, b] = terminalPoint(u, v);
         const w = radius / reach[kind];
         M.compose(new T.Vector3(a, W.groundAt(a, b) - .1, b), Q, new T.Vector3(w, h, w));
       }

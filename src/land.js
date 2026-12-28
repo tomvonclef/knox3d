@@ -1,5 +1,6 @@
 import { regasPaint, regasStall } from './regasSite.js';
 import { depotLotPaint } from './depotLot.js';
+import { U as depotAxis, depotPath, depotSlab, depotTrunks } from './terminalPlan.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
@@ -21,6 +22,9 @@ import { jacksonPaint } from './jacksonCrossing.js';
 import { HALF } from './world.js';
 const NL = 11, PX = 512;    // layers: 0 worn asphalt from above, 1 cracked asphalt, 2 fine concrete, 3 brick, 4 grass, 5 dry grass, 6 leaf litter, 7 stones, 8 gravel, 9 shingles, 10 bark
 
+// Only the street trees have openings in the paving. The western
+// overhang has its own offset on the bank behind the fence.
+const depotWells = [...depotTrunks.values()].filter(t => t[3] === undefined).map(([, u]) => u.toFixed(2));
 export const LAND = `${sidewalkShader}
 uniform sampler2D tK,tL,tI,tS,tT,uLamp; uniform highp sampler2DArray tM,tN;
 vec2 gX,gY,gN; float gD,gR,gW,gK=0.;
@@ -192,6 +196,22 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   if(gd<18.) walkO=mix(walkO,max(walkO,gd-6.5),smoothstep(1.5,2.9,walkO)); }
  if(pave>0&&!mk){ float reach=PV_D[pave].y; if(walkO>-.02&&reach>0.) L.g=min(L.g,-L.r<2.99||walkO>3.?walkO-reach:9.);
   if(PV_D[pave].z>.5&&kd<2.5&&sX>-1.) sX=min(sX,-1.); }
+ // The aerial canopy reads as lawn between Southern Depot and the
+ // parked cars. Continue the panel joints up to the mapped curb.
+ float slabPitch=1.52;
+ if(w.x> -102. && w.x< -10. && w.y> -880. && w.y< -805.){
+   vec2 axis=vec2(${depotAxis}), d=w-vec2(0.,-800.);
+   float u=dot(d,axis), v=dot(d,vec2(-axis.y,axis.x));
+   if(L.r<=0. && u>=${depotPath.start} && u<=${depotPath.end} && v> -72. && v<${depotPath.curb}+.1){
+     L.gb=vec2(-3.); kd=0.; sX=-3.; pave=0;
+     q=vec2(u,v)-vec2(${depotPath.start},${depotPath.curb});
+     slabPitch=${depotSlab.toFixed(3)}; Tn=vec3(.63,.59,.56);
+     const float wells[${depotWells.length}]=float[${depotWells.length}](${depotWells});
+     float du=99.;
+     for(int i=0;i<${depotWells.length};i++) du=min(du,abs(u-wells[i]));
+     L.b=min(.56-du,.42-abs(v-(${depotPath.treeRow}))); sk=1.;
+   }
+ }
  // The Gay Street sidewalk ends at the Sterchi retaining wall.
  if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
    vec2 court=mat2(.819648,.572867,-.572867,.819648)*(w-vec2(64.,-644.));
@@ -215,7 +235,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    bool hall=abs(hc.x)<44. && hc.y>12. && hc.y<65.;
    vec2 joints=hall ? hc+vec2(1.46,0.) : q;
    vec3 slabTone=hall ? vec3(.555,.548,.514) : vec3(.47,.445,.4)*Tn;
-   if(hall||pave==0) LAY(slabs(w,joints,hall ? 2.92 : 1.52,slabTone),1.)
+   if(hall||pave==0) LAY(slabs(w,joints,hall ? 2.92 : slabPitch,slabTone),1.)
    else {
     LAY(paving(pave,w,pq,walkO)*mix(vec3(1.),Tn,.6),1.)
    } }

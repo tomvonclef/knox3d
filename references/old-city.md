@@ -84,7 +84,9 @@ Brian Stansberry’s [Southern Railway Freight Depot](https://commons.wikimedia.
 
 The camera above was fitted to eight points on the two buildings, including the two ends of the name panel, wing ridge and station gables. Their largest reprojection error was under 2 pixels at 1280 wide. The office peak was checked separately. The top of the coping appears about 17 pixels lower in the render than in the photograph. The [2016 USGS Eastern Tennessee returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) put it at 39.63 m above the river. The 1,180 east wing returns within 30 cm of the existing roof plane have a median absolute residual of 6 cm. The projecting corners of the end walls were cut back beneath that plane.
 
-The sidewalk falls from 29.65 to 28.20 m over 103.2 m, meeting the west side of the station bridge. The straight grade differs by up to 15 cm from the median returns in 10 m sections. The fence ends, loop spacing, canopy projection, stone relief, tree centers under overlapping crowns, hedge height and street fixture positions are estimates. The model omits the post stickers and parked vehicles in the foreground.
+The sidewalk falls from 29.65 to 28.20 m over 103.2 m, meeting the west side of the station bridge. The straight grade differs by up to 15 cm from the median returns in 10 m sections. The photograph shows mottled concrete, dark cross joints and a line of brown leaves at the foot of the iron fence. The model estimates the spacing of the joints at 1.72 m and generates the stains and leaf fragments, concentrating them within a few centimeters of the fence curb. The street side is paved out to the parked cars. The dark openings around the street trees are modeled as bare soil. Their 1.12 m by 0.84 m size and the extension of the slab joints to the road are estimates.
+
+The fence ends, loop spacing, canopy projection, stone relief, tree centers under overlapping crowns, hedge height and street fixture positions are estimates. The model omits the post stickers and parked vehicles in the foreground.
 
 ### Jackson Terminal loading dock
 
