@@ -84,6 +84,7 @@ const streets = [
   ['Union Avenue', 'pebble', [62, 140, -1e4, 1e4], 'north'],
   ['Union Avenue', 'union', all],
   ['North Gay Street', 'northGay', all],
+  ['West Depot Avenue', 'northGay', [-99, 3, -901, -817], 'north'],
   ['West Jackson Avenue', 'jackson', all],
   ['South Central Street', 'patched', north(-600)],
   ['East Jackson Avenue', 'patched', all],

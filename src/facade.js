@@ -177,6 +177,8 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [41.18, 205.56, { r: .6, hall: 1, poly: [[14.7, 193.7], [18.4, 196.7], [22.6, 196.7], [29.6, 191.7], [35.6, 190.7], [37.6, 186.7],
     [54.07, 180.85], [64.66, 203.99], [63.3, 209.3], [55.4, 212.3], [55.4, 217.7], [61.4, 229.3], [55.6, 231.3], [52.6, 228.3],
     [43.6, 207.3], [38.4, 207.3], [21.6, 214.3], [15.7, 202.3]] }],
+  // Regas Square on West Depot Avenue.
+  [-74.59, -881.12, { r: .6, skip: 1 }],
   // Lamar House and the Bijou Theatre, Gay at Cumberland.
   [319.38, 53.57, { r: .6, skip: 1 }],
   // JFG factory and Jackson Ateliers.
@@ -327,6 +329,8 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [-7, -490, { r: 3, st: 2, w: 0, hall: 1, col: '#cdc9c0' }], [-10, -496.9, { r: 3, st: 2, w: 0, col: '#cdc9c0' }], [-26.4, -480.2, { r: 3, st: 2, w: 6, hall: 1, col: '#cdb496' }],
   // Women's Basketball Hall of Fame and the ball over its north end, both in basketball.js
   [846.83, -31.26, { r: 1, skip: 1 }], [845.93, -70, { r: 1, skip: 1 }],
+  // 303 Flats, student housing by the Henley Street Bridge: brick and flat windows are a guess, in place of a metal shed's walls
+  [263.9, 910.67, { r: 2, st: 0, w: 1, c: 3, sash: 1, band: 1, pier: 0, top: 0, col: '#7a6a5d', trim: '#c9c5ba' }],
   // the community building by the flats off Hall of Fame Drive
   [620.85, -603, { r: 2, st: 0, w: 1, c: 0, sash: 1, band: 0, pier: 0, col: '#6d5045', trim: '#c9c5ba' }], [624.6, -588.1, { r: 2, st: 0, w: 1, c: 0, sash: 1, band: 0, pier: 0, col: '#6d5045', trim: '#c9c5ba' }],
   // towers

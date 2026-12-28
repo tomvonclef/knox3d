@@ -62,3 +62,16 @@ test('only drawn panel indices are emitted, in block coordinates', async () => {
   assert.deepEqual(position.max, [-12, 32, 30]);
   assert.equal(glb.j.images.length, 0);
 });
+
+test('Regas guard panes export as clear two-sided glass without a screen mask or night glow', async () => {
+  const { courtGlass } = await import('../src/regas.js');
+  const mesh = courtGlass(), glb = new Glb(), root = glb.node({ name: 'b0' });
+  assert.equal(await addCanopies(glb, root, mesh, -192, -832), 40);
+  const [m] = glb.j.materials;
+  assert.equal(m.name, mesh.name);
+  assert.equal(m.alphaMode, 'BLEND');
+  assert.equal(m.doubleSided, true);
+  assert.equal(m.pbrMetallicRoughness.baseColorFactor[3], mesh.material.opacity);
+  assert.equal(m.pbrMetallicRoughness.baseColorTexture, undefined);
+  assert.equal(m.extras, undefined);
+});

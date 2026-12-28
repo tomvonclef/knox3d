@@ -30,6 +30,8 @@ import { buildTrees } from './trees.js';
 import { grasses, planted, trunkNear } from './plants.js'; import { busBeds, busFront, busPaving, onStation } from './busstation.js';
 import { buildStadium } from './stadium.js';
 import { rampBlocksParking } from './neylandRamp.js';
+import { regasParking } from './regasSite.js';
+import { regasPart } from './regasBlock.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
 import { crossoverFronts } from './crossover.js'; import { blockFronts } from './courtblock.js'; import { parkFront, parkFronts } from './gaystreet.js';
@@ -122,6 +124,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
+    const regas = regasPart(part);
+    if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part)) continue;
     const school = schoolPart(part);
@@ -147,6 +151,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // arena continuation had no rooftop units past the garage.
     if (seed === 826 && sid0 === 0 && y1d === 204 && cz > 1024) lk = { ...lk, bare: 1 };
     // The survey levels on these flat roofs refer to the membrane.
+    if (regas === 'roof') lk = { ...lk, bare: 1 };
     if (school) lk = { ...lk, lid: 1, bare: 1, y1: school === 'upper' ? 71.63 : y1 };
     if (seed === 619 || seed === 566 ||
         seed === 625 || seed === 538 || (seed === 366 && y1d === 403) ||
@@ -422,6 +427,13 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     const obstructed = new Set(['-95,-6947', '-302,-7005', '-324,-7032', '-146,-6992', '-190,-7045', '-234,-7097']);
     out.cars.spots.push(...curbParking, ...bridgeParking.filter(([x, z]) =>
       !obstructed.has(Math.round(x * 10) + ',' + Math.round(z * 10))));
+    // Append after the shuffle so existing cars retain their type and tint.
+    // Keep an occupied bay when a detection already survives the traffic mask.
+    const near = out.cars.spots.filter(([x, z, , y]) => y === undefined &&
+      x > -180 && x < 50 && z > -1000 && z < -780 && !W.parkingArtifact(x, z) && !W.inTraffic(x, z));
+    for (const spot of regasParking()) {
+      if (!near.some(([x,z]) => Math.hypot(x - spot[0], z - spot[1]) < 5.1)) out.cars.spots.push(spot);
+    }
   }
   return out;
 }

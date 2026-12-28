@@ -24,6 +24,8 @@ import { kendrick } from './kendrick.js';
 import { graveyard } from './graveyard.js';
 import { medicalArts } from './medicalArts.js';
 import { mcGhee } from './mcGhee.js';
+import { regasBlock } from './regasBlock.js';
+import { regas } from './regas.js';
 import { duncan } from './duncan.js';
 import { sullivan } from './sullivan.js';
 import { jacksonCrossing } from './jacksonCrossing.js';
@@ -114,6 +116,8 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   graveyard(W, add);
   medicalArts(W, add);
   mcGhee(W, add);
+  regas(W, add);
+  regasBlock(W, add);
   stJohns(W, add);
   methodist(W, add);
   baker(W, add);
