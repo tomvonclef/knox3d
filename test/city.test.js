@@ -110,6 +110,15 @@ test('mip levels follow each other down to one block, with nothing between them'
   }
 });
 
+test('Neyland Drive and Knoxville Station share a continuous block with the edges of d2 and e3', () => {
+  const box = id => BLOCKS.find(block => block.id === id).box;
+  const [, north, west, south] = box('d2');
+  const [left, top, east] = box('e3');
+  assert.deepEqual(box('e2'), [west, north, east, south]);
+  assert.equal(left, west);
+  assert.equal(top, south);
+});
+
 test('the blocks are squares that never overlap, each named for its id', () => {
   for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
     const over = BLOCKS.filter(({ box: [w, n, e, s] }) => w < east && e > west && n < south && s > north);
