@@ -170,7 +170,7 @@ function arcade(G) {
   G.pop();
 }
 
-function roof(G) {
+function roof(G, walls) {
   // The visible membrane is below the surveyed top of the parapet.
   const height = 61.69, far = end - limit;
   G.set('#958e84', .96, 0, 0, 15);
@@ -181,7 +181,10 @@ function roof(G) {
   for (const rot of [Math.PI, Q]) {
     const middle = (far - radius) / 2, length = far + radius;
     G.push(0, 0, 0, 0, rot).push(rot === Q ? middle : -middle, 0, far);
-    stone(G).box(0, 45.53, -.275, length, 35, .55);
+    // Only the two straight rear walls extend to ground level.
+    const wallHeight = 35, depth = .55;
+    stone(G).box(0, top - wallHeight / 2, -depth / 2, length, wallHeight, depth);
+    G.recordWall(walls, -length / 2, -depth / 2, length / 2, -depth / 2, top - wallHeight, top);
     for (let j = 0; j < 6; j++) {
       const y = 35.57 + j * 4.42;
       for (let i = -6; i <= 6; i++) {
@@ -361,14 +364,15 @@ function lettering(mesh, W) {
 }
 
 export function duncan(W, add) {
-  const G = new Geo();
+  const G = new Geo(), walls = [];
   upper(G);
   arcade(G);
-  roof(G);
+  roof(G, walls);
   steps(G);
   fittings(G, W);
   const mesh = add(G, X, 0, Z, A);
   mesh.name = 'john_j_duncan_federal_building';
+  mesh.userData.solidWalls = walls;
   mesh.material = lit();
   lettering(mesh, W);
 }

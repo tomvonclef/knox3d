@@ -7,8 +7,13 @@ import { paintSign } from './signs.js';
 
 const BRICK = '#b7aa90', STONE = '#c4b9a6', HIGH = '#ded4be', DARK = '#252429', COPPER = '#4c605a';
 export function holston(add) {
-  const G = new Geo(), R = rng(531);
+  const G = new Geo(), R = rng(531), walls = [];
+  const base = 31, top = 88.13;
   const panel = (a, b, y, h, z = 0) => G.quad([a, y, z], [b, y, z], [b, y + h, z], [a, y + h, z]);
+  function fullWall(a, b) {
+    panel(a, b, base, top - base);
+    G.recordWall(walls, a, 0, b, 0, base, top);
+  }
   const band = (a, b, y, h, d, col) => G.set(col).box((a + b) / 2, y, 0, b - a, h, 2 * d);
   function sash(x, y, w, h, dark = false) {
     G.set(DARK); panel(x - w / 2, x + w / 2, y, h, .045);
@@ -30,8 +35,9 @@ export function holston(add) {
   }
   // Eight regular floors, then three smaller ones above the green band.
   function street(a, b, windows, front) {
-    G.set(BRICK, .85, 0, 0, 23); panel(a, b, 48.41, 39.72);
-    G.set(STONE); panel(a, b, 31, 17.41);
+    G.set(BRICK, .85, 0, 0, 23); panel(a, b, 48.41, top - 48.41);
+    G.set(STONE); panel(a, b, base, 48.41 - base);
+    G.recordWall(walls, a, 0, b, 0, base, top);
     G.set('#958b7c');
     for (let y = 35.75; y < 48.3; y += .43) panel(a, b, y, .023, .022);
     for (let i = 0; i < 11; i++) for (const x of windows) {
@@ -93,7 +99,7 @@ export function holston(add) {
 
   // The three runs of balconies face Krutch Park. Thin flat pickets share one mesh with the wall.
   G.push(0, 0, -39.37, 0, Math.PI);
-  G.set('#b7ab93', .87, 0, 0, 23); panel(18.56, 63.94, 31, 57.13);
+  G.set('#b7ab93', .87, 0, 0, 23); fullWall(18.56, 63.94);
   for (const x of [19.4, 31.9, 35, 48.85, 56.68, 63.12]) G.set(STONE).box(x, 66.87, .04, .39, 40, .26);
   for (const y of [48.41, 76.33, 87.7]) band(18.56, 63.94, y, .31, .24, STONE);
   for (let i = 0; i < 12; i++) {
@@ -120,7 +126,7 @@ export function holston(add) {
   G.pop();
 
   G.push(-63.94, 0, 0, 0, -Math.PI / 2);
-  G.set(BRICK, .89, 0, 0, 23); panel(-39.37, -25.96, 31, 57.13);
+  G.set(BRICK, .89, 0, 0, 23); fullWall(-39.37, -25.96);
   for (let i = 0; i < 11; i++) for (const z of [-36.59, -33.5, -31.78, -28.7]) sash(z, 48.94 + i * 3.45, 1.31, 2.22);
   G.pop();
   G.set('#7c766d').box(-41.25, 88.02, -32.665, 45.38, .24, 13.41);
@@ -132,6 +138,7 @@ export function holston(add) {
   G.set('#222124').box(-22.94, 41.96, -39.47, 4.15, 4.04, .21);
   const m = add(G, 271.2, 0, -152.4, Math.atan2(.4075, .9132));
   m.name = 'holston'; m.material = lit();
+  m.userData.solidWalls = walls;
   const blade = paintSign(176, 640, '#dfc59e', p => {
     p.strokeStyle = '#633d30'; p.lineWidth = 5; p.beginPath();
     for (const [a, b] of bladeShape) p.lineTo(88 + a * 186, 320 - b * 202);
