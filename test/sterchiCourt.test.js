@@ -52,3 +52,17 @@ test('the drawn terrain matches the walk on each side of the wall', async () => 
     assert.ok(hit && Math.abs(hit.point.y-W.walkAt(x,z)) < .01, `at ${x}, ${z}`);
   }
 });
+
+test('the closed gate and all five gallery posts block their full height', () => {
+  function barrier(from, to, bottom, top) {
+    const [x, z] = at(...from), [X, Z] = at(...to);
+    return FENCES.some(([a, b, c, d, y, height]) =>
+      Math.hypot(a - x, b - z) < .01 && Math.hypot(c - X, d - Z) < .01 &&
+      y <= bottom && y + height >= top - .001);
+  }
+  assert.ok(barrier([edge, -25.69], [edge, -21.61], 30.9, 34));
+  for (let k = 0; k < 5; k++) {
+    const u = .35 - k * 4.9;
+    assert.ok(barrier([u - .08, -23.4], [u + .08, -23.4], 23.1, 34.9));
+  }
+});

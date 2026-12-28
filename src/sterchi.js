@@ -134,6 +134,11 @@ function sideWindow(g, r, x, y, tall) {
 
 // Open brick frontage and galleries north of the lofts. The wall's back
 // and the rail spacing are estimates. See references/gay-street.md.
+const galleryPosts = Array.from({ length: 5 }, (_, i) => .35 - i * 4.9);
+const postBase = 23.1, postHeight = 11.8;
+const gateBase = 30.9, gateHeight = 3.1, gateWidth = 4.08;
+const bayCenter = j => -26.2 + j * 5.1 + 2.55;
+
 function courtFront(g) {
   const masonry = () => g.set('#854632', .92, 0, 0, 16);
   const metal = () => g.set('#c3c5bf', .51, .28);
@@ -145,7 +150,7 @@ function courtFront(g) {
     masonry().box(edge, 34.63, v, .85, 7.73, 1.04);
     for (const y of [31,32.09,34.28]) stone(g).box(edge, y, v, .91, .16, 1.09);
     if (j===3) break;
-    const m = v+2.55;
+    const m = bayCenter(j);
     masonry().box(edge,34.38,m,.57,.76,4.1).box(edge,37.95,m,.57,.94,4.1);
     stone(g).box(edge,34.8,m,.66,.12,4.1).box(edge,37.34,m,.63,.3,4.1)
       .box(edge,38.46,m,.76,.12,4.1);
@@ -154,9 +159,9 @@ function courtFront(g) {
     metal();
     if (j===0) {
       // A closed service gate at the end of the upper walk.
-      for (let k=-16; k<=16; k++) g.box(edge,32.45,m+k*.123,.026,3.1,.025);
-      for (const y of [31,32.15,33.92]) g.box(edge,y,m,.067,.065,4.08);
-      for (const t of [-1.99,0,1.99]) g.box(edge,32.45,m+t,.065,3.1,.061);
+      for (let k=-16; k<=16; k++) g.box(edge,gateBase + gateHeight/2,m+k*.123,.026,gateHeight,.025);
+      for (const y of [31,32.15,33.92]) g.box(edge,y,m,.067,.065,gateWidth);
+      for (const t of [-1.99,0,1.99]) g.box(edge,gateBase + gateHeight/2,m+t,.065,gateHeight,.061);
       continue;
     }
     for (let k=-2; k<=2; k++) g.box(edge,31.5,m+k, .054,1.16,.054);
@@ -170,8 +175,8 @@ function courtFront(g) {
     for (let k=0; k<=8; k++) g.box(-9.55,y+.1+k*.12,-23.25,20.1,.035,.04)
       .box(.44,y+.1+k*.12,-24.85,.04,.035,3.24);
   }
-  for (let k=0; k<5; k++) g.set('#514f48',.64,.32)
-    .box(.35-k*4.9,29,-23.4,.16,11.8,.16);
+  for (const u of galleryPosts) g.set('#514f48',.64,.32)
+    .box(u, postBase + postHeight/2, -23.4, .16, postHeight, .16);
 }
 
 function lofts(add) {
@@ -495,9 +500,10 @@ export function sterchiWalk(W) {
     fences.push([...courtPoint(-19.6,-23.25), ...courtPoint(.44,-23.25), y, 1.1],
       [...courtPoint(.44,-23.25), ...courtPoint(.44,-26.45), y, 1.1]);
   }
-  for (let k=0; k<5; k++) {
-    const u = .35-k*4.9;
-    fences.push([...courtPoint(u-.08,-23.4), ...courtPoint(u+.08,-23.4), 23.1, 7.57]);
+  const gate = bayCenter(0);
+  fences.push([...courtPoint(edge, gate - gateWidth/2), ...courtPoint(edge, gate + gateWidth/2), gateBase, gateHeight]);
+  for (const u of galleryPosts) {
+    fences.push([...courtPoint(u-.08,-23.4), ...courtPoint(u+.08,-23.4), postBase, postHeight]);
   }
   return [decks, fences];
 }
