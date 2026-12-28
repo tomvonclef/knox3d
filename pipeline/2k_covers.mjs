@@ -148,7 +148,7 @@ const lamps = lampPlan(W, roadIndex(W)).map(l => [l[0], l[2]]);
 const corners = (x, z, ux, uz, a, b) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]].map(([i, j]) => [x + ux * a * i - uz * b * j, z + uz * a * i + ux * b * j]);
 
 // Whether a cover of this size lies on the walk, clear of everything else
-function fits(x, z, ux, uz, along, across, { wall = .2, trunk = .5, lamp = .35, crossing = 3.5, edge = .14, parked = false, tight = false } = {}) {
+function fits(x, z, ux, uz, along, across, { wall = .2, trunk = .5, lamp = .35, crossing = 3.5, edge = .14, parked = false, channel = false } = {}) {
   const a = along / 2, b = across / 2, reach = Math.hypot(a, b);
   const local = (px, pz) => [Math.abs((px - x) * ux + (pz - z) * uz) - a, Math.abs((pz - z) * ux - (px - x) * uz) - b];
   const clear = (px, pz, d) => Math.max(...local(px, pz)) > d;
@@ -156,7 +156,15 @@ function fits(x, z, ux, uz, along, across, { wall = .2, trunk = .5, lamp = .35, 
     crossings.every(([px, pz]) => Math.hypot(px - x, pz - z) > crossing) &&
     lamps.every(([px, pz]) => clear(px, pz, lamp)) && trees.every(([px, pz]) => clear(px, pz, trunk)) &&
     bedded.every(([px, pz]) => clear(px, pz, 1.6)) &&
-    placed.every(p => tight && Math.max(...local(p.x, p.z).map((d, i) => d - (i ? p.across : p.along) / 2)) > .05 || Math.hypot(p.x - x, p.z - z) > reach + Math.hypot(p.along, p.across) / 2 + .25);
+    placed.every(p => {
+      // The Kendrick Place channel passes close to a round lid. Check the
+      // distance to the strip itself instead of its bounding circle.
+      if (channel && p.kind === 'manhole') {
+        const [u, v] = local(p.x, p.z);
+        return Math.hypot(Math.max(0, u), Math.max(0, v)) > p.along / 2 + .05;
+      }
+      return Math.hypot(p.x - x, p.z - z) > reach + Math.hypot(p.along, p.across) / 2 + .25;
+    });
 }
 const put = (x, z, ux, uz, kind, scale = 100) => {
   const [along, across] = COVERS[coverKind(kind)].size.map(v => v * scale / 100);
@@ -228,7 +236,7 @@ for (const [name, x, z, side, o, kind] of SEEN) {
     if (c === null) continue;
     for (const inward of [0, .2, -.2, .4, -.4]) {
       const px = at.x + q.nx * (c + o + inward), pz = at.z + q.nz * (c + o + inward);
-      if (!fits(px, pz, q.ux, q.uz, along, across, { wall: .06, crossing: 1.5, edge: .06, parked: true, tight: kind === 'channel' })) continue;
+      if (!fits(px, pz, q.ux, q.uz, along, across, { wall: .06, crossing: 1.5, edge: .06, parked: true, channel: kind === 'channel' })) continue;
       if (underCar(px, pz)) console.log('A parked car hides the', kind, 'at', px.toFixed(1), pz.toFixed(1));
       put(px, pz, q.ux, q.uz, kind); found = true; break;
     }

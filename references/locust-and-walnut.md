@@ -56,13 +56,13 @@ The tower, nave, roof and traffic arm in `2570597SE` fix the 2025 camera. Thirte
 
 ### Kendrick Place
 
-Two rows of seven houses on Union Avenue at Locust Street, back to back across a court 2.6 m wide.
+At Union Avenue and Locust Street, two rows of seven houses back onto a court 2.6 m wide.
 
-**Measured.** The walls, roofs and party walls come from the 2016 survey (`2570597SE`) and the USDA NAIP aerial of October 11, 2025. The survey puts the walls up to 1.5 m south of the mapped outline. Each roof slopes 0.75 to 1.15 m down to the court. The parapets step down from 40.45 to 38.1 m along the Union row and from 42.9 to 41.1 m along the other. The rooftop boxes, the chimneys and the room on the fourth house of the south row are where the survey has returns above the roofs.
+**Measured.** The walls, roofs and party walls come from the 2016 survey (`2570597SE`) and the USDA NAIP aerial of October 11, 2025. The survey places the walls up to 1.5 m south of the mapped outline. Each roof slopes 0.75 to 1.15 m down to the court. The parapets step down from 40.45 to 38.1 m along the Union row and from 42.9 to 41.1 m along the other. The rooftop boxes, the chimneys and the room on the fourth house of the south row are where the survey has returns above the roofs.
 
-**Read from the photographs.** Both ends of the gate and both parapets fix a flat plane on Locust in photo 1. On it, the stone courses, belts, sills and window heads are good to about 0.1 m. The two views by eye above show the red brick, rock-faced stone, brick arches, dentils, louvered shutters, window guards, balconies, copper canopy, gate and corner downpipe. The doors of the first two houses are red and black.
+**Read from the photographs.** The ends of the gate and the parapets in photo 1 provide a scale for the Locust Street walls. The estimated accuracy of the stone courses, belts, sills and window heads is about 0.1 m. The cameras above were aligned by eye. The photographs show the red brick, rock-faced stone, brick arches, dentils, louvered shutters, window guards, balconies, copper canopy, gate and corner downpipe. The doors of the first two houses are red and black.
 
-**Estimated.** No open photograph shows the south row's garden front, the west ends, the third to seventh houses on Union up close, or the inside of the court past the canopy. They repeat what the first houses have. That covers:
+**Estimated.** The available photographs give no close view of the south row’s garden front, the west ends, houses three through seven on Union or the court beyond the canopy. The model repeats details from the first two houses where the view is missing. The following features remain estimates.
 
 - the other doors' colors and exact places
 - all but one window on each Locust wall
