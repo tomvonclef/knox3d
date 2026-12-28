@@ -1,0 +1,24 @@
+# Blocks along the south bank and the north edge
+
+On 28 December 2026 we added 15 blocks to the streamed city ([issue 95](https://github.com/tomvonclef/knox3d/issues/95)), from 43 to 58. They cover 9.4% more of the detailed map, 79.7% in all.
+
+| Blocks | What they hold |
+|---|---|
+| `b6`, `c6`, `d6` | Tickle Engineering, the Basler Boathouse, the south half of the Henley Street Bridge, Riverwalk Apartments |
+| `c7a`, `c7b`, `d7a`, `d7b`, `e7a`, `e7b` | The south edge, from the railway bridge past 303 Flats to Flagship Way |
+| `c0a`, `c0b`, `d0a` | The Mill & Mine, the flour mill on Central Street, East Jackson Avenue |
+| `e0a`, `e0b`, `e0c` | East Summit Hill Drive and Hall of Fame Drive, between `d0` and `f1` |
+
+## Checks
+
+- Each of the 15 exported without an error or warning. Their glTF files come to 58 MB before conversion.
+- `b6`, `c6`, `d6` and `c0b` were drawn in stock three.js. The boathouse, both bridges, the riverbank and the painted mill front come out whole.
+- `node --test test/city.test.js` checks for gaps and overlaps, and that the 128 m squares have as many ground pixels to the meter as the 256 m ones.
+- 303 Flats was drawn as a corrugated metal shed. It now has brick and flat windows, a guess until a photograph turns up.
+
+## What is still missing
+
+- **Covenant Health Park,** x = 384 to 768 and z = −1024 to −896. The model draws the site as one flat roof, with no field or stands, and part of it lies beyond the map's edge.
+- **Fort Sanders north of Highland,** x = −1024 to −512 and z = −1024 to −128.
+- **The hillside east of Hill Avenue and the riverfront below it,** x = 768 to 1024 and z = 128 to 1024.
+- At about 690, 960 the roof of a low building meets the hillside behind it at grade, and its rooftop units stand at eye level.
