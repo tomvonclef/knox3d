@@ -1,3 +1,4 @@
+import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
 import { schoolPart } from './schoolRoofs.js';
 import { kaoDrum, kaoCorner } from './kaoDrum.js';
@@ -66,7 +67,9 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   const N = 64; const idx = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * 65 + i; idx.push(a, a + 65, a + 1, a + 1, a + 65, a + 66); }
   const g0 = W.ground, hAt = (i, j) => i < 0 || j < 0 || i > 512 || j > 512 ? W.outAt(i * 4 - HALF, j * 4 - HALF) : g0[j * 513 + i];
   for (let cj = 0; cj < 8; cj++) for (let ci = 0; ci < 8; ci++) { const p = new Float32Array(65 * 65 * 3), n = new Float32Array(65 * 65 * 3); let k = 0; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const I = ci * N + i, J = cj * N + j; p[k] = I * 4 - HALF; p[k + 1] = hAt(I, J); p[k + 2] = J * 4 - HALF; const nx = hAt(I - 1, J) - hAt(I + 1, J), nz = hAt(I, J - 1) - hAt(I, J + 1), l = Math.hypot(nx, 8, nz); n[k] = nx / l; n[k + 1] = 8 / l; n[k + 2] = nz / l; k += 3; }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx); const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx);
+    if (ci === 4 && cj === 1) cutCourt(g);
+    const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
   await tick('Raising the hills', .52);
 
   // ---- surroundings to 4 km, finer beside the square, whose edge they share; then ridgelines to 85 km in their own pass

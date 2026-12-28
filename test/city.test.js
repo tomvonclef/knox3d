@@ -134,17 +134,21 @@ test('the Coliseum, Hill Avenue and Highland blocks meet their neighbors along s
   assert.equal(box('f2')[2], 1024);
 });
 
-test('four squares fill the strip between Green Magnet and the station and Coliseum row', () => {
-  const box = id => BLOCKS.find(block => block.id === id).box;
-  const north = box('f1')[3];
-  for (const [parent, a, b] of [['e2', 'e1a', 'e1b'], ['f2', 'f1a', 'f1b']]) {
-    const [west, south, east] = box(parent);
-    const mid = (west + east) / 2;
-    assert.deepEqual(box(a), [west, north, mid, south]);
-    assert.deepEqual(box(b), [mid, north, east, south]);
+test('four 128 m blocks line up with Knoxville Station, the Coliseum and Green Magnet', () => {
+  const block = id => BLOCKS.find(b => b.id === id);
+  const [schoolWest, , schoolEast, north] = block('f1').box;
+  for (const [neighbor, left, right] of [['e2', 'e1a', 'e1b'], ['f2', 'f1a', 'f1b']]) {
+    const { box: [west, south, east], ground } = block(neighbor);
+    assert.deepEqual(block(left).box, [west, north, west + 128, south]);
+    assert.deepEqual(block(right).box, [west + 128, north, east, south]);
+    for (const id of [left, right]) {
+      assert.equal(block(id).ground / 128, ground / (east - west), id);
+    }
   }
-  assert.equal(box('e1a')[0], box('d1')[2]);
-  assert.equal(box('e1b')[0], box('f1')[0]);
+  assert.equal(block('e1a').box[0], block('d1').box[2]);
+  assert.equal(block('e1b').box[0], schoolWest);
+  assert.equal(block('e1b').box[2], block('f1a').box[0]);
+  assert.equal(block('f1b').box[2], schoolEast);
 });
 
 test('the blocks are squares that never overlap, each named for its id', () => {

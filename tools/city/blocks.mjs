@@ -17,7 +17,7 @@ const north = [
 ];
 const around = [
   { id: 'f1', name: 'f1-green-magnet', box: [640, -896, 1024, -512], density: 8, ground: 2048 },
-  // Four half-width squares fill the narrow strip above Knoxville Station and the Coliseum.
+  // The strip north of Knoxville Station and the Coliseum is only 128 m deep.
   { id: 'e1a', name: 'e1a-ball-courts', box: [512, -512, 640, -384], density: 8, ground: 1024 },
   { id: 'e1b', name: 'e1b-hall-of-fame-drive', box: [640, -512, 768, -384], density: 8, ground: 1024 },
   { id: 'f1a', name: 'f1a-civic-garages', box: [768, -512, 896, -384], density: 8, ground: 1024 },
