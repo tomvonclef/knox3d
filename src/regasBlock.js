@@ -7,11 +7,12 @@ import { blockAngle, blockPoint } from './regasSite.js';
 const BRICK = '#874035', STONE = '#baa994', TRIM = '#6b6a5e', RED = '#69202a';
 
 // Keep the GIS footprints and heights for navigation. Replace the stacked
-// parts of the restaurant together. Elsewhere keep the generic walls.
+// parts and the low shop together so they meet at a single party wall.
 export function regasPart([[ring], , top, , seed]) {
   const x = ring[0];
-  if (seed === 560 && (x === -1645 || x === -1639) || seed === 662 && x === -1460 && top === 399) return 'historic';
-  if (seed === 8 && x === -322 || seed === 133 && x === 130 || seed === 662 && x === -1220) return 'roof';
+  if (seed === 560 && (x === -1645 || x === -1639)) return 'historic';
+  if (seed === 662 && (x === -1460 && top === 399 || x === -1220 && top === 349)) return 'historic';
+  if (seed === 8 && x === -322 || seed === 133 && x === 130) return 'roof';
 }
 
 function plant(g, x, z, base, width, depth, h, fans) {
@@ -90,9 +91,37 @@ function regasSign(g) {
   g.pop();
 }
 
+// The glass and stone sit on sloping pavement. Keep the transoms level
+// across a whole elevation, but set each threshold at its own doors.
+function shopBay(g, W, at, left, right, head, transom, door, tint) {
+  const mid = (left + right)/2, width = right - left;
+  const grade = x => W.groundAt(...blockPoint(...at(x, .2)));
+  const floor = grade(mid), sill = Math.max(grade(left), floor, grade(right)) + .19;
+  g.set(STONE, .94, 0, 0, 15).box(mid, sill - .45, .04, width, .9, .16);
+  g.set(tint, .2, .27).box(mid, (head+sill)/2, .036, width, head-sill, .084);
+  g.set(TRIM, .5, .35).box(mid, transom, .13, width, .12, .18);
+  g.box(mid, sill, .12, width, .08, .13);
+  for (let j = 0; j <= 4; j++) {
+    const x = left + .05 + (width-.1)*j/4;
+    const bottom = door && Math.abs(x-mid) < 1 ? transom : sill;
+    g.box(x, (head+bottom)/2, .12, .1, head-bottom, .13);
+  }
+  if (!door) return;
+  const foot = floor - .04, h = transom - foot;
+  g.set('#41443e', .5, .3).box(mid, transom, .21, 2.06, .12, .12);
+  for (const side of [-1,1]) {
+    const x = mid + side*.49;
+    g.set('#34444a', .16, .32).box(x, foot+h/2, .215, .98, h, .04);
+    g.set('#41443e', .5, .3).box(mid+side*.98, foot+h/2, .22, .086, h, .12);
+    g.box(x, foot+.15, .23, .94, .3, .09);
+    g.set(STONE, .4, .52).box(mid+side*.14, floor+1.12, .296, .042, .48, .086);
+  }
+  g.set('#41443e', .5, .3).box(mid, foot+h/2, .23, .065, h, .09);
+}
+
 // The upper windows align with the pale panels above the stone belt.
-function frontage(g, a, b, groups, entry) {
-  face(g, a, b, L => {
+function frontage(g, W, a, b, groups, entry) {
+  face(g, a, b, (L, at) => {
     const w = L / groups.length;
     g.set(BRICK, .9, 0, 0, 16).box(L/2, 33.5, -.19, L, 11, .38);
     g.set(STONE, .94, 0, 0, 15).box(L/2, 38.95, 0, L, .22, .52).box(L/2, 38.02, 0, L, .32, .43);
@@ -107,21 +136,7 @@ function frontage(g, a, b, groups, entry) {
         for (const side of [-1,1]) g.box(x+side*span/2, 36.66, .07, .063, 2.32, .08);
       }
       g.set(TRIM).box(mid+.3, 34.84, .055, w-.7, .29, .17);
-      g.set(i % 2 ? '#47545a' : '#35484c', .2, .27).box(mid+.3, 32.4, .036, w-.72, 4.46, .084);
-      g.set(TRIM).box(mid+.3, 33.36, .13, w-.72, .13, .18);
-      for (let j = 0; j <= 4; j++) g.box(left+.68+(w-.81)*j/4, 32.46, .12, .12, 4.46, .13);
-      // Glazed shop doors, transoms and a metal kick plate.
-      const at = mid+.3;
-      if (i === entry || n === 4) {
-        g.set('#41443e', .5, .3);
-        for (const side of [-1,1]) {
-          g.box(at+side*.98, 31.98, .185, .086, 2.82, .12);
-          g.box(at+side*.49, 30.74, .18, .94, .29, .12);
-          g.set(STONE).box(at+side*.14, 31.72, .258, .042, .48, .086);
-          g.set('#41443e', .5, .3);
-        }
-        g.box(at, 33.21, .185, 2.06, .12, .12);
-      }
+      shopBay(g, W, at, left+.66, left+w-.06, 34.7, 33.36, i === entry || n === 4, i % 2 ? '#47545a' : '#35484c');
       if (i === entry) {
         g.set(STONE, .9, 0, 0, 15);
         for (const s of [-1,1]) g.box(mid+.3+s*1.35, 31.83, .16, .39, 3.22, .42);
@@ -134,6 +149,53 @@ function frontage(g, a, b, groups, entry) {
   });
 }
 
+// Part 1053 runs about a metre through the old restaurant. Stop the
+// one-storey shop at the shared wall and retain its mapped roof heights.
+function magnoliaShop(g, W, joint, walls) {
+  const corner = [39.89, 71], back = [39.69, 46.16], end = [joint[0], 46.07];
+  const wall = L => {
+    g.set('#aa6449', .93, 0, 0, 16).box(L/2, 32.1, -.16, L, 5.44, .32);
+    g.recordWall(walls, 0, -.16, L, -.16, 29.38, 34.82);
+    g.set(STONE, .9, 0, 0, 15).box(L/2, 34.84, -.15, L, .12, .44);
+  };
+  roofTop(g, [corner, joint, end, back], 33.8, '#89827a');
+  face(g, end, back, wall);
+  face(g, back, corner, (L, at) => {
+    wall(L);
+    for (let j = 0; j < 5; j++) {
+      const x = (j+.5)*L/5;
+      shopBay(g, W, at, x-1.34, x+1.34, 33.29, 32.86, false, '#3f5156');
+      g.set(STONE).box(x, 33.38, .06, 2.94, .2, .23);
+    }
+  });
+  face(g, corner, joint, (L, at) => {
+    wall(L);
+    g.set(STONE, .91, 0, 0, 15).box(L/2, 34.75, .09, L, .16, .36);
+    g.box(L/2, 34.34, .05, L, .12, .22).box(L/2, 33.93, .06, L, .15, .25);
+    for (let j = 0; j < 15; j++) g.box((j+.5)*L/15, 34.54, .09, .24, .29, .25);
+    // Keep the three green and cream shades. Set the lowest edge from
+    // the walk under the valance, allowing for both slope and fabric drop.
+    const reach = 1.34, bay = (L-.4)/3;
+    const grades = Array.from({length: 13}, (_, i) => W.walkAt(...blockPoint(...at(L*i/12, reach))));
+    const hem = Math.max(...grades) + 2.4, edge = hem + .18, fixing = 33.8;
+    g.set(TRIM, .48, .4).box(L/2, fixing, .045, L-.34, .09, .14);
+    for (let i = 0; i < 3; i++) {
+      const left = .2 + bay*i, right = left+bay-.04;
+      shopBay(g, W, at, left+.11, right-.11, 33.62, 32.81, i === 1, '#3f555a');
+      for (let j = 0; j < 10; j++) {
+        const a = left + (right-left)*j/10, b = left + (right-left)*(j+1)/10;
+        g.set(j%2 ? '#e2dcc8' : '#2a4a40', .92);
+        g.quad([a,fixing,.05], [a,edge,reach], [b,edge,reach], [b,fixing,.05]);
+        g.quad([a,edge,reach], [a,hem,reach], [b,hem,reach], [b,edge,reach]);
+      }
+      for (const x of [left, right]) {
+        g.set('#2a4a40', .92).tri([x,fixing,.05], [x,edge,.05], [x,edge,reach]);
+        g.set(TRIM, .48, .4).bar([x,edge,0], [x,edge,reach], .028, 6);
+      }
+    }
+  });
+}
+
 // The three umbrellas stand against the alley wall clear of the drive.
 const umbrellas = [47.4, 50.7, 54.2], apron = 25.1;
 export function alleyWalk(W) {
@@ -141,7 +203,7 @@ export function alleyWalk(W) {
     W.groundAt(...blockPoint(x, apron))-.1, 2.32]);
 }
 
-function restaurant(g, W) {
+function restaurant(g, W, walls) {
   for (const x of umbrellas) {
     const y = W.groundAt(...blockPoint(x, apron));
     g.set('#575451').cyl(x, y+1.14, apron, .042, 2.53, 8);
@@ -157,22 +219,26 @@ function restaurant(g, W) {
   for (const x of [47.4,49.2,51]) g.set('#939b9b', .19, .3).box(x, 36.64, 31.9, 1.66, .24, 3.94);
   // The alley end has a recessed canopy and a service door.
   g.set('#cec6b8').box(69.85, 34.83, 25.55, 8.1, .24, 2);
-  g.set('#424649').box(72.35, 31.59, 26.48, 1.29, 2.63, .085);
+  const foot = W.groundAt(...blockPoint(72.35, 26.4)) - .05, head = 32.905;
+  g.set('#424649').box(72.35, (head+foot)/2, 26.48, 1.29, head-foot, .085);
+  g.set(TRIM, .45, .4).box(72.35, foot+.15, 26.42, 1.24, .3, .07).box(71.9, foot+1.1, 26.39, .04, .35, .08);
   plant(g, 56.6, 31, 35.69, 2, 1.8, 1, 1);
   plant(g, 45.7, 57, 33.8, 3, 2.2, 1.2, 2);
 
   // Magnolia frontage, clipped corner and long Gay return, then the back.
   const eaves = [[50.2,71],[72.3,71],[74.2,69.1],[74.2,36],[42,36],[42,43.7],[50.2,43.7]];
   const well = [[55.2,66],[68.3,66],[69.2,65.1],[69.2,41],[47,41],[47,41.8],[55.2,41.8]];
-  frontage(g, eaves[0], eaves[1], [3,4,3]);
-  frontage(g, eaves[1], eaves[2], [1]);
-  frontage(g, eaves[2], eaves[3], [3,4,4,3,3], 3);
+  magnoliaShop(g, W, eaves[0], walls);
+  frontage(g, W, eaves[0], eaves[1], [3,4,3]);
+  frontage(g, W, eaves[1], eaves[2], [1]);
+  frontage(g, W, eaves[2], eaves[3], [3,4,4,3,3], 3);
   for (let i = 3; i < eaves.length; i++) face(g, eaves[i], eaves[(i+1)%eaves.length], L => {
     g.set(BRICK, .93, 0, 0, 16).box(L/2, 33.5, -.19, L, 11, .38);
     g.set(STONE).box(L/2, 38.95, 0, L, .22, .52);
   });
   for (let i = 0; i < eaves.length; i++) {
     const j = (i+1)%eaves.length, at = ([x,z], y) => [x,y,z];
+    g.recordWall(walls, ...eaves[i], ...eaves[j], 28, 39);
     g.set('#876956', .94, 0, 0, 21).quad(at(eaves[i],39), at(eaves[j],39), at(well[j],41.4), at(well[i],41.4));
     face(g, well[i], well[j], L => g.set('#8d8176').box(L/2,40.25,0,L,2.32,.15));
   }
@@ -186,10 +252,12 @@ export function regasBlock(W, add) {
   const [x,z] = blockPoint(0,0);
   for (const [name, draw] of [['regas_restaurant', restaurant], ['regas_service_roofs', serviceRoofs], ['williams_service_roof', williamsRoof]]) {
     const g = new Geo().push(x,0,z,0,blockAngle);
-    draw(g, W);
+    const walls = [];
+    draw(g, W, walls);
     g.pop();
     const mesh = add(g,0,0,0);
     mesh.name = name;
     mesh.material = lit();
+    if (walls.length) mesh.userData.solidWalls = walls;
   }
 }

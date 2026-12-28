@@ -8,7 +8,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 - Kendrick Place rowhouses by Claude Code, with geometry corrections by OpenAI Codex, CC0 1.0.
 - First Presbyterian Graveyard, the Medical Arts Building and Lawson McGhee Library by Claude Code, CC0 1.0.
 - Regas Square by Claude Code, with storefront and parking entrance corrections, courtyard, rooftop equipment and lighting by OpenAI Codex, CC0 1.0.
-- Old Regas restaurant, service roofs, Depot and Williams crossings, parking and planting details by OpenAI Codex, CC0 1.0.
+- Old Regas restaurant, Magnolia storefront, service roofs, Depot and Williams crossings, parking and planting details by OpenAI Codex, CC0 1.0.
 - Southern Depot street entrance, lettering, sidewalk, fence and planting corrections by OpenAI Codex, CC0 1.0.
 - Southern Station gable and World’s Fair Park fountain mesh corrections by OpenAI Codex, CC0 1.0.
 

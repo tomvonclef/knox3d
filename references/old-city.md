@@ -34,6 +34,8 @@ See [how to use them](README.md#cameras).
 | Regas courtyard, over the glass | — | 3:2 | `-45.817,46.436,-850.015,-57,36.073,-872.628@.2@40` |
 | Regas Square at dusk | — | 3:2 | `-63.666,53.731,-773.374,-69.794,45.404,-843.21@2.3@40` |
 | Old Regas restaurant from Magnolia and Gay | — | 3:2 | `-191.79,42,-892.01,-137.65,40.1,-886.23@.4@47` |
+| Magnolia shop facing the awning (inspection) | — | 3:2 | `-148.605,32.005,-910.693,-142.707,32.350,-906.425@0@64` |
+| Magnolia along the shop windows (inspection) | — | 3:2 | `-148.96,32.134,-903.863,-142.102,31.9,-908.083@0@64` |
 | Depot and the end of the Gay viaduct | — | 3:2 | `-131.01,49,-804.96,-106.13,28.8,-810.53@.3@52` |
 | Regas Square from Interstate 40 | -136, -969 | 8:5 | `-136,40,-969,-85,49.2,-890@0@38` |
 | Regas Square, west arcade (inspection) | — | 8:5 | `-91.485,30.9,-834.28,-94.72,30.9,-838.40@0@55` |
@@ -123,6 +125,8 @@ The project owner confirmed that the concrete stops at the bridge edge. The revi
 - **Read off the pictures:** dark red brick, a tan top floor, gray metal, dark panels between paired windows, the tan parapet running on above the glass bays, and the lower gray tops of the recesses.
 - **Estimated:** the exact shades, since the back stood in shade, and the stone. Balcony depths, shop doors, mullions, the lobby canopy and the size of the rooms on the roof. How far the terrace runs west, its depth and the size of its steps are estimates too. Other tenants' signs and the interiors are left out.
 - **Street-level checks.** The Interstate 40 barrier hides the ground floor. The two shopfronts meet 12 ft inside the west arcade, at `u = 10.6` on the Depot plan. The 3 m recess at the alley ramp and the 3.9 m recess on Williams Street are estimates. Their shared wall and the dark joints around the market doors close gaps in the model. The inspection cameras above test those sight lines independently of the photographs.
+- **Magnolia storefront.** The low shop roof and the restaurant meet at the edge of the hip in the overhead view. The mapped shop extended 1.07 m past the restaurant wall. The model ends it at the shared pier and keeps the 33.8 m roof and 34.9 m parapet elevations. The views do not resolve the shop front. The three green and cream shades retain the earlier model’s appearance. Their 1.34 m reach, 2.4 m clearance, the doors, shop glazing and cornice are estimates.
+- **Pavement checks.** The shop sills, thresholds and door hardware on Magnolia, Gay, Williams, Depot and Common use the modeled ground at each opening. The window sills are estimated at 15 to 19 cm above the high side of the adjoining walk. The market doors still open onto the raised terrace in the entrance photos.
 
 ### West Depot Avenue before construction
 
