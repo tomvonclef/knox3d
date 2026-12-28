@@ -40,14 +40,16 @@ async function pack() {
   const inputs = process.env.CITY_INPUTS && JSON.parse(process.env.CITY_INPUTS);
   const manifest = collect(records, inputs), files = manifest.tiles.map(filesOf), archives = {};
   if (inputs && manifest.source !== process.env.GITHUB_SHA) throw new Error('Wrong city commit');
-  const named = new Set([...files.flatMap(({ base, full }) => [...base, ...full]), ...BLOCKS.map(({ id }) => `${id}.json`)]);
+  const named = new Set([...files.flatMap(f => Object.values(f).flat()), ...BLOCKS.map(({ id }) => `${id}.json`)]);
   const stray = (await readdir(FROM)).filter(name => !named.has(name));
   if (stray.length) throw new Error(`Not in any block: ${stray.join(' ')}`);
   await rm(TO, { recursive: true, force: true });
   await mkdir(TO, { recursive: true });
-  for (const [kind, archive] of [['base', 'city.tar'], ['full', 'city-full-textures.tar']]) {
+  for (const [kind, archive] of [['base', 'city.tar'], ['full', 'city-full-textures.tar'], ['surface', 'city-surface-textures.tar']]) {
+    const wanted = files.flatMap(f => f[kind]);
+    if (!wanted.length) continue;
     // the same blocks always make the same archive
-    execFileSync('tar', ['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner', '-cf', join(TO, archive), '-C', FROM, ...files.flatMap(f => f[kind])]);
+    execFileSync('tar', ['--sort=name', '--mtime=@0', '--owner=0', '--group=0', '--numeric-owner', '-cf', join(TO, archive), '-C', FROM, ...wanted]);
     archives[archive] = await describe(join(TO, archive));
   }
   await writeFile(join(TO, 'city.json'), `${JSON.stringify({ ...manifest, archives }, null, 1)}\n`);
