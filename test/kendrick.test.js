@@ -38,6 +38,12 @@ test('the rowhouses are finite, stay in their plot and stand in the ground', () 
   assert.equal(mesh.name, 'kendrick_place');
 });
 
+test('the bay roofs and courtyard arches leave no zero-length normals', () => {
+  for (let i = 0; i < g.n.length; i += 3) {
+    if (Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) < .99) assert.fail('Invalid normal at vertex ' + i / 3);
+  }
+});
+
 test('a profile keeps its distance from both walls at a corner', () => {
   const s = new Geo();
   sweep(s, [[0, 0], [0, 5], [3, 8]], [[.4, 1], [.4, 2]], false);
@@ -74,6 +80,10 @@ test('the hidden-wall spans are inside the houses', () => {
 });
 
 test('the lid and the drain at the gate match the photograph', () => {
-  const near = (name, u, v) => readCovers(W.city).some(c => { const [a, b] = flat([c.x, c.z]); return c.kind === coverKind(name) && Math.hypot(a - u, b - v) < .5; });
-  assert.ok(near('manhole', -.8, -1.8) && near('channel', -.7, -1.25), 'the drain leaves the foot of the corner downpipe');
+  const near = (name, u, v) => readCovers(W.city).find(c => { const [a, b] = flat([c.x, c.z]); return c.kind === coverKind(name) && Math.hypot(a - u, b - v) < .5; });
+  const lid = near('manhole', -.8, -1.8), drain = near('channel', -.7, -1.25);
+  assert.ok(lid && drain, 'the drain leaves the foot of the corner downpipe');
+  const dx = lid.x - drain.x, dz = lid.z - drain.z;
+  const separation = Math.abs(dx * drain.ux + dz * drain.uz) - (drain.along + lid.along) / 2;
+  assert.ok(separation > .05, 'the channel clears the lid by at least 5 cm');
 });

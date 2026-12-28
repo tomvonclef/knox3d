@@ -365,13 +365,14 @@ function rear(g, r, W, row, h, i) {
     const cols = N ? [.13, .29, .56, .83] : [.12, .32, .62, .84];
     for (const f of cols) sash(g, r, wall, at(f), base - row.sills[1], .84, row.sills[1] - row.heads[1], opts);
     if (!N) for (const f of cols) sash(g, r, wall, at(f), base - row.sills[0], .84, row.sills[0] - row.heads[0], opts);
-    const tall = N ? 2.3 : 1.95;
+    // Use one head height so rounding cannot leave slivers between aligned arches.
+    const tall = N ? 2.3 : 1.95, head = y0 + tall, sill = y0 + .72;
     cols.forEach((f, k) => {
       if (k === 1) {
-        const w = .98; wall.holes.push(hole(at(f), y0, w, tall, 1)); fan(g, r, at(f), y0 + tall, w);
+        const w = .98; wall.holes.push(hole(at(f), y0, w, tall, 1)); fan(g, r, at(f), head, w);
         g.set(DOORS[N ? 1 : 0][(i + 3) % 7], .5).box(at(f), y0 + tall / 2, -.17, w, tall, .07);
         g.set('#7d8683', .2, .3).box(at(f), y0 + tall * .62, -.13, w - .36, tall * .44, .012);
-      } else sash(g, r, wall, at(f), y0 + .72, .84, tall - .72, opts);
+      } else sash(g, r, wall, at(f), sill, .84, head - sill, opts);
     });
     brick(g, tone, ROUGH); solid(g, wall, -.25, .25);
     // the roof's dark edge, its gutter, and a pipe at the party wall
@@ -389,7 +390,12 @@ function roofs(g, r, row) {
     g.set(h.roof, .92, 0, 0, 15);
     const strip = (a, b, v0, v1, w0 = v0, w1 = v1) => {
       const q = [at(a, v0, y(v0)), at(b, w0, y(w0)), at(b, w1, y(w1)), at(a, v1, y(v1))];
-      g.quad(...S > 0 ? q.reverse() : q);
+      // Each sloping side of a bay tapers to a point at the wall.
+      if (v0 === v1) q.pop();
+      if (w0 === w1) q.splice(2, 1);
+      if (S > 0) q.reverse();
+      if (q.length === 3) g.tri(...q);
+      else g.quad(...q);
     };
     strip(h.p, h.q, inner - S * .1, row.wall);
     strip(h.a, h.a + CANT, row.wall, row.wall, row.wall, row.bow);
@@ -530,7 +536,7 @@ function court(g, r, W) {
 }
 
 // The walls that stop someone on foot, now that they stand where the survey
-// has them. nav.dat still has the mapped outlines, up to 1.4 m away.
+// has them. nav.dat still has the mapped outlines, up to 1.5 m away.
 export function kendrickWalk(W) {
   const walls = [], add = (a, b, y, h) => walls.push([...place(...a), ...place(...b), y, h]);
   for (const row of ROWS) {

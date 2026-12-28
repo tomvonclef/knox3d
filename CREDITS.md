@@ -2,6 +2,10 @@
 
 Meshes and lower-detail exports made from the model carry the same attribution as the master. Include the relevant credits and license notices when you share them. [LICENSE.md](LICENSE.md) has the terms.
 
+## Landmarks
+
+- Kendrick Place rowhouses by Claude Code, with geometry corrections by OpenAI Codex, CC0 1.0.
+
 ## Build tools
 
 - Incremental city builds by OpenAI Codex, CC0 1.0.
