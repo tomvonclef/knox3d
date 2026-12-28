@@ -25,10 +25,10 @@ test('Atchley, Carmichael and Heins keep road wear without painted lanes or curb
 
 test('Atchley roof and tree shadows no longer spawn parked cars', async () => {
   const W = await loadWorld(read);
-  for (const [x, z] of [[992.8, 873.2], [988.2, 872.8], [981.8, 873.2], [986.2, 840.2]]) {
+  for (const [x, z] of [[992.8, 873.2], [988.2, 872.8], [981.8, 873.2], [986.2, 840.2], [970.2, 876.8]]) {
     assert.ok(W.parkingArtifact(x, z));
   }
-  assert.equal(W.parkingArtifact(970.2, 876.8), false);
+  assert.equal(W.parkingArtifact(957.8, 867.2), false);
 });
 
 test('Atchley roof heights agree with the rendered hips, porch and rear wing', () => {

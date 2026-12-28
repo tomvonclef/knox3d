@@ -1,3 +1,4 @@
+import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
 import { schoolPart } from './schoolRoofs.js';
 import { kaoDrum, kaoCorner } from './kaoDrum.js';
@@ -66,7 +67,9 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   const N = 64; const idx = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * 65 + i; idx.push(a, a + 65, a + 1, a + 1, a + 65, a + 66); }
   const g0 = W.ground, hAt = (i, j) => i < 0 || j < 0 || i > 512 || j > 512 ? W.outAt(i * 4 - HALF, j * 4 - HALF) : g0[j * 513 + i];
   for (let cj = 0; cj < 8; cj++) for (let ci = 0; ci < 8; ci++) { const p = new Float32Array(65 * 65 * 3), n = new Float32Array(65 * 65 * 3); let k = 0; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const I = ci * N + i, J = cj * N + j; p[k] = I * 4 - HALF; p[k + 1] = hAt(I, J); p[k + 2] = J * 4 - HALF; const nx = hAt(I - 1, J) - hAt(I + 1, J), nz = hAt(I, J - 1) - hAt(I, J + 1), l = Math.hypot(nx, 8, nz); n[k] = nx / l; n[k + 1] = 8 / l; n[k + 2] = nz / l; k += 3; }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx); const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx);
+    if (ci === 4 && cj === 1) cutCourt(g);
+    const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
   await tick('Raising the hills', .52);
 
   // ---- surroundings to 4 km, finer beside the square, whose edge they share; then ridgelines to 85 km in their own pass
@@ -409,10 +412,15 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
 
   // ---- parked cars you can step on
   out.cars = { list: [], mesh: [] };
-  { const sp = spots, curbParking = []; for (const [P, yAt, a0, fill] of out.decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs(W.surfAt(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y + .03]); } } }
+  { const sp = spots, curbParking = []; for (const [P, yAt, a0, fill] of out.decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs(W.surfAt(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y]); } } }
     { const sg = buildScenery(W, sp, curbParking); for (const m of [...sg.children]) if (m.isInstancedMesh && m.count > 60) { sg.remove(m); sg.add(...chunkInst(m)); } scene.add(sg); }
     for (let i = sp.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0;[sp[i], sp[j]] = [sp[j], sp[i]]; } out.cars.spots = q.cars < 400 ? sp.filter((c, i) => i % 5 < 3 || Math.hypot(c[0] - 80, c[1] + 322) < 350) : sp;
-    out.cars.spots.push(...curbParking, ...bridgeParking);
+    // The last group is independent of the city shuffle. Leave the six
+    // North Gay bays that intersect posts or the parapet empty. These keys
+    // apply only on the bridge, never to cars on the apron underneath.
+    const obstructed = new Set(['-95,-6947', '-302,-7005', '-324,-7032', '-146,-6992', '-190,-7045', '-234,-7097']);
+    out.cars.spots.push(...curbParking, ...bridgeParking.filter(([x, z]) =>
+      !obstructed.has(Math.round(x * 10) + ',' + Math.round(z * 10))));
   }
   return out;
 }

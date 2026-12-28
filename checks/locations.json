@@ -613,5 +613,15 @@
     "camera": "446.11,8.5,474.25,419,7.8,412@0@33",
     "source": "Brian Stansberry, City County Building, 2010, USGS 2016 and USDA 2016–2025. See references/riverfront.md.",
     "finding": "Replaced the generic brick arches with the surveyed cross roof, balcony, metal skirt and covered west deck. Exposed the pier line."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Sterchi Lofts north court",
+    "at": [37, -648],
+    "eye": [67.5, -667.3],
+    "camera": "67.5,24.7,-667.3,42.93,21.02,-650.09@0@62",
+    "reverse": "42,25.6,-651,63,24,-665",
+    "source": "USGS 2016, Warren LeMay 2022 and USDA 2025. See references/gay-street.md.",
+    "finding": "Separated the lower drive from Gay Street, restored the open brick frontage and galleries and suppressed six car detections. The retaining face and gate remain estimates."
   }
 ]

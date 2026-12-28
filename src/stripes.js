@@ -112,11 +112,11 @@ function listed(road) {
     markings[`${name}@${cl}`] ?? (one ? undefined : markings[`${name}@two-way`]) ?? markings[name];
 }
 
-// The aerial's parked cars include curbs, shadows and leaves on streets where
-// nobody can park. Tells whether x, z lies on such a side of a street.
-// Back streets that this table leaves out keep every car. Nothing parks on a
-// crosswalk, where white bars were read as cars, in the wedge at a ramp,
-// across a driveway or on a sidewalk with a measured curb.
+// Match the parking strip in the road shader in land.js.
+const parkingWidth = half => half < 4.3 ? 1.95 : half < 4.8 ? 2.1 : 2.35;
+
+// Reject detections on crossings, driveways and measured sidewalks.
+// On roads with known traffic lanes, allow marked parking only at the curb.
 export function trafficLanes(city) {
   const CELL = 32, grid = new Map(), crossings = new Map(), { beside } = sideLanes(city);
   for (const [x, z, , look = 1] of city.cross ?? []) {
@@ -160,8 +160,10 @@ export function trafficLanes(city) {
       const t = (x - q.ax) * q.dx + (z - q.az) * q.dz, v = (x - q.ax) * -q.dz + (z - q.az) * q.dx;
       if (t < 0 || t > q.l || Math.abs(v) > q.w / 2 + q.over + beside(q.road, q.s + t, Math.sign(v))) continue;
       const m = q.marks.find(m => q.s + t < m.until) ?? q.marks.at(-1);
-      if (q.strict && !(v < 0 ? m.left : m.right)) found = true;
-      else if (Math.abs(v) < q.w / 2) return false;
+      const half = q.w / 2;
+      const inBay = (v < 0 ? m.left : m.right) && Math.abs(v) >= half - parkingWidth(half) && Math.abs(v) < half;
+      if (q.strict && !inBay) found = true;
+      else if (Math.abs(v) < half) return false;
     }
     return found;
   };
@@ -183,7 +185,7 @@ export function streetMarks(road) {
 // lane 'bay' is the one beside the roadway.
 export function laneMiddle(m, lane, lo, hi, bay, s) {
   if (lane === 'bay') return bay.side * ((hi - lo) / 2 - .75 + bay.width(s) / 2) + (lo + hi) / 2;
-  const hw = (hi - lo) / 2, park = hw < 4.3 ? 1.95 : hw < 4.8 ? 2.1 : 2.35;
+  const park = parkingWidth((hi - lo) / 2);
   const left = lo + (m.left ? park : 0), right = hi - (m.right ? park : 0);
   return left + (right - left) * (Math.min(lane, m.lanes - 1) + .5) / m.lanes;
 }

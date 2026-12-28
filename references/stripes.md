@@ -37,4 +37,6 @@ Both aerials are in the public domain.
 
 ## Parked cars
 
-The car positions in `cars.dat`, read by machine from an aerial, include curbs, shadows and leaves. Compared with the April 2023 aerial, most of the ones checked in traffic lanes weren’t cars. About 1,330 of the 15,225 stood in a traffic lane, on the curb of a street without marked parking, on a crosswalk or beside a highway lane. `W.inTraffic(x, z)` hides them. Back streets without an entry in the table keep every car.
+The aerial detector sometimes mistook curbs, shadows and leaves for cars. The April 2023 aerial showed that most of the detections checked in travel lanes were false positives.
+
+Of 15,225 raw detections in `cars.dat`, `W.inTraffic(x, z)` flags 1,701. The existing [parking checks](parking.md) already flag 1,655 of those, leaving 46 additional candidates before visibility and clearance checks. The traffic filter checks crossings, driveways and measured sidewalks as well as travel lanes. Where a street has marked parking, the filter uses the same bay width as the paint shader. Cars with an explicit deck height bypass this ground-level check.

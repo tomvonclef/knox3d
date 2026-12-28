@@ -17,16 +17,26 @@ const north = [
 ];
 const around = [
   { id: 'f1', name: 'f1-green-magnet', box: [640, -896, 1024, -512], density: 8, ground: 2048 },
+  // The strip north of Knoxville Station and the Coliseum is only 128 m deep.
+  { id: 'e1a', name: 'e1a-ball-courts', box: [512, -512, 640, -384], density: 8, ground: 1024 },
+  { id: 'e1b', name: 'e1b-hall-of-fame-drive', box: [640, -512, 768, -384], density: 8, ground: 1024 },
+  { id: 'f1a', name: 'f1a-civic-garages', box: [768, -512, 896, -384], density: 8, ground: 1024 },
+  { id: 'f1b', name: 'f1b-howard-baker-east', box: [896, -512, 1024, -384], density: 8, ground: 1024 },
+  { id: 'e2', name: 'e2-knoxville-station', box: [512, -384, 768, -128], density: 8, ground: 2048 },
+  { id: 'f2', name: 'f2-civic-coliseum', box: [768, -384, 1024, -128], density: 8, ground: 2048 },
   { id: 'e3', name: 'e3-james-whites-fort', box: [512, -128, 768, 128], density: 8, ground: 2048 },
   { id: 'f3', name: 'f3-womens-basketball', box: [768, -128, 1024, 128], density: 8, ground: 2048 },
+  { id: 'e4', name: 'e4-hill-avenue', box: [512, 128, 768, 384], density: 8, ground: 2048 },
   { id: 'c5', name: 'c5-henley-bridge', box: [0, 384, 256, 640], density: 8, ground: 2048 },
   { id: 'd5', name: 'd5-volunteer-landing', box: [256, 384, 512, 640], density: 8, ground: 2048 },
   { id: 'e5', name: 'e5-gay-street-bridge', box: [512, 384, 768, 640], density: 8, ground: 2048 },
   { id: 'e6', name: 'e6-south-riverfront', box: [512, 640, 768, 896], density: 8, ground: 2048 },
   { id: 'a6', name: 'a6-neyland-stadium', box: [-640, 640, -256, 1024], density: 8, ground: 2048 }, // larger, to hold the stadium whole
 ];
-// the University of Tennessee, west of the columns above: x and y come before a
+// Fort Sanders and the University of Tennessee, west of the columns above: x and y come before a
 const campus = [
+  { id: 'x3', name: 'x3-highland-west', box: [-1024, -128, -768, 128], density: 8, ground: 2048 },
+  { id: 'y3', name: 'y3-highland-east', box: [-768, -128, -512, 128], density: 8, ground: 2048 },
   { id: 'x4', name: 'x4-volunteer-hall', box: [-1024, 128, -768, 384], density: 8, ground: 2048 },
   { id: 'y4', name: 'y4-cumberland-avenue', box: [-768, 128, -512, 384], density: 8, ground: 2048 },
   { id: 'x5', name: 'x5-west-campus', box: [-1024, 384, -768, 640], density: 8, ground: 2048 },

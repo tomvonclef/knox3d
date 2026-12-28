@@ -58,7 +58,9 @@ Sixteen blocks cover the middle of downtown, 1 km by 1 km, from World's Fair Par
 
 `c2` has twice the texture detail of the others.
 
-The sixteen blocks were exported on 27 December 2026, with the [sidewalks](references/sidewalks.md) of each street and the [lane lines, crosswalks and arrows](references/stripes.md) read from the aerials. They were made before driveways cut the curb, before the brick walk at Kendrick Place was measured and before the walks had covers, gratings and tree pits; export a block again to get both. [Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall). The viewer adds streaks and grime in a shader, which the files leave out. After changing the model, refresh the blocks you touched, for example `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park.
+The 16 sample blocks were exported on December 27, 2026. They include the [sidewalk paving](references/sidewalks.md) and [lane lines, crosswalks and arrows](references/stripes.md). They predate the driveway openings, the revised brick sidewalk at Kendrick Place, the tree pits, gratings and utility covers, and the lower court at Sterchi Lofts. To include later changes, export the relevant blocks again. For example, run `node tools/export.mjs c2 c3` for Market Square, the General Building and Krutch Park. The viewer adds streaks and grime with a shader that the exported files omit.
+
+[Claxton Hall](references/university.md#claxton-hall-and-the-education-wings) is in the full model’s campus block x6. See the [standalone Blender export](docs/landmarks-park-and-campus.md#claxton-hall).
 
 The upper walk from Clinch Avenue connects directly to the entrance bridge. Games can use `onTicketApproach(x,y,z)` from `sunsphereEntry.js` to let the model's rails and ticket doors replace coarse tower collisions there. The live model includes the [Sunsphere Welcome Center](checks/sunsphere.md), its solar canopy and the lower maintenance gallery above the paved park court. The south steps lead to a landing and a second flight that curves toward the Convention Center. Applications with a separate tower can request the stationary approach with `buildLandmarks(W, { sunsphere: false, entry: true })` and hide `entry` when the tower moves.
 
@@ -104,7 +106,7 @@ See [Exporting and streaming](docs/exporting.md) for:
 - Exporting custom blocks (`tools/export.mjs`), World's Fair Park, The Hill and Neyland Stadium
 - Baking options (`--density`, `--sheet`, `--ground`, `--cars`) and water/canopy handling
 - Converting `.glb` scenes to `.blend` or OpenUSD (`tools/convert.py`)
-- Downloading or building 34 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
+- Downloading or building 43 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
 
 ## Use it in a three.js project
 

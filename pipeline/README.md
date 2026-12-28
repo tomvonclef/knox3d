@@ -4,7 +4,7 @@ These scripts turn OpenStreetMap, USGS LiDAR and USDA aerial photos into `public
 
 They need Python with numpy, scipy, Pillow, shapely, pyproj, rasterio, laspy and scikit-image, and a work folder with room for the downloads.
 
-Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `2_city.py`, `1c_lean.py`, `2_city.py` again, `2a_trees.py`, `2b_land.py`, `2f_ground.py`, `2h_widths.py`, `2i_crossings.py`, `2j_driveways.py`, `2k_covers.mjs`, `2d_tone.py`, `2e_cars.py`, `2c_mats.py`, `3_surround.py`.
+Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `2_city.py`, `1c_lean.py`, `2_city.py` again, `2a_trees.py`, `2b_land.py`, `2f_ground.py`, `2h_widths.py`, `2i_crossings.py`, `2j_driveways.py`, `2d_tone.py`, `2e_cars.py`, `2k_covers.mjs`, `2c_mats.py`, `3_surround.py`.
 
 ## What each one does
 

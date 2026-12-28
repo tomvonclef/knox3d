@@ -178,6 +178,13 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   if(gd<18.) walkO=mix(walkO,max(walkO,gd-6.5),smoothstep(1.5,2.9,walkO)); }
  if(pave>0&&!mk){ float reach=PV_D[pave].y; if(walkO>-.02&&reach>0.) L.g=min(L.g,-L.r<2.99||walkO>3.?walkO-reach:9.);
   if(PV_D[pave].z>.5&&kd<2.5&&sX>-1.) sX=min(sX,-1.); }
+ // The Gay Street sidewalk ends at the Sterchi retaining wall.
+ if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
+   vec2 court=mat2(.819648,.572867,-.572867,.819648)*(w-vec2(64.,-644.));
+   if(court.x> -19.92 && court.x<8. && court.y> -27. && court.y< -10.){
+     L=vec3(-3.); kd=0.; sX=-3.; pave=0; q=court;
+   }
+ }
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  // Paved lower drive through the Gay Street viaduct. Suppress the
  // grass strip from the old embankment without repainting the bridge.
@@ -597,7 +604,7 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
  // Keep the paint centered between the surveyed parapets (see clinch.js).
  bool clinch=noBays&&f>255.5;
  if(clinch) x-=(.0126*s-1.75)*smoothstep(0.,46.,s)*(1.-smoothstep(201.,220.,s));
- if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.); 
+ if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.);
  float q=floor(vC.z+.5), center=mod(q,4.); q=floor(q/4.); float bl=mod(q,2.); q=floor(q/2.); float br=mod(q,2.); q=floor(q/2.); float eL=mod(q,4.); q=floor(q/4.); float eR=mod(q,4.); q=floor(q/4.); float nl=mod(q,16.); q=floor(q/16.); float split=mod(q,8.); q=floor(q/8.); float own=mod(q,8.), ownSolid=mod(floor(q/8.),2.), bare=floor(q/16.);
  // tx, tw: the moving lanes between the parking bays
  float bw=hw<4.3?1.95:hw<4.8?2.1:2.35, tx=x-(bl-br)*bw*.5, tw=hw-(bl+br)*bw*.5;

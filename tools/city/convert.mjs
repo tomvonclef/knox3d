@@ -10,7 +10,7 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
 import { formats, sheetName } from '../../src/blockTextures.js';
-import { inspectMlod, ktx2Blocks } from './check.mjs';
+import { inspectMlod, ktx2Blocks, mixedColors } from './check.mjs';
 import { packSigns } from './signs.mjs';
 
 const run = promisify(execFile);
@@ -380,7 +380,9 @@ export async function convertBlock({ id, box, input, dir, tools, exactSheets, ex
         await writeFile(source, await geometryGlb(part));
         // the ground must meet the heights that people walk on from the first frame, so it is never simplified
         await run(tools.mesh, ['--input', source, '--output', out, '--page-target-kib', '256', ...(part.exact ? ['--simplify-ratio', '1'] : [])]);
-        return inspectMlod(await readFile(out), triangles);
+        const bytes = await readFile(out), geometry = inspectMlod(bytes, triangles), mixed = part.image ? 0 : await mixedColors(bytes);
+        if (mixed) throw new Error(`${file}: ${mixed} ${mixed === 1 ? 'triangle spans' : 'triangles span'} two colors. The simplifier has broken its shapes: see street-detail.patch`);
+        return geometry;
       };
       const writeTexture = async () => {
         if (part.image) return writeSheets(part, join(dir, name), temp, tools.ktx);

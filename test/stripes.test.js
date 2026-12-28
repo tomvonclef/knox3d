@@ -125,11 +125,11 @@ test('the raised medians stand a curb above the street', () => {
   }
 });
 
-test('no car from the aerial stands in a traffic lane, and marked bays keep theirs', () => {
+test('the traffic filter distinguishes travel lanes from marked parking bays', () => {
   const { cars } = W.cars;
   let dropped = 0;
   for (let i = 0; i < cars.length; i += 6) dropped += W.inTraffic(cars[i] / 10, cars[i + 1] / 10);
-  assert.ok(dropped > 1200 && dropped < 1450, dropped);
+  assert.ok(dropped > 1600 && dropped < 1800, dropped);
   assert.ok(W.inTraffic(-603.7, 974.5), 'white paint on the stadium crossing is not a car');
   const point = (r, off) => {
     const [a, b] = points(r), l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
@@ -138,7 +138,11 @@ test('no car from the aerial stands in a traffic lane, and marked bays keep thei
   const town = drives.find(r => r[3] === 'Town View Drive' && r[0][0] === 8036);
   for (const v of [-6, 0, 6]) assert.ok(W.inTraffic(...point(town, v)));
   const gay = drives.find(r => r[3] === 'South Gay Street' && streetMarks(road(r))[0].left && r[0].length > 4);
-  for (const side of [-1, 1]) assert.ok(!W.inTraffic(...point(gay, side * (gay[1] / 20 - 1))));
+  for (const side of [-1, 1]) {
+    const half = gay[1] / 20;
+    assert.ok(W.inTraffic(...point(gay, side * (half - 2.5))), 'inside the travel lane');
+    assert.ok(!W.inTraffic(...point(gay, side * (half - 1))), 'inside the parking bay');
+  }
 });
 
 test('stripes on an elevated ramp are marked for the deck, and those on the ground are not', () => {

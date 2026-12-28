@@ -110,6 +110,47 @@ test('mip levels follow each other down to one block, with nothing between them'
   }
 });
 
+test('Neyland Drive and Knoxville Station share a continuous block with the edges of d2 and e3', () => {
+  const box = id => BLOCKS.find(block => block.id === id).box;
+  const [, north, west, south] = box('d2');
+  const [left, top, east] = box('e3');
+  assert.deepEqual(box('e2'), [west, north, east, south]);
+  assert.equal(left, west);
+  assert.equal(top, south);
+});
+
+test('the Coliseum, Hill Avenue and Highland blocks meet their neighbors along shared edges', () => {
+  const box = id => BLOCKS.find(block => block.id === id).box;
+  for (const [id, below] of [['f2', 'f3'], ['e4', 'e5'], ['x3', 'x4'], ['y3', 'y4']]) {
+    const [west, north, east] = box(below);
+    assert.deepEqual(box(id), [west, north - 256, east, north]);
+  }
+  for (const [left, right] of [['e2', 'f2'], ['d4', 'e4'], ['x3', 'y3'], ['y3', 'a3']]) {
+    const [, north, east, south] = box(left);
+    assert.deepEqual(box(right), [east, north, east + 256, south]);
+  }
+  assert.equal(box('e3')[3], box('e4')[1]);
+  assert.equal(box('x3')[0], -1024);
+  assert.equal(box('f2')[2], 1024);
+});
+
+test('four 128 m blocks line up with Knoxville Station, the Coliseum and Green Magnet', () => {
+  const block = id => BLOCKS.find(b => b.id === id);
+  const [schoolWest, , schoolEast, north] = block('f1').box;
+  for (const [neighbor, left, right] of [['e2', 'e1a', 'e1b'], ['f2', 'f1a', 'f1b']]) {
+    const { box: [west, south, east], ground } = block(neighbor);
+    assert.deepEqual(block(left).box, [west, north, west + 128, south]);
+    assert.deepEqual(block(right).box, [west + 128, north, east, south]);
+    for (const id of [left, right]) {
+      assert.equal(block(id).ground / 128, ground / (east - west), id);
+    }
+  }
+  assert.equal(block('e1a').box[0], block('d1').box[2]);
+  assert.equal(block('e1b').box[0], schoolWest);
+  assert.equal(block('e1b').box[2], block('f1a').box[0]);
+  assert.equal(block('f1b').box[2], schoolEast);
+});
+
 test('the blocks are squares that never overlap, each named for its id', () => {
   for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
     const over = BLOCKS.filter(({ box: [w, n, e, s] }) => w < east && e > west && n < south && s > north);
