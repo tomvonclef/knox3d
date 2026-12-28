@@ -9,7 +9,7 @@ import { block, cutout, ft, guard, sheet, sides, strokes, wide } from './ballpar
 import * as P from './ballparkPlan.js';
 
 const { FT, FIELD } = P, GLASS = ['#27303a', '#303b46', '#3a4650', '#222a32'], ROOF = '#b9b7b0';
-const TAN = '#8d8069', RED = '#7a4334', SLATE = '#54585b', DARK = '#2c2f32', RUST = '#6e4032', WHITE = '#c2c2bc', GREY = '#6d7072', TRIM = '#232527';
+const TAN = '#8d8069', RED = '#6d4236', SLATE = '#54585b', DARK = '#2c2f32', RUST = '#5f392f', WHITE = '#c2c2bc', GREY = '#6d7072', TRIM = '#232527';
 const brick = (g, c = RED) => g.set(c, .93, 0, 0, 16), panel = (g, c) => g.set(c, .6, .2, 0, 5), plain = (g, c, ro = .9) => g.set(c, ro, 0, 0, 5);
 const slab = (g, x0, x1, y0, y1, z0, z1) => g.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0);
 
@@ -20,12 +20,13 @@ function pane(g, r, x0, x1, y0, y1, { cols = 1, sill = 0, z = -.35, glow = .3 } 
   for (const y of sill ? [y0, y0 + (y1 - y0) * sill, y1] : [y0, y1]) g.box((x0 + x1) / 2, y, z + .12, x1 - x0, .2, .24);
 }
 // a wall with real openings: strips of facing around them, and their returns
-export function pierced(g, L, y0, y1, holes, facing) {
-  const X = [...new Set([0, L, ...holes.flatMap(h => [h[0], h[1]])])].sort((a, b) => a - b), jamb = -.5;
+// breaks: heights and places where the facing changes, so that no strip straddles two colors
+export function pierced(g, L, y0, y1, holes, facing, { rows = [], cols = [] } = {}) {
+  const X = [...new Set([0, L, ...cols.filter(x => x > 0 && x < L), ...holes.flatMap(h => [h[0], h[1]])])].sort((a, b) => a - b), jamb = -.5;
   for (let i = 1; i < X.length; i++) {
     const [a, b] = [X[i - 1], X[i]]; if (b - a < .01) continue;
     const cuts = holes.filter(h => h[0] < b - .005 && h[1] > a + .005).sort((p, q) => p[2] - q[2]); let y = y0;
-    for (const h of [...cuts, [0, 0, y1, y1]]) { if (h[2] > y + .01) { facing(g, (a + b) / 2, (y + h[2]) / 2); g.quad([a, y, 0], [b, y, 0], [b, h[2], 0], [a, h[2], 0]); } y = Math.max(y, h[3]); }
+    for (const h of [...cuts, [0, 0, y1, y1]]) { const Y = [y, ...rows.filter(q => q > y + .01 && q < h[2] - .01), h[2]]; if (h[2] > y + .01) for (let k = 1; k < Y.length; k++) { facing(g, (a + b) / 2, (Y[k - 1] + Y[k]) / 2); g.quad([a, Y[k - 1], 0], [b, Y[k - 1], 0], [b, Y[k], 0], [a, Y[k], 0]); } y = Math.max(y, h[3]); }
   }
   for (const [a, b, c, d] of holes) { facing(g, (a + b) / 2, (c + d) / 2); g.quad([a, c, 0], [a, c, jamb], [a, d, jamb], [a, d, 0]); g.quad([b, c, jamb], [b, c, 0], [b, d, 0], [b, d, jamb]); g.quad([a, c, 0], [b, c, 0], [b, c, jamb], [a, c, jamb]); g.quad([a, d, jamb], [b, d, jamb], [b, d, 0], [a, d, 0]); }
 }
@@ -43,10 +44,11 @@ const SLOT = [183, 174.4]; // the dark recess between the two brick frames
 function delaney(g) {
   const r = rng(1901), [N, S] = [46, 249.6], [W, E] = [-374.6, -303.7];
   const roof = (ring, h) => { g.set(ROOF, .92, 0, 0, 15); sheet(g, ring, h); };
-  const frame = (x, y, lo, hi) => y > BAND - .5 || y < FLOORS[0] - .6; // the red brick frame round each group
+  // red brick frames each group of windows: a band above, one below, and the piers beside the dark recess
+  const frame = (x, y, slot) => y > BAND || y < FLOORS[0] - .5 || (slot && x > slot[0] - 6.2 && x < slot[1] + 7);
   const tower = (a, b, bays, tone, slot) => face(g, a, b, L => {
     const holes = bays.flatMap(([, x0, x1]) => FLOORS.map(y => [x0, x1, y + .1, y + 9.9])).concat(slot ? FLOORS.map(y => [slot[0] + .8, slot[1] - .8, y + .1, y + 9.9]) : []);
-    pierced(g, L, FOOT, PARAPET - 1.2, holes, (g, x, y) => slot && x > slot[0] && x < slot[1] ? panel(g, DARK) : frame(x, y) ? brick(g) : tone(g, x));
+    pierced(g, L, FOOT, PARAPET - 1.2, holes, (g, x, y) => slot && x > slot[0] && x < slot[1] ? panel(g, DARK) : frame(x, y, slot) ? brick(g) : tone(g, x), { rows: [FLOORS[0] - .5, BAND], cols: slot ? [slot[0] - 6.2, slot[0], slot[1], slot[1] + 7] : [] });
     panel(g, DARK); slab(g, -.2, L + .2, PARAPET - 1.2, PARAPET, -1.2, .3);
     for (const [kind, x0, x1] of bays) for (const y of FLOORS) { pane(g, r, x0, x1, y + .1, y + 9.9, { cols: x1 - x0 > 8 ? 3 : 2, sill: .76 }); if (kind === 'balcony') balcony(g, x0 - 1.4, x1 + 1.4, y, 5, '#9a9d9c'); }
     if (slot) for (const y of FLOORS) pane(g, r, slot[0] + .8, slot[1] - .8, y + .1, y + 9.9, { cols: 2, sill: .76 });
@@ -76,7 +78,7 @@ function delaney(g) {
   // the plaza side has two tall stories of shopfronts under awnings, then a row of windows
   const street = (a, b, bays) => face(g, a, b, L => {
     const holes = bays.flatMap(([x0, x1]) => [[x0, x1, -1.8, 10], [x0, x1, 17, 27], [x0 + 2, x0 + 7, 34, 43], [x1 - 7, x1 - 2, 34, 43]]);
-    pierced(g, L, -9, BASE - 1.4, holes, (g, x, y) => (y > 43.5 ? brick(g, RED) : y > 29 ? panel(g, SLATE) : brick(g, TAN))); panel(g, DARK); slab(g, -.1, L + .1, BASE - 1.4, BASE + .6, -1.4, .35);
+    pierced(g, L, -9, BASE - 1.4, holes, (g, x, y) => (y > 43.5 ? brick(g, RED) : y > 29 ? panel(g, SLATE) : brick(g, TAN)), { rows: [29, 43.5] }); panel(g, DARK); slab(g, -.1, L + .1, BASE - 1.4, BASE + .6, -1.4, .35);
     for (const [x0, x1] of bays) { const cols = Math.max(2, Math.round((x1 - x0) / 5)); pane(g, r, x0, x1, -1.8, 10, { cols, sill: .7, glow: .5 }); pane(g, r, x0, x1, 17, 27, { cols, sill: .7 }); for (const x of [x0 + 2, x1 - 7]) pane(g, r, x, x + 5, 34, 43, { cols: 2 }); g.set('#33363a', .7, .1, 0, 5); g.quad([x0 - 1, 14.6, .2], [x1 + 1, 14.6, .2], [x1 + 1, 11.4, 6], [x0 - 1, 11.4, 6]); g.quad([x0 - 1, 11.4, 6], [x1 + 1, 11.4, 6], [x1 + 1, 10.4, 6], [x0 - 1, 10.4, 6]); }
   });
   street([-375.3, -7.7], [-375.3, 250.3], [...Array(9)].map((_, i) => [3 + i * 28.6, 25 + i * 28.6])); street([-337.9, -67.6], [-375.3, -7.7], [[4, 32], [38, 66]]); street([-289.9, -67.6], [-337.9, -67.6], [[4, 21], [27, 44]]); street([-375.3, 250.3], [-289.9, 250.3], [[4, 26]]);
@@ -96,7 +98,7 @@ function yardley(g) {
     const n = Math.max(1, Math.round((L - 3) / bay)), w = (L - 3) / n, head = top - 3.4 - crown, F = floors ?? Math.max(1, Math.floor((head - foot) / LEVEL)), ys = [...Array(F)].map((_, i) => head - 6.4 - (F - 1 - i) * LEVEL), holes = [];
     for (let i = 0; i < n; i++) for (const y of ys) { const x = 1.5 + i * w + (w - 5.6) / 2; if (L > 9) holes.push([x, x + 5.6, y + sill, y + 6.4]); }
     if (base) for (let i = 0; i < n; i++) { const x = 1.5 + i * w + (w - 6.4) / 2; if (L > 9) holes.push([x, x + 6.4, base[0], base[1]]); }
-    pierced(g, L, low, top, holes, (g, x, y) => (y > top - crown ? panel(g, DARK) : cap && y > head - 7.2 ? panel(g, cap) : tone(g, x, y)));
+    pierced(g, L, low, top, holes, (g, x, y) => (y > top - crown ? panel(g, DARK) : cap && y > head - 7.2 ? panel(g, cap) : tone(g, x, y)), { rows: [32.6, head - 7.2, top - crown].filter(q => q > low && q < top) });
     g.set(TRIM, .6, .3); slab(g, -.3, L + .3, top - .6, top + .5, -1, crown ? 1.8 : .5); if (crown) for (let x = 1; x < L; x += 5.5) slab(g, x, x + .6, top - 2.6, top - .6, 0, 1.4);
     holes.forEach(([x0, x1, y0, y1]) => pane(g, r, x0, x1, y0, y1, { cols: 2, sill: .5 }));
     if (balconies && L > 20) for (let i = 1; i < n; i += balconies) for (const y of ys.slice(1 - (foot > 0 ? 1 : 0))) { const x = 1.5 + i * w; balcony(g, x + .6, x + w - .6, y - .8, out, '#26282a'); }

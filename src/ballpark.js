@@ -11,7 +11,7 @@ import { paintSign } from './signs.js';
 import * as P from './ballparkPlan.js';
 
 const { FT, FIELD, CONCOURSE: DECK, DEEP, ROW } = P;
-const CONCRETE = '#a9a498', PALE = '#b8b3a7', SEAT = '#34393d', PAD = '#1f3329', CAP = '#c4a02a', BRICK = '#7a4334', METAL = '#2f3235', STEEL = '#3d4043', GALV = '#8f9494', ROOF = '#b4b2ab', WOOD = '#a47c4d', RAIL = '#5d6264';
+const CONCRETE = '#a9a498', PALE = '#b8b3a7', SEAT = '#34393d', PAD = '#1f3329', CAP = '#c4a02a', BRICK = '#683f34', METAL = '#2f3235', STEEL = '#4a4f52', GALV = '#8f9494', ROOF = '#b4b2ab', WOOD = '#8a6b47', RAIL = '#5d6264';
 const TURF = ['#3d5f2f', '#466a37'], CLAY = '#775848', TRACK = '#7c5e4e', CHALK = '#dcdad2';
 const GLASS = ['#27303a', '#303b46', '#3a4650', '#222a32'];
 const concrete = (g, k = 1) => g.set(shade(CONCRETE, k), .93, 0, 0, 15), metal = (g, c = METAL, k = 1) => g.set(shade(c, k), .55, .35, 0, 5), plain = (g, c, ro = .9) => g.set(c, ro, 0, 0, 5);
@@ -81,11 +81,22 @@ function field(g) {
 const HEIGHTS = P.SIDE.map(([, v], i) => i === 0 ? 13.5 : i === P.SIDE.length - 1 ? 13.5 : v > 100 ? 4 : 3.6);
 // Blank boards in the muted colors the advertising had in November 2025
 const BOARDS = ['#7b3430', '#a9abab', '#742f2d', '#8a3a33', '#b39a45', '#6f7478', '#4c5a72'];
-function fence(g) {
+function sideWalls(g) {
   // the ends of the side walls climb with the stands to the concourse, in bare concrete
-  plain(g, PAD); curtain(g, P.SIDE.slice(1, -1), -.4, HEIGHTS.slice(1, -1));
-  concrete(g, 1.03); curtain(g, P.SIDE.slice(0, 2), -.4, HEIGHTS.slice(0, 2)); curtain(g, P.SIDE.slice(-2), -.4, HEIGHTS.slice(-2)); curtain(g, [[-241.4, 233.6], P.SIDE[0]], -.4, [9.4, 13.5]);
-  const back = P.offset(P.SIDE, .8); sheet(g, [...P.SIDE, ...[...back].reverse()], (u, v) => { const i = [...P.SIDE, ...[...back].reverse()].findIndex(q => q[0] === u && q[1] === v), n = P.SIDE.length; return HEIGHTS[i < n ? i : 2 * n - 1 - i]; });
+  // in front of the dugouts there is only their own rail
+  const back = P.offset(P.SIDE, .8);
+  for (let i = 1; i < P.SIDE.length; i++) {
+    const outer = i === 1 || i === P.SIDE.length - 1, from = P.BLOCKS.main.from, cuts = (i > from && i <= P.BLOCKS.main.to && dugoutSpan(i - from)) || [[0, 1]];
+    for (const [s, t] of cuts) {
+      if (t - s < .001) continue;
+      const at = (line, q) => mix(line[i - 1], line[i], q), y = q => HEIGHTS[i - 1] + (HEIGHTS[i] - HEIGHTS[i - 1]) * q, [a, b, c, d] = [at(P.SIDE, s), at(P.SIDE, t), at(back, t), at(back, s)];
+      outer ? concrete(g, 1.03) : plain(g, PAD); curtain(g, [a, b], -.4, [y(s), y(t)]);
+      g.quad([a[0], y(s), a[1]], [d[0], y(s), d[1]], [c[0], y(t), c[1]], [b[0], y(t), b[1]]);
+    }
+  }
+  concrete(g, 1.03); curtain(g, [[-241.4, 233.6], P.SIDE[0]], -.4, [9.4, 13.5]);
+}
+function fence(g) {
   const run = (line, h) => {
     const behind = P.offset(line, .9);
     plain(g, PAD); curtain(g, line, -.4, h - .5); curtain(g, behind, -.4, h - .5);
@@ -190,22 +201,27 @@ function dugouts(g) {
 }
 
 // ---- the concourse: one slab a story over the grass, with its bare edges closed
+// The plaza by the water tower goes with the outfield, cut off along a line level with the corner of the wall
+const SLAB = P.deck(), SEAM = [-289.9, SLAB[0][1]], TURNING = SLAB.findIndex(([u, v]) => u === SEAM[0] && v > SEAM[1]);
 function concourse(g) {
-  const ring = P.deck();
-  concrete(g, 1.06); sheet(g, ring, DECK);
-  const plaza = [[-289.9, 250.3], [-300, 252], [-300, 275], ...P.PLAZA_EDGE, [-190.3 - 21 * .5077, 309.9 + 21 * .8615]];
-  concrete(g, .95); curtain(g, plaza, -9, DECK); concrete(g); curtain(g, [plaza.at(-2), plaza.at(-1), P.RIGHT[0]], P.CREEK_BED - 2, [DECK, DECK, P.CORNER_FENCE]);
-  curtain(g, [[-289.9, -65.4], [-180, -65.4], [-180, -105.3]], -6, DECK);
-  concrete(g, .98); for (const at of [P.POOL.slice(0, 2)]) curtain(g, at, 0, DECK);
-  curtain(g, [P.POOL[1], [140.5, 439.7], [128.2, 438.3], [116.9, 426.5], [111.9, 422.3]], -2, DECK);
-  guard(g, [...plaza.slice(2, -1), plaza.at(-1)], DECK); guard(g, [[128.2, 438.3], [140.5, 439.7]], DECK); guard(g, [[-289.9, -65.4], [-242, -65.4]], DECK);
-  // two flights down to the plaza off Patton Street
-  for (const [top, foot, v0, v1, low] of P.STAIRS) {
-    const n = Math.round((DECK - low) / .5), run = (top - foot) / n;
-    for (let i = 0; i < n; i++) { concrete(g, i & 1 ? 1.03 : .96); const h = DECK - (i + 1) * (DECK - low) / n, u = top - i * run; sheet(g, [[u, v0], [u, v1], [u - run, v1], [u - run, v0]], h); g.quad([u, h, v0], [u, h, v1], [u, h + (DECK - low) / n, v1], [u, h + (DECK - low) / n, v0]); }
-    concrete(g); for (const v of [v0, v1]) curtain(g, [[top, v], [foot, v]], low - 6, [DECK, low]);
-    const y = u => low + (DECK - low) * (u - foot) / (top - foot); for (const v of [v0, (2 * v0 + v1) / 3, (v0 + 2 * v1) / 3, v1]) guard(g, [[top, v], [foot, v]], y, { tall: 3, bars: 1, every: 12 });
-  }
+  concrete(g, 1.06); sheet(g, [...SLAB.slice(0, TURNING), SEAM], DECK);
+  concrete(g, .95); curtain(g, [[-289.9, -65.4], [-180, -65.4], [-180, -105.3]], -6, DECK);
+  concrete(g, .98); curtain(g, P.POOL.slice(0, 2), 0, DECK); curtain(g, [P.POOL[1], [140.5, 439.7], [128.2, 438.3], [116.9, 426.5], [111.9, 422.3]], -2, DECK);
+  guard(g, [[128.2, 438.3], [140.5, 439.7]], DECK); guard(g, [[-289.9, -65.4], [-242, -65.4]], DECK);
+  stairs(g, P.STAIRS[0]);
+}
+function plaza(g) {
+  concrete(g, 1.06); sheet(g, [SEAM, ...SLAB.slice(TURNING), SLAB[0]], DECK);
+  const edge = [[-289.9, 250.3], [-300, 252], [-300, 275], ...P.PLAZA_EDGE, [-190.3 - 21 * .5077, 309.9 + 21 * .8615]];
+  concrete(g, .95); curtain(g, edge, -9, DECK); concrete(g); curtain(g, [edge.at(-2), edge.at(-1), P.RIGHT[0]], P.CREEK_BED - 2, [DECK, DECK, P.CORNER_FENCE]);
+  guard(g, edge.slice(2), DECK); stairs(g, P.STAIRS[1]);
+}
+// a flight down to the plaza off Patton Street
+function stairs(g, [top, foot, v0, v1, low]) {
+  const n = Math.round((DECK - low) / .5), run = (top - foot) / n;
+  for (let i = 0; i < n; i++) { concrete(g, i & 1 ? 1.03 : .96); const h = DECK - (i + 1) * (DECK - low) / n, u = top - i * run; sheet(g, [[u, v0], [u, v1], [u - run, v1], [u - run, v0]], h); g.quad([u, h, v0], [u, h, v1], [u, h + (DECK - low) / n, v1], [u, h + (DECK - low) / n, v0]); }
+  concrete(g); for (const v of [v0, v1]) curtain(g, [[top, v], [foot, v]], low - 6, [DECK, low]);
+  const y = u => low + (DECK - low) * (u - foot) / (top - foot); for (const v of [v0, (2 * v0 + v1) / 3, (v0 + 2 * v1) / 3, v1]) guard(g, [[top, v], [foot, v]], y, { tall: 3, bars: 1, every: 12 });
 }
 
 // ---- the right-field corner: three tiers of tables, the bar and the water tower
@@ -225,11 +241,11 @@ function corner(g) {
 }
 
 // ---- light poles, scoreboard and batter's eye
-function lights(g) {
-  for (const [u, v, h] of P.LIGHTS) {
-    const low = h > 110 ? 54 : v > 300 && u > 0 ? DECK : DECK, dir = Math.atan2(-u, 150 - v); g.set('#a4a8a8', .45, .6, 0, 5);
+function lights(g, poles) {
+  for (const [u, v, h] of poles) {
+    const low = h > 110 ? 54 : DECK, dir = Math.atan2(-u, 150 - v); g.set('#a4a8a8', .45, .6, 0, 5);
     g.cyl(u, (low + h) / 2, v, 1.15, h - low, 14, .62); g.push(u, 0, v, 0, dir);
-    for (const y of [h - 1, h - 4.4, h - 8.6, h - 12]) { metal(g, '#6b7072'); g.box(0, y, .5, 17, .35, .5); for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 2.9; g.set('#3a3d3f', .5, .4); g.box(x, y + .9, 1.1, 2.2, 1.5, 1.1, .35); g.set('#d9dee0', .2, .1, -.9); g.box(x, y + .78, 1.68, 1.9, 1.2, .08, .35); } }
+    for (const y of h > 110 ? [h - 3.6, h - 7.2, h - 12.4, h - 16] : [h - 3, h - 7]) { metal(g, '#6b7072'); g.box(0, y, .5, 17, .35, .5); for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 2.9; g.set('#3a3d3f', .5, .4); g.box(x, y + .9, 1.1, 2.2, 1.5, 1.1, .35); g.set('#d9dee0', .2, .1, -.9); g.box(x, y + .78, 1.68, 1.9, 1.2, .08, .35); } }
     metal(g, '#6b7072'); g.box(0, low + 5, -1.6, 3, 7, 1.6); for (let y = low + 12; y < h - 14; y += 3.2) g.box(.9, y, 0, .8, .1, .1); g.pop();
   }
 }
@@ -274,7 +290,8 @@ function shops(g) {
   wall([181.5, -133.2], [181.5, -153], 6, []); wall([207.7, -133.2], [181.5, -133.2], 8, [[6, 20, 18, 28, 'glass']]); wall([207.7, -153], [207.7, -133.2], 8, []);
   wall([278.2, -153], [207.7, -153], 8, [[6, 31, 19.5, 29, 'glass'], [36, 61, 18.5, 29, 'glass']]);
   wall([278.2, -98.2], [278.2, -153], 10, [[11, 44, 18.2, 29.5, 'tall']]); wall([62.5, -98.2], [278.2, -98.2], 10, [[20, 60, 19, 29, 'slats'], [90, 130, 19, 29, 'slats'], [160, 200, 19, 29, 'slats']]);
-  for (const ring of Object.values(P.SHOPS)) { concrete(g, .99); g.set(ROOF, .92, 0, 0, 15); sheet(g, ring, TOP - .8); }
+  wall([-62.5, -105.3], [-62.5, -153], -8, []); wall([62.5, -153], [62.5, -98.2], 0, []);
+  for (const ring of Object.values(P.SHOPS)) { g.set(ROOF, .92, 0, 0, 15); sheet(g, ring, TOP - .8); }
   metal(g, '#4a4e50'); for (let x = 183; x < 207.5; x += 2) g.box(x, 13.5, -152.6, .18, 13, .18); g.box(194.6, 20, -152.6, 26, .4, .4);
   equipment(g, [[-150, -128], [-190, -130], [-120, -125], [110, -122], [140, -118]], TOP - .8);
   // kitchens and washrooms under the canopies' far ends
@@ -286,7 +303,7 @@ function shops(g) {
 function equipment(g, spots, h) {
   for (const [u, v] of spots) g.roofUnit(() => { metal(g, '#a3a7a6'); g.box(u, h + 2.4, v, 9, 4.8, 6.4); metal(g, '#55595b'); g.cyl(u - 2, h + 4.95, v, 1.7, .3, 12).cyl(u + 2, h + 4.95, v, 1.7, .3, 12); });
 }
-const UP = 38, EAVE = 54.5; // the club level's floor, and the underside of the canopy at its lip
+const UP = 38.5, EAVE = 57; // the club level's floor, and the underside of the canopy next to the clubhouse
 function clubhouse(g) {
   const r = rng(905), [x0, x1, z0, z1] = [-62.5, 62.5, -152.5, -76.9];
   // the wall under it on Jackson Avenue follows the hill
@@ -295,37 +312,45 @@ function clubhouse(g) {
   brick(g); g.box(0, 25.5, -132, 78, 15, 10); face(g, [-39, -126.9], [39, -126.9], L => { plain(g, '#26282a'); for (let x = 3; x + 10 < L; x += 14.5) g.box(x + 5, 24, .1, 10, 7.5, .4); });
   metal(g, '#3a3e41'); g.box(0, UP - 1.6, (z0 + z1) / 2, x1 - x0, 3.2, z1 - z0);
   // club level: dark ribbed metal and a run of windows, both toward the street and the field
-  const upper = (a, b, sill, head) => face(g, a, b, L => { metal(g); g.box(L / 2, (UP + EAVE) / 2, -.6, L, EAVE - UP, 1); metal(g, '#383c3f'); for (let x = .8; x < L; x += 1.6) g.box(x, (UP + EAVE) / 2, 0, .22, EAVE - UP, .22); pane(g, r, 4, L - 4, sill, head, .2, Math.round((L - 8) / 5.2)); });
-  upper([x1, z0], [x0, z0], UP + 1, 51); upper([x0, -90], [x1, -90], UP + 2.6, 48.2); upper([x0, z0], [x0, -90], UP + 2.6, 48.2); upper([x1, -90], [x1, z0], UP + 2.6, 48.2);
+  const upper = (a, b, sill, head) => face(g, a, b, L => { metal(g); g.box(L / 2, (UP + 57.6) / 2, -.6, L, 57.6 - UP, 1); metal(g, '#383c3f'); for (let x = .8; x < L; x += 1.6) g.box(x, (UP + EAVE) / 2, 0, .22, EAVE - UP, .22); pane(g, r, 4, L - 4, sill, head, .2, Math.round((L - 8) / 5.2)); });
+  upper([x1, z0], [x0, z0], UP + 1, 53); upper([x0, -90], [x1, -90], UP + 2.6, 48.2); upper([x0, z0], [x0, -90], UP + 2.6, 48.2); upper([x1, -90], [x1, z0], UP + 2.6, 48.2);
   guard(g, [[x0, z1 - .6], [x1, z1 - .6]], UP); for (let i = 0; i < 34; i++) { g.set(SEAT, .62, .05); g.box(-58 + i * 3.5, UP + 1.6, -81, 1.7, .3, 1.5).box(-58 + i * 3.5, UP + 2.4, -82, 1.7, 1.6, .2); }
-  canopyRoof(g, P.CLUBHOUSE, 57, 59);
-  equipment(g, [[-40, -135], [0, -136], [40, -135]], 59);
+  canopyRoof(g, P.CLUBHOUSE, 57.6, 1.8);
+  equipment(g, [[-40, -135], [0, -136], [40, -135]], 59.4);
 }
-// a thin roof with a boarded underside, folded slightly along its length
-function canopyRoof(g, ring, low, high) {
-  g.set(ROOF, .9, 0, 0, 15); sheet(g, ring, high); const o = outward(ring); metal(g); curtain(g, [...o, o[0]], low, high); g.set(WOOD, .8, 0, -.25, 3); sheet(g, ring, low);
+// a thin roof with a boarded underside. Heights may follow the plan
+function canopyRoof(g, ring, low, thick) {
+  const y = typeof low === 'function' ? low : () => low, up = (u, v) => y(u, v) + thick, o = outward(ring), line = [...o, o[0]];
+  g.set(ROOF, .9, 0, 0, 15); sheet(g, ring, up); metal(g); curtain(g, line, line.map(q => y(...q)), line.map(q => up(...q))); g.set(WOOD, .8, 0, -.25, 3); sheet(g, ring, y);
 }
+// The canopies fall three feet from the clubhouse to their far ends, 169 feet away along first base
+export const eave = (u, v) => EAVE - .0185 * Math.max(0, (Math.abs(u) - 62.7 + v + 76.9) * Math.SQRT1_2);
 function porches(g) {
   const r = rng(57);
-  // s runs along the front from the clubhouse, t back from it
+  // s runs along the front from the clubhouse, t back from it. The first-base side was read off a photograph:
+  // dark club rooms, then pale panels over the suites' doors, then an open porch. Third base repeats it
   for (const [ring, u0, turn, L, m] of [[P.CANOPY.west, -62.7, -Math.PI * .75, 169.4, 1], [P.CANOPY.east, 62.7, -Math.PI * .25, 201.4, -1]]) {
     g.push(u0, 0, -76.9, 0, turn);
-    const box = (s0, s1, y0, y1, t0, t1) => g.box((s0 + s1) / 2, (y0 + y1) / 2, m * (t0 + t1) / 2, s1 - s0, y1 - y0, Math.abs(t1 - t0)), full = L * .66;
+    const box = (s0, s1, y0, y1, t0, t1) => g.box((s0 + s1) / 2, (y0 + y1) / 2, m * (t0 + t1) / 2, s1 - s0, y1 - y0, Math.abs(t1 - t0)), club = 76, full = L - 30, under = s => EAVE - .0185 * s;
     // upper floor, its ribbon board, and the balcony's rail
-    metal(g, '#4b4f51'); box(0, L - 4, UP - 2.4, UP, 3, 57); box(0, L - 4, UP - 3.6, UP - 2.4, 3, 5); g.set('#1c2740', .35, .1, -.9); box(3, L - 28, UP - 3.4, UP - .3, 2.7, 3); plain(g, '#26282a'); box(L - 26, L - 6, UP - 3.4, UP - .3, 2.8, 3);
+    metal(g, '#4b4f51'); box(0, L - 4, UP - 2.4, UP, 3, 57); g.set('#1c2740', .35, .1, -.9); box(3, L - 28, 36.4, 39.9, 2.7, 3); plain(g, '#26282a'); box(L - 26, L - 6, 36.4, 39.9, 2.8, 3);
     guard(g, [[0, m * 3.4], [L - 4, m * 3.4], [L - 4, m * 56]], UP, { bars: 3 });
-    for (let s = 10; s < L; s += 23) { metal(g, STEEL); box(s - .8, s + .8, DECK, UP - 2.4, 9, 10.6); box(s - .8, s + .8, DECK, UP - 2.4, 40, 41.6); }
-    for (let s = full; s < L; s += 18) { g.set(WOOD, .8, 0, 0, 3); box(s - .7, s + .7, UP, EAVE - .6, 12, 13.4); }
-    // the suites behind the balcony: pale ribbed panels over glass doors
-    metal(g, '#8f8d86'); box(0, full, 46.5, EAVE + 1, 26, 27); for (let s = 1; s < full; s += 2.2) { metal(g, '#9c9a93'); box(s, s + .3, 46.5, EAVE + 1, 25.7, 26); }
-    g.push(0, 0, m * 26, 0, m > 0 ? Math.PI : 0); const flip = m > 0 ? -1 : 1; for (let s = 0; s + 12 < full; s += 14) { const a = flip > 0 ? s : -s - 12; metal(g, '#3d3630'); g.box(a - 1, (UP + 46.5) / 2, 0, 2, 8.5, 1.4); pane(g, r, a, a + 12, UP, 46.4, .1, 3); } g.pop();
-    metal(g); box(0, full, UP, EAVE + 1, 56, 57); box(full - .5, full + .5, UP, EAVE + 1, 26, 57); box(-.5, .5, UP, EAVE + 1, 14, 57);
+    for (let s = 20; s < L; s += 23.3) { metal(g, STEEL); box(s - .8, s + .8, DECK, UP - 2.4, 9, 10.6); box(s - .8, s + .8, DECK, UP - 2.4, 40, 41.6); }
+    for (let s = full + 1; s < L - 6; s += 18) { g.set(WOOD, .8, 0, 0, 3); box(s - .7, s + .7, UP, under(s), 12, 13.4); }
+    const back = (s0, s1, y0, t0, t1) => { const n = Math.max(1, Math.round((s1 - s0) / 14)); for (let i = 0; i < n; i++) { const a = s0 + (s1 - s0) * i / n, b = s0 + (s1 - s0) * (i + 1) / n; box(a, b, y0, under(b), t0, t1); } };
+    metal(g); back(0, club, 51.4, 26, 27); box(0, club, UP, 44, 26, 27); metal(g, '#3c4043'); for (let s = 1; s < club; s += 1.7) { box(s, s + .24, 51.4, under(s), 25.8, 26); box(s, s + .24, UP, 44, 25.8, 26); }
+    metal(g, '#8f8d86'); back(club, full, 50.2, 26, 27); metal(g, '#9c9a93'); for (let s = club + 1; s < full; s += 2.2) box(s, s + .3, 50.2, under(s), 25.7, 26);
+    // from here x runs so that the glass faces the field on either side
+    g.push(0, 0, m * 26, 0, m > 0 ? Math.PI : 0); const flip = m > 0 ? -1 : 1, span = (s0, s1) => flip > 0 ? [s0, s1] : [-s1, -s0];
+    for (let s = 2; s + 11 < club; s += 12.3) pane(g, r, ...span(s, s + 11), 44, 51.3, .05, 2);
+    for (let s = club; s + 12 < full + 2; s += (full - club) / Math.round((full - club) / 15)) { const [a, b] = span(s + 1.4, Math.min(s + 13.5, full)); metal(g, '#4a4038'); const [p, q] = span(s - 1, s + 1); g.box((p + q) / 2, (UP + 50.2) / 2, .4, 2, 50.2 - UP, 1.6); pane(g, r, a, b, UP, 50.1, 0, 3); } g.pop();
+    metal(g); back(0, full, UP, 56, 57); box(full - .5, full + .5, UP, under(full), 26, 57); box(-.5, .5, UP, EAVE, 14, 57);
     for (let i = 0; i < Math.floor(L / 3.4); i++) for (const t of [7.4, 10.4]) { const s = 2 + i * 3.4; if (s > L - 6) continue; g.set(SEAT, .62, .05); box(s, s + 1.7, UP + 1.3, UP + 1.6, t, t + 1.5); box(s, s + 1.7, UP + 1.5, UP + 3, t + 1.5, t + 1.7); }
     // stands and counters along the back of the concourse
     brick(g, .95); box(4, L * .55, DECK, UP - 2.4, 50, 56); g.set('#3a3128', .6, .05, -.3); for (let s = 8; s + 12 < L * .55; s += 16) box(s, s + 12, DECK + 3.5, DECK + 11, 49.7, 50);
-    g.pop(); canopyRoof(g, ring, EAVE, EAVE + 1.5);
+    g.pop(); canopyRoof(g, ring, eave, 1.5);
   }
-  equipment(g, [[-118, -90], [-150, -56], [118, -90], [150, -58], [180, -28]], EAVE + 1.5);
+  for (const spot of [[-118, -90], [-150, -56], [118, -90], [150, -58], [180, -28]]) equipment(g, [spot], eave(...spot) + 1.4);
 }
 
 // ---- First Creek under the right-field fence, its far bank and the greenway
@@ -344,9 +369,10 @@ function creekside(g) {
 }
 
 export function ballparkField() { return ft(g => field(g)); }
-export function ballparkGeometry() {
-  return ft(g => { fence(g); bullpens(g); g.chairs = seating(g); dugouts(g); concourse(g); corner(g); lights(g); scoreboard(g); battersEye(g); shops(g); clubhouse(g); porches(g); creekside(g); });
-}
+// Three meshes, each small enough for the exporter to keep whole in one block (260 m along the map's axes)
+export const standsGeometry = () => ft(g => { sideWalls(g); g.chairs = seating(g); dugouts(g); concourse(g); porches(g); lights(g, P.LIGHTS.slice(0, 4)); });
+export const streetGeometry = () => ft(g => { shops(g); clubhouse(g); });
+export const outfieldGeometry = () => ft(g => { fence(g); bullpens(g); plaza(g); corner(g); lights(g, P.LIGHTS.slice(4)); scoreboard(g); battersEye(g); creekside(g); });
 // Everything is drawn in feet around home plate, then set down in meters
 export function ft(draw) { const g = new Geo().push(0, FIELD, 0, 0, 0, 0, FT); draw(g); return g.pop(); }
 
@@ -372,7 +398,7 @@ export function cutout(mesh, name, [u, y, v], turn, w, h, k, draw, glow) {
 }
 const swoosh = (p, x, y, r, k) => { for (const [color, w, from, to] of [['#c23038', .22, 182, 232], ['#2d56c4', .24, 215, 318]]) { p.strokeStyle = color; p.lineWidth = w * r; p.beginPath(); for (let a = from; a <= to; a += 4) p[a === from ? 'moveTo' : 'lineTo'](x + Math.cos(a * Math.PI / 180) * r * k, y + Math.sin(a * Math.PI / 180) * r); p.stroke(); } };
 const NAME = 'COVENANT HEALTH PARK';
-function boards(mesh) {
+function boards(mesh, stands) {
   const { from: [u, v], way: [a, b], low } = P.BOARD, n = [-b * .08, a * .08], at = (x, y) => [u + a * x + n[0], low + y, v + b * x + n[1]], k = 10;
   // blue field, the picture panel in the middle, and plain score lines without a team or a score
   cutout(mesh, 'ballpark_scoreboard', at(0, 0), boardTurn, 124, 27.2, k, p => {
@@ -382,22 +408,24 @@ function boards(mesh) {
   }, 2.2);
   const size = 3.7, w = wide(NAME) * size + 4.4;
   cutout(mesh, 'ballpark_name', at(35.6, 28.4), boardTurn, w, 6.4, 24, p => { swoosh(p, 4.6 * 24, 4.2 * 24, 3.4 * 24, 1); strokes(p, NAME, 4.2 * 24, 6.1 * 24, size * 24, '#e6e6e2', .15); }, 2.4);
-  // the same name over the club windows, toward the field
-  const s2 = 2.6, w2 = wide(NAME) * s2 + 3.4;
-  cutout(mesh, 'ballpark_clubhouse_name', [-w2 / 2, 49.6, -89.3], 0, w2, 4.6, 26, p => { swoosh(p, 3.3 * 26, 3 * 26, 2.4 * 26, 1); strokes(p, NAME, 3.2 * 26, 4.4 * 26, s2 * 26, '#e6e6e2', .15); }, 2.4);
+  // the same name over the club room's windows on the first-base side, where the photographs show it
+  const s2 = 2.2, w2 = wide(NAME) * s2 + 3, c = Math.SQRT1_2, along = 62, clear = 25.4;
+  cutout(stands, 'ballpark_clubhouse_name', [-62.7 - (along + clear) * c, 52.6, -76.9 + (along - clear) * c], Math.PI / 4, w2, 4.2, 28, p => { swoosh(p, 2.9 * 28, 2.8 * 28, 2.2 * 28, 1); strokes(p, NAME, 2.8 * 28, 4 * 28, s2 * 28, '#e6e6e2', .15); }, 2.4);
   // distances on the fence
   const mark = (text, [x, y], turn) => { const z = 1.9; cutout(mesh, 'ballpark_' + text, [x, 7.1, y], turn, wide(text) * z + .3, 2.1, 40, p => strokes(p, text, 6, 2 * 40, z * 40, '#d8b233', .19), .25); };
   mark('400', [2.9, 399.6], Math.PI); mark('325', [229.3, 224], Math.PI * 1.5); mark('335', [-236.4, 238.3], Math.PI * .756);
 }
 
 // What hides the city behind it, inside the shops, the clubhouse and the batter's eye
-export const solidWalls = [[[-268, -128], [-66, -128], 0, 33], [[-268, -150], [-268, -108], 0, 33], [[64, -128], [178, -128], 8, 33], [[210, -128], [275, -128], 11, 33], [[-60, -140], [60, -140], 39, 54], [[-29.5, 402.6], [30, 402.6], 11, 36], ].map(([a, b, lo, hi]) => [...a.map(v => v * FT), ...b.map(v => v * FT), FIELD + lo * FT, FIELD + hi * FT]);
+const spans = list => list.map(([a, b, lo, hi]) => [...a.map(v => v * FT), ...b.map(v => v * FT), FIELD + lo * FT, FIELD + hi * FT]);
+export const streetWalls = spans([[[-268, -128], [-66, -128], 0, 33], [[-268, -150], [-268, -108], 0, 33], [[64, -128], [178, -128], 11, 33], [[210, -128], [275, -128], 11, 33], [[-60, -140], [60, -140], 39, 54]]);
+export const outfieldWalls = spans([[[-29.5, 402.6], [30, 402.6], 11, 36]]);
 
 export function ballpark(W, add) {
-  const put = (g, name) => { const m = add(g, P.HOME[0], 0, P.HOME[1], P.TURN); m.name = name; m.userData.exportAnchor = P.ballparkAnchor; return m; };
+  const put = (g, name, walls) => { const m = add(g, P.HOME[0], 0, P.HOME[1], P.TURN); m.name = name; m.userData.exportAnchor = P.ballparkAnchor; if (walls) { m.material = lit(); m.userData.solidWalls = walls; } return m; };
   put(ballparkField(), 'ballpark_field').castShadow = false;
-  const park = put(ballparkGeometry(), 'covenant_health_park');
-  park.material = lit(); park.userData.solidWalls = solidWalls; boards(park);
+  const stands = put(standsGeometry(), 'ballpark_stands', []), street = put(streetGeometry(), 'ballpark_street', streetWalls), outfield = put(outfieldGeometry(), 'ballpark_outfield', outfieldWalls);
+  boards(outfield, stands);
 }
 // The way up from the plaza off Patton Street, inside the detailed map: [x, y, z, x, y, z, width]
 export function ballparkWalk() {

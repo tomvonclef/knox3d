@@ -48,6 +48,8 @@ export function tierLine({ from, to }, d) {
   if (to === 16) line[line.length - 1] = [183.4 + d, Math.min(162.3 + d * .993, 208.1)];
   return line;
 }
+// the ground a block covers
+export const footing = b => [...tierLine(b, 0), ...(b.to === 16 ? [[229.5, 208.1]] : []), ...tierLine(b, b.tiers.at(-1)[1]).reverse()];
 // Dugout roofs replace the first five rows on either side
 export const DUGOUTS = [[[-103, 31.7], [-47, -24.6]], [[47, -24.6], [103, 31.7]]], DUGOUT_DEEP = 5 * ROW;
 
@@ -106,7 +108,7 @@ export const LIGHTS = [[-106.8, -55.5, 128], [-175.5, 13.2, 128], [106.8, -55.5,
 export const TANK = [-251.4, 271.4], BAR = [[-262, 285], [-240, 285], [-208, 318], [-206, 334], [-216, 352], [-262, 325]];
 export const EYE = [[-30.6, 402], [31, 402]];
 // the scoreboard: the foot of its left end as seen from home plate, and its line, parallel to the creek
-export const BOARD = { from: [-113.2, 440.2], way: [-.8616, -.5075], low: 23.2, high: 50.4, posts: [14.4, 50.6, 86.2] };
+export const BOARD = { from: [-115.4, 438.9], way: [-.8616, -.5075], low: 23.2, high: 50.4, posts: [14.4, 50.6, 86.2] };
 
 // ---- open ground at concourse level. Its field side follows the last tier of each block
 export const PLAZA_EDGE = [[-307.9, 285.4], [-286.6, 297], [-321.7, 361.9], [-290.9, 377.9], [-280.6, 357.2], [-232.6, 380.9]];
@@ -135,7 +137,7 @@ export const PARTS = new Map([
   [913, ['Yardley Flats', 294, 0, brick, white, -4, 32.7, YARDLEY.base]], [914, ['', 294, 0, brick, white, 32.7, 82.8, YARDLEY.wing]], [915, ['', 294, 0, brick, white, 32.7, 89.5, YARDLEY.north]],
   [919, ['Beauford Delaney Building', 66, 0, tan, pale, -4, 48.2, DELANEY]],
   [922, ['Covenant Health Park', 892, 0, brick, pale, -6, 36, SHOPS.west]], [923, ['', 892, 0, brick, pale, -2, 36, SHOPS.middle]], [924, ['', 892, 0, brick, pale, 8, 36, SHOPS.east]],
-  [925, ['', 892, 2, dark, pale, 36, 54.5, CLUBHOUSE]], [926, ['', 892, 5, dark, pale, 35, 54, CANOPY.west]], [927, ['', 892, 5, dark, pale, 35, 54, CANOPY.east]],
+  [925, ['', 892, 2, dark, pale, 36, 59.4, CLUBHOUSE]], [926, ['', 892, 5, dark, pale, 35, 56, CANOPY.west]], [927, ['', 892, 5, dark, pale, 35, 56, CANOPY.east]],
   [928, ['', 892, 5, brick, pale, 18, 34, KITCHENS.west]], [929, ['', 892, 5, brick, pale, 18, 34, KITCHENS.east]],
   [930, ['', 66, 2, tan, pale, 48.2, 130, TOWER]], [931, ['', 66, 5, dark, pale, 48.2, 58, LOUNGE]], [932, ['', 66, 5, dark, pale, 130, 147, PENTHOUSE]],
   [933, ['', 294, 0, brick, white, 32.7, 84, YARDLEY.corner]], [934, ['', 294, 0, brick, white, 32.7, 89.5, YARDLEY.willow]], [935, ['', 294, 5, '#c9c9c4', white, LINK_FOOT, 73, YARDLEY.bridge]],
