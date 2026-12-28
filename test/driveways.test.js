@@ -68,3 +68,14 @@ test('the old brick walk at Kendrick Place has its measured curb', () => {
   for (const s of [20, 32, 44, 52]) { assert.ok(union(s, 5.9) > .3); assert.ok(union(s, 4.2) < 0); }
   assert.ok(W.inTraffic(-85.8, -141.8), 'a strip of sun on the walk is not a car');
 });
+
+test('the Hilton entrance interrupts the Clinch parking lane across both portals', () => {
+  const d = near(45, -68.7);
+  assert.equal(W.city.roads[d.road][3], 'Clinch Avenue');
+  const gap = openings(W.city).get(d.road).find(o => o.side === -1 && o.to - o.from >= 11.4);
+  assert.ok(gap);
+  for (const u of [-5, 0, 5]) {
+    const x = d.x + u * d.nz, z = d.z - u * d.nx;
+    assert.ok(W.driveway(x, z));
+  }
+});

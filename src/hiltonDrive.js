@@ -1,7 +1,7 @@
-// The west drive faces the pool terrace, north hotel elevation and garage.
+// The west drive faces the pool terrace and north hotel elevation.
 // In each facade frame x runs to the viewer's right and +z faces outside.
 import { driveStations, entrance, frame, point, postCount } from './hiltonPlan.js';
-import { hilton, hiltonPodium, hiltonGarage } from './hilton.js';
+import { hilton, hiltonPodium } from './hilton.js';
 
 const pearl = '#cccac5', metal = '#88939a', charcoal = '#3f4850', mullion = '#423b38';
 function face(G, x, y, right, top, z = 0) {
@@ -11,7 +11,7 @@ function face(G, x, y, right, top, z = 0) {
 // Select only complete faces. The remainder of each building still uses
 // its ordinary material, inward parapet and roof cap.
 export function driveWall(G, draw, { a, b, L, an }, base, top, spans = []) {
-  if (draw !== hilton && draw !== hiltonPodium && draw !== hiltonGarage) return false;
+  if (draw !== hilton && draw !== hiltonPodium) return false;
   const [x, z, t] = frame, c = Math.cos(t), s = Math.sin(t);
   const dx = (a.x + b.x) / 2 - x, dz = (a.y + b.y) / 2 - z;
   const u = dx * c - dz * s, v = dx * s + dz * c;
@@ -21,7 +21,7 @@ export function driveWall(G, draw, { a, b, L, an }, base, top, spans = []) {
     else if (u < -25.9) paint = endWall;
   } else if (draw === hiltonPodium && u < -10 && v > -34) {
     paint = u < -24.65 && L > 9 ? service : curve;
-  } else if (draw === hiltonGarage && (u < -39 || v > -35)) paint = garage;
+  }
   if (!paint) return false;
   G.push(b.x, 0, b.y, 0, Math.PI - an);
   paint(G, L, base, top, spans);
@@ -63,32 +63,6 @@ function service(G, w, base, top) {
   for (const x of [w - 3.4, w - 3.62]) G.cyl(x, 34.4, .09, .048, 1.15, 8);
   G.set(charcoal, .84).box(6, 31.49, .055, 2.45, 2.66, .11);
   for (const x of [5.4, 6.6]) G.set('#726f69', .64).box(x, 31.46, .13, 1.17, 2.58, .055);
-}
-
-function garage(G, w, base, top, spans) {
-  // Only the west end and the section facing the drive have exposed decks.
-  const end = w > 50 ? 15.3 : w;
-  G.set('#8b8981', .93, 0, 0, 15);
-  if (end < w) face(G, end, base, w, top);
-  if (end < w) G.recordWall(spans, w, 0, end, 0, base, top);
-  const n = Math.round(end / 5.3);
-  for (const h of [31.94, 34.99, 38.04]) {
-    const y = h === 31.94 ? base : h - 1.54;
-    G.set('#858581', .9, 0, 0, 15);
-    face(G, 0, y, end, h);
-    G.recordWall(spans, end, 0, 0, 0, y, h);
-    G.set('#1a1c20', .95);
-    face(G, 0, h, end, h + 1.51, -1.36);
-    G.recordWall(spans, end, -1.36, 0, -1.36, h, h + 1.51);
-    G.set('#686968', .92);
-    G.quad([0,h,0], [end,h,0], [end,h,-1.36], [0,h,-1.36]);
-    const hi = h + 1.51;
-    G.quad([0,hi,0], [0,hi,-1.36], [end,hi,-1.36], [end,hi,0]);
-    G.set('#c8c6bc', .87, 0, 0, 15).box(end / 2, hi - .04, .03, end, .28, .18);
-    for (let j = 0; j <= n; j++) G.box(.2 + (end - .4) * j / n, h + .74, -.63, .4, 1.54, 1.42);
-  }
-  G.set('#888883', .87, 0, 0, 15);
-  face(G, 0, 39.55, end, top);
 }
 
 // Raised lettering assembled from trim, with the oval monogram above.

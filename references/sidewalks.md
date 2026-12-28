@@ -84,7 +84,7 @@ All of them keep clear of driveways, crossings, walls, lamps, trees and the cars
 ## Known gaps
 
 - The crossings at [Gay and Church](https://www.flickr.com/photos/warrenlemay/52472981957/) have their rose paving but not the orange borders.
-- Driveways that the open map leaves out do not cut the curb. The driveways meet the street with a drawn edge: the ground itself has no raised curb to lower.
+- Most driveways that the open map leaves out do not cut the curb. The [Hilton garage](roof-layouts.md#clinch-avenue-garage) has a surveyed opening on Clinch at (45, −68.7), about 11.4 m wide. The driveways meet the street with a drawn edge. The ground itself has no raised curb to lower.
 - The covers are flat. Curb inlets, drains along the gutter, the dimpled plates on corner ramps and the bases of removed posts are not drawn. Trees that the map puts on a lot, a road or within a few centimeters of a curb have no pit.
 
 ## Cameras

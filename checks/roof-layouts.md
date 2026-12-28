@@ -95,3 +95,33 @@ Compare with 83ae0fe at 740 × 740, high quality, with cars. The entrance now si
 The walk has 22 ground strips, 20 posts and five barrier segments along the walls and stepped pier. Three ground cells reopen below the unchanged roof. Check the walk at (18, 18), (22, 14) and (26, 14) and the closed building at (22, 18). The Hilton tests check these heights, the collision lines, the ceiling, the doorway and the opaque spans.
 
 Low-quality city and landmark geometry grows from 11,519,403 vertices and 560,544,660 bytes to 11,520,239 vertices and 560,593,076 bytes. The deeper opening exposes more of the city from the pier. Compare wall culling on and off at 480 × 360 from the five cameras above, the two west approaches at (8, 35.5, 4) and (−4, 32.5, 14), the drive at (7, 34.5, 10), and both directions inside the recess at (22.8, 33.9, 15.7) and (24.8, 34, 12.7).
+
+## Hilton garage on Clinch
+
+Compare the [ramp survey](../references/roof-layouts.md#clinch-avenue-garage) with the model at high quality, 820 × 570, with cars. The original views use e627f2e. The first and final passes include the intervening Regas Square change in d420915. The first pass left gaps beside the entrance, openings at pavement height in the service yard and some covered faces on columns. Close the wall returns before checking from either direction.
+
+| View | Camera | Before calls / triangles | First pass | Final |
+|---|---|---:|---:|---:|
+| Overhead | `24,147,-32,24,39,-32.01@.22@43` | 161 / 2,144,066 | 161 / 2,142,440 | 161 / 2,145,654 |
+| Locust Street | `-16,31.6,6,-5,35,-11@.25@73` | 355 / 5,087,145 | 307 / 4,572,458 | 311 / 4,690,892 |
+| Clinch corner | `-30,31.4,-34,5,35,-32@.25@74` | 357 / 4,179,419 | 344 / 4,143,847 | 350 / 4,193,789 |
+| Clinch Avenue | `5,32.45,-65,20,35,-41@.24@77` | 226 / 2,789,659 | 227 / 2,806,549 | 227 / 2,809,649 |
+| Walnut Street | `71,34,-68,52,36,-48@.3@75` | 247 / 3,373,667 | 256 / 3,433,145 | 278 / 3,579,577 |
+| Covered walk | `7,32.1,4,-6,36,-7@.25@68` | 243 / 3,249,091 | 231 / 3,194,604 | 231 / 3,198,922 |
+| Upper row | `49,74,-24,24,36,-33@.25@56` | 168 / 2,292,697 | 168 / 2,303,055 | 168 / 2,303,267 |
+| Above Locust | `-20,55,5,8,39,-30@.2@58` | 387 / 4,847,324 | 388 / 4,852,562 | 388 / 4,855,776 |
+| Service yard | `69,34,-28,35,36,-42@.31@58` | 237 / 3,251,258 | 237 / 3,254,350 | 237 / 3,254,504 |
+
+The Clinch corner and dusk views remain above the 340-call street target. Before changing the driveway paint, low-quality city and landmark buffers grew from 11,569,620 vertices and 563,532,912 bytes on d420915 to 11,570,834 vertices and 563,627,076 bytes. Fourteen wall-culling comparisons at 480 × 360 showed no missing structure or shadow. Differences over three channel levels touched three pixels at the left edge above Locust and two at the left edge of the entrance. Include these additional views.
+
+```
+-7.74,44.4,-9.06,-14.58,39.6,-24.62@.42@60
+64.59,43.3,-40.84,57.75,39.6,-56.4@.6@61
+42.89,33.1,-72.81,48.12,33,-60.91@.24@71
+18,32.8,-57.5,44,34,-61@2@67
+2.43,31.8,11.6,-2.58,35,-4.77@.1@60
+```
+
+Run the Hilton drive, roof unit, driveway and cover tests. The ramp profiles change 104 surface samples. The building rings, ground walking costs and navigation heights are unchanged. The Clinch entrance is a visual recess. The garage remains closed to routing. Check that parking paint ends before both lanes from the camera at (42.89, 33.1, −72.81).
+
+Regenerating covers against both the original and revised driveways isolates one displaced cover at (42.92, −66.08). Keep only that removal and the added driveway at (45, −68.7) in the decoded city file. The other cover differences also occur on the unmodified checkout.
