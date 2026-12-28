@@ -19,7 +19,12 @@ const cut = (G, x0, x1, y0, y1, holes, d = .32) => { const s = rect(Math.min(x0,
 // a gable in steps: half-width `w` at the top, `n` steps of `dw` by `dh` below it, down to `bot`, stone on every tread
 function stepped(G, paint, c, top, w, dw, dh, n, bot, holes, t = .36) {
   const p = [[-w - n * dw, bot], [w + n * dw, bot]]; for (let k = n; k >= 0; k--) { p.push([w + k * dw, top - k * dh]); if (k) p.push([w + (k - 1) * dw, top - k * dh]); }
-  const l = p.slice(2).reverse().map(([x, y]) => [-x, y]), s = poly([...p, ...l].map(([x, y]) => [c + x, y])); for (const h of holes) s.holes.push(hole(...h.slice(0, 4), h[4] || 0)); paint(); solid(G, s, -t, t); cope(G);
+  const l = p.slice(2).reverse().map(([x, y]) => [-x, y]);
+  // Triangulate at the precision of the extruded mesh. Otherwise rounding
+  // can collapse thin faces between the aligned corners of successive steps.
+  const s = poly([...p, ...l].map(([x, y]) => [Math.fround(c + x), Math.fround(y)]));
+  for (const h of holes) s.holes.push(hole(...h.slice(0, 4), h[4] || 0));
+  paint(); solid(G, s, -t, t); cope(G);
   for (let k = 0; k <= n; k++) for (const e of k ? [-1, 1] : [0]) { const a = k ? w + (k - 1) * dw : -w, b = w + k * dw; G.box(c + e * (a + b) / 2 + e * .03, top - k * dh + .05, -t / 2, b - a + .14, .15, t + .16); }
 }
 // sashes in an opening: a heavy bar with a light over it when `tr` is set, a stone sill

@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { depot } from '../src/depot.js';
+import { read } from '../src/read-node.js';
+import { buildScenery } from '../src/scenery.js';
+import { loadWorld } from '../src/world.js';
+
+const world = await loadWorld(read);
+
+function checkNormals(geometry, name) {
+  const { normal, position } = geometry.attributes;
+  assert.equal(normal.count, position.count, name);
+  for (let i = 0; i < normal.count; i++) {
+    const length = Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i));
+    if (!(length > 0 && Number.isFinite(length))) assert.fail(`${name} has an invalid normal at vertex ${i}`);
+  }
+}
+
+test('Southern Station has valid normals on both sides of the stepped gables', () => {
+  const meshes = [];
+  depot(world, geo => {
+    const mesh = { geometry: geo.done() };
+    meshes.push(mesh);
+    return mesh;
+  });
+  assert.ok(meshes.some(mesh => mesh.name === 'southern_station'));
+  for (const mesh of meshes) checkNormals(mesh.geometry, mesh.name);
+});
+
+test('scenery has valid normals through the center of the World’s Fair Park fountain', () => {
+  let spokes = 0;
+  buildScenery(world, []).traverse(mesh => {
+    if (!mesh.isMesh) return;
+    checkNormals(mesh.geometry, mesh.name || 'scenery');
+    const p = mesh.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getX(i) + 364.96) < .01 && Math.abs(p.getZ(i) + 62.76) < .01) {
+        assert.ok(mesh.geometry.attributes.normal.getY(i) > .99);
+        spokes++;
+      }
+    }
+  });
+  assert.equal(spokes, 32, 'each sector has one upward-facing triangle at the center');
+});

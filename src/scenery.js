@@ -7,7 +7,17 @@ import { yardStock, freightBody } from './freight.js';
 import { cruiser } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
-  let y = -99; for (let i = 0; i < 16; i++) y = Math.max(y, W.walkAt(cx + Math.cos(i * .3927) * R0, cz + Math.sin(i * .3927) * R0)); y += .05; const N = 32, ring = (r0, r1, f) => { for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P = (r, t) => [cx + Math.cos(t) * r, y, cz + Math.sin(t) * r]; f(i); G.quad(P(r0, b), P(r1, b), P(r1, a), P(r0, a)); } };
+  let y = -99; for (let i = 0; i < 16; i++) y = Math.max(y, W.walkAt(cx + Math.cos(i * .3927) * R0, cz + Math.sin(i * .3927) * R0)); y += .05;
+  const N = 32, ring = (r0, r1, f) => {
+    const P = (r, t) => [cx + Math.cos(t) * r, y, cz + Math.sin(t) * r];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * 6.2832, b = (i + 1) / N * 6.2832;
+      f(i);
+      // At the center both inner corners coincide. Emit only the visible triangle.
+      if (r0 === 0) G.tri([cx, y, cz], P(r1, b), P(r1, a));
+      else G.quad(P(r0, b), P(r1, b), P(r1, a), P(r0, a));
+    }
+  };
   const TAN = ['#8f7f67', '#a3947b', '#85765f', '#9b8d76'], GR = ['#6f695f', '#8a8478']; ring(R0 - .5, R0, () => G.set('#b3ab9c', .9, 0, 0, 15)); ring(R0 * .62, R0 - .5, i => G.set(i % 4 ? TAN[i * 7 % 4] : GR[0], .9, 0, 0, 15)); ring(R0 * .56, R0 * .62, () => G.set('#6f6a61', .7, 0, 0, 15)); ring(R0 * .3, R0 * .56, i => G.set(i % 2 ? GR[1] : TAN[2], .45, 0, 0, 15)); ring(0, R0 * .3, i => G.set(GR[i % 2], .3, 0, 0, 15));
   G.set('#b3ab9c', .9, 0, 0, 15).cyl(cx, y - .4, cz, R0, .8, 32, 1, 0, 0, 0, true); G.set('#2c2c2a', .6, .4); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, x = cx + Math.cos(a) * R0 * .76, z = cz + Math.sin(a) * R0 * .76; G.box(x, y + .008, z, .5, .012, .12, -a); jets.push([x, y, z, a, [.28, .75, .28]]); }
   for (let i = 0; i < 14; i++) { const a = i * 2.4, r = R0 * .3 * Math.sqrt((i + .5) / 14); jets.push([cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, a, [.42, 1.3 + (i * 7 % 5) * .3, .42]]); }
