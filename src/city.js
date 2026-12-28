@@ -6,6 +6,7 @@ import { kaoWalls, kaoWing } from './kaoWalls.js';
 import { kaoGrounds, kaoSign } from './kaoGrounds.js';
 import { kaoEquipment, surveyedRoofs } from './roofProfiles.js';
 import { roofTierAnchor } from './roofSites.js';
+import { ballparkPart } from './ballparkPlan.js';
 import { hallDetail } from './hallDetail.js';
 import { civicRoof } from './civicRoof.js';
 import { stagePart, stage, podium } from './stateStreet.js';
@@ -128,6 +129,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part)) continue;
+    if (ballparkPart(part)) continue; // Covenant Health Park: ballpark.js and ballparkFlats.js
     const school = schoolPart(part);
     if (school === 'plant') continue;
     // The monitor's pitched cap and walls are one mesh in surveyedRoofs.
