@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { read } from '../src/read-node.js';
@@ -23,4 +24,23 @@ test('highway shadows, rail crossings and roof edges stay out of the parked flee
   const unfiltered = new Cars({ ...W, parkingArtifact: () => false }, sample, 0);
   const filtered = new Cars(W, sample, 0);
   assert.deepEqual(filtered.all, unfiltered.all.slice(-1));
+});
+
+test('uncertain detections remain seeded and excluded at their exact tile coordinates', async () => {
+  const review = JSON.parse(await readFile(new URL('../pipeline/parking_review.json', import.meta.url), 'utf8'));
+  const candidates = new Set(), reviewed = new Set();
+  const { cars } = W.cars;
+  for (let i = 0; i < cars.length; i += 6) candidates.add([cars[i], cars[i + 1]].join());
+  for (const [tile, pairs] of Object.entries(review)) {
+    for (const [x, z] of pairs) {
+      const id = [x, z].join();
+      assert.equal(tile, [x, z].map(v => Math.floor(v / 1280) * 128).join());
+      assert.ok(candidates.has(id), 'missing source detection ' + id);
+      assert.ok(!reviewed.has(id), 'duplicate exclusion ' + id);
+      reviewed.add(id);
+      assert.ok(W.parkingArtifact(x / 10, z / 10), 'visible artifact ' + id);
+    }
+  }
+  // Trailer yard, park drive, building edge, and tree canopy at Atchley.
+  for (const id of ['6402,5738', '-3762,1792', '2198,-3988', '9702,8768']) assert.ok(reviewed.has(id));
 });

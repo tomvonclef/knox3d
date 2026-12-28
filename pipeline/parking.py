@@ -1,5 +1,8 @@
 """Corrections from October 2025 NAIP in downtown Knoxville, in decimetres."""
 
+import json
+from pathlib import Path
+
 # Preserve the order of aerial detections. The viewer uses it for the seeded
 # vehicle models, paint and tent substitutions throughout downtown.
 EDGES = [
@@ -541,6 +544,13 @@ EDGES = [
     (4902, 10082), (4422, 10088), (4852, 10108), (9772, 10108), (4912, 10112),
     (-6908, 10118), (-3788, 10118), (6222, 10168), (6532, 10172), (4748, 10182),
 ]
+
+
+# Lower-confidence detections from the second review. Tile keys give the
+# northwest corner in meters. Each pair is an exact candidate in decimeters.
+with Path(__file__).with_name('parking_review.json').open() as review:
+    for pairs in json.load(review).values():
+        EDGES.extend(map(tuple, pairs))
 
 
 def correct_parking(data):
