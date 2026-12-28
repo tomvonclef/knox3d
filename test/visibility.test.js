@@ -30,3 +30,47 @@ test('a wall hides only the rear mesh and restores the layer after rendering', (
   scene.onAfterRender();
   assert.ok(rear.layers.isEnabled(0));
 });
+
+test('overlapping brick faces hide a whole mesh but keep clipped meshes and shadow casters', () => {
+  const scene = new T.Scene(), sun = new T.DirectionalLight(), city = new T.Group();
+  const camera = new T.PerspectiveCamera(60, 1, .8, 1500);
+  const wall = new T.Mesh(new T.BoxGeometry());
+  wall.position.set(0, 5, -10);
+  wall.rotation.y = Math.PI / 2;
+  wall.userData.combineWalls = true;
+  // Neither face covers the center box alone. Reverse the second face.
+  wall.userData.solidWalls = [[0, -9, 0, .2, -8, -2], [2, 10, 2, -.2, -8, -2]];
+  const box = x => {
+    const m = new T.Mesh(new T.BoxGeometry());
+    m.position.set(x, 0, -24);
+    city.add(m);
+    return m;
+  };
+  const center = box(0), edge = box(14), caster = box(4);
+  caster.castShadow = true;
+  city.add(wall);
+  sun.position.set(0, 100, -24);
+  sun.target.position.set(0, 0, -24);
+  scene.add(city, sun, sun.target);
+  scene.updateMatrixWorld(true);
+  hideBehindWalls(scene, sun, city, new T.Group());
+  scene.onBeforeRender(null, scene, camera);
+  assert.ok(!center.layers.isEnabled(0));
+  assert.ok(edge.layers.isEnabled(0));
+  assert.ok(caster.layers.isEnabled(0));
+  scene.onAfterRender();
+  assert.ok(center.layers.isEnabled(0));
+
+  camera.position.z = -13;
+  camera.updateMatrixWorld();
+  scene.onBeforeRender(null, scene, camera);
+  assert.ok(center.layers.isEnabled(0));
+  scene.onAfterRender();
+
+  // Both panels are now more than 120 m ahead. Do not reuse the cover.
+  camera.position.z = 115;
+  camera.updateMatrixWorld();
+  scene.onBeforeRender(null, scene, camera);
+  assert.ok(center.layers.isEnabled(0));
+  scene.onAfterRender();
+});
