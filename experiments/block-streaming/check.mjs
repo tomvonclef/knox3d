@@ -15,6 +15,13 @@ try {
     // Count explicit GPU allocations and destruction without retaining resources.
     window.live = { Buffer: 0, Texture: 0 };
     window.live.bufferBytes = 0;
+    // Lite retires removed meshes after submission, independently of frame rate.
+    const done = GPUQueue.prototype.onSubmittedWorkDone;
+    window.fences = 0;
+    GPUQueue.prototype.onSubmittedWorkDone = function () {
+      window.fences++;
+      return done.call(this).finally(() => window.fences--);
+    };
     for (const kind of ['Buffer', 'Texture']) {
       const method = 'create' + kind, create = GPUDevice.prototype[method];
       GPUDevice.prototype[method] = function (...args) {
@@ -39,7 +46,7 @@ try {
        document.querySelector('#stats').textContent.includes('· 0 loading') &&
        document.querySelector('button[aria-current=true]').dataset.state === 'ready'), id, { timeout: 60000 });
     assert.equal(await page.locator('#problem').isVisible(), false, await page.locator('#problem').innerText());
-    await page.evaluate(async () => { for (let i = 0; i < 8; i++) await new Promise(requestAnimationFrame); });
+    await page.waitForFunction(() => window.fences === 0, null, { timeout: 15000 });
     const sample = await page.evaluate(() => ({
       ...window.live, meshes: parseInt(document.querySelector('#location').textContent),
       stats: document.querySelector('#stats').textContent,

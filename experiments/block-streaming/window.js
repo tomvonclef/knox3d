@@ -19,17 +19,34 @@ export function downtown(blocks, repeat) {
   };
 }
 
-// Distances are to the nearest edge, in metres. The wider retention band
-// prevents small movements near a loading threshold from churning assets.
-export function nearby(lookup, x, z) {
+// Project the top corners onto y = -5 (lowest downtown ground). Limit the
+// half-width to one block so even a target at a seam fits the 3 × 3 window.
+export const TILT = .7, TARGET = 30;
+export function footprint(height, aspect) {
+  const drop = height + TARGET + 5;
+  const width = drop * Math.hypot(1, TILT) * aspect;
+  const t = Math.min(Math.tan(.75 / 2), SIZE / (width + SIZE * TILT));
+  return {
+    fov: 2 * Math.atan(t),
+    across: width * t / (1 - TILT * t),
+    ahead: drop * (TILT + t) / (1 - TILT * t) - height * TILT,
+  };
+}
+
+// Preload by nearest edge, plus any ground in view. The wider retention
+// band prevents small movements near a loading threshold from churning assets.
+export function nearby(lookup, x, z, view) {
   const tiles = [];
   for (let j = row(z) - 1; j <= row(z) + 1; j++) {
     for (let i = column(x) - 1; i <= column(x) + 1; i++) {
       const tile = lookup(i, j);
       if (!tile) continue;
-      const distance = Math.hypot(Math.max(tile.x - x, 0, x - tile.x - SIZE),
-        Math.max(tile.z - z, 0, z - tile.z - SIZE));
-      if (distance < 248) tiles.push({ ...tile, distance });
+      const dx = Math.max(tile.x - x, 0, x - tile.x - SIZE);
+      const dz = Math.max(tile.z - z, 0, z - tile.z - SIZE);
+      const distance = Math.hypot(dx, dz);
+      // Keep the same 56 m buffer around the view as around the preload circle.
+      const margin = view ? Math.max(dx - view.across, dz - view.ahead) : Infinity;
+      if (margin < 56 || distance < 248) tiles.push({ ...tile, distance, needed: margin <= 0 || distance < 192 });
     }
   }
   return tiles.sort((a, b) => a.distance - b.distance);
@@ -54,7 +71,7 @@ export function blockWindow(lookup, load) {
       if (request.signal.aborted || !retained.has(key)) release(asset);
       else active.set(key, { tile, asset });
     } catch (error) {
-      if (!request.signal.aborted) failed.set(key, error);
+      if (!request.signal.aborted) failed.set(key, tile.id + ' · ' + error.message);
     } finally {
       pending.delete(key);
       pump();
@@ -70,10 +87,14 @@ export function blockWindow(lookup, load) {
   return {
     active, pending, failed, stats,
     retry() { failed.clear(); pump(); },
-    move(x, z) {
-      const tiles = nearby(lookup, x, z);
+    stop() {
+      wanted = [];
+      for (const { request } of pending.values()) request.abort();
+    },
+    move(x, z, view) {
+      const tiles = nearby(lookup, x, z, view);
       retained = new Set(tiles.map(t => t.key));
-      wanted = tiles.filter(t => t.distance < 192);
+      wanted = tiles.filter(t => t.needed);
       for (const [key, { asset }] of active) {
         if (retained.has(key)) continue;
         active.delete(key);

@@ -69,13 +69,15 @@ Drag or use WASD to travel, scroll to zoom and click a block to jump there. Star
 
 **Try repeating terrain** repeats the same square in every direction for long trips. Travel west from the Sunsphere to cross into a copy of d3. The opposite edges of the survey have unrelated elevations and streets, so expect gaps or overlaps at those joins. The camera and loaded roots share a local origin that moves one block at a time.
 
-The [scheduler](../experiments/block-streaming/window.js) checks nine addresses per move. It prioritizes distances under 192 m from the target to a block's nearest point, retains loaded blocks until 248 m and runs at most two loads at once. It aborts obsolete downloads and removes late arrivals. Babylon Lite removes each GLB container from its only scene on eviction. Revisits load fresh containers. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
+The [scheduler](../experiments/block-streaming/window.js) checks nine addresses on movement, zoom and resize. It loads blocks under 192 m from the target and any others within the projected ground view. To avoid repeated loads near a boundary, it keeps blocks for another 56 m. The camera narrows its field of view when necessary to fit a wide view within three columns.
+
+Two blocks can load at once. Downloads time out after 60 seconds and can be retried. A fatal renderer error stops navigation and cancels pending requests. Babylon Lite removes each GLB container from its only scene on eviction, including late arrivals. Revisits load fresh containers. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
 
 This preview uses ordinary glTF meshes. The 61-block MeshLoD release below, navigation, collisions and distant scenery are outside the experiment. A fast jump or wide view can expose missing terrain while blocks load. A larger survey would need an addressable source of unique blocks and tiled world data.
 
 ### Check the experiment
 
-Run `node --test test/blockWindow.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. The check needs WebGPU. It saves views in `out/block-check/`, crosses the western boundary in repeat mode and checks two round trips for matching mesh counts, GPU buffer counts and sizes, and texture counts. It tracks WebGPU creation and destruction calls. The buffer total excludes texture storage and driver overhead.
+Run `node --test test/blockWindow.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. The check needs WebGPU. It saves views in `out/block-check/`, crosses the western boundary in repeat mode and checks two round trips for matching mesh counts, GPU buffer counts and sizes, and texture counts. It waits up to 15 seconds for pending GPU work to finish before comparing allocations. The buffer total excludes texture storage and driver overhead.
 
 ## Stream the city in Babylon Lite
 

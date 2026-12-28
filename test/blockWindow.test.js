@@ -1,11 +1,37 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import blocks from '../tools/blocks.json' with { type: 'json' };
-import { blockWindow, downtown, nearby, SIZE } from '../experiments/block-streaming/window.js';
+import { blockWindow, downtown, footprint, nearby, SIZE } from '../experiments/block-streaming/window.js';
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const grid = downtown(blocks, false);
 const repeating = downtown(blocks, true);
+
+test('zoom and resize include the eastern blocks before travelling east', () => {
+  const wanted = (height, aspect) => nearby(grid, -206, 82, footprint(height, aspect))
+    .filter(t => t.needed).map(t => t.id);
+  assert.ok(!wanted(160, 1).includes('c3'));
+  for (const [height, aspect] of [[240, 16 / 9], [160, 2.4]]) {
+    const ids = wanted(height, aspect);
+    assert.ok(ids.includes('c3') && ids.includes('c4'));
+    assert.ok(footprint(height, aspect).across <= SIZE + 1e-8);
+  }
+});
+
+test('stopping aborts downloads and releases late results without starting queued work', async () => {
+  const signals = [];
+  const world = blockWindow(grid, async (tile, signal) => {
+    signals.push(signal);
+    return { dispose() {} };
+  });
+  world.move(-128, 0);
+  world.stop();
+  await settle();
+  assert.equal(signals.length, 2);
+  assert.ok(signals.every(s => s.aborted));
+  assert.equal(world.stats.released, 2);
+  assert.equal(world.active.size, 0);
+});
 
 test('uses only local addresses, including negative and distant repeats', () => {
   assert.equal(grid(-1, 0), undefined);
