@@ -33,6 +33,8 @@ See [how to use them](README.md#cameras).
 | Regas courtyard, looking past the grill | — | 3:2 | `-64.475,37.150,-860.281,-58.745,37.937,-930.150@.3@76.32` |
 | Regas courtyard, over the glass | — | 3:2 | `-45.817,46.436,-850.015,-57,36.073,-872.628@.2@40` |
 | Regas Square at dusk | — | 3:2 | `-63.666,53.731,-773.374,-69.794,45.404,-843.21@2.3@40` |
+| Regas Square, wider dusk view from Depot | — | 3:2 | `-63.0645,51.6795,-769.2934,-70.752,52.58,-838.975@2.12@45.762` |
+| Over the restaurant roof toward Regas Square | — | 3:2 | `-191.419,39.220,-889.941,-121.742,51.498,-882.214@.3@41.28341` |
 | Old Regas restaurant from Magnolia and Gay | — | 3:2 | `-191.79,42,-892.01,-137.65,40.1,-886.23@.4@47` |
 | Magnolia shop facing the awning (inspection) | — | 3:2 | `-148.605,32.005,-910.693,-142.707,32.350,-906.425@0@64` |
 | Magnolia along the shop windows (inspection) | — | 3:2 | `-148.96,32.134,-903.863,-142.102,31.9,-908.083@0@64` |
@@ -127,6 +129,34 @@ The project owner confirmed that the concrete stops at the bridge edge. The revi
 - **Street-level checks.** The Interstate 40 barrier hides the ground floor. The two shopfronts meet 12 ft inside the west arcade, at `u = 10.6` on the Depot plan. The 3 m recess at the alley ramp and the 3.9 m recess on Williams Street are estimates. Their shared wall and the dark joints around the market doors close gaps in the model. The inspection cameras above test those sight lines independently of the photographs.
 - **Magnolia storefront.** The low shop roof and the restaurant meet at the edge of the hip in the overhead view. The mapped shop extended 1.07 m past the restaurant wall. The model ends it at the shared pier and keeps the 33.8 m roof and 34.9 m parapet elevations. The views do not resolve the shop front. The three green and cream shades retain the earlier model’s appearance. Their 1.34 m reach, 2.4 m clearance, the doors, shop glazing and cornice are estimates.
 - **Pavement checks.** The shop sills, thresholds and door hardware on Magnolia, Gay, Williams, Depot and Common use the modeled ground at each opening. The window sills are estimated at 15 to 19 cm above the high side of the adjoining walk. The market doors still open onto the raised terrace in the entrance photos.
+
+#### Regas comparisons, December 28, 2026
+
+Rechecked the owner's six photographs, two enlargements of the daytime front and one screenshot of the earlier model. The photographs also guided the model. These are approximate camera matches. At 1,280 pixels wide the median and largest distances from the hand-picked building points were 2.7 and 6.3 pixels for the daytime front, 3.2 and 9.7 at dusk, 7.2 and 16.1 by the planters, 6.4 and 17.7 by the grill and 10.7 and 43.9 over the restaurant. None met the three-pixel limit at every point.
+
+| View | What the comparison shows |
+|---|---|
+| Depot by day | The tower, five housing levels, glass bays and courtyard opening line up closely. Poles and wires cross the shop windows in the render. Neither Depot photograph shows this run of wires. |
+| Patio enlargement | The grill is on the left with seats and fire tables beyond. At 1,060 pixels wide, the stone strip from the bottom of the red brick to the recessed sign board is about 60 pixels tall in the model and 24 in the photo near the middle. Check the courses against the drawings before changing heights. |
+| Railing enlargement | The clear guard spans the brick wall. Its posts and top rail stand out more in the model. The crop cannot establish the panel count. |
+| From the three troughs | Slat directions alternate across the deck. The foreground troughs have one shrub and two exposed beds. The far group ends closer to the chairs in the model, leaving more open floor toward the glass. The shrubs lack the fine branching in the photo. |
+| From the grill | The wood cabinet, metal hood, drawers and seating are visible. The balcony chairs, small exit signs and reflections in the club doors are missing or indistinct. Furniture varies between photos. |
+| Over the restaurant | The hip and tower are recognizable. A window occupies the angled upper corner where the photo shows broad solid brick. The arch surround is simpler. The extra line of lettering differs from the dated source above. |
+| Depot at dusk | The upper tower, club doors, two fires and shop lights glow. Light spreads less across the walk, and the glass bay just right of the patio stays darker. Exposure and occupied rooms vary. |
+| Overhead block | Both back roof slots, the stepped walkway and main equipment groups are visible. The rows are too regular and omit the pipes linking the units and the dark drainage marks. The station roofs and footbridge, restaurant roof well and three umbrellas are visible. Both Williams crossings and all four at Gay and Depot appear. The crossing opposite the viaduct looks wider in the model. The station grass strip has a more continuous edge, fewer trees shade the walk near Williams, and the parking islands and car spacing differ. |
+| Magnolia screenshot | Repeating the old crop shows the striped shades above the shop glazing and clear of the first restaurant pier. The screenshot checks the repair only. It gives no evidence of the real fabric or clearance. |
+
+To repeat these framings, use the following estimates with `camera.setViewOffset(w, h, dx * w, dy * h, w, h)` on both cameras. Here `w` and `h` are render pixels. The centered cameras above work directly with `tools/photo.mjs`. The overhead and reverse views need no offset.
+
+| View | Render size | Camera, time and vertical field of view | dx, dy |
+|---|---|---|---|
+| Depot by day | 1650 × 730 | `-63.666447,53.730619,-773.373985,-69.794056,54.169602,-843.209816@.35@30.78358` | 0, .2272698 |
+| Patio | 1500 × 574 | Same eye and aim as day, `@.35@6.44541` | .6477334, 1.7314851 |
+| Railing | 780 × 577 | Same eye and aim as day, `@.35@2.12536` | 6.3335669, 5.0601909 |
+| Troughs | 920 × 792 | `-60.308805,37.028579,-864.080260,-38.466973,36.372511,-930.695012@.24@75.45013` | 0, −.0279693 |
+| Grill | 1512 × 1008 | `-64.475049,37.150457,-860.280866,-58.745057,37.936909,-930.150445@.3@76.35084` | 0, 0 |
+| Dusk | 1590 × 1059 | `-63.064479,51.679542,-769.293428,-70.751945,52.129075,-838.974802@2.27@45.76245` | 0, −.0076951 |
+| Magnolia | 895 × 669 | Same eye and aim as Old Regas restaurant above, `@.4@9.09319` | −1.858265, 1.0014069 |
 
 ### Covenant Health Park
 
