@@ -284,21 +284,7 @@ const SCRIPT = [
   [[1.84, .08], [1.96, .6], [2.08, 1.02]], [[2.3, .56], [2, .34], [2.12, .2], [2.32, .08]],
   [[2.4, .26], [2.6, .4], [2.52, .55], [2.38, .36], [2.46, .1], [2.72, .2]], [[2.84, .08], [2.92, .6], [3.04, 1.08]], [[2.62, .82], [3.1, .92], [3.7, .98]],
 ];
-// Lines w wide on a wall, each piece reaching a little past the bend so that corners close
-function stroke(g, points, x, y, size, w, z) {
-  for (let i = 1; i < points.length; i++) {
-    const [a, b] = [points[i - 1], points[i]].map(p => [x + p[0] * size, y + p[1] * size]), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (L < 1e-4) continue;
-    const dx = (b[0] - a[0]) / L * w / 2, dy = (b[1] - a[1]) / L * w / 2, from = i > 1 ? .42 : 0, to = i < points.length - 1 ? .42 : 0;
-    const p = [a[0] - dx * from, a[1] - dy * from], q = [b[0] + dx * to, b[1] + dy * to];
-    g.quad([p[0] + dy, p[1] - dx, z], [q[0] + dy, q[1] - dx, z], [q[0] - dy, q[1] + dx, z], [p[0] - dy, p[1] + dx, z]);
-  }
-}
 const wide = (text, gap) => [...text].reduce((n, c) => n + LETTERS[c][0] + gap, -gap);
-function letters(g, text, x, y, size, w, z, gap) {
-  for (const c of text) { for (const line of LETTERS[c].slice(1)) stroke(g, line, x, y, size, w, z); x += (LETTERS[c][0] + gap) * size; }
-}
-
 // The market's name on its sign board, as strokes in meters from the board's lower left corner:
 // first a brighter edge, for the light behind the letters, then the letters themselves
 export const SIGN = { from: 245.6, width: 7.06, foot: 112.55, height: .9 };
@@ -314,20 +300,26 @@ export function signStrokes() {
   }
   return out;
 }
-// Painted, because games get night light from painted signs only
-function sign(mesh) {
-  const k = 290, material = paintSign(Math.round(SIGN.width * k), Math.round(SIGN.height * k), 'transparent', p => {
+// Painted, because games get night light from painted signs only, and simplify small plain shapes.
+// The middle stands at u along the front, foot in feet, and out meters from the line of the piers.
+function painted(mesh, name, strokes, { u, foot, width, height: tall, out, k, glow }) {
+  const material = paintSign(Math.round(width * k), Math.round(tall * k), 'transparent', p => {
     p.lineJoin = 'round';
-    for (const { color, width, points } of signStrokes()) {
-      p.strokeStyle = color; p.lineWidth = width * k; p.beginPath();
-      points.forEach(([a, b], i) => p[i ? 'lineTo' : 'moveTo'](a * k, (SIGN.height - b) * k));
+    for (const { color, width: w, points } of strokes) {
+      p.strokeStyle = color; p.lineWidth = w * k; p.beginPath();
+      points.forEach(([a, b], i) => p[i ? 'lineTo' : 'moveTo'](a * k, (tall - b) * k));
       p.stroke();
     }
-  }, 2.5);
+  }, glow);
   material.alphaTest = .4;
-  const plane = new T.Mesh(new T.PlaneGeometry(SIGN.width, SIGN.height), material), z = -3.8 + .57 / FT, [x, d] = place(SIGN.from + SIGN.width / 2 / FT, z);
-  plane.position.set(x, height(SIGN.foot) + SIGN.height / 2, d); plane.rotation.y = Math.atan2(-D[1], D[0]);
-  plane.name = 'marble_city_market_sign'; mesh.add(plane);
+  const plane = new T.Mesh(new T.PlaneGeometry(width, tall), material), [x, z] = place(u, -3.8 - out / FT);
+  plane.position.set(x, height(foot) + tall / 2, z); plane.rotation.y = Math.atan2(-D[1], D[0]);
+  plane.name = name; mesh.add(plane);
+}
+function signs(mesh) {
+  painted(mesh, 'marble_city_market_sign', signStrokes(), { ...SIGN, u: SIGN.from + SIGN.width / 2 / FT, out: -.57, k: 290, glow: 2.5 });
+  const size = .2, step = (LETTERS[3][0] + .2) * size, digits = [0, 1, 2].flatMap(i => LETTERS[3].slice(1).map(line => ({ color: '#d9d7cf', width: .032, points: line.map(([a, b]) => [.04 + i * step + a * size, .04 + b * size]) })));
+  painted(mesh, 'marble_city_market_number', digits, { u: 257.35, foot: TRANSOM + .33, width: .08 + 2 * step + LETTERS[3][0] * size, height: .28, out: -.77, k: 700, glow: .3 });
 }
 
 function market(g, r, W, at, x, z) {
@@ -349,7 +341,6 @@ function market(g, r, W, at, x, z) {
     box(g, a + .15, b - .15, y0, y0 + .43, z, z + .07); box(g, a + .15, b - .15, height(TRANSOM) - .16, height(TRANSOM), z, z + .07); box(g, a + .15, b - .15, y0 + 1.02, y0 + 1.08, z, z + .08);
     g.set('#c3c7c8', .3, .7); box(g, m + s * .19 - .015, m + s * .19 + .015, y0 + .95, y0 + 1.35, z + .1, z + .13);
   }
-  g.set('#d9d7cf', .6, 0, -.1); letters(g, '333', m - wide('333', .2) * .1, height(TRANSOM) + .14, .2, .032, z + .07, .2);
   // the terrace on its brown steps, down to the pavement
   const { from, to, back, out, steps, tread, rails } = TERRACE, ground = u => W.groundAt(...at(x(u), out + steps * tread));
   const low = Math.min(ground(from), ground(to), ground(257)), rise = (y0 - ground(257)) / (steps + 1);
@@ -497,7 +488,7 @@ export function regas(W, add) {
   const mesh = add(regasSquare(new Geo(), W), 0, 0, 0);
   mesh.name = 'regas_square'; mesh.material = lit();
   mesh.userData.solidWalls = solidWalls;
-  sign(mesh);
+  signs(mesh);
 }
 
 // The terrace and its steps to stand on, and the rails that close it
