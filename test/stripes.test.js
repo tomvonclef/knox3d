@@ -161,3 +161,18 @@ test('stripes on an elevated ramp are marked for the deck, and those on the grou
   for (const i of deck) assert.ok(onDeck(paint.aA.getW(i)));
   for (const i of ground) assert.ok(!onDeck(paint.aA.getW(i)) && above(i) < .1);
 });
+
+test('adjacent parking stalls share one painted divider in either direction', () => {
+  const line = [101.68, -462.96, 106.68, -462.96];
+  const reverse = [line[2], line[3], line[0], line[1]];
+  const stripes = lots => {
+    const a = roadPaint(W, {}, lots, () => false).geometry.attributes.aA;
+    let n = 0;
+    for (let i = 0; i < a.count; i++) if (a.getW(i) === -2) n++;
+    return n;
+  };
+  const once = stripes([[line]]);
+  assert.ok(once > 0);
+  assert.equal(stripes([[line, line], [reverse]]), once);
+  assert.ok(stripes([[line, line.map((x, i) => i % 2 ? x + 2.75 : x)]]) > once);
+});

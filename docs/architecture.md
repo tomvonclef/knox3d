@@ -35,7 +35,18 @@ Overview of the shared systems, visibility culling, terrain, export pipeline and
 - `pipeline/parking.py` corrects five vehicle positions and supplies the `omit` list in `cars.dat`. `W.parkingArtifact(x, z)` takes map meters; use it after assigning cars and tents so a rejected detection cannot change the seeded choices for other spots.
 - Wrap any custom rooftop AC unit in `G.roofUnit(() => { ... })` so games can find its vertices. Keep shared supports and ducts outside the range. In `src/roofs.js`, mark the corresponding tiled prototypes and give each one a shadow stamp.
 
+## Geometry buffers
+
+Once the viewer has assembled the city, landmarks and cars, [meshBuffers.js](../src/meshBuffers.js) indexes opaque triangle lists. Every attribute must match bit for bit. The index retains triangle order and winding. The packer skips faces with exactly zero area and repeated triples within the same section. Building tiles with `aW` retain all triangle offsets because their shadow callbacks draw a fixed prefix. Keep the ranges in `roofUnits` in draw order so the exporter can separate rooftop equipment. Use the index when reading vertex attributes.
+
+Street furniture uses separate camera and shadow ranges. `trimStreetTile` removes collapsed triangles before the tile installs those ranges and adjusts both sets of roof unit offsets. Keep the packed color and normal attributes normalized.
+
+Transparent layers keep their order. In `src/land.js`, adjacent parking spaces share one painted divider when the endpoints match at mesh precision, including reversed endpoints. Filter these after placement to preserve the seeded parking layout.
+
 ## Visibility and occlusion culling
+
+- `trimDraws` divides large indexed meshes into runs of 384 triangles. It skips runs outside the current frustum at the beginning and end of the draw, keeping all intervening triangles together. Each box has a one-meter margin. The shadow pass uses the light’s camera. Existing custom shadow ranges take precedence. Restore the full range after each pass for later cameras and exports.
+- Run `node --test test/meshBuffers.test.js test/roof-units.test.js test/visibility.test.js test/stripes.test.js` after changing the packing or draw ranges.
 
 - In `src/city.js`, record `facadeWalls` only for the full opaque exterior quads of untransformed city tiles. Preserve the winding. `src/facadeVisibility.js` uses overlapping projected spans and rejects back faces, gaps and near-clipped quads. Compare both directions on Cumberland at C12 with the facade test disabled when modifying it, and keep wall fade off for views using this test.
 - The viewer uses `src/visibility.js` to skip static meshes completely hidden by large opaque walls. Give a building mesh `userData.solidWalls` rows of `[x, z, x, z, bottom, top]` in its own frame, using only continuous opaque spans. Check both sides and grazing views, and compare with the callbacks disabled to catch missing shadows.
