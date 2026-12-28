@@ -1,5 +1,6 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
+import { terminalPoint, depotGrade, depotPath } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
@@ -80,6 +81,13 @@ const BANK = [
   [-284, 1091, 6.6, 3.1], [-287, 1100, 5.8, 3], [-291, 1112, 9.8, 4.1],
 ];
 const PINES = [[-345, 190, 34], [-365, 215, 26], [-120, -430, 34]]; // stands of evergreens seen in photographs
+// Source x -> [source z, position along West Depot, estimated radius, optional bank offset].
+const depotTrunks = new Map([
+  [-83.4, [-812.3, -58.65, 6.43, -60.84]], [-72.5, [-823.2, -42.94, 4.88]],
+  [-64.1, [-828.8, -32.8, 4.1]], [-54.4, [-839.3, -21, 4.3]],
+  [-45.4, [-846.1, -9, 4.4]], [-34.4, [-853.5, 4, 3.9]],
+  [-22.3, [-858.7, 17, 4.4]], [-13.6, [-864.5, 28, 3.7]]
+]);
 // The tall tree and the four smaller ones just inside the City County
 // Building wall. Centers from the scan, heights and radii in April 2025.
 const LAWN = [
@@ -354,6 +362,14 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // The bank and forecourt at Min Kao, last so that other seeds stay fixed.
   tile(-400, 425, 1, KAO_TREES, true);
   tile(-400, 425, 4, kaoShrubs(W), true);
+  // The hedge grows below the iron fence, with its tips just below
+  // the loops. Add it last to keep the other plantings deterministic.
+  const hedge = [];
+  for (let u = depotPath.start + .35; u < depotPath.end - .5; u += .36) {
+    const [x, z] = terminalPoint(u, depotPath.rail + .72 + .12 * Math.sin(u * 7));
+    hedge.push([x, z, depotGrade(u) + 1.28 + .08 * Math.sin(u * 2.3), .57]);
+  }
+  tile(-53, -838, 4, hedge, true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -385,6 +401,14 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
         // caught turning go back to a deep green, after the same random
         // draws so that no other tree changes.
         const turned = warm && h1(id, 11) < .1; col.getHSL(hsl); if (!turned) col.setHSL(.225 + h1(id, 13) * .055, .36 + h1(id, 17) * .14, warm ? .105 + h1(id, 19) * .05 : clamp(hsl.l * .95, .085, .165)); }
+      // The canopy detections straddle the West Depot walk. Keep the
+      // western overhang on the bank and the other trunks by the curb.
+      const depotTree = depotTrunks.get(x);
+      if (depotTree && depotTree[0] === z) {
+        const [, u, radius, v = -65.61] = depotTree, [a, b] = terminalPoint(u, v);
+        const w = radius / reach[kind];
+        M.compose(new T.Vector3(a, W.groundAt(a, b) - .1, b), Q, new T.Vector3(w, h, w));
+      }
       // The 2016 crowns reach 49.34 m and 51.77 m respectively.
       // Move the roots from the paths into the mapped planting beds,
       // after assigning the existing size, color and orientation.

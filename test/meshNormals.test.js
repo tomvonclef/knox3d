@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { packTriangles } from '../src/meshBuffers.js';
 import { depot } from '../src/depot.js';
 import { read } from '../src/read-node.js';
 import { buildScenery } from '../src/scenery.js';
@@ -23,8 +24,15 @@ test('Southern Station has valid normals on both sides of the stepped gables', (
     meshes.push(mesh);
     return mesh;
   });
-  assert.ok(meshes.some(mesh => mesh.name === 'southern_station'));
   for (const mesh of meshes) checkNormals(mesh.geometry, mesh.name);
+  // Valid local normals alone cannot detect a face that flattens
+  // when its three corners are rounded in city coordinates.
+  for (const name of ['southern_station', 'southern_freight_office', 'southern_depot_walk']) {
+    const { geometry } = meshes.find(mesh => mesh.name === name);
+    const count = geometry.attributes.position.count;
+    packTriangles(geometry);
+    assert.equal(geometry.index.count, count, name + ' lost collapsed or duplicate faces');
+  }
 });
 
 test('scenery has valid normals through the center of the World’s Fair Park fountain', () => {

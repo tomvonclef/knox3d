@@ -687,6 +687,16 @@
   },
   {
     "date": "2026-12-28",
+    "place": "Southern Depot from West Depot Avenue",
+    "at": [-52, -805],
+    "eye": [-82.5794, -816.0451],
+    "camera": "-82.5794,31.0953,-816.0451,-52.7477,32.3531,-819.2199@0@60.9648@-0.1113",
+    "reverse": "-25,30,-860,-74,30.6,-823@0@59",
+    "source": "Owner-supplied street view, Brian Stansberry 2010 and USGS 2016. See references/old-city.md.",
+    "finding": "Centered the freight office entrance and sashes, added the name, striped canopy, sidewalk, hedge, parking sign and looped ironwork, and closed the wing ends below the slate. The surveyed gable peak projects lower than in the photograph. The tree line and fence ends are approximate."
+  },
+  {
+    "date": "2026-12-28",
     "place": "First Tennessee Plaza, south deck",
     "at": [426, 83],
     "eye": [415.17, 80.25],
