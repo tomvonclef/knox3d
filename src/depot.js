@@ -1,6 +1,6 @@
 import { hydrant } from './fixtures.js';
 import { label } from './terminalSigns.js';
-import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, depotGrade, depotSlab } from './terminalPlan.js';
+import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, depotGrade, depotSlab, depotTrunks } from './terminalPlan.js';
 // Southern Railway buildings below the Gay Street viaduct: passenger station and platform roof,
 // freight office (with crow-stepped gables), freight shed (now Jackson Terminal), and old flour mill.
 // Roof planes, eaves and outlines come from LiDAR; gables, windows and doors come from
@@ -281,7 +281,7 @@ function office(G, W, r) {
 // West Depot Avenue. Along the low curb, dirt collects in a narrow
 // seam and fans out unevenly onto the slabs beneath the trees.
 function depotPaving(G, point) {
-  const { start, panels, curb, rail } = depotPath, edge = rail - .11;
+  const { start, panels, seam, rail } = depotPath, edge = rail - .11;
   const r = rng(4019);
   const litter = ['#443325', '#67482b', '#84623d', '#946333', '#b68b52', '#5c4a32'];
   for (let i = 0; i < panels; i++) {
@@ -292,7 +292,7 @@ function depotPaving(G, point) {
     for (const u of [a, a + .12, b - .12, b]) {
       const joint = u === a || u === b ? .81 : 1;
       const row = [[edge, .12], [edge - .035 - .041 * r(), .27], [edge - .2 - .24 * r(), 1],
-        [curb + .26, 1], [curb, .72]].map(([v, tone]) => ({ p: point(u, v), tone: tone * joint }));
+        [seam + .26, 1], [seam, .72]].map(([v, tone]) => ({ p: point(u, v), tone: tone * joint }));
       if (prev) for (let j = 1; j < row.length; j++) {
         const corners = [prev[j - 1], row[j - 1], row[j], prev[j]];
         let n = G.c.length;
@@ -305,9 +305,8 @@ function depotPaving(G, point) {
     }
     // Expose the recessed base through the expansion joints.
     G.set('#615649', .98, 0, 0, 15);
-    for (const u of [a, b]) G.quad(point(u, curb), point(u, edge),
-      point(u, edge, -.02), point(u, curb, -.02));
-    G.quad(point(a, curb), point(b, curb), point(b, curb, -.02), point(a, curb, -.02));
+    for (const u of [a, b]) G.quad(point(u, seam), point(u, edge),
+      point(u, edge, -.02), point(u, seam, -.02));
 
     // Dry fragments curl up from the edge. Only a few scatter across
     // the clear path. Keep each piece on its own slab, out of the joints.
@@ -326,8 +325,53 @@ function depotPaving(G, point) {
   }
 }
 
+// The concrete outside the clear walk ends in a bevelled stone curb.
+// Leave the darker base exposed at the seven street trees and joints.
+function streetCurb(G, point) {
+  const { start, panels, seam, curb } = depotPath;
+  const back = curb + .21, r = rng(726);
+  const wells = [...depotTrunks.values()].filter(t => t[3] === undefined).map(([, u]) => u);
+  const surface = (a, b, v, w, h = 0, k = h) =>
+    G.quad(point(a, v, h), point(b, v, h), point(b, w, k), point(a, w, k));
+  for (let i = 0; i < panels; i++) {
+    const u = start + i * depotSlab, end = u + depotSlab;
+    let a = u + .006;
+    const b = end - .006;
+    const panel = (left, right) => {
+      if (right <= left) return;
+      G.set(shade('#93897e', .9 + .18 * r()), .97, 0, 0, 35);
+      surface(left, right, seam, back);
+      G.set('#5c5143', .97);
+      for (const x of [left, right]) G.quad(point(x, seam), point(x, back),
+        point(x, back, -.02), point(x, seam, -.02));
+    };
+    for (const tree of wells) {
+      if (tree + .65 <= a || tree - .65 >= b) continue;
+      panel(a, tree - .65);
+      a = tree + .65;
+    }
+    panel(a, b);
+    // Return the face below the road where the terrain falls away.
+    for (const [left, right, joint] of [[u, b, false], [b, end, true]]) {
+      G.set(joint ? '#55493f' : shade('#938676', .86 + .21 * r()), .94, 0, 0, 15);
+      surface(left, right, back, curb + .025);
+      surface(left, right, curb + .025, curb, 0, -.024);
+      surface(left, right, curb, curb, -.024, -.39);
+    }
+  }
+  G.set('#685b4c', .97);
+  for (const u of wells) {
+    surface(u - .65, u + .65, back, back, -.02, 0);
+    surface(u - .65, u + .65, seam, seam, 0, -.02);
+  }
+  for (const u of [start, start + panels * depotSlab]) {
+    G.quad(point(u, back), point(u, curb + .025), point(u, curb, -.024), point(u, back, -.024));
+    G.quad(point(u, back, -.024), point(u, curb, -.024), point(u, curb, -.39), point(u, back, -.39));
+  }
+}
+
 // The looped pickets stand on a low concrete curb along the drop.
-function depotBank(G, W) {
+function depotBank(G) {
   const { start, end, curb, rail } = depotPath;
   const point = (u, v, h = 0) => [u, depotGrade(u) + h, v];
   const slope = Math.atan2(depotGrade(end) - depotGrade(start), end - start);
@@ -336,7 +380,8 @@ function depotBank(G, W) {
     G.box(mid, depotGrade(mid) + h, v, (b - a) / Math.cos(slope), depth, w, 0, 0, slope);
   };
   G.set('#574d42', .98, 0, 0, 15);
-  strip(start, end, (curb + rail) / 2, rail - curb, -.51, .98);
+  strip(start, end, (curb + .21 + rail) / 2, rail - curb - .21, -.51, .98);
+  streetCurb(G, point);
   depotPaving(G, point);
   G.set('#766853', .95, 0, 0, 15);
   strip(start, end, rail, .22, -.42, 1.04);
@@ -364,9 +409,8 @@ function depotBank(G, W) {
   }
 
   // The two fixtures are on the street side, outside the clear path.
-  const fixture = (u, v) => [u, W.groundAt(...at(u, v)), v];
-  hydrant(G, ...fixture(-26.7, -65.72), Math.PI);
-  G.push(...fixture(-36.1, -66.1), 0, -Q);
+  hydrant(G, ...point(-26.7, -65.72), Math.PI);
+  G.push(...point(-36.1, -66.1), 0, -Q);
   G.set('#596062', .6, .5).cyl(0, .05, 0, .106, .1, 10)
     .cyl(0, .63, 0, .044, 1.2, 8).cyl(0, 1.15, 0, .068, .14, 8);
   G.set('#42474a', .55, .4).box(0, 1.34, 0, .21, .27, .14)

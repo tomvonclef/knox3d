@@ -1,4 +1,5 @@
 import { trimStreetTile } from './meshBuffers.js';
+import { depotFixture } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
@@ -500,6 +501,14 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
     if (gayJunction(x,z) || abutmentClearance(x,z)) return;
+    // Only the meters belong beside this parking row. Keep generic
+    // planters, benches and signs out of the bays and tree openings.
+    const depot = depotFixture(x, z);
+    if (depot) {
+      if (kind !== 'meter') return;
+      [x, z] = depot;
+      y = W.walkAt(x, z);
+    }
     // The generated row follows the old curb through the stone
     // window bases, entry steps and the parking lot exit on Market.
     if (kind === 'bench' && Math.hypot(x - 188.39, z + 43.32) < .1 ||
@@ -628,12 +637,17 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // The old church wall excluded this point on West Vine. Leave the steps
     // clear before drawing height and lean so the other poles stay put.
     if (Math.hypot(x + 95.83, z + 493.06) < 1) { last = null; continue; }
-    if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); const y = W.walkAt(x, z) - .1, a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
+    if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); let y = W.walkAt(x, z) - .1; const a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // No pole or wire crosses the museum forecourt. Keep both random draws.
     if (gayJunction(x,z) || rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
     [x, z] = besideDriveway(W.driveway, x, z);
+    const depot = depotFixture(x, z);
+    if (depot) {
+      [x, z] = depot;
+      y = W.walkAt(x, z) - .1;
+    }
     S.put('pole', x, y, z, a, 1, tint, s, lean); const cur = { x, z, y: y + 9.85 * s, ux: Math.cos(a), uz: -Math.sin(a) }; if (last && Math.hypot(last.x - x, last.z - z) < 60) { const G = new Geo(); G.set('#1a1b1c', .7, .2); for (const [u, dy, sag] of [[-1.05, 0, .7], [-.4, 0, .8], [.4, 0, .75], [1.05, 0, .7], [0, -1.6, 1]]) { let q0 = null; for (let k2 = 0; k2 <= 5; k2++) { const t = k2 / 5, q2 = [last.x + last.ux * u + (x + cur.ux * u - last.x - last.ux * u) * t, last.y + (cur.y - last.y) * t + dy - sag * 4 * t * (1 - t), last.z + last.uz * u + (z + cur.uz * u - last.z - last.uz * u) * t]; if (q0) { const w = u ? .02 : .032; G.quad([q0[0], q0[1] - w, q0[2]], [q2[0], q2[1] - w, q2[2]], [q2[0], q2[1] + w, q2[2]], [q0[0], q0[1] + w, q0[2]]); } q0 = q2; } } S.geo(G, (x + last.x) / 2, (z + last.z) / 2); } last = cur; } acc -= L; } } }
   const mat = propMat({ side: T.DoubleSide, fade: true, vpars: 'attribute vec4 aC; varying float vPh;', fpars: 'varying float vPh;', begin: `vM=aM*vec4(1.,1.,8.,20.); vColor.rgb=aC.rgb*aC.rgb; vec2 g8=floor(position.xz/34.); vPh=fract(sin(dot(g8,vec2(12.98,78.2)))*43758.5)+(abs(normal.x)>.7?.5:0.);`,
     emis: 'if(vM.w>8.6&&vM.w<9.4) totalEmissiveRadiance+=vec3(4.6,2.75,1.2)*(.3+.7*max(dot(normal,normalize(vViewPosition)),0.))*uNight; if(vM.w>9.6&&vM.w<12.4){ float ph=fract(uTime/26.+vPh), id=floor(vM.w+.5); float on=id<10.5?step(.5,ph):id<11.5?step(.43,ph)*step(ph,.5):step(ph,.43); totalEmissiveRadiance+=diffuseColor.rgb*(on*5.); diffuseColor.rgb*=.12; }' }); mat.vertexColors = false; mat.defines = { ...(mat.defines || {}), USE_COLOR: '' };
