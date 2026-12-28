@@ -5,6 +5,7 @@ import { ballparkField, ballparkWalk, INFIELD, LETTERS, MOUND, OUTLINE, outfield
 import { delaneyGeometry, delaneyWalls, yardleyGeometry, yardleyWalls } from '../src/ballparkFlats.js';
 import * as P from '../src/ballparkPlan.js';
 import { read } from '../src/read-node.js';
+import { roofTierAnchor } from '../src/roofSites.js';
 import { DECKS } from '../src/walk.js';
 import { loadWorld } from '../src/world.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
@@ -104,6 +105,12 @@ test('hidden-wall spans stand inside opaque walls, clear of the field', () => {
     }
     for (const [u, v] of [[x / FT, z / FT], [a / FT, b / FT]]) assert.ok(!P.inside(P.WALL, u, v));
   }
+});
+
+test('a game that fills in around the blocks draws no second building here', () => {
+  const covered = ([x, z]) => BLOCKS.some(({ box: [w, n, e, s] }) => x >= w && x < e && z >= n && z < s);
+  for (const n of P.PARTS.keys()) assert.ok(covered(roofTierAnchor(W.city.parts[n]) ?? [1e6, 0]), `part ${n}`);
+  for (const [x, z] of W.farB) { const [u, v] = P.plan(x, z); assert.ok(!(u > -376 && u < 366 && v > -153 && v < 560), `coarse box at ${x}, ${z}`); }
 });
 
 test('the whole park streams with one block, and its lettering has every stroke', () => {

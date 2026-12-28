@@ -48,6 +48,9 @@ for (let j = 0; j < 305; j++) for (let i = 0; i < 305; i++) {
   if (n !== rim.readUInt16LE(k)) { rim.writeUInt16LE(n, k); rims++; }
 }
 save('rim.dat', rim);
+// the coarse box that stood for Yardley Flats among the buildings past the edge: six columns, x and z first, in quarter meters
+{ const far = load('farb.dat'), n = far.length / 12, keep = [...Array(n).keys()].filter(i => { const [u, v] = plan(far.readInt16LE(i * 2) / 4, far.readInt16LE((n + i) * 2) / 4); return !(u > -376 && u < 366 && v > -153 && v < 560); });
+  if (keep.length < n) save('farb.dat', Buffer.concat([0, 1, 2, 3, 4, 5].flatMap(c => keep.map(i => far.subarray((c * n + i) * 2, (c * n + i) * 2 + 2))))); }
 
 // ---- the buildings: the site keeps its 36 numbers, now with what stands there
 const city = JSON.parse(load('city.dat')), old = [];
