@@ -310,7 +310,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Clearing the old eave pixels exposes two detections against the
     // north G10 rail and Broadway wall. Neither ever occupied a slot.
     // Discard before drawing orientations or shuffling the game-day tents.
-    if ((x === -288.2 && z === 912.2) || (x === -279.2 && z === -991.2)) continue;
+    // The old outline of Yardley Flats covered a third, on Florida Street.
+    if ((x === -288.2 && z === 912.2) || (x === -279.2 && z === -991.2) || (x === 741.2 && z === -1017.8)) continue;
     // The new wall at Tickle changes the ground clearance beneath a false
     // detection. Give it its original slot until the seeded draws are done.
     if (W.parkingArtifact(x, z) || (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {
