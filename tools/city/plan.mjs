@@ -51,8 +51,7 @@ export async function reuse(city, inputs, source, from, to) {
       changed.push(id);
       continue;
     }
-    const { base, full } = filesOf(tile);
-    for (const name of [...base, ...full]) {
+    for (const name of Object.values(filesOf(tile)).flat()) {
       if (!name.startsWith(id + '-') || name.includes('/')) throw new Error('Unexpected asset ' + name);
       await copyFile(join(from, name), join(to, name));
     }
@@ -71,7 +70,7 @@ if (import.meta.main) {
     inputs = keys(sharedKey(entries), await scan());
     if (process.env.FULL_BUILD !== 'true') {
       const previous = await latestCity();
-      const city = await downloadCity(previous, 'out/previous', { full: true });
+      const city = await downloadCity(previous, 'out/previous', { full: true, surface: true });
       ids = await reuse(city, inputs, process.env.GITHUB_SHA, 'out/previous', 'out/reused');
     }
   } catch (error) {

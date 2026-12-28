@@ -137,3 +137,10 @@ test('reject sheets that are truncated, linear, misaligned or missing mipmaps', 
   );
   assert.throws(() => ktx2Blocks(ktx2(), bc1, [16, 8]), /format/);
 });
+
+test('sheets of measures must be linear, and sheets of colors must not', () => {
+  const linear = ktx2(v => v.setUint32(12, 171, true));
+  assert.equal(ktx2Blocks(linear, astc, [16, 8], true).length, 96);
+  assert.throws(() => ktx2Blocks(linear, astc, [16, 8]), /format/);
+  assert.throws(() => ktx2Blocks(ktx2(), astc, [16, 8], true), /format/);
+});
