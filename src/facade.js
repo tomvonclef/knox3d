@@ -167,6 +167,9 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [147.08, 176.96, { r: .6, skip: 1 }],
   [137.03, 185.03, { r: .6, skip: 1 }],
   [109.53, 197.6, { r: .6, skip: 1 }],
+  // Lawson McGhee Library and its stair tower.
+  [85.61, 35.44, { r: .6, skip: 1 }],
+  [77.6, 35.16, { r: .6, skip: 1 }],
   // Medical Arts Building at Main and Locust, and its penthouse.
   [63.28, 227.27, { r: .6, skip: 1 }],
   [65.42, 232.42, { r: .6, skip: 1 }],

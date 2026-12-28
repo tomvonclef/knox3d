@@ -263,7 +263,7 @@ function front(g, r, W, f) {
     }
     for (let i = 0; i < n; i++) {
       const c = mid(i), end = i === 0 || i === n - 1;
-      pale(g, .8); box(g, c - HALF, c + HALF, BAND[1] - .1, top, -.5, -.36);
+      pale(g, .8); box(g, c - HALF, c + HALF, BAND[1] - .1, (end ? SHOULDER : CREST) - .12, -.5, -.36);
       pale(g, 1.03); box(g, c - .15, c + .15, BAND[1], end ? SHOULDER : CREST, -.4, -.03);
       box(g, c - .07, c + .07, BAND[1], end ? SHOULDER + .1 : CREST + .15, -.4, .04);
       for (const s of [-1, 1]) {

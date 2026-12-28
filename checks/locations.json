@@ -674,5 +674,15 @@
     "reverse": "84,33.4,204,64,35,192@0@62",
     "source": "Antony-22 2025, Brian Stansberry 2010 and 2011, and USGS 2016. See references/main-street.md.",
     "finding": "Replaced a plain slab with the surveyed L-shaped tower, its paired windows, green panels, carved band, stepped parapets and two entrances, and gave the low wing on Locust its matching front. The west walls are partly estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Lawson McGhee Library",
+    "at": [89, 48],
+    "eye": [105.83, -0.56],
+    "camera": "105.83,35.56,-.56,99.68,38.61,18.22@0@50.47@-.37",
+    "reverse": "42.15,34.64,23.92,60.27,38.43,31.49@0@40.07@-1.74",
+    "source": "mike22234 and \u2c6e 2019, Antony-22 2025 and USGS 2016. See references/locust-and-walnut.md.",
+    "finding": "Replaced a brick box with small windows by the measured concrete frame, tall glazing, stair tower and brick drums, and added the entrance steps. The south side and most of the west side are estimates."
   }
 ]

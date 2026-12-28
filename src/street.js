@@ -554,6 +554,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
         Math.hypot(x - 137.78, z - 103.74) < .1 || Math.hypot(x - 135.38, z - 93.5) < .1) ||
         kind === 'planter' && Math.hypot(x - 136.96, z - 102.33) < .1) return;
     if (kind === 'planter' && Math.hypot(x - 43.99, z - 130.41) < .1) return;
+    // Keep the library's steps on Church Avenue clear.
+    if (kind === 'planter' && Math.hypot(x - 68.3, z - 32.3) < 3.2) return;
     // The northwest ramp at Jackson is clear. Two generated bins
     // overlapped one another on the bricks beside the stop.
     if (kind === 'bin' && Math.hypot(x - 200.74, z + 857.92) < .15) return;

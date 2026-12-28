@@ -23,6 +23,7 @@ import { ywca } from './ywca.js';
 import { kendrick } from './kendrick.js';
 import { graveyard } from './graveyard.js';
 import { medicalArts } from './medicalArts.js';
+import { mcGhee } from './mcGhee.js';
 import { duncan } from './duncan.js';
 import { sullivan } from './sullivan.js';
 import { jacksonCrossing } from './jacksonCrossing.js';
@@ -112,6 +113,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   kendrick(W, add);
   graveyard(W, add);
   medicalArts(W, add);
+  mcGhee(W, add);
   stJohns(W, add);
   methodist(W, add);
   baker(W, add);
