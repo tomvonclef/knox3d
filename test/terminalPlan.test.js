@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Group } from 'three';
+import { buildStreet, roadIndex, Tiles } from '../src/street.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { terminalPoint as at, westDock, tables } from '../src/terminalPlan.js';
-import { FENCES } from '../src/walk.js';
+import { terminalPoint as at, terminalUV, westDock, tables, depotPath, depotGrade, depotParking } from '../src/terminalPlan.js';
+import { regasParking } from '../src/regasSite.js';
+import { DECKS, FENCES } from '../src/walk.js';
 
 const W = await loadWorld(read);
 
@@ -25,4 +28,66 @@ test('the west landing covers the bank and meets the walkway', () => {
     const [x,z] = at(u-.9,79.27);
     assert.ok(FENCES.some(([a,b])=>Math.hypot(x-a,z-b)<.01));
   }
+});
+
+test('West Depot slabs and ironwork meet the station bridge without blocking the approach', () => {
+  const {start, end, curb, rail} = depotPath, mid = (curb + rail) / 2;
+  const near = (x, z, [a,b]) => Math.hypot(x-a,z-b) < .01;
+  assert.ok(DECKS.some(([x,h,z,a,k,b,w]) =>
+    near(x,z,at(start,mid)) && near(a,b,at(end,mid)) &&
+    h === depotGrade(start) && k === depotGrade(end) && Math.abs(w-(rail-curb)) < .005));
+  assert.ok(DECKS.some(([x,y,z,,,,w]) => near(x,z,at(end+w/2,-63.2)) && y === depotGrade(end)));
+  for (let u=start+.1; u<end; u+=.25) {
+    for (const v of [curb+.05, mid, rail-.15]) {
+      const p = at(u,v);
+      assert.ok(Math.abs(W.walkAt(...p)-depotGrade(u)) < .001);
+      assert.ok(W.groundAt(...p) < depotGrade(u));
+    }
+    const [x,z] = at(u,rail);
+    assert.ok(FENCES.some(([a,b,c,d,y,h]) => {
+      const length = Math.hypot(c-a,d-b);
+      return Math.hypot(x-a,z-b)+Math.hypot(x-c,z-d) < length+.02 &&
+        y <= depotGrade(u)+.01 && y+h >= depotGrade(u)+1.25;
+    }));
+  }
+});
+
+test('Southern Depot sidewalk ends above the parking lane and the cars sit inside their bays', () => {
+  const { start, end, curb, treeRow, seam } = depotPath;
+  const { first, pitch, width, spaces } = depotParking;
+  assert.ok(curb < treeRow && treeRow < seam);
+  assert.ok(first - pitch / 2 >= start && first + (spaces - .5) * pitch <= end);
+  for (let u = start + .1; u < end; u += .25) {
+    const road = at(u, curb - .05);
+    assert.equal(W.walkAt(...road), W.groundAt(...road));
+    const rise = depotGrade(u) - W.groundAt(...at(u, curb));
+    assert.ok(rise > 0 && rise < .39, 'curb meets the asphalt');
+  }
+  const cars = regasParking().map(([x, z]) => terminalUV(x, z))
+    .filter(([u, v]) => u > start && u < end && v < curb && v > curb - width);
+  assert.equal(cars.length, 3);
+  for (const [u, v] of cars) {
+    const bay = Math.round((u - first) / pitch);
+    assert.ok(bay >= 0 && bay < spaces);
+    assert.ok(Math.abs(u - first - bay * pitch) < .01);
+    assert.ok(Math.abs(v - curb + width / 2) < .01);
+  }
+});
+
+test('street fixtures clear the Southern Depot parking lane', t => {
+  const put = t.mock.method(Tiles.prototype, 'put');
+  const city = { lamps: [], fronts: [], market: { signs: [] }, roofs: { build: () => new Tiles() }, trees: [] };
+  buildStreet(W, city, new Group(), { shadow: 4096 }, roadIndex(W), null);
+  const { start, end, curb, seam } = depotPath;
+  const moved = new Set();
+  for (const { arguments: [kind, x, y, z] } of put.mock.calls) {
+    const [u, v] = terminalUV(x, z);
+    if (u < start || u > end || v < curb - depotParking.width || v > seam) continue;
+    assert.ok(v > curb, kind + ' in the parking lane');
+    if (kind === 'meter' || kind === 'pole') {
+      assert.ok(Math.abs(y + (kind === 'pole' ? .1 : 0) - depotGrade(u)) < .001);
+      moved.add(kind);
+    }
+  }
+  assert.deepEqual(moved, new Set(['meter', 'pole']));
 });

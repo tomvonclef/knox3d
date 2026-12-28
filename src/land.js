@@ -1,5 +1,6 @@
 import { regasPaint, regasStall } from './regasSite.js';
 import { depotLotPaint } from './depotLot.js';
+import { U as depotAxis, depotPath, depotParking, terminalPoint } from './terminalPlan.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
@@ -21,7 +22,18 @@ import { jacksonPaint } from './jacksonCrossing.js';
 import { HALF } from './world.js';
 const NL = 11, PX = 512;    // layers: 0 worn asphalt from above, 1 cracked asphalt, 2 fine concrete, 3 brick, 4 grass, 5 dry grass, 6 leaf litter, 7 stones, 8 gravel, 9 shingles, 10 bark
 
+// Distance out from the Southern Depot curb. The driveway and the
+// intersection beyond the ends keep their mapped edges.
+const depotApron = `
+float depotApron(vec2 w){
+ if(w.x< -102. || w.x> -10. || w.y< -880. || w.y> -805.) return -1.;
+ vec2 axis=vec2(${depotAxis}), d=w-vec2(0.,-800.);
+ float u=dot(d,axis);
+ if(u<${depotPath.start} || u>${depotPath.end}) return -1.;
+ return ${depotPath.curb}-dot(d,vec2(-axis.y,axis.x));
+}`;
 export const LAND = `${sidewalkShader}
+${depotApron}
 uniform sampler2D tK,tL,tI,tS,tT,uLamp; uniform highp sampler2DArray tM,tN;
 vec2 gX,gY,gN; float gD,gR,gW,gK=0.;
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
@@ -192,6 +204,15 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   if(gd<18.) walkO=mix(walkO,max(walkO,gd-6.5),smoothstep(1.5,2.9,walkO)); }
  if(pave>0&&!mk){ float reach=PV_D[pave].y; if(walkO>-.02&&reach>0.) L.g=min(L.g,-L.r<2.99||walkO>3.?walkO-reach:9.);
   if(PV_D[pave].z>.5&&kd<2.5&&sX>-1.) sX=min(sX,-1.); }
+ // Keep the asphalt continuous across the old raster curb and stop
+ // the gutter at the modeled stone face beside the tree row.
+ float apron=depotApron(w);
+ if(apron>-.3 && apron<6.){
+   L=vec3(min(apron,3.),-3.,-3.); kd=0.; sX=-3.; pave=0;
+   // Replace the pale sidewalk tint in the parking lane, blending
+   // back to the mapped asphalt tone out in the travel lane.
+   Tn=mix(vec3(.43,.48,.54),Tn,smoothstep(${depotParking.width},6.,apron));
+ }
  // The Gay Street sidewalk ends at the Sterchi retaining wall.
  if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
    vec2 court=mat2(.819648,.572867,-.572867,.819648)*(w-vec2(64.,-644.));
@@ -490,6 +511,13 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'West Jackson Avenue')) jacksonLotPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
     depotLotPaint(bar);
+    const { first, spaces, pitch, width } = depotParking;
+    const line = depotPath.curb - width, start = first - pitch / 2;
+    bar(...terminalPoint(start, line), ...terminalPoint(start + spaces * pitch, line), .1, null, 2);
+    for (let i = 0; i <= spaces; i++) {
+      const u = start + i * pitch;
+      bar(...terminalPoint(u, line + .05), ...terminalPoint(u, depotPath.curb - .25), .1, null, 2);
+    }
     regasPaint(bar, roads.find(r => r.br && r.name === 'North Gay Street'));
   }
   if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
@@ -687,6 +715,11 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
   float dash=smoothstep(0.,.05,mod(s,12.2))*(1.-smoothstep(3.05,3.1,mod(s,12.2))), k=floor((tx+tw)/lw+.5);
   if(k>.5&&k<nl-.5&&(one>.5||center>.5)&&!(center>.5&&abs(k-split)<.5)&&!(center>2.5&&abs(k-split-1.)<.5)) mark(WH,ln(tx+tw-k*lw,.058)*(own>.5&&abs(k-own)<.5?ownSolid>.5?1.:step(mod(s,3.6),.9):dash)*chip*tr*on);
   if(mod(open,2.)>.5) bl=0.; if(open>1.5) br=0.;
+  // The depot-side bays are painted from the physical curb above.
+  if(bl+br>.5){
+    float apron=depotApron(w);
+    if(apron>0. && apron<6.) { bl=0.; br=0.; }
+  }
   if(bl+br>.5){ float bay=max(bl>.5?bw-x-hw:-9.,br>.5?x-hw+bw:-9.); ov(WH,ln(bay,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(0.,bay)*step(bay,bw-.45)*chip*on*.7); }
   float gap=step(mod(s,3.6),.9);
   if(eR>.5) mark(WH,ln(x-hw+.75,.06)*(eR>2.5?gap:eR>1.5?dash:1.)*chip*on);

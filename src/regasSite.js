@@ -1,3 +1,4 @@
+import { depotParking, depotPath, terminalPoint } from './terminalPlan.js';
 // Metres in the overhead view. The origin is at u = 178 ft, 46 ft behind
 // line A. Positive x heads toward Gay and positive z toward Magnolia.
 export const blockAngle = Math.atan2(-.61795, -.78622);
@@ -63,7 +64,11 @@ export function regasParking() {
     const x = bay(i);
     if (color) spots.push([...blockPoint(x, center(x) + 3.29), along, undefined, color]);
   }
-  for (const x of [18.4, 31.2, 50.4]) spots.push([...blockPoint(x, center(x) - 3.28), along + Math.PI, undefined, dark]);
+  // Across the street, center the three cars between the depot curb and the bay stripe.
+  for (const i of [7, 5, 2]) {
+    const u = depotParking.first + i * depotParking.pitch;
+    spots.push([...terminalPoint(u, depotPath.curb - depotParking.width / 2), along + Math.PI, undefined, dark]);
+  }
   for (const [x,z,color] of [[-59.95,-14.64,dark],[-59.95,-6.48,blue],[-59.95,1.68,white],
     [21.6,43.4,grey],[12.4,43.4,red],[21.6,60.4,white],[21.6,68.9,dark],
     [-86,31,red],[-92,31,white],[-95,31,dark],[-98,31,red]]) {

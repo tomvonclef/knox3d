@@ -687,6 +687,16 @@
   },
   {
     "date": "2026-12-28",
+    "place": "Southern Depot from West Depot Avenue",
+    "at": [-52, -805],
+    "eye": [-82.5794, -816.0451],
+    "camera": "-82.5794,31.0953,-816.0451,-52.7477,32.3531,-819.2199@0@60.9648@-0.1113",
+    "reverse": "-25,30,-860,-74,30.6,-823@0@59",
+    "source": "Owner-supplied street view, Brian Stansberry 2010 and USGS 2016. See references/old-city.md.",
+    "finding": "Centered the freight office entrance and sashes, added the name, striped canopy, sidewalk, hedge, parking sign and looped ironwork, and closed the wing ends below the slate. The weathered slabs have dark joints and leaf litter along the fence curb. The sidewalk ends in a raised curb beside the trees. The asphalt and striped parking lane meet the curb. The surveyed gable peak projects lower than in the photograph. The tree line and fence ends are approximate."
+  },
+  {
+    "date": "2026-12-28",
     "place": "First Tennessee Plaza, south deck",
     "at": [426, 83],
     "eye": [415.17, 80.25],
@@ -709,11 +719,12 @@
     "date": "2026-12-28",
     "place": "Regas block at Gay and Magnolia",
     "at": [-135, -884],
+    "detail": [-142.71, -906.425],
     "eye": [-191.79, -892.01],
     "camera": "-191.79,42,-892.01,-137.65,40.1,-886.23@.4@47",
     "reverse": "-96.65,53,-895.56,-146.58,34,-883.03@.5@55",
     "source": "Owner-supplied aerial and street views and Warren LeMay’s October 2022 photograph. See references/old-city.md.",
-    "finding": "Replaced the stacked restaurant parts, including the former grade warning on part 523, with a continuous street frontage and a roof well. Corrected adjacent roofs, crossing bars on the viaduct, parking, planting and walk materials. No collapsed triangles or grade flags in the comparison. No significant differences with wall occlusion disabled."
+    "finding": "Replaced the stacked restaurant parts, including the former grade warning on part 523, with a continuous street frontage and a roof well. Corrected adjacent roofs, crossing bars on the viaduct, parking, planting and walk materials. No collapsed triangles or grade flags in the comparison. No significant differences with wall occlusion disabled. A sidewalk check on December 28 found the Magnolia awning just 1.03 m above the paving and crossing the first restaurant pier. Fitted the shop to the shared wall and raised the fabric to 2.40–2.45 m. Checked the four street fronts and Common Avenue. Seated the door frames and lifted buried sills along the sloping walks. The estimated shop details and both close inspection cameras are in references/old-city.md."
   },
   {
     "date": "2026-12-28",
@@ -728,10 +739,10 @@
   {
     "date": "2026-12-28",
     "place": "Covenant Health Park",
-    "at": [561.9, -1061.7],
-    "eye": [594.4, -1089.0],
-    "camera": "594.385,32.538,-1089.037,528.480,36.393,-1013.926@0@32.588@0.25",
-    "reverse": "640,60,-930,540,24,-1070@0@60",
+    "at": [600, -1000],
+    "eye": [640, -930],
+    "camera": "640,60,-930,540,24,-1070@0@60",
+    "reverse": "490,23.7,-925,535,33,-965@0@75",
     "source": "City cases 2-B-25-SU and 11-A-21-PD, USDA NAIP of October 11, 2025, and TomasVial's photographs of November 16, 2025. See references/old-city.md.",
     "finding": "Replaced one flat roof over the whole site with the field, stands, clubhouse, fence, scoreboard, lights, the Beauford Delaney Building and Yardley Flats. The ground is lowered to the field on both sides of the map's edge. Third base, Yardley and the street fronts follow drawings alone."
   }

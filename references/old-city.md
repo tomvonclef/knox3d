@@ -26,6 +26,7 @@ See [how to use them](README.md#cameras).
 | South Central Street 2015 | 208.94, −849.18 (published) | 1813:1314 | `209.67,23.84,-848.38,221.14,34.30,-811.51@0@48.863@-2.612` |
 | South Central east 2010 | — | 3657:2160 | `196.07,25.21,-856.87,222.58,27.94,-827.05@0@18.709@.615` |
 | South Central west 2010 | — | 3592:2160 | `258.72,24.2,-706.37,231.54,26.59,-735.62@0@21.883@.309` |
+| Southern Depot from West Depot Avenue | — | 1280:853 | `-82.5794,31.0953,-816.0451,-52.7477,32.3531,-819.2199@0@60.9648@-0.1113` |
 | Railway from Gay Street 2018 | — | 3:2 | `-42.02,34.49,-734.92,-11.39,31.12,-760.44@0@18.093@-1.398` |
 | Marble City Market entrance, 2024 | — | 4:3 | `-27.14,29.90,-873.61,-33.96,31.40,-882.28@0@60` |
 | Regas, Depot Avenue and the adjoining roofs from above | — | 160:123 | `-62.273,350,-879.338,-62.26682,36,-879.33014@.65@27.8` |
@@ -33,6 +34,8 @@ See [how to use them](README.md#cameras).
 | Regas courtyard, over the glass | — | 3:2 | `-45.817,46.436,-850.015,-57,36.073,-872.628@.2@40` |
 | Regas Square at dusk | — | 3:2 | `-63.666,53.731,-773.374,-69.794,45.404,-843.21@2.3@40` |
 | Old Regas restaurant from Magnolia and Gay | — | 3:2 | `-191.79,42,-892.01,-137.65,40.1,-886.23@.4@47` |
+| Magnolia shop facing the awning (inspection) | — | 3:2 | `-148.605,32.005,-910.693,-142.707,32.350,-906.425@0@64` |
+| Magnolia along the shop windows (inspection) | — | 3:2 | `-148.96,32.134,-903.863,-142.102,31.9,-908.083@0@64` |
 | Depot and the end of the Gay viaduct | — | 3:2 | `-131.01,49,-804.96,-106.13,28.8,-810.53@.3@52` |
 | Regas Square from Interstate 40 | -136, -969 | 8:5 | `-136,40,-969,-85,49.2,-890@0@38` |
 | Regas Square, west arcade (inspection) | — | 8:5 | `-91.485,30.9,-834.28,-94.72,30.9,-838.40@0@55` |
@@ -75,6 +78,18 @@ In the Gay Street rail yard, the 6,000 × 4,001 August 2018 view by Lee Ann Ratl
 
 [Jackson Avenue Ramps Open as the New Year Begins](https://insideofknoxville.com/2021/01/jackson-avenue-ramps-open-as-the-new-year-begins/), Knoxville Urban Guy, Inside of Knoxville, January 4, 2021. The opening photographs identify the reused brick roadway, raised sidewalks, open balustrades, lamps, under-deck beams and masonry. The profile uses [USGS 3DEP Eastern Tennessee 2016 tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz), public domain. See [the crossing check](../checks/jackson-ramps.md) for limitations.
 
+### Southern Depot from West Depot Avenue
+
+The owner supplied a 1280 × 853 street photograph on December 28, 2026. Its capture date and GPS position are unknown. The nearest stepped front is the freight office. The passenger station and its entrance bridge are farther east. The street photograph shows SOUTHERN DEPOT on the frieze, a striped canopy over the centered glazed doors, narrow burgundy sashes, two downpipes, pale stone courses and a looped iron fence above the hedge. The small board on the fence reads SOUTHERN DEPOT PARKING AHEAD. Both inscriptions are drawn from strokes.
+
+Brian Stansberry’s [Southern Railway Freight Depot](https://commons.wikimedia.org/wiki/File:Southern-freight-depot-knoxville-tn1.jpg), December 5, 2010, CC BY 3.0, shows the other side. It retains a solid green canopy and a different arrangement of windows. Neither photograph is included here.
+
+The camera above was fitted to eight points on the two buildings, including the two ends of the name panel, wing ridge and station gables. Their largest reprojection error was under 2 pixels at 1280 wide. The office peak was checked separately. The top of the coping appears about 17 pixels lower in the render than in the photograph. The [2016 USGS Eastern Tennessee returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) put it at 39.63 m above the river. The 1,180 east wing returns within 30 cm of the existing roof plane have a median absolute residual of 6 cm. The projecting corners of the end walls were cut back beneath that plane.
+
+The sidewalk falls from 29.65 to 28.20 m over 103.2 m, meeting the west side of the station bridge. The straight grade differs by up to 15 cm from the median returns in 10 m sections. The photograph shows mottled concrete, dark cross joints and a line of brown leaves at the foot of the iron fence. The model estimates the spacing of the joints at 1.72 m and generates the stains and leaf fragments, concentrating them within a few centimeters of the fence curb. The owner confirmed a curb with asphalt immediately beyond it. The model puts the curb just outside the row of street trees, with a paved strip around seven recessed soil openings. The 1.30 m by 1.05 m openings, 21 cm curb width, bevel and 2.50 m asphalt parking strip are estimates based on the sidewalk, tree positions and street alignment. The curb face follows the difference between the walk and the coarse street surface, nearly flush at the west end and up to 28 cm high farther along. The three parked cars opposite Regas use the existing 6.4 m spacing.
+
+The fence ends, loop spacing, canopy projection, stone relief, tree centers under overlapping crowns, hedge height and street fixture positions are estimates. The generated poles and meters follow the new curb. The post stickers and the exact vehicles in the photograph are omitted.
+
 ### Jackson Terminal loading dock
 
 [Inside of Knoxville, Loading Dock on Jackson Terminal Outside Pour and Post Modern Spirits, April 2019](https://insideofknoxville.com/wp-content/uploads/2019/04/Loading-Dock-on-Jackson-Terminal-Outside-Pour-and-Post-Modern-Spirits-Knoxville-April-2019.jpg) shows outdoor seating between the freight doors and the railing beneath the lights. The number, design and positions of tables are estimates. The photograph does not identify the objects behind individual vehicle detections.
@@ -110,6 +125,8 @@ The project owner confirmed that the concrete stops at the bridge edge. The revi
 - **Read off the pictures:** dark red brick, a tan top floor, gray metal, dark panels between paired windows, the tan parapet running on above the glass bays, and the lower gray tops of the recesses.
 - **Estimated:** the exact shades, since the back stood in shade, and the stone. Balcony depths, shop doors, mullions, the lobby canopy and the size of the rooms on the roof. How far the terrace runs west, its depth and the size of its steps are estimates too. Other tenants' signs and the interiors are left out.
 - **Street-level checks.** The Interstate 40 barrier hides the ground floor. The two shopfronts meet 12 ft inside the west arcade, at `u = 10.6` on the Depot plan. The 3 m recess at the alley ramp and the 3.9 m recess on Williams Street are estimates. Their shared wall and the dark joints around the market doors close gaps in the model. The inspection cameras above test those sight lines independently of the photographs.
+- **Magnolia storefront.** The low shop roof and the restaurant meet at the edge of the hip in the overhead view. The mapped shop extended 1.07 m past the restaurant wall. The model ends it at the shared pier and keeps the 33.8 m roof and 34.9 m parapet elevations. The views do not resolve the shop front. The three green and cream shades retain the earlier model’s appearance. Their 1.34 m reach, 2.4 m clearance, the doors, shop glazing and cornice are estimates.
+- **Pavement checks.** The shop sills, thresholds and door hardware on Magnolia, Gay, Williams, Depot and Common use the modeled ground at each opening. The window sills are estimated at 15 to 19 cm above the high side of the adjoining walk. The market doors still open onto the raised terrace in the entrance photos.
 
 ### Covenant Health Park
 
