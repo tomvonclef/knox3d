@@ -9,9 +9,9 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 - First Presbyterian Graveyard, the Medical Arts Building and Lawson McGhee Library by Claude Code, CC0 1.0.
 - Southern Station gable and World’s Fair Park fountain mesh corrections by OpenAI Codex, CC0 1.0.
 
-## Build tools
+## Build tools and rendering
 
-- Incremental city builds, mesh packing, draw range culling and parking stripe cleanup by OpenAI Codex, CC0 1.0.
+- Incremental city builds, mesh packing, draw range culling, combined wall occlusion and parking stripe cleanup by OpenAI Codex, CC0 1.0.
 
 ## Map data
 
