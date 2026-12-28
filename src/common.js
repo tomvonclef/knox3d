@@ -195,6 +195,7 @@ export function propMat(o = {}) {
 T.ShaderChunk.color_fragment = '';
 
 // ---- mesh builder
+const identity = new T.Matrix4();
 const _q = new T.Quaternion(), _e = new T.Euler(), _v = new V3(), _n = new V3(), _c = new T.Color(), Y = new V3(0, 1, 0);
 const cache = new Map(); const base = (k, f) => { if (!cache.has(k)) { const g = f(); cache.set(k, g.index ? g.toNonIndexed() : g); } return cache.get(k); };
 export class Geo {
@@ -206,6 +207,18 @@ export class Geo {
   add(g, mat) { const M = mat ? this.M.clone().multiply(mat) : this.M, N = new T.Matrix3().getNormalMatrix(M), P = g.attributes.position, Q = g.attributes.normal; for (let i = 0; i < P.count; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(M); this.p.push(_v.x, _v.y, _v.z); _n.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); this.n.push(_n.x, _n.y, _n.z); this.c.push(...this.col); this.m.push(...this.mt); this.x.push(this.part); } return this; }
   tf(x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) { return new T.Matrix4().compose(new V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new V3(sx, sy, sz)); }
   box(x, y, z, w, h, d, rx, ry, rz) { return this.add(base('b', () => new T.BoxGeometry(1, 1, 1)), this.tf(x, y, z, w, h, d, rx, ry, rz)); }
+  // Only for closed, opaque boxes. Keep the four visibility spans inside
+  // the faces and in mesh coordinates, even if the mesh itself is rotated.
+  solidBox(walls, x0, x1, y0, y1, z0, z1) {
+    const inset = .15;
+    if (this.M.equals(identity) && Math.min(x1 - x0, y1 - y0, z1 - z0) > 2 * inset) {
+      const a = x0 + inset, b = x1 - inset, c = z0 + inset, d = z1 - inset;
+      const lo = y0 + inset, hi = y1 - inset;
+      walls.push([a, c, b, c, lo, hi], [b, c, b, d, lo, hi],
+        [b, d, a, d, lo, hi], [a, d, a, c, lo, hi]);
+    }
+    return this.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0);
+  }
   cyl(x, y, z, r, h, seg = 12, r2 = 1, rx, ry, rz, open = false) { return this.add(base(`c${seg},${r2},${open}`, () => new T.CylinderGeometry(r2, 1, 1, seg, 1, open)), this.tf(x, y, z, r, h, r, rx, ry, rz)); }
   sph(x, y, z, r, w = 14, h = 10, sy = 1, rx, ry, rz) { return this.add(base(`s${w},${h}`, () => new T.SphereGeometry(1, w, h)), this.tf(x, y, z, r, r * sy, r, rx, ry, rz)); }
   dome(x, y, z, r, w = 16, h = 6, sy = 1) { return this.add(base(`d${w},${h}`, () => new T.SphereGeometry(1, w, h, 0, Math.PI * 2, 0, Math.PI / 2)), this.tf(x, y, z, r, r * sy, r)); }
