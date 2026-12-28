@@ -8,7 +8,9 @@ async function digest(data) {
 export async function fingerprint({ byMat, pics, canopies, water, trees }) {
   const inputs = [];
   for (const { kind, own, mat, a, size } of byMat.values()) {
-    inputs.push([kind, own, mat.side, mat.vertexColors, mat.userData.bakeTop, mat.color, mat.emissive,
+    // Color.toJSON rounds to 8-bit sRGB. Baking uses the original linear components.
+    inputs.push([kind, own, mat.side, mat.vertexColors, mat.userData.bakeTop,
+      mat.color?.toArray(), mat.emissive?.toArray(), mat.emissiveIntensity, mat.opacity, mat.alphaTest,
       mat.roughness, mat.metalness, mat.defines, mat.onBeforeCompile.toString()]);
     for (const [name, values] of a) inputs.push([name, size.get(name), await digest(new Float64Array(values))]);
   }

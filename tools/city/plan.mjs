@@ -9,6 +9,7 @@ import { BLOCKS } from './blocks.mjs';
 import { scan } from './scan.mjs';
 
 // Only geometry and sign builders whose output the scan sees belong here.
+// market.js and stadium.js close over shader patches that the scan cannot see.
 // Unknown files, shader code, map data, tools and dependencies invalidate every block.
 const scanned = new Set(`
   alumni andrewJohnson arcade artMuseum atchley austinPeay ayresHall baker bankOfAmerica
@@ -17,9 +18,9 @@ const scanned = new Set(`
   courtblock courtyard crossover daylight depot duncan eastSummit embassy farragut
   fidelity firstBaptist fort g10 gaySouth gayStair gayUnion gaystreet generalBuilding
   hallDetail heins hesler hillflats historyCenter holston immaculate jacksonRamps
-  jacksonSouth jfg kaoDrum kaoWalls kress krutch market marketSquare mechanics methodist
+  jacksonSouth jfg kaoDrum kaoWalls kress krutch marketSquare mechanics methodist
   millers neyland northBay northGay plaza portico postOffice radius railwarehouses
-  southCentral southCollege stJohns stadium stairSign stateStreet sterchi sterchiCourt
+  southCentral southCollege stJohns stairSign stateStreet sterchi sterchiCourt
   sullivan sunsphere sunsphereBase sunsphereEntry terminalSigns theatre tickle walnut ywca
 `.trim().split(/\s+/).map(name => 'src/' + name + '.js'));
 
