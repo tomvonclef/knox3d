@@ -6,7 +6,7 @@ import { formats, mipChain } from '../src/blockTextures.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 import { exportArguments } from '../tools/city/build.mjs';
 import { ktx2Blocks } from '../tools/city/check.mjs';
-import { collectParts } from '../tools/city/convert.mjs';
+import { collectParts, isGlossy } from '../tools/city/convert.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
 
 // A block as Knox3D exports it: ground and walls on sheets, and a plain color as a tiny patch of a sheet
@@ -174,10 +174,52 @@ test('a city is packed only when every block is there and from the same version'
   assert.throws(() => collect(records.with(3, { ...records[3], source: 'b' })), /different versions: a, b/);
 });
 
-test('full-size textures are kept apart from the files that every game needs', () => {
-  const parts = [{ file: 'c2-1.mlod', albedo: 'c2-1', sheet: [2048, 2048], full: [4096, 4096], night: [1024, 1024] }, { file: 'c2-2.mlod', albedo: 'c2-2.webp' }];
+test('full-size textures and surface sheets are kept apart from the files that every game needs', () => {
+  const parts = [{ file: 'c2-1.mlod', albedo: 'c2-1', sheet: [2048, 2048], full: [4096, 4096], night: [1024, 1024], surface: [1024, 1024] }, { file: 'c2-2.mlod', albedo: 'c2-2.webp' }];
   assert.deepEqual(filesOf({ parts }), {
     base: ['c2-1.mlod', 'c2-1.astc.gz.bin', 'c2-1.bc1.gz.bin', 'c2-1-night.astc.gz.bin', 'c2-1-night.bc1.gz.bin', 'c2-2.mlod', 'c2-2.webp'],
     full: ['c2-1-full.astc.gz.bin', 'c2-1-full.bc1.gz.bin'],
+    surface: ['c2-1-surface.astc.gz.bin', 'c2-1-surface.bc1.gz.bin'],
   });
+  assert.deepEqual(filesOf({ parts: [{ file: 'c2-2.mlod', albedo: 'c2-2.webp', surface: [256, 4] }] }).surface, ['c2-2-surface.webp']);
+  // rows from before there were surface sheets
+  assert.deepEqual(filesOf({ parts: [{ file: 'c2-2.mlod', albedo: 'c2-2.webp' }] }).surface, []);
+});
+
+test('walls, the Sunsphere and shiny plain colors carry their roughness and metalness, and the ground does not', async () => {
+  const doc = await exportedBlock();
+  const image = await sharp({ create: { width: 64, height: 64, channels: 3, background: { r: 255, g: 20, b: 150 } } }).png().toBuffer();
+  for (const material of doc.getRoot().listMaterials().filter(material => /^block_/.test(material.getName()))) {
+    material.setMetallicRoughnessTexture(doc.createTexture(`${material.getName()}_orm`).setImage(image).setMimeType('image/png'));
+  }
+  const [ground, walls, plain, , , sphere, units] = await collectParts(doc);
+  assert.deepEqual([walls, sphere].map(part => part.surface), [image, image]);
+  assert.deepEqual([ground, units].map(part => part.surface), [undefined, undefined]);
+  assert.deepEqual(plain.surface, [0xff1496]);
+});
+
+test('glass keeps apart from trim of the same plain color', async () => {
+  const doc = await exportedBlock(), root = doc.getRoot(), door = root.listNodes().find(node => node.getName() === 'door');
+  const left = Buffer.from([255, 20, 150]), right = Buffer.from([255, 230, 0]); // glass on the left of the sheet, trim on the right
+  const pixels = Buffer.concat(Array.from({ length: 64 * 64 }, (_, i) => (i % 64 < 24 ? left : right)));
+  const image = await sharp(pixels, { raw: { width: 64, height: 64, channels: 3 } }).png().toBuffer();
+  const shape = door.getMesh().listPrimitives()[0], material = shape.getMaterial();
+  material.setMetallicRoughnessTexture(doc.createTexture('block_sheet0_orm').setImage(image).setMimeType('image/png'));
+  const uv = doc.createAccessor().setBuffer(root.listBuffers()[0]).setType('VEC2').setArray(new Float32Array([.25, .5, .26, .5, .25, .51]));
+  door.getMesh().addPrimitive(shape.clone().setAttribute('TEXCOORD_0', uv));
+  const plain = (await collectParts(doc)).find(part => part.colors.some(color => (color & 0xffffff) === 0xb5892f) && !part.roofUnits);
+  assert.deepEqual(plain.colors.map(color => color & 0xffffff), [0xb5892f, 0xb5892f]);
+  assert.deepEqual(plain.surface.toSorted(), [0xff1496, 0xffe600]);
+  assert.equal(new Set(plain.uv.filter((_, i) => i % 2 === 0)).size, 2); // a cell for each
+});
+
+test('a sheet gets a surface sheet only if some of it is glossy', async () => {
+  const sheet = panes => {
+    const pixels = Buffer.alloc(100 * 100 * 3, 230);
+    for (let i = 0; i < panes; i++) pixels[i * 3 + 1] = 20;
+    return sharp(pixels, { raw: { width: 100, height: 100, channels: 3 } }).png().toBuffer();
+  };
+  assert.equal(await isGlossy(await sheet(0)), false);
+  assert.equal(await isGlossy(await sheet(10)), false);
+  assert.equal(await isGlossy(await sheet(500)), true);
 });

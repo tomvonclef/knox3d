@@ -32,6 +32,8 @@ node tools/photo.mjs out/normals_ 800x600 "42,39,-874,29,38,-866@0@45" "-365,38,
 
 ## Export checks
 
+See [the surface map measurements](../checks/surface-maps.md) before adding textures to the streamed city.
+
 The exporter replaces each GLB only after the upload finishes. A failed save names the block and makes the command exit with a nonzero status. Check the log before using an existing file, which may be from an earlier run.
 
 Run the unit test suite with `node --test`.
