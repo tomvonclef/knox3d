@@ -134,6 +134,19 @@ test('the Coliseum, Hill Avenue and Highland blocks meet their neighbors along s
   assert.equal(box('f2')[2], 1024);
 });
 
+test('four squares fill the strip between Green Magnet and the station and Coliseum row', () => {
+  const box = id => BLOCKS.find(block => block.id === id).box;
+  const north = box('f1')[3];
+  for (const [parent, a, b] of [['e2', 'e1a', 'e1b'], ['f2', 'f1a', 'f1b']]) {
+    const [west, south, east] = box(parent);
+    const mid = (west + east) / 2;
+    assert.deepEqual(box(a), [west, north, mid, south]);
+    assert.deepEqual(box(b), [mid, north, east, south]);
+  }
+  assert.equal(box('e1a')[0], box('d1')[2]);
+  assert.equal(box('e1b')[0], box('f1')[0]);
+});
+
 test('the blocks are squares that never overlap, each named for its id', () => {
   for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
     const over = BLOCKS.filter(({ box: [w, n, e, s] }) => w < east && e > west && n < south && s > north);
