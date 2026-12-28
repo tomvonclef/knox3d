@@ -5,7 +5,7 @@ Overview of the shared systems, visibility culling, terrain, export pipeline and
 ## Core modules
 
 - `src/world.js` reads the map data and answers for heights. It also levels the ground under James White Parkway at the north edge to the LiDAR beside the decks (the walk grid, top surface and parked cars follow it; run `node tools/gis.mjs` after changing it) and keeps vertical drops out of bridge interpolation.
-- `src/view.js` holds the renderer, sky, sun, shadows and picture finish.
+- `src/view.js` holds the renderer, sky, sun, shadows and picture finish. The ambient occlusion pass runs at half size, so it moves each sample to the middle of a depth pixel first. Without that, rounding draws bands across shaded walls.
 - `src/common.js` holds the mesh builder and shared surface shaders. Brick patterns 26–28 are shared with the block exporter; keep the small-face thresholds in `tools/bake.js` in sync with any new courses. Material 24 draws basket weave in local XZ.
 - `src/viewer.js` is the browser version. `tools/` opens the same page with `?view=` to photograph and export it.
 - `src/surveyMap.js` keeps navigation overlays in city meters. Reuse the site outlines and paint callbacks, check them against the base map at two meters per pixel and run `node --test test/surveyMap.test.js`.
