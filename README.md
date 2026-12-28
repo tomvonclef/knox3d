@@ -104,7 +104,7 @@ See [Exporting and streaming](docs/exporting.md) for:
 - Exporting custom blocks (`tools/export.mjs`), World's Fair Park, The Hill and Neyland Stadium
 - Baking options (`--density`, `--sheet`, `--ground`, `--cars`) and water/canopy handling
 - Converting `.glb` scenes to `.blend` or OpenUSD (`tools/convert.py`)
-- Downloading or building 35 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
+- Downloading or building 39 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
 
 ## Use it in a three.js project
 

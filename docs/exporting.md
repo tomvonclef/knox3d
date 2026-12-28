@@ -63,7 +63,13 @@ python tools/convert.py scenes/c2-market-square.glb
 
 ## Stream the city in Babylon Lite
 
-[Releases](https://github.com/tomvonclef/knox3d/releases) hold 35 blocks converted for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite)'s mesh LoD: the sixteen in `scenes/`, three to the north, one around Green Magnet Academy, one for Knoxville Station and Neyland Drive (`e2`), seven around James White's Fort, the Women's Basketball Hall of Fame, both river bridges, Volunteer Landing and Neyland Stadium, and seven for the university campus. [`city.yml`](../.github/workflows/city.yml) makes a release after each push to `main` that changes the model or the tools. It is tagged `city-` and the full commit. Prereleases are trials from other branches. A game's build fetches the city that matches its version of this package:
+The [streaming export](../tools/city/blocks.mjs) converts 39 blocks for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite). Together they cover 68.75% of the 2,048 m × 2,048 m map. The 16 downtown blocks in `scenes/` form the core.
+
+- East of Knoxville Station (`e2`), the Civic Coliseum block (`f2`) reaches the map edge.
+- Hill Avenue (`e4`) fills the gap between James White’s Fort (`e3`) and the Gay Street Bridge (`e5`).
+- The Highland blocks (`x3` and `y3`) extend the Art Museum row west through Fort Sanders to the map edge.
+
+When a push to `main` changes the model or tools, [the city workflow](../.github/workflows/city.yml) publishes a [release](https://github.com/tomvonclef/knox3d/releases) tagged `city-<full commit SHA>`. Prereleases are trial builds from other branches. A game can download the release that matches its version of Knox3D.
 
 ```js
 import { downloadCity, latestCity } from 'knox3d/downloadCity.js';
