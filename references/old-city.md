@@ -27,6 +27,17 @@ See [how to use them](README.md#cameras).
 | South Central east 2010 | — | 3657:2160 | `196.07,25.21,-856.87,222.58,27.94,-827.05@0@18.709@.615` |
 | South Central west 2010 | — | 3592:2160 | `258.72,24.2,-706.37,231.54,26.59,-735.62@0@21.883@.309` |
 | Railway from Gay Street 2018 | — | 3:2 | `-42.02,34.49,-734.92,-11.39,31.12,-760.44@0@18.093@-1.398` |
+| Marble City Market entrance, 2024 | — | 4:3 | `-27.14,29.90,-873.61,-33.96,31.40,-882.28@0@60` |
+| Regas, Depot Avenue and the adjoining roofs from above | — | 160:123 | `-62.273,350,-879.338,-62.26682,36,-879.33014@.65@27.8` |
+| Regas courtyard, looking past the grill | — | 3:2 | `-64.475,37.150,-860.281,-58.745,37.937,-930.150@.3@76.32` |
+| Regas courtyard, over the glass | — | 3:2 | `-45.817,46.436,-850.015,-57,36.073,-872.628@.2@40` |
+| Regas Square at dusk | — | 3:2 | `-63.666,53.731,-773.374,-69.794,45.404,-843.21@2.3@40` |
+| Old Regas restaurant from Magnolia and Gay | — | 3:2 | `-191.79,42,-892.01,-137.65,40.1,-886.23@.4@47` |
+| Depot and the end of the Gay viaduct | — | 3:2 | `-131.01,49,-804.96,-106.13,28.8,-810.53@.3@52` |
+| Regas Square from Interstate 40 | -136, -969 | 8:5 | `-136,40,-969,-85,49.2,-890@0@38` |
+| Regas Square, west arcade (inspection) | — | 8:5 | `-91.485,30.9,-834.28,-94.72,30.9,-838.40@0@55` |
+| Regas Square, alley ramp (inspection) | — | 8:5 | `-39.82,30.9,-927.22,-38.71,30.9,-918.41@0@72` |
+| Regas Square, Williams Street opening (inspection) | — | 8:5 | `-30.71,30.6,-928.95,-40.3,30.5,-921.42@0@70` |
 
 ## Notes
 
@@ -83,6 +94,22 @@ The rail-mounted entrance sign uses independently drawn mesh lettering. The smal
 The short level handrail, angled grip and small notice behind the parapet follow a supplied close-up. The bracket dimensions, mounting hardware and plaque layout are estimates, and the fine print is unresolved.
 
 The project owner confirmed that the concrete stops at the bridge edge. The revised setback and widths of the west flights and top landing are estimated, without a site survey.
+
+### Regas Square
+
+333 West Depot Avenue, finished about 2018 and so missing from the 2016 survey. Marble City Market opened on the ground floor in November 2021. Warren LeMay's [Regas Square Building](https://www.flickr.com/photos/warrenlemay/52490409829/) (October 30, 2022, CC BY-SA 2.0) shows the older restaurant building on Gay Street. Its stone courses, inset panels, window proportions and script sign guide the model. The reverse view supplied by the owner shows a second line of letters absent in the dated view. The model uses the dated lettering. The rear walls, service doors, depth of the roof well and sign supports are estimates.
+
+- **Pictures:** slinky309, CC BY-SA 4.0, November 16, 2025, four 360° frames from Interstate 40 on Panoramax: [north-west](https://api.panoramax.xyz/#focus=pic&pic=a68ad4c8-88f0-4e53-9144-1bb17005d636) of the building, [west along the alley](https://api.panoramax.xyz/#focus=pic&pic=7cbbda84-6580-46fe-a2dc-f698ad944a03), [toward the corner tower](https://api.panoramax.xyz/#focus=pic&pic=e3ed473b-955a-4247-8ee6-885fbb786edb) and [from the north](https://api.panoramax.xyz/#focus=pic&pic=49d224e2-576c-4fdb-b3b3-127987306bbd). They show the floors above the barrier. No openly licensed picture of the Depot Avenue front turned up on Commons, Flickr or Panoramax.
+- The project owner supplied daytime and dusk views across Depot, patio close-ups, a reverse view from Magnolia and a near-vertical photograph of the block. These undated views were approved for visual comparison only. No photos or pieces of them are included. The cameras in the table are estimates. In the overhead view, Gay is on the right, Williams on the left and the passenger station and freight office across Depot at the top.
+- On the second floor, [sheet A209](https://archive.knoxplanning.org/zoning/design/agendas/2017/april/4-D-17-DT.pdf) and the patio photographs show the club entrances below balconies. The glass runs above a capped brick wall. The model estimates a 0.72 m sill, 0.4 m glass and 20 panels. Two-foot wood squares alternate slat direction. Furniture moves between views. The close photographs guide the grill, chairs, sofas and gray troughs, the aerial places the planting groups and the dusk view shows two burning fire tables. Window occupancy, light intensity and fixture sizes are estimates.
+- The aerial shows the stepped service path, equipment banks, small curbs and pale roof. The 98 individual condensers are an interpretation of these groups. Counts in shadow, exact sizes, ductwork and machinery types are uncertain. Nearby, the aerial guides the flat roofs on Williams and Magnolia, the restaurant’s hip around its equipment well, the three umbrellas along Common Avenue and the tree crowns on Gay. The model keeps the survey heights and mapped street centerlines. Cars represent one arrangement, with colors inferred from the photograph and body styles drawn from the city fleet.
+- **Market entrance:** AGC Adventures, [May 1, 2024](https://www.flickr.com/photos/aaroncampbellphoto/53703272960/) and [March 28, 2026](https://www.flickr.com/photos/aaroncampbellphoto/55188424790/), all rights reserved. The project owner approved looking at both for the sign and entrance. They set the lettering, 333, silver doors, tan piers on stone, the stepped stone band, the brown steps and rails. Brick wall directly above the end of the step places the entrance between column lines 10 and 11. The window advertisements, tables and parasols are left out.
+- **Drawings:** the Design Review Board's public case files, by Design Innovation Architects. [4-D-17-DT](https://knoxplanning.org/cases/4-D-17-DT) (April 2017) has every elevation at 1/8 inch to the foot. [9-E-18-DT](https://knoxplanning.org/cases/9-E-18-DT) (September 2018) brings part of the shop on Williams Street forward. [10-D-15-DT](https://knoxplanning.org/cases/10-D-15-DT) (October 2015) has the plans, materials and a color rendering, and [12-C-15-DT](https://knoxplanning.org/cases/12-C-15-DT) squares off the corner. The drawings were only looked at.
+- **Measured on the drawings:** column lines 28 feet apart, floors 12 feet apart, wall positions, windows, balconies, parapets and the corner roof.
+- **Placed on the map:** the recesses on the alley land within 0.6 m of the notches in the OpenStreetMap outline. The drawn pavement on Depot Avenue meets the surveyed ground within 0.4 m at both ends.
+- **Read off the pictures:** dark red brick, a tan top floor, gray metal, dark panels between paired windows, the tan parapet running on above the glass bays, and the lower gray tops of the recesses.
+- **Estimated:** the exact shades, since the back stood in shade, and the stone. Balcony depths, shop doors, mullions, the lobby canopy and the size of the rooms on the roof. How far the terrace runs west, its depth and the size of its steps are estimates too. Other tenants' signs and the interiors are left out.
+- **Street-level checks.** The Interstate 40 barrier hides the ground floor. The two shopfronts meet 12 ft inside the west arcade, at `u = 10.6` on the Depot plan. The 3 m recess at the alley ramp and the 3.9 m recess on Williams Street are estimates. Their shared wall and the dark joints around the market doors close gaps in the model. The inspection cameras above test those sight lines independently of the photographs.
 
 ### West Depot Avenue before construction
 

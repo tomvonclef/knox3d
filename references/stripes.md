@@ -4,6 +4,8 @@ What `src/stripes.js`, `src/crossings.js`, `src/arrows.js` and `src/medians.js` 
 
 ## Sources
 
+- The [Regas overhead view](old-city.md#regas-square) shows four striped crossings at Depot and North Gay, two across Williams, hatching beside the Depot parking row and the neighboring lots. The crossing at the end of the viaduct is on the deck. Stripe spacing, stall lengths, obscured spaces and individual car positions are estimates. The parking row extends to 296 m along West Depot.
+
 - USDA NAIP, October 11, 2025, 30 cm. The main source: leaf-on, long shadows downtown.
 - USDA NAIP, April 2023, 60 cm. Before the leaves were out, so it shows streets that trees hide in 2025.
 - The lane counts, one-way tags and centerlines are OpenStreetMap's, as stored in `city.dat`. So are the walking direction of each crosswalk and its `crossing:markings` tag, and the `turn:lanes` tags that the arrows were checked against.
@@ -39,4 +41,4 @@ Both aerials are in the public domain.
 
 The aerial detector sometimes mistook curbs, shadows and leaves for cars. The April 2023 aerial showed that most of the detections checked in travel lanes were false positives.
 
-Of 15,225 raw detections in `cars.dat`, `W.inTraffic(x, z)` flags 1,701. The existing [parking checks](parking.md) already flag 1,655 of those, leaving 46 additional candidates before visibility and clearance checks. The traffic filter checks crossings, driveways and measured sidewalks as well as travel lanes. Where a street has marked parking, the filter uses the same bay width as the paint shader. Cars with an explicit deck height bypass this ground-level check.
+Of 15,225 raw detections in `cars.dat`, `W.inTraffic(x, z)` flags 1,700. The existing [parking checks](parking.md) already flag 1,654 of those, leaving 46 additional candidates before visibility and clearance checks. The traffic filter checks crossings, driveways and measured sidewalks as well as travel lanes. Where a street has marked parking, the filter uses the same bay width as the paint shader. Cars with an explicit deck height bypass this ground-level check.
