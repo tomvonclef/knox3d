@@ -49,7 +49,7 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 //   21 asphalt shingles, 23 painted brick, 24 basket weave, 26 Flemish bond,
 //   27 Austin Peay brick, 28 South College brick, 29 Sunsphere glazing,
 //   30 Sunsphere cap, 31 Jackson Avenue pavers, 32 worn sign paint,
-//   33–34 reserved by regasPatio.js, 35 weathered sidewalk.
+//   33–34 reserved by regasPatio.js, 35 weathered sidewalk, 36 tree well soil.
 export const FIRED = `
 // Derive a brick's true albedo from its hex color: real red brick reflects about a fifth
 // of incident light (twice what a shaded photo suggests) and leans orange rather than maroon.
@@ -62,20 +62,25 @@ export const PATTERN = FIRED + `
 float asphalt(vec2 q,float w){ float y=q.y/.143, r=floor(y), x=q.x/.31+r*.5+h21(vec2(r,7.))*.35, k=clamp(1.25-w*9.,0.,1.); float t=h21(vec2(floor(x),r)), b=h21(vec2(floor(x*.41+r*1.7),r+3.)); float sh=(1.-smoothstep(.0,.2+w*3.,fract(y)))*k, sl=smoothstep(.46-w,.495,abs(fract(x)-.5))*k; return mix(1.,.74+.34*t+.2*b,clamp(1.2-w*4.,0.,1.))*(1.-.42*sh)*(1.-.22*sl); }
 vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec2 q=a.y>max(a.x,a.z)?p.xz:(a.x>a.z?p.zy:p.xy); float fw=max(fwidth(q.x),fwidth(q.y));
  if(id<.5) return c;
- // Weathered sidewalk. Ground-in dirt and pits fade to the slab's
- // vertex shading when too small to resolve or baked as a flat swatch.
- if(id>34.5 && id<35.5){
+ // Weathered sidewalk and soil. Fade fine details when too small
+ // to resolve or baked as a flat swatch.
+ if(id>34.5 && id<36.5){
    // Keep the hash inputs small enough to resolve millimeter grains
    // even at the edge of the map. Mirror the noise across tile edges.
    vec2 tile=abs(mod(q,16.)-8.);
    float wash=fbm(tile*2.3), grit=vn(tile*27.);
    float grain=h21(mod(floor(q*186.),251.));
-   float stain=smoothstep(.51,.89,wash+.32*(grit-.5));
    float fine=step(.00001,fw)*(1.-smoothstep(.003,.016,fw));
+   float detail=step(.00001,fw)*(1.-smoothstep(.035,.16,fw));
+   if(id>35.5){
+     float soil=.5*wash+.6*grit+.9*fbm(tile*9.);
+     float flecks=1.25*(grain-.5)+.9*smoothstep(.88,.99,grain);
+     return c*mix(1.,max(.12,soil+fine*flecks),detail);
+   }
+   float stain=smoothstep(.51,.89,wash+.32*(grit-.5));
    float pits=.34*(grain-.5)-.73*smoothstep(.94,.99,grain);
    vec3 stone=c*(.82+.36*wash+.25*(grit-.5)+fine*pits);
-   return mix(c,stone*mix(vec3(1.),vec3(.67,.59,.51),stain),
-              step(.00001,fw)*(1.-smoothstep(.035,.16,fw)));
+   return mix(c,stone*mix(vec3(1.),vec3(.67,.59,.51),stain),detail);
  }
  // Worn sign paint. The broad chips are in the mesh. Only show fine
  // grain when it spans pixels, keeping flat swatches stable in exports.

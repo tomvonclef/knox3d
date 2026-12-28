@@ -7,7 +7,7 @@ export const tables = [12.6,16,19.4,22.8,26.2,29.6,33,36.4,39.8,43.2,46.6,50];
 
 // Above the freight office, the 4 m terrain grid rolls over the edge
 // of the bank. Carry the sidewalk grade out to the ironwork instead.
-export const depotPath = { start: -69.8, end: 33.4, curb: -66.44, seam: -65.18, rail: -62.28, treeRow: -65.61, panels: 60 };
+export const depotPath = { start: -69.8, end: 33.4, curb: -66.44, rail: -62.28, treeRow: -65.61, panels: 60 };
 // The mapped carriageway excludes the inset bay on the station side.
 export const depotParking = { width: 2.5, pitch: 6.4, first: -63.6, spaces: 15 };
 export const depotSlab = (depotPath.end - depotPath.start) / depotPath.panels;
@@ -18,6 +18,12 @@ export const depotTrunks = new Map([
   [-45.4, [-846.1, -9, 4.4]], [-34.4, [-853.5, 4, 3.9]],
   [-22.3, [-858.7, 17, 4.4]], [-13.6, [-864.5, 28, 3.7]]
 ]);
+// Leave the canopy on the bank out of the row of sidewalk openings.
+export const curbBack = depotPath.curb + .21;
+export const wellEdge = curbBack + 1.75;
+export const depotWells = [...depotTrunks.values()]
+  .filter(([, , , offset]) => offset === undefined)
+  .map(([, u]) => ({ left: u - 1.25, right: u + 1.25 }));
 export const depotGrade = u => 29.65 - (u - depotPath.start) * 1.45 / (depotPath.end - depotPath.start);
 
 // The automatic street fixtures follow the edge of the through lanes.
