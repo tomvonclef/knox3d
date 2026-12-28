@@ -71,8 +71,9 @@ function glazing(g, r, x0, x1, y0, y1, z, cuts = [], rails = [], { bar = .05, gl
     for (let j = 1; j < Y.length; j++) { g.set(on ? '#352f27' : tint, .09, .5, on); flat(g, X[i - 1], X[i], Y[j - 1], Y[j], z); }
   }
   g.set(frame, .5, .3);
-  X.forEach((x, i) => box(g, i ? x - bar / 2 : x, i < X.length - 1 ? x + bar / 2 : x, y0, y1, z - .02, z + deep));
-  X.slice(0, 1).concat(X.slice(-1)).forEach((x, i) => box(g, i ? x - bar : x, i ? x : x + bar, y0, y1, z - .02, z + deep));
+  for (const x of X.slice(1, -1)) box(g, x - bar / 2, x + bar / 2, y0, y1, z - .02, z + deep);
+  box(g, x0, x0 + bar, y0, y1, z - .02, z + deep);
+  box(g, x1 - bar, x1, y0, y1, z - .02, z + deep);
   Y.forEach((y, j) => box(g, x0, x1, j ? y - bar : y, j ? y : y + bar, z - .02, z + deep));
 }
 
@@ -331,12 +332,15 @@ function sign(mesh) {
 
 function market(g, r, W, at, x, z) {
   const y0 = height(FLOOR), head = height(HEAD), rail = (TRANSOM - FLOOR) / (HEAD - FLOOR), silver = { frame: ALUMINUM, bar: .08, glow: 1 };
-  for (const [a, b] of [[245.3, 251.9], [262.7, 269.1]]) glazing(g, r, x(a), x(b), y0 + .12, head, z, [], [rail], silver);
+  // Run the jambs into the narrower brick above the stone pier bases.
+  for (const [a, b] of [[245.2, 251.9], [262.7, 269.2]]) glazing(g, r, x(a), x(b), y0 + .12, head, z, [], [rail], silver);
   for (const [a, b] of [[251.9, 254.2], [260.5, 262.7]]) glazing(g, r, x(a), x(b), y0 + .12, head, z - .05, [.55], [rail], silver);
   glazing(g, r, x(254.2), x(260.5), height(TRANSOM), head, z, [], [], silver);
   stone(g, .95); box(g, x(245.3), x(269.1), height(FOOT), y0 + .12, z - .4, z + .1);
   // a pair of silver doors with a push bar and a pull on each
   const m = x(257.35), w = x(260.5) - m;
+  g.set(DARK, .9);
+  for (const p of [m - w, m, m + w]) flat(g, p - .02, p + .02, y0, height(TRANSOM), z + .01);
   for (const s of [-1, 1]) {
     const a = Math.min(m, m + s * w), b = Math.max(m, m + s * w);
     g.set('#4a3d2c', .1, .4, -.3); flat(g, a + .14, b - .14, y0 + .42, height(TRANSOM) - .16, z + .03);
@@ -366,6 +370,7 @@ function market(g, r, W, at, x, z) {
 }
 
 function street(g, r, W) {
+  const westSetback = 12, westShop = -1.4 + westSetback;
   // Depot Avenue: set back behind the piers at both ends
   face(g, place(-1.4, -3.8), place(356.2, -3.8), (L, at) => {
     const x = u => (u + 1.4) * FT;
@@ -373,7 +378,7 @@ function street(g, r, W) {
     for (const u of GRID) pier(g, Math.min(Math.max(x(u), 1.4 * FT), L - 1.4 * FT), -.95, -.3);
     const front = -.85, deep = -10 * FT;
     for (const [a, b] of [[-1.4, 25.8], [92.8, 119.4], [236.2, 262.6], [331, 356.2]]) band(g, x(a), x(b), .8);
-    shopfront(g, r, W, at, x(12), x(60), deep, [x(20), x(48)]);
+    shopfront(g, r, W, at, x(westShop), x(60), deep, [x(20), x(48)]);
     market(g, r, W, at, x, front);
     for (let i = 3; i < 10; i++) if (i !== MARKET) shopfront(g, r, W, at, i === 3 ? x(60) : x(GRID[i]) + .4, x(GRID[i + 1]) - .4, front, i === MARKET - 1 ? [] : [x((GRID[i] + GRID[i + 1]) / 2) + (i === 3 ? -.6 : 0)]);
     shopfront(g, r, W, at, x(271.2), x(344.4), deep, [x(285), x(313)]);
@@ -387,9 +392,12 @@ function street(g, r, W) {
     const x = d => (101.4 - d) * FT;
     fascia(g, 0, L, 0);
     for (const d of [100, 87.4, 73.8, 60.8, 47.2, 13.8, -2.4]) pier(g, x(d), -.95, -.3);
-    shopfront(g, r, W, at, 0, x(6.2), -12 * FT, [x(54), x(28)]);
-    g.set(shade(STUCCO, .9), .95); box(g, 0, L, height(HEAD) - .02, height(HEAD) + .1, -12 * FT - .1, -.02);
+    shopfront(g, r, W, at, 0, x(6.2), -westSetback * FT, [x(54), x(28)]);
+    g.set(shade(STUCCO, .9), .95); box(g, 0, L, height(HEAD) - .02, height(HEAD) + .1, -westSetback * FT - .1, -.02);
   });
+  // The alley ramp and the opening on Williams share the ramp's east wall.
+  const rampEnd = 346.6, rampDepth = 3, rampBack = 121 - rampDepth / FT, shared = (rampEnd - 356.2) * FT;
+  const jamb = (x, top, back, front) => g.quad([x, height(FOOT), back], [x, height(FOOT), front], [x, height(top), front], [x, height(top), back]);
   // Williams Street: half the shop came forward in 2018, in brick on a stone base
   face(g, place(356.2, -3.8), place(356.2, 121), (L, at) => {
     const x = d => (d + 3.8) * FT;
@@ -400,14 +408,19 @@ function street(g, r, W) {
     brick(g, 1, PALE); box(g, x(50), x(100), height(105.5), height(HEAD), -.5, -.1);
     brick(g, .9, PALE); box(g, x(50) - .15, x(50) + .15, height(FOOT), height(HEAD), -11.8 * FT, -.1);
     g.set('#4d5052', .5, .4); for (const d of [84, 90]) box(g, x(d) - .5, x(d) + .5, height(FOOT), height(103.5), -.1, -.02);
-    g.set('#17181a', 1); box(g, x(101.4), x(118), height(FOOT), height(HEAD), -4, -3.9);
-    g.set(shade(STUCCO, .9), .95); box(g, 0, L, height(HEAD) - .02, height(HEAD) + .1, -11.8 * FT, -.02);
+    g.set('#17181a', 1); flat(g, x(101.4), x(rampBack), height(FOOT), height(HEAD), -3.9);
+    jamb(x(101.4), HEAD, -3.9, -.8);
+    jamb(x(rampBack), HEAD, -3.9, shared);
+    jamb(x(118), HEAD, shared, -.8);
+    g.set(shade(STUCCO, .9), .95);
+    box(g, 0, x(rampBack), height(HEAD) - .02, height(HEAD) + .1, -4, -.02);
+    box(g, x(rampBack), L, height(HEAD) - .02, height(HEAD) + .1, shared, -.02);
   });
   // The alley: screens over the parking, its gate and the ramp
   face(g, place(356.2, 121), place(72.6, 121), L => {
     const x = u => (356.2 - u) * FT, screens = [[325, 300.8], [297, 273], [269, 245], [241, 217], [213, 189], [185, 161], [156.6, 132.6], [99.6, 83.6]];
     stone(g); box(g, 0, L, height(BAND), height(FLOORS[0]), -.5, .05);
-    const holes = [[346.6, 329], ...screens, [128.6, 104.6]].map(q => q.map(x)).sort((a, b) => a[0] - b[0]);
+    const holes = [[rampEnd, 329], ...screens, [128.6, 104.6]].map(q => q.map(x)).sort((a, b) => a[0] - b[0]);
     let from = 0;
     for (const [a, b] of [...holes, [L, L]]) {
       stone(g, .97); box(g, from, a, height(FOOT), height(105.5), -.4, .02); brick(g, 1, PALE); box(g, from, a, height(105.5), height(BAND), -.4, 0); from = b;
@@ -419,7 +432,10 @@ function street(g, r, W) {
       for (let i = 0; i <= n; i++) { const p = a + .04 + (b - a - .08) * i / n; box(g, p - .035, p + .035, height(102.4), height(BAND), -.16, -.06); }
       for (const h of [102.4, 111.6, 115.9]) box(g, a, b, height(h), height(h) + .09, -.16, -.06);
     }
-    g.set('#101112', 1); flat(g, x(346.6), x(329), height(FOOT), height(BAND), -3);
+    const left = x(rampEnd), right = x(329), ceiling = height(BAND);
+    g.set('#101112', 1); flat(g, left, right, height(FOOT), ceiling, -rampDepth);
+    for (const p of [left, right]) jamb(p, BAND, -rampDepth, -.4);
+    g.quad([left, ceiling, -.5], [right, ceiling, -.5], [right, ceiling, -rampDepth], [left, ceiling, -rampDepth]);
     g.set('#6d7071', .5, .5); const [a, b] = [x(128.6), x(104.6)];
     for (let h = 99; h < 116; h += .75) box(g, a, b, height(h), height(h) + .15, -.2, -.12);
     g.set('#131415', 1); flat(g, a, b, height(FOOT), height(BAND), -.3);

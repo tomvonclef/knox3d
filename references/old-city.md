@@ -29,6 +29,9 @@ See [how to use them](README.md#cameras).
 | Railway from Gay Street 2018 | — | 3:2 | `-42.02,34.49,-734.92,-11.39,31.12,-760.44@0@18.093@-1.398` |
 | Marble City Market entrance, 2024 | — | 4:3 | `-27.14,29.90,-873.61,-33.96,31.40,-882.28@0@60` |
 | Regas Square from Interstate 40 | -136, -969 | 8:5 | `-136,40,-969,-85,49.2,-890@0@38` |
+| Regas Square, west arcade (inspection) | — | 8:5 | `-91.485,30.9,-834.28,-94.72,30.9,-838.40@0@55` |
+| Regas Square, alley ramp (inspection) | — | 8:5 | `-39.82,30.9,-927.22,-38.71,30.9,-918.41@0@72` |
+| Regas Square, Williams Street opening (inspection) | — | 8:5 | `-30.71,30.6,-928.95,-40.3,30.5,-921.42@0@70` |
 
 ## Notes
 
@@ -97,6 +100,7 @@ The project owner confirmed that the concrete stops at the bridge edge. The revi
 - **Placed on the map:** the recesses on the alley land within 0.6 m of the notches in the OpenStreetMap outline. The drawn pavement on Depot Avenue meets the surveyed ground within 0.4 m at both ends.
 - **Read off the pictures:** dark red brick, a tan top floor, gray metal, dark panels between paired windows, the tan parapet running on above the glass bays, and the lower gray tops of the recesses.
 - **Estimated:** the exact shades, since the back stood in shade, and the stone. Balcony depths, shop doors, mullions, the lobby canopy and the size of the rooms on the roof. How far the terrace runs west, its depth and the size of its steps are estimates too. Other tenants' signs, roof equipment and courtyard furniture are left out.
+- **Street-level checks.** The Interstate 40 barrier hides the ground floor. The two shopfronts meet 12 ft inside the west arcade, at `u = 10.6` on the Depot plan. The 3 m recess at the alley ramp and the 3.9 m recess on Williams Street are estimates. Their shared wall and the dark joints around the market doors close gaps in the model. The inspection cameras above test those sight lines independently of the photographs.
 
 ### West Depot Avenue before construction
 

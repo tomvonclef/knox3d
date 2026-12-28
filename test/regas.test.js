@@ -60,13 +60,26 @@ test('no wall lets you see into the hollow building', () => {
   const look = (from, to, y) => {
     const [p, q] = [from, to].map(at => { const [x, z] = place(...at); return new T.Vector3(x, height(y), z); });
     ray.set(p, q.clone().sub(p).normalize()); ray.far = p.distanceTo(q);
-    assert.ok(ray.intersectObject(mesh).length, `${from} to ${to} at ${y}`);
+    const [hit] = ray.intersectObject(mesh);
+    assert.ok(hit, `${from} to ${to} at ${y}`);
+    return hit.distance;
   };
   for (const y of [103, 126, 162, 178]) {
     const open = y < 112 ? 15 : 0; // the arcades at street level
     for (let u = 5 + open; u < 340; u += 23) look([u, -30], [u, 60], y), look([u, 150], [u, 70], y);
     for (let d = 3 + open; d < 95; d += 13) look([-30, d], [60, d], y), look([390, d], [300, d], y);
   }
+  // Walk under the arcade and look into the corner where the two shopfronts meet.
+  for (const u of [10.8, 11.3, 11.9]) look([u, -11], [u, 12], 106);
+  // Market piers, door jambs and the joint between the doors.
+  for (const u of [245.26, 254.22, 257.35, 260.49, 269.13]) look([u, -12], [u, 12], 106);
+  // The backs of the parking openings stay recessed, with a return on each side.
+  look([333, 124], [318, 99], 106);
+  look([341, 126], [352, 101], 106);
+  look([361, 111], [330, 85], 106);
+  look([361, 111], [345, 120], 106);
+  assert.ok(Math.abs(look([337, 121], [337, 100], 106) - 3) < .02);
+  assert.ok(Math.abs(look([356.2, 110], [335, 110], 106) - 3.9) < .02);
 });
 
 test('the market has a level terrace up to its doors, closed by rails except at the steps', () => {
@@ -77,7 +90,9 @@ test('the market has a level terrace up to its doors, closed by rails except at 
   // nothing stands across the way in, and the rails leave no other gap along the edge
   const front = rails.slice(0, 2).map(r => [plan(r[0], r[1])[0], plan(r[2], r[3])[0]]);
   assert.ok(front[0][1] < 253 && front[1][0] > 261 && front[0][0] < TERRACE.from + 1 && front[1][1] > TERRACE.to - 1);
-  for (const row of [...decks.map(d => [d[0], d[2], d[3], d[5], d[1], d[6]]), ...rails]) assert.ok(DECKS.concat(FENCES).some(q => q.length > 5 && Math.hypot(q[0] - row[0], (q.length > 6 ? q[2] : q[1]) - row[1]) < .02), 'src/walk.js is current');
+  for (const [rows, saved] of [[decks, DECKS], [rails, FENCES]]) {
+    for (const row of rows) assert.ok(saved.some(q => q.length === row.length && row.every((v, i) => Math.round(v * 100) / 100 === q[i])), `missing from src/walk.js: ${row}`);
+  }
 });
 
 test('the market name fits on the sign board between its piers', () => {
