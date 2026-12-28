@@ -62,3 +62,52 @@ test('car impacts respect height when supplied and retain the original four-argu
   cars.crush(0, 0, 3, hit);
   assert.deepEqual(hits, [30, 10]);
 });
+
+test('surveyed layouts replace only their own roof levels and keep fittings supported', async () => {
+  const { read } = await import('../src/read-node.js');
+  const { loadWorld } = await import('../src/world.js');
+  const { roofLayout, drawLayout } = await import('../src/roofLayouts.js');
+  const { parts } = (await loadWorld(read)).city;
+  const bases = [], replaced = [], roofs = new Roofs(h => new Color(h).toArray());
+  const triangles = new Set();
+  for (const [index, part] of parts.entries()) {
+    const layout = roofLayout(part);
+    if (!layout) continue;
+    if (layout.skip) { replaced.push(index); continue; }
+    bases.push(index);
+    const g = new Geo(), y = part[2] / 10 - (index === 328 ? .5 : 1.1);
+    const stamps = drawLayout(g, layout, y);
+    roofs.measured.push(...stamps);
+    const ring = part[0][0];
+    function inside(x, z) {
+      let hit = false;
+      for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+        const a = ring[i] / 10, b = ring[i + 1] / 10, c = ring[j] / 10, d = ring[j + 1] / 10;
+        if ((b > z) !== (d > z) && x < a + (z - b) * (c - a) / (d - b)) hit = !hit;
+      }
+      assert.ok(hit, `part ${index} overhang at ${x},${z}`);
+    }
+    const vertices = new Float32Array(g.p);
+    for (let j = 0; j < vertices.length; j += 9) {
+      const [a, b, c] = [0, 3, 6].map(k => new Vector3().fromArray(vertices, j + k));
+      for (const v of [a, b, c]) inside(v.x, v.z);
+      const key = [a, b, c].map(v => v.toArray().join()).sort().join('/');
+      assert.ok(!triangles.has(key), `repeated face on ${index}`);
+      triangles.add(key);
+      assert.ok(b.sub(a).cross(c.sub(a)).lengthSq() > 0);
+    }
+    for (const [, x, bottom, z] of stamps) {
+      inside(x, z);
+      assert.ok(bottom === y || (index === 95 && bottom === 65.52));
+    }
+  }
+  assert.deepEqual(bases, [39, 54, 95, 167, 225, 236, 296, 328, 343, 372, 414, 543, 695, 700, 718, 743]);
+  assert.deepEqual(replaced, [55, 96, 97, 98, 168, 237, 238]);
+  assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
+  const big = roofs.build(new Tiles(), null, { shadow: 1024 });
+  const scene = new Group();
+  big.build(undefined, scene, null, true);
+  const ranges = scene.children.flatMap(m => m.geometry.userData.roofUnits ?? []);
+  assert.equal(ranges.length, roofs.measured.filter(([k]) => /^(rtu|cond|tower)/.test(k)).length);
+  assert.ok(ranges.every(({ count, shadowCount }) => count > 0 && shadowCount > 0));
+});

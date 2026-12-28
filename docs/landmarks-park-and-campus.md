@@ -19,6 +19,7 @@ Per-file implementation notes for World's Fair Park, the Convention Center, the 
 
 ## University of Tennessee and Neyland Stadium
 
+- At Massey Hall, McClung Tower and Stokely Management Center use the [roof layouts](../references/roof-layouts.md). The two D-shaped rooms at Stokely face each other. Keep the equipment on the separate north room and the main deck clear.
 - `src/ayresHall.js`, `src/austinPeay.js`, `src/southCollege.js` and `src/alumni.js` replace the Hill and Middle Drive shells. Keep the posts in `src/campusLamps.js` paired with their light sources.
 - For Alumni Memorial, use view 7 for the proportions of the five entrances and view 12 for the depth of the stone and ironwork. The entrance faces north; its leftmost door in the photograph is east.
 - For South College, check views 139 and 141 for the wall anchors and 145 for the two curb returns. Keep the tactile strip flush and the entrance clear between the two middle parking posts. The walkway generators use the same survey stations as the stair meshes. `src/alumniGround.js` and five South College samples in `src/world.js` keep terrain below the low landings. Regenerate the walk and GIS rasters after grade changes.

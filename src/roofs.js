@@ -1,5 +1,5 @@
-// What stands on flat roofs. Every roof gets one maker's units set out in rows on the building's own axis, ducts between them, a crop of vents,
-// and, by age and size, a stair head, skylights, chimneys, a tank or a cooling tower. Big pieces draw from any distance; small ones share the street tiles.
+// What stands on flat roofs. Unsurveyed roofs get one maker's units set out in rows on the building's own axis, ducts between them, a crop of vents,
+// and, by age and size, a stair head, skylights or chimneys. Big pieces draw from any distance; small ones share the street tiles.
 import { Geo, rng } from './common.js';
 import { Tiles } from './street.js';
 
@@ -12,9 +12,9 @@ const rtu = (w, h, d, fans, hood) => () => { const G = new Geo(); curb(G, w, d);
   if (hood) G.set('#b1b2ab', .6, .2).quad([-w / 2, .28 + h * .85, -d * .4], [-w / 2 - .5, .28 + h * .42, -d * .4], [-w / 2 - .5, .28 + h * .42, d * .4], [-w / 2, .28 + h * .85, d * .4]).tri([-w / 2, .28 + h * .85, d * .4], [-w / 2 - .5, .28 + h * .42, d * .4], [-w / 2, .28 + h * .42, d * .4]).tri([-w / 2, .28 + h * .85, -d * .4], [-w / 2, .28 + h * .42, -d * .4], [-w / 2 - .5, .28 + h * .42, -d * .4]);
   for (let i = 0; i < fans; i++) fan(G, w * (.5 - .22 * (i * 1.6 + 1)), .28 + h, 0, Math.min(d * .36, .5)); return G; };
 M.rtuS = rtu(1.7, 1, 1.15, 1, true); M.rtuM = rtu(2.7, 1.35, 1.6, 2, true); M.rtuL = rtu(4.9, 1.9, 2.3, 2, true);
-M.cond = () => { const G = new Geo(); G.set('#4c4a45', .95).box(0, .05, 0, 1.05, .1, 1.05); G.part = 1; G.set('#ffffff', .7, .2, 0, 17).box(0, .55, 0, .86, .86, .86); G.part = 0; fan(G, 0, .98, 0, .36); return G; };
+M.cond = () => { const G = new Geo(); G.set('#4c4a45', .95).box(0, .07, 0, 1.05, .14, 1.05); G.part = 1; G.set('#ffffff', .7, .2, 0, 17).box(0, .55, 0, .86, .86, .86); G.part = 0; fan(G, 0, .98, 0, .36); return G; };
 M.stack = () => { const G = new Geo(); G.set('#77736a', .85, .1).cyl(0, .06, 0, .17, .12, 5, .45, 0, 0, 0, true).set('#8c8a83', .7, .2).box(0, .38, 0, .1, .76, .1); return G; };
-M.mush = () => { const G = new Geo(); G.set('#6b6963', .9).box(0, .2, 0, .62, .4, .62).set(GAL, .5, .5, 0, 5).cyl(0, .58, 0, .5, .24, 7, .45); return G; };
+M.mush = () => { const G = new Geo(); G.set('#6b6963', .9).box(0, .24, 0, .62, .48, .62).set(GAL, .5, .5, 0, 5).cyl(0, .58, 0, .5, .24, 7, .45); return G; };
 M.goose = () => { const G = new Geo(); G.set(GAL, .5, .5, 0, 5).cyl(0, .4, 0, .12, .8, 5, 1, 0, 0, 0, true).bar([-.04, .8, 0], [.34, .86, 0], .11, 4).bar([.27, .9, 0], [.33, .68, 0], .1, 4); return G; };
 M.hatch = () => { const G = new Geo(); G.set('#8d8a82', .8, .1).box(0, .2, 0, .95, .4, 1.15).set(GAL, .5, .5, 0, 5).box(0, .43, 0, 1.05, .07, 1.25).set('#c79b1c', .6, .1); for (const s of [-1, 1]) G.bar([s * .5, .1, .6], [s * .5, 1.3, .6], .025, 3); G.bar([-.5, 1.3, .6], [.5, 1.3, .6], .025, 3); return G; };
 M.sky = () => { const G = new Geo(); G.set('#7a766c', .85).box(0, .18, 0, 1.6, .36, 2.5).set('#46545a', .18, .3, 0, 0); G.quad([-.78, .36, -1.2], [-.78, .36, 1.2], [0, .82, 1.2], [0, .82, -1.2]).quad([.78, .36, 1.2], [.78, .36, -1.2], [0, .82, -1.2], [0, .82, 1.2]).tri([-.78, .36, 1.2], [.78, .36, 1.2], [0, .82, 1.2]).tri([.78, .36, -1.2], [-.78, .36, -1.2], [0, .82, -1.2]); G.set('#c3c0b5', .6, .2); for (const z of [-1.2, -.4, .4, 1.2]) for (const s of [-1, 1]) G.bar([s * .79, .37, z], [0, .85, z], .028, 3); G.bar([0, .84, -1.22], [0, .84, 1.22], .035, 3); return G; };
@@ -24,22 +24,26 @@ M.chim = () => { const G = new Geo(); G.part = 1; G.set('#ffffff', .95, 0, 0, 16
 // stair head: block walls, a door, a lean-to roof
 M.stair = () => { const G = new Geo(); G.part = 1; G.set('#ffffff', .95, 0, 0, 15); const w = 1.35, d = 2, a = 2.7, b = 2.35, q = (...p) => G.quad(...p); q([-w, 0, d], [w, 0, d], [w, a, d], [-w, a, d]); q([w, 0, -d], [-w, 0, -d], [-w, b, -d], [w, b, -d]); q([w, 0, d], [w, 0, -d], [w, b, -d], [w, a, d]); q([-w, 0, -d], [-w, 0, d], [-w, a, d], [-w, b, -d]); G.part = 0;
   G.set('#6f716d', .8, .1).quad([-w - .12, a + .06, d + .2], [w + .12, a + .06, d + .2], [w + .12, b + .04, -d - .1], [-w - .12, b + .04, -d - .1]).box(0, a - .02, d + .2, w * 2 + .24, .16, .04).set('#4f5a58', .6, .2, 0, 5).box(.2, 1.05, d + .01, .95, 2.1, .05).set('#b9b5aa', .8).box(.2, 2.14, d + .02, 1.1, .08, .06).set(DK, .5, .3).box(.2, 2.35, d + .08, .2, .14, .14); return G; };
-M.tank = () => { const G = new Geo(); G.set('#4a3020', .9, 0, 0, 3).cyl(0, 5.2, 0, 1.7, 3.4, 14).set('#5a4b40', .9).cyl(0, 7.5, 0, 1.8, 1.2, 14, .05).set('#33302c', .7, .5); for (const y of [3.9, 4.8, 5.8, 6.6]) G.cyl(0, y, 0, 1.73, .07, 14, 1, 0, 0, 0, true); for (const [i, j] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) G.bar([i * 1.25, 0, j * 1.25], [i, 3.55, j], .11).bar([i * 1.2, .5, j * 1.2], [-i * 1.05, 3, j * 1.05], .035, 3); G.box(0, 3.5, 0, 2.6, .14, 2.6); return G; };
 M.tower = () => { const G = new Geo(); G.set('#4d5150', .8, .3).box(0, .3, 0, 3.7, .12, 3).set('#7f8381', .6, .3, 0, 17).box(0, 1.6, 0, 3.6, 2.5, 2.9).set('#a4a7a3', .6, .3, 0, 5).box(0, 2.95, 0, 3.7, .3, 3); for (const s of [-.9, .9]) { G.set('#8b8f8d', .5, .4).cyl(s, 3.4, 0, .85, .7, 12, 1.08, 0, 0, 0, true).set('#141616', .9).cyl(s, 3.3, 0, .85, .02, 12); } for (const [i, j] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) G.set('#4d5150', .8, .3).box(i * 1.6, .15, j * 1.2, .16, .3, .16); return G; };
 
 const UNIT = ['#a8a79f', '#bdb9ab', '#8e938f', '#c9c7bf', '#9c9a8c', '#b4b6b2'], BRK = ['#6a4034', '#755044', '#5a382f', '#857260', '#8f8a7e'];
 // their shadows: plain boxes, or nothing for what is thinner than a shadow texel
 const bx = (w, h, d, y = 0) => G => G.box(0, y + h / 2, 0, w, h, d), SH = {
   rtuS: bx(1.9, 1.3, 1.15), rtuM: bx(2.9, 1.65, 1.6), rtuL: bx(5.1, 2.2, 2.3), cond: bx(.9, 1, .9), stack: () => { }, mush: bx(.7, .66, .7), goose: () => { }, hatch: bx(1, .46, 1.2), sky: bx(1.6, .55, 2.5), dish: bx(.5, 1.5, .8), aerial: () => { }, chim: bx(1, 2.1, .7),
-  stair: bx(2.8, 2.6, 4.2), tower: bx(3.7, 3.7, 3), tank: G => { G.cyl(0, 5.5, 0, 1.75, 4.2, 8); for (const [i, j] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) G.box(i * 1.12, 1.8, j * 1.12, .22, 3.6, .22); } };
+  stair: bx(2.8, 2.6, 4.2), tower: bx(3.7, 3.7, 3) };
 export class Roofs {
-  constructor(lin) { this.l = []; this.lin = lin; }
+  constructor(lin) { this.l = []; this.measured = []; this.lin = lin; }
   add(P, y, H, sid, seed, an, col, stone) { this.l.push([P, y, H, sid, seed, an, col, stone]); }
   // small: the street's own tiles. Returns the tiles that hold the big pieces.
   build(small, pip, q) {
-    const big = new Tiles(M, 512, SH), sm = Object.fromEntries(['cond', 'stack', 'mush', 'goose', 'hatch', 'dish', 'aerial'].map(k => [k, big.proto(k)])), lin = this.lin, tanks = [[80, -322]]; let nu = 0;
+    const big = new Tiles(M, 512, SH), sm = Object.fromEntries(['cond', 'stack', 'mush', 'goose', 'hatch', 'dish', 'aerial'].map(k => [k, big.proto(k)])), lin = this.lin; let nu = 0;
     // Small condensers share their prototype with the street tiles.
     for (const k of ['cond', 'rtuS', 'rtuM', 'rtuL', 'tower']) big.proto(k).roofUnit = true;
+    const finish = lin('#b4b6b2');
+    for (const [kind, x, y, z, angle, scale, height] of this.measured) {
+      big.put(kind, x, y, z, angle, scale, finish, height);
+      if (big.proto(kind).roofUnit) nu++;
+    }
     for (const [P, y, H, sid, seed, an, col] of this.l) { const ux = Math.cos(an), uz = -Math.sin(an), R = rng((seed * 7919 | 0) + 13); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9, A = 0; const r = P[0]; for (let i = 0; i < r.length; i++) { const p = r[i], b = r[(i + 1) % r.length], u = p.x * ux + p.y * uz, v = -p.x * uz + p.y * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); A += p.x * b.y - b.x * p.y; } A = Math.abs(A / 2); if (A < 45) continue;
       const at = (u, v) => [u * ux - v * uz, u * uz + v * ux], used = [], pick = a => a[(R() * a.length) | 0];
       const fits = (u, v, w, d, m = .75) => { for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const [x, z] = at(u + i * (w / 2 + m), v + j * (d / 2 + m)); if (!pip(x, z, P)) return false; } return !used.some(([a, b, c, e]) => Math.abs(a - u) < (c + w) / 2 + .35 && Math.abs(b - v) < (e + d) / 2 + .35); };
@@ -47,8 +51,9 @@ export class Roofs {
       const W = u1 - u0, D = v1 - v0, old = sid === 0 || sid === 1, uk = .75 + .4 * R(), ut = lin(pick(UNIT)).map(q2 => q2 * uk), wall = old ? lin(pick(BRK)) : lin(pick(['#a8a294', '#b9b3a4', '#8c8980']));
       const tryN = (n, f) => { for (let i = 0; i < n; i++) if (f(u0 + W * (.04 + .92 * R()), v0 + D * (.04 + .92 * R()))) return true; return false; };
       if (A > 150 && H > 6.5 && R() < .78) tryN(24, (u, v) => put(big, 'stair', u, v0 + D * (R() < .5 ? .16 : .84) + (v - v0 - D / 2) * .1, 2.9, 4.4, R() < .5 ? 0 : Math.PI, 1, wall, .15));
-      if (old && H > 13 && H < 40 && A > 260 && R() < .16 && !tanks.some(([a, b]) => Math.hypot(a - r[0].x, b - r[0].y) < 150)) { if (tryN(16, (u, v) => put(big, 'tank', u, v, 3.8, 3.8))) tanks.push([r[0].x, r[0].y]); }
-      if (H > 34 && A > 380) for (let i = 0, n = 1 + (R() < .5); i < n; i++) tryN(18, (u, v) => put(big, 'tower', u, v, 4, 3.4, R() < .5 ? 0 : Math.PI / 2));
+      // Preserve the following seeded placements on roofs that passed
+      // the former tank eligibility test but never received a tank.
+      if (old && H > 13 && H < 40 && A > 260) R();
       if (old && H < 26 && R() < .42) { const n = 1 + (R() * 3 | 0), v = v0 + D * (.3 + .4 * R()), c = u0 + W * (.25 + .5 * R()); for (let i = 0; i < n; i++) put(big, 'sky', c + (i - n / 2) * 3.4, v, 1.7, 2.6); }
       if (old && H < 24 && R() < .6) for (let i = 0, n = 1 + (R() * 3 | 0); i < n; i++) { const e = R() < .5; tryN(10, (u, v) => put(big, 'chim', e ? u : (R() < .5 ? u0 + .95 : u1 - .95), e ? (R() < .5 ? v0 + .8 : v1 - .8) : v, .9, .6, e ? 0 : Math.PI / 2, .85 + R() * .4, wall, -.1)); }
       // units in one or two rows, all from one maker; a duct runs behind the larger ones

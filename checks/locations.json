@@ -735,5 +735,152 @@
     "reverse": "210,60,830,265,22,910@0@60",
     "source": "Viewer only. No openly licensed photograph found.",
     "finding": "Student flats were drawn as a corrugated metal shed. Gave them brick and flat windows as a guess."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Former City Hall roof",
+    "at": [-222.3, -315.5],
+    "eye": [-222, -315],
+    "camera": "-222,139,-315,-222,48,-315.01@.15@49",
+    "reverse": "-188,67,-282,-223,49,-317@.35@47",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "A tank broke through the tiled roof. Split the two ridges, lowered the link and fitted two rows of covers along the shallow valley."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Stokely Management Center roof",
+    "at": [-789.7, 697],
+    "eye": [-790, 697],
+    "camera": "-790,147,697,-790,61,696.99@.15@51",
+    "reverse": "-838,76,728,-790,63,697@.32@50",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Replaced the angled boxes with rounded enclosures. The three units sit on the smaller north room."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "First Tennessee Plaza roof",
+    "at": [385.7, 35.4],
+    "eye": [386, 35],
+    "camera": "386,224,35,386,127,34.99@.12@44",
+    "reverse": "422,150,73,385,130,35@.5@50",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Four low frames flank the sign. Lowered the base of the drum to meet the roof."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Massey Hall roof",
+    "at": [-1003.2, 718.6],
+    "eye": [-1003, 719],
+    "camera": "-1003,143,719,-1003,56,718.99@0@53",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Replaced the wooden tank and scattered equipment with the paired end rooms and the narrow central housing."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "McClung Tower roof",
+    "at": [-792.8, 933.7],
+    "eye": [-793, 934],
+    "camera": "-793,162,934,-793,82,933.99@.1@45",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Aligned the upper room with the main tower and left the surrounding roof open."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Arnstein Building roof",
+    "at": [100.8, -191.7],
+    "eye": [101, -192],
+    "camera": "101,128,-192,101,68,-192.01@.3@43",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Moved the larger groups to the west and south edges and kept the short central fittings."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Hilton Knoxville roof",
+    "at": [40.8, 14.4],
+    "eye": [40, 14],
+    "camera": "40,165,14,40,83,13.99@.2@44",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Replaced the angled upper polygon with a rectangular room and cleared the projecting east shaft."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Henley area roof",
+    "at": [-112.8, -275.4],
+    "eye": [-113, -275],
+    "camera": "-113,170,-275,-113,79,-275.01@0@49",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Separated the long upper room from the screened south court. The reddish cap is west of the court."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Clinch area roof",
+    "at": [141.3, -83.4],
+    "eye": [142, -83],
+    "camera": "142,144,-83,142,78,-83.01@.1@49",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Separated the north equipment screen and the smaller south room. Removed the two scattered cooling towers."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Residence Inn roof",
+    "at": [391.4, -58.1],
+    "eye": [392, -58],
+    "camera": "392,167,-58,392,63,-58.01@.1@53",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Kept the large white roof mostly clear. This hotel postdates the 2016 survey, so the small units are estimates."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Depot area roof",
+    "at": [261.5, -939],
+    "eye": [264, -937],
+    "camera": "264,90,-937,264,37,-937.01@.25@55",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Replaced a tank with a line of small units beside the taller housing."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Gay Street roof",
+    "at": [3.9, -636.7],
+    "eye": [5, -638],
+    "camera": "5,94,-638,5,38,-638.01@.25@48",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "The white roof shows small vents. The old tank rose eight meters above the membrane."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Old City roof",
+    "at": [207.5, -592.6],
+    "eye": [208, -593],
+    "camera": "208,125,-593,208,37,-593.01@.2@48",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Kept the small room at the inside corner. The adjoining roofs still share a simplified base."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "State Street area roof",
+    "at": [300.4, -169.1],
+    "eye": [302, -169],
+    "camera": "302,100,-169,302,45,-169.01@.2@45",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Placed two compact groups along the edges and cleared the middle."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Downtown vent rows roof",
+    "at": [195.5, -12.7],
+    "eye": [195, -12],
+    "camera": "195,95,-12,195,46,-12.01@.2@43",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "Replaced the tank with two rows of short vents."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "West of the park roof",
+    "at": [-797.1, -285.1],
+    "eye": [-797, -285],
+    "camera": "-797,89,-285,-797,31,-285.01@.2@49",
+    "source": "USDA NAIP, October 2025 and USGS 3DEP, 2016. See references/roof-layouts.md.",
+    "finding": "The clear roof drops about a meter across its short side. Removed the tank and modeled the fall."
   }
 ]
