@@ -1,3 +1,4 @@
+import { hiltonLevels } from './hiltonPlan.js';
 import { coverFinder } from './covers.js';
 import { drivewayFinder } from './driveways.js';
 import { trafficLanes } from './stripes.js';
@@ -142,6 +143,7 @@ export async function loadWorld(read) {
   lowerAlumniGround(W);
   lowerKaoGround(W);
   eleventhLevels(W);
+  hiltonLevels(W);
   lowerKrutchGround(W);
   lowerCourtGround(W);
   // The footpath behind South College lies below the planting bed.
