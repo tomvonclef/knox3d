@@ -119,6 +119,14 @@ test('Neyland Drive and Knoxville Station share a continuous block with the edge
   assert.equal(top, south);
 });
 
+test('the Coliseum, Hill Avenue and Highland blocks align with the adjacent rows', () => {
+  const box = id => BLOCKS.find(block => block.id === id).box;
+  for (const [id, below] of [['f2', 'f3'], ['e4', 'e5'], ['x3', 'x4'], ['y3', 'y4']]) {
+    const [west, north, east] = box(below);
+    assert.deepEqual(box(id), [west, north - 256, east, north]);
+  }
+});
+
 test('the blocks are squares that never overlap, each named for its id', () => {
   for (const { id, name, box: [west, north, east, south] } of BLOCKS) {
     const over = BLOCKS.filter(({ box: [w, n, e, s] }) => w < east && e > west && n < south && s > north);
