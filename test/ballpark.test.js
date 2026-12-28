@@ -6,7 +6,7 @@ import { delaneyGeometry, delaneyWalls, yardleyGeometry, yardleyWalls } from '..
 import * as P from '../src/ballparkPlan.js';
 import { read } from '../src/read-node.js';
 import { roofTierAnchor } from '../src/roofSites.js';
-import { DECKS } from '../src/walk.js';
+import { DECKS, FENCES } from '../src/walk.js';
 import { loadWorld } from '../src/world.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 
@@ -70,8 +70,24 @@ test('people can stand on the concourse and the footbridge, and not in the stand
   for (const [u, v] of [[-265, 180], [-270, 230], [-265, 310]]) { const [x, z] = P.place(u, v); assert.ok(W.cost0[W.cell(x, z)] > 0, `${u}, ${v}`); near(W.walkAt(x, z), P.height(18), `${u}, ${v}`, .2); }
   const [bx, bz] = P.place(68, 492); near(W.walkAt(bx, bz), P.height(18), 'footbridge', .3);
   for (const [t, s] of [[60, 28], [150, 28], [280, 28]]) { const [x, z] = P.place(...P.creek(t, s)); assert.equal(W.cost0[W.cell(x, z)], 0, 'creek'); assert.ok(W.groundAt(x, z) < P.height(-20), 'creek bed'); }
-  const [stair] = ballparkWalk(); near(stair[1], P.height(18), 'top step', .01); assert.ok(Math.abs(stair[4] - W.groundAt(stair[3], stair[5])) < .5, `foot ${stair[4]}, ground ${W.groundAt(stair[3], stair[5])}`);
+  const [[stair]] = ballparkWalk(); near(stair[1], P.height(18), 'top step', .01); assert.ok(Math.abs(stair[4] - W.groundAt(stair[3], stair[5])) < .5, `foot ${stair[4]}, ground ${W.groundAt(stair[3], stair[5])}`);
   assert.ok(DECKS.some(d => d.length === 7 && stair.every((v, i) => Math.abs(v - d[i]) < .02)), 'src/walk.js is current');
+});
+
+test('nobody walks through the fence, or off the plaza into the creek', () => {
+  const [, fences] = ballparkWalk(), side = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const blocked = (from, to, h) => { const a = P.place(...from), b = P.place(...to); return FENCES.some(([x, z, p, q, foot, tall]) => { const c = [x, z], d = [p, q]; return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0 && P.height(h + 1) > foot && P.height(h + 1) < foot + tall; }); };
+  for (const f of fences) assert.ok(FENCES.some(q => f.every((v, i) => Math.abs(v - q[i]) < .02)), 'src/walk.js is current');
+  // straight out from the middle of the outfield, every four feet along the fence that lies inside the map
+  let tried = 0;
+  for (const [line, middle] of [[P.OUTFIELD, [0, 250]], [P.RIGHT, [-120, 230]]]) for (let i = 1; i < line.length; i++) for (let t = .03; t < 1; t += .05) {
+    const [a, b] = [line[i - 1], line[i]], q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], L = Math.hypot(q[0] - middle[0], q[1] - middle[1]), n = [(q[0] - middle[0]) / L, (q[1] - middle[1]) / L];
+    if (P.place(...q)[1] < -1022) continue; tried++; assert.ok(blocked([q[0] - n[0] * 6, q[1] - n[1] * 6], [q[0] + n[0] * 6, q[1] + n[1] * 6], 0), `${q}`);
+  }
+  assert.ok(tried > 90, `${tried} tries`); assert.ok(blocked([50, 390], [50, 407], 0));
+  for (const t of [10, 100, 200, 270]) assert.ok(blocked(P.creek(t, P.BANK + 5), P.creek(t, P.BANK - 6), 18), `greenway at ${t}`);
+  // the stair and the footbridge stay open
+  assert.ok(!blocked([-296, 263], [-364, 263], 10)); assert.ok(!blocked([116, 438], [30, 526], 18));
 });
 
 test('the map keeps its 36 numbers for the site, each at the height of what is drawn there', () => {

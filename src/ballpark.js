@@ -428,8 +428,15 @@ export function ballpark(W, add) {
   const stands = put(standsGeometry(), 'ballpark_stands', []), street = put(streetGeometry(), 'ballpark_street', streetWalls), outfield = put(outfieldGeometry(), 'ballpark_outfield', outfieldWalls);
   boards(outfield, stands);
 }
-// The way up from the plaza off Patton Street, inside the detailed map: [x, y, z, x, y, z, width]
+// For walking inside the detailed map: the stair up from the plaza off Patton Street, as [x, y, z, x, y, z, width],
+// and what nobody can walk through, as [x, z, x, z, foot, how tall]: the field's wall, and the rails above the creek and the plaza
+export const PLAZA_RAIL = [[-300, 275], ...P.PLAZA_EDGE, [-190.3 - 21 * .5077, 309.9 + 21 * .8615]];
 export function ballparkWalk() {
-  const [, [top, foot, v0, v1, low]] = P.STAIRS, at = (u, h) => { const [x, z] = P.place(u, (v0 + v1) / 2); return [x, P.height(h), z]; };
-  return [[...at(top, DECK), ...at(foot, low), (v1 - v0) * FT]];
+  const [, [top, foot, v0, v1, low]] = P.STAIRS, at = (u, v, h) => { const [x, z] = P.place(u, v); return [x, P.height(h), z]; }, middle = (v0 + v1) / 2, { creek, BANK, LEDGE, CREEK_END } = P;
+  const decks = [[...at(top, middle, DECK), ...at(foot, middle, low), (v1 - v0) * FT]], fences = [];
+  const row = (line, y, tall) => line.slice(1).forEach((b, i) => { const [p, q] = [P.place(...line[i]), P.place(...b)]; if (Math.max(p[1], q[1]) > -1024) fences.push([...p, ...q, P.height(y), tall * FT]); });
+  row(P.SIDE, 0, 5); row(P.OUTFIELD, 0, P.FENCE); row(P.RIGHT, 0, P.CORNER_FENCE); row([P.WALL.at(-1), P.SIDE[0]], 0, 9);
+  row(PLAZA_RAIL, DECK, 3.5); row(P.terraceLine(21), DECK, 3.5); row([creek(0, BANK), creek(CREEK_END - 45, BANK)], DECK, 3.5); row([creek(178, LEDGE), creek(545, LEDGE)], 0, 4);
+  for (const v of [v0, v1]) row([[top, v], [foot, v]], low, DECK - low + 3);
+  return [decks, fences];
 }
