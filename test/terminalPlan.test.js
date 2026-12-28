@@ -85,10 +85,11 @@ test('street fixtures clear the Southern Depot parking lane', t => {
     if (u < start || u > end || v < curb - depotParking.width || v > wellEdge) continue;
     assert.ok(v > curb, kind + ' in the parking lane');
     assert.ok(depotWells.every(w => u < w.left - .2 || u > w.right + .2), kind + ' in a tree well');
-    if (kind === 'meter' || kind === 'pole') {
-      assert.ok(Math.abs(y + (kind === 'pole' ? .1 : 0) - depotGrade(u)) < .001);
+    assert.notEqual(kind, 'pole', 'the Regas frontage has no overhead utility line');
+    if (kind === 'meter') {
+      assert.ok(Math.abs(y - depotGrade(u)) < .001);
       moved.add(kind);
     }
   }
-  assert.deepEqual(moved, new Set(['meter', 'pole']));
+  assert.deepEqual(moved, new Set(['meter']));
 });

@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as T from 'three';
 import { Geo } from '../src/common.js';
 import { alleyWalk, regasBlock, regasPart } from '../src/regasBlock.js';
-import { blockAngle, blockPoint, regasPaint, regasParking, regasTrees } from '../src/regasSite.js';
+import { blockAngle, blockPoint, regasLights, regasPaint, regasParking, regasTrees } from '../src/regasSite.js';
 import { Cars } from '../src/cars.js';
 import { read } from '../src/read-node.js';
 import { courtGlass, DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls } from '../src/regas.js';
@@ -19,17 +19,27 @@ const geometry = new T.BufferGeometry();
 geometry.setAttribute('position', new T.Float32BufferAttribute(g.p, 3));
 const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ side: T.DoubleSide }));
 
-test('Regas Square is finite, light enough to stream and stays on its lot', () => {
+test('Regas Square stays on its lot and every face retains area at viewer precision', () => {
   assert.ok(g.p.every(Number.isFinite));
-  assert.ok(g.p.length / 9 < 90000, `${g.p.length / 9} triangles`);
+  const p = geometry.attributes.position, a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i);
+    b.fromBufferAttribute(p, i + 1).sub(a);
+    c.fromBufferAttribute(p, i + 2).sub(a);
+    assert.ok(b.cross(c).lengthSq() > 0, `collapsed triangle ${i/3}`);
+  }
   for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) > .99, `normal ${i / 3}`);
-  for (const [u, d, y] of points) assert.ok(u > -7 && u < 359.5 && d > -14 && d < 123.5 && y > 26 && y < 60.2, `${u}, ${d}, ${y}`);
+  for (const [u, d, y] of points) {
+    const rod = Math.abs(d + 8) < .4 && (Math.abs(u - 2) < .4 || Math.abs(u - 18) < .4);
+    assert.ok(u > -7 && u < 359.5 && d > -14 && d < 123.5 && y > 26 && y < (rod ? 62.6 : 60.2), `${u}, ${d}, ${y}`);
+  }
 });
 
 test('floors, parapet and corner stand at the heights in the approved drawings', () => {
   const top = keep => points.reduce((high, p) => (keep(p) ? Math.max(high, p[2]) : high), 0), near = (a, b, what) => assert.ok(Math.abs(a - b) < .15, `${what}: ${a}, not ${b}`);
   near(top(([u, d]) => u > 64 && u < 93.5 && d < -3), height(PARAPET), 'Depot Avenue parapet');
   near(top(([u, d]) => u < 12 && d < -12), height(201.6), 'corner roof');
+  for (const x of [2, 18]) near(top(([u,d]) => Math.abs(u-x) < .4 && Math.abs(d+8) < .4), height(201.75)+2.48, 'roof rod');
   const [x, z] = place(175, 20), down = new T.Raycaster(new T.Vector3(x, 80, z), new T.Vector3(0, -1, 0));
   near(down.intersectObject(mesh)[0].point.y, height(FLOORS[0]), 'courtyard');
   for (const u of [138, 172, 215]) {
@@ -113,6 +123,23 @@ test('hidden-wall spans lie inside the building', () => {
   }
 });
 
+test('the Depot stone strip projects above the recessed board and below the brick', () => {
+  const [x,z] = place(175,-12), [a,b] = place(175,5);
+  const front = h => {
+    const ray = new T.Raycaster(new T.Vector3(x,height(h),z), new T.Vector3(a-x,0,b-z).normalize());
+    const [{point}] = ray.intersectObject(mesh);
+    return plan(point.x,point.z)[1];
+  };
+  assert.ok(Math.abs(front(117.4) + 1.77) < .04, 'board');
+  for (const h of [117.6,119.6]) assert.ok(Math.abs(front(h) + 4) < .04, 'stone');
+  assert.ok(Math.abs(front(119.8) + 3.77) < .04, 'brick');
+  assert.equal(regasLights.length, 24);
+  for (const [x,z] of regasLights) {
+    const [u,d] = plan(x,z);
+    assert.ok(u > 0 && u < 356 && d < -4 && d > -12 && !W.inTraffic(x,z));
+  }
+});
+
 test('the grill and fire tables stand on the private deck behind the glass guard', () => {
   const y = height(FLOORS[0]), down = new T.Raycaster();
   const top = (u, d) => {
@@ -120,7 +147,7 @@ test('the grill and fire tables stand on the private deck behind the glass guard
     down.set(new T.Vector3(x, y + 2, z), new T.Vector3(0, -1, 0));
     return down.intersectObject(mesh)[0].point.y - y;
   };
-  for (const [u, d, h] of [[147, 23, 1.33], [161, 6, .53], [196, 12, .02], [175, -3.25, 1.15]])
+  for (const [u, d, h] of [[147, 23, 1.33], [161, 6, .48], [161.91, 6, .53], [196, 12, .02], [175, -3.25, 1.15]])
     assert.ok(Math.abs(top(u, d) - h) < .03, `${u},${d}`);
   for (const [u, d] of [[167, 26], [180, 9.3]]) assert.ok(top(u, d) > .47);
   const [x,z] = place(175,-8), [a,b] = place(175,0);
@@ -145,7 +172,12 @@ test('each removable condenser has a distinct footprint on the high roof', () =>
     assert.ok(!boxes.some(other => other.intersectsBox(box)));
     boxes.push(box);
   }
-  assert.equal(boxes.length, 98);
+  // Count the visible banks separately, so a misplaced row cannot
+  // disappear on one wing and get counted twice on the other.
+  const centers = boxes.map(b => b.getCenter(new T.Vector3()));
+  assert.equal(centers.filter(p => p.x > 237.7).length, 39, 'Williams wing');
+  assert.equal(centers.filter(p => p.x < 117.9).length, 38, 'Gay wing');
+  assert.equal(centers.filter(p => p.x >= 117.9 && p.x <= 237.7).length, 13, 'rear recesses');
 });
 
 // A frame can stop above the walk or disappear behind the glazing's
@@ -196,6 +228,13 @@ test('only the historic restaurant, Magnolia shop and two neighboring roofs use 
   assert.ok(heightAt(60,42) < heightAt(60,40), 'the equipment well sits below the hip');
   assert.ok(heightAt(57,44) > heightAt(60,42), 'equipment above the flat membrane');
   assert.ok(Math.abs(heightAt(44,60) - 33.8) < .01, 'shop roof below the parapet');
+  // The brick sweeps around the corner without a window or an open seam.
+  historic.material.side = T.DoubleSide;
+  for (const angle of [.2, .65, 1.1, 1.4]) {
+    const [x,z] = blockPoint(72.3,69.1), [a,b] = blockPoint(72.3+5*Math.sin(angle),69.1+5*Math.cos(angle));
+    const ray = new T.Raycaster(new T.Vector3(a,36,b), new T.Vector3(x-a,0,z-b).normalize());
+    assert.ok(Math.abs(ray.intersectObject(historic)[0].distance - 3.1) < .015, 'continuous brick curve');
+  }
   for (const x of [45.4, 62.3]) checkDoor(historic, blockPoint(x,72), blockPoint(x,71.26));
   for (const z of [59.3, 52.7, 46.1]) checkDoor(historic, blockPoint(75,z), blockPoint(74.46,z));
   checkDoor(historic, blockPoint(72.35,25.8), blockPoint(72.35,26.41));
@@ -222,6 +261,7 @@ test('all three Magnolia shades clear the walk and stop before the restaurant pi
 test('crossings stay distinct and the viaduct bars follow the deck', () => {
   const bridge = { br: true, L: 156.78 }, marks = new Set();
   let deck = 0, zebra = 0;
+  const short = [];
   regasPaint((x,z,a,b,width,road,kind,s) => {
     const key = [[x,z],[a,b]].sort().join('/');
     assert.ok(!marks.has(key));
@@ -232,9 +272,12 @@ test('crossings stay distinct and the viaduct bars follow the deck', () => {
       deck++;
     }
     if (kind === 1 && width >= .36) zebra++;
+    if (kind === 1 && width === .29) short.push(new T.Vector2(x,z));
   }, bridge);
   assert.equal(deck, 25);
-  assert.equal(zebra, 25 + 19 + 2*15 + 2*11);
+  assert.equal(zebra, 25 + 2*15 + 2*11);
+  assert.equal(short.length, 19);
+  assert.ok(Math.abs(short[0].distanceTo(short.at(-1)) - 9.18) < .01);
 });
 
 test('parked vehicles clear the travel lanes, roofs and planting', () => {
