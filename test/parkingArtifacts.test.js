@@ -44,3 +44,24 @@ test('uncertain detections remain seeded and excluded at their exact tile coordi
   // Trailer yard, park drive, building edge, and tree canopy at Atchley.
   for (const id of ['6402,5738', '-3762,1792', '2198,-3988', '9702,8768']) assert.ok(reviewed.has(id));
 });
+
+test('clearance exclusions match the baked city and leave the surveyed Jackson rows available', async () => {
+  const data = JSON.parse(await readFile(new URL('../pipeline/parking_clearance.json', import.meta.url), 'utf8'));
+  const { cars, omit } = W.cars;
+  const baked = new Set(omit.map(pair => pair.join()));
+  const aerial = new Set(), seen = new Set();
+  for (let i = 0; i < cars.length; i += 6) aerial.add([cars[i], cars[i + 1]].join());
+  for (const [source, groups] of Object.entries(data)) {
+    for (const [x, z] of Object.values(groups).flat()) {
+      const key = [x, z].join();
+      assert.equal(aerial.has(key), source === 'aerial', 'wrong parking layer ' + key);
+      assert.ok(!seen.has(key) && baked.has(key), 'duplicate or missing exclusion ' + key);
+      seen.add(key);
+      assert.ok(W.parkingArtifact(x / 10, z / 10));
+    }
+  }
+  for (const [x, z] of [[1654, -8607], [1607, -8669], [1639, -8627], [1570, -8706], [1291, -8497]]) {
+    assert.ok(aerial.has([x, z].join()));
+    assert.ok(!W.parkingArtifact(x / 10, z / 10));
+  }
+});
