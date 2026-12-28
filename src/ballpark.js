@@ -129,10 +129,11 @@ function seating(g) {
     let below = null;
     b.tiers.forEach(([d0, d1, h], k) => {
       const front = P.tierLine(b, d0), back = P.tierLine(b, d1), seatRow = k < b.seats;
-      concrete(g, seatRow ? .97 : 1.06); curtain(g, front, below ?? h - 1.2, h);
-      concrete(g, seatRow ? 1.01 : 1.1);
       for (let i = 1; i < front.length; i++) {
         const cut = name === 'main' && k < 5 && dugoutSpan(i); // the dugout roof is here instead
+        // the padded wall already covers the first riser
+        if (k) { concrete(g, seatRow ? .97 : 1.06); for (const [s, t] of cut || [[0, 1]]) if (t > s) curtain(g, [mix(front[i - 1], front[i], s), mix(front[i - 1], front[i], t)], below, h); }
+        concrete(g, seatRow ? 1.01 : 1.1);
         const pieces = cut ? cut.map(([s, t]) => [mix(front[i - 1], front[i], s), mix(front[i - 1], front[i], t), mix(back[i - 1], back[i], t), mix(back[i - 1], back[i], s)]) : [[front[i - 1], front[i], back[i], back[i - 1]]];
         for (const q of pieces) if (length(q[0], q[1]) > .1) sheet(g, q, h);
       }

@@ -134,7 +134,7 @@ const brick = '#8a4a38', dark = '#3a3d40', pale = [203, 201, 194], white = [226,
 const board = [BOARD.from, [BOARD.from[0] + BOARD.way[0] * 124, BOARD.from[1] + BOARD.way[1] * 124]];
 export const SEEDS = { yardley: 294, delaney: 66, park: 892, stands: 606 };
 export const PARTS = new Map([
-  [913, ['Yardley Flats', 294, 0, brick, white, -4, 32.7, YARDLEY.base]], [914, ['', 294, 0, brick, white, 32.7, 82.8, YARDLEY.wing]], [915, ['', 294, 0, brick, white, 32.7, 89.5, YARDLEY.north]],
+  [913, ['Yardley Flats Apartments', 294, 0, brick, white, -4, 32.7, YARDLEY.base]], [914, ['', 294, 0, brick, white, 32.7, 82.8, YARDLEY.wing]], [915, ['', 294, 0, brick, white, 32.7, 89.5, YARDLEY.north]],
   [919, ['Beauford Delaney Building', 66, 0, tan, pale, -4, 48.2, DELANEY]],
   [922, ['Covenant Health Park', 892, 0, brick, pale, -6, 36, SHOPS.west]], [923, ['', 892, 0, brick, pale, -2, 36, SHOPS.middle]], [924, ['', 892, 0, brick, pale, 8, 36, SHOPS.east]],
   [925, ['', 892, 2, dark, pale, 36, 59.4, CLUBHOUSE]], [926, ['', 892, 5, dark, pale, 35, 56, CANOPY.west]], [927, ['', 892, 5, dark, pale, 35, 56, CANOPY.east]],

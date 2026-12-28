@@ -74,7 +74,7 @@ test('people can stand on the concourse and the footbridge, and not in the stand
 test('the map keeps its 36 numbers for the site, each at the height of what is drawn there', () => {
   const mine = W.city.parts.flatMap((p, i) => P.ballparkPart(p) ? [i] : []); assert.deepEqual(mine, [...P.PARTS.keys()].sort((a, b) => a - b)); assert.equal(mine.length, 36);
   for (const [n, [, seed, , , , lo, hi, ring]] of P.PARTS) { const p = W.city.parts[n]; assert.equal(p[4], seed); near(p[1] / 10, P.height(lo), `foot of ${n}`, .06); near(p[2] / 10, P.height(hi), `top of ${n}`, .06); assert.equal(p[0][0].length, ring.length * 2); for (const [u, v] of ring) assert.ok(!P.inside(P.GRASS, u, v), `${n} stands on the grass`); }
-  for (const name of ['Covenant Health Park', 'Beauford Delaney Building', 'Yardley Flats']) assert.equal(W.city.named.filter(q => q[0] === name).length, 1, name);
+  for (const name of ['Covenant Health Park', 'Beauford Delaney Building', 'Yardley Flats Apartments']) assert.equal(W.city.named.filter(q => q[0] === name).length, 1, name);
 });
 
 test('roofs meet their walls: no gap shows from straight above', () => {
