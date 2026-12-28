@@ -4,6 +4,8 @@ import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
+import { campusPart, upperPlan } from './campusPlan.js';
+import { campusRoofs } from './campusRoofs.js';
 import { schoolPart } from './schoolRoofs.js';
 import { kaoDrum, kaoCorner } from './kaoDrum.js';
 import { kaoWalls, kaoWing } from './kaoWalls.js';
@@ -145,6 +147,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part)) continue;
+    const campus = campusPart(part);
+    if (campus === 'skip') continue;
     const school = schoolPart(part);
     if (school === 'plant') continue;
     // The monitor's pitched cap and walls are one mesh in surveyedRoofs.
@@ -160,6 +164,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       // Inclusive ranges, last vertices first so earlier indices stay put.
       for (let k = 0; k < lk.omit.length; k += 2) P[0].splice(lk.omit[k], lk.omit[k + 1] - lk.omit[k] + 1);
     }
+    if (campus === 52.2) P[0] = upperPlan.map(p => new T.Vector2(...p));
     if (seed === 284 && y1d === 453 && rings[0][0] === -3873) dabneyBay(yard, P[0]);
     // Volunteer Hall has a paved courtyard above the garage. Keep the
     // garage walls but omit both the stall shader and parked vehicles.
@@ -171,6 +176,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (regas === 'roof') lk = { ...lk, bare: 1 };
     // Low return between the Hilton shaft and the service wing.
     if (seed === 435 && y1d === 379) lk = { ...lk, lid: 1, bare: 1 };
+    if (campus) lk = { ...lk, lid: 1, bare: 1, y1: campus };
     if (school) lk = { ...lk, lid: 1, bare: 1, y1: school === 'upper' ? 71.63 : y1 };
     if (seed === 619 || seed === 566 ||
         seed === 625 || seed === 538 || (seed === 366 && y1d === 403) ||
@@ -275,7 +281,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   function pip(x, z, P) { let c = false; for (const r of P) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.y > z) !== (b.y > z) && x < (b.x - a.x) * (z - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }
-  const pm = propMat(); out.pm = pm; { const m = new T.Mesh(yard.done(), pm); m.castShadow = m.receiveShadow = true; scene.add(...chunk(m, 700), kaoEquipment(pm)); }
+  const pm = propMat(); out.pm = pm;
+  scene.add(...campusRoofs(yard, pm));
+  { const m = new T.Mesh(yard.done(), pm); m.castShadow = m.receiveShadow = true; scene.add(...chunk(m, 700), kaoEquipment(pm)); }
   if (drive.p.length) {
     const mesh = new T.Mesh(drive.done(), pm);
     mesh.name = 'hilton_drive';
