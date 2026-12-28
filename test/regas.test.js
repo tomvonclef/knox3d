@@ -30,6 +30,11 @@ test('floors, parapet and corner stand at the heights in the approved drawings',
   near(top(([u, d]) => u < 12 && d < -12), height(201.6), 'corner roof');
   const [x, z] = place(175, 20), down = new T.Raycaster(new T.Vector3(x, 80, z), new T.Vector3(0, -1, 0));
   near(down.intersectObject(mesh)[0].point.y, height(FLOORS[0]), 'courtyard');
+  for (const u of [138, 172, 215]) {
+    const [px, pz] = place(u, 42);
+    down.set(new T.Vector3(px, 80, pz), new T.Vector3(0, -1, 0));
+    near(down.intersectObject(mesh)[0].point.y, height(DECK), 'roof behind the courtyard parapet');
+  }
   for (let i = 1; i < 5; i++) near(height(FLOORS[i]) - height(FLOORS[i - 1]), 3.658, 'twelve feet a floor');
   assert.ok(Math.abs(W.surfAt(...place(60, 60)) - height(DECK)) < .1, 'the map has the same roof');
 });
