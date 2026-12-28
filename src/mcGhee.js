@@ -127,6 +127,9 @@ function north(g, r, W) {
       glazing(g, r, a, b, 34.95, PANEL - .14, -1.32, [.4, .8], [36.1, 37.6], .45);
       concrete(g); box(g, a + w * .8 - .09, a + w * .8 + .09, 34.95, PANEL - .14, -1.32, -1.02); box(g, a, b, BASE, 34.95, -1.5, -.95);
     }
+    // beside the stair tower: a sliver of wall to the east and a tall slit of glass to the west
+    concrete(g, .9); box(g, 25.4, tower[0] + .1, BASE, BEAM, -1.5, -.3);
+    glazing(g, r, tower[1] - .05, 30.55, 34.4, BEAM, -.9, [], [37.4, 40.9], .15); concrete(g, .9); box(g, tower[1] - .05, 30.55, BASE, 34.4, -1.5, -.6);
     // two shorter bays, the first over the entrance
     const pillars = [[30.5, 31.55], [36.4, 37.3], [L - 1, L]];
     for (const p of pillars) { concrete(g, .98 + r() * .04); box(g, ...p, BASE, BEAM, -1.5, p[1] === L ? 0 : -.02); }

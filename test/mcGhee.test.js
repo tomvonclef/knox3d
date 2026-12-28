@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as T from 'three';
 import { Geo } from '../src/common.js';
 import { MASSES, STEPS, TOWER, library, mcGheeWalk, place, solidWalls } from '../src/mcGhee.js';
 import { read } from '../src/read-node.js';
@@ -24,6 +25,28 @@ test('roof, stair tower and drums stand at their surveyed heights', () => {
   assert.ok(Math.abs(top(([u, v]) => u > 43.6 && v > -25 && v < -19) - 47.3) < .2, 'tall drum');
   assert.ok(Math.abs(top(([u, v]) => u > 43.6 && v > -36 && v < -26) - 41.3) < .2, 'low mass');
   assert.ok(Math.abs(top(([u, v]) => u > 25 && u < 43 && v < -38.3) - 46.3) < .2, 'Church Avenue front');
+});
+
+test('no wall lets you see into the hollow building', () => {
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(g.p, 3));
+  const mesh = new T.Mesh(geometry, new T.MeshBasicMaterial({ side: T.DoubleSide })), ray = new T.Raycaster();
+  // from outside each wall, straight in: something has to stand in the way before the middle of the building
+  const look = (from, to, y, at) => {
+    const a = new T.Vector3(from[0], y, from[1]), b = new T.Vector3(to[0], y, to[1]);
+    ray.set(a, b.clone().sub(a).normalize()); ray.far = a.distanceTo(b);
+    assert.ok(ray.intersectObject(mesh).length, at);
+  };
+  for (const y of [35.6, 39.3, 42.8, 44.4, 45.5]) {
+    for (let u = .15; u < 43.1; u += .13) {
+      look(place(u, -46), place(u, -36.2), y, `north ${u.toFixed(2)}, ${y}`);
+      look(place(u, 4), place(u, -1.4), y, `south ${u.toFixed(2)}, ${y}`);
+    }
+    for (let v = -38.2; v < -.1; v += .13) {
+      look(place(48, v), place(41.8, v), y, `east ${v.toFixed(2)}, ${y}`);
+      look(place(-4, v), place(1.4, v), y, `west ${v.toFixed(2)}, ${y}`);
+    }
+  }
 });
 
 test('brick masses keep their gaps', () => {
