@@ -5,6 +5,15 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 ## Sidewalks
 
 - **Each named street has its own sidewalk.** Compare the clay bricks on Gay Street with the salmon squares on its 100 and 200 blocks, the brick strips on Market Street and the patched slabs on South Central. Photographs and the 2025 aerial show the materials and patterns. Sizes, tones, wear and yellow curbs are judged by eye, and streets without a photograph have a plausible plain concrete. The [sidewalk notes](../references/sidewalks.md) say which is which.
+- **Sidewalks include 290 tree pits and 2,125 covers, gratings and other fixtures.** Photographs guide the placement of 17 fixtures. The remaining locations follow [rules for each paving material](../references/sidewalks.md).
+- **Driveways cut the curb.** 421 driveways, alleys and lot entrances have a concrete apron or open straight onto the asphalt. At Kendrick Place, old red brick runs along Locust and Union behind a curb measured in the 2016 survey.
+
+## Lane lines
+
+- **Lane lines follow the aerials.** South Gay Street has two lanes between parked cars, North Broadway has a center turn lane, and the elevated decks of I-40 and James White Parkway carry their own paint. Marked parking appears only where the 2023 or 2025 aerial shows it. Streets hidden by trees in both have the usual marking for their size.
+- **Howard Baker Jr. and East Blount avenues have their medians**, measured to about 0.3 m. Heights and planting are estimates. [The notes](../references/stripes.md) list what is missing.
+- **Crosswalks have the markings seen from the air:** bars, brick, rose or pale pavers, or none. They follow the slant of the mapped path. Gay Street's junctions at Cumberland, Church and Clinch are paved in rose, and Peyton Manning Pass has its orange and white checkerboard. Paver colors and sizes are estimates.
+- **Turn arrows, turn lanes and merge lanes** stand where the 2025 aerial shows them, and the wedges at ramps have chevrons. An arrow can be about a meter off, because it sits in the middle of the model's lane.
 
 ## World's Fair Park
 

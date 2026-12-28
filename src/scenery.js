@@ -169,7 +169,7 @@ export function buildScenery(W, spots, curbParking = []) {
       }
     }
     // The bright patch across Middle Drive is a low utility roof.
-    const kept = L.filter(([x, , z]) => !W.parkingArtifact(x, z) &&
+    const kept = L.filter(([x, , z]) => !W.parkingArtifact(x, z) && !W.inTraffic(x, z) &&
       !(x === -538.43 && z === 689.55));
     inst(g, kept.map(l => l.slice(0, 5)), two); inst(cloth, kept, two); }
   void U; void DECL; void SKY; return out;

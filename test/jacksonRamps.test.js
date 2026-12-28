@@ -76,18 +76,18 @@ test('North Gay parking follows the grade and leaves two through lanes', async (
   const { Cars } = await import('../src/cars.js');
   const W = await loadWorld(read);
   const { all } = new Cars(W, viaductParking(W), 64);
-  assert.equal(all.length,20);
+  assert.equal(all.length,39);
   let west = 0;
   for (const car of all) {
     const u = (car.x+8)*.768-(car.z+682.7)*.64;
     const s = -(car.x+8)*.64-(car.z+682.7)*.768;
     assert.ok(Math.abs(u)>5.3 && Math.abs(u)<7);
     assert.ok(Math.abs(car.y-W.walkAt(car.x,car.z))<.2);
-    assert.ok(Math.hypot(car.px,car.rz)>.01);
+    if (s<60) assert.ok(Math.hypot(car.px,car.rz)>.01);      // the deck is level at its crest
     if (s>13) assert.ok(u*(.768*Math.sin(car.a)-.64*Math.cos(car.a)) < -4, "back into angled spaces");
     if (u<0) { west++; assert.ok(s>13); }
   }
-  assert.equal(west,10);
+  assert.equal(west,18);
 });
 
 test('North Gay stair connects nine runs to the east deck opening', async () => {

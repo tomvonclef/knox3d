@@ -1,7 +1,9 @@
 // Road ribbons and bridge decks are tessellated independently. Trim the
 // ribbons to each deck triangle and paint directly into its texture chart.
 // No displaced geometry, no paint leaking onto a lower road at a crossing.
-export const onDeck = flag => flag >= 0 && (Math.round(flag) & 256) !== 0;
+// Ribbons carry a bridge bit. Bars have a negative kind, a quarter higher on
+// a bridge (see bar() in src/land.js).
+export const onDeck = flag => flag < 0 ? Math.round(-flag * 4) % 4 === 3 : (Math.round(flag) & 256) !== 0;
 
 // Each point carries barycentric weights on both triangles. The first
 // three interpolate road markings, the last three the deck's atlas UV.

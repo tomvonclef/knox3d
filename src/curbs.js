@@ -1,6 +1,7 @@
 // Where the map includes part of the sidewalk in the carriageway, keep
 // pavement, road paint and street furniture on the same measured edge.
-// Each rectangle is [u0, u1, v0, v1, joined] in the adjoining building's axes.
+// Each rectangle is [u0, u1, v0, v1, joined, radius] in the adjoining building's axes.
+// A radius rounds the corner at u1, v0.
 // The letters in joined name the sides that meet paving already on the map
 // or the next rectangle, and so have no curb: l, r, f and b are the four
 // numbers in order.
@@ -44,8 +45,16 @@ const areas = [
   area(111, -736, .659, [[62.24, 72.98, -37.9, -32.11, 'f'], [72.98, 73.57, -37.8, -32.73, 'lf']]),
   // State beside Jackson Ateliers. The step up from the parking lane is
   // at u=9.7 and the far curb at 15.3 (2016 survey tile 2570597NE).
-  area(111, -736, .659, [[6.4, 9.7, -20, 20.8, 'l'], [15.3, 20.8, -20, 20.8, 'r']])
+  area(111, -736, .659, [[6.4, 9.7, -20, 20.8, 'l'], [15.3, 20.8, -20, 20.8, 'r']]),
+  // Kendrick Place, from the northeast corner of the building. The step up to
+  // the brick walk is 1.8 m from the wall on Locust and 2.2 m from the
+  // corner on Union (2016 survey tile 2570597SE).
+  area(-91.7, -153.8, .4335, [[-50, 1.8, -2.2, 3, 'lb', 4], [-5, 1.8, -2.2, 23.2, 'l', 4]])
 ];
+
+// The same places for the lines on the road: the street narrows to `right`
+// meters right of the middle, between two distances along it.
+export const narrowed = { 'Locust Street Southwest@-1239,-2313': { from: 84, to: 106, right: 2.9 } };
 
 // Positive on a sidewalk. Negative distances are only needed for the
 // two meters of shading and blending outside it.
@@ -55,7 +64,11 @@ export function sidewalk(x, z) {
     const dx = x - a.x, dz = z - a.z;
     if (Math.abs(dx) > a.radius || Math.abs(dz) > a.radius) continue;
     const u = a.c * dx - a.s * dz, v = a.s * dx + a.c * dz;
-    for (const [l, r, f, b] of a.rectangles) edge = Math.max(edge, Math.min(u - l, r - u, v - f, b - v));
+    for (const [l, r, f, b, , round = 0] of a.rectangles) {
+      let d = Math.min(u - l, r - u, v - f, b - v);
+      if (round && u > r - round && v < f + round) d = Math.min(d, round - Math.hypot(u - r + round, f + round - v));
+      edge = Math.max(edge, d);
+    }
   }
   return edge;
 }
@@ -69,10 +82,11 @@ float ${name}(vec2 w) {
     vec2 p = w - ${vec(x, z)};
     vec2 q = vec2(dot(p, ${vec(c, -s)}), dot(p, ${vec(s, c)}));
     vec2 d;
-    ${rectangles.map(([l, r, f, b, joined]) => {
+    ${rectangles.map(([l, r, f, b, joined, round]) => {
       const by = side => joined.includes(side) ? grow : 0;
       return `
-    d = min(q - ${vec(l - by('l'), f - by('f'))}, ${vec(r + by('r'), b + by('b'))} - q);
+    d = min(q - ${vec(l - by('l'), f - by('f'))}, ${vec(r + by('r'), b + by('b'))} - q);${round ? `
+    if (q.x > ${(r - round).toFixed(4)} && q.y < ${(f + round).toFixed(4)}) d.x = min(d.x, ${round.toFixed(4)} - length(q - ${vec(r - round, f + round)}));` : ''}
     edge = max(edge, min(d.x, d.y));`;
     }).join('')}
   }`).join('')}

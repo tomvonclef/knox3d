@@ -35,18 +35,55 @@ All are by w_lemay (Warren LeMay), 2022, [CC BY-SA 2.0](https://creativecommons.
 
 The USDA NAIP aerial of October 11, 2025 shows the salmon squares on the 100 block and the brick strips on Market Street from above. It also shows walks in front of several downtown parking lots where the land map runs the lot out to the curb.
 
+## Kendrick Place
+
+The mapped street runs up to the wall here, so `src/curbs.js` sets the curb from the 2016 survey (USGS tile `2570597SE`). Ground returns step up by 0.1 to 0.2 m where the walk begins:
+
+| Street | Curb, from the middle of the mapped street | Points used |
+|---|---|---|
+| Locust, west side | 2.7 to 3.1 m | Three 4 m stretches between 88 and 100 m along it |
+| Union, south side | 4.9 to 5.7 m | Six 4 m stretches between 8 and 52 m along it; the others show no clear step |
+
+The brick is therefore about 1.8 m wide on Locust. On Union it is a strip up to 2 m wide between the bays of the building. The corner's 4 m radius is estimated. The north side of Union gave no clear step and keeps the mapped edge.
+
 ## Estimates
 
 - **Where one paving gives way to another** within a street is set at the nearest corner, not surveyed.
 - **State, Wall, Walnut, East Church, Volunteer, Circle Drive** and the other streets in the list without a photograph above have a plausible concrete for their age and district. The same goes for Cumberland west of the Phillip Fulmer corner.
 - **Streets outside the list** share two plain walks, one for main roads and one for the rest.
-- **Walks in front of parking lots** are 1.4 to 5 m wide in the model, whatever the lot. Driveways do not cut the curb.
+- **Walks in front of parking lots** are 1.4 to 5 m wide in the model, whatever the lot.
+- **Driveways** start from the service roads of the open map. Widths come from the parking lots in the land map and the April 2023 and October 2025 aerials, good to about a meter. Whether an opening is a concrete apron or asphalt straight in is by eye from the same aerials. The 1.2 to 1.8 m depth of the aprons, their flared sides and their joints are plausible, not measured.
+
+## Tree pits, gratings and covers
+
+`pipeline/2k_covers.mjs` holds the list and the rule. These are placed from photographs, along the street to within a few meters:
+
+| Place | What the photograph shows |
+|---|---|
+| Emporium, 100 block of Gay | [Glass blocks in concrete](https://www.flickr.com/photos/warrenlemay/52490127691/) in a steel frame, over the cellar |
+| Gay, 400 block | [Two iron lids in one frame and a third beside them](https://www.flickr.com/photos/warrenlemay/52464595086/) in the clay pavers |
+| Custom House, Market Street | [Dark grating](https://www.flickr.com/photos/warrenlemay/52472982442/) in the pale panels |
+| Market, north of Church | [Square cover and a grating](https://www.flickr.com/photos/warrenlemay/52465086965/) |
+| YMCA, Clinch | [Round cover near the curb](https://www.flickr.com/photos/warrenlemay/52473763709/) |
+| Kendrick Place | [Two round covers](https://www.flickr.com/photos/warrenlemay/52472994322/) and the [steel strip](https://www.flickr.com/photos/warrenlemay/52473954985/) that carries a downspout across the brick |
+| South Central, by number 110 | [Paired lids, a meter box and a patch](https://www.flickr.com/photos/warrenlemay/52490591620/), and [round and square covers](https://www.flickr.com/photos/warrenlemay/52490673698/) farther along |
+| The Daniel, West Jackson | [Square covers](https://www.flickr.com/photos/warrenlemay/52490676883/) by the entrance |
+| Arnstein Building, Union | [Long pit of bare mulch](https://www.flickr.com/photos/warrenlemay/52464806549/) around the street tree |
+
+The rest follows a rule and is an estimate:
+
+- **Tree pits:** a tree that stands in a paved walk gets a square of soil 0.85 to 1.3 m wide, turned with the street. Trees with a modeled bed, iron grate or fence keep those.
+- **Covers:** about one every 9 to 15 m along each side downtown and every 22 to 34 m by the houses and the campus. The downtown photographs show about that many. Downtown has more iron lids, the other streets more meter boxes and valves.
+- **Gratings and glass:** one every 30 to 48 m, against the fronts of the old commercial blocks. Few photographs show the foot of a front.
+- **Sizes** are common ones judged by eye: 74 cm for a round cover, 62 cm for a square one, 2.2 by 1.15 m for a grating and 2.7 by 1.4 m for the glass.
+
+All of them keep clear of driveways, crossings, walls, lamps, trees and the cars in the aerial.
 
 ## Known gaps
 
-- At Kendrick Place the mapped street runs up to the wall, so only slivers of the old brick show. The real walk needs a measured curb in `src/curbs.js`.
-- The brick crossings with orange borders at [Gay and Church](https://www.flickr.com/photos/warrenlemay/52472981957/) are not drawn.
-- Tree pits, cellar gratings, glass vault lights and utility covers in the walks are missing.
+- The crossings at [Gay and Church](https://www.flickr.com/photos/warrenlemay/52472981957/) have their rose paving but not the orange borders.
+- Driveways that the open map leaves out do not cut the curb. The driveways meet the street with a drawn edge: the ground itself has no raised curb to lower.
+- The covers are flat. Curb inlets, drains along the gutter, the dimpled plates on corner ramps and the bases of removed posts are not drawn. Trees that the map puts on a lot, a road or within a few centimeters of a curb have no pit.
 
 ## Cameras
 
@@ -58,4 +95,5 @@ These are views along the walk, not matched to a photograph.
 | Gay Street 200 block, salmon squares | — | 3:2 | `82.14,36.61,-536.35,85.93,35.02,-528.18@.3@60` |
 | Union at Gay, orange herringbone | — | 3:2 | `187.70,37.44,-244.06,195.89,35.30,-247.79@.3@60` |
 | Market Street, brick strips from above | — | 3:2 | `185,52,-58,195,36,-45@0@50` |
+| Emporium, glass over the cellar | — | 3:2 | `26.2,32.6,-653.4,29.5,30.4,-648.4@.3@50` |
 | Phillip Fulmer, crossing joints | — | 3:2 | `-697.42,24.84,643.01,-694.03,22.53,651.35@.3@60` |

@@ -1,6 +1,7 @@
 import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
+import { raisedMedians } from './medians.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
 import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
@@ -11,6 +12,8 @@ import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 import { generalLamps } from './generalBuilding.js';
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
+import { besideCover } from './covers.js';
+import { besideDriveway } from './driveways.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { DAYLIGHT_LAMPS } from './daylight.js';
 import { KRUTCH_LAMPS } from './krutch.js';
@@ -201,7 +204,9 @@ export function lampPlan(W, idx) {
       skipped += k === 1 || k === 4 ? 2 : 3;
       continue;
     }
-    lamps.push(skipped ? [...lamp, skipped] : lamp);
+    // generated lamps move clear of a driveway
+    const [mx, mz] = k < 5 ? besideDriveway(W.driveway, x, z) : [x, z], kept = mx === x && mz === z ? lamp : [mx, W.walkAt(mx, mz), mz, lamp[3], k];
+    lamps.push(skipped ? [...kept, skipped] : kept);
     skipped = 0;
   }
   for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...KRUTCH_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
@@ -408,6 +413,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   summitMedians(medians, W);
   willowSplitter(medians, W);
   S.geo(medians, 620, -785);
+  for (const [g, x, z] of raisedMedians(W)) S.geo(g, x, z);
   const campusBases = campusMasts.map(({ a, curb }) => campusPoint(a, curb));
   const campusHeads = new Geo();
   campusSignals(campusHeads, W);
@@ -465,6 +471,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       if (Math.hypot(px + 8.86, pz - 297.96) < .1 || Math.hypot(px + 22.81, pz - 304.85) < .1 ||
           Math.hypot(px - 4.96, pz - 296.04) < .1 || Math.hypot(px - 2.77, pz - 287.04) < .1 ||
           Math.hypot(px + 20.56, pz - 273.96) < .1 || Math.hypot(px + 26.06, pz - 271.02) < .1) continue;
+      [px, pz] = besideDriveway(W.driveway, px, pz);
       S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the curb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
@@ -557,6 +564,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // No parking at the corner ramp or on the Church Avenue plaza.
     if (kind === 'meter' && (Math.hypot(x - 285.06, z + 78.67) < .1 ||
         Math.hypot(x - 279.10, z + 76.35) < .1)) return;
+    if (kind === 'meter' && W.driveway?.(x, z, .3)) return;
+    [x, z] = besideDriveway(W.driveway, ...besideCover(W.cover, x, z));
     S.put(kind, x, y, z, ...rest);
   };
   kerbs(W, 6.4, .55, kn, (x, z, a, d, r) => { if (inTown(x, z) && r[1] >= 80 && free(x, z) && R() < .6) furniture('meter', x, W.walkAt(x, z), z, a, 1, null, 1, (R() - .5) * .05); });
@@ -567,7 +576,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
       if (!inGarden && !gayJunction(x,z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45) S.put('box', x, y, z, a, 1); });
+  } else if (k < .45) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
@@ -606,7 +615,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     [-289.17, 54.81], [-272.27, 26.97], [-289.88, 21.91], [-274.32, 22.92]
   ];
   // wooden poles and their wires, away from the center, never on a median or at a main road's corner, where the signals stand
-  { const done = new Set(), main = roadIndex(W, r => !r[2]); for (const r of W.city.roads) { if (r[2] !== 4 && r[2] !== 3 || r[4] || r[1] < 60) continue; const p = r[0]; let acc = 8, last = null; const side = (r[0][0] * 7 + r[0][1]) % 2 ? 1 : -1; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + 1.7) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; acc += 36;
+  { const done = new Set(), main = roadIndex(W, r => !r[2]); for (const r of W.city.roads) { if (r[2] !== 4 && r[2] !== 3 || r[4] || r[1] < 60) continue; const p = r[0]; let acc = 8, last = null; const side = (r[0][0] * 7 + r[0][1]) % 2 ? 1 : -1; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + 1.7) * side; let x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; acc += 36;
     // The old church wall excluded this point on West Vine. Leave the steps
     // clear before drawing height and lean so the other poles stay put.
     if (Math.hypot(x + 95.83, z + 493.06) < 1) { last = null; continue; }
@@ -615,6 +624,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (gayJunction(x,z) || rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
+    [x, z] = besideDriveway(W.driveway, x, z);
     S.put('pole', x, y, z, a, 1, tint, s, lean); const cur = { x, z, y: y + 9.85 * s, ux: Math.cos(a), uz: -Math.sin(a) }; if (last && Math.hypot(last.x - x, last.z - z) < 60) { const G = new Geo(); G.set('#1a1b1c', .7, .2); for (const [u, dy, sag] of [[-1.05, 0, .7], [-.4, 0, .8], [.4, 0, .75], [1.05, 0, .7], [0, -1.6, 1]]) { let q0 = null; for (let k2 = 0; k2 <= 5; k2++) { const t = k2 / 5, q2 = [last.x + last.ux * u + (x + cur.ux * u - last.x - last.ux * u) * t, last.y + (cur.y - last.y) * t + dy - sag * 4 * t * (1 - t), last.z + last.uz * u + (z + cur.uz * u - last.z - last.uz * u) * t]; if (q0) { const w = u ? .02 : .032; G.quad([q0[0], q0[1] - w, q0[2]], [q2[0], q2[1] - w, q2[2]], [q2[0], q2[1] + w, q2[2]], [q0[0], q0[1] + w, q0[2]]); } q0 = q2; } } S.geo(G, (x + last.x) / 2, (z + last.z) / 2); } last = cur; } acc -= L; } } }
   const mat = propMat({ side: T.DoubleSide, fade: true, vpars: 'attribute vec4 aC; varying float vPh;', fpars: 'varying float vPh;', begin: `vM=aM*vec4(1.,1.,8.,20.); vColor.rgb=aC.rgb*aC.rgb; vec2 g8=floor(position.xz/34.); vPh=fract(sin(dot(g8,vec2(12.98,78.2)))*43758.5)+(abs(normal.x)>.7?.5:0.);`,
     emis: 'if(vM.w>8.6&&vM.w<9.4) totalEmissiveRadiance+=vec3(4.6,2.75,1.2)*(.3+.7*max(dot(normal,normalize(vViewPosition)),0.))*uNight; if(vM.w>9.6&&vM.w<12.4){ float ph=fract(uTime/26.+vPh), id=floor(vM.w+.5); float on=id<10.5?step(.5,ph):id<11.5?step(.43,ph)*step(ph,.5):step(ph,.43); totalEmissiveRadiance+=diffuseColor.rgb*(on*5.); diffuseColor.rgb*=.12; }' }); mat.vertexColors = false; mat.defines = { ...(mat.defines || {}), USE_COLOR: '' };

@@ -28,5 +28,8 @@ export function viaductParking(W, lift = .036) {
   place(10.2,6.55,true);
   for (let i = 1; i <= 10; i++) place(10.727 + i*3.44,-5.55);
   for (let i = 0; i < 9; i++) place(16.92 + i*3.44,5.55);
+  // Farther along, only the bays that hold a car in the October 2025 aerial.
+  for (const i of [12,14,15,23,25,28,30,33]) place(10.727 + i*3.44,-5.55);
+  for (const i of [10,12,13,16,18,23,28,30,32,33,34]) place(16.92 + i*3.44,5.55);
   return spots;
 }

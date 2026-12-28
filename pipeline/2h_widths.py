@@ -1,0 +1,125 @@
+"""Pavement that the open map leaves out, measured from the NAIP aerials: streets
+without a width, and the turn and merge lanes beside a road.
+Writes both into city.dat, moves the curbs in kerb.webp and paints the added
+pavement on the printed map, mini.webp.
+
+    python3 pipeline/2h_widths.py
+
+Run it after 2f_ground.py. It changes nothing on a second run."""
+import gzip, json, math
+from pathlib import Path
+
+import numpy as np
+import shapely
+from PIL import Image
+from shapely.geometry import LineString
+from shapely.ops import unary_union
+
+DATA = Path(__file__).resolve().parent.parent / 'public/data'
+WIDTH = {'Town View Drive': 14.0}      # curb to curb, meters, October 2025 and April 2023
+# Lanes beside the mapped roadway, October 2025. Each road is found by its name
+# and its first point in tenths of a meter. Side is -1 for the left. Then the width of the lane
+# by meters along the road, and the line that parts it from the road by stretch.
+DOTTED, SOLID, DASHED = 1, 2, 3
+BAYS = [
+    # turn lanes
+    (('Henley Street', -1632, -648), -1, [(20, 0), (52, 3.5), (215, 3.5)], [(52, 215, SOLID)]),
+    (('Neyland Drive', -313, 6117), -1, [(262, 0), (290, 3.9), (365, 3.9)], [(290, 365, SOLID)]),
+    (('Cumberland Avenue', -690, 2023), -1, [(128, 0), (146, 3.6), (190, 3.6)], [(146, 190, SOLID)]),
+    # merge and exit lanes, the first two on I-40
+    (('', -10540, -3823), 1, [(0, 3.6), (165, 3.6)], [(0, 165, DOTTED)]),
+    (('', -6483, -7394), 1, [(100, 3.6), (200, 3.6), (255, 0)], [(128, 235, DOTTED)]),
+    (('James White Parkway', 5529, -2739), 1, [(112, 3.6), (125, 3.6), (237, 0)], [(117, 237, DOTTED)]),
+    (('Neyland Drive', 3691, -5440), 1, [(80, 0), (130, 3), (215, 3.6), (245, 3.6)],
+        [(95, 215, DOTTED), (215, 245, SOLID)]),
+    (('Neyland Drive', 4460, -4059), 1, [(0, 2.4), (80, 0)], [(0, 75, DOTTED)]),
+    (('Neyland Drive', 3953, 3436), 1, [(92, 3.6), (213, 3.6)], [(92, 170, DOTTED), (170, 213, DASHED)]),
+    (('Neyland Drive', 2799, 3999), 1, [(10, 0), (30, 3), (95, 3)], [(20, 88, DOTTED)]),
+]
+# Lines between two mapped lanes that are not the usual dashes: counted from the
+# left, then the stretch and the style. The first two are I-40 over the Old City
+LINES = [
+    (('', -3840, -8154), 3, 0, 340, DOTTED), (('', -3840, -8154), 3, 340, 9999, SOLID),
+    (('', -528, -10540), 3, 0, 395, DOTTED), (('', -528, -10540), 3, 395, 9999, SOLID),
+    (('James White Parkway', 7918, -874), 2, 0, 9999, DOTTED),
+]
+HALF = 1024
+FULL = 3                                # kerb.webp holds distances up to this many meters
+
+city = json.loads(gzip.open(DATA / 'city.dat').read())
+path = lambda r: LineString(np.array(r[0]).reshape(-1, 2) / 10)
+def road(start):
+    found = [i for i, r in enumerate(city['roads']) if r[5] and (r[3], *r[0][:2]) == start and r[2] < 3]
+    assert len(found) == 1, (start, found)
+    return found[0]
+bays = [[road(at), side, [round(v * 10) for q in shape for v in q], [v for q in lines for v in q]] for at, side, shape, lines in BAYS]
+lines = [[road(at), *rest] for at, *rest in LINES]
+changed = [r for r in city['roads'] if r[3] in WIDTH and r[1] != round(WIDTH[r[3]] * 10)]
+if changed or city.get('bays') != bays or city.get('lines') != lines:
+    city['bays'], city['lines'] = bays, lines
+    for r in changed:
+        r[1] = round(WIDTH[r[3]] * 10)
+    text = json.dumps(city, separators=(',', ':')).encode()
+    (DATA / 'city.dat').write_bytes(gzip.compress(text, 9, mtime=0))
+print('widths changed', len(changed), 'bays', len(bays))
+
+def lane(index, side, shape):
+    """The outline of a bay, a little way into the road it lies beside."""
+    line, half = path(city['roads'][index]), city['roads'][index][1] / 20
+    w = np.array(shape).reshape(-1, 2) / 10
+    s = np.arange(w[0, 0], min(w[-1, 0], line.length) + 1e-6, 2)
+    p, q = (np.array([line.interpolate(max(0, min(line.length, v + e))).coords[0] for v in s]) for e in (-.5, .5))
+    d = (q - p) / np.linalg.norm(q - p, axis=1)[:, None]
+    n = np.stack([-d[:, 1], d[:, 0]], 1) * side
+    m = (p + q) / 2
+    return shapely.Polygon(np.concatenate([m + n * (half - 1), (m + n * (half + np.interp(s, *w.T))[:, None])[::-1]])).buffer(0)
+extra = [lane(*b[:3]) for b in bays]
+
+# As in 2f_ground.py: the street's outline with rounded inside corners
+streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
+wide = unary_union([streets, *extra])
+near = wide.buffer(40)
+street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
+                      if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
+street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16)
+
+curb = np.array(Image.open(DATA / 'kerb.webp').convert('L'))
+reach = max(WIDTH.values()) / 2 + 8
+x0, z0, x1, z1 = wide.buffer(reach).bounds
+cols = np.arange(max(0, int((x0 + HALF) * 2)), min(4096, int((x1 + HALF) * 2) + 1))
+rows = np.arange(max(0, int((z0 + HALF) * 2)), min(4096, int((z1 + HALF) * 2) + 1))
+x, z = np.meshgrid((cols + .5) / 2 - HALF, (rows + .5) / 2 - HALF)
+points = shapely.points(x, z)
+shapely.prepare(wide)
+close = shapely.dwithin(points, wide, reach)
+shapely.prepare(street)
+d = shapely.distance(points[close], street.boundary)
+d = np.where(shapely.contains(street, points[close]), d, -d)
+new = np.rint(np.clip(np.clip(d, -FULL, FULL) * 127 / FULL + 128, 0, 255))
+new[new < 4], new[new > 251] = 0, 255
+
+part = curb[np.ix_(rows, cols)]
+before = part.copy()
+part[close] = np.maximum(part[close], new.astype('u1'))      # only ever widens the street
+print('texels changed', int((part != before).sum()))
+if (part != before).any():
+    curb[np.ix_(rows, cols)] = part
+    Image.fromarray(curb).save(DATA / 'kerb.webp', lossless=True, quality=80, method=5)
+
+# The printed map, 2 m to the pixel, in the paper color 2b_land.py gives a road
+ROAD = np.array([255, 252, 243.])
+added = unary_union([path(r).buffer(r[1] / 20, cap_style='flat') for r in city['roads'] if r[3] in WIDTH] + extra)
+shapely.prepare(added)
+fine = (np.arange(4096) + .5) / 2 - HALF
+a, b, c, d = (int((v + HALF) // 2) for v in added.bounds)
+a, b, c, d = max(a, 0), max(b, 0), min(c, 1023), min(d, 1023)
+gx, gz = np.meshgrid(fine[a * 4:c * 4 + 4], fine[b * 4:d * 4 + 4])
+cover = shapely.contains_xy(added, gx, gz).reshape(d - b + 1, 4, c - a + 1, 4).mean((1, 3))
+paper = np.array(Image.open(DATA / 'mini.webp').convert('RGB'))
+part = paper[b:d + 1, a:c + 1].astype(float)
+stale = (cover > .99) & (np.abs(part - ROAD).max(-1) > 30)
+print('map pixels to repaint', int(stale.sum()))
+if stale.sum() > .1 * (cover > .99).sum():
+    part += (ROAD - part) * cover[..., None]
+    paper[b:d + 1, a:c + 1] = np.rint(part).astype('u1')
+    Image.fromarray(paper).save(DATA / 'mini.webp', lossless=True, quality=80, method=5)
