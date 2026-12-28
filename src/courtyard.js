@@ -112,7 +112,7 @@ export function cityCountyArc(add) {
 // sunken roof, service penthouse and the lower terrace on the river side.
 // Mullions and spandrel heights are fitted to the three April 2025 views.
 export function cityCountyTower(add) {
-  const G = new Geo(), random = rng(486);
+  const G = new Geo(), walls = [], random = rng(486);
   const length = 148.07, depth = 30.53, river = 52.9;
   const concrete = '#c4c2bc', metal = '#bab9b2';
   const rect = (a, b, c, d) => [[a, c], [a, d], [b, d], [b, c]];
@@ -176,7 +176,7 @@ export function cityCountyTower(add) {
   const west = -6.1, east = west + 15 * 10.67;
   const garage = [[west, 29.5], [-9.2, 30.4], [-10.27, 32.4], [-10.27, 63.9], [-9.18, 66.44],
     [west, 67.85], [east, 67.85], [157, 66.4], [158, 63.9], [158, 32], [156.8, 30.5], [east, 29.5]];
-  slab(west, east, 30.4, 63.8, 7.8, 18.85, '#24252a');
+  G.set('#24252a', .88, 0, 0, 15).solidBox(walls, west, east, 7.8, 18.85, 30.4, 63.8);
   for (const y of [10.18, 13.18, 16.14, 19.07]) {
     G.set('#888683', .94);
     const at = j => [garage[j][0], y, Math.min(garage[j][1], 64.62)];
@@ -199,7 +199,7 @@ export function cityCountyTower(add) {
   }
 
   const main = rect(2.45, length - 2.45, 3.6, 29.7);
-  slab(1.65, length - 1.65, 2.8, 30.1, 15, 31.45, '#b6b2ab');
+  G.set('#b6b2ab', .88, 0, 0, 15).solidBox(walls, 1.65, length - 1.65, 15, 31.45, 2.8, 30.1);
   for (let i = 0; i < 9; i++) {
     G.set('#504d49', .53, .42).box(1.61, 29.18, 4.6 + .94 * i, .11, 1.75, .87)
       .box(5.3 + .94 * i, 29.18, 2.76, .87, 1.75, .11);
@@ -303,6 +303,7 @@ export function cityCountyTower(add) {
   podiumLetters(G);
   const m = add(G, 264.805, 0, 290.653, .425248);
   m.name = 'city_county_building_tower'; m.material = lit();
+  m.userData.solidWalls = walls;
 }
 
 // Raised metal capitals on the east end of the podium's river parapet.

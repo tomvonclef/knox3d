@@ -654,5 +654,45 @@
     "source": "USGS 2016, Warren LeMay 2022 and USDA 2025. See references/university.md.",
     "detail": [-474, 364],
     "finding": "The old bridge sagged to 0.7 m above Cumberland Avenue. On the surveyed line, the level deck sits about 12.8 m above the road at midspan. The curved stairs now meet the plaza and lawn. The riser count, handrails, steel sizes, mesh, planters and colors are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "First Presbyterian Graveyard",
+    "at": [388, -190],
+    "eye": [381.95, -199.56],
+    "camera": "381.95,31.37,-199.56,390.71,31.49,-181.58@0@45.15@.09",
+    "reverse": "382.74,32.77,-174.37,380.53,29.72,-194.02@0@49.66@-1.35",
+    "source": "Brian Stansberry 2010 and USGS 2016. See references/gay-street.md.",
+    "finding": "The lawn had no graves. Added the obelisks, tombs, slabs, railings and flagstones from two photographs, and gave the church wall behind its seven windows. The rows toward Clinch Avenue and the places of the White and Blount graves are estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Medical Arts Building",
+    "at": [67, 225],
+    "eye": [98.43, 230.33],
+    "camera": "98.43,34.27,230.33,79.11,37.33,226.18@0@53.13@.83",
+    "reverse": "84,33.4,204,64,35,192@0@62",
+    "source": "Antony-22 2025, Brian Stansberry 2010 and 2011, and USGS 2016. See references/main-street.md.",
+    "finding": "Replaced a plain slab with the surveyed L-shaped tower, its paired windows, green panels, carved band, stepped parapets and two entrances, and gave the low wing on Locust its matching front. The west walls are partly estimates."
+  },
+  {
+    "date": "2026-12-27",
+    "place": "Lawson McGhee Library",
+    "at": [89, 48],
+    "eye": [105.83, -0.56],
+    "camera": "105.83,35.56,-.56,99.68,38.61,18.22@0@50.47@-.37",
+    "reverse": "42.15,34.64,23.92,60.27,38.43,31.49@0@40.07@-1.74",
+    "source": "mike22234 and \u2c6e 2019, Antony-22 2025 and USGS 2016. See references/locust-and-walnut.md.",
+    "finding": "Replaced a brick box with small windows by the measured concrete frame, tall glazing, stair tower and brick drums, and added the entrance steps. The south side and most of the west side are estimates."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "First Tennessee Plaza, south deck",
+    "at": [426, 83],
+    "eye": [415.17, 80.25],
+    "camera": "415.17,33.10,80.25,426.25,32.00,82.95@0@60",
+    "reverse": "428.04,33.10,72.29,434.56,31.00,77.04@0@60",
+    "source": "USGS 2016 surface grid and the mapped footbridge. See references/gay-street.md.",
+    "finding": "Leveled the deck where the ground grid sagged toward Main Street, and moved the railing gap onto the footbridge, whose west half the rail had crossed. The deck's finish and the retaining wall's jointing are estimates."
   }
 ]

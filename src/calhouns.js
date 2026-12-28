@@ -35,7 +35,7 @@ export function calhounWalk() {
 }
 
 export function calhouns(add) {
-  const G = new Geo();
+  const G = new Geo(), walls = [];
   const green = '#224840', glass = '#16282b', wood = '#653e33', trim = '#422c25';
   const silver = '#c1c4c1', rib = '#999f9d', red = '#bc3535';
   function block(color, a,b, y,h, c,d) {
@@ -79,8 +79,8 @@ export function calhouns(add) {
   rails.forEach(r => railing(...r,floor));
 
   // Enclosed cross wing and lower side roofs.
-  block(green,.45,35.05,.8,7.45,.65,15.5);
-  block(green,3.2,32.2,7.45,11.73,.65,27.55);
+  G.set(green).solidBox(walls, .45, 35.05, .8, 7.45, .65, 15.5);
+  G.set(green).solidBox(walls, 3.2, 32.2, 7.45, 11.73, .65, 27.55);
   block(green,35.05,37.45,.7,8,.7,14.8);
   block(green,32.2,35.05,7.45,8.82,.7,14.8);
   block(green,37.45,39.7,.7,7.42,5,14);
@@ -112,8 +112,9 @@ export function calhouns(add) {
     block('#777d79',x-w*.4,x+w*.4,h,h+.08,z-.8,z+.8);
   }
 
-  // River end. Glass sits behind the framing and the projecting balcony.
-  block(glass,1,34.5,floor,7.32,15.5,30.55);
+  // The dining room has an opaque backing behind the window frames.
+  // Leave the projecting balcony and the gaps between the piers open.
+  G.set(glass).solidBox(walls, 1, 34.5, floor, 7.32, 15.5, 30.55);
   block(trim,2.95,32.55,7.32,8.27,15.5,27.55);
 
   for (let i=0; i<=18; i++) G.set(trim).box(1+33.5*i/18,5.6,30.59,.13,3.84,.15);
@@ -167,5 +168,7 @@ export function calhouns(add) {
   }
   block(green,-19,-10,2.6,6.38,13,15.5);
   sheet([-19.2,6.58,15.8],[-9.8,6.58,15.8],[-9.8,7,12.8],[-19.2,7,12.8],red,21);
-  add(G,392.9,0,396.1,yaw).name = 'calhouns_on_the_river';
+  const mesh = add(G,392.9,0,396.1,yaw);
+  mesh.name = 'calhouns_on_the_river';
+  mesh.userData.solidWalls = walls;
 }

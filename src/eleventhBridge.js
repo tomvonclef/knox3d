@@ -42,7 +42,7 @@ function floor(g, { ring, y: [y0, y1], line }, foot) {
 }
 
 // A wall between two plan points, with its top following a slope.
-function wall(g, a, b, foot, w = .36) {
+function wall(g, a, b, foot, solidWalls, w = .36) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
   const prism = (half, lo, hi, over = 0) => {
     const e = [(b[0] - a[0]) / L * over, (b[1] - a[1]) / L * over];
@@ -50,7 +50,19 @@ function wall(g, a, b, foot, w = .36) {
     const A = s => [q(a, -1, s, lo[0]), q(a, -1, s, hi[0])], B = s => [q(b, 1, s, lo[1]), q(b, 1, s, hi[1])];
     const [[a0, a1], [b0, b1], [c0, c1], [d0, d1]] = [A(-1), B(-1), B(1), A(1)];
     g.quad(a0, b0, b1, a1).quad(c0, d0, d1, c1).quad(b0, c0, c1, b1).quad(d0, a0, a1, d1).quad(a1, b1, c1, d1);
-    if (over) g.quad(a0, d0, c0, b0);
+    if (over) {
+      g.quad(a0, d0, c0, b0);
+      return;
+    }
+
+    // Only the rectangle inside each brick face can hide distant meshes.
+    // Stay 3 cm clear of the ends, the higher footing and the lower cap.
+    const bottom = Math.max(...lo) + .03, top = Math.min(...hi) - .03;
+    if (bottom >= top || L <= .06) return;
+    for (const [p, r] of [[a0, b0], [d0, c0]]) {
+      const dx = (r[0] - p[0]) * .03 / L, dz = (r[2] - p[2]) * .03 / L;
+      solidWalls.push([p[0] + dx, p[2] + dz, r[0] - dx, r[2] - dz, bottom, top]);
+    }
   };
   brick(g); prism(w / 2, [foot(a), foot(b)], [a[2] - .14, b[2] - .14]);
   stone(g); prism(w / 2 + .07, [a[2] - .14, b[2] - .14], [a[2], b[2]], .05);
@@ -213,10 +225,13 @@ export function eleventhStreet(W, add) {
     cap(g, s * 1.9, 29.9, 28.28, .9, 28.45);
   }
   for (const f of FLOORS.slice(1)) floor(g, f, foot);
-  for (const line of WALLS) for (let i = 1; i < line.length; i++) wall(g, line[i - 1], line[i], foot);
+  const solidWalls = [];
+  for (const line of WALLS) for (let i = 1; i < line.length; i++) wall(g, line[i - 1], line[i], foot, solidWalls);
   flights(g, foot);
   planters(g);
   const mesh = add(g, FRAME[0], 0, FRAME[1], FRAME[2]);
   mesh.name = 'eleventh_street_bridge';
+  mesh.userData.solidWalls = solidWalls;
+  mesh.userData.combineWalls = true;
   return mesh;
 }

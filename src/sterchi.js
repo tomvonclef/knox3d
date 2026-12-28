@@ -180,8 +180,9 @@ function courtFront(g) {
 }
 
 function lofts(add) {
-  const g = new Geo(), r = rng(365);
-  buff(g).box((front + rear) / 2, 45.52, center, rear - front, 48.17, south - north);
+  const g = new Geo(), r = rng(365), walls = [];
+  // Keep the open galleries and gateway north of the lofts clear.
+  buff(g).solidBox(walls, front, rear, 21.435, 69.605, north, south);
   courtFront(g);
   roof(g);
   terracotta(g, r);
@@ -207,6 +208,7 @@ function lofts(add) {
   g.pop();
   const mesh = add(g, 64, 0, -644, .61);
   mesh.name = 'sterchi_lofts'; mesh.material = lit();
+  mesh.userData.solidWalls = walls;
   // The center is north of the exported map. Keep the whole building and its signs
   // in C1 using a point inside the Gay Street frontage.
   mesh.userData.exportAnchor = [54, -634];

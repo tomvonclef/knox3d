@@ -88,9 +88,13 @@ export function buildStadium(W, scene) {
       G.set('#9fa3a3', .55, .35, 0, 5); q4(G, P(k, 43, 43.6), P(k, 62, 42.4), P(k + 1, 62, 42.4), P(k + 1, 43, 43.6)); G.set('#85898a', .7, .3); q4(G, P(k, 43, 42.6), P(k, 62, 41.6), P(k + 1, 62, 41.6), P(k + 1, 43, 42.6)); G.set('#e9e5da', .7, .1, 0, 5); q4(G, P(k, 43, 42.4), P(k, 43, 44), P(k + 1, 43, 44), P(k + 1, 43, 42.4)); q4(G, P(k, 62.1, 41.2), P(k, 62.1, 43), P(k + 1, 62.1, 43), P(k + 1, 62.1, 41.2));
       G.set('#8b9092', .5, .6).bar(P(k, 60, 39), P(k, 60, 42), .22).bar(P(k, 52, 33.5), P(k, terrace ? 49 : 44, 42.8), .18).bar(P(k, 52, 33.5), P(k, 58, 42), .16); G.set('#8f9495', .5, .5).bar(P(k, 43, 43.75), P(k, 62, 42.55), .09); }
   }
-  // the box towers: brick piers, ribbons of glass, seven floors
+  // Only the solid cores of the two sideline towers block views. Keep
+  // the arches and the steelwork under the rest of the bowl open.
+  const walls = [];
   for (const [s, x0, x1] of [[1, -45.3, 47.1], [-1, -45.7, 46.5]]) { const z0 = 85.7, z1 = s > 0 ? 107 : 105.2, len = x1 - x0, cx = (x0 + x1) / 2, top = s > 0 ? 53.3 : 53.6; let base = 99; for (let x = x0; x <= x1; x += 8) base = Math.min(base, gnd(x, s * z1)); base -= 1; const zc = (z0 + z1) / 2, dp = z1 - z0;
-    S.set('#39322d', .95).box(cx, (base + top) / 2, s * zc, len - 1, top - base, dp - 1); S.set('#6c6a64', .95, 0, 0, 5).box(cx, top + .1, s * zc, len, .5, dp).set(CON, .9, 0, 0, 15); for (const [a, b, c, d] of [[cx, z0, len, .5], [cx, z1, len, .5], [x0, zc, .5, dp], [x1, zc, .5, dp]]) S.box(a, top + .8, s * b, c, 1.6, d);
+    S.set('#39322d', .95).solidBox(walls, x0 + .5, x1 - .5, base, top,
+      Math.min(s * z0, s * z1) + .5, Math.max(s * z0, s * z1) - .5);
+    S.set('#6c6a64', .95, 0, 0, 5).box(cx, top + .1, s * zc, len, .5, dp).set(CON, .9, 0, 0, 15); for (const [a, b, c, d] of [[cx, z0, len, .5], [cx, z1, len, .5], [x0, zc, .5, dp], [x1, zc, .5, dp]]) S.box(a, top + .8, s * b, c, 1.6, d);
     const n = Math.round(len / 6), w = len / n; for (let y = Math.ceil(base / 4.4) * 4.4; y < top - 3; y += 4.4) { S.set(y > 14 ? '#c4b9a3' : BRICK, .9, 0, 0, y > 14 ? 15 : 16).box(cx, y + .6, s * (z1 - .3), len, 1.5, 1).box(x0 + .3, y + .6, s * zc, 1, 1.5, dp).box(x1 - .3, y + .6, s * zc, 1, 1.5, dp); S.set(GLASS, .12, .55, .5).box(cx, y + 2.8, s * (z1 - .42), len - 1, 3, .3).box(x0 + .5, y + 2.8, s * zc, .3, 3, dp - 2).box(x1 - .5, y + 2.8, s * zc, .3, 3, dp - 2);
       if (y > 27) { S.set('#d8d2c4', .85, 0, 0, 15).box(cx, y + .4, s * (z0 + .1), len, 1.1, 1.4); S.set(GLASS, .12, .5, .8).box(cx, y + 2.6, s * (z0 + .36), len - 1, 3.3, .2); S.set('#c9ccd0', .4, .7).bar([x0, y + 1.9, s * (z0 - .5)], [x1, y + 1.9, s * (z0 - .5)], .04); for (let i = 0; i <= n * 2; i++) S.set('#e6e1d4', .8).box(x0 + i * w / 2, y + 2.6, s * (z0 + .22), .16, 3.4, .3); } }
     for (let i = 0; i <= n; i++) { S.set(BRICK, .93, 0, 0, 16).box(x0 + i * w, (base + top) / 2, s * (z1 - .1), 1.2, top - base, 1.3); for (let j = 1; j < 3 && i < n; j++) S.set('#5c6468', .4, .7).box(x0 + (i + j / 3) * w, (base + top) / 2 + 3, s * (z1 - .22), .12, top - base - 8, .2); } for (const z of [z0 + 3, zc, z1 - 1]) for (const x of [x0, x1]) S.set(BRICK, .93, 0, 0, 16).box(x, (base + top) / 2, s * z, 1.3, top - base, 1.6);
@@ -119,7 +123,10 @@ export function buildStadium(W, scene) {
     G.set('#bbbdbd', .38, .53).cyl(x, 44.52, z, .061, 8.7, 5);
   }
   const two = propMat({ side: T.DoubleSide });
-  put(G, two).name = 'neyland_bowl'; put(S, two).name = 'neyland_stands';
+  put(G, two).name = 'neyland_bowl';
+  const stands = put(S, two);
+  stands.name = 'neyland_stands';
+  stands.userData.solidWalls = walls;
   return g;
 }
 

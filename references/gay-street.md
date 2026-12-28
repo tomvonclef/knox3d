@@ -1,6 +1,6 @@
 # Gay Street
 
-From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Gay and Union, the History Center, and State Street behind it.
+From the 100 block and Cradle of Country Music Park to the Bijou, with the Tennessee Theatre, Gay and Union, the History Center, and State Street behind it, with First Presbyterian Graveyard.
 
 ## Photographs
 
@@ -15,6 +15,8 @@ From the 100 block and Cradle of Country Music Park to the Bijou, with the Tenne
 - Antony-22, April 1, 2025, CC BY-SA 4.0. [Fidelity A](https://commons.wikimedia.org/wiki/File:Fidelity_Building_Knoxville_2025a.jpg), [B](https://commons.wikimedia.org/wiki/File:Fidelity_Building_Knoxville_2025b.jpg), [C](https://commons.wikimedia.org/wiki/File:Fidelity_Building_Knoxville_2025c.jpg), [Gay Street D](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025d.jpg), [F](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025f.jpg) and [G](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025g.jpg). Brian Stansberry, CC BY 3.0. [Woodruff’s](https://commons.wikimedia.org/wiki/File:Woodruffs-knoxville-tn1.jpg), April 17, 2010, and [Gay Street clock](https://commons.wikimedia.org/wiki/File:Gay-street-clock-2007-tn1.jpg), June 5, 2010.
 - ChicagoAreaTom, June 29, 2019, CC BY-SA 4.0. [S. H. Kress Store](https://commons.wikimedia.org/wiki/File:S.H._Kress_Store_Gay_Street_Knoxville_TN.jpg).
 - TomasVial, CC BY-SA 4.0, Cradle of Country Music Park, August 14, 2026, [park board](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_01.jpg), [crossing](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_02.jpg) and [telephoto](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_03.jpg). yourmanstan, CC BY-SA 3.0, [100 block of Gay Street](https://commons.wikimedia.org/wiki/File:100th_Block_Gay_St_Knoxville,_TN_-_panoramio.jpg), July 17, 2014.
+
+- Brian Stansberry, CC BY 3.0, First Presbyterian Church Cemetery, April 24, 2010: [toward the church](https://commons.wikimedia.org/wiki/File:First-presbyterian-church-cemetery-tn1.jpg), [toward the garage](https://commons.wikimedia.org/wiki/File:First-presbyterian-cemetery-tn2.jpg), and the graves of [James White](https://commons.wikimedia.org/wiki/File:James-white-grave-tn1.jpg), [William Blount](https://commons.wikimedia.org/wiki/File:William-blount-grave-tn1.jpg) and [Hugh Lawson White](https://commons.wikimedia.org/wiki/File:Hugh-lawson-white-grave-tn1.jpg).
 
 ## Cameras
 
@@ -47,6 +49,8 @@ See [how to use them](README.md#cameras).
 | Kress 2019 | 182.23, −325.23 | 749:1032 | `194.10,37.28,-322.59,155.38,43.46,-330.50@0@62.414@-1.286` |
 | Cradle of Country Music Park 02 | 109.2, −512.1 | 16:9 | `112.15,37.75,-511.37,106.66,39.43,-550.96@0@46.291@.453` |
 | Cradle of Country Music Park 03 | 100.7, −492.3 | 16:9 | `104.95,38.11,-484.98,104.62,39.86,-524.94@0@15.563@.799` |
+| Graveyard toward the church, 2010 | — | 1253:844 | `381.95,31.37,-199.56,390.71,31.49,-181.58@0@45.15@.09` |
+| Graveyard toward the garage, 2010 | — | 4:3 | `382.74,32.77,-174.37,380.53,29.72,-194.02@0@49.66@-1.35` |
 
 ## Notes
 
@@ -99,6 +103,17 @@ USDA NAIP aerial photography via Microsoft Planetary Computer for visual checks.
 
 [DLR Group’s project description](https://www.dlrgroup.com/work/the-tennessee-theatre/) confirms the stage extends over the street. The low edge of the scanned wall constrains the approximate soffit level. The Riverview deck is partly obscured by the tower in overhead views. Its outer face and slab edges are clearer in the survey.
 
+### First Presbyterian Graveyard
+
+Positions use the church's frame in `src/church.js`: `u` runs in from State Street and `v` away from Clinch Avenue. The 5 mm focal length in the EXIF data sets the field of view.
+
+- **Toward the church.** Fitted to the corners of the church and hall, the cornice in the 2016 survey and the window spacing. The windows and church corner fall within 7 pixels sideways at 1253 wide. The hall's eave misses by 25 pixels in height. The big trunk lands about a meter from an upright cluster in the survey.
+- **Toward the garage.** Fitted to the obelisks and trunk that the first view places, so it is looser. Most anchors miss by 5 to 50 pixels at 1604 wide. Both views put the row of slabs near `u` 8 m within about a meter of each other.
+- **Measured from the two views:** 85 upright slabs, three obelisks, four stones on plinths, the capped pedestal, five tombs under slabs and the flagstones. Expect errors of up to a meter, more toward the garage. Heights come from the same views.
+- **From close photographs:** the scrolled tops, James White's granite block with the first three lines of its bronze tablet, and three raised slabs beside a fence, one of them William Blount's. No photograph shows where on the lawn these two graves are, so their places are guesses. The rest of the tablet is drawn as plain bars.
+- **Estimates:** every stone toward Clinch Avenue and east of the hall's corner, all widths, colors and tilts, and which top each slab has. The survey shows the railing by the ramp and the fence by the hall about 1 m high. Their ironwork is simplified. The azalea, lilacs and other shrubs in the photographs are missing.
+- **The church wall behind** has seven windows with a wide one in the middle. The model had eight equal ones, about 1 m too high. The tracery and stained glass are still missing, and the opposite side is a guess.
+
 ## Embassy Suites pool deck
 
 [Embassy Suites](https://www.downtownknoxville.org/embassy-suites-by-hilton/) and [Radius](https://www.downtownknoxville.org/radius-rooftop-lounge/) share 507 South Gay Street. The GIS name for b0773 is William F. Conley Building. Antony-22's [street-level view beside the Holston](https://commons.wikimedia.org/wiki/File:The_Holston_2025a.jpg) and [long view up Gay](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025a.jpg) show the green blade. Both are from April 2025, CC BY-SA 4.0. The street views cannot establish the pool layout.
@@ -122,3 +137,17 @@ These comparison cameras are estimates. The first two correspond to the supplied
 [USGS 3DEP Eastern Tennessee, 2016](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) gives the heights. In the Sterchi frame at (64, −644), rotated 0.61 radians, u runs back from Gay and v runs south. Near u = −20, LiDAR places the coping between 38.41 and 38.59 m. Sidewalk returns rise from about 30.65 to 30.94 m along the frontage. Returns in the lower court fall from about 24 m near the wall to 23.3 m toward the open end. Two bands along the north side near v = −24 are at about 30.67 and 34.95 m. The three-bay division, closed service gate, gallery extents, supports, colors, retaining face and pavement are estimates. The model omits the seasonal decorations visible in the photograph.
 
 Compare the lower approach at `67.5,24.7,-667.3,42.93,21.02,-650.09@0@62`, the reverse at `42,25.6,-651,63,24,-665`, the Gay Street side at `22,32,-636,37,34.45,-648@0@51` and the plan at `48,84,-654,48,24,-654.01`. These views are for inspection. None has been calibrated to the photograph.
+
+### First Tennessee Plaza
+
+Openly licensed Wikimedia Commons views checked for the base and plaza edge:
+
+- [Plaza-tower-knoxville-tn1.jpg](https://commons.wikimedia.org/wiki/File:Plaza-tower-knoxville-tn1.jpg), April 17, 2010, Brian Stansberry, CC BY 3.0 — shows the north glass bays, dark metal band and west white space-frame canopy over the Gay Street entrance.
+- [First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_April_19,_2014.jpg](https://commons.wikimedia.org/wiki/File:First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_April_19,_2014.jpg), April 19, 2014, Lee Ann Ratledge, CC BY 4.0 — oblique view from the northwest.
+- [First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_December_27,_2014.jpg](https://commons.wikimedia.org/wiki/File:First_Tennessee_Plaza_-_Knoxville,_Tennessee_-_December_27,_2014.jpg), December 27, 2014 — shows the south glass roof slope, with the parking garage obscuring most of the street-level base and retaining wall.
+
+**Measured.** The tower outline, 1.848 m glass row pitch, two glass roof slopes and the 31.45 m south plaza deck elevation come from the 2016 USGS LiDAR. The level deck ends near local u = 51.6. Between there and the garage the surface grid reads about 31.09 m. Because the 4 m `ground.dat` grid smooths the drop to Main Street 4 to 6 m inward onto the deck, `src/plaza.js` adds a level apron at those two heights and `plazaDeck()` carries the walking surface to the railing at local v = 76.5, where `plazaWalk()` seats the fence at 31.45 m. The railing stops at u = 39.4 and 45.4, the edges of the footbridge as drawn. The LiDAR shows the bridge at about u = 39 to 46.
+
+**Remaining estimates.** No open street-level photograph resolves the recessed glazing below the Gay Street canopy or under the south glass roof, nor the jointing and finish of the concrete retaining wall below the plaza edge along Main Street. The apron's plain concrete finish is also a guess. Those surfaces, the connector to the garage and the yellow building’s sides and State Street front remain estimates.
+
+Inspection cameras (uncalibrated): west entrance and north bays from Gay Street at `342,35,50,368,38,44@0@55`; south plaza edge and railing along Main Street at `386,33.5,104,424,32,83@0@55`.

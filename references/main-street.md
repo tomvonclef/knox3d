@@ -1,6 +1,6 @@
 # Main Street and Hill Avenue
 
-The courthouses, the City-County Building, the Post Office, First Baptist, Bank of America, the Andrew Johnson Building and Blount Mansion.
+The courthouses, the City-County Building, the Post Office, First Baptist, Bank of America, the Andrew Johnson Building, Blount Mansion and the Medical Arts Building.
 
 ## Photographs
 
@@ -14,6 +14,7 @@ The courthouses, the City-County Building, the Post Office, First Baptist, Bank 
 - Antony-22, CC BY-SA 4.0, Andrew Johnson Building [from the northwest](https://commons.wikimedia.org/wiki/File:Andrew_Johnson_Building_Knoxville_2025a.jpg) and [from the southwest](https://commons.wikimedia.org/wiki/File:Andrew_Johnson_Building_Knoxville_2025b.jpg), April 1, 2025. Brian Stansberry, CC BY 3.0, photographed the [entrance](https://commons.wikimedia.org/wiki/File:Andrew-johnson-hotel-facade-tn1.jpg), [east](https://commons.wikimedia.org/wiki/File:Andrew-johnson-building-east-tn1.jpg), [north](https://commons.wikimedia.org/wiki/File:Andrew-johnson-building-north-tn1.jpg) and [south](https://commons.wikimedia.org/wiki/File:Andrew-johnson-building-south-tn1.jpg) walls and [roof](https://commons.wikimedia.org/wiki/File:Andrew-johnson-building-top-tn1.jpg) on April 17, 2010.
 - Antony-22, CC BY-SA 4.0, [Blount Mansion](https://commons.wikimedia.org/wiki/File:William_Blount_Mansion_2025.jpg) and [Craighead-Jackson House](https://commons.wikimedia.org/wiki/File:Craighead-Jackson_House_2025.jpg), April 1, 2025. Ɱ, CC BY-SA 4.0, [the rear of the mansion](https://commons.wikimedia.org/wiki/File:BlountMansion.jpg). Brian Stansberry, CC BY 3.0, [cooling room](https://commons.wikimedia.org/wiki/File:Blount-mansion-cooling-room-tn1.jpg), [governor’s office](https://commons.wikimedia.org/wiki/File:Blount-mansion-governor-office-tn1.jpg), [kitchen](https://commons.wikimedia.org/wiki/File:Blount-mansion-kitchen-tn1.jpg), [mansion](https://commons.wikimedia.org/wiki/File:Blount-mansion-knoxville-tn1.jpg), [side view](https://commons.wikimedia.org/wiki/File:Blount-mansion-tn2.jpg), [path](https://commons.wikimedia.org/wiki/File:Blount-mansion-walkway-tn1.jpg) and [Craighead-Jackson porch](https://commons.wikimedia.org/wiki/File:Craighead-jackson-house-back-tn1.jpg).
 - Historic American Buildings Survey, public domain, [1934 Blount Mansion plans](https://commons.wikimedia.org/wiki/File:BlountMansion1934plans.gif) and Dr. George Jackson House, HABS TENN,47-KNOVI,2-, [sheet 1](https://commons.wikimedia.org/wiki/File:Dr._George_Jackson_House,_State_Street_and_Hill_Avenue,_Knoxville,_Knox_County,_TN_HABS_TENN,47-KNOVI,2-_(sheet_1_of_5).png) and [sheet 2](https://commons.wikimedia.org/wiki/File:Dr._George_Jackson_House,_State_Street_and_Hill_Avenue,_Knoxville,_Knox_County,_TN_HABS_TENN,47-KNOVI,2-_(sheet_2_of_5).png).
+- Antony-22, CC BY-SA 4.0, Medical Arts Building [from the corner](https://commons.wikimedia.org/wiki/File:Medical_Arts_Building_Knoxville_2025a.jpg), [from Main Street](https://commons.wikimedia.org/wiki/File:Medical_Arts_Building_Knoxville_2025b.jpg) and [along Locust Street](https://commons.wikimedia.org/wiki/File:Medical_Arts_Building_Knoxville_2025c.jpg), April 1, 2025. Brian Stansberry, CC BY 3.0, [the north wall](https://commons.wikimedia.org/wiki/File:Medical-arts-building-knox-tn3.jpg) (February 20, 2011), [the west wall](https://commons.wikimedia.org/wiki/File:Medical-arts-building-knox-tn4.jpg) and [the entrance](https://commons.wikimedia.org/wiki/File:Medical-arts-building-knox-tn5.jpg) (June 12, 2010).
 
 ## Cameras
 
@@ -43,6 +44,9 @@ See [how to use them](README.md#cameras).
 | Andrew Johnson Building 2025b | 285.8, 148.6 | 2:3 | `418.0,29.76,222.66,437.61,57.69,171.28@.45@72.637@-.033` |
 | Blount Mansion 2025 | 285.8, 148.6 | 3:2 | `495.17,26.97,167.23,506.51,26.81,188.38@0@40.73` |
 | Craighead-Jackson House 2025 | 285.8, 148.6 | 3:2 | `500.63,25.10,166.26,523.86,26.25,172.18@0@29.30` |
+| Medical Arts 2025a | 96.6, 232.1 | 4:3 | `96.54,34.58,230.16,78.84,43.07,226.35@0@87.93@-.90` |
+| Medical Arts 2025b, Main Street | — | 2:3 | `79.95,35.42,261.72,72.47,43.62,245.08@0@73.75@.03` |
+| Medical Arts 2025c, Locust Street | — | 3:2 | `98.43,34.27,230.33,79.11,37.33,226.18@0@53.13@.83` |
 
 ## Notes
 
@@ -89,6 +93,13 @@ The cameras for the two April 2025 views follow the cornices, setbacks and sills
 ### Blount Mansion and Craighead-Jackson House
 
 The two 2025 photographs at Hill and State were fitted with the EXIF focal length and 11 roof, chimney and wall points at Blount Mansion and 10 at Craighead-Jackson House, with a further six pole and window controls there, measured against tile `2584597SW`. The 6,240-pixel Craighead-Jackson photograph shows a short upper field above two taller panels on the front shutters and door. The top field is roughly three fifths of the middle height on a shutter and two fifths on the door. Bevel depth, iron knocker profile and matching side shutters are estimates. Projecting the six visible guard posts along the mapped Hill Avenue direction gives heights of 1.02–1.09 m. The model uses 1.052 m and a 0.17 m rise over the five bays. The offset from the curb, base profile and picket spacing are estimates. The public-domain plans help distinguish the rear porch and outbuildings. The photograph looking to State Street supplies the wayfinding text. Seven apparent vehicles here coincide with shadows or planting in the October 2025 aerial. The formal garden behind Craighead-Jackson is clear of the two trees seen there in 2016.
+
+### Medical Arts Building
+
+- **Survey.** The 2016 USGS tile `2570597SE` gives the outline: 21.9 m along Main Street and 32.2 m along Locust Street, with the northwest corner cut out. The parapets reach 68.1 m between the end bays and 65.9 m at the corners. The roof is at 66.3 m, the penthouse at 70.6 m and the roof of the low wing at 40.6 m. The wing ends 29.1 m north of the tower's mapped corner.
+- **Photographs.** Views a and c give almost the same spot on the corner, about 2 m from the GPS position of view a. The GPS positions of b and c are the same and about 130 m off, so they're not listed. In view b, heights set from the crest, the carved band and the pavement put the middle parapet at 67.6 m and the corners at 66.0 m, close to the survey. In the model, an awning across Main Street hides the lower half of view b.
+- **Read from the photographs:** six bays on Main Street, ten on Locust and ten on the wing, eight rows of windows 3.0 m apart, the green panels, the carved band and parapets, both entrances with their label, the shopfronts and the closed arch near the north end. The north wall has five windows in each row.
+- **Estimates:** the spacing of the windows on the west walls, everything on the wall in the cut-out corner, the tracery's exact pattern, the depth of the entrances and which panes are lit. The mapped building behind the wing keeps its generic walls. The shopfronts carry no tenant names.
 
 ### Portico street furniture
 
