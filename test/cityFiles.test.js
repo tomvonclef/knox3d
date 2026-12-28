@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { formats } from '../src/blockTextures.js';
-import { inspectMlod, ktx2Blocks } from '../tools/city/check.mjs';
+import { inspectMlod, ktx2Blocks, mixedColors } from '../tools/city/check.mjs';
 
 const slot = 65536;
 const table = 704;
@@ -62,6 +64,16 @@ test('inspectMlod verifies the triangle count when expected', () => {
   new DataView(bytes.buffer, bytes.byteOffset).setBigUint64(152, 42n, true);
   assert.deepEqual(inspectMlod(bytes, 42), { pinned: slot, total: slot, pages: 1 });
   assert.throws(() => inspectMlod(bytes, 41), /Invalid MLOD triangle count/);
+});
+
+// A wall of 24 windows, each a thin pane of one color with three bars of another. windows.mlod is from the converter as it is.
+// windows-smeared.mlod is from before street-detail.patch turned off meshoptimizer's sloppy simplifier.
+test('the colors of a converted part stay apart at every level of detail', async () => {
+  const read = name => new Uint8Array(gunzipSync(readFileSync(new URL(`mlod/${name}.mlod.gz`, import.meta.url))));
+  const good = read('windows'), smeared = read('windows-smeared');
+  for (const file of [good, smeared]) inspectMlod(file, 1152);
+  assert.equal(await mixedColors(good), 0);
+  assert.equal(await mixedColors(smeared), 138);
 });
 
 const [astc, bc1] = formats;

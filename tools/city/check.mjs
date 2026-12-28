@@ -1,9 +1,11 @@
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mipChain } from '../../src/blockTextures.js';
 
 // Checks a .mlod file from MegameshCLI v0.1.0 (include/mlod_format.h) and returns its GPU memory in bytes: of the
 // coarse pages that are always loaded (pinned) and of everything (total).
 // Lite checks the rest when it loads the file.
 const slot = 64 * 1024;
+const CORNER = 24; // bytes: place, normal, place in the texture, and four spare
 
 function check(ok, field) {
   if (!ok) throw new Error('Invalid MLOD ' + field);
@@ -61,6 +63,29 @@ export function inspectMlod(bytes, triangles) {
   check(offset === bytes.byteLength && decoded === u64(data + 24), 'page totals');
 
   return { pinned, total, pages };
+}
+
+// Counts the triangles, at every level of detail, that span two colors. In a part with plain colors, each triangle starts at one
+// point of the palette, and the converter keeps the borders between colors. Any mixed triangle means the converter has stopped
+// preserving shapes too, as when it tore holes in towers. Give it a file that inspectMlod() accepts.
+export async function mixedColors(bytes) {
+  await MeshoptDecoder.ready;
+  const file = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), pages = file.getUint32(180, true);
+  const table = Number(file.getBigUint64(256 + 5 * 64 + 8, true));
+  let mixed = 0;
+  for (let i = 0; i < pages; i++) {
+    const start = Number(file.getBigUint64(table + i * 64, true)), page = new DataView(bytes.buffer, bytes.byteOffset + start, bytes.byteLength - start), u32 = offset => page.getUint32(offset, true);
+    check(u32(0) === 0x47504c4d && u32(48) === CORNER && u32(52) === 2, 'page header'); // MLPG
+    const unpack = (count, stride, at, size, mode) => {
+      const out = new Uint8Array(count * stride);
+      MeshoptDecoder.decodeGltfBuffer(out, count, stride, bytes.subarray(start + at, start + at + size), mode);
+      return new DataView(out.buffer);
+    };
+    const corners = unpack(u32(16), CORNER, u32(24), u32(28), 'ATTRIBUTES'), indices = unpack(u32(20), 2, u32(36), u32(40), 'TRIANGLES');
+    const color = k => corners.getUint32(indices.getUint16(k * 2, true) * CORNER + 16, true); // its place in the palette
+    for (let k = 0; k < u32(20); k += 3) if (color(k) !== color(k + 1) || color(k) !== color(k + 2)) mixed++;
+  }
+  return mixed;
 }
 
 // Take the blocks out of a Khronos KTX2 file from the encoder. Check the
