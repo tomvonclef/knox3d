@@ -6,8 +6,10 @@ export function facadeVisibility(maxDepth = 800) {
   const walls = [], bins = Array.from({ length: 96 }, () => []);
   let x, y, z, dx, dz, enabled;
   const bin = u => Math.floor((u + 3) * 16);
-  function add(rows) {
-    for (const row of rows) walls.push({ row, left: 0, right: 0, bottom: 0, top: 0, far: 0 });
+  function add(rows, twoSidedMesh = null) {
+    for (const [a, b, c, d, lo, hi] of rows) {
+      walls.push({ a, b, c, d, lo, hi, twoSidedMesh, left: 0, right: 0, bottom: 0, top: 0, far: 0 });
+    }
   }
   function update(eye, near) {
     for (const list of bins) list.length = 0;
@@ -19,15 +21,22 @@ export function facadeVisibility(maxDepth = 800) {
     dx = n.x / length;
     dz = n.z / length;
     for (const span of walls) {
-      const [a, b, c, d, lo, hi] = span.row;
+      const { a, b, c, d, lo, hi, twoSidedMesh } = span;
       const u = a - x, v = b - z, s = c - x, t = d - z;
       const p = u * dx + v * dz, q = s * dx + t * dz;
       const closest = Math.min(p, q), far = Math.max(p, q);
       if (closest < 2 || far > maxDepth) continue;
+      if (twoSidedMesh && (!twoSidedMesh.visible || !twoSidedMesh.layers.isEnabled(0) || !twoSidedMesh.material.visible)) continue;
       // Never use a near-clipped wall, even when the camera pitches.
       if (closest * length + n.y * (n.y < 0 ? hi - y : lo - y) + clearance <= .2) continue;
-      const left = (t * dx - s * dz) / q, right = (v * dx - u * dz) / p;
-      // The city draws front faces only. Reversed winding exposes the background.
+      let left = (t * dx - s * dz) / q, right = (v * dx - u * dz) / p;
+      // Project a two-sided wall once. Generated facades still need the
+      // original winding because the city draws only their front faces.
+      if (twoSidedMesh && left > right) {
+        const swap = left;
+        left = right;
+        right = swap;
+      }
       if (right <= left || left >= 3 || right <= -3) continue;
       enabled = true;
       span.left = left;
