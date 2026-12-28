@@ -40,3 +40,28 @@ The seven replaced upper parts no longer emit facade occluders. No new screen or
 Run `node --test test/roof-units.test.js` for part selection, face area, duplicate faces, footprint bounds and individual cooling unit shadows. The layout pass also checked the projected convex hull of each of the 91 fittings against its roof and other fittings at the same height. No fitted units overhung or intersected one another. No walking surface, collision boundary or map grid changed.
 
 Export a sample with `node tools/export.mjs stokely -842,646,-738,750 --density 8 --ground 1024 --out out`. In the Stokely frame cast downward at (−20, 2.55), (21.5, 2.55) and (2.8, −13.58). The architectural details reach 66.40, 66.43 and 65.52 m. The roof at (0, 0) is 60.50 m. Both (±4.85, −13.5) and (0, −15.1) hit the separate `roof_units` mesh above the north room.
+
+## Hilton follow-up
+
+Compare 46cdc5e with the [Hilton survey](../references/roof-layouts.md#hilton-knoxville) at high quality, 800 × 600, with cars. The earlier comparison above predates the terrace and shaft correction.
+
+| View | Camera | Before calls / triangles | After calls / triangles |
+|---|---|---:|---:|
+| Tower | `40,165,14,40,83,13.99@.2@44` | 162 / 2,072,472 | 168 / 2,138,116 |
+| Garage and terrace | `38,160,-8,38,43,-8.01@.2@54` | 172 / 2,194,290 | 175 / 2,302,610 |
+| Shaft | `87,94,21,61,85,6@.2@42` | 241 / 2,984,847 | 242 / 3,010,247 |
+| Upper rooms | `43,98,38,36,85,15@.25@52` | 296 / 3,868,337 | 298 / 3,903,831 |
+| North approach | `78,115,-65,43,54,4@.24@54` | 250 / 2,852,306 | 252 / 2,886,026 |
+
+The garage and terrace view submitted 2,201,644 triangles with the new roofs and empty stalls. The parked vehicles account for most of the increase. Unique geometry attribute and index buffers under `city.scene` and `land.g` at low quality went from 559,947,080 to 559,869,984 bytes. Individual AC ranges went from 2,132 to 2,121. The layout test checks nonzero area and duplicate faces, raycasts through both recessed roofs and checks garage clearance.
+
+With wall culling on and off at 480 × 360, ten pairs differed by at most one eight-bit channel level. Include the tower, garage, shaft and upper room cameras above and these six views. The curved drive follows short wall segments. Only continuous opaque faces contribute occlusion spans.
+
+- `73,32,18,62,80,7@.2@59`
+- `26,33,40,40,79,16@.31@63`
+- `0,36,13,20,38,3@.23@63`
+- `89,36,-31,68,37,-18@.26@65`
+- `17,63,-16,27,42,-10@.22@59`
+- `41,185,3,41,42,2.99@.21@46`
+
+The loaded grids change 1,564 surface samples and twelve walking costs. Eleven cells reopen and one closes. Check the clear yard at (66, −30), the west drive at (6, 2) and the lower return at (68, 8). The pool is on a closed roof. Ground routes stay below it.

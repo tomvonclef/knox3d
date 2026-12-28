@@ -1,0 +1,91 @@
+// Church Avenue, local metres along and across the tower. Heights above the
+// river. The tower and the lower roofs have different displacement in NAIP.
+export const frame = [40.8, 14.4, .414];
+const [cx, cz, a] = frame, c = Math.cos(a), s = Math.sin(a);
+export const point = (u, v) => [cx + u * c + v * s, cz - u * s + v * c];
+const ring = points => points.flatMap(p => point(...p).map(n => Math.round(n * 10)));
+const arc = Array.from({ length: 13 }, (_, i) => {
+  const t = i * Math.PI / 24;
+  return [-24.7 + 14.4 * Math.cos(t), -8.45 - 15.5 * Math.sin(t)];
+});
+// Follow the garage, return around the service yard, then meet the tower.
+// Tuck the shared edges just inside the adjoining walls to avoid a seam.
+const podium = ring([[-24.7, -34.2], [34.6, -34.2], [34.6, -22.3],
+  [48.4, -22.3], [48.4, 1.15], [26.7, 1.15], [26.7, -.2],
+  [24, -.2], [24, -8.45], ...arc]);
+const returnWing = ring([[26.7, .95], [30, .95], [30, 8.2], [24.7, 8.2], [24.7, 5.3], [26.7, 5.3]]);
+const room = ring([[-10.05, -7.1], [-1.48, -7.1], [-1.48, 1.25], [-10.05, 1.25]]);
+
+function inside(r, x, z) {
+  let hit = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const b = r[i + 1], d = r[j + 1];
+    if ((b > z * 10) !== (d > z * 10) && x * 10 < r[i] + (r[j] - r[i]) * (z * 10 - b) / (d - b)) hit = !hit;
+  }
+  return hit;
+}
+
+// Correct the loaded map before facades, GIS and collisions consume it.
+// Leave the original parts and elevations reproducible in the source bake.
+export function hiltonLevels(W) {
+  const parts = W.city.parts;
+  const find = (seed, top) => parts.find(p => p[4] === seed && p[2] === top &&
+    Math.hypot(p[0][0][0] / 10 - cx, p[0][0][1] / 10 - cz) < 55);
+  const hotel = find(909, 836), upper = find(909, 886), base = find(435, 423), garage = find(938, 404);
+  if (!hotel || !upper || !base || !garage) return;
+  const old = base[0][0];
+  base[0] = [podium.slice()];
+  base[2] = 433;
+  parts.push([[returnWing.slice()], base[1], 379, base[3], base[4], base[5], 0]);
+  hotel[2] = 848;
+  upper[0] = [room.slice()];
+  upper[1] = 837;
+  upper[2] = 894;
+  garage[2] = 402;
+  garage[5] = [166, 166, 163];
+
+  const tower = hotel[0][0], deck = garage[0][0];
+  // Coarse top surfaces use each room or deck, excluding small fittings.
+  const level = (x, z) => {
+    const u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c;
+    if (inside(tower, x, z)) {
+      if (inside(room, x, z)) return 89.4;
+      if (u > 21.6 && v > -.3 && v < 5.5) return 87.4;
+      if (u > -5.6 && u < -2.8 && v > 3.7 && v < 8.6) return 86.6;
+      return 83.7;
+    }
+    if (inside(podium, x, z)) {
+      if (u < -21.9 && v < -24.5) return 45.55;
+      return u > -4.9 && u < 29 && v > -27.4 && v < -8.85 ? 43.45 : 42.2;
+    }
+    if (inside(returnWing, x, z)) return 37.9;
+    if (inside(deck, x, z)) {
+      if ((u < -31.8 && v > -39.4) || (u > 45.3 && v > -42)) return 43;
+      return v < -52.5 && Math.abs(u - 4.5) < 41 ? 40.6 : 39.1;
+    }
+  };
+  // Sample at the centers of the two-meter cells across the block.
+  for (let z = -71; z <= 33; z += 2) for (let x = -25; x <= 91; x += 2) {
+    const h = level(x, z);
+    const k = (z + 1023) / 2 * 1024 + (x + 1023) / 2;
+    // The old raster includes cells touched only at a corner. Remove
+    // this fringe only where it carries the old 42.26 m podium height.
+    const fringe = Math.abs(W.surf[k] - 42.26) < .005 &&
+      [-1, 1].some(a => [-1, 1].some(b => inside(old, x + a, z + b)));
+    if (h || fringe || inside(old, x, z)) W.surf[k] = h ?? W.groundAt(x, z);
+  }
+  for (let z = -34; z <= 34; z += 4) for (let x = 2; x <= 90; x += 4) {
+    if (inside(tower, x, z) || inside(deck, x, z)) continue;
+    // A walk cell spans four surface samples. Keep half-covered cells
+    // closed at the curved drive and beside the narrow return wing.
+    let covered = 0;
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      if (inside(podium, x + a, z + b) || inside(returnWing, x + a, z + b)) covered++;
+    }
+    const built = covered >= 2 || inside(podium, x, z) || inside(returnWing, x, z);
+    if (!built && !inside(old, x, z)) continue;
+    const k = W.cell(x, z);
+    W.cost0[k] = built ? 0 : 13;
+    W.navH[k] = W.groundAt(x, z);
+  }
+}

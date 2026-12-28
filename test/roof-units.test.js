@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Box3, Color, Group, Vector2, Vector3 } from 'three';
+import { Box3, Color, Group, Mesh, Raycaster, Vector2, Vector3 } from 'three';
 import { Cars } from '../src/cars.js';
 import { Geo } from '../src/common.js';
 import { Roofs } from '../src/roofs.js';
@@ -98,10 +98,10 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
     }
     for (const [, x, bottom, z] of stamps) {
       inside(x, z);
-      assert.ok(bottom === y || (index === 95 && bottom === 65.52));
+      assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 167, 225, 236, 296, 328, 343, 372, 414, 543, 695, 700, 718, 743]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 296, 328, 343, 372, 414, 543, 695, 700, 718, 743, 1016]);
   assert.deepEqual(replaced, [55, 96, 97, 98, 168, 237, 238]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });
@@ -110,4 +110,52 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
   const ranges = scene.children.flatMap(m => m.geometry.userData.roofUnits ?? []);
   assert.equal(ranges.length, roofs.measured.filter(([k]) => /^(rtu|cond|tower)/.test(k)).length);
   assert.ok(ranges.every(({ count, shadowCount }) => count > 0 && shadowCount > 0));
+});
+
+test('Hilton rooms have recessed tops and the podium clears the drive and east yard', async () => {
+  const { read } = await import('../src/read-node.js');
+  const { loadWorld } = await import('../src/world.js');
+  const { roofLayout, drawLayout } = await import('../src/roofLayouts.js');
+  const { point } = await import('../src/hiltonPlan.js');
+  const { hiltonParking } = await import('../src/hilton.js');
+  const W = await loadWorld(read);
+  const near = (h, y) => assert.ok(Math.abs(h - y) < .01, 'expected ' + y + ', got ' + h);
+  for (const [u, v, h] of [[-14, -27, 42.2], [12, -15, 43.45], [42, -14, 42.2],
+    [28, 5, 37.9], [23, 2, 87.4], [-4, 6, 86.6], [-6, -2, 89.4], [5, -60, 40.6]]) {
+    const p = point(u, v);
+    near(W.surfAt(...p), h);
+    assert.equal(W.cost0[W.cell(...p)], 0);
+  }
+  for (const p of [[6, 2], [66, -30], [62, -26], [74, 6]]) {
+    assert.ok(W.cost0[W.cell(...p)] > 0);
+    near(W.walkAt(...p), W.groundAt(...p));
+    assert.ok(W.surfAt(...p) < 35);
+  }
+  const g = new Geo();
+  for (const i of [141, 167, 1016]) {
+    const part = W.city.parts[i];
+    drawLayout(g, roofLayout(part), part[2] / 10 - 1.1);
+  }
+  const mesh = new Mesh(g.done());
+  const top = (u, v) => {
+    const [x, z] = point(u, v);
+    return new Raycaster(new Vector3(x, 100, z), new Vector3(0, -1, 0)).intersectObject(mesh)[0]?.point.y;
+  };
+  near(top(24, 2), 86.85);
+  near(top(26.8, 2), 87.4);
+  assert.equal(top(27.2, 2), undefined);
+  near(top(-6, -3), 88.875);
+  near(top(-10, -3), 89.4);
+  near(top(-13, -28), 42.235);
+  near(top(8, -16), 43.45);
+  for (const [x, z, angle, y] of hiltonParking()) {
+    near(W.surfAt(x, z), y);
+    // Check bumper clearance against the actual raised roofs. The two-meter
+    // surface cells straddle the transition between the parking and roof.
+    for (const d of [-2.6, 2.6]) {
+      const from = new Vector3(x + Math.sin(angle) * d, 50, z + Math.cos(angle) * d);
+      const hit = new Raycaster(from, new Vector3(0, -1, 0)).intersectObject(mesh)[0];
+      assert.ok(!hit || hit.point.y < y + .05);
+    }
+  }
 });

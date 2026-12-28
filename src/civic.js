@@ -969,8 +969,11 @@ function gridTower(add) {
   const W3 = wall(3, 2); courses(W3, PINK, () => -.06, () => W3.L + .06, .14, Y1 - .1, Y0 - 1, 5); for (const [i, j] of [[2, 1], [1, 0]]) { const w = wall(i, j); courses(w, GREY, () => 0, () => w.L, .08); }
   // fins and ledges
   for (const [i, j] of [[0, 9], [4, 3]]) { const w = wall(i, j), n = Math.floor(w.L / 3.7 + .3), cw = w.L / n, nf = Math.floor((H - 4.4) / 3.2 + .5), f = (H - 4.4) / nf; for (let k = 0; k <= n; k++) { const e = k === 0 || k === n, [x, y, z] = w.at(k * cw + (k ? e ? -.3 : 0 : .3), (Y0 + Y1) / 2 - .4, .24); G.set(tone(e ? GREY : FIN, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, e ? .62 : .36, H + .8, e ? .56 : .3, 0, w.ry); } for (let k = 0; k <= nf + 1; k++) { const [x, y, z] = w.at(w.L / 2, k > nf ? Y1 - .5 : Y0 + 3.2 + k * f + .05, .16); G.set(k > nf ? '#6a6563' : tone(LEDGE, .9 + r() * .12), .92, 0, 0, 15).box(x, y, z, w.L, k > nf ? .9 : .66, .38, 0, w.ry); } }
-  // the east end: a proud shaft that rises a story over the roof, a slot of dark glass beside it
-  for (const [i, j] of [[8, 7], [7, 6], [6, 5]]) { const w = wall(i, j); courses(w, GREY, () => 0, () => w.L, .06, Y1 + 3.6); } { const w = wall(7, 6), [x, y, z] = w.at(w.L / 2, Y1 + 1.75, -2.55); G.set(tone(GREY, .95), .93, 0, 0, 15).box(x, y, z, w.L + .06, 3.7, 5).set('#8d8474', .9, 0, 0, 5).box(x, y + 1.9, z, w.L + .3, .16, 5.3); }
+  // The shaft continues above the coping in the roof frame in hilton.js.
+  for (const [i, j] of [[8, 7], [7, 6], [6, 5]]) {
+    const w = wall(i, j);
+    courses(w, GREY, () => 0, () => w.L, .06, Y1 + 1.2);
+  }
   { const w = wall(5, 4); courses(w, GREY, () => 4.4, () => w.L, .08); const [x, y, z] = w.at(2.2, (Y0 + Y1) / 2, .05); G.set('#141b26', .16, .5).box(x, y, z, 4.2, H - .6, .12, 0, w.ry); for (let k = 1; k < 16; k++) { const [a, b, c] = w.at(2.2, Y0 + k * H / 16, .12); G.set('#2b2f36', .5, .4).box(a, b, c, 4.2, .22, .08, 0, w.ry); } for (const t of [.12, 2.2, 4.28]) { const [a, b, c] = w.at(t, (Y0 + Y1) / 2, .12); G.box(a, b, c, .09, H - .6, .08, 0, w.ry); } courses(wall(9, 8), GREY, () => 0, () => wall(9, 8).L, .08); }
   add(G, 0, 0, 0).name = 'church_avenue_tower';
 }

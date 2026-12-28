@@ -23,11 +23,21 @@ Use the frame centers in [roofLayouts.js](../src/roofLayouts.js). For each aeria
 |---|---|
 | 54–55, McClung Tower | The square central room is parallel to the tower and reaches 89.62. The tall narrow return on the east side peaks near 94.3. |
 | 95–98, Stokely Management Center | On a roof near 61.28, two D-shaped enclosures face inward with flat ends at u −15.6 and 17.4. Each has 134 returns above 65.9, with medians of 66.40 and 66.43. The separate rounded north room is lower at 65.52, with fixtures reaching 67.2. |
-| 167–168, Hilton | A rectangular room near 88.9 replaces the skewed polygon. The projecting east shaft belongs to the facade in civic.js. |
+| 141, 167–168, 1016 and 1294, Hilton | [Tower, garage, pool terrace and service yard](#hilton-knoxville). The east shaft continues the wall of the projecting bay. |
 | 236–238, Henley area | A central room at 85.83, narrow strip at 86.96, reddish west cap at 82.64 and south mechanical court with four visible fan circles. |
 | 296, Arnstein Building | The west and south edges have the largest clusters. Keep the taller south room near 72.8 and the central projections lower. |
 | 328, First Tennessee Plaza | The [central drum and screen](gay-street.md#first-tennessee-plaza) stand between four low gridded frames in the newer image. The small east housing has a median return near 128.3. The drum reaches down to the drawn roof at 126.5. |
 | 543, Residence Inn | The flight in 2016 predates the current hotel. Use the 2025 image for the small group near the north end and the largely open white roof. |
 | 700, Clinch area | Two separate raised groups. The south room reaches 82.08 and the machinery within the northern screen reaches about 84.4. |
 
-The small fittings, casing types, fans, trim, finishes and frame sections are estimates. Some membrane elevations differ from the measured levels because the generic wall geometry subtracts a standard parapet depth. Attach fittings to that rendered surface. Retain the original GIS envelopes and routing grids. See the [comparison cameras and checks](../checks/roof-layouts.md).
+The small fittings, casing types, fans, trim, finishes and frame sections are estimates. Some membrane elevations differ from the measured levels because the generic wall geometry subtracts a standard parapet depth. Attach fittings to that rendered surface. The original GIS envelopes and routing grids remain in the bake. The Hilton corrections below apply at load time. See the [comparison cameras and checks](../checks/roof-layouts.md).
+
+## Hilton Knoxville
+
+Use the [same 2025 NAIP image and 2016 USGS returns](#flat-roofs-and-mechanical-rooms) for the entire block. Center a wider aerial window at x 44, z −3 to see the garage too. Use the frame at (40.8, 14.4) turned 0.414 radians in [hiltonPlan.js](../src/hiltonPlan.js). The tower leans about 10 m east in the photograph, the lower roofs about 2 m. Register the roof edges separately before comparing them with the laser returns.
+
+- The tower membrane is near 83.7 and the rim near 84.7. The large room spans roughly u −10 to −1.5 and v −7.1 to 1.25. Its roof falls from about 88.95 to 88.8 inside the raised edge. The pale narrow roof reaches 86.6. Fit the east headhouse to the mapped end bay, with a recessed top near 86.85 inside a lip at 87.4. The returns sit about a meter west and south of the mapped projection. The former axis-aligned cap cut through the side walls.
+- The lower roof near 42.2 turns around a curved drive at the west end. Fit an elliptical quarter arc with radii 14.4 and 15.5 m, ending at the pool terrace. The blue pool occupies roughly 11 × 5 m. The middle roof steps up to 43.3–43.5. The service yard opens between u 34.6 and 48.4, from the garage to v −22.3. A lower return near 37.9 joins the tower on the east.
+- At the garage, the covered strip falls from about 40.67 to 40.54. The exposed stalls lie near 39.1. Use the 2025 view to place groups of parked cars, with space for the aisle and end turns.
+
+The equipment types, duct routes, grille details, wall finishes, pool corners, stall spacing and individual vehicles are estimates. The lower walls use the roof edges as a guide where the flight cannot resolve the ground floor. The GIS shows the main envelopes. The surface grid resolves major steps but omits small fittings. Run `node tools/gis.mjs --out out/hilton-gis` and compare the building features with `gis/buildings.geojson`.

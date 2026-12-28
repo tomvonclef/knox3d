@@ -1,10 +1,15 @@
+import { frame } from './hiltonPlan.js';
+import { hilton, hiltonGarage, hiltonPodium } from './hilton.js';
+
 // Roof frames and survey levels in metres. See references/roof-layouts.md.
 // Match the seed, parapet elevation and location together. Some seeds repeat.
 const sites = {
   427: [-1003.2, 718.6, .375, 565, massey],
   968: [-792.8, 933.7, .696, 834, mcClung, 894],
   996: [-789.7, 697, -.39, 616, stokely, 666],
-  909: [40.8, 14.4, .414, 836, hilton, 886],
+  909: [...frame, 848, hilton, 894],
+  938: [...frame, 402, hiltonGarage],
+  435: [...frame, 433, hiltonPodium],
   680: [-112.8, -275.4, .414, 803, henley, 863],
   736: [100.8, -191.7, .419, 689, arnstein],
   499: [141.3, -83.4, .424, 789, clinch],
@@ -24,7 +29,7 @@ export function roofLayout(part) {
   if (!site) return;
   const [x, z, angle, top, draw, upper] = site, [u, v] = part[0][0];
   if (Math.hypot(u / 10 - x, v / 10 - z) > 55) return;
-  // Only the render uses these replacements. Keep the original GIS envelopes.
+  // The surveyed room replaces the corresponding GIS envelope in the render.
   if (upper && part[2] === upper) return { skip: true };
   if (part[2] === top) return { x, z, angle, draw };
 }
@@ -106,13 +111,6 @@ function stokely(G, put, y) {
   for (const t of [-1, 1]) put('cond', t * 4.85, -13.5, 0, 1.2, 1.3, 65.52);
   put('rtuM', 0, -15.1, 0, 1, .94, 65.52);
   room(G, -.7, -10.54, 5.8, 2.3, 65.52, 67.16);
-}
-
-function hilton(G, put, y) {
-  room(G, -6.6, -3, 8.6, 8.5, y, 88.9, '#a18c7c', '#89735e');
-  room(G, -4.3, 5.6, 2.6, 5, y, 86.78, '#a59480');
-  for (const u of [-18.4, -12.9, 6.6, 16.3]) put('mush', u, 1.9);
-  for (const u of [-9.7, -7.7, -.9, 1.1]) put('cond', u, 4.7);
 }
 
 function henley(G, put, y) {

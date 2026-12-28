@@ -1,3 +1,4 @@
+import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
 import { schoolPart } from './schoolRoofs.js';
@@ -122,11 +123,13 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   kaoWalls(yard);
   kaoGrounds(yard, W);
   scene.add(kaoSign());
+  let hasHiltonGarage = false;
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
     const layout = roofLayout(part);
     if (layout?.skip) continue;
+    if (layout?.draw === hiltonGarage) hasHiltonGarage = true;
     const regas = regasPart(part);
     if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
@@ -155,6 +158,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (seed === 826 && sid0 === 0 && y1d === 204 && cz > 1024) lk = { ...lk, bare: 1 };
     // The survey levels on these flat roofs refer to the membrane.
     if (regas === 'roof') lk = { ...lk, bare: 1 };
+    // Low return between the Hilton shaft and the service wing.
+    if (seed === 435 && y1d === 379) lk = { ...lk, lid: 1, bare: 1 };
     if (school) lk = { ...lk, lid: 1, bare: 1, y1: school === 'upper' ? 71.63 : y1 };
     if (seed === 619 || seed === 566 ||
         seed === 625 || seed === 538 || (seed === 366 && y1d === 403) ||
@@ -171,6 +176,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const [ro, rt] = seed === 566 ? [albedo(roof),0] :
       seed === 619 && y1d === 274 ? [albedo([105,122,136]),0] :
       courtyard ? [albedo([200,153,133]), 0] : gar ? [gar.deck, 5] : roofKind(roof, sid, seed), capc = capOf(sid, seed, col, ro);
+    if (layout?.draw === hilton) capc[0] = new T.Color('#c8c8bf').toArray();
     const capAt = (a, b, ia, ib, nx, nz, o) => { const lo = y1 - .12, hi = y1 + .05, A = [a.x + nx * o, a.y + nz * o], B = [b.x + nx * o, b.y + nz * o], C = [ia.x - nx * .05, ia.y - nz * .05], D = [ib.x - nx * .05, ib.y - nz * .05], f = (P4, n) => { for (const i of [0, 1, 2, 0, 2, 3]) v(...P4[i], ...n, capc[0], 0, 0, 1, 1, 23); };
       f([[A[0], hi, A[1]], [B[0], hi, B[1]], [D[0], hi, D[1]], [C[0], hi, C[1]]], [0, 1, 0]); f([[D[0], hi, D[1]], [D[0], lo, D[1]], [C[0], lo, C[1]], [C[0], hi, C[1]]], [-nx, 0, -nz]); if (o) f([[A[0], hi, A[1]], [A[0], lo, A[1]], [B[0], lo, B[1]], [B[0], hi, B[1]]], [nx, 0, nz]); };
     if (open) canopy(P[0], y1, flat, seed); else if (!gar) P.forEach((ring, ri) => {   // garages.js builds the walls of garages
@@ -440,6 +446,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     for (const spot of regasParking()) {
       if (!near.some(([x,z]) => Math.hypot(x - spot[0], z - spot[1]) < 5.1)) out.cars.spots.push(spot);
     }
+    if (hasHiltonGarage) out.cars.spots.push(...hiltonParking());
   }
   return out;
 }
