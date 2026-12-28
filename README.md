@@ -16,6 +16,8 @@ The [campus](references/university.md) and [riverfront](references/riverfront.md
 
 The master model preserves the best detail supported by the source material. Games and other applications can derive lighter versions for their own rendering budgets. Keep those choices in the application or a separate export preset so the full model remains available.
 
+The [browser viewer](docs/architecture.md#geometry-buffers) shares identical vertices and skips off-camera sections of large meshes. The model builders remain available at full detail.
+
 ## What's here
 
 | Folder | What it holds | Who it's for |

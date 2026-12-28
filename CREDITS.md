@@ -9,7 +9,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Build tools
 
-- Incremental city builds by OpenAI Codex, CC0 1.0.
+- Incremental city builds, mesh packing, draw range culling and parking stripe cleanup by OpenAI Codex, CC0 1.0.
 
 ## Map data
 

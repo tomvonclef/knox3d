@@ -102,6 +102,7 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
       // and empty instances populated just for the shadow pass stay out.
       if (m.isInstancedMesh && (!m.count || root === landmarks)) return;
       const g = m.geometry;
+      trimDraws(m);
       if (m.isInstancedMesh && !m.boundingBox) m.computeBoundingBox();
       if (!g.boundingBox) g.computeBoundingBox();
       const box = (m.boundingBox || g.boundingBox).clone().applyMatrix4(m.matrixWorld);
@@ -136,4 +137,40 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
     for (const m of hidden) m.layers.enable(0);
     hidden.length = 0;
   };
+}
+
+// Trim contiguous runs at either end of a large static mesh. Keep one draw,
+// the original triangle order, and a separate frustum for each shadow pass.
+export function trimDraws(mesh, stride = 384 * 3) {
+  const g = mesh.geometry, index = g.index, p = g.attributes.position;
+  const base = T.Object3D.prototype;
+  if (mesh.onBeforeRender !== base.onBeforeRender || mesh.onAfterRender !== base.onAfterRender) return;
+  if (!index || index.count < stride * 8 || mesh.isInstancedMesh || mesh.isSkinnedMesh ||
+      g.groups.length || g.drawRange.start || g.drawRange.count !== Infinity ||
+      !mesh.material.isMeshStandardMaterial || mesh.material.transparent ||
+      !(g.attributes.aM || g.attributes.aW || g.attributes.aD)) return;
+  const boxes = [], point = new T.Vector3();
+  for (let i = 0; i < index.count; i += stride) {
+    const box = new T.Box3(), end = Math.min(index.count, i + stride);
+    for (let j = i; j < end; j++) box.expandByPoint(point.fromBufferAttribute(p, index.getX(j)));
+    boxes.push(box.expandByScalar(1));
+  }
+  const frustum = new T.Frustum(), projection = new T.Matrix4();
+  function limit(camera) {
+    projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+    frustum.setFromProjectionMatrix(projection);
+    let first = 0, last = boxes.length - 1;
+    while (first <= last && !frustum.intersectsBox(boxes[first])) first++;
+    while (last > first && !frustum.intersectsBox(boxes[last])) last--;
+    const start = first * stride, end = Math.min(index.count, (last + 1) * stride);
+    g.setDrawRange(start, Math.max(0, end - start));
+  }
+  const restore = () => g.setDrawRange(0, Infinity);
+  mesh.onBeforeRender = (renderer, scene, camera) => limit(camera);
+  mesh.onAfterRender = restore;
+  // Building tiles have a custom shadow range that omits facade details.
+  if (mesh.onBeforeShadow === base.onBeforeShadow && mesh.onAfterShadow === base.onAfterShadow) {
+    mesh.onBeforeShadow = (renderer, object, camera, shadowCamera) => limit(shadowCamera);
+    mesh.onAfterShadow = restore;
+  }
 }

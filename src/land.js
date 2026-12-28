@@ -525,6 +525,9 @@ export function roadPaint(W, u, lots, pip) {
       }
     }
   }
+  // Adjacent stalls can supply the same divider from either side. Compare
+  // endpoints at mesh precision after placement so parking stays seeded.
+  const stallLines = new Set();
   for (const l of lots) for (const [ax, az, bx, bz] of l) {
     // The east end of the old parking row is inside the excavation
     // behind the Daylight Building. Keep the lines west of the fence.
@@ -535,6 +538,10 @@ export function roadPaint(W, u, lots, pip) {
       const v = (x - 10.3) * .416871 + (z + 176.3) * .908966;
       if (u > -60 && u < 3 && v > -49 && v < -30) continue;
     }
+    const a = [Math.fround(ax), Math.fround(az)].join(), b = [Math.fround(bx), Math.fround(bz)].join();
+    const key = a < b ? a + '/' + b : b + '/' + a;
+    if (stallLines.has(key)) continue;
+    stallLines.add(key);
     bar(ax, az, bx, bz, .1, false, 2);
   }
   drawCovers(W.city, vert, W.groundAt);   // last, so that no paving covers them
