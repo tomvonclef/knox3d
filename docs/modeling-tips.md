@@ -16,8 +16,17 @@ The best lessons from work on this model, kept by Claude Code. Claude adds, rewo
 - **Lay the plan over an aerial.** Open a public-domain NAIP crop in the browser and draw the model's outlines on it as an SVG in map coordinates. It takes a minute and shows any error over a meter. First check the aerial's own offset at a place you trust.
 - **Let repeated things measure for you.** Crosswalk bars, fence bars, barrier blocks and parking bays have one spacing. Solve for that spacing instead of the single points. Bars that come out 2 feet apart confirm the camera.
 - **Solve neighbors together.** Two photographs of one corner from opposite sides fix it to a few centimeters, even when one of them is a snapshot of something else.
+- **Look for parallax between two photographs before solving two positions.** If near and far things line up the same way in both, they were taken from one spot at two zooms. Solve one position with two lenses. That fixes the ratio of the lenses and stops the two cameras from drifting apart.
+- **Use factory sizes as a ruler.** A precast barrier is 10 ft long, a brick course with its joint about 8 cm, a door leaf about 0.9 m wide. One 3.05 m barrier that came out 3.4 m showed that the camera stood 0.2 m too high.
 - **Trust directions, not distances, along the ground.** From eye height a pixel is worth 0.75 m at 30 m. Put the object on a line you know, such as a curb or a wall, and take only the direction from the photograph.
 - **Use what a photograph does not show.** A sign that would stand in front of another camera cannot stand there.
+
+## Drawing a mural or a big sign
+
+- **Flatten the wall first, then rule it.** With the camera solved, resample the photograph onto the plane of the wall in a scratch folder. Print a ruler in centimeters on each crop and read the outlines off it. The drawing then lands in the right place the first time.
+- **Draw in the wall's own units, back to front.** Smooth outlines through a few points carry most of the likeness. Next come soft patches of light and dark, then many thin strokes that only lighten or darken what lies under them. Strokes in fixed colors flatten the shading.
+- **Compare flat before comparing in the scene.** Redrawing one canvas beside the flattened photograph takes 2 seconds. Check the tones again in the model, where the light changes them.
+- **Give the paint its wall.** Brick courses, a slight change of tone from brick to brick, real windows cut out of the painting and the pole in front of it make it read as a mural, not a poster.
 
 ## Finding mistakes
 

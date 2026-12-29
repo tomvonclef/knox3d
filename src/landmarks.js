@@ -31,6 +31,7 @@ import { millMine } from './millMine.js';
 import { lilyCorner } from './lilyCorner.js';
 import { millYard } from './millYard.js';
 import { depotDetails } from './depotDetails.js';
+import { muralWall } from './muralWall.js';
 import { depotCorner } from './depotCorner.js';
 import { depotBackdrop } from './depotBackdrop.js';
 import { depotSite } from './depotSite.js';
@@ -136,6 +137,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   lilyCorner(W, add);
   millYard(W, add);
   depotDetails(W, add);
+  muralWall(W, add);
   depotCorner(W, add);
   depotBackdrop(W, add);
   depotSite(W, add);
