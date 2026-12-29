@@ -64,8 +64,15 @@ const pub = [
   [-5.55,7.94,.167, -11.29,11.13], [-5.49,8.89,.097, -11.51,11.64],
   [-5.53,9.38,.065, -11.67,12.01], [-5.94,10.97,.065, -12.22,13.36],
   [-6.12,11.47,.106, -12.48,13.96], [-6.43,12.25,.162, -12.77,14.66],
-  [-7.01,13.64,.154, -13.38,16.08], [-7.76,15.26,.11, -14.02,17.58],
-  [-8.72,16.78,.078, -14.44,18.71], [-10.7,19.96,.016, -13.72,21.89]
+  // Continue the raised edge past the planter and the flag. In D1 of
+  // IMG_8377 it runs all the way to the brown utility box down Central.
+  [-6.96,13.64,.154, -13.38,16.08], [-7.58,15.26,.161, -14.02,17.58],
+  [-8.16,16.78,.165, -14.67,19.11], [-9.29,19.96,.163, -16.01,22.29],
+  [-10.43,23.08,.163, -17.32,25.41], [-11.63,26.2,.163, -18.64,28.53],
+  [-12.83,29.32,.159, -19.95,31.65], [-14.06,32.44,.158, -21.27,34.77],
+  [-15.31,35.56,.152, -22.58,37.89], [-16.59,38.68,.149, -23.89,41.01],
+  [-17.89,41.8,.14, -25.21,44.13], [-19.22,44.92,.087, -26.52,47.25],
+  [-20.56,48.04,.012, -27.83,50.37]
 ];
 const lot = [
   [-15,-3.96,.012, -15,-7.04], [-12,-3.79,.092, -12,-7.21],
@@ -92,9 +99,40 @@ const lot = [
   [6.997,-25.397,.178, 4.437,-26.466],
   [7.495,-26.589,.141, 4.935,-27.658],
   [7.993,-27.781,.141, 5.433,-28.85],
-  [8.491,-28.973,.127, 5.93,-30.042],
-  [8.989,-30.165,.048, 6.428,-31.234],
-  [9.487,-31.357,.028, 6.926,-32.426]
+  [8.491,-28.973,.141, 5.93,-30.042],
+  [8.989,-30.165,.145, 6.428,-31.234],
+  [9.487,-31.357,.148, 6.926,-32.426],
+  [10.483,-33.741,.149, 7.922,-34.81],
+  [11.479,-36.125,.124, 8.918,-37.194],
+  [12.475,-38.509,.048, 9.914,-39.578],
+  [13.471,-40.893,.012, 10.91,-41.962]
+];
+// The east returns keep the two crooks and the bicycle docks on the
+// sidewalk. The southeast curve runs from East Jackson around to the
+// opposite end of the crossing visible in D1 of 8377.
+const northeast = [
+  [10.61,-16.63,.015, 13.1,-15.6], [9.27,-13.4,.14, 11.93,-12.3],
+  [7.94,-10.04,.15, 10.84,-9.29],
+  [7.27,-8.08,.16, 10.03,-8.74], [7.13,-6.85,.129, 9.69,-8.23],
+  [7.54,-5.96,.054, 9.89,-7.91], [8.95,-4.98,.054, 10.49,-7.52],
+  [9.89,-4.61,.12, 11,-7.36], [11.42,-4.39,.159, 11.88,-7.21],
+  [13.69,-4.34,.161, 13.69,-7.17], [16.94,-4.35,.127, 16.94,-7.21],
+  [20.42,-4.41,.014, 20.42,-7.29]
+];
+const southeast = [
+  [23.4,4.58,.014, 23.4,7.72], [20.19,4.58,.133, 20.19,7.72],
+  [16.85,4.57,.162, 16.85,7.72], [13.54,4.55,.164, 13.54,7.72],
+  [12.06,4.52,.127, 12.06,7.72], [11.56,4.49,.055, 11.56,7.72],
+  [9.87,4.49,.055, 9.87,7.72], [9.32,4.5,.122, 9.32,7.72],
+  [8.24,4.55,.153, 8.36,7.79], [6.69,4.82,.159, 7.18,7.92],
+  [5.41,5.24,.16, 6.44,8.17], [4.15,5.94,.16, 5.75,8.55],
+  [3.11,6.91,.152, 5.06,9.06], [2.28,8.04,.138, 4.55,9.76],
+  [1.38,9.91,.142, 3.86,11.18], [.71,11.39,.047, 3.29,12.62],
+  [.022,13.09,.047, 2.54,14.05], [-.148,13.52,.123, 2.36,14.74],
+  [-.37,14.07,.149, 2.11,15.43], [-1.53,16.98,.158, .92,18.35],
+  [-2.71,19.89,.159, -.29,21.26], [-3.87,22.79,.161, -1.48,24.16],
+  [-5.03,25.69,.153, -2.68,27.06], [-6.19,28.59,.129, -3.87,29.96],
+  [-7.35,31.49,.025, -5.05,32.86]
 ];
 const mix = (a,b,t) => a.map((x,i) => x + (b[i]-x)*t);
 
@@ -103,7 +141,7 @@ const mix = (a,b,t) => a.map((x,i) => x + (b[i]-x)*t);
 function paving(W, draw) {
   const triangles = [];
   const point = (u,v,h) => [u,W.groundAt(...world(u,v))+h,v];
-  for (const rows of [pub,lot]) {
+  for (const rows of [pub,lot,northeast,southeast]) {
     const sample = ([x,z,h,a,b]) => {
       const w = Math.hypot(a-x,b-z);
       const inside = t => point(x+(a-x)*t,z+(b-z)*t,h+((rows===lot && z< -11 ? .031 : .023)-h)*t);
@@ -128,7 +166,7 @@ function paving(W, draw) {
         const R=sample(mix(a,b,j/n));
         for (let k=0; k<L.length-1; k++) {
           const A=L[k], B=R[k], C=R[k+1], D=L[k+1];
-          if (draw) draw(A,B,C,D,k,i,j===1,rows===lot);
+          if (draw) draw(A,B,C,D,k,i,j===1,rows);
           else triangles.push([A,B,C],[A,C,D]);
         }
         L=R;
@@ -154,7 +192,7 @@ export function jacksonWalk(W) {
     }
   }
   return (x,z) => {
-    if (x<190 || x>215 || z< -893 || z> -829) return;
+    if (x<186 || x>233 || z< -899 || z> -798) return;
     const [u,v]=local(x,z);
     const nearby=cells.get(key(Math.floor(u/2),Math.floor(v/2)));
     if (!nearby) return;
@@ -173,15 +211,17 @@ export function jacksonPaving(g,W) {
   const joint = (a,b) => g.set('#655e59',.94).bar(a,b,.006,4,1,true);
   const slabs = ['#b9b3ad','#c2bcb1','#b9b2a7','#c6beb4'];
   const central = ['#aaa49e','#b2aca2','#aaa399','#b5aea5'];
-  paving(W,(A,B,C,D,k,i,first,lotSide,lip) => {
+  paving(W,(A,B,C,D,k,i,first,rows,lip) => {
     if (lip!==undefined) {
-      g.set(lip<.01 ? '#77736c' : lip<.02 ? '#493c34' : '#8b8b87',.96,0,0,35).quad(A,B,C,D);
+      g.set(lip<.01 ? '#958b7f' : lip<.02 ? '#4c3e31' : '#b3b3b0',.96,0,0,35).quad(A,B,C,D);
       return;
     }
+    const lotSide = rows===lot;
     const palette = lotSide && i>14 ? central : slabs;
-    const pubCorner = !lotSide && i>=3 && i<=17;
+    const pubCorner = rows===pub && i>=3 && i<=17;
+    const centralWalk = rows===pub && i>17;
     const shopWalk = lotSide && i>=22 && i<=28;
-    const concrete = pubCorner ? '#bdbab2' : palette[(i+k)%4];
+    const concrete = rows===northeast || rows===southeast ? '#c4c0b8' : pubCorner ? '#d9d5cb' : centralWalk ? '#c7c1b7' : palette[(i+k)%4];
     g.set(k ? concrete : '#958e88',.93,0,0,35).quad(A,B,C,D);
     if (!k) {
       const edge = ([x,y,z]) => [x,y-.026,z];
@@ -189,9 +229,9 @@ export function jacksonPaving(g,W) {
       g.set('#4e4a48',.95,0,0,35).quad(edge(A),lower(A),lower(B),edge(B));
       if (first) joint(A,lower(A));
     }
-    if (k===(lotSide ? 2 : 3)) g.set('#8c8379',.96).quad(D,C,lower(C),lower(D));
+    if (k===(rows===pub ? 3 : 2)) g.set('#8c8379',.96).quad(D,C,lower(C),lower(D));
     if (first && (!(pubCorner || shopWalk) || !k)) joint(A,D);
-    if (k && (!(pubCorner || shopWalk) || k===1)) joint(A,B);
+    if (k===1 || (k>1 && lotSide && !shopWalk)) joint(A,B);
   });
   // The control cuts in IMG_8378 cross several sloping strips. Follow
   // the surface along each cut, independently of the curb subdivisions.
@@ -249,24 +289,37 @@ export function jacksonPaving(g,W) {
     }
   }
   // Truncated domes stand normal to each sloped warning panel.
-  for (const [rows,i,width,f] of [[pub,6,1.4,.34],[pub,14,1.42,.54],[lot,6,1.43,.67]]) {
+  for (const [rows,i,width,f] of [
+    [pub,6,1.23,.29],[pub,14,1.36,.58],[lot,6,1.43,.67],
+    [northeast,5,1.39,.55],[southeast,5,1.38,.5],[southeast,15,1.38,.5]
+  ]) {
     const [x,z]=rows[i], [a,b]=rows[i+1], yaw=Math.atan2(z-b,a-x);
     const side=rows===pub ? 1 : -1;
     const center=mix(rows[i],rows[i+1],f);
-    const inset=rows===lot ? .568 : .5;
+    const inset=rows===lot ? .568 : rows===northeast ? .437 : rows===pub && i===14 ? .442 : .49;
     const u=center[0]+side*inset*Math.sin(yaw), v=center[1]+side*inset*Math.cos(yaw);
     const at = (x,z) => W.walkAt(...world(u+x*Math.cos(yaw)+z*Math.sin(yaw),v-x*Math.sin(yaw)+z*Math.cos(yaw)));
     const y=at(0,0), tilt=Math.atan2(at(width/2,0)-at(-width/2,0),width);
     g.push(u,y+.011,v,0,yaw);
     g.push(0,0,0,Math.atan2(at(0,-.27)-at(0,.27),.54),0,tilt);
-    g.set('#ffb827',.86).box(0,0,0,width,.016,.578);
-    for(let j=-10;j<=10;j++)for(let k=0;k<8;k++)
-      g.set('#e49c23',.81).cyl(j*.065,.012,(k-3.5)*.069,.017,.009,6,.65);
+    g.set('#ffca2d',.86).box(0,0,0,width,.016,.578);
+    const count=Math.floor((width/2-.026)/.065);
+    // Keep the truncated dome profile. Close only the visible hexagon
+    // with two quads. The base is buried in the panel.
+    g.set('#f1ad1c',.81);
+    for(let j=-count;j<=count;j++)for(let k=0;k<8;k++) {
+      const x=j*.065, z=(k-3.5)*.069;
+      g.cyl(x,.012,z,.017,.009,6,.65,0,0,0,true);
+      const r=.017*.65, dx=r*Math.sqrt(.75), h=.0165;
+      const a=[x,h,z+r], b=[x,h,z-r];
+      g.quad(a,[x+dx,h,z+r/2],[x+dx,h,z-r/2],b);
+      g.quad(b,[x-dx,h,z-r/2],[x-dx,h,z+r/2],a);
+    }
     g.pop(); g.pop();
   }
 }
 
-// Trim the two strips at the actual curb profiles. The paint material
+// Trim all four strips at the actual curb profiles. The paint material
 // uses a depth offset. Letting it run under a ramp can paint over the
 // warning domes at a shallow viewing angle even when the deck is higher.
 function intersection(P,Q,rows) {
@@ -281,28 +334,75 @@ function intersection(P,Q,rows) {
   }
 }
 
-export function jacksonMitre(west, vert, groundAt) {
-  // The inside and outside corners are shared. Each division across
-  // the stripe finds its own intersections with the two rounded walks.
-  const A=[-3.053,-3.791], B=[-4.66,-7.46];
-  const C=west ? [-7.44,5.78] : [9.49,-3.72], D=west ? [-10.42,4.33] : [9.59,-7.03];
-  const sections=12, steps=12;
-  const edge = n => {
-    const f=n/sections, P=mix(A,B,f), Q=mix(C,D,f);
-    const lo=intersection(P,Q,lot) ?? 0, hi=west ? intersection(P,Q,pub) ?? 1 : 1;
-    const length=Math.hypot(Q[0]-P[0], Q[1]-P[1]);
-    return Array.from({length:steps+1},(_,i) => {
-      const t=lo+(hi-lo)*i/steps, [x,z]=world(...mix(P,Q,t));
-      return [x,groundAt(x,z)+.021,z,[(f-.5)*3.31,t*length,1.655,-6],[0,0,0,0],[-1,0,0,1]];
+// A crosswalk is a strip of parallel lines. Where two arms meet, both
+// start on the same diagonal and stop at the same point on the curb.
+// Use the actual curb vertices as strip subdivisions. Interpolating over
+// a bend in the ramp can leave triangles of paint on top of the walk.
+const width=3.31;
+const NW=[-3.053,-3.791], NE=[7.91,NW[1]];
+const outer=(p,slope,side)=>[p[0]+side*width*(Math.hypot(1,slope)-slope),p[1]-width];
+const NWout=outer(NW,.48,-1), NEout=outer(NE,.17,1);
+// On the south arm cast the rays from the pub side of the walk.
+const southEdge=k=>[-9-.395*k,10.35-.395*(9-5.79)+k];
+const half=width/(2*Math.hypot(1,.395));
+const arms={
+  west:  [NW,NWout,[-.48,1],lot,pub],
+  north: [NW,NWout,[1,0],lot,northeast,NE,NEout],
+  east:  [NE,NEout,[.17,1],northeast,southeast],
+  south: [southEdge(-half),southEdge(half),[1,.395],pub,southeast]
+};
+
+function cuts(arm) {
+  const [a,b,[du,dv],start,end,c,d]=arms[arm];
+  const across=([u,v])=>(u-a[0])*dv-(v-a[1])*du;
+  const span=across(b);
+  const fractions=[0,1];
+  const along=([x,z])=>x*du+z*dv;
+  for(const rows of [start,end]) {
+    for(const row of rows) {
+      const f=across(row)/span;
+      if (f<=0 || f>=1) continue;
+      const P=mix(a,b,f), Q=c ? mix(c,d,f) : [P[0]+du*16,P[1]+dv*16];
+      if (along(P)<along(row) && along(row)<along(Q)) fractions.push(f);
+    }
+  }
+  for(const [p,q,rows] of [[a,b,start],[c,d,end]]) {
+    if (!p) continue;
+    const f=intersection(p,q,rows);
+    if (f>0 && f<1) fractions.push(f);
+  }
+  return fractions;
+}
+
+// Share every subdivision through the mitres, including the elevation.
+// Independent interpolation would leave cracks on the sloping asphalt.
+const sections={west:cuts('west'), north:cuts('north'), east:cuts('east'), south:cuts('south')};
+const westEnd=intersection(NW,NWout,lot), eastEnd=intersection(NE,NEout,northeast);
+sections.north.push(...sections.west.filter(f=>f<westEnd), ...sections.east.filter(f=>f<eastEnd));
+sections.west.push(...sections.north.filter(f=>f<westEnd));
+sections.east.push(...sections.north.filter(f=>f<eastEnd));
+for (const values of Object.values(sections)) values.sort((x,y)=>x-y);
+
+export function jacksonStrip(arm,vert,groundAt) {
+  const [a,b,[du,dv],start,end,c,d]=arms[arm];
+  const length=Math.hypot(du,dv);
+  const order=(b[0]-a[0])*dv<(b[1]-a[1])*du ? [0,1,3,0,3,2] : [0,3,1,0,2,3];
+  const scan=f=>{
+    const P=mix(a,b,f), Q=c ? mix(c,d,f) : [P[0]+du*16,P[1]+dv*16];
+    const lo=intersection(P,Q,start) ?? 0, hi=intersection(P,Q,end) ?? 1;
+    return Array.from({length:9},(_,i)=>{
+      const [u,v]=mix(P,Q,lo+(hi-lo)*i/8), [x,z]=world(u,v);
+      return [x,groundAt(x,z)+.021,z,[(f-.5)*width,(u*du+v*dv)/length,width/2,-6],[0,0,0,0],[-1,0,0,1]];
     });
   };
-  let L=edge(0);
-  for(let n=1; n<=sections; n++) {
-    const R=edge(n);
-    for(let j=0; j<steps; j++) {
-      const V=[L[j],R[j],L[j+1],R[j+1]];
-      for(const k of west ? [0,1,3,0,3,2] : [0,3,1,0,2,3]) vert(...V[k]);
+  let last=0, L=scan(0);
+  for(const f of sections[arm]) {
+    if (f-last<1e-6) continue;
+    const R=scan(f);
+    for(let j=1;j<L.length;j++){
+      const V=[L[j-1],R[j-1],L[j],R[j]];
+      for(const k of order) vert(...V[k]);
     }
-    L=R;
+    last=f; L=R;
   }
 }

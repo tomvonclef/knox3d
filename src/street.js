@@ -620,6 +620,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
         kind === 'hydrant' && Math.hypot(x-192.75,z+885.24)<.1) return;
     // Both Williams approaches show an uninterrupted garage apron.
     if (kind === 'meter' && Math.hypot(x+30.22,z+938.39)<.1) return;
+    // The old curb raster places these meters in the travel lanes or
+    // directly on the east ramps at Central and Jackson.
+    if (kind === 'meter' && [[212.70,-853.90],[214.60,-847.79],[216.51,-841.68],
+      [218.42,-835.57],[222.75,-862],[227.76,-865.99],[212.08,-865.14]]
+      .some(([u,v]) => Math.hypot(x-u,z-v)<.1)) return;
     // The northwest ramp at Jackson is clear. Two generated bins
     // overlapped one another on the bricks beside the stop.
     if (kind === 'bin' && Math.hypot(x - 200.74, z + 857.92) < .15) return;

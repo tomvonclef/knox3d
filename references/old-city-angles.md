@@ -56,3 +56,122 @@ The last two columns use the same selected camera on each model, high detail and
 | Regas and Williams walk | 136716 → 134940 | 14694204 → 14211080 |
 
 The west mesh passed the 16-bit index limit. The packing checks retained the added detail. The wire runs and open gate fit within the former Regas triangle count.
+
+## Jackson and Central follow-up at the same twelve cameras
+
+Compared with b13be98. IMG_8377 tile D1 shows a continuous curb behind the
+round planter to the utility cabinet. IMG_8406 separates the two ends of
+the south crossing, the double yellow centerline and the pub ramp. The
+centerline offset of 2.32 m and the longer curb tapers are estimates.
+Use the two pub photographs and the brick courses for the level painted
+name. A model view from the opposite direction checks the relationship
+to the cornice. Its apparent slope in IMG_8378 is still imperfect.
+
+The owner’s overhead model crop revealed a gap between two crossing strips.
+It identifies a defect in the mesh, without giving a real-world measurement.
+The northeast and southeast curb radii, the three eastern warning pads
+and the position of the northeast lamp foot are inferred. Keep the shade
+center at (7.278, −5.689) and the foot at (9.57, −5.21) in the Jackson
+frame. The pink shop lamp meets the extended walk at y = 23.577 m.
+The cover generator was run on the new walks. Only covers whose centers
+or footprint corners intersect a changed walking height were refreshed
+in city.dat (ten removed, one added). Other blocks retain their records.
+
+| Model inspection | Camera for tools/photo.mjs |
+|---|---|
+| Whole junction | `207,69,-855,207,22,-854.99@0.05@46@0` |
+| Northeast landing | `211.108247,34,-863.641076,211.114457,22,-863.633238@0.05@48@0` |
+| Looking toward the ramp | `209.843095,24.35,-857.025232,210.669969,22.64,-865.079969@0.05@66@0` |
+
+Edge agreement against IMG_8377 rose from 42.39% to 54.74% in D1 and
+53.31% to 53.94% across the frame. Full-frame agreement fell from 44.53%
+to 44.09% in IMG_8378 and from 27.54% to 25.89% in IMG_8406. The night
+view still differs in brightness, curb projection and storefront depth.
+The crossing mesh grew from 90,134 to 100,706 triangles and from 9,189,760
+to 10,175,040 packed bytes. Each truncated dome uses an open base buried
+in the panel and a four-triangle top. The crossing, court and west pub
+batches had no duplicate triangle positions.
+
+At 960 × 720 with cars and high detail, `tools/photo.mjs` reported
+125 calls overhead (2,284,088 → 2,305,102 triangles) and 367 at IMG_8377
+(5,202,701 → 5,223,715). The twelve 1,200 px comparisons were pixel
+identical with wall culling on and off. Of the eight additional model
+views, one differed by at most one channel value and the rest matched.
+
+## West Jackson garden entrance and shop signs
+
+IMG_8379 shows three exposed brick edges on the Jackson approach. At
+1,200 × 900 the top edge runs approximately from (133,617) to (470,628),
+the middle from (80,662) to (475,676) and the bottom from (3,712) to
+(462,735). The right ends are partially obscured by the guard. Projecting
+the endpoints onto trial heights of 23.56, 23.40 and 23.25 m gives longer
+runs at the left. The landing cap, two lower treads and tapered cheek
+meet a low mixed course continuing into the herringbone apron. The brick
+count, individual wear, hairline cracks, concrete color, pale mortar
+and leaf placement are estimates. The slope at the toe still differs.
+The lighter sidewalk material is confined to the court entrance.
+
+IMG_8375 shows an oversized P shared with the smaller parking lettering,
+a bent left arrow, a second restriction sign, the Tesoro heart and the
+Melting Pot hood with a bowl, handle and two curls of steam. The menu
+rows stand in for unreadable text. IMG_8378 shows a flat upper word,
+a hooked gold J, a low ampersand, crossed instruments over a tartan
+field and an arched lower legend. The guitar head passes the gold rim.
+The signs are drawn in code. Fine instrument details and the shapes of
+small letters are interpretations. No source artwork is embedded.
+
+Compared with b5462d5 at the same fitted cameras, edge agreement in
+IMG_8379 rose from 36.48% to 38.85%. D1 rose from 29.7% to 50.9% and
+D2 from 40.7% to 54.3%. IMG_8375 rose from 28.54% to 29.67%, IMG_8378
+from 44.09% to 44.37%, and the wider IMG_8376 fell from 51.63% to
+51.54%. Wall culling on and off produced the same pixels at all twelve
+photo poses and four additional stair views. Packing the court retained
+205,991 triangles, down from 210,084, with 16,418,448 bytes of geometry
+buffers, down from 16,940,972. The shop signs share a 1,024 × 2,048
+texture. The pub sign texture is 2,048 × 2,048.
+
+At 1,200 × 900 with high detail and cars, the official IMG_8379 capture
+submitted 161 → 162 calls and 3,172,647 → 3,164,469 triangles. The
+batched shop plates cost one extra call from the garden camera. In the
+matched shop view the frame went from 182 to 180 calls.
+
+## December 28 detail crops
+
+The twelve cameras stayed at the [selected poses](../checks/camera-registration/recommended.json).
+Refitting the eye, aim, roll and log focal length against the training
+points and verticals improved the check points in 8348, 8377 and 8419.
+Both the full update and a quarter step reduced the agreement with
+photographic edges in all three. Keep the previous poses for comparisons.
+The street views at night still have large check residuals, particularly
+8406 at 58.74 pixels RMS at width 1,280.
+
+- IMG_8375, 768 × 1,024, rectangle (346,686) to (558,896). The snowman
+  wears a black hat above the rail. A penguin holds a pink cone across
+  from a green sleeve. The writing on the posted notices is unresolved.
+  The side of the green heart is visible in IMG_8376. The estimated
+  blade yaw is 1.54 radians from the shop wall and thickness is 64 mm.
+  The lettering and banner are drawings based on these two views.
+- IMG_8378, 1,200 × 900, rectangle (393,121) to (721,382). Each
+  bell-shaped shade has a separate pivot above the gold border. The
+  mounting depth and tilt are estimates. Check the glass beneath the
+  lettering against 8377 and the street at night in 8406.
+- In 8405 the chairs rise toward the service door. Compare the gaps
+  between tables against 8379 in daylight. The individual chair angles
+  and 33 mm increase in seat height per chair are estimates.
+- The tinted glazing in 8351, 8350 and 8348 reflects pale sky, with
+  shades behind it. The skyline, window spacing across the street and
+  material response are estimates. The modeled sky and a procedural
+  street supply the reflections. No photograph supplies texture pixels.
+
+At fixed poses compared with f74ebea, full-frame edge agreement rose
+from 29.67% to 32.80% in 8375, from 44.37% to 44.86% in 8378 and from
+57.36% to 57.87% in 8351. Six views improved, five declined and one
+stayed level. The largest decline was 8376, from 51.54% to 50.69%.
+Toggling wall culling preserved every pixel in all twelve views.
+The court's packed opaque geometry grew from 205,991 to 206,687
+triangles and from 16,418,448 to 16,460,652 bytes. The pub went from
+62,433 to 62,529 triangles and from 4,344,216 to 4,340,272 bytes.
+The official 900 × 1,200 capture of IMG_8375 submitted 180 draws in
+both revisions and 2,955,519 → 2,957,019 triangles. Four rails buried
+inside the transom trim were removed. The window drawings and lettering
+still fit in the existing atlases.
