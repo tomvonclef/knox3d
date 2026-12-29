@@ -74,93 +74,101 @@ export function fascia(p, text, center, middle, width, height, weight = 1) {
   p.restore();
 }
 
-// Original illustration on the round sign. Each instrument has a neck,
-// strings and a sound box. The lower lettering follows the outer circle.
+// IMG_8378. The round sign uses wider, squarer letters than either
+// fascia. Draw in a 600-unit disk centered on the middle of the title.
 export function roundel(p, x, y, r) {
   p.save();
   p.translate(x, y);
   p.scale(r / 300, r / 300);
-  const ring = (rad, color, weight) => {
-    p.strokeStyle = color;
-    p.lineWidth = weight;
+  const gold='#ffcf71', white='#fffff5', dark='#242630';
+  const path=(color,width,...points)=>{
     p.beginPath();
-    p.arc(0, 0, rad, 0, Math.PI * 2);
-    p.stroke();
+    p.moveTo(...points[0]);
+    for (const a of points.slice(1)) {
+      if (a.length===6) p.bezierCurveTo(...a);
+      else p.lineTo(...a);
+    }
+    if (width) {p.strokeStyle=color;p.lineWidth=width;p.stroke();}
+    else {p.fillStyle=color;p.fill();}
   };
-  const gold = '#ffd078',
-    white = '#f8f4e6';
-  ring(293, gold, 12);
-  ring(180, white, 6);
+  const oval=(x,y,w,h,color)=>{
+    p.fillStyle=color;p.beginPath();p.ellipse(x,y,w,h,0,0,2*Math.PI);p.fill();
+  };
+  oval(0,0,299,299,gold);
+  oval(0,0,286,286,dark);
+  oval(0,0,179,186,white);
   p.save();
-  p.beginPath();
-  p.arc(0, 0, 175, 0, 2 * Math.PI);
-  p.clip();
-  for (let i = -5; i < 5; i++) {
-    p.fillStyle = ['#15543d','#ba9b45','#277449','#34654d','#263341','#582c40','#9d2539','#bc2837','#243047','#ede0ba'][i+5];
-    p.fillRect(i * 36, -170, 36, 350);
+  p.beginPath();p.ellipse(0,0,171,177,0,0,2*Math.PI);p.clip();
+  p.fillStyle='#a22838';p.fillRect(-180,-180,360,180);
+  // The tartan has broad stripes, two contrasting pinstripes and a light selvage.
+  for (const [l,w,c] of [[-175,56,'#125239'],[-119,17,'#ebb745'],[-102,57,'#237441'],
+    [-45,54,'#292e40'],[9,75,'#b5193c'],[84,10,'#27335d'],[94,21,'#bb3c50'],
+    [115,16,white],[131,49,'#4f3440']]) {
+    p.fillStyle=c;p.fillRect(l,0,w,180);
   }
-  for (let i = -5; i <= 5; i++) {
-    p.fillStyle = '#e5bb8b66';
-    p.fillRect(36 * i, -180, 4, 360);
-    p.fillRect(-180, 36 * i, 360, 4);
+  for(const [v,h,c] of [[53,47,'#14263476'],[105,29,'#e4bd7b37'],[139,12,'#190d2666'],[158,22,'#fed99327']]){
+    p.fillStyle=c;p.fillRect(-180,v,360,h);
   }
-  p.fillStyle = '#b12139';
-  p.fillRect(-180, -180, 360, 160);
   p.restore();
-  const line = (color, w, ...pts) => {
-    p.strokeStyle = color;
-    p.lineWidth = w;
-    p.beginPath();
-    for (const [a, b] of pts) p.lineTo(a, b);
-    p.stroke();
-  };
-  for (const k of [-1, 1]) {
-    line(white, 6, [k * 249, -64], [k * 228, -72], [k * 215, -118], [k * 188, -135], [k * 153, -135], [k * 129, -162]);
-    p.save();
-    p.translate(k * 51, -68);
-    p.rotate(k * .83);
-    p.fillStyle = k < 0 ? '#d99a4d' : '#ad523c';
-    for (const [u, rad] of [
-      [-29, 42],
-      [15, 60]
-    ]) {
-      p.beginPath();
-      p.ellipse(0, u, rad, rad * .93, 0, 0, 7);
-      p.fill();
-    }
-    p.fillStyle = '#302a27';
-    p.beginPath();
-    p.arc(0, 2, 19, 0, 7);
-    p.fill();
-    const len = k < 0 ? 279 : 171;
-    line('#593527', 30, [0, -len], [0, -24]);
-    line('#ba8050', 17, [0, -len], [0, -24]);
-    for (let n = -1; n <= 1; n++) line('#f5cf8a', 2, [n * 4, -len], [n * 7, 31]);
-    p.restore();
+  for(const k of [-1,1]) {
+    path(white,7,[k*234,-66],[k*206,-78,k*229,-132,k*175,-132],
+      [k*152,-130,k*180,-163,k*146,-150],[k*116,-205,k*115,-202,k*91,-201]);
   }
-  for (let i=0;i<3;i++) {
-    const u=-33+i*16, v=5+i*57, y=-195+i*19;
-    line(white,9,[u,-80],[v,y]);
-    line('#3b3741',5,[u,-80],[v,y]);
+  // Three pipes, then the violin with narrow waist, bow and dark fingerboard.
+  for(let i=0;i<3;i++){
+    const a=[-35+i*25,-79], b=[18+i*52,-218+i*33];
+    path(white,11,a,b);path('#47414a',6,a,b);
+    oval(...b,7,9,white);oval(...b,4,6,'#42323a');
   }
-  p.fillStyle = '#242427';
-  p.fillRect(-194, -55, 388, 110);
-  for (const k of [-1, 1]) line(white, 6, [-188, k * 55], [188, k * 55]);
-  // The broad title and the lower legend have a much wider hand
-  // than the wall lettering. Reuse the open counters and hooked stems.
-  p.strokeStyle = gold;
-  fascia(p, 'JIG & REEL', 0,0,516,64,1.79);
-  function arc(text, radius, step, side) {
-    for (const [i, c] of Array.from(text).entries()) {
-      p.save();
-      p.rotate(side * (i - (text.length - 1) / 2) * step);
-      if (c !== ' ') fascia(p, c, 0, -side * radius, letters[c][0]*.65,41,1.72);
-      p.restore();
-    }
+  p.save();p.translate(68,-69);p.rotate(.82);
+  path('#7f3227',0,[-26,49],[-81,14,-29,-6,-40,-25],[-64,-91,47,-88,37,-28],
+    [25,-5,69,12,36,48],[19,64,-5,65,-26,49]);
+  path('#d4714c',0,[-32,39],[-61,14,-22,3,-34,-30],[-46,-73,40,-80,31,-32],
+    [20,4,69,11,29,40],[11,54,-22,56,-32,39]);
+  path('#4c2522',14,[0,12],[0,-157]);path('#d59872',6,[0,8],[0,-153]);
+  for(const k of [-1,1])path('#6d302a',4,[k*21,-13],[k*7,-19,k*32,14,k*15,12]);
+  path('#58362d',4,[-29,-170],[20,28]);
+  p.restore();
+  // Guitar. The tuning head projects through the outer gold band.
+  p.save();p.translate(-52,-80);p.rotate(-.708);
+  path('#d38344',0,[-63,31],[-77,-17,-38,-11,-44,-42],[-58,-98,55,-94,44,-43],
+    [37,-8,84,-16,64,33],[45,94,-47,99,-63,31]);
+  path('#f2b76e',0,[-60,32],[-68,-12,-30,-17,-38,-43],[-47,-83,48,-86,38,-44],
+    [31,-8,75,-11,57,31],[40,84,-42,92,-60,32]);
+  oval(0,0,27,27,'#be713d');oval(0,0,21,21,dark);
+  path('#643b29',27,[0,-28],[0,-204]);path('#b1794d',17,[0,-31],[0,-205]);
+  path('#996037',0,[-10,-199],[-18,-257],[13,-257],[10,-199]);
+  for(let i=-1;i<=1;i++)path('#edbf84',1.5,[i*5,-218],[i*8,-24]);
+  for(const k of [-1,1])for(let j=0;j<3;j++)oval(k*10,-215-11*j,3.5,3.5,'#553528');
+  p.restore();
+  p.fillStyle=dark;p.fillRect(-205,-52,410,104);
+  for(const k of [-1,1])path(white,8,[-173,k*52],[173,k*52]);
+  // Low flat pen with hooked J and squared E terminals.
+  p.lineJoin='round';
+  path(gold,17,[-243,-35],[-220,-35],[-220,21],[-220,41,-230,42,-247,44]);
+  path(gold,15,[-208,-23],[-194,-23],[-194,22],[-194,26,-188,26,-181,26]);
+  path(gold,15,[-115,-16],[-118,-36,-169,-30,-169,1],[-169,32,-139,27,-121,17]);
+  path(gold,14,[-142,6],[-113,6],[-124,40]);
+  path(gold,14,[-36,-18],[-37,-38,-82,-24,-58,-5],[-29,25],[-22,30,-15,27,-9,24]);
+  path(gold,14,[-63,-4],[-98,13,-55,60,-19,-6]);
+  path(gold,16,[17,31],[17,-24],[51,-33,72,-3,34,0],[60,27]);
+  path(gold,10,[6,-26],[27,-26]);
+  for(const x of [81,145]){
+    path(gold,15,[x+43,-13],[x+49,-36,x-8,-32,x,1],[x+2,28,x+28,31,x+49,20]);
+    path(gold,11,[x,0],[x+43,0]);
   }
-  p.fillStyle = white;
-  p.strokeStyle = white;
-  arc('BOYD’S', 225, .199, 1);
-  arc('A MUSICAL PUB',236,.19,-1);
+  path(gold,17,[209,-46],[227,-46],[227,26],[269,24]);
+  // The upper word sits almost straight. The lower line follows the rim.
+  p.strokeStyle=white;
+  fascia(p,'BOYD’S',0,-229,216,34,1.54);
+  const text='A MUSICAL PUB';
+  let angle=-Array.from(text).reduce((sum,c)=>sum+letters[c][0]*.695+5.9,0)/478;
+  for (const c of text) {
+    const w=letters[c][0]*.695;
+    const step=(w+5.9)/239;
+    p.save();p.rotate(-(angle+step/2));
+    if(c!==' ') fascia(p,c,0,239,w,39,1.52);
+    p.restore();angle+=step;
+  }
   p.restore();
 }
