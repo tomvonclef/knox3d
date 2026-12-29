@@ -1,10 +1,9 @@
-import { jacksonPaving, jacksonMitre } from './jacksonPaving.js';
+import { jacksonPaving, jacksonStrip } from './jacksonPaving.js';
 // Central Street at Jackson. In the 2019 street view the four approaches
 // have stops. The red strips and their white margins show especially well
 // in the 2025 aerial. Coordinates below run east along Jackson.
 import * as T from 'three';
-import { Geo } from './common.js';
-import { lit } from './crossover.js';
+import { Geo, propMat } from './common.js';
 import { jacksonTree } from './jacksonTree.js';
 import { hydrant } from './fixtures.js';
 import { paintSign } from './signs.js';
@@ -18,10 +17,10 @@ const fromCentral = (x, z) => [Math.cos(central) * x + Math.sin(central) * z, Ma
 // The west arm is skewed relative to the east, as are the two on Central.
 // Each row gives the map position, paver strip, and approach stop bar.
 const crossings = [
-  [2155, -8623, [9.49, -4.43, 11.04, 4.51], [13.61, -3.84, 13.69, -.05]],
-  [2048, -8622, null, [-.18, -8.11, 2.45, -8.15]],
-  [2011, -8521, null, [-10.94, -1.29, -11.43, 2.19]],
-  [2107, -8463, [-6.51, 10.05, 1.29, 13.56], [-3.62, 14.79, -.13, 16.1]],
+  [2155, -8623, 'east', [13.61, -3.84, 13.69, -.05]],
+  [2048, -8622, 'north', [-.18, -8.11, 2.45, -8.15]],
+  [2011, -8521, 'west', [-10.94, -1.29, -11.43, 2.19]],
+  [2107, -8463, 'south', [-3.56, 14.91, -1.27, 15.87]],
 ];
 function record(x, z) {
   const X = Math.round(10 * x), Z = Math.round(10 * z);
@@ -33,10 +32,7 @@ export function jacksonPaint(x, z, bar, vert, groundAt) {
   const q = record(x, z);
   if (!q) return false;
   const line = ([u, v, a, b], width, kind) => bar(...world(u, v), ...world(a, b), width, false, kind);
-  // The two western strips meet on a mitre. Independent rectangular
-  // stamps used to leave a white line running through this junction.
-  if (!q[2]) jacksonMitre(q[0] === 2011, vert, groundAt);
-  else bar(...world(q[2][0],q[2][1]), ...world(q[2][2],q[2][3]), 3.31, false, 6, 0, [-1,0,0,1]);
+  jacksonStrip(q[2], vert, groundAt);
   line(q[3], .273, 1);
   return true;
 }
@@ -303,13 +299,16 @@ function metalCan(g, y) {
 // The fluted shade at the northeast corner is close to the observer in
 // IMG_8377. The bell diameter and crook depth are estimates from its rim.
 function cornerLamp(g, W) {
-  const u=8.45, v=-6.42, foot=grade(W,u,v), h=28.003-foot;
+  // Put the foot beside the ramp. Preserve the photographed shade
+  // center and turn the curved arm back out over the curb.
+  const u=9.57, v=-5.21, foot=grade(W,u,v), h=28.003-foot;
+  const dx=7.278-u, dz=-5.689-v;
   g.push(u,foot,v);
   iron(g).lathe([[.201,-.09],[.201,.111],[.156,.177],[.134,.541],
     [.083,.73],[.068,h+.517]],14);
-  const limb=t=>[-.586*(1-Math.cos(t)),h+.517+.645*Math.sin(t),.3655*(1-Math.cos(t))];
+  const limb=t=>[dx*.5*(1-Math.cos(t)),h+.517+.645*Math.sin(t),dz*.5*(1-Math.cos(t))];
   for(let j=0;j<18;j++) g.bar(limb(Math.PI*j/18),limb(Math.PI*(j+1)/18),.049,8,1,true);
-  g.push(-1.172,h,.731);
+  g.push(dx,h,dz);
   g.lathe([[.434,-.061],[.429,0],[.179,.111],[.152,.182],[.15,.412],
     [.071,.446],[.054,.54]],24);
   for (const y of [.184,.381]) g.tor(0,y,0,.159,.018,6,20);
@@ -383,6 +382,16 @@ export function jacksonCrossing(W, add) {
   for(let j=0;j<8;j++) iron(g).cyl(.157*Math.sin(j*Math.PI/4),.116,.157*Math.cos(j*Math.PI/4),.017,.036,6);
   g.pop();
   const mesh = add(g, 207.4, 0, -855.6, turn);
-  mesh.name = 'jackson_and_central'; mesh.material = lit();
+  mesh.name = 'jackson_and_central';
+  // Same crook and entrance as centralWest, carried over the curb and pads.
+  mesh.material = propMat({ side: T.DoubleSide, fade: true, emis: `
+    if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);
+    if(uNight>0. && vOb.y<25.) {
+      vec2 lamp=vOb.xz-vec2(-10.14,14.14);
+      vec2 entry=vOb.xz-vec2(-10.85,8.43);
+      float spill=.68*exp(-.021*dot(lamp,lamp))+.51*exp(-.026*dot(entry,entry));
+      totalEmissiveRadiance+=uNight*uNight*spill*(diffuseColor.rgb+.023)*vec3(.96,.84,.71);
+    }
+  ` });
   for (const face of faces) mesh.add(face);
 }
