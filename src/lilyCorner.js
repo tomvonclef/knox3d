@@ -131,7 +131,7 @@ function centralFront(g, r, y) {
 
 function depotFront(g, r, W) {
   // z points at Depot and x runs back toward the corner here.
-  const top = 33.98, y = s => W.groundAt(...cornerPoint(s, N - .8)), wall = rect(-E, 24.9, -F, top);
+  const top = 33.98, y = s => W.groundAt(...cornerPoint(s, N - .8)), wall = rect(-E, 24.9, -F - .34, top); // butts behind the Central front
   const upper = [[1.16, 2.5], [3.5, 4.6], [5.76, 6.96], [8.6, 9.9], [10.9, 12.2], [13.2, 14.45]], small = [[5.72, 7.02], [8.55, 9.65], [10.85, 11.95]];
   for (const [a, b] of upper) wall.holes.push(hole(-(a + b) / 2, 30.04, 1.05, 1.84));
   for (const [a, b] of small) wall.holes.push(hole(-(a + b) / 2, 27.78, .84, .84));
@@ -157,7 +157,7 @@ function rooms(g, r) {
   const mem = c => g.set(c, .93, 0, 0, 15), y0 = 33.3;
   mem('#8c8881').box((F + E) / 2, y0, (N + K) / 2, E - F - .5, .1, K - N - .4); mem('#8a867f').box((F + E) / 2, 36.9, (K + M) / 2, E - F - .5, .1, M - K - .3);
   // The third floor stands on the wall between the two roofs.
-  stucco(g, .95).box((F + E) / 2, 35.55, K + .17, E - F, 4.35, .34); g.push(0, 0, K, 0, Math.PI); parapet(g, -E, -F, 37.92, 0); 
+  stucco(g, .95).box((F + .34 + E) / 2, 35.55, K + .17, E - F - .34, 4.35, .34); g.push(0, 0, K, 0, Math.PI); parapet(g, -E, -F, 37.92, 0); 
   { const a = -4.1, b = -2.35; g.set(TRIM, .6, .1).box((a + b) / 2, 34.6, .03, b - a, 1.35, .08); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) glass(g, '#46535a').box(a + .22 + i * .44, 34.3 + j * .62, .075, .38, .54, .012); } g.pop();
   for (const [a, b, c, d, y1, k] of [[4.35, 10.95, -4.3, M, 40.72, 0], [10.9, E, -7.6, M, 42.1, 1]]) {
     stucco(g, .97 - k * .03).box((a + b) / 2, (36 + y1) / 2 - (k ? 1.4 : 0), (c + d) / 2, b - a, y1 - 36 + (k ? 2.8 : 0), d - c);

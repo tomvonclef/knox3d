@@ -44,6 +44,21 @@ test('the venue has the surveyed gable and stepped side wall', () => {
   assert.equal(POSTS.length, 8); for (let i = 2; i < POSTS.length; i++) near(POSTS[i] - POSTS[i - 1], 5.95, .4, 'canopy bay');
 });
 
+test('yard doors stand clear of the front wall and the corner column', () => {
+  const hall = named('mill_and_mine'), face = PLAN.side;
+  // Look square at each leaf 4 cm inside its frame. Brick flush with the wall
+  // here would mean that something crosses the opening.
+  for (const [a, b] of [[.2, 2.1], [2.4, 4.3], [10.65, 12.5]]) for (const w of [a + .04, a + .3, (a + b) / 2 - .2, (a + b) / 2 + .2, b - .3, b - .04]) for (const y of [27.7, 28.3, 29.1]) {
+    const [x, z] = millPoint(face + 1.2, w), [u, v] = millPoint(face, w), hit = ray([x, y, z], [u - x, 0, v - z], hall); assert.ok(hit.distance > 1.2 - .04 && hit.distance < 1.36, `door at ${w} m, ${y}: ${hit.distance}`);
+    assert.ok(hit.distance > 1.21 || Math.abs(w - a) < .1 || Math.abs(w - b) < .1, `brick across the door at ${w} m, ${y}`);
+  }
+  assert.ok(POSTS[0] < .2 - .1, 'the corner column hides the first door');
+  // One skin of brick at the corner, from the yard and from the street.
+  const skins = (from, dir) => { const h = new T.Raycaster(new T.Vector3(...from), new T.Vector3(...dir)).intersectObject(hall, false); return h.filter(k => k.distance < h[0].distance + .004 && Math.abs(k.face.normal.y) < .5).length; };
+  const [cx, cz] = millPoint(1, 0), n = [cx - millPoint(0, 0)[0], cz - millPoint(0, 0)[1]], [qx, qz] = millPoint(0, 1), m = [qx - millPoint(0, 0)[0], qz - millPoint(0, 0)[1]];
+  for (const y of [27.93, 28.71, 30.17, 32.43]) { const [x, z] = millPoint(face + 1, -.37), [u, v] = millPoint(face - .13, -1.6); assert.equal(skins([x, y, z], [-n[0], 0, -n[1]]), 1, `yard side at ${y}`); assert.equal(skins([u, y, v], [m[0], 0, m[1]]), 1, `street side at ${y}`); }
+});
+
 test('the mill shops keep two parapets, set-back rooms and their openings', () => {
   const shop = named('white_lily_corner'), top = (s, t) => { const [x, z] = cornerPoint(s, t); return ray([x, 70, z], [0, -1, 0], shop).point.y; };
   near(top(SHOPS.front + .15, -10), 34.2, .1, 'low parapet'); near(top(SHOPS.front + .15, -3), 37.95, .1, 'high parapet');

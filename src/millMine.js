@@ -22,10 +22,12 @@ const brick = (g, k = 1, c = BRICK) => g.set(shade(c, k), .92, 0, 0, 16);
 const metal = (g, c = IRON) => g.set(c, .5, .35);
 const cream = g => g.set(BLOCK, .85, 0, 0, 15);
 
-// Side parapet over the yard: [distance back from the front, top].
-export const STEPS = [[0, 33.5], [1.9, 33.82], [6.6, 34.18], [11.9, 34.55], [30.2, 34.2], [35, 33.98], [39.1, 33.62], [-B, 33.62]];
-// Canopy columns, back from Depot. Both yard views put them 5.9 m apart.
-export const POSTS = [.2, 5.6, 11.2, 17.4, 23.6, 29.6, 35.5, 41.2];
+// Side parapet over the yard: [distance back from the survey line, top].
+// The front face stands .55 m ahead of that line.
+export const STEPS = [[-F, 33.5], [1.9, 33.82], [6.6, 34.18], [11.9, 34.55], [30.2, 34.2], [35, 33.98], [39.1, 33.62], [-B, 33.62]];
+// Canopy columns, back from the same line. Both yard views put them 5.9 m apart.
+export const POSTS = [-.15, 5.6, 11.2, 17.4, 23.6, 29.6, 35.5, 41.2];
+const RAMP = .15; // the slab starts here, with a ramp down to the sidewalk
 export const LAWN = [50.2, 63, -26, -3];
 
 // part 509 of the map, whose shell, roof and shop windows this replaces
@@ -181,12 +183,13 @@ function shopWindow(g) {
   g.set('#c9c6ba', .7, 0, 0, 15).box((a + b) / 2, 27.36, .05, b - a + .24, .14, .36);
 }
 
-// The wall beside the lawn. z is up to 40 m back, so it is drawn in its
-// own frame: across is the distance from Depot, out points over the slab.
+// The wall beside the lawn, in its own frame: across is the distance back
+// from the survey line, as measured, and out points over the slab.
 function yardWall(g, r, floor) {
-  g.push(E, 0, F, 0, Q);
-  const top = STEPS, shape = [[0, floor - .6], [-B + F, floor - .6]];
-  for (let i = top.length - 2; i >= 0; i--) shape.push([top[i + 1][0] + (i === top.length - 2 ? F : 0), top[i][1]], [top[i][0], top[i][1]]);
+  g.push(E, 0, 0, 0, Q);
+  // It butts against the back of the front wall, so no two faces share a plane.
+  const top = STEPS, joint = .36 - F, shape = [[joint, floor - .6], [-B, floor - .6]];
+  for (let i = top.length - 2; i >= 0; i--) shape.push([top[i + 1][0], top[i][1]], [Math.max(joint, top[i][0]), top[i][1]]);
   const wall = poly(shape), pairs = [[.2, 2.1], [2.4, 4.3], [10.65, 12.5]], big = [21.45, 25.05, 30.3];
   for (const [a, b] of pairs) wall.holes.push(hole((a + b) / 2, floor, b - a, 29.62 - floor));
   wall.holes.push(hole((big[0] + big[1]) / 2, floor, big[1] - big[0], big[2] - floor));
@@ -201,7 +204,7 @@ function yardWall(g, r, floor) {
   }
   // Plaster up to shoulder height between the brick piers, stained at the foot.
   for (const [a, b] of [[7.6, 9.3], [9.75, 10.4], [12.8, 14.4], [14.85, 20.1], [25.6, 27.4], [27.8, 29.2]]) {
-    g.set('#8f887a', .92, 0, -.03, 15).box((a + b) / 2, (floor + 29.06) / 2, .025, b - a, 29.06 - floor, .05);
+    g.set('#8f887a', .92, 0, -.03, 15).box((a + b) / 2, (floor + 28.96) / 2, .025, b - a, 29.16 - floor, .05);
     g.set('#6e685d', .95, 0, 0, 15).box((a + b) / 2, floor + .14, .03, b - a, .28, .05);
   }
   brick(g, .9, '#74463a'); for (const x of [7.4, 9.52, 14.62, 20.35, 25.35, 27.6]) g.box(x, (floor + 31.3) / 2, .05, .42, 31.3 - floor, .1);
@@ -212,6 +215,8 @@ function yardWall(g, r, floor) {
     g.set('#9a9b92', .55, .2).box((a + b) / 2, floor + .52, -.07, b - a, 1.0, .06);
     sash(g, a + .06, b - .06, floor + 1.1, h - .35, -.08, 5, 3, '#141c20');
   }
+  // Two reddish panels lean on the wall past the second pair of doors.
+  for (const x of [5.72, 6.68]) g.set('#a3705f', .75, 0, -.02, 3).box(x, floor + .97, .16, .93, 1.94, .06, -.05).set('#74473a', .8).box(x, floor + 1.95, .13, .95, .05, .07);
   // Downlights, speakers and conduit under the canopy.
   metal(g); for (const x of [9.55, 20.4]) g.box(x, 30.95, .22, .36, .5, .32); g.box(13, 31.25, .04, 25, .035, .035);
   g.pop();
@@ -226,7 +231,7 @@ function sideBuilding(g, r, W, floor) {
   // Closed walls behind the patio, on Williams and along the alley.
   brick(g, .92);
   g.box(-.18, 29.2, -28, .36, 5.6, 19.6).box(P, 29.4, -9, .3, 5.6, 18.4).box(P / 2, 29.2, -18.2, P, 5.6, .3).box(4.8, 29.2, -37.8, 9.9, 5.6, .36);
-  g.box((P + E) / 2, 30.1, B + .18, E - P, 7, .36).box(P, 29.9, -40.8, .36, 6.2, 5.8);
+  g.box((P + E - .36) / 2, 30.1, B + .18, E - .36 - P, 7, .36).box(P, 29.9, -40.8, .36, 6.2, 5.8);
   for (let i = 0; i < 4; i++) { const z = -20.6 - i * 4.4; brick(g, .8).box(-.38, 28.9, z, .1, 5, .5); g.set('#20282b', .1, .5).box(-.37, 30.35, z - 2.1, .03, 1.05, 2.6); g.set(TRIM, .6, .1); for (let k = 0; k <= 4; k++) g.box(-.4, 30.35, z - .8 - k * .65, .03, 1.05, .05); }
 }
 
@@ -286,32 +291,32 @@ function patioRoof(g, W) {
 
 // Nearly flat steel canopy over the slab, with string lights along the joists.
 function canopy(g, W, floor) {
-  const X = PLAN.posts, z1 = F - .75, z0 = B + 2.4, roof = 31.72;
+  const X = PLAN.posts, z1 = .3, z0 = B + 2.4, roof = 31.72;
   g.set('#6b6d6c', .55, .4, 0, 19).box((E + X + .55) / 2, roof + .03, (z0 + z1) / 2, X + .55 - E, .07, z1 - z0);
-  g.set('#33363a', .5, .4).box(X + .53, roof - .07, (z0 + z1) / 2, .1, .27, z1 - z0).box((E + X + .5) / 2, roof - .07, z1, X + .5 - E, .27, .1);
-  g.set('#4c3329', .75, .1).box((E + X) / 2 + .2, roof - .4, z1 - .1, X - E + .2, .42, .14);
+  g.set('#33363a', .5, .4).box(X + .53, roof - .05, (z0 + z1) / 2, .1, .27, z1 - z0).box((E + X + .48) / 2, roof - .05, z1 - .035, X + .48 - E, .27, .1);
+  g.set('#4c3329', .75, .1).box((E + X) / 2 + .1, roof - .41, z1 - .15, X - E + .2, .4, .2);
   for (const w of POSTS) {
-    const z = F - w - .35;
+    const z = -w;
     metal(g, '#3a3431').box(X, (floor + roof - .5) / 2, z, .2, roof - .5 - floor, .2).box(X, floor + .02, z, .42, .04, .42);
     if (w > 1) g.set('#6a4632', .8, 0, 0, 3).box((E + X) / 2, roof - .42, z, X - E, .3, .16);
-    g.bar([X, roof - 1.35, z], [X, roof - .55, z - .8], .045, 4).bar([X, roof - 1.35, z], [X, roof - .55, z + (w > 1 ? .8 : -.5)], .045, 4);
+    g.bar([X, roof - 1.35, z], [X, roof - .5, z - .85], .045, 4); if (w > 1) g.bar([X, roof - 1.35, z], [X, roof - .5, z + .85], .045, 4);
   }
   g.set('#4c3329', .75, .1).box(X, roof - .3, (z0 + z1) / 2, .16, .36, z1 - z0);
   const n = Math.round((z1 - z0) / .62);
   for (let i = 0; i < n; i++) g.set(i % 2 ? '#7a583c' : '#6d4d35', .85, 0, 0, 3).box((E + X) / 2 + .2, roof - .12, z1 - .3 - i * (z1 - z0 - .5) / n, X - E + .5, .16, .05);
   // Two cables of bulbs sag between the beams.
   for (const x of [E + 1.3, X - .8]) for (let i = 0; i + 1 < POSTS.length; i++) {
-    const a = F - POSTS[i] - .35, b = F - POSTS[i + 1] - .35, y = t => roof - .62 - .24 * Math.sin(Math.PI * t);
+    const a = -POSTS[i], b = -POSTS[i + 1], y = t => roof - .58 - .24 * Math.sin(Math.PI * t);
     for (let k = 0; k < 6; k++) metal(g).bar([x, y(k / 6), a + (b - a) * k / 6], [x, y((k + 1) / 6), a + (b - a) * (k + 1) / 6], .008, 4, 1, true);
     for (let k = 1; k < 6; k++) g.set('#ffe2a4', .4, 0, -1.1).sph(x, y(k / 6) - .07, a + (b - a) * k / 6, .038, 6, 5);
   }
   // Galvanized buckets stand at the feet of the columns.
-  for (const w of POSTS.slice(1, 6)) for (const k of [-.24, .24]) g.set('#9a9c9b', .4, .6).cyl(X + .27, floor + .17, F - w - .35 + k, .1, .32, 12, 1.25);
+  for (const w of POSTS.slice(1, 6)) for (const k of [-.24, .24]) g.set('#9a9c9b', .4, .6).cyl(X + .27, floor + .17, -w + k, .1, .32, 12, 1.25);
 }
 
 // Wall of old boards and a green door at the back of the slab.
 function backRoom(g, floor) {
-  const z = F - 29.4, r = rng(313);
+  const z = -29.28, r = rng(313);
   g.push(E, 0, z, 0, Q);
   for (let i = 0; i < 13; i++) g.set(shade('#5a3427', .7 + r() * .55), .9, 0, 0, 3).box(5.6, floor + .1 + i * .2, .5, 11.2, .19, .07);
   g.set('#3a4a45', .85, 0, 0, 3).box(4.6, floor + 1.05, .56, 1.9, 2.1, .06); g.set('#2d3a36', .8).box(4.6, floor + 1.05, .6, .04, 2.1, .02).box(4.6, floor + 1.15, .6, 1.9, .05, .02);
@@ -329,7 +334,8 @@ function sheet(g, W, x0, x1, z0, z1, lift, n = 2) {
 }
 function yard(g, W, floor) {
   const [x0, x1, z0, z1] = LAWN, edge = .28;
-  g.set('#8d8a82', .85, 0, 0, 15).box((E + PLAN.slab) / 2, floor - .16, (F + B + 1.2) / 2, PLAN.slab - E, .36, F - B - 1.2);
+  g.set('#8d8a82', .85, 0, 0, 15).box((E + PLAN.slab) / 2, floor - .16, (B + 1.2 - RAMP) / 2, PLAN.slab - E, .36, -RAMP - B - 1.2);
+  { const n = 5, y = x => W.groundAt(...at(x, F + .1)) + .09; for (let i = 0; i < n; i++) { const a = E + (PLAN.slab - E) * i / n, b = E + (PLAN.slab - E) * (i + 1) / n; g.quad([a, y(a), F + .06], [b, y(b), F + .06], [b, floor + .02, -RAMP], [a, floor + .02, -RAMP]); } }
   g.set('#625f5c', .9, 0, 0, 31);
   sheet(g, W, PLAN.slab, x0 - edge, B + 2, F - .1, .075); sheet(g, W, x0 - edge, 66, z1 + edge, F - .1, .075);
   g.set('#57534e', .97, 0, 0, 35); sheet(g, W, x1 + edge, 66.2, z0 - .6, z1 + edge, .06);
@@ -423,6 +429,7 @@ export function millMine(W, add) {
   const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'mill_and_mine'; mesh.material = lit(); mesh.userData.solidWalls = walls;
   lettering(mesh, sign);
   const y = new Geo(); yard(y, W, floor); ironFence(y, W, PLAN.posts + .3, 66, F + .15);
+  y.push(PLAN.posts, 0, 0, 0, Q); ironFence(y, { groundAt: () => floor }, .25, 5.45, 0); y.pop();
   boardFence(y, W, [66.2, F - 1], [66.2, -13.5], 2.05); boardFence(y, W, [66.2, -13.5], [65.6, -22], 2.05, .75); boardFence(y, W, [65.6, -26.6], [47.8, -26.6], 2.1); boardFence(y, W, [65.6, -22], [65.6, -26.6], 1.95);
   const lawn = add(y, O[0], 0, O[1], TURN); lawn.name = 'mill_and_mine_yard'; lawn.material = lit();
 }
@@ -430,6 +437,6 @@ export function millMine(W, add) {
 // Flat slab and lawn, and what stops a walker.
 export function millMineWalk() {
   const fence = (a, b, foot, h) => [...at(...a), ...at(...b), foot, h];
-  return [[], [fence([PLAN.posts + .3, F + .15], [66, F + .15], 26.6, 1.4), fence([66.2, F - 1], [66.2, -13.5], 26.8, 2.1), fence([66.2, -13.5], [65.6, -26.6], 26.8, 2.8),
-    fence([65.6, -26.6], [47.8, -26.6], 26.9, 2.2), ...POSTS.map(w => fence([PLAN.posts - .15, F - w - .35], [PLAN.posts + .15, F - w - .35], 27, 4))]];
+  const deck = [(E + PLAN.slab) / 2, 27.12]; return [[[at(deck[0], -RAMP)[0], deck[1], at(deck[0], -RAMP)[1], at(deck[0], -28.8)[0], deck[1], at(deck[0], -28.8)[1], PLAN.slab - E - .2]], [fence([PLAN.posts + .3, F + .15], [66, F + .15], 26.6, 1.4), fence([PLAN.posts, -.25], [PLAN.posts, -5.45], 26.8, 1.45), fence([66.2, F - 1], [66.2, -13.5], 26.8, 2.1), fence([66.2, -13.5], [65.6, -26.6], 26.8, 2.8),
+    fence([65.6, -26.6], [47.8, -26.6], 26.9, 2.2), ...POSTS.map(w => fence([PLAN.posts - .15, -w], [PLAN.posts + .15, -w], 27, 4))]];
 }

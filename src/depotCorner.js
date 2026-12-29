@@ -62,7 +62,7 @@ function barn(g, x, y, z) { // small caged lamp on a bracket
 }
 
 function depotFace(g, r, W) {
-  const y = u => W.groundAt(...depotCornerPoint(u, -F - .7)), top = 35.62, wall = rect(-.1, 25, CUT[0], top);
+  const y = u => W.groundAt(...depotCornerPoint(u, -F - .7)), top = 35.62, wall = rect(.24, 25, CUT[0], top); // butts against the west wall
   const ups = [5.18, 8.48, 11.87, 14.44, 16.34, 18.91, 21.48, 24.25], shops = [[13.62, 18.72], [20.86, 24.72]], small = [[1.6, 2.72], [4.62, 5.8], [7.96, 9.14]];
   for (const u of ups) wall.holes.push(hole(u, 31.45, .98, 2.15, 1));
   for (const [a, b] of shops) wall.holes.push(hole((a + b) / 2, 25, b - a, 5.1));
@@ -131,8 +131,8 @@ function rest(g, r, W) {
   g.push(-.1, 0, BACK, 0, -Q); const L = F - BACK, wall = poly([[0, 26], [L, 26], [L, 35.62], [28, 35.62], [28, 35.1], [14, 35.1], [14, 34.6], [0, 34.6]]), ups = [L - 4.2, L - 8.1, L - 12, L - 16, L - 20, L - 25, L - 30, L - 35];
   for (const d of ups) wall.holes.push(hole(d, 31.45, .98, 2.15, 1)); wallPaint(g, 1, '#48474c'); solid(g, wall, -.34, .34); for (const d of ups) windowAt(g, r, d, .98);
   g.set('#4a4a4a', .7, .1); for (const [a, b, y] of [[28, L, 35.62], [14, 28, 35.1], [0, 14, 34.6]]) g.box((a + b) / 2, y + .04, -.12, b - a, .1, .46); g.pop();
-  wallPaint(g, .95).box((MID - .1) / 2, 30.3, BACK + .17, MID + .1, 8.6, .34); g.set('#8a867c', .92, 0, 0, 23).box((MID + E) / 2, 29.6, BACK + .17, E - MID, 6.9, .34);
-  wallPaint(g, .9).box(MID, 33.8, (STEP + BACK) / 2, .34, 2.2, STEP - BACK).box((MID + E) / 2, 33.8, STEP, E - MID, 2.2, .34);
+  wallPaint(g, .95).box((MID + .24) / 2, 30.3, BACK + .17, MID - .24, 8.6, .34); g.set('#8a867c', .92, 0, 0, 23).box((MID + E - .34) / 2, 29.6, BACK + .17, E - .34 - MID, 6.9, .34);
+  wallPaint(g, .9).box(MID, 33.8, (STEP + BACK) / 2, .34, 2.2, STEP - BACK).box((MID + E - .34) / 2, 33.8, STEP, E - .34 - MID, 2.2, .34);
   const mem = c => g.set(c, .94, 0, 0, 15), tilt = (x0, x1, a, b, y, v) => mem('#7e7b76').quad([x0, y, a], [x1, y, a], [x1, v, b], [x0, v, b]);
   tilt(.2, MID, F - .3, BACK + .3, 35.28, 33.95); tilt(MID, E - .3, CUT[1] - .2, STEP, 35.22, 34.3); tilt(MID, CUT[0], F - .3, CUT[1] - .2, 35.28, 35.22); mem('#8b8881').quad([MID, 32.8, STEP], [E - .3, 32.8, STEP], [E - .3, 32.35, BACK + .3], [MID, 32.35, BACK + .3]);
   for (const [x, z] of [[20.6, .1], [.6, -9], [E - .9, -6.6], [E - .9, -13]]) { g.set('#5a4a46', .92, 0, 0, 16).box(x, 36.1, z, .62, 1.5, .62).set('#6b6862', .85).box(x, 36.88, z, .74, .09, .74); }

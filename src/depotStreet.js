@@ -20,7 +20,7 @@ export const depotStreet = (x, z) => RUNS.some(([a, b, w]) => {
 }) || Math.hypot(x - 140, z + 1001) < 17;
 
 const DEPOT = .659, CENTRAL = DEPOT + Math.PI / 2, IRON = '#17191a', TIMBER = '#5d5348';
-const STOPS = [[153, -993.8, CENTRAL + Math.PI], [130.6, -1005.6, DEPOT + Math.PI], [86.4, -974.4, DEPOT + Math.PI]];
+const STOPS = [[153, -993.8, DEPOT], [133.2, -987.6, CENTRAL + Math.PI], [130.6, -1005.6, DEPOT + Math.PI], [86.4, -974.4, DEPOT + Math.PI]];
 const POLES = [[128.2, -1000.8, 10.9, 1], [140.5, -987.2, 13.4, 1], [167.4, -953.6, 11.6, 0], [101.4, -1006.8, 11, 0]];
 
 function post(g, x, y, z, h) { g.set('#8f9290', .45, .55).box(x, y + h / 2, z, .05, h, .035); }
@@ -86,7 +86,7 @@ function millWalk(g, W, r) {
   }
   // Concrete island with one young sweetgum and dark mulch.
   const [x, z] = cornerPoint(-5.4, 9), y = W.groundAt(x, z), k = [[-1.5, -2.2], [1.3, -2.2], [1.3, 1.1], [-.6, 2.4], [-1.5, 1.6]], q = k.map(([a, b]) => [a * .84, b * .86]);
-  g.push(x, y, z, 0, .667); const up = (pts, h, c, pat) => { g.push(0, 0, 0, Math.PI / 2, 0, 0); g.set(c, .9, 0, 0, pat); solid(g, poly(pts), -h, h); g.pop(); }; up(k, .2, '#8d8a82', 15); up(q, .23, '#231c18', 36); g.pop();
+  g.push(x, y, z, 0, .667); const up = (pts, h, c, pat) => { g.push(0, 0, 0, Math.PI / 2, 0, 0); g.set(c, .9, 0, 0, pat); solid(g, poly(pts), -h, h - (pat === 36 ? .03 : 0)); g.pop(); }; up(k, .2, '#8d8a82', 15); up(q, .23, '#231c18', 36); g.pop();
   const twig = (a, d, L, w, n) => { const b = [a[0] + d[0] * L, a[1] + d[1] * L, a[2] + d[2] * L]; g.set(n > 2 ? '#5a4d40' : '#48392f', .95).bar(a, b, w, n > 2 ? 7 : 4, .66, true); if (!n) { if (r() < .55) g.set('#3a2c22', .95).sph(b[0], b[1] - .06, b[2], .022, 4, 3); return; } const m = n > 2 ? 3 : 2 + (r() < .6 ? 1 : 0); for (let i = 0; i < m; i++) { const s = r() * 6.283, o = .42 + r() * .3, e = [d[0] * .82 + Math.cos(s) * o, d[1] * .82 + .16, d[2] * .82 + Math.sin(s) * o], l = Math.hypot(...e); twig(b, e.map(v => v / l), L * (.7 + r() * .14), w * .62, n - 1); } };
   g.set('#6b6258', .95).cyl(x, y + 1.05, z, .1, 1.8, 9, .85); for (let i = 0; i < 5; i++) { const s = i * 1.26 + r(); twig([x, y + 1.9 + i * .55, z], [Math.cos(s) * .62, .78, Math.sin(s) * .62], 1.15 - i * .06, .042, 4); } g.set('#5a4d40', .95).bar([x, y + 1.9, z], [x + .12, y + 6, z + .05], .078, 7, .4);
 }
