@@ -37,6 +37,9 @@ const LIST = [
   { name: 'main_street_garage', at: [147.6, 299.9], pitch: 3.05, sp: 1.7, bay: 6.4, pw: .9, po: .14, col: '#9d9482', deck: [.4, .39, .37], fill: .2 },
   { name: 'hotel_garage', at: [19.1, -519.1], pitch: 3, sp: 1.55, bay: 8.4, pw: .6, po: .05, col: '#a1967f', deck: [.4, .39, .37], fill: .3 },
   { name: 'clinic_garage', at: [-40.9, -479.8], pitch: 3, sp: 1.3, bay: 6.8, pw: .45, po: -.08, col: '#85817a', deck: [.38, .38, .37], fill: .4 },
+  // Parking decks tucked against other buildings, which stand in for the walls on those sides.
+  { name: 'main_avenue_deck', at: [53, 298.3], pitch: 3.1, sp: 1.35, bay: 8.2, pw: .5, po: .04, col: PALE, deck: [.44, .43, .4], fill: .5, late: 1, none: { W: 1 } },
+  ...[['riverfront_deck_a', [373, 824.1], .35], ['riverfront_deck_b', [233.7, 903.6], .5]].map(([name, at, fill]) => ({ name, at, pitch: 3.1, sp: 1.35, bay: 8.2, pw: .5, po: .04, col: PALE, deck: [.44, .43, .4], fill, late: 1, none: { E: 1, W: 1, N: 1, S: 1 } })),
   // the Coliseum's two terraced garages step down their slope: each deck stands against the one above it
   ...[['a', [739.4, -402.3], [748.7, -379.6], [752.7, -365.9]], ['b', [875.2, -475.4], [886.8, -454.6], [893.9, -442.4]]].flatMap(([k, ...Q]) => Q.map(([x, z], i) => ({ name: 'coliseum_garage_' + k, at: [x, z], pitch: 3.2, sp: 1.25, bay: 9.8, pw: .5, po: -.15, col: '#98948a', deck: [.42, .41, .385], fill: .04, none: i ? { N: 1 } : {}, joint: 4.9 }))),
   { name: 'coliseum_garage_c', at: [980.4, -277.9], near: [990.8, -283.9], pitch: 3.2, sp: 1.25, bay: 9.8, pw: .5, po: -.15, col: '#98948a', deck: [.42, .41, .385], fill: .12, joint: 4.9 },

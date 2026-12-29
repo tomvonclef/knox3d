@@ -19,6 +19,7 @@ These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Op
 - the roof alignment coordinates used to match building parts in `src/roofLayouts.js`, `src/hiltonPlan.js`, `src/taylorPlan.js` and `src/cumberlandPlan.js`
 - the bridge and footprint identifiers and map alignment in `src/heslerPlan.js`
 - the old bridge alignment (`mappedLine`) and the matching start point in `src/eleventhPlan.js`
+- the curb spots in `src/aerialSeeds.js` and the two bridge ends in `coliseumBridge` in `src/coliseumRamps.js`
 - the nave outline (`outline`) in `src/firstBaptist.js`
 - the two map coordinates at the start of each row of `crossings` in `src/jacksonCrossing.js`
 - the Circle Drive crossing and walkway coordinates in `src/land.js` and `src/street.js`, the hillside approaches in `src/ayresHall.js`, and map alignments for the walks in `src/southCollege.js` and `src/alumni.js`

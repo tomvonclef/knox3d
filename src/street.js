@@ -1,3 +1,4 @@
+import { curbClosed, curbDraw } from './aerialSeeds.js';
 import { trimStreetTile } from './meshBuffers.js';
 import { depotFixture } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
@@ -482,7 +483,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       [px, pz] = besideDriveway(W.driveway, px, pz);
       S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the curb line downtown
-  const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
+  const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && curbDraw(x, z, FREE(W, x, z)) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
   for (const [x, z] of [[346.65, 53.9], [349.95, 61.13]]) S.put('grate', x, W.walkAt(x, z), z, .424);
   for (const [x, z] of cathedralTrees) S.put('grate', x, W.walkAt(x, z), z, .424);
   for (const [x, z] of [[194.67, -851.21], [186.60, -844.25]]) {
@@ -500,7 +501,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
-    if (gayJunction(x,z) || abutmentClearance(x,z)) return;
+    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
     const depot = depotFixture(x, z);
@@ -592,9 +593,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     const n = 1 + (R() * 3 | 0), inGarden = Math.hypot(x - 499.42, z - 182.69) < .2;
     for (let i = 0; i < n; i++) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
-      if (!inGarden && !gayJunction(x,z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
+      if (!inGarden && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
+  } else if (k < .45 && !curbClosed(x, z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);

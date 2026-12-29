@@ -27,6 +27,8 @@ import { viaductParking } from './viaductParking.js';
 import { abutmentClearance } from './jacksonRamps.js';
 import { heslerBridge } from './heslerPlan.js';
 import { eleventhBridge } from './eleventhPlan.js';
+import { coliseumBridge, towerPart } from './coliseumRamps.js';
+import { uncoveredCar } from './aerialSeeds.js';
 import { fifthIsland, fifthDeck, fifthProfile, fifthBulbs } from './fifth.js';
 // Downtown Knoxville from the baked data: terrain, facades, bridges, markings, trees, river, ridgelines.
 import * as T from 'three';
@@ -138,6 +140,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const drive = new Geo(), driveSpans = [];
   let hasHiltonGarage = false;
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
+    // A building that has been pulled down keeps its number, not its outline.
+    if (!rings[0].length) continue;
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
     const layout = roofLayout(part);
@@ -152,7 +156,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const regas = regasPart(part);
     if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
-    if (roofTierAnchor(part)) continue;
+    if (roofTierAnchor(part) || towerPart(part)) continue;
     const dabney = dabneyPart(part);
     if (dabney === 'upper') continue;
     const taylor = taylorPart(part);
@@ -188,6 +192,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (seed === 826 && sid0 === 0 && y1d === 204 && cz > 1024) lk = { ...lk, bare: 1 };
     // The survey levels on these flat roofs refer to the membrane.
     if (regas === 'roof') lk = { ...lk, bare: 1 };
+    // The aerial shows these three bays by the tracks without plant.
+    if (seed === 501 && rings[0][0] < -3600 && rings[0][1] < -5000) lk = { ...lk, bare: 1 };
     // Low return between the Hilton shaft and the service wing.
     if (seed === 435 && y1d === 379) lk = { ...lk, lid: 1, bare: 1 };
     if (taylor === 'base') lk = { ...lk, lid: 1, bare: 1, y1: 39.8 };
@@ -246,7 +252,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (taylor === 'base') continue;
     if (dabney === 'base') P.push(wellRing());
     const yr = gar ? y1 : y1 - par; const tr = T.ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat(); const rc = albedo(roof);
-    const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.at, ra0, gar.fill]);
+    const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.at, ra0, gar.fill, gar.late]);
     if (deck && deck.split) for (const [rs, h, a, b, c] of deck.split) { const F = rs.map(r => r.map(p => new T.Vector2(...p))), f = F.flat(), l = Math.hypot(b, 1, c); for (const q2 of T.ShapeUtils.triangulateShape(F[0], F.slice(1))) { const [A, B, D] = q2.map(i => f[i]); for (const p of (B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y) > 0 ? [A, D, B] : [A, B, D]) v(p.x, h(p.x, p.y), p.y, -b / l, 1 / l, -c / l, ro, -ra0, rt, 1, H, 20); } }
     else if (flat) for (const [a, b, c] of tr) { const A = all[a], B = all[b], D = all[c], w = (B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y); for (const p of w > 0 ? [A, D, B] : [A, B, D]) open ? v(p.x, yr, p.y, 0, 1, 0, rc.map(q2 => q2 * .9), 2, 0, 1, H, 21) : v(p.x, yr, p.y, 0, 1, 0, ro, -ra0, rt, 1, H, 20); }
     else { // pitched: gable, gable across, hip, or a sloped skirt round a flat middle, with eaves, fascia and soffit
@@ -319,7 +325,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     gayStair(g);
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     for (const dk of shapes.D) {
-      if (countyBridge(dk.src) || heslerBridge(dk.src) || eleventhBridge(dk.src)) { nth++; continue; }
+      if (countyBridge(dk.src) || heslerBridge(dk.src) || eleventhBridge(dk.src) || coliseumBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker
       if (name === 'North Gay Street') bridgeParking.push(...viaductParking(W, lift));
@@ -350,7 +356,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   // ---- lane paint
   // stalls stand where the photo shows rows of cars; a mapped lot with no rows gets an even pattern, left empty
   const shade = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -60 && u < -30 && v > -18 && v < 21; }; // behind the stage the photo's dark shapes are purple-leaved trees and their shadows, not cars
-  const stalls = [], spots = [], { cars, rows } = W.cars, mids = [];
+  const stalls = [], spots = [], uncovered = [], { cars, rows } = W.cars, mids = [];
   const stripes = [];
   for (let i = 0; i < rows.length; i += 4) {
     const [X, Z, a, n] = rows.slice(i, i + 4);
@@ -372,6 +378,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Discard before drawing orientations or shuffling the game-day tents.
     // The old outline of Yardley Flats covered a third, on Florida Street.
     if ((x === -288.2 && z === 912.2) || (x === -279.2 && z === -991.2) || (x === 741.2 && z === -1017.8)) continue;
+    if (uncoveredCar(x, z)) { uncovered.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (i % 12 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]); continue; }
     // The new wall at Tickle changes the ground clearance beneath a false
     // detection. Give it its original slot until the seeded draws are done.
     if (W.parkingArtifact(x, z) || (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {
@@ -481,7 +488,8 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
 
   // ---- parked cars you can step on
   out.cars = { list: [], mesh: [] };
-  { const sp = spots, curbParking = []; for (const [P, yAt, a0, fill] of out.decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs(W.surfAt(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y]); } } }
+  { const sp = spots, curbParking = [], deckCars = (decks, R, sp) => { for (const [P, yAt, a0, fill] of decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs(W.surfAt(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y]); } } } };
+    deckCars(out.decks.filter(d => !d[4]), R, sp);
     { const sg = buildScenery(W, sp, curbParking); for (const m of [...sg.children]) if (m.isInstancedMesh && m.count > 60) { sg.remove(m); sg.add(...chunkInst(m)); } scene.add(sg); }
     for (let i = sp.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0;[sp[i], sp[j]] = [sp[j], sp[i]]; } out.cars.spots = q.cars < 400 ? sp.filter((c, i) => i % 5 < 3 || Math.hypot(c[0] - 80, c[1] + 322) < 350) : sp;
     // The last group is independent of the city shuffle. Leave the six
@@ -501,6 +509,9 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
       out.cars.spots.push(...hiltonParking());
       driveParking(W, out.cars.spots);
     }
+    // Decks and lots uncovered by the October 2025 aerial come last.
+    out.cars.spots.push(...uncovered);
+    deckCars(out.decks.filter(d => d[4]), rng(20251011), out.cars.spots);
   }
   return out;
 }
