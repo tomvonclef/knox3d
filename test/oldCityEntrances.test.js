@@ -90,3 +90,21 @@ test('the two fascia inscriptions use complete pen paths without any installed f
     assert.ok(curves > label.length);
   }
 });
+
+test('crossing plate keeps the bent arm, separate head and open stride', async () => {
+  const { crossingPlate } = await import('../src/centralWest.js');
+  const { Geo } = await import('../src/common.js');
+  const plate = new Geo();
+  crossingPlate(plate);
+  const mesh = new T.Mesh(plate.done(), new T.MeshBasicMaterial({ side: T.DoubleSide }));
+  const ink = (x, y) => {
+    const ray = new T.Raycaster(new T.Vector3(x, y, 1), new T.Vector3(0, 0, -1));
+    const [hit] = ray.intersectObject(mesh);
+    return hit.point.z > .018;
+  };
+  assert.ok(ink(-.094, .307));
+  assert.ok(!ink(-.094, .248));
+  assert.ok(ink(.129, .042) && !ink(.085, .043));
+  assert.ok(ink(-.217, .025));
+  assert.ok(ink(-.132, -.27) && !ink(0, -.27) && ink(.122, -.27));
+});

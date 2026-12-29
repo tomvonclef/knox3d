@@ -75,9 +75,19 @@ function signs(W, g, faces) {
       iron(g).lathe([[.16, -.11], [.16, .1], [.091, .16], [.089, .511], [.051, .644], [.043, 3.791]], 10);
       const pt = t => [.434 * (1 - Math.cos(t)), 3.791 + .487 * Math.sin(t), 0];
       for (let j = 0; j < 12; j++) g.bar(pt(Math.PI * j / 12), pt(Math.PI * (j + 1) / 12), .039, 6, 1, true);
-      g.cyl(.868, 3.609, 0, .079, .371, 8);
-      g.cyl(.868, 3.44, 0, .259, .127, 12, .33);
-      g.set('#cebd9d', .28, .09, -.27).sph(.868, 3.299, 0, .139, 9, 6, 1.12);
+      // Nested rims and bowed guards surround the lower globe.
+      g.push(.868,.191,0);
+      g.cyl(0, 3.609, 0, .079, .371, 8);
+      g.cyl(0, 3.44, 0, .239, .126, 16, .33);
+      for (const h of [3.39,3.284,3.176]) iron(g).tor(0,h,0,.212,.014,6,20);
+      for (let j=0;j<6;j++) {
+        const x=.207*Math.sin(j*Math.PI/3), z=.207*Math.cos(j*Math.PI/3);
+        g.bar([x,3.404,z],[x,3.131,z],.012,6);
+        g.bar([x,3.131,z],[x*.58,3.046,z*.58],.012,6);
+        g.bar([x*.58,3.046,z*.58],[0,3.012,0],.012,6);
+      }
+      g.set('#b2a493', .29, .1, -.13).sph(0,3.217,0,.151,12,8,1.161);
+      g.pop();
     } else silver(g).box(0, h / 2 - .05, 0, .064, h + .106, .057);
     silver(g);
     g.push(0, 2.566, .05, 0, 0, Math.PI / 8);
@@ -220,6 +230,15 @@ function curb(W, g) {
 export function jacksonCrossing(W, add) {
   const g = new Geo(), faces = [];
   signs(W, g, faces); overhead(W, g); jacksonWires(g, W); curb(W, g);
+  // Dark mast visible from both Central and the corner. The line
+  // of sight puts its base on the curb return, west of the hydrant.
+  const u = -6.55, v = -5.61, foot = grade(W,u,v);
+  g.push(u,foot,v);
+  iron(g).lathe([[.224,-.15],[.224,.175],[.161,.23],[.147,.54],[.117,.71],[.098,10.34],
+    [.175,10.51],[.184,11.95],[.144,12.011],[.012,12.011]],16);
+  for (const h of [.32,1.98,5.23,8.841,10.32]) g.cyl(0,h,0,h<.5?.173:.127,.051,12);
+  silver(g).box(.11,5.184,0,.029,.273,.133);
+  g.pop();
   // The hydrant is just behind the ramp at the northwest corner.
   hydrant(g, -3.55, W.groundAt(200.3, -858.85), -6.96);
   const mesh = add(g, 207.4, 0, -855.6, turn);

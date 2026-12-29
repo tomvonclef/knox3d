@@ -94,7 +94,10 @@ test('no wall lets you see into the hollow building', () => {
   assert.ok(look([341, 126], [355.08, 94], 103) < 2);
   look([361, 111], [330, 85], 106);
   look([361, 111], [345, 120], 103);
-  assert.ok(Math.abs(look([332, 121], [332, 100], 106) - 3) < .02);
+  // The former 3 m recess cut across the wide ramp seen through the grille.
+  const partition = (121 - 119.25) * .3048 + .10;
+  assert.ok(Math.abs(look([332, 121], [332, 100], 106) - partition) < .006);
+  assert.ok(Math.abs(look([331, 113], [331, 122], 106) - ((119.25 - 113)*.3048 - .134)) < .01);
   assert.ok(Math.abs(look([356.2, 110], [332, 110], 110) - 6.4) < .02);
 });
 

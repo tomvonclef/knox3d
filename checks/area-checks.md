@@ -122,7 +122,7 @@ At low quality with an 800 px long edge, disabling wall culling changed no pixel
 
 ### Fitted cameras and second pass
 
-Use the current camera strings in [December 28 entrances](../references/old-city.md#december-28-entrances) for all three revisions. The first pass above used earlier camera estimates. With the new framing, compare at high quality with the long edge at 1,200 pixels. Each cell gives draw calls / triangles. The two portraits use a 900 × 1,200 viewport. The captures use the photo viewer with the viewport reset between orientations.
+Use the original 4a59b63 camera strings in [December 28 entrances](../references/old-city.md#december-28-entrances) for all three revisions. The first pass above used earlier camera estimates. With the new framing, compare at high quality with the long edge at 1,200 pixels. Each cell gives draw calls / triangles. The two portraits use a 900 × 1,200 viewport. The captures use the photo viewer with the viewport reset between orientations.
 
 | Frame | Original c8a8e62 | First pass cbf4f58 | Second pass |
 |---|---:|---:|---:|
@@ -164,3 +164,31 @@ The two wide views of Central exceed the street-view draw target. Keep the separ
 | Regas | 114,798 → 117,746 | 12,407,088 → 12,742,192 |
 
 Packing removed no triangles from these four meshes. The position-only audit found no repeated triangles in each mesh. Inspect the pub window paint separately from the sign and illustrated wall textures. On Williams, sight from the alley across the low cap to the far jamb and below the cap into the parapet. The grille stops walking in both directions. Regenerate the walking file for the revised tree, table and chain positions.
+
+### Fourth pass with refined cameras
+
+Use the [refined poses and lighting](../references/old-city.md#seven-camera-refinements) at high quality, with cars enabled and the long edge at 1,200 px. Compare b239c66 and the revised model from the same camera. The two Central views still exceed the 340-call target. Keep the visible detail in the master.
+
+| Photograph | Calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| 8379 | 161 → 160 | 2,679,595 → 2,731,625 |
+| 8405 | 138 → 138 | 2,285,533 → 2,356,809 |
+| 8376 | 342 → 342 | 4,824,716 → 4,911,864 |
+| 8378 | 239 → 239 | 2,955,373 → 3,032,333 |
+| 8377 | 350 → 350 | 4,537,217 → 4,620,509 |
+| 8351 | 270 → 271 | 3,499,705 → 3,516,337 |
+| 8419 | 222 → 223 | 2,984,045 → 3,000,677 |
+
+| Opaque mesh | Triangles before → after | Packed bytes before → after |
+| --- | ---: | ---: |
+| Court | 93,942 → 120,070 | 7,110,268 → 9,108,396 |
+| Pub | 22,524 → 35,809 | 1,485,428 → 2,392,354 |
+| Crossing | 8,002 → 9,788 | 470,460 → 554,548 |
+| Jackson South | 18,739 → 21,475 | 1,890,782 → 2,176,454 |
+| Regas | 117,746 → 126,102 | 12,742,192 → 13,679,144 |
+
+No zero-area or repeated position triangles were found within those meshes. A second check in world coordinates found no exact repeats between the four Jackson meshes. The separate balcony buffer stayed at 496 triangles and 54,560 bytes. Inspect the court from above and behind the two trees. Check the step contact and the route around the rail. Check the open space between the pedestrian’s limbs in IMG_8377, the lamp cage in IMG_8378 and the warehouse arches across the street. At the ramp, test the shared partition from both sides and the gate as a walking barrier. Regenerating the walk file twice gave identical bytes.
+
+Disabling wall culling and comparing decoded JPEGs at the same quality left five frames identical. In IMG_8376, 1,442 pixels changed at x 0–32, y 543–640 (maximum channel difference 58/255). In IMG_8377, 251 pixels changed at x 0–16, y 655–679 (maximum 11/255). The baseline also showed differences at these edges. Inspect the far left pub return and the distant lamp when changing occluders. Compression spreads small changes into neighboring pixels. No new wall spans cover the openings.
+
+With stock lighting and the same three 1,200 × 900 cameras, `tools/photo.mjs` recorded 161 / 2,678,873 → 160 / 2,731,625 for the terrace, 239 / 2,954,651 → 239 / 3,031,185 for the corner and 350 / 4,536,495 → 350 / 4,619,361 for the intersection before the last lantern refinement. The fitted report counts above include that refinement. Keep frame order consistent when comparing totals with parked cars enabled.

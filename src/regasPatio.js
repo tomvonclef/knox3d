@@ -154,6 +154,20 @@ function seating(g) {
 // joints at distance and retain the larger checker pattern in the baked atlas.
 export function regasMaterial() {
   return propMat({ side: DoubleSide, fade: true, color: `
+    // Attenuate daylight deep under the Williams soffit. The side
+    // slot above the parapet admits a narrow wash from the alley.
+    vec2 garage = vOb.xz - vec2(-10.3,-901.4);
+    float gd = -dot(garage,vec2(.78622,-.61795)) - .18024;
+    float gx = dot(garage,vec2(-.61795,-.78622)) - 33.861;
+    if(abs(gx)<3.28 && gd>6.41 && vOb.y<31.47 && gd<15.6) {
+      gRo=.71;
+      diffuseColor.rgb*=mix(.38,1.,uNight);
+    }
+    if (abs(gx)<3.28 && vOb.y<33.73 && gd>-.95 && gd<15.6) {
+      float shade=smoothstep(-.94,4.8,gd)*(1.-uNight);
+      float slot=smoothstep(1.2,3.1,gx)*(1.-smoothstep(4.6,6.4,gd));
+      diffuseColor.rgb*=1.-shade*(.94-.29*slot);
+    }
     if (vM.w > 32.5 && vM.w < 33.5) {
       vec2 p = vOb.xz - vec2(-10.3, -901.4);
       vec2 tile = vec2(dot(p,vec2(.78622,-.61795))+108.75, dot(p,vec2(-.61795,-.78622))-.75)/.6096;
@@ -189,9 +203,17 @@ export function regasMaterial() {
       if (d>97.8 && d<119.4 && u>305.5 && u<359.4 && y<33.7) {
         float x=(d-108.625)*.3048, depth=(356.2-u)*.3048;
         float bulb=exp(-.33*pow(abs(abs(x)-1.74),2.)-.29*pow(min(abs(depth-.3),abs(depth-4.37)),2.));
-        float floorGlow=.59+.12*bulb-.13*smoothstep(2.,6.,depth);
-        float strip=exp(-1.4*abs(x+.34))*.64+.16;
+        float floorGlow=.69+.14*bulb-.22*smoothstep(2.,6.,depth);
         float under=1.-smoothstep(30.26,30.47,y);
+        float strip=exp(-1.5*abs(x+.12))*1.12+.33;
+        float depthMix=smoothstep(6.35,6.67,depth);
+        float wallWash=exp(-abs(x+3.24)*3.-.34*abs(depth-9.8));
+        float concrete=vn(vOb.xz*4.)*.14+vn(vOb.xz*16.)*.085;
+        float reveal=smoothstep(3.5,5.8,depth)*(1.-depthMix)*smoothstep(30.65,31.25,y);
+        totalEmissiveRadiance+=uNight*diffuseColor.rgb*(
+          vec3(.65,.7,.76)*wallWash*depthMix + vec3(.18,.15,.11)*reveal
+          +vec3(.193,.20,.19)*smoothstep(33.52,33.57,y)
+          +vec3(.94,.83,.74)*under*(concrete-.075));
         float side=exp(-abs(x+3.24)*3.-abs(depth-3.9)*.58-abs(y-30.28)*.8);
         totalEmissiveRadiance+=uNight*diffuseColor.rgb*(under*mix(vec3(1.,.87,.72)*floorGlow,vec3(.83,.94,1.)*strip,smoothstep(6.35,6.57,depth))+vec3(.83,.62,.39)*side+vec3(.22,.175,.14)*bulb*smoothstep(33.45,33.54,y));
       }

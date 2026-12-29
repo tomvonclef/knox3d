@@ -253,10 +253,24 @@ function eastWall(g, r, w) {
     for (let i = 0; i < 5; i++) {
       const x = w - 4.139 - 5.694 * i;
       light(g, r, wall, x, 1.633, y, 1.963, 5, 4, 0, '#4a4946');
-      cut(g, stone).box(x, y - .053, .049, 1.851, .103, .154);
+      cut(g, '#807b72').box(x, y - .053, .049, 1.851, .103, .154);
+      // The exposed side behind Boyd's has weathered, shallow brick arches.
+      for (let j=-9;j<=9;j++) {
+        const h=2.104-.0015*j*j;
+        brick(g, j%2 ? '#703b31' : '#804131')
+          .box(x+j*.098,y+h,.044,.092,.173,.121,0,0,-.029*j);
+      }
+      metal(g,'#5b5550').box(x,y+1.99,.068,1.77,.042,.079);
     }
   }
-  brick(g, '#924a32'); solid(g, wall, -.249, .249);
+  brick(g, '#894633'); solid(g, wall, -.249, .249);
+  // Vertical drain at the end of the cornice and short roof-edge rails.
+  metal(g,'#5c4b40').cyl(w-.238,30.956,.101,.061,8.312,9);
+  for (let i=0;i<5;i++) {
+    const x=w-3.826-i*3.01;
+    metal(g,'#464643').bar([x,35.63,-.438],[x-2.594,35.63,-.438],.031,5);
+    for (const u of [x,x-2.594]) g.bar([u,35.081,-.016],[u,35.63,-.438],.029,5);
+  }
 }
 
 function lowerRear(g, r, w, n) {

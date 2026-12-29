@@ -50,6 +50,12 @@ This is a local perspective-n-point (PnP) refinement. For photo width `W`, heigh
 2. Inspect `warnings`, the recovered eye height and the new render. Points on one plane give weak evidence for how the view changes away from that plane. A narrow spread of depths lets a longer lens compensate for backing away. Try a second plausible starting view with the same frozen points, or fix the lens and add nearby controls. If the eyes disagree or independent errors grow, keep investigating. Convergence alone only says that the local optimizer stopped improving.
 3. Apply the [calibration test](modeling-workflow.md#matching-a-place-to-a-photograph) using at least eight independent measured roof corners, each within 3 px at width 1280. The script cannot verify the provenance of a point. Save the accepted camera and use it unchanged for both model revisions.
 
+### Stabilize a fit when depth is uncertain
+
+- Fit with and without a free focal length. To discourage large changes from a plausible starting eye, repeat each fit point at the same frozen world position with its starting render pixel as the target and a small positive weight. Sweep several weights including a run with no repeats. Score only the original photo marks. Repeated projections are a prior on movement in the frame, never additional observations.
+- Record RMS, median and worst distances separately. At the [seven Old City cameras](../references/old-city.md#seven-camera-refinements), check RMS improved while check median grew. Inspect the largest residual in each view. If you use checks to select a setting, reserve different measured points for independent validation.
+- Keep the original rays and hits with the camera. Measure the camera on those frozen hits, then identify rebuilt corners again to assess the geometry. A moved door or a new obstruction changes what the same pixel hits.
+
 ## Read the errors in the image
 
 Drag a divider along a recognizable edge, then fade the photo over the model. Check the corners and foreground before judging the center. The following patterns suggest where to investigate first.
@@ -70,6 +76,8 @@ Work from the outline inward. Check roof breaks, floor levels, openings, trim, f
 - **At ground level**, cast a ray through the photographed contact point. Intersect the modeled walking surface or an estimated horizontal plane and check the result against `W.walkAt`. A shallow ray is sensitive to a few centimeters of height error. Inspect the curb from overhead and from the opposite sidewalk. At Jackson the first tactile pad looked plausible in the telephoto frame but landed in the street. The overhead view also revealed the direction its long edge should face.
 - **At a roof**, inspect the underside, ridge and supports. The pub fascia hid a narrow gap between the roof sheets. Downward rays at three points along the ridge now check that both slopes meet. See [the entrance tests](../test/oldCityEntrances.test.js).
 - **At an opening**, follow the full sightline. On Williams a second layer of alley masonry blocked the sky above the low parapet. Check above and below the cap, then through a grille gap and directly into a slat. Verify the walking barrier separately. See [the Regas tests](../test/regas.test.js).
+- **On a small sign**, compare the outer plate and mounting hardware against the wider photo before judging the artwork. In a tight crop, check the gaps between the limbs, the stride and the head separately. A continuous filled outline avoids the swollen joints that overlapping strokes gave the Jackson pedestrian. Inspect it again at street scale. On a curved lamp post, project the plate center and the globe separately. If the plate aligns but the spacing to the lamp is wrong, check the arm’s angle around the post in both views before moving the whole assembly.
+- **Where two openings meet**, draw a section using both street frames. Derive both recesses from the same partition and probe each face from its own side. A believable setback in one frame can cut across a ramp in the next.
 - **At night**, compare the same geometry in daylight first. Match the fixtures, cable sag and illuminated surfaces independently. A bright bulb alone leaves the soffit and paving dark. Local coordinates keep the light and surface variation attached to the building.
 
 ## Match lettering at reading distance
@@ -82,11 +90,11 @@ Look for parallax in window displays. The painted tree on Central belongs on the
 
 ## Repeat and verify
 
-Run the same commands in an archived baseline and the working checkout with separate output folders. These examples use the fitted pub and garage views.
+Run the same commands in an archived baseline and the working checkout with separate output folders. These examples use the refined pub and garage views with the viewer’s default weather.
 
 ```sh
-node tools/photo.mjs /tmp/knox-pub- 1200x900 '207.18333,24.41921,-873.55880,203.64742,25.18474,-841.97171@0.05@12.34016@-0.51075'
-node tools/photo.mjs /tmp/knox-garage- 900x1200 '-28.26876,30.40576,-930.50466,-35.26467,32.72377,-925.10915@2.93@71.20304@-0.44633'
+node tools/photo.mjs /tmp/knox-pub- 1200x900 '206.8683414,24.4250852,-873.2778659,203.5960181,25.196237,-841.6625188@0.05@12.34016@-0.9134168'
+node tools/photo.mjs /tmp/knox-garage- 900x1200 '-28.1640379,30.2140177,-930.5478717,-35.1486783,32.6945573,-925.2103463@2.93@70.2670362@-0.626393'
 node --test test/oldCityEntrances.test.js test/regas.test.js test/crossings.test.js
 ```
 

@@ -4,7 +4,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Landmarks
 
-- Jackson courtyard and winter trees, Boyd’s corner entrance with hand-drawn fascia lettering, painted windows and original wall illustrations, Jackson crossing details and Williams Street garage details by OpenAI Codex, CC0 1.0.
+- Jackson courtyard and winter trees, Boyd’s corner entrance with hand-drawn fascia lettering, painted windows and original wall illustrations, Jackson crossing details including the pedestrian silhouette, warehouse arches and Williams Street garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center, Hoskins Library and Mossman Building roof modeling by OpenAI Codex, CC0 1.0.
 - Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.
 - Hodges Library terraces and Haslam Business Building roofs by OpenAI Codex, CC0 1.0.
