@@ -1,19 +1,20 @@
-import {
-  addToScene, createDirectionalLight, createEngine, createFreeCamera, createHemisphericLight,
-  createSceneContext, loadGltf, onEngineDeviceLost, onEngineGpuError, registerScene,
-  removeFromScene, renderFrame, resizeEngine, setMeshVisible, whenSceneBuildsComplete,
-} from '@babylonjs/lite';
 import blocks from '../../tools/blocks.json';
+import { createMetrics } from './metrics.js';
 import { blockWindow, column, downtown, footprint, NORTH, row, SIDE, SIZE, TARGET, TILT, WEST } from './window.js';
 
 const canvas = document.querySelector('canvas');
 const panel = document.querySelector('#problem');
 const mode = document.querySelector('#mode');
-const repeat = new URLSearchParams(location.search).has('repeat');
-if (repeat) {
-  mode.href = location.pathname;
-  mode.textContent = 'Repeating grid · Return to city';
-}
+const params = new URLSearchParams(location.search);
+const repeat = params.has('repeat'), infinity = params.has('infinity');
+const currentEngine = document.querySelector(infinity ? '#infinity' : '#glb');
+currentEngine.setAttribute('aria-current', 'page');
+currentEngine.href = location.href;
+const compare = document.querySelector(infinity ? '#glb' : '#infinity');
+const route = (lod, tiled) => location.pathname + (lod ? '?infinity' : '') + (tiled ? (lod ? '&repeat' : '?repeat') : '');
+compare.href = route(!infinity, repeat);
+mode.href = route(infinity, !repeat);
+if (repeat) mode.textContent = 'Repeating grid · Return to city';
 const session = new AbortController();
 const listen = (target, event, handle) => target.addEventListener(event, handle, { signal: session.signal });
 function fail(error) {
@@ -27,7 +28,18 @@ function fail(error) {
 
 async function run() {
   if (!navigator.gpu) throw new Error('Open this preview in a WebGPU browser on localhost or HTTPS.');
+  // Keep the optional local build out of the GLB dependency graph.
+  const moduleURL = '/out/block-streaming-infinity/infinity.js';
+  const lite = infinity ? await import(/* @vite-ignore */ moduleURL).catch(cause => {
+    throw new Error('Infinity unavailable. Run npm run prepare:infinity with the fork path and reload.', { cause });
+  }) : await import('@babylonjs/lite');
+  const {
+    addToScene, createDirectionalLight, createEngine, createFreeCamera, createHemisphericLight,
+    createSceneContext, loadGltf, onEngineDeviceLost, onEngineGpuError, registerScene,
+    removeFromScene, renderFrame, resizeEngine, setMeshVisible, whenSceneBuildsComplete,
+  } = lite;
   const engine = await createEngine(canvas, { msaaSamples: 1, maxDevicePixelRatio: 1.5 });
+  const metrics = createMetrics(engine);
   onEngineDeviceLost(engine, fail);
   onEngineGpuError(engine, fail);
   resizeEngine(engine);
@@ -42,32 +54,41 @@ async function run() {
   await registerScene(scene);
   if (session.signal.aborted) return;
 
-  // Only the navigation coordinates grow. The camera and GLB roots move
+  // Only the navigation coordinates grow. The camera and block roots move
   // together into a new local frame whenever we cross a block boundary.
   let x, z, originX, originZ, height = 160;
   const lookup = downtown(blocks, repeat);
-  const stream = blockWindow(lookup, async (tile, signal) => {
-    // A stalled response body must also yield its slot. Timeouts are retryable.
-    const download = AbortSignal.any([signal, AbortSignal.timeout(60000)]);
-    const response = await fetch('/out/block-streaming/' + tile.name + '.glb', { signal: download });
+  async function loadGlb(tile, signal) {
+    const response = await fetch('/out/block-streaming/' + tile.name + '.glb', { signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const bytes = await response.arrayBuffer();
     signal.throwIfAborted();
     const model = await loadGltf(engine, bytes);
-    const place = () => model.entities[0].position.set(tile.dx - originX, 0, tile.dz - originZ);
+    const place = (ox, oz) => model.entities[0].position.set(tile.dx - ox, 0, tile.dz - oz);
     const dispose = () => removeFromScene(scene, model);
     try {
       // Don't display a partial block in a frame that may already have moved.
       setMeshVisible(model.entities[0], false);
       addToScene(scene, model);
       await whenSceneBuildsComplete(scene);
-      place();
-      if (!signal.aborted) setMeshVisible(model.entities[0], true);
+      signal.throwIfAborted();
+      setMeshVisible(model.entities[0], true);
       return { place, dispose };
     } catch (error) {
       dispose();
       throw error;
     }
+  }
+  const load = infinity ? await lite.cityLoader(engine, scene, session.signal) : loadGlb;
+  if (session.signal.aborted) return;
+  const stream = blockWindow(lookup, async (tile, signal) => {
+    const start = performance.now();
+    const asset = await load(tile, AbortSignal.any([signal, AbortSignal.timeout(60000)]));
+    if (!signal.aborted) {
+      asset.place(originX, originZ);
+      metrics.loaded(performance.now() - start);
+    }
+    return asset;
   });
   session.signal.addEventListener('abort', stream.stop);
 
@@ -81,7 +102,7 @@ async function run() {
     const view = footprint(height, canvas.clientWidth / canvas.clientHeight);
     camera.fov = view.fov;
     stream.move(x, z, view);
-    if (shifted) for (const { asset } of stream.active.values()) asset.place();
+    if (shifted) for (const { asset } of stream.active.values()) asset.place(originX, originZ);
   }
 
   const buttons = new Map();
@@ -93,7 +114,16 @@ async function run() {
     document.querySelector('#grid').append(button);
     buttons.set(id, button);
   }
-  buttons.get('b3').click();
+  const view = params.get('view')?.split(',').map(Number);
+  if (view?.length === 3 && view.every(n => Number.isFinite(n) && Math.abs(n) <= 1e10)) {
+    height = Math.max(65, Math.min(240, view[2]));
+    move(view[0], view[1]);
+  } else buttons.get('b3').click();
+  listen(compare, 'click', () => {
+    const url = new URL(compare.href);
+    url.searchParams.set('view', [x, z, height].join(','));
+    compare.href = url;
+  });
 
   const keys = new Set();
   listen(window, 'keydown', e => keys.add(e.key.toLowerCase()));
@@ -126,7 +156,17 @@ async function run() {
       button.setAttribute('aria-current', id === current.id);
     }
     stats.textContent = `${active.size} resident · ${pending.size} loading\n${counts.loaded} loaded · ${counts.released} released`;
-    coords.textContent = `${scene.meshes.length} meshes · ${current.id.toUpperCase()}\nX ${Math.round(x)} m   Z ${Math.round(z)} m`;
+    let detail = `${scene.meshes.length} meshes`;
+    if (infinity) {
+      let parts = 0, pages = 0, triangles = 0;
+      for (const { asset } of active.values()) for (const item of asset.loaded) {
+        parts++;
+        pages += item.asset.diagnostics.residentPageCount;
+        triangles += item.asset.diagnostics.renderedTriangleCount;
+      }
+      detail = `${Math.round(triangles / 1000)}k triangles\n${parts} parts · ${pages} pages`;
+    }
+    coords.textContent = `${detail} · ${current.id.toUpperCase()}\nX ${Math.round(x)} m   Z ${Math.round(z)} m`;
     panel.hidden = !failed.size;
     if (failed.size) panel.querySelector('span').textContent = failed.values().next().value;
   }
@@ -134,6 +174,7 @@ async function run() {
   let last = performance.now(), shown = -Infinity;
   function frame(now) {
     if (session.signal.aborted) return;
+    metrics.frame(now);
     const dt = Math.min(100, now - last);
     last = now;
     const dx = keys.has('d') - keys.has('a'), dz = keys.has('s') - keys.has('w');

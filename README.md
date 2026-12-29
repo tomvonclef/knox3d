@@ -111,7 +111,7 @@ See [Exporting and streaming](docs/exporting.md) for:
 - Baking options (`--density`, `--sheet`, `--ground`, `--cars`) and water/canopy handling
 - Converting `.glb` scenes to `.blend` or OpenUSD (`tools/convert.py`)
 - Downloading or building 61 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
-- [Trying the Babylon Lite block streaming experiment](docs/exporting.md#try-the-moving-block-window) in a WebGPU browser (`npm run dev:stream`)
+- [Comparing Babylon Lite GLBs and Babylon-Lite-Infinity MeshLoD](docs/exporting.md#try-the-moving-block-window) with live WebGPU performance counters (`npm run dev:stream`)
 
 ## Use it in a three.js project
 

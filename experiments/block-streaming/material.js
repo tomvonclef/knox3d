@@ -1,0 +1,74 @@
+import {
+  acquireTexture, createPbrMaterial, createTexture2DFromExternalImage, releaseTexture, updateTextureRegion,
+} from '@babylonjs/lite';
+import { formats, mipChain, sheetName } from '../../src/blockTextures.js';
+
+async function swatches(engine, response, signal) {
+  const bitmap = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  try {
+    signal.throwIfAborted();
+    // The palette has one cell per color. Mipmaps would blend adjacent cells.
+    return await createTexture2DFromExternalImage(engine, bitmap, { srgb: true, invertY: false, mipMaps: false });
+  } finally {
+    bitmap.close();
+  }
+}
+
+async function sheet(engine, response, signal, format, [width, height]) {
+  const stream = response.body.pipeThrough(new DecompressionStream('gzip'), { signal });
+  const data = new Uint8Array(await new Response(stream).arrayBuffer());
+  signal.throwIfAborted();
+  const { levels, bytes } = mipChain(width, height, format);
+  if (data.byteLength !== bytes) throw new Error(`Unexpected texture size for ${response.url}`);
+
+  // Lite can upload compressed regions but has no 2D factory for a raw mip chain.
+  const device = engine._device;
+  let texture, result;
+  device.pushErrorScope('validation');
+  device.pushErrorScope('out-of-memory');
+  try {
+    try {
+      texture = device.createTexture({
+        size: [width, height], format: format.gpu, mipLevelCount: levels.length,
+        usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING,
+      });
+      const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear', maxAnisotropy: 4 });
+      result = { texture, view: texture.createView(), sampler, width, height };
+      for (const [mipLevel, level] of levels.entries()) {
+        updateTextureRegion(engine, result, data, { ...level, dataOffset: level.offset, mipLevel });
+      }
+    } finally {
+      const errors = await Promise.all([device.popErrorScope(), device.popErrorScope()]);
+      const failure = errors.find(Boolean);
+      if (failure) throw new Error(failure.message);
+    }
+    acquireTexture(result);
+    return result;
+  } catch (error) {
+    texture?.destroy();
+    throw error;
+  }
+}
+
+export async function loadPartMaterial(engine, part, baseURL, signal) {
+  const format = part.sheet && formats.find(f => engine._device.features.has(f.feature));
+  if (part.sheet && !format) throw new Error('City textures require ASTC or BC compression.');
+  const file = format ? sheetName(part.albedo, format) : part.albedo;
+  const response = await fetch(new URL(file, baseURL), { signal });
+  if (!response.ok) throw new Error(`${file} returned HTTP ${response.status}`);
+  let texture = format ? await sheet(engine, response, signal, format, part.sheet) : await swatches(engine, response, signal);
+  function dispose() {
+    if (texture) releaseTexture(texture);
+    texture = null;
+  }
+  try {
+    signal.throwIfAborted();
+    const material = createPbrMaterial({
+      baseColorTexture: texture, roughnessFactor: part.water ? .16 : .89, metallicFactor: 0, doubleSided: !part.signs,
+    });
+    return { material, dispose };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}

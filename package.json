@@ -26,6 +26,8 @@
     "city": "node tools/city/build.mjs",
     "city:pack": "node tools/city/pack.mjs",
     "test": "node --test",
+    "prepare:city": "node experiments/block-streaming/prepare-city.mjs",
+    "prepare:infinity": "node experiments/block-streaming/prepare-infinity.mjs",
     "dev:stream": "node experiments/block-streaming/prepare.mjs && vite --config experiments/block-streaming/vite.config.js --open /experiments/block-streaming/"
   },
   "peerDependencies": {
