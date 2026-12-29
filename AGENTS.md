@@ -55,7 +55,7 @@ Both games are dormant as of December 27, 2026, until the repository owner reviv
 
 ## Working practices
 
-- Update the docs with every commit: check that `README.md`, `CREDITS.md`, `references/`, `docs/` and this file still match what the commit changes, and put the fixes in the same commit.
+- **Update the documentation with every change.** Include the relevant documentation in the same commit. Check `README.md` every time and update it whenever setup, commands, features, limitations or examples change. Keep `CREDITS.md`, `references/`, `docs/` and this file consistent with the change.
 - After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it ([Checks](docs/checks.md)).
 - When a model change affects walls, openings or transparency, review [occlusion culling](docs/architecture.md#visibility-and-occlusion-culling). Update or remove `solidWalls` or `facadeWalls` spans as needed so they cover only continuous, opaque surfaces. Compare the same views with wall culling on and off to catch missing objects or shadows.
 - Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modeling from them.
