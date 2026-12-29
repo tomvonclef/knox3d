@@ -52,11 +52,12 @@ export function turns(ramp, step) {
 }
 
 // Footbridges in their own frames: s along from the north end, v across.
+// `reach` carries a deck past its cover to the ground, on the same slope.
 export const BRIDGES = [
   { name: 'howard_baker', at: [803.8, -440.1], along: [.4999, .8661], s: [2, 111.5], y: [28.78, 28.5],
     doors: { 1: [[17, 21]], [-1]: [[5.5, 10.5], [104, 111.5]] }, piers: [4, 28, 50, 74.5, 95] },
-  { name: 'james_white', at: [892.5, -280.3], along: [.5091, .8607], s: [22, 134], y: [35.08, 36.12],
-    doors: { 1: [], [-1]: [[22, 26]] }, piers: [40, 60, 80, 100.5, 126] },
+  { name: 'james_white', at: [892.5, -280.3], along: [.5091, .8607], s: [22, 134], reach: 138.6, y: [35.08, 36.12],
+    doors: { 1: [], [-1]: [[22, 26], [136.5, 138.6]] }, piers: [40, 60, 80, 100.5, 126] },
 ];
 const EDGE = 2.3;
 // The arched cover, as heights over the floor.
@@ -112,6 +113,13 @@ export function landings() {
   });
 }
 
+// The 4 m ground grid has one high post at the edge of the east garage, which would
+// come up through the second ramp's lowest turn.
+export function lowerColiseumGround(W) {
+  const k = (-436 + 1024) / 4 * 513 + (828 + 1024) / 4;
+  W.ground[k] = Math.min(W.ground[k], 29.6);
+}
+
 function spiral(G, ramp) {
   const [r0, r1] = ramp.r, P = (t, r, y) => { const [x, z] = onRing(ramp, t, r); return [x, y, z]; };
   const first = Math.min(ramp.floor[0][0], ramp.floor.at(-1)[0]), last = Math.max(ramp.floor[0][0], ramp.floor.at(-1)[0]);
@@ -155,13 +163,13 @@ function slab(G, ring, y, thick) {
 const spans = (a, b, doors) => { const out = []; let s = a; for (const [c, d] of [...doors].sort((p, q) => p[0] - q[0])) { if (c > s) out.push([s, c]); s = Math.max(s, d); } if (s < b) out.push([s, b]); return out; };
 
 function covered(G, b, W) {
-  const [s0, s1] = b.s, P = (s, v, h) => { const [x, z] = bridgePoint(b, s, v); return [x, bridgeFloor(b, s) + h, z]; };
+  const [s0, s1] = b.s, end = b.reach ?? s1, P = (s, v, h) => { const [x, z] = bridgePoint(b, s, v); return [x, bridgeFloor(b, s) + h, z]; };
   const beam = (v0, v1, lo, hi, a = s0, c = s1) => {
     const q = s => [P(s, v0, lo), P(s, v1, lo), P(s, v1, hi), P(s, v0, hi)], A = q(a), B = q(c);
     G.quad(A[3], A[2], B[2], B[3]).quad(A[0], B[0], B[1], A[1]).quad(A[0], A[3], B[3], B[0]).quad(A[1], B[1], B[2], A[2]).quad(...A).quad(B[3], B[2], B[1], B[0]);
   };
-  G.set('#9d988e', .93, 0, 0, 15); beam(-EDGE - .1, EDGE + .1, -.24, 0);
-  G.set('#5b5650', .7, .3); for (const v of [-2, 1.8]) beam(v, v + .2, -.95, -.24);
+  G.set('#9d988e', .93, 0, 0, 15); beam(-EDGE - .1, EDGE + .1, -.24, 0, s0, end);
+  G.set('#5b5650', .7, .3); for (const v of [-2, 1.8]) beam(v, v + .2, -.95, -.24, s0, end);
   // the cover: smoky panels on arched ribs, seen from both sides
   G.set('#6d6762', .5, .1);
   for (let i = 1; i < ARCH.length; i++) {
@@ -177,7 +185,10 @@ function covered(G, b, W) {
   }
   for (const side of [-1, 1]) {
     G.bar(P(s0, side * 2.36, 3.41), P(s1, side * 2.36, 3.41), .07, 4, 1, true);
-    for (const [a, c] of spans(s0, s1, b.doors[side])) for (const h of [.14, .42, .74, 1.06]) G.bar(P(a, side * EDGE, h), P(c, side * EDGE, h), h > 1 ? .045 : .024, 4, 1, true);
+    for (const [a, c] of spans(s0, end, b.doors[side])) {
+      for (const h of [.14, .42, .74, 1.06]) G.bar(P(a, side * EDGE, h), P(c, side * EDGE, h), h > 1 ? .045 : .024, 4, 1, true);
+      if (c > s1) G.bar(P(c - .05, side * EDGE, 0), P(c - .05, side * EDGE, 1.06), .045, 4, 1, true);
+    }
   }
   G.set('#98938a', .94, 0, 0, 15);
   const turn = Math.atan2(b.along[0], b.along[1]);
@@ -301,9 +312,9 @@ export function coliseumWalk() {
     if (Math.hypot(b[0] - c[0], b[1] - c[1]) > .3) foot(b, c, y);
   });
   for (const b of BRIDGES) {
-    const [s0, s1] = b.s, A = bridgePoint(b, s0, 0), B = bridgePoint(b, s1, 0);
-    decks.push([A[0], b.y[0], A[1], B[0], b.y[1], B[1], 2 * EDGE]);
-    for (const side of [-1, 1]) for (const [a, c] of spans(s0, s1, b.doors[side])) foot(bridgePoint(b, a, side * EDGE), bridgePoint(b, c, side * EDGE), bridgeFloor(b, a), bridgeFloor(b, c));
+    const s0 = b.s[0], end = b.reach ?? b.s[1], A = bridgePoint(b, s0, 0), B = bridgePoint(b, end, 0);
+    decks.push([A[0], b.y[0], A[1], B[0], bridgeFloor(b, end), B[1], 2 * EDGE]);
+    for (const side of [-1, 1]) for (const [a, c] of spans(s0, end, b.doors[side])) foot(bridgePoint(b, a, side * EDGE), bridgePoint(b, c, side * EDGE), bridgeFloor(b, a), bridgeFloor(b, c));
     foot(bridgePoint(b, s0, -EDGE), bridgePoint(b, s0, EDGE), b.y[0]);
   }
   const [first] = BRIDGES; foot(bridgePoint(first, first.s[1], -EDGE), bridgePoint(first, first.s[1], EDGE), first.y[1]);

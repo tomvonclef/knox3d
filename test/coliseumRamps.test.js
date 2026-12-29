@@ -63,6 +63,29 @@ test('the footbridges clear the roads and their piers stand off the lanes', () =
   }
 });
 
+test('the ground stays under every turn of the ramps', () => {
+  for (const ramp of RAMPS) {
+    const angles = ramp.floor.map(f => f[0]), low = Math.min(...angles), high = Math.max(...angles);
+    for (let t = low; t <= high; t += 2) for (let r = ramp.r[0]; r <= ramp.r[1] + .01; r += (ramp.r[1] - ramp.r[0]) / 4) {
+      const over = floorAt(ramp, t) - .28 - W.groundAt(...onRing(ramp, t, r));
+      assert.ok(over > 0, `ground ${-over} m into ramp ${ramp.name} at ${t}, ${r}`);
+    }
+  }
+});
+
+test('a walker can step from the parkway bridge to the lot at its south end', () => {
+  const b = BRIDGES[1], y = bridgeFloor(b, b.reach), end = bridgePoint(b, b.reach, 0);
+  assert.notEqual(stand(...end, y), null);
+  for (const s of [b.reach + .5, b.reach + 1]) {
+    const p = bridgePoint(b, s, 0);
+    assert.ok(Math.abs(W.walkAt(...p) - y) < .4, `${W.walkAt(...p)} beside a deck at ${y}`);
+    assert.ok(W.cost0[W.cell(...p)] > 0);
+  }
+  // The deck is solid from the cover to its end, and the surface carries it.
+  for (let s = b.s[1]; s < b.reach; s += .5) assert.notEqual(stand(...bridgePoint(b, s, 0), bridgeFloor(b, s)), null);
+  assert.ok(Math.abs(W.surfAt(961, -163) - y) < .1);
+});
+
 test('the generated walk data carries the ramps', () => {
   const near = (list, row) => list.some(r => r.every((v, i) => i >= row.length || Math.abs(v - row[i]) < .02));
   for (const row of decks) assert.ok(near(DECKS, row), `deck ${row}`);
