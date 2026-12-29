@@ -128,14 +128,34 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
   const active = new Map(), pending = new Map(), failed = new Map();
   let wanted = [], retained = new Set();
   const stats = { loaded: 0, released: 0, budgetBytes, reservedBytes: 0, deferred: 0 };
+  // A shared MeshLoD batch grows its draw buffers to the peak number
+  // of placements and keeps them until its final instance is removed.
+  const batches = new Map(), planned = new Map();
+  function cost(tile, count) {
+    if (tile.copyBytes === undefined) return tile.gpuBytes ?? 0;
+    const capacity = batches.get(tile.id)?.capacity ?? 1;
+    if (count) return count < capacity ? 0 : tile.copyBytes;
+    return tile.gpuBytes + (capacity - 1) * tile.copyBytes;
+  }
+  function unreserve(tile) {
+    const batch = batches.get(tile.id);
+    if (batch && --batch.count) return;
+    stats.reservedBytes -= cost(tile, 0);
+    batches.delete(tile.id);
+  }
   let visible = [];
   function release(asset) {
     asset.dispose();
     stats.released++;
   }
-  async function start(tile) {
+  async function start(tile, bytes) {
     const { key } = tile, request = new AbortController();
-    const bytes = tile.gpuBytes ?? 0;
+    if (tile.copyBytes !== undefined) {
+      const batch = batches.get(tile.id) ?? { count: 0, capacity: 0 };
+      batch.count++;
+      batch.capacity = Math.max(batch.capacity, batch.count);
+      batches.set(tile.id, batch);
+    }
     stats.reservedBytes += bytes;
     pending.set(key, { tile, request });
     try {
@@ -146,7 +166,7 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     } catch (error) {
       if (!request.signal.aborted) failed.set(key, tile.id + ' · ' + error.message);
     } finally {
-      if (!active.has(key)) stats.reservedBytes -= bytes;
+      if (!active.has(key)) unreserve(tile);
       pending.delete(key);
       pump();
     }
@@ -160,11 +180,14 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
       // for a visible block. Check current visibility, not launch priority.
       if (pending.size && pacing?.maxLoads === 1 && (!tile.visible || visible.some(t => pending.has(t.key)))) break;
       // An aborted load still owns its reservation until its cleanup finishes.
-      if (stats.reservedBytes + (tile.gpuBytes ?? 0) > budgetBytes) break;
+      const bytes = cost(tile, batches.get(tile.id)?.count);
+      if (stats.reservedBytes + bytes > budgetBytes) break;
+      // A replacement must not share a reservation with a retiring decode.
+      if (pending.size && [...pending.values()].some(p => p.request.signal.aborted && p.tile.id === tile.id)) continue;
       // A predicted block in the first quarter of the sweep can arrive
       // before two serial loads finish. Use spare capacity while healthy.
       if (tile.priority === 2 && pending.size && (!pacing || tile.score > .25)) break;
-      start(tile);
+      start(tile, bytes);
     }
   }
   // A stationary camera won't call move again when a slot reopens.
@@ -185,17 +208,20 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
       wanted = [];
       stats.deferred = 0;
       let remaining = budgetBytes, predictions = 0;
+      planned.clear();
       for (const tile of tiles) {
         if (!tile.needed && !active.has(tile.key) && !pending.has(tile.key)) continue;
         // A diagonal can bring a new row and column into view together.
         const corner = pacing && lead?.dx && lead.dz && tile.score <= 1;
         if (tile.priority === 2 && predictions >= (corner ? 5 : 3)) continue;
-        const bytes = tile.gpuBytes ?? 0;
+        const count = planned.get(tile.id) ?? 0;
+        const bytes = cost(tile, count);
         if (bytes > remaining) {
           if (tile.visible) stats.deferred++;
           continue;
         }
         if (tile.priority === 2) predictions++;
+        if (tile.copyBytes !== undefined) planned.set(tile.id, count + 1);
         remaining -= bytes;
         retained.add(tile.key);
         if (tile.needed) wanted.push(tile);
@@ -203,7 +229,7 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
       for (const [key, { asset, tile }] of active) {
         if (retained.has(key)) continue;
         active.delete(key);
-        stats.reservedBytes -= tile.gpuBytes ?? 0;
+        unreserve(tile);
         release(asset);
       }
       for (const [key, { request }] of pending) if (!retained.has(key)) request.abort();

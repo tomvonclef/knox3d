@@ -3,7 +3,7 @@ import {
   removeMeshLoDFromScene, setMeshoptBaseUrl, whenSceneBuildsComplete,
 } from '@babylonjs/lite';
 import { formats } from '../../src/blockTextures.js';
-import { blockBytes } from './budget.js';
+import { blockCost } from './budget.js';
 import { loadPartMaterial } from './material.js';
 import { createTerrain } from './terrain.js';
 import { createVegetation } from './vegetation.js';
@@ -26,22 +26,22 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
   if (!format) throw new Error('City textures require ASTC or BC compression.');
   const terrain = await createTerrain(engine, scene, repeat, signal);
   const vegetation = await createVegetation(engine, scene, tiles, signal);
-  for (const tile of tiles) tile.gpuBytes = blockBytes(tile, format) + vegetation.bytes(tile);
-  return { tiles, terrain, load };
+  for (const tile of tiles) {
+    const { gpuBytes, copyBytes } = blockCost(tile, format, vegetation.bytes(tile));
+    tile.gpuBytes = gpuBytes;
+    if (repeat) tile.copyBytes = copyBytes;
+  }
+  return { tiles, terrain, prepare };
 
-  async function load(tile, request) {
+  async function prepare(tile, request) {
     const rows = tile.parts;
     if (!rows?.length) throw new Error('No city data for ' + tile.id);
-    const loaded = [];
-    let plants;
+    const parts = [];
     function dispose() {
-      plants?.dispose();
-      for (const { instance, asset, look } of loaded) {
-        if (instance) removeMeshLoDFromScene(scene, instance);
+      for (const { asset, look } of parts) {
         disposeMeshLoDAsset(asset);
         look?.dispose();
       }
-      loaded.length = 0;
     }
     try {
       for (const part of rows) {
@@ -50,18 +50,33 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
           signal: request, cacheCapacityBytes: part.total, cacheBudgetBytes: part.total,
           cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3, yieldAfterMs: 4,
         });
-        const item = { asset };
-        loaded.push(item);
+        const item = { asset, name: part.file };
+        parts.push(item);
         item.look = await loadPartMaterial(engine, part, base, request, format, pacing);
-        item.instance = createMeshLoDInstance(asset, item.look.material, { name: part.file, visible: false });
-        item.instance.position.set(tile.dx, 0, tile.dz);
-        if (repeat) item.instance.scaling.set(tile.sx, 1, tile.sz);
       }
-      plants = await vegetation.load(tile, request);
-      request.throwIfAborted();
-      for (const { instance } of loaded) addMeshLoDToScene(scene, instance);
+      const plants = await vegetation.load(tile, request);
+      return { dispose, instantiate: copy => instantiate(parts, plants(copy), copy) };
+    } catch (error) {
+      dispose();
+      throw error;
+    }
+  }
+
+  async function instantiate(parts, plants, tile) {
+    const loaded = [];
+    function dispose() {
+      plants.dispose();
+      for (const { instance } of loaded) removeMeshLoDFromScene(scene, instance);
+    }
+    try {
+      for (const { asset, look, name } of parts) {
+        const instance = createMeshLoDInstance(asset, look.material, { name, visible: false });
+        instance.position.set(tile.dx, 0, tile.dz);
+        if (repeat) instance.scaling.set(tile.sx, 1, tile.sz);
+        loaded.push({ asset, instance });
+        addMeshLoDToScene(scene, instance);
+      }
       await whenSceneBuildsComplete(scene);
-      request.throwIfAborted();
       return { place: plants.place, dispose, loaded, plants: plants.count };
     } catch (error) {
       dispose();

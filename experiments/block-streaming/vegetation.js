@@ -92,24 +92,28 @@ export async function createVegetation(engine, scene, tiles, signal) {
   return {
     // One mat4 per mesh plus a tint on each crown. Allow for capacity doubling.
     bytes: tile => counts[tile.id].reduce((n, count, i) => n + count * (64 * pools[i].meshes.length + 16) * 2, 0),
-    async load({ id, dx, dz, sx = 1, sz = 1 }, request) {
+    async load({ id }, request) {
       const data = new Float32Array(await (await fetchPlants('plants-' + id + '.bin', request)).arrayBuffer());
-      const block = { dx, dz, groups: plantGroups(data, counts[id]) };
-      // Reflect positions and yaw once on arrival. Keep each plant's
-      // handedness so its bark still faces out in a shared draw.
-      if (sx < 0 || sz < 0) for (const { matrices } of block.groups) {
-        for (let i = 0; i < matrices.length; i += 16) {
-          for (let j = i; j < i + 16; j += 4) {
-            matrices[j] *= sx;
-            matrices[j + 2] *= sz;
+      return ({ dx, dz, sx = 1, sz = 1 }) => {
+        // Reflections edit their own matrices. Keep the source immutable.
+        const values = sx < 0 || sz < 0 ? data.slice() : data;
+        const block = { dx, dz, groups: plantGroups(values, counts[id]) };
+        // Reflect positions and yaw once on arrival. Keep each plant's
+        // handedness so its bark still faces out in a shared draw.
+        if (values !== data) for (const { matrices } of block.groups) {
+          for (let i = 0; i < matrices.length; i += 16) {
+            for (let j = i; j < i + 16; j += 4) {
+              matrices[j] *= sx;
+              matrices[j + 2] *= sz;
+            }
+            if (sx !== sz) for (let k = 0; k < 3; k++) matrices[i + k] *= -1;
           }
-          if (sx !== sz) for (let k = 0; k < 3; k++) matrices[i + k] *= -1;
         }
-      }
-      return {
-        count: data.length / 20,
-        place() { active.add(block); dirty = true; },
-        dispose() { if (active.delete(block)) dirty = true; },
+        return {
+          count: data.length / 20,
+          place() { active.add(block); dirty = true; },
+          dispose() { if (active.delete(block)) dirty = true; },
+        };
       };
     },
   };

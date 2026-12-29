@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formats } from '../src/blockTextures.js';
-import { blockBytes } from '../experiments/block-streaming/budget.js';
+import { blockCost } from '../experiments/block-streaming/budget.js';
 import { cityIndex } from '../experiments/block-streaming/city.js';
 import { blockWindow } from '../experiments/block-streaming/window.js';
 
@@ -19,9 +19,11 @@ test('block cost includes full arenas, draw records, palette and padded texture 
   ] };
   const base = 65536 + 131072 + 4 * 48 + 5 * 96 + 256 + 24576 + 2 * 8192;
   // ASTC uses a single block per level. BC1 needs four for the largest level.
-  assert.equal(blockBytes(tile, formats.find(f => f.id === 'astc')), base + 4 * 16);
-  assert.equal(blockBytes(tile, formats.find(f => f.id === 'bc1')), base + 7 * 8);
-  assert.throws(() => blockBytes({ id: 'bad', parts: [{}] }), /bad/);
+  assert.equal(blockCost(tile, formats.find(f => f.id === 'astc')).gpuBytes, base + 4 * 16);
+  assert.equal(blockCost(tile, formats.find(f => f.id === 'bc1')).gpuBytes, base + 7 * 8);
+  const { copyBytes } = blockCost(tile, formats[0], 512);
+  assert.equal(copyBytes, 4 * 48 + 5 * 96 + 24576 + 2 * 8192 + 512);
+  assert.throws(() => blockCost({ id: 'bad', parts: [{}] }), /bad/);
 });
 
 test('visible blocks take priority over predictions and displace nearby preloads', async () => {

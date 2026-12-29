@@ -4,6 +4,7 @@ import { cityIndex } from './city.js';
 import { createGrid } from './grid.js';
 import { createMetrics } from './metrics.js';
 import { createPacing } from './pacing.js';
+import { sharedBlocks } from './shared.js';
 import { blockWindow, column, downtown, footprint, forecast, maySeePart, NORTH, row, SIDE, SIZE, TARGET, TILT, WEST } from './window.js';
 
 const canvas = document.querySelector('canvas');
@@ -90,29 +91,47 @@ async function run() {
   if (infinity && (!Number.isSafeInteger(budget) || budget < 1 || budget > 8192)) {
     throw new Error('Choose a streaming budget between 1 and 8192 MiB.');
   }
-  async function loadGlb(tile, signal) {
+  async function prepareGlb(tile, signal) {
     const response = await fetch('/out/block-streaming/' + tile.name + '.glb', { signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const bytes = await response.arrayBuffer();
     signal.throwIfAborted();
     const model = await loadGltf(engine, bytes);
-    model.entities[0].scaling.set(tile.sx, 1, tile.sz);
-    const place = (ox, oz) => model.entities[0].position.set(tile.dx - ox, 0, tile.dz - oz);
-    const dispose = () => removeFromScene(scene, model);
-    try {
-      // Don't display a partial block in a frame that may already have moved.
-      setMeshVisible(model.entities[0], false);
-      addToScene(scene, model);
-      await whenSceneBuildsComplete(scene);
-      signal.throwIfAborted();
-      setMeshVisible(model.entities[0], true);
-      return { place, dispose };
-    } catch (error) {
-      dispose();
-      throw error;
+    const root = model.entities[0];
+    root.scaling.set(tile.sx, 1, tile.sz);
+    async function attach(entity, node) {
+      setMeshVisible(node, false);
+      try {
+        addToScene(scene, entity);
+        await whenSceneBuildsComplete(scene);
+      } catch (error) {
+        removeFromScene(scene, entity);
+        throw error;
+      }
+    }
+    // Keep the original available for cloning until the last copy leaves.
+    // It also serves as the first placement and can be reused after eviction.
+    let inUse = false;
+    await attach(model, root);
+    return { instantiate, dispose: () => removeFromScene(scene, model) };
+
+    async function instantiate(copy) {
+      const node = inUse ? lite.cloneTransformNode(root) : root;
+      node.scaling.set(copy.sx, 1, copy.sz);
+      if (node === root) inUse = true;
+      else await attach(node, node);
+      setMeshVisible(node, true);
+      return {
+        place: (ox, oz) => node.position.set(copy.dx - ox, 0, copy.dz - oz),
+        dispose() {
+          if (node !== root) return removeFromScene(scene, node);
+          setMeshVisible(root, false);
+          inUse = false;
+        },
+      };
     }
   }
-  const load = city ? city.load : loadGlb;
+  const load = sharedBlocks(city ? city.prepare : prepareGlb);
   const stream = blockWindow(lookup, async (tile, signal) => {
     const start = performance.now();
     const asset = await load(tile, AbortSignal.any([signal, AbortSignal.timeout(60000)]));
@@ -228,10 +247,14 @@ async function run() {
     let detail = `${scene.meshes.length} meshes`;
     if (infinity) {
       let parts = 0, pages = 0, triangles = 0, plants = 0;
+      const seen = new Set();
       for (const { asset } of active.values()) {
         plants += asset.plants;
         for (const item of asset.loaded) {
           parts++;
+          // Asset diagnostics already aggregate all placements in the batch.
+          if (seen.has(item.asset)) continue;
+          seen.add(item.asset);
           pages += item.asset.diagnostics.residentPageCount;
           triangles += item.asset.diagnostics.renderedTriangleCount;
         }

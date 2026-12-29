@@ -143,10 +143,49 @@ try {
   assert.equal(await page.locator('button[aria-current=true]').getAttribute('data-state'), 'ready');
   assert.ok(await page.locator('button[data-state=ready]').count() <= 9);
   await page.screenshot({ path: output + '/repeat-west.png' });
+  await checkSharing(page, url, output);
   if (infinity) await checkWorld(page, url, output);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
+}
+
+// Keep one quadrant, restore all four, then evict the entire source.
+async function checkSharing(page, url, output) {
+  const file = infinity ? /\/a1-0\.(astc|bc1)\.gz\.bin/ : /\/a1-northwest-edge\.glb$/;
+  let requests = 0;
+  const count = request => { if (file.test(request.url())) requests++; };
+  page.on('request', count);
+  url.search = '?' + (infinity ? 'infinity&' : '') + 'benchmark&repeat&view=-512,-640,160';
+  await page.goto(url.href);
+  await page.addStyleTag({ content: 'body > :not(canvas) { visibility: hidden }' });
+  await page.waitForFunction(() => window.streamBench);
+  async function move(x, z) {
+    await page.evaluate(([x, z]) => streamBench.move(x, z), [x, z]);
+    await page.waitForFunction(() => !streamBench.sample().pending);
+    const sample = await page.evaluate(() => streamBench.sample());
+    assert.equal(sample.missingVisible, 0);
+    assert.equal(sample.failed, 0);
+    return sample;
+  }
+  async function corner(name) {
+    const sample = await move(-512, -640);
+    assert.equal(sample.resident, 4);
+    await page.waitForTimeout(1000);
+    const png = await page.screenshot({ path: output + '/' + name + '.png' });
+    return sharp(png).removeAlpha().raw().toBuffer();
+  }
+  const a = await corner('corner');
+  await move(-257, -385);
+  const b = await corner('corner-return');
+  assert.equal(requests, 1);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b[i]);
+  assert.ok(diff / a.length < .5, 'The corner changed after restoring its reflected copies');
+  await move(0, -128);
+  await move(-512, -640);
+  assert.equal(requests, 2);
+  page.off('request', count);
 }
 
 // Compare real rendered detail across distant copies. A quarter-metre pan
