@@ -81,6 +81,8 @@ npm run dev:stream
 
 If you already have the built fork, pass its location to `prepare:infinity`. That step bundles the fork and the preview's MeshLoD loader separately from the npm version of Lite. Repeat it after changing either. The city step downloads the latest base release (about 505 MB) to `out/block-streaming-city/`. To pin a particular release, use `npm run prepare:city -- <full commit SHA>`.
 
+For batched GPU readbacks and render pipeline reuse, use Infinity [1e93355b](https://github.com/tomvonclef/babylon-lite-infinity/commit/1e93355b89dc46d3fd1a70ff5c0b1a055434cb27) or later on the branch above. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
+
 Choose **Infinity · LoD** or open `/experiments/block-streaming/?infinity` in a WebGPU browser with ASTC or BC texture compression. The collapsible map shows all 61 blocks at their actual sizes. Empty spaces are gaps in the release. **Lite · GLB** covers the 16 downtown blocks. Switching modes keeps the zoom, repeat setting and camera target within the shared area. Elsewhere the GLB view stops at its boundary. Infinity uses the release's daytime textures and requests geometry pages by HTTP range. Differences in detail, vegetation and materials affect timing, so use the comparison to judge the whole experience.
 
 ### Travel and measure
@@ -119,7 +121,9 @@ npm run bench:stream -- http://localhost:5173 --mode=city --no-predict
 
 Choose `--mode=glb` or `--mode=infinity` to run one repeating renderer. Use `--seconds=1800` for a 30-minute run. The route starts at Market Square, heads to d1, passes the Sunsphere, crosses the western downtown boundary and returns. Keep other GPU workloads steady when comparing results.
 
-Each JSON report under `out/block-benchmark/` includes frame and successful load percentiles, frames over 50 ms with camera positions, a one-second memory timeline and settled before/after buffer totals. A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
+Each JSON report under `out/block-benchmark/` includes frame and successful load percentiles, a one-second memory timeline and settled before/after buffer totals. For intervals over 50 ms, `stalls` records the camera position, pending blocks, previous camera update time and time inside `renderFrame` on both sides of the interval. These are CPU wall times, including any blocking inside a WebGPU call. They exclude asynchronous GPU execution.
+
+A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
 
 ## Stream the city in Babylon Lite
 

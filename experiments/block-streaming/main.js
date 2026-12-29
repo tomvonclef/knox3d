@@ -228,7 +228,9 @@ async function run() {
     camera.position.set(u, TARGET + height, v + height * TILT);
     camera.target.set(u, TARGET, v);
     resizeEngine(engine);
+    const start = bench && performance.now();
     try { renderFrame(engine, dt); } catch (error) { return fail(error); }
+    if (bench) bench.renderMs = performance.now() - start;
     if (now - shown > 125) { display(); shown = now; }
     requestAnimationFrame(frame);
   }

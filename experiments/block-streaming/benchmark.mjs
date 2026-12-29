@@ -41,6 +41,7 @@ async function drive({ route, seconds }) {
   const nextFrame = () => new Promise(requestAnimationFrame);
   const start = await nextFrame();
   let last = start, elapsed = 0, peakBufferBytes = 0, peakReservedBytes = 0, framesMissingVisible = 0;
+  let lastRenderMs = bench.renderMs, lastMoveMs = 0;
   bench.onLoad = ms => loads.push(ms);
   while (elapsed < seconds) {
     const now = await nextFrame(), ms = Math.round((now - last) * 1000) / 1000;
@@ -58,9 +59,17 @@ async function drive({ route, seconds }) {
     const i = route.findIndex(([time]) => time > t);
     const [a, ax, az] = route[i - 1], [b, bx, bz] = route[i];
     const u = (t - a) / (b - a), x = ax + (bx - ax) * u, z = az + (bz - az) * u;
-    if (ms > 50) stalls.push({ elapsed, ms, x: state.x, z: state.z });
+    // The long interval starts in the previous callback. Keep both CPU
+    // render times so a delayed callback isn't mistaken for slow JS.
+    if (ms > 50) stalls.push({
+      elapsed, ms, x: state.x, z: state.z, pending: state.pending, missingVisible: state.missingVisible,
+      lastRenderMs, lastMoveMs, renderMs: bench.renderMs,
+    });
+    lastRenderMs = bench.renderMs;
     if (elapsed >= timeline.length) timeline.push({ elapsed, ...state });
+    const moving = performance.now();
     bench.move(x, z, 160, now);
+    lastMoveMs = performance.now() - moving;
   }
   bench.onLoad = undefined;
   bench.move(route[0][1], route[0][2], 160);
