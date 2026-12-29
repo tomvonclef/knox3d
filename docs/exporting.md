@@ -69,10 +69,10 @@ In the preview copies, trees and shrubs sharing a mesh within a block use `EXT_m
 
 ### Add the Infinity comparison
 
-To try dynamic MeshLoD registration, build [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity/tree/codex/dynamic-meshlod-registration) alongside Knox3D. From the Knox3D root after `npm ci`, with pnpm available, run
+To try dynamic MeshLoD registration, build [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity) alongside Knox3D. From the Knox3D root after `npm ci`, with pnpm available, run
 
 ```sh
-git clone -b codex/dynamic-meshlod-registration https://github.com/tomvonclef/babylon-lite-infinity.git ../babylon-lite-infinity
+git clone https://github.com/tomvonclef/babylon-lite-infinity.git ../babylon-lite-infinity
 (cd ../babylon-lite-infinity && pnpm install --frozen-lockfile && pnpm build:lib)
 npx playwright install chromium
 npm run prepare:infinity -- ../babylon-lite-infinity
@@ -82,7 +82,7 @@ npm run dev:stream
 
 If you already have the built fork, pass its location to `prepare:infinity`. That step bundles the fork and the preview's MeshLoD loader separately from the npm version of Lite. Repeat it after changing either. The city step downloads the latest base release (about 505 MB) to `out/block-streaming-city/`. To pin a particular release, use `npm run prepare:city -- <full commit SHA>`.
 
-Use Infinity [12a6ec3b](https://github.com/tomvonclef/babylon-lite-infinity/commit/12a6ec3be28ba9f1235e5c19b37b5efaf9ce1673) or later on the branch above. This version supports floating-origin MeshLoD scenes, skips GPU selection for fully hidden batches and can yield between pinned pages. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
+Use Infinity [12a6ec3b](https://github.com/tomvonclef/babylon-lite-infinity/commit/12a6ec3be28ba9f1235e5c19b37b5efaf9ce1673) or later, on its `master` branch. This version supports floating-origin MeshLoD scenes, skips GPU selection for fully hidden batches and can yield between pinned pages. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
 
 The preparation step also runs the Knox3D viewer in headless Chromium to collect tree and shrub transforms and tints. It saves shared shapes, the leaf texture, per-block placements and a coarse terrain mesh's height and color maps under `out/block-streaming-infinity/`. These come from the local checkout. For the closest match, use the corresponding city release. A pinned older release can have different planting sites or ground heights.
 
