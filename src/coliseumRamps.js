@@ -55,7 +55,7 @@ export function turns(ramp, step) {
 // `reach` carries a deck past its cover to the ground, on the same slope.
 export const BRIDGES = [
   { name: 'howard_baker', at: [803.8, -440.1], along: [.4999, .8661], s: [2, 111.5], y: [28.78, 28.5],
-    doors: { 1: [[17, 21]], [-1]: [[5.5, 10.5], [104, 111.5]] }, piers: [4, 28, 50, 74.5, 95] },
+    doors: { 1: [[7.9, 11.4]], [-1]: [[14.2, 18.8], [105.4, 110.3]] }, piers: [4, 28, 50, 74.5, 95] },
   { name: 'james_white', at: [892.5, -280.3], along: [.5091, .8607], s: [22, 134], reach: 138.6, y: [35.08, 36.12],
     doors: { 1: [], [-1]: [[22, 26], [136.5, 138.6]] }, piers: [40, 60, 80, 100.5, 126] },
 ];
@@ -87,6 +87,9 @@ export function towerRing(n = 12) {
   return [...ring, [TOWER.length, TOWER.half]];
 }
 export const towerPoint = ([s, v]) => { const { at, along: [a, b] } = TOWER; return [at[0] + a * s - b * v, at[1] + b * s + a * v]; };
+// The doorway off the parkway bridge, in the straight wall on that side: how
+// far along the tower, how high, and how deep the lobby behind it is.
+export const DOORWAY = { s: [10.2, 12.6], high: 2.4, deep: 2.2 };
 const towerRoof = s => TOWER.low + (TOWER.high - TOWER.low) * Math.min(1, Math.max(0, (s - TOWER.rise[0]) / (TOWER.rise[1] - TOWER.rise[0])));
 
 // The map's own two bridges here sag to the ground at their ends and have no covers.
@@ -103,15 +106,21 @@ const near = (line, half) => ([x, z]) => {
   const k = Math.max(0, best.g - half) / (best.g || 1);
   return [x + (best.p[0] - x) * k, z + (best.p[1] - z) * k];
 };
+// The edges of the two garages' top decks that face the ramps, from the map.
+const GARAGES = { a: [[793.8, -414.5], [776.9, -443.5]], b: [[829.9, -431.9], [814.3, -459.9]] };
 export function landings() {
   const ends = b => [bridgePoint(b, b.s[0], 0), bridgePoint(b, b.s[1], 0)];
-  const out = (ramp, d) => p => { const m = Math.hypot(p[0] - ramp.at[0], p[1] - ramp.at[1]); return [p[0] + (p[0] - ramp.at[0]) / m * d, p[1] + (p[1] - ramp.at[1]) / m * d]; };
-  const [a, b, c] = RAMPS, [first] = BRIDGES, bridge = near(ends(first), EDGE), walk = near(WALK.line, WALK.half);
-  return [[a, a.doors[0], out(a, 1.6)], [a, a.doors[1], bridge], [b, b.doors[0], out(b, 1.6)], [b, b.doors[1], bridge], [c, c.doors[0], bridge], [c, c.doors[1], walk]].map(([ramp, door, reach]) => {
+  const [a, b, c] = RAMPS, [first, second] = BRIDGES, bridge = near(ends(first), EDGE), walk = near(WALK.line, WALK.half);
+  const out = [[a, a.doors[0], near(GARAGES.a, 0)], [a, a.doors[1], bridge], [b, b.doors[0], near(GARAGES.b, 0)], [b, b.doors[1], bridge], [c, c.doors[0], bridge], [c, c.doors[1], walk]].map(([ramp, door, reach]) => {
     const near2 = door.map(t => onRing(ramp, t, ramp.r[1] - .02)), y = floorAt(ramp, (door[0] + door[1]) / 2);
     return { a: near2[0], b: near2[1], c: reach(near2[1]), d: reach(near2[0]), y };
   });
+  // The last one joins the second bridge to the doorway in the tower.
+  const [s, t] = second.doors[-1][0], wall = near([towerPoint([0, TOWER.half]), towerPoint([TOWER.length, TOWER.half])], 0), p = bridgePoint(second, s, -EDGE), q = bridgePoint(second, t, -EDGE);
+  return [...out, { a: p, b: q, c: wall(q), d: wall(p), y: bridgeFloor(second, (s + t) / 2) }];
 }
+// Where each garage's parapet opens for its landing: two points on its edge.
+export const garageDoor = k => { const l = landings()[k === 'a' ? 0 : 2]; return [l.c, l.d]; };
 
 // The 4 m ground grid has one high post at the edge of the east garage, which would
 // come up through the second ramp's lowest turn.
@@ -157,6 +166,14 @@ function slab(G, ring, y, thick) {
   const r = area > 0 ? [...ring].reverse() : ring, at = (p, h) => [p[0], h, p[1]];
   for (let i = 1; i + 1 < r.length; i++) { G.tri(at(r[0], y), at(r[i], y), at(r[i + 1], y)); G.tri(at(r[0], y - thick), at(r[i + 1], y - thick), at(r[i], y - thick)); }
   r.forEach((p, i) => { const q = r[(i + 1) % r.length]; G.quad(at(p, y - thick), at(q, y - thick), at(q, y), at(p, y)); });
+}
+
+// A solid parapet along one side of a landing, from p to q.
+function curb(G, p, q, inward, y) {
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  if (L < .3) return;
+  const n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L], k = (inward[0] - p[0]) * n[0] + (inward[1] - p[1]) * n[1] > 0 ? WALL : -WALL;
+  slab(G, [p, q, [q[0] + n[0] * k, q[1] + n[1] * k], [p[0] + n[0] * k, p[1] + n[1] * k]], y + HIGH, HIGH);
 }
 
 // Spans of [a, b] left once the doors are taken out.
@@ -249,19 +266,25 @@ export function walkRails([c, d]) {
 
 function tower(G) {
   const ring = towerRing(), at = (p, h) => { const [x, z] = towerPoint(p); return [x, h, z]; }, { foot, rise, half } = TOWER;
-  const stops = [-half, ...rise, TOWER.length];
+  const stops = [-half, ...rise, TOWER.length], [d0, d1] = DOORWAY.s, floor = landings()[6].y, head = floor + DOORWAY.high, back = half - DOORWAY.deep;
   G.set('#aaa59a', .93, 0, 0, 15);
   // walls, cut where the roof bends, with a low parapet round the top
   ring.forEach((p, i) => {
-    const q = ring[(i + 1) % ring.length], cuts = [0, ...rise.map(s => (s - p[0]) / (q[0] - p[0])).filter(t => t > .001 && t < .999).sort((a, b) => a - b), 1];
+    const q = ring[(i + 1) % ring.length], side = p[1] > half - .01 && q[1] > half - .01, cuts = [0, ...[...rise, ...(side ? DOORWAY.s : [])].map(s => (s - p[0]) / (q[0] - p[0])).filter(t => t > .001 && t < .999).sort((a, b) => a - b), 1];
     const mid = t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     for (let k = 1; k < cuts.length; k++) {
       const a = mid(cuts[k - 1]), b = mid(cuts[k]), inner = r => [Math.min(TOWER.length - .22, r[0] * .96), r[1] * .957];
       const A = towerRoof(a[0]), B = towerRoof(b[0]), c = inner(a), d = inner(b);
-      G.quad(at(a, foot), at(b, foot), at(b, B + .45), at(a, A + .45));
+      if (side && Math.min(a[0], b[0]) > d0 - .01 && Math.max(a[0], b[0]) < d1 + .01) {
+        G.quad(at(a, foot), at(b, foot), at(b, floor), at(a, floor)).quad(at(a, head), at(b, head), at(b, B + .45), at(a, A + .45));
+      } else G.quad(at(a, foot), at(b, foot), at(b, B + .45), at(a, A + .45));
       G.quad(at(a, A + .45), at(b, B + .45), at(d, B + .45), at(c, A + .45)).quad(at(c, A + .45), at(d, B + .45), at(d, B - .05), at(c, A - .05));
     }
   });
+  // the lobby behind the doorway; the stair beyond it is not modeled
+  const [i0, o0, o1, i1] = [[d0, back], [d0, half], [d1, half], [d1, back]];
+  G.quad(at(i0, floor), at(o0, floor), at(o1, floor), at(i1, floor)).quad(at(i0, head), at(i1, head), at(o1, head), at(o0, head));
+  for (const [p, q] of [[o0, i0], [i0, i1], [i1, o1]]) G.quad(at(p, floor), at(q, floor), at(q, head), at(p, head));
   // the roof, in strips between the bends
   G.set('#c6c6c1', .9, 0, 0, 15);
   for (let k = 1; k < stops.length; k++) {
@@ -277,8 +300,10 @@ function tower(G) {
 export function coliseumWalks(W, G) {
   const ramps = new G(), walks = new G(), stair = new G();
   for (const r of RAMPS) spiral(ramps, r);
-  ramps.set('#a29d92', .93, 0, 0, 15);
-  for (const l of landings()) slab(ramps, [l.a, l.b, l.c, l.d], l.y, SLAB);
+  for (const l of landings()) {
+    ramps.set('#a29d92', .93, 0, 0, 15); slab(ramps, [l.a, l.b, l.c, l.d], l.y, SLAB);
+    ramps.set('#b4afa4', .92, 0, 0, 15); curb(ramps, l.a, l.d, l.b, l.y); curb(ramps, l.b, l.c, l.a, l.y);
+  }
   for (const b of BRIDGES) covered(walks, b, W);
   raisedWalk(walks, W);
   const [, b] = BRIDGES, { s: [s0, s1], half, y } = COVER, turn = Math.atan2(b.along[0], b.along[1]);
@@ -306,10 +331,17 @@ export function coliseumWalk() {
     foot(onRing(ramp, end[0], r0), onRing(ramp, end[0], r1), end[1]);
   }
   landings().forEach(({ a, b, c, d, y }, i) => {
-    const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], A = m(a, b), B = m(c, d), L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, e = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
-    decks.push([A[0] - e[0] * .6, y, A[1] - e[1] * .6, B[0] + e[0] * .5, y, B[1] + e[1] * .5, Math.min(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(c[0] - d[0], c[1] - d[1]))]);
+    const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], A = m(a, b), B = m(c, d), L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, e = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], past = i === 0 || i === 2 ? 1.2 : .5;   // over a garage's threshold
+    decks.push([A[0] - e[0] * .6, y, A[1] - e[1] * .6, B[0] + e[0] * past, y, B[1] + e[1] * past, Math.min(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(c[0] - d[0], c[1] - d[1]))]);
     if (Math.hypot(a[0] - d[0], a[1] - d[1]) > .3) foot(a, d, y);
     if (Math.hypot(b[0] - c[0], b[1] - c[1]) > .3) foot(b, c, y);
+    if (i === 6) {                                              // through the doorway into the lobby
+      const [s0, s1] = DOORWAY.s, k = TOWER.half - DOORWAY.deep, T = (s, v) => towerPoint([s, v]), mid = (s0 + s1) / 2, p = T(mid, TOWER.half + .5), q = T(mid, k);
+      decks.push([p[0], y, p[1], q[0], y, q[1], s1 - s0]);
+      const sides = [c, d].sort((u, v) => (u[0] - TOWER.at[0]) * TOWER.along[0] + (u[1] - TOWER.at[1]) * TOWER.along[1] - (v[0] - TOWER.at[0]) * TOWER.along[0] - (v[1] - TOWER.at[1]) * TOWER.along[1]);
+      foot(sides[0], T(s0, TOWER.half), y); foot(T(s1, TOWER.half), sides[1], y);
+      foot(T(s0, TOWER.half), T(s0, k), y); foot(T(s0, k), T(s1, k), y); foot(T(s1, k), T(s1, TOWER.half), y);
+    }
   });
   for (const b of BRIDGES) {
     const s0 = b.s[0], end = b.reach ?? b.s[1], A = bridgePoint(b, s0, 0), B = bridgePoint(b, end, 0);

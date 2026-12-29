@@ -4,6 +4,7 @@ import { Geo } from '../src/common.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { BRIDGES, RAMPS, WALK, bridgeFloor, bridgePoint, coliseumBridge, coliseumWalk, coliseumWalks, floorAt, landings, onRing, towerPart } from '../src/coliseumRamps.js';
+import { garages } from '../src/garages.js';
 import { DECKS, FENCES } from '../src/walk.js';
 
 const W = await loadWorld(read), [decks, fences] = coliseumWalk();
@@ -84,6 +85,43 @@ test('a walker can step from the parkway bridge to the lot at its south end', ()
   // The deck is solid from the cover to its end, and the surface carries it.
   for (let s = b.s[1]; s < b.reach; s += .5) assert.notEqual(stand(...bridgePoint(b, s, 0), bridgeFloor(b, s)), null);
   assert.ok(Math.abs(W.surfAt(961, -163) - y) < .1);
+});
+
+test('every landing leads from one floor to the next with nothing in the way', () => {
+  const made = coliseumWalks(W, Geo), soup = Object.values(made).map(G => G.p), mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  garages(W, G => { const o = {}; Object.defineProperty(o, 'name', { set(n) { if (/^coliseum_garage_[ab]$/.test(n)) soup.push(G.p); } }); return o; });
+  assert.equal(soup.length, 9);          // three here, and three terraces to a garage
+  // Fraction of the way from p to q at which a face is met, or null.
+  const hits = (p, q, faces) => {
+    const d = q.map((v, k) => v - p[k]);
+    for (const f of faces) {
+      const [a, b, c] = f, u = b.map((v, k) => v - a[k]), v = c.map((w, k) => w - a[k]), h = [d[1] * v[2] - d[2] * v[1], d[2] * v[0] - d[0] * v[2], d[0] * v[1] - d[1] * v[0]], det = u[0] * h[0] + u[1] * h[1] + u[2] * h[2];
+      if (Math.abs(det) < 1e-9) continue;
+      const s = p.map((w, k) => w - a[k]), g = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det, r = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]], w = (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / det, t = (v[0] * r[0] + v[1] * r[1] + v[2] * r[2]) / det;
+      if (g >= 0 && w >= 0 && g + w <= 1 && t >= 0 && t <= 1) return t;
+    }
+    return null;
+  };
+  const side = (o, u, v) => (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]), cross = (p, q, a, b) => side(p, q, a) * side(p, q, b) < 0 && side(a, b, p) * side(a, b, q) < 0;
+  const all = landings();
+  assert.equal(all.length, 7);
+  all.forEach(({ a, b, c, d, y }, i) => {
+    const A = mid(a, b), B = mid(c, d), L = Math.hypot(B[0] - A[0], B[1] - A[1]), e = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], garage = i === 0 || i === 2;
+    const faces = soup.flatMap(p => { const o = []; for (let k = 0; k < p.length; k += 9) if (Math.hypot(p[k] - A[0], p[k + 2] - A[1]) < 200) o.push([p.slice(k, k + 3), p.slice(k + 3, k + 6), p.slice(k + 6, k + 9)]); return o; })
+      .filter(f => [0, 2].every(k => Math.max(...f.map(v => v[k])) > Math.min(A[k / 2], B[k / 2]) - 3 && Math.min(...f.map(v => v[k])) < Math.max(A[k / 2], B[k / 2]) + 3));
+    for (const v of [-.6, 0, .6]) {
+      const at = t => [A[0] + e[0] * t - e[1] * v, A[1] + e[1] * t + e[0] * v], from = -1.5, to = L + 1, p = at(from), q = at(to);
+      for (const h of [.4, .74, 1.4]) assert.equal(hits([p[0], y + h, p[1]], [q[0], y + h, q[1]], faces), null, `landing ${i}: blocked ${h} m up, ${v} m off the middle`);
+      for (const f of FENCES) if (f[4] < y + 1.4 && f[4] + f[5] > y + .3) assert.ok(!cross(p, q, [f[0], f[1]], [f[2], f[3]]), `landing ${i}: fence ${f}`);
+      for (let t = from; t <= to; t += .1) {
+        const [x, z] = at(t);
+        assert.notEqual(stand(x, z, y), null, `landing ${i}: nothing to walk on at ${t.toFixed(1)} of ${L.toFixed(1)} m`);
+        // The garages' decks belong to the city mesh, at the height of their part.
+        if (!garage || t < L) assert.notEqual(hits([x, y + .35, z], [x, y - .35, z], faces), null, `landing ${i}: hole at ${t.toFixed(1)} of ${L.toFixed(1)} m`);
+        else assert.ok(Math.abs(W.city.parts[i ? 148 : 147][2] / 10 - y) < .1);
+      }
+    }
+  });
 });
 
 test('the generated walk data carries the ramps', () => {

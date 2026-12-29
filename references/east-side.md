@@ -53,7 +53,7 @@ Compared with [USDA NAIP, October 11, 2025](https://planetarycomputer.microsoft.
 | Raised walk | 27.7 to 27.9 m, about 4.5 m wide |
 | Stair tower | 10.4 m wide, roof 37.3 m rising to 40.2 m |
 
-The laser sees only the top turn of each ramp. The turns below repeat its slope down to the level of the bridge or walk they reach. The piers, columns, rails, ribs, soffits, the short landings between a ramp and its deck, and the last 4.6 m of the parkway bridge are estimates. So are the brick bands in the plaza's paving. The photograph shows brown pavers there, and planters that are not modeled.
+The laser sees only the top turn of each ramp. The turns below repeat its slope down to the level of the bridge or walk they reach. The piers, columns, rails, ribs, soffits, the landings between a ramp and its deck and their parapets, the openings in the two garages’ parapets, the tower’s doorway and lobby on the parkway bridge, and the last 4.6 m of the parkway bridge are estimates. So are the brick bands in the plaza's paving. The photograph shows brown pavers there, and planters that are not modeled.
 
 The aerial shows the parkway bridge running past its cover to the edge of the parking lot. The 4 m ground grid slopes there instead of stopping at a wall, so the modeled deck goes on until it meets the lot.
 
