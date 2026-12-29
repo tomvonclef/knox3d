@@ -14,15 +14,19 @@ const W = await loadWorld(read);
 let park;
 krutch(W, (g, x, y, z, turn) => { park = { g, at: [x, y, z, turn] }; return { parent: { add() {} } }; });
 
-test('the park is one finite mesh without empty triangles or bad normals', () => {
+test('the park is one finite mesh without empty or repeated triangles', () => {
   const { g, at } = park;
   assert.deepEqual(at, [X, 0, Z, A]);
   assert.ok(g.p.every(Number.isFinite) && g.n.every(Number.isFinite));
   assert.ok(g.p.length / 9 < 140000, `${g.p.length / 9} triangles`);
   for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.abs(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) - 1) < .01, `normal ${i / 3}`);
+  const seen = new Set();
   for (let i = 0; i < g.p.length; i += 9) {
     const [a, b, c] = [0, 3, 6].map(k => g.p.slice(i + k, i + k + 3)), e = b.map((n, k) => n - a[k]), f = c.map((n, k) => n - a[k]);
     assert.ok(Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) > 1e-9, `triangle ${i / 9}`);
+    const key = [a, b, c].map(p => p.map(n => n.toFixed(4)).join()).sort().join('|');
+    assert.ok(!seen.has(key), `triangle ${i / 9} is drawn twice`);
+    seen.add(key);
   }
 });
 
@@ -104,6 +108,8 @@ test('walls, beds, columns and the monument stop a walker, and the paths stay op
   };
   assert.ok(crosses([39, 40], [36, 40]), 'west wall');
   assert.ok(crosses([44, 60], [44, 63]), 'south wall');
+  assert.ok(crosses([53, 64], [56, 64]), 'pump house');
+  assert.ok(crosses([80, 92], [80, 95]), 'screen');
   assert.ok(crosses([MONUMENT[0], 93.5], [MONUMENT[0], 98]), 'monument');
   for (const [u, v] of columns) assert.ok(crosses([u - 1, v + .1], [u + 1, v + .1]), 'column');
   assert.ok(!crosses([37.2, 107.5], [37.4, 98]), 'gate');

@@ -1,7 +1,7 @@
 // Krutch Park's monument, gate columns, lamps, sculpture pads, pump
 // house and play fountain. Coordinates are the park's u and v. Evidence
 // for each position is in references/market-square.md.
-import { grade, world } from './krutchGround.js';
+import { A, grade, world } from './krutchGround.js';
 import { boulder, footing, surface } from './krutchBanks.js';
 import { rng } from './common.js';
 
@@ -112,6 +112,25 @@ function column(W, g, u, v, top, tall) {
   g.pop();
 }
 
+// Three benches on the south walk look across the lawn, with a bin by
+// the first. street.js adds them to the shared furniture.
+export const benches = [[92.6, 87.35], [82.2, 87.35], [74.4, 87.35]], bin = [96.2, 87.4];
+export const krutchSeats = benches.map(([u, v]) => { const [x, , z] = world(u, 0, v); return [x, z, A + Math.PI]; });
+
+// Dark mesh on a low fence beside the Holston.
+export const SCREEN = [[63.4, 93.4], [105, 93.4]];
+function screen(W, g) {
+  const [[a, v], [b]] = SCREEN, n = 17, at = i => a + (b - a) * i / n;
+  for (let i = 0; i <= n; i++) {
+    const u = at(i), y = grade(W, u, v);
+    g.set('#33373a', .5, .4).cyl(u, y + .72, v, .03, 1.56, 6);
+    if (!i) continue;
+    const p = at(i - 1), h = grade(W, p, v), quad = [[p, h + .05, v], [u, y + .05, v], [u, y + 1.45, v], [p, h + 1.45, v]];
+    g.set('#191c1d', .95).quad(...quad.map(([x, k, z]) => [x, k, z + .012])).quad(...quad.map(([x, k, z]) => [x, k, z - .012]).reverse());
+    g.set('#33373a', .5, .4).bar([p, h + 1.47, v], [u, y + 1.47, v], .02, 5, 1, true);
+  }
+}
+
 // Concrete pads for the sculptures loaned each year. The works belong
 // to their artists, change every spring and are left out.
 export const pads = [[45.5, 80.3, 1.5, 1.5, .35], [32.5, 93.6, 1.8, 1.15, .1], [41.4, 94.2, 1.2, 1.2, .5],
@@ -214,6 +233,7 @@ export function krutchFixtures(W, g) {
   for (const [u, v, a, h, b, turn, y = footing(W, u, v)] of boulders)
     boulder(g, rand, u, y + h * .3, v, a, h, b, turn, rand() < .5 ? '#746a5e' : '#857a6b');
   pumpHouse(g);
+  screen(W, g);
   circle(W, g);
   flowers(W, g);
   playFountain(W, g);

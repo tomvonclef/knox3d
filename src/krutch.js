@@ -6,7 +6,7 @@ import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
 import { A, X, Z, grade, world } from './krutchGround.js';
 import { FALL, bedEdges, footing, krutchBanks, northWall, pebble, westWall } from './krutchBanks.js';
-import { MONUMENT, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
+import { MONUMENT, PUMP, SCREEN, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
 import { krutchStems } from './krutchTrees.js';
 import { krutchWater } from './krutchWater.js';
 
@@ -153,6 +153,9 @@ function walks(W, g) {
     edge([u - half, v], [u + half, v], y, y, height);
     if (half > .2) edge([u, v - half], [u, v + half], y, y, height);
   };
+  edge(...SCREEN, grade(W, ...SCREEN[0]), grade(W, ...SCREEN[1]), 1.5);
+  const [pa, pb, pc, pd] = PUMP;
+  for (const [a, b] of [[[pa, pb], [pa, pd]], [[pc, pb], [pc, pd]], [[pa, pb], [pc, pb]], [[pa, pd], [pc, pd]]]) edge(a, b, 36.2, 36.2, 2.8);
   for (const [u, v] of lampPosts) post(u, v, .131, 4.99);
   for (const [u, v, top] of columns) post(u, v, .33, top - grade(W, u, v));
   const [mu, mv, turn, side] = MONUMENT, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
