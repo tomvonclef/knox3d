@@ -173,6 +173,12 @@ For the pub, the open A, curved M and hooked T made the generic serif visibly wr
 
 Look for parallax in window displays. The painted tree on Central belongs on the glass. The decorated tree on Jackson has depth behind it. Clear parts of the paint layer must let the geometry show through.
 
+### Read a projecting sign from two directions
+
+Locate the bracket and the center of the face separately in both views. With unit face normal `n` and direction to the eye `v`, a small vertical blade viewed near level has apparent width approximately `f × width × abs(dot(n,v)) / depth` in pixels. At grazing angles the thickness contributes to the silhouette too. Refine by projecting all four corners, including the return. Store one transform for the solid and the printed face. Shoot a short ray back from each corner of the print to check that it is supported.
+
+Check lettering at the actual rendered pixel size before enlarging the crop. An alpha cutoff can erase small letters as the texture shrinks. On an opaque blade, give the lettering the same background and surface response as the blade so filtering preserves partial coverage. On painted windows, keep the clear spaces cut out so the glass shows through. Check a second eye position to distinguish paint that stays on the window from reflections that move with the viewer.
+
 ## Check depth and light independently
 
 - At a corner where the background shows through, cast two rays a pixel or two apart. One should hit the intended edge at the expected depth. The other should clear it. This caught a high beam at the Williams garage even though the center of the soffit aligned. For a small lamp, end a test ray just short of the socket to detect a branch hiding it.

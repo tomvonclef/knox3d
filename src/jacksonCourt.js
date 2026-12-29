@@ -1,6 +1,7 @@
 // Jackson and North Central. The local origin is the fitted roof axis.
 // +z looks into the courtyard, +x toward Central. See references/old-city.md.
 import * as T from 'three';
+import { glass, glassEye, streetGlass } from './oldCityGlass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { paintSign } from './signs.js';
 import { Geo, rng, propMat } from './common.js';
@@ -15,6 +16,9 @@ const pi = Math.PI,
   wall = 3.27 * Math.cos(pane / 2),
   landing = 23.98,
   yard = 23.55;
+// Position and yaw shared by the blade, support and printed face.
+// A second line of sight down Central constrains the foreshortening.
+const heartSign = { x: -.066, y: 26.687, z: .964, yaw: 1.54, halfDepth: .032 };
 const trees = [
   [-2.895, 9.727],
   [2.873, 6.24]
@@ -113,7 +117,7 @@ function centralDoors(g) {
   for(const [a,b] of [[0,.78],[.78,1.56],[1.56,2.34],[2.34,3.263],[3.263,4.186],[4.186,4.98],[4.98,5.751]]){
     const x=(a+b)/2,w=b-a;
     const leaf=a===2.34 || a===3.263;
-    g.set(leaf?'#0e131c':'#172026',.23,.34,-.035).quad([a,0,0],[b,0,0],[b,2.48,0],[a,2.48,0]);
+    glass(g,leaf?'#0e131c':'#172026',-.035).quad([a,0,0],[b,0,0],[b,2.48,0],[a,2.48,0]);
     dark().box(a,1.23,.015,.043,2.46,.077);
     if(!leaf){
       aluminum().box(x,.045,.009,w-.043,.064,.038);
@@ -169,7 +173,7 @@ function entrance(g) {
       const bottom = door ? .213 : .101,
         top = door ? 1.917 : 2.089;
       const near = Math.abs(i) < 2;
-      g.set(near ? '#252330' : '#253039', .164, .39, near ? -.089 : -.074);
+      glass(g, near ? '#252330' : '#253039', near ? -.089 : -.074);
       g.quad([-half, 0, 0], [half, 0, 0], [half, 2.51, 0], [-half, 2.51, 0]);
       // Highlights broken by reflected brick bays, pin lights and interior silhouettes.
       for (let j = 0; j < 36; j++) {
@@ -207,7 +211,7 @@ function entrance(g) {
           for (let m = 0; m < 3; m++) g.set('#282634').box(k * .164, y + .042 - .035 * m, .036, .118, .008, .007);
         }
       }
-      g.set(i % 3 ? '#4a4551' : '#7b736e', .29, .37, -.064).box(0, 2.27, .004, width - .094, .267, .024);
+      glass(g, i % 3 ? '#4a4551' : '#7b736e', -.064).box(0, 2.27, .004, width - .094, .267, .024);
       for (const k of [-1, 1]) g.set(door?'#726254':'#bcb29e', .46, .22, door?-.036:-.048).box(k*(half-.046),1.087,.082,.013,1.958,.012);
       metal(g).box(-half, 1.245, .025, .047, 2.49, .073);
       g.box(0, 2.096, .02, width, .068, .071);
@@ -836,7 +840,7 @@ function courtyardWalls(g) {
     for (const k of [-1, 1]) {
       g.set('#493a35').box(x + k * (w / 2 + .047), y, .186, .102, h + .137, .177);
       stone().box(x + k * (w / 2 - .032), y, .196, .053, h, .07);
-      g.set(k < 0 ? '#57585c' : '#6d828b', .21, .32, -.019).box(x, y + (k * h) / 4, .139, w, h / 2 - .017, .036);
+      glass(g, k < 0 ? '#57585c' : '#6d828b', -.019).box(x, y + (k * h) / 4, .139, w, h / 2 - .017, .036);
     }
     stone()
       .box(x, y, .198, w, .068, .075)
@@ -951,7 +955,7 @@ function courtyardWalls(g) {
   });
   // The pink shop immediately north of the terrace.
   face(g, [8.9, -5.93], [16.35, -22.1], L => {
-    const paint = () => g.set('#ed91bf', .64, 0, -.082);
+    const paint = () => g.set('#ffa5d9', .58, 0, .34);
     // The north shop has a broad red end pier and three pairs of recessed sashes
     // above its pink fascia. Their heights are independent of the back wall.
     // The stepped pier projects beyond the old party wall. A separate
@@ -1009,15 +1013,21 @@ function courtyardWalls(g) {
     metal(g).lathe([[.151,.021],[.151,.143],[.135,.168],[.107,.18],[.061,.273],[.054,4.087]],14);
     const crook=t=>[.253*(1-Math.cos(t)),4.087+.421*Math.sin(t),0];
     for(let j=0;j<24;j++)g.bar(crook(j*pi/24),crook((j+1)*pi/24),.031,6,1,true);
-    g.cyl(.506,3.951,0,.049,.293,9).cyl(.506,3.771,0,.179,.134,14,.43);
+    const wrap=t=>{
+      const [x,y]=crook(t),a=72+14*t;
+      const r=.04+.022*Math.max(0,1-6*t);
+      return [x+r*Math.cos(t)*Math.sin(a),y-r*Math.sin(t)*Math.sin(a),r*Math.cos(a)];
+    };
+    for(let j=0;j<84;j++)g.set('#dddcd5').bar(wrap(j*pi/84),wrap((j+1)*pi/84),.007,4,1,true);
+    metal(g).cyl(.506,3.951,0,.049,.293,9).cyl(.506,3.771,0,.179,.134,14,.43);
     g.set('#554737',.34,.25,-.068).sph(.506,3.595,0,.114,10,7,1.33);
     for(const h of [3.501,3.689,3.718])metal(g).tor(.506,h,0,.148,.011,4,16);
     for(const q of [-.14,.14])g.bar([.506+q,3.72,0],[.506+q*.54,3.447,0],.011,5);
-    const cord=t=>[.062*Math.sin(72*t),.262+3.809*t,.062*Math.cos(72*t)];
+    const cord=t=>[.062*Math.sin(72*t),.262+3.825*t,.062*Math.cos(72*t)];
     for(let j=0;j<180;j++)g.set('#dddcd5').bar(cord(j/180),cord((j+1)/180),.007,4,1,true);
-    g.set('#d9d8cb').box(0,2.831,.082,.633,.606,.031).box(0,2.243,.079,.297,.503,.03);
-    g.set('#a33b35').tor(0,2.319,.101,.108,.016,4,22,0);
-    g.bar([-.074,2.404,.104],[.074,2.234,.104],.014,5);
+    g.set('#d9d8cb').box(.093,2.707,.082,.633,.606,.031).box(.045,2.119,.079,.297,.503,.03);
+    g.set('#a33b35').tor(.045,2.195,.101,.108,.016,4,22,0);
+    g.bar([-.029,2.28,.104],[.119,2.11,.104],.014,5);
 
     g.pop();
     // IMG_8375 shows two narrower door leaves between two full displays.
@@ -1030,35 +1040,39 @@ function courtyardWalls(g) {
     for(let j=0;j<4;j++){
       const x=(edges[j]+edges[j+1])/2, w=edges[j+1]-edges[j]-.108;
       const door=j===1||j===2;
-      g.set('#202126',.17,.47).box(x,25.175,.39,w,3.585,.16);
-      paint().box(x,23.846,.523,w,.623,.133);
-      for(const y of [24.151,25.079,26.07])paint().box(x,y,.547,w,.056,.088);
-      paint().box(x,26.53,.549,.041,.737,.109);
-      if(!door)paint().box(x,25.103,.551,.041,1.87,.113);
-      for(const y of [23.495,26.085,26.933])paint().box(x,y,.55,w,.114,.17);
-      g.set('#837b7a',.46,.24).box(x,26.649,.482,w,.421,.02);
+      glass(g,'#202126').box(x,25.175,.39,w,3.585,.16);
+      paint().box(x,23.756,.523,w,.443,.133);
+      for(const y of [23.971,24.929])paint().box(x,y,.547,w,.056,.088);
+      paint().box(x,26.495,.549,.041,.807,.109);
+      if(!door)paint().box(x,24.983,.551,.041,1.99,.113);
+      for(const y of [23.495,26.025,26.933])paint().box(x,y,.55,w,.114,.17);
+      glass(g,'#837b7a').box(x,26.649,.482,w,.421,.02);
       if(door){
         paint().box(x,23.59,.606,w-.041,.047,.043);
-        for(const k of [-1,1])g.box(x+k*(w/2-.04),23.85,.607,.036,.537,.036);
+        for(const k of [-1,1])g.box(x+k*(w/2-.04),23.76,.607,.036,.357,.036);
       }
     }
-    metal(g).box(1.925,23.878,.602,.31,.076,.032);
-    g.set('#ab9881',.34,.51).box(1.925,23.924,.619,.335,.018,.055);
+    metal(g).box(1.925,23.795,.602,.31,.076,.032);
+    g.set('#ab9881',.34,.51).box(1.925,23.841,.619,.335,.018,.055);
     g.sph(2.366,24.349,.682,.044,10,6);
     // Pale green heart on a short bracket. The curved lobes and the
     // tapered lower point share a single profile on both sides.
-    metal(g).box(.317,26.66,.892,.053,.142,.81);
+    const {x,y,z,yaw,halfDepth}=heartSign;
+    metal(g).box(x,y+.11,.677,.043,.058,.61);
+    g.push(x,y,z,0,yaw);
     const heart=[];
-    for(let j=0;j<36;j++){
-      const a=j*pi/18;
-      heart.push([.317+.288*Math.sin(a)**3,26.61+.017*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))]);
+    for(let j=0;j<48;j++){
+      const a=j*pi/24;
+      heart.push([.317*Math.sin(a)**3,.0158*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))]);
     }
-    g.set('#93bd47',.57,0,-.056);
     for(let j=0;j<heart.length;j++){
       const a=heart[j], b=heart[(j+1)%heart.length];
-      for(const z of [1.248,1.34])g.tri([.317,26.61,z],[...a,z],[...b,z]);
-      g.quad([...a,1.248],[...a,1.34],[...b,1.34],[...b,1.248]);
+      g.set('#acd64c',.54,0,.185);
+      g.tri([0,0,halfDepth],[...b,halfDepth],[...a,halfDepth]);
+      g.tri([0,0,-halfDepth],[...a,-halfDepth],[...b,-halfDepth]);
+      g.set('#77973c',.56).quad([...a,-halfDepth],[...a,halfDepth],[...b,halfDepth],[...b,-halfDepth]);
     }
+    g.pop();
     // The sashes above follow a wider rhythm. Recess glass and set
     // the segmental brick arch proud of a dark inner arch and reveal.
     for(const x of [1.054,2.54,4.025])for(const [y,h] of [[28.108,.835],[30.644,1.043]]) {
@@ -1071,7 +1085,7 @@ function courtyardWalls(g) {
       }
       for(const k of [-1,1]){
         const pane=upper ? (k>0?'#677078':'#424753') : (k>0?'#242524':'#15151a');
-        g.set(pane,.27,.32).box(x,y+k*h/2,.391,.985,h-.018,.056);
+        glass(g,pane).box(x,y+k*h/2,.391,.985,h-.018,.056);
       }
       stone().box(x,y-h-.034,.507,1.198,.063,.14);
       for(const offset of [-h,h])stone().box(x,y+offset,.49,1.041,.056,.083);
@@ -1206,28 +1220,28 @@ function patioDetails(g) {
   // The stacks overlap in depth as seen from inside the Jackson rail.
   for (const [x,z,n] of chairRows) {
     for(let i=0;i<n;i++){
-      const d=z-i*.132, h=yard+i*.021;
+      const d=z-i*.132, h=yard+i*.033;
       // The stacked chairs face into the dining area. Their back rails
       // have rounded ends and a shallow crown, and the arms overlap.
-      g.push(x,h,d,0,x>0?-.513:.674);
+      g.push(x,h,d,0,x>0?-1.32:1.29);
       g.set('#473125',.56,.117);
       g.box(0,.461,0,.484,.019,.482);
       for(let j=0;j<4;j++){
         const y=.641+j*.099, v=-.213-.022*j;
-        g.set(i===n-1?'#947253':'#664832',.46,.15);
+        g.set(i===n-1?'#a7876d':'#765641',.38,.17,i===n-1?-.043:-.009);
         g.box(0,y,v,j===3?.418:.453,.081,.031,-.223);
-        g.set('#b78a60',.39,.17).box(0,y+.039,v-.009,j===3?.418:.453,.006,.034,-.223);
+        g.set('#b78a60',.39,.17,-.015).box(0,y+.039,v-.009,j===3?.418:.453,.006,.034,-.223);
         for(const side of [-1,1]) g.sph(side*(j===3?.208:.222),y,v,.019,7,4,2.272);
       }
       for(const k of [-1,1]){
-        g.set('#4e392a',.54,.13);
+        g.set('#705440',.54,.13,-.007);
         g.bar([k*.249,yard-h,.201],[k*.239,.667,.152],.024,6);
         g.bar([k*.254,yard-h,-.196],[k*.23,.958,-.285],.022,6);
-        g.set('#826044',.44,.15).bar([k*.239,.668,.17],[k*.239,.666,-.244],.026,7);
+        g.set('#98765b',.44,.15,-.011).bar([k*.239,.668,.17],[k*.239,.666,-.244],.026,7);
         g.set('#523725',.54,.13);
         g.bar([k*.234,.629,-.244],[k*.204,.958,-.286],.024,7);
         g.bar([k*.247,.446,.194],[k*.247,.447,-.213],.024,7);
-        g.sph(k*.239,.667,.17,.029,7,4);
+        g.set('#957456',.44,.15,-.014).sph(k*.239,.667,.17,.029,7,4);
       }
       if(i===n-1)g.set('#e2af30').box(.124,.46,.243,.164,.028,.008);
       g.pop();
@@ -1268,15 +1282,11 @@ function patioDetails(g) {
     g.pop();
   }
   // Tall fabric blade on the upper landing beside the shop.
-  metal(g).bar([8.173,landing,-4.227],[8.173,24.618,-4.227],.019,6);
+  metal(g).bar([8.173,landing,-4.344],bladePoint(0,0),.019,6);
   for (let j = 0; j < 18; j++) {
-    const flag = (t, k) => [
-      8.173 - .171 * t + .042 * Math.sin(7 * t) + k * .18,
-      24.618 + 3.31 * t,
-      -4.227 + k * (.322 + .335 * Math.sin(2.5 * t))
-    ];
-    metal(g).bar(flag(j/18,0),flag((j+1)/18,0),.017,6,1,true);
-    if(j===17)g.bar(flag(1,0),flag(1,1),.02,6);
+    metal(g).bar(bladePoint(j/18,0),bladePoint((j+1)/18,0),.017,6,1,true);
+    if(j===17)for(let k=0;k<4;k++)
+      g.bar(bladePoint(1,k/4),bladePoint(1,(k+1)/4),.02,6,1,true);
   }
   // Curved motifs in the handrails on Central and at the Jackson corner.
   const curl = (u, y, z, a, r) => {
@@ -1422,12 +1432,10 @@ function patioMaterial() {
     fade: true,
     // The court mesh uses a rigid transform. Return the view vector to
     // its local axes for reflections off slabs, tables and the glazing.
-    vpars: 'varying vec3 vCourtEye;\n',
-    begin: 'vCourtEye=(cameraPosition-(modelMatrix*vec4(position,1.)).xyz)*mat3(modelMatrix);\n',
-    fpars: `
-  varying vec3 vCourtEye;
+    ...glassEye,
+    fpars: streetGlass + `
   float courtGlint(vec3 source, float power) {
-    vec3 ray=reflect(-normalize(vCourtEye),vec3(0.,1.,0.));
+    vec3 ray=reflect(-normalize(vGlassEye),vec3(0.,1.,0.));
     return pow(max(0.,dot(ray,normalize(source-vOb))),power);
   }
  `,
@@ -1669,7 +1677,10 @@ function patioMaterial() {
   }
   if(abs(vOn.y)<.5 && y>26.14 && y<26.427 && radius<3.4)
     totalEmissiveRadiance+=vec3(.095,.08,.074)*uNight*(.19+vn(vOb.xy*vec2(7.,4.)));
-  if(vM.x<.27 && abs(vOn.y)<.1){
+  if(vM.x<.09 && abs(vOn.y)<.1){
+    // The upper shop windows see the brick block across Central.
+    float setback=radius<3.41 ? 9. : 16.;
+    totalEmissiveRadiance+=streetReflection(setback, 29. + smoothstep(7.,9.,radius)*6.);
     vec2 pane=vec2(atan(vOb.x,vOb.z)*19.,vOb.y*1.12);
     float reflection=vn(pane*vec2(1.6,.82))*.53+vn(pane*vec2(7.,5.))*.47;
     totalEmissiveRadiance+=vec3(.6,.68,.69)*smoothstep(.49,.81,reflection)*(.079-.057*uNight);
@@ -1815,7 +1826,8 @@ function fixtures(g) {
       g.set('#373436',.63,.4,-.046).box(x,23.569,z,.523,.038,.461)
         .box(x,23.925,z,.084,.691,.086).box(x,24.231,z,.276,.051,.289);
       for (const k of [-1,1]) g.box(x+k*.222,23.594,z,.067,.022,.44);
-      g.set('#4e4948', .31, .32, -.032).box(x, 24.301, z, .73, .028, .796);
+      // The gaps and lower lip separate three tops in the night view.
+      g.set(j%2?'#433e3d':'#55504d', .26, .36, -.032).box(x, 24.301, z, .73, .028, .775);
       metal(g).box(x,24.27,z,.693,.034,.754);
     }
   }
@@ -1960,10 +1972,77 @@ function parkingPanel(p) {
   }
 }
 
+// The fabric and bent pole share a profile. The top bends over the
+// free edge, leaving a short rounded tip above the first letter.
+function bladePoint(t,k) {
+  const width=.336+.187*Math.sin(2.75*t);
+  return [
+    8.173-.171*t+.042*Math.sin(7*t)+k*.092,
+    24.756+3.18*t-.138*(1-k)**3*t**12,
+    -4.344+.147*t*t+k*width
+  ];
+}
+
+// IMG_8375, bottom right. Coordinates span the glass inside the stiles.
+// Keep the cone and the penguin's bill clear of the vertical divider.
+function gelatoWindow(p) {
+  const ink='#0d121c', ice='#effaff', edge='#a6efed';
+  const path=(color,width,...points)=>{
+    p.beginPath();
+    p.moveTo(...points[0]);
+    for(const q of points.slice(1)){
+      if(q.length===6)p.bezierCurveTo(...q);
+      else p.lineTo(...q);
+    }
+    if(width){p.strokeStyle=color;p.lineWidth=width;p.stroke();}
+    else{p.fillStyle=color;p.fill();}
+  };
+  const spot=(x,y,r,color)=>{
+    p.fillStyle=color;p.beginPath();p.arc(x,y,r,0,2*pi);p.fill();
+  };
+  p.lineCap='round';
+  for(const [x,y,r] of [[31,98,14],[225,43,27],[310,22,9],[353,91,22],[166,239,22],
+    [221,330,17],[283,221,11],[338,286,32],[214,415,21]]){
+    for(let j=0;j<4;j++){
+      const u=r*Math.cos(j*pi/4), v=r*Math.sin(j*pi/4);
+      path(edge,6,[x-u,y-v],[x+u,y+v]);
+    }
+    spot(x,y,6,ice);
+  }
+  p.fillStyle='#ffbdd7';p.font='82px sans-serif';
+  for(const [i,c] of Array.from('GELATO').entries()){
+    p.save();
+    p.translate([27,86,158,215,305,363][i],[192,169,156,157,147,167][i]);
+    p.rotate([-.39,-.15,-.08,.01,.13,.21][i]);
+    p.fillText(c,0,0,54);p.restore();
+  }
+  const cone=(x,y,a,color)=>{
+    p.save();p.translate(x,y);p.rotate(a);
+    path('#db8e53',0,[-15,0],[16,0],[3,55],[-4,55]);
+    for(let i=0;i<4;i++)path('#fcd48d',3,[-11+i*2,8+10*i],[10-i*2,15+10*i]);
+    spot(0,-8,16,color);spot(-6,-13,4,ice);p.restore();
+  };
+  // The left sleeve reaches across the dark glass toward the other cone.
+  path('#096336',0,[0,447],[104,472],[151,553],[185,532],[204,576],[144,623],[166,768],[0,768]);
+  path('#8ed5a9',5,[17,479],[28,578],[150,553],[184,528],[205,576],[142,621],[158,768]);
+  path('#861d2e',0,[0,370],[127,391],[190,462],[151,490],[4,475]);
+  cone(177,519,-.44,'#aad845');
+  p.translate(0,79);p.scale(1,.895);
+  // A single curved silhouette from the crown down to the tail.
+  path(ink,0,[274,452],[292,370,397,376,378,496],
+    [361,612,435,721,371,767],[262,767],[196,739,233,601,273,531]);
+  path(ice,0,[282,491],[306,420,347,476,329,548],
+    [316,641,395,727,311,748],[211,778,211,668,247,581]);
+  path('#ff994b',0,[286,438],[237,453],[283,461]);
+  spot(309,427,8,ice);
+  cone(239,517,.03,'#f978b0');
+  path(ink,0,[343,573],[317,594,267,586,220,568],[236,601,275,637,345,625]);
+}
+
 // Four painted holiday panes and the tall feather flag photographed
 // across Central. Only the legible words are set on the glass.
 function shopDecor(mesh) {
-  const glass = paintSign(
+  const artwork = paintSign(
     2048,
     768,
     '#20212a',
@@ -2051,64 +2130,86 @@ function shopDecor(mesh) {
         if(j===0){
           for(let k=7;k>=0;k--){
             const d=64+k*21, y=47+k*76;
-            shape(k%2?'#0f7a3b':'#29883d',[[256,y-31],[256-d,y+90],[193,y+79],[256-d,y+121],[256+d,y+121],[302,y+79],[256+d,y+90]]);
-            for(let l=0;l<15;l++){
+            shape(k%2?'#068548':'#12913f',[[256,y-31],[256-d,y+90],[193,y+79],[256-d,y+121],[256+d,y+121],[302,y+79],[256+d,y+90]]);
+            for(let l=0;l<35;l++){
               const x=256+(rand()-.5)*d,side=x<256?-1:1;
-              shape('#54a543',[[x,y+46],[x+side*52,y+91],[x+side*18,y+77]]);
+              shape(l%3?'#04ac54':'#76cd50',[[x,y+37],[x+side*65,y+91],[x+side*18,y+61]]);
             }
           }
+          p.fillStyle='#1e2929';p.fillRect(187,695,242,64);
+          p.fillStyle=white;p.font='36px sans-serif';p.fillText('CLOSED',308,727,224);
         }else if(j===1){
-          for(const [y,r] of [[659,208],[483,167],[310,111]])oval(245,y,r,r*.83,'#dfdce0');
-          oval(245,256,128,42,red);
-          oval(246,244,111,42,'#f2e3c8');
-          oval(233,299,11,7,'#21181b');
-          shape('#cd6531',[[254,310],[371,294],[254,328]]);
-          shape(red,[[98,378],[373,365],[379,395],[327,399],[348,518],[297,502],[268,402],[116,410]]);
-          p.fillStyle='#c6aa85';p.fillRect(135,519,199,115);
-          p.fillStyle='#dfd3b4';p.fillRect(145,527,178,99);
+          // Hat and scarf sit above the meeting rail. Only the shapes
+          // of the two posted notices and their columns are legible.
+          const coal='#1d1b24';
+          for(let i=0;i<15;i++){
+            const a=pi*i/14;
+            oval(256+235*Math.cos(a),213-153*Math.sin(a),13,24,
+              ['#cfe8d5','#ffc55a','#e88698','#c9dcfe'][i%4],a);
+          }
+          oval(261,702,302,184,white);
+          oval(258,476,224,167,'#f4f2ff');
+          shape(red,[[143,322],[351,322],[445,398],[468,482],[414,491],[365,392],[75,372]]);
+          oval(246,345,154,32,red);
+          oval(249,276,145,57,coal);
+          shape(coal,[[112,227],[115,122],[154,104],[346,104],[375,127],[378,226]]);
+          p.fillStyle=red;p.fillRect(115,211,262,17);
+          oval(249,235,149,22,coal);
+          oval(254,288,128,65,white);
+          for(const x of [201,293])oval(x,279,7,4,coal);
+          shape('#f59348',[[245,289],[433,279],[247,297]]);
+          for(let i=-3;i<=3;i++)oval(250+i*23,321-i*i*1.2,6,2.5,'#745f69');
+          p.fillStyle='#bba0b4';p.fillRect(122,389,268,171);
+          oval(256,474,112,80,white);
+          p.fillStyle='#f4e6d3';p.fillRect(173,576,169,104);
+          p.strokeStyle='#846958';p.lineWidth=5;p.strokeRect(173,576,169,104);
+          for(const y of [418,593]){
+            p.fillStyle='#7f7170';
+            for(let i=0;i<7;i++)for(const x of [192,266])p.fillRect(x,y+i*(y===418?17:11),54+6*Math.cos(i),4);
+          }
         }else{
-          cane(58,13,-.5,.93);cane(442,8,.41,.93);
-          p.fillStyle='#ffbdd3';p.font='94px sans-serif';
-          for(const [i,c] of Array.from('GELATO').entries()){
-            p.save();p.translate(60+i*78,161+8*Math.sin(i*2));p.rotate(.08*Math.cos(2*i));
-            p.fillText(c,0,0,63);p.restore();
-          }
-          for(const [x,y,c] of [[124,595,green],[398,591,white],[408,368,red],[149,399,'#83a452']]){
-            oval(x,y,68,119,c,.08);
-            oval(x-18,y-23,6,48,'#e3dbb7',.21);
-          }
+          // The broad right display has a different aspect from the
+          // doors. Draw across the whole pane, behind the pink muntin.
+          p.scale(512/400,1);
+          gelatoWindow(p);
         }
         p.restore();
       }
     },
-    .13
+    'totalEmissiveRadiance+=diffuseColor.rgb*(.31-.18*uNight);',.13
   );
-  glass.alphaTest = .47;
+  artwork.alphaTest = .47;
   const angle = Math.atan2(16.17, 7.45);
   const frame=new T.Group();
   frame.position.set(8.9,0,-5.93);
   frame.rotation.y=angle;
   mesh.add(frame);
   for(const [j,x] of [1.027,1.9255,2.7365,3.776].entries()){
-    const geo=new T.PlaneGeometry([.868,.687,.687,1.15][j],1.826);
+    const geo=new T.PlaneGeometry([.868,.687,.687,1.15][j],1.946);
     const uv=geo.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setX(i,(j+.002+.996*uv.getX(i))/4);
-    const m=new T.Mesh(geo,glass);
+    const m=new T.Mesh(geo,artwork);
     m.name='central_holiday_window';
-    m.position.set(x,25.106,.505);
+    m.position.set(x,24.986,.505);
     frame.add(m);
   }
   const panels=paintSign(1024,2048,'#f4f6f3',p=>{
     p.scale(2,2);
     parkingPanel(p);
     awning(p);
-    p.fillStyle='#a7c958';p.fillRect(0,796,512,68);
-    p.fillStyle='#342415';p.font='italic bold 57px serif';
-    p.save();p.translate(256,821);p.scale(1.95,.8);p.fillText('tesoro',0,0,210);p.restore();
-    p.font='bold 17px sans-serif';p.fillText('G E L A T O',256,850,170);
-    p.fillStyle='#221f24';p.font='bold 80px sans-serif';p.fillText('P',255,917);
-    p.fillStyle='#93283a';p.font='bold 27px sans-serif';p.fillText('ANYTIME',255,992,132);
-    p.fillRect(208,1006,95,5);
+    // Match the blade colour so narrow letters retain fractional
+    // coverage as the atlas filters down to a few pixels.
+    p.fillStyle='#acd64c';p.fillRect(0,796,512,68);
+    p.strokeStyle=p.fillStyle='#342415';p.font='italic bold 63px serif';
+    p.lineJoin='round';p.lineWidth=2;
+    p.save();p.translate(256,820);p.scale(2.35,.92);
+    p.strokeText('tesoro',0,0,210);p.fillText('tesoro',0,0,210);p.restore();
+    p.font='bold 17px sans-serif';p.lineWidth=2;
+    p.save();p.translate(256,851);p.scale(2.56,1);
+    p.strokeText('GELATO',0,0);p.fillText('GELATO',0,0);p.restore();
+    p.fillStyle='#221f24';p.font='bold 67px sans-serif';p.fillText('P',255,921,247);
+    p.fillStyle='#93283a';p.font='bold 25px sans-serif';p.save();p.translate(255,985);p.scale(3.25,1);p.fillText('ANYTIME',0,0,128);p.restore();
+    p.fillRect(104,1006,304,4);
   },'totalEmissiveRadiance+=diffuseColor.rgb*(.185+.08*uNight);',.085);
   const boards=[];
   const plate=(x,y,z,w,h,lo,hi,tilt=0)=>{
@@ -2116,10 +2217,12 @@ function shopDecor(mesh) {
     for(let j=0;j<4;j++)uv.setY(j,1-(lo+(1-uv.getY(j))*(hi-lo))/1024);
     boards.push(geom.rotateX(tilt).translate(x,y,z));
   };
-  plate(4.585,26.316,3.411,.624,.598,0,501);
-  plate(4.585,25.728,3.403,.294,.496,870,1022);
+  plate(4.678,26.192,3.411,.624,.598,0,501);
+  plate(4.63,25.604,3.403,.294,.496,870,1022);
   plate(5.614,26.058,.679,1.648,1.046,504,790,-.645);
-  plate(.317,26.611,1.348,.394,.16,797,863);
+  const {x,y,z,yaw,halfDepth}=heartSign;
+  plate(0,0,halfDepth+.002,.442,.142,797,863);
+  boards.at(-1).rotateY(yaw).translate(x,y,z);
   const board=new T.Mesh(mergeGeometries(boards),panels);
   board.name='central_shop_panels';
   frame.add(board);
@@ -2138,7 +2241,7 @@ function shopDecor(mesh) {
         p.lineTo(92+850*Math.cos(i*.131),714+850*Math.sin(i*.131));
         p.stroke();
       }
-      p.font = 'bold 139px sans-serif';
+      p.font = 'bold 152px sans-serif';
       // The blade is printed on both faces. Central sees the reverse.
       p.translate(192,0);
       p.scale(-1,1);
@@ -2152,28 +2255,23 @@ function shopDecor(mesh) {
         p.fillStyle = '#ce4772';
         p.fillText(c, 92, 122 + i * 135);
       }
-      for (let i = 0; i < 4; i++) {
-        p.fillStyle = ['#f1c96a', '#f49257', '#c08b40', '#994f29'][i];
-        p.beginPath();
-        p.arc(91, 863 + i * 29, 62 - i * 12, 0, 7);
-        p.fill();
+      p.fillStyle='#ffeddd';p.beginPath();p.ellipse(96,896,78,94,-.32,0,2*pi);p.fill();
+      p.strokeStyle='#c87b64';p.lineWidth=6;p.stroke();
+      for(const [x,y,c] of [[74,883,'#f4ccd0'],[115,879,'#ffdda3'],[99,922,'#c88129']]){
+        p.fillStyle=c;p.beginPath();p.arc(x,y,39,0,2*pi);p.fill();
+        p.fillStyle='#fff8dc';p.beginPath();p.arc(x-14,y-13,8,0,2*pi);p.fill();
       }
     },
-    .09
+    'totalEmissiveRadiance+=diffuseColor.rgb*(.38-.29*uNight);',.09
   );
   ink.alphaTest = .46;
   ink.side = T.DoubleSide;
-  const geo = new T.PlaneGeometry(1, 1, 1, 18),
+  const geo = new T.PlaneGeometry(1, 1, 4, 18),
     pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const t = pos.getY(i) + .5,
       k = .5 - pos.getX(i);
-    pos.setXYZ(
-      i,
-      8.173 - .171 * t + .042 * Math.sin(7 * t) + k * .18,
-      24.618 + 3.31 * t,
-      -4.227 + k * (.322 + .335 * Math.sin(2.5 * t))
-    );
+    pos.setXYZ(i,...bladePoint(t,k));
   }
   geo.computeVertexNormals();
   const blade = new T.Mesh(geo, ink);
