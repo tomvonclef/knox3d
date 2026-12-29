@@ -152,22 +152,33 @@ node --test test/landmarkSections.test.js
 
 `aerial_roofs.py` runs after `correct_tiers`. Each of the 122 rows in `aerial_roofs.json` gives a part's number, seed and former eave and rise, then the pieces that replace it. The script stops if they don't match. The first piece keeps the number and 28 others go to the end, from 1295. Number 1294 is an empty place for the Hilton's return wing, which `src/hiltonPlan.js` adds when the map loads. `why` gives the evidence: `survey` rows were fitted to the 2016 returns, and `aerial` ones follow the October 2025 photograph. Heights of buildings newer than the survey come from their shadows (`aerial and shadow`). Eight rows marked `gone` leave an empty outline.
 
-`coliseum_decks` then stamps the Coliseum's ramps, footbridges and raised walk on the surface. `aerial_walk` closes the walking cells that a new outline covers by more than 42% and opens those that no outline covers any longer. Together they change 17,273 surface cells, close 115 walking cells and open 353. The ground and the walking heights stay as they were. To reproduce the three files:
+`coliseum_decks` then stamps the Coliseum's ramps, footbridges and raised walk on the surface. `aerial_walk` closes the walking cells that a new outline covers by more than 42% and opens those that no outline covers any longer. Together they change 17,273 surface cells, close 115 walking cells and open 353. The ground and the walking heights stay as they were.
+
+`drop_old_aisles` takes out the two lanes in `OLD_AISLES`, which were aisles of the parking lot under the new block on West Vine Avenue, along with their three curb cuts. It renumbers the roads in `bays`, `lines` and `drives` to match. `2h_widths.py` and `2j_driveways.py` find the same numbers and cuts, so running them afterward changes nothing.
+
+To reproduce the three files:
 
 ```bash
 mkdir -p out/aerial-base
 git archive c8a8e62 public/data | tar -x -C out/aerial-base
 python3 pipeline/aerial_roofs.py out/aerial-base/public/data out/aerial-data
-for name in city surf nav
+for name in surf nav
 do
   cmp "out/aerial-data/$name.dat" "public/data/$name.dat"
 done
+python3 - <<'PY'
+import gzip, json
+new, now = [json.loads(gzip.open(f'{p}/city.dat').read()) for p in ('out/aerial-data', 'public/data')]
+print('city.dat differs in', [k for k in now if new[k] != now[k]])
+PY
 node pipeline/2g_walk.mjs
 node tools/gis.mjs
 node --test test/aerialRoofs.test.js test/coliseumRamps.test.js
 ```
 
-Seven rows at the end of `ground` in `traced.json` give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car, driveway and cover steps were not run again.
+`city.dat` should differ only in `covers`, which later work on Jackson Avenue changed.
+
+Seven rows at the end of `ground` in `traced.json` give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car and cover steps were not run again.
 
 A new outline must not repeat a corner or double back along an edge, and a hole must not touch its outer edge. Draw a courtyard that is open on one side as a notch. The tests check this.
 
