@@ -114,6 +114,27 @@ See [Exporting and streaming](docs/exporting.md) for:
 - Converting `.glb` scenes to `.blend` or OpenUSD (`tools/convert.py`)
 - Downloading or building 61 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
 
+### Try the streaming preview
+
+This is a test application under [experiments/block-streaming](experiments/block-streaming/), separate from Knox3D’s model and exports. [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity) extends the MeshLoD support in Babylon Lite 1.48.0. It can build a new asset/material batch after scene startup, retire empty batches, use a floating origin for MeshLoD and yield between pinned pages. It also offers opt-in selection reuse and direct draws for settled views. The preview uses the default per-frame selection. It supplies its own block window, cache, budget and measurements.
+
+Follow the [setup guide](docs/exporting.md#try-the-moving-block-window), then run `npm run dev:stream`. Choose **Lite · GLB** for the 16 downtown blocks or **Infinity · LoD** for 61 blocks with progressively finer geometry. Both modes load and release blocks as you travel. **Try repeating terrain** mirrors downtown at its edges so the ground meets at the same elevation.
+
+In repeat mode, copies of the same block share geometry and textures until the last copy leaves. Each keeps its own transform and visibility. When two copies share a download, Infinity keeps the other slot for visible blocks. Copies cancelled before the renderer starts building them give back their reservation when cleanup finishes. Try the [four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=-512,-640,160) and check **Performance** for tracked buffers and textures. Sharing preserves the existing geometry, texture resolution and detail settings.
+
+Infinity spreads large geometry loads across browser tasks and adjusts loading and texture uploads when frames slow down. Open **Performance → Save stalls** to download the latest 120 frame intervals over 33 ms. A late block can appear even when frame timing is smooth, so the benchmark reports both.
+
+With the preview running on port 5173, run a [stress test](docs/exporting.md#benchmark-a-repeatable-route) or [capture a Chromium trace](docs/exporting.md#trace-a-long-frame-in-chromium).
+
+```sh
+npm run bench:stream -- --mode=city --seconds=360 --host --stationary
+npm run bench:stream -- --mode=city --seconds=360 --host
+npm run bench:stream -- --mode=city --stress --cold
+npm run bench:stream -- --mode=city --seconds=1200 --trace
+```
+
+The stationary control holds the first camera still. Compare it with travel at the same duration using the host samples, missing blocks and tracked buffer and texture bytes. Add `--profile` on a short run to inspect CPU work. Reports and traces go to `out/block-benchmark/`. Use `--cpu-rate=6` to test a slower renderer separately from normal travel.
+
 ## Use it in a three.js project
 
 ```bash

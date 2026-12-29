@@ -24,6 +24,7 @@ Business names, logos and marks belong to their respective owners, and murals, p
 
 ## Build tools and rendering
 
+- Babylon Lite block streaming experiment by OpenAI Codex, CC0 1.0.
 - Matched-point and multi-view camera fitting, Old City registration checks, depth capture and image edge refinement tools by OpenAI Codex, CC0 1.0.
 - Incremental city builds, mesh packing, draw range culling, combined wall occlusion and parking stripe cleanup by OpenAI Codex, CC0 1.0.
 - The ACES tone curve in `src/view.js` is Stephen Hill's (@self_shadow) fit, from [BakingLab](https://github.com/TheRealMJP/BakingLab), copyright (c) 2016 MJP, [MIT License](LICENSES/BakingLab-MIT.txt).
