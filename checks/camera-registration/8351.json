@@ -1,0 +1,30 @@
+{
+  "camera": "-17.32215,30.04273,-939.38883,-31.57026,38.02850,-925.13474@0.05@70.93107@-1.83154",
+  "size": [
+    900,
+    1200
+  ],
+  "fitFov": true,
+  "auto": true,
+  "previousCamera": "-17.3462375,29.988689,-939.3399836,-31.590686,38.0203231,-925.1080201@0.05@70.93107@-1.847797",
+  "points": [
+    {"name": "Roof at balcony recess", "photo": [174, 89], "world": [-25.008011, 56.00716, -919.87906], "group": "roof", "check": false},
+    {"name": "Top window soldier course", "photo": [351, 106], "world": [-28.612089, 53.902947, -924.406881], "group": "lintel", "check": false},
+    {"name": "Third balcony cap", "photo": [108, 376], "world": [-24.837677, 45.32534, -918.374783], "group": "balcony", "check": true},
+    {"name": "Lower left brick head", "photo": [153, 582], "world": [-25.634878, 38.422132, -920.618966], "group": "left-bank", "check": false},
+    {"name": "Right casement lintel", "photo": [347, 562], "world": [-28.693755, 38.396371, -924.497839], "group": "right-bank", "check": true},
+    {"name": "Lowest transom edge", "photo": [471, 573], "world": [-30.174361, 37.851895, -927.206413], "group": "bay", "check": false},
+    {"name": "Lowest left mullion foot", "photo": [562, 640], "world": [-31.283961, 35.925732, -928.699053], "group": "bay", "check": false},
+    {"name": "Projected metal corner", "photo": [737, 681], "world": [-33.520091, 34.665783, -931.454477], "group": "trim", "check": false},
+    {"name": "Service niche reveal", "photo": [248, 755], "world": [-27.338235, 33.975237, -922.837902], "group": "recess", "check": false},
+    {"name": "Left garage pier toe", "photo": [316, 1045], "world": [-28.31025, 28.169302, -924.275134], "group": "toe", "check": true},
+    {"name": "Service door upper left", "photo": [143, 929], "world": [-26.124949, 30.4022, -921.096823], "group": "door", "check": false},
+    {"name": "Service door upper right", "photo": [196, 927], "world": [-26.818814, 30.365284, -922.044268], "group": "door", "check": false},
+    {"name": "Gate reader center", "photo": [541, 834], "world": [-35.509556, 32.50132, -924.300711], "group": "reader", "check": false},
+    {"name": "FDC diamond", "photo": [43.9, 920.9], "world": [-24.628896, 30.558391, -919.385158], "group": "fdc", "check": true},
+    {"name": "FDC rectangle", "photo": [39, 955.4], "world": [-24.583779, 29.882581, -919.355252], "group": "fdc", "check": true},
+    {"name": "Curb at x = 111", "photo": [111, 1122], "world": [-22.556164, 28.067705, -928.120348], "group": "curb", "check": false, "normal": [0.014, 1]},
+    {"name": "Curb at x = 469", "photo": [469, 1115], "world": [-25.437637, 28.035118, -931.295188], "group": "curb", "check": false, "normal": [0.014, 1]},
+    {"name": "Curb at x = 852", "photo": [852, 1110], "world": [-28.321313, 28.011319, -934.584089], "group": "curb", "check": false, "normal": [0.014, 1]}
+  ]
+}

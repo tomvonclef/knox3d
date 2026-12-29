@@ -5,6 +5,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { curbDraw, uncoveredCar } from '../src/aerialSeeds.js';
+import { readDriveways } from '../src/driveways.js';
 import { groupParts, within } from '../tools/parts.js';
 
 const W = await loadWorld(read), parts = W.city.parts;
@@ -58,6 +59,38 @@ test('roof triangles cover each outline once and leave courtyards open', () => {
     const drawn = faces.reduce((s, f) => s + Math.abs(area(f.map(i => all[i]))), 0);
     assert.ok(Math.abs(drawn - plan) < .5, `part ${id}: ${drawn} m² of roof on a plan of ${plan}`);
   });
+});
+
+test('no lane or curb cut runs into the buildings added from the aerial', () => {
+  const added = rows.filter(r => r.why === 'aerial and shadow').map(r => parts[r.part][0][0]);
+  assert.equal(added.length, 10);
+  const blocked = (x, z) => added.some(r => within(r, x, z));
+  for (const [p, , , name] of W.city.roads) for (let i = 0; i + 3 < p.length; i += 2) {
+    const [ax, az, bx, bz] = p.slice(i, i + 4).map(v => v / 10), n = Math.ceil(Math.hypot(bx - ax, bz - az) * 2);
+    for (let k = 0; k <= n; k++) {
+      const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n;
+      assert.ok(!blocked(x, z), `${name || 'a lane'} runs indoors at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+    }
+  }
+  for (const { x, z, nx, nz } of readDriveways(W.city)) for (let d = 0; d <= 6; d += .5) {
+    assert.ok(!blocked(x + nx * d, z + nz * d), `the curb cut at ${x}, ${z} leads indoors`);
+  }
+});
+
+test('road numbers still point to their roads', () => {
+  const { roads, bays, lines, drives } = W.city;
+  assert.deepEqual(bays.map(([i]) => roads[i][0].slice(0, 2)), [[-1632, -648], [-313, 6117], [-690, 2023], [-10540, -3823], [-6483, -7394], [5529, -2739], [3691, -5440], [4460, -4059], [3953, 3436], [2799, 3999]]);
+  assert.deepEqual(lines.map(([i]) => roads[i][0].slice(0, 2)), [[-3840, -8154], [-3840, -8154], [-528, -10540], [-528, -10540], [7918, -874]]);
+  // A curb cut lies at the edge of the street that it names.
+  for (const [x, z, , , , , i] of drives) {
+    const [p, w] = roads[i];
+    let gap = Infinity;
+    for (let k = 0; k + 3 < p.length; k += 2) {
+      const ex = p[k + 2] - p[k], ez = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * ex + (z - p[k + 1]) * ez) / (ex * ex + ez * ez || 1)));
+      gap = Math.min(gap, Math.hypot(p[k] + ex * t - x, p[k + 1] + ez * t - z) - w / 2);
+    }
+    assert.ok(gap < 30, `the cut at ${x}, ${z} is ${gap / 10} m from road ${i}`);
+  }
 });
 
 test('spots opened by the corrections stay out of the seeded draws', () => {

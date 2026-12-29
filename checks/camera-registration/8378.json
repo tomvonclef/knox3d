@@ -1,0 +1,34 @@
+{
+  "camera": "207.18333,24.41921,-873.55880,203.64742,25.18474,-841.97171@0.05@12.34016@-0.51075",
+  "size": [
+    1200,
+    900
+  ],
+  "fitFov": true,
+  "auto": true,
+  "previousCamera": "206.8683414,24.4250852,-873.2778659,203.5960181,25.196237,-841.6625188@0.05@12.34016@-0.9134168",
+  "points": [
+    {"name": "Central paint · upper left", "photo": [162, 272], "world": [206.913612, 27.055157, -834.416296], "group": "central", "check": false},
+    {"name": "Central paint · lower right", "photo": [366, 310], "world": [205.277785, 26.372724, -840.292162], "group": "central", "check": false},
+    {"name": "Round plaque · center", "photo": [562, 261], "world": [203.876993, 26.637086, -841.873377], "group": "plaque", "check": false},
+    {"name": "Jackson paint · upper left", "photo": [768, 230], "world": [202.324183, 26.845295, -841.969384], "group": "jackson", "check": true},
+    {"name": "Jackson paint · lower left", "photo": [771, 293], "world": [202.324928, 26.357843, -841.970077], "group": "jackson", "check": true},
+    {"name": "101 · center", "photo": [566, 374], "world": [203.899556, 25.752843, -842.125264], "group": "number", "check": false},
+    {"name": "Tree bow knot", "photo": [373, 425], "world": [205.286409, 25.437299, -840.518457], "group": "bow", "check": false},
+    {"name": "Menu · center", "photo": [247, 584], "world": [206.222225, 24.182528, -837.529879], "group": "menu", "check": false},
+    {"name": "Left etched seal", "photo": [541, 533], "world": [204.045725, 24.553854, -841.69089], "group": "seals", "check": true},
+    {"name": "Right etched seal", "photo": [645, 532], "world": [203.290902, 24.555643, -841.995822], "group": "seals", "check": true},
+    {"name": "Left notice", "photo": [540, 593], "world": [204.050638, 24.112183, -841.668414], "group": "notices", "check": false},
+    {"name": "Right notice", "photo": [645, 592], "world": [203.289934, 24.109595, -841.990281], "group": "notices", "check": false},
+    {"name": "Left door · lower left panel corner", "photo": [504, 701], "world": [204.317415, 23.282033, -841.500784], "group": "panel", "check": false},
+    {"name": "Jackson window · sill right edge", "photo": [906, 637], "world": [201.193361, 23.731483, -841.141687], "group": "window", "check": false},
+    {"name": "Jackson window · panel lower right", "photo": [881, 692], "world": [201.385226, 23.309215, -841.247743], "group": "window", "check": false},
+    {"name": "Left end of yellow threshold", "photo": [471, 754], "world": [204.672912, 22.935674, -842.4276], "group": "sill", "check": true},
+    {"name": "Right step · yellow outer edge", "photo": [876, 742], "world": [201.54654, 22.936509, -842.058719], "group": "sill", "check": true},
+    {"name": "Jackson warning pad center", "photo": [796, 844], "world": [203.085671, 22.6029, -847.203542], "group": "tactile", "check": false},
+    {"name": "Warning pad east tip", "photo": [903, 849], "world": [202.341757, 22.608798, -847.263795], "group": "tactile", "check": false},
+    {"name": "Warehouse sill 1", "photo": [401, 88], "world": [200.685276, 32.419737, -803.930318], "group": "warehouse", "check": false},
+    {"name": "Warehouse sill 2", "photo": [592, 65], "world": [197.862103, 32.368987, -807.325381], "group": "warehouse", "check": false},
+    {"name": "Warehouse sill 3", "photo": [799, 46], "world": [195.191895, 32.314884, -810.975071], "group": "warehouse", "check": false}
+  ]
+}

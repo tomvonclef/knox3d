@@ -14,7 +14,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from shapely import LineString, Polygon, box, contains_xy, distance, points
+from shapely import LineString, Point, Polygon, box, contains_xy, distance, points
 from shapely.ops import unary_union
 
 from landmark_sections import ground_at
@@ -24,6 +24,9 @@ HIP, SKIRT = 3, 4
 # src/hiltonPlan.js adds the hotel's return wing when the map loads. This holds
 # its number, 1294, ahead of the pieces added here.
 HILTON_WING = [[[]], 0, 0, [1, '#a75b41'], 435, [205, 209, 208], 0]
+# Aisles of the parking lot that the L-shaped block on West Vine Avenue replaced:
+# the first and last points of each, in decimeters.
+OLD_AISLES = [(-1675, -4698, -1528, -4133), (-2037, -4529, -1802, -4013)]
 
 
 def polygon(rings):
@@ -120,6 +123,30 @@ def correct_aerial_roofs(parts, surface, ground):
     parts += [HILTON_WING, *late]
 
 
+def drop_old_aisles(city):
+    """Take out the lanes that new buildings cover, and the curb cuts they left.
+
+    `bays`, `lines` and `drives` hold road numbers, so they are renumbered to match.
+    """
+    roads = city['roads']
+    gone = []
+    for ends in OLD_AISLES:
+        found = [i for i, r in enumerate(roads) if r[2] == 5 and (*r[0][:2], *r[0][-2:]) == ends]
+        if len(found) != 1:
+            raise ValueError(f'Expected one lane at {ends}, found {len(found)}')
+        gone += found
+    lanes = [LineString(np.reshape(roads[i][0], (-1, 2))) for i in gone]
+    kept = [i for i in range(len(roads)) if i not in gone]
+    number = {old: new for new, old in enumerate(kept)}
+    city['roads'] = [roads[i] for i in kept]
+    for name in ('bays', 'lines'):
+        if name in city:
+            city[name] = [[number[i], *rest] for i, *rest in city[name]]
+    if 'drives' in city:
+        city['drives'] = [[*d, number[i]] for *d, i in city['drives']
+                          if min(Point(d[:2]).distance(lane) for lane in lanes) > 5]
+
+
 def coliseum_decks(surface):
     """Set the tops of the Coliseum's ramps, footbridges and raised walk.
 
@@ -188,6 +215,7 @@ def update_data(source, out):
     correct_aerial_roofs(city['parts'], surface, ground)
     coliseum_decks(surface)
     aerial_walk(cost, before, city['parts'])
+    drop_old_aisles(city)
     delta = np.diff(np.rint((surface+20)*100), axis=1, prepend=0)
     out.mkdir(parents=True, exist_ok=True)
     for name, data in [('city.dat', json.dumps(city, separators=(',', ':')).encode()),

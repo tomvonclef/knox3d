@@ -1,0 +1,27 @@
+{
+  "camera": "207.88234,24.70501,-873.77563,201.19293,29.47392,-838.73628@0.05@31.66721@-1.41494",
+  "size": [
+    1200,
+    900
+  ],
+  "fitFov": true,
+  "auto": true,
+  "previousCamera": "207.8187855,24.5095097,-874.046333,201.2624898,29.4614955,-839.0072179@0.05@31.66721@-1.5739958",
+  "points": [
+    {"name": "Western sash left jamb", "photo": [454, 446], "world": [201.251957, 34.562449, -803.63516], "group": "sash", "check": false},
+    {"name": "Western sash right sill", "photo": [484, 493], "world": [200.118665, 32.297894, -804.84475], "group": "sash", "check": false},
+    {"name": "Eastern lower window", "photo": [899, 495], "world": [186.975174, 30.539672, -820.822747], "group": "eastern", "check": true},
+    {"name": "Pole top", "photo": [762, 177], "world": [197.114544, 35.829233, -839.53049], "group": "pole", "check": false},
+    {"name": "Transformer pair", "photo": [778, 350], "world": [197.151308, 31.774165, -839.541472], "group": "pole", "check": false},
+    {"name": "Cable coil", "photo": [791, 417], "world": [197.214326, 30.246644, -839.605631], "group": "pole", "check": false},
+    {"name": "Jackson streetlight base", "photo": [769, 759], "world": [199.262851, 22.817821, -844.874042], "group": "lantern", "check": false},
+    {"name": "Jackson lantern center", "photo": [733, 575], "world": [199.666516, 26.223164, -844.076503], "group": "lantern", "check": false},
+    {"name": "Stop back", "photo": [767, 627], "world": [199.19149, 25.318798, -844.73435], "group": "stop", "check": true},
+    {"name": "Utility cabinet top", "photo": [832, 688], "world": [197.270423, 24.067201, -842.627537], "group": "cabinet", "check": true},
+    {"name": "Utility cabinet base", "photo": [832, 748], "world": [197.271998, 22.857379, -842.581263], "group": "cabinet", "check": true},
+    {"name": "Street mast foot", "photo": [1062, 810], "world": [198.968021, 22.827636, -856.145946], "group": "mast", "check": true},
+    {"name": "Pub roundel", "photo": [506, 567], "world": [203.855947, 26.671286, -841.881879], "group": "disc", "check": false},
+    {"name": "Pub warning pad center", "photo": [584, 788], "world": [203.090172, 22.602913, -847.199258], "group": "pad", "check": false},
+    {"name": "Hydrant foot", "photo": [1100, 860], "world": [201.490909, 22.937774, -861.753245], "group": "hydrant", "check": false}
+  ]
+}
