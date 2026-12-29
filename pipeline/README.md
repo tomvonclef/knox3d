@@ -162,14 +162,21 @@ To reproduce the three files:
 mkdir -p out/aerial-base
 git archive c8a8e62 public/data | tar -x -C out/aerial-base
 python3 pipeline/aerial_roofs.py out/aerial-base/public/data out/aerial-data
-for name in city surf nav
+for name in surf nav
 do
   cmp "out/aerial-data/$name.dat" "public/data/$name.dat"
 done
+python3 - <<'PY'
+import gzip, json
+new, now = [json.loads(gzip.open(f'{p}/city.dat').read()) for p in ('out/aerial-data', 'public/data')]
+print('city.dat differs in', [k for k in now if new[k] != now[k]])
+PY
 node pipeline/2g_walk.mjs
 node tools/gis.mjs
 node --test test/aerialRoofs.test.js test/coliseumRamps.test.js
 ```
+
+`city.dat` should differ only in `covers`, which later work on Jackson Avenue changed.
 
 Seven rows at the end of `ground` in `traced.json` give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car and cover steps were not run again.
 

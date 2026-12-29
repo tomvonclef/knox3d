@@ -2,8 +2,8 @@
 // Split them at the checkerboard front. Farther east the street bends,
 // carrying the brick shops and their stepped parapet round with it.
 import * as T from 'three';
-import { Geo, rng } from './common.js';
-import { face, lit } from './crossover.js';
+import { Geo, rng, propMat } from './common.js';
+import { face } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { teeth, ring, up } from './church.js';
@@ -231,10 +231,34 @@ function shops(g, r, w) {
     g.set('#bfac90', .26, 0, -.26).box(a + .291, 25.495, .204, .196, .494, .299);
   }
   store(g, r, wall, divide + .459, w - .392, 23.16, 26.105, 3, 0, '#37322c');
-  brick(g, '#863c2c'); solid(g, wall, -.287, .287);
+  g.set('#6f3026', .96, 0, 0, 28); solid(g, wall, -.287, .287);
   cut(g, '#aa9072').box(w / 2, 26.534, .067, w, .793, .247);
   for (const x of [.234, 6.081, 12.301, 18.24, 24.412, 30.464, w - .244]) {
     g.box(x, 27.017, .072, .423, .357, .178);
+  }
+  // IMG_8377, behind the tree. Recessed black fascia panels sit
+  // between stone corbels above the low fabric canopies. Leave the
+  // generic shop panels unlettered.
+  for(let i=0;i<3;i++){
+    const span=divide/5, x=(i+.5)*span;
+    g.push(x,26.55,0);
+    metal(g,'#18171a').box(0,0,.217,span-.524,.722,.133);
+    for(const h of [-.309,.31]) metal(g,'#4f4235').box(0,h,.289,span-.586,.027,.028);
+    for (const k of [-1,1]) {
+      const a=k*(span/2-.193);
+      cut(g,'#9c846c').box(a,.07,.208,.241,.741,.362);
+      g.box(a,.442,.22,.295,.103,.409);
+      metal(g,'#302c28').bar([a,-.936,.117],[a,-.854,1.124],.031,6);
+      g.bar([a,-.29,.117],[a,-.854,1.124],.031,6);
+    }
+    g.set('#16161b',.89).box(0,-.641,.645,span-.287,.066,1.199,.457);
+    g.box(0,-.997,1.166,span-.281,.229,.073);
+    metal(g,'#201e1a').box(0,-1.121,1.159,span-.286,.042,.084);
+    for(let j=-2;j<=2;j++){
+      metal(g,'#302b24').cyl(j*1.059,-1.15,1.103,.048,.088,7);
+      g.set('#968055',.56,.05,-.23).sph(j*1.059,-1.213,1.103,.052,8,5);
+    }
+    g.pop();
   }
   for (let i = 0; i < 5; i++) {
     const a = i * w / 5, span = w / 5, top = [35.968, 35.376, 35.242, 36.014, 36.098][i];
@@ -248,15 +272,105 @@ function shops(g, r, w) {
 }
 
 function eastWall(g, r, w) {
-  const wall = rect(0, 19.492, w, 35.118);
-  for (const y of [28.228, 31.709]) {
-    for (let i = 0; i < 5; i++) {
-      const x = w - 4.139 - 5.694 * i;
-      light(g, r, wall, x, 1.633, y, 1.963, 5, 4, 0, '#4a4946');
-      cut(g, stone).box(x, y - .053, .049, 1.851, .103, .154);
+  // The December view resolves six bays, including the one behind
+  // the utility pole. Offsets are measured from the Jackson corner.
+  const fall = -.017, coping = x => 36.582 + x * fall;
+  const wall = new T.Shape([[0,19.492], [w,19.492], [w,coping(w)], [.75,coping(.75)],
+    [.75,36.32], [0,36.32]].map(([x,y]) => new T.Vector2(x,y)));
+  const bays = [4.44, 8.63, 13.11, 17.24, 21.53, 25.91];
+  for (const [i, offset] of bays.entries()) {
+    const x = w - offset;
+    for (const upper of [false, true]) {
+      const y = upper ? 32.03 + .048*i : 28.426 + .049*i;
+      const h = upper ? 2.182 : 2.071, span = 1.783;
+      wall.holes.push(hole(x, y, span, h));
+      // Steel lights. The last bay catches sky through the return, while
+      // the others have a shaded interior and a projecting hopper sash.
+      const glass = upper && i === 5 ? ['#657071','#757c71','#526264','#a5c8d3']
+        : ['#445559','#2b313b','#262931','#37444c'];
+      const open = upper && i === 3;
+      for (let j=0; j<4; j++) {
+        const u = x + span*(j/4-.5), v = u + span/4;
+        const d = open && j >= 2 ? .173 : -.149;
+        g.set(glass[j],.48,.018,-.094)
+          .quad([u,y,d],[v,y,d],[v,y+h/2,-.149],[u,y+h/2,-.149])
+          .quad([u,y+h/2,-.149],[v,y+h/2,-.149],[v,y+h,-.149],[u,y+h,-.149]);
+        if (j && !(open && j===2)) metal(g,'#49494c').bar([u,y,d],[u,y+h/2,-.149],.021,5)
+          .box(u,y+h*.75,-.127,.038,h/2,.048);
+      }
+      for (const j of [1,2,3]) {
+        metal(g,'#47474b');
+        if (open && j === 1) {
+          g.box(x-span/4,y+h/4,-.104,span/2,.046,.052);
+          g.box(x+span/4,y+h/4,.046,span/2,.046,.052);
+        } else g.box(x,y+h*j/4,-.104,span,.046,.052);
+      }
+      if (open) {
+        metal(g,'#49494c').box(x,y+h*.75,-.127,.038,h/2,.048);
+        for (const u of [x, x+span/2]) {
+          metal(g,'#3f4341').tri([u,y,-.149],[u,y,.173],[u,y+h/2,-.149]);
+          g.bar([u,y,.173],[u,y+h/2,-.149],.028,6);
+        }
+        metal(g,'#33373c').box(x+span/4,y+.02,.176,span/2,.046,.045);
+        g.set('#bd4e36').bar([x+.157,y+.02,.201],[x+.42,y+1.37,-.053],.013,5);
+      }
+      for (const side of [-1, 1])
+        metal(g, '#37373a').box(x + side*.809, y + h/2, -.072, .071, h, .144);
+      metal(g, '#5a5955').box(x-.518, y+h/2, -.077, .065,h,.097);
+      cut(g, '#978f85').box(x, y - .059, .049, 1.84, .117, .179);
+      cut(g, '#645951').box(x, y - .147, .025, 1.781, .059, .103);
+      for (let j = -9; j <= 9; j++) {
+        const top = h + .164 - .0012*j*j;
+        brick(g, j%2 ? '#75392f' : '#8e4938')
+          .box(x + j*.098, y + top, .041, .093, .15, .114, 0, 0, -.025*j);
+      }
+      metal(g,'#45403c').box(x, y + h + .031, .071, 1.77, .054, .078);
+      for (let j = 0; j < 11; j++) {
+        const x0 = x + r()*1.98 - .99;
+        cut(g, j%3 ? '#9d7b67' : '#b39d87').box(x0,y + h + .167 + r()*.12,.025,.036 + r()*.156,.044,.059);
+      }
     }
   }
-  brick(g, '#924a32'); solid(g, wall, -.249, .249);
+  // Sloped glazed lights rise behind the parapet. The lower rails
+  // follow its fall. The far ends are partly screened by the wires.
+  for (const [left, right] of [[3.61,5.82],[7.65,10.97],[12.06,15.32],
+    [16.46,19.04],[20.37,23.89],[24.73,28.62]]) {
+    const sash = (x, t) => [x, coping(x) + .035 + t * .573, -.168 - .34 * t];
+    const a = sash(left,0), b = sash(right,0), c = sash(right,1), d = sash(left,1);
+    g.set('#d7dddc',.29,.21,.085).quad(a,b,c,d);
+    metal(g,'#333338').bar(d,c,.042,6);
+    for (const x of [left,right]) {
+      g.bar(sash(x,0),sash(x,1),.04,6);
+      g.tri(sash(x,0),sash(x,1),[x,coping(x),-.508]);
+    }
+    for (let k=1;k<3;k++) {
+      const x=left+(right-left)*k/3;
+      metal(g,'#888785').bar(sash(x,0),sash(x,1),.014,4);
+    }
+  }
+  g.set('#975541', .96, 0, 0, 28);
+  solid(g, wall, -.249, .249);
+  // The coping steps up after the first short return. Water tracks
+  // and lime residue are most visible around the old arched heads.
+  brick(g, '#652d25').box(.375,36.366,-.085,.75,.093,.364);
+  const mid=(w+.75)/2;
+  brick(g,'#592c23').box(mid,coping(mid)+.031,-.091,w-.75,.062,.361,0,0,Math.atan(fall));
+  for (let j=0;j<48;j++){
+    const x=.79+j*(w-.92)/48;
+    const h=.043+.083*(.5+.5*Math.sin(j*12.739));
+    cut(g,j%3?'#724838':'#8b5a45').box(x,coping(x)-h/2,.02,.338,h,.048);
+  }
+  metal(g,'#4d423e').cyl(w-.238,31.561,.101,.061,9.677,9);
+  for (const y of [28.99,31.78,34.64]) g.tor(w-.238,y,.101,.078,.016,5,12);
+  // Short brackets carry the louvered unit above the return.
+  for (const a of [w-7.12,w-4.86]) {
+    metal(g).bar([a,28.716,0],[a,28.716,.841],.042,5);
+    g.bar([a,28.07,0],[a,28.716,.812],.041,5);
+  }
+  // Short louvered plant above the pub's west return.
+  metal(g, '#808477').box(w-5.96,29.139,.431,2.812,.83,.859);
+  for (let i=0; i<24; i++) metal(g, '#454d48').box(w-7.211+i*.11,29.155,.872,.043,.629,.054);
+  metal(g, '#a4a392').box(w-5.96,29.58,.431,2.88,.066,.906);
 }
 
 function lowerRear(g, r, w, n) {
@@ -311,6 +425,32 @@ export function jacksonSouth(W, add) {
   const g = new Geo(), r = rng(120);
   tall(g, r); lower(g, r, W);
   const mesh = add(g, 207.4, 0, -855.6, .67);
-  mesh.name = 'south_jackson_warehouses'; mesh.material = lit();
+  mesh.name = 'south_jackson_warehouses'; mesh.material = propMat({
+    side: T.DoubleSide, fade: true,
+    color: `if(vM.w > 27.5 && vM.w < 28.5) {
+      vec2 wall = vec2(abs(vOb.z-10.25)<.75+.105*abs(vOb.x+37.8) ? vOb.x : vOb.z,vOb.y);
+      float wet = fbm(wall*.86);
+      float wear = vn(wall*5.6);
+      float bricks = h21(floor(wall*vec2(4.77,12.15)));
+      diffuseColor.rgb *= vec3(.87,.66,.64)*(.54+.42*wet+.21*wear+.29*bricks);
+      float lime = smoothstep(.48,.78,wear)*smoothstep(.73,.91,bricks);
+      float cap=abs(wall.y-34.5+.055*wall.x*.17+.17*vn(wall*1.31));
+      lime+=1.73*(1.-smoothstep(.025,.13,cap))*smoothstep(.33,.84,wet+.26*wear);
+      float streaks = vn(wall*vec2(2.3,.23));
+      diffuseColor.rgb*=.73+.35*streaks;
+      diffuseColor.rgb += vec3(.09,.065,.043)*lime;
+      if(abs(vOb.x+37.5)<.8) {
+        float bay = vOb.z-10.255;
+        float dx = abs(mod(bay-4.44+2.15,4.30)-2.15);
+        float drop = 32.03+.0112*(bay-4.44)-wall.y;
+        float runoff = vn(wall*vec2(12.,1.35));
+        float stain = (1.-smoothstep(.81,1.13,dx)) * step(.08,drop)
+                    * (1.-smoothstep(.18,1.26,drop+.43*runoff));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.022,.019,.023),stain*(.94-.43*runoff));
+        diffuseColor.rgb += vec3(.092,.077,.056)*smoothstep(.62,.91,wet+.24*wear);
+      }
+    }`,
+    emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
+  });
   clothingSigns(mesh);
 }

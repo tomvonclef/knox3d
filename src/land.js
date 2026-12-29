@@ -236,6 +236,19 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    // back to the mapped asphalt tone out in the travel lane.
    Tn=mix(vec3(.43,.48,.54),Tn,smoothstep(${depotParking.width},6.,apron));
  }
+ // The concrete apron on Williams reaches a dropped curb 6.55–7.09 m out
+ // from Regas. Suppress the former gutter just inside the parking lane.
+ if(w.x> -37. && w.x< -15. && w.y> -941. && w.y< -915.){
+   vec2 rel=w-vec2(-10.3,-901.4);
+   float along=dot(rel,vec2(-.61795,-.78622))-.75;
+   float edge=dot(rel,vec2(.78622,-.61795))+.18024-6.55-clamp((120.-along/.3048)*.019,0.,.54);
+   if(along>21.946 && along<39.624 && edge>-.2 && edge<3.8){
+     float blend=smoothstep(0.,1.3,min(along-21.946,39.624-along))*(1.-smoothstep(2.,3.8,edge));
+     L=mix(L,vec3(clamp(edge+.42,0.,3.),-3.,-3.),blend);
+     Tn=mix(Tn,vec3(.47,.45,.47),blend);
+     sX=mix(sX,-3.,blend);
+   }
+ }
  // The Gay Street sidewalk ends at the Sterchi retaining wall.
  if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
    vec2 court=mat2(.819648,.572867,-.572867,.819648)*(w-vec2(64.,-644.));
@@ -292,6 +305,43 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  if(kRoad>.001){ vec3 g; gN=vec2(0.); if(mu.x>-66.&&mu.x<-28.&&abs(mu.y)<34.){ vec2 s=vec2(mu.y/4.4,(mu.x+4.)/3.4), i=floor(s); g=mt(2.,w,3.2,.6)*vec3(.44,.405,.345)*(.86+.2*cell(i,4.))*(.86+.28*fbm(w*.16)); g=mix(g,g*vec3(.74,.71,.68),smoothstep(.5,.8,fbm(vec2(mu.y*.12,mu.x*.9)))*.6); g*=1.-.5*max(seam(s.x,.005),seam(s.y,.005)); g=mix(g,vec3(.09,.085,.08),(1.-smoothstep(.004,.02+gW,abs(fbm(w*.31+3.)-.52)))*.4*gD); gR=.9; } // the street behind the stage: worn tan concrete
   else if(kd>9.5){ vec2 s=q/vec2(4.6,3.7); vec2 i=floor(s); g=mt(2.,w,3.4,.7)*vec3(.4,.385,.355)*(.8+.3*cell(i,4.))*(.7+.5*fbm(w*.1))*mix(vec3(1.),mt(0.,q,29.,0.),.6); g*=1.-.6*max(seam(s.x,.006),seam(s.y,.006)); gR=.88; } else g=tar(w,q,vec3(.262,.254,.24)); g*=kd>9.5?mix(vec3(1.),Tn,.5)*.9:Tn;
   float e=L.r, gut=(1.-smoothstep(.42,.42+aa*2.,e))*(1.-smoothstep(-.3,.1,L.g))*clamp(.6/gW,0.,1.); g=mix(g,mt(2.,w,3.,.4)*vec3(.38,.365,.335)*(.6+.55*vn(w*.8)),gut*.85); g*=1.-.5*(1.-smoothstep(.0,.03+aa,abs(e-.45)))*gD; g*=mix(.5,1.,smoothstep(-.02,.3,e)); float lit=smoothstep(.55,.8,fbm(w*.8)+S.g*.35)*(1.-smoothstep(.1,1.,e+vn(w*2.)*.4)); g=mix(g,mt(6.,w,2.2,1.)*vec3(.15,.09,.04),lit*.8);
+  // The protected lane is wider than the mapped road-paint ribbon.
+  // Lay out its three short diagonals on the asphalt under the posts.
+  if(w.x>190.&&w.x<211.&&w.y> -892.&&w.y< -858.){
+    vec2 p=mat2(.745174,.666870,-.666870,.745174)*(w-vec2(190.826124,-869.246339));
+    float across=p.x+.49*p.y;
+    float amount=smoothstep(9.7,10.5,across)*(1.-smoothstep(17.,19.,across))*(1.-smoothstep(7.8,10.,abs(p.y)));
+    g=mix(g,vec3(.151,.148,.146)*(.67+.37*vn(p*.9)+.33*vn(p*39.)),amount*.76);
+    float edge=across-16.07-.448*max(p.y-.216,0.);
+    if(p.y>.216 && p.y<3.7 && edge>0. && edge<1.12){
+      float hatch=mod(p.x-.45*p.y-14.96+.344,.688)-.344;
+      float fade=1.-smoothstep(.02,.07+gW*.5,abs(hatch));
+      g=mix(g,vec3(.82,.81,.775),fade*.95);
+    }
+  }
+  // Neutral, finely worn asphalt inside the Jackson crossing. Keep the
+  // edge feathered into the existing approach and outside the curb faces.
+  vec2 jc=mat2(.783822,.620986,-.620986,.783822)*(w-vec2(207.4,-855.6));
+  if(abs(jc.x)<13. && abs(jc.y)<13.) {
+    float across=min(1.-smoothstep(4.,6.,abs(jc.y)),1.-smoothstep(8.,13.,abs(jc.x)));
+    float along=min(1.-smoothstep(4.,6.,abs(jc.x+.421*jc.y)),1.-smoothstep(8.,13.,abs(jc.y)));
+    float amount=max(across,along);
+    g=mix(g,vec3(.189,.18,.174)*(.75+.35*vn(jc*.9)+.18*vn(jc*12.)),amount*.82);
+  }
+  // Central, between the lane posts and the double yellow lines.
+  // The sealed diagonal follows ground-plane hits from IMG_8376.
+  if(abs(w.x-201.)<6. && abs(w.y+879.)<5.) {
+    float u=w.x-201., v=w.y+879.04;
+    // Hash small local coordinates. At city scale the high-frequency
+    // sample loses precision and leaves diagonal bands in the road.
+    vec2 localRoad=vec2(u,v);
+    float grit=vn(localRoad*51.);
+    float asphaltArea=(1.-smoothstep(3.,5.,abs(v)))*(1.-smoothstep(4.,6.,abs(u)));
+    g=mix(g,g*vec3(.99,1.,1.06)*(.74+.52*grit),asphaltArea*(1.-smoothstep(.022,.082,gW)));
+    float split=v+.34*u+.19*max(u-1.,0.)-.072*(vn(localRoad*5.)-.5)-.032*(grit-.5);
+    float seal=1.-smoothstep(.004,.012+.36*gW,abs(split));
+    g*=1.-.68*seal*(1.-smoothstep(.015,.065,gW))*(1.-smoothstep(1.2,2.1,abs(u-.19)));
+  }
   c=mix(c,g,kRoad); n=mix(n,gN,kRoad); r=mix(r,gR,kRoad); }
  float st=abs(L.r); vec2 gr=vec2(dFdx(L.r),dFdy(L.r)); if(gD>.05&&L.r<.02&&L.r>-.09&&L.g<.0){ vec2 e=vec2(texture2D(tK,uv+vec2(1./2048.,0.)).r-texture2D(tK,uv-vec2(1./2048.,0.)).r,texture2D(tK,uv+vec2(0.,1./2048.)).r-texture2D(tK,uv-vec2(0.,1./2048.)).r); float l=length(e); if(l>.02) n+=e/l*1.1*gD; }
  gK=(1.-kSoft)*(1.-kRoad)*(1.-kLot); c*=mix(.38,1.,S.r); gN=n; gR=r; return c; }
@@ -558,7 +608,7 @@ export function roadPaint(W, u, lots, pip) {
     if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
     if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;
-    if (jacksonPaint(x, z, bar)) continue;
+    if (jacksonPaint(x, z, bar, vert, W.groundAt)) continue;
     if (cityCountyCrossing(x, z)) {
       // Main Street has red pavers bordered in white, with a tactile strip
       // on the south curb ramp. Center the crossing between the bollards.
@@ -637,6 +687,20 @@ float ln(float x,float w){ float e=gW*.75+.012; return (1.-smoothstep(w-e*.5,w+e
 // vC.x is 0 for white lines at both edges, 1 for none and 2 for tan without.
 void pavers(vec2 w,float wear,float chip,vec3 WH){
  float tone=.86+.28*wear;
+ // At Central and Jackson a light rose field has a dark header
+ // course at each edge. The white bars lie outside those courses.
+ if(vC.x<-.5){
+   float d=vA.z-abs(vA.x);
+   vec2 cell=vec2(vA.y/.207,(vA.x+vA.z)/.104);
+   cell.x+=.5*mod(floor(cell.y),2.);
+   vec2 seam=abs(fract(cell)-.5);
+   float fade=1.-smoothstep(.012,.072,gW);
+   float joint=smoothstep(.44,.5,max(seam.x,seam.y))*fade;
+   vec3 brick=mix(vec3(.20,.081,.082),vec3(.442,.189,.183),smoothstep(.55-.23*gW,.56+.23*gW,d));
+   ov(brick*(tone+.12*fade*(h21(floor(cell))-.5))*(1.-.35*joint),1.);
+   mark(WH,ln(d-.119,.116)*(.68+.32*chip));
+   return;
+ }
  if(vA.w<-8.5){ ov(vC.rgb*tone,.92); return; }
  if(vA.w<-7.5){
   vec2 q=vec2(vA.y,vA.x+vA.z)/1.2; float e=gW/1.2+.02;
@@ -652,7 +716,7 @@ void pavers(vec2 w,float wear,float chip,vec3 WH){
 }
 ${drivewayShader}
 ${coverShader}
-void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) cover(vXZ); else driveway(vXZ); return; } if(sidewalk(vXZ)>0.) discard; vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8; gM=vec2(0.);
+void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) cover(vXZ); else driveway(vXZ); return; } if(sidewalk(vXZ)>0. && !(vA.w == -6. && vC.x<-.5)) discard; vec2 w=vXZ; float wear=fbm(w*1.9), big=fbm(w*.23+5.); vec3 WH=vec3(.86,.85,.81), YE=vec3(.72,.42,.06); float chip=smoothstep(.2,.46,wear+.1)*(.62+.38*big); gR=.8; gM=vec2(0.);
 #if MARKS==1
  chip=1.;
 #endif
@@ -694,6 +758,21 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
  float wob=(fbm(vec2(s*.45,li*5.))-.5)*.7; ov(vec3(.045,.043,.042),ln(lx-lw*.5+wob*.5+.14,.016)*step(.45,vn(vec2(s*.11,li*3.+sd)))*.7); float cs=s+(fbm(vec2(x*.7,s*.02))-.5)*2.6; float ci=floor(cs/7.3); ov(vec3(.045,.043,.042),ln(mod(cs,7.3)-3.6,.015)*step(.66,h21(vec2(ci,sd+2.)))*.7);
  // manholes
  { float mc=floor(s/41.); vec2 mp=vec2(mod(s,41.)-20.+(h21(vec2(mc,1.+sd))-.5)*24.,x-(h21(vec2(mc,4.+sd))-.5)*hw*1.1); float r=length(mp); if(cl>.5&&r<.6){ float e=gW*.6+.01; ov(vec3(.06,.055,.05),(1.-smoothstep(.4,.4+e,r))*.92); ov(vec3(.015),(1.-smoothstep(.015,.03+e,abs(r-.42)))*.9); ov(vec3(.1,.09,.08),step(.5,fract(mp.x*9.))*step(.5,fract(mp.y*9.))*(1.-step(.36,r))*.5*gD); gR=.55; } }
+ // North Central at the Jackson court. The offset is measured in
+ // the frame of the terrace. The hatched buffer protects two wands.
+ if(w.x>190.&&w.x<211.&&w.y> -892.&&w.y< -858.){
+   vec2 p=mat2(.745174,.666870,-.666870,.745174)*(w-vec2(190.826124,-869.246339));
+   float across=p.x+.49*p.y;
+   if(across>9.6&&across<19.6&&p.y> -9.&&p.y<11.6) {
+     float off=across-12.94+.045*p.y;
+     mark(vec3(.978,.611,.056),ln(abs(off)-.122,.044)*(.79+.21*chip));
+     float edge=across-16.07-.448*max(p.y-.216,0.);
+     float stripe=ln(edge,.058);
+     if(p.y< -3. && off>.157) stripe=max(stripe,ln(p.y-.59*(p.x-15.16)+4.48,.117));
+     mark(WH,stripe*(.76+.24*chip));
+     return;
+   }
+ }
  // State Street between the two warehouses has space for one moving
  // lane and curbside parking. There are no painted stalls down its center.
  if(w.x>97.&&w.x<141.&&w.y>-768.&&w.y<-703.){
