@@ -69,7 +69,7 @@ const markings = {
   'Cooper Street': 'Y2', 'Morgan Street': 'Y2', 'Arthur Street': 'Y2', 'Marion Street': 'Y2',
   'Oak Avenue@two-way': 'Y2', 'Jones Street': 'N2', 'Jones Street@9997,6140': 'Y2',
   'West Vine Avenue': 'N1R', 'West Vine Avenue@two-way': 'N2',
-  'Williams Street Northwest': 'N2', 'Williams Street Northwest@74,-8988': 'N2R',
+  'Williams Street Northwest': 'N2', 'Williams Street Northwest@74,-8988': 'Y2R',
   'Town View Drive': 'Y4', 'Howard Baker Jr. Avenue': 'N2', 'Howard Baker Jr. Avenue@two-way': 'Y2',
   'Howard Baker Jr. Avenue@8672,-3969': 'N2:140 N3', 'Blackstock Avenue Southwest': 'Y2', 'Blackstock Avenue Southwest@-7732,-9515': 'Y3/2:50 Y2',
 

@@ -4,6 +4,8 @@ What `src/stripes.js`, `src/crossings.js`, `src/arrows.js` and `src/medians.js` 
 
 ## Sources
 
+- The owner's IMG_8348 and IMG_8350 show the double yellow centerline on Williams at the garage. Apply it to the block starting at Depot. The continuation beyond that block is unconfirmed. See [additional Old City views](old-city-angles.md).
+
 - The [Regas overhead view](old-city.md#regas-square) shows four striped crossings at Depot and North Gay, two across Williams, hatching beside the Depot parking row and the neighboring lots. The long crossing at the end of the viaduct is on the deck. On the opposite arm the centers of the 19 bars span an estimated 9.18 m. The overhead view also guides the facing rows, hatched ends and aisle arrows off Common Avenue, parking west of Williams and the stalls behind the station walk. Stripe spacing, stall lengths, obscured spaces and individual car positions are estimates. The parking row extends to 296 m along West Depot. At [Southern Depot](old-city.md#southern-depot-from-west-depot-avenue), the parking stripe and cars follow the modeled curb. Bay width and the offsets of the end stripes are estimates.
 
 - USDA NAIP, October 11, 2025, 30 cm. The main source: leaf-on, long shadows downtown.

@@ -2,8 +2,8 @@
 // blocks (including the wings behind the balcony) and their roofs in city.js.
 // Here x runs south and z points out into the street.
 import * as T from 'three';
-import { Geo, rng } from './common.js';
-import { lit, shade } from './crossover.js';
+import { Geo, propMat, rng } from './common.js';
+import { shade } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { teeth } from './church.js';
@@ -222,6 +222,11 @@ function lamps(W, g) {
     g.push(x, y, z - front);
     metal(g).lathe([[.153, -.107], [.153, .083], [.111, .116], [.103, .596], [.074, .674],
       [.062, .748], [.041, 3.934]], 10);
+    // IMG_8406 shows a pink spiral on the three crooks past the corner.
+    const spiral = t => [.075 * Math.cos(t), .67 + .052 * t, .075 * Math.sin(t)];
+    g.set('#ff8caa', .59, 0, -.34);
+    for (let j = 0; j < 80; j++) g.bar(spiral(j * Math.PI / 4), spiral((j + 1) * Math.PI / 4), .012, 4, 1, true);
+    metal(g);
     const pt = t => [-.478 * (1 - Math.cos(t)), 3.934 + .571 * Math.sin(t), 0];
     for (let j = 0; j < 12; j++) g.bar(pt(Math.PI * j / 12), pt(Math.PI * (j + 1) / 12), .039, 6, 1, true);
     g.cyl(-.956, 3.79, 0, .093, .278, 10, .526);
@@ -283,7 +288,19 @@ export function southCentral(W, add) {
   balcony(g); lamps(W, g); hardware(g);
   g.pop();
   const mesh = add(g, 207.4, 0, -855.6, angle);
-  mesh.name = 'south_central_storefronts'; mesh.material = lit();
+  mesh.name = 'south_central_storefronts';
+  // Warm spill on the shop windows fades below the upper sashes.
+  mesh.material = propMat({ side: T.DoubleSide, fade: true, emis: `
+    if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);
+    if(uNight>0. && vOb.y<30.) {
+      float d=min(abs(vOb.x-21.754),min(abs(vOb.x-37.274),abs(vOb.x-46.454)));
+      float glass=1.-smoothstep(25.6,29.9,vOb.y);
+      float pool=.23+.89*exp(-.097*d*d);
+      vec2 bar=vOb.xy-vec2(28.8,24.9);
+      totalEmissiveRadiance+=uNight*uNight*(diffuseColor.rgb+.029)*glass*
+        (vec3(1.,.71,.43)*pool+vec3(2.3,.11,.06)*exp(-.36*dot(bar,bar)));
+    }
+  ` });
   lettering(mesh);
 }
 

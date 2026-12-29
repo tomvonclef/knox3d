@@ -15,7 +15,7 @@ const toJackson = (s, d) => [s * Math.cos(central) + d * Math.sin(central), d * 
 const lower = 45.36, divide = 30.236, start = 13.09, setback = 6.15;
 const centralPaint = { center: -17.236, y: 26.715, width: 6.04, height: .572, tilt: -.024 };
 const jacksonPaint = { center: 3.21, y: 26.598, width: 5.503, height: .487 };
-const dark = '#232935', red = '#ae4555';
+const dark = '#232935', red = '#a93f4d';
 const brick = (g, color = red) => g.set(color, .877, 0, color === red ? -.088 : 0, color === red ? 23 : 16);
 const iron = (g, color = dark) => g.set(color, .52, .32);
 
@@ -173,10 +173,8 @@ function entrance(g, a, b) {
   g.pop();
 }
 
-// A pair of round lights, black-framed door and painted brickwork in the
-// view toward the railway warehouses. The lettering is visible at the
-// left edge of that photograph. No old coat of arms is copied here.
-
+// The late view along Jackson shows a service entrance between the
+// stepped mural and the second porthole. Locate both on the same wall.
 function jackson(g, r, a, b) {
   const w = along(g, a, b), wall = rect(0, 21.4, w, 27.683);
   wall.holes.push(hole(1.043,23.745,1.71,1.84));
@@ -184,23 +182,69 @@ function jackson(g, r, a, b) {
   g.box(1.298,25.794,.119,2.596,.25,.38).box(1.298,25.938,.172,2.596,.062,.53);
   g.box(1.092, 22.802, .26, 2.184, .282, .67);
   g.set('#fcc11d').box(.415, 22.892, .605, 1.03, .1, .031);
-  display(g, r, wall, 8.07, 1.194, 22.911, 25.693, 0, dark);
-  for (const x of [9.707, 16.621]) {
-    const y = 25.974, p = new T.Path();
-    p.absarc(x, y, .604, 0, 2 * Math.PI, false); wall.holes.push(p);
-    iron(g).cyl(x, y, -.194, .622, .19, 24, 1, Math.PI / 2);
-    g.set('#252f30', .16, .48, -.066).cyl(x, y, -.083, .508, .056, 24, 1, Math.PI / 2);
-    iron(g);
-    for (let j = 0; j < 24; j++) {
-      const pt = i => [x + .672 * Math.cos(i * Math.PI / 12), y + .672 * Math.sin(i * Math.PI / 12), .071];
-      g.bar(pt(j), pt(j + 1), .091, 6, 1, true);
-    }
+  display(g, r, wall, 8.07, 1.04, 22.911, 25.693, 0, dark);
+  for (const [x,y,radius] of [[9.79,25.86,.705], [21.39,26.034,.562]]) {
+    const p = new T.Path();
+    p.absarc(x, y, radius-.055, 0, 2 * Math.PI, false);
+    wall.holes.push(p);
+    // Rolled outer lip, inset rebate and dark glass. Keep the bore
+    // closed behind the ring from both grazing directions.
+    g.push(x,y,0,Math.PI/2);
+    iron(g,'#292731').lathe([[radius-.152,-.089],[radius-.157,.019],
+      [radius-.108,.075],[radius-.056,.079],[radius,.028],[radius,-.01]],32);
+    g.set('#101b20', .22, .37).cyl(0,-.105,0,radius-.109,.059,32);
+    g.pop();
   }
+  const door = 19.17;
+  wall.holes.push(hole(door,22.906,1.32,2.774,1));
+  iron(g,'#181b23').box(door,24.298,-.247,1.39,2.846,.09);
+  g.box(door,24.1,-.182,1.185,2.351,.026);
+  for (const s of [-1,1]) g.box(door+s*.603,24.221,-.133,.079,2.621,.206);
+  iron(g,'#353843').box(door,25.327,-.098,1.246,.076,.129);
+  g.box(door,22.926,-.085,1.311,.042,.256);
+  for (const h of [24.012,24.37,24.958]) {
+    iron(g,'#13151c').box(door+.374,h,-.115,.211,.11,.094);
+    iron(g,'#797974').box(door+.374,h+.047,-.066,.233,.026,.122,-.24);
+  }
+  for (const [x,y,w,h] of [[.347,24.062,.198,.122],[.104,24.004,.129,.108],[-.059,23.787,.084,.135]])
+    g.set('#b7b2a2').box(door+x,y,-.049,w,h,.014);
+  iron(g,'#948a6e').cyl(door+.38,23.75,-.118,.053,.138,10,1,Math.PI/2);
   paintedWall(brick(g), wall, .288, jacksonPaint);
   roofline(g, w / 2, w, 27.651, dark);
-  for (const x of [11.7, 13.763, 18.49]) {
-    iron(g).bar([x, 26.477, .029], [x, 26.817, .548], .027, 6).bar([x, 26.817, .548], [x, 26.741, .793], .032, 6);
-    g.cyl(x, 26.608, .793, .171, .204, 12, .253, -.414);
+
+  // Twin sweeps around the door head, risers, saddles and the elbow
+  // between the service door and the dark round light.
+  for (const [x,y,r,col] of [[19.99,27.061,.041,'#c7bd9e'],[20.15,26.895,.063,'#777477']]) {
+    iron(g,col).cyl(x,(22.83+y-.39)/2,.105,r,y-.39-22.83,10);
+    g.tor(x+.39,y-.39,.105,.39,r,10,8,0,0,Math.PI/2,Math.PI/2);
+    g.bar([x+.39,y,.105],[23.187,y,.105],r,10);
+    for (const h of [23.39,24.79,26.51]) iron(g,'#565355').cyl(x,h,.105,r+.015,.068,10);
+    for (const u of [20.97,22.506]) g.cyl(u,y,.105,r+.015,.079,10,1,0,0,Math.PI/2);
+  }
+  iron(g,'#848176').cyl(20.442,23.673,.154,.052,1.53,10);
+  g.tor(20.299,24.434,.154,.143,.052,8,10,0,0,0,Math.PI);
+  for (const h of [23.176,23.724,24.175]) g.cyl(20.442,h,.154,.088,.119,10);
+  // Painted utility cabinets at the far end, behind the exposed feeds.
+  iron(g,'#812f36').box(23.998,24.198,.068,1.568,2.617,.177);
+  for (const x of [23.302,23.487,23.701,23.845]) {
+    iron(g,'#773932').cyl(x,25.166,.23,.034,3.908,8);
+    iron(g,'#9c7863').box(x,24.618,.235,.119,.227,.117);
+  }
+  for (const y of [23.434,24.17,26.659]) iron(g).box(23.57,y,.272,.723,.059,.06);
+  iron(g,'#582c29').box(24.337,24.151,.186,.736,2.301,.042);
+  iron(g,'#947160').sph(24.1,24.006,.247,.041,8,5);
+  for (const x of [12.6,15.46]) {
+    iron(g,'#555043').cyl(x,26.769,.031,.083,.073,10,1,Math.PI/2);
+    g.tor(x,26.761,.335,.284,.022,6,12,0,Math.PI/2,0,Math.PI);
+    g.cyl(x,26.698,.619,.042,.139,8);
+    iron(g,'#64615a').cyl(x,26.613,.619,.229,.123,16,.287);
+    g.set('#e8d7a4',.52,.1,-1.5).cyl(x,26.543,.619,.205,.024,16);
+  }
+  // Recessed light along the underside of the coping.
+  for (let i=0;i<19;i++) {
+    const x=3.047+i*1.084;
+    iron(g,'#191b21').box(x,27.221,.166,.107,.104,.144);
+    g.set('#998b76',.58,.13,-.57).box(x+.542,27.241,.13,.962,.029,.079);
   }
   g.pop();
 }
@@ -380,12 +424,19 @@ function crossingLamp(g, W) {
     return [-.483*(1-Math.cos(a))+r*Math.cos(a)*Math.cos(t*23),
       3.81+.481*Math.sin(a)+r*Math.sin(a)*Math.cos(t*23),r*Math.sin(t*23)];
   };
-  for (let j=0;j<37;j++) g.set('#dedbd7').bar(wire(j/37),wire((j+1)/37),.009,5,1,true);
+  for (let j=0;j<37;j++) g.set('#dedbd7',.76,0,-.41).bar(wire(j/37),wire((j+1)/37),.009,5,1,true);
+  // The white strand continues below the sign to the cast base.
+  const spiral = a => [.079*Math.cos(a),.28+a*.046,.079*Math.sin(a)];
+  for(let i=0;i<120;i++) {
+    const t=i*Math.PI/5;
+    g.set('#b4b4bf',.84,0,-.17).bar(spiral(t),spiral(t+Math.PI/5),.009,4,1,true);
+    if(i%3===0) g.set('#e9eaf8',.58,0,-.58).sph(...spiral(t),.019,4,3);
+  }
   g.push(-.966, 0, 0);
   iron(g, '#21222a').lathe([[.043,3.837],[.043,3.741],[.111,3.728],[.111,3.70],
     [.066,3.69],[.066,3.643],[.126,3.624],[.141,3.482],[.204,3.461],[.204,3.429],
     [.153,3.415],[.153,3.33],[.358,3.278],[.358,3.262],[.143,3.262]].reverse(), 16);
-  g.set('#b59a76', .29, .1, -.23).sph(0, 3.167, 0, .156, 12, 8, 1.34);
+  g.set('#b59a76', .29, .1, -.73).sph(0, 3.167, 0, .156, 12, 8, 1.34);
   for (const [h,r] of [[3.397,.209],[3.112,.195],[2.967,.061]]) iron(g).tor(0,h,0,r,.011,5,18);
   for (let k = 0; k < 4; k++) {
     g.push(0, 0, 0, 0, k*Math.PI/2);
@@ -416,7 +467,7 @@ export function crossingPlate(g) {
     path.lineTo(-radius+d,-d);
     path.quadraticCurveTo(-radius-d,0,-radius+d,d);
     path.closePath();
-    g.set(color, .83).add(new T.ShapeGeometry(path, 4).toNonIndexed().translate(0,0,z));
+    g.set(color, .83,0,color===yellow ? -.041 : 0).add(new T.ShapeGeometry(path, 4).toNonIndexed().translate(0,0,z));
   }
   // Folded aluminum back, yellow margin, black rule and yellow field.
   g.set('#727274', .65, .34).box(0,0,0,.787,.787,.023,0,0,Math.PI/4);
@@ -669,10 +720,8 @@ function pubDetails(g, A, B, C, W) {
   g.box(1.915,24.391,.147,.254,.042,.149,-.36);
   floorBasket(B,A,2.478,.438,.618);
   for (let i=0;i<5;i++) g.set('#365031').cyl(2.478,23.327+i*.063,.438,.126-i*.022,.127,8,.51);
-  // Wall wash, conduit, street cabinets and a hinged gate at the alley.
+  // Wall wash under the lettering.
   metalLamp(g,3.525,26.261);
-  for (let i = 0; i < 22; i++) iron(g).box(19.51 + i * .169, 23.82, .25, .041, 2.08, .044);
-  for (const y of [23, 24.71]) iron(g).box(21.29, y, .25, 3.62, .064, .059);
   g.pop();
   g.push(0, 0, 0, 0, central + Math.PI).push(-start, 0, -setback);
   g.push(-12.88, 0, 0);
@@ -767,7 +816,7 @@ function pubDetails(g, A, B, C, W) {
     const a=j/13, b=(j+1)/13;
     for(let k=0; k<10; k++) {
       const u=k/10, v=(k+1)/10;
-      g.set(j<7 && k<4 ? '#152040' : j%2 ? '#efe4cd' : '#942531').quad(
+      g.set(j<7 && k<4 ? '#152040' : j%2 ? '#efe4cd' : '#942531',.88,0,-.039).quad(
         cloth(u,a),cloth(u,b),cloth(v,b),cloth(v,a));
       if(j<7 && k<4) {
         const [x,y,z]=cloth((u+v)/2,(a+b)/2);
@@ -876,33 +925,84 @@ function wallPaint(mesh, a, b) {
         p.fillStyle='#e4e0bd27'; p.fillRect(31,196+16*i,108,3);
       }
       p.fillStyle = '#e0dbcc';
-      // The Jackson mural has a stepped edge, three ballplayers and
-      // a blue-edged red inscription. Keep the unpainted brick clear.
-      polygon('#f0e9d7',[272,0],[666,0],[666,152],[892,152],[892,295],[951,295],[951,344],[1021,344],[1021,767],[430,767],[430,500],[368,500],[368,341],[272,341]);
-      polygon('#779abb',[272,0],[701,0],[573,114],[348,232],[272,219]);
-      polygon('#ad3a4c',[422,22],[665,22],[665,150],[529,150],[529,433],[362,433],[362,310],[467,310]);
-      polygon('#492933',[542,23],[653,24],[653,320],[544,320],[544,485],[399,484],[399,429],[502,429],[502,136]);
-      for (const [x,y,s,col] of [[404,93,1.16,'#717774'],[839,295,.93,'#363c41'],[680,445,.94,'#52575a']]) {
-        p.save(); p.translate(x,y); p.scale(s,s);
-        circle(col,0,0,37); circle('#bdb6a3',-10,9,25);
-        polygon(col,[-62,-11],[-10,-18],[6,-42],[39,-12],[7,-7]);
-        polygon(col,[-26,38],[22,30],[55,87],[38,190],[13,229],[-47,214],[-36,112],[-96,136],[-125,116],[-123,97],[-66,92]);
-        polygon('#b5b6ae',[-18,41],[12,47],[37,97],[18,155],[-12,103],[-74,125],[-81,105]);
-        polygon(col,[-32,176],[32,211],[13,359],[-6,359],[-18,249],[-84,337],[-104,321]);
-        polygon('#4b5050',[-122,118],[-117,128],[-209,256],[-217,242]);
-        for(let i=0;i<6;i++) circle('#deddd8',13,65+11*i,2.7);
-        p.restore();
+      // Build the three silhouettes separately. A batter crosses the
+      // blue field, a runner slides under the crouching umpire.
+      p.save();
+      p.translate(272,0); p.scale(3.38,4);
+      const chalk='#ddd9ca', shadow='#353b41', gray='#899090', blue='#a1bfcc';
+      polygon(chalk,[60,0],[140,0],[140,30],[204,30],[204,54],[218,54],
+        [218,189],[81,189],[81,177],[54,177],[54,88],[71,88],[71,73],[34,73],[34,39],[59,39]);
+      polygon(blue,[59,1],[115,1],[115,13],[87,14],[64,43],[34,49],[34,36],[59,36]);
+      polygon('#893138',[109,4],[137,4],[137,15],[155,15],[155,59],[128,59],
+        [128,87],[101,87],[101,29],[109,29]);
+      polygon('#ce4047',[126,48],[166,48],[166,69],[141,69],[141,88],[126,88]);
+      p.fillStyle=blue; p.fillRect(111,28,87,22);
+      p.fillStyle='#a63347'; p.font='900 italic 21px sans-serif'; p.fillText('SMOKIES',154,39,84);
+      p.fillStyle=chalk; p.font='bold italic 10px sans-serif';
+      p.fillText('WELCOME',37,106,41); p.fillText('HOME',46,118,27);
+
+      // Bat, shaded jersey, cuffs, belt and vertical trouser folds.
+      polygon('#382228',[1,85],[5,90],[45,60],[81,33],[78,31],[44,57]);
+      polygon('#702934',[3,107],[6,112],[45,66]);
+      polygon(gray,[71,72],[97,79],[92,146],[78,167],[66,157],[75,112],[59,141],
+        [52,129],[61,105],[66,93]);
+      polygon('#bcbfae',[75,87],[91,92],[82,124],[85,148],[77,163],[74,143],[76,108],[67,119]);
+      polygon(shadow,[79,157],[89,153],[98,171],[68,174],[69,169]);
+      polygon('#545b5b',[85,24],[101,31],[99,58],[92,82],[68,77],[71,56],[45,63],[38,57],[57,43]);
+      polygon('#a0a496',[86,27],[97,33],[91,53],[80,60],[79,75],[71,66],[74,44],[58,48]);
+      polygon('#748e92',[86,28],[57,50],[40,52],[44,59],[64,56],[85,44]);
+      polygon('#a7b2a4',[95,37],[84,60],[67,66],[41,60],[44,53],[68,56]);
+      polygon(shadow,[64,54],[70,54],[67,67],[60,65]);
+      circle(shadow,39,57,5); circle('#a2b9b7',41,56,3);
+      circle('#637e83',78,27,10); circle('#94a6a1',74,29,7);
+      polygon('#366275',[60,28],[70,20],[72,13],[84,13],[89,20],[81,25]);
+      polygon(shadow,[69,26],[80,24],[71,29],[70,32]);
+      polygon(shadow,[68,73],[94,80],[93,83],[68,77]);
+      for(let i=0;i<4;i++) polygon('#747972',[76+i*4,90],[77+i*4,90],[76+i*3,119]);
+
+      // Forward glove and extended leading leg of the low runner.
+      polygon(shadow,[95,164],[117,142],[145,131],[167,145],[150,166],[176,178],
+        [168,184],[138,173],[133,155],[122,158],[101,177],[84,180],[85,171]);
+      polygon('#b2b2a7',[92,165],[121,141],[150,128],[163,140],[144,156],[143,168],
+        [133,163],[132,150],[118,152],[99,173]);
+      polygon('#727879',[136,111],[145,103],[161,107],[169,132],[146,147],
+        [135,135],[136,127],[117,129],[108,122],[111,115],[129,119]);
+      polygon('#bcbfb7',[144,107],[160,112],[148,139],[139,133],[140,124],[116,125],[120,118],[133,118]);
+      polygon(shadow,[115,127],[104,125],[102,120],[109,111],[111,101],[117,108],[114,117]);
+      circle(shadow,144,96,10); circle('#b7b6aa',140,97,7);
+      polygon('#929d9c',[128,94],[136,85],[147,84],[155,90],[151,100],[146,93]);
+      polygon(shadow,[131,96],[144,94],[137,99],[140,102],[136,103]);
+      for(let i=0;i<4;i++) polygon(gray,[107+i*5,154-i*4],[108+i*5,153-i*4],[116+i*5,159-i*4]);
+
+      // Umpire's mask, shoulder patch, bent legs and shoes.
+      polygon(shadow,[193,104],[211,111],[205,130],[188,142],[204,158],[211,161],
+        [208,169],[193,171],[194,165],[179,150],[182,174],[169,181],[159,179],
+        [170,170],[166,146],[169,131]);
+      polygon(gray,[191,111],[209,116],[181,137],[181,155],[170,158],[166,137]);
+      polygon('#585a5c',[204,122],[190,145],[201,157],[195,163],[180,146],[182,137]);
+      polygon(shadow,[174,73],[190,78],[205,92],[213,113],[192,122],[180,111],[179,98],[166,94]);
+      polygon('#c0c4be',[179,76],[187,78],[209,95],[212,106],[192,101],[189,124],
+        [168,139],[164,133],[180,113],[180,96],[171,91]);
+      polygon(shadow,[174,90],[184,81],[196,90],[188,104],[176,100]);
+      polygon('#ecebe0',[181,88],[187,86],[192,91],[189,94]);
+      circle(shadow,169,72,11);
+      polygon('#babebc',[156,66],[168,64],[176,73],[169,82],[159,80]);
+      polygon(shadow,[154,66],[162,59],[172,60],[178,68],[168,66]);
+      for(let i=0;i<3;i++) polygon(shadow,[157,70+4*i],[173,68+4*i],[173,70+4*i],[157,72+4*i]);
+      p.restore();
+      p.globalCompositeOperation='source-atop';
+      const weather = rng(8404);
+      for(let i=0;i<24000;i++){
+        p.fillStyle=i%2?'#191d2640':'#f3d6b337';
+        p.fillRect(weather()*1024,weather()*768,weather()*3+.5,weather()*2+.5);
       }
-      p.fillStyle='#acc4d3'; p.fillRect(553,126,328,114);
-      p.fillStyle='#943343'; p.font='bold 95px serif';
-      p.fillText('SMOKIES',717,184,313);
-      p.fillStyle='#eee5d8'; p.font='bold 32px sans-serif';
-      p.fillText('WELCOME',439,521,151); p.fillText('HOME',445,559,136);
-      for (let y=12;y<768;y+=15) {
+      for (let y=12;y<768;y+=14) {
         p.fillStyle='#40262926'; p.fillRect(0,y,1024,2);
+        for(let x=(y%28)*1.5;x<1024;x+=42) p.fillRect(x,y,1.5,14);
       }
+      p.globalCompositeOperation='source-over';
     },
-    0
+    .82
   );
   mat.alphaTest = .42;
   const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
@@ -914,7 +1014,7 @@ function wallPaint(mesh, a, b) {
       .rotateY(angle)
       .translate(a[0] + x * Math.cos(angle) + .023 * Math.sin(angle), y, a[1] - x * Math.sin(angle) + .023 * Math.cos(angle));
   }
-  const m = new T.Mesh(mergeGeometries([panel(3.926,24.02,1.104,2.312,0,258), panel(13.37, 24.96, 4.29, 4.18, 269, 1024)]), mat);
+  const m = new T.Mesh(mergeGeometries([panel(4.01,24.029,1.16,2.412,0,258), panel(13.92, 25.044, 6.28, 4.39, 269, 1024)]), mat);
   m.name = 'jackson_painted_panels';
   m.receiveShadow = true;
   mesh.add(m);
@@ -939,9 +1039,9 @@ function streetFurniture(g, W) {
   }
   g.set('#d8caba').box(-.053,.806,.368,.074,.115,.009);
   g.pop();
-  stand(-9.51,15.42,central);
+  stand(-7.82,12.98,central);
   g.set('#4d4541',.94).cyl(0,.073,0,.495,.147,24);
-  g.set('#655c51',.94,0,0,15).lathe([[.49,.133],[.661,.18],[.673,.202],
+  g.set('#80786e',.94,0,-.055,15).lathe([[.49,.133],[.661,.18],[.673,.202],
     [.696,.647],[.679,.699],[.607,.699],[.602,.609]],28);
   g.set('#312822',.95).cyl(0,.582,0,.607,.071,24);
   const r = rng(8377);
@@ -1008,8 +1108,30 @@ export function centralWest(W, add) {
       }
     `,
     emis: `
-      if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);
+      if(vM.z<0.) {
+        float gain=vM.w>22.5 && vM.w<23.5 ? .5 : 9.;
+        totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*gain);
+      }
+      if(uNight>0.) {
+        // Spill from the glass-fronted door and adjacent pedestrian lamp.
+        vec2 entry=vOb.xz-vec2(-10.85,8.43);
+        vec2 lamp=vOb.xz-vec2(-10.14,14.14);
+        float spill=.68*exp(-.134*dot(entry,entry))+.72*exp(-.087*dot(lamp,lamp));
+        totalEmissiveRadiance+=uNight*spill*(diffuseColor.rgb+.018)*vec3(.96,.84,.71);
+      }
       if (vM.w>22.5 && vM.w<23.5) {
+        // Project onto the Jackson wall, measured from the corner.
+        // Keep the coping spill off the other two pub elevations.
+        vec2 j=vOb.xz-vec2(-11.988,7.496);
+        float run=dot(j,vec2(-.99687,.07906));
+        float side=dot(j,vec2(-.07906,-.99687));
+        if(run>2.56 && run<23.3 && abs(side)<.06) {
+          float socket=fract((run-3.047)/1.084);
+          float tape=exp(-abs(vOb.y-27.189)*7.)*(.48+2.7*sqrt(socket*(1.-socket)));
+          vec2 pool=vec2(min(abs(run-12.6),abs(run-15.46))*.63,vOb.y-25.58);
+          float flood=exp(-dot(pool,pool)*.74);
+          totalEmissiveRadiance+=uNight*diffuseColor.rgb*vec3(1.,1.93,.49)*(.085+3.4*tape+2.7*flood);
+        }
         vec3 wash=vOb-vec3(-15.451,26.14,7.771);
         totalEmissiveRadiance+=vec3(1.,.42,.095)*.32*exp(-dot(wash,wash)*48.);
       }
@@ -1214,8 +1336,8 @@ function windows(mesh, A, B, C, D) {
       curve('#b3b7a56e',14,-72,112,-19,41,-57,-102,-14,-139);
       p.restore();
     },
-    'totalEmissiveRadiance += diffuseColor.rgb * .117;',
-    0
+    'totalEmissiveRadiance += diffuseColor.rgb * (.117 + .54 * uNight);',
+    .54
   );
   mat.alphaTest = .46;
   const w = Math.hypot(B[0] - C[0], B[1] - C[1]);
