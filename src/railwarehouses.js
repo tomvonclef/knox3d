@@ -11,8 +11,11 @@ import { paintSign, signArrow } from './signs.js';
 
 const turn = .659, Q = Math.PI / 2, front = -37.88, west = 23.12, east = 70.31;
 const skew = Math.atan(.111), back = x => -72.7 - .111 * x;
-const red = '#68352c', brown = '#562e27', dark = '#272728', ivory = '#b6a891', cream = '#c1b6a6';
-const brick = (g, color = red) => g.set(color, .91, 0, 0, 16);
+const red = '#68352c', dark = '#272728', ivory = '#b6a891', cream = '#c1b6a6';
+// The walls toward the railway are black with a century of soot. One bay
+// was painted a grayish pink. Colors from photographs of December 2026.
+const soot = '#4a3c37', rose = '#6e5852', rust = '#6a3a32';
+const brick = (g, color = red) => g.set(color, .91, 0, 0, color === soot ? 37 : color === rose ? 23 : 16);
 const stone = (g, color = ivory) => g.set(color, .88, 0, 0, 15);
 const iron = g => g.set('#252729', .62, .36);
 
@@ -174,28 +177,28 @@ function eastWall(g, r) {
     stone(g, '#71645a').box((x + end) / 2, y, -.14, end - x, .105, .44);
     return [[x, y], [end, y]];
   });
-  facade(g, r, [[a, 22.45], [b, 22.45], ...edge.reverse()], brown, window => {
+  facade(g, r, [[a, 22.45], [b, 22.45], ...edge.reverse()], soot, window => {
     for (const [x, y, w, h] of [[41.4, 25.2, 1.12, 2.12], [45.6, 25.2, 1.2, 2.12], [49.75, 30.06, .88, 1.55],
       [55.59, 30.46, .6, 1.07], [63.49, 29.96, 1.3, 2.7], [52.39, 36.69, .86, 1.62],
       ...[52.39, 55.46, 60.02, 65.21, 68.27, 70.87, 74.1].map(u => [u, 34.08, .88, 1.71])]) {
       window(x, y, w, h, 0, 1, 2);
-      stone(g, '#856250').box(x, y + h + .063, .028, w + .23, .126, .18);
+      stone(g, '#5d4d45').box(x, y + h + .063, .028, w + .23, .126, .18);
     }
   });
   for (const y of [29.53, 33.65, 37.48]) {
-    brick(g, '#60352c').box(56.39, y + .24, .022, 36.6, .12, .16);
+    brick(g, '#3d2c28').box(56.39, y + .24, .022, 36.6, .12, .16);
     teeth(g, 38.22, 74.73, y, .048, .355, .166, .36, .14);
   }
   for (const [x, width] of [[47.86, 3.02], [57.12, 3.51], [66.84, 9.41]]) {
     g.set('#928478', .92, 0, 0, 23).box(x, 25.67, .013, width, 2.7, .04);
   }
   for (const [x, w] of [[40.41, 1.12], [42.41, 2.51], [46.42, 7.69], [56.31, 10.94]]) {
-    whitewash(g, r, x, x + w, 27.51, 29.35, .35, .022);
+    whitewash(g, r, x, x + w, 27.51, 29.35, .62, .022, '#a8a198');
   }
   for (const [x, w] of [[46.35, 2.71], [50.41, 4.67], [56.03, 6.54], [64.6, 7.33]]) {
-    whitewash(g, r, x, x + w, 30.11, 33.26, .53, .022);
+    whitewash(g, r, x, x + w, 30.02, 33.4, .8, .022, '#a8a198');
   }
-  whitewash(g, r, 56.23, 58.12, 34.02, 36.62, .69, .022);
+  whitewash(g, r, 56.23, 58.12, 34.02, 36.62, .8, .022, '#8f877e');
   g.pop();
 }
 
@@ -215,20 +218,23 @@ function unit(g, x, y, z) {
 function railway(g, r) {
   g.push(0, 0, back(0), 0, Math.PI + skew);
   for (const [a, b, top, bays, color] of [
-    [22.84, 38.55, 37.82, [24.57, 26.87, 29.07, 32.25, 34.54, 36.79], brown],
-    [38.55, 47.37, 40.31, [40.04, 42.53, 44.93], red],
-    [47.37, east, 37.39, [48.27, 50.72, 53.16, 56.02, 60.54, 63.82, 66.21, 68.74], '#5d3026'],
+    [22.84, 38.55, 37.82, [24.57, 26.87, 29.07, 32.25, 34.54, 36.79], soot],
+    [38.55, 47.37, 40.31, [40.04, 42.53, 44.93], soot],
+    [47.37, 54.6, 37.39, [48.27, 50.72, 53.16], soot],
+    [54.6, 65, 37.39, [56.02, 60.54, 63.82], rose],
+    [65, east, 37.39, [66.21, 68.74], soot],
   ]) {
     const lo = rearX(b), hi = rearX(a), center = (lo + hi) / 2, w = hi - lo;
     facade(g, r, [[lo, 22.49], [hi, 22.49], [hi, top], [lo, top]], color, window => {
       for (const u of bays) {
         const x = rearX(u);
-        const p = a < 25 ? '#a7967f' : '#845140';
+        const p = a < 25 ? '#8d8070' : rust;
         const rows = a === 38.55 ? [29.45, 33.36, 37.38] : [29.36, 33.92];
         for (const y of rows) {
           const h = a === 38.55 ? 2.51 : 2.93;
-          window(x, y, 1.08, h, 1, 1, 2, '#332929', .14);
-          stone(g, '#94806d').box(x, y - .085, .055, 1.36, .17, .22);
+          window(x, y, 1.08, h, 1, 1, 2, '#877f79', .14);
+          if (a > 25) for (const s of [-1, 1]) g.set(rust, .8).box(x + s * .57, y + h / 2 - .1, .02, .1, h - .2, .07);
+          stone(g, a > 25 ? '#5e4840' : '#75685c').box(x, y - .085, .055, 1.36, .17, .22);
           // Low brick eyebrows over the long railway windows.
           for (const s of [-1, 1]) stone(g, p).box(x + s * .34, y + h + .019, .034, .708, .18, .175, 0, 0, -s * .245);
           stone(g, p).box(x, y + h + .043, .075, .218, .267, .21);
@@ -238,15 +244,17 @@ function railway(g, r) {
         window(x, foot, door ? 1.48 : 1.07, 28.01 - foot, 1, 1, 2, '#322927', .08);
         if (door) g.set('#473931', .87).box(x, foot + .82, -.101, 1.47, 1.65, .083);
         else stone(g).box(x, foot - .062, .053, 1.23, .119, .205);
-        brick(g, '#763a2a').box(x, 28.09, .031, 1.72, .24, .16);
+        brick(g, '#4b302a').box(x, 28.09, .031, 1.72, .24, .16);
       }
     });
-    stone(g, '#9c948d').box(center, top, -.07, w + .07, .17, .6);
-    brick(g, '#442b25').box(center, 28.63, .041, w, .19, .157);
+    stone(g, a > 47 ? rust : '#6f6862').box(center, top, -.07, w + .07, .17, .6);
+    // Mortar and lime show where the brick around the tall bay's windows was cut back.
+    if (a === 38.55) for (const u of bays) for (const s of [-1, 1]) for (const y of [29.3, 33.2, 37.2]) whitewash(g, r, rearX(u) + s * .95 - .34, rearX(u) + s * .95 + .34, y, y + 2.8, .5, .012);
+    brick(g, '#2f2422').box(center, 28.63, .041, w, .19, .157);
     if (a < 25) {
       for (let i = 0; i < 2; i++) g.set('#877062', .92, 0, 0, 23).box(center, 32.94 + .39 * i, .011, w - .38, .32, .035);
     }
-    g.set('#848283', .74).cyl(lo + .18, (top + 24.04) / 2, .119, .082, top - 24.04, 8);
+    g.set(a > 47 ? '#7a4038' : '#848283', .74).cyl(lo + .18, (top + 24.04) / 2, .119, .082, top - 24.04, 8);
   }
   // The silver vent rises between the two smaller bays and kicks back
   // over the eaves. The old conduit is lower, above the loading doors.
@@ -276,15 +284,14 @@ function roofs(g) {
     brick(g).box(u, 41.57, (z + front) / 2, .36, .48, front - z, -Math.atan(2.08 / (front - z)));
   }
   // Tall elevator housing and the lower rooftop additions at the tracks.
-  stone(g, '#a29b91').box(45.11, 42.48, -56.94, 3.53, 3.69, 5.48);
-  stone(g, '#7f7c76').box(45.16, 44.97, -56.94, 2.89, 1.41, 3.21);
-  brick(g).box(44.35, 41.38, -75.76, 5.34, 2.68, 3.33);
-  stone(g, '#c6c3b8').box(44.27, 41.9, -77.36, 5.29, 1.86, .21).box(44.35, 42.84, -75.85, 5.74, .18, 3.71);
-  g.set('#273235').box(44.16, 41.87, -77.47, 1.29, .69, .09);
-  stone(g, '#b8a688').box(61.88, 38.38, -74.93, 5.46, 2.11, 5.59);
-  stone(g, '#c1bcb0').box(61.88, 39.51, -74.93, 5.82, .16, 5.92);
-  stone(g, '#a09c93').box(68.47, 38.91, -77.5, 3.95, 3.19, 4.76).box(68.47, 40.51, -77.52, 4.21, .16, 5.02);
-  for (const u of [60.38, 62.1, 63.48]) g.set('#3c4646').box(u, 38.42, -77.71, .99, 1.36, .13);
+  // The one toward the street is a pale room with sashes under a hipped
+  // sheet-metal roof (IMG_8368), the shed at the east end has pale siding.
+  g.set('#a3a9ab', .85, 0, 0, 4).box(45.11, 42.3, -56.94, 3.6, 3.3, 5.4); g.set('#c4c8c8', .6).box(45.11, 43.98, -56.94, 4.3, .12, 6.1); g.set('#8f989b', .45, .45); const lid = [[42.96, -53.89], [47.26, -53.89], [47.26, -59.99], [42.96, -59.99]].map(([x, z]) => [x, 44.04, z]), peak = [[45.11, 45.55, -55.5], [45.11, 45.55, -58.4]];
+  g.quad(lid[0], lid[1], peak[0], peak[0]).quad(lid[1], lid[2], peak[1], peak[0]).quad(lid[2], lid[3], peak[1], peak[1]).quad(lid[3], lid[0], peak[0], peak[1]);
+  for (const e of [-1, 1]) for (const v of [-1.55, 0, 1.55]) { g.set('#d3d5d2', .6).box(45.11 + e * 1.81, 43, -56.94 + v, .05, 1.3, 1.05); g.set('#46525a', .15, .3).box(45.11 + e * 1.83, 43, -56.94 + v, .05, 1.1, .85); }
+  brick(g, soot).box(44.35, 41.38, -75.76, 5.34, 2.68, 3.33); stone(g, '#8a4036').box(44.35, 42.84, -75.85, 5.74, .18, 3.71); stone(g, '#a9a69d').box(44.35, 42.66, -75.85, 5.6, .2, 3.6); g.set('#273235').box(44.16, 41.87, -77.44, 1.29, .69, .05);
+  stone(g, '#514842').box(61.88, 38.38, -74.93, 5.46, 2.11, 5.59); stone(g, '#6f6a63').box(61.88, 39.51, -74.93, 5.82, .16, 5.92); for (const u of [60.38, 62.1, 63.48]) g.set('#30383a').box(u, 38.42, -77.71, .99, 1.36, .13);
+  g.set('#aeaca0', .85, 0, 0, 4).box(68.47, 38.6, -77.5, 3.95, 2.55, 4.76); g.set('#c3c2b8', .7).box(68.47, 39.95, -77.52, 4.3, .16, 5.1); g.set('#8f9ba0', .2, .3).box(70.46, 38.95, -77.2, .04, 1.05, 1.1); g.set('#d3d3cb', .6).box(70.45, 38.95, -77.2, .03, 1.25, 1.3);
   for (const [u, v, y] of [[26.8, -52, 39.19], [33.5, -47, 39.43], [41, -45, 42.12], [55.5, -48, 39.08], [63.6, -53.4, 38.81]]) {
     g.roofUnit(() => unit(g, u, y - .06, v));
   }
@@ -292,14 +299,14 @@ function roofs(g) {
 
 // Irregular fragments of the old painted brick. Leave the mortar exposed
 // and break up the outer courses. The shapes are independent of the photos.
-function whitewash(g, r, a, b, bottom, top, density, z) {
+function whitewash(g, r, a, b, bottom, top, density, z, lime = '#998d79') {
   for (let y = bottom; y < top - .08; y += .11) {
     const edge = Math.min(y - bottom, top - y);
     for (let u = a + r() * .3; u < b; ) {
       const w = .13 + r() * .69;
       const h = .058 + r() * .045;
       if (u + w < b && r() < density * Math.min(1, .49 + edge)) {
-        g.set(shade('#998d79', .62 + r() * .58), .9)
+        g.set(shade(lime, .62 + r() * .58), .9)
           .quad([u, y, z], [u + w, y, z], [u + w, y + h, z], [u, y + h, z]);
       }
       u += w + .02;
@@ -325,16 +332,16 @@ function narrow(W, add) {
     g.push(x, 0, z, 0, Math.atan2(z - v, u - x));
     for (let i = 0; i < 8; i++) {
       const w = run / 8, a = w * i, top = [39.47, 39.26, 38.84, 38.66, 38.47, 38.33, 38.19, 37.98][i];
-      brick(g, brown).box(a + w / 2, (37.17 + top) / 2, -.104, w, top - 37.17, .39);
+      brick(g, soot).box(a + w / 2, (37.17 + top) / 2, -.104, w, top - 37.17, .39);
       stone(g, '#796056').box(a + w / 2, top, -.104, w, .102, .467);
     }
     g.pop();
   }
   // Just over eight meters of this wall are visible past the next block
   // in the telephoto view. The small red door has a sheet-metal hood.
-  brick(g, '#6c392e').box(5, 30.22, .026, 10, 15.78, .23);
+  brick(g, '#4d413b').box(5, 30.22, .026, 10, 15.78, .23);
   for (const y of [28.48, 32.49, 37.17]) {
-    brick(g, '#643124').box(5, y + .12, .157, 10, .12, .21);
+    brick(g, '#3d2c28').box(5, y + .12, .157, 10, .12, .21);
     teeth(g, .05, 9.96, y, .141, .48, .21, .21, .21);
   }
   whitewash(g, r, .34, 7.46, 25.13, 28.3, .83, .169);
@@ -346,7 +353,7 @@ function narrow(W, add) {
   const width = Math.hypot(rear, far);
   g.push(rear, 0, far, 0, Math.atan2(far, -rear));
   const mid = width / 2;
-  brick(g, brown).box(mid, 30.91, .018, width, 16.99, .3);
+  brick(g, soot).box(mid, 30.91, .018, width, 16.99, .3);
   for (let i = 0; i < 61; i++) {
     g.set(shade('#706152', .82 + .34 * r()), .9, 0, 0, 3).box(mid, 28.99 + i * .16, .17, width, .177, .09, -.22);
   }

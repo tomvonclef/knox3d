@@ -20,7 +20,7 @@ The [Cumberland campus roofs](references/university.md#taylor-hoskins-and-mossma
 
 The master model preserves the best detail supported by the source material. Games and other applications can derive lighter versions for their own rendering budgets. Keep those choices in the application or a separate export preset so the full model remains available.
 
-The [browser viewer](docs/architecture.md#geometry-buffers) shares identical vertices and skips off-camera sections of large meshes. The model builders remain available at full detail.
+The viewer can show the city in [spring, summer, autumn or winter](docs/architecture.md#seasons-overcast-light-and-window-reflections), by day, at dusk or at night. The [browser viewer](docs/architecture.md#geometry-buffers) shares identical vertices and skips off-camera sections of large meshes. The model builders remain available at full detail.
 
 ## What's here
 
@@ -163,7 +163,7 @@ One unit is one meter. `x` is east, `y` is up, `z` is south, and the origin is a
 
 Generated buildings use their GIS ID in the scene. For example, `b0412` in `gis/buildings.geojson` becomes `building_b0412`. Detailed landmarks have their own mesh names, including `sterchi_lofts`, `first_presbyterian_church` and `andrew_johnson_building`. The GeoJSON `walls` field describes a generated facade style. Churches and several other buildings share the stone masonry style.
 
-The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points under the covered amphitheater seats and four under the Hall of Fame steps so the 4 m terrain stays below those surfaces. It also lowers 29 in Krutch Park, under the water and behind the wall above the parking lot. One tree below the terrace changes ground elevation by 0.1 m in `gis/trees.geojson`. The original `ground.dat` grid and `nav.dat` stay unchanged. The additional walkable surfaces and barriers are in `src/walk.js`.
+The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points under the covered amphitheater seats and four under the Hall of Fame steps so the 4 m terrain stays below those surfaces. It also lowers 29 in Krutch Park, under the water and behind the wall above the parking lot. In the building site on West Depot it lowers 370, by up to a meter. One tree below the terrace changes ground elevation by 0.1 m in `gis/trees.geojson`. The original `ground.dat` grid and `nav.dat` stay unchanged. The additional walkable surfaces and barriers are in `src/walk.js`.
 
 ## How a photograph is measured
 

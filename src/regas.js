@@ -151,14 +151,15 @@ const sill = i => FLOORS[i] + (i === 4 ? 2.8 : 3.2), lintel = i => FLOORS[i] + (
 
 function brickwork(g, r, x0, x1, windows, top = PARAPET, upper = PALE, start = 0, williams = false) {
   const y = height, spans = windows.map(q => [...q].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]);
-  const course = (from, to, col) => { brick(g, .97 + r() * .05, col); flat(g, x0, x1, y(from), y(to), 0); };
+  // Toward Depot the wall keeps a little of the city's glow at night (IMG_8415).
+  const lay = (k, col) => williams ? g.set(shade(col, k), .93, 0, 0, 16) : brick(g, k, col), course = (from, to, col) => { lay(.97 + r() * .05, col); flat(g, x0, x1, y(from), y(to), 0); };
   let from = FLOORS[start];
   FLOORS.forEach((_, i) => {
     if (i < start) return;
     const a = sill(i), b = lintel(i) + (williams ? .45 : 0), col = williams ? (i === 4 ? '#989698' : '#5a333a') : i === 4 ? upper : BRICK;
     if (i === 4) { course(from, BELT, williams ? '#5c3437' : BRICK); course(BELT, a, col); } else course(from, a, col);
     let x = x0;
-    for (const [p, q] of [...spans, [x1, x1]]) { brick(g, 1, col); flat(g, x, p, y(a), y(b), 0); x = q; }
+    for (const [p, q] of [...spans, [x1, x1]]) { lay(1, col); flat(g, x, p, y(a), y(b), 0); x = q; }
     for (const [p, q] of spans) opening(g, r, p, q, y(a), y(b), i === 4, williams);
     from = b;
   });
@@ -351,7 +352,7 @@ function elevation(g, r, { line, run }) {
     run.forEach(([kind, a, b, out, windows = []], i) => {
       g.push(0, 0, out * FT);
       const courtCorner = run === WALLS.courtEast.run || run === WALLS.southEast.run && i === 0;
-      DRAW[kind](g, r, at(a), at(b), windows.map(q => q.map(at)), run === WALLS.court.run ? 1 : 0, courtCorner, run === WALLS.east.run && a >= 63.2, run === WALLS.north.run && a === 343.2);
+      DRAW[kind](g, r, at(a), at(b), windows.map(q => q.map(at)), run === WALLS.court.run ? 1 : 0, courtCorner, run === WALLS.east.run && a >= 9.4, run === WALLS.north.run && a === 343.2);
       g.pop();
       // where one stretch stands in front of the next, its side shows
       const next = run[i + 1];

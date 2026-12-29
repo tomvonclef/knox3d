@@ -6,6 +6,7 @@ import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { paintSign } from './signs.js';
+import { sterchis, utLogo } from './depotLogos.js';
 
 const white = '#dfdfd8', ink = '#1e2b3d', brick = '#ae9571', sign = '#526881';
 const front = -20.11, north = -10.39, south = 12, rear = 19.75, center = (south + north) / 2;
@@ -112,6 +113,9 @@ function lettering(mesh) {
     [...'STERCHI’S'].forEach((c, i) => p.fillText(c, 125 + i * 147, 104));
   }, 0);
   text(mesh, 'sterchis', -8.15, 71.48, south + .105, 20.54, 2.65, name);
+  // The dark board toward the tracks, on the east half of the north wall. Its
+  // size and place come from IMG_8368 (references/old-city.md), 290 m away.
+  text(mesh, 'sterchis_north', 9.55, 68.15, north - .26, 17.7, 5.7, paintSign(1540, 784, '#20242e', p => { p.scale(1.4, 1.4); sterchis(p); }, .1), Math.PI);
   const motto = paintSign(446, 465, sign, p => {
     p.textAlign = 'left'; p.fillStyle = '#c4c8ca'; p.font = '900 59px sans-serif';
     ['THE', 'SOUTH’S', 'FINEST', 'LOFT', 'APARTMENTS'].forEach((t, i) => p.fillText(t, 27, 123 + 69 * i, 395));
@@ -473,7 +477,14 @@ function summitCrossing(W, add) {
     y, z + 520 + .214 * Math.sin(yaw) + .026 * Math.cos(yaw), .298, 1.933, banner, yaw);
 }
 
+// The university's logo on the penthouse of the tower at Summit Hill, toward the
+// tracks. IMG_8368 shows it from 545 m away against the surveyed penthouse.
+function towerSign(add) {
+  const [x, z, turn] = [55.8, -439.25, Math.PI + .426], g = new Geo(); g.set('#d5d2c9', .8, 0, 0, 5).box(0, 99.9, .3, 6.7, 6.6, .7);
+  const mesh = add(g, x, 0, z, turn); mesh.name = 'ut_tower_sign_wall'; mesh.material = lit(); text(mesh, 'ut_tower_sign', 0, 101.3, .68, 5.7, 5.22, paintSign(600, 550, '#3f4345', p => { p.scale(2, 2); utLogo(p); }, .8));
+}
 export function sterchi(W, add) {
+  towerSign(add);
   summitCrossing(W, add);
   lofts(add);
   musicPark(W, add);
