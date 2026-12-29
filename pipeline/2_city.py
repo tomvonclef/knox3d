@@ -471,7 +471,7 @@ surf2 = surf.reshape(1024, 2, 1024, 2).max(axis=(1, 3));
 from survey_roofs import correct, kao_walk
 from landmark_sections import correct_sections, section_walk
 from roof_tiers import correct_tiers, tier_walk
-from aerial_roofs import aerial_walk, coliseum_decks, correct_aerial_roofs
+from aerial_roofs import aerial_walk, coliseum_decks, correct_aerial_roofs, drop_old_aisles
 correct(parts, surf2)
 correct_sections(parts, surf2, g4)
 correct_tiers(parts, surf2, g4)
@@ -534,6 +534,7 @@ for p, t in O.polys(lambda t: t.get('amenity') == 'parking' and t.get('parking',
 J = dict(size=2048, sphere=[round(sphere.x, 1), round(sphere.y, 1)], parts=parts, roads=[[pl(r['l']), round(r['w']*10), r['c'], r['n'], int(r['b']), int(r['one']), r['ln']] for r in roads if r['c'] <= 6],
     decks=[[[round(v*10) for p, z in zip(d['p'], d['z']) for v in (p.x, p.y, z)], round(d['w']*10), d['c'], d['n']] for d in decks],
     ponds=[[rings(p, .5), round(q, 2)] for p, q, _ in ponds], cross=cross, lots=sq, stadium=dict(x=x0, z=z0, w=w2, h=h2, cx=round(float(ctr[0]), 1), cz=round(float(ctr[1]), 1), a=round(fa, 4), y=round(fy, 2)), named=named, core=[-400, -650, 1024])
+drop_old_aisles(J)
 open(f'{OUT}/city.dat', 'wb').write(gzip.compress(json.dumps(J, separators=(',', ':')).encode(), 9)); json.dump(named, open(f'{W}/named.json', 'w'))
 import os; log('done', {f: os.path.getsize(f'{OUT}/{f}') for f in sorted(os.listdir(OUT))})
 # everything 2b_land.py needs to work out what each patch of ground is
