@@ -50,3 +50,42 @@ node tools/photo.mjs /tmp/central- 1200x900 '204.796444875,24.923458652,-885.330
 ```
 
 The checks informed the final comparison choices and some features informed earlier modeling. None of these cameras meets the [independent calibration test](../docs/modeling-workflow.md#matching-a-place-to-a-photograph). Small pixel distances alone cannot establish where the photographer stood.
+
+## Joint camera and landmark test
+
+Repeat this test with [the multi-view guide](../docs/photo-comparison.md#solve-overlapping-photographs-together) and [coordinate manifest](camera-registration/multiview.json). The December 29 run used model `70ecaef`, the 8376 camera recommended above and the previous report cameras for the other six views. Keep these as the starting set.
+
+The owner's seven December 28 photographs yield 97 observations of 43 shared features. Five images are linked around Jackson and Central, two through the Williams garage. The two areas have no shared rays. Use the recorded lens equivalents above and 80 manually marked upright segments. The 25 soft XYZ anchors are estimates from the model. Their 5–55 cm scales describe allowed movement, not survey precision. Pixel pairs are in the 1,200 × 900 or 900 × 1,200 comparison copies. Exclude the reader in 8351 and roof vent in 8379 because corresponding features serve as checks in another frame. Exclude the suspended bulbs in 8405 because their depths are uncertain.
+
+The solver uses 34 withheld model observations and 20 additional pairs of manual photo marks for evaluation. The pair errors measure distance to the reciprocal epipolar lines without using model coordinates. All errors are pixels at width 1,280. The comparison uses the original, unmoved model coordinates even when the bundle estimates new positions for the shared landmarks.
+
+| Solution | Model check RMS | Median | Worst | Pair median | Pair RMS |
+|---|---:|---:|---:|---:|---:|
+| Starting cameras | 5.17 | 3.37 | 15.64 | 5.82 | 14.64 |
+| Separate fits with lines and lens priors | 5.36 | 3.71 | 11.44 | 6.37 | 13.15 |
+| Joint geometry | 7.07 | 4.62 | 19.19 | 3.27 | 16.89 |
+| Joint geometry with edges | 5.52 | 3.87 | 13.22 | 5.07 | 16.96 |
+
+Removing the upright constraints gave 7.06 px model check RMS. Locking the lenses to the starting FOV gave 7.52 px. The joint solution relies heavily on the assumed world positions of nearby landmarks. Nine pub tracks still have less than 3° ray separation. The two fence checks have uncertain identities where posts overlap in the wide view. Keep both in the scores. The rear rail end alone went from 49.95 to 59.46 px in the geometric fit.
+
+### Fresh renders
+
+The table compares strong edge agreement in percent. The last column counts tiles where adding edges to the joint fit beat the **starting camera**. All 112 regions were scored. Three had fewer than 100 peaks. The comparison lighting and JPEG quality 96 were held constant for all poses. The edge solver used the decoded starting JPEG and the corresponding uncompressed viewer depth. Default weather and lossless color captures can produce different values.
+
+| View | Start | Joint | Joint with edges | Tiles improved |
+|---|---:|---:|---:|---:|
+| 8351 Williams | 58.65 | 58.57 | 59.96 | 11 / 15 |
+| 8376 Across Central | 55.06 | 49.99 | 55.28 | 5 / 14 |
+| 8377 Intersection | 51.84 | 50.72 | 52.82 | 12 / 16 |
+| 8378 Pub doors | 47.37 | 42.27 | 46.40 | 10 / 16 |
+| 8379 Courtyard | 47.36 | 46.61 | 47.52 | 9 / 16 |
+| 8405 Night | 37.49 | 32.80 | 37.06 | 7 / 16 |
+| 8419 Garage | 53.70 | 46.56 | 56.12 | 11 / 16 |
+
+For 8377 a third exploratory render with `--edge-weight 30` yielded 52.10% edge agreement. Check RMS fell from 5.80 to 5.14 px and the worst check from 10.51 to 7.21 px. C2 gained 5.79 percentage points at the entrance, while D3 lost 2.00 at the crossing. Seven tiles improved. Use this trial only to inspect the tradeoff.
+
+```sh
+node tools/photo.mjs /tmp/central-intersection- 1200x900 '207.790374782,24.577265450,-874.013343706,201.362001516,29.500538524,-838.946490938@0.05@31.935857560@-1.331227345'
+```
+
+For 8378 the geometric fit moves the eye 1.46 m. The warehouse row fits better while every entrance check gets worse. At the garage the default edge trial improves the distant ramp crest and worsens the four remaining checks. Retain the earlier cameras until independently measured controls resolve these conflicts. The estimated shared points are diagnostic only.
