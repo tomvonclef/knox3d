@@ -97,3 +97,40 @@ At 960 × 720 with cars and high detail, `tools/photo.mjs` reported
 (5,202,701 → 5,223,715). The twelve 1,200 px comparisons were pixel
 identical with wall culling on and off. Of the eight additional model
 views, one differed by at most one channel value and the rest matched.
+
+## West Jackson garden entrance and shop signs
+
+IMG_8379 shows three exposed brick edges on the Jackson approach. At
+1,200 × 900 the top edge runs approximately from (133,617) to (470,628),
+the middle from (80,662) to (475,676) and the bottom from (3,712) to
+(462,735). The right ends are partially obscured by the guard. Projecting
+the endpoints onto trial heights of 23.56, 23.40 and 23.25 m gives longer
+runs at the left. The landing cap, two lower treads and tapered cheek
+meet a low mixed course continuing into the herringbone apron. The brick
+count, individual wear, hairline cracks, concrete color, pale mortar
+and leaf placement are estimates. The slope at the toe still differs.
+The lighter sidewalk material is confined to the court entrance.
+
+IMG_8375 shows an oversized P shared with the smaller parking lettering,
+a bent left arrow, a second restriction sign, the Tesoro heart and the
+Melting Pot hood with a bowl, handle and two curls of steam. The menu
+rows stand in for unreadable text. IMG_8378 shows a flat upper word,
+a hooked gold J, a low ampersand, crossed instruments over a tartan
+field and an arched lower legend. The guitar head passes the gold rim.
+The signs are drawn in code. Fine instrument details and the shapes of
+small letters are interpretations. No source artwork is embedded.
+
+Compared with b5462d5 at the same fitted cameras, edge agreement in
+IMG_8379 rose from 36.48% to 38.85%. D1 rose from 29.7% to 50.9% and
+D2 from 40.7% to 54.3%. IMG_8375 rose from 28.54% to 29.67%, IMG_8378
+from 44.09% to 44.37%, and the wider IMG_8376 fell from 51.63% to
+51.54%. Wall culling on and off produced the same pixels at all twelve
+photo poses and four additional stair views. Packing the court retained
+205,991 triangles, down from 210,084, with 16,418,448 bytes of geometry
+buffers, down from 16,940,972. The shop signs share a 1,024 × 2,048
+texture. The pub sign texture is 2,048 × 2,048.
+
+At 1,200 × 900 with high detail and cars, the official IMG_8379 capture
+submitted 161 → 162 calls and 3,172,647 → 3,164,469 triangles. The
+batched shop plates cost one extra call from the garden camera. In the
+matched shop view the frame went from 182 to 180 calls.
