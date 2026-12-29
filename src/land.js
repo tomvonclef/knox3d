@@ -9,7 +9,7 @@ import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { drawDriveways, drivewayShader, openings } from './driveways.js';
 import { coverShader, drawCovers } from './covers.js';
-import { crossingPath, drawCrossing, measuredPaint, junctionPavers, sherrodStops, painted as marked, reach, LOOK } from './crossings.js';
+import { crossingPath, drawCrossing, measuredPaint, junctionPavers, sherrodStops, sevierPaint, painted as marked, reach, LOOK } from './crossings.js';
 import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
 import { neylandStops } from './neylandCrossing.js';
 import { sherrodGrass } from './sherrodIsland.js';
@@ -625,6 +625,7 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Neyland Drive' && r[0][0] === -2641)) neylandStops(bar);
   if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
+  if (W.city.roads.some(r => r[3] === 'Sevier Avenue Southeast' && r[0][0] === 9224)) sevierPaint(bar, vert, W.groundAt);
   if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);

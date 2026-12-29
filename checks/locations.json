@@ -1069,5 +1069,24 @@
     "camera": "235.31,37.60,-198.92,183.45,39.60,-183.80@.42@52",
     "source": "clembore, August 31, 2019. See references/market-square.md.",
     "finding": "Replaced a raised basin with flush jets on wet concrete. Added both tree rows and the mapped lamps."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Neyland Stadium south rim signs",
+    "at": [-386.3, 908.82],
+    "eye": [-306.91, 1021],
+    "camera": "-306.91,194.38,1021.00,-386.30,78.14,908.82@0@42.135",
+    "source": "Quintin Soloviev, 24 February 2026 aerial. See references/riverfront.md.",
+    "finding": "Added two banks of four VOLS cabinets. All eight centers project within six pixels at 1120 by 800. Four before and after visibility comparisons had no significant changes with culling disabled. The backs, cabinet depth and letter shapes are estimates."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Neyland Drive rail crossing beside G10",
+    "at": [-264.05, 959.45],
+    "eye": [-264.05, 959.45],
+    "camera": "-264.05,7.16,959.45,-264.27,7.76,983.45@0@58",
+    "reverse": "-264.05,7.16,959.45,-263.83,7.76,935.45@0@58",
+    "source": "Springtime on Neyland Greenway panorama, USGS 2016 survey and USDA NAIP April 2023 and October 2025. See references/riverfront.md.",
+    "finding": "Added both signals and stop bars and embedded the rails in the pavement. All 606 stop bar samples lie on the roadway. Five before and after visibility comparisons had no significant changes with culling disabled. The southern approach remains about 1.5 m west of the photograph."
   }
 ]

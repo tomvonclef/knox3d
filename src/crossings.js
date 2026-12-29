@@ -1,3 +1,4 @@
+import { henleyCrossing } from './henleyCrossing.js';
 // Crosswalks, drawn the way each one is marked. pipeline/2i_crossings.py
 // reads the look and the walking direction from the open map and from the
 // aerials, and writes them into the crossings of city.dat.
@@ -117,6 +118,7 @@ function westernCrossing(c, bar) {
 }
 
 export function measuredPaint(c, bar) {
+  if (henleyCrossing(c, bar)) return true;
   if (westernCrossing(c, bar)) return true;
   if (hallSlip(c.x * 10, c.z * 10)) {
     const north = c.x === 509.5;
@@ -270,4 +272,32 @@ export function sherrodStops(bar) {
   stop(723.03, 866.71, 723.13, 870.36, .35342); // z = 868
   stop(720.65, 880.05, 718.36, 881.44, .28384); // x = 720
   stop(740.48, 877.02, 744.54, 881.68, .74541, .70); // x + z = 1624
+}
+
+// Sevier at Jones. Both flights show green across the south approach
+// and worn white dashes on the north. See references/stripes.md.
+export function sevierPaint(bar, vert, groundAt) {
+  const c = Math.cos(.425), s = Math.sin(.425);
+  const point = (u,v) => [999.7 + c*u + s*v, 614 - s*u + c*v];
+  const green = [.18,.45,.2,1];
+  // Narrow the west end where the modeled curb curves into the field.
+  const edge = [[-8.42,4.04],[-7.45,4.26],[-6.06,4.93],[-3.78,4.93]];
+  for (let j = 1; j < edge.length; j++) {
+    const [a,b] = edge[j-1], [d,e] = edge[j];
+    for (const [u,v] of [[a,3.55],[a,b],[d,e],[a,3.55],[d,e],[d,3.55]]) {
+      const [x,z] = point(u,v);
+      vert(x,groundAt(x,z)+.055,z,[0,0,0,-PAINT.plain],[0,0,0,0],green);
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    const u = -2.26 + 1.79*i, v = 4.26 + .022*i;
+    bar(...point(u,v-.67),...point(u,v+.67),.62,null,PAINT.plain,0,green);
+  }
+  for (let i = 0; i < 9; i++) {
+    const u = -16.65 + 1.79*i, v = -3.32 + .032*i;
+    bar(...point(u,v-.29),...point(u,v+.29),.6,null);
+  }
+  // Join the white edge east of the north approach to the mapped line.
+  bar(...point(.48,-3.04),...point(6.23,-3.8),.17,null);
+  bar(...point(.78,9.36),...point(3.91,9.36),.62,null);
 }

@@ -149,3 +149,28 @@ brightness along the middle 1.5 m of the rendered bars rises from
 The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237405,3984321,237437,3984345/960x720.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) resolves two outer stripes and closely spaced bars at the north end. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237405,3984321,237437,3984345/960x720.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the full crossing with less foliage, but the 60 cm pixels blend the bars together. Follow the measured 0.6 m repeat from z −580.8 southward, shifting x by 6 cm per bar. The last bars under the tree, the paint widths and the gap between each end and the longitudinal stripes are estimates. The north curb in the model sits farther north than in the aerial.
 
 Of the old paint vertices, three fell outside the signed curb mask. All 210 revised vertices lie at least 16 cm inside. The 16,170 interpolated paint samples clear the terrain by 5.2 to 8.3 cm. In the unobscured strip between z −581.1 and −576.2, median 2025 image brightness at the modeled marking centers went from 199.5 to 214.5 out of 255. This comparison uses the fitting image.
+
+## Sevier Avenue Southeast at Jones Street
+
+Compare the 40 m square centered at (993, 615) in [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237596,3983120,237636,3983160/900x900.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237596,3983120,237636,3983160/900x900.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Both photographs show a green field followed by five green dashes at the south approach and a white stop bar behind them. A pole shadow cuts through the field in 2025. The older view shows it as one continuous marking.
+
+Rotate the 2025 view 0.425 radians clockwise about (999.7, 614) to measure the 1.79 m dash spacing along Sevier. Use nine short white dashes across the north approach and connect the east end of that approach to the modeled white edge line. The stroke widths, color and ends of the worn markings are estimates. Narrow the west tip of the green field by up to 0.89 m to stay inside the modeled curb. The curb itself remains unchanged.
+
+At 2,772 samples on 42 new triangles the paint clears the terrain by 4.8–6.1 cm. The smallest distance inside the curb is about 6 cm. No samples overlap the lane lines.
+
+### Henley Street and Cumberland Avenue
+
+In the [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236534,3983527,236594,3983587/500x500.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917)
+the median separates each Henley zebra into two spans. The southeast
+crossing is skewed. Spacing is about 1.22 m across Henley and 0.61 m on
+the narrower Cumberland approaches. The model keeps eight and seven bars
+to the north, eight and eleven to the south, and twelve and eight across
+the east and west approaches. Stop lines lie on the two entering Henley
+lanes and westbound Cumberland. The mapped signal positions stay intact.
+
+The modeled curbs trim several runs short of the photo, especially at
+the median and the southeast corner. The last diagonal bar is shorter
+and shifted about 20 cm toward the median. Car and tree shadows obscure
+parts of the eastern walk. The three rows of dotted guides follow the
+bright marks in the middle. Dash lengths, widths and obscured intervals
+are approximate.

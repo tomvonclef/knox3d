@@ -106,8 +106,8 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 296, 328, 343, 372, 414, 543, 695, 700, 713, 718, 743, 1016]);
-  assert.deepEqual(replaced, [55, 96, 97, 98, 168, 237, 238]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 296, 328, 343, 372, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
+  assert.deepEqual(replaced, [55, 96, 97, 98, 168, 237, 238, 413]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });
   const scene = new Group();

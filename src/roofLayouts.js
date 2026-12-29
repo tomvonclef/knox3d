@@ -1,9 +1,11 @@
+import { towerFrame, towerPlant } from './summitTowers.js';
 import { frame } from './hiltonPlan.js';
 import { hilton, hiltonGarage, hiltonPodium } from './hilton.js';
 
 // Roof frames and survey levels in metres. See references/roof-layouts.md.
 // Match the seed, parapet elevation and location together. Some seeds repeat.
 const sites = {
+  819: [...towerFrame, 743, towerPlant, 793],
   427: [-1003.2, 718.6, .375, 565, massey],
   968: [-792.8, 933.7, .696, 834, mcClung, 894],
   996: [-789.7, 697, -.39, 616, stokely, 666],
@@ -34,7 +36,7 @@ export function roofLayout(part) {
   if (upper && part[2] === upper) return { skip: true };
   if (part[2] === top) {
     // At South Central the recorded top is only 5 cm above the membrane.
-    const parapet = draw === southCentral ? .05 : undefined;
+    const parapet = draw === southCentral ? .05 : draw === towerPlant ? .38 : undefined;
     return { x, z, angle, draw, parapet };
   }
 }

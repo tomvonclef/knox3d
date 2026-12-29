@@ -1,5 +1,6 @@
 import { grandGableLevels } from './grandGable.js';
 import { broadwayLevels } from './broadwayRoof.js';
+import { towerLevels } from './summitTowers.js';
 import { summitLevels } from './summitBridge.js';
 import { stadiumHillLevels } from './stadiumHill.js';
 import { middleLevels } from './middleRoof.js';
@@ -198,6 +199,7 @@ export async function loadWorld(read) {
   gradeCourt(W);
   westboundSurface(W);
   summitLevels(W);
+  towerLevels(W);
   riverfrontGarages(W);
   gradeRiverfrontParking(W);
   samHoustonLevels(W);

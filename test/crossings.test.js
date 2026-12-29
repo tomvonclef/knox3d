@@ -393,3 +393,33 @@ test('Town View has a narrow ladder on the curve with clear gaps on both sides',
   }
   assert.deepEqual(segments,[14,42,14]);
 });
+
+test('Sevier at Jones has green and white dashes on opposite approaches', () => {
+  const green = near(994,616,16,9), white = near(994,616,16,1);
+  assert.equal(green.length, 6 + 5*2);  // tapered field and five dashes
+  assert.equal(white.length, 9*2 + 4 + 4);  // dashes, edge and stop bar
+  const across = ([x,z]) => (x-999.7)*Math.sin(.425) + (z-614)*Math.cos(.425);
+  for (const p of green.flat()) assert.ok(across(p) > 3.5 && across(p) < 5.1);
+  const stop = white.filter(t => across(t[0]) > 0);
+  assert.equal(stop.length,4);
+  for (const p of stop.flat()) assert.ok(Math.abs(across(p)-9.36) < .32);
+  for (const [[x,z],[u,v],[a,b]] of [...green,...white])
+    assert.ok((u-x)*(b-z) - (v-z)*(a-x) < -.15);
+});
+
+test('Henley at Cumberland keeps both median gaps, three stop lines and the dotted guides', () => {
+  const faces = near(-59,198,28,1);
+  assert.equal(faces.length,2*(8+7+8+11+12+8 + 4+4+2 + 40));
+  const hits = (x,z) => faces.some(t => {
+    const signs = t.map(([a,b],i) => {
+      const [u,v] = t[(i+1)%3];
+      return (u-a)*(z-b) - (v-b)*(x-a);
+    });
+    return signs.every(s => s>=0) || signs.every(s => s<=0);
+  });
+  assert.ok(!hits(-61.5,190) && !hits(-54.6,211.6));
+  for (const [x,z] of [[-74.4,191.7],[-43.3,209.7],[-38.95,190.48],
+    [-75.26,206.22],[-61.58,210.9],[-52.58,204.06],[-43.34,192.3]]) {
+    assert.ok(hits(x,z),[x,z].join());
+  }
+});

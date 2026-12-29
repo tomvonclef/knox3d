@@ -13,6 +13,7 @@ Business names and marks belong to their respective owners. CC0 credits for mode
 - Highland Avenue and West Jackson Avenue roofs and markings on Hall of Fame Drive and Howard Baker Jr. Avenue, plus the Blackstock island at Hannah Avenue by OpenAI Codex, CC0 1.0.
 - East Summit Hill Drive bridge, Clark Street garage and stadium-facing Middle Drive pitches and dormers by OpenAI Codex, CC0 1.0.
 - North Broadway, Arthur Street, Grand Avenue and Dawson roofs and the 16th Street and Town View Drive crosswalks by OpenAI Codex, CC0 1.0.
+- Summit Towers roof, Sevier Avenue cycle lane, Henley and Cumberland crossing markings by OpenAI Codex, CC0 1.0.
 - Jackson courtyard, front steps, hand-drawn storefront details, holiday window artwork and Old City glass reflections, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, painted windows and original wall illustrations, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, graded corner sidewalks and tactile curb ramps, winter lot tree, warehouse arches and sashes, Central balcony trim, storefronts and courtyard lighting, Jackson mural wall and service arch, Williams sidewalk, utility lines and garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center and Hoskins Library roofs, Mossman Building, its roof equipment and entrance plaza by OpenAI Codex, CC0 1.0.
 - Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.
