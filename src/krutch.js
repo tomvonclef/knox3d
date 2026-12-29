@@ -247,7 +247,8 @@ export function krutchStreams() {
     const [u, v, x, z, h] = rows[k - 1], [a, b, c, d, y] = rows[k];
     quad([u, h, v], [a, y, b], [c, y, d], [x, h, z]);
   }
-  quad([31.454, 36.56, 47.06], [34.026, 36.56, 46.463], [34.026, 36.34, 46.463], [31.454, 36.34, 47.06]);
+  // Lean the step downstream. The exporter drops water that is upright.
+  quad([31.454, 36.56, 47.06], [34.026, 36.56, 46.463], [34.058, 36.34, 46.599], [31.486, 36.34, 47.196]);
   return out;
 }
 

@@ -16,7 +16,7 @@ export const northWall = [[44.1, 17.95, 38.11], [44.1, 21.1, 38.11], [43.3, 22.9
   [41.8, 23.85, 38.06], [40, 24.1, 38], [37.42, 24.1, 37.92]];
 export const westWall = [[37.42, 24.1, 37.92], [37.42, 45, 37.88], [37.46, 58.9, 37.85], [38.1, 60.6, 37.8],
   [38.95, 61.42, 37.76], [41, 61.5, 37.8], [45, 61.5, 37.87], [46.5, 61.5, 38.05], [51.2, 61.5, 38.08],
-  [52.4, 61.5, 37.92], [54.12, 61.5, 37.9]];
+  [52.4, 61.5, 37.92], [54.2, 61.5, 37.9]];
 
 // Each row crosses a bank, from [u, v, height] at one edge to the other.
 // A missing height takes the terrain, so the edge meets the ground, and
@@ -120,12 +120,19 @@ export function krutchBeds(W) {
 }
 
 // The drawn height of a planted bank, or null outside all of them.
+// The bounds of each cell are kept: planting asks thousands of times.
+const bounds = new WeakMap();
+function cells(W) {
+  if (!bounds.has(W)) bounds.set(W, krutchBeds(W).flatMap(grid => grid.slice(1).flatMap((row, i) => row.slice(1).map((p, j) => {
+    const q = [grid[i][j], row[j], p, grid[i][j + 1]], u = q.map(p => p[0]), v = q.map(p => p[2]);
+    return { q, west: Math.min(...u), east: Math.max(...u), north: Math.min(...v), south: Math.max(...v) };
+  }))));
+  return bounds.get(W);
+}
 export function bedAt(W, u, v) {
   let best = null;
-  for (const grid of krutchBeds(W)) for (let i = 1; i < grid.length; i++) for (let j = 1; j < grid[0].length; j++) {
-    const q = [grid[i - 1][j - 1], grid[i][j - 1], grid[i][j], grid[i - 1][j]];
-    if (u < Math.min(...q.map(p => p[0])) || u > Math.max(...q.map(p => p[0])) ||
-        v < Math.min(...q.map(p => p[2])) || v > Math.max(...q.map(p => p[2]))) continue;
+  for (const { q, west, east, north, south } of cells(W)) {
+    if (u < west || u > east || v < north || v > south) continue;
     for (const [a, b, c] of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) {
       const D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
       if (Math.abs(D) < 1e-9) continue;
@@ -333,9 +340,12 @@ export function krutchBanks(W, g) {
 }
 
 // Lines that stop a walker: the walls, and the edges of the beds that
-// rise above the terrain where the walking grid would pass beneath.
+// rise above the terrain where the walking grid would pass beneath. The
+// channel is shallow enough to wade, so the stream side needs one too.
 export const bedEdges = [
-  [[33.3, 20.6], [34.4, 19.1], [44, 19.1]],
+  [[33.3, 20.6], [34.4, 19.1], [44.2, 19.1]],
   [[33.3, 20.6], [33.6, 26.6], [33.1, 29.1], [32, 31.4], [31.2, 32.7]],
-  [[48.35, 69.4], [49.4, 71.2], [51.8, 72.2], [54.6, 72.3], [56, 70.6], [56, 68]]
+  [[48.35, 69.4], [49.4, 71.2], [51.8, 72.2], [54.6, 72.3], [56, 70.6], [56, 68]],
+  [[34.03, 46.46], [35.1, 48.5], [36.2, 50.4], [35.95, 53], [35.55, 55.1], [34.5, 57.5], [35.75, 59], [36.9, 60], [38.75, 61.95],
+    [39.7, 63.4], [40.4, 64.6], [41.4, 65.35], [43.5, 65.05], [45.8, 66.05], [47.45, 67.5], [48.35, 69.4]]
 ];

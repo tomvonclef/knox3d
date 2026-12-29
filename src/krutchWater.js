@@ -49,5 +49,8 @@ export function krutchWater(W, turn) {
   drops.forEach(([p], i) => mesh.setMatrixAt(i, M.makeTranslation(...p)));
   mesh.computeBoundingSphere();
   mesh.name = 'krutch_water';
+  // The jets pull this mesh's center far to the east, so sorting by
+  // distance would draw the drops first and the ponds over them.
+  mesh.renderOrder = 1;
   return mesh;
 }

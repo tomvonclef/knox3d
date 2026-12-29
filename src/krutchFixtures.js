@@ -134,7 +134,7 @@ function screen(W, g) {
 // Concrete pads for the sculptures loaned each year. The works belong
 // to their artists, change every spring and are left out.
 export const pads = [[45.5, 80.3, 1.5, 1.5, .35], [32.5, 93.6, 1.8, 1.15, .1], [41.4, 94.2, 1.2, 1.2, .5],
-  [35, 78.9, 1.3, 1.3, .3], [56.2, 84.9, 1.5, 1.5, .1], [29.75, 47.25, 1.7, 1.35, .74], [29.2, 34.3, 1.3, 1.3, .3]];
+  [33.5, 78.8, 1.3, 1.3, .3], [56.2, 84.9, 1.5, 1.5, .1], [29.75, 47.25, 1.7, 1.35, .74]];
 
 // Large weathered boulders set by the paths. [u, v, long, high, wide, turn, ground]
 const boulders = [[31.4, 53.6, .6, .46, .45, .4, 36.74], [30.75, 48.35, .5, .36, .42, 1.2, 36.78], [27.1, 58.95, .72, .5, .52, -.42],
