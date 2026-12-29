@@ -29,7 +29,7 @@ node -e 'const r = require("/tmp/knox-fit.json"); console.log(r.fit, r.check, r.
 node tools/photo.mjs /tmp/knox-fitted- 1200x900 "$(node -p 'require("/tmp/knox-fit.json").camera')"
 ```
 
-This is a **synthetic recovery test**. We projected the pub and warehouse hits into a second camera at `207.53,24.31,-873.25,203.58,25.25,-841.96@0.05@12.34016@-0.15` and rounded to whole pixels. With 12 fit points the five held-out errors fell from a median of 20.49 to 0.39 px and a maximum of 37.32 to 0.58 px at width 1280. These numbers measure recovery of a known camera. The [fit to the real photograph](../references/old-city.md#december-28-entrances) has separate uncertainties. Changes to the mesh can change which surfaces the example hits.
+This is a **synthetic recovery test**. We projected the pub and warehouse hits into a second camera at `207.53,24.31,-873.25,203.58,25.25,-841.96@0.05@12.34016@-0.15` and rounded to whole pixels. With 12 fit points the five held-out errors fell from a median of 20.49 to 0.37 px and a maximum of 37.32 to 0.67 px at width 1280. These numbers measure recovery of a known camera. The [fit to the real photograph](../references/old-city.md#december-28-entrances) has separate uncertainties. Changes to the mesh can change which surfaces the example hits.
 
 ### Mark the two frames
 
@@ -38,24 +38,54 @@ This is a **synthetic recovery test**. We projected the pub and warehouse hits i
 - Don't assume a freestanding object is square to the street. A fit in Krutch Park missed the monument by 67 pixels until the pedestal's turn was solved along with the camera. Afterward it was within 9.
 - Prefer `"world": [x,y,z]` in Knox3D meters for surveyed points. It takes precedence over `render`. With all world points the script runs in Node without Chromium. Otherwise inspect the returned `mesh`, `distance` in meters and `world` for each ray. A click just outside a corner can hit a warehouse behind it. Glass, alpha cutouts and shader effects can also mislead a mesh intersection. Replace suspect hits with known coordinates or choose clearer features.
 - Use `"check": true` for landmarks withheld from fitting. The solver needs at least four other points, six with `"fitFov": true` at the top level. Use more for real photos. Give uncertain fit points a smaller positive `weight` than the default 1. For repeat runs, copy verified `world` values back into the matches so the same controls survive changes to the model.
+- At silhouettes inspect `depthEdge`. The picker also probes the four adjacent pixels and flags a missing surface or a range jump larger than both 25 cm and 3%. Set `"expectedMesh": "gable"` (use the actual mesh name) or `"distanceRange": [25,40]` in meters to reject a wrong first hit. A single batched mesh can contain multiple buildings. These are checks on render clicks only.
+- Set `"group": "west-curb"` on **every** sample of that feature. Keep a whole feature either in the fit or in the checks. Ungrouped marks each form their own feature. Ten clicks on one curb should carry about the weight of a single distinct feature.
+- On a straight edge the along-edge position is ambiguous. Give a point on the photographed line and the line's **normal** in photo pixel axes. Use `"normal": [1,0]` for a vertical jamb, `[0,1]` for a horizontal sill, or `[-dy,dx]` for a run along (dx,dy). The solver uses only the component perpendicular to that line, including for checks and offsets. Keep both axes for corners. Many parallel lines still leave motion along them unconstrained.
 
 ### How the refinement works
 
 This is a local perspective-n-point (PnP) refinement. For photo width `W`, height `H` and vertical field of view θ, the focal length in pixels is `f = H / (2 tan(θ/2))`. Transform each world point into camera coordinates `(X,Y,-D)` with positive depth `D`. Its predicted pixel is `(W/2 + f X/D, H/2 − f Y/D)`. Subtract the observed photo pixel and scale by `1280/W` to get the residual vector `r`.
 
-[The solver](../tools/cameraFit.js) estimates how each residual changes with eye XYZ, yaw, pitch, roll and optionally log focal length. It uses finite differences for the Jacobian `J` and a damped least-squares step (Levenberg–Marquardt). After scaling the columns, solve `(Jᵀ A J + λI) Δ = −Jᵀ A r`. The diagonal weight for both coordinates of a point is `weight / sqrt(1 + (‖r‖/3)²)`. This soft L1 loss limits the pull of a bad click. A step that lowers the loss reduces damping. A failed step increases damping and retries. The output preserves time of day and the original eye-to-target distance.
+[The solver](../tools/cameraFit.js) estimates how each residual changes with eye XYZ, yaw, pitch, roll and optionally log focal length. It uses analytic derivatives of perspective projection and camera rotation for the Jacobian `J` and a damped least-squares step (Levenberg–Marquardt). After scaling the columns, solve `(Jᵀ A J + λI) Δ = −Jᵀ A r`. For a group of N marks the diagonal weight per coordinate is `weight / (N sqrt(1 + (‖r‖/3)²))`. This soft L1 loss limits the pull of a bad click. A step that lowers the loss reduces damping. A failed step increases damping and retries. The output preserves time of day and the original eye-to-target distance.
 
 ### Decide whether to use the result
 
-1. Compare `fit` and `check` separately. Both report unweighted median and worst error at width 1280. For each point, `offsetPx` gives projected minus observed in **native photo pixels**. A positive first component means the model lands to the right. Check every large residual against both frames, even if the robust fit barely moved.
+1. Compare `fit` and `check` separately. Both report unweighted RMS, median and worst error at width 1280. For each point, `offsetPx` gives projected minus observed in **native photo pixels**. A positive first component means the model lands to the right. Check every large residual against both frames, even if the robust fit barely moved.
 2. Inspect `warnings`, the recovered eye height and the new render. Points on one plane give weak evidence for how the view changes away from that plane. A narrow spread of depths lets a longer lens compensate for backing away. Try a second plausible starting view with the same frozen points, or fix the lens and add nearby controls. If the eyes disagree or independent errors grow, keep investigating. Convergence alone only says that the local optimizer stopped improving.
 3. Apply the [calibration test](modeling-workflow.md#matching-a-place-to-a-photograph) using at least eight independent measured roof corners, each within 3 px at width 1280. The script cannot verify the provenance of a point. Save the accepted camera and use it unchanged for both model revisions.
 
-### Stabilize a fit when depth is uncertain
+### Decide which camera parameters the landmarks support
 
-- Fit with and without a free focal length. To discourage large changes from a plausible starting eye, repeat each fit point at the same frozen world position with its starting render pixel as the target and a small positive weight. Sweep several weights including a run with no repeats. Score only the original photo marks. Repeated projections are a prior on movement in the frame, never additional observations.
-- Record RMS, median and worst distances separately. At the [seven Old City cameras](../references/old-city.md#seven-camera-refinements), check RMS improved while check median grew. Inspect the largest residual in each view. If you use checks to select a setting, reserve different measured points for independent validation.
-- Keep the original rays and hits with the camera. Measure the camera on those frozen hits, then identify rebuilt corners again to assess the geometry. A moved door or a new obstruction changes what the same pixel hits.
+Run `node tools/fit-camera.mjs --auto checks/camera-registration/8378.json`. This also works with `"auto": true` in a matches file. Use at least four fit groups and enough points to solve after removing the largest group.
+
+1. Test the starting view, aim and roll only, then pose including eye translation. With `fitFov` also test pose plus focal length. For each model, withhold each fit group in turn and predict it from the others. Choose the lowest mean of the omitted groups' mean pixel errors. An unstable or rank-deficient fit is excluded. The separate `check` marks never enter this choice. Without auto selection the default remains a direct pose fit, with optional focal length.
+2. Read `candidates` and `folds`. Inspect the eye shift relative to the full fit when each group disappears and the spread in vertical FOV. A large shift on removing a distant roof means the position depends heavily on that roof. The `competitive` flag means the gap is within one estimated standard error of the paired group differences. Treat that as a sensitivity check because the training sets overlap.
+3. If measured eye or lens information is available, use e.g. `"prior": {"eyeSigma":[0.5,0.15,0.5],"logFocalSigma":0.02}`. These example scales allow more motion along the street than vertically, and about 2% change in focal length. Each supplied parameter adds a quadratic penalty `(3 × change / sigma)²` around the starting value. Omit unknown priors. Recheck with no prior. Rank is checked before applying the penalties.
+4. Keep the original rays and hits. Score a different proposal with `node tools/fit-camera.mjs --score matches.json "$trial"`. This projects the same 3D controls without optimizing or picking new surfaces from the trial. After a model change, identify rebuilt corners again to assess the geometry separately.
+
+The [seven frozen Old City examples](../checks/camera-registration.md) include the pub telephoto where fitting everything moved the eye several meters. Wrong background geometry or one mismatched row of windows can pull a camera away from an otherwise well-aligned doorway.
+
+### Fine adjustment using depth and real image edges
+
+Use this **only when the images are already close**, with many edges a few pixels apart. Install NumPy, SciPy and Pillow for [refine_edges.py](../tools/refine_edges.py). Keep photographs and output private. Use the same viewport, camera, time, quality and weather in both renders. This example starts at the previously used Central camera and uses the original upright, uncropped photo.
+
+```sh
+marks=checks/camera-registration/8376.json
+camera=$(node -p "require('./$marks').previousCamera")
+node tools/photo.mjs --depth /tmp/central- 1200x900 "$camera"
+python3 tools/refine_edges.py /tmp/central-0 private/8376.jpg --landmarks "$marks" > /tmp/trial.json
+trial=$(node -p 'require("/tmp/trial.json").camera')
+node tools/fit-camera.mjs --score "$marks" "$camera" > /tmp/baseline-score.json
+node tools/fit-camera.mjs --score "$marks" "$trial" > /tmp/trial-score.json
+node tools/photo.mjs /tmp/trial- 1200x900 "$trial"
+python3 tools/refine_edges.py /tmp/central-0 private/8376.jpg --verify /tmp/trial-0.png
+```
+
+- The indexed PNG has a `.camera.json` companion and a top-down `.depth` file of little-endian float32 **inverse axial depth** in reciprocal meters. A zero means no local depth. The photo is oriented and resized to the matching frame. Use native render resolution. Avoid image warps and crops.
+- Back-project each strong render edge at its own depth (2–125 m). Match nearby photo edges with similar orientation, ignoring contrast polarity. At each step update correspondences and minimize displacement along photo edge normals. A Gaussian weight suppresses distant matches. A quadratic penalty limits motion. Keep the focal length fixed first. Try `--fit-fov` separately if appropriate.
+- Optional `--landmarks` accepts frozen world matches or `fit-camera.mjs` output at capture resolution. It adds grouped, robust point and line constraints with a combined starting weight of one quarter of the edge weight. Check marks are excluded. Compare against an edges-only run. Misplaced features can bias either estimate.
+- Tiles A2, B4, C1 and D3 supply no render samples to the update. Their one-way `checkSupport` uses projected original edges and cannot predict new occlusions. Inspect the fresh render with `--verify` for the **bidirectional** whole-frame score described below. Watch for improvements due to brick patterns, lighting or vegetation. Check landmark RMS, median, maximum, near and distant structure separately. Keep the previous view if the evidence conflicts. Selecting on checks consumes their independence. Reserve new surveyed points before claiming calibration.
+- Test the solvers with `node --test test/cameraFit.test.js` and `python3 -m unittest discover -s test -p test_refine_edges.py`. The depth test uses a known 10 cm translation at three distances.
 
 ## Read the errors in the image
 

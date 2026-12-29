@@ -1,0 +1,25 @@
+{
+  "camera": "197.44493,24.91147,-859.26044,190.00033,26.08503,-867.99352@2.87@56.13295@1.33425",
+  "size": [
+    1200,
+    900
+  ],
+  "fitFov": true,
+  "auto": true,
+  "previousCamera": "196.9671977,24.9650729,-859.7791527,189.5920344,26.1760556,-868.5658749@2.87@59.4733697@0.5610150",
+  "points": [
+    {"name": "Roof cap center", "photo": [691, 246], "world": [191.10498, 29.020728, -868.789407], "group": "cap", "check": true},
+    {"name": "Back window upper left", "photo": [628, 184], "world": [186.588702, 32.538502, -873.024871], "group": "window", "check": false},
+    {"name": "Wall panel upper left", "photo": [814, 210], "world": [189.538193, 32.171511, -875.88294], "group": "panel", "check": false},
+    {"name": "Service door light", "photo": [355, 439], "world": [186.016074, 26.440091, -866.90854], "group": "service", "check": false},
+    {"name": "Left door center seam", "photo": [576, 529], "world": [191.272671, 25.004843, -865.934591], "group": "seam", "check": false, "normal": [1, 0]},
+    {"name": "Neon top", "photo": [719, 440], "world": [192.779264, 25.901329, -866.572454], "group": "neon", "check": false},
+    {"name": "Neon bottom", "photo": [719, 506], "world": [192.776289, 25.236547, -866.570277], "group": "neon", "check": false},
+    {"name": "Right door center seam", "photo": [861, 527], "world": [193.839634, 25.055312, -867.822426], "group": "seam", "check": false, "normal": [1, 0]},
+    {"name": "Lower left glass corner", "photo": [627, 618], "world": [191.989549, 24.109744, -866.110429], "group": "glass", "check": true},
+    {"name": "Lower right glass corner", "photo": [811, 621], "world": [193.435264, 24.1281, -867.192123], "group": "glass", "check": true},
+    {"name": "Porthole center", "photo": [1031, 527], "world": [192.999284, 25.360459, -878.846741], "group": "port", "check": true},
+    {"name": "high left", "photo": [80, 76], "world": [190.603126, 28.216783, -861.469863], "group": "left-lamp", "check": false},
+    {"name": "high right", "photo": [1090, 113], "world": [196.156164, 28.143918, -866.439766], "group": "right-lamp", "check": false}
+  ]
+}

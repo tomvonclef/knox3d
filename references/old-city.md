@@ -68,6 +68,8 @@ The table lists 35 mm equivalent focal length, reported horizontal GPS uncertain
 
 #### Seven camera refinements
 
+For new comparisons see the [December 29 registration checks](../checks/camera-registration.md). Those tests use a fresh set of frozen observations at `10576af` and recommend a small pose correction for IMG_8376. The table below preserves the historical report cameras and measurements.
+
 Match the seven photographs to b239c66 using [the camera solver](../docs/photo-comparison.md#refine-a-camera-from-matched-points). The 109 marks in this pass replace the earlier 65. Picks on the visible landmark meshes fix world coordinates before remodeling. A few marks on shallow edges and silhouettes are approximate. Use the original frame sizes of the comparison copies (1,200 × 900 or 900 × 1,200). The table gives the fit and check counts, prior weight, lens choice and RMS distance across both sets in pixels at width 1,280. Use the same final camera for every revision.
 
 | Photo | Fit / check | Prior | Vertical FOV | RMS before → after | Camera |

@@ -20,7 +20,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Build tools and rendering
 
-- Matched-point camera fitting tool by OpenAI Codex, CC0 1.0.
+- Matched-point camera fitting, Old City registration checks, depth capture and image edge refinement tools by OpenAI Codex, CC0 1.0.
 - Incremental city builds, mesh packing, draw range culling, combined wall occlusion and parking stripe cleanup by OpenAI Codex, CC0 1.0.
 
 ## Map data

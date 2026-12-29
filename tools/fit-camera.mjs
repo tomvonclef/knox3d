@@ -23,10 +23,16 @@ async function resolvePoints(input) {
 }
 
 try {
-  if (process.argv.length !== 3) throw Error('Usage: node tools/fit-camera.mjs matches.json');
-  const input = parseInput(JSON.parse(readFileSync(process.argv[2], 'utf8')));
+  const args = process.argv.slice(2), auto = args[0] === '--auto';
+  if (auto) args.shift();
+  const score = args[0] === '--score';
+  if (score) args.shift();
+  if (args.length !== (score ? 2 : 1) || (score && auto))
+    throw Error('Usage: node tools/fit-camera.mjs [--auto | --score] matches.json [trialCamera]');
+  const input = parseInput(JSON.parse(readFileSync(args[0], 'utf8')));
+  if (auto) input.auto = true;
   if (input.points.some(p => !p.world)) input.points = await resolvePoints(input);
-  console.log(JSON.stringify(fitCamera(input), null, 2));
+  console.log(JSON.stringify(fitCamera(input, args[1]), null, 2));
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
