@@ -1,0 +1,29 @@
+{
+  "camera": "204.91117,24.95136,-885.43534,191.31485,29.49579,-865.83896@4@57.57280@0.19498",
+  "size": [
+    1200,
+    900
+  ],
+  "fitFov": true,
+  "auto": true,
+  "previousCamera": "204.7985235,24.9590255,-885.3813045,191.2100661,29.5428481,-865.788646@4@57.4886836@0.0248231",
+  "points": [
+    {"name": "Asphalt edge below terrace", "photo": [464, 725], "world": [198.964431, 23.235168, -873.276299], "group": "curb", "check": false, "normal": [-0.105, 1]},
+    {"name": "Asphalt edge left of steps", "photo": [654, 743], "world": [197.982717, 23.328303, -876.764668], "group": "curb", "check": false, "normal": [-0.105, 1]},
+    {"name": "Asphalt edge right of steps", "photo": [821, 762], "world": [197.368293, 23.364897, -878.947615], "group": "curb", "check": false, "normal": [-0.105, 1]},
+    {"name": "Asphalt edge at end pier", "photo": [964, 778], "world": [196.960307, 23.366018, -880.395261], "group": "curb", "check": false, "normal": [-0.105, 1]},
+    {"name": "Asphalt edge at pink shop", "photo": [1180, 800], "world": [196.482999, 23.389352, -882.091778], "group": "curb", "check": false, "normal": [-0.105, 1]},
+    {"name": "Stair foot at left", "photo": [679, 709], "world": [196.523284, 23.483076, -875.530932], "group": "steps", "check": true, "normal": [-0.07, 1]},
+    {"name": "Stair foot in middle", "photo": [725, 713], "world": [196.307466, 23.500312, -876.297648], "group": "steps", "check": true, "normal": [-0.07, 1]},
+    {"name": "Stair foot at right", "photo": [786, 718], "world": [196.046855, 23.507709, -877.223493], "group": "steps", "check": true, "normal": [-0.07, 1]},
+    {"name": "Street lamp foot", "photo": [561, 714], "world": [198.349775, 23.470747, -875.144101], "group": "lamp", "check": false},
+    {"name": "Street lamp crown", "photo": [579, 439], "world": [198.195123, 27.44613, -875.280508], "group": "lamp", "check": false},
+    {"name": "Left warehouse sash top left", "photo": [530, 331], "world": [190.216529, 35.150018, -859.745933], "group": "west", "check": false},
+    {"name": "Center warehouse sash top left", "photo": [635, 321], "world": [187.697817, 35.135677, -862.877081], "group": "middle", "check": false},
+    {"name": "Right warehouse sash top left", "photo": [758, 313], "world": [184.889307, 35.205895, -866.198725], "group": "east", "check": false},
+    {"name": "Lower right sash top left", "photo": [770, 398], "world": [184.846701, 31.917088, -866.508886], "group": "lower", "check": true},
+    {"name": "Pink fascia left end", "photo": [1066, 438], "world": [193.815058, 27.145052, -880.111941], "group": "fascia", "check": false},
+    {"name": "Cannoli display top left", "photo": [1085, 523], "world": [193.951078, 26.024818, -880.312671], "group": "display", "check": true},
+    {"name": "Cannoli display bottom left", "photo": [1098, 674], "world": [193.953089, 24.167072, -880.306128], "group": "display", "check": true}
+  ]
+}

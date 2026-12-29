@@ -10,6 +10,7 @@ import { ayresBeds, westAyresBeds } from './ayresHall.js';
 import { collegeBeds } from './southCollege.js';
 import { fortMyrtles, fortFoliage } from './fort.js';
 import { onClinchPromenade } from './clinch.js';
+import { krutchCrowns, krutchShrubs, replacedInKrutch } from './krutchTrees.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
 // left half: a spray of small leaves on twigs; right half: a needle bough, stem along u
@@ -331,29 +332,9 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   westAyresBeds(row);
   tile(-530, 595, 4, beds, true);
 
-  // Krutch Park. The tree at Union stands inside OSM bed 1308877350.
-  // The second grows on the raised east bank, visible in the pond
-  // photograph and in the 2016 low branches above that bank. Allow for
-  // the extra reach of the sprays above the last branches.
-  tile(140, -208, 6, [
-    [133.84, -216.52, 51.22, 5.23],
-    [146.50, -198.81, 53.58, 7.38, 37.19]
-  ], true);
-  // Low returns in the two northern beds and either side of the
-  // lamp approach. The land raster already contains the mulch.
-  tile(137, -201, 4, [
-    [129.56, -206.01, 37.64, 0.86],
-    [130.33, -205.66, 37.91, 0.89],
-    [129.11, -208.34, 37.67, 0.81],
-    [130.20, -209.15, 37.42, 0.71],
-    [132.17, -206.65, 37.39, 0.61],
-    [132.07, -215.67, 37.82, 0.84],
-    [132.44, -216.64, 37.56, 0.76],
-    [132.66, -217.25, 37.62, 0.71],
-    [134.45, -217.63, 37.48, 0.83],
-    [144.34, -180.55, 37.06, 0.49],
-    [144.32, -175.92, 36.99, 0.47]
-  ], true);
+  // Krutch Park's planting is in krutchTrees.js, added last. Consume the
+  // draws of the 13 plants that stood here so the later ones keep theirs.
+  for (let i = 0; i < 13 * 4; i++) river();
   // Append measured crowns at the end to preserve existing seeds.
   tile(-400, 425, 1, KAO_TREES, true);
   tile(-400, 425, 4, kaoShrubs(W), true);
@@ -366,14 +347,17 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     hedge.push([x, z, depotGrade(u) + 1.28 + .08 * Math.sin(u * 2.3), .57]);
   }
   tile(-53, -838, 4, hedge, true);
+  tile(158, -192, 6, krutchCrowns(W), true);
+  tile(146, -182, 4, krutchShrubs(W), true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
-    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z)], j) => {
+    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint], j) => {
       const w = radius / reach[kind], h = Math.max(kind === 4 ? .16 : 2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
       if (kind === 7) col.multiplyScalar(.64);
+      if (tint) { const f = .9 + .2 * h1(j, 23); col.setHSL(tint[0], tint[1] * f, tint[2] * f); }
       if (ids === broad || ids === marketTrees) col.multiplyScalar(.73);
       // Yellow leaves above the west rail in the north view of Ayres.
       if (x === -543.42 && z === 522.55) col.setHSL(.103, .764, .201);
@@ -445,7 +429,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       if (x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
           x === -487.6 && z === 581.2 || x === -474.8 && z === 578.3) { count--; return; }
       if (x === 197.7 && z === -861.8 || marketCanopy.some(([a, b]) => x === a && z === b) ||
-          replacedOnWalnut(x, z) || kaoTree(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
+          replacedOnWalnut(x, z) || replacedInKrutch(x, z) || kaoTree(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
           x === -584.4 && z === 605.4 || x === -589.7 && z === 594.1 ||
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.

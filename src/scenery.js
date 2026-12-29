@@ -31,7 +31,7 @@ export function buildScenery(W, spots, curbParking = []) {
   const flat = (P, y) => { const s = new T.Shape(P.map(p => new T.Vector2(p[0], -p[1]))), g = new T.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g; };
 
   // ponds: stone banks around the water that city.js draws
-  { const g = new Geo(); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = ring(rings[0]), urban = lvl < 14 && P[0][0] < 0 || lvl > 30; g.set(urban ? '#b3aa98' : '#7f7768', .92, 0, 0, 5); wall(g, P, lvl - 1.2, (x, z) => Math.max(W.groundAt(x, z) + .12, lvl + .35), urban ? .55 : .9); } add(g, two); }
+  { const g = new Geo(); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = ring(rings[0]); if (Math.hypot(P[0][0] - 140, P[0][1] + 180) < 60) continue; /* Krutch Park lays its own stones */ const urban = lvl < 14 && P[0][0] < 0 || lvl > 30; g.set(urban ? '#b3aa98' : '#7f7768', .92, 0, 0, 5); wall(g, P, lvl - 1.2, (x, z) => Math.max(W.groundAt(x, z) + .12, lvl + .35), urban ? .55 : .9); } add(g, two); }
 
   // ---- railway: rails as steel, sleepers cut into a ribbon, freight standing in the yard
   { const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = [], freight = new Map();
@@ -150,6 +150,7 @@ export function buildScenery(W, spots, curbParking = []) {
       if (is(-269, 236)) { jets.push([cx, y - .1, cz, 0, [2.2, 4.2, 2.2]]); for (let i = 0; i < 5; i++) jets.push([cx + Math.cos(i * 1.26) * .7, y - .1, cz + Math.sin(i * 1.26) * .7, i, [1.3, 2.6, 1.3]]); continue; } // a plume out in the pond
       if (is(-308, 65)) { basins.push(flat(P, y - .2)); continue; } // the pond's rounded end, not a fountain
       if (is(JETS[0], JETS[1])) continue; // jets out of the paving: in market.js
+      if (is(226.5, -196.8)) continue; // Krutch Park's play fountain: in krutchFixtures.js
       if (is(-365, -63)) { court(W, g, cx, cz, rad, jets); continue; }
       basins.push(flat(P, y)); g.set('#b8ad9a', .85, 0, 0, 5); wall(g, P, y - .4, () => y + .35, .4); const n = clamp(Math.round(rad * 1.2), 3, 9); for (let i = 0; i < n; i++) { const a = i / n * 6.283, d = rad * .55; jets.push([cx + Math.cos(a) * d, y, cz + Math.sin(a) * d, a, [.7, clamp(rad * .35, 1.6, 3.4), .7]]); } jets.push([cx, y, cz, 0, [1.1, clamp(rad * .6, 2.6, 6), 1.1]]); }
     const pm = patch(new T.MeshStandardMaterial({ roughness: .12, color: '#ffffff' }), { vpars: 'varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz;' }, fpars: 'varying vec2 vXZ;', f: { color_fragment: 'float a=vn(vXZ*2.1+vec2(uTime*.5,0.)),b=vn(vXZ*2.1-vec2(0.,uTime*.6)+9.); float c=1.-smoothstep(0.,.14,abs(a-b)); diffuseColor.rgb=mix(vec3(.03,.24,.29),vec3(.09,.42,.46),a)+c*.16; totalEmissiveRadiance+=vec3(.02,.3,.36)*uNight*(.7+c);' } }); for (const f of pools) { const m = new T.Mesh(f, pm); m.receiveShadow = true; out.add(m); }

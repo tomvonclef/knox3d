@@ -1,0 +1,27 @@
+{
+  "camera": "-28.26876,30.40576,-930.50466,-35.26467,32.72377,-925.10915@2.93@71.20304@-0.44633",
+  "size": [
+    900,
+    1200
+  ],
+  "fitFov": true,
+  "auto": true,
+  "previousCamera": "-28.1640379,30.2140177,-930.5478717,-35.1486783,32.6945573,-925.2103463@2.93@70.2670362@-0.626393",
+  "points": [
+    {"name": "Near left light", "photo": [133.1, 270.5], "world": [-30.516418, 33.548, -926.365882], "group": "near-left", "check": false},
+    {"name": "Near right light", "photo": [704.8, 267.8], "world": [-32.659178, 33.548, -929.094654], "group": "near-right", "check": false},
+    {"name": "Rear left light", "photo": [263.6, 513.5], "world": [-33.639872, 33.548, -923.910277], "group": "rear", "check": false},
+    {"name": "Rear right light", "photo": [598.4, 510.9], "world": [-35.819101, 33.548, -926.679834], "group": "rear", "check": false},
+    {"name": "Reader center", "photo": [407.7, 638.4], "world": [-35.51277, 32.481998, -924.310704], "group": "reader", "check": true},
+    {"name": "Rear right sprinkler", "photo": [697.5, 514.2], "world": [-36.638757, 33.569367, -927.452175], "group": "sprinkler", "check": true},
+    {"name": "Entrance bollard", "photo": [726.2, 881.4], "world": [-37.551506, 29.728783, -927.060095], "group": "post", "check": false, "normal": [1, -0.102]},
+    {"name": "Large vent top left", "photo": [62, 493], "world": [-31.615046, 33.236066, -923.593321], "group": "vent", "check": false},
+    {"name": "Left gate sill", "photo": [160, 926], "world": [-34.412646, 29.304304, -921.524835], "group": "sill", "check": true},
+    {"name": "Right gate sill", "photo": [705, 920], "world": [-38.280155, 29.298601, -926.467226], "group": "sill", "check": true},
+    {"name": "Left ramp crest", "photo": [328, 826], "world": [-44.723055, 30.628283, -913.327281], "group": "ramp", "check": true},
+    {"name": "Approach at left wall", "photo": [0, 1012], "world": [-31.668024, 28.997289, -923.551681], "group": "wall", "check": false, "normal": [0.5, 1]},
+    {"name": "Approach at right wall", "photo": [898, 1025], "world": [-35.169168, 28.879082, -929.038746], "group": "west", "check": false, "normal": [-0.62, 1]},
+    {"name": "Upper expansion grille midpoint", "photo": [450, 69], "world": [-30.718884, 33.685641, -928.629544], "group": "upper", "check": false, "normal": [0, 1]},
+    {"name": "Outer ceiling corner", "photo": [745, 566], "world": [-38.284362, 33.418989, -927.375607], "group": "corner", "check": false}
+  ]
+}
