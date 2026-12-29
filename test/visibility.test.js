@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
 import { hideBehindWalls } from '../src/visibility.js';
+import { mirrorGlass, mirrors } from '../src/reflections.js';
 
 function fixture(row, side = T.FrontSide) {
   const scene = new T.Scene(), sun = new T.DirectionalLight(), camera = new T.PerspectiveCamera(55, 1.5, .8, 1500);
@@ -18,6 +19,37 @@ function fixture(row, side = T.FrontSide) {
   scene.onBeforeRender(null, scene, camera);
   return { front, rear, scene };
 }
+
+test('a reflection sees past a wall behind its camera', () => {
+  const { rear, scene } = fixture([-10, -10, 10, -10, -3, 6]);
+  scene.onAfterRender();
+  const cube = new T.CubeCamera(.15, 900, null);
+  cube.position.z = -15;
+  cube.coordinateSystem = T.WebGLCoordinateSystem;
+  cube.updateCoordinateSystem();
+  cube.updateMatrixWorld();
+  scene.onBeforeRender(null, scene, cube.children[5]);
+  assert.ok(rear.layers.isEnabled(0));
+});
+
+test('distant glass drops stale light without capturing another cube', () => {
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(), pane = new T.Mesh();
+  const g = pane.material.userData.mirror = mirrorGlass([0, 0, 0]);
+  scene.add(pane);
+  let draws = 0;
+  const r = { coordinateSystem: T.WebGLCoordinateSystem, getRenderTarget() {}, setRenderTarget() {}, clear() {}, render() { draws++; } };
+  const refresh = mirrors({ scene, cam, dome: new T.Mesh(), r });
+  refresh('day');
+  cam.position.z = 95;
+  assert.ok(refresh('night'));
+  assert.equal(g.uniforms.uMirrorK.value.y, 0);
+  assert.equal(refresh('night'), false);
+  assert.equal(draws, 6);
+  cam.position.z = 0;
+  refresh('night');
+  assert.equal(g.uniforms.uMirrorK.value.y, 1);
+  assert.equal(draws, 12);
+});
 
 test('reject nonfinite or collapsed occluders before they can hide unrelated meshes', () => {
   for (const row of [[-10, -10, NaN, -10, -3, 6], [-10, -10, -10, -10, -3, 6],

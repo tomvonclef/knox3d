@@ -132,7 +132,7 @@ export function outsideZone(tri) {
       let rest = p; const turn = Math.sign(zone.reduce((s, a, i) => { const b = zone[(i + 1) % zone.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0));
       for (let i = 0; i < zone.length && rest.length > 2; i++) {
         const a = zone[i], b = zone[(i + 1) % zone.length], f = v => turn * cross(a, b, v[0], v[2]), keep = [], out = [];
-        rest.forEach((v, j) => { const w = rest[(j + 1) % rest.length], d = f(v), e = f(w); (d >= 0 ? keep : out).push(v); if (d * e < 0) { const m = v.map((n, k) => n + (w[k] - n) * d / (d - e)); keep.push(m); out.push(m); } });
+        rest.forEach((v, j) => { const w = rest[(j + 1) % rest.length], d = f(v), e = f(w); if (d >= 0) keep.push(v); if (d <= 0) out.push(v); if (d * e < 0) { const m = v.map((n, k) => n + (w[k] - n) * d / (d - e)); keep.push(m); out.push(m); } });
         if (out.length > 2) next.push(out); rest = keep;
       }
     }

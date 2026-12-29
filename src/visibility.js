@@ -132,7 +132,7 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
     });
   }
 
-  const near = new T.Plane(), projection = new T.Matrix4(), view = new T.Frustum();
+  const eye = new T.Vector3(), near = new T.Plane(), projection = new T.Matrix4(), view = new T.Frustum();
   function occluded(box) {
     if (facades.hides(box) || active.some(planes => behind(box, planes))) return true;
     // Keep meshes that cross the frame edge. In multisampled views,
@@ -140,12 +140,14 @@ export function hideBehindWalls(scene, sun, city, landmarks) {
     return combined.hides(box) && !view.planes.some(plane => box.intersectsPlane(plane));
   }
   scene.onBeforeRender = (renderer, scene, camera) => {
-    near.setFromNormalAndCoplanarPoint(camera.getWorldDirection(near.normal), camera.position);
+    camera.getWorldDirection(near.normal);
+    eye.setFromMatrixPosition(camera.matrixWorld); // Cube faces inherit their position.
+    near.setFromNormalAndCoplanarPoint(near.normal, eye);
     near.constant -= camera.near;
-    facades.update(camera.position, near);
-    combined.update(camera.position, near);
+    facades.update(eye, near);
+    combined.update(eye, near);
     active.length = 0;
-    for (const update of walls) update(camera.position, near, active);
+    for (const update of walls) update(eye, near, active);
     view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     casters.update(view, sun);
     sun.shadow.updateMatrices(sun);

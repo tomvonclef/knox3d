@@ -10,7 +10,7 @@ import { CRANES, depotSite, depotSiteWalk, siteCleared } from '../src/depotSite.
 import { BLOCK, GAPS, GATE, ROWS } from '../src/depotClosure.js';
 import { depotGround } from '../src/depotGround.js';
 import { backdropPart, depotBackdrop } from '../src/depotBackdrop.js';
-import { crossingSpans, CROSSWALKS, depotPaved, HAUL, inSite, LIFT, OAKS, oakTrunk, outsideZone, railAt, SITE, surface, toCorner, toMill, TRACK, WALKS } from '../src/depotPlan.js';
+import { crossingSpans, CROSSWALKS, depotPaved, HAUL, inSite, LIFT, OAKS, oakTrunk, outsideZone, railAt, SITE, surface, toCorner, toMill, TRACK, WALKS, ZONE } from '../src/depotPlan.js';
 import { depot } from '../src/depot.js';
 import { buildScenery } from '../src/scenery.js';
 import { regasTrees } from '../src/regasSite.js';
@@ -131,6 +131,8 @@ test('walks, ramps and paint follow the measured plan', () => {
   // Generated paint is cut at the edge of the new ground, not dropped or doubled.
   const area = t => Math.abs((t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) - (t[2][0] - t[0][0]) * (t[1][2] - t[0][2])) / 2, tri = [[-40, 0], [-20, 0], [-30, 6]].map(([u, w]) => { const [x, z] = millPoint(u, w); return [x, 0, z]; }), rest = outsideZone(tri);
   assert.ok(rest.length && rest.reduce((s, t) => s + area(t), 0) < area(tri) - 10); for (const t of rest) { const c = [0, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3); assert.ok(!depotPaved(...c), 'paint left on the new ground'); }
+  const [x, z] = ZONE[0][0], touching = [[x, 0, z], [x - 1, 0, z], [x, 0, z + 1]];
+  assert.deepEqual(outsideZone(touching), [touching]);
   assert.ok(toCorner(...cornerPoint(3, 4)).every((v, i) => Math.abs(v - [3, 4][i]) < 1e-6));
 });
 

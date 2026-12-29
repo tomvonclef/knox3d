@@ -34,14 +34,23 @@ export function mirrors(view, size = 512, reach = 90, each = 99) {
   // season has changed. Call it after a render, once the shadow map exists.
   // True means that the glass changed and the view needs another render.
   return key => {
-    let left = each; const due = [...spots.values()].filter(s => s.key !== key && s.at.distanceTo(view.cam.position) < reach); if (!due.length) return false;
+    let left = each, changed = false;
+    const due = [];
+    for (const s of spots.values()) {
+      if (s.key === key) continue;
+      // Clear stale glass before any other cube can capture it, even out of range.
+      if (s.key !== null) {
+        for (const g of s.glass) { g.uniforms.uMirror.value = empty(); g.uniforms.uMirrorK.value.y = 0; }
+        s.key = null; changed = true;
+      }
+      if (s.at.distanceTo(view.cam.position) < reach) due.push(s);
+    }
+    if (!due.length) return changed;
     for (const s of due.sort((a, b) => a.at.distanceTo(view.cam.position) - b.at.distanceTo(view.cam.position))) {
       if (!left--) break; s.key = key;
       s.rt ||= new T.WebGLCubeRenderTarget(size, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, anisotropy: 4 }); s.cube ||= new T.CubeCamera(.15, 900, s.rt);
       const { scene, dome, r } = view, home = dome.parent, hidden = [...s.panes].filter(m => m.visible), old = { rt: r.getRenderTarget(), cut: CAPTURE.value };
       s.cube.position.copy(s.at); if (s.cube.coordinateSystem !== r.coordinateSystem) { s.cube.coordinateSystem = r.coordinateSystem; s.cube.updateCoordinateSystem(); } s.cube.updateMatrixWorld(true);
-      // The glass of this spot can't sample the cube that is being drawn.
-      for (const g of s.glass) { g.uniforms.uMirror.value = empty(); g.uniforms.uMirrorK.value.y = 0; }
       for (const m of hidden) m.visible = false; scene.add(dome); CAPTURE.value = 1;
       s.cube.children.forEach((c, i) => { s.rt.texture.generateMipmaps = i === 5; r.setRenderTarget(s.rt, i); r.clear(); r.render(scene, c); });
       s.rt.texture.needsPMREMUpdate = false; CAPTURE.value = old.cut; for (const m of hidden) m.visible = true; if (home) home.add(dome); else scene.remove(dome); r.setRenderTarget(old.rt);

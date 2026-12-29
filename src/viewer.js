@@ -17,9 +17,10 @@ const showSigns = flatSignViews(v.scene), reflect = still || v.qn === 'high' ? s
 const near = new T.Vector3(), detail = (sx, sz) => { showSigns(v.cam.position); const { x, z } = v.cam.position; if (cars) cars.update(x, z, sx, sz); for (const t of city.trees) { showTrees(t, Math.hypot(t.x - x, t.z - z) < v.q.treeR * (season() === 'winter' ? .6 : 1)); } };
 setSeason(P.get('season') || 'summer');
 Object.assign(window, { V: v, W, U, city, land, cars, setSeason });
+look.overcast = T.MathUtils.clamp(Number(P.get('overcast')) || 0, 0, 1);
 if (still) {
   bar.remove(); window.go = (view, tod = 0, roll = 0, overcast = 0, exposure = 1, name = season()) => { if (name !== season()) setSeason(name); look.overcast = overcast; v.time(tod, true); look.exp *= exposure; const a = view.split(',').map(Number); if (cars) cars.at.set(1e6, 0); v.cam.position.set(a[0], a[1], a[2]); v.cam.lookAt(a[3], a[4], a[5]); if (roll) v.cam.rotateZ(T.MathUtils.degToRad(roll)); detail(a[3], a[5]); U.uTime.value = 12; land.update(12); v.render(.016, near.set(a[3], 30, a[5]), city.far); const count = [v.calls, v.tris]; if (reflect([tod, overcast, season()].join())) v.render(.016, near, city.far); return count; };
-  go(P.get('view'), +(P.get('tod') || 0), 0, +(P.get('overcast') || 0));
+  go(P.get('view'), +(P.get('tod') || 0), 0, look.overcast);
 } else {
   const c = new MapControls(v.cam, v.r.domElement); c.enableDamping = true; c.maxPolarAngle = 1.52; c.minDistance = 12; c.maxDistance = 1500; c.listenToKeyEvents(window); v.cam.position.set(-20, 190, 420); c.target.set(30, 30, -40);
   // A link from the inspection map starts above the selected feature
