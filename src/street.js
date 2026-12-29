@@ -19,7 +19,8 @@ import { besideCover } from './covers.js';
 import { besideDriveway } from './driveways.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { DAYLIGHT_LAMPS } from './daylight.js';
-import { KRUTCH_LAMPS } from './krutch.js';
+import { bin as krutchBin, krutchLamps, krutchSeats } from './krutchFixtures.js';
+import { world as krutchWorld } from './krutchGround.js';
 import { ST_JOHNS_LAMPS } from './stJohns.js';
 import { WALNUT_LAMPS } from './walnut.js';
 import { campusLights } from './campusLamps.js';
@@ -215,7 +216,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...kept, skipped] : kept);
     skipped = 0;
   }
-  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...KRUTCH_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...krutchLamps(W), ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
   lamps.push([209.67,27.955,-864.57,0,9]); // fluted bell at Central and Jackson
   lamps.push(...rampLamps());
   return lamps;
@@ -645,7 +646,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   } else if (k < .45 && !curbClosed(x, z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
-  for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
+  for (const [x, z, a] of [...seats, ...krutchSeats]) S.put('bench', x, W.walkAt(x, z), z, a, 1);
+  { const [x, , z] = krutchWorld(krutchBin[0], 0, krutchBin[1]); S.put('bin', x, W.walkAt(x, z), z, 0, 1); }
   // awnings, fascia lettering and hanging signs on the shops; faded paint on blank walls
   const sp = [], su = [], sc = [], sn = []; const decal = (c, ux, uy, uz, vx, vy, vz, w, h, uv, col, n) => { const P = (a, b) => [c[0] + ux * a * w / 2 + vx * b * h / 2, c[1] + uy * a * w / 2 + vy * b * h / 2, c[2] + uz * a * w / 2 + vz * b * h / 2]; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { sp.push(...P(a, b)); su.push(uv[0] + (a + 1) / 2 * uv[2], uv[1] + (1 - (b + 1) / 2) * uv[3]); sc.push(...col); sn.push(...n); } };
   const AW = [['#7e2318'], ['#1f3c34'], ['#22262a'], ['#b8b09c'], ['#7d2a1e', '#dcd4c2'], ['#2a4a40', '#e2dcc8'], ['#26375c', '#e9e4d6'], ['#5a4632'], ['#96502f', '#d8ceb8']];

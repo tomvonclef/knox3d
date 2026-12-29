@@ -112,7 +112,7 @@ At the fort, `2_city.py` restores 30 passable cells in the yard. The eight build
 
 ## Krutch Park crossings
 
-`src/krutchGround.js` lowers the four terrain samples at x = 172 m from z = −180 to −168 m. They keep the channel below the southern crossing. Regenerate the walk mesh data with `node pipeline/2g_walk.mjs` and both terrain grids and ground elevations in the GIS directory with `node tools/gis.mjs`. The bridge decks and barriers are in `src/walk.js`. The base navigation costs and heights remain unchanged. The pond outlines already in `city.dat` continue to supply the three main water levels.
+`src/krutchGround.js` lowers the four terrain samples at x = 172 m from z = −180 to −168 m. They keep the channel below the southern crossing. It also sets the samples behind and beside the parking lot's wall to the level of the lot. The bank behind that wall is drawn by `src/krutchBanks.js`. Regenerate the walk mesh data with `node pipeline/2g_walk.mjs` and both terrain grids and ground elevations in the GIS directory with `node tools/gis.mjs`. The bridge decks and barriers are in `src/walk.js`. The base navigation costs and heights remain unchanged. The pond outlines already in `city.dat` continue to supply the three main water levels.
 
 ### Crossed roof profiles
 

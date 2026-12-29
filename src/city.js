@@ -1,3 +1,4 @@
+import { krutchFallFoot, krutchStreams } from './krutch.js';
 import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
 import { garageWalls } from './hiltonGarage.js';
 import { garage } from './hiltonPlan.js';
@@ -457,7 +458,8 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
  clinchPool(p,r,light,col,deep,glint);
  return col;
 }`;
-    const wm = (o, park = false) => new T.ShaderMaterial({ transparent: true, defines: park ? { FAIR_LAKE: 1 } : {}, uniforms: { ...U, uR: { value: o } }, vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: DECL + SKY + (park ? lake : MIRROR) + `uniform float uR; varying vec3 vP;
+    const fallFoot = krutchFallFoot();
+    const wm = (o, define) => new T.ShaderMaterial({ transparent: true, defines: define ? { [define]: 1, FALL_AT: fallFoot.map(v => v.toFixed(3)).join() } : {}, uniforms: { ...U, uR: { value: o } }, vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: DECL + SKY + (define === 'FAIR_LAKE' ? lake : MIRROR) + `uniform float uR; varying vec3 vP;
  vec2 wv(vec2 p,float t){ return vec2(vn(p+vec2(t,t*.6))-vn(p+vec2(.35+t,t*.6)),vn(p+vec2(t,t*.6))-vn(p+vec2(t,.35+t*.6))); }
  void main(){ vec3 v=vP-cameraPosition; float L=length(v); v/=L; vec2 p=vP.xz; float k=1./(1.+L*.004); float cat=smoothstep(.38,.62,fbm(p*vec2(.011,.017)+uTime*.006)); vec2 g=(wv(p*.23,uTime*.16)*.34+wv(p*.8+7.,-uTime*.42)*.4*k+wv(p*mat2(2.6,1.,-1.,2.6),uTime*.8)*.42*k*k)*uR*(.12+.42*cat);
  #ifdef FAIR_LAKE
@@ -470,6 +472,19 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
  #else
  sk=spans(vP,r,sk);
  #endif
+ #ifdef SHADED
+ // Trees close over Krutch Park's ponds. Their undersides fill most of
+ // the reflection, and the brown stony bottom shows close by. The fall
+ // sends rings across the upper pond and leaves foam below its lip.
+ { vec3 dim=uSunCol*max(uSunDir.y,0.)*.1+uZen*.5+uHor*.28; vec2 q=r.xz/(r.y+.35);
+ float gap=smoothstep(.55,.74,fbm(q*3.1+vP.xz*.05)), leaf=vn(q*17.+vP.xz*.3), light=smoothstep(.5,.8,fbm(vP.xz*.55+4.));
+ sk=mix(dim*mix(vec3(.035,.05,.022),vec3(.13,.17,.06),leaf),sk,gap*.42); glint*=gap*.25;
+ deep=dim*mix(vec3(.13,.125,.075),vec3(.62,.47,.24),light*(.35+.65*vn(vP.xz*3.7)));
+ float fd=distance(vP,vec3(FALL_AT)), rings=sin(fd*11.-uTime*6.+2.*vn(vP.xz*2.))*exp(-fd*.55);
+ sk*=1.+.5*rings; deep*=1.+.35*rings;
+ float foam=smoothstep(1.15,.15,fd+.55*(vn(vP.xz*7.+uTime*vec2(1.3,-.9))-.5)); foam*=.35+.65*vn(vP.xz*23.-uTime*2.1);
+ vec3 white=mix(dim,vec3(dot(dim,vec3(.3,.5,.2))),.75)*1.7; sk=mix(sk,white,foam); deep=mix(deep,white,foam); }
+ #endif
  vec3 c=mix(deep,sk,f)+uSunCol*glint;
  float cl=fbm(p*.012+uTime*.01); c*=.93+.14*cl; vec3 hw=uHero-vec3(0.); float hd=length(p-hw.xz); float ring=(1.-smoothstep(4.,26.,hd))*step(uHero.y,1.)*(.5+.5*sin(hd*1.7-uTime*9.)); c+=ring*.25*(uHor+uSunCol*.1); gl_FragColor=vec4(haze(c,vP,cameraPosition),1.); }` });
     // Keep the triangulated shores and the water levels available to the
@@ -478,14 +493,24 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     river.userData.water = 'river';
     river.position.y = .15;
     scene.add(river);
+    const stream = [];
     for (const { P, lvl } of ponds) {
-      const shape = new T.Shape(P[0]), park = pip(-275, -160, P);
+      const shape = new T.Shape(P[0]), park = pip(-275, -160, P), shaded = Math.hypot(P[0][0].x - 140, P[0][0].y - 180) < 60;
       shape.holes = P.slice(1).map(h => new T.Path(h));
-      const pond = new T.Mesh(new T.ShapeGeometry(shape).rotateX(-Math.PI / 2), wm(.45, park));
+      const outline = new T.ShapeGeometry(shape).rotateX(-Math.PI / 2);
+      if (shaded) { stream.push(...outline.translate(0, lvl + .12, 0).toNonIndexed().attributes.position.array); continue; }
+      const pond = new T.Mesh(outline, wm(.45, park && 'FAIR_LAKE'));
       pond.userData.water = park ? 'lake' : 'pond';
       pond.position.y = lvl + .12;
       scene.add(pond);
     }
+    // Krutch Park's three ponds, with the channels between them.
+    const falls = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(stream.concat(krutchStreams()), 3));
+    const pools = new T.Mesh(falls, wm(.45, 'SHADED'));
+    pools.material.side = T.DoubleSide;
+    pools.name = 'krutch_ponds';
+    pools.userData.water = 'pond';
+    scene.add(pools);
   }
 
   buildStadium(W, scene);
