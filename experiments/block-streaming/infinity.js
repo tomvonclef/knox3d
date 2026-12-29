@@ -5,13 +5,15 @@ import {
 import { formats } from '../../src/blockTextures.js';
 import { blockBytes } from './budget.js';
 import { loadPartMaterial } from './material.js';
+import { createTerrain } from './terrain.js';
+import { createVegetation } from './vegetation.js';
 
 export {
   addToScene, createDirectionalLight, createEngine, createFreeCamera, createHemisphericLight,
   createSceneContext, onEngineDeviceLost, onEngineGpuError, registerScene, renderFrame, resizeEngine,
 } from '@babylonjs/lite';
 
-export async function cityLoader(engine, scene, signal) {
+export async function cityLoader(engine, scene, signal, repeat) {
   setMeshoptBaseUrl('/out/block-streaming-infinity/');
   const base = new URL('/out/block-streaming-city/', location.href);
   const response = await fetch(new URL('manifest.json', base), { signal });
@@ -21,14 +23,18 @@ export async function cityLoader(engine, scene, signal) {
   const { tiles } = await response.json();
   const format = formats.find(f => engine._device.features.has(f.feature));
   if (!format) throw new Error('City textures require ASTC or BC compression.');
-  for (const tile of tiles) tile.gpuBytes = blockBytes(tile, format);
-  return { tiles, load };
+  const terrain = await createTerrain(engine, scene, repeat, signal);
+  const vegetation = await createVegetation(engine, scene, tiles, signal);
+  for (const tile of tiles) tile.gpuBytes = blockBytes(tile, format) + vegetation.bytes(tile);
+  return { tiles, terrain, load };
 
   async function load(tile, request) {
     const rows = tile.parts;
     if (!rows?.length) throw new Error('No city data for ' + tile.id);
     const loaded = [];
+    let plants;
     function dispose() {
+      plants?.dispose();
       for (const { instance, asset, look } of loaded) {
         if (instance) removeMeshLoDFromScene(scene, instance);
         disposeMeshLoDAsset(asset);
@@ -36,13 +42,10 @@ export async function cityLoader(engine, scene, signal) {
       }
       loaded.length = 0;
     }
-    // Parts contain absolute map coordinates. Only the translation changes
-    // as we cross a seam or place another copy of a downtown block.
-    function place(originX, originZ) {
-      for (const { instance } of loaded) {
-        instance.position.set(tile.dx - originX, 0, tile.dz - originZ);
-        instance.visible = true;
-      }
+    // Unhide the entire block together after registration succeeds.
+    function place() {
+      plants.place();
+      for (const { instance } of loaded) instance.visible = true;
     }
     try {
       for (const part of rows) {
@@ -55,12 +58,14 @@ export async function cityLoader(engine, scene, signal) {
         loaded.push(item);
         item.look = await loadPartMaterial(engine, part, base, request, format);
         item.instance = createMeshLoDInstance(asset, item.look.material, { name: part.file, visible: false });
+        item.instance.position.set(tile.dx, 0, tile.dz);
       }
+      plants = await vegetation.load(tile, request);
       request.throwIfAborted();
       for (const { instance } of loaded) addMeshLoDToScene(scene, instance);
       await whenSceneBuildsComplete(scene);
       request.throwIfAborted();
-      return { place, dispose, loaded };
+      return { place, dispose, loaded, plants: plants.count };
     } catch (error) {
       dispose();
       throw error;

@@ -1,5 +1,6 @@
 // With npm run dev:stream running, pass its origin and optionally --infinity.
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
 import { EXTMeshGPUInstancing } from '@gltf-transform/extensions';
 import assert from 'node:assert/strict';
@@ -95,6 +96,7 @@ try {
     }));
     console.log(name, sample);
     assert.ok(sample.objects > 0);
+    if (infinity && id === 'b3') assert.match(await page.locator('#location').textContent(), /[1-9]\d* plants/);
     if (!infinity) assert.ok(sample.ids.length <= 9);
     await page.screenshot({ path: output + '/' + name + '.png' });
     return sample;
@@ -141,7 +143,63 @@ try {
   assert.equal(await page.locator('button[aria-current=true]').getAttribute('data-state'), 'ready');
   assert.ok(await page.locator('button[data-state=ready]').count() <= 9);
   await page.screenshot({ path: output + '/repeat-west.png' });
+  if (infinity) await checkWorld(page, url, output);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
+}
+
+// Compare real rendered detail across distant copies. A quarter-metre pan
+// must still move pixels even where adjacent float32 values are 1024 m apart.
+async function checkWorld(page, url, output) {
+  async function start(search) {
+    url.search = '?infinity&benchmark&' + search;
+    await page.goto(url.href);
+    await page.addStyleTag({ content: 'header, footer, .credit, #metrics { visibility: hidden }' });
+    await page.waitForFunction(() => window.streamBench || !document.querySelector('#problem').hidden);
+    assert.equal(await page.locator('#problem').isVisible(), false, await page.locator('#problem').innerText());
+  }
+  async function capture(name) {
+    const png = await page.screenshot({ path: output + '/' + name + '.png' });
+    return sharp(png).removeAlpha().raw().toBuffer();
+  }
+  // Exclude every detailed block, including the one under the camera.
+  await start('budget=1&view=-246,82,160');
+  await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Budget excludes'));
+  assert.equal(await page.evaluate(() => streamBench.sample().resident), 0);
+  const terrain = await capture('terrain');
+  const colors = new Set();
+  for (let i = 0; i < terrain.length; i += 3 * 37) colors.add(terrain.readUIntBE(i, 3));
+  assert.ok(colors.size > 100, 'No textured terrain under the streaming window');
+
+  await start('repeat&view=-246.125,82.375,160');
+  async function pair(offset, name) {
+    const x = offset - 246.125, z = 82.375 - offset;
+    await page.evaluate(([x, z]) => streamBench.move(x, z), [x, z]);
+    await page.waitForFunction(() => {
+      const s = streamBench.sample();
+      return !document.querySelector('#problem').hidden || (s.resident && !s.pending && !s.missingVisible);
+    }, null, { timeout: 60000 });
+    assert.equal(await page.locator('#problem').isVisible(), false, await page.locator('#problem').innerText());
+    await page.waitForTimeout(1000); // Allow streaming refinements to settle.
+    const a = await capture(name);
+    await page.evaluate(([x, z]) => streamBench.move(x + .25, z), [x, z]);
+    await page.waitForFunction(x => streamBench.sample().x === x, x + .25);
+    const b = await capture(name + '-pan');
+    return [a, b];
+  }
+  function difference(a, b) {
+    let sum = 0;
+    for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+    return sum / a.length;
+  }
+  const [a, b] = await pair(0, 'local');
+  const motion = difference(a, b);
+  assert.ok(motion > 1, 'No visible local camera movement');
+  for (const offset of [2 ** 33, -(2 ** 33)]) {
+    const [c, d] = await pair(offset, 'remote-' + offset);
+    const error = Math.max(difference(a, c), difference(b, d));
+    console.log('Precision', { offset, motion, error });
+    assert.ok(error < motion / 10, 'Distant copy lost sub-metre detail');
+  }
 }

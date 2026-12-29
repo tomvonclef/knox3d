@@ -3,6 +3,7 @@
 import { copyFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build, defaultClientConditions } from 'vite';
+import { prepareTerrain } from './terrain-prepare.mjs';
 
 const fork = resolve(process.argv[2] || '../babylon-lite-infinity');
 const entry = resolve(fork, 'packages/babylon-lite/build/lib/index.js');
@@ -22,3 +23,5 @@ await build({
   },
 });
 await copyFile(decoder, resolve(outDir, 'meshopt_decoder.js'));
+await prepareTerrain(outDir);
+await import('./vegetation.mjs');

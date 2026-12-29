@@ -48,7 +48,10 @@ async function run() {
     createSceneContext, loadGltf, onEngineDeviceLost, onEngineGpuError, registerScene,
     removeFromScene, renderFrame, resizeEngine, setMeshVisible, whenSceneBuildsComplete,
   } = lite;
-  const engine = await createEngine(canvas, { msaaSamples: 1, maxDevicePixelRatio: 1.5 });
+  const engine = await createEngine(canvas, {
+    msaaSamples: 1, maxDevicePixelRatio: 1.5,
+    useHighPrecisionMatrix: infinity, useFloatingOrigin: infinity,
+  });
   const metrics = createMetrics(engine);
   const bench = params.has('benchmark') ? {} : null;
   onEngineDeviceLost(engine, fail);
@@ -62,14 +65,14 @@ async function run() {
   scene.camera = camera;
   addToScene(scene, createHemisphericLight([0, 1, 0], 1.2));
   addToScene(scene, createDirectionalLight([.55, -1, .35], 1.65));
+  const city = infinity && await lite.cityLoader(engine, scene, session.signal, repeat);
+  if (session.signal.aborted) return;
   await registerScene(scene);
   if (session.signal.aborted) return;
 
-  // Only the navigation coordinates grow. The camera and block roots move
-  // together into a new local frame whenever we cross a block boundary.
-  let x, z, originX, originZ, height = 160;
-  const city = infinity && await lite.cityLoader(engine, scene, session.signal);
-  if (session.signal.aborted) return;
+  // Only GLB shifts its camera and roots by hand. Infinity keeps absolute
+  // positions and subtracts the eye in double precision before GPU upload.
+  let x, z, originX = 0, originZ = 0, height = 160;
   const index = city && !repeat ? cityIndex(city.tiles) : null;
   const downtownTiles = city ? blocks.map(block => {
     const tile = city.tiles.find(t => t.id === block.id);
@@ -108,7 +111,8 @@ async function run() {
     const start = performance.now();
     const asset = await load(tile, AbortSignal.any([signal, AbortSignal.timeout(60000)]));
     if (!signal.aborted) {
-      asset.place(originX, originZ);
+      try { asset.place(originX, originZ); }
+      catch (error) { asset.dispose(); throw error; }
       const elapsed = performance.now() - start;
       metrics.loaded(elapsed);
       bench?.onLoad?.(elapsed);
@@ -129,13 +133,16 @@ async function run() {
     lastMove = now ?? -Infinity;
     x = u;
     z = v;
-    const shifted = originX !== WEST + column(x) * SIZE || originZ !== NORTH + row(z) * SIZE;
-    originX = WEST + column(x) * SIZE;
-    originZ = NORTH + row(z) * SIZE;
+    const cellX = WEST + column(x) * SIZE, cellZ = NORTH + row(z) * SIZE;
     const view = footprint(height, canvas.clientWidth / canvas.clientHeight);
     camera.fov = view.fov;
     stream.move(x, z, view, lead);
-    if (shifted) for (const { asset } of stream.active.values()) asset.place(originX, originZ);
+    if (city) city.terrain.update(cellX, cellZ);
+    else if (originX !== cellX || originZ !== cellZ) {
+      originX = cellX;
+      originZ = cellZ;
+      for (const { asset } of stream.active.values()) asset.place(originX, originZ);
+    }
   }
 
   const buttons = createGrid(index ? city.tiles : downtownTiles, index?.bounds,
@@ -202,13 +209,16 @@ async function run() {
     }
     let detail = `${scene.meshes.length} meshes`;
     if (infinity) {
-      let parts = 0, pages = 0, triangles = 0;
-      for (const { asset } of active.values()) for (const item of asset.loaded) {
-        parts++;
-        pages += item.asset.diagnostics.residentPageCount;
-        triangles += item.asset.diagnostics.renderedTriangleCount;
+      let parts = 0, pages = 0, triangles = 0, plants = 0;
+      for (const { asset } of active.values()) {
+        plants += asset.plants;
+        for (const item of asset.loaded) {
+          parts++;
+          pages += item.asset.diagnostics.residentPageCount;
+          triangles += item.asset.diagnostics.renderedTriangleCount;
+        }
       }
-      detail = `${Math.round(triangles / 1000)}k triangles\n${parts} parts · ${pages} pages`;
+      detail = `${Math.round(triangles / 1000)}k triangles\n${parts} parts · ${pages} pages\n${plants} plants`;
     }
     coords.textContent = `${detail} · ${current?.id.toUpperCase() || 'Survey gap'}\nX ${Math.round(x)} m   Z ${Math.round(z)} m`;
     panel.hidden = !failed.size;
