@@ -5,7 +5,7 @@ import { Geo } from './common.js';
 
 const trim = '#e1d8c4', brick = '#9d6555', glass = '#34454b', metal = '#bcbfba';
 
-function bank(G, x, z, base, top, width, depth, fans) {
+export function bank(G, x, z, base, top, width, depth, fans) {
   G.set('#575852').box(x, base + .12, z, width - .22, .26, depth - .22);
   G.roofUnit(() => {
     G.set(metal, .54, .24).box(x, (base + .24 + top) / 2, z, width, top - base - .24, depth);
@@ -189,8 +189,12 @@ export function haslam(G, plant) {
 }
 
 export function campusRoofs(yard, material) {
+  return siteRoofs(yard,material,[[hodges,...library],[haslam,...business]]);
+}
+
+export function siteRoofs(yard, material, sites) {
   const units = [];
-  for (const [draw,x,z,angle] of [[hodges,...library],[haslam,...business]]) {
+  for (const [draw,x,z,angle] of sites) {
     const plant = new Geo();
     yard.push(x,0,z,0,angle);
     plant.push(x,0,z,0,angle);
