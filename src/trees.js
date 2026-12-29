@@ -101,7 +101,7 @@ export function treeShapes(leaves = 46) {
   // its large limbs in front of the tower, even at low detail.
   hi.push(grow(1, n * 18, .115, true));
   lo.push(grow(1, 84, .198, false));
-  // Two street trees on Jackson, pruned above head height. Lengthen
+  // Pruned street trees on Jackson and Market Square. Lengthen
   // the trunk below the lowest fork and preserve the top of the oval.
   function pruned(cards, size, wood) {
     const g = grow(1, cards, size, wood);
@@ -248,9 +248,10 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // Jackson at Central. The two crowns next to the parking entrance
   // appear in both 2023 and 2025. The 2020 view separates the trunks
   // from the lamps at the two outer ends of the planting strip.
-  tile(190, -847, 7, [
-    [194.67, -851.21, 29.35, 2.86], [186.60, -844.25, 29.86, 3.21]
-  ], true);
+  // The eastern tree is now built in jacksonTree.js. Consume its
+  // rotation and HSL draws so every subsequent tree stays unchanged.
+  for (let i = 0; i < 4; i++) river();
+  tile(190, -847, 7, [[186.60, -844.25, 29.86, 3.21]], true);
   tile(88, -301, 6, marketTrees, true);
   tile(113, -248, 4, groveFoliage, true);
   // In the view from the stage the lowest sprays of the first two
@@ -443,7 +444,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       // The two older trees behind Craighead-Jackson are gone by 2025.
       if (x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
           x === -487.6 && z === 581.2 || x === -474.8 && z === 578.3) { count--; return; }
-      if (marketCanopy.some(([a, b]) => x === a && z === b) ||
+      if (x === 197.7 && z === -861.8 || marketCanopy.some(([a, b]) => x === a && z === b) ||
           replacedOnWalnut(x, z) || kaoTree(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
           x === -584.4 && z === 605.4 || x === -589.7 && z === 594.1 ||
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||

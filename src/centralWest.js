@@ -2,18 +2,21 @@
 // diagonal storefront. Its neighbor steps down 70 cm behind a lower
 // parapet, though the two roofs share a continuous mapped outline.
 import * as T from 'three';
-import { Geo, rng } from './common.js';
-import { lit } from './crossover.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Geo, propMat, rng } from './common.js';
 import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { up } from './church.js';
+import { fascia, roundel } from './pubLettering.js';
 import { paintSign } from './signs.js';
 
 const turn = .67, central = -Math.PI / 2 - Math.atan(.421);
 const toJackson = (s, d) => [s * Math.cos(central) + d * Math.sin(central), d * Math.cos(central) - s * Math.sin(central)];
 const lower = 45.36, divide = 30.236, start = 13.09, setback = 6.15;
-const dark = '#231f21', red = '#9c3029';
-const brick = (g, color = red) => g.set(color, .877, 0, 0, 16);
+const centralPaint = { center: -17.236, y: 26.715, width: 6.04, height: .572, tilt: -.024 };
+const jacksonPaint = { center: 3.21, y: 26.598, width: 5.503, height: .487 };
+const dark = '#232935', red = '#ae4555';
+const brick = (g, color = red) => g.set(color, .877, 0, color === red ? -.088 : 0, color === red ? 23 : 16);
 const iron = (g, color = dark) => g.set(color, .52, .32);
 
 function along(g, a, b) {
@@ -26,7 +29,14 @@ function roofline(g, x, w, top, color) {
   iron(g, color).box(x, top - .199, .076, w, .192, .321);
   g.box(x, top - .065, .118, w + .062, .094, .42);
   g.box(x, top - .371, .039, w, .063, .209);
-  iron(g, '#777068').box(x, top + .018, -.032, w + .074, .067, .469);
+  iron(g, '#554e4e').box(x, top + .018, -.032, w + .074, .067, .469);
+  iron(g, '#292631').box(x, top-.309, .134, w, .037, .205);
+  iron(g, '#1b1d25').box(x, top - .322, .121, w, .117, .213);
+  for (const [h, z, d] of [[.137,.293,.098],[.181,.268,.07],[.275,.212,.094]]) {
+    iron(g, '#41424a').box(x, top-h, z, w, .033, d);
+  }
+  for (let i=0; i<Math.floor(w/.31); i++)
+    iron(g, '#473f3c').box(x-w/2+.15+i*.31,top-.371,.23,.046,.031,.027);
 }
 
 function display(g, r, wall, x, width, floor, head, shape, color) {
@@ -47,6 +57,28 @@ function display(g, r, wall, x, width, floor, head, shape, color) {
   }
 }
 
+function paintedWall(g, wall, depth, { center, y, width, height, tilt = 0 }) {
+  // The inscription replaces part of the street face. Leave the back
+  // and the reveals intact, with no second skin beneath the paint.
+  const shell = new T.ExtrudeGeometry(wall, { depth, bevelEnabled: false, curveSegments: 7 });
+  const keep = [], normals = shell.attributes.normal;
+  for (let i = 0; i < normals.count; i += 3) {
+    if (normals.getZ(i) < .99) keep.push(i, i + 1, i + 2);
+  }
+  g.add(shell.setIndex(keep).toNonIndexed().translate(0, 0, -depth));
+  const outline = new T.Path();
+  const c = Math.cos(tilt), s = Math.sin(tilt);
+  for (const [i, [u, v]] of [[-1,-1], [1,-1], [1,1], [-1,1]].entries()) {
+    const x = center + (c * u * width - s * v * height) / 2;
+    const h = y + (s * u * width + c * v * height) / 2;
+    if (i === 0) outline.moveTo(x, h);
+    else outline.lineTo(x, h);
+  }
+  outline.closePath();
+  wall.holes.push(outline);
+  g.add(new T.ShapeGeometry(wall, 7).toNonIndexed());
+}
+
 function shop(g, r, a, b, count, left) {
   const w = b - a, mid = (a + b) / 2, span = w / count;
   const top = left ? 26.887 : 27.571, head = left ? 25.407 : 25.702;
@@ -54,7 +86,10 @@ function shop(g, r, a, b, count, left) {
   const trim = left ? '#474539' : '#2a2120';
   for (let i = 0; i < count; i++) {
     const x = a + (i + .5) * span, foot = 22.91 + x * .0161;
-    const door = left ? i === 1 : i === 3;
+    // From the wreath to the entrance the pane widths and timber
+    // surrounds are specific to the pub. See pubDetails below.
+    if (!left && i >= 2) continue;
+    const door = left && i === 1;
     const width = door ? 1.757 : span - .457;
     display(g, r, wall, x, width, foot, head, door ? 0 : 2, trim);
     if (door) {
@@ -62,31 +97,93 @@ function shop(g, r, a, b, count, left) {
       iron(g, '#a58857').box(x + .139, foot + 1.1, -.049, .048, .49, .139);
     }
   }
-  brick(g, color); solid(g, wall, -.247, .247);
-  roofline(g, mid, w, top, trim);
+  brick(g, color);
+  if (left) solid(g, wall, -.247, .247);
+  else paintedWall(g, wall, .247, centralPaint);
+  roofline(g, mid, w, left ? top : 27.633, left ? trim : dark);
   iron(g, trim).box(mid, head + .073, .049, w, .142, .242);
   if (left) return;
+  iron(g).box(b - 6.44, 25.865, .135, 12.88, .218, .387);
+  g.box(b - 6.44, 25.989, .172, 12.88, .062, .53);
   // Sloping brass pole and the ochre flag seen just south of the door.
   iron(g, '#9c8151').bar([-28.69, 25.784, .049], [-28.69, 27.263, 1.46], .026, 7);
   g.set('#c99542', .89, 0, 0, 14)
     .quad([-28.69, 27.221, 1.431], [-28.69, 26.58, .792], [-28.384, 25.381, .883], [-28.275, 25.627, 1.007]);
 }
 
-function entrance(g, r, a, b) {
-  const w = along(g, a, b), x = w / 2;
+// Number 101. Keep the two door leaves behind the corner piers. The
+// transom and both display windows wrap around the short diagonal.
+function entrance(g, a, b) {
+  const w = along(g, a, b),
+    x = w / 2 + .118,
+    foot = 23.008,
+    head = 25.708;
+  const opening = w - .901,
+    leaf = opening / 2;
   const wall = rect(0, 21.78, w, 27.595);
-  display(g, r, wall, x, w - .497, 22.78, 25.768, 0, dark);
-  brick(g); solid(g, wall, -.288, .288);
-  iron(g).box(x, 25.879, .024, w, .152, .215);
-  roofline(g, x, w, 27.622, dark);
+  wall.holes.push(hole(x, foot, opening, head - foot));
+  brick(g);
+  solid(g, wall, -.288, .288);
+  const line = (x, y, z, w, h) => {
+    g.set('#913038', .56, 0, -.07);
+    for (const k of [-1, 1]) {
+      g.box(x + (k * w) / 2, y, z, .019, h, .019);
+      g.box(x, y + (k * h) / 2, z, w + .019, .019, .019);
+    }
+  };
+  for (const k of [-1, 1]) {
+    const u = x + (k * leaf) / 2;
+    iron(g).box(u, foot + 1.06, -.214, leaf - .009, 2.12, .132);
+    g.set('#091622', .54, 0, -.108).box(u, foot + 1.436, -.137, leaf - .19, 1.055, .027);
+    g.set('#64696e',.47,.19).box(u,foot+1.063,-.115,leaf-.219,.197,.01);
+    for (const dx of [-.168, .168]) iron(g,'#191e28').box(u+dx,foot+.461,-.135,.223,.363,.021);
+    for (const h of [.351,1.122,1.88]) iron(g,'#716658').cyl(u+k*leaf*.488,foot+h,-.126,.012,.127,8);
+    line(u, foot + 1.436, -.11, leaf - .229, 1.077);
+    for (const dx of [-.168, .168]) line(u + dx, foot + .461, -.111, .229, .369);
+    iron(g, '#675137').box(x + k * .054, foot + .782, -.079, .025, .175, .052);
+    for (const h of [.718, .849]) iron(g, '#94754b').sph(x + k * .054, foot + h, -.047, .023, 8, 5, 1.35);
+    iron(g).box(x + k * (leaf + .105), 24.31, .064, .212, 2.94, .278);
+    for (const y of [23.06, 25.581]) g.box(x + k * (leaf + .105), y, .075, .264, .171, .319);
+    iron(g).box(w / 2 + k * (w / 2 - .148), 24.34, .049, .343, 2.788, .173);
+    for (let i = 0; i < 9; i++) {
+      const corner = w / 2 + k * (w / 2 - .046), h = 26.046 + i * .143;
+      brick(g).box(corner,h,.044,.132,.073,.148);
+      g.set('#722733').box(corner-k*.021,h-.062,.028,.053,.059,.058);
+    }
+    iron(g).bar([w / 2 + k * .668, 27.168, .012], [w / 2 + k * .668, 27.153, .41], .021, 6);
+    const light = w / 2 + k * .668;
+    g.cyl(light,27.044,.41,.046,.212,12);
+    g.sph(light,26.996,.41,.078,12,8,1.13);
+    g.tor(light,27.066,.41,.057,.012,6,14);
+    g.cyl(light,26.925,.41,.137,.154,18,.69,0,0,k*.34);
+    g.cyl(light, 26.858, .41, .14, .022, 18, 1, 0, 0, k * .34);
+  }
+  g.set('#101d2b', .5, 0, -.16).box(x, 25.38, -.17, opening, .656, .078);
+  for (const dx of [-.57,-.441,.39,.54]) {
+    iron(g,'#40505b').box(x+dx,25.406,-.118,.013,.339,.013,0,0,-.095);
+  }
+  iron(g).box(x, 25.131, -.049, opening+.114, .102, .25);
+  for (const h of [25.206,25.609]) g.box(x,h,-.081,opening,.05,.107);
+  for (const u of [x-leaf,x,x+leaf]) g.box(u,25.395,-.081,.044,.412,.107);
+  g.box(w/2,25.811,.121,w+.025,.257,.385).box(w/2,25.963,.172,w+.079,.054,.53);
+  g.box(w/2,25.91,.339,w+.039,.037,.089);
+  g.box(w / 2, 22.826, .346, w + .098, .364, 1.09);
+  g.set('#ffc312', .73, 0, .18).box(w / 2+.225, 22.855, .896, w - .962, .168, .032);
+  roofline(g, w / 2, w + .204, 27.624, dark);
   g.pop();
 }
 
 // A pair of round lights, black-framed door and painted brickwork in the
 // view toward the railway warehouses. The lettering is visible at the
 // left edge of that photograph. No old coat of arms is copied here.
+
 function jackson(g, r, a, b) {
   const w = along(g, a, b), wall = rect(0, 21.4, w, 27.683);
+  wall.holes.push(hole(1.043,23.745,1.71,1.84));
+  iron(g).box(1.043,24.665,-.354,1.861,1.94,.13);
+  g.box(1.298,25.794,.119,2.596,.25,.38).box(1.298,25.938,.172,2.596,.062,.53);
+  g.box(1.092, 22.802, .26, 2.184, .282, .67);
+  g.set('#fcc11d').box(.415, 22.892, .605, 1.03, .1, .031);
   display(g, r, wall, 8.07, 1.194, 22.911, 25.693, 0, dark);
   for (const x of [9.707, 16.621]) {
     const y = 25.974, p = new T.Path();
@@ -99,9 +196,8 @@ function jackson(g, r, a, b) {
       g.bar(pt(j), pt(j + 1), .091, 6, 1, true);
     }
   }
-  brick(g, '#812a27'); solid(g, wall, -.288, .288);
-  roofline(g, w / 2, w, 27.711, dark);
-  iron(g, '#332d29').box(5.57, 26.498, .061, 2.96, .596, .146);
+  paintedWall(brick(g), wall, .288, jacksonPaint);
+  roofline(g, w / 2, w, 27.651, dark);
   for (const x of [11.7, 13.763, 18.49]) {
     iron(g).bar([x, 26.477, .029], [x, 26.817, .548], .027, 6).bar([x, 26.817, .548], [x, 26.741, .793], .032, 6);
     g.cyl(x, 26.608, .793, .171, .204, 12, .253, -.414);
@@ -110,6 +206,46 @@ function jackson(g, r, a, b) {
 }
 
 function roof(g, A, B, C, D, E) {
+  // Small timber roof and clerestory behind the Jackson parapet.
+  g.push(-20.284,28.298,12.316,0,-4.31);
+  // The front beam sits higher than the parapet. Leave the gaps
+  // between the white clerestory uprights open on both returns.
+  // The far eave clears the coping in the close view. The lean of the
+  // roof is estimated from its two visible rails, uprights stay vertical.
+  const apex = .87, pitch = .386, run = 1.427, rise = run * Math.tan(pitch);
+  const span = Math.hypot(run,rise)+.051, eave = apex-rise;
+  g.push(.063,.123,0,.076);
+  for (const k of [-1,1]) {
+    g.set('#6f747a',.84).box(k*run/2,apex-rise/2,-.876,span,.109,4.992,0,0,-k*pitch);
+    for (let j=1;j<=8;j++) {
+      const z = 1.593-j*.546;
+      iron(g,'#595e66').box(k*(run/2+.024),apex-rise/2+.05,z,span,.013,.025,0,0,-k*pitch);
+    }
+    iron(g,'#a27a56').box(k*run/2,apex-rise/2-.049,1.647,span,.126,.101,0,0,-k*pitch);
+    iron(g,'#84654c').box(k*1.319,.198,-.876,.207,.157,4.992);
+    iron(g,'#70513b').box(k*1.417,.131,-.876,.039,.059,4.992);
+    g.box(0,.19,k===1?1.44:-3.24,2.714,.133,.172);
+    const z=k===1?1.57:-3.32;
+    g.set('#74553d').tri([-k*run,eave-.064,z],[k*run,eave-.064,z],[0,apex-.064,z]);
+  }
+  iron(g,'#55585c').box(0,apex+.045,-.876,.082,.042,4.992);
+  for (let i=-8;i<=8;i++) {
+    const h=apex-.316-Math.abs(i)*.158*Math.tan(pitch);
+    iron(g,i%2?'#886445':'#936f4e').box(i*.158,.243+h/2,1.596,.15,h,.044);
+  }
+  g.pop();
+  for (const k of [-1,1]) {
+    for (const z of [-3.18,-2.09,-.94,.21,1.36]) {
+      const top = .281 - .076*z, x = .063+k*1.272;
+      iron(g,'#e8e7dc').box(x,top-1,z,.149,2,.162);
+      iron(g,'#d3d3d2').box(x,top-.044,z,.174,.068,.191);
+    }
+    // Painted underside of the opposite eave seen through the openings.
+    iron(g,'#576267').box(.063+k*1.136,.177,-.876,.187,.184,4.898,.076);
+    iron(g,'#edece1').box(.063+k*.525,-.711,1.414,.152,1.814,.154);
+    iron(g,'#c8c9c4').box(.063+k*.525,-.711,1.508,.06,1.814,.046);
+  }
+  g.pop();
   // The back slopes to a lower drain near the alley. Keep it below the
   // stepped red and ochre walls, continuing out to the mapped rear corners.
   const vertex = (p, h) => [p[0], h, p[1]];
@@ -125,7 +261,9 @@ function roof(g, A, B, C, D, E) {
   iron(g, '#bdb3a0');
   up(g, a, b, c); up(g, a, c, m); up(g, a, m, e); up(g, e, m, d);
   g.push(0, 0, 0, 0, central);
-  for (const [s, z, w, l, y] of [[20.81, 15.58, 2.36, 4.823, 29.33], [29.62, 21.953, 1.24, 2.66, 28.24],
+  // The old plant envelope overlapped the timber clerestory. Keep a
+  // low cabinet beyond the posts so both gable ends remain exposed.
+  for (const [s, z, w, l, y] of [[22.408, 15.58, 1.986, 4.823, 27.344], [29.62, 21.953, 1.24, 2.66, 28.24],
     [25.51, 25.816, 1.92, 1.817, 28.48], [31.35, 25.367, 1.494, 1.78, 28.48]]) {
     g.roofUnit(() => {
       g.set('#9c9589', .78, .29).box(s, (y + 26.3) / 2, z, w, y - 26.3, l);
@@ -138,63 +276,956 @@ function roof(g, A, B, C, D, E) {
   g.pop();
 }
 
-function pubLettering(mesh, a, b) {
-  const mat = paintSign(684, 122, '#413833', p => {
-    p.strokeStyle = p.fillStyle = '#bd9767';
-    p.lineWidth = 4; p.strokeRect(4, 4, 676, 114);
-    p.font = 'bold 96px serif'; p.fillText('MUSIC PUB', 342, 63, 634);
-  }, 0);
-  const m = new T.Mesh(new T.PlaneGeometry(2.86, .511), mat);
-  const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
-  m.name = 'music_pub'; m.rotation.y = angle; m.receiveShadow = true;
-  m.position.set(a[0] + 5.57 * Math.cos(angle) + .142 * Math.sin(angle), 26.498,
-    a[1] - 5.57 * Math.sin(angle) + .142 * Math.cos(angle));
-  mesh.add(m);
+// Carry pattern 23's running bond through both colors. Project on
+// the dominant horizontal coordinate in the mesh frame, just as the
+// brick shader does. The mortar stays level even on a tilted inscription.
+function paintedBrick(p, a, b, {center, y, width, height, tilt = 0}, top, rows) {
+  const axis = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]) ? 0 : 1;
+  const dx = (a[axis] - b[axis]) / Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const mid = b[axis] + dx * center, scale = 960 / (width * dx);
+  const step = Math.abs(.24 * scale);
+  const extent = (height + Math.abs(Math.sin(tilt)) * width) / 2;
+  const rand = rng(top);
+  p.save();
+  p.beginPath(); p.rect(32, top, 960, rows); p.clip();
+  p.translate(512, top + rows / 2);
+  p.rotate(tilt);
+  for (let r = Math.floor((y + extent) / .08); r >= Math.floor((y - extent) / .08); r--) {
+    const bed = rows * (y - r * .08) / height, h = .08 * rows / height;
+    const origin = (-.12 * (r % 2) - mid) * scale;
+    const first = origin + step * Math.floor((-500 - origin) / step);
+    for (let x = first; x <= 500; x += step) {
+      p.fillStyle = rand() < .5 ? '#ded8cc0a' : '#1516221c';
+      p.fillRect(x, bed - h, step, h);
+      p.fillStyle = '#b4aa9d30';
+      p.fillRect(x - .8, bed - h, 1.6, h);
+    }
+    p.fillStyle = '#10132138'; p.fillRect(-500, bed - 1.7, 1000, 1);
+    p.fillStyle = '#cdc6b93a'; p.fillRect(-500, bed - .7, 1000, 1.9);
+  }
+  for (let i = 0; i < 4000; i++) {
+    p.fillStyle = rand() < .5 ? '#efe3cf25' : '#13111a36';
+    p.fillRect(rand() * 1000 - 500, (rand() - .5) * 2 * extent * rows / height, 1.45, 1.15);
+  }
+  p.restore();
+}
+
+// Size each inscription independently of the diagonal entrance.
+// Pack the four panels into one texture and one draw. Keep blank space
+// around each panel so the smaller mip levels don't bleed into its neighbor.
+function pubLettering(mesh, a, b, c, d) {
+  const size = 1024, panels = [], corner = Math.hypot(b[0] - c[0], b[1] - c[1]) / 2;
+  function panel(from, to, u, h, depth, width, height, left, top, pixels, round = false, tilt = 0) {
+    const angle = Math.atan2(from[1] - to[1], to[0] - from[0]);
+    const g = round ? new T.CircleGeometry(width / 2, 48) : new T.PlaneGeometry(width, height);
+    const uv = g.attributes.uv, rows = Math.round(pixels * height / width);
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, (left + uv.getX(i) * pixels) / size, 1 - (top + (1 - uv.getY(i)) * rows) / size);
+    }
+    g.rotateZ(tilt).rotateY(angle).translate(from[0] + u * Math.cos(angle) + depth * Math.sin(angle), h,
+      from[1] - u * Math.sin(angle) + depth * Math.cos(angle));
+    panels.push(g);
+    return rows;
+  }
+  const mat = paintSign(size, size, '#2a2a32', p => {
+    function inscription(text, from, to, field, top, shift = 0) {
+      const { center, y, width, height, tilt } = field;
+      const u = center + shift;
+      const rows = panel(from, to, u, y, 0, width, height, 32, top, 960, false, tilt);
+      p.fillStyle = '#202432';
+      p.fillRect(32, top, 960, rows);
+      p.strokeStyle = tilt ? '#ffc3a2' : '#f7b281';
+      p.lineWidth = 4.6;
+      p.strokeRect(40, top + 10, 944, rows - 20);
+      fascia(p, text, tilt ? 516 : 510, top + rows * .49, tilt ? 864 : 842, rows * .437, tilt ? 1.2 : 1.09);
+      paintedBrick(p, to, from, { ...field, center: u }, top, rows);
+    }
+    inscription('A TRADITIONAL MUSIC PUB', b, a, jacksonPaint, 24);
+    // The shop wall is measured from the lot origin and the texture from D.
+    inscription('BOYD’S JIG & REEL', d, c, centralPaint, 192, lower);
+    panel(c, b, corner - .028, 26.633, .079, 1.153, 1.153, 16, 400, 600, true);
+    roundel(p, 316, 700, 298);
+    p.fillStyle = '#e8c58b';
+    const rows = panel(c, b, corner+.051, 25.752, .321, .394, .164, 656, 448, 336);
+    p.lineWidth = 9;
+    p.strokeStyle = '#bc995c';
+    const y = 448 + rows / 2;
+    for (const x of [738,910]) {
+      p.beginPath(); p.moveTo(x-11,y-29); p.lineTo(x,y-48); p.lineTo(x,y+49); p.stroke();
+    }
+    p.beginPath(); p.ellipse(824,y,18,42,0,0,2*Math.PI); p.stroke();
+  }, 'totalEmissiveRadiance += diffuseColor.rgb * (.27 + .14 * uNight);', .14);
+  const signs = new T.Mesh(mergeGeometries(panels), mat);
+  signs.name = 'music_pub';
+  signs.receiveShadow = true;
+  mesh.add(signs);
 }
 
 // The yellow pedestrian sign shares a gooseneck post in the 2015
 // south-facing image. The head reaches back toward Jackson.
 function crossingLamp(g, W) {
-  const [u, v] = toJackson(15.23, 4.19);
+  const [u, v] = toJackson(16.97, 3.852);
   const foot = W.walkAt(207.4 + u * Math.cos(turn) + v * Math.sin(turn),
     -855.6 - u * Math.sin(turn) + v * Math.cos(turn));
   g.push(u, foot, v, 0, central);
-  iron(g).lathe([[.159, -.09], [.159, .098], [.093, .17], [.088, .581], [.06, .651], [.044, 3.81]], 10);
-  const pt = t => [-.409 * (1 - Math.cos(t)), 3.81 + .481 * Math.sin(t), 0];
+  iron(g).lathe([[.159, -.09], [.159, .098], [.093, .17], [.088, .581], [.06, .651], [.044, 4.203]], 14);
+  // The pole and the lantern project separately in both December views.
+  // Swing the arm toward the street while keeping the plate facing traffic.
+  g.push(0, .393, 0, 0, .306);
+  const pt = t => [-.483 * (1 - Math.cos(t)), 3.81 + .481 * Math.sin(t), 0];
   for (let i = 0; i < 12; i++) g.bar(pt(Math.PI * i / 12), pt(Math.PI * (i + 1) / 12), .04, 6, 1, true);
-  g.cyl(-.818, 3.68, 0, .063, .302, 8).cyl(-.818, 3.469, 0, .223, .148, 10, .407);
-  g.set('#c6b79f', .29, .1, -.23).sph(-.818, 3.344, 0, .143, 9, 6, 1.129);
-  g.push(-.091, 2.507, 0, 0, -Math.PI / 2);
-  iron(g).box(0, 0, 0, .864, .864, .044, 0, 0, Math.PI / 4);
-  g.set('#d6d831', .67).box(0, 0, .026, .827, .827, .019, 0, 0, Math.PI / 4);
-  const ink = iron(g);
-  ink.cyl(-.081, .302, .05, .071, .019, 10, 1, Math.PI / 2);
-  const stroke = (a, b, c, d, w) => ink.box((a + c) / 2, (b + d) / 2, .051,
-    w, Math.hypot(c - a, d - b), .021, 0, 0, Math.atan2(a - c, d - b));
-  stroke(.032, -.059, -.064, .215, .129);
-  stroke(-.201, -.016, -.058, .164, .057);
-  stroke(.172, .028, -.043, .182, .056);
-  stroke(.189, -.272, .026, -.055, .069);
-  stroke(-.086, -.34, .012, -.047, .066);
+  // Cable spirals down from the tip of the crook.
+  const wire = t => {
+    const a=Math.PI*(.62+.38*t), r=.047;
+    return [-.483*(1-Math.cos(a))+r*Math.cos(a)*Math.cos(t*23),
+      3.81+.481*Math.sin(a)+r*Math.sin(a)*Math.cos(t*23),r*Math.sin(t*23)];
+  };
+  for (let j=0;j<37;j++) g.set('#dedbd7').bar(wire(j/37),wire((j+1)/37),.009,5,1,true);
+  g.push(-.966, 0, 0);
+  iron(g, '#21222a').lathe([[.043,3.837],[.043,3.741],[.111,3.728],[.111,3.70],
+    [.066,3.69],[.066,3.643],[.126,3.624],[.141,3.482],[.204,3.461],[.204,3.429],
+    [.153,3.415],[.153,3.33],[.358,3.278],[.358,3.262],[.143,3.262]].reverse(), 16);
+  g.set('#b59a76', .29, .1, -.23).sph(0, 3.167, 0, .156, 12, 8, 1.34);
+  for (const [h,r] of [[3.397,.209],[3.112,.195],[2.967,.061]]) iron(g).tor(0,h,0,r,.011,5,18);
+  for (let k = 0; k < 4; k++) {
+    g.push(0, 0, 0, 0, k*Math.PI/2);
+    const rib = [[.203,3.452,0],[.201,3.113,0],[.176,3.04,0],[.123,2.994,0],[.049,2.964,0]];
+    for (let i = 1; i < rib.length; i++) g.bar(rib[i-1],rib[i],.011,5,1,true);
+    g.pop();
+  }
   g.pop(); g.pop();
+  g.push(-.091, 2.895, 0, 0, -Math.PI / 2, 0, .946);
+  crossingPlate(g);
+  g.pop();
+  g.pop();
+}
+
+// IMG_8377 shows the full silhouette. IMG_8378 shows the thin inset
+// keyline and the nearly vertical trailing forearm at reading distance.
+export function crossingPlate(g) {
+  const ink = '#111318', yellow = '#f6da00';
+  function diamond(radius, z, color) {
+    const path = new T.Shape();
+    const d = .028;
+    path.moveTo(-d, radius-d);
+    path.quadraticCurveTo(0,radius+d,d,radius-d);
+    path.lineTo(radius-d,d);
+    path.quadraticCurveTo(radius+d,0,radius-d,-d);
+    path.lineTo(d,-radius+d);
+    path.quadraticCurveTo(0,-radius-d,-d,-radius+d);
+    path.lineTo(-radius+d,-d);
+    path.quadraticCurveTo(-radius-d,0,-radius+d,d);
+    path.closePath();
+    g.set(color, .83).add(new T.ShapeGeometry(path, 4).toNonIndexed().translate(0,0,z));
+  }
+  // Folded aluminum back, yellow margin, black rule and yellow field.
+  g.set('#727274', .65, .34).box(0,0,0,.787,.787,.023,0,0,Math.PI/4);
+  diamond(.572, .012, yellow);
+  diamond(.551, .014, ink);
+  diamond(.532, .016, yellow);
+
+  // From the leading hand, follow the bent elbow into the shoulder.
+  // Keeping the body as one outline avoids seams at the hips and knees.
+  const body = new T.Shape();
+  body.moveTo(-.258, .028);
+  body.lineTo(-.142, .102);
+  body.bezierCurveTo(-.127,.166,-.11,.241,-.059,.241);
+  body.quadraticCurveTo(-.031,.245,.006,.225);
+  body.lineTo(.13,.164);
+  body.quadraticCurveTo(.147,.153,.147,.128);
+  body.lineTo(.147,.002);
+  body.quadraticCurveTo(.146,-.021,.109,-.012);
+  body.lineTo(.086,.119);
+  body.lineTo(.043,.143);
+  body.lineTo(.072,-.043);
+  body.lineTo(.173,-.317);
+  body.lineTo(.116,-.346);
+  body.lineTo(.003,-.115);
+  body.lineTo(-.052,-.158);
+  body.lineTo(-.115,-.351);
+  body.lineTo(-.183,-.327);
+  body.lineTo(-.127,-.122);
+  body.lineTo(-.053,-.008);
+  body.lineTo(-.088,.074);
+  body.lineTo(-.112,.048);
+  body.lineTo(-.236,-.018);
+  body.quadraticCurveTo(-.268,-.014,-.258,.028);
+  const head = new T.Shape();
+  head.absarc(-.094,.307,.051,0,Math.PI*2,false);
+  for (const part of [body, head])
+    g.set(ink,.91).add(new T.ShapeGeometry(part,10).toNonIndexed().translate(0,0,.019));
+}
+
+// Fixed fittings and the December display. Keep the notices, wreaths,
+// flower baskets and individual bulbs separate from the sign texture.
+function pubDetails(g, A, B, C, W) {
+  const r = rng(8378);
+  function bulbs(width) {
+    const n = Math.round(width / (width>3 ? .355 : width>2.55 ? .233 : .293));
+    for (let i = 0; i < n; i++) {
+      const x = ((i + .5) * width) / n;
+      iron(g).box(x,25.964,.442,.022,.068,.021);
+      g.cyl(x,25.958,.451,.016,.036,7);
+      g.set('#e8d8bb', .54, 0, -.35).sph(x, 25.925, .451, .015, 5, 3, 1.61);
+    }
+  }
+  // Place each short iron foot on the graded walk. The hanging
+  // baskets on the other return keep their bracket heights.
+  function floorBasket(a,b,x,z,wide) {
+    const angle = Math.atan2(b[1]-a[1],b[0]-a[0]);
+    const ground = (p,q) => {
+      const u=a[0]+p*Math.cos(angle)-q*Math.sin(angle);
+      const v=a[1]+p*Math.sin(angle)+q*Math.cos(angle);
+      return W.walkAt(207.4+u*Math.cos(turn)+v*Math.sin(turn),
+        -855.6-u*Math.sin(turn)+v*Math.cos(turn));
+    };
+    basket(x,ground(x,z)+.013,z,wide,ground);
+  }
+  function basket(x, y, z, wide = .51, ground) {
+    g.set('#1e2122').cyl(x, y + .216, z, wide * .51, .43, 14, .908);
+    for (const h of [.05, .206, .39]) iron(g, '#45454b').tor(x, y + h, z, wide * .53, .018, 4, 16);
+    for (let j = 0; j < 12; j++) {
+      const a = (j * Math.PI) / 6;
+      const u=x+.52*wide*Math.sin(a),v=z+.52*wide*Math.cos(a);
+      const base=ground ? ground(u,v)-.003 : y+.0095;
+      iron(g).box(u,(base+y+.3765)/2,v,.026,y+.3765-base,.027);
+      g.tor(u,y+.358,v,wide*.101,.012,4,10,0,a);
+    }
+    // Pansies in small clusters inside the curled iron lip.
+    const flowers=rng(879);
+    for (let j=0;j<27;j++) {
+      const t=j*2.39,h=y+.427+flowers()*.074;
+      const u=x+wide*.42*Math.sin(t), v=z+wide*.42*Math.cos(t);
+      g.set('#465936').bar([u,y+.402,v],[u,h,v],.004,4);
+      for (let i=0;i<5;i++) {
+        const a=i*Math.PI*.4;
+        g.set(j%5===0?'#9588ae':'#f3efd5').tri([u,h,v],
+          [u+.029*Math.cos(a),h+.026*Math.sin(a),v+.015],
+          [u+.028*Math.cos(a+1.19),h+.026*Math.sin(a+1.19),v+.015]);
+      }
+      g.set('#d2a345').sph(u,h,v+.009,.009,4,3);
+    }
+    for (let j = 0; j < 56; j++) {
+      const a = r() * 6.28,
+        rad = r() * wide * .54,
+        u = x + Math.sin(a) * rad,
+        v = z + Math.cos(a) * rad;
+      g.set(j % 3 ? '#3b5631' : j % 2 ? '#e1e1c6' : '#d5b2bf', .92).sph(
+        u,
+        y + .42 + r() * .09,
+        v,
+        .018 + r() * .012,
+        4,
+        3,
+        1.31
+      );
+    }
+  }
+  function garland(x, y, z, radius) {
+    for (let j = 0; j < 27; j++) {
+      const a = (j * 2 * Math.PI) / 27;
+      g.set(['#90877b', '#807971', '#706764'][j % 3], .73).sph(
+        x + radius * Math.sin(a),
+        y + radius * Math.cos(a),
+        z,
+        .016,
+        5,
+        3,
+        1.27
+      );
+    }
+  }
+  function tree(x, y, z, size) {
+    for (let i = 0; i < 7; i++) {
+      g.set(i % 2 ? '#172620' : '#141e1a', .98).cyl(
+        x,
+        y + size * (.1 + i * .127),
+        z,
+        size * (.262 - i * .032),
+        size * .231,
+        11,
+        .31
+      );
+      for (let j = 0; j < 6; j++) {
+        const a = j * 1.046 + r() * .64;
+        g.set(j % 3 ? '#c4a36d' : '#684938', .56, .14, -.31).sph(
+          x + Math.sin(a) * size * (.248 - i * .032),
+          y + size * (.034 + i * .127),
+          z + Math.cos(a) * size * (.248 - i * .032),
+          .026,
+          5,
+          3
+        );
+      }
+    }
+    for (const k of [-1, 1]) g.set('#bfa478').box(x + k * .057, y + size * .91, z + .111, .133, .087, .038, 0, 0, k * .49);
+  }
+  const w = along(g, C, B);
+  bulbs(w);
+  // Dark glazed transom, weatherstrip and an inset brass letter flap.
+  for (const u of [.588,1.359,2.138]) iron(g, '#31343b').box(u,25.421,-.092,.031,.573,.037);
+  for (const u of [.669,1.476]) {
+    iron(g,'#191d22').box(u+.302,24.017,-.119,.534,.198,.009);
+    iron(g,'#566375').box(u+.302,24.076,-.109,.526,.211,.011);
+  }
+  for (let i = 0; i < 23; i++) {
+    const u = .621 + r() * 1.442;
+    g.set(i % 2 ? '#212732' : '#242934', .62, .09, .021).box(
+      u,
+      25.219 + r() * .37,
+      -.113,
+      .024 + r() * .019,
+      .063 + r() * .14,
+      .021,
+      0,
+      0,
+      (r() - .5) * .3
+    );
+  }
+  iron(g).box(.293, 23.302, .247, .105, .609, .119);
+  iron(g,'#191d23').box(.422,23.853,.214,.115,.093,.116);
+  g.set('#e7cbb0').box(.433,23.887,.276,.039,.032,.01);
+  g.set('#ae3828').box(.433,23.832,.276,.044,.016,.01);
+  g.set('#d5d1bf').box(2.015,24.312,-.049,.157,.096,.022);
+  g.set('#e3e4da').box(2.015,24.926,-.049,.163,.071,.022);
+  for (let i=0;i<4;i++) {
+    g.set(i===0?'#627796':'#777161').box(1.96+i*.03,24.928,-.034,.023,.023,.01);
+    g.set(i%2?'#3c5682':'#bc8e43').box(1.96+i*.035,24.321,-.033,.027,.036,.009);
+  }
+  g.set('#527a96').cyl(2.06,24.091,-.049,.032,.021,12,1,Math.PI/2);
+  g.set('#5b575a', .44, .27).box(.293, 23.626, .274, .131, .047, .138);
+  for (const k of [-1, 1]) {
+    const x = w / 2 + .143 + k * .415;
+    iron(g, '#635e55').tor(x, 24.556, -.093, .196, .011, 5, 28, 0);
+    garland(x, 24.556, -.068, .165);
+    g.set('#f4e7c9').box(x,24.108,-.072,.197,.271,.018);
+    g.set('#ba3241').box(x,24.108,-.055,.166,.247,.018);
+    for (let j=0;j<4;j++) {
+      for (let i=0;i<5-j;i++) g.set('#fff6d9').box(x+(i-2+j/2)*.022,24.16-j*.024,-.037,.015,.018,.009);
+    }
+    for (let j=0;j<6;j++) g.set('#ede6d8').box(x-.071+j*.029,24.002,-.041,.014,.016,.011,0,0,-.38);
+    iron(g, '#55433b').box(x, 24.809, -.081, .016, .317, .016);
+    floorBasket(C,B,w / 2 + k * 1.259,.883,.542);
+    for (let i = 0; i < 5; i++) iron(g, '#403938').box(w / 2 + k * (w / 2 - .13 + i * .042), 24.385, .171, .021, 2.63, .052);
+  }
+  // The pendant is a little to the right of the panel center.
+  g.push(.111,-.013,0);
+  iron(g).bar([w / 2, 25.696, .125], [w / 2, 25.414, .125], .016, 6);
+  g.cyl(w / 2, 25.362, .125, .114, .078, 6, .45);
+  g.set('#695f58', .39, .13, -.22).cyl(w / 2, 25.217, .125, .045, .172, 6, 1.929);
+  for (const k of [-1,1]) iron(g).bar([w/2+.092*k,25.311,.153],[w/2+.036*k,25.126,.153],.011,6);
+  iron(g).cyl(w/2,25.128,.125,.062,.021,6);
+  g.set('#ffe5ae',.37,.1,-.521).sph(w/2,25.237,.202,.011,5,4,1.5);
+  g.pop();
+  // Rain leader and reducing shoe inside the fluted corner pilaster.
+  iron(g,'#252b34').cyl(.152,24.362,.242,.077,2.625,14);
+  for (const h of [23.136,23.495,25.61]) g.cyl(.152,h,.242,.093,.043,14);
+  g.box(.151,23.08,.244,.191,.122,.178);
+  g.box(.226,23.514,.239,.178,.04,.103);
+  for (const h of [23.041,23.086]) iron(g,'#151b24').box(1.384,h,-.098,1.598,.027,.106);
+  g.pop();
+  along(g, B, A);
+  bulbs(2.596);
+  // Profiled stiles, raised panel and sill around the Jackson opening.
+  iron(g).box(1.126,23.284,.035,2.251,.916,.068);
+  for (const [u,width] of [[.091,.182],[2.082,.382]]) {
+    iron(g).box(u,24.661,.034,width,2.059,.083);
+    for (const k of [-1,1]) g.box(u+k*(width/2-.025),24.661,.094,.037,2.059,.071);
+  }
+  for (const h of [23.717,25.619]) iron(g).box(.989,h,.085,1.793,.075,.158);
+  iron(g).box(.928,23.706,.138,1.804,.049,.203);
+  for (const [h,d,w] of [[23.669,.184,1.814],[23.626,.145,1.746],[23.245,.138,1.686],[23.191,.124,1.771]])
+    iron(g,'#343841').box(.912,h,d,w,.037,.071);
+  g.set('#080f18',.67,.04).box(1.043,24.667,-.245,1.821,1.935,.076);
+  for (const u of [.207,1.876]) iron(g,'#171e29').box(u,24.667,-.123,.043,1.845,.317);
+  for (const u of [.233,1.839]) iron(g,'#292c35').box(u,24.667,.046,.054,1.845,.044);
+  for (const [w,h,d,color] of [[1.626,.354,.09,'#494148'],[1.54,.31,.102,dark],[1.458,.25,.117,'#8d3a41'],[1.414,.216,.127,'#1d222d']])
+    iron(g,color).box(.884,23.444,d,w,h,.018);
+  // A second, unpainted tree is visible behind the snowflakes.
+  tree(.949,23.755,-.179,1.267);
+  const needles = rng(2525);
+  for (let j=0; j<286; j++) {
+    const t=needles(), u=.951+(needles()-.5)*(.946-.563*t), h=23.77+1.22*t;
+    g.set(['#493f32','#1e2c23','#726043','#26332b'][j%4],.79)
+      .tri([u-.042,h-.04,.04],[u+.048,h-.05,.036],[u,h+.092,.038]);
+    if (j%3===0) g.set('#ffdb98',.42,.1,-.98).sph(u,h,.048,.011,5,3);
+  }
+  for (const [x,y,w,h,color] of [
+    [.333,24.881,.264,.272,'#aaa88d'], [1.574,24.419,.372,.419,'#dab568'],
+    [1.171,24.048,.303,.274,'#e7dcbc'], [.332,24.303,.234,.275,'#639378'],
+    [.368,23.977,.271,.188,'#33613c']
+  ]) {
+    g.set('#e4dfc7').box(x,y,.07,w,h,.013);
+    g.set(color).box(x,y+.021,.08,w*.8,h*.516,.011);
+    for (let j=0;j<4;j++) g.set('#38554b').box(x,y-h*(.22+.067*j),.089,w*.79,.009,.006);
+  }
+  // Printed panels and the coloured medallions on the larger notice.
+  for (let j=0;j<4;j++) {
+    g.set(['#a67342','#bfc05a','#748868','#bf7b55'][j]).cyl(1.49+.056*j,24.53,.091,.021,.011,9,1,Math.PI/2);
+    g.set('#3d7981').box(.332,24.38-j*.042,.093,.173,.012,.007);
+    g.set('#4b5962').box(.325,24.956-j*.038,.093,.146,.01,.007);
+  }
+  iron(g).box(1.915,24.284,.105,.221,.237,.163);
+  g.box(1.915,24.391,.147,.254,.042,.149,-.36);
+  floorBasket(B,A,2.478,.438,.618);
+  for (let i=0;i<5;i++) g.set('#365031').cyl(2.478,23.327+i*.063,.438,.126-i*.022,.127,8,.51);
+  // Wall wash, conduit, street cabinets and a hinged gate at the alley.
+  metalLamp(g,3.525,26.261);
+  for (let i = 0; i < 22; i++) iron(g).box(19.51 + i * .169, 23.82, .25, .041, 2.08, .044);
+  for (const y of [23, 24.71]) iron(g).box(21.29, y, .25, 3.62, .064, .059);
+  g.pop();
+  g.push(0, 0, 0, 0, central + Math.PI).push(-start, 0, -setback);
+  g.push(-12.88, 0, 0);
+  bulbs(12.88);
+  g.pop();
+  // The camera sees Central nearly edge on. Keep the panes close to
+  // the wall plane so the returns do not hide the painted glass.
+  iron(g).box(-2.56,24.258,.019,5.107,2.872,.05);
+  iron(g,'#4a4949').box(-2.56,22.722,.139,5.104,.344,.354);
+  iron(g,'#171d26').box(-10.943,24.351,.029,3.366,2.664,.026);
+  for (const y of [24.901,25.003]) iron(g).box(-10.943,y,.113,3.107,.072,.096);
+  iron(g).box(-7.033,24.504,.122,1.121,.067,.115);
+  iron(g).box(-10.93,22.889,.067,2.94,.371,.094);
+  for (const u of [-12.306,-9.545]) g.box(u,24.223,.093,.064,2.602,.072);
+  for (const [u,w] of [[-1.255,2.446],[-7.037,1.142],[-10.93,2.963]]) {
+    g.set('#131924',.39,.12).box(u,24.634,.049,w,1.965,.018);
+    for (const k of [-1,1]) {
+      iron(g).box(u+k*(w/2+.063),24.345,.069,.126,2.661,.121);
+      g.box(u,24.634+k*1.01,.071,w+.254,.092,.115);
+    }
+    for (const h of [23.202,23.326,23.514]) g.box(u,h,.061,w+.123,.046,.095);
+  }
+  for (let i=0;i<8;i++) iron(g,'#2e3038').box(-4.832+i*.247,24.28,.056,.022,2.72,.019);
+  iron(g,'#514843').box(-4.063,24.181,.097,.346,.722,.101);
+  g.set('#f8cd77',.48,0,-.56).box(-4.063,24.181,.157,.294,.59,.024);
+  iron(g,'#505056').box(-5.81,24.218,.053,.267,.201,.059);
+  // One long zinc flower box hangs below the painted display.
+  iron(g,'#262c32').box(-1.717,23.612,.223,2.825,.257,.274);
+  iron(g,'#504b44').box(-1.717,23.743,.223,2.872,.041,.311);
+  for (let j=0;j<28;j++) iron(g).box(-3.061+j*.102,23.597,.374,.015,.318,.026);
+  for (let i=0;i<162;i++) {
+    const x=-3.189+r()*2.883, z=.287+r()*.085;
+    g.set(i%9===0?'#ebd58e':['#273a27','#4a5132','#33442d','#485c3b'][i%4]).sph(x,23.768+.087*r(),z,.032,5,3);
+  }
+  for (let i=0;i<23;i++) {
+    const x=-.298-i*.126, z=.377+r()*.04, end=23.258+r()*.559;
+    g.set('#4d6138',.82).bar([x,23.806,z],[x+.056,end,z+.053],.011,4,.25,true);
+    for (let j=0;j<9;j++) {
+      const h=end+(23.806-end)*r(), u=x+.053+r()*.086;
+      g.set(['#40562e','#51624c','#939570'][j%3]).tri([u-.072,h,z],[u+.03,h+.034,z+.064],[u,h-.058,z+.069]);
+    }
+  }
+  // All legs end on the same grade used by the walk, including
+  // the side chairs that appear behind the iron flower stands.
+  const ground = (u,v) => {
+    const [x,z] = toJackson(start-u,setback-v);
+    return W.walkAt(207.4+x*Math.cos(turn)+z*Math.sin(turn),
+      -855.6-x*Math.sin(turn)+z*Math.cos(turn))-.014;
+  };
+  for (const u of [-5.06,-6.812]) {
+    iron(g,'#1d2124').cyl(u,23.539,1.643,.39,.044,20);
+    g.cyl(u,23.181,1.643,.044,.702,10);
+    for (const k of [-1,1]) {
+      g.bar([u,23.136,1.643],[u+k*.32,ground(u+k*.32,1.643),1.643],.024,6);
+      g.bar([u,23.136,1.643],[u,ground(u,1.643+k*.32),1.643+k*.32],.024,6);
+    }
+  }
+  for (let j=0;j<4;j++) basket(-4.18-j*.46,23.27,.916,.39);
+  iron(g).box(-4.99,23.39,.9,2.244,.121,.328);
+  for (const x of [-2.602,-4.18,-5.41,-6.328,-7.08]) {
+    const seat=23.251;
+    for (const k of [-1,1]) {
+      const u=x+k*.192;
+      for (const z of [1.164,1.56]) {
+        const v=z+(z<1.3?-.078:.078);
+        iron(g).bar([u,seat,z],[u+.052*k,ground(u+.052*k,v),v],.014,6);
+      }
+      g.bar([u,seat,1.164],[u,23.862,1.117],.016,6);
+      g.bar([u,23.83,1.117],[x-k*.135,23.481,1.149],.008,5);
+    }
+    for (const h of [23.48,23.755]) iron(g).box(x,h,1.141,.397,.025,.048);
+    g.box(x,seat,1.36,.422,.038,.445);
+  }
+  for (let i=0;i<10;i++) {
+    const x=-4.09-i*.254, y=ground(x,.911);
+    iron(g).box(x,(y+23.688)/2,.911,.018,23.688-y,.019);
+  }
+  for (const y of [22.984,23.661]) iron(g).box(-5.224,y,.911,2.338,.023,.023);
+  for (const x of [-4.45,-5.66]) {
+    iron(g).box(x,23.242,.651,.371,.05,.581);
+    for (const k of [-1,1]) {
+      const u=x+k*.166, y=ground(u,.386);
+      g.box(u,(y+23.59)/2,.386,.025,23.59-y,.027);
+    }
+  }
+  iron(g, '#c7aa72').bar([-6.31,25.772,.078], [-6.31,26.712,1.715], .022, 7);
+  // Fold the stripes across the suspended cloth. The blue canton and
+  // stars follow the same pleats as the outer red and white stripes.
+  const cloth = (u,t) => [-6.31 + t*.285 + .065*Math.sin(u*11+t*2),
+    26.677 - u*.568 - 1.103*t, 1.697 - u*.452 + .701*t + .072*Math.sin(u*12+t)];
+  for(let j=0; j<13; j++) {
+    const a=j/13, b=(j+1)/13;
+    for(let k=0; k<10; k++) {
+      const u=k/10, v=(k+1)/10;
+      g.set(j<7 && k<4 ? '#152040' : j%2 ? '#efe4cd' : '#942531').quad(
+        cloth(u,a),cloth(u,b),cloth(v,b),cloth(v,a));
+      if(j<7 && k<4) {
+        const [x,y,z]=cloth((u+v)/2,(a+b)/2);
+        g.set('#dddacc').sph(x+.011,y,z+.009,.015,4,3);
+      }
+    }
+  }
+  for (const u of [-5.88, -6.21]) {
+    iron(g, '#b5986c').bar([u, 25.71, .14], [u, 26.62, 1.53], .017, 7);
+    for (let j = 0; j < 6; j++) {
+      const t = j / 6,
+        y = 26.58 - t * .81;
+      g.set(['#1f4b7b', '#eddfb3', '#bb3830', '#d97e2a', '#376041', '#f8eacc'][j]).quad(
+        [u, y, 1.52],
+        [u + .107, y - .41, 2.03],
+        [u + .104, y - .545, 2.036],
+        [u, y - .135, 1.52]
+      );
+    }
+  }
+  g.pop().pop();
+  function metalLamp(g, x, y) {
+    iron(g).cyl(x,y+.124,.037,.059,.066,10,1,Math.PI/2);
+    g.bar([x,y+.132,.061],[x,y+.162,.184],.013,6);
+    g.bar([x,y+.162,.184],[x,y+.075,.226],.013,6);
+    g.cyl(x,y+.04,.226,.069,.09,14,.46);
+    g.set('#ffcf83', .49, 0, -1.62).sph(x,y-.012,.226,.048,10,6);
+  }
+}
+
+// Original flat-color illustrations for the painted fields on Jackson.
+// The large panel and the narrow figure have separate wall positions.
+function wallPaint(mesh, a, b) {
+  const mat = paintSign(
+    1024,
+    768,
+    '#fff',
+    p => {
+      p.clearRect(0, 0, 1024, 768);
+      function polygon(color, ...pts) {
+        p.fillStyle = color;
+        p.beginPath();
+        p.moveTo(...pts[0]);
+        for (const pair of pts.slice(1)) p.lineTo(...pair);
+        p.closePath();
+        p.fill();
+      }
+      function circle(color, x, y, r) {
+        p.fillStyle = color;
+        p.beginPath();
+        p.arc(x, y, r, 0, Math.PI * 2);
+        p.fill();
+      }
+      // Original figure with a tartan train and upright bagpipe drones.
+      const skin = '#eed5ad',
+        dress = '#245744',
+        hair = '#683b27',
+        ink = '#282827';
+      // Use curved brush contours for the face, dress and seated pose.
+      function contour(color,x,y,...segments) {
+        p.beginPath(); p.moveTo(x,y);
+        for (let i=0;i<segments.length;i+=6) p.bezierCurveTo(...segments.slice(i,i+6));
+        p.closePath(); p.fillStyle=color; p.fill();
+      }
+      contour('#283b38',79,366,42,408,81,577,48,694,81,727,162,706,180,621,205,543,127,373,79,366);
+      for (let i=0;i<10;i++) {
+        polygon(i%2?'#bc9c46':'#386782',[50+i*11,437],[56+i*11,441],[34+i*12,700-i*4],[28+i*12,698-i*4]);
+        polygon('#c7ab5b',[47,520+i*19],[161,503+i*17],[162,508+i*17],[45,525+i*19]);
+      }
+      for (const [x,y] of [[210,79],[226,254],[246,352]]) {
+        polygon(ink,[132,399],[x-4,y],[x+4,y],[153,410]);
+        circle(ink,x,y,7);
+        for(let j=0;j<3;j++) circle('#c8ad86',x-(x-144)*(.1+j*.258),y+(400-y)*(.1+j*.258),4);
+      }
+      contour(skin,82,115,101,113,111,134,135,153,166,179,163,246,150,273,
+        132,236,88,247,53,213,50,158,83,174,82,115);
+      contour(skin,57,202,43,293,33,341,10,409,6,428,11,447,13,458,
+        16,431,25,407,33,395,73,293,82,229,57,202);
+      contour(skin,138,347,160,403,177,363,172,292,184,263,184,242,178,234,168,279,123,340,138,347);
+      contour('#203f38',52,209,79,191,104,172,127,211,140,167,171,184,152,241,
+        110,311,145,357,166,423,136,394,114,435,110,454,92,427,73,421,57,467,
+        39,363,96,322,77,235,58,245,42,239,52,209);
+      contour(skin,120,433,160,372,178,457,210,499,241,537,206,610,190,581,
+        184,536,107,538,120,433);
+      contour(skin,61,458,94,377,115,473,148,512,162,544,143,609,110,600,
+        128,545,35,531,61,458);
+      for (const [x,y] of [[125,589],[196,580]]) {
+        contour('#1a2321',x-15,y,x+3,y+13,x+15,y-3,x+17,y-10,
+          x+17,y+71,x-42,y+99,x-92,y+131,x-65,y+77,x-11,y+70,x-15,y);
+      }
+      for (let i=0;i<15;i++) {
+        circle(i%3?hair:'#a25a34',76+33*Math.sin(i*.48),94+45*Math.cos(i*.48),18);
+      }
+      p.save(); p.translate(87,105); p.rotate(-.29);
+      contour(skin,-25,-24,-24,-54,39,-47,29,9,21,55,-28,47,-25,-24);
+      for (const x of [-12,13]) {
+        circle('#f8ebd3',x,-7,7); circle(ink,x+1,-8,4);
+        polygon(hair,[x-10,-15],[x-5,-19],[x+8,-20],[x+8,-17]);
+      }
+      polygon('#b66848',[-5,-5],[-7,9],[2,7]);
+      contour('#912636',-13,15,0,11,8,19,17,11,13,29,-2,34,-13,15);
+      polygon('#fff3db',[-10,16],[13,15],[6,20],[-5,20]);
+      polygon(dress,[-30,-39],[-17,-71],[16,-68],[32,-34],[8,-49]);
+      circle('#244934',-3,-78,12); p.restore();
+      for(let i=0;i<14;i++) {
+        p.fillStyle='#e4e0bd27'; p.fillRect(31,196+16*i,108,3);
+      }
+      p.fillStyle = '#e0dbcc';
+      // The Jackson mural has a stepped edge, three ballplayers and
+      // a blue-edged red inscription. Keep the unpainted brick clear.
+      polygon('#f0e9d7',[272,0],[666,0],[666,152],[892,152],[892,295],[951,295],[951,344],[1021,344],[1021,767],[430,767],[430,500],[368,500],[368,341],[272,341]);
+      polygon('#779abb',[272,0],[701,0],[573,114],[348,232],[272,219]);
+      polygon('#ad3a4c',[422,22],[665,22],[665,150],[529,150],[529,433],[362,433],[362,310],[467,310]);
+      polygon('#492933',[542,23],[653,24],[653,320],[544,320],[544,485],[399,484],[399,429],[502,429],[502,136]);
+      for (const [x,y,s,col] of [[404,93,1.16,'#717774'],[839,295,.93,'#363c41'],[680,445,.94,'#52575a']]) {
+        p.save(); p.translate(x,y); p.scale(s,s);
+        circle(col,0,0,37); circle('#bdb6a3',-10,9,25);
+        polygon(col,[-62,-11],[-10,-18],[6,-42],[39,-12],[7,-7]);
+        polygon(col,[-26,38],[22,30],[55,87],[38,190],[13,229],[-47,214],[-36,112],[-96,136],[-125,116],[-123,97],[-66,92]);
+        polygon('#b5b6ae',[-18,41],[12,47],[37,97],[18,155],[-12,103],[-74,125],[-81,105]);
+        polygon(col,[-32,176],[32,211],[13,359],[-6,359],[-18,249],[-84,337],[-104,321]);
+        polygon('#4b5050',[-122,118],[-117,128],[-209,256],[-217,242]);
+        for(let i=0;i<6;i++) circle('#deddd8',13,65+11*i,2.7);
+        p.restore();
+      }
+      p.fillStyle='#acc4d3'; p.fillRect(553,126,328,114);
+      p.fillStyle='#943343'; p.font='bold 95px serif';
+      p.fillText('SMOKIES',717,184,313);
+      p.fillStyle='#eee5d8'; p.font='bold 32px sans-serif';
+      p.fillText('WELCOME',439,521,151); p.fillText('HOME',445,559,136);
+      for (let y=12;y<768;y+=15) {
+        p.fillStyle='#40262926'; p.fillRect(0,y,1024,2);
+      }
+    },
+    0
+  );
+  mat.alphaTest = .42;
+  const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
+  function panel(x, y, w, h, start, end) {
+    const geo = new T.PlaneGeometry(w, h),
+      uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, (start + (end - start) * uv.getX(i)) / 1024);
+    return geo
+      .rotateY(angle)
+      .translate(a[0] + x * Math.cos(angle) + .023 * Math.sin(angle), y, a[1] - x * Math.sin(angle) + .023 * Math.cos(angle));
+  }
+  const m = new T.Mesh(mergeGeometries([panel(3.926,24.02,1.104,2.312,0,258), panel(13.37, 24.96, 4.29, 4.18, 269, 1024)]), mat);
+  m.name = 'jackson_painted_panels';
+  m.receiveShadow = true;
+  mesh.add(m);
+}
+
+// Fixtures on the two sidewalk returns. Ground the concrete plinths
+// against the grade separately, because Central falls toward the south.
+function streetFurniture(g, W) {
+  const stand = (u,v,a) => {
+    const x = 207.4 + u*Math.cos(turn) + v*Math.sin(turn);
+    const z = -855.6 - u*Math.sin(turn) + v*Math.cos(turn);
+    g.push(u, W.walkAt(x,z), v, 0, a);
+  };
+  stand(-16.42, 4.155, Math.PI);
+  iron(g,'#23242b').box(0,.591,0,.794,1.213,.686);
+  iron(g,'#393941').box(0,1.222,0,.849,.064,.731);
+  for (const side of [-1,1]) {
+    const x = side*.192;
+    iron(g,'#38383c').box(x,.625,.352,.368,1.113,.023);
+    for (let i=0; i<8; i++) iron(g,'#191c22').box(x,1.036-i*.022,.368,.305,.013,.012);
+    iron(g,'#696269').box(x*.286,.586,.382,.011,.115,.031);
+  }
+  g.set('#d8caba').box(-.053,.806,.368,.074,.115,.009);
+  g.pop();
+  stand(-9.51,15.42,central);
+  g.set('#4d4541',.94).cyl(0,.073,0,.495,.147,24);
+  g.set('#655c51',.94,0,0,15).lathe([[.49,.133],[.661,.18],[.673,.202],
+    [.696,.647],[.679,.699],[.607,.699],[.602,.609]],28);
+  g.set('#312822',.95).cyl(0,.582,0,.607,.071,24);
+  const r = rng(8377);
+  for(let i=0; i<189; i++) {
+    const a = i*2.4, d = Math.sqrt(r())*.442, x = d*Math.sin(a), z = d*Math.cos(a);
+    const h = .771 + r()*.249 - d*.12;
+    g.set('#33402b',.89).bar([x,.606,z],[1.23*x,h,1.23*z],.014,4,.41,true);
+    for(let j=0; j<3; j++) {
+      const u=1.21*x, v=1.21*z, y=h-.076*j, dx=.119*Math.sin(j*2.4+a), dz=.119*Math.cos(j*2.4+a);
+      g.set(['#273627','#56542e','#3b4925','#18271e'][i%4]).quad(
+        [u,y,v],[u+dx-dz*.43,y+.04,v+dz+dx*.43],[u+dx*1.37,y+.08,v+dz*1.37],
+        [u+dx+dz*.43,y+.031,v+dz-dx*.43]);
+    }
+    if(i%4===0) g.set(i%3 ? '#e8ddd1' : '#dcc152').sph(x*1.23,h+.067,z*1.23,.042,5,3);
+  }
+  g.pop();
+}
+
+function pubPlan(W) {
+  const lot = W.city.parts[104][0][0];
+  const corner = i => {
+    const x = lot[i] / 10 - 207.4,
+      z = lot[i + 1] / 10 + 855.6;
+    return [x * Math.cos(turn) - z * Math.sin(turn), x * Math.sin(turn) + z * Math.cos(turn)];
+  };
+  return [corner(0), toJackson(11.56, 8.14), toJackson(start, setback), corner(8)];
 }
 
 export function centralWest(W, add) {
-  const g = new Geo(), r = rng(101);
-  const lot = W.city.parts[104][0][0];
-  const corner = i => {
-    const x = lot[i] / 10 - 207.4, z = lot[i + 1] / 10 + 855.6;
-    return [x * Math.cos(turn) - z * Math.sin(turn), x * Math.sin(turn) + z * Math.cos(turn)];
-  };
-  const A = corner(0), B = toJackson(11.56, 8.14), C = toJackson(start, setback);
-  const D = toJackson(lower, setback), E = corner(8);
-  g.push(0, 0, 0, 0, central + Math.PI); g.push(0, 0, -setback);
+  const g = new Geo(),
+    r = rng(101);
+  const [A, B, C, E] = pubPlan(W);
+  const D = toJackson(lower, setback);
+  g.push(0, 0, 0, 0, central + Math.PI);
+  g.push(0, 0, -setback);
   shop(g, r, -lower, -divide, 5, true);
   shop(g, r, -divide, -start, 6, false);
-  g.pop(); g.pop();
-  entrance(g, r, C, B); jackson(g, r, B, A); roof(g, A, B, C, D, E);
+  g.pop();
+  g.pop();
+  entrance(g, C, B);
+  jackson(g, r, B, A);
+  roof(g, A, B, C, D, E);
+  streetFurniture(g, W);
   crossingLamp(g, W);
+  pubDetails(g, A, B, C, W);
   const mesh = add(g, 207.4, 0, -855.6, turn);
-  mesh.name = 'central_and_jackson_pub'; mesh.material = lit();
-  pubLettering(mesh, B, A);
+  mesh.name = 'central_and_jackson_pub';
+  mesh.material = propMat({
+    side: T.DoubleSide, fade: true,
+    color: `
+      // Worn paint on the brick reveals mortar and lighter repairs at grade.
+      if (vM.w>22.5 && vM.w<23.5) {
+        vec2 wall=vec2(vOb.x+vOb.z,vOb.y);
+        float mottling=fbm(wall*vec2(.71,1.32));
+        float course=vn(vec2(floor(wall.x*3.),floor(vOb.y*13.)));
+        float scuff=(1.-smoothstep(22.81,23.76,vOb.y))*smoothstep(.49,.8,mottling+.21*course);
+        diffuseColor.rgb*=.76+.35*mottling+.17*course;
+        float bond=fract(vOb.y*12.5);
+        float grain=vn(wall*72.);
+        float worn=smoothstep(.42,.81,.53*course+.47*grain);
+        diffuseColor.rgb*=vec3(1.12,1.23,1.27)*(.79+.38*grain);
+        diffuseColor.rgb+=vec3(.17,.061,.042)*worn*smoothstep(.76,.95,bond);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.31,.25),scuff*.54);
+      }
+    `,
+    emis: `
+      if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);
+      if (vM.w>22.5 && vM.w<23.5) {
+        vec3 wash=vOb-vec3(-15.451,26.14,7.771);
+        totalEmissiveRadiance+=vec3(1.,.42,.095)*.32*exp(-dot(wash,wash)*48.);
+      }
+    `
+  });
+  pubLettering(mesh, A, B, C, D);
+  wallPaint(mesh, B, A);
+  windows(mesh, A, B, C, D);
+}
+
+// Use the same corner and outward normal as the two yellow nosings.
+export function pubWalk(W) {
+  const [A, B, C] = pubPlan(W);
+  function step([x, z], [u, v], offset, depth, length, y) {
+    const angle = Math.atan2(z - v, u - x),
+      s = Math.sin(angle),
+      c = Math.cos(angle);
+    const end = d => {
+      const a = x + d * c + offset * s,
+        b = z - d * s + offset * c;
+      return [207.4 + a * Math.cos(turn) + b * Math.sin(turn), y, -855.6 - a * Math.sin(turn) + b * Math.cos(turn)];
+    };
+    return [...end(0), ...end(length), depth];
+  }
+  return [step(C, B, .346, 1.09, Math.hypot(C[0] - B[0], C[1] - B[1]), 23.008), step(B, A, .26, .67, 2.184, 22.943)];
+}
+
+// Painted glass on Central, etched medallions on the doors and a clear
+// Christmas display on Jackson. Leave the cutouts open to the tree behind.
+function windows(mesh, A, B, C, D) {
+  const panels = [],
+    r = rng(8377);
+  function pane(a, b, x, y, z, w, h, u, v, du, dv) {
+    const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
+    const geo = new T.PlaneGeometry(w, h),
+      uv = geo.attributes.uv;
+    for (let i = 0; i < 4; i++) uv.setXY(i, (u + du * uv.getX(i)) / 1024, 1 - (v + dv * (1 - uv.getY(i))) / 1024);
+    geo
+      .rotateY(angle)
+      .translate(a[0] + x * Math.cos(angle) + z * Math.sin(angle), y, a[1] - x * Math.sin(angle) + z * Math.cos(angle));
+    panels.push(geo);
+  }
+  const mat = paintSign(
+    1024,
+    1024,
+    '#172128',
+    p => {
+      p.clearRect(0, 0, 1024, 1024);
+      function stroke(color, width, ...coords) {
+        p.lineWidth = width;
+        p.strokeStyle = color;
+        p.beginPath();
+        for (const [x, y] of coords) p.lineTo(x, y);
+        p.stroke();
+      }
+      function dot(x, y, r, color) {
+        p.fillStyle = color;
+        p.beginPath();
+        p.arc(x, y, r, 0, 7);
+        p.fill();
+      }
+      function star(x, y, size) {
+        for (let i = 0; i < 8; i++) {
+          const a = i * .7854,
+            l = i % 2 ? size * .66 : size;
+          stroke('#fcf9ec',3.4,[x,y],[x+Math.sin(a)*l,y+Math.cos(a)*l]);
+          for(const k of [-1,1]) stroke('#efece2',2.2,
+            [x+Math.sin(a)*l*.51,y+Math.cos(a)*l*.51],
+            [x+Math.sin(a+.33*k)*l*.74,y+Math.cos(a+.33*k)*l*.74]);
+        }
+      }
+      function curve(c,w,x,y,...points) {
+        p.strokeStyle=c;
+        p.lineWidth=w;
+        p.beginPath(); p.moveTo(x,y);
+        for(let i=0;i<points.length;i+=6) p.bezierCurveTo(...points.slice(i,i+6));
+        p.stroke();
+      }
+      function bow(u,v,k) {
+        p.save(); p.translate(u,v); p.scale(k,k);
+        for (const side of [-1,1]) {
+          p.save(); p.scale(side,1);
+          curve('#4f1c28',37,0,0,57,-59,129,11,1,6);
+          curve('#8b2835',24,0,0,57,-59,129,11,1,6);
+          curve('#641d2a',28,1,0,24,31,19,70,71,88);
+          curve('#9a2b37',18,1,0,24,31,19,70,71,88);
+          curve('#cb6462',5,1,3,23,31,19,70,64,82);
+          curve('#dc8072',4,9,-6,43,-38,67,-17,67,-15);
+          p.restore();
+        }
+        dot(0,1,22,'#4d1721'); dot(0,-1,17,'#92343c'); dot(-7,-9,4,'#f29b83');
+        p.restore();
+      }
+      function painted(x, y, s) {
+        p.save();
+        p.translate(x, y);
+        p.scale(s, s);
+        p.fillStyle = '#141f24';
+        p.fillRect(-274,-53,416,512);
+        for (let i=0;i<432;i++) {
+          const h=r()*421, k=r()<.5?-1:1;
+          const u=k*r()*(52+.435*h);
+          curve(['#164b38','#277144','#328048','#54874e'][i%4],5+r()*11,
+            .32*u,h-38,.61*u,h+4,.91*u,h+37,u+k*63,h+8);
+        }
+        // Gold notes, miniature drum and suspended baubles.
+        for(const [u,v] of [[-131,205],[-36,318],[61,339],[87,259]]) {
+          dot(u,v,7,'#e7b063'); dot(u+26,v-8,7,'#e7b063');
+          stroke('#f3c683',4,[u+6,v],[u+3,v-29],[u+29,v-35],[u+32,v-8]);
+        }
+        p.fillStyle='#8f4c38'; p.fillRect(49,122,30,18);
+        for(let j=0;j<3;j++) stroke('#f2df9c',2,[49+j*10,122],[54+j*10,138],[59+j*10,122]);
+        stroke('#f1eee2',6,[48,119],[81,119]);
+        for (let i = 0; i < 34; i++) {
+          const h = 66 + r() * 350,
+            u = (r() - .5) * (.65 * h + 51);
+          dot(u, h, r() * 4 + 2, i % 3 ? '#fff4c8' : '#f6b668');
+        }
+        bow(0,13,1.18);
+        for (const [u, v] of [
+          [-138, 42],
+          [96, 148],
+          [-102, 219],
+          [155, 316],
+          [-169, 387]
+        ])
+          star(u, v, 22);
+        p.restore();
+      }
+      p.save(); p.beginPath(); p.rect(9,11,418,507); p.clip();
+      painted(289,44,1.052);
+      p.restore();
+      // Separate pane on Central. Dark foliage around the painted
+      // horse, hanging lantern, velvet bow and white brush highlights.
+      p.save(); p.beginPath(); p.rect(52,570,324,440); p.clip();
+      p.fillStyle='#162627'; p.fillRect(52,570,324,440);
+      for(let i=0;i<390;i++) {
+        const a=r()*6.28, x=214+(83+r()*63)*Math.sin(a),y=764+(102+r()*65)*Math.cos(a);
+        const dx=Math.cos(a),dy=-Math.sin(a);
+        curve(['#285040','#487461','#7a9b85','#d9dfc9'][i%4],2+r()*7,
+          x,y,x+5*dx,y+6*dy,x+19*dx,y+15*dy,x+28*dx,y+23*dy);
+      }
+      for(const k of [-1,1]) {
+        curve('#472b24',27,207+28*k,787,209+48*k,744,211+32*k,713,205+58*k,698);
+        curve('#72473c',14,207+28*k,787,209+48*k,744,211+32*k,713,205+58*k,698);
+      }
+      curve('#4a2c2a',117,189,968,142,886,264,824,205,749);
+      curve('#7a4439',84,185,961,148,885,262,828,204,750);
+      curve('#382624',93,211,760,210,786,195,815,235,845);
+      curve('#825044',73,211,760,210,786,195,815,235,845);
+      dot(253,843,28,'#593935'); dot(258,837,9,'#211c23');
+      dot(207,785,8,'#231c1b'); dot(208,783,3,'#f5e6cf');
+      stroke('#2a2422',10,[192,741],[227,804],[262,815]);
+      stroke('#eed9b7',4,[179,810],[199,833],[252,810]);
+      stroke('#973d38',16,[136,862],[194,902],[227,902]);
+      p.fillStyle='#e7ba82'; p.fillRect(291,869,60,95);
+      for (let x=291;x<=351;x+=30) stroke('#473628',5,[x,964],[x,869],[321,828]);
+      stroke('#714536',6,[291,870],[321,884],[351,870]);
+      bow(150,641,1.14);
+      p.restore();
+      // The narrow middle pane occupies its own unused strip of the atlas.
+      p.fillStyle='#2b6040'; p.fillRect(832,26,178,476);
+      for(let i=0;i<6;i++) {
+        p.strokeStyle='#e9e3c4'; p.lineWidth=18;
+        p.beginPath(); p.moveTo(837,50+i*71);
+        p.bezierCurveTo(887,116+i*71,969,84+i*71,1005,101+i*71);
+        p.stroke();
+      }
+      for(let i=0;i<123;i++) {
+        const x=840+r()*153, y=28+r()*448;
+        curve(i%2?'#759672':'#b6baa4',3,x,y,x+2,y+13,x+6,y+18,x-7,y+24);
+      }
+      for (const [x, y, l] of [
+        [490, 135, 17],
+        [602, 32, 19],
+        [735, 92, 31],
+        [714, 371, 28],
+        [539, 271, 24],
+        [751, 413, 24],
+        [584, 383, 16]
+      ])
+        star(x, y, l);
+      for (let i = 0; i < 78; i++) dot(468 + r() * 318, 19 + r() * 446, 1 + r() * 3, '#f7eacd');
+      for (let i = 0; i < 181; i++) {
+        const h = r() * 301,
+          u = 613 + (r() - .5) * (.64 * h + 31);
+        dot(u, 180 + h, 1 + r() * 5, ['#f1c479', '#c7b898', '#475f4c', '#e8d5b0'][i % 4]);
+      }
+      p.save();
+      p.translate(652, 740);
+      // Frosted door transfers have a broad pale field and dark type.
+      dot(0,0,149,'#41474a');
+      for (const radius of [141,128,99,88]) {
+        p.strokeStyle = radius>100?'#777976':'#696e6c';
+        p.lineWidth=5; p.beginPath(); p.arc(0,0,radius,0,2*Math.PI); p.stroke();
+      }
+      for (let i=0;i<52;i++) dot(112*Math.cos(i*.12083),112*Math.sin(i*.12083),3,'#343738');
+      p.strokeStyle='#96968c';
+      fascia(p,'BOYD’S',0,-54,116,25,1.4);
+      fascia(p,'JIG & REEL',0,0,224,37,1.56);
+      fascia(p,'A MUSICAL PUB',0,52,143,18,1.33);
+      curve('#b3b7a56e',14,-72,112,-19,41,-57,-102,-14,-139);
+      p.restore();
+    },
+    'totalEmissiveRadiance += diffuseColor.rgb * .117;',
+    0
+  );
+  mat.alphaTest = .46;
+  const w = Math.hypot(B[0] - C[0], B[1] - C[1]);
+  pane(D, C, lower - start - 1.307, 24.646, .069, 2.522, 1.908, 9, 11, 418, 508);
+  pane(D,C,lower-start-7.037,24.602,.069,1.142,2.044,833,27,176,474);
+  pane(D,C,lower-start-10.93,24.255,.071,2.953,1.344,52,570,324,440);
+  pane(B,A,1.011,24.672,.072,1.618,1.828,458,7,341,484);
+  for (const k of [-1, 1]) pane(C, B, w / 2 + .143 + k*.415, 24.556, -.027, .427, .427, 496, 584, 312, 312);
+  const m = new T.Mesh(mergeGeometries(panels), mat);
+  m.name = 'pub_window_paint';
+  m.receiveShadow = true;
+  mesh.add(m);
 }

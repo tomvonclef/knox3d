@@ -153,7 +153,120 @@ function seating(g) {
 // Thin slats alternate direction across two-foot squares. Fade the individual
 // joints at distance and retain the larger checker pattern in the baked atlas.
 export function regasMaterial() {
-  return propMat({ side: DoubleSide, fade: true, color: `
+  return propMat({ side: DoubleSide, fade: true,
+    // A dark albedo alone leaves the open-sky environment reflected on
+    // the uphill drive. The ceiling blocks most of that hemisphere.
+    // Leave the actual lamps and their local pools of light intact.
+    tweak(shader) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', `
+        #include <aomap_fragment>
+        if(abs(gx)<3.28 && gd>0. && gd<19.6 && vOb.y<33.73) {
+          float roof = smoothstep(.4,6.32,gd);
+          // Vertical grille bars see more of the street than the ramp.
+          float blocked = mix(.63,.79,smoothstep(.25,.85,abs(vOn.y)));
+          float occlusion = 1.-roof*mix(blocked,.22,uNight);
+          reflectedLight.indirectSpecular *= occlusion;
+          reflectedLight.directSpecular *= occlusion;
+        }`);
+    },
+    color: `
+    // Attenuate daylight deep under the Williams soffit. The side
+    // slot above the parapet admits a narrow wash from the alley.
+    vec2 garage = vOb.xz - vec2(-10.3,-901.4);
+    float gd = -dot(garage,vec2(.78622,-.61795)) - .18024;
+    float gx = dot(garage,vec2(-.61795,-.78622)) - 33.861;
+    // Williams brick courses need filtering at the upper storeys.
+    // Separate the bed and head joints so the thin beds survive foreshortening.
+    if(gx>-14.1 && gx<4.38 && gd> -1.4 && gd<1.01) {
+      if(vM.w>15.5 && vM.w<16.5 && abs(vOn.y)<.21) {
+        vec2 brickUV = vec2(abs(dot(vOn.xz,vec2(.78622,-.61795)))>.6 ? gx : gd, vOb.y-28.);
+        vec2 pitch = vec2(.213,.074), pixel = max(fwidth(brickUV),vec2(.001));
+        vec2 unit = brickUV / pitch;
+        unit.x += .5*mod(floor(unit.y),2.);
+        vec2 edge = (.5-abs(fract(unit)-.5))*pitch;
+        vec2 mortar = clamp((.5*(.009+pixel)-edge)/pixel,0.,1.);
+        mortar = mix(min(mortar,.009/pixel),.009/pitch,smoothstep(.28,.9,pixel/pitch));
+        float shade = .846+.32*h21(floor(unit)) + .12*vn(brickUV*2.);
+        vec3 lime = vOb.y<34. ? vec3(.42,.39,.37) :
+          vOb.y<50.9 ? vec3(.149,.092,.097) : vec3(.34,.329,.314);
+        diffuseColor.rgb = mix(vColor.rgb*shade, lime, mortar.x+mortar.y*(1.-mortar.x));
+      }
+      // Light caught by the roller shades varies through the height
+      // of the glass. Keep it off the aluminium frame and brick.
+      if(vM.x>.26 && vM.x<.28 && vOb.y>35.1) {
+        float rise = fract((vOb.y-35.54)/3.6576);
+        float folds = vn(vec2(gx*11.,floor(vOb.y/3.6576)));
+        diffuseColor.rgb*=.83+.3*rise+.092*folds;
+        diffuseColor.rgb+=vec3(.024,.036,.051)*(1.-uNight)*rise;
+        if(gx> -1.71 && gd<-.28) {
+          float glow=vn(vec2(gx*.61+1.,vOb.y*.85));
+          diffuseColor.rgb*=vec3(.99,1.074,1.051)*(.883+.24*glow);
+        }
+      }
+      if(vOb.y>35.1 && gd<-.17 && gx> -1.85 && vM.x>.51 && vM.x<.58)
+        diffuseColor.rgb*=vec3(.97,1.,1.04);
+      if(vOb.y>35.1 && gx< -10.23 && gd>-.9)
+        diffuseColor.rgb*=mix(.22,.81,smoothstep(-.71,.76,-gd));
+    }
+    if(gx> -6.91 && gx< -4.75 && gd>.1 && gd<3.6 && vOb.y<34.)
+      diffuseColor.rgb*=mix(.98,.175,smoothstep(.22,2.74,gd));
+    if(gx> -2. && gx<4.6 && gd<.15 && gd>-.71 && vOb.y>54.84 && vM.w>15.5 && vM.w<16.5)
+      diffuseColor.rgb*=vec3(.63,.76,1.02);
+    // The inner faces use the shorter brick module on the jambs.
+    // Work in the reveal's own frame so mortar follows the actual depth.
+    if(vM.w>22.5 && vM.w<23.5 && gd>.5 && gd<6.8 && abs(gx)<3.92 && vOb.y<33.64) {
+      bool front=abs(dot(vOn.xz,vec2(.78622,-.61795)))>.6;
+      vec2 pos=vec2(front ? gx : gd, vOb.y-29.296);
+      vec2 joint=vec2(.211,.075);
+      vec2 cell=pos/joint;
+      cell.x+=.5*mod(floor(cell.y),2.);
+      vec2 span=max(fwidth(pos),vec2(.0001));
+      vec2 dist=(.5-abs(fract(cell)-.5))*joint;
+      vec2 cov=clamp((.5*(.008+span)-dist)/span,0.,1.);
+      cov=mix(min(cov,.008/span),.008/joint,smoothstep(.21,.86,span/joint));
+      float fine=1.-smoothstep(.08,.24,max(span.x,span.y));
+      float rain=vn(pos*vec2(18.,1.3))-.5;
+      float grit=vn(pos*vec2(92.,70.))-.5;
+      float fleck=h21(floor(cell)+vec2(59.,11.))-.5;
+      float tint=.93+.128*fleck+fine*(.19*grit+.105*rain);
+      float mortar=cov.x+cov.y*(1.-cov.x);
+      float wash=gx< -3. ? 1.16 : (gx>3. && vOb.y<30.5 ? .68 : 1.20);
+      vec3 clay=vColor.rgb*tint;
+      diffuseColor.rgb=mix(clay,vColor.rgb*wash,mortar);
+      if(gx>3. && vOb.y<30.5) diffuseColor.rgb*=vec3(.94,.96,1.07);
+      if(gx< -3.) {
+        float streak=vn(pos*vec2(11.,1.6));
+        diffuseColor.rgb*=mix(.89,1.02,smoothstep(29.32,30.12,vOb.y));
+        diffuseColor.rgb*=1.-.22*smoothstep(.71,.97,streak);
+      }
+      if(gx>3. && vOb.y>30.53) diffuseColor.rgb*=vec3(.92,1.128,.897);
+    }
+    if(abs(gx)<3.28 && gd>6.41 && vOb.y<31.47 && gd<19.6) {
+      gRo=.71;
+      diffuseColor.rgb*=mix(.163,1.,uNight);
+    }
+    if (abs(gx)<3.28 && vOb.y<33.73 && gd>-.95 && gd<19.6) {
+      float shade=smoothstep(-.94,4.8,gd)*(1.-uNight);
+      float slot=smoothstep(1.2,3.1,gx)*(1.-smoothstep(4.6,6.4,gd));
+      diffuseColor.rgb*=1.-shade*(.94-.29*slot);
+      if (vOb.y>29.36)
+        diffuseColor.rgb*=mix(1.,.44,(1.-uNight)*smoothstep(.18,2.87,gd));
+    }
+    // Shade the apron under the overhang as well as the sloping drive.
+    if(abs(gx)<3.36 && gd>-.95 && gd<6.4 && vOb.y<29.315 && abs(vOn.y)>.84)
+      diffuseColor.rgb*=mix(1.,.15,(1.-uNight)*smoothstep(-.95,3.3,gd));
+    if(abs(gx)<3.36 && gd>-.95 && gd<6.4 && vOb.y>33.49 && vOb.y<33.73 && vM.z>1.)
+      diffuseColor.rgb*=mix(.075,1.,uNight);
+    if(abs(gx)<3.36 && gd>6.18 && gd<6.64 && vOb.y>29.29 && vOb.y<33.51)
+      diffuseColor.rgb*=mix(.46,1.,uNight);
+    if (vM.w > 31.5 && vM.w < 32.5) {
+      vec2 p=vec2(gx,gd);
+      float cloud=fbm(p*1.4)-.5, grain=vn(p*26.)-.5;
+      float wash = vn(p*vec2(1.9,6.));
+      float stain = 1.-smoothstep(.06,.32,wash+.14*cloud);
+      float edge = smoothstep(5.95,6.38,-gd);
+      diffuseColor.rgb*=vec3(.94,.97,1.)*(.97+.34*cloud+.31*grain-.28*stain+.05*edge);
+    }
     if (vM.w > 32.5 && vM.w < 33.5) {
       vec2 p = vOb.xz - vec2(-10.3, -901.4);
       vec2 tile = vec2(dot(p,vec2(.78622,-.61795))+108.75, dot(p,vec2(-.61795,-.78622))-.75)/.6096;
@@ -184,6 +297,54 @@ export function regasMaterial() {
       vec2 rel = vOb.xz - vec2(-10.3,-901.4);
       vec2 ud = vec2(dot(rel,vec2(.78622,-.61795))+108.75, dot(rel,vec2(-.61795,-.78622))-.75)/.3048;
       float u = ud.x, d = ud.y, y = vOb.y;
+      // The entrance downlights illuminate the concrete, with a second,
+      // cooler reflection from the strips beyond the grille.
+      if (d>97.8 && d<121.3 && u>292. && u<359.5 && y<33.7) {
+        float x=(d-108.625)*.3048, depth=(356.2-u)*.3048;
+        float bulb=exp(-.33*pow(abs(abs(x)-1.74),2.)-.29*pow(min(abs(depth-.3),abs(depth-4.29)),2.));
+        float inside=smoothstep(6.36,6.62,depth);
+        float upward=smoothstep(.8,.97,abs(vOn.y));
+        // Carry the soffit light down the wall without a horizontal cut at the cap.
+        float left=1.-smoothstep(.04,.22,abs(x+3.24));
+        float side=exp(-.12*pow(abs(depth-3.57),2.)-.59*pow(abs(y-30.64),2.));
+        float shade=1.-smoothstep(32.646,32.703,y+.234*max(0.,depth-1.83));
+        float pale=exp(-.024*pow(abs(depth-11.4),2.));
+        float wall=left*mix(.076+shade*(.185+.827*side),1.26*pale,inside);
+        float ceiling=smoothstep(33.52,33.57,y);
+        float apron=1.-smoothstep(29.2,29.42,y);
+        float slab=upward*(1.-smoothstep(30.64,30.7,y));
+        // Keep the grain in local metres. Large map coordinates round
+        // the hash input and create stripes on the sloped slab.
+        vec2 floorUV=vec2(x,depth);
+        float pits=vn(floorUV*68.);
+        // The broom finish runs across the lane with two wheel tracks.
+        float broom=vn(floorUV*vec2(3.2,39.))-.5;
+        float drag=vn(floorUV*vec2(9.,1.2))-.5;
+        float tread=exp(-5.6*pow(abs(abs(x)-1.06),2.));
+        float marbling=vn(floorUV*vec2(2.3,4.8))-.5;
+        float mottling=vn(floorUV*4.)*.21+vn(floorUV*17.)*.25+pits*.31-.385+.48*marbling;
+        mottling-=.34*smoothstep(.87,.98,pits);
+        mottling+=.35*broom+.17*drag-.095*tread;
+        float seam=1.-smoothstep(.0,.043,abs(depth-2.65));
+        float lip=1.-smoothstep(.0,.083,abs(depth-6.39));
+        mottling+=.093*seam-.26*lip;
+        mottling+=.22*smoothstep(2.876,3.254,abs(x));
+        float right=smoothstep(2.92,3.15,x)*(1.-inside);
+        float low=1.-smoothstep(30.29,30.36,y);
+        float insideEdge=1.-smoothstep(2.61,3.14,abs(x));
+        float pool=exp(-.07*pow(abs(depth-4.8),2.));
+        float alley=right*mix(.225+.131*pool,.511+.16*low,low);
+        float streak=vn(vec2(depth*18.,x*5.));
+        float runway=exp(-1.77*abs(x+.13))*(.24+streak*2.13);
+        runway*=.29+.98*smoothstep(7.,13.7,depth);
+        float rim=1.-smoothstep(.055,.20,abs(x+.13));
+        float flare=rim*exp(-.17*pow(abs(depth-5.7),2.));
+        vec3 warm=vec3(1.,.875,.76), cold=vec3(.87,.93,.965);
+        vec3 wash=mix(warm*(.995+.22*bulb+.39*apron+mottling+.29*flare),cold*(.203+.23*insideEdge+1.34*runway+.19*mottling),inside);
+        totalEmissiveRadiance+=uNight*diffuseColor.rgb*(
+          slab*wash+(1.-upward)*(mix(vec3(1.,.946,.896),cold,inside)*wall+warm*alley)
+          +ceiling*(vec3(.341,.313,.251)+vec3(.088,.081,.069)*bulb));
+      }
       float light = 0.;
       if (vM.z<0.) {
         float level = fract((y-35.54)/3.6576);

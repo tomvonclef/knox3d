@@ -138,7 +138,6 @@ export function lampPlan(W, idx) {
   // The shepherd's crooks follow the planted curb by the Carhart
   // Building and the corners of the four-way stop on Jackson.
   for (const [oldX, oldZ, x, z, yaw] of [
-    [195.86, -854.59, 196.65, -852.905, Math.PI + .714],
     [179.54, -839.6, 183.835, -841.69, Math.PI + .714],
     [149.56, -810.59, 148.022, -806.388, Math.PI + .659],
     [208.58, -866.81, 216.37, -868.78, -.900796],
@@ -201,9 +200,12 @@ export function lampPlan(W, idx) {
     // The five measured west curb lights replace two procedural crooks.
     const central = k === 4 && (Math.hypot(x - 237.044, z + 743.993) < .1 ||
       Math.hypot(x - 242.772, z + 723.789) < .1);
+    // The surveyed dark mast replaces the procedural crook in the
+    // Jackson tree bed. Keep its random draws for the next fixture.
+    const jackson = k === 4 && Math.hypot(x-195.86,z+854.59)<.1;
     // Keep four old mast draws in the sequence for other streets.
     const fifth = k === 2 && x > -644 && x < -507 && Math.abs(z + 1021.3 + .601 * (x + 507.2)) < 10;
-    if (rampFixtureZone(x,z) || fifth || central || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+    if (rampFixtureZone(x,z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped += k === 1 || k === 4 ? 2 : 3;
       continue;
     }
@@ -213,6 +215,7 @@ export function lampPlan(W, idx) {
     skipped = 0;
   }
   for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...KRUTCH_LAMPS, ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
+  lamps.push([209.67,27.955,-864.57,0,9]); // fluted bell at Central and Jackson
   lamps.push(...rampLamps());
   return lamps;
 }
@@ -412,6 +415,39 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       continue;
     }
     const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
+  // Williams Street, IMG_8351. The acorn globe sits just below the
+  // projecting balcony, with a stepped crown and a narrow finial.
+  {
+    const g = new Geo(), x = -23.239, z = -921.551;
+    g.push(x, W.walkAt(x, z), z);
+    g.set('#34373c', .63, .33).lathe(
+      [
+        [.174, -.17],
+        [.174, .085],
+        [.121, .17],
+        [.09, .732],
+        [.062, .814],
+        [.061, 5.294],
+        [.104, 5.327], [.107, 5.387], [.091, 5.407],
+        [.102, 5.551], [.126, 5.59], [.126, 5.649],
+        [.109, 5.665], [.146, 5.716], [.149, 5.756]
+      ],
+      16
+    );
+    g.set('#bdbdb4', .33, .13, .12, 9).lathe([
+      [.14, 5.756], [.176, 5.81], [.207, 5.932], [.217, 6.036],
+      [.212, 6.124], [.193, 6.193]
+    ], 24);
+    g.set('#272931', .49, .36).lathe([
+      [.225, 6.19], [.234, 6.226], [.225, 6.256], [.191, 6.27],
+      [.173, 6.344], [.156, 6.376], [.173, 6.393], [.173, 6.416],
+      [.106, 6.498], [.041, 6.53], [.021, 6.63], [.042, 6.652],
+      [.018, 6.681], [.004, 6.756]
+    ], 20);
+    g.box(0, 5.113, -.068, .09, .187, .046);
+    g.pop();
+    S.geo(g, x, z);
+  }
   const heins = new Geo();
   heinsYard(heins, W);
   S.geo(heins, -886, -372);
@@ -566,6 +602,15 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'planter' && Math.hypot(x - 43.99, z - 130.41) < .1) return;
     // Keep the library's steps on Church Avenue clear.
     if (kind === 'planter' && Math.hypot(x - 68.3, z - 32.3) < 3.2) return;
+    // The Williams walk has a clear apron either side of the single door.
+    if (kind === 'bin' && Math.hypot(x + 22.99, z + 928.10) < .1) return;
+    if (kind === 'meter' && Math.hypot(x + 22.25, z + 928.37) < .1) return;
+    if (kind === 'meter' && Math.hypot(x - 202, z + 883.4) < 1.8) return;
+    // The telephoto view has no meter in front of the painted display.
+    if (kind === 'meter' && [[205.92,-845.08],[208.49,-865.85],[197.99,-869.53],[196.25,-875.68]]
+      .some(([u,v]) => Math.hypot(x-u,z-v)<.1)) return;
+    // Neither December view across Central has meters in the crossing.
+    if (kind === 'meter' && Math.hypot(x - 206.7, z + 873.7) < 4.5) return;
     // The northwest ramp at Jackson is clear. Two generated bins
     // overlapped one another on the bricks beside the stop.
     if (kind === 'bin' && Math.hypot(x - 200.74, z + 857.92) < .15) return;
@@ -620,6 +665,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The park promenade and loop drive have light standards, not utility
   // poles. Skip these after placement so adjoining wires end at a real post.
   const absentPoles = [
+    // The Williams elevation shows a clear curb at the Regas service door.
+    [-24.64, -929.53],
     // Middle Drive in front of the Alumni Memorial Building.
     [-583.3, 702.60], [-547.84, 701.99], [-512.9, 706.48], [-475.73, 706.17],
     // The unbroken roofline in all four South College views.

@@ -31,6 +31,7 @@ import { ballpark } from './ballpark.js';
 import { ballparkFlats } from './ballparkFlats.js';
 import { duncan } from './duncan.js';
 import { sullivan } from './sullivan.js';
+import { jacksonCourt } from './jacksonCourt.js';
 import { jacksonCrossing } from './jacksonCrossing.js';
 import { southCentral } from './southCentral.js';
 import { centralWest } from './centralWest.js';
@@ -111,6 +112,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   jacksonSouth(W, add);
   centralCorner(W, add);
   centralWest(W, add);
+  jacksonCourt(add);
   southCentral(W, add);
   jacksonCrossing(W, add);
   sullivan(W, add);
