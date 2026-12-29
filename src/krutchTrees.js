@@ -25,7 +25,8 @@ const crowns = [
 ];
 
 // Mapped crowns that the list replaces. trees.js drops them after their
-// random draws, so no other tree in the city changes.
+// random draws, so no other tree in the city changes. Two of them leave
+// mulch pits in the ground map: see fillKrutchPits in krutchGround.js.
 const mapped = new Set(['165.4,-200.1', '184.9,-177.5', '175.4,-173.4', '164.5,-169.4', '207.6,-212.2', '193.5,-197.2', '164.6,-157.6', '178.7,-157.5']);
 export const replacedInKrutch = (x, z) => mapped.has(x + ',' + z);
 
@@ -89,7 +90,7 @@ export function krutchShrubs(W) {
     put(u, v, .7 + rand() * .25, .72);
   for (const [u, v, h, r] of roses) put(u, v, h, r, [.25, .32, .085]);
   // Azaleas and liriope in the straw beside the water
-  for (const [u, v, h, r, y] of [[28.4, 43.6, .95, .8], [28.9, 45, .8, .7], [29.5, 46.4, .6, .55], [29.6, 32.4, .8, .7], [28.7, 33.2, .7, .6], [33.6, 30.2, .9, .8],
+  for (const [u, v, h, r, y] of [[28.4, 43.4, .95, .8], [29.75, 46.75, .6, .55], [29.6, 32.4, .8, .7], [28.7, 33.2, .7, .6], [33.6, 30.2, .9, .8],
     [31.65, 51.2, .5, .42, 36.76], [31.1, 55, .5, .42, 36.75], [33.4, 72.6, .75, .75], [34.7, 72.4, .7, .7], [39.2, 71.3, .75, .8], [40.6, 70.9, .7, .7], [38.3, 72.4, .65, .7],
     [48.9, 78.6, .7, .7], [49.6, 80.6, .75, .75], [48.9, 84.6, .7, .7], [49.7, 88.6, .75, .75], [53.6, 95.4, .8, .8], [51.8, 99.8, .75, .8], [50.2, 103.2, .8, .8],
     [51.6, 74.2, .55, .6], [54.6, 73.6, .6, .6], [22, 35, 1.2, 1.1], [21.6, 36.5, 1, .9], [22, 47, 1.1, 1.1], [21.2, 48.4, .9, .8]])

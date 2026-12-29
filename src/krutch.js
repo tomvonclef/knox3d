@@ -5,7 +5,7 @@
 import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
 import { A, X, Z, grade, world } from './krutchGround.js';
-import { FALL, bedEdges, footing, krutchBanks, northWall, pebble, westWall } from './krutchBanks.js';
+import { FALL, bedEdges, footing, krutchBanks, northWall, pebble, toWall, westWall } from './krutchBanks.js';
 import { MONUMENT, PUMP, SCREEN, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
 import { krutchStems } from './krutchTrees.js';
 import { krutchWater } from './krutchWater.js';
@@ -185,7 +185,9 @@ function bank(W, g, rand, line) {
     const a = edge[Math.max(0, i - 1)], b = edge[Math.min(edge.length - 1, i + 1)];
     const angle = Math.atan2(b[1] - a[1], b[0] - a[0]), dx = Math.sin(angle), dz = -Math.cos(angle);
     const offset = d => [u + d * dx, v + d * dz];
-    const l = offset(-.088), m = offset(.389), n = offset(.998);
+    // Where the wall is closer than a full bank, the soil ends inside it.
+    const room = toWall(u, v, dx, dz) - .04;
+    const l = offset(-.088), m = offset(Math.min(.389, room - .1)), n = offset(Math.min(.998, room));
     const h = y + rise, floor = Math.min(grade(W, ...l) - .173, y - .238);
     return [point(l, floor), point(l, h - .2), point(m, h - .13), point(n, footing(W, ...n) - .086)];
   });
@@ -202,7 +204,8 @@ function bank(W, g, rand, line) {
     for (; along < length; along += .34 + rand() * .11) {
       const f = along / length, [u, v, y, rise] = a.map((n, j) => mix(n, b[j], f));
       if (dry(u, v)) continue;
-      const lay = (h, back, size, tall) => pebble(g, rand, u + out[0] * back, h + (rand() - .5) * .03, v + out[1] * back,
+      const room = toWall(u, v, ...out) - .22;
+      const lay = (h, away, size, tall, back = Math.min(away, room)) => pebble(g, rand, u + out[0] * back, h + (rand() - .5) * .03, v + out[1] * back,
         size * (1.05 + rand() * .3), tall, size * (.74 + rand() * .2), -angle + (rand() - .5) * .5, .16);
       for (let h = y - .02, k = 0; h < y + rise - .08; h += .145, k++)
         lay(h, -.05 + .04 * k + (rand() - .5) * .06, .2 + rand() * .06, .092 + rand() * .03);

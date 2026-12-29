@@ -27,3 +27,19 @@ export function lowerKrutchGround(W) {
     if (u > 36.8 && u < 44.2 && v > 20.9 && v <= 25) lower(x, z, 35.75);
   }
 }
+
+// Two of the mapped trees that krutchTrees.js replaces leave mulch pits
+// in the ground raster. Paint those cells like the grass around them.
+// [west, north, east, south] in the park's frame, and the kind of ground
+// from pipeline/2b_land.py, stored above the low four bits.
+export const PITS = [[29.5, 73, 40.3, 76, 2], [73, 60.5, 78.5, 63, 0]];
+export function fillKrutchPits(cells, size) {
+  const half = size / 2;
+  for (const [a, b, c, d, kind] of PITS) {
+    const p = [[a, b], [c, b], [c, d], [a, d]].map(([u, v]) => world(u, 0, v)), x = p.map(q => q[0]), z = p.map(q => q[2]);
+    for (let j = Math.floor(Math.min(...z)); j <= Math.max(...z); j++) for (let i = Math.floor(Math.min(...x)); i <= Math.max(...x); i++) {
+      const [u, v] = local(i + .5, j + .5), k = ((j + half) * size + i + half) * 4 + 1;
+      if (u >= a && u <= c && v >= b && v <= d && cells[k] >> 4 === 1) cells[k] = cells[k] & 15 | kind << 4;
+    }
+  }
+}

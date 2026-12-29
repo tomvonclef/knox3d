@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { krutch, krutchStreams, krutchWalk } from '../src/krutch.js';
 import { FALL, WALL, bedAt, bedEdges, footing, krutchBeds, northWall, westWall } from '../src/krutchBanks.js';
-import { MONUMENT, columns, jets, lampPosts, pads } from '../src/krutchFixtures.js';
-import { A, X, Z, grade, local, world } from '../src/krutchGround.js';
+import { MONUMENT, columns, jets, lampPosts, padCorners, pads } from '../src/krutchFixtures.js';
+import { A, PITS, X, Z, fillKrutchPits, grade, local, world } from '../src/krutchGround.js';
 import { krutchCrowns, krutchShrubs, ornamentals, replacedInKrutch } from '../src/krutchTrees.js';
 import { krutchDrops, krutchWater } from '../src/krutchWater.js';
 import { read } from '../src/read-node.js';
@@ -55,6 +55,56 @@ test('the walls hold the banks above the parking lot', () => {
   for (const [u, v] of [[40, 30], [41, 40], [40, 50]]) assert.ok(Math.abs(grade(W, u, v) - 35.55) < .2, `lot at ${u}, ${v}: ${grade(W, u, v)}`);
 });
 
+test('nothing in the park comes through the wall into the parking lot', () => {
+  const lot = [...northWall, ...westWall.slice(1), [54.1, 61.5], [54.1, 30], [60, 17.95]], { p } = park.g;
+  const inLot = (u, v) => lot.reduce((hit, [a, b], i) => {
+    const [c, d] = lot.at(i - 1);
+    return (b > v) !== (d > v) && u < a + (c - a) * (v - b) / (d - b) ? !hit : hit;
+  }, false);
+  const toFace = (u, v) => Math.min(...[northWall, westWall].flatMap(line => line.slice(1).map(([c, d], i) => {
+    const [a, b] = line[i], t = Math.max(0, Math.min(1, ((u - a) * (c - a) + (v - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
+    return Math.hypot(u - a - t * (c - a), v - b - t * (d - b));
+  })));
+  for (let i = 0; i < p.length; i += 9) for (const [f, g] of [[1 / 3, 1 / 3], [.1, .1], [.8, .1], [.1, .8], [.5, 0], [0, .5], [.5, .5]]) {
+    const [u, y, v] = [0, 1, 2].map(k => p[i + k] * (1 - f - g) + p[i + 3 + k] * f + p[i + 6 + k] * g);
+    // The pump house backs onto the lot, and crowns may overhang it.
+    if (u > 53.7 && v > 59.5 || y > 38.5 || !inLot(u, v) || y < grade(W, u, v)) continue;
+    assert.ok(toFace(u, v) < WALL / 2 + .04, `${u.toFixed(2)}, ${y.toFixed(2)}, ${v.toFixed(2)} stands in the lot`);
+  }
+});
+
+test('the ground beside the waterfall keeps its survey height', () => {
+  for (const [u, v, h] of [[31, 30, 36.81], [32, 30, 36.82], [31, 31, 36.84], [32, 28, 36.76], [33, 27, 36.72], [30, 30, 36.81]])
+    assert.ok(footing(W, u, v) > h - .07 && footing(W, u, v) < h + .2, `${u}, ${v}: ${footing(W, u, v)}`);
+});
+
+test('the soil south of the pump house is one patch, and stays under the grass', () => {
+  const step = .1, bare = new Set();
+  for (let i = 480; i < 580; i++) for (let j = 670; j < 745; j++) if ((bedAt(W, i * step, j * step) ?? -1) > grade(W, i * step, j * step)) bare.add(i + ',' + j);
+  for (const [i, j] of [...bare].map(k => k.split(',').map(Number))) assert.ok(i < 525 || j < 724, `soil comes up through the grass at ${i / 10}, ${j / 10}`);
+  let patches = 0;
+  while (bare.size) {
+    const todo = [bare.values().next().value];
+    let size = 0;
+    bare.delete(todo[0]);
+    while (todo.length) {
+      const [i, j] = todo.pop().split(',').map(Number);
+      size++;
+      for (const k of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].map(String)) if (bare.delete(k)) todo.push(k);
+    }
+    if (size > 4) patches++;
+  }
+  assert.equal(patches, 1);
+});
+
+test('mulch pits of the replaced trees turn back into grass', () => {
+  const size = 2048, cells = new Uint8Array(size * size * 4), at = (u, v) => { const [x, , z] = world(u, 0, v); return ((Math.floor(z) + size / 2) * size + Math.floor(x) + size / 2) * 4 + 1; };
+  for (let i = 1; i < cells.length; i += 4) cells[i] = 16 + 7;
+  fillKrutchPits(cells, size);
+  for (const [a, b, c, d, kind] of PITS) assert.equal(cells[at((a + c) / 2, (b + d) / 2)], kind * 16 + 7, 'the paving in the low bits stays');
+  assert.equal(cells[at(36, 80)], 16 + 7, 'the bed by the lower pond keeps its mulch');
+});
+
 test('the streams run downhill between the three ponds', () => {
   const p = krutchStreams(), heights = p.filter((_, i) => i % 3 === 1);
   assert.equal(p.length % 9, 0);
@@ -79,7 +129,9 @@ test('drops land at the water and the jets stay under a meter', () => {
     assert.ok(Math.abs(end - (y > 37 ? FALL.water : y)) < .001, `ends at ${end}`);
     assert.ok(up * up / 19.62 < .8);
   }
-  assert.ok(krutchWater(W, A).renderOrder > 0, 'drawn after the ponds, which would cover it');
+  const water = krutchWater(W, A);
+  assert.ok(water.renderOrder > 0, 'drawn after the ponds, which would cover it');
+  assert.ok(water.receiveShadow, 'dark at night under the trees');
   for (const [u, v] of jets) assert.ok(u > 102.9 && u < 105.6 && v > 71.4 && v < 78.6, 'inside the mapped fountain');
 });
 
@@ -111,11 +163,12 @@ test('nothing planted or built stands in a pond, and no trunk on a pad', () => {
     return (b > v) !== (d > v) && u < a + (c - a) * (v - b) / (d - b) ? !hit : hit;
   }, false);
   const trunks = [...krutchCrowns(W).map(([x, z]) => local(x, z)), ...ornamentals];
-  const corners = pads.flatMap(([u, v, w, l, turn]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
-    u + (Math.cos(turn) * a * w + Math.sin(turn) * b * l) / 2, v + (Math.cos(turn) * b * l - Math.sin(turn) * a * w) / 2]));
+  const corners = pads.flatMap(padCorners);
   // The upper pond's outline runs on beneath the raised bank.
   for (const [u, v] of [...trunks, ...corners, ...lampPosts, ...columns])
     assert.ok(!ponds.some(([P, water]) => inside(u, v, P) && footing(W, u, v) < water), `${u}, ${v} is in a pond`);
+  // The raised edge of the west path would bury a pad.
+  for (const [u, v] of corners) assert.ok(!(u > 26 && u < 32.2 && v > 47.4 && v < 56.6), `pad at ${u}, ${v} is in the west path`);
   for (const [u, v, w, l] of pads) for (const [a, b] of trunks) assert.ok(Math.hypot(a - u, b - v) > Math.hypot(w, l) / 2 + .4, `trunk ${a}, ${b} on a pad`);
 });
 

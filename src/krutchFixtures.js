@@ -134,12 +134,14 @@ function screen(W, g) {
 // Concrete pads for the sculptures loaned each year. The works belong
 // to their artists, change every spring and are left out.
 export const pads = [[45.5, 80.3, 1.5, 1.5, .35], [32.5, 93.6, 1.8, 1.15, .1], [41.4, 94.2, 1.2, 1.2, .5],
-  [33.5, 78.8, 1.3, 1.3, .3], [56.2, 84.9, 1.5, 1.5, .1], [29.75, 47.25, 1.7, 1.35, .74]];
+  [33.5, 78.8, 1.3, 1.3, .3], [56.2, 84.9, 1.5, 1.5, .1], [28.5, 45.5, 1.35, 1.7, .55]];
+export const padCorners = ([u, v, w, l, turn]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
+  u + (Math.cos(turn) * a * w + Math.sin(turn) * b * l) / 2, v + (Math.cos(turn) * b * l - Math.sin(turn) * a * w) / 2]);
 
 // Large weathered boulders set by the paths. [u, v, long, high, wide, turn, ground]
 const boulders = [[31.4, 53.6, .6, .46, .45, .4, 36.74], [30.75, 48.35, .5, .36, .42, 1.2, 36.78], [27.1, 58.95, .72, .5, .52, -.42],
   [26.55, 59.75, .44, .33, .4, .2], [27.75, 59.85, .42, .3, .33, .6], [42.35, 72.5, .7, .46, .5, .3],
-  [48.7, 71.9, .62, .44, .5, 1.4], [49.6, 72.6, .5, .36, .42, .2], [40.9, 60.4, .6, .42, .5, .9]];
+  [48.7, 71.9, .62, .44, .5, 1.4], [49.6, 72.6, .5, .36, .42, .2]];
 
 // The hipped metal roof stands about 40 cm outside the walls. No
 // photograph shows a door, so the lot side is left plain.
@@ -226,8 +228,11 @@ export function krutchFixtures(W, g) {
   monument(W, g);
   for (const c of columns) column(W, g, ...c);
   for (const [u, v, w, l, turn] of pads) {
-    const y = footing(W, u, v);
-    g.set('#9f998c', .92, 0, 0, 15).box(u, y - .06, v, w, .32, l, 0, turn);
+    // Level, clear of the ground at its highest corner and down into it
+    // at the lowest.
+    const ground = padCorners([u, v, w, l, turn]).concat([[u, v]]).map(p => footing(W, ...p));
+    const top = Math.max(...ground) + .06, low = Math.min(...ground) - .1;
+    g.set('#9f998c', .92, 0, 0, 15).box(u, (top + low) / 2, v, w, top - low, l, 0, turn);
   }
   const rand = rng(774);
   for (const [u, v, a, h, b, turn, y = footing(W, u, v)] of boulders)

@@ -1069,5 +1069,14 @@
     "camera": "235.31,37.60,-198.92,183.45,39.60,-183.80@.42@52",
     "source": "clembore, August 31, 2019. See references/market-square.md.",
     "finding": "Replaced a raised basin with flush jets on wet concrete. Added both tree rows and the mapped lamps."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park wall corner, west path and pump house",
+    "at": [160.41, -183.08],
+    "eye": [161.57, -187.33],
+    "camera": "161.57,37.60,-187.33,160.41,36.90,-183.08@0@50",
+    "source": "clembore, August 31, 2019. See references/market-square.md. Heights from USGS Eastern Tennessee, 2016.",
+    "finding": "Soil and a stone came through the wall into the parking lot, the ground sagged beside the waterfall, a sculpture pad was half buried and two mulch pits had no tree. Corrected them. The width of the bed beside the waterfall is approximate."
   }
 ]
