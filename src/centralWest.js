@@ -860,7 +860,7 @@ function pubDetails(g, A, B, C, W) {
   }
 }
 
-// Original flat-color illustrations for the painted fields on Jackson.
+// Flat-color drawings of the paintings on Jackson, which belong to their artists.
 // The large panel and the narrow figure have separate wall positions.
 function wallPaint(mesh, a, b) {
   const mat = paintSign(
@@ -883,7 +883,7 @@ function wallPaint(mesh, a, b) {
         p.arc(x, y, r, 0, Math.PI * 2);
         p.fill();
       }
-      // Original figure with a tartan train and upright bagpipe drones.
+      // Painted figure with a tartan train and upright bagpipe drones.
       const skin = '#eed5ad',
         dress = '#245744',
         hair = '#683b27',
