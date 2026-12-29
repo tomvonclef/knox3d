@@ -10,14 +10,49 @@ const { positionals, values } = parseArgs({
     seconds: { type: 'string', default: '60' }, mode: { type: 'string', default: 'both' },
     stress: { type: 'boolean', default: false }, 'no-adapt': { type: 'boolean', default: false },
     'no-predict': { type: 'boolean', default: false }, cold: { type: 'boolean', default: false },
+    trace: { type: 'boolean', default: false }, 'cpu-rate': { type: 'string', default: '1' },
   },
 });
 const seconds = Number(values.seconds);
+const cpuRate = Number(values['cpu-rate']);
+if (!Number.isFinite(cpuRate) || cpuRate < 1) throw new Error('Expected a CPU slowdown factor of at least 1');
 if (!Number.isSafeInteger(seconds) || seconds < 1) throw new Error('Expected a positive integer for --seconds');
 const modes = { glb: 'repeat', infinity: 'infinity&repeat', city: 'infinity' };
 if (values.mode !== 'both' && !Object.hasOwn(modes, values.mode)) throw new Error('Choose both, glb, infinity or city');
 const viewport = { width: 1280, height: 720 };
 const route = values.stress ? stressRoute : normalRoute;
+
+// Keep a rolling browser-wide trace. Stop at the first hitch but leave
+// the compressed stream in Chromium until the timed route has finished.
+async function startTrace(browser, page) {
+  const session = await browser.newBrowserCDPSession();
+  const complete = new Promise(resolve => session.once('Tracing.tracingComplete', resolve));
+  let ending;
+  const stop = () => ending ??= session.send('Tracing.end');
+  await page.exposeFunction('stopStreamTrace', stop);
+  await session.send('Tracing.start', {
+    transferMode: 'ReturnAsStream', streamCompression: 'gzip',
+    traceConfig: {
+      recordMode: 'recordContinuously', traceBufferSizeInKb: 32768,
+      includedCategories: ['toplevel', 'devtools.timeline', 'blink.user_timing', 'v8', 'disabled-by-default-v8.gc',
+        'gpu', 'viz', 'dawn', 'blink_gc'],
+    },
+  });
+  return async file => {
+    await stop();
+    const { stream: handle, dataLossOccurred } = await complete;
+    const chunks = [];
+    for (;;) {
+      const { data, base64Encoded, eof } = await session.send('IO.read', { handle });
+      chunks.push(Buffer.from(data, base64Encoded ? 'base64' : 'utf8'));
+      if (eof) break;
+    }
+    await session.send('IO.close', { handle });
+    await session.detach();
+    await writeFile(file, Buffer.concat(chunks));
+    return { file, dataLossOccurred };
+  };
+}
 
 async function settle(page) {
   await page.waitForFunction(() => {
@@ -41,8 +76,8 @@ try {
     url.search = '?benchmark&' + modes[mode] + '&view=128,-256,160' + (values['no-predict'] ? '&noPredict' : '');
     if (values['no-adapt']) url.search += '&noAdapt';
     const page = await browser.newPage({ viewport });
+    const session = (values.cold || cpuRate > 1) && await page.context().newCDPSession(page);
     if (values.cold) {
-      const session = await page.context().newCDPSession(page);
       await session.send('Network.enable');
       await session.send('Network.setCacheDisabled', { cacheDisabled: true });
     }
@@ -51,16 +86,22 @@ try {
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(url.href);
     const before = await settle(page);
-    const result = await page.evaluate(drive, { route, seconds });
+    const timeOriginMs = await page.evaluate(() => performance.timeOrigin);
+    if (cpuRate > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
+    const saveTrace = values.trace && await startTrace(browser, page);
+    const result = await page.evaluate(drive, { route, seconds, trace: values.trace });
+    if (cpuRate > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const base = `out/block-benchmark/${mode}-${Date.now()}`;
+    if (saveTrace) result.trace = await saveTrace(base + '.trace.json.gz');
     const after = await settle(page);
     await page.close();
     if (errors.length) throw new Error(errors.join('\n'));
     const bufferDeltaBytes = after.bufferBytes - before.bufferBytes;
-    const report = { mode, stress: values.stress, cold: values.cold, url: url.href, seconds, viewport,
+    const report = { mode, stress: values.stress, cold: values.cold, cpuRate, timeOriginMs, url: url.href, seconds, viewport,
       route, chromium: browser.version(), before, after, bufferDeltaBytes, ...result };
-    const file = `out/block-benchmark/${mode}-${Date.now()}.json`;
+    const file = base + '.json';
     await writeFile(file, JSON.stringify(report, null, 2) + '\n');
-    console.log(mode, { stress: values.stress, cold: values.cold, fps: result.fps, frameMs: result.frameMs,
+    console.log(mode, { stress: values.stress, cold: values.cold, cpuRate, trace: result.trace ?? false, fps: result.fps, frameMs: result.frameMs,
       stallsOver33ms: result.stallsOver33ms, stallsOver50ms: result.stallsOver50ms,
       framesMissingTravel: result.framesMissingTravel, framesMissingJump: result.framesMissingJump,
       jumpRecoveryMs: result.jumpRecoveryMs, incompleteJumps: result.incompleteJumps,

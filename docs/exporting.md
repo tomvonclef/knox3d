@@ -82,7 +82,7 @@ npm run dev:stream
 
 If you already have the built fork, pass its location to `prepare:infinity`. That step bundles the fork and the preview's MeshLoD loader separately from the npm version of Lite. Repeat it after changing either. The city step downloads the latest base release (about 505 MB) to `out/block-streaming-city/`. To pin a particular release, use `npm run prepare:city -- <full commit SHA>`.
 
-Use Infinity [782f4f3f](https://github.com/tomvonclef/babylon-lite-infinity/commit/782f4f3fccc57388cb8df8df39d76b59307c46c1) or later on the branch above. This version supports floating-origin MeshLoD scenes and skips GPU selection for fully hidden batches. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
+Use Infinity [12a6ec3b](https://github.com/tomvonclef/babylon-lite-infinity/commit/12a6ec3be28ba9f1235e5c19b37b5efaf9ce1673) or later on the branch above. This version supports floating-origin MeshLoD scenes, skips GPU selection for fully hidden batches and can yield between pinned pages. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
 
 The preparation step also runs the Knox3D viewer in headless Chromium to collect tree and shrub transforms and tints. It saves shared shapes, the leaf texture, per-block placements and a coarse terrain mesh's height and color maps under `out/block-streaming-infinity/`. These come from the local checkout. For the closest match, use the corresponding city release. A pinned older release can have different planting sites or ground heights.
 
@@ -105,6 +105,8 @@ While travelling, both modes look one second ahead, up to 256 m. The scheduler c
 Two blocks can load at once. Downloads time out after 60 seconds and can be retried. A fatal renderer error stops navigation and cancels pending requests. Babylon Lite removes each GLB container from its only scene on eviction, including late arrivals. Revisits load fresh containers. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
 
 Both previews [pace new requests](../experiments/block-streaming/pacing.js) for a 60 Hz display. A frame interval above 22 ms or a CPU render call above 12 ms reduces concurrency to one until eight consecutive healthy frames pass. Work already in flight continues. A visible block can still use the second slot when the first request is offscreen. In this recovery period Infinity also spreads new block texture uploads across frames with a 2 MiB allowance. A single larger texture can go first to ensure progress. MeshLoD still manages its own geometry pages. Append `&noAdapt` to compare with fixed concurrency and unrestricted texture uploads. The memory limit applies in either case.
+
+During each Infinity load the engine checks elapsed time before decoding each pinned geometry page. After 4 ms it lets the browser run other work. Metadata parsing and a single page can each take longer. The preview requests compressed texture sheets with `?gzip` so Vite can identify the HTTP encoding and the browser can decompress the response outside the rendering thread. Other servers can still serve the raw file. Direct downloads and geometry range requests are unchanged.
 
 Infinity registers each block's parts together, then removes their instances and releases the assets and textures on eviction. Each part has its own page cache capped at the manifest's `total`. The panel shows MeshLoD triangles, registered parts, resident geometry pages and the number of plants in loaded blocks. Trees use the viewer's distant crowns and shrubs use their detailed shapes. Shared instance buffers are repacked only when plants enter or leave. Both previews omit navigation and collisions.
 
@@ -153,6 +155,17 @@ Each JSON report under `out/block-benchmark/` includes frame and successful load
 A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
 
 `framesMissingTravel` counts ordinary travel misses. `travelMisses` locates the first 120 such episodes. `framesMissingJump` counts misses while waiting at a jump destination. `jumpRecoveryMs` measures time to the first ready frame and `incompleteJumps` counts jumps still waiting when the hold or test ended.
+
+### Trace a long frame in Chromium
+
+```sh
+npm run bench:stream -- --mode=city --seconds=1200 --trace
+npm run bench:stream -- --mode=city --seconds=60 --trace --cpu-rate=6
+```
+
+`--trace` keeps a rolling 32 MiB Chromium trace. The first interval over 50 ms marks **Knox3D first frame over 50 ms** and stops collection. Otherwise the trace ends with the drive. The renderer keeps running the full route. Load the adjacent `.trace.json.gz` into the Performance panel in Chrome DevTools. Inspect the renderer main thread, GPU process, requests and garbage collection around the mark. Older events can roll out of the buffer. Check `trace.dataLossOccurred` in the report before interpreting gaps.
+
+`--cpu-rate=6` requests a sixfold slowdown of the test page's CPU work. Use this to reproduce expensive work, and measure ordinary pacing separately without tracing or throttling. To compare an interval with a system monitor, add `timeOriginMs`, `routeStartMs` and `elapsed * 1000` for its ending time in Unix milliseconds. Concurrent load can affect both frame intervals and the time a block takes to arrive.
 
 ## Stream the city in Babylon Lite
 

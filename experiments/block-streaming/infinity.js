@@ -10,7 +10,8 @@ import { createVegetation } from './vegetation.js';
 
 export {
   addToScene, createDirectionalLight, createEngine, createFreeCamera, createHemisphericLight,
-  createSceneContext, enableMirroredMeshes, onEngineDeviceLost, onEngineGpuError, registerScene, renderFrame, resizeEngine,
+  createSceneContext, enableMirroredMeshes, enableSurfaceResizeObserver, onEngineDeviceLost, onEngineGpuError,
+  registerScene, renderFrame, resizeEngine,
 } from '@babylonjs/lite';
 
 export async function cityLoader(engine, scene, signal, repeat, pacing) {
@@ -47,7 +48,7 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
         request.throwIfAborted();
         const asset = await loadMeshLoD(engine, new URL(part.file, base).href, {
           signal: request, cacheCapacityBytes: part.total, cacheBudgetBytes: part.total,
-          cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3,
+          cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3, yieldAfterMs: 4,
         });
         const item = { asset };
         loaded.push(item);

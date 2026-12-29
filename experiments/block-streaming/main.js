@@ -60,6 +60,7 @@ async function run() {
   onEngineDeviceLost(engine, fail);
   onEngineGpuError(engine, fail);
   resizeEngine(engine);
+  session.signal.addEventListener('abort', lite.enableSurfaceResizeObserver(engine));
   const scene = createSceneContext(engine);
   scene.clearColor = { r: .58, g: .72, b: .78, a: 1 };
   const camera = createFreeCamera({ x: 0, y: 180, z: 110 }, { x: 0, y: 30, z: 0 });
@@ -127,6 +128,8 @@ async function run() {
   session.signal.addEventListener('abort', stream.stop);
 
   const predict = !params.has('noPredict');
+  // Reading layout after the HUD changes forces a synchronous reflow.
+  let aspect = canvas.clientWidth / canvas.clientHeight;
   let lastMove = -Infinity, predicting = false, moveMs = 0;
   function move(nextX, nextZ, now) {
     const start = performance.now();
@@ -140,7 +143,7 @@ async function run() {
     x = u;
     z = v;
     const cellX = WEST + column(x) * SIZE, cellZ = NORTH + row(z) * SIZE;
-    projection = footprint(height, canvas.clientWidth / canvas.clientHeight);
+    projection = footprint(height, aspect);
     camera.fov = projection.fov;
     stream.move(x, z, projection, lead);
     if (city) city.terrain.update(cellX, cellZ);
@@ -169,7 +172,10 @@ async function run() {
   listen(window, 'keydown', e => keys.add(e.key.toLowerCase()));
   listen(window, 'keyup', e => keys.delete(e.key.toLowerCase()));
   listen(window, 'blur', () => keys.clear());
-  listen(window, 'resize', () => move(x, z));
+  listen(window, 'resize', () => {
+    aspect = canvas.clientWidth / canvas.clientHeight;
+    move(x, z);
+  });
   listen(canvas, 'pointerdown', e => canvas.setPointerCapture(e.pointerId));
   listen(canvas, 'pointermove', e => {
     if (canvas.hasPointerCapture(e.pointerId)) {

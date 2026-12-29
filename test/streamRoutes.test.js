@@ -3,11 +3,12 @@ import test from 'node:test';
 import { drive, normalRoute, stressRoute } from '../experiments/block-streaming/benchmark-route.js';
 
 // Supply the same frame clock and page hooks as Chromium, without waiting.
-async function run(route, seconds, step, missing = () => false, suspendAt) {
+async function run(route, seconds, step, missing = () => false, suspendAt, trace = false) {
   let now = -step;
-  const moves = [];
+  const moves = [], stops = [];
   const document = Object.assign(new EventTarget(), { querySelector: () => ({ hidden: true }) });
-  const result = await drive({ route, seconds }, {
+  const result = await drive({ route, seconds, trace }, {
+    stopStreamTrace() { stops.push(now); },
     requestAnimationFrame(resolve) {
       now += step;
       if (now === suspendAt) for (const hidden of [true, false]) {
@@ -23,7 +24,7 @@ async function run(route, seconds, step, missing = () => false, suspendAt) {
       diagnostics: () => ({ total: now ? 2 : 1, events: now ? [{ now: 0 }, { now }] : [{ now }] }),
     },
   });
-  return { moves, result };
+  return { moves, result, stops };
 }
 
 test('regular benchmark keeps its original route and excludes startup diagnostics', async () => {
@@ -72,4 +73,13 @@ test('travel episodes stop at ready frames and keep a bounded history', async ()
 
 test('a tab hidden and restored between callbacks invalidates the run', async () => {
   await assert.rejects(run(normalRoute, 1, 25, undefined, 500), /Lost visibility/);
+});
+
+test('opt-in tracing stops once on the first interval strictly over 50 ms', async () => {
+  assert.deepEqual((await run(normalRoute, 1, 100)).stops, []);
+  assert.deepEqual((await run(normalRoute, 1, 50, undefined, undefined, true)).stops, []);
+  const { stops, result } = await run(normalRoute, 1, 100, undefined, undefined, true);
+  assert.deepEqual(stops, [100]);
+  assert.equal(result.stallsOver50ms, 10);
+  performance.clearMarks('Knox3D first frame over 50 ms');
 });

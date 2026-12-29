@@ -13,7 +13,7 @@ export const stressRoute = [
 ];
 
 // Keep the camera clock in the browser so automation round trips cannot affect pacing.
-export async function drive({ route, seconds }, browser = window) {
+export async function drive({ route, seconds, trace }, browser = window) {
   const bench = browser.streamBench, panel = browser.document.querySelector('#problem');
   const frames = [], loads = [], stalls = [], timeline = [], recoveries = [], travelMisses = [];
   const nextFrame = () => new Promise(resolve => browser.requestAnimationFrame(resolve));
@@ -58,7 +58,10 @@ export async function drive({ route, seconds }, browser = window) {
     frames.push(ms);
     // The long interval starts in the previous callback. Keep both CPU
     // render times so a delayed callback isn't mistaken for slow JS.
-    if (ms > 50) stalled50++;
+    if (ms > 50 && ++stalled50 === 1 && trace) {
+      performance.mark('Knox3D first frame over 50 ms');
+      void browser.stopStreamTrace();
+    }
     if (ms > 33 && ++stalled33 <= 120) stalls.push({
       elapsed, ms, x: state.x, z: state.z, pending: state.pending, missingVisible: state.missingVisible, pacing: state.pacing,
       lastRenderMs, lastMoveMs, renderMs: bench.renderMs,

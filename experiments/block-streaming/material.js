@@ -16,8 +16,10 @@ async function swatches(engine, response, signal, pacing) {
 }
 
 async function sheet(engine, response, signal, format, [width, height], pacing) {
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'), { signal });
-  const data = new Uint8Array(await new Response(stream).arrayBuffer());
+  // Static hosts may serve the packed file without an HTTP encoding.
+  const body = response.headers.get('content-encoding') === 'gzip' ? response :
+    new Response(response.body.pipeThrough(new DecompressionStream('gzip'), { signal }));
+  const data = new Uint8Array(await body.arrayBuffer());
   const { levels, bytes } = mipChain(width, height, format);
   if (data.byteLength !== bytes) throw new Error(`Unexpected texture size for ${response.url}`);
   // Wait before opening the device error scopes. Another load can run while we yield.
@@ -54,7 +56,7 @@ async function sheet(engine, response, signal, format, [width, height], pacing) 
 }
 
 export async function loadPartMaterial(engine, part, baseURL, signal, format, pacing) {
-  const file = part.sheet ? sheetName(part.albedo, format) : part.albedo;
+  const file = part.sheet ? sheetName(part.albedo, format) + '?gzip' : part.albedo;
   const response = await fetch(new URL(file, baseURL), { signal });
   if (!response.ok) throw new Error(`${file} returned HTTP ${response.status}`);
   let texture = part.sheet ? await sheet(engine, response, signal, format, part.sheet, pacing) :
