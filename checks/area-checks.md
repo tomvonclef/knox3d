@@ -103,6 +103,24 @@ Repeat the three Mossman cameras above at 750 × 750, then inspect [the open yar
 
 The additional detail changed 397 surface cells and left ground, walking heights and routing costs unchanged. A downward ray sees the narrow west pipe near (−629, 377) and the eave trim at (−587, 377) above the coarser grid. The grid represents the yard floor and lower deck at these points. Check the exported block with bounds `-760,288,-536,512` in the stock viewer.
 
+### Mossman street elevations and plant
+
+Compare [the street photographs and aerials](../references/university.md#mossman-equipment-and-roof-edges) at 920 × 690. The street camera positions approximate the photograph metadata. Check the third-floor setback, projecting gable, three tall bays and the clear glass above the arch. Check four large fans and seven open exhaust stacks from above. These figures compare c8a8e62 with the rebuilt building, in calls / triangles.
+
+| View | Camera | Before | Rebuilt |
+| --- | --- | ---: | ---: |
+| 13th and Cumberland | `-521.54,21.2,428.61,-611.47,36.2,391.28@0.26@46` | 135 / 1,644,943 | 136 / 1,683,266 |
+| Front | `-578.43,24.6,436.45,-604.35,38,413.25@0.26@57` | 131 / 1,655,691 | 137 / 1,766,547 |
+| Portal | `-599.43,29,427.45,-604.5,33.6,415.48@0.26@56` | 124 / 1,487,189 | 167 / 1,887,270 |
+| Above Cumberland | `-579.78,89,463.66,-612.88,42,385.37@0.26@57` | 210 / 2,374,080 | 212 / 2,412,364 |
+| Equipment | `-620.46,87,377.72,-620.47,54,377.71@0.26@54` | 121 / 1,511,968 | 123 / 1,549,936 |
+
+The full scene’s geometry buffers grew from 563,327,982 to 565,434,666 bytes. The portal view now reveals more of the surrounding scene after replacing the generic wall spans. Keep occlusion behind opaque panes and away from the entry recess. At 480 × 360 the initial eleven comparisons with wall culling enabled and disabled differed by at most 2 in 255 per channel.
+
+Run `node --test test/mossman.test.js test/cumberlandRoofs.test.js` for entry depth, walking and collision data, opaque spans, equipment openings and triangle checks. The rebuild changes 998 stored surface samples and lowers four ground vertices. Routing costs and stored navigation heights are unchanged. Check the approach at `-563.17,24.8,419.5,-581.4,29,418.74@0.26@63` and the equipment at `-595.81,67,384.66,-621.38,56,378.1@0.26@48`. For the stock viewer export a block with bounds `-736,264,-496,504`.
+
+After grading the steps, regenerate both terrain files with `node tools/gis.mjs --out /tmp/mossman-gis`. Against c8a8e62, the Unity grid changes at x = −572 and −568, z = 416 and 420. The 1009-pixel Unreal terrain changes at 32 samples after interpolation. Decode the two grids using the range in `gis/terrain.json` and check the samples against the ground vertices and `W.groundAt` respectively, within 0.001 m.
+
 ## Old City entrances, December 28, 2026
 
 Use the [seven camera views](../references/old-city.md#december-28-entrances) at 1200 × 900 or 900 × 1200 for the portraits. Compare the brick step edges, entrance recesses and light fixtures. The overhead courtyard and reverse patio views check roof contact, tree trunks and the open route beside the rail. The gate must stop a walker without hiding the ramp.
@@ -244,3 +262,15 @@ On a 0.15 m grid, 5,561 downward rays over raised pavement in the two Jackson re
 | Crossing and sidewalk | 82,210 → 84,524 | 8,691,828 → 8,877,780 |
 
 The opaque meshes had no zero-area triangles, repeated faces or exact duplicates across the three meshes in world coordinates. Before refreshing the generated cover list, culling on and off produced identical decoded images for 8378 and 8379. Sixteen pixels in 8405 changed by one level. The two wider frames had small differences at the left edge, 1,724 pixels at x ≤ 64 for 8376 and 251 at x ≤ 16 for 8377. The doors, railings, steps and planters stayed visible.
+
+After the local cover refresh, the five high-quality frames used these draw calls and triangles. All cameras are unchanged from 3f86d2d.
+
+| Photo | Calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| 8379 | 162 → 162 | 2,999,909 → 3,005,539 |
+| 8405 | 141 → 141 | 2,603,349 → 2,606,675 |
+| 8376 | 343 → 343 | 5,147,036 → 5,152,676 |
+| 8378 | 238 → 238 | 3,257,332 → 3,265,142 |
+| 8377 | 349 → 349 | 4,848,692 → 4,856,896 |
+
+From the stock viewer, `Q=low` at 800 × 600, compare 8379, 8376 and the overhead view (195.7,32,−856.3 looking at 195.7,23,−856.4 at 65°) in that order. Calls stayed at 144, 318 and 100. Triangles changed from 2,686,424 to 2,691,250, 4,639,722 to 4,644,558 and 1,915,449 to 1,920,285. At (194.1,32,−876) look down to the north and verify the open stair between the two walls. After merging the Mossman plaza, regenerate the walking file twice and verify that both entrance decks and both sets of rails are present.

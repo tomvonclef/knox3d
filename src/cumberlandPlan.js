@@ -2,7 +2,7 @@ import { inside } from './campusPlan.js';
 
 // Local metres along Cumberland and away from it. See references/university.md.
 export const hoskins = [-687,413,.417], mossman = [-616,378,.4];
-export const libraryBase = 42.9, labBase = 45.2;
+export const libraryBase = 42.9, labBase = 37.55;
 
 export function cumberlandPart([rings,,top,,seed]) {
   const x = rings[0][0];
@@ -31,35 +31,27 @@ export const terraces = [
   [9.6,19.35,11.3,22.25,54],
 ];
 
-// Mossman postdates the laser survey. Preserve the mapped high roof
-// level and estimate the lower terraces, pitches and equipment well.
-export const eaves = [-28.25,27,-34.85,10.55,49.6];
-export const crest = [-20.45,20.55,-27.25,5.25,53.9];
-export const well = [-19.5,10.6,-10.8,5.25,47.1];
+// Six storeys at the back, three above the plaza. The two-metre grid
+// shares the step lines, pitches and large equipment with the mesh.
+export const third = 41.85, glassTop = 54.35;
+export const eaves = [-28.25,27,-34.85,10.55,54.6];
+export const crest = [-20.45,20.55,-27.25,5.25,58.9];
+export const well = [-19.5,10.6,-10.8,5.25,52.1];
 export const entranceBack = 12.4;
-export const entrance = [-10.5,1.8,20.6,39.45,46.6];
-
-// The side roofs stop short of the masonry and turn in behind the
-// two long transverse ridges. Locations are measured from the 2025 image.
+export const entrance = [-10.65,2.05,20.6,39.65,43.65];
 export const sideEdges = [-26.15,25.55], valley = 5.35;
-export const plenum = [-10.5,-1.1,-7.45,3.9,51.3];
-export const platform = [-5.8,52.37,-1.91,8.25,.17,1.36];
-export const fanRows = [-4.74,.92], fanColumns = [-7.46,-3.94];
+export const plenum = [-10.5,-1.1,-7.45,3.9,57.85];
+export const fanRows = [-4.38,.83], fanColumns = [-8.05,-3.55];
 export const ventRuns = [
-  [-18.42,.51,[-6.78,-5.54,-4.21,-2.85]],
-  [2.84,.75,[-6.61,-4.38,-1.82,.93,3.61]],
+  [-18.32,.8,[-6.95,-4.65,-2.35]],
+  [2.83,.89,[-6.17,-3.23,-.29,2.65]],
 ];
 export const cabinets = [
-  [-17.55,-12.65,-7.38,-1.35,52.65],
-  [-15.6,-12.65,-10.25,-7.38,52.1],
-  [1.78,8.64,-10.28,-7.54,52.7],
-  [6.32,8.64,-7.54,4.36,52.7],
-  [3.82,6.32,-6.9,1.48,52.12],
-];
-export const frontDecks = [
-  [-21.03,-10.95,16.1,33.74,46.05],
-  [2.28,26.5,16.55,33.74,46.05],
-  [6.2,26.5,10.96,15.05,46.35],
+  [-17.24,-13.18,-7.78,-1.16,56.65],
+  [-15.6,-13.18,-10.25,-7.78,56.25],
+  [1.78,8.64,-10.28,-7.54,57.3],
+  [6.32,8.64,-7.54,4.36,57.3],
+  [3.99,6.32,-6.9,1.48,56.55],
 ];
 
 export function roofHeight(site,u,v) {
@@ -72,16 +64,11 @@ export function roofHeight(site,u,v) {
     const [l,r,a,b] = well;
     if (Math.min(u-l,r-u,v-a,b-v) <= .13) return crest[4]+.22;
     for (const [x,radius,stations] of ventRuns) {
-      if (Math.abs(x-u) > radius*1.075) continue;
-      if (stations.some(z => Math.hypot(x-u,z-v) <= radius*1.08)) return 53.65;
-      if (v >= stations[0]-radius && v <= stations.at(-1)+radius) return 51.7;
+      if (Math.abs(x-u) > radius*1.12) continue;
+      if (stations.some(z => Math.hypot(x-u,z-v) <= radius*1.12)) return 59.55;
+      if (v >= stations[0]-radius && v <= stations.at(-1)+radius) return 56.5;
     }
-    const [x,y,z,width,h,depth] = platform;
-    if (Math.abs(u-x) <= width/2 && Math.abs(v-z) <= depth/2) return y+h/2;
-    if (covers(plenum,.05)) {
-      const onBank = fanRows.some(z => Math.abs(v-z)<2.12) && fanColumns.some(x => Math.abs(u-x)<1.74);
-      return onBank ? 53 : plenum[4];
-    }
+    if (covers(plenum)) return plenum[4];
     return cabinets.find(rect => covers(rect))?.[4] ?? well[4];
   }
   if (covers(eaves,.08)) {
@@ -93,13 +80,15 @@ export function roofHeight(site,u,v) {
     const end = 1-Math.min(v-A,B-v)/valley;
     return h+(H-h)*Math.max(0,side,end);
   }
+  if (u < -28.25 && v < -13) return third;
+  if (u >= 6.2 && u <= 26.5 && v <= 15.05) return glassTop;
   const [l,r,a,b,h] = entrance;
   if (v >= a && v <= b && u >= l-.12 && u <= r+.12 && !covers(entrance)) return h;
   if (u >= l && u <= r && v >= entranceBack && v <= b) {
     const rise = Math.min(1-Math.abs(2*u-l-r)/(r-l),(v-entranceBack)/(a-entranceBack));
-    return h+3.2*rise;
+    return h+5.15*rise;
   }
-  return frontDecks.find(rect => covers(rect))?.[4] ?? labBase;
+  return v > 34.25 ? labBase : third;
 }
 
 export function cumberlandLevels(W) {
