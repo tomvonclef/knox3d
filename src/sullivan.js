@@ -1,6 +1,6 @@
-// Sullivan's at East Jackson and Central. The former saloon and its annex
-// share a party wall. They turn a little over 112° around the drum of the
-// turret. The street faces below the turret are three flat shop windows.
+// Sullivan's at East Jackson and Central. The walls turn a little over 112°
+// around the drum of the turret. Its former annex toward the tracks, which
+// shares the party wall, is in cokeBuilding.js. The street faces below the turret are three flat shop windows.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';
@@ -10,7 +10,7 @@ import { poly, ring, teeth, up } from './church.js';
 import { paintSign } from './signs.js';
 
 const x0 = 13.15, z0 = -8.83, radius = 2.08, central = -Math.PI / 2 - Math.atan(.421);
-const north = -18.37, seam = -5.81, east = 22.86;
+const seam = -5.81, east = 22.86;
 const brick = (g, c = '#713d32') => g.set(c, .91, 0, 0, 16);
 const cream = '#c9bba6', iron = '#262527';
 const stone = (g, c = cream) => g.set(c, .9, 0, 0, 15);
@@ -141,16 +141,16 @@ function turret(g, r) {
   metal(g, '#675743').lathe([[1.76, 32.5], [2.22, 32.55], [2.2, 32.66], [2.06, 32.7], [1.99, 32.79], [1.68, 32.81]], 32);
   stone(g, '#988e7c').lathe([[1.67, 35.42], [1.95, 35.49], [2.02, 35.6], [2.18, 35.68], [2.18, 35.79], [1.83, 35.87]], 32);
   const profile = [[1.89, 35.81], [1.82, 36.33], [1.63, 36.92], [1.35, 37.46], [.98, 37.97], [.51, 38.49]];
-  metal(g, '#7e8986').lathe(profile, 48);
-  metal(g, '#554e46');
+  metal(g, '#454f4c').lathe(profile, 48);
+  metal(g, '#26352f');
   for (let j = 0; j < 24; j++) {
     const a = j * Math.PI / 12, pt = ([rad, y]) => [(rad + .009) * Math.sin(a), y, (rad + .009) * Math.cos(a)];
     for (let i = 1; i < profile.length; i++) g.bar(pt(profile[i - 1]), pt(profile[i]), .016, 4, 1, true);
   }
-  metal(g, '#bfc1bb').lathe([[.575, 38.45], [.19, 38.86], [.084, 39.14]], 24);
-  metal(g, '#554c47').cyl(0, 39.51, 0, .053, 1.08, 10);
+  metal(g, '#8c765c').lathe([[.62, 38.38], [.5, 38.5], [.19, 38.86], [.084, 39.14]], 24);
+  metal(g, '#6f5a49').cyl(0, 39.51, 0, .053, 1.08, 10);
   for (const y of [39.16, 39.38, 39.61, 39.84]) g.cyl(0, y, 0, .112, .092, 10);
-  metal(g, '#c5b8a5').sph(0, 40.06, 0, .094, 8, 6);
+  metal(g, '#6f5a49').sph(0, 40.06, 0, .094, 8, 6);
   g.pop();
 }
 
@@ -169,11 +169,13 @@ function gable(g, r, center, west) {
     for (let i = -2; i <= 2; i++) g.box(i * .188, 34.39, .024, .106, 1.37, .165);
     ring(g, 0, 34.93, .49, .396, -.06, .172);
   }
-  brick(g); solid(g, face, -2.54, 2.54);
+  // The roof behind the corner gable is lower (cokeBuilding.js).
+  const back = west ? .9 : 2.54, deep = west ? -1 : -3.25;
+  brick(g); solid(g, face, -back, back);
   for (const s of [-1, 1]) {
     const x = s * (b + .21), y = base - .065;
-    metal(g, '#716b60');
-    g.quad([0, peak + .052, .31], [x, y, .31], [x, y, -3.25], [0, peak + .052, -3.25]);
+    metal(g, '#5f726a');
+    g.quad([0, peak + .052, .31], [x, y, .31], [x, y, deep], [0, peak + .052, deep]);
     for (const [dy, c, w] of [[0, '#a49982', .151], [-.196, '#736959', .12], [-.328, '#918974', .085]]) {
       metal(g, c).bar([0, peak + dy, .26], [x - .11 * s, y + dy, .26], w, 4);
     }
@@ -269,29 +271,12 @@ function centralStreet(g, r) {
   // The return sits back from the projecting triangular front.
   g.box(seam / 2, 33.97, -.371, -seam, 1.644, .278);
   metal(g, '#8a806b').box(seam / 2, 34.798, -.34, -seam, .101, .412);
-  const side = rect(north, 22.39, seam, 32.25);
-  for (let i = 0; i < 5; i++) {
-    const x = north + 1.73 + i * 2.256;
-    sash(g, r, side, x, 28.44, 1.095, 1.842);
-    stone(g).box(x, 28.38, .034, 1.342, .133, .213);
-  }
-  for (const [x, w, nx] of [[-15.86, 3.1, 3], [-12.32, 1.46, 1], [-8.64, 4.08, 3]]) {
-    sash(g, r, side, x, 23.47, w, 3.79, '#352f2d', nx, 2);
-    metal(g, '#3e3934').box(x, 26.09, -.09, w, .133, .197);
-    if (nx > 1) g.box(x, 23.773, -.065, w, .556, .231);
-    for (const s of [-1, 1]) stone(g).box(x + s * (w / 2 + .066), 25.36, .024, .133, 3.809, .19);
-  }
-  const c = (north + seam) / 2, w = seam - north;
-  brick(g, '#804434'); solid(g, side, -.308, .308);
-  metal(g).box(c, 27.494, .104, w - 1.12, .348, .341);
-  metal(g, '#534d46').box(c, 32.264, -.057, w, .156, .492);
   g.pop();
 }
 
-// Keep the stepped back of the annex against the adjacent mapped lots.
-// Only the street parapet is level, the roof behind it falls to the east.
+// The party wall toward the tracks and the roof, which falls to the east.
 function shells(g) {
-  const [x, z] = at(central, seam), [u, v] = at(central, north), end = x0 + east;
+  const [x, z] = at(central, seam), end = x0 + east;
   const wall = (a, b, topA, topB = topA) => {
     g.quad([a[0], 22.4, a[1]], [b[0], 22.4, b[1]], [b[0], topB, b[1]], [a[0], topA, a[1]]);
   };
@@ -304,20 +289,6 @@ function shells(g) {
   metal(g, '#60584c');
   up(g, [x, 34.73, z], [end, 32.69, z], [end, 32.69, z0 + radius - .19], [x0, 34.73, z0 + radius - .19]);
   up(g, [x, 34.73, z], [m, 34.73, n], [l, 34.73, t], [x0, 34.73, z0 + radius - .19]);
-  const rim = [[u, v], [29.87, -26.49], [29.71, -22.14], [end, -21.48], [end, z], [x, z]];
-  const roof = ([x, z]) => [x, 32.24 - .044 * (x - u), z];
-  for (let i = 1; i < rim.length; i++) {
-    const a = rim[i - 1], b = rim[i], A = roof(a), B = roof(b);
-    brick(g, '#6f3c2d'); wall(a, b, A[1], B[1]);
-    metal(g, '#6d665c'); up(g, A, B, [23, 32.02, -20.81]);
-  }
-  up(g, roof(rim[5]), roof(rim[0]), [23, 32.02, -20.81]);
-  for (const z of [-23.02, -20.52, -17.07]) {
-    g.roofUnit(() => {
-      metal(g, '#8f8879').box(21.37, 32.38, z, 1.16, .89, 1.27);
-      metal(g, '#403e3a').cyl(21.37, 32.839, z, .471, .062, 12);
-    });
-  }
 }
 
 export function sullivan(W, add) {

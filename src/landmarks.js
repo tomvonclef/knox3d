@@ -32,6 +32,12 @@ import { lilyCorner } from './lilyCorner.js';
 import { millYard } from './millYard.js';
 import { depotDetails } from './depotDetails.js';
 import { muralWall } from './muralWall.js';
+import { meltingPot, meltingPotSigns } from './meltingPot.js';
+import { cokeBuilding, cokeSigns } from './cokeBuilding.js';
+import { crossingSignal } from './crossingSignal.js';
+import { tracksBackdrop } from './tracksBackdrop.js';
+import { streetSigns, tracksStreet } from './tracksStreet.js';
+import { Boards } from './tracksSigns.js';
 import { depotCorner } from './depotCorner.js';
 import { depotBackdrop } from './depotBackdrop.js';
 import { depotSite } from './depotSite.js';
@@ -138,6 +144,11 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   millYard(W, add);
   depotDetails(W, add);
   muralWall(W, add);
+  meltingPot(W, add);
+  cokeBuilding(W, add);
+  crossingSignal(W, add);
+  tracksBackdrop(W, add);
+  { const street = tracksStreet(W, add), boards = new Boards(); meltingPotSigns(boards); cokeSigns(boards); streetSigns(boards); street.add(boards.mesh()); }
   depotCorner(W, add);
   depotBackdrop(W, add);
   depotSite(W, add);

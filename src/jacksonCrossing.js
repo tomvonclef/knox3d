@@ -158,7 +158,7 @@ function signs(W, g, faces) {
 
 // Two original poles identified by the ends of the wire catenaries.
 // Their upper crossarms carry three lines well above the two lower cables.
-const poles = [[-20.43, -5.16, 38.223], [16.46, -5.598, 36.042]];
+const poles = [[-20.663, -5.58, 37.9], [16.46, -5.598, 36.042]];
 function overhead(W, g) {
   for (const [x, z, top] of poles) {
     const [u, v] = fromCentral(x, z), foot = grade(W, u, v);

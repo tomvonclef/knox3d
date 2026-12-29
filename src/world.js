@@ -1,5 +1,6 @@
 import { gradeMossman, mossmanWalkHeight } from './mossmanPlaza.js';
 import { jacksonGrade, jacksonWalk } from './jacksonPaving.js';
+import { surveyWalls } from './tracksPlan.js';
 import { depotWalkHeight, emptyCurb, inSite, depotPaved, siteGrade } from './depotPlan.js';
 import { volunteerLevels } from './volunteerCourt.js';
 import { taylorLevels } from './taylorPlan.js';
@@ -41,6 +42,7 @@ function undelta(b, off, w, h) {
 export async function loadWorld(read) {
   const [city, ground, surf, nav, trees, stad, far, farb, farbr, extra, cars, rim] = await Promise.all(['city', 'ground', 'surf', 'nav', 'trees', 'stadium', 'far', 'farb', 'farbr', 'extra', 'cars', 'rim'].map(async n => gunzip(await read(`data/${n}.dat`))));
   const W = { city: JSON.parse(new TextDecoder().decode(city)) };
+  surveyWalls(W.city.parts);
   heslerLevels(W.city);
   straightenBridge(W.city);
   joinGayWalks(W.city);

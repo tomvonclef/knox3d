@@ -15,7 +15,7 @@ import { depotWires, FAR_LAMPS, farSignals, UTILITY } from './depotWires.js';
 import { CORNER_POLES, STUMP, YOUNG, cornerPoint, millPoint } from './depotPlan.js';
 
 // Streets where the measured pieces replace the generated ones.
-const RUNS = [[millPoint(-22, -7), [22, -907.5], 12], [[22, -907.5], [140.1, -1001.3], 12], [[140.1, -1001.3], [183, -944], 11], [[183, -944], cornerPoint(-11, 66), 12]];
+const RUNS = [[millPoint(-22, -7), [22, -907.5], 12], [[22, -907.5], [140.1, -1001.3], 12], [[140.1, -1001.3], [183, -944], 11], [[183, -944], cornerPoint(-11, 66), 12], [cornerPoint(-14, 66), cornerPoint(-19.5, 80), 10], [cornerPoint(-19.5, 80), cornerPoint(-31.5, 103.5), 9.5]];
 export const depotStreet = (x, z) => RUNS.some(([a, b, w]) => {
   const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
   return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < w;
