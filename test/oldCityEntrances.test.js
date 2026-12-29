@@ -63,7 +63,8 @@ test('Jackson rear rails, folded canopy, Central doors and recessed stair follow
     assert.ok(gap(6.85+.49*2.14+d,-2.14+.49*d)>.4);
   }
   const pos=mesh.geometry.attributes.position,points=new Set();
-  for(let i=0;i<pos.count;i++) if(Math.abs(pos.getY(i)-27.305)<.0001)
+  for(let i=0;i<pos.count;i++) if(Math.abs(pos.getY(i)-27.305)<.0001 &&
+      Math.abs(Math.hypot(pos.getX(i),pos.getZ(i))-3.679)<.002)
     points.add(Math.round(Math.atan2(pos.getX(i),pos.getZ(i))*1000));
   assert.equal(points.size,48);
 });
@@ -80,6 +81,23 @@ test('the pub keeps its sign and painted wall batches separate from solid fittin
   let pub;
   centralWest(W, g => (pub = new T.Mesh(g.done())));
   assert.deepEqual(pub.children.map(m => m.name).sort(), ['jackson_painted_panels', 'music_pub', 'pub_window_paint']);
+  // The painted rectangle is part of the street face. A ray across
+  // the edge must find one surface at the same depth on either side.
+  const lettering = pub.getObjectByName('music_pub');
+  const { position, normal } = lettering.geometry.attributes;
+  for (const [index, width] of [[0, 5.503], [4, 6.04]]) {
+    const n = new T.Vector3().fromBufferAttribute(normal, index);
+    const left = new T.Vector3().fromBufferAttribute(position, index);
+    const across = new T.Vector3().fromBufferAttribute(position, index + 1).sub(left).normalize();
+    for (const u of [-.08, .08, 2.1, width - .08, width + .08]) {
+      const eye = left.clone().addScaledVector(across, u).addScaledVector(n, .3);
+      eye.y -= .17;
+      const hits = new T.Raycaster(eye, n.clone().negate(), 0, .4).intersectObjects([pub, lettering], false);
+      assert.equal(hits.length, 1);
+      assert.equal(hits[0].object === lettering, u > 0 && u < width);
+      assert.ok(Math.abs(hits[0].distance - .3) < .00001);
+    }
+  }
   // The twelve vertical bars of each round planter end on the sloped
   // walk. Find the actual foot vertices so moving the pot breaks this test.
   const pos=pub.geometry.attributes.position;

@@ -274,3 +274,18 @@ After the local cover refresh, the five high-quality frames used these draw call
 | 8377 | 349 → 349 | 4,848,692 → 4,856,896 |
 
 From the stock viewer, `Q=low` at 800 × 600, compare 8379, 8376 and the overhead view (195.7,32,−856.3 looking at 195.7,23,−856.4 at 65°) in that order. Calls stayed at 144, 318 and 100. Triangles changed from 2,686,424 to 2,691,250, 4,639,722 to 4,644,558 and 1,915,449 to 1,920,285. At (194.1,32,−876) look down to the north and verify the open stair between the two walls. After merging the Mossman plaza, regenerate the walking file twice and verify that both entrance decks and both sets of rails are present.
+
+### Old City tile review
+
+Use the same seven December 28 cameras as d7bdc67. Compare 16 tile pairs per view with [the tile procedure](../docs/photo-comparison.md#check-all-sixteen-tiles). In the pub close-up follow the Central inscription from B1 to B2 and the Jackson inscription from B3 to B4. A ray across either field must meet just one surface at the same depth as the red brick. Check the post feet in row D, the garage grille across row C and the Williams lamp at the left balcony. Keep all source photos private.
+
+Opaque model buffers before and after this pass, packed with `packTriangles`. No collapsed or repeated triangle in the six checked meshes. The main increase comes from winter branches, ground cover and fixtures. Keep the side shoots open at both ends and share the four inscriptions and panels at the pub in one draw. The posts, thresholds, lamp hardware and sloped roof lights also affect adjacent cameras. Check the wire guards and the route around the chair stack after rebuilding the walking data.
+
+| Mesh | Triangles | Packed bytes |
+| --- | ---: | ---: |
+| Boyd’s | 45,802 → 58,037 | 2,915,112 → 3,715,014 |
+| Courtyard | 151,745 → 212,359 | 12,382,556 → 16,787,832 |
+| Jackson and Central | 84,524 → 89,974 | 8,877,780 → 9,184,096 |
+| South warehouses | 25,623 → 28,535 | 2,595,658 → 2,798,458 |
+| Regas | 132,610 → 135,208 | 14,324,300 → 14,572,628 |
+| Paving before batching | 21,142 → 22,384 | 1,491,072 → 1,551,148 |

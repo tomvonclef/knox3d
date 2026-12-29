@@ -4,7 +4,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Landmarks
 
-- Jackson courtyard, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn fascia lettering, painted windows and original wall illustrations, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, curb ramps, winter lot tree, warehouse arches, Williams sidewalk and garage details by OpenAI Codex, CC0 1.0.
+- Jackson courtyard, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, painted windows and original wall illustrations, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, curb ramps, winter lot tree, warehouse arches, Williams sidewalk and garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center and Hoskins Library roofs, Mossman Building, its roof equipment and entrance plaza by OpenAI Codex, CC0 1.0.
 - Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.
 - Hodges Library terraces and Haslam Business Building roofs by OpenAI Codex, CC0 1.0.
@@ -12,7 +12,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 - 11th Street pedestrian bridge by Claude Code, with stair, wall, walking route and navigation map corrections by OpenAI Codex, CC0 1.0.
 - Kendrick Place rowhouses by Claude Code, with geometry corrections by OpenAI Codex, CC0 1.0.
 - First Presbyterian Graveyard, the Medical Arts Building and Lawson McGhee Library by Claude Code, CC0 1.0.
-- Regas Square by Claude Code, with storefront and parking entrance corrections, courtyard, balcony furniture, rooftop equipment and lighting by OpenAI Codex, CC0 1.0.
+- Regas Square by Claude Code, with storefront and parking entrance corrections, Williams streetlamp, courtyard, balcony furniture, rooftop equipment and lighting by OpenAI Codex, CC0 1.0.
 - Covenant Health Park, the Beauford Delaney Building and Yardley Flats by Claude Code, CC0 1.0.
 - Old Regas restaurant, arch and roof lettering, Magnolia storefront, service roofs, Depot and Williams crossings, parking and planting details by OpenAI Codex, CC0 1.0.
 - Southern Depot street entrance, lettering, sidewalk, fence and planting corrections by OpenAI Codex, CC0 1.0.

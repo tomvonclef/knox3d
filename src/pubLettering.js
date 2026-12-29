@@ -1,7 +1,7 @@
-// Hand-drawn capitals for the two long fascia boards at 101 Central.
+// Hand-drawn capitals for the two long inscriptions at 101 Central.
 // Width followed by pen paths in a 100-unit em. A pair starts a line,
 // six coordinates continue it with a cubic. Keep the hooked terminals
-// and the long ascenders visible even when the board is foreshortened.
+// and the long ascenders visible even when the text is foreshortened.
 const letters = {
   A: [62, [5,-4,26,-6,25,42,47,90,52,98,56,96,61,98], [26,22,23,47,13,56,5,76,16,89,22,91,37,65]],
   B: [62, [5,4,14,6,7,65,13,89,46,107,69,53,32,39,64,2,31,-6,11,22]],
@@ -27,7 +27,10 @@ const letters = {
 };
 
 export function fascia(p, text, center, middle, width, height, weight = 1) {
-  const glyphs = Array.from(text, c => letters[c]);
+  // Jackson's short first space and generous final two gaps put the
+  // open M and the stem of the P at the observed positions.
+  const spaces = text === 'A TRADITIONAL MUSIC PUB' ? [8, 40, 51] : [];
+  const glyphs = Array.from(text, c => c === ' ' && spaces.length ? [spaces.shift()] : letters[c]);
   const advance = glyphs.reduce((s, [w]) => s + w + 7, -7);
   p.save();
   p.translate(center - width / 2, middle - height / 2);
@@ -144,7 +147,7 @@ export function roundel(p, x, y, r) {
   p.fillRect(-194, -55, 388, 110);
   for (const k of [-1, 1]) line(white, 6, [-188, k * 55], [188, k * 55]);
   // The broad title and the lower legend have a much wider hand
-  // than the long boards. Reuse the open counters and hooked stems.
+  // than the wall lettering. Reuse the open counters and hooked stems.
   p.strokeStyle = gold;
   fascia(p, 'JIG & REEL', 0,0,516,64,1.79);
   function arc(text, radius, step, side) {

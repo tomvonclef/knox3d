@@ -328,6 +328,17 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
     float amount=max(across,along);
     g=mix(g,vec3(.189,.18,.174)*(.75+.35*vn(jc*.9)+.18*vn(jc*12.)),amount*.82);
   }
+  // Central, between the lane posts and the double yellow lines.
+  // The sealed diagonal follows ground-plane hits from IMG_8376.
+  if(abs(w.x-201.)<6. && abs(w.y+879.)<5.) {
+    float u=w.x-201., v=w.y+879.04;
+    float grit=vn(w*55.);
+    float asphaltArea=(1.-smoothstep(3.,5.,abs(v)))*(1.-smoothstep(4.,6.,abs(u)));
+    g=mix(g,g*vec3(.99,1.,1.06)*(.63+.74*grit),asphaltArea*gD);
+    float split=v+.34*u+.19*max(u-1.,0.)-.072*(vn(w*5.)-.5)-.032*(grit-.5);
+    float seal=1.-smoothstep(.004,.012+.36*gW,abs(split));
+    g*=1.-.68*seal*(1.-smoothstep(.015,.065,gW))*(1.-smoothstep(1.2,2.1,abs(u-.19)));
+  }
   c=mix(c,g,kRoad); n=mix(n,gN,kRoad); r=mix(r,gR,kRoad); }
  float st=abs(L.r); vec2 gr=vec2(dFdx(L.r),dFdy(L.r)); if(gD>.05&&L.r<.02&&L.r>-.09&&L.g<.0){ vec2 e=vec2(texture2D(tK,uv+vec2(1./2048.,0.)).r-texture2D(tK,uv-vec2(1./2048.,0.)).r,texture2D(tK,uv+vec2(0.,1./2048.)).r-texture2D(tK,uv-vec2(0.,1./2048.)).r); float l=length(e); if(l>.02) n+=e/l*1.1*gD; }
  gK=(1.-kSoft)*(1.-kRoad)*(1.-kLot); c*=mix(.38,1.,S.r); gN=n; gR=r; return c; }

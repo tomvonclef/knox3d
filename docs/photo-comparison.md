@@ -93,9 +93,19 @@ Work from the outline inward. Check roof breaks, floor levels, openings, trim, f
 - **On a round façade**, intersect rays with the glazing cylinder and plot the azimuths. Check for regular angular steps. At the night courtyard those steps revealed 32 facets and a seam on axis. If the foreground blocks the subject, try an eye constrained to the actual walking area and recheck the field of view, foreground and background together.
 - **For small features**, measure the centroid of the bright patch in an isolated lamp box. For a curb lip use the strongest luminance drop across a narrow group of columns. Confirm the chosen edge visually at full resolution. Keep the selection fixed across both renders and note any changed or hidden landmarks.
 
+## Check all sixteen tiles
+
+Divide each matched pair into four rows A–D and four columns 1–4. Use identical integer bounds from the upright frame for both layers. Keep the full camera projection and the same aspect ratio for each crop. In the 1200 × 900 views each tile is 300 × 225. In the portraits it is 225 × 300. Inspect each pair individually, including sky and pavement. Keep a short observation per tile. Name the actual edge or surface and give its expected position where measurable. Express projected points in the original image coordinates.
+
+Render again and revisit each pair. For a quick way to find regressions, compare the strong edges of both revisions to the same photograph. Smooth grayscale at σ 1.55 px, extract local peaks of the Sobel gradient above 8 gray levels per pixel and represent a peak by (x, y, 3 cos 2θ, 3 sin 2θ) where θ is the gradient angle. Count peaks within distance 4 of a peak in the other set, pooling both directions. Find neighbors over the full frame so a tile border cannot delete a match. Suppress rates for sparse tiles. Inspect low or falling agreement visually. Repeated bricks, sky, traffic, foliage, highlights and different shadows can all mislead this check.
+
+Check long lines again across the joins and in the other cameras. On Central the paving cuts continued across the mesh subdivisions, and on Williams the height of the lamp could be checked against the balcony in the tile above the post.
+
 ## Match lettering at reading distance
 
-Measure the board ends, border inset, cap height, baseline and spaces on each wall. A board on a receding wall needs its own local frame. Inspect a common crop at the original aspect ratio and compare a few distinctive letters before adjusting the whole line.
+Inspect the sides of the inscription from a grazing view. A visible return or a cast shadow can indicate a board. Mortar joints that continue through the field and border support paint on brick. The owner confirmed that both long inscriptions at Boyd’s are painted on brick. For the slanted Central lettering, rotate the mortar in the opposite direction in texture space to keep the courses level in the finished wall. Carry the wall’s local pattern coordinates into the painted area, then probe the face with rays just inside and outside its perimeter to rule out an offset or doubled faces.
+
+Measure the painted or built edges, border inset, cap height, baseline and spaces on each wall. An inscription on a receding wall needs its own local frame. Inspect a common crop at the original aspect ratio and compare a few distinctive letters before adjusting the whole line.
 
 For the pub, the open A, curved M and hooked T made the generic serif visibly wrong. [The pen paths](../src/pubLettering.js) encode widths, curves and stroke weight. [The facade](../src/centralWest.js) places the two inscriptions and round panel in one texture. Check the last letter against nearby lamps and poles at both focal lengths. Test the paths without a system font. Keep original photographs and downloaded artwork outside the repository.
 
