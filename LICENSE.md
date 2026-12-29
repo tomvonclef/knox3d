@@ -16,6 +16,7 @@ Before you publish or sell something that shows them, get permission, replace th
 
 | Artwork | Where it is drawn |
 |---|---|
+| Curtis Glover’s mural by the tracks on South Central Street | `src/centralMural.js`, mesh `central_cyclist_mural` |
 | Painted stairs at Jackson Terminal | `src/gayStair.js` |
 | Wall paintings at Boyd's Jig & Reel | `wallPaint` in `src/centralWest.js`, mesh `jackson_painted_panels` |
 | Window paintings at Boyd's Jig & Reel | `src/centralWest.js`, mesh `pub_window_paint` |

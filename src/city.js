@@ -48,6 +48,13 @@ import { buildStadium } from './stadium.js';
 import { rampBlocksParking } from './neylandRamp.js';
 import { regasLights, regasParking } from './regasSite.js';
 import { regasPart } from './regasBlock.js';
+import { millPart } from './millMine.js';
+import { lilyPart } from './lilyCorner.js';
+import { yardPart } from './millYard.js';
+import { depotParked } from './depotDetails.js';
+import { depotCornerPart } from './depotCorner.js';
+import { backdropPart } from './depotBackdrop.js';
+import { STREET_LIGHT } from './depotPlan.js';
 import { roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
@@ -79,6 +86,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   }
   for (const [x, z, r] of [[80, -322, 9], [70, -350, 8], [92, -285, 8], [-254, 101, 12], [-310, 175, 10], [262, -150, 8]]) pool(x, z, r, .16, [1, .76, .5]);
   for (const [x, z, k] of spill) pool(x, z, 2.7, k, [1, .66, .36]);
+  for (const [x, z, h, k, c] of STREET_LIGHT) pool(x, z, h, k, c);
   for (const [x, z] of regasLights) pool(x, z, 3.65, .69, [1, .55, .19]);
   const ld = new Uint8Array(LN * LN * 4); for (let i = 0; i < LN * LN; i++) { for (let q2 = 0; q2 < 3; q2++) ld[i * 4 + q2] = 255 * Math.pow(Math.min(1, lm[i * 3 + q2]), 1 / 2.2); ld[i * 4 + 3] = 255 * (1 - Math.min(1, up[i] / Math.max(lm[i * 3], .02))); } // alpha: how much of it comes from the ground's own lamps, not a bridge's
   const tl = new T.DataTexture(ld, LN, LN); tl.colorSpace = T.SRGBColorSpace; tl.minFilter = tl.magFilter = T.LinearFilter; tl.needsUpdate = true; U.uLamp.value = tl;
@@ -156,7 +164,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       continue;
     }
     const regas = regasPart(part);
-    if (regas === 'historic') continue;
+    if (regas === 'historic' || millPart(part) || lilyPart(part) || yardPart(part) || depotCornerPart(part) || backdropPart(part)) continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part) || towerPart(part)) continue;
     const dabney = dabneyPart(part);
@@ -383,7 +391,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (uncoveredCar(x, z)) { uncovered.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (i % 12 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]); continue; }
     // The new wall at Tickle changes the ground clearance beneath a false
     // detection. Give it its original slot until the seeded draws are done.
-    if (W.parkingArtifact(x, z) || (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {
+    if (W.parkingSeed(x, z) || (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {
       spots.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (R() < .5 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]);
     }
   }
@@ -538,6 +546,10 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     // Decks and lots uncovered by the October 2025 aerial come last.
     out.cars.spots.push(...uncovered);
     deckCars(out.decks.filter(d => d[4]), rng(20251011), out.cars.spots);
+    // Cars at the curb in the December 2026 photographs of West Depot take
+    // the place of any detection there.
+    const parked = depotParked(); for (let i = out.cars.spots.length - 1; i >= 0; i--) { const [x, z] = out.cars.spots[i]; if (parked.some(p => Math.hypot(p[0] - x, p[1] - z) < 5.4)) out.cars.spots[i] = [...out.cars.spots[i].slice(0, 3), -60, ...out.cars.spots[i].slice(4)]; }
+    out.cars.spots.push(...parked);
   }
   return out;
 }

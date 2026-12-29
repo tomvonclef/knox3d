@@ -206,6 +206,14 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   // Sterchi Lofts.
   [63.95, -643.6, { r: .6, skip: 1 }],
   // The three warehouses facing the railway and two low neighbors.
+  // The bank tower behind Sterchi Lofts is a cool off-white in IMG_8368.
+  [63.85, -423.1, { r: 7, col: '#c9cdd1' }],
+  // Past the tracks in IMG_8360: a long blank wall of dark brick, and flats
+  // in brown and gray.
+  [261.5, -939.1, { r: 6, st: 0, w: 0, c: 1, top: 0, pier: 0, band: 0, bare: 1, col: '#553a33', trim: '#7d736a' }],
+  [307, -829, { r: 9, st: 0, w: 1, c: 1, top: 0, pier: 0, col: '#6d5f5a', trim: '#b9b6b0' }],
+  // The brick pair by the crossing on Central, dark in IMG_8355 and 8367.
+  [182.4, -890.8, { r: 4, st: 0, w: 1, c: 3, top: 0, pier: 0, band: 0, col: '#5d4a44', trim: '#8f8a82' }], [175.6, -873.5, { r: 4, st: 0, w: 1, c: 3, top: 0, pier: 0, band: 0, col: '#5b5049', trim: '#6d655d' }],
   [170.175, -866.55, { r: .75, bare: 1, st: 0, w: 1, col: '#673a2c' }],
   [175.45, -872, { r: .75, bare: 1, st: 0, w: 1, col: '#763e31' }],
   [121.025, -817.85, { r: .6, skip: 1 }],
@@ -361,7 +369,12 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [9.9, -846.5, { r: 1.2, skip: 1 }], [-7.3, -833.0, { r: 1.2, skip: 1 }], [27.1, -859.8, { r: 1.2, skip: 1 }], [-13.6, -828.1, { r: 1.2, skip: 1 }], [33.4, -864.6, { r: 1.2, skip: 1 }], [-67.3, -793.0, { r: 1.2, skip: 1 }], [-52.4, -804.6, { r: 1.2, skip: 1 }], [-44.5, -810.8, { r: 1.2, skip: 1 }], [46.6, -750.2, { r: 1.2, skip: 1 }], [23.8, -757.8, { r: 1.2, skip: 1 }],
   // the flour mill on Central Street, now flats: its white front and its silos are in depot.js. In front of it, the flats approved in 2026: gray boards over a brick podium
   [172.8, -982.4, { r: 1.2, skip: 1 }], [186.9, -964.1, { r: 1.2, skip: 1 }], [227.4, -995.4, { r: 1.2, skip: 1 }], [161.9, -996.5, { r: 1.2, st: 1, w: 1, c: 0, sash: 0, band: 1, pier: 0, top: 0, col: '#b3a88f', trim: '#c6bda8' }],
-  [176.8, -1008.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [182.2, -995.8, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [190.6, -984.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [199.7, -991.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [198.1, -969.2, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [206.8, -976.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }],
+  [176.8, -1008.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [182.2, -995.8, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [190.6, -984.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [199.7, -991.6, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }], [198.1, -969.2, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8e8a80', trim: '#8a857a' }], [206.8, -976.0, { r: 1.2, st: 0, w: 0, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#7d3829', trim: '#a08a78' }],
+  // Past the silos: a gray warehouse with a metal-clad top, and its dark dock roof on the rails
+  [248.5, -1021.7, { r: 3, st: 2, w: 6, hall: 1, bare: 1, col: '#77756e' }], [262.7, -1026.8, { r: 3, st: 2, w: 6, hall: 1, bare: 1, col: '#4d4b47' }], [260.6, -1006.2, { r: 3, st: 2, w: 6, hall: 1, bare: 1, col: '#57554f' }],
+  // Two brick blocks between the tracks and Jackson: a tall one bleached by old
+  // limewash and a low one painted taupe (seen across the yard, December 2026)
+  [170.2, -866.5, { r: 3, st: 0, w: 1, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#8c8279', trim: '#9a9188', side: '#8c8279' }], [180.7, -888.3, { r: 3, st: 0, w: 1, c: 3, sash: 0, band: 0, pier: 0, top: 0, col: '#675b55', trim: '#7c716a', side: '#675b55' }],
   [102.2, -912.7, { r: 1.5, st: 2, w: 7, col: '#8d908f' }], [95.3, -920.0, { r: 1.5, st: 0, w: 1, c: 0, sash: 0, band: 1, pier: 1, top: 0, col: '#74463a', trim: '#8a8a88' }],
   // the 100 block of Gay Street: Sterchi Lofts (white terracotta front, tan brick behind), the Emporium, and across from them
   [32, -688, { r: 10, st: 0, w: 1, top: 2, c: 0, sash: 0, band: 2, pier: 1, col: '#93836a', trim: '#d4cbb6', cor: '#a89c86' }], [43, -671, { r: 9, st: 0, w: 4, c: 0, sash: 2, band: 2, pier: 0, col: '#bb9d66', trim: '#ddd4be', cor: '#4a5f75', side: '#8f7a5c' }],

@@ -109,14 +109,10 @@ export function regasParking() {
 
 export function regasTrees(W) {
   // Fill gaps between the surveyed crowns. Radii are estimates from above.
+  // IMG_8354–8356 show no second row behind the oaks on the station's bank.
   return [[-22.4,-21.1,5.1,1.18], [-4,-20.83,5.6,1.2], [32.7,-20.4,5.5,1.18],
     [40,-20.3,5.1,1.12], [53.4,-20.1,5.5,1.3], [66.7,-5.9,12.4,4.9],
-    [66.1,3.3,11.7,4.7],[63.4,9.6,9.9,3.5],
-    // Crowns overlap across the bank west of the station bridge. Keep
-    // trunks behind the curb and off the bridge landing.
-    [-97,-38.3,10,5.9],[-89,-37.7,11.1,6.8],[-80,-38.2,10.5,6.1],
-    [-72,-39.5,10.9,6.7],[-63,-39.2,9.7,6.3],[-54,-39.7,10.8,6.4],
-    [-89,-67,8,4.8],[-81,-70,7,4.5],[-76,-67,7.5,4.7]].map(([a,b,h,r]) => {
+    [66.1,3.3,11.7,4.7],[63.4,9.6,9.9,3.5]].map(([a,b,h,r]) => {
     const [x,z] = blockPoint(a,b);
     return [x,z,W.groundAt(x,z)+h,r];
   });

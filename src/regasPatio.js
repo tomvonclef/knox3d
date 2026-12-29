@@ -284,6 +284,8 @@ export function regasMaterial() {
       float value = .72 + .42 * turn + .16 * h21(cell) + fine*(.21*(h21(cell+plank)-.5)+.25*(grain-.5)-.56*line);
       diffuseColor.rgb *= mix(value,1.,smoothstep(.4,1.2,fw));
     }`, emis: `
+    // The town's glow keeps the upper walls readable at night (IMG_8415).
+    if(vOb.y>34.) totalEmissiveRadiance+=diffuseColor.rgb*vec3(.03,.028,.025)*uNight*uNight;
     // The dark glass reflects the pale sky and the uneven tree line.
     // Keep this off the metal, the clear guards and the unlit cabinet.
     if (vM.x < .16 && abs(vOn.y) < .1) {
