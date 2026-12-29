@@ -63,7 +63,9 @@ python tools/convert.py scenes/c2-market-square.glb
 
 ## Try the moving block window
 
-From a Git checkout with `scenes/` present, run `npm ci` and `npm run dev:stream`. Open the local `/experiments/block-streaming/` page in a WebGPU browser. The first run prepares copies of the 16 downtown GLBs in `out/block-streaming/`, keeping the geometry and limiting texture dimensions to 1,024 pixels. It leaves the source exports and normal viewer alone.
+From a Git checkout with `scenes/` present and Node.js 22.12 or newer, run `npm ci` and `npm run dev:stream`. Open the local `/experiments/block-streaming/` page in a WebGPU browser. The first run prepares copies of the 16 downtown GLBs in `out/block-streaming/`, keeping the geometry and limiting texture dimensions to 1,024 pixels. It leaves the source exports and normal viewer alone.
+
+In the preview copies, trees and shrubs sharing a mesh within a block use `EXT_mesh_gpu_instancing`. Each plant keeps its translation, rotation and scale. Babylon Lite can then remove a whole group together when a block leaves the window. The mesh count on screen counts the groups, so it can fall substantially without any loss of trees.
 
 Drag or use WASD to travel, scroll to zoom and click a block to jump there. Start by visiting **c2**, then **d1**, then **c2** again. The outline marks the block under the camera target. Amber blocks are loading, green ones are resident and dark ones are unloaded. Use **Retry** after a failed download.
 
@@ -77,7 +79,7 @@ This preview uses ordinary glTF meshes. The 61-block MeshLoD release below, navi
 
 ### Check the experiment
 
-Run `node --test test/blockWindow.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. The check needs WebGPU. It saves views in `out/block-check/`, crosses the western boundary in repeat mode and checks two round trips for matching mesh counts, GPU buffer counts and sizes, and texture counts. It waits up to 15 seconds for pending GPU work to finish before comparing allocations. The buffer total excludes texture storage and driver overhead.
+Run `node --test test/blockWindow.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. The check compares each plant's mesh and transform with the source GLB across all 16 blocks. It then uses WebGPU to save views in `out/block-check/`, cross the western boundary in repeat mode and check two round trips for matching mesh counts, GPU buffer counts and sizes, and texture counts. It waits up to 15 seconds for pending GPU work to finish before comparing allocations. The buffer total excludes texture storage and driver overhead.
 
 ## Stream the city in Babylon Lite
 

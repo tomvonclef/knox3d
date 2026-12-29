@@ -1,7 +1,38 @@
 // With npm run dev:stream running, pass its origin as the first argument.
 import { chromium } from 'playwright';
+import { NodeIO } from '@gltf-transform/core';
+import { EXTMeshGPUInstancing } from '@gltf-transform/extensions';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import blocks from '../../tools/blocks.json' with { type: 'json' };
+
+// Compare every plant by prototype and local transform, at glTF float precision.
+const io = new NodeIO().registerExtensions([EXTMeshGPUInstancing]);
+async function vegetation(file, preview = false) {
+  const root = (await io.read(file)).getRoot(), meshes = root.listMeshes();
+  const plants = [];
+  for (const parent of root.listNodes().filter(n => n.getName() === 'trees')) {
+    const trees = parent.listChildren().filter(n => n.getMesh());
+    if (preview) assert.equal(new Set(trees.map(n => n.getMesh())).size, trees.length, `${file} repeats a tree mesh`);
+    for (const node of trees) {
+      const mesh = meshes.indexOf(node.getMesh());
+      const batch = node.getExtension('EXT_mesh_gpu_instancing');
+      if (batch) {
+        assert.deepEqual(node.getTranslation(), [0, 0, 0]);
+        assert.deepEqual(node.getRotation(), [0, 0, 0, 1]);
+        assert.deepEqual(node.getScale(), [1, 1, 1]);
+        const attrs = ['TRANSLATION', 'ROTATION', 'SCALE'].map(key => batch.getAttribute(key));
+        for (let i = 0; i < attrs[0].getCount(); i++) plants.push([mesh, ...attrs.flatMap(a => a.getElement(i, []))]);
+      } else {
+        plants.push([mesh, ...node.getTranslation(), ...node.getRotation(), ...node.getScale()].map(Math.fround));
+      }
+    }
+  }
+  return plants.sort();
+}
+for (const { name } of blocks) {
+  assert.deepEqual(await vegetation(`out/block-streaming/${name}.glb`, true), await vegetation(`scenes/${name}.glb`), name);
+}
 
 const url = new URL('/experiments/block-streaming/', process.argv[2] || 'http://localhost:5173');
 const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-unsafe-webgpu'] });
