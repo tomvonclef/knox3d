@@ -52,3 +52,42 @@ export function neylandMedianPaint(bar,vert,groundAt) {
   for (const [u,v] of dashes) bar(...point(u-1.49,v),...point(u+1.49,v),.15,null);
   for (const [a,b,p,q] of diagonal) bar(...point(a,b),...point(p,q),.41,null,5);
 }
+
+// Along the stadium frontage the inside yellow lines enclose a
+// painted island. Positive station runs northeast, v points to the river.
+// The two ends meet the generic left edges at u = -60 and 46.
+const stadiumLines = [
+  [-60,2.803,6.083],[-49,3.72,5.53],[-42,3.29,5.25],[-36,2.96,5.02],
+  [-28,2.48,4.72],[-21,2.23,4.66],[-14,2.1,4.72],[-6,2.08,4.79],
+  [0,2.17,4.81],[7,2.26,4.4],[12,2.54,3.98],[18,3.04,3.46]
+];
+const scale = 1/Math.hypot(1,2.25);
+const stadiumPoint = (u,v) => [-237+(u+2.25*v)*scale,887+(v-2.25*u)*scale];
+
+export function stadiumMedianPaint(bar) {
+  const yellow = (a,b,p,q,w=.15) => bar(...stadiumPoint(a,b),...stadiumPoint(p,q),w,null,5);
+  for (let i = 1; i < stadiumLines.length; i++) {
+    const [u,l,r] = stadiumLines[i-1], [b,p,q] = stadiumLines[i];
+    yellow(u,l,b,p);
+    yellow(u,r,b,q);
+  }
+  // End each diagonal inside both yellow lines as the width changes.
+  function edge(u,k) {
+    const i = stadiumLines.findIndex(([b]) => b>=u);
+    const a = stadiumLines[i-1], b = stadiumLines[i];
+    return a[k]+(b[k]-a[k])*(u-a[0])/(b[0]-a[0]);
+  }
+  for (const u of [-39.3,-36.65,-33.42,-30.1,-26.95,-23.83,-21.12,-18.1,
+    -15.3,-12.11,-8.97,-6.11,-2.83,.04,3.2,6.4]) {
+    const a = u-.76, b = u+.76;
+    yellow(a,edge(a,1)+.19,b,edge(b,2)-.19,.4);
+  }
+  // The eastbound left turn opens beyond the taper.
+  yellow(18,3.04,31,3.76);
+  yellow(31,3.76,46,4.301);
+  yellow(18,3.46,25,3.78);
+  yellow(25,3.78,31,4.08);
+  yellow(31,4.08,42,4.48);
+  bar(...stadiumPoint(25,6.34),...stadiumPoint(35,7.12),.15,null);
+  bar(...stadiumPoint(35,7.12),...stadiumPoint(46,8.382),.15,null);
+}

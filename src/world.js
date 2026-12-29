@@ -1,3 +1,4 @@
+import { hillGrade, onHillApproach } from './hillApproach.js';
 import { sherrodHillLevels } from './sherrodHill.js';
 import { onMuroran } from './muroran.js';
 import { onNeylandApron } from './neylandMedian.js';
@@ -17,6 +18,8 @@ import { clarkLevels } from './clarkRoof.js';
 import { clarkHouseLevels } from './clarkHouse.js';
 import { ageeLevels } from './ageeRoof.js';
 import { twelfthLevels } from './twelfthRoof.js';
+import { ramseyLevels } from './ramseyRoof.js';
+import { oakShedLevels } from './oakShed.js';
 import { vanLevels } from './vanStreet.js';
 import { sherrodLevels } from './sherrodRoofs.js';
 import { dawsonLevels } from './dawsonRoofs.js';
@@ -49,6 +52,7 @@ import { stairFootprint } from './gayStair.js';
 import { terminalGround, terminalWalk, terminalParkingConflict } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
 import { heslerLevels } from './heslerPlan.js';
+import { campusFootbridgeLevels } from './campusFootbridge.js';
 import { eleventhLevels, straightenBridge } from './eleventhPlan.js';
 import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
@@ -85,7 +89,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => onMarion(x, z) || onCouncil(x, z) || onMuroran(x, z) || onNeylandApron(x, z) || onCooper(x, z) || traffic(x, z);
+  W.inTraffic = (x, z) => onMarion(x, z) || onCouncil(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || traffic(x, z);
   W.driveway = drivewayFinder(W.city);
   W.cover = coverFinder(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
@@ -213,6 +217,7 @@ export async function loadWorld(read) {
   }
   gradeCourt(W);
   gradeParkway(W);
+  hillGrade(W);
   westboundSurface(W);
   westernLevels(W);
   summitLevels(W);
@@ -230,6 +235,8 @@ export async function loadWorld(read) {
   clarkHouseLevels(W);
   ageeLevels(W);
   twelfthLevels(W);
+  ramseyLevels(W);
+  oakShedLevels(W);
   sherrodHillLevels(W);
   middleLevels(W);
   lowerDriveLevels(W);
@@ -247,6 +254,7 @@ export async function loadWorld(read) {
   gradeMossman(W);
   lowerKaoGround(W);
   eleventhLevels(W);
+  campusFootbridgeLevels(W);
   hiltonLevels(W);
   campusLevels(W);
   hedgeLevels(W);

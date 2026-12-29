@@ -3,7 +3,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import { read } from '../src/read-node.js';
-import { neylandEast, neylandMedianPaint, onNeylandApron } from '../src/neylandMedian.js';
+import { neylandEast, neylandMedianPaint, onNeylandApron, stadiumMedianPaint } from '../src/neylandMedian.js';
 import { readRoad } from '../src/stripes.js';
 
 const city = JSON.parse(gunzipSync(await read('data/city.dat')));
@@ -40,5 +40,24 @@ test('the baked shoulder contains both edge stripes and the full hatch widths', 
   for (const {x,z,u,v,w} of bars) for (const [a,b] of [[x,z],[u,v]]) {
     const s = w/2/Math.hypot(u-x,v-z);
     for (const k of [-s,s]) inside(a+k*(z-v),b+k*(u-x));
+  }
+});
+
+test('the painted island by Neyland Stadium tapers before the white turn line', () => {
+  const marks = [];
+  stadiumMedianPaint((x,z,a,b,w,road,k=1) => marks.push({x,z,a,b,w,k}));
+  const slashes = marks.filter(m => m.w===.4 && m.k===5);
+  assert.equal(slashes.length,16);
+  assert.equal(marks.filter(m => m.k===1).length,2);
+  let previous = -Infinity;
+  for (const {x,z,a,b} of slashes) {
+    const u = ((x+237)-2.25*(z-887))/Math.hypot(1,2.25);
+    assert.ok(u>previous+2 && u> -41 && u<7);
+    assert.ok(a>x && b<z);
+    previous = u;
+  }
+  // The four ends meet the original edge lines on roads 752, 753 and 756.
+  for (const [X,Z] of [[-255.81,944.3],[-258.81,942.97],[-210.66,848.37],[-214.39,846.71]]) {
+    assert.ok(marks.some(({x,z,a,b}) => Math.min(Math.hypot(x-X,z-Z),Math.hypot(a-X,b-Z))<.01));
   }
 });

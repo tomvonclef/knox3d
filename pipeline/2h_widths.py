@@ -91,17 +91,20 @@ cooper = shapely.Polygon(json.loads((DATA.parents[1] / 'src/cooperPavement.json'
 neyland = shapely.Polygon(json.loads((DATA.parents[1] / 'src/neylandPavement.json').read_text()))
 # The Muroran service road has two lanes and flares into World's Fair Park Drive.
 muroran = shapely.Polygon(json.loads((DATA.parents[1] / 'src/muroranPavement.json').read_text()))
-aprons = unary_union([council, cooper, neyland, muroran])
+# West Hill at the north abutment. Leave the refuge clear of pavement.
+hill, refuge = json.loads((DATA.parents[1] / 'src/hillApproach.json').read_text())
+north = shapely.Polygon(hill, [refuge])
+aprons = unary_union([council, cooper, neyland, muroran, north])
 
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
 wide = unary_union([streets, *extra])
 region = wide.union(aprons)
-extra.extend([council, cooper, neyland, muroran])
+extra.extend([council, cooper, neyland, muroran, north])
 near = region.buffer(40)
 street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
-street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16)
+street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16).difference(shapely.Polygon(refuge))
 
 curb = np.array(Image.open(DATA / 'kerb.webp').convert('L'))
 reach = max(WIDTH.values()) / 2 + 8

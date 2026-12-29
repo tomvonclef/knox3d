@@ -248,3 +248,23 @@ v = 15.29 rises from 39.06 to 43.50 m.
 The outline follows the GIS walls, with the roof surface grid sampled from
 the same sections as the mesh. Small fans and stacks on the flat court
 remain unresolved. The survey predates the Zeanah complex across the road.
+
+### West campus footbridge over Cumberland Avenue
+
+Check A13 compared the [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235615,3983122,235679,3983186/1024x1024.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235615,3983122,235679,3983186/1024x1024.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP
+orthophotos with [2016 Eastern Tennessee lidar](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The 5.2 m mapped route produced a 6 m slab. Its center at z=599.84
+was 2.49 m west of the surveyed deck. Rail returns on the two edges give
+2.69 m separation and heights near 1 m. The measured span now follows
+a straight line through (−973.12, 599.84), along (0.3772, 0.9261) toward
+the south. The 3 m deck rises from local y=38.47 to 40.07 m, then falls
+to 37.40 m at the south landing. Rail styling, 15 cm edge margins,
+underside depth and landing transitions are estimates.
+
+For a repeatable check, take all 169 class 17 returns within ±20 m along
+(2.5, 6)/6.5 and ±7 m across, centered at (−975.65, 600.9). Vertical
+rays hit the old top at 159 stations and the new one at 167. Two returns
+remain outside the new edge. On the same 157 hits, median absolute height
+error fell from 23.4 to 1.6 cm and the 95th percentile from 31.8 to 4.8 cm.
+These are fit residuals on survey controls. The underside is unsurveyed
+and modeled clearance is unsuitable for vehicle routing.

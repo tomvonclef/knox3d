@@ -12,6 +12,8 @@ import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
 import { ageeRoof } from './ageeRoof.js';
 import { twelfthRoof } from './twelfthRoof.js';
+import { ramseyRoof } from './ramseyRoof.js';
+import { oakShed } from './oakShed.js';
 import { vanRoof } from './vanStreet.js';
 import { sherrodRoof } from './sherrodRoofs.js';
 import { dawsonRoof } from './dawsonRoofs.js';
@@ -55,6 +57,7 @@ import { gayStair, gayParapet } from './gayStair.js';
 import { viaductParking } from './viaductParking.js';
 import { abutmentClearance } from './jacksonRamps.js';
 import { heslerBridge } from './heslerPlan.js';
+import { campusFootbridge, drawCampusFootbridge } from './campusFootbridge.js';
 import { eleventhBridge } from './eleventhPlan.js';
 import { coliseumBridge, towerPart } from './coliseumRamps.js';
 import { uncoveredCar } from './aerialSeeds.js';
@@ -263,6 +266,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       seed === 204 ? clarkHouse :
       seed === 789 ? ageeRoof :
       seed === 334 ? twelfthRoof :
+      seed === 612 ? ramseyRoof :
+      seed === 748 ? oakShed :
       seed === 928 ? vanRoof :
       seed === 461 || seed === 175 ? sherrodRoof :
       seed === 631 || seed === 5 ? dawsonRoof : null;
@@ -401,6 +406,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         nth++;
         continue;
       }
+      if (campusFootbridge(dk.src)) { drawCampusFootbridge(g); nth++; continue; }
       if (countyBridge(dk.src) || heslerBridge(dk.src) || eleventhBridge(dk.src) || coliseumBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), onWestern = western.includes(dk), offset = .02 + nth++ % 6 * .008, lift = onWestern ? .028 : offset;      // a hair apart, so that two decks sharing a patch don't flicker

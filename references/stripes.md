@@ -426,3 +426,31 @@ and 95th percentile 5.9 cm. Shortening the approach lines removes 53
 overlapping pixels in the 1,116 px plan. Mean brightness beneath the
 white paint rose from 170 to 179 in 2025 and 187 to 191 in 2023 on a
 0–255 scale. Both images were used in the fit.
+
+### Neyland Drive along the stadium frontage (G15)
+
+USDA NAIP on [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236349,3982816,236423,3982920/592x832.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and 11 April 2023 show a hatched yellow median between the G10 rail
+crossing and the boathouse. The two ordinary inside edge lines left a
+blank strip down the middle. In `src/neylandMedian.js` the measured
+lines enclose 16 oblique strokes, spaced about 3 m apart. Blacktop
+continues through the island. The turn lane opens beyond the taper.
+Paint widths and the joins to the existing lanes beneath traffic are
+estimates. The white outer edges, through-lane dashes and stop bars
+at the rail crossing are retained.
+
+Across the hatch field, 98% of 8,435 samples of the fitted markings
+had a red channel more than 24 levels brighter than blue in the October
+aerial. All 14,652 checks across the new paint were on the paved side
+of the modeled curb.
+
+### Sevier Avenue at Atchley Street (P14)
+
+At (898.52,659.87) the [11 October 2025 USDA aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237487,3983076,237549,3983118/868x588.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a white striped taper between Sevier and Council Place. The
+[11 April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237487,3983076,237549,3983118/868x588.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows all five diagonals clearly where the October shadow obscures the
+first two. The fitted lines in `sevierPaint` replace the automatic yellow
+edge through the taper. Widths are estimated at 45 cm for the bars and
+15 cm for the bordering stripe. The separate lines on the north side of
+Council extend beyond the modeled pavement and remain unresolved.

@@ -33,6 +33,10 @@ The east view shows the two flat shades above the river walk, their cage bars an
 
 The October 11, 2025 NAIP frame `tn_m_3508301_ne_17_030_20251011` gives the north turn lanes on Gay Street Bridge.
 
+Compare [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237010,3983500,237084,3983574/1110x1110.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237010,3983500,237084,3983574/1110x1110.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) in a 74 m square centered at (424, 218). The approach to West Hill continues south to the bridge, with a narrow island splitting the east crossing. The aerial fixes the five directions and three stop lines. Individual stripe counts, faded ends, curb radii and the gap at the northwest corner are estimates. The road surface follows the north abutment without adding a traffic connection to the span.
+
+Four 4 m grid heights follow the 2016 USGS road returns and the 27.8 m deck. For 1,131 ground returns within 5 m of the approach axis from z = 199 to 236, median absolute height error is 2.8 cm and the 95th percentile fell from 25.2 to 14.7 cm. The western edge still rounds off the retaining wall. The worst sample differs by 1.61 m there.
+
 ### River skyline
 
 The skyline photograph dates to August 2, 2020. The canopy on the Neyland Drive bank uses USGS tile `2570589NE` and the October 2025 NAIP frame `tn_m_3508301_ne_17_030_20251011`. The aerial also shows open water across the gap in survey coverage south of the stadium. The model follows the banks there and estimates the bed below the water.

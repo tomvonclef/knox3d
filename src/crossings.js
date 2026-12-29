@@ -419,9 +419,21 @@ export function sherrodStops(bar) {
   stop(740.48, 877.02, 744.54, 881.68, .74541, .70); // x + z = 1624
 }
 
-// Sevier at Jones. Both flights show green across the south approach
-// and worn white dashes on the north. See references/stripes.md.
+// Two junctions on Sevier. See references/stripes.md.
 export function sevierPaint(bar, vert, groundAt) {
+  // The April 2023 flight shows the two white stripes obscured by
+  // shadow in October 2025 on the approach to Atchley.
+  bar(882.25,665.9,901.42,657.99,.15,null);
+  for (const [x,z,u,v] of [
+    [881.18,660.04,889.44,662.65],
+    [885.96,658.32,892.42,661.43],
+    [890.32,657.64,895.3,660.26],
+    [894.11,657.18,898.21,659.03],
+    [898.32,656.46,901.25,657.81]
+  ]) bar(x,z,u,v,.45,null);
+
+  // At Jones both flights show green across the south approach
+  // and worn white dashes on the north.
   const c = Math.cos(.425), s = Math.sin(.425);
   const point = (u,v) => [999.7 + c*u + s*v, 614 - s*u + c*v];
   const green = [.18,.45,.2,1];

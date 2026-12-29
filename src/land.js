@@ -1,4 +1,5 @@
-import { neylandEast, medianStart, medianEnd, neylandMedianPaint } from './neylandMedian.js';
+import { hillCrosswalks } from './hillApproach.js';
+import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
 import { parkwayShoulder } from './parkwayWall.js';
 import { summitBridgePaint, summitSpan } from './summitBridge.js';
 import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
@@ -584,6 +585,8 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Cumberland Avenue' && r.p[0][0] === -211.1) la = Math.max(la, 19.1);
       if (r.name === 'Cumberland Avenue' && r.p[0][0] === -69) lb = Math.min(lb, 187.2);
       if (r.name === 'Main Street' && r.p[0][0] === -211.1) la = Math.max(la, 11.9);
+      if (r.name === 'West Hill Avenue' && r.p[0][0] === 532.9) lb = Math.min(lb, r.L-15.6);
+      if (r.name === 'South Gay Street' && r.p[0][0] === 379.4) lb = Math.min(lb, r.L-14.6);
       // Keep the Commerce parking line and centerline behind the stop.
       if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
       // Stop the generic lines at the measured Gay and Sevier walks.
@@ -608,6 +611,8 @@ export function roadPaint(W, u, lots, pip) {
         const mid = (S2[k] + S2[k + 1]) / 2, marks = frame.marks(mid), edged = r.cl < 3 && !marks.left && !marks.right;
         const [left, right] = [0, 1].map(e => {
           if (!edged) return 0;
+          // White diagonal stripes replace the inside edge at Atchley.
+          if (!e && r.name === 'Sevier Avenue Southeast' && r.p[0][0] === 622.5 && mid > 283 && mid < 310) return 0;
           // a bay's own line parts it from the road: none where it tapers
           const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
           if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
@@ -667,7 +672,10 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
-  if (W.city.roads.some(r => r[3] === 'Neyland Drive' && r[0][0] === -2641)) neylandStops(bar);
+  if (W.city.roads.some(r => r[3] === 'Neyland Drive' && r[0][0] === -2641)) {
+    neylandStops(bar);
+    stadiumMedianPaint(bar);
+  }
   if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
   if (W.city.roads.some(r => r[3] === 'Sevier Avenue Southeast' && r[0][0] === 9224)) sevierPaint(bar, vert, W.groundAt);
   if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
@@ -690,6 +698,14 @@ export function roadPaint(W, u, lots, pip) {
     // regasPaint supplies all four arms, including the two skew crossings.
     if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
     if (muroran && (x === -333.7 && z === -86.7 || x === -340.6 && z === -100.5)) continue;
+    // The mapped point on the south arm had no corresponding road.
+    // One survey covers all four arms and the slip lane.
+    if (x === 414.5 && z === 210.6) {
+      hillCrosswalks(bar);
+      continue;
+    }
+    if (x === 431.9 && z === 204.6 || x === 436.9 && z === 216 ||
+        x === 417.7 && z === 200.9 || x === 424.7 && z === 217.3 || x === 420.9 && z === 208.1) continue;
     if (gayWalk(x, z)) {
       if (x === 611.5) sevierJunction(bar, vert, W.groundAt);
       continue;
@@ -960,6 +976,13 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
   if(bl+br>.5){ float bay=max(bl>.5?bw-x-hw:-9.,br>.5?x-hw+bw:-9.); ov(WH,ln(bay,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(0.,bay)*step(bay,bw-.45)*chip*on*.7); }
   float gap=step(mod(s,3.6),.9);
   if(eR>.5) mark(WH,ln(x-hw+.75,.06)*(eR>2.5?gap:eR>1.5?dash:1.)*chip*on);
+  // Between Second Creek and G10 keep the ordinary white lanes, but
+  // let the measured yellow hatching and turn pocket set the inside edge.
+  if(eL>1.5&&eL<2.5&&w.x> -264.&&w.x< -208.&&w.y>843.&&w.y<948.){
+    vec2 p=w-vec2(-237.,887.);
+    float u=dot(p,vec2(.406138,-.913812));
+    if(u> -60.&&u<46.) eL=0.;
+  }
   if(eL>1.5&&eL<2.5) ov(YE,ln(x+hw-.75,.06)*chip*on); else if(eL>.5) ov(WH,ln(x+hw-.75,.06)*(eL>2.5?gap:1.)*chip*on); }
 }`, f: { color_fragment: 'road();\n#if MARKS==1\ngO=vec4(gM,0.,1.);\n#endif\nif(gO.a<.004) discard; diffuseColor.rgb=gO.rgb/max(gO.a,.001)*mix(1.,1.,gO.a); diffuseColor.a=gO.a*(1.-smoothstep(900.,1700.,length(vHz)));', roughnessmap_fragment: 'float roughnessFactor=gR;', emissivemap_fragment: LIT } }));
   m.receiveShadow = true; m.renderOrder = 1; return m;

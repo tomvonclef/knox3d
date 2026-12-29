@@ -669,3 +669,43 @@ test('Cumberland at Poplar clears the skew walks and westbound stop', () => {
     if (t.every(([x]) => x > -211)) assert.ok(Math.min(...z) >= 347.935 || Math.max(...z) <= 348.065);
   }
 });
+
+test('Sevier at Atchley has five white diagonals and a clear tapered edge', async () => {
+  const stripes = near(891.5,660.4,13,1);
+  assert.equal(stripes.length,38);
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({left:3800,top:3348,width:64,height:48}).greyscale().raw().toBuffer();
+  for (const tri of stripes) {
+    checkPaint(kerb,64,876,650,tri);
+    const offset = tri.map(([x,z]) => (665.9-(x-882.25)*7.91/19.17-z)/Math.hypot(1,7.91/19.17));
+    if (Math.max(...offset)>.08) assert.ok(Math.min(...offset)>.075);
+  }
+  const { position, aA, aC } = paint;
+  let n = 0;
+  for (let i = 0; i < position.count; i += 3) {
+    const x = position.getX(i), z = position.getZ(i);
+    if (aA.getW(i)!==84 || x<880 || x>905 || z<650 || z>672) continue;
+    const station = (aA.getY(i)+aA.getY(i+1)+aA.getY(i+2))/3;
+    if (station<=283 || station>=310) continue;
+    assert.equal((aC.getZ(i)>>4)&3,0);
+    assert.equal((aC.getZ(i)>>6)&3,1);
+    n++;
+  }
+  assert.ok(n>40);
+});
+
+test('West Hill at Gay keeps the five walks, stops and divider on the approach', async () => {
+  const white = near(424, 218, 29, 1);
+  // 86 single stripes, nine stop bar pieces and five divider pieces.
+  assert.equal(white.length, 200);
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 2828, top: 2416, width: 136, height: 136 }).greyscale().raw().toBuffer();
+  for (const tri of white) checkPaint(curb, 136, 390, 184, tri);
+  assert.ok(curb[66*136+88] < 128, 'refuge between the east walk and slip lane');
+  assert.ok(!W.inTraffic(434,217));
+  for (const [x,z] of [[432,226],[430,234],[428,236],[432,237]]) {
+    assert.ok(W.inTraffic(x,z));
+    assert.equal(W.walkAt(x,z), W.groundAt(x,z));
+    assert.ok(Math.abs(W.groundAt(x,z) - 27.8) < .3);
+  }
+});

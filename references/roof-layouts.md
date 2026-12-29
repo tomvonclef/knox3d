@@ -247,3 +247,44 @@ the two former obstruction cells free for walking.
 The pipeline records the surveyed eave, maximum rise and simplified
 wall outline for both this building and James Agee. The detailed roof
 and surface elevations load with either version of the city data.
+
+## Warehouses beside Ramsey Street
+
+The [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235767,3983971,235849,3984049/984x936.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235767,3983971,235849,3984049/984x936.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+NAIP frames show two warehouse roofs north of Western Avenue.
+The [2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+has 200 ground returns along the 3.35 m gap between the west eave and
+the east shed. The old model covered most of that gap with a flat roof
+and stacked the upper eastern room on the same broad building.
+
+[ramseyRoof.js](../src/ramseyRoof.js) puts part 741 on the west side with a
+ridge at y 30.12. Part 742 extends down to grade. Its high roof slopes
+east at 0.062, with a roughly four-metre square housing at y 38.1.
+The west-facing shed rises at 0.374 and meets the exposed wall above
+it. The small caps and edges in shadow are estimates. The closest
+edge of the Western Avenue deck system is 2.53 m clear of the warehouse.
+
+On the two roof plans 4,085 building returns give a median absolute
+height difference of 0.03 m, down from 1.40 m. The 90th percentile fell
+from 2.27 m to 0.09 m. The median difference to the 200 ground returns
+in the passage fell from 6.02 m to 0.04 m on the rendered surfaces.
+Seven blocked walking cells reopened. A two-metre grid sample close
+to an eave can still record roof height on the edge of the passage.
+
+## Shed south of the Oak Avenue viaduct
+
+The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236089,3984254,236137,3984298/960x880.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236089,3984254,236137,3984298/960x880.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+aerials show a red rectangular roof over part 1034 with five pale
+bands crossing the ridge. Trucks and equipment occupy the space where
+the old model had a projecting western room. The bands are about a
+metre wide, with an estimated spacing of 3.8 m. Their material is unknown.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+puts the main slopes at 0.497 and −0.502. [oakShed.js](../src/oakShed.js)
+uses a 1:2 pitch on both sides, with eaves at y 23.5 and the ridge
+at y 27.14. Across 630 building returns, the median absolute height
+difference fell from 0.35 m to 0.025 m and the 90th percentile from
+2.48 m to 0.062 m. All 630 returns now fall on the roof. Its nearest
+corner is 4.37 m clear of the viaduct and its sidewalk.
