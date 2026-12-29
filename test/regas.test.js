@@ -296,3 +296,14 @@ test('parked vehicles clear the travel lanes, roofs and planting', () => {
     assert.ok(trees.every(([u,v]) => Math.hypot(u-x,v-z) > 1.6));
   }
 });
+
+test('Williams grille admits sightlines up the ramp and blocks pedestrian entry', () => {
+  const d = 106, [x, z] = place(356.2, d);
+  const ray = y => new T.Raycaster(new T.Vector3(x, y, z), new T.Vector3(-.78622, 0, .61795).normalize())
+    .intersectObject(mesh)[0].distance;
+  assert.ok(Math.abs(ray(28.68 + 8 * .066) - 3.9) < .02);
+  const through = ray(28.68 + 8.5 * .066);
+  assert.ok(through > 8 && through < 10);
+  const [a, b] = place(356.2 - 3.9 / .3048, 101.4), [c, e] = place(356.2 - 3.9 / .3048, 117.2);
+  assert.ok(FENCES.some(([u, v, w, t]) => Math.hypot(u - a, v - b, w - c, t - e) < .015));
+});

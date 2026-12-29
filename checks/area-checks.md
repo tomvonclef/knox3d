@@ -102,3 +102,20 @@ Compare all nine 480 × 360 low quality views with and without wall culling. The
 Repeat the three Mossman cameras above at 750 × 750, then inspect [the open yard](../references/university.md#mossman-equipment-and-roof-edges) from `-620,109,378,-620,52,377.99@.2@42`, `-607,71,396,-620,51,378@.2@69` and `-632,65,371,-617,51,378@.2@74`. Check the low front channels at `-594,71,419,-613,46,399@.2@67`. Compare with the first pass in 6f3aee8. The yard overhead stayed at 97 calls and increased from 1,159,105 to 1,169,017 triangles. The seven views each added 9,912 triangles with no additional calls. The largest channel change when toggling wall culling was 1 in 255.
 
 The additional detail changed 397 surface cells and left ground, walking heights and routing costs unchanged. A downward ray sees the narrow west pipe near (−629, 377) and the eave trim at (−587, 377) above the coarser grid. The grid represents the yard floor and lower deck at these points. Check the exported block with bounds `-760,288,-536,512` in the stock viewer.
+
+## Old City entrances, December 28, 2026
+
+Use the [seven camera views](../references/old-city.md#december-28-entrances) at 1200 × 900 or 900 × 1200 for the portraits. Compare the brick step edges, entrance recesses and light fixtures. The overhead courtyard and reverse patio views check roof contact, tree trunks and the open route beside the rail. The gate must stop a walker without hiding the ramp.
+
+At high quality, `tools/photo.mjs` gave these costs against c8a8e62 at 1200 × 900. The oblique garage check looks down the street and exceeds the street-view budget on both revisions.
+
+| View | Calls before | Calls after | Triangles before | Triangles after |
+|---|---:|---:|---:|---:|
+| Jackson terrace | 146 | 151 | 2,326,487 | 2,347,565 |
+| Boyd’s corner | 249 | 253 | 2,958,009 | 2,966,752 |
+| Intersection | 335 | 339 | 4,092,175 | 4,100,918 |
+| Garage oblique | 410 | 411 | 5,346,161 | 5,348,896 |
+
+The four pub signs now use one draw. No duplicate triangles by position or collapsed faces were found in the three main meshes. Packed vertex and index buffers grew from 341,128 to 441,128 bytes for the pub and from 12,088,328 to 12,276,640 for Regas. The new courtyard takes 525,024 bytes, excluding the separate crowns and the removal of the old generic facade.
+
+At low quality with an 800 px long edge, disabling wall culling changed no pixels in six views. Across Central the same 23 pixels at the left edge (x 0–7, y 382–384) changed on both revisions. The existing Regas wall spans stop short of the gate. Neither the grille nor the round court supplies an occlusion wall.

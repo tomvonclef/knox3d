@@ -2,6 +2,7 @@
 // diagonal storefront. Its neighbor steps down 70 cm behind a lower
 // parapet, though the two roofs share a continuous mapped outline.
 import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
 import { glazed } from './courtblock.js';
@@ -12,7 +13,7 @@ import { paintSign } from './signs.js';
 const turn = .67, central = -Math.PI / 2 - Math.atan(.421);
 const toJackson = (s, d) => [s * Math.cos(central) + d * Math.sin(central), d * Math.cos(central) - s * Math.sin(central)];
 const lower = 45.36, divide = 30.236, start = 13.09, setback = 6.15;
-const dark = '#231f21', red = '#9c3029';
+const dark = '#231f21', red = '#ba3b36';
 const brick = (g, color = red) => g.set(color, .877, 0, 0, 16);
 const iron = (g, color = dark) => g.set(color, .52, .32);
 
@@ -66,18 +67,53 @@ function shop(g, r, a, b, count, left) {
   roofline(g, mid, w, top, trim);
   iron(g, trim).box(mid, head + .073, .049, w, .142, .242);
   if (left) return;
+  iron(g).box(b-1.77, 26.592, .04, 3.085, .59, .088);
+  g.box(b-1.42, 25.904, .138, 2.84, .218, .387);
+  g.box(b-1.42, 26.04, .172, 2.84, .062, .53);
   // Sloping brass pole and the ochre flag seen just south of the door.
   iron(g, '#9c8151').bar([-28.69, 25.784, .049], [-28.69, 27.263, 1.46], .026, 7);
   g.set('#c99542', .89, 0, 0, 14)
     .quad([-28.69, 27.221, 1.431], [-28.69, 26.58, .792], [-28.384, 25.381, .883], [-28.275, 25.627, 1.007]);
 }
 
-function entrance(g, r, a, b) {
-  const w = along(g, a, b), x = w / 2;
+// Number 101. Keep the two door leaves behind the corner piers. The
+// transom and both display windows wrap around the short diagonal.
+function entrance(g, a, b) {
+  const w = along(g, a, b),
+    x = w / 2,
+    foot = 22.943,
+    head = 25.708;
+  const opening = w - .705,
+    leaf = opening / 2;
   const wall = rect(0, 21.78, w, 27.595);
-  display(g, r, wall, x, w - .497, 22.78, 25.768, 0, dark);
-  brick(g); solid(g, wall, -.288, .288);
-  iron(g).box(x, 25.879, .024, w, .152, .215);
+  wall.holes.push(hole(x, foot, opening, head - foot));
+  brick(g);
+  solid(g, wall, -.288, .288);
+  const line = (x, y, z, w, h) => {
+    g.set('#88332f', .56);
+    for (const k of [-1, 1]) {
+      g.box(x + (k * w) / 2, y, z, .023, h, .019);
+      g.box(x, y + (k * h) / 2, z, w + .023, .024, .019);
+    }
+  };
+  for (const k of [-1, 1]) {
+    const u = x + (k * leaf) / 2;
+    iron(g).box(u, foot + 1.06, -.214, leaf - .009, 2.12, .132);
+    g.set('#29363a', .13, .39, -.05).box(u, foot + 1.383, -.137, leaf - .19, 1.25, .027);
+    line(u, foot + 1.383, -.11, leaf - .168, 1.269);
+    for (const dx of [-.168, .168]) line(u + dx, foot + .41, -.136, .271, .406);
+    iron(g, '#ab8250').box(x + k * .067, foot + .99, -.079, .031, .294, .052);
+    iron(g).box(x + k * (leaf + .105), 24.31, .064, .212, 2.94, .278);
+    for (const y of [23.06, 25.581]) g.box(x + k * (leaf + .105), y, .075, .264, .171, .319);
+    for (let i = 0; i < 10; i++) brick(g, '#702a24').box(x + k * (x - .071), 26.05 + i * .136, .017, .138, .065, .082);
+    iron(g).bar([x + k * .7, 27.168, .012], [x + k * .7, 27.153, .41], .021, 6);
+    g.cyl(x + k * .7, 27.058, .41, .119, .163, 12, .48);
+  }
+  g.set('#1e292e', .15, .43, -.04).box(x, 25.38, -.17, opening, .656, .078);
+  iron(g).box(x, 25.083, -.049, opening, .092, .25);
+  g.box(x, 25.87, .121, w, .25, .385).box(x, 26.011, .172, w + .077, .062, .53);
+  g.box(x, 22.794, .346, w + .098, .298, 1.09);
+  g.set('#e1ac15', .73).box(x, 22.884, .896, w - .24, .117, .032);
   roofline(g, x, w, 27.622, dark);
   g.pop();
 }
@@ -87,6 +123,11 @@ function entrance(g, r, a, b) {
 // left edge of that photograph. No old coat of arms is copied here.
 function jackson(g, r, a, b) {
   const w = along(g, a, b), wall = rect(0, 21.4, w, 27.683);
+  display(g, r, wall, 1.107, 1.515, 22.945, 25.708, 1, dark);
+  iron(g).box(1.107, 23.247, .048, 1.681, .588, .156);
+  g.box(1.17, 25.87, .119, 2.34, .25, .38).box(1.17, 26.011, .172, 2.34, .062, .53);
+  g.box(1.092, 22.802, .26, 2.184, .282, .67);
+  g.set('#e1ac15').box(1.092, 22.892, .605, 1.83, .1, .031);
   display(g, r, wall, 8.07, 1.194, 22.911, 25.693, 0, dark);
   for (const x of [9.707, 16.621]) {
     const y = 25.974, p = new T.Path();
@@ -99,9 +140,9 @@ function jackson(g, r, a, b) {
       g.bar(pt(j), pt(j + 1), .091, 6, 1, true);
     }
   }
-  brick(g, '#812a27'); solid(g, wall, -.288, .288);
+  brick(g, '#ad3834'); solid(g, wall, -.288, .288);
   roofline(g, w / 2, w, 27.711, dark);
-  iron(g, '#332d29').box(5.57, 26.498, .061, 2.96, .596, .146);
+  iron(g, '#332d29').box(1.97, 26.592, .043, 3.7, .55, .125);
   for (const x of [11.7, 13.763, 18.49]) {
     iron(g).bar([x, 26.477, .029], [x, 26.817, .548], .027, 6).bar([x, 26.817, .548], [x, 26.741, .793], .032, 6);
     g.cyl(x, 26.608, .793, .171, .204, 12, .253, -.414);
@@ -138,18 +179,51 @@ function roof(g, A, B, C, D, E) {
   g.pop();
 }
 
-function pubLettering(mesh, a, b) {
-  const mat = paintSign(684, 122, '#413833', p => {
-    p.strokeStyle = p.fillStyle = '#bd9767';
-    p.lineWidth = 4; p.strokeRect(4, 4, 676, 114);
-    p.font = 'bold 96px serif'; p.fillText('MUSIC PUB', 342, 63, 634);
-  }, 0);
-  const m = new T.Mesh(new T.PlaneGeometry(2.86, .511), mat);
-  const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
-  m.name = 'music_pub'; m.rotation.y = angle; m.receiveShadow = true;
-  m.position.set(a[0] + 5.57 * Math.cos(angle) + .142 * Math.sin(angle), 26.498,
-    a[1] - 5.57 * Math.sin(angle) + .142 * Math.cos(angle));
-  mesh.add(m);
+// Original typesetting for the three faces. The central disc has plain
+// lettering and keylines in place of the illustrated crest.
+// Pack the four panels into one texture and one draw. Keep blank space
+// around each panel so the smaller mip levels don't bleed into its neighbor.
+function pubLettering(mesh, a, b, c, d) {
+  const size = 1024, panels = [], corner = Math.hypot(b[0] - c[0], b[1] - c[1]) / 2;
+  function panel(from, to, u, h, depth, width, height, left, top, pixels, round = false) {
+    const angle = Math.atan2(from[1] - to[1], to[0] - from[0]);
+    const g = round ? new T.CircleGeometry(width / 2, 48) : new T.PlaneGeometry(width, height);
+    const uv = g.attributes.uv, rows = Math.round(pixels * height / width);
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, (left + uv.getX(i) * pixels) / size, 1 - (top + (1 - uv.getY(i)) * rows) / size);
+    }
+    g.rotateY(angle).translate(from[0] + u * Math.cos(angle) + depth * Math.sin(angle), h,
+      from[1] - u * Math.sin(angle) + depth * Math.cos(angle));
+    panels.push(g);
+    return rows;
+  }
+  const mat = paintSign(size, size, '#292326', p => {
+    p.strokeStyle = p.fillStyle = '#e5bd82';
+    const plaque = (text, top, rows) => {
+      p.lineWidth = 5;
+      p.strokeRect(39, top + 7, 946, rows - 14);
+      p.font = 'bold ' + Math.floor(rows * .63) + 'px serif';
+      p.fillText(text, 512, top + rows * .53, 910);
+    };
+    plaque('A TRADITIONAL MUSIC PUB', 24, panel(b, a, 1.97, 26.592, .119, 3.65, .499, 32, 24, 960));
+    plaque('BOYD’S JIG & REEL', 192, panel(d, c, lower - start - 1.77, 26.592, .094, 3.04, .547, 32, 192, 960));
+    panel(c, b, corner, 26.59, .079, 1.047, 1.047, 16, 400, 600, true);
+    for (const r of [285, 264]) {
+      p.lineWidth = r === 285 ? 13 : 4;
+      p.beginPath();
+      p.arc(316, 700, r, 0, 2 * Math.PI);
+      p.stroke();
+    }
+    p.font = 'bold 86px serif'; p.fillText('BOYD’S', 316, 604, 387);
+    p.font = 'bold 77px serif'; p.fillText('JIG & REEL', 316, 714, 481);
+    p.font = 'bold 40px serif'; p.fillText('MUSICAL PUB', 316, 817, 360);
+    const rows = panel(c, b, corner, 25.86, .321, .42, .178, 656, 448, 336);
+    p.font = 'bold 90px serif'; p.fillText('101', 824, 448 + rows / 2, 300);
+  }, .14);
+  const signs = new T.Mesh(mergeGeometries(panels), mat);
+  signs.name = 'music_pub';
+  signs.receiveShadow = true;
+  mesh.add(signs);
 }
 
 // The yellow pedestrian sign shares a gooseneck post in the 2015
@@ -179,22 +253,41 @@ function crossingLamp(g, W) {
   g.pop(); g.pop();
 }
 
-export function centralWest(W, add) {
-  const g = new Geo(), r = rng(101);
+function pubPlan(W) {
   const lot = W.city.parts[104][0][0];
   const corner = i => {
     const x = lot[i] / 10 - 207.4, z = lot[i + 1] / 10 + 855.6;
     return [x * Math.cos(turn) - z * Math.sin(turn), x * Math.sin(turn) + z * Math.cos(turn)];
   };
-  const A = corner(0), B = toJackson(11.56, 8.14), C = toJackson(start, setback);
-  const D = toJackson(lower, setback), E = corner(8);
+  return [corner(0), toJackson(11.56, 8.14), toJackson(start, setback), corner(8)];
+}
+
+export function centralWest(W, add) {
+  const g = new Geo(), r = rng(101);
+  const [A, B, C, E] = pubPlan(W);
+  const D = toJackson(lower, setback);
   g.push(0, 0, 0, 0, central + Math.PI); g.push(0, 0, -setback);
   shop(g, r, -lower, -divide, 5, true);
   shop(g, r, -divide, -start, 6, false);
   g.pop(); g.pop();
-  entrance(g, r, C, B); jackson(g, r, B, A); roof(g, A, B, C, D, E);
+  entrance(g, C, B); jackson(g, r, B, A); roof(g, A, B, C, D, E);
   crossingLamp(g, W);
   const mesh = add(g, 207.4, 0, -855.6, turn);
   mesh.name = 'central_and_jackson_pub'; mesh.material = lit();
-  pubLettering(mesh, B, A);
+  pubLettering(mesh, A, B, C, D);
+}
+
+// Use the same corner and outward normal as the two yellow nosings.
+export function pubWalk(W) {
+  const [A, B, C] = pubPlan(W);
+  function step([x, z], [u, v], offset, depth, length = Math.hypot(u - x, v - z)) {
+    const angle = Math.atan2(z - v, u - x), s = Math.sin(angle), c = Math.cos(angle);
+    const end = d => {
+      const a = x + d * c + offset * s, b = z - d * s + offset * c;
+      return [207.4 + a * Math.cos(turn) + b * Math.sin(turn), 22.943,
+        -855.6 - a * Math.sin(turn) + b * Math.cos(turn)];
+    };
+    return [...end(0), ...end(length), depth];
+  }
+  return [step(C, B, .346, 1.09), step(B, A, .26, .67, 2.184)];
 }

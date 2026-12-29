@@ -964,5 +964,35 @@
     "source": "USDA NAIP, October 11, 2025. See references/university.md.",
     "finding": "Traced the inward valleys, four fan groups, unequal side cabinets and stepped entrance roof. Heights estimated.",
     "detail": [-620, 378]
+  },
+  {
+    "date": "2026-12-28",
+    "place": "West Jackson round courtyard",
+    "at": [190.83, -869.25],
+    "eye": [200.0918, -858.053],
+    "camera": "200.0918,24.73,-858.053,189.4699,23.95,-868.0326@0.05@84",
+    "reverse": "191.0656,25,-863.4754,197.7024,24.2,-860.5579@0.2@69",
+    "source": "USGS Eastern Tennessee 2016 and owner photographs 8376, 8379 and 8405. See references/old-city.md.",
+    "finding": "Replaced the generic frontage with the surveyed canopy, curved steps, two approaches and railings."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Boyd’s Jig & Reel corner",
+    "at": [203.8, -841.8],
+    "eye": [205.5, -872.8],
+    "camera": "205.5,24.73,-872.8,203.55,25.08,-841.85@0.05@14.55",
+    "reverse": "209,24.55,-851,203.8,25.1,-841.8@0.1@56",
+    "source": "Owner photographs 8377 and 8378. See references/old-city.md.",
+    "finding": "Checked the corner doors, signs, display bays and yellow-edged steps from both sides."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Regas Square Williams Street garage",
+    "at": [-34.56, -925.66],
+    "eye": [-28.3579, -930.5241],
+    "camera": "-28.3579,29.62,-930.5241,-34.5533,31.22,-925.6547@2.8@77",
+    "reverse": "-28.9944,29.84,-934.6028,-33.4303,30.4,-927.3005@0.2@64",
+    "source": "Owner photographs 8351 and 8419. See references/old-city.md.",
+    "finding": "Checked open grille sightlines, blocked walking route and rising ramp beside the alley recess."
   }
 ]

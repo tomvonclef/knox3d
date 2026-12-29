@@ -1,5 +1,6 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
+import { courtTrees } from './jacksonCourt.js';
 import { terminalPoint, depotGrade, depotPath, depotTrunks } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
@@ -365,6 +366,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     hedge.push([x, z, depotGrade(u) + 1.28 + .08 * Math.sin(u * 2.3), .57]);
   }
   tile(-53, -838, 4, hedge, true);
+  tile(195, -862, 4, courtTrees, true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -443,7 +445,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       // The two older trees behind Craighead-Jackson are gone by 2025.
       if (x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
           x === -487.6 && z === 581.2 || x === -474.8 && z === 578.3) { count--; return; }
-      if (marketCanopy.some(([a, b]) => x === a && z === b) ||
+      if (x === 197.7 && z === -861.8 || marketCanopy.some(([a, b]) => x === a && z === b) ||
           replacedOnWalnut(x, z) || kaoTree(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
           x === -584.4 && z === 605.4 || x === -589.7 && z === 594.1 ||
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||

@@ -267,6 +267,82 @@ function elevation(g, r, { line, run }) {
 }
 
 // ---- street level: stone to shoulder height, brick above, and glass between
+// Williams Street. Distances across the drive run along the wall, into
+// the garage is negative z. The outer grille is closed, with real gaps.
+const gateDepth = 3.9,
+  driveLeft = 101.4,
+  driveRight = 117.2,
+  gateSill = 28.59;
+function garageEntry(g, x, at, W) {
+  const a = x(driveLeft),
+    b = x(driveRight),
+    mid = (a + b) / 2;
+  const gate = -gateDepth,
+    back = -11.6,
+    head = height(HEAD);
+  const sill = gateSill,
+    lintel = 30.88;
+  const approach = W.groundAt(...at(mid, .95)) + .034;
+  g.set('#b3a795', .9, 0, .36, 15);
+  g.quad([a, approach, .95], [b, approach, .95], [b, sill, gate], [a, sill, gate]);
+  for (const k of [a, b]) g.quad([k, 27.6, .95], [k, approach, .95], [k, sill, gate], [k, 27.6, gate]);
+  g.set('#999b9c', .86, 0, .58, 15);
+  // Past the grille the ramp narrows beside the existing alley recess.
+  const returnX = x(111);
+  g.quad([a, sill, gate], [b, sill, gate], [b, sill, gate - .17], [a, sill, gate - .17]);
+  g.quad([a, sill, gate - .17], [returnX, sill, gate - .17], [returnX, 29.63, back], [a, 29.63, back]);
+  g.set('#29292a');
+  flat(g, a, returnX, 27.6, head, back);
+  flat(g, returnX, b, 27.6, head, gate - .17);
+  // The two openings meet at the back of the right return. Don't
+  // extend the alley wall through the vehicle bay.
+  g.set('#ac9a85', .89, 0, .29, 16);
+  box(g, a - .18, a, 27.6, head, back, -.69);
+  box(g, returnX, returnX + .035, 27.6, head, back, gate - .17);
+  box(g, b, b + .14, 27.6, head, gate - .19, gate);
+  box(g, b, b + .14, 27.6, 29.31, gate, -.74);
+  stone(g);
+  box(g, b - .018, b + .16, 29.31, 29.41, gate, -.74);
+  g.set('#b8ac9c', .94, 0, .37);
+  box(g, a, b + .14, head - .02, head + .1, back, -.02);
+  g.set('#514744', .8, .12, .19);
+  box(g, a, b, lintel, head, gate - .35, gate);
+  // Ceiling panels, lamps, ventilation grilles and the hanging reader.
+  g.set('#887e74');
+  for (const z of [-1.6, -3.7]) g.box(mid, head - .024, z, b - a, .011, .014);
+  g.box(mid, head - .025, -2, .013, .012, 3.9);
+  for (const z of [-.86, -2.89, -5.86, -9.4]) {
+    for (const k of [-1, 1]) {
+      const u = mid + k * 1.21;
+      g.set('#827c72').cyl(u, head - .04, z, .111, .035, 12);
+      g.set('#fff3db', .4, 0, 2.8).cyl(u, head - .061, z, .078, .012, 12);
+    }
+  }
+  for (const z of [-1.56, -2.81]) {
+    g.set('#222527').box(a + .016, head - .61, z, .05, .42, .69);
+    for (let i = 0; i < 7; i++) g.set('#635f59').box(a + .05, head - .78 + i * .055, z, .043, .022, .65);
+  }
+  g.set('#292724').box(mid, head - .28, -3.57, .035, .53, .035);
+  g.set('#bcb7aa').box(mid, head - .57, -3.57, .25, .201, .127);
+  // Horizontal slats pass in front of thin vertical stays. The wall
+  // behind the rising ramp and the lit crossbars remain visible.
+  g.set('#898987', .48, .48, .31);
+  for (let i = 0; i < 34; i++) g.box(mid, sill + .09 + i * .066, gate, b - a, .024, .025);
+  for (let i = 1; i < 19; i++) g.box(a + ((b - a) * i) / 19, (sill + lintel) / 2, gate - .02, .014, lintel - sill, .016);
+  for (const u of [a + .052, b - .052]) g.box(u, (sill + lintel) / 2, gate, .101, lintel - sill, .144);
+  g.box(mid, sill + .044, gate, b - a, .088, .09);
+  for (const z of [-6.3, -8.4, -10.5]) {
+    g.box((a + returnX) / 2, 31.36, z, returnX - a, .17, .19);
+    g.set('#dddeda', .5, 0, 1.3).box((a + returnX) / 2, 31.25, z, 1.18, .048, .16);
+    g.set('#898987', .48, .48, .31);
+  }
+  for (const z of [gate + .23, -8.9]) {
+    const y = z > gate ? sill : 29.32;
+    g.set('#deac19', .49, .23, .13).cyl((z > gate ? b : returnX) - .134, y + .511, z, .077, 1.108, 12);
+    g.set('#514532').cyl((z > gate ? b : returnX) - .134, y + .87, z, .08, .057, 12);
+  }
+}
+
 function pier(g, x, z0, z1, head = BAND) {
   const w = 4.4 * FT;
   stone(g); box(g, x - w / 2, x + w / 2, height(FOOT), height(105.5), z0, z1);
@@ -461,7 +537,7 @@ function street(g, r, W) {
     g.set(shade(STUCCO, .9), .95); box(g, 0, L, height(HEAD) - .02, height(HEAD) + .1, -westSetback * FT - .1, -.02);
   });
   // The alley ramp and the opening on Williams share the ramp's east wall.
-  const rampEnd = 346.6, rampDepth = 3, rampBack = 121 - rampDepth / FT, shared = (rampEnd - 356.2) * FT;
+  const rampEnd = 356.2 - (gateDepth + .19) / FT, rampDepth = 3;
   const jamb = (x, top, back, front) => g.quad([x, height(FOOT), back], [x, height(FOOT), front], [x, height(top), front], [x, height(top), back]);
   // Williams Street: half the shop came forward in 2018, in brick on a stone base
   face(g, place(356.2, -3.8), place(356.2, 121), (L, at) => {
@@ -473,13 +549,10 @@ function street(g, r, W) {
     brick(g, 1, PALE); box(g, x(50), x(100), height(105.5), height(HEAD), -.5, -.1);
     brick(g, .9, PALE); box(g, x(50) - .15, x(50) + .15, height(FOOT), height(HEAD), -11.8 * FT, -.1);
     for (const d of [84, 90]) serviceDoor(g, W, at, x(d), 1, -.02, 103.5);
-    g.set('#17181a', 1); flat(g, x(101.4), x(rampBack), height(FOOT), height(HEAD), -3.9);
-    jamb(x(101.4), HEAD, -3.9, -.8);
-    jamb(x(rampBack), HEAD, -3.9, shared);
-    jamb(x(118), HEAD, shared, -.8);
+    garageEntry(g, x, at, W);
     g.set(shade(STUCCO, .9), .95);
-    box(g, 0, x(rampBack), height(HEAD) - .02, height(HEAD) + .1, -4, -.02);
-    box(g, x(rampBack), L, height(HEAD) - .02, height(HEAD) + .1, shared, -.02);
+    box(g, 0, x(driveLeft), height(HEAD) - .02, height(HEAD) + .1, -4, -.02);
+    box(g, x(driveRight)+.14, L, height(HEAD) - .02, height(HEAD) + .1, -gateDepth-.19, -.02);
   });
   // The alley: screens over the parking, its gate and the ramp
   face(g, place(356.2, 121), place(72.6, 121), L => {
@@ -799,6 +872,13 @@ export function regasWalk(W) {
   const p = (u, z, y) => { const [X, Z] = at(u, z); return [X, y, Z]; }, middle = (back + out) / 2, foot = out + steps * tread, low = W.groundAt(...at(257, foot));
   const decks = [[...p(from, middle, y0), ...p(to, middle, y0), out - back], [...p(257.1, foot, low), ...p(257.1, out, y0), 9 * FT]];
   const row = (a, b, h = 1.07) => [...a, ...b, low - .2, y0 - low + .2 + h];
+  // Only the apron in front of the closed grille is accessible.
+  const drive = (d, depth) => place(356.2 + depth / FT, d);
+  const barrier = d => drive(d, -gateDepth);
+  const center = (driveLeft + driveRight) / 2, [x, z] = drive(center, .95), [a, b] = barrier(center);
+  decks.push([x, W.groundAt(x, z) + .034, z, a, gateSill, b, (driveRight - driveLeft) * FT]);
+  const returns = [driveLeft, driveRight].map(d => [...drive(d, -.74), ...barrier(d), 28.1, 1.31]);
+  const garage = [...barrier(driveLeft), ...barrier(driveRight), 28.1, 2.8];
   return [decks, [...rails.map(([a, b]) => row(at(a, out), at(b, out))), row(at(from, back), at(from, out)), row(at(to, back), at(to, out)),
-    row(at(252.6, out), at(252.6, foot)), row(at(261.6, out), at(261.6, foot))]];
+    row(at(252.6, out), at(252.6, foot)), row(at(261.6, out), at(261.6, foot)), garage, ...returns]];
 }

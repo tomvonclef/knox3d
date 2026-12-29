@@ -50,6 +50,28 @@ See [how to use them](README.md#cameras).
 
 The JFG camera fit uses 13 points and the 2016 beam and roof returns in `2570597NE`. The largest residual is 2.6 pixels at 1280 wide. The 2020 oblique estimate uses the crop offsets and roof corners, within about 5 pixels at that width. The roof lettering, wall advertisements and former shoe company names follow the photographs. The faded paint and less visible rear bays are approximate. A step up on each side of State Street puts the curbs 5.6 m apart. The survey and the aerial distinguish the two apparent cars on the crossing from the line of parked cars farther south on State. Two cars in that line are centered 1.3 m from the west curb, parallel to it.
 
+### December 28 entrances
+
+The owner supplied seven views taken December 28, 2026. The originals and the local comparison report stay outside the repository. The camera positions below are visual matches for inspection. The close views lack eight independently measured roof controls, so none is a calibrated reference. The two Williams views use a portrait frame.
+
+| Frame | View | Aspect | Model camera |
+|---|---|---|---|
+| IMG_8379 | Jackson terrace | 4:3 | `200.0918,24.73,-858.053,189.4699,23.95,-868.0326@0.05@84` |
+| IMG_8405 | Courtyard at night | 4:3 | `196.7057,24.93,-861.6117,190.6473,25.54,-869.0863@2.84@71` |
+| IMG_8376 | Across North Central | 4:3 | `209.2737,24.93,-875.7443,192.2118,28.45,-866.3934@4@62` |
+| IMG_8378 | Boyd’s corner | 4:3 | `205.5,24.73,-872.8,203.55,25.08,-841.85@0.05@14.55` |
+| IMG_8377 | Intersection | 4:3 | `205.4,24.74,-871,201.65,27.51,-841.85@0.05@30` |
+| IMG_8351 | Williams Street | 3:4 | `-19.5203,29.68,-941.1589,-30.5292,37.13,-926.8461@0.05@74` |
+| IMG_8419 | Garage threshold | 3:4 | `-28.3579,29.62,-930.5241,-34.5533,31.22,-925.6547@2.8@77` |
+
+**Round courtyard.** From the [USGS Eastern Tennessee 2016 returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json), select points within 6 m of (189.7, −869.5), between y = 26 and 30 m and with local z above −4 m in the frame turned .73 radians. A robust cone fit to 466 returns (soft L1, .05 m scale) puts the axis at (190.83, −869.25). Height is 29.159 − .50257 times the horizontal radius in meters. Absolute residuals are .031 m at the median and .099 m at the 90th percentile. Some sectors reach 5.28 m. The model uses a 5.18 m eave at y = 26.55.
+
+The photographs show a dark skirt under the seamed roof, paired doors in a curved glass wall, brick steps, horizontal rails, two trees, tables and suspended bulbs. The 3.27 m glazing radius, 23.55 m yard and 23.98 m landing, wall seams, light spacing and positions of furniture and branches are estimates. The trees keep the viewer’s summer canopy. The glass is opaque and the rear connection is approximate.
+
+**Boyd’s Jig & Reel.** The paired doors, brass pulls, transom, red outlines, street number, lamps and yellow threshold follow the December views. The existing corner fixes the plan. Recess, step heights and trim sizes are estimated. The sign uses new lettering and simple rings. No crest, holiday decorations or wall art were copied.
+
+**Williams Street.** The gate sits 3.9 m behind the face of Regas Square, retaining the estimated recess. The right parapet, twin vents, ceiling joints, reader, lamps, grille and yellow bollards follow the photographs. The aperture uses the building’s existing drawing frame. The sill at 28.59 m, slat spacing and slope to 29.63 m are estimates. Beyond the gate the ramp narrows beside the 3 m alley recess. The full garage interior is outside this model.
+
 ### West Jackson warehouses and the railway view
 
 West Jackson’s twelve roof controls are within 2.96 pixels at 1280 wide. The Carhart name, Earth to Old City lettering, 30 minute and tow-away plates, three-riser steps and public parking instructions follow the photos. The wall symbols are simplified. The planted curb extension is present in both 2019 and 2025. The rail photo has a published camera location of −45.2, −745.5. Nine unambiguous roof points fit within 1.91 pixels at 1280 wide. A newer block now hides part of the Central Street mill. The annex keeps its mapped rear wall, about two meters beyond the surveyed edge. Thirteen false car detections were removed at the park, driveways, loading dock, warehouse edge and planted curb.
