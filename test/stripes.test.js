@@ -4,6 +4,7 @@ import test from 'node:test';
 import { onDeck } from '../tools/deckPaint.js';
 import { roadPaint } from '../src/land.js';
 import { read } from '../src/read-node.js';
+import { summitSpan } from '../src/summitBridge.js';
 import { streetMarks } from '../src/stripes.js';
 import { dividers, medians, raisedMedians } from '../src/medians.js';
 import { loadWorld } from '../src/world.js';
@@ -79,6 +80,16 @@ test('paint on every elevated highway lies on its deck', () => {
     }
     if (deck === null) continue;
     const here = near(x, z, 4).filter(q => q.bridge && Math.abs(q.v) < 2);
+    // Summit Hill has individual markings on a shared deck. Check the
+    // same radius and height against those vertices in the full city.
+    if (summitSpan(r)) {
+      const { position, aA } = paint;
+      for (let j = 0; j < position.count; j++) {
+        const flag = aA.getW(j);
+        if (flag < 0 && onDeck(flag) && Math.hypot(position.getX(j) - x, position.getZ(j) - z) < 4)
+          here.push({ y: position.getY(j) });
+      }
+    }
     assert.ok(here.some(q => Math.abs(q.y - deck) < .5), `${r[3] || 'ramp'} at ${x.toFixed()}, ${z.toFixed()}`);
     checked++;
   }

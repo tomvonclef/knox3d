@@ -1,4 +1,8 @@
+import { summitDeck, summitSpan } from './summitBridge.js';
+import { stadiumHillRoof } from './stadiumHill.js';
+import { middleRoof } from './middleRoof.js';
 import { arthurRoof } from './arthurRoof.js';
+import { clarkRoof } from './clarkRoof.js';
 import { tulipWorks } from './tulipWorks.js';
 import { samHoustonPorch } from './samHouston.js';
 import { highlandRoof } from './highland.js';
@@ -228,12 +232,14 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const rock = rockRoof(part, yard) ?? highlandRoof(part, yard);
-    if (rock) lk = { ...lk, ...rock };
+    const middle = middleRoof(part, yard, P[0]);
+    if (middle === 'skip') continue;
+    const survey = middle ?? stadiumHillRoof(part, yard, P[0]) ?? rockRoof(part, yard) ?? highlandRoof(part, yard);
+    if (survey) lk = { ...lk, ...survey };
     const gar = sid === 6 ? garageLook(part) : null; if (gar?.skip) continue; const gab = lk.lid ? 0 : lk.gab || gab0, roof = lk.roof || roof0; if (lk.y1) y1 = lk.y1;  if (!gab && !westJackson) { let g = -99; const b = new T.Box2().setFromPoints(P[0]); for (let x = b.min.x + 2; x < b.max.x; x += 6) for (let z = b.min.y + 2; z < b.max.y; z += 6) if (pip(x, z, P)) g = Math.max(g, W.groundAt(x, z)); const lid = y1 - (sid !== 4 && y1 - y0 > 6 ? sid === 3 ? .5 : 1.1 : 0); if (g > lid - .1 && g < lid + 2.5) y1 += g + .12 - lid; } const flat = !(gab > 0), par = flat && !open && !lk.man && !lk.lid && sid !== 4 && y1 - y0 > 6 ? (layout?.parapet ?? (sid === 3 ? .5 : 1.1)) : 0, H = y1 - (y0 + 1.5);
     let o = t; const v = (x, y, z, nx, ny, nz, c, w0, w1, w2, w3, s) => { o.p.push(x, y, z); o.n.push(nx, ny, nz); o.c.push(c[0], c[1], c[2]); o.w.push(w0, w1, w2, w3); o.s.push(s, seed, kd, lk.code); }; let kd = 0, lift = 0;
     const quad = (a, b, ya, yb, nx, nz, c, u0, u1, L, s, vb = 0) => { const V = (p, y, u) => v(p.x, y, p.y, nx, 0, nz, c, u, y - y0 - 1.5 + vb, L, H + vb, s); V(a, ya, u0); V(a, yb, u0); V(b, ya, u1); V(b, ya, u1); V(a, yb, u0); V(b, yb, u1); };
-    const measuredBuilding = seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : null;
+    const measuredBuilding = seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : seed === 890 ? clarkRoof : null;
     if (measuredBuilding && measuredBuilding(part, yard, t.walls ??= [], ([x,z], [u,w], bottom, top) => {
       const L = Math.hypot(u-x,w-z);
       kd = 3;
@@ -360,6 +366,15 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     const westbound = westboundShoulders(shapes.D);
     for (const dk of shapes.D) {
+      if (summitSpan(dk.src)) {
+        // The joint deck carries its own raised curbs. Keep the shader's
+        // curb outside its roadway, as for the bus station.
+        if (dk.src[0][0] === 3511) summitDeck(W, g, (...verts) => {
+          for (const [q, v, s] of verts) { p.push(...q); nn.push(0, 1, 0); dd.push(v, s, 40, 0); }
+        });
+        nth++;
+        continue;
+      }
       if (countyBridge(dk.src) || heslerBridge(dk.src) || eleventhBridge(dk.src) || coliseumBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker

@@ -1,4 +1,8 @@
+import { summitLevels } from './summitBridge.js';
+import { stadiumHillLevels } from './stadiumHill.js';
+import { middleLevels } from './middleRoof.js';
 import { arthurLevels } from './arthurRoof.js';
+import { clarkLevels } from './clarkRoof.js';
 import { tulipLevels } from './tulipWorks.js';
 import { samHoustonLevels } from './samHouston.js';
 import { highlandLevels } from './highland.js';
@@ -18,6 +22,7 @@ import { trafficLanes } from './stripes.js';
 import { onMarion } from './marion.js';
 import { onCouncil } from './councilPlace.js';
 import { westboundSurface } from './i40.js';
+import { hannahHeight } from './hannahIsland.js';
 import { blackstockHeight } from './blackstock.js';
 import { skywalkRoof } from './blountSkywalkPlan.js';
 import { measuredCrossings } from './crossings.js';
@@ -182,12 +187,20 @@ export async function loadWorld(read) {
     W.surf[k] = Math.max(W.surf[k], W.groundAt(x, z));
   }
   for (let x = -322; x <= -306; x += 4) W.navH[W.cell(x, -230)] = W.groundAt(x, -230);
+  for (let x = -753; x <= -737; x += 2) for (let z = -363; z <= -357; z += 2) {
+    const cap = hannahHeight(x, z);
+    if (cap !== undefined) W.surf[(z + 1023)/2 * 1024 + (x + 1023)/2] = cap;
+  }
   gradeCourt(W);
   westboundSurface(W);
+  summitLevels(W);
   riverfrontGarages(W);
   gradeRiverfrontParking(W);
   samHoustonLevels(W);
   arthurLevels(W);
+  clarkLevels(W);
+  middleLevels(W);
+  stadiumHillLevels(W);
   tulipLevels(W);
   rockLevels(W);
   highlandLevels(W);
@@ -245,7 +258,7 @@ export async function loadWorld(read) {
   }
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = blackstockHeight(x,z) ?? jackson(x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

@@ -15,6 +15,14 @@ The three doors have separate landings and six descending treads. Their heights 
 
 In the two entrance views the approach to the middle door is clear. Opening the former wall cells let the street generator place a wooden pole and wires in front of that door. `src/street.js` now excludes that candidate near (−95.83, −493.06) on West Vine Avenue. This coordinate identifies a generated point in the map. The photographs serve as visual checks. The poles on the adjoining spans stay in place.
 
+## Summit Hill Drive over James White Parkway (L3)
+
+[USDA NAIP, 11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236965,3984443,237075,3984519/1100x760.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [11 April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236965,3984443,237075,3984519/1100x760.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show a single bridge between the two ramp junctions. The former pair of road decks overlapped across the centre. Each had sidewalk shading along both sides, with a break in the deck between the two western approaches. The aerial shows two westbound lanes, a double yellow divider and four eastbound lanes. Both outer eastbound lanes carry turn arrows. The left and right separators are solid and the through lanes share a broken line.
+
+In `src/summitBridge.js` the eastbound alignment starts at (351.1, −699.5), with positive transverse distances to the south. The [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) puts the outside edges at about −17.05 and +11.5 m. The sidewalk steps are near −14.1 and +8.75 m. The crown near the yellow lines at −5.7 m rises from 29.70 m at station 20 to 33.39 m at station 80. A comparison at 5,733 interior survey points found a median absolute elevation difference of 0.017 m. The skewed ends blend into the 4 m terrain grid. Both walks and their parapets have separate collision records.
+
+The 0.13 m curb step, 0.83 m parapet rise, stripe widths and offsets under cars are estimates. The right arrow nearest the eastern abutment sits slightly farther west to fit the graded approach. The four supporting posts beneath the median joint and 1.5 m slab depth are approximations. The airborne survey cannot resolve the structure under the deck. The inferred lamp rows on the former inside edges would stand in traffic and are omitted.
+
 ## Cameras
 
 The 2025 camera GPS gives a starting point. The other eyes are approximate model views.
@@ -24,3 +32,5 @@ The 2025 camera GPS gives a starting point. The other eyes are approximate model
 | Immaculate Conception entrance axis | — | 3:2 | `-110.294,46.63,-521.739,-94.59,64,-486.478@0.05@61` |
 | Immaculate Conception from the cross street | −100.25, −414.21 | 3:2 | `-102.599,45.6,-424.454,-89.134,59,-475.334@0.23@51` |
 | Immaculate Conception side and rear | — | 3:2 | `-115.802,46.69,-429.521,-89.134,59,-475.334@0.09@52` |
+| Summit Hill Drive over James White Parkway | — | 3:2 | `416.27,34.87,-740.13,394.22,35.47,-730.65@0@58` |
+| Bridge plan, 110 × 76 m | — | 55:38 | `397,158.40,-725.99,397,31.73,-726@.25@33.39849` |

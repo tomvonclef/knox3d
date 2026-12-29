@@ -1,3 +1,4 @@
+import { summitSpan } from './summitBridge.js';
 import { curbClosed, curbDraw } from './aerialSeeds.js';
 import { trimStreetTile } from './meshBuffers.js';
 import { depotFixture } from './terminalPlan.js';
@@ -5,6 +6,7 @@ import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './ja
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
 import { raisedMedians } from './medians.js';
+import { hannahIsland } from './hannahIsland.js';
 import { blackstockIsland } from './blackstock.js';
 import { unsignalizedWalk } from './crossings.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
@@ -79,6 +81,7 @@ export function lampPlan(W, idx) {
   const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
   // bridges carry theirs on the rail, whatever the ground is doing underneath
   for (const d of W.city.decks) {
+    if (summitSpan(d)) continue; // the mapped inside edges are traffic lanes
     if (isHenley(d) || isGayBridge(d)) {
       const { at, hw, V } = deckProfile(W, d), hen = isHenley(d);
       for (const s of hen ? HENLEY_LAMPS : GAY_LAMPS) for (const sd of [-1, 1]) {
@@ -462,6 +465,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   const island = new Geo();
   blackstockIsland(island);
   S.geo(island, -680, -431);
+  const hannah = new Geo();
+  hannahIsland(hannah);
+  S.geo(hannah, -746, -359);
   const medians = new Geo();
   summitMedians(medians, W);
   willowSplitter(medians, W);

@@ -197,3 +197,38 @@ Use local u along Cumberland toward 13th and v toward Cumberland. The plaza is a
 The north and south ridges run from end to end near v = −27.25 and 5.25. Each side pitch meets the two back slopes in diagonal valleys. The low hood lies near v = −21.4. Estimated heights are 54.6 at the eaves, 58.9 on the membrane and 52.1 on the yard floor.
 
 For the equipment, inspect a 45 m square near (−620, 378), shifting the aerial window about 3 m east and half a metre north for the roof displacement. Interpret the repeating light and dark marks as blades inside four large mouths centered near u = −8.05 and −3.55, v = −4.38 and 0.83. The short west run has three flared stacks and the longer east return has four. Keep the southwest corner clear. Stack counts, fan diameters, blade layout, supports, pipes and casing heights are estimates at this resolution. See [the comparison cameras](../checks/area-checks.md#mossman-equipment).
+
+### Middle Drive at the bend, F13
+
+The long building between Middle Drive and Estabrook Road has four GIS parts
+with seed 655. Compare the [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236250,3983152,236340,3983242/300x300.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the 2023 frame with the [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The rectangular upper cap had its long sides aligned with the city grid,
+covering much of the adjacent roof. The two photographs show a smaller
+dark cap parallel to the building, open mechanical space on its west and
+south sides, and a second run of equipment over the lower south wing.
+
+Use the origin (−316, 578) and rotate u and v by 0.4274 radians in the
+model's yaw convention. The east apron and long flat wings cluster at
+20.82 and 31.79 m. The upper wall steps in at v = −65.9 and −21.06,
+where the returns change from 31.8 to 41.5 m. The central well sits at
+39.07 m. The higher L-shaped roof reaches 42.75 m and the 4.35 × 7.8 m
+cap on top reaches 46.41 m with a 46.91 m border. The equipment blocks
+approximate the larger groups of returns. Small ducts, vents and individual
+stacks remain unresolved.
+
+### Middle Drive opposite Neyland Stadium, E14
+
+The three parts with seed 370 sit above the north side of Middle Drive.
+The [2025 NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236112,3983046,236202,3983118/300x240.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and 2023 coverage show red slopes along both long edges, a pale flat strip
+between them and four small dormers on the north pitch. The same 2016 USGS
+survey as F13 gives the roof sections. From (−474, 664), use model yaw
+0.445 radians. Cross sections outside the central platform climb from
+52.15 m around v = −9.25 to 55.59 m from about v = −3.94 to 1.89, then
+descend to 52.3 m near v = 6.75. The north tower projects to v = −11.96.
+
+The two low roofs toward the stadium read 36.69 and 40.35 m. Keep their
+GIS outlines, straighten the upper wall and close the slot above the west
+roof. The equipment blocks at 58.21 and 59.1 m represent the larger
+groups on the platform. Dormer trim and equipment details are estimates.

@@ -334,3 +334,23 @@ test('Western has continuous zebras and the southern crossing stays above the lo
   }
   assert.ok(W.groundAt(-316, -224) < 21);
 });
+
+test('Howard Baker Jr. Avenue crossings use the two gaps in the raised median', () => {
+  for (const [x, z, n] of [[853.4, -383.1, 24], [920.7, -423.2, 30]]) {
+    const walks = cross.filter(([u, v]) => Math.hypot(u / 10 - x, v / 10 - z) < 12);
+    assert.equal(walks.length, 2);
+    for (const [u, v, , look] of walks) {
+      assert.equal(look, LOOK.zebra);
+      assert.ok(unsignalizedWalk(u, v));
+      assert.ok(W.inTraffic(u / 10, v / 10));
+    }
+    const faces = near(x, z, 12, 1);
+    assert.equal(faces.length, 2 * n);
+    for (const [[x, z], [u, v], [a, b]] of faces) {
+      assert.ok(Math.abs((u - x) * (b - z) - (v - z) * (a - x)) > .8);
+    }
+  }
+  // The former diagonal walks began farther east at the garage drives.
+  assert.equal(near(874.8, -402.7, 6, 1).length, 0);
+  assert.equal(near(932.9, -435.9, 6, 1).length, 0);
+});

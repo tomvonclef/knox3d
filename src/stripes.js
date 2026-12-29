@@ -25,7 +25,8 @@ const markings = {
   'Chapman Highway@3054,8760': 'Y5/2',
   'Chapman Highway@3336,9271': 'Y6/4',
   'Main Street@-2111,3378': 'N2:105 N3',
-  'West Summit Hill Drive@3511,-6995': 'N3',
+  'West Summit Hill Drive@3511,-6995': 'N4',
+  'East Summit Hill Drive@4374,-7492': 'N2',
   'West Summit Hill Drive@413,-4666': 'N3',
   'Sevier Avenue Southeast@6225,7546': 'N2L:125 N2',
 

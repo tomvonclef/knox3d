@@ -1,3 +1,4 @@
+import { summitBridgePaint, summitSpan } from './summitBridge.js';
 import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
 import { henleyGores } from './henleyGores.js';
 import { regasPaint, regasStall } from './regasSite.js';
@@ -523,12 +524,13 @@ export function roadPaint(W, u, lots, pip) {
   const along = (d, x, z) => { let best = [1e9, 0]; for (let i = 0; i + 5 < d.length; i += 3) { const ax = d[i] / 10, az = d[i + 1] / 10, ex = d[i + 3] / 10 - ax, ez = d[i + 4] / 10 - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), q = Math.hypot(ax + ex * t - x, az + ez * t - z); if (q < best[0]) best = [q, (d[i + 2] + (d[i + 5] - d[i + 2]) * t) / 10]; } return best; };
   for (const r of roads) if (r.br) { let best = 3; for (const [d] of W.city.decks) { let e = 0; for (const f of [0, .5, 1]) { const [x, z] = at(r, r.L * f); e = Math.max(e, along(d, x, z)[0]); if (e >= best) break; } if (e < best) { best = e; r.dk = d; } } r.H = new Map(); }
   const deckY = (r, s) => { if (!r.H.has(s)) { const [x, z] = at(r, clamp(s, 0, r.L)); r.H.set(s, along(r.dk, x, z)[1]); } return r.H.get(s); };
-  const yAt = (r, x, z, s) => !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
+  const yAt = (r, x, z, s) => r.height ? r.height(x, z) : !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
   for (const c of cross) { const [x, z] = at(c.r, c.s); c.v = (c.x - x) * -c.dz + (c.z - z) * c.dx; }
   const extra = sideLanes(W.city), mouths = openings(W.city);
   const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
   const wedges = layout.gores();
   for (const r of roads) {
+    if (r.br && summitSpan(W.city.roads[r.i])) continue;
     // The Fifth Avenue deck carries its own wheel tracks and paint.
     if (r.br && W.city.roads[r.i][3] === 'West 5th Avenue') continue;
     // The loop and its three immediate approaches have no parking bays.
@@ -667,6 +669,7 @@ export function roadPaint(W, u, lots, pip) {
       bar(...a, ...b, .12, null, bay.side < 0 ? 5 : 1);
     }
   }
+  if (W.city.roads.some(r => r[4] && summitSpan(r))) summitBridgePaint(W, bar, vert);
   // arrows in the lanes
   const lanesOf = arrowRoads(W.city.roads);
   for (const [k, [, , list]] of arrows.entries()) {

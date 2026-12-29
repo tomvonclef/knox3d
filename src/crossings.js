@@ -17,7 +17,14 @@ const BED = [1, 0, 1, 1];               // pale pavers that stop at the curb
 // The stop lines on the approaches are independent of the crossing angle.
 const alongForest = [1.39, -.55], along13th = [.53, 1.4], alongAgee = [.55, 1.39];
 const estabrook = { at: [-2704, 6014], span: [3.46, -1.83], bar: [.43, .81], count: 14 };
+const alongBaker = [1.28, -.74];
 const walks = [
+  // Howard Baker Jr. Avenue. Each pair of marked approaches lines up
+  // with one gap in the raised median. The old diagonals are faded.
+  { at: [8504, -3885], span: [1.54, 2.29], bar: alongBaker, count: 10, mapped: [8748, -4027] },
+  { at: [8564, -3777], span: [1.8, 3.41], bar: alongBaker, count: 14, mapped: [8683, -3850] },
+  { at: [9182, -4280], span: [1.29, 2.49], bar: alongBaker, count: 10, mapped: [9329, -4359] },
+  { at: [9232, -4183], span: [2.59, 5.14], bar: alongBaker, count: 20, mapped: [9276, -4191] },
   { at: [-7647, -616], span: [2.9, -4.4], bar: along13th, count: 17, stop: [-770.4, -65.8, -766, -67.4] },
   { at: [-7591, -484], span: [2.9, -4.4], bar: along13th, count: 17 },
   { at: [-7675, -490], span: [1, 3.2], bar: alongForest, count: 12 },
@@ -36,6 +43,9 @@ export const unsignalizedWalk = (x, z) => hedge(x, z) || hallSlip(x, z) || walks
 // Correct the crossings before building the traffic index so parking and
 // road ribbons respect the same locations as the painted bars.
 export function measuredCrossings(city) {
+  // The old Baker walks each had an extra intermediate point. Leaving
+  // those points would place signal posts beside the erased markings.
+  city.cross = city.cross.filter(([x, z]) => !(x === 8741 && z === -4010 || x === 9316 && z === -4320));
   const alley = city.cross.find(([x, z]) => hedge(x, z));
   if (alley) alley[3] = LOOK.none;
   for (const { at: [x, z], span: [dx, dz], mapped } of walks) {
