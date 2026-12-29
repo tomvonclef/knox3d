@@ -52,25 +52,27 @@ The JFG camera fit uses 13 points and the 2016 beam and roof returns in `2570597
 
 ### December 28 entrances
 
-The owner supplied seven views taken December 28, 2026. The originals and the local comparison report stay outside the repository. The camera positions below are visual matches for inspection. The close views lack eight independently measured roof controls, so none is a calibrated reference. The two Williams views use a portrait frame.
+The owner supplied seven photographs from December 28, 2026. The originals and interactive comparisons stay outside the repository. Start with the lens equivalent, frame orientation and reported GPS position. Fit the eye, direction, roll and vertical field of view by projecting model points into the frame and minimizing image distances with a soft L1 loss. Constrain plausible eye positions and focal lengths. Hold the resulting view fixed across model revisions. Use portrait 3:4 for both Williams views and landscape 4:3 elsewhere.
 
-| Frame | View | Aspect | Model camera |
-|---|---|---|---|
-| IMG_8379 | Jackson terrace | 4:3 | `200.0918,24.73,-858.053,189.4699,23.95,-868.0326@0.05@84` |
-| IMG_8405 | Courtyard at night | 4:3 | `196.7057,24.93,-861.6117,190.6473,25.54,-869.0863@2.84@71` |
-| IMG_8376 | Across North Central | 4:3 | `209.2737,24.93,-875.7443,192.2118,28.45,-866.3934@4@62` |
-| IMG_8378 | Boyd’s corner | 4:3 | `205.5,24.73,-872.8,203.55,25.08,-841.85@0.05@14.55` |
-| IMG_8377 | Intersection | 4:3 | `205.4,24.74,-871,201.65,27.51,-841.85@0.05@30` |
-| IMG_8351 | Williams Street | 3:4 | `-19.5203,29.68,-941.1589,-30.5292,37.13,-926.8461@0.05@74` |
-| IMG_8419 | Garage threshold | 3:4 | `-28.3579,29.62,-930.5241,-34.5533,31.22,-925.6547@2.8@77` |
+The table lists 35 mm equivalent focal length, reported horizontal GPS uncertainty, number of controls and median / maximum fit error at 1,280 pixels wide. The last column uses eye and target in meters followed by time, vertical field of view and roll. The extra decimals reproduce the view. They do not indicate survey precision. The 65 controls include parapets, door and pier corners, lights and the projected extremes of the circular eave and glazing. Some are estimated geometry or silhouette points used in the fit itself. None of these views meets the independent eight-roof-corner calibration test.
+
+| Frame | View | Lens | GPS ± | Points | Error (px) | Model camera |
+|---|---|---:|---:|---:|---:|---|
+| IMG_8379 | Jackson terrace | 14 mm | 17.85 m | 8 | 13.3 / 17.7 | `199.59621,25.14485,-858.74411,189.83459,24.05919,-866.04796@0.05@86.34741@-2.41749` |
+| IMG_8405 | Courtyard at night | 24 mm | 4.10 m | 10 | 14.4 / 47.5 | `197.44493,24.91147,-859.26044,190.00033,26.08503,-867.99352@2.87@56.13295@1.33425` |
+| IMG_8376 | Across North Central | 24 mm | 3.53 m | 10 | 6.5 / 26.7 | `204.91117,24.95136,-885.43534,191.31485,29.49579,-865.83896@4@57.57280@0.19498` |
+| IMG_8378 | Boyd’s corner | 120 mm | 5.52 m | 9 | 9.9 / 36.9 | `207.18333,24.41921,-873.55880,203.64742,25.18474,-841.97171@0.05@12.34016@-0.51075` |
+| IMG_8377 | Intersection | 48 mm | 5.26 m | 9 | 6.9 / 26.3 | `207.88234,24.70501,-873.77563,201.19293,29.47392,-838.73628@0.05@31.66721@-1.41494` |
+| IMG_8351 | Williams Street | 24 mm | 4.75 m | 10 | 7.0 / 23.0 | `-17.32215,30.04273,-939.38883,-31.57026,38.02850,-925.13474@0.05@70.93107@-1.83154` |
+| IMG_8419 | Garage threshold | 24 mm | 4.99 m | 9 | 7.9 / 19.8 | `-28.26876,30.40576,-930.50466,-35.26467,32.72377,-925.10915@2.93@71.20304@-0.44633` |
 
 **Round courtyard.** From the [USGS Eastern Tennessee 2016 returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json), select points within 6 m of (189.7, −869.5), between y = 26 and 30 m and with local z above −4 m in the frame turned .73 radians. A robust cone fit to 466 returns (soft L1, .05 m scale) puts the axis at (190.83, −869.25). Height is 29.159 − .50257 times the horizontal radius in meters. Absolute residuals are .031 m at the median and .099 m at the 90th percentile. Some sectors reach 5.28 m. The model uses a 5.18 m eave at y = 26.55.
 
-The photographs show a dark skirt under the seamed roof, paired doors in a curved glass wall, brick steps, horizontal rails, two trees, tables and suspended bulbs. The 3.27 m glazing radius, 23.55 m yard and 23.98 m landing, wall seams, light spacing and positions of furniture and branches are estimates. The trees keep the viewer’s summer canopy. The glass is opaque and the rear connection is approximate.
+The dark flared skirt, soffit ribs, wood doors, two strings of bulbs, vertical neon, curved brick stairs, herringbone pad, winter tree forks, rails, furniture, masonry patches and side passage follow the three courtyard views. The 3.27 m glazing radius, 23.55 m yard, 23.98 m landing, paving grade, wall heights, branch shapes and light spacing are estimates. The glazing uses opaque highlights. The right parapet in the night view and the foreground rail and trees in the wide view remain offset.
 
-**Boyd’s Jig & Reel.** The paired doors, brass pulls, transom, red outlines, street number, lamps and yellow threshold follow the December views. The existing corner fixes the plan. Recess, step heights and trim sizes are estimated. The sign uses new lettering and simple rings. No crest, holiday decorations or wall art were copied.
+**Boyd’s Jig & Reel.** Use the close view for the paired doors, transom, lamp brackets, red panel outlines, brass pulls, sign borders, decorative lights, winter displays and yellow step edges. The wider view places the illustrated walls, cabinets, flag, terrace and roof gable. The corner follows the existing footprint. The recess, step heights, trim and positions along both returns are estimates. The round panel and wall illustrations are original drawings. The crest, lettering, wall art and background warehouse differ from the photographs.
 
-**Williams Street.** The gate sits 3.9 m behind the face of Regas Square, retaining the estimated recess. The right parapet, twin vents, ceiling joints, reader, lamps, grille and yellow bollards follow the photographs. The aperture uses the building’s existing drawing frame. The sill at 28.59 m, slat spacing and slope to 29.63 m are estimates. Beyond the gate the ramp narrows beside the 3 m alley recess. The full garage interior is outside this model.
+**Williams Street.** Keep the approved upper floors. The photographs show a single service door, a separate niche, a wide gate, a low alley parapet, a bright soffit with vents, lights and a suspended reader, and a rising ramp behind the grille. The door center at 81.9 ft and drive between 98 and 119.25 ft are estimates in the Williams drawing frame. The revised gate depth of 6.4 m, sill at 29.18 m, ceiling at 33.62 m and ramp reaching 30.16 m are inferred from the two views. The ramp narrows beside the 3 m alley recess. The near ceiling edge and lower glazing remain uncertain. Only the visible approach into the garage is modeled.
 
 ### West Jackson warehouses and the railway view
 
@@ -148,7 +150,7 @@ The project owner confirmed that the concrete stops at the bridge edge. The revi
 - **Placed on the map:** the recesses on the alley land within 0.6 m of the notches in the OpenStreetMap outline. The drawn pavement on Depot Avenue meets the surveyed ground within 0.4 m at both ends.
 - **Read off the pictures:** dark red brick, a tan top floor, gray metal, dark panels between paired windows, the tan parapet running on above the glass bays, and the lower gray tops of the recesses.
 - **Estimated:** the exact shades, since the back stood in shade, and the stone. Balcony depths, shop doors, mullions, the lobby canopy and the size of the rooms on the roof. How far the terrace runs west, its depth and the size of its steps are estimates too. Other tenants' signs and the interiors are left out.
-- **Street-level checks.** The Interstate 40 barrier hides the ground floor. The two shopfronts meet 12 ft inside the west arcade, at `u = 10.6` on the Depot plan. The 3 m recess at the alley ramp and the 3.9 m recess on Williams Street are estimates. Their shared wall and the dark joints around the market doors close gaps in the model. The inspection cameras above test those sight lines independently of the photographs.
+- **Street-level checks.** The Interstate 40 barrier hides the ground floor. The two shopfronts meet 12 ft inside the west arcade, at `u = 10.6` on the Depot plan. The 3 m recess at the alley ramp and the 6.4 m recess on Williams Street are estimates. Their shared wall and the dark joints around the market doors close gaps in the model. The inspection cameras above test those sight lines independently of the photographs.
 - **Magnolia storefront.** The low shop roof and the restaurant meet at the edge of the hip in the overhead view. The mapped shop extended 1.07 m past the restaurant wall. The model ends it at the shared pier and keeps the 33.8 m roof and 34.9 m parapet elevations. The views do not resolve the shop front. The three green and cream shades retain the earlier model’s appearance. Their 1.34 m reach, 2.4 m clearance, the doors, shop glazing and cornice are estimates.
 - **Pavement checks.** The shop sills, thresholds and door hardware on Magnolia, Gay, Williams, Depot and Common use the modeled ground at each opening. The window sills are estimated at 15 to 19 cm above the high side of the adjoining walk. The market doors still open onto the raised terrace in the entrance photos.
 

@@ -77,13 +77,13 @@ function frameBar(g, a, b, lo, hi, z, depth, upright) {
 }
 
 // Glass between slim dark bars. cuts and rails are shares of the width and height.
-function glazing(g, r, x0, x1, y0, y1, z, cuts = [], rails = [], { bar = .05, glow = .08, deep = .07, frame = DARK, warm = false } = {}) {
+function glazing(g, r, x0, x1, y0, y1, z, cuts = [], rails = [], { bar = .05, glow = .08, deep = .07, frame = DARK, warm = false, tint = null } = {}) {
   const X = [0, ...cuts, 1].map(t => x0 + (x1 - x0) * t), Y = [0, ...rails, 1].map(t => y0 + (y1 - y0) * t);
   for (let i = 1; i < X.length; i++) {
     const on = r() < glow ? -.3 : 0, pane = Math.floor(r() * GLASS.length);
     // Curtains and blinds break the light across adjacent panes, even
     // in the same room. Use the pane tint to keep the pattern stable.
-    g.set(GLASS[pane], .12, .18, warm ? -[.56, .67, .43, .77][pane] : on);
+    g.set(tint || GLASS[pane], .12, .18, warm ? -[.56, .67, .43, .77][pane] : on);
     flat(g, X[i - 1], X[i], y0, y1, z);
   }
   g.set(frame, .5, .3);
@@ -148,14 +148,16 @@ function brickwork(g, r, x0, x1, windows, top = PARAPET, upper = PALE, start = 0
 }
 
 // Floor-to-ceiling glass with a band of metal at each floor
-function bay(g, r, x0, x1, top, tower = false, courtCorner = false) {
+function bay(g, r, x0, x1, top, tower = false, courtCorner = false, williams = false) {
   const y = height, n = Math.max(2, Math.round((x1 - x0) / 1.45)), cuts = Array.from({ length: n - 1 }, (_, i) => (i + 1) / n);
+  // The Williams photographs show paired narrow lights and a wide center.
+  if(williams) cuts.splice(0,cuts.length,.347,.47,.899);
   const levels = tower ? [...FLOORS, PENTHOUSE] : FLOORS;
   tile(g, r, x0, x1, y(FLOORS[0] - 1.6), y(FLOORS[0] + 1), 0);
   levels.forEach((f, i) => {
     const a = f + 1, b = i < 4 ? f + 9 : f === PENTHOUSE ? 193.4 : f + 9.6, next = i < levels.length - 1 ? levels[i + 1] + 1 : top;
     const warm = tower && (i >= 4 || i === 1) || courtCorner && (i === 0 || i === 2 || i === 3);
-    glazing(g, r, x0, x1, y(a), y(b), -.06, cuts, [i < 4 ? .74 : .78], { deep: .1, glow: .06, frame: ALUMINUM, warm });
+    glazing(g, r, x0, x1, y(a), y(b), -.06, cuts, [williams ? .753 : i < 4 ? .74 : .78], { deep: .1, glow: .06, frame: ALUMINUM, warm, tint: williams ? ['#b3cdc5','#b6cfc5','#b4caba','#adbfba','#97b5bb'][i] : null });
     tile(g, r, x0, x1, y(b), y(next), 0);
   });
   zinc(g, .8); box(g, x0 - .02, x1 + .02, y(top), y(top) + .07, -.4, .05);
@@ -233,7 +235,7 @@ function recess(g, r, x0, x1, windows) {
 
 const DRAW = {
   brick: (g, r, a, b, windows, start) => brickwork(g, r, a, b, windows, PARAPET, PALE, start),
-  glass: (g, r, a, b, _, __, courtCorner) => bay(g, r, a, b, METAL, false, courtCorner),
+  glass: (g, r, a, b, _, __, courtCorner, williams) => bay(g, r, a, b, METAL, false, courtCorner, williams),
   tower: (g, r, a, b) => bay(g, r, a, b, 199, true),
   corner(g, r, a, b) {
     bay(g, r, a, b, 199, true);
@@ -254,7 +256,7 @@ function elevation(g, r, { line, run }) {
     run.forEach(([kind, a, b, out, windows = []], i) => {
       g.push(0, 0, out * FT);
       const courtCorner = run === WALLS.courtEast.run || run === WALLS.southEast.run && i === 0;
-      DRAW[kind](g, r, at(a), at(b), windows.map(q => q.map(at)), run === WALLS.court.run ? 1 : 0, courtCorner);
+      DRAW[kind](g, r, at(a), at(b), windows.map(q => q.map(at)), run === WALLS.court.run ? 1 : 0, courtCorner, run === WALLS.east.run && a === 103);
       g.pop();
       // where one stretch stands in front of the next, its side shows
       const next = run[i + 1];
@@ -267,79 +269,147 @@ function elevation(g, r, { line, run }) {
 }
 
 // ---- street level: stone to shoulder height, brick above, and glass between
-// Williams Street. Distances across the drive run along the wall, into
-// the garage is negative z. The outer grille is closed, with real gaps.
-const gateDepth = 3.9,
-  driveLeft = 101.4,
-  driveRight = 117.2,
-  gateSill = 28.59;
+// The photo pair constrains the opening separately from the plan above.
+// Distances into the drive are negative local z. See references/old-city.md.
+const gateDepth = 6.4,
+  gateSill = 29.18,
+  driveLeft = 98,
+  driveRight = 119.25;
+const garageHead = 33.62;
 function garageEntry(g, x, at, W) {
   const a = x(driveLeft),
     b = x(driveRight),
     mid = (a + b) / 2;
   const gate = -gateDepth,
-    back = -11.6,
-    head = height(HEAD);
+    back = -15.4,
+    head = garageHead;
   const sill = gateSill,
-    lintel = 30.88;
-  const approach = W.groundAt(...at(mid, .95)) + .034;
-  g.set('#b3a795', .9, 0, .36, 15);
+    lintel = 31.46,
+    approach = W.groundAt(...at(mid, .95)) + .034;
+  // Break the stone plinth at the service doorway. The deep slot to
+  // its right is open right up to the underside of the lintel.
+  const service = x(81.9),
+    recess = a - 3.11,
+    jamb = a - 1.32;
+  const base = (l, r, depth, y, z) => {
+    stone(g);
+    box(g, l, r, 27.6, y, depth, z);
+    stone(g, 1.08);
+    box(g, l - .016, r + .016, y, y + .082, depth, z + .026);
+    g.set('#bcab91', .92, 0, .058, 16);
+    box(g, l + .022, r - .022, y + .082, 33.96, depth, z - .045);
+  };
+  base(x(50), service - .53, -.47, 29.76, -.045);
+  base(service + .53, recess, -.47, 29.76, -.045);
+  g.set('#af9a82', .93, 0, .034, 16);
+  box(g, service - .53, service + .53, 30.37, 33.96, -.48, -.09);
+  serviceDoor(g, W, at, service, 1.07, -.215, 104.26);
+  for (const k of [-1, 1]) g.box(service + k * .53, 29.25, -.14, .068, 2.28, .18);
+  g.box(service, 30.34, -.128, 1.116, .074, .21);
+  base(recess - .33, recess, -3.4, 29.76, -.47);
+  base(recess, jamb, -3.55, 29.76, -3.34);
+  base(jamb, a, -3.5, 30.56, -.02);
+  base(b, b + 1.08, -.86, 30.56, -.02);
+  stone(g);
+  box(g, x(50), b + 1.08, 33.96, 34.76, -1, .021);
+  brick(g, 1, BRICK);
+  box(g, x(75), x(103), 34.76, height(FLOORS[0]), -.25, -.017);
+  g.set('#887f74');
+  flat(g, x(50), b + 1.08, 34.356, 34.368, .038);
+  for (let i = 0; i < 2; i++)
+    for (let p = x(50) + .47 * i; p < b + 1.07; p += .94) flat(g, p, p + .013, 33.96 + .4 * i, 33.96 + .4 * (i + 1), .036);
+  g.set('#b5aa98');
+  box(g, recess, jamb, head, 33.96, -3.48, -1);
+  // Pier notices, electrical box, cap flashing and the service vent.
+  for (const u of [a - .67, b + .51, service - 1.29]) {
+    const y = u < recess ? 29.99 : 30.31;
+    g.set('#e2ded2').box(u, y, .014, .38, .44, .038);
+    for (let j = 0; j < 4; j++) g.set('#465366').box(u, y + .12 - j * .079, .039, j % 2 ? .18 : .278, .035, .012);
+  }
+  g.set('#7a756c').box(jamb - .33, 29.32, -3.26, .26, .34, .147);
+  function vent(u, z, w, h) {
+    g.set('#312e2b').box(u, head - .67, z, .037, h, w);
+    for (let i = 1; i < 9; i++) g.set('#655e57').box(u + .027, head - .67 + h * (i / 9 - .5), z, .032, .023, w);
+  }
+  vent(recess + .01, -1.53, 1.41, .82);
+  vent(a + .01, -1.64, .92, .641);
+  vent(a + .01, -3.25, .67, .584);
+  // The return at the alley is a parapet, leaving the sky visible above.
+  g.set('#b8a28e', .84, 0, .335, 16);
+  box(g, a - .15, a, 27.6, head, gate, -.59);
+  g.set('#a1a4a1', .72, 0, .684, 15);
+  box(g, a - .15, a, 27.6, head, back, gate);
+  g.set('#b8a28e', .84, 0, .335, 16);
+  box(g, b, b + .15, 27.6, 30.35, gate, -.85);
+  box(g, b, b + .22, 27.6, head, gate - .19, gate);
+  g.set('#d8ccbd', .85, 0, .37);
+  box(g, b - .018, b + .176, 30.35, 30.48, gate, -.85);
+  g.set('#c0afa2', .78, 0, .34, 15);
   g.quad([a, approach, .95], [b, approach, .95], [b, sill, gate], [a, sill, gate]);
   for (const k of [a, b]) g.quad([k, 27.6, .95], [k, approach, .95], [k, sill, gate], [k, 27.6, gate]);
-  g.set('#999b9c', .86, 0, .58, 15);
-  // Past the grille the ramp narrows beside the existing alley recess.
-  const returnX = x(111);
+  // Clear the side opening with an inset mesh partition. The narrower
+  // interior ramp and its light fixtures can be seen through the grille.
+  const turn = x(111),
+    top = 30.16;
+  g.set('#73787c', .47, .16, .46, 15);
   g.quad([a, sill, gate], [b, sill, gate], [b, sill, gate - .17], [a, sill, gate - .17]);
-  g.quad([a, sill, gate - .17], [returnX, sill, gate - .17], [returnX, 29.63, back], [a, 29.63, back]);
-  g.set('#29292a');
-  flat(g, a, returnX, 27.6, head, back);
-  flat(g, returnX, b, 27.6, head, gate - .17);
-  // The two openings meet at the back of the right return. Don't
-  // extend the alley wall through the vehicle bay.
-  g.set('#ac9a85', .89, 0, .29, 16);
-  box(g, a - .18, a, 27.6, head, back, -.69);
-  box(g, returnX, returnX + .035, 27.6, head, back, gate - .17);
-  box(g, b, b + .14, 27.6, head, gate - .19, gate);
-  box(g, b, b + .14, 27.6, 29.31, gate, -.74);
-  stone(g);
-  box(g, b - .018, b + .16, 29.31, 29.41, gate, -.74);
-  g.set('#b8ac9c', .94, 0, .37);
-  box(g, a, b + .14, head - .02, head + .1, back, -.02);
-  g.set('#514744', .8, .12, .19);
+  g.quad([a, sill, gate - .17], [turn, sill, gate - .17], [turn, top, back], [a, top, back]);
+  g.set('#424147', .9, 0, .14);
+  flat(g, a, turn, 27.6, head, back);
+  flat(g, turn, b, 27.6, head, gate - .17);
+  box(g, turn, turn + .034, 27.6, head, back, gate - .17);
+  for (let i = 0; i < 26; i++)
+    g.set('#8a8884', .48, .5, .2).box(
+      turn + .051 + (i * (b - turn - .09)) / 26,
+      .5 * (sill + lintel),
+      gate - .109 - i * .0008,
+      .019,
+      lintel - sill,
+      .026
+    );
+  for (const z of [-8.2, -10.6, -13.25]) {
+    g.set('#818281', .55, .3, .24).box((a + turn) / 2, 32.68, z, turn - a, .18, .21);
+    g.set('#ffffff', .41, 0, 1.96).box((a + turn) / 2, 32.55, z, .78, .064, .17);
+  }
+  for (const u of [a + .4, turn - .54])
+    g.set('#babfc0', .6, .3, .38).box(u, 32.496, (gate + back) / 2, .052, .05, gate - back);
+  g.set('#c9b8a4', .94, 0, .47);
+  box(g, a, b + .42, head - .022, head + .09, back, -.043);
+  box(g, a, b + .42, head + .09, 33.96, -1.09, -.07);
+  g.set('#443533', .85, 0, .103, 16);
   box(g, a, b, lintel, head, gate - .35, gate);
-  // Ceiling panels, lamps, ventilation grilles and the hanging reader.
-  g.set('#887e74');
-  for (const z of [-1.6, -3.7]) g.box(mid, head - .024, z, b - a, .011, .014);
-  g.box(mid, head - .025, -2, .013, .012, 3.9);
-  for (const z of [-.86, -2.89, -5.86, -9.4]) {
+  g.set('#796c58', .6, .4, .22).box(mid, lintel + .17, gate + .047, b - a, .34, .14);
+  // Conduits at the jamb, lens and the clearance receiver.
+  g.set('#483d38').box(a + .096, 31.488, gate + .123, .049, 4.286, .058);
+  g.set('#a39683', .62, .2, .194).cyl(mid + .397, head - .136, gate + .388, .057, .198, 10);
+  g.set('#201e1c').cyl(mid + .397, head - .238, gate + .388, .049, .031, 10);
+  // Panel joints, recessed lights, sprinkler heads and hanging reader.
+  for (const z of [-1.68, -6.15]) g.set('#918477').box(mid, head - .027, z, b - a, .012, .014);
+  g.box(mid, head - .03, gate / 2, .014, .012, gateDepth - .11);
+  for (const z of [-.3, -4.37]) {
     for (const k of [-1, 1]) {
-      const u = mid + k * 1.21;
-      g.set('#827c72').cyl(u, head - .04, z, .111, .035, 12);
-      g.set('#fff3db', .4, 0, 2.8).cyl(u, head - .061, z, .078, .012, 12);
+      const u = mid + k * 1.74;
+      g.set('#9c968d').cyl(u, head - .04, z, .093, .036, 12);
+      g.set('#fff8e7', .4, 0, 3.6).cyl(u, head - .064, z, .069, .016, 12);
     }
+    for (const k of [-1, 0, 1]) g.set('#403834').cyl(mid + k * 2.63, head - .061, z - .17, .035, .095, 8, .45);
   }
-  for (const z of [-1.56, -2.81]) {
-    g.set('#222527').box(a + .016, head - .61, z, .05, .42, .69);
-    for (let i = 0; i < 7; i++) g.set('#635f59').box(a + .05, head - .78 + i * .055, z, .043, .022, .65);
-  }
-  g.set('#292724').box(mid, head - .28, -3.57, .035, .53, .035);
-  g.set('#bcb7aa').box(mid, head - .57, -3.57, .25, .201, .127);
-  // Horizontal slats pass in front of thin vertical stays. The wall
-  // behind the rising ramp and the lit crossbars remain visible.
-  g.set('#898987', .48, .48, .31);
-  for (let i = 0; i < 34; i++) g.box(mid, sill + .09 + i * .066, gate, b - a, .024, .025);
-  for (let i = 1; i < 19; i++) g.box(a + ((b - a) * i) / 19, (sill + lintel) / 2, gate - .02, .014, lintel - sill, .016);
+  g.set('#302e2a').box(mid - .32, head - .478, -5.56, .028, .943, .03);
+  g.set('#c6bfb3', .55, 0, .33).box(mid - .32, head - 1.06, -5.56, .24, .247, .143);
+  g.set('#817d76', .47, .53, .24);
+  for (let i = 0; i < 35; i++) g.box(mid, sill + .171 + i * .061, gate, b - a, .017, .024);
+  for (let i = 1; i < 37; i++) g.box(a + ((b - a) * i) / 37, (sill + lintel) / 2, gate - .02, .011, lintel - sill, .015);
   for (const u of [a + .052, b - .052]) g.box(u, (sill + lintel) / 2, gate, .101, lintel - sill, .144);
-  g.box(mid, sill + .044, gate, b - a, .088, .09);
-  for (const z of [-6.3, -8.4, -10.5]) {
-    g.box((a + returnX) / 2, 31.36, z, returnX - a, .17, .19);
-    g.set('#dddeda', .5, 0, 1.3).box((a + returnX) / 2, 31.25, z, 1.18, .048, .16);
-    g.set('#898987', .48, .48, .31);
-  }
-  for (const z of [gate + .23, -8.9]) {
-    const y = z > gate ? sill : 29.32;
-    g.set('#deac19', .49, .23, .13).cyl((z > gate ? b : returnX) - .134, y + .511, z, .077, 1.108, 12);
-    g.set('#514532').cyl((z > gate ? b : returnX) - .134, y + .87, z, .08, .057, 12);
+  g.set('#bdb7ac', .46, .38, .34).box(mid, sill + .068, gate, b - a, .136, .092);
+  for (const k of [-1, 1])
+    for (let j = 0; j < 5; j++)
+      g.set('#4d412b').box(mid + k * 1.24 + j * .041, sill + .068, gate + .064, .021, .114, .011, 0, 0, .35);
+  for (const [u, y, z] of [
+    [b - .14, sill, gate + .23],
+    [turn - .15, top - .19, -13.68]
+  ]) {
+    g.set('#efb61c', .49, .23, .46).cyl(u, y + .601, z, .073, 1.252, 16);
+    g.set('#514532').cyl(u, y + .888, z, .075, .042, 16);
   }
 }
 
@@ -542,17 +612,13 @@ function street(g, r, W) {
   // Williams Street: half the shop came forward in 2018, in brick on a stone base
   face(g, place(356.2, -3.8), place(356.2, 121), (L, at) => {
     const x = d => (d + 3.8) * FT;
-    fascia(g, 0, L, 0);
-    for (const d of [-2.4, 13.8, 47.2, 73.8, 100, 119.4]) pier(g, x(d), -.95, -.3);
+    fascia(g, 0, x(50), 0);
+    for (const d of [-2.4, 13.8, 47.2]) pier(g, x(d), -.95, -.3);
     shopfront(g, r, W, at, x(6.2), x(50), -11.8 * FT, [x(40)]);
-    stone(g, .97); box(g, x(50), x(100), height(FOOT), height(105.5), -.5, -.06);
-    brick(g, 1, PALE); box(g, x(50), x(100), height(105.5), height(HEAD), -.5, -.1);
-    brick(g, .9, PALE); box(g, x(50) - .15, x(50) + .15, height(FOOT), height(HEAD), -11.8 * FT, -.1);
-    for (const d of [84, 90]) serviceDoor(g, W, at, x(d), 1, -.02, 103.5);
     garageEntry(g, x, at, W);
     g.set(shade(STUCCO, .9), .95);
-    box(g, 0, x(driveLeft), height(HEAD) - .02, height(HEAD) + .1, -4, -.02);
-    box(g, x(driveRight)+.14, L, height(HEAD) - .02, height(HEAD) + .1, -gateDepth-.19, -.02);
+    box(g, 0, x(50), height(HEAD) - .02, height(HEAD) + .1, -4, -.02);
+    box(g, x(driveRight)+.42, L, garageHead-.02, garageHead+.1, -gateDepth-.19, -.02);
   });
   // The alley: screens over the parking, its gate and the ramp
   face(g, place(356.2, 121), place(72.6, 121), L => {
@@ -877,8 +943,8 @@ export function regasWalk(W) {
   const barrier = d => drive(d, -gateDepth);
   const center = (driveLeft + driveRight) / 2, [x, z] = drive(center, .95), [a, b] = barrier(center);
   decks.push([x, W.groundAt(x, z) + .034, z, a, gateSill, b, (driveRight - driveLeft) * FT]);
-  const returns = [driveLeft, driveRight].map(d => [...drive(d, -.74), ...barrier(d), 28.1, 1.31]);
-  const garage = [...barrier(driveLeft), ...barrier(driveRight), 28.1, 2.8];
+  const returns = [driveLeft, driveRight].map(d => [...drive(d, -.74), ...barrier(d), 28.1, 2.38]);
+  const garage = [...barrier(driveLeft), ...barrier(driveRight), 28.1, 3.36];
   return [decks, [...rails.map(([a, b]) => row(at(a, out), at(b, out))), row(at(from, back), at(from, out)), row(at(to, back), at(to, out)),
     row(at(252.6, out), at(252.6, foot)), row(at(261.6, out), at(261.6, foot)), garage, ...returns]];
 }

@@ -91,8 +91,8 @@ test('no wall lets you see into the hollow building', () => {
   look([341, 126], [352, 101], 106);
   look([361, 111], [330, 85], 106);
   look([361, 111], [345, 120], 106);
-  assert.ok(Math.abs(look([337, 121], [337, 100], 106) - 3) < .02);
-  assert.ok(Math.abs(look([356.2, 110], [335, 110], 106) - 3.9) < .02);
+  assert.ok(Math.abs(look([332, 121], [332, 100], 106) - 3) < .02);
+  assert.ok(Math.abs(look([356.2, 110], [332, 110], 110) - 6.4) < .02);
 });
 
 test('the market has a level terrace up to its doors, closed by rails except at the steps', () => {
@@ -199,7 +199,7 @@ test('the Regas arcades and service doors follow the grade at each threshold', (
   for (const u of [88-.6/.3048, 116.6, 145.2, 173.2, 201.2]) front(u, -3.8+.85/.3048);
   for (const d of [28, 54]) checkDoor(mesh, place(8, d), place(10.6-.1/.3048, d));
   checkDoor(mesh, place(347, 40), place(344.4+.1/.3048, 40));
-  for (const d of [84, 90]) checkDoor(mesh, place(359, d), place(356.2-.02/.3048, d));
+  checkDoor(mesh, place(359, 81.9), place(356.2-.215/.3048, 81.9));
   for (const u of [40.8, 67]) checkDoor(mesh, place(u, 104), place(u, 101.4+.06/.3048));
 });
 
@@ -301,9 +301,9 @@ test('Williams grille admits sightlines up the ramp and blocks pedestrian entry'
   const d = 106, [x, z] = place(356.2, d);
   const ray = y => new T.Raycaster(new T.Vector3(x, y, z), new T.Vector3(-.78622, 0, .61795).normalize())
     .intersectObject(mesh)[0].distance;
-  assert.ok(Math.abs(ray(28.68 + 8 * .066) - 3.9) < .02);
-  const through = ray(28.68 + 8.5 * .066);
-  assert.ok(through > 8 && through < 10);
-  const [a, b] = place(356.2 - 3.9 / .3048, 101.4), [c, e] = place(356.2 - 3.9 / .3048, 117.2);
+  assert.ok(Math.abs(ray(29.351 + 8 * .061) - 6.4) < .02);
+  const through = ray(29.351 + 8.5 * .061);
+  assert.ok(through > 12 && through < 14);
+  const [a, b] = place(356.2 - 6.4 / .3048, 98), [c, e] = place(356.2 - 6.4 / .3048, 119.25);
   assert.ok(FENCES.some(([u, v, w, t]) => Math.hypot(u - a, v - b, w - c, t - e) < .015));
 });

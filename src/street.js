@@ -565,6 +565,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (kind === 'planter' && Math.hypot(x - 43.99, z - 130.41) < .1) return;
     // Keep the library's steps on Church Avenue clear.
     if (kind === 'planter' && Math.hypot(x - 68.3, z - 32.3) < 3.2) return;
+    // The Williams walk has a clear apron either side of the single door.
+    if ((kind === 'bin' || kind === 'meter') && Math.hypot(x + 25.8, z + 926.3) < 2.15) return;
+    if (kind === 'meter' && Math.hypot(x - 202, z + 883.4) < 1.8) return;
+    // Neither December view across Central has meters in the crossing.
+    if (kind === 'meter' && Math.hypot(x - 206.7, z + 873.7) < 4.5) return;
     // The northwest ramp at Jackson is clear. Two generated bins
     // overlapped one another on the bricks beside the stop.
     if (kind === 'bin' && Math.hypot(x - 200.74, z + 857.92) < .15) return;
@@ -619,6 +624,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The park promenade and loop drive have light standards, not utility
   // poles. Skip these after placement so adjoining wires end at a real post.
   const absentPoles = [
+    // The Williams elevation shows a clear curb at the Regas service door.
+    [-24.64, -929.53],
     // Middle Drive in front of the Alumni Memorial Building.
     [-583.3, 702.60], [-547.84, 701.99], [-512.9, 706.48], [-475.73, 706.17],
     // The unbroken roofline in all four South College views.

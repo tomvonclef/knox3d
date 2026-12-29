@@ -107,7 +107,7 @@ The additional detail changed 397 surface cells and left ground, walking heights
 
 Use the [seven camera views](../references/old-city.md#december-28-entrances) at 1200 × 900 or 900 × 1200 for the portraits. Compare the brick step edges, entrance recesses and light fixtures. The overhead courtyard and reverse patio views check roof contact, tree trunks and the open route beside the rail. The gate must stop a walker without hiding the ramp.
 
-At high quality, `tools/photo.mjs` gave these costs against c8a8e62 at 1200 × 900. The oblique garage check looks down the street and exceeds the street-view budget on both revisions.
+First pass (cbf4f58). At high quality, `tools/photo.mjs` gave these costs against c8a8e62 at 1200 × 900. The oblique garage check looks down the street and exceeds the street-view budget on both revisions.
 
 | View | Calls before | Calls after | Triangles before | Triangles after |
 |---|---:|---:|---:|---:|
@@ -119,3 +119,23 @@ At high quality, `tools/photo.mjs` gave these costs against c8a8e62 at 1200 × 9
 The four pub signs now use one draw. No duplicate triangles by position or collapsed faces were found in the three main meshes. Packed vertex and index buffers grew from 341,128 to 441,128 bytes for the pub and from 12,088,328 to 12,276,640 for Regas. The new courtyard takes 525,024 bytes, excluding the separate crowns and the removal of the old generic facade.
 
 At low quality with an 800 px long edge, disabling wall culling changed no pixels in six views. Across Central the same 23 pixels at the left edge (x 0–7, y 382–384) changed on both revisions. The existing Regas wall spans stop short of the gate. Neither the grille nor the round court supplies an occlusion wall.
+
+### Fitted cameras and second pass
+
+Use the current camera strings in [December 28 entrances](../references/old-city.md#december-28-entrances) for all three revisions. The first pass above used earlier camera estimates. With the new framing, compare at high quality with the long edge at 1,200 pixels. Each cell gives draw calls / triangles. The two portraits use a 900 × 1,200 viewport. The captures use the photo viewer with the viewport reset between orientations.
+
+| Frame | Original c8a8e62 | First pass cbf4f58 | Second pass |
+|---|---:|---:|---:|
+| 8379 Jackson terrace | 154 / 2,450,325 | 159 / 2,471,403 | 159 / 2,541,771 |
+| 8405 Night terrace | 133 / 2,148,491 | 137 / 2,164,331 | 137 / 2,239,861 |
+| 8376 Across Central | 334 / 4,611,400 | 338 / 4,625,173 | 339 / 4,731,569 |
+| 8378 Corner doors | 234 / 2,737,195 | 238 / 2,745,554 | 237 / 2,846,458 |
+| 8377 Intersection | 348 / 4,346,546 | 352 / 4,355,289 | 351 / 4,456,577 |
+| 8351 Williams Street | 271 / 3,489,462 | 272 / 3,492,099 | 271 / 3,494,015 |
+| 8419 Garage threshold | 226 / 3,026,279 | 227 / 3,028,894 | 226 / 3,030,832 |
+
+The intersection exceeds 340 calls on all three revisions. Retain the fine detail in the master. Check winter branches and the herringbone apron at an oblique angle, both pub returns from across the street and the view up the ramp through the grille. Regenerate the walk data and check the lower pad, the open approaches, barriers and blocked gate independently.
+
+The courtyard, pub and Regas main meshes respectively have 43,742, 21,687 and 114,798 triangles before and after packing. No duplicate faces by position or collapsed faces were found. Packed attribute and index data take 3,298,732, 1,351,602 and 12,407,088 bytes respectively. These figures exclude separate sign and illustration surfaces.
+
+At low quality with the long edge at 800 pixels, toggling wall culling changed no pixels in the five courtyard and Williams frames. In 8378, 17 pixels changed near the left edge with a maximum channel delta of 7/255. In 8377, seven changed with a maximum of 3/255. The counts, bounds and maximum changes match c8a8e62 for both pub views. No new wall spans cover the gate, recesses or glazing.
