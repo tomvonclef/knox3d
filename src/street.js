@@ -411,6 +411,31 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       continue;
     }
     const s = .97 + lampRandom() * .07; S.put(k === 0 ? 'twin' : k === 1 ? 'single' : k === 4 ? 'crook' : 'mast', x, y - .05, z, a, s, null, s, (lampRandom() - .5) * .012); if (k === 0 && lampRandom() < .34) { const G = new Geo(), [c1, c2] = BN[((x * .004 + z * .006 + 40) | 0) % 4]; G.push(x, y, z, 0, a).set(BK, .5, .5).box(-.34, 3.5, 0, .62, .03, .03).box(-.34, 2.1, 0, .62, .03, .03).set(c1, .9).box(-.36, 2.8, 0, .52, 1.36, .012).set(c2, .9).box(-.36, 2.42, 0, .5, .1, .016).cyl(-.36, 3.05, 0, .17, .017, 12, 1, Math.PI / 2).set(c1, .9).cyl(-.36, 3.05, 0, .1, .02, 10, 1, Math.PI / 2).pop(); S.geo(G, x, z); } }
+  // The fluted light stands just beyond the plinth at the street edge.
+  {
+    const g = new Geo(), x = -23.239, z = -921.551;
+    g.push(x, W.walkAt(x, z), z);
+    g.set('#34373c', .63, .33).lathe(
+      [
+        [.174, -.17],
+        [.174, .085],
+        [.121, .17],
+        [.09, .732],
+        [.062, .814],
+        [.054, 4.81],
+        [.168, 4.95]
+      ],
+      16
+    );
+    g.set('#e3ddc6', .48, .08, .21).cyl(0, 5.132, 0, .155, .361, 12, 1.42);
+    g.set('#373733', .53, .26).cyl(0, 5.365, 0, .261, .13, 15, .3);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      g.bar([.153 * Math.cos(a), 4.947, .153 * Math.sin(a)], [.219 * Math.cos(a), 5.317, .219 * Math.sin(a)], .009, 4);
+    }
+    g.pop();
+    S.geo(g, x, z);
+  }
   const heins = new Geo();
   heinsYard(heins, W);
   S.geo(heins, -886, -372);
@@ -566,8 +591,12 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // Keep the library's steps on Church Avenue clear.
     if (kind === 'planter' && Math.hypot(x - 68.3, z - 32.3) < 3.2) return;
     // The Williams walk has a clear apron either side of the single door.
-    if ((kind === 'bin' || kind === 'meter') && Math.hypot(x + 25.8, z + 926.3) < 2.15) return;
+    if (kind === 'bin' && Math.hypot(x + 22.99, z + 928.10) < .1) return;
+    if (kind === 'meter' && Math.hypot(x + 22.25, z + 928.37) < .1) return;
     if (kind === 'meter' && Math.hypot(x - 202, z + 883.4) < 1.8) return;
+    // The telephoto view has no meter in front of the painted display.
+    if (kind === 'meter' && [[205.92,-845.08],[208.49,-865.85],[197.99,-869.53],[196.25,-875.68]]
+      .some(([u,v]) => Math.hypot(x-u,z-v)<.1)) return;
     // Neither December view across Central has meters in the crossing.
     if (kind === 'meter' && Math.hypot(x - 206.7, z + 873.7) < 4.5) return;
     // The northwest ramp at Jackson is clear. Two generated bins

@@ -139,3 +139,28 @@ The intersection exceeds 340 calls on all three revisions. Retain the fine detai
 The courtyard, pub and Regas main meshes respectively have 43,742, 21,687 and 114,798 triangles before and after packing. No duplicate faces by position or collapsed faces were found. Packed attribute and index data take 3,298,732, 1,351,602 and 12,407,088 bytes respectively. These figures exclude separate sign and illustration surfaces.
 
 At low quality with the long edge at 800 pixels, toggling wall culling changed no pixels in the five courtyard and Williams frames. In 8378, 17 pixels changed near the left edge with a maximum channel delta of 7/255. In 8377, seven changed with a maximum of 3/255. The counts, bounds and maximum changes match c8a8e62 for both pub views. No new wall spans cover the gate, recesses or glazing.
+
+### Third pass on the seven fixed views
+
+Compare with 4a59b63 using the same positions, targets, rolls, times, fields of view and portrait frames. In IMG_8378, read both side boards at full size and look for a gap at the gable ridge. In IMG_8377, check that the new transformer cans stay on the existing crossarm post. Inspect the boarding and both approaches from above with `199,80,-857,199,24,-856.99@.05@47`. Check the position of the detectable warning relative to the ramp, especially from the reverse pub view.
+
+| Frame | Calls before → after | Triangles before → after |
+|---|---:|---:|
+| 8379 Jackson terrace | 159 → 160 | 2,541,771 → 2,656,851 |
+| 8405 Night terrace | 137 → 138 | 2,239,861 → 2,350,597 |
+| 8376 Across Central | 339 → 343 | 4,731,569 → 4,842,441 |
+| 8378 Corner doors | 237 → 238 | 2,846,458 → 2,940,272 |
+| 8377 Intersection | 351 → 352 | 4,456,577 → 4,555,689 |
+| 8351 Williams Street | 271 → 271 | 3,494,015 → 3,500,491 |
+| 8419 Garage threshold | 226 → 226 | 3,030,832 → 3,037,308 |
+
+The two wide views of Central exceed the street-view draw target. Keep the separate foliage, visible paint and window detail in the master. In the 800 × 600 low-quality `tools/photo.mjs` checks, the terrace, night entrance and close pub views went from 141 / 2,228,240, 119 / 1,804,108 and 223 / 2,499,695 to 142 / 2,342,612, 120 / 1,914,136 and 224 / 2,593,489 respectively. The low-quality wall-culling checks reproduced the earlier pixel counts and bounds. Five views stayed identical. The two pub views had the same 17 and seven edge changes as before. No wall span crosses the alley opening.
+
+| Main opaque mesh | Triangles before → after | Packed bytes before → after |
+|---|---:|---:|
+| Court | 43,742 → 93,942 | 3,298,732 → 7,110,268 |
+| Pub | 21,687 → 22,524 | 1,351,602 → 1,485,428 |
+| Crossing | 3,918 → 8,002 | 257,300 → 470,460 |
+| Regas | 114,798 → 117,746 | 12,407,088 → 12,742,192 |
+
+Packing removed no triangles from these four meshes. The position-only audit found no repeated triangles in each mesh. Inspect the pub window paint separately from the sign and illustrated wall textures. On Williams, sight from the alley across the low cap to the far jamb and below the cap into the parapet. The grille stops walking in both directions. Regenerate the walking file for the revised tree, table and chain positions.

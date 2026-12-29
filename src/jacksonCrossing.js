@@ -147,8 +147,12 @@ function overhead(W, g) {
 // The perpendicular run has three surveyed wires from the pole by
 // the red corner pub to the high point along East Jackson.
 function jacksonWires(g, W) {
-  const a = -18.13, b = 28.92;
-  for (const [x, z, top] of [[a, 6.277, 35.61], [b, 5.027, 35.466]]) {
+  const a = -18.13,
+    b = 28.92;
+  for (const [x, z, top] of [
+    [a, 6.277, 35.61],
+    [b, 5.027, 35.466]
+  ]) {
     const y = grade(W, x, z);
     g.push(x, 0, z);
     g.set('#635643', .89, 0, 0, 3).cyl(0, (y + top) / 2, 0, .188, top - y + .46, 10, .628);
@@ -156,7 +160,22 @@ function jacksonWires(g, W) {
     for (const k of [-.8, 0, .8]) silver(g).cyl(0, top - .074, k, .062, .21, 7);
     if (x > 0) {
       metalCan(g, top - .831);
-      g.push(0, 0, 0, 0, Math.PI); metalCan(g, top - .833); g.pop();
+      g.push(0, 0, 0, 0, Math.PI);
+      metalCan(g, top - .833);
+      g.pop();
+    } else {
+      // Both porcelain cans and the two lower coils appear over the
+      // pub in IMG_8377. Keep the measured crossarm and wire heights.
+      for (const k of [-1, 1]) {
+        silver(g).cyl(0, top - 2.24, k * .285, .156, .612, 16);
+        iron(g).cyl(0, top - 1.916, k * .285, .167, .038, 16);
+        g.bar([0, top - 1.906, k * .285], [0, top - .214, k * .812], .012, 5);
+        for (let j = 0; j < 4; j++) g.tor(.14 + j * .029, top - 3.58, k * .194, .241, .016, 5, 18, 0, Math.PI / 2);
+        g.bar([0, top - 3.01, 0], [0, top - 4.19, k * .377], .026, 5);
+      }
+      silver(g).box(.067, top - 3.025, .31, .215, .707, .352);
+      iron(g).bar([.17, y, .12], [.17, top - 3.33, .12], .031, 7);
+      for (let i = 0; i < 3; i++) g.cyl(0, top - 3.44 - i * .44, 0, .173, .051, 12);
     }
     g.pop();
   }
@@ -186,6 +205,13 @@ function curb(W, g) {
     silver(g).bar([0, .692, -.213], [0, .692, .213], .05, 7);
     g.pop();
   }
+  // Detectable warning on the Jackson ramp at the pub corner.
+  const x = -9.09, z = 4.33;
+  g.push(x, grade(W, x, z) + .047, z, 0, -.47);
+  g.set('#ebb443', .84).box(0, 0, 0, 1.51, .022, .604);
+  for (let i = 0; i < 22; i++) for (let j = 0; j < 8; j++)
+    g.cyl((i - 10.5) * .066, .013, (j - 3.5) * .072, .017, .011, 6, .64, 0, 0, 0, true);
+  g.pop();
   const u = 17.76, v = -4.944;
   silver(g).cyl(u, grade(W, u, v) + 1.221, v, .034, 2.559, 8);
   g.box(u, grade(W, u, v) + 2.267, v, .41, .527, .042, 0, .49);

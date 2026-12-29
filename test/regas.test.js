@@ -88,9 +88,12 @@ test('no wall lets you see into the hollow building', () => {
   for (const u of [245.26, 254.22, 257.35, 260.49, 269.13]) look([u, -12], [u, 12], 106);
   // The backs of the parking openings stay recessed, with a return on each side.
   look([333, 124], [318, 99], 106);
-  look([341, 126], [352, 101], 106);
+  // At this height a view from the alley crosses the open driveway.
+  // Continue to the far jamb. A lower ray must hit the parapet instead.
+  assert.ok(look([341, 126], [355.08, 94], 106) > 8);
+  assert.ok(look([341, 126], [355.08, 94], 103) < 2);
   look([361, 111], [330, 85], 106);
-  look([361, 111], [345, 120], 106);
+  look([361, 111], [345, 120], 103);
   assert.ok(Math.abs(look([332, 121], [332, 100], 106) - 3) < .02);
   assert.ok(Math.abs(look([356.2, 110], [332, 110], 110) - 6.4) < .02);
 });

@@ -48,10 +48,17 @@ test('the pub keeps its sign and painted wall batches separate from solid fittin
   globalThis.document = { createElement: () => ({ getContext: () => context }) };
   let pub;
   centralWest(W, g => (pub = new T.Mesh(g.done())));
-  assert.deepEqual(pub.children.map(m => m.name).sort(), ['jackson_painted_panels', 'music_pub']);
+  assert.deepEqual(pub.children.map(m => m.name).sort(), ['jackson_painted_panels', 'music_pub', 'pub_window_paint']);
   const count = pub.geometry.attributes.position.count;
   packTriangles(pub.geometry);
   assert.equal(pub.geometry.index.count, count);
+  // The timber fascia can hide daylight between the pitched sheets
+  // from the street. Sample the ridge from above, clear of the end trim.
+  for (const offset of [-1.7, -.43, .88]) {
+    const x = -20.3 + offset * Math.sin(-4.31), z = 12.28 + offset * Math.cos(-4.31);
+    const ray = new T.Raycaster(new T.Vector3(x, 31, z), new T.Vector3(0, -1, 0));
+    assert.ok(ray.intersectObject(pub, false)[0].point.y > 29.16);
+  }
 });
 
 test('both stairs admit a walker while guardrails and closed doors block crossings', () => {
@@ -66,4 +73,20 @@ test('the published walking data includes the court and both pub steps', async (
   const includes = (all, row) => all.some(a => row.every((v, i) => Math.abs(a[i] - v) < .0051));
   for (const row of [...paths, ...pub]) assert.ok(includes(DECKS, row));
   for (const row of rails) assert.ok(includes(FENCES, row));
+});
+
+test('the two fascia inscriptions use complete pen paths without any installed font', async () => {
+  const { fascia } = await import('../src/pubLettering.js');
+  for (const label of ['A TRADITIONAL MUSIC PUB', 'BOYD’S JIG & REEL']) {
+    let strokes = 0, curves = 0;
+    const finite = (...args) => assert.ok(args.every(Number.isFinite));
+    const pen = {
+      beginPath() {}, save() {}, restore() {}, fill() {}, translate: finite, scale: finite,
+      moveTo: finite, lineTo: finite, stroke() { strokes++; },
+      bezierCurveTo(...args) { assert.equal(args.length, 6); finite(...args); curves++; }
+    };
+    fascia(pen, label, 512, 50, 889, 43);
+    assert.ok(strokes >= 2 * label.replaceAll(' ', '').length);
+    assert.ok(curves > label.length);
+  }
 });

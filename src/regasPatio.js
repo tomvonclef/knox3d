@@ -184,6 +184,17 @@ export function regasMaterial() {
       vec2 rel = vOb.xz - vec2(-10.3,-901.4);
       vec2 ud = vec2(dot(rel,vec2(.78622,-.61795))+108.75, dot(rel,vec2(-.61795,-.78622))-.75)/.3048;
       float u = ud.x, d = ud.y, y = vOb.y;
+      // The entrance downlights illuminate the concrete, with a second,
+      // cooler reflection from the strips beyond the grille.
+      if (d>97.8 && d<119.4 && u>305.5 && u<359.4 && y<33.7) {
+        float x=(d-108.625)*.3048, depth=(356.2-u)*.3048;
+        float bulb=exp(-.33*pow(abs(abs(x)-1.74),2.)-.29*pow(min(abs(depth-.3),abs(depth-4.37)),2.));
+        float floorGlow=.59+.12*bulb-.13*smoothstep(2.,6.,depth);
+        float strip=exp(-1.4*abs(x+.34))*.64+.16;
+        float under=1.-smoothstep(30.26,30.47,y);
+        float side=exp(-abs(x+3.24)*3.-abs(depth-3.9)*.58-abs(y-30.28)*.8);
+        totalEmissiveRadiance+=uNight*diffuseColor.rgb*(under*mix(vec3(1.,.87,.72)*floorGlow,vec3(.83,.94,1.)*strip,smoothstep(6.35,6.57,depth))+vec3(.83,.62,.39)*side+vec3(.22,.175,.14)*bulb*smoothstep(33.45,33.54,y));
+      }
       float light = 0.;
       if (vM.z<0.) {
         float level = fract((y-35.54)/3.6576);
