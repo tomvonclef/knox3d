@@ -130,6 +130,8 @@ Use these signals together. A high `renderMs` means the previous render call too
 
 The window and terrain tests compare source coordinates and fallback heights along reflected edges, including distant copies. They also check that tall roofs and overhangs stay in view.
 
+The [diagnostics test](../test/streamDiagnostics.test.js) uses whole-millisecond timestamps to verify that an interval of exactly 33 ms is excluded from the stall report and a 67 ms interval is recorded.
+
 Run `node --test test/blockWindow.test.js test/cityIndex.test.js test/stream*.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. Append `--infinity` to check the fork after preparing it. The GLB check compares plant meshes and transforms with the sources across all 16 blocks. The Infinity check confirms geometry range responses, rendered triangles and visits to the smaller northern and southern blocks.
 
 At the northwest corner, both checks confirm four placements use one GLB or one copy of the first texture sheet. They compare the image after leaving one placement in view and returning, then verify a fresh request after full eviction.

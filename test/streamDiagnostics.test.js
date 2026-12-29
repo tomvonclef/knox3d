@@ -5,10 +5,11 @@ import { createDiagnostics } from '../experiments/block-streaming/diagnostics.js
 test('only slow foreground intervals capture previous render, arrivals and GPU changes', () => {
   let samples = 0;
   const log = createDiagnostics(null, () => ({ pending: ++samples }));
-  const now = performance.now();
+  // Whole milliseconds keep the first interval exactly on the stall threshold.
+  const now = Math.floor(performance.now());
   log.frame(now - 100, 0, 0);
   log.loaded(10, 'a1');
-  log.frame(now - 67, 300, 5);
+  assert.equal(log.frame(now - 67, 300, 5), 33);
   log.rendered(22);
   log.loaded(41, 'b2');
   log.frame(now, 500, 4);
