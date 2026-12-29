@@ -116,9 +116,9 @@
 {"part":1134,"seed":147,"was":[511,12],"why":"aerial","gone":1,"pieces":[]},
 {"part":1138,"seed":916,"was":[675,26],"why":"survey","pieces":[{"top":667,"rise":17,"form":[1,76,0]}]},
 {"part":1145,"seed":517,"was":[252,12],"why":"survey","pieces":[{"top":253,"rise":0}]},
-{"part":1146,"seed":460,"was":[485,60],"why":"survey","pieces":[{"top":487,"rise":0}]},
+{"part":1146,"seed":460,"was":[485,60],"why":"survey","pieces":[{"ring":[[9874,9944,9961,9903,10014,10016,9927,10057]],"top":479,"rise":16,"form":[1,64.6,0]}]},
 {"part":1150,"seed":232,"was":[316,12],"why":"survey","pieces":[{"top":317,"rise":0}]},
 {"part":1151,"seed":175,"was":[418,60],"why":"survey","pieces":[{"top":418,"rise":30,"form":[1,45,0]}]},
 {"part":1155,"seed":944,"was":[664,60],"why":"survey","pieces":[{"top":656,"rise":38,"form":[3,45,0]}]},
-{"part":1156,"seed":887,"was":[320,60],"why":"survey","pieces":[{"top":308,"rise":23,"form":[1,135,0]}]}
+{"part":1156,"seed":887,"was":[320,60],"why":"survey","pieces":[{"ring":[[9023,427,9127,365,9159,419,9056,481]],"base":281,"top":310,"rise":31,"form":[1,149,0],"roof":[92,99,101],"style":[4,"#dbd5bd"]}]}
 ]

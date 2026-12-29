@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ShapeUtils, Vector2 } from 'three';
+import { Mesh, MeshBasicMaterial, Raycaster, ShapeUtils, Vector2, Vector3 } from 'three';
+import { Geo } from '../src/common.js';
+import { facadeKit } from '../src/facade.js';
+import { samHoustonPorch } from '../src/samHouston.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { curbDraw, uncoveredCar } from '../src/aerialSeeds.js';
@@ -121,4 +124,32 @@ test('a flat replacement roof covers its whole outline in the surface', () => {
   }
   assert.ok(cells > 500, `${cells} cells`);
   assert.ok(Math.abs(W.surfAt(-569, 49) - 52.5) < .02);
+});
+
+test('Sam Houston Street has a pitched roof with a lower porch and two clear apron ends', () => {
+  const part = parts[1146], [[ring], base, top, [style], seed, , rise, form] = part;
+  const piece = rows.find(row => row.part === 1146).pieces[0];
+  assert.deepEqual(form.slice(0,3), piece.form);
+  assert.equal(rise, piece.rise);
+  const kit = facadeKit({ city: { roads: [], parts: [part] } });
+  const look = kit.recipe(994.41, 998, style, seed, (top - base)/10, [1,1,1]);
+  assert.equal(look.kn, 1, 'skip the generated porch');
+  assert.equal(look.y1 + rise/10, 49.54);
+  const g = new Geo();
+  samHoustonPorch(part, g);
+  const mesh = new Mesh(g.done(), new MeshBasicMaterial());
+  const down = new Vector3(0,-1,0);
+  for (const [x,z] of [[989,999], [989,1001], [991,1003]]) {
+    const hit = new Raycaster(new Vector3(x,60,z),down).intersectObject(mesh)[0];
+    assert.ok(hit && Math.abs(hit.point.y - W.surfAt(x,z)) < .02);
+    assert.ok(hit.point.y > W.walkAt(x,z) + 2.5);
+  }
+  for (const [x,z] of [[986,994], [990,1006]]) {
+    assert.equal(within(ring,x,z), false);
+    assert.ok(W.cost0[W.cell(x,z)]);
+    assert.equal(W.walkAt(x,z), W.groundAt(x,z));
+  }
+  assert.equal(W.cost0[W.cell(994,998)], 0);
+  assert.ok(W.surfAt(995,999) > 49.4);
+  assert.ok(Math.abs(W.surfAt(985,995) - W.groundAt(985,995)) < .01);
 });

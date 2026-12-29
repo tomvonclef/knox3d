@@ -11,8 +11,11 @@ const halfLength = 6.05, halfWidth = 3.15;
 
 export function riverfrontGarages(W) {
   const parts = W.city.parts;
-  const old = parts.findIndex(([[p], , , , seed]) => seed === 887 && p[0] === 9168 && p[1] === 415);
-  if (old < 0) return;
+  // Both the originally baked footprint and the corrected outline in
+  // pipeline/aerial_roofs.json need the eastern garage and its grid cells.
+  const old = parts.findIndex(([[p], , , , seed]) => seed === 887 &&
+    ((p[0] === 9168 && p[1] === 415) || (p[0] === 9023 && p[1] === 427)));
+  if (old < 0 || parts.some(([[p], , , , seed]) => seed === 888 && p[0] === 9394 && p[1] === 203)) return;
   // Remove only cells of the old 45° rectangle. Its southern corner
   // crossed the curb. Restore road or apron cost on the exposed ground.
   const inOld = (x, z) => Math.abs(x - z - 863.5) < 11.8 && Math.abs(x + z - 951.5) < 6.8;

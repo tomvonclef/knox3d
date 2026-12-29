@@ -15,8 +15,8 @@ These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Op
 - `gis/` and `public/data/`
 - street names and road sampling coordinates in `checks/locations.json`, and the way and node identifiers in `references/`
 - the map data in `pipeline/*.json` and `src/walk.js`, the shoreline (`shore`) in `src/clinch.js`, the entrances (`GATES`) in `src/garages.js`, and the path (`PATH`) in `src/busstation.js`
-- mapped street names, road endpoints and crossing coordinates used to match features in `src/stripes.js`, `src/arrows.js`, `src/medians.js`, `src/crossings.js`, `pipeline/2h_widths.py`, `pipeline/2i_crossings.py` and `pipeline/2j_driveways.py`
-- the roof alignment coordinates used to match building parts in `src/roofLayouts.js`, `src/hedgeRow.js`, `src/hiltonPlan.js`, `src/taylorPlan.js`, `src/cumberlandPlan.js` and the related building alignments in `src/mossman.js` and `src/mossmanPlaza.js`
+- mapped street names, road endpoints and crossing coordinates used to match features in `src/stripes.js`, `src/coliseumLanes.js`, `src/arrows.js`, `src/medians.js`, `src/crossings.js`, `pipeline/2h_widths.py`, `pipeline/2i_crossings.py` and `pipeline/2j_driveways.py`
+- the roof alignment coordinates used to match building parts in `src/roofLayouts.js`, `src/hedgeRow.js`, `src/highland.js`, `src/arthurRoof.js`, `src/tulipWorks.js`, `src/hiltonPlan.js`, `src/taylorPlan.js`, `src/cumberlandPlan.js` and the related building alignments in `src/mossman.js` and `src/mossmanPlaza.js`
 - the bridge and footprint identifiers and map alignment in `src/heslerPlan.js`
 - the old bridge alignment (`mappedLine`) and the matching start point in `src/eleventhPlan.js`
 - the curb spots in `src/aerialSeeds.js` and the two bridge ends in `coliseumBridge` in `src/coliseumRamps.js`

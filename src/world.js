@@ -1,5 +1,11 @@
+import { arthurLevels } from './arthurRoof.js';
+import { tulipLevels } from './tulipWorks.js';
+import { samHoustonLevels } from './samHouston.js';
+import { highlandLevels } from './highland.js';
+import { rockLevels } from './rockStreet.js';
 import { hedgeLevels } from './hedgeRow.js';
 import { gradeMossman, mossmanWalkHeight } from './mossmanPlaza.js';
+import { jacksonRoofLevels } from './jacksonRoof.js';
 import { jacksonGrade, jacksonWalk } from './jacksonPaving.js';
 import { volunteerLevels } from './volunteerCourt.js';
 import { taylorLevels } from './taylorPlan.js';
@@ -77,10 +83,16 @@ export async function loadWorld(read) {
     [-276, 600, 16.38], [-272, 608, 16.75], [-268, 612, 16.95], [-268, 616, 17.12],
     [-264, 612, 17.22], [-264, 620, 17.33], [-260, 612, 17.24]
   ]) W.ground[(z + HALF) / 4 * 513 + (x + HALF) / 4] = y;
+  // South edge of Western at Henley. Preserve the surveyed street
+  // above the drop into the lower lot behind the retaining wall.
+  for (const [x, y] of [[-320, 27.57], [-316, 27.4], [-312, 27.16], [-308, 27.19]]) {
+    W.ground[(HALF - 228) / 4 * 513 + (x + HALF) / 4] = y;
+  }
   rampGround(W.ground, HALF);
   terminalGround(W.ground, HALF);
   jacksonGrade(W.ground, HALF);
   W.surf = undelta(surf, 0, 1024, 1024);
+  jacksonRoofLevels(W);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
   // Park-level returns under the Sunsphere are around 15.3 m. The 4 m
   // grid mixed the east footing with the bank beneath the high approach.
@@ -164,10 +176,21 @@ export async function loadWorld(read) {
     if (!inGrid(x, z)) return -1;
     return ((z + HALF) >> 2) * 512 + ((x + HALF) >> 2);
   };
+  // Mirror the corrected street surface in the height and walking grids.
+  for (let x = -321; x <= -307; x += 2) for (const z of [-231, -229]) {
+    const k = ((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1);
+    W.surf[k] = Math.max(W.surf[k], W.groundAt(x, z));
+  }
+  for (let x = -322; x <= -306; x += 4) W.navH[W.cell(x, -230)] = W.groundAt(x, -230);
   gradeCourt(W);
   westboundSurface(W);
   riverfrontGarages(W);
   gradeRiverfrontParking(W);
+  samHoustonLevels(W);
+  arthurLevels(W);
+  tulipLevels(W);
+  rockLevels(W);
+  highlandLevels(W);
   mimosaLevels(W);
   lowerNeylandGround(W);
   lowerColiseumGround(W);

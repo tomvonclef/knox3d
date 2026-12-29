@@ -498,6 +498,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (jacksonCorner(x, z)) continue;
     if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
     let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.mappedEdge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]);
+      // Set the West 5th and Blackstock signals behind the flared curbs.
+      if (X === -7543 && Z === -9477)
+        [px, pz] = pz > z ? [-752.1, -934.4] : [-750.4, -959.9];
+      if (X === -7731 && Z === -9397)
+        [px, pz] = px > x ? [-759, -931.6] : [-790.4, -942.4];
       if (campusBases.some(([x, z]) => Math.hypot(px - x, pz - z) < 4.8)) continue;
       // The double mast and the two signs are part of bijou.js.
       if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;

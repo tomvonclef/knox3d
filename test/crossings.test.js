@@ -311,3 +311,26 @@ test('Hall of Fame has one bending zebra across both branches of the slip lane',
     assert.ok(d >= 128, `paint crosses the curb at ${x},${z}`);
   }
 });
+
+test('Western has continuous zebras and the southern crossing stays above the lower lot', () => {
+  const faces = near(-321, -253, 56, 1).filter(t => t.every(([x,z]) =>
+    x > -365 && x < -274 && z > -290 && z < -218));
+  // Use independent points on the four marked walks and the slip lane.
+  // Several fall in the gaps between the original carriageway markings.
+  const hits = (x, z) => faces.some(t => {
+    const sign = t.map(([u, v], i) => {
+      const [a, b] = t[(i + 1) % 3];
+      return (x - u) * (b - v) - (z - v) * (a - u);
+    });
+    return sign.every(d => d >= 0) || sign.every(d => d <= 0);
+  });
+  for (const [x, z] of [[-330.98, -248.88], [-325.55, -264.66], [-291.3, -242.2],
+    [-302.42, -229.77], [-357.54, -281.46]]) assert.ok(hits(x, z), [x, z].join());
+  assert.ok(!hits(-303.0, -230.5), 'no extra chevron across the bars');
+  for (const [x, y] of [[-320, 27.57], [-316, 27.4], [-312, 27.16]]) {
+    assert.ok(Math.abs(W.groundAt(x, -228) - y) < .02);
+    assert.ok(Math.abs(W.walkAt(x, -229) - W.groundAt(x, -229)) < .02);
+    assert.ok(W.surfAt(x, -229) > 27);
+  }
+  assert.ok(W.groundAt(-316, -224) < 21);
+});

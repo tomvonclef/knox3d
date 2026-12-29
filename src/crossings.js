@@ -58,7 +58,46 @@ const hallBars = [
   [517.46, -607.57, 1.45], [517.94, -606.82, 1.36], [518.42, -605.94, 1.05]
 ];
 
+// Western Avenue at Broadway. A single zebra crosses the two mapped
+// carriageways on each arm. Centers of the first and last bars, half
+// bar vector, count and width, measured on the October 2025 aerial.
+// Keep the last north bar back from the east curb in the terrain mesh.
+const western = [
+  { keys: [[-336.1, -257.1], [-327.2, -242.5]], start: [-338.85, -262.4], end: [-323.7, -236.4],
+    half: [1.39, -.86], count: 26, width: .59, stop: [-346.8, -248, -347.75, -238.45] },
+  { keys: [[-332.9, -265.3], [-319.6, -266]], start: [-336.5, -264.15], end: [-315.8, -265.1],
+    half: [.13, 1.6], count: 18, width: .6, stop: [-340.8, -282.2, -333.25, -284.8] },
+  { keys: [[-299.4, -252], [-286.9, -236.3]], start: [-302.4, -255.5], end: [-280.8, -229.6],
+    half: [1.1, -.91], count: 38, width: .42, stop: [-280.98, -251.72, -281.8, -242.4], split: -256 },
+  { keys: [[-310, -231.8], [-290.4, -228.2]], start: [-315.7, -231.6], end: [-283.1, -227.1],
+    half: [.2, -1.35], count: 28, width: .6 },
+  { keys: [[-358.3, -282.4]], start: [-359.45, -283], end: [-356.6, -280.7],
+    half: [.9, -1], count: 4, width: .6 }
+];
+
+function westernCrossing(c, bar) {
+  for (const { keys, start, end, half, count, width, stop, split } of western) {
+    const arm = keys.findIndex(([x, z]) => c.x === x && c.z === z);
+    if (arm < 0) continue;
+    const [u, v] = half;
+    for (let i = arm * count / keys.length; i < (arm + 1) * count / keys.length; i++) {
+      const t = i / (count - 1);
+      const [x, z] = start.map((a, k) => a + t * (end[k] - a));
+      // The first east bar crosses a break in grade at z = −256.
+      if (!i && split !== undefined) {
+        const mid = x + u * (split - z) / v;
+        bar(x - u, z - v, mid, split, width, null);
+        bar(mid, split, x + u, z + v, width, null);
+      } else bar(x - u, z - v, x + u, z + v, width, null);
+    }
+    if (!arm && stop) bar(...stop, .59, null);
+    return true;
+  }
+  return false;
+}
+
 export function measuredPaint(c, bar) {
+  if (westernCrossing(c, bar)) return true;
   if (hallSlip(c.x * 10, c.z * 10)) {
     const north = c.x === 509.5;
     for (const [x, z, h] of north ? hallBars.slice(0, 5) : hallBars.slice(5)) {

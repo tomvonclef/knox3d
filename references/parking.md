@@ -48,3 +48,11 @@ The resulting high and medium layouts each have 2,322 aerial cars, 421 garage ca
 | `158,48,-828,158,23,-849@0@57` | West Jackson warehouse and railway row |
 | `362,96,-252,362,52,-295@0@52` | State Street deck changes and parapets |
 | `-760,89,185,-760,36,166@0@52` | Cars straddling the curb and sidewalk |
+
+## West lot on World’s Fair Park Drive
+
+The detected row centered at (−545.9, −76.9) put 19 stalls across an aisle and extended into the grass. The [April 11, 2023 NAIP image](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_060_20230411_20240104) shows empty spaces at the north end. The [October 11, 2025 image](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) shows both angled rows occupied almost end to end. Compare the 108 m square centered at (−536, −52), EPSG:26917 bounds (236033, 3983753) to (236141, 3983861).
+
+The shared line runs about 88 m southeast along `x = −553.76 + 0.442 × (z + 106)`. The east row starts one stall farther north than the west row. [fairParking.js](../src/fairParking.js) uses 22 east and 21 west spaces. Visible dividers are roughly 3.6 m apart along the z axis. Where cars hide the paint, the divider positions and angles are estimates from neighboring cars and the older image. Tree cover obscures much of the perimeter, so this correction only changes the central rows.
+
+In a check of the parking paint triangles against the lot polygon, 408 of 5,280 sample points fell outside before the correction. All 15,840 samples now fall inside, 2.2 to 7.2 cm above the terrain. The test also checks the distance from each retained aerial vehicle center in the rows to the nearest stripe. Vehicle placement is unchanged.

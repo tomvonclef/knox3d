@@ -1,3 +1,4 @@
+import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
 import { henleyGores } from './henleyGores.js';
 import { regasPaint, regasStall } from './regasSite.js';
 import { depotLotPaint } from './depotLot.js';
@@ -13,7 +14,7 @@ import { neylandStops } from './neylandCrossing.js';
 import { sherrodGrass } from './sherrodIsland.js';
 import { riverfrontApron, riverfrontParkingLines } from './riverfrontParking.js';
 import { fifthPaint } from './fifth.js';
-import { marionPaint } from './marion.js';
+import { marionPaint, blackstockCrossing } from './marion.js';
 import { councilPaint } from './councilPlace.js';
 import { laneLayout, laneMiddle, packMarks, preservationPaint, sideLanes, streetMarks } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
@@ -537,7 +538,7 @@ export function roadPaint(W, u, lots, pip) {
     // The two visible ends of Carmichael and the full length of
     // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
     // Marion and Historic Preservation use measured dividers below.
-    const unmarked = r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
+    const unmarked = coliseumLane(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
@@ -554,6 +555,8 @@ export function roadPaint(W, u, lots, pip) {
       // Keep the measured part separate from the rest of each long
       // road ribbon. Retain the surface wear through the intersections.
             if (campus && r.p[0][0] === -745.1) la = Math.max(la, 100.13);
+      // Keep lane dividers south of the angled Blackstock stop line.
+      if (r.name === 'Blackstock Avenue Southwest' && r.p[0][0] === -773.2) la = Math.max(la, 17.8);
       if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
       const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [fifth ? Math.max(la, 73.54) : la, unmarked || northGay ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) {
         const mid = (S2[k] + S2[k + 1]) / 2, marks = frame.marks(mid), edged = r.cl < 3 && !marks.left && !marks.right;
@@ -621,6 +624,7 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'Neyland Drive' && r[0][0] === -2641)) neylandStops(bar);
   if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
   if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
+  if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
   for (const r of roads) if (r.name === 'Historic Preservation Drive') preservationPaint(r, at, bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Council Place Southeast')) councilPaint(vert, W.groundAt);
@@ -638,6 +642,7 @@ export function roadPaint(W, u, lots, pip) {
     if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;
     if (jacksonPaint(x, z, bar, vert, W.groundAt)) continue;
+    if (blackstockCrossing(x, z, bar)) continue;
     if (cityCountyCrossing(x, z)) {
       // Main Street has red pavers bordered in white, with a tactile strip
       // on the south curb ramp. Center the crossing between the bollards.
@@ -654,9 +659,11 @@ export function roadPaint(W, u, lots, pip) {
     const bay = extra.bays.get(r.i);
     if (!bay) continue;
     const point = s => { const [x, z, dx, dz] = at(r, s), v = bay.side * (r.w / 2 - .75 + bay.width(s)); return [x - dz * v, z + dx * v]; };
+    // The northbound Henley turn lane ends before the Western zebra.
+    const setback = r.name === 'Henley Street' && r.p[0][0] === -163.2 ? 2.2 : 0;
     const end = Math.min(bay.to, r.L), n = Math.ceil((end - bay.from) / 4);
     for (let k = 0; k < n; k++) {
-      const [a, b] = [k, k + 1].map(q => point(bay.from + (end - bay.from) * q / n));
+      const [a, b] = [k, k + 1].map(q => point(bay.from + (end - bay.from) * q / n - (q === n ? setback : 0)));
       bar(...a, ...b, .12, null, bay.side < 0 ? 5 : 1);
     }
   }

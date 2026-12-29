@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { marionPaint, onMarion } from '../src/marion.js';
+import { blackstockCrossing, marionPaint, onMarion } from '../src/marion.js';
 import { PAINT } from '../src/crossings.js';
 import { roadPaint } from '../src/land.js';
 
@@ -58,4 +58,49 @@ test('the Marion zebra, lane markings and both arrow heads have distinct faces',
     const [[a, b], [c, d], [e, f]] = arrows.slice(i, i + 3);
     assert.ok((c - a) * (f - b) - (d - b) * (e - a) < 0);
   }
+});
+
+test('the Blackstock zebra and diagonal ladder reach the flared ramps and stay on the road', async () => {
+  const W = await loadWorld(read);
+  const roads = W.city.roads.filter(r => (r[3] === 'Blackstock Avenue Southwest' && r[0][0] === -7732)
+    || (r[3] === 'West 5th Avenue' && r[0][0] === -6435));
+  const cross = W.city.cross.filter(([x, z]) => x === -7731 && z === -9397 || x === -7543 && z === -9477);
+  assert.equal(cross.length, 2);
+  const bars = [];
+  for (const [x, z] of cross) {
+    assert.ok(blackstockCrossing(x / 10, z / 10, (...args) => bars.push(args)));
+  }
+  assert.equal(bars.filter(([x]) => x < -758.5).length, 50); // 49 stripes and the stop line
+  assert.equal(bars.length, 66); // two rails and 14 rungs on the east side
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 416, top: 88, width: 200, height: 200 }).greyscale().raw().toBuffer();
+  const paved = (x, z) => {
+    const X = (x + 816) * 2 - .5, Z = (z + 980) * 2 - .5;
+    const i = Math.floor(X), j = Math.floor(Z), k = i + j * 200, a = X - i, b = Z - j;
+    return (1 - b) * ((1 - a) * curb[k] + a * curb[k + 1])
+      + b * ((1 - a) * curb[k + 200] + a * curb[k + 201]) >= 128;
+  };
+  for (const [x, z] of [[-787.8, -944.3], [-759, -936], [-751.6, -957], [-756.7, -936], [-763, -916]]) {
+    assert.ok(paved(x, z) && onMarion(x, z) && W.inTraffic(x, z));
+    assert.ok(W.cost0[W.cell(x, z)]);
+    assert.equal(W.walkAt(x, z), W.groundAt(x, z));
+  }
+  for (const [x, z] of [[-752.1, -934.4], [-750.4, -959.9], [-759, -931.6], [-790.4, -942.4]]) {
+    assert.ok(!paved(x, z) && !onMarion(x, z), 'signal base behind curb');
+  }
+  const city = { roads, covers: [], cross, lines: [], bays: [], drives: [] };
+  const { position, aA, aB } = roadPaint({ ...W, city }, {}, [], () => false).geometry.attributes;
+  const faces = new Set();
+  for (let i = 0; i < position.count; i += 3) {
+    if (aA.getW(i) >= 0 && aA.getZ(i) === 5.5 && aA.getY(i) < 18) {
+      assert.ok(aB.getX(i) > 17.7, 'lane dividers end before the angled stop line');
+    }
+    if (aA.getW(i) !== -1 || Math.abs(position.getX(i) + 771) > 24 || Math.abs(position.getZ(i) + 945) > 15) continue;
+    const face = [i, i + 1, i + 2].map(j => [position.getX(j), position.getZ(j)]);
+    for (const [x, z] of face) assert.ok(paved(x, z), 'paint on asphalt');
+    const [[a, b], [c, d], [e, f]] = face;
+    assert.ok(Math.abs((c - a) * (f - b) - (d - b) * (e - a)) > 0);
+    faces.add(face.map(p => p.join()).sort().join('/'));
+  }
+  assert.equal(faces.size, 194);
 });
