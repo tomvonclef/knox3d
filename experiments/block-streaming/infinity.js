@@ -33,7 +33,7 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
   }
   return { tiles, terrain, prepare };
 
-  async function prepare(tile, request) {
+  async function prepare(tile, request, scheduler) {
     const rows = tile.parts;
     if (!rows?.length) throw new Error('No city data for ' + tile.id);
     const parts = [];
@@ -46,34 +46,46 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
     try {
       for (const part of rows) {
         request.throwIfAborted();
+        const ranges = scheduler?.ranges();
         const asset = await loadMeshLoD(engine, new URL(part.file, base).href, {
+          request: ranges,
           signal: request, cacheCapacityBytes: part.total, cacheBudgetBytes: part.total,
           cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3, yieldAfterMs: 4,
         });
+        ranges?.ready();
         const item = { asset, name: part.file };
         parts.push(item);
-        item.look = await loadPartMaterial(engine, part, base, request, format, pacing);
+        item.look = await loadPartMaterial(engine, part, base, request, format, scheduler ?? pacing);
       }
-      const plants = await vegetation.load(tile, request);
-      return { dispose, instantiate: copy => instantiate(parts, plants(copy), copy) };
+      const plants = await vegetation.load(tile, scheduler?.deadline(request) ?? request);
+      return { dispose, instantiate: (copy, signal) => instantiate(parts, plants(copy), copy, signal, scheduler) };
     } catch (error) {
       dispose();
       throw error;
     }
   }
 
-  async function instantiate(parts, plants, tile) {
+  async function instantiate(parts, plants, tile, signal, scheduler) {
     const loaded = [];
     function dispose() {
       plants.dispose();
-      for (const { instance } of loaded) removeMeshLoDFromScene(scene, instance);
+      for (const { instance, part } of loaded) {
+        removeMeshLoDFromScene(scene, instance);
+        part.users--;
+      }
     }
     try {
-      for (const { asset, look, name } of parts) {
+      for (const part of parts) {
+        if (scheduler && !part.users) {
+          await scheduler.build(signal);
+          signal.throwIfAborted();
+        }
+        const { asset, look, name } = part;
         const instance = createMeshLoDInstance(asset, look.material, { name, visible: false });
         instance.position.set(tile.dx, 0, tile.dz);
         if (repeat) instance.scaling.set(tile.sx, 1, tile.sz);
-        loaded.push({ asset, instance });
+        loaded.push({ asset, instance, part });
+        part.users = (part.users ?? 0) + 1;
         addMeshLoDToScene(scene, instance);
       }
       await whenSceneBuildsComplete(scene);

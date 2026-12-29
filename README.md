@@ -116,7 +116,9 @@ See [Exporting and streaming](docs/exporting.md) for:
 
 ### Try the streaming preview
 
-This is a test application under [experiments/block-streaming](experiments/block-streaming/), separate from Knox3D’s model and exports. [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity) extends the MeshLoD support in Babylon Lite 1.48.0. It can build a new asset/material batch after scene startup, retire empty batches, use a floating origin for MeshLoD and yield between pinned pages. It also offers opt-in selection reuse and direct draws for settled views. The preview uses the default per-frame selection. It supplies its own block window, cache, budget and measurements.
+This is a test application under [experiments/block-streaming](experiments/block-streaming/), separate from Knox3D’s model and exports. [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity) extends the MeshLoD support in Babylon Lite 1.48.0. It can build a new asset/material batch after scene startup, retire empty batches, use a floating origin for MeshLoD and yield between pinned pages. It also offers opt-in selection reuse and direct draws for settled views. The preview uses the default per-frame selection.
+
+Try the [Infinity block scheduler](http://localhost:5173/experiments/block-streaming/?infinity&scheduler&repeat) with a [compatible build](docs/exporting.md#compare-the-infinity-block-scheduler). It moves window selection, prediction, shared loading, byte reservations and upload pacing into the engine. The preview still supplies the city index, textures, plants, terrain and measurements. Remove `&scheduler` to compare the original window on the same assets.
 
 Follow the [setup guide](docs/exporting.md#try-the-moving-block-window), then run `npm run dev:stream`. Choose **Lite · GLB** for the 16 downtown blocks or **Infinity · LoD** for 61 blocks with progressively finer geometry. Both modes load and release blocks as you travel. **Try repeating terrain** mirrors downtown at its edges so the ground meets at the same elevation.
 

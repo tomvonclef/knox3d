@@ -1,0 +1,77 @@
+// Waiters own no timer or network slot. Unlink them on cancellation even if
+// the next animation frame or a previous transfer never completes.
+function queue() {
+  const waiting = new Set();
+  return {
+    wait(signal) {
+      signal?.throwIfAborted();
+      return new Promise((resolve, reject) => {
+        function resume() {
+          waiting.delete(resume);
+          signal?.removeEventListener('abort', resume);
+          if (signal?.aborted) reject(signal.reason);
+          else resolve();
+        }
+        waiting.add(resume);
+        signal?.addEventListener('abort', resume, { once: true });
+      });
+    },
+    next() {
+      const first = waiting.values().next().value;
+      first?.();
+      return !!first;
+    },
+  };
+}
+
+export function buildSlots() {
+  const builds = queue();
+  let remaining = 0;
+  return {
+    frame(count) {
+      remaining = count;
+      while (remaining && builds.next()) remaining--;
+    },
+    take(signal) {
+      signal.throwIfAborted();
+      if (!remaining) return builds.wait(signal);
+      remaining--;
+    },
+  };
+}
+
+export const deadline = signal => signal ? AbortSignal.any([signal, AbortSignal.timeout(60000)]) : AbortSignal.timeout(60000);
+
+// The local Vite server sends identity-encoded 206 responses. Hold slots
+// through the body, including when an evicted asset is still draining.
+export function rangePool(slots, read = fetch) {
+  const requests = queue();
+  return async (url, init) => {
+    const { signal } = init;
+    signal?.throwIfAborted();
+    if (slots) slots--;
+    else await requests.wait(signal);
+    const timeout = deadline(signal);
+    try {
+      signal?.throwIfAborted();
+      const response = await read(url, { ...init, signal: timeout });
+      const length = Number(response.headers.get('content-length'));
+      if (response.status !== 206 || !Number.isSafeInteger(length) || length <= 0 || length > 4 * 1024 * 1024 ||
+          !['identity', null].includes(response.headers.get('content-encoding'))) {
+        await response.body?.cancel();
+        throw new Error('Expected a bounded city range response from ' + url);
+      }
+      // Let the browser back the blob. MeshLoD performs the only conversion
+      // to an ArrayBuffer and validates the range, length and page checksum.
+      const body = await response.blob();
+      return new Response(body, { status: response.status, headers: response.headers });
+    } catch (error) {
+      // A body read may report AbortError for an expired attempt. Preserve
+      // TimeoutError so the MeshLoD retry policy can distinguish the two.
+      timeout.throwIfAborted();
+      throw error;
+    } finally {
+      if (!requests.next()) slots++;
+    }
+  };
+}

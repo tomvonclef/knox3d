@@ -82,7 +82,7 @@ npm run dev:stream
 
 If you already have the built fork, pass its location to `prepare:infinity`. That step bundles the fork and the preview's MeshLoD loader separately from the npm version of Lite. Repeat it after changing either. The city step downloads the latest base release (about 505 MB) to `out/block-streaming-city/`. To pin a particular release, use `npm run prepare:city -- <full commit SHA>`.
 
-Use Infinity [12a6ec3b](https://github.com/tomvonclef/babylon-lite-infinity/commit/12a6ec3be28ba9f1235e5c19b37b5efaf9ce1673) or later, on its `master` branch. This version supports floating-origin MeshLoD scenes, skips GPU selection for fully hidden batches and can yield between pinned pages. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
+For the default comparison use Infinity [12a6ec3b](https://github.com/tomvonclef/babylon-lite-infinity/commit/12a6ec3be28ba9f1235e5c19b37b5efaf9ce1673) or later. This version supports floating-origin MeshLoD scenes, skips GPU selection for fully hidden batches and can yield between pinned pages. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
 
 The preparation step also runs the Knox3D viewer in headless Chromium to collect tree and shrub transforms and tints. It saves shared shapes, the leaf texture, per-block placements and a coarse terrain mesh's height and color maps under `out/block-streaming-infinity/`. These come from the local checkout. For the closest match, use the corresponding city release. A pinned older release can have different planting sites or ground heights.
 
@@ -100,7 +100,21 @@ Each scene [shares a source](../experiments/block-streaming/shared.js) by block 
 
 Infinity uses `useHighPrecisionMatrix` and `useFloatingOrigin`. Navigation, the camera and mesh positions stay in absolute metres. The engine subtracts the eye before packing GPU translations. Try [the Sunsphere in a distant copy](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=8589934345.875,-8589934509.625,160) or set `view=x,z,height` yourself. The URL accepts coordinates up to ±10 billion metres.
 
-The [scheduler](../experiments/block-streaming/window.js) loads blocks within the projected ground view first, then blocks under 192 m from the target. It keeps warm blocks for another 56 m when space allows. The full city uses a [spatial index](../experiments/block-streaming/city.js) of 128 m cells to find nearby blocks. The camera narrows its field of view to keep the projected half-width within 256 m.
+### Compare the Infinity block scheduler
+
+Build the fork at [17f94be4](https://github.com/tomvonclef/babylon-lite-infinity/commit/17f94be443b96dca51d314b1a88a2349de5c7c75) or a revision containing that change. Run the preparation steps above. Open [the city](http://localhost:5173/experiments/block-streaming/?infinity&scheduler) or [the four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&scheduler&repeat&view=-512,-640,160). Remove `&scheduler` for the default window in a fresh session. Both use the same geometry, texture resolution, visibility tests and terrain.
+
+The [adapter](../experiments/block-streaming/engine-window.js) sends the projected ground bounds to Infinity once per frame. It limits reservations to 24 placements, prepares up to three sources and stages three hidden placements at a time. The engine favors visible blocks, then a 16 m warm band and up to five predicted arrivals. Staged and resident blocks can stay up to 56 m beyond the view. After submitting the scene the preview confirms the frame. Use `&noPredict` to disable prediction. The loading count includes reservations waiting for an available slot.
+
+The [request limits](../experiments/block-streaming/stream-limits.js) allow two simultaneous startup geometry reads and six for detail refinement across the session. This pilot requires uncompressed HTTP 206 ranges with a known length up to 4 MiB each. A 60 second network deadline starts at dispatch. The preview starts at most two new MeshLoD batches per frame, or one after a slow frame. Texture uploads get 8 MiB per frame, or 2 MiB during recovery, with an oversized first texture allowed. Here `&noAdapt` keeps the normal limits. Geometry pages use the renderer's own upload path.
+
+To compare, run `node experiments/block-streaming/check.mjs http://localhost:5173 --scheduler` and repeat with `--infinity`. Run `npm run bench:stream -- --mode=scheduler --seconds=60` and `--mode=infinity` separately. Compare missed visible blocks and tracked bytes alongside frame times.
+
+Keep the pilot opt-in while evaluating abrupt camera changes. On one local Chromium WebGPU run at 1280 × 720, both windows maintained 60 FPS with no missing blocks on the 20 second normal route. With `--stress`, detailed coverage after the two jumps took 333 and 433 ms with the pilot and 150 and 183 ms with the default window. Frame rate alone misses the time a viewer sees coarse terrain. These short runs do not establish long-session performance.
+
+### Default window and shared rendering behavior
+
+The [default scheduler](../experiments/block-streaming/window.js) loads blocks within the projected ground view first, then blocks under 192 m from the target. It keeps warm blocks for another 56 m when space allows. The full city uses a [spatial index](../experiments/block-streaming/city.js) of 128 m cells to find nearby blocks. The camera narrows its field of view to keep the projected half-width within 256 m.
 
 While travelling, both modes look one second ahead, up to 256 m. The scheduler checks the path swept by the projected view and preloads up to three extra blocks in order of arrival. Adaptive scheduling allows up to five along a diagonal where a new row and column can enter together. One speculative download runs at a time unless a second block will enter during the first quarter of the sweep and frames are healthy. Turning back cancels obsolete work. Clicks and long jumps reset the estimate. Append `&noPredict` to switch prediction off.
 

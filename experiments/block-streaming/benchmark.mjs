@@ -20,8 +20,8 @@ if (values.stationary && values.stress) throw new Error('Choose a stationary or 
 const cpuRate = Number(values['cpu-rate']);
 if (!Number.isFinite(cpuRate) || cpuRate < 1) throw new Error('Expected a CPU slowdown factor of at least 1');
 if (!Number.isSafeInteger(seconds) || seconds < 1) throw new Error('Expected a positive integer for --seconds');
-const modes = { glb: 'repeat', infinity: 'infinity&repeat', city: 'infinity' };
-if (values.mode !== 'both' && !Object.hasOwn(modes, values.mode)) throw new Error('Choose both, glb, infinity or city');
+const modes = { glb: 'repeat', infinity: 'infinity&repeat', scheduler: 'infinity&scheduler&repeat', city: 'infinity' };
+if (values.mode !== 'both' && !Object.hasOwn(modes, values.mode)) throw new Error('Choose both, glb, infinity, scheduler or city');
 const viewport = { width: 1280, height: 720 };
 const route = values.stress ? stressRoute : normalRoute;
 

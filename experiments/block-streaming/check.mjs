@@ -31,15 +31,17 @@ async function vegetation(file, preview = false) {
   }
   return plants.sort();
 }
-const infinity = process.argv.includes('--infinity');
+const scheduled = process.argv.includes('--scheduler');
+const infinity = scheduled || process.argv.includes('--infinity');
+const mode = scheduled ? 'infinity&scheduler&' : infinity ? 'infinity&' : '';
 if (!infinity) for (const { name } of blocks) {
   assert.deepEqual(await vegetation(`out/block-streaming/${name}.glb`, true), await vegetation(`scenes/${name}.glb`), name);
 }
 
-const origin = process.argv.slice(2).find(arg => arg !== '--infinity');
+const origin = process.argv.slice(2).find(arg => !arg.startsWith('--'));
 const url = new URL('/experiments/block-streaming/', origin || 'http://localhost:5173');
-if (infinity) url.search = '?infinity';
-const output = infinity ? 'out/block-check/infinity' : 'out/block-check';
+if (infinity) url.search = '?' + mode.slice(0, -1);
+const output = scheduled ? 'out/block-check/scheduler' : infinity ? 'out/block-check/infinity' : 'out/block-check';
 const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-unsafe-webgpu'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1024, height: 720 } });
@@ -129,7 +131,7 @@ try {
     assert.equal(back.Texture, start.Texture);
   }
   await page.locator('#mode').click();
-  await page.waitForURL(infinity ? '**/?infinity&repeat' : '**/?repeat');
+  await page.waitForURL('**/?' + mode + 'repeat');
   await visit('b3', 'repeat');
   await page.keyboard.down('a');
   await page.waitForFunction(() => {
@@ -156,12 +158,15 @@ async function checkSharing(page, url, output) {
   let requests = 0;
   const count = request => { if (file.test(request.url())) requests++; };
   page.on('request', count);
-  url.search = '?' + (infinity ? 'infinity&' : '') + 'benchmark&repeat&view=-512,-640,160';
+  url.search = '?' + mode + 'benchmark&repeat&view=-512,-640,160';
   await page.goto(url.href);
   await page.addStyleTag({ content: 'body > :not(canvas) { visibility: hidden }' });
   await page.waitForFunction(() => window.streamBench);
   async function move(x, z) {
-    await page.evaluate(([x, z]) => streamBench.move(x, z), [x, z]);
+    await page.evaluate(([x, z]) => {
+      streamBench.move(x, z);
+      return new Promise(requestAnimationFrame);
+    }, [x, z]);
     await page.waitForFunction(() => !streamBench.sample().pending);
     const sample = await page.evaluate(() => streamBench.sample());
     assert.equal(sample.missingVisible, 0);
@@ -192,7 +197,7 @@ async function checkSharing(page, url, output) {
 // must still move pixels even where adjacent float32 values are 1024 m apart.
 async function checkWorld(page, url, output) {
   async function start(search) {
-    url.search = '?infinity&benchmark&' + search;
+    url.search = '?' + mode + 'benchmark&' + search;
     await page.goto(url.href);
     await page.addStyleTag({ content: 'header, footer, .credit, #metrics { visibility: hidden }' });
     await page.waitForFunction(() => window.streamBench || !document.querySelector('#problem').hidden);
