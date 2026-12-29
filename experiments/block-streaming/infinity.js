@@ -13,7 +13,7 @@ export {
   createSceneContext, enableMirroredMeshes, onEngineDeviceLost, onEngineGpuError, registerScene, renderFrame, resizeEngine,
 } from '@babylonjs/lite';
 
-export async function cityLoader(engine, scene, signal, repeat) {
+export async function cityLoader(engine, scene, signal, repeat, pacing) {
   setMeshoptBaseUrl('/out/block-streaming-infinity/');
   const base = new URL('/out/block-streaming-city/', location.href);
   const response = await fetch(new URL('manifest.json', base), { signal });
@@ -51,7 +51,7 @@ export async function cityLoader(engine, scene, signal, repeat) {
         });
         const item = { asset };
         loaded.push(item);
-        item.look = await loadPartMaterial(engine, part, base, request, format);
+        item.look = await loadPartMaterial(engine, part, base, request, format, pacing);
         item.instance = createMeshLoDInstance(asset, item.look.material, { name: part.file, visible: false });
         item.instance.position.set(tile.dx, 0, tile.dz);
         if (repeat) item.instance.scaling.set(tile.sx, 1, tile.sz);

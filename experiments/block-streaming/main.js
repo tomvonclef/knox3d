@@ -3,6 +3,7 @@ import { MiB } from './budget.js';
 import { cityIndex } from './city.js';
 import { createGrid } from './grid.js';
 import { createMetrics } from './metrics.js';
+import { createPacing } from './pacing.js';
 import { blockWindow, column, downtown, footprint, forecast, maySeePart, NORTH, row, SIDE, SIZE, TARGET, TILT, WEST } from './window.js';
 
 const canvas = document.querySelector('canvas');
@@ -19,6 +20,7 @@ function route(lod, tiled) {
   if (lod) options.push('infinity');
   if (tiled) options.push('repeat');
   if (params.has('noPredict')) options.push('noPredict');
+  if (params.has('noAdapt')) options.push('noAdapt');
   if (params.has('budget')) options.push('budget=' + encodeURIComponent(params.get('budget')));
   return location.pathname + (options.length ? '?' + options.join('&') : '');
 }
@@ -52,7 +54,8 @@ async function run() {
     msaaSamples: 1, maxDevicePixelRatio: 1.5,
     useHighPrecisionMatrix: infinity, useFloatingOrigin: infinity,
   });
-  const metrics = createMetrics(engine);
+  const metrics = createMetrics(engine, sample);
+  const pacing = params.has('noAdapt') ? null : createPacing();
   const bench = params.has('benchmark') ? {} : null;
   onEngineDeviceLost(engine, fail);
   onEngineGpuError(engine, fail);
@@ -65,7 +68,7 @@ async function run() {
   scene.camera = camera;
   addToScene(scene, createHemisphericLight([0, 1, 0], 1.2));
   addToScene(scene, createDirectionalLight([.55, -1, .35], 1.65));
-  const city = infinity && await lite.cityLoader(engine, scene, session.signal, repeat);
+  const city = infinity && await lite.cityLoader(engine, scene, session.signal, repeat, pacing);
   if (session.signal.aborted) return;
   if (repeat) await lite.enableMirroredMeshes(scene);
   await registerScene(scene);
@@ -116,16 +119,17 @@ async function run() {
       try { asset.place(originX, originZ); }
       catch (error) { asset.dispose(); throw error; }
       const elapsed = performance.now() - start;
-      metrics.loaded(elapsed);
+      metrics.loaded(elapsed, tile.id);
       bench?.onLoad?.(elapsed);
     }
     return asset;
-  }, infinity ? budget * MiB : Infinity);
+  }, infinity ? budget * MiB : Infinity, pacing);
   session.signal.addEventListener('abort', stream.stop);
 
   const predict = !params.has('noPredict');
-  let lastMove = -Infinity, predicting = false;
+  let lastMove = -Infinity, predicting = false, moveMs = 0;
   function move(nextX, nextZ, now) {
+    const start = performance.now();
     const clamp = (value, low, high) => repeat ? value : Math.max(low, Math.min(high - .01, value));
     const u = clamp(nextX, west, east), v = clamp(nextZ, north, south);
     // Keep velocity on the input clock. The delay between rAF and callback
@@ -145,6 +149,7 @@ async function run() {
       originZ = cellZ;
       for (const { asset } of stream.active.values()) asset.place(originX, originZ);
     }
+    moveMs += performance.now() - start;
   }
 
   const buttons = createGrid(index ? city.tiles : downtownTiles, index?.bounds,
@@ -180,17 +185,22 @@ async function run() {
 
   const stats = document.querySelector('#stats'), coords = document.querySelector('#location');
   const { active, pending, failed, stats: counts } = stream;
+  function sample() {
+    return {
+      x, z, height, moveMs, pending: pending.size, resident: active.size, failed: failed.size,
+      loaded: counts.loaded, released: counts.released, pacing: pacing?.stats ?? null,
+      bufferBytes: metrics.bytes(), textures: metrics.textures(),
+      missingVisible: stream.missingVisible, reservedBytes: infinity ? counts.reservedBytes : null,
+      budgetBytes: infinity ? counts.budgetBytes : null,
+    };
+  }
   if (bench) {
     bench.move = (east, south, zoom = height, now) => {
       height = zoom;
       move(east, south, now);
     };
-    bench.sample = () => ({
-      x, z, pending: pending.size, resident: active.size, failed: failed.size,
-      bufferBytes: metrics.bytes(), textures: metrics.textures(),
-      missingVisible: stream.missingVisible, reservedBytes: infinity ? counts.reservedBytes : null,
-      budgetBytes: infinity ? counts.budgetBytes : null,
-    });
+    bench.sample = sample;
+    bench.diagnostics = metrics.diagnostics;
     window.streamBench = bench;
   }
   listen(panel.querySelector('button'), 'click', stream.retry);
@@ -228,10 +238,16 @@ async function run() {
   }
 
   let last = performance.now(), shown = -Infinity;
+  listen(document, 'visibilitychange', () => {
+    last = performance.now();
+    // A background tab may not get another frame before the request timeout.
+    if (document.hidden) pacing?.resume();
+  });
   function frame(now) {
     if (session.signal.aborted) return;
     metrics.frame(now);
-    const dt = Math.min(100, now - last);
+    moveMs = 0;
+    const dt = Math.max(0, Math.min(100, now - last));
     last = now;
     const dx = keys.has('d') - keys.has('a'), dz = keys.has('s') - keys.has('w');
     if (dx || dz) move(x + dx * dt * .15, z + dz * dt * .15, now);
@@ -243,9 +259,12 @@ async function run() {
       for (const item of asset.loaded) item.instance.visible = maySeePart(item.asset.metadata, tile, projection, x, z);
     }
     resizeEngine(engine);
-    const start = bench && performance.now();
+    const start = performance.now();
     try { renderFrame(engine, dt); } catch (error) { return fail(error); }
-    if (bench) bench.renderMs = performance.now() - start;
+    const renderMs = performance.now() - start;
+    metrics.rendered(renderMs);
+    if (!document.hidden) pacing?.frame(dt, renderMs);
+    if (bench) bench.renderMs = renderMs;
     if (now - shown > 125) { display(); shown = now; }
     requestAnimationFrame(frame);
   }

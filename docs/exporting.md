@@ -100,9 +100,11 @@ Infinity uses `useHighPrecisionMatrix` and `useFloatingOrigin`. Navigation, the 
 
 The [scheduler](../experiments/block-streaming/window.js) loads blocks within the projected ground view first, then blocks under 192 m from the target. It keeps warm blocks for another 56 m when space allows. The full city uses a [spatial index](../experiments/block-streaming/city.js) of 128 m cells to find nearby blocks. The camera narrows its field of view to keep the projected half-width within 256 m.
 
-While travelling, both modes look one second ahead, up to 256 m. The scheduler checks the path swept by the projected view and preloads up to three extra blocks in order of arrival. Only one speculative download runs at once. Turning back cancels obsolete work. Clicks and long jumps reset the estimate. Append `&noPredict` to the Infinity URL to switch this off.
+While travelling, both modes look one second ahead, up to 256 m. The scheduler checks the path swept by the projected view and preloads up to three extra blocks in order of arrival. Adaptive scheduling allows up to five along a diagonal where a new row and column can enter together. One speculative download runs at a time unless a second block will enter during the first quarter of the sweep and frames are healthy. Turning back cancels obsolete work. Clicks and long jumps reset the estimate. Append `&noPredict` to switch prediction off.
 
 Two blocks can load at once. Downloads time out after 60 seconds and can be retried. A fatal renderer error stops navigation and cancels pending requests. Babylon Lite removes each GLB container from its only scene on eviction, including late arrivals. Revisits load fresh containers. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
+
+Both previews [pace new requests](../experiments/block-streaming/pacing.js) for a 60 Hz display. A frame interval above 22 ms or a CPU render call above 12 ms reduces concurrency to one until eight consecutive healthy frames pass. Work already in flight continues. A visible block can still use the second slot when the first request is offscreen. In this recovery period Infinity also spreads new block texture uploads across frames with a 2 MiB allowance. A single larger texture can go first to ensure progress. MeshLoD still manages its own geometry pages. Append `&noAdapt` to compare with fixed concurrency and unrestricted texture uploads. The memory limit applies in either case.
 
 Infinity registers each block's parts together, then removes their instances and releases the assets and textures on eviction. Each part has its own page cache capped at the manifest's `total`. The panel shows MeshLoD triangles, registered parts, resident geometry pages and the number of plants in loaded blocks. Trees use the viewer's distant crowns and shrubs use their detailed shapes. Shared instance buffers are repacked only when plants enter or leave. Both previews omit navigation and collisions.
 
@@ -116,6 +118,10 @@ Plant instance reservations allow for buffer growth. Those buffers retain their 
 
 Expand **Performance** to see the last 120 frame intervals, their 95th percentile and the slowest frame. The graph guides mark 16.7 and 33.3 ms. **Last block load** measures the latest successful request from its start until the block is ready to display. Higher-detail pages can arrive later. The counters track live GPU buffer bytes and texture counts created through the device after engine startup, excluding texture bytes and driver overhead. A dash means no sample is available.
 
+**Save stalls** downloads `knox3d-stalls.json` with the session count and latest 120 foreground intervals over 33 ms. Each event records the camera, time spent moving and rendering on the CPU, callback delay, overlapping browser long tasks when available, completed loads, pending and missing blocks, pacing and tracked GPU memory changes. Timestamps are milliseconds since the page's time origin. A tab switch resets the interval clock.
+
+Use these signals together. A high `renderMs` means the previous render call took time on the main thread, including any wait inside WebGPU. A large `queueDrainMs` means the GPU queue completion callback took time to arrive **after** the slow interval. This includes browser scheduling delay and cannot isolate GPU execution time. The preview probes at most once per 250 ms and never waits to draw. A missing, throttled or unfinished measurement is `null`. Long tasks may also arrive after export.
+
 ### Check the experiment
 
 The window and terrain tests compare source coordinates and fallback heights along reflected edges, including distant copies. They also check that tall roofs and overhangs stay in view.
@@ -124,23 +130,29 @@ Run `node --test test/blockWindow.test.js test/cityIndex.test.js test/stream*.te
 
 Both checks save views in `out/block-check/`, exercise the performance counters, cross the western boundary in repeat mode and check two round trips for matching object and texture counts. They wait up to 15 seconds for previously submitted GPU work. GLB buffer counts and bytes must match exactly. Infinity allows up to 5% growth over the first visit because page requests and buffer retirement can finish at different times.
 
-The Infinity check also verifies plants at the park and textured terrain with no detailed blocks. It compares the same quarter-metre camera move locally and at offsets of ±2³³ m on both axes. The image difference between copies must stay below one tenth of the difference caused by the move.
+The Infinity check also verifies plants at the park and textured terrain with no detailed blocks. It compares the same quarter-metre camera move locally and at offsets of ±2³³ m on both axes. The image difference between copies must stay below one tenth of the difference caused by the move. It then deliberately stalls the main thread to check throttling and the downloaded diagnostic report.
 
 ### Benchmark a repeatable route
 
-With the prepared preview running, use Vite’s origin. The first command runs the same 20-second lap three times per renderer on the repeating downtown grid. The others drive the full city with prediction enabled and disabled.
+With the prepared preview running, use Vite’s origin. The first command runs the same 20-second lap three times per renderer on the repeating downtown grid. The next two compare prediction in the full city. The last pair compares adaptive and fixed scheduling under stress on the default port.
 
 ```sh
 npm run bench:stream -- http://localhost:5173
 npm run bench:stream -- http://localhost:5173 --mode=city
 npm run bench:stream -- http://localhost:5173 --mode=city --no-predict
+npm run bench:stream -- --mode=city --stress --cold --seconds=40
+npm run bench:stream -- --mode=city --stress --cold --seconds=40 --no-adapt
 ```
 
-Choose `--mode=glb` or `--mode=infinity` to run one repeating renderer. Use `--seconds=1800` for a 30-minute run. The route starts at Market Square, heads to d1, passes the Sunsphere, crosses the western downtown boundary and returns. Keep other GPU workloads steady when comparing results.
+Choose `--mode=glb` or `--mode=infinity` to run one repeating renderer. Use `--seconds=3600` for an hour of continuous travel. The regular route starts at Market Square, heads to d1, passes the Sunsphere, crosses the western downtown boundary and returns. Keep other GPU workloads steady when comparing results.
 
-Each JSON report under `out/block-benchmark/` includes frame and successful load percentiles, a one-second memory timeline and settled before/after buffer totals. For intervals over 50 ms, `stalls` records the camera position, pending blocks, previous camera update time and time inside `renderFrame` on both sides of the interval. These are CPU wall times, including any blocking inside a WebGPU call. They exclude asynchronous GPU execution.
+The 20-second `--stress` lap reverses at 288 m/s, zooms between 65 and 240 m, jumps twice with two-second holds and travels 1,536 m across downtown. `--cold` disables Chromium's HTTP cache for the entire run. The initial view settles before timing begins. The test uses the local server and does not simulate network latency. `--no-adapt` disables adaptive scheduling.
+
+Each JSON report under `out/block-benchmark/` includes frame and successful load percentiles, a one-second memory timeline and settled before/after buffer totals. The report counts all intervals over 33 and 50 ms. `stalls` records the first 120 over 33 ms with CPU render times on both sides. `diagnostics` includes the last 120 during the drive. Subtract `routeStartMs` from an event's `now` and divide by 1,000 to align it with the timeline in seconds.
 
 A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
+
+`framesMissingTravel` counts ordinary travel misses. `travelMisses` locates the first 120 such episodes. `framesMissingJump` counts misses while waiting at a jump destination. `jumpRecoveryMs` measures time to the first ready frame and `incompleteJumps` counts jumps still waiting when the hold or test ended.
 
 ## Stream the city in Babylon Lite
 

@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
 import { EXTMeshGPUInstancing } from '@gltf-transform/extensions';
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import blocks from '../../tools/blocks.json' with { type: 'json' };
 
 // Compare every plant by prototype and local transform, at glTF float precision.
@@ -202,4 +202,21 @@ async function checkWorld(page, url, output) {
     console.log('Precision', { offset, motion, error });
     assert.ok(error < motion / 10, 'Distant copy lost sub-metre detail');
   }
+
+  // Force one long task after the visual checks, outside measured routes.
+  const previous = await page.evaluate(() => {
+    const before = streamBench.sample().pacing.limitedFrames;
+    requestAnimationFrame(() => {
+      const end = performance.now() + 80;
+      while (performance.now() < end) { /* hold the main thread */ }
+    });
+    return before;
+  });
+  await page.waitForFunction(before => streamBench.sample().pacing.limitedFrames > before &&
+    streamBench.diagnostics().events.some(event => event.ms > 50), previous);
+  await page.addStyleTag({ content: '#metrics { visibility: visible }' });
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Save stalls/ }).click();
+  const log = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  assert.ok(log.events.some(event => event.ms > 50 && event.renderMs >= 0 && event.bufferBytes > 0));
 }

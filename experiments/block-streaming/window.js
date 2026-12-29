@@ -124,7 +124,7 @@ export function nearby(lookup, x, z, view, lead) {
 
 // A request occupies a slot until it settles, even after abort(). A decoder
 // already uploading to the GPU can finish late and must still release its work.
-export function blockWindow(lookup, load, budgetBytes = Infinity) {
+export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
   const active = new Map(), pending = new Map(), failed = new Map();
   let wanted = [], retained = new Set();
   const stats = { loaded: 0, released: 0, budgetBytes, reservedBytes: 0, deferred: 0 };
@@ -156,17 +156,25 @@ export function blockWindow(lookup, load, budgetBytes = Infinity) {
       if (pending.size >= 2) break;
       const { key } = tile;
       if (active.has(key) || pending.has(key) || failed.has(key)) continue;
+      // A request that moved offscreen must not occupy the only slot
+      // for a visible block. Check current visibility, not launch priority.
+      if (pending.size && pacing?.maxLoads === 1 && (!tile.visible || visible.some(t => pending.has(t.key)))) break;
       // An aborted load still owns its reservation until its cleanup finishes.
       if (stats.reservedBytes + (tile.gpuBytes ?? 0) > budgetBytes) break;
-      if (tile.priority === 2 && pending.size) break;
+      // A predicted block in the first quarter of the sweep can arrive
+      // before two serial loads finish. Use spare capacity while healthy.
+      if (tile.priority === 2 && pending.size && (!pacing || tile.score > .25)) break;
       start(tile);
     }
   }
+  // A stationary camera won't call move again when a slot reopens.
+  if (pacing) pacing.onRecovery = pump;
   return {
     active, pending, failed, stats,
     get missingVisible() { return visible.filter(tile => !active.has(tile.key)).length; },
     retry() { failed.clear(); pump(); },
     stop() {
+      if (pacing) pacing.onRecovery = undefined;
       wanted = [];
       for (const { request } of pending.values()) request.abort();
     },
@@ -179,8 +187,9 @@ export function blockWindow(lookup, load, budgetBytes = Infinity) {
       let remaining = budgetBytes, predictions = 0;
       for (const tile of tiles) {
         if (!tile.needed && !active.has(tile.key) && !pending.has(tile.key)) continue;
-        // At most one approaching row of three downtown blocks.
-        if (tile.priority === 2 && predictions >= 3) continue;
+        // A diagonal can bring a new row and column into view together.
+        const corner = pacing && lead?.dx && lead.dz && tile.score <= 1;
+        if (tile.priority === 2 && predictions >= (corner ? 5 : 3)) continue;
         const bytes = tile.gpuBytes ?? 0;
         if (bytes > remaining) {
           if (tile.visible) stats.deferred++;

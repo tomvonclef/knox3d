@@ -3,9 +3,10 @@ import {
 } from '@babylonjs/lite';
 import { mipChain, sheetName } from '../../src/blockTextures.js';
 
-async function swatches(engine, response, signal) {
+async function swatches(engine, response, signal, pacing) {
   const bitmap = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   try {
+    if (pacing) await pacing.upload(bitmap.width * bitmap.height * 4, signal);
     signal.throwIfAborted();
     // The palette has one cell per color. Mipmaps would blend adjacent cells.
     return await createTexture2DFromExternalImage(engine, bitmap, { srgb: true, invertY: false, mipMaps: false });
@@ -14,12 +15,14 @@ async function swatches(engine, response, signal) {
   }
 }
 
-async function sheet(engine, response, signal, format, [width, height]) {
+async function sheet(engine, response, signal, format, [width, height], pacing) {
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'), { signal });
   const data = new Uint8Array(await new Response(stream).arrayBuffer());
-  signal.throwIfAborted();
   const { levels, bytes } = mipChain(width, height, format);
   if (data.byteLength !== bytes) throw new Error(`Unexpected texture size for ${response.url}`);
+  // Wait before opening the device error scopes. Another load can run while we yield.
+  if (pacing) await pacing.upload(bytes, signal);
+  signal.throwIfAborted();
 
   // Lite can upload compressed regions but has no 2D factory for a raw mip chain.
   const device = engine._device;
@@ -50,11 +53,12 @@ async function sheet(engine, response, signal, format, [width, height]) {
   }
 }
 
-export async function loadPartMaterial(engine, part, baseURL, signal, format) {
+export async function loadPartMaterial(engine, part, baseURL, signal, format, pacing) {
   const file = part.sheet ? sheetName(part.albedo, format) : part.albedo;
   const response = await fetch(new URL(file, baseURL), { signal });
   if (!response.ok) throw new Error(`${file} returned HTTP ${response.status}`);
-  let texture = part.sheet ? await sheet(engine, response, signal, format, part.sheet) : await swatches(engine, response, signal);
+  let texture = part.sheet ? await sheet(engine, response, signal, format, part.sheet, pacing) :
+    await swatches(engine, response, signal, pacing);
   function dispose() {
     if (texture) releaseTexture(texture);
     texture = null;
