@@ -8,7 +8,7 @@ The [G10 decks, North Gay row at 517 and Convention Center roofs](references/roo
 
 The [flat roof survey](references/roof-layouts.md) covers sixteen sites, including the rounded rooftop rooms at Stokely Management Center, the Hilton tower, pool terrace and split-level garage, and the twin ridges at the former City Hall. Other generic flat roofs still have estimated vents and equipment.
 
-The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner, roof terrace, brick walls, sign and grounds are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
+The [Cumberland campus roofs](references/university.md#taylor-hoskins-and-mossman) include Taylor’s rotunda, the stepped roofs around the Hoskins tower and the open equipment yard at Mossman. The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Dabney–Buehler, Hodges Library, the Haslam Business Building, Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner, roof terrace, brick walls, sign and grounds are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
 
 [Scenes](#scenes) · [Web viewer](#see-it-in-a-browser) · [Exporting & streaming](docs/exporting.md) · [How accurate it is](ACCURACY.md) · [Checks](docs/checks.md)
 

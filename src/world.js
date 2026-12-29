@@ -1,3 +1,7 @@
+import { volunteerLevels } from './volunteerCourt.js';
+import { taylorLevels } from './taylorPlan.js';
+import { cumberlandLevels } from './cumberlandPlan.js';
+import { campusLevels } from './campusPlan.js';
 import { hiltonLevels } from './hiltonPlan.js';
 import { coverFinder } from './covers.js';
 import { drivewayFinder } from './driveways.js';
@@ -144,6 +148,10 @@ export async function loadWorld(read) {
   lowerKaoGround(W);
   eleventhLevels(W);
   hiltonLevels(W);
+  campusLevels(W);
+  taylorLevels(W);
+  cumberlandLevels(W);
+  volunteerLevels(W);
   lowerKrutchGround(W);
   lowerCourtGround(W);
   // The footpath behind South College lies below the planting bed.

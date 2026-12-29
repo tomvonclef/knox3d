@@ -2,10 +2,10 @@ import { bayAngle, bayHeight, bayPoint } from './northBay.js';
 
 // Extrude a cross section between two stations along local +z. Cap the ends
 // only at exposed edges, so adjoining spans share a clean seam.
-function span(G, l, r, a, b, low, high, base, roof, wall, front, back) {
+export function span(G, l, r, a, b, low, high, base, roof, wall, front, back, pattern = 0) {
   const A = [l,low,a], B = [r,low,a], C = [r,high,b], D = [l,high,b];
   const foot = p => [p[0],base,p[2]];
-  G.set(roof).quad(A,D,C,B).set(wall)
+  G.set(roof,.8,0,0,pattern).quad(A,D,C,B).set(wall)
     .quad(foot(A),foot(D),D,A).quad(foot(C),foot(B),B,C);
   if (front) G.quad(foot(B),foot(A),A,B);
   if (back) G.quad(foot(D),foot(C),C,D);

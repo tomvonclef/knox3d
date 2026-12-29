@@ -53,3 +53,52 @@ To check the overhead views, center north-up orthographic cameras on (−847, 37
 During the detail pass, a one-meter grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual facade details. The largest residuals include roof edges and recesses.
 
 For street checks use `tools/photo.mjs` with views `"-827,37,427,-845,56,415@0@76"` and `"-292,18.3,-21,-280,20,-7@0@69"`. Check that the caps sit behind the gables and no generated storefront awning crosses the park entrance.
+
+## Dabney–Buehler roofs and Volunteer Hall west courtyard
+
+Compare the [campus survey](../references/university.md#volunteer-hall) with an archive of 1ce6686. Run `node tools/photo.mjs out/hill_ 660x660` with the cameras below. The figures cover all draw calls and triangles in each view, including the surrounding blocks.
+
+| View | Camera | Before | After |
+|---|---|---:|---:|
+| Dabney overhead | `-425,261.3,501,-425,44,500.99@.2@45` | 155 / 1,835,039 | 157 / 1,837,789 |
+| East gables | `-332,110,545,-428,44,490@.2@48` | 164 / 1,868,187 | 166 / 1,867,941 |
+| South return | `-356,83,602,-402,44,538@.2@55` | 216 / 2,327,034 | 218 / 2,330,244 |
+| North inlet | `-460,126,410,-432,43,491@.2@53` | 175 / 1,922,705 | 177 / 1,925,455 |
+| Volunteer overhead | `-860,263.5,380,-860,68,379.99@.2@45` | 83 / 1,052,072 | 83 / 1,053,760 |
+| West courtyard | `-925,108,426,-903,46,382@.2@52` | 112 / 1,397,289 | 112 / 1,397,842 |
+
+Check the west returns at `-909,109,387,-909,46,386.99@.2@45`, the underside at `-908.57,33.37,395.63,-909.1,45.9,386.6@.2@75` and the fan stacks at `-362,62,539,-385,39,537@.2@53`. With wall culling on and off at 480 × 360, no color channel differed by more than 2/255 across the nine views. The shared low quality city and land buffers grew from 563,017,884 to 563,160,966 bytes. Replacing capped fan cylinders and solid louvres with open rims and folded faces reduced the plant mesh from 3,660 to 2,316 triangles.
+
+The two-metre surface grid changes at 1,171 cells at Dabney and 42 at Volunteer. Ground heights, routing costs and walking heights at cell centers are unchanged. Run `node --test test/dabney.test.js test/surveyProfiles.test.js test/volunteerCourt.test.js`.
+
+For the elevation check, compare the highest USGS return in each occupied metre square with the highest static mesh triangle over its center in the low quality viewer. Exclude point and line objects and instanced scenery. Sample at least 1.5 m inside part 82 at Dabney and use the west courtyard rectangle in the [Volunteer notes](../references/university.md#volunteer-hall). Differences over 2 m dropped from 1,844 to 426 of 4,646 cells at Dabney and from 124 to 7 of 124 at Volunteer. This is agreement with the fitting survey. A cell straddling a wall can sample two different roofs.
+
+## Cumberland campus roofs
+
+Compare the [three aerial crops](../references/university.md#taylor-hoskins-and-mossman) with the model before and after the changes to d3b4338. Run `node tools/photo.mjs out/cumberland_ 660x660` with these cameras. Counts include draw calls and triangles for the full view.
+
+| View | Camera | Before | After |
+|---|---|---:|---:|
+| Hoskins overhead | `-687,183.6,413,-687,46,412.99@.2@45` | 102 / 1,244,625 | 107 / 1,296,598 |
+| Taylor overhead | `-835,200.9,475,-835,44,474.99@.2@45` | 93 / 1,103,324 | 95 / 1,097,472 |
+| Mossman overhead | `-616,205.1,378,-616,53,377.99@.2@45` | 106 / 1,298,480 | 110 / 1,351,311 |
+| Hoskins southeast | `-631,95,472,-687,45,413@.2@57` | 139 / 1,597,657 | 142 / 1,642,410 |
+| Taylor southeast | `-753,105,526,-835,43,475@.2@59` | 100 / 1,299,687 | 103 / 1,295,779 |
+| Mossman southeast | `-566,110,450,-616,51,378@.2@57` | 156 / 1,827,636 | 160 / 1,882,723 |
+| Hoskins northwest | `-720,94,358,-687,46,413@.2@60` | 214 / 2,300,537 | 216 / 2,300,550 |
+| Taylor northwest | `-886,94,421,-835,46,475@.2@61` | 230 / 2,413,004 | 232 / 2,410,232 |
+| Mossman northwest | `-668,92,316,-616,47,378@.2@59` | 279 / 2,807,711 | 282 / 2,815,005 |
+
+Use the same height comparison as at Dabney, sampling 1.5 m or more inside each base footprint. At Hoskins (part 34) the median absolute difference fell from 0.78 to 0.07 m and the number above 2 m from 233 to 206 of 2,622 cells. At Taylor (part 45) the median fell from 0.74 to 0.05 m and the number above 2 m from 576 to 181 of 3,170 cells. The largest differences concentrate at step edges. This measures fit to the same survey used for modeling. Omit Mossman because it postdates the survey.
+
+The two-metre surface grid changes in 949 cells at Taylor and 1,758 across Hoskins and Mossman. All walking heights at cell centers, ground samples and routing costs are unchanged. Use `node --test test/campusRoofs.test.js test/cumberlandRoofs.test.js test/taylorRoofs.test.js` to check roof heights, separate equipment ranges and repeated or collapsed faces.
+
+In the low quality viewer, unique geometry buffers under the city and land roots rose from 563,160,966 to 563,327,982 bytes. Vertex counts fell from 11,549,334 to 11,542,923. The equipment meshes remain separate so off-camera banks can be culled.
+
+Compare all nine 480 × 360 low quality views with and without wall culling. The largest channel difference was 1 in 255. The existing facade spans end at the revised wall heads. The stepped roofs, open well and drums add no occlusion spans.
+
+### Mossman equipment
+
+Repeat the three Mossman cameras above at 750 × 750, then inspect [the open yard](../references/university.md#mossman-equipment-and-roof-edges) from `-620,109,378,-620,52,377.99@.2@42`, `-607,71,396,-620,51,378@.2@69` and `-632,65,371,-617,51,378@.2@74`. Check the low front channels at `-594,71,419,-613,46,399@.2@67`. Compare with the first pass in 6f3aee8. The yard overhead stayed at 97 calls and increased from 1,159,105 to 1,169,017 triangles. The seven views each added 9,912 triangles with no additional calls. The largest channel change when toggling wall culling was 1 in 255.
+
+The additional detail changed 397 surface cells and left ground, walking heights and routing costs unchanged. A downward ray sees the narrow west pipe near (−629, 377) and the eave trim at (−587, 377) above the coarser grid. The grid represents the yard floor and lower deck at these points. Check the exported block with bounds `-760,288,-536,512` in the stock viewer.

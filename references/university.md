@@ -1,6 +1,6 @@
 # University of Tennessee
 
-The Hill, Hesler, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
+The Hill, Hesler, Taylor Law Center, Hoskins Library, Mossman, Hodges Library, Haslam Business Building, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
 
 ## Photographs
 
@@ -108,6 +108,8 @@ USDA NAIP, Tennessee, via Microsoft Planetary Computer. Elevations and profiles 
 
 - Volunteer Hall east courtyard — [3 April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235711,3983313,235841,3983443/480x480.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235711,3983313,235841,3983443/480x480.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
 
+In the [October 2025 aerial and 2016 laser survey](roof-layouts.md), check the west end of the raised courtyard, near (−909, 387). In the frame (−847, 377, 0.395 radians), 485 returns in −68 < u < −54 and −18.5 < v < −9.5 have median elevation 46.25 m and 10th percentile 46.19. The paving continues into two wall returns. The parapet near v = −8.85 reaches about 47.18. The low planting bed, finish, coping and underside at 45.82 are estimates. The survey cannot establish use of the space below, so existing ground routes remain open.
+
 The photos show the open courtyard. The LiDAR profiles distinguish the roof levels from street elevations. Terrace finishes and exact edges between survey samples are estimates.
 
 The 2016 public USGS survey supports the roof levels and changes in footprint. Use the earlier survey for comparison. The wider USDA NAIP crop from 11 October 2025 shows [Volunteer Hall](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235668,3983287,235850,3983469/660x660.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). See the close crops above for the courtyard.
@@ -119,6 +121,10 @@ Street views by Warren LeMay via Wikimedia Commons, [CC BY-SA 2.0](https://creat
 ### North stadium ramp, Vision and Dabney–Buehler
 
 The profiles and heights use 2016 USGS 3DEP Knoxville LiDAR. USDA NAIP aerial views from 2018, 2021, 2023 and 2025 helped check that the features persisted. See [the area check notes](../checks/area-checks.md#north-stadium-ramp-vision-and-dabneybuehler) for model details and estimates.
+
+For the rest of Dabney–Buehler, compare the 180 m square centered on (−425, 501) in the [October 11, 2025 aerial](roof-layouts.md) with the 2016 returns. Local u runs east and t runs south in the [connector frame](../src/northBay.js). The high edges of the north wings level off near 48.3 m above the river. The main membrane is around 45.35, dropping to 43.65 between t = 68.7 and 81.65. The two ranges flanking it peak near 49. The higher southwest ridge approaches 52.8 and the transverse roof at t = 112 reaches 49.6.
+
+In the southeast, the returns around u = 25 are near 34.7. The continuous housings around u = 19 reach 41.7, with eight circular tops near 43.2 at roughly 3.8 m intervals. Preserve the low deck around them. The individual grilles, pipework, gable trim, ends of the roof sections and small fittings are estimates. The model keeps the original footprint and omits a short projection past the southwest end. The surface grid samples the main fan housings and roof planes, leaving out the grilles and trim.
 
 ### Min H. Kao and the Student Union wing
 
@@ -158,3 +164,32 @@ These are approximate model views. No recorded camera position was used.
 | Claxton Hall court and stone bay | — | 3:2 | `-754.536,30.95,828.636,-731.362,34.25,838.174@0.14@56` |
 | Claxton Hall lower windows and upper gables | — | 3:2 | `-750.423,30.85,836.888,-732.411,34.54,842.757@0.18@61` |
 | Claxton Hall dormer rows and equipment | — | 3:2 | `-752.767,58,811.758,-715.81,35,852.601@0.14@49` |
+
+## Hodges Library and Haslam Business Building
+
+Use the [October 11, 2025 USDA NAIP image and 2016 USGS Eastern Tennessee point cloud](roof-layouts.md) at their native resolution. Compare 152 m square around (−874, 822) and 118 m square around (−760, 750). Allow roughly 2–3 m eastward lean at roof height. The [comparison cameras](../checks/roof-layouts.md#hodges-and-haslam) look straight down with grid north at the top. The pitched faces and steps come from elevation sections. Window divisions, coping depth, individual fan housings, glazing bars, dormer profiles and colors are estimates.
+
+Use the axes in [campusPlan.js](../src/campusPlan.js). Local u runs east along the building and v across it to the south. Elevations are metres above the river.
+
+- **John C. Hodges Library.** Origin (−875, 823), angle 0.402 radians. The east steps follow roughly 8.2 m bays, broken by the broader spine. Along v = 20 the six terraces rise westward from 50.1 through 54.5, 58.8, 62.9 and 67.3 to 74.16. The three fan outlines are east of the high roof between u = 5 and 16.5. Returns there approach 73–74. Keep the long dark strips on either side. A separate double row sits on the low east terrace.
+- **James A. Haslam II Business Building.** Origin (−760, 750), angle 0.4 radians. The west roof peaks near 46.9 and the glazed span near 48.3. The upper membrane is around 52.2. The broad ridge runs east–west at v = 3.55, peaking near 59.5. The two narrower returns reach roughly 57. Preserve the setback on the atrium side. The north equipment reaches about 56.6, with open roof still visible between groups.
+
+The original map parts remain available for GIS. The viewer and exports use the surveyed upper shapes. The two-metre surface grid follows the major steps and ridges and omits small details.
+
+## Taylor, Hoskins and Mossman
+
+Compare north-up crops of the [USDA aerial from October 11, 2025](roof-layouts.md) with the 2016 USGS Eastern Tennessee laser survey. Use squares of 130 m at Taylor, 114 m at Hoskins and 126 m at Mossman, centered on the origins below. Register to the roof edges allowing for a few metres of eastward displacement on tall roofs. Local u follows the street eastward and v runs toward the south. All y values are metres above the river.
+
+- **George C. Taylor Law Center** at (−835, 475), angle 0.394 radians. The west membrane at 43.6 carries the long ridge at 51.1, a circular plant screen with a rim near 49.15 and seven diagonal skylights leading to the rotunda. The north edge drops to 39.3 behind the screen, with a short return up to 45.95. Two drums at 45.5 and 47.37 support the pyramid near 49.1. The east ridges reach 44.4–44.75 above a 40.92 service roof. Find the small entrance gable near u = 36.2, rising to about 42. The valleys, parapets and glazing are estimates.
+- **James D. Hoskins Library** at (−687, 413), angle 0.417 radians. The west stack reaches 47 and its central room 51.28. The east wing runs north to south at about 47.35. The lower connectors range from about 42.55 to 45.93. The tower roof sits near 54, inside raised edges near 56. The highest returns cluster at the southwest corner near 57.7. The shape of the corner turret, buttress profiles and parapet spacing are estimates.
+- **Ken and Blaire Mossman Building** at (−616, 378), angle 0.4 radians. The building [opened in 2018](https://studentlife.utk.edu/2025/06/17/top-study-spots-on-campus-that-are-not-in-the-library/), after the laser survey. Use the aerial for the red perimeter pitches, U-shaped membrane, four groups of four openings in the inset yard and projecting entrance roof. Preserve the mapped 53.9 high point. The 49.6 eaves, 47.1 yard floor, 45.2 lower roof, 49.8 entrance ridge and all slopes are estimates.
+
+Equipment casing details, finish colors and narrow trim are approximate at all three sites. [Comparison cameras and checks](../checks/area-checks.md#cumberland-campus-roofs) include oblique views.
+
+### Mossman equipment and roof edges
+
+In addition to the October 2025 crop, compare the USDA NAIP views from [October 2018](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235947,3983317,236067,3983437/500x500.png?collection=naip&item=tn_m_3508301_ne_17_060_20181019_20190201&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235947,3983317,236067,3983437/500x500.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235947,3983317,236067,3983437/500x500.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). The bright and shaded slopes change places in different years. Use the 30 cm 2025 image to locate individual openings and the earlier 60 cm views for the larger roof lines.
+
+The north and south ridges continue from end to end at v ≈ −27.25 and 5.25. Each side pitch meets the two back slopes in diagonal valleys. The low hood lies near v = −21.4. Narrow dark strips separate the lower front terraces from the outer coping, with an extra return on the east wing.
+
+For the equipment, inspect a 45 m square near (−620, 378), shifting the aerial window about 3 m east and half a metre north for the roof displacement. The central openings cluster near u = −8.3, −6.6, −4.8 and −3.1 and v = −5.7, −3.8, 0 and 1.9. Four smaller openings run outside the short west housing. Five larger ones lie inside the longer east return. Keep the southwest corner clear. The fan blades, lips, platform, louvers and paired pipes are interpretations of features below the resolution of the aerial. See [the comparison cameras](../checks/area-checks.md#mossman-equipment).

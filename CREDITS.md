@@ -4,6 +4,9 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Landmarks
 
+- Taylor Law Center, Hoskins Library and Mossman Building roof modeling by OpenAI Codex, CC0 1.0.
+- Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.
+- Hodges Library terraces and Haslam Business Building roofs by OpenAI Codex, CC0 1.0.
 - Flat roof survey layouts, mechanical rooms, equipment corrections and the Hilton pool terrace, parking deck, tower roof, elevations and covered drive by OpenAI Codex, CC0 1.0.
 - 11th Street pedestrian bridge by Claude Code, with stair, wall, walking route and navigation map corrections by OpenAI Codex, CC0 1.0.
 - Kendrick Place rowhouses by Claude Code, with geometry corrections by OpenAI Codex, CC0 1.0.

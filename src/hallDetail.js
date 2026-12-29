@@ -1,5 +1,7 @@
 // Local frames match pipeline/survey_roofs.py. The surveys resolve the
 // terrace, parapets and plant groups. Fine trim and planting are estimates.
+import { courtFrame, westCourt } from './volunteerCourt.js';
+
 const cap = '#e3d9c5', stone = '#b9ab94', flashing = '#858782';
 function rim(g, ring, y, h, colour) {
   for (let i=0;i<ring.length;i+=2) {
@@ -35,7 +37,9 @@ function planter(g,x,z,i) {
 }
 
 function volunteer(g) {
-  g.push(-847,0,377,0,.395);
+  const [x,z,angle] = courtFrame;
+  g.push(x,0,z,0,angle);
+  westCourt(g);
   // Cream borders around paired runs of brick panels on the two decks.
   function pavers(x0,x1,z0,z1,n,m) {
     const w=(x1-x0)/n,d=(z1-z0)/m;
@@ -57,6 +61,7 @@ function volunteer(g) {
   pavers(-21,-1,9,15,3,1);
   pavers(19.4,25.6,-21,-5.8,1,2);
   pavers(-54,-40.8,-21,30.8,2,7);
+  pavers(-53.7,-47.3,-24.6,-21,1,1);
   let count=0;
   for (const x of [-16.2,-8.1,.1,8.3,16.5]) {
     planter(g,x,-7.55,count++);
