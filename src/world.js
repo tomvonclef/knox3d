@@ -1,8 +1,12 @@
+import { grandGableLevels } from './grandGable.js';
+import { broadwayLevels } from './broadwayRoof.js';
 import { summitLevels } from './summitBridge.js';
 import { stadiumHillLevels } from './stadiumHill.js';
 import { middleLevels } from './middleRoof.js';
+import { arthurGableLevels } from './arthurGables.js';
 import { arthurLevels } from './arthurRoof.js';
 import { clarkLevels } from './clarkRoof.js';
+import { dawsonLevels } from './dawsonRoofs.js';
 import { tulipLevels } from './tulipWorks.js';
 import { samHoustonLevels } from './samHouston.js';
 import { highlandLevels } from './highland.js';
@@ -198,12 +202,15 @@ export async function loadWorld(read) {
   gradeRiverfrontParking(W);
   samHoustonLevels(W);
   arthurLevels(W);
+  arthurGableLevels(W);
   clarkLevels(W);
+  dawsonLevels(W);
   middleLevels(W);
   stadiumHillLevels(W);
   tulipLevels(W);
   rockLevels(W);
   highlandLevels(W);
+  broadwayLevels(W);
   mimosaLevels(W);
   lowerNeylandGround(W);
   lowerColiseumGround(W);
@@ -215,6 +222,7 @@ export async function loadWorld(read) {
   hiltonLevels(W);
   campusLevels(W);
   hedgeLevels(W);
+  grandGableLevels(W);
   taylorLevels(W);
   cumberlandLevels(W);
   volunteerLevels(W);

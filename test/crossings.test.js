@@ -354,3 +354,42 @@ test('Howard Baker Jr. Avenue crossings use the two gaps in the raised median', 
   assert.equal(near(874.8, -402.7, 6, 1).length, 0);
   assert.equal(near(932.9, -435.9, 6, 1).length, 0);
 });
+
+test('16th and Laurel has four unsignalized zebras and one stop on the west approach', () => {
+  const walks = cross.filter(([x,z]) => Math.hypot(x + 10111,z - 3102) < 110);
+  assert.equal(walks.length,4);
+  for (const [x,z,,look] of walks) {
+    assert.equal(look,LOOK.zebra);
+    assert.ok(unsignalizedWalk(x,z));
+  }
+  const faces = near(-1011.1,310.2,13,1);
+  assert.equal(faces.length,2*(11+11+8+8)+6);
+  const arms = [0,0,0,0,0];
+  for (const tri of faces) {
+    const x = tri.reduce((t,[a]) => t+a,0)/3 + 1011.1;
+    const z = tri.reduce((t,[,b]) => t+b,0)/3 - 310.2;
+    const u = .928*x - .374*z, v = .374*x + .928*z;
+    if (u < -9.8) arms[4]++;
+    else if (u < -5.6) arms[2]++;
+    else if (u > 6.6) arms[3]++;
+    else if (v < -2.8 && v > -6.2) arms[0]++;
+    else if (v > 5 && v < 8.3) arms[1]++;
+  }
+  assert.deepEqual(arms,[22,22,16,16,6]);
+});
+
+test('Town View has a narrow ladder on the curve with clear gaps on both sides', () => {
+  const rows = cross.filter(([x,z]) => Math.hypot(x-7988,z+5748)<100);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0][3],LOOK.ladder);
+  assert.ok(unsignalizedWalk(rows[0][0],rows[0][1]));
+  const faces = near(798.8,-574.8,7,1);
+  const segments = [0,0,0];
+  for (const tri of faces) {
+    const offsets = tri.map(([x,z]) => x-798.8-.1*(z+574.8));
+    const side = Math.min(...offsets)>1.18 ? 2 : Math.max(...offsets)<-1.18 ? 0 : 1;
+    if (side===1) assert.ok(offsets.every(t => Math.abs(t)<1.18));
+    segments[side]++;
+  }
+  assert.deepEqual(segments,[14,42,14]);
+});

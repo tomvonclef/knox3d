@@ -18,7 +18,11 @@ const BED = [1, 0, 1, 1];               // pale pavers that stop at the curb
 const alongForest = [1.39, -.55], along13th = [.53, 1.4], alongAgee = [.55, 1.39];
 const estabrook = { at: [-2704, 6014], span: [3.46, -1.83], bar: [.43, .81], count: 14 };
 const alongBaker = [1.28, -.74];
+// Town View ladder. The east and west stripes flank short rungs every
+// 60 cm. Continue that spacing beneath the trees on the south side.
+const townView = { at: [7988, -5748], span: [.6, 6], bar: [1.16, -.116], count: 21, look: LOOK.ladder, mapped: [7980, -5753] };
 const walks = [
+  townView,
   // Howard Baker Jr. Avenue. Each pair of marked approaches lines up
   // with one gap in the raised median. The old diagonals are faded.
   { at: [8504, -3885], span: [1.54, 2.29], bar: alongBaker, count: 10, mapped: [8748, -4027] },
@@ -34,6 +38,12 @@ const walks = [
   { at: [-9256, 108], span: [1.25, 3.15], bar: alongForest, count: 12 },
   { at: [-9127, 57], span: [1.25, 3.15], bar: alongForest, count: 12, mapped: [-9137, 53],
     stop: [-910.38, 2.94, -909.31, 5.81] },
+  // 16th at Laurel. Only the eastbound one-way approach stops here.
+  { at: [-10125, 3059], span: [4.24, -1.71], bar: [.55, 1.37], count: 11, width: .45, mapped: [-10130, 3051] },
+  { at: [-10080, 3161], span: [4.24, -1.71], bar: [.55, 1.37], count: 11, width: .45, mapped: [-10091, 3152] },
+  { at: [-10175, 3137], span: [1.2, 2.97], bar: [1.37, -.55], count: 8, width: .45, mapped: [-10186, 3128],
+    stop: [-1021.29, 312.04, -1018.92, 317.93] },
+  { at: [-10031, 3077], span: [1.2, 2.97], bar: [1.37, -.55], count: 8, width: .45, mapped: [-10035, 3070] },
   estabrook
 ];
 const hedge = (x, z) => x === -7744 && z === -1059;
@@ -48,9 +58,9 @@ export function measuredCrossings(city) {
   city.cross = city.cross.filter(([x, z]) => !(x === 8741 && z === -4010 || x === 9316 && z === -4320));
   const alley = city.cross.find(([x, z]) => hedge(x, z));
   if (alley) alley[3] = LOOK.none;
-  for (const { at: [x, z], span: [dx, dz], mapped } of walks) {
+  for (const { at: [x, z], span: [dx, dz], mapped, look = LOOK.zebra } of walks) {
     const scale = 100 / Math.hypot(dx, dz);
-    const row = [x, z, 1, LOOK.zebra, Math.round(dx * scale), Math.round(dz * scale)];
+    const row = [x, z, 1, look, Math.round(dx * scale), Math.round(dz * scale)];
     const existing = mapped ? city.cross.findIndex(([u, v]) => u === mapped[0] && v === mapped[1]) : -1;
     if (existing >= 0) city.cross[existing] = row;
     else if (!city.cross.some(([u, v]) => Math.hypot(u - x, v - z) < 15)) city.cross.push(row);
@@ -130,7 +140,7 @@ export function measuredPaint(c, bar) {
   }
   const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z);
   if (!row) return false;
-  const { span: [dx, dz], bar: [u, v], count, stop } = row;
+  const { span: [dx, dz], bar: [u, v], count, width = .3, stop } = row;
   for (let i = 0; i < count; i++) {
     const t = 2 * i / (count - 1) - 1, x = c.x + t * dx, z = c.z + t * dz;
     // The two eastern bars on Estabrook change grade at a diagonal
@@ -139,7 +149,15 @@ export function measuredPaint(c, bar) {
       [-1, (332 - x - z) / (u + v), (600 - z) / v, 1] : [-1, 1];
     for (let j = 1; j < cuts.length; j++) {
       const a = cuts[j - 1], b = cuts[j];
-      bar(x + a * u, z + a * v, x + b * u, z + b * v, .3, c.r, PAINT.white, c.s);
+      bar(x + a * u, z + a * v, x + b * u, z + b * v, width, c.r, PAINT.white, c.s);
+    }
+  }
+  if (row === townView) {
+    for (const side of [-1, 1]) {
+      const edge = t => [c.x + 1.35*side + .1*t, c.z - .135*side + t];
+      for (let i = 0; i < 7; i++) {
+        bar(...edge(-6.16 + 1.76*i), ...edge(-6.16 + 1.76*(i+1)), .32, c.r, PAINT.white, c.s);
+      }
     }
   }
   if (stop) bar(...stop, .5, c.r, PAINT.white, c.s);

@@ -122,3 +122,39 @@ The [October 2025 view](https://planetarycomputer.microsoft.com/api/data/v1/item
 Use the [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) and the two photographs for the 18.15 × 20.1 m outline in [clarkRoof.js](../src/clarkRoof.js). Both bays fall about 1% west. The parapet on three sides reaches 35.92 m, the divider 35.7 m and the two housings about 36.42 and 36.29 m. At 442 class 6 returns away from edges and equipment, the median absolute difference to the rendered roof drops from 1.49 m to 0.012 m. These are fitting points. Trim widths and the exact ends of the housings are approximate.
 
 Set the facade floor to 31.2 m from the east approach. Preserve the higher ground along the north and west walls. Their minimum clearances to the tops of the walls are now 3.15 m and 2.08 m. The grid still bridges the narrow service apron on the west by up to about 0.8 m beside the wall. Leave out the low west canopy pending a better terrain profile. The photos show where the front path ends but do not resolve the doors.
+
+## Arthur Street south of West 5th Avenue (A1)
+
+The first building on the west side, part 1108, had a single broad gable. The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235630,3984687,235670,3984729/800x840.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235630,3984687,235670,3984729/800x840.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP views both show three smaller peaks along the street-facing side. The [2016 USGS points](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) show the planes of all three rising above the main slope.
+
+The local origin is (−979.9, −968.8), with u along (3, 1) and v along (−1, 3), both measured in metres. The main ridge at u = 9.2 reaches 35.20 m. The eaves at u = 1.28 and 17.12 sit at 31.24 m. At v = 2.23, 15.61 and 23.72, the short ridges reach 32.88 m and project 1.36 m past the eastern eave. Their valleys meet the 1:2 slope at u = 13.84 m. The 0.36 m wall setback and fascia depth are estimates. The street-facing projections are treated as overhangs. Neither aerial resolves the entrance details. The revised side walls release four former blocked grid cells.
+
+For 1.4 < u < 18.3, 0.3 < v < 25.65 and 31 < y < 35.5, 1,600 survey points project onto the site. Median absolute elevation error fell from 22.3 to 2.9 cm. Of those points, 1,574 now lie within 10 cm of the roof. Sampling 53,820 points on the main slopes found no gaps and at least 2.53 m of ground clearance.
+
+North-up comparison, 40 × 42 m, aspect 20:21, centred at (−973, −953). The road view towards the three cross gables is `-947.8,29.37,-969.95,-967.38,32.13,-951.69@0@58`.
+
+## Grand Avenue east of 13th Street
+
+A low-clearance flag on part 514 (seed 902) prompted a comparison with
+[2025 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235831,3983878,235891,3983926/300x240.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917),
+the April 2023 image and the 2016 USGS survey. The uphill side really
+is low. Ground returns behind the wall reach 30.8–31.0 m, and the roof
+edge is near 32.7 m. Preserve the bank and the 35.5 m ridge.
+
+The earlier trapezoid extended past the west apron and placed the north
+roof edge about 1.8 m beyond the returns. In the corrected frame at
+(−761.45, −147.15), yaw 0.528 radians, the roof runs approximately
+15.75 m each way along u and falls 1 m per 3 m of v. A small cross gable
+on the north face peaks near u = 2.64 at 34.85 m. The apron, grass and
+bank costs on exposed cells are estimates. For 1,072 returns within
+|u| < 15.55, |v| < 8.4 and 32.45 < y < 35.8, median absolute distance
+to the emitted roof fell from 0.186 m to 0.018 m. The 95th percentile
+fell from 0.425 m to 0.054 m.
+
+### West side of North Broadway at the north edge of the map
+
+The [October 2025 NAIP view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236235,3984696,236339,3984800/800x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236235,3984696,236339,3984800/800x800.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show the offset between two long red gables. The east cross gable and two rows of dormers face the parking lot. Compare from `-289.09,30.71,-977.73,-339,39,-993@0@58` and overhead.
+
+In the 2016 USGS cloud take (−339, −993) as origin. Rotate the x axis 0.083 rad toward positive z. The two slopes south of the step fit 39.45 + 0.667u and 39.67 − 0.666u. The north pair fit 45.07 + 0.667u and 42.78 − 0.661u. The east gable peaks near v = 1.49. Use 2 in 3 for the common pitch. Keep the mapped ground walls. Replace only the upper box and the roof mesh. The surface grid stops at the north map edge.
+
+Of 5,261 returns between 32 and 46 m in the interior strips (u −8.1 to 7.5, v −40.2 to 45.5 and u 8 to 19.5, v −4.4 to 6.95) the median absolute vertical difference from upward triangles fell from 1.22 to 0.029 m. The 95th percentile fell from 5.31 to 0.34 m. The fit includes these returns. Of the 178 differences above 1 m, 171 are unclassified and seven are class 6. The largest is 6.64 m near the upper east eave. The eave overhang, gable returns, dormer depths and cladding are estimates. Small vents and the west dormers are unresolved.

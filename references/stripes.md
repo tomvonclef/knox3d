@@ -128,3 +128,24 @@ At 14 sections every 5 m from station 11 to 76, average red minus blue along the
 The two diagonal crossings in the [April 11, 2023 NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237458.0,3984098.0,237574.0,3984214.0/1160x1160.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show only faint traces on [October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237458.0,3984098.0,237574.0,3984214.0/1160x1160.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917). Compare the 116 m square centered at (893, −401). The new walks line up with the ramps and the gaps in the raised median at stations 182.3–187 and 261.5–265.5 m in [medians.js](../src/medians.js).
 
 Use 10 and 14 bars on the two halves of the west crossing, 10 and 20 on the east. The roughly 61 cm spacing comes from the visible repeats. The 30 cm width and ends in shadow are estimates. Omit one more bar that would extend beyond the modeled south curb of the east crossing. The four sections clear the raised median and lane dashes. Across 7,128 samples the paint sits 4.4–7.0 cm above grade and at least 19 cm inside the modeled curb.
+
+### 16th Street and Laurel Avenue
+
+Compare the [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235599,3983432,235625,3983458/260x260.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+with the April 2023 view. The open map places four marked crossings and
+no traffic signal. The west approach on one-way Laurel has one broad
+stop line. Neither approach on 16th shows the generated stop bars.
+
+With origin (−1011.1, 310.2) and yaw 0.383 radians, the bars on the south
+arm run from u ≈ −3.94 to 5.24, spaced 0.91–0.92 m apart. The north
+arm has the same 11-bar pattern, partly hidden by a car. Eight bars
+cross Laurel on each side. The assumed 0.45 m paint width is about half
+the measured spacing. Measured against the 30 cm photo, median
+brightness along the middle 1.5 m of the rendered bars rises from
+180/255 to 217/255. All vertices stay inside the modeled curbs.
+
+### Town View Drive beside the east lawn
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237405,3984321,237437,3984345/960x720.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) resolves two outer stripes and closely spaced bars at the north end. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237405,3984321,237437,3984345/960x720.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the full crossing with less foliage, but the 60 cm pixels blend the bars together. Follow the measured 0.6 m repeat from z −580.8 southward, shifting x by 6 cm per bar. The last bars under the tree, the paint widths and the gap between each end and the longitudinal stripes are estimates. The north curb in the model sits farther north than in the aerial.
+
+Of the old paint vertices, three fell outside the signed curb mask. All 210 revised vertices lie at least 16 cm inside. The 16,170 interpolated paint samples clear the terrain by 5.2 to 8.3 cm. In the unobscured strip between z −581.1 and −576.2, median 2025 image brightness at the modeled marking centers went from 199.5 to 214.5 out of 255. This comparison uses the fitting image.
