@@ -9,7 +9,7 @@ import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, 
 // braces of the platform roof. Local frame: u runs east-northeast along the tracks, v across them away
 // from Depot Avenue, in meters.
 import { Geo, rng } from './common.js';
-import { shade, lit, plank } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
+import { shade, lit, plank, lamplit } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 import { side, up, belt, teeth, ring, disc, rubble, poly } from './church.js';
 const O = [0, -800], TURN = Math.atan2(-U[1], U[0]), Q = Math.PI / 2;
 const CREAM = '#968c83', BUFF = '#b6aaa1', COPE = '#b3aba0', ROCK = '#877b73', GREEN = '#16271f', SLATE = '#666563', PIPE = '#a59a8b', RED = '#693631', DOOR = '#4a2422', DARK = '#23282a';
@@ -554,27 +554,34 @@ function train(G, W, r) {
 // ---- the flour mill across Central Street, now flats: eleven bays of white panels between gray piers, and the grain silos behind
 const WALL = 241.55;
 function mill(G, W, r) {
-  const GREY = '#7d7470', WHITE = '#b9b6ae', win = { frame: '#3c3a38', sill: '#8f8781', nx: 3, z: -.34, blind: .35 }, blocks = [[-49.1, -27.8, 4, .84], [-27.8, -2.6, 7, .76]], top = 44.54;
-  side(G, 0, WALL, () => blocks.forEach(([a, b, n, pier], A) => { const w = (b - a - pier) / n, H = [], face = rect(a, FL, b, top);
-    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = 25.6, y1 = last ? 43.15 : 42.32, c = Math.min(.95, m * .62), p = poly([[x - m, y0], [x + m, y0], [x + m, y1 - c], [x + m - c, y1], [x - m + c, y1], [x - m, y1 - c]]); face.holes.push(p);
-      for (const [k, y] of (last ? [41.38, 37.86, 34.05, 30.32, 26.83] : [40.36, 35.69, 31.07, 26.91]).entries()) H.push([x, y - 1.05, A && !i && k < 2 ? 1.55 : 1.15, A && !i && k < 2 ? 2.5 : 2.1, 1]); }
-    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, b, FL, top - .1, H); G.pop(); for (const h of H) sash(G, r, h, { ...win, frame: r() < .3 ? '#5a3a30' : '#3c3a38' });
-    tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a + b) / 2, top + .04, -.05, b - a, .16, .5); tint(G, GREY, 1.04); G.box((a + b) / 2, top - .22, .05, b - a, .22, .12);
+  const GREY = '#75757a', WHITE = '#bbb9b2', win = { frame: '#3c3d40', sill: '#8d8571', nx: 4, z: -.34, blind: .35 }, top = 44.72, PLINTH = 25.95;
+  // Bays, floors, piers, vents and the plinth are read off IMG_8365 and
+  // IMG_8367. The first pier is wide: [end of wall, first bay, end, bays, pier].
+  const N0 = -48.4, S0 = -2.25, blocks = [[N0, -47.87, -26.75, 4, .84], [-26.75, -26.75, S0, 7, .76]], FIVE = [40.95, 37.4, 33.7, 29.95, 26.55];
+  side(G, 0, WALL, () => blocks.forEach(([a0, a, b, n, pier], A) => { const w = (b - a - pier) / n, H = [], face = rect(a0, FL, b, top);
+    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = PLINTH, y1 = A ? 43.05 : 42.82, c = Math.min(.95, m * .62), p = poly([[x - m, y0], [x + m, y0], [x + m, y1 - c], [x + m - c, y1], [x - m + c, y1], [x - m, y1 - c]]); face.holes.push(p);
+      const big = k => A && !i && k < 2; for (const [k, y] of (last ? FIVE : [39.97, 35.3, 30.78, 26.55]).entries()) H.push([x, big(k) ? y - .75 : y, big(k) ? 1.6 : k === 3 && !last ? 1.25 : 1.1, last ? 1.75 : big(k) ? 2.85 : 2.1, 1]); }
+    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, b, FL, top - .1, H); G.pop(); for (const h of H) { r(); sash(G, r, h, win); }
+    tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a0 + b) / 2, top + .04, -.05, b - a0, .16, .5); tint(G, GREY, 1.04); G.box((a0 + b) / 2, top - .22, .05, b - a0, .22, .12);
+    // A plinth one brick proud, its top course lighter, and an arched vent
+    // under every bay where a vault opens in the walk.
+    tint(G, GREY, .96); G.box((a0 + b) / 2, (FL + PLINTH) / 2, .13, b - a0, PLINTH - FL, .1); tint(G, GREY, 1.12); G.box((a0 + b) / 2, PLINTH - .035, .135, b - a0, .07, .115);
+    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w; G.set('#1c1b1b', .95); G.plate([[x - .52, 24], [x + .52, 24], [x + .52, 25.27], [x + .36, 25.42], [x, 25.5], [x - .36, 25.42], [x - .52, 25.27]].map(([p, q]) => [p, q]), .012, .001, 0, 0, .187); G.set('#c8c5bb', .8); if (i < n - 1) for (const k of [-.12, 0, .12]) G.box(x + w / 2 - pier + k * 1.4 - .3, 29.62, -.02, .05, .06, .16); }
     // corbelled brick under the parapet at every pier
-    for (let i = 0; i <= n; i++) { const x = a + pier / 2 + i * w, f = i === 0 || i === n ? .55 : 1; for (const [dy, q, d] of [[.42, 2.2, .16], [.66, 1.7, .14], [.9, 1.15, .12], [1.14, .6, .1]]) tint(G, GREY, 1.05).box(Math.min(b - .5, Math.max(a + .5, x)), top - dy, d / 2, q * f, .16, d); if (i && i < n) for (const y of [38.65, 34.1, 29.52]) G.set('#2b2523', .8).cyl(x, y, .03, .11, .05, 8, 1, Q); }
-    G.set(PIPE, .7).box(b - .25, top / 2 + 12, .12, .13, top - 25, .13); }));
+    for (let i = 0; i <= n; i++) { const x = a + pier / 2 + i * w, f = i === 0 || i === n ? .55 : 1; for (const [dy, q, d] of [[.42, 2.2, .16], [.66, 1.7, .14], [.9, 1.15, .12], [1.14, .6, .1]]) tint(G, GREY, 1.05).box(Math.min(b - .5, Math.max(a + .5, x)), top - dy, d / 2, q * f, .16, d); if (i && i < n) for (const y of [39, 34.43, 29.74, 25.73]) G.set('#2b2b30', .8).cyl(x, y, .03, .15, .05, 10, .7, Q).cyl(x, y, .08, .04, .08, 6, 1, Q); }
+    if (!A) G.set('#55565b', .6, .2).cyl(b - .1, (top + 24.9) / 2 - .4, .16, .08, top - 25.7, 10).box(b - .1, top - .75, .17, .34, .5, .3).cyl(a0 + .75, (top + 24.9) / 2 - .4, .16, .07, top - 25.7, 10); }));
   // The end that faces the tracks repeats the narrow bays: four white
   // panels between gray piers, five rows of windows and a small door.
-  side(G, 3, -2.6, () => {
+  side(G, 3, S0, () => {
     const a = WALL, b = 255.5, n = 4, pier = .76, w = (b - a - pier) / n, H = [], face = rect(a, FL, b, top), x = i => a + pier / 2 + (i + .5) * w;
     for (let i = 0; i < n; i++) {
-      const m = (w - pier) / 2, c = Math.min(.95, m * .62), y0 = 25.6, y1 = 43.15;
+      const m = (w - pier) / 2, c = Math.min(.95, m * .62), y0 = PLINTH, y1 = 43.05;
       face.holes.push(poly([[x(i) - m, y0], [x(i) + m, y0], [x(i) + m, y1 - c], [x(i) + m - c, y1], [x(i) - m + c, y1], [x(i) - m, y1 - c]]));
-      for (const [k, y] of [41.38, 37.86, 34.05, 30.32, 26.83].entries()) if (i || k < 4) H.push([x(i), y - 1.05, i === 1 && k < 4 ? 1.5 : 1.15, i === 1 && k < 4 ? 2.5 : 2.1, 1]);
+      for (const [k, y] of FIVE.entries()) if (i || k < 4) H.push([x(i), i === 1 && k < 4 ? y - .35 : y, i === 1 && k < 4 ? 1.5 : 1.1, i === 1 && k < 4 ? 2.4 : 1.75, 1]);
     }
     const entry = [x(0) + .3, 25.3, 1.1, 2.35];
     tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, b, FL, top - .1, [...H, [...entry, 1]]); G.pop();
-    for (const h of H) sash(G, r, h, { ...win, frame: r() < .3 ? '#5a3a30' : '#3c3a38' });
+    for (const h of H) { r(); sash(G, r, h, win); }
     door(G, r, entry, { col: '#5b524d', z: -.38 });
     tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a + b) / 2, top + .04, -.05, b - a, .16, .5);
     // Downpipe, service conduits and one floodlight by the corner.
@@ -582,13 +589,13 @@ function mill(G, W, r) {
     G.set('#6f6b67', .5, .4); for (let k = 0; k < 5; k++) G.box(a + 2.5 + k * .13, 28.6, .24, .05, 6.4, .05).box(a + 1.35, 31.85 + k * .1, .24, 2.6 + k * .26, .05, .05);
     G.set('#ffdca8', .4, 0, -1.7).box(a + 1.5, 29.3, .3, .24, .16, .1);
   });
-  side(G, 2, -49.1, () => { tint(G, GREY, .96); G.quad([-255.5, FL, 0], [-WALL, FL, 0], [-WALL, top, 0], [-255.5, top, 0]); });
+  side(G, 2, N0, () => { tint(G, GREY, .96); G.quad([-255.5, FL, 0], [-WALL, FL, 0], [-WALL, top, 0], [-255.5, top, 0]); });
   // At the north end the extra 1.6 m is a skylit roof set back behind a continuous parapet.
-  G.set('#6d6c69', .95, 0, 0, 15).box(248.65, 44.2, -25.85, 13.7, .12, 46.32);
-  G.set('#5f5753', .9, 0, 0, 15).box(249.35, 45.16, -38.45, 10.9, 2.06, 20.74);
+  G.set('#6d6c69', .95, 0, 0, 15).box(248.65, 44.2, (N0 + S0) / 2, 13.7, .12, S0 - N0 - .2);
+  G.set('#5f5753', .9, 0, 0, 15).box(249.35, 45.16, -38.1, 10.9, 2.06, 20.05);
   G.set('#50332e', .85, 0, 0, 21);
-  side(G, 3, -28.08, () => solid(G, poly([[242.56, 44.23], [243.9, 44.23], [243.9, 46.19]]), -20.74, 20.74));
-  G.set('#96877d', .75).box(243.94, 46.2, -38.45, .24, .12, 20.85);
+  side(G, 3, -28.08, () => solid(G, poly([[242.56, 44.23], [243.9, 44.23], [243.9, 46.19]]), -20.05, 20.05));
+  G.set('#96877d', .75).box(243.94, 46.2, -38.1, .24, .12, 20.15);
   for (const v of [-46.1, -40.92, -35.73, -30.55]) {
     G.push(243.4, 45.44, v, 0, 0, .971);
     G.set('#746965', .75).box(0, .06, 0, 1.38, .14, 1.06);
@@ -626,5 +633,5 @@ export function depotWalk() {
   return [decks, fences];
 }
 export function depot(W, add) {
-  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [depotBank, 'southern_depot_walk'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = lit(); }
+  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [depotBank, 'southern_depot_walk'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = f === mill ? lamplit() : lit(); }
 }

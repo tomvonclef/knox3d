@@ -5,18 +5,19 @@
 // Walls and roof levels are fitted to the survey. The mapped outline sits
 // 1.3 m too far north. Openings come from the owner's December 28, 2026
 // photographs.
+import { cornerPoint } from './depotPlan.js';
 import * as T from 'three';
 import { Geo, rng } from './common.js';
-import { lit, shade } from './crossover.js';
+import { lamplit, shade } from './crossover.js';
 import { hole, rect, solid } from './market.js';
 import { poly } from './church.js';
 import { paintSign } from './signs.js';
 
 const TURN = 38.2 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [160.2, -986.9], Q = Math.PI / 2;
-export const cornerPoint = (s, t) => [O[0] + s * C + t * S, O[1] - s * S + t * C];
+export { cornerPoint };
 export const SHOPS = { front: .45, party: 15.05, mill: 1.25, depot: -14.05, step: -6 };
 const { front: F, party: E, mill: M, depot: N, step: K } = SHOPS;
-const STUCCO = '#a1988a', QUOIN = '#59392f', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#4e2323';
+const STUCCO = '#a89d86', QUOIN = '#4f332b', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#442122';
 const stucco = (g, k = 1) => g.set(shade(STUCCO, k), .93, 0, 0, 15);
 const brick = (g, k = 1, c = QUOIN) => g.set(shade(c, k), .92, 0, 0, 16);
 const glass = (g, c = '#222b30', glow = 0) => g.set(c, .08, .55, glow);
@@ -96,7 +97,7 @@ function centralFront(g, r, y) {
   diamond(g, -9.85, 33.22); diamond(g, -2.05, 36.88);
   parapet(g, N, K, 34.18); parapet(g, K, M, 37.92);
   // Marble plinth, stained toward the sidewalk.
-  for (const [a, b] of [[N, -12.62], [-7.02, -4.52], [.95, M]]) g.set('#807a6e', .8, 0, 0, 4).box((a + b) / 2, y + .28, .03, b - a, .62, .08);
+  for (const [a, b] of [[N, -12.62], [-7.02, -4.52], [.95, M]]) g.set('#858278', .85, 0, 0, 35).box((a + b) / 2, y + .28, .03, b - a, .62, .08);
   // The bar at the corner: red fascia and stall risers around a recess.
   {
     const [a, b, t] = shops[0], f = '#38322f', back = -1.35;
@@ -146,7 +147,7 @@ function depotFront(g, r, W) {
   // The bar's side window under a second red fascia.
   { const a = -3.02, b = -1.06, f = '#38322f', q = y(2); quoins(g, a, b, q + .4, 28.62, { lintel: .36, sill: 0, step: .32 }); g.set(f, .6, .1).box(-2.04, 28.26, -.1, b - a, .07, .2); for (let i = 0; i < 6; i++) g.set(i ? '#b9b19e' : f, .7).box(a + .3 + i * .27, 28.44, -.14, .17, .26, .015); glass(g).box(-2.04, 28.44, -.16, b - a, .34, .012);
     g.set(RED, .5, .05).box(-2.04, 27.99, -.03, b - a - .08, .44, .1); display(g, a + .04, b - .04, q + .76, 27.74, f); panelled(g, a + .04, b - .04, q + .08, q + .74, RED); }
-  for (let s = F; s < E - .1; s += 1.46) g.set('#807a6e', .8, 0, 0, 4).box(-(s + .73), y(s + .73) + .1, .03, 1.47, .5, .08);
+  for (let s = F; s < E - .1; s += 1.46) g.set('#858278', .85, 0, 0, 35).box(-(s + .73), y(s + .73) + .1, .03, 1.47, .5, .08);
   // Painted downspout against the warehouse.
   g.set('#77736b', .6, .2).box(-E + .22, 32.9, .16, .34, .36, .28).cyl(-E + .22, (y(E) + 32.7) / 2, .13, .065, 32.7 - y(E), 10);
   g.set('#3a332f', .7).box(-7.55, 28.86, .08, .18, .26, .14); g.set('#cfcdc5', .5).sph(-8.3, 28.35, .14, .07, 8, 5); 
@@ -227,6 +228,12 @@ function lettering(mesh, r) {
     p.strokeStyle = '#e9e8e2'; p.lineWidth = 3; for (const e of [-1, 1]) for (let i = 0; i < 6; i++) { p.beginPath(); p.moveTo(204 + e * (74 + i * 11), 134); p.quadraticCurveTo(204 + e * (84 + i * 11), 122, 204 + e * (90 + i * 11), 124); p.moveTo(204 + e * (74 + i * 11), 134); p.quadraticCurveTo(204 + e * (84 + i * 11), 145, 204 + e * (90 + i * 11), 142); p.stroke(); }
   }, .12));
   // Only SALVAGE and the end of the word before it can be read today.
+  // White slab capitals on the bar's two red fascias, a small dark jaguar
+  // walking inward at each end of the long one.
+  const slab = (p, text, x, y, size, w) => { p.fillStyle = '#ece7dc'; p.strokeStyle = '#ece7dc'; p.lineWidth = size * .07; p.lineJoin = 'round'; p.font = `900 ${size}px Rockwell, "Roboto Slab", Georgia, serif`; const gap = w / (text.length - 1 || 1); [...text].forEach((c, i) => { p.strokeText(c, x - w / 2 + gap * i, y); p.fillText(c, x - w / 2 + gap * i, y); }); };
+  const cat = (p, x, y, d) => { p.save(); p.translate(x, y); p.scale(d, 1); p.fillStyle = '#231214'; p.beginPath(); p.ellipse(0, -2, 22, 8, 0, 0, 7); p.ellipse(25, -8, 8, 6.5, .2, 0, 7); p.fill(); p.strokeStyle = '#231214'; p.lineCap = 'round'; p.lineWidth = 6; p.beginPath(); for (const [a, b] of [[-17, -22], [-9, -6], [11, 7], [18, 23]]) { p.moveTo(a, 0); p.lineTo(b, 17); } p.stroke(); p.lineWidth = 3.5; p.beginPath(); p.moveTo(-20, -4); p.bezierCurveTo(-34, -6, -34, -20, -26, -20); p.stroke(); p.restore(); };
+  plate('jaguar_room_sign', 5.44, .44, F - .026, 28.06, -9.82, -Q, paintSign(1360, 110, RED, p => { slab(p, 'THE JAGUAR ROOM', 700, 58, 56, 600); cat(p, 330, 56, 1); cat(p, 1070, 56, -1); }, .08));
+  plate('cocteles_sign', 1.86, .42, 2.04, 27.99, N - .026, Math.PI, paintSign(520, 118, RED, p => slab(p, 'CÓCTELES', 260, 62, 58, 340), .08));
   plate('salvage_sign', 9.4, 2.5, 19.7, 51.25, .32 - .05, Math.PI, paintSign(940, 250, '#aca37a', p => {
     for (let i = 0; i < 48; i++) { p.fillStyle = i % 2 ? '#a0976f' : '#b4ab82'; p.fillRect(i * 19.6, 0, 19.6, 250); }
     p.fillStyle = '#56615f'; p.font = '900 150px "Arial Narrow", "Helvetica Neue", sans-serif'; p.fillText('RAIL SALVAGE', 470, 130, 900);
@@ -240,6 +247,6 @@ export function lilyCorner(W, add) {
   g.push(0, 0, N, 0, Math.PI); depotFront(g, r, W); g.recordWall(walls, -E, 0, -F, 0, 28.7, 29.95); g.pop();
   rooms(g, r); warehouse(g, r, W); headhouse(g); millGable(g, r);
   walls.push([15.3, -13.9, 38.5, -13.9, 32.8, 44.9], [15.2, -13.9, 15.2, .1, 34.5, 48.1], [38.5, -13.9, 38.5, .1, 27, 48.1]);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'white_lily_corner'; mesh.material = lit(); mesh.userData.solidWalls = walls;
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'white_lily_corner'; mesh.material = lamplit(); mesh.userData.solidWalls = walls;
   lettering(mesh, r);
 }

@@ -6,7 +6,11 @@ import { loadWorld } from '../src/world.js';
 import { millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS } from '../src/millMine.js';
 import { lilyCorner, lilyPart, cornerPoint, SHOPS } from '../src/lilyCorner.js';
 import { depotCorner, depotCornerPart, depotCornerPoint } from '../src/depotCorner.js';
-import { CRANES, depotSite, depotSiteWalk, LINES, siteCleared } from '../src/depotSite.js';
+import { CRANES, depotSite, depotSiteWalk, GAPS, LINES, siteCleared } from '../src/depotSite.js';
+import { depotGround } from '../src/depotGround.js';
+import { backdropPart, depotBackdrop } from '../src/depotBackdrop.js';
+import { CROSSWALKS, depotPaved, HAUL, inSite, OAKS, oakTrunk, outsideZone, SITE, surface, toCorner, toMill, WALKS } from '../src/depotPlan.js';
+import { regasTrees } from '../src/regasSite.js';
 import { depotFurniture, depotStreet } from '../src/depotStreet.js';
 import { FENCES } from '../src/walk.js';
 
@@ -17,14 +21,14 @@ const add = (g, x, y, z, turn = 0) => {
   const m = new T.Mesh(g.done(), new T.MeshBasicMaterial({ side: T.DoubleSide }));
   m.position.set(x, y, z); m.rotation.y = turn; m.updateMatrixWorld(); m.raw = g; (made.list ??= []).push(m); return m;
 };
-for (const f of [millMine, lilyCorner, depotCorner, depotSite, depotFurniture]) f(W, add);
+for (const f of [millMine, lilyCorner, depotCorner, depotBackdrop, depotSite, depotGround, depotFurniture]) f(W, add);
 const named = name => made.list.find(m => m.name === name);
 const ray = (from, dir, ...meshes) => new T.Raycaster(new T.Vector3(...from), new T.Vector3(...dir).normalize()).intersectObjects(meshes, false)[0];
 const near = (a, b, t, what) => assert.ok(Math.abs(a - b) < t, `${what}: ${a}, expected ${b}`);
 
-test('five mapped buildings give way to the measured ones and no others do', () => {
-  const taken = W.city.parts.flatMap((p, i) => p[0]?.[0]?.length && (millPart(p) || lilyPart(p) || depotCornerPart(p)) ? [i] : []);
-  assert.deepEqual(taken, [432, 509, 727, 728, 729]);
+test('nine mapped buildings give way to the measured ones and no others do', () => {
+  const taken = W.city.parts.flatMap((p, i) => p[0]?.[0]?.length && (millPart(p) || lilyPart(p) || depotCornerPart(p) || backdropPart(p)) ? [i] : []);
+  assert.deepEqual(taken, [432, 433, 434, 435, 509, 727, 728, 729, 730]);
 });
 
 test('every face keeps its area and a usable normal', () => {
@@ -70,8 +74,15 @@ test('the mill shops keep two parapets, set-back rooms and their openings', () =
 test('the painted corner is cut at the junction and meets the pavement', () => {
   const bar = named('depot_central_corner'), top = (u, w) => { const [x, z] = depotCornerPoint(u, w); return ray([x, 60, z], [0, -1, 0], bar).point.y; };
   near(top(12, -1.4), 35.7, .12, 'Depot parapet'); near(top(23, 30), 32.6, .3, 'lower shed');
-  const [x, z] = depotCornerPoint(27.75, -1.45); assert.equal(ray([x, 60, z], [0, -1, 0], bar)?.point.y > 30, false, 'the corner is open');
+  const [x, z] = depotCornerPoint(27.45, -1.45); assert.equal(ray([x, 60, z], [0, -1, 0], bar)?.point.y > 30, false, 'the corner is open');
   for (let u = 1; u < 25; u += 3) { const [a, b] = depotCornerPoint(u, -1.7); assert.ok(W.groundAt(a, b) > 25, 'wall foot below grade'); }
+});
+
+test('the buildings behind the lawn stand on their mapped walls', () => {
+  const back = named('depot_backdrop'), top = (u, w) => { const [x, z] = millPoint(u, w); return ray([x, 80, z], [0, -1, 0], back).point.y; };
+  near(top(80, 48.75), 43.4, .15, 'flats'); near(top(66, 75.5), 44.8, .15, 'rear wing'); near(top(58, 59.95), 35.3, .15, 'shop'); near(top(109, 48.2), 35.55, .15, 'stepped front'); near(top(118, 58), 38.7, .15, 'top floor');
+  const p = W.city.parts, ring = i => { const f = p[i][0][0], o = []; for (let k = 0; k < f.length; k += 2) o.push(toMill(f[k] / 10, f[k + 1] / 10)); return o; }, box = i => { const r = ring(i); return [0, 1].flatMap(k => [Math.min(...r.map(v => v[k])), Math.max(...r.map(v => v[k]))]); };
+  near(box(433)[0], 67.5, .2, 'flats, west wall'); near(box(730)[2], 47.7, .2, 'stepped front');
 });
 
 test('cranes stand where the crossed sight lines put them', () => {
@@ -85,6 +96,37 @@ test('the haul gate on Central stays open and felled trees stay out', () => {
   const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [ox, oz] = cornerPoint(-4, 19); const hit = ray([ox, W.groundAt(ox, oz) + 1, oz], [m[0] - ox, 0, m[1] - oz], named('depot_building_site'));
   assert.ok(!hit || hit.distance > Math.hypot(m[0] - ox, m[1] - oz) + 3, 'something blocks the gate');
   const t = W.trees; let cut = 0; for (let i = 0; i < W.nTrees; i++) cut += siteCleared(t.x[i] / 10, t.z[i] / 10); assert.ok(cut > 0 && cut < 40, `${cut} trees`);
+});
+
+test('nothing of the old parking lots is left inside the building site', () => {
+  // The site covers both lots: no car, tree or stripe of theirs remains.
+  for (const [u, w] of [[8, -20], [40, -45], [76, -62], [120, -30], [147, -62], [120, -78]]) assert.ok(inSite(...millPoint(u, w)), `site at ${u}, ${w}`);
+  for (const [u, w] of [[8, -14], [40, -72], [152, -40], [3, -30]]) assert.ok(!inSite(...millPoint(u, w)), `outside at ${u}, ${w}`);
+  assert.ok(W.parkingArtifact(...millPoint(60, -40)) && W.parkingArtifact(...millPoint(120, -35)));
+  const site = named('depot_building_site');
+  // One surface, above the mapped ground everywhere inside the fence.
+  for (let u = 9; u < 149; u += 5) for (let w = -19; w > -66; w -= 5) { const [x, z] = millPoint(u, w), low = new T.Raycaster(new T.Vector3(x, 60, z), new T.Vector3(0, -1, 0)).intersectObject(site, false).at(-1); assert.ok(low && low.point.y > W.groundAt(x, z), `ground at ${u}, ${w}`); }
+  for (const [u, w] of HAUL.slice(1)) assert.ok(w < SITE.w0 && u < SITE.end(w));
+  for (const [a, b] of GAPS) assert.ok(b > a + 3);
+});
+
+test('the oaks on Depot stand at the photographed trunks and no second row does', () => {
+  assert.equal(OAKS.length, 6); const t = W.trees, mapped = new Set(Array.from({ length: W.nTrees }, (_, i) => [t.x[i] / 10, t.z[i] / 10].join()));
+  for (const [x, z] of OAKS) { assert.ok(mapped.has([x, z].join()), `${x}, ${z} is in trees.dat`); const [a, b] = oakTrunk(x, z), [, w] = toMill(a, b); near(w, -16.6, .15, 'row'); assert.ok(!siteCleared(x, z)); }
+  assert.equal(regasTrees(W).length, 8);
+  // Between the row and the platform nothing is planted.
+  for (const [x, z] of regasTrees(W)) { const [u, w] = toMill(x, z); assert.ok(!(u > -20 && u < 60 && w < -18), `${x}, ${z}`); }
+});
+
+test('walks, ramps and paint follow the measured plan', () => {
+  // Curbs: 14 cm by the lot, flush at the ramps, asphalt between them.
+  const h = (u, w) => surface(...millPoint(u, w)); near(h(30, -2), .17, .02, 'walk'); near(h(30, -7), .04, .001, 'road'); assert.ok(h(90.6, -.2) < .06, 'ramp at Ogden'); assert.ok(h(-1, 3.2) < .07, 'ramp at Williams');
+  assert.equal(CROSSWALKS.length, 6); for (const c of CROSSWALKS) assert.ok(c.count >= 11 && c.width > .25 && c.width < .35);
+  for (const rows of Object.values(WALKS)) for (const [a, k, b] of rows) assert.ok(k > 0 && k < .2 && Math.hypot(a[0] - b[0], a[1] - b[1]) > .5);
+  // Generated paint is cut at the edge of the new ground, not dropped or doubled.
+  const area = t => Math.abs((t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) - (t[2][0] - t[0][0]) * (t[1][2] - t[0][2])) / 2, tri = [[-40, 0], [-20, 0], [-30, 6]].map(([u, w]) => { const [x, z] = millPoint(u, w); return [x, 0, z]; }), rest = outsideZone(tri);
+  assert.ok(rest.length && rest.reduce((s, t) => s + area(t), 0) < area(tri) - 10); for (const t of rest) { const c = [0, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3); assert.ok(!depotPaved(...c), 'paint left on the new ground'); }
+  assert.ok(toCorner(...cornerPoint(3, 4)).every((v, i) => Math.abs(v - [3, 4][i]) < 1e-6));
 });
 
 test('generated furniture leaves the two streets but not the blocks around them', () => {

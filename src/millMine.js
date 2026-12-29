@@ -3,21 +3,22 @@
 // Local x runs along Depot toward Central, z points out into the street.
 // The survey gives the walls and parapets. Openings, canopy and yard are
 // measured on the owner's December 28, 2026 photographs.
+import { millPoint } from './depotPlan.js';
 import * as T from 'three';
 import { Geo, rng } from './common.js';
-import { lit, shade } from './crossover.js';
+import { lamplit, shade } from './crossover.js';
 import { hole, rect, solid } from './market.js';
 import { poly } from './church.js';
 import { paintSign } from './signs.js';
 
 const TURN = 37.8 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [8, -909.5], Q = Math.PI / 2;
-export const millPoint = (u, w) => [O[0] + u * C - w * S, O[1] - u * S - w * C];
+export { millPoint };
 const at = (x, z) => millPoint(x, -z);
 
 // Depot front, side wall over the yard, back wall, and the two party lines.
 export const PLAN = { front: .55, side: 40.45, back: -43.6, patio: 9.5, hall: 18, slab: 47.5, posts: 45.2, porch: 18.2 };
 const { front: F, side: E, back: B, patio: P, hall: H } = PLAN;
-const PEAK = 29.25, BRICK = '#6b3a31', PALE = '#7d5a50', TRIM = '#6a675a', COPE = '#b5b1a7', IRON = '#26272a', WOOD = '#c08a48', BLOCK = '#cfcabd';
+const PEAK = 29.25, BRICK = '#6b3a31', PALE = '#7d5a50', TRIM = '#6a675a', COPE = '#b5b1a7', IRON = '#26272a', WOOD = '#bf9b66', BLOCK = '#cfcabd';
 const brick = (g, k = 1, c = BRICK) => g.set(shade(c, k), .92, 0, 0, 16);
 const metal = (g, c = IRON) => g.set(c, .5, .35);
 const cream = g => g.set(BLOCK, .85, 0, 0, 15);
@@ -38,7 +39,7 @@ export const millPart = ([[ring], , , , seed]) => seed === 133 && ring[0] === 13
 const gable = [[H + .05, 33.46], [19.3, 33.46], [19.3, 33.33], [20.9, 33.27], [20.9, 33.15], [22.7, 33.06], [PEAK, 33.95],
   [35.8, 33.06], [37.6, 33.15], [37.6, 33.27], [39.2, 33.33], [39.2, 33.46], [E, 33.46]];
 
-const DOORS = [19, 24.25, 30.88], GARAGE = [27.85, 31.6, 30.85], WINDOW = [35.45, 39.95, 30.88];
+const DOORS = [18.72, 23.9, 30.86], GARAGE = [27.3, 30.92, 30.8], WINDOW = [34.37, 39, 30.78];
 
 function wood(g, k = 1) { return g.set(shade(WOOD, k), .62, 0, -.035, 3); }
 
@@ -101,17 +102,17 @@ function frontWall(g, r, y0) {
     hole((WINDOW[0] + WINDOW[1]) / 2, 27.36, WINDOW[1] - WINDOW[0], WINDOW[2] - 27.36));
   brick(g); solid(g, wall, -.36, .36);
   // The lower courses were cleaned to a paler, pinker brick.
-  for (const [a, b] of [[24.33, 27.78], [31.67, 35.38]]) brick(g, 1, PALE).box((a + b) / 2, 28.8, .006, b - a, 3.7, .012);
+  for (const [a, b] of [[23.98, 27.24], [30.98, 34.3]]) brick(g, 1, PALE).box((a + b) / 2, 28.8, .006, b - a, 3.7, .012);
   brick(g, 1, PALE).box((WINDOW[0] + E) / 2 + .2, 27.05, .006, E - WINDOW[0] - .5, .6, .012);
-  soldiers(g, H + .1, E - .12, 31.02, 0, .24);
+  soldiers(g, H + .1, E - .12, 30.96, 0, .3);
   // Two lines of rowlock tie the upper field together. The small blocks
   // mark the ends of three long panels.
-  for (const y of [31.54, 31.97]) for (const [a, b] of [[H + .3, 23.5], [24.2, 26.1], [26.95, 31.4], [32.25, 34.2], [34.95, E - .3]]) soldiers(g, a, b, y, 0, .1);
+  for (const y of [31.37, 31.77]) for (const [a, b] of [[H + .3, 23.82], [24.54, 26.55], [27.3, 30.95], [31.7, 33.68], [34.38, 38.98]]) soldiers(g, a, b, y, 0, .1);
   cream(g);
-  for (const x of [23.5, 24.2, 26.1, 26.95, 31.4, 32.25, 34.2, 34.95]) for (const y of [31.54, 31.97]) g.box(x, y, .03, .11, .17, .05);
-  panel(g, 25.05, 27.2, 27.99, 30.14, .012, .26);
-  panel(g, 32.35, 34.4, 27.99, 30.14, .012, .2);
-  g.push(PEAK, 32.92, .03, 0, 0, Q / 2); brick(g, .7).box(0, 0, 0, .54, .54, .05); cream(g).box(0, 0, .02, .38, .38, .05); g.pop();
+  for (const x of [23.82, 24.54, 26.55, 27.3, 30.95, 31.7, 33.68, 34.38, 38.98]) for (const y of [31.37, 31.77]) g.box(x, y, .03, .11, .17, .05);
+  panel(g, 24.64, 26.61, 28.06, 30.03, .012, .24);
+  panel(g, 31.79, 33.67, 28.14, 30.04, .012, .19);
+  g.push(28.87, 32.74, .03, 0, 0, Q / 2); brick(g, .7).box(0, 0, 0, .54, .54, .05); cream(g).box(0, 0, .02, .38, .38, .05); g.pop();
   // Sheet-metal coping follows every slope and riser.
   g.set(COPE, .55, .2);
   for (let i = 0; i + 1 < gable.length; i++) {
@@ -121,7 +122,7 @@ function frontWall(g, r, y0) {
 }
 
 function entrance(g, r, y0) {
-  const [a, b, top] = DOORS, z = -1.12, head = 29.5;
+  const [a, b, top] = DOORS, z = -1.12, head = 29.6;
   // Transom band and lintel flush with the brick, then the sheltered recess.
   g.set(TRIM, .62, .1).box((a + b) / 2, 29.62, -.1, b - a, .3, .3).box((a + b) / 2, top - .045, -.1, b - a, .1, .28);
   for (const x of [a + .06, b - .06]) g.box(x, (y0 + top) / 2, -.1, .13, top - y0, .3);
@@ -131,11 +132,11 @@ function entrance(g, r, y0) {
   for (const x of [a + 1.75, b - 1.55]) g.set('#fff1d2', .4, 0, -.8).cyl(x, head - .035, -.6, .1, .03, 14);
   g.set('#201f1e', .9).box((a + b) / 2, (top + head) / 2 + .1, z - .1, b - a, top - head + .2, .1);
   g.set(TRIM, .62, .1);
-  const pairs = [[a + .62, a + 2.68], [a + 3, a + 5.02 - .28]];
-  g.box((a + b) / 2, head - .1, z, b - a, .16, .12).box(a + 2.84, (y0 + head) / 2, z, .32, head - y0, .12).box(a + .53, (y0 + head) / 2, z, .18, head - y0, .12).box(b - .43, (y0 + head) / 2, z, .16, head - y0, .12);
+  const pairs = [[a + .47, a + 2.44], [a + 2.79, a + 4.64]];
+  g.box((a + b) / 2, head - .1, z, b - a, .16, .12).box(a + 2.615, (y0 + head) / 2, z, .34, head - y0, .12).box(a + .38, (y0 + head) / 2, z, .18, head - y0, .12).box(a + 4.72, (y0 + head) / 2, z, .16, head - y0, .12);
   for (const [p, q] of pairs) { const m = (p + q) / 2; leaf(g, r, p, m - .006, y0 + .03, head - .18, z + .02, -1); leaf(g, r, m + .006, q, y0 + .03, head - .18, z + .02, 1); }
   // Angled display cases close both sides of the recess.
-  for (const [p, q, e] of [[a + .13, a + .44, 1], [b - .35, b - .13, -1]]) {
+  for (const [p, q, e] of [[a + .1, a + .32, 1], [b - .38, b - .13, -1]]) {
     const len = Math.hypot(q - p, z + .1), turn = Math.atan2(-(z + .1) * e, q - p) * e;
     g.push(e > 0 ? p + .02 : q - .02, 0, -.12, 0, e > 0 ? Q - .28 : Q + .28);
     g.set('#131a1e', .07, .55).box(len / 2 * 1, (y0 + head) / 2 + .32, 0, len, head - y0 - .8, .03);
@@ -159,13 +160,13 @@ function garage(g, r, y0) {
   }
   for (let j = 1; j < rows; j++) g.set('#2f2e28', .8).box((a + b) / 2, y0 + j * h, z + .022, x1 - x0, .012, .01);
   // Rough boulders protect the jambs.
-  for (const [x, t] of [[a - .02, .62], [b + .1, .42]]) g.set('#70573e', .95, 0, 0, 13).add(rock, g.tf(x, y0 + t * .32, .14, .3, t, .27, 0, x, .06));
+  for (const [x, t] of [[a - .02, .62], [b + .1, .42]]) g.set('#4d4238', .95, 0, 0, 35).add(rock, g.tf(x, y0 + t * .32, .1, .19, t * .8, .19, 0, x, .06));
   g.set('#8f8a80', .9, 0, 0, 15).box((a + b) / 2, y0 - .03, -.1, b - a, .1, .8);
   // Fire bell, connection sign and brass inlets on the left pier.
-  g.set('#8c2522', .5, .1).box(a - .33, 29.9, .06, .19, .24, .1);
-  g.set('#8d8d88', .35, .6).sph(a - .24, 29.9, .12, .04, 8, 6);
-  for (const x of [25.95, 26.28]) g.set('#7f8781', .35, .6).cyl(x, 27.42, .12, .075, .24, 12, 1.15, Q);
-  g.set('#8f938f', .35, .6).cyl(a - .25, 27.72, .1, .085, .2, 12, 1, Q).sph(a - .08, 27.72, .16, .05, 8, 6);
+  g.set('#8c2522', .5, .1).box(a - .27, 29.76, .06, .17, .24, .1);
+  g.set('#8d8d88', .35, .6).sph(a - .18, 29.78, .12, .04, 8, 6);
+  for (const x of [25.67, 25.98]) g.set('#7f8781', .35, .6).cyl(x, 27.34, .1, .055, .2, 12, 1.15, Q);
+  g.set('#8f938f', .35, .6).cyl(a - .2, 27.88, .08, .06, .16, 12, 1, Q).sph(a - .08, 27.88, .14, .04, 8, 6);
 }
 const rock = (() => {
   const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position;
@@ -407,8 +408,8 @@ function lettering(mesh, { x, m, foot, tip, top }) {
     face.position.set(x + e * .076, tip, m); face.rotation.y = e * Q; face.receiveShadow = true; mesh.add(face);
   }
   const plate = (name, w, hh, px, py, pz, mat, turn = 0) => { const f = new T.Mesh(new T.PlaneGeometry(w, hh), mat); f.name = name; f.position.set(px, py, pz); f.rotation.z = turn; f.receiveShadow = true; mesh.add(f); };
-  plate('mill_and_mine_number', .46, .2, 21.62, 29.63, F + .056 - .0, paintSign(184, 80, TRIM, c => { c.fillStyle = '#262722'; c.font = '66px Futura, "Century Gothic", sans-serif'; c.fillText('2 2 7', 92, 42, 166); }, 0));
-  plate('mill_and_mine_fire_connection', .42, .42, 27.45, 29.33, F + .03, paintSign(160, 160, '#a02a35', c => {
+  plate('mill_and_mine_number', .46, .2, 21.38, 29.67, F + .056 - .0, paintSign(184, 80, TRIM, c => { c.fillStyle = '#262722'; c.font = '66px Futura, "Century Gothic", sans-serif'; c.fillText('2 2 7', 92, 42, 166); }, 0));
+  plate('mill_and_mine_fire_connection', .36, .36, 26.99, 29.33, F + .03, paintSign(160, 160, '#a02a35', c => {
     c.save(); c.translate(80, 80); c.rotate(-Math.PI / 4); c.strokeStyle = '#eee8e2'; c.lineWidth = 6; c.restore(); c.strokeRect(5, 5, 150, 150);
     c.translate(80, 80); c.rotate(-Math.PI / 4); c.fillStyle = '#f0ebe5'; c.font = 'bold 56px sans-serif'; c.fillText('FDC', 0, 3, 116);
   }, .03), Math.PI / 4);
@@ -417,7 +418,7 @@ function lettering(mesh, { x, m, foot, tip, top }) {
 export function millMine(W, add) {
   const g = new Geo(), r = rng(227), y0 = W.groundAt(...at(28, F + .5)), floor = 27.1, walls = [];
   g.push(0, 0, F); frontWall(g, r, 26); entrance(g, r, 26.98); garage(g, r, y0); shopWindow(g);
-  for (const x of [24.6, 27.6, 32.15, 35.2]) gooseneck(g, x, 30.32, .01);
+  for (const x of [24.4, 26.99, 31.34, 34.07]) gooseneck(g, x, 30.2, .01);
   g.pop();
   // Leader head and downspout at the corner.
   g.set('#8f8c83', .5, .3).box(E - .32, 32.72, F + .15, .34, .34, .28).cyl(E - .32, 32.47, F + .13, .12, .2, 4, 1.5, 0, Math.PI / 4).cyl(E - .32, (y0 + 32.4) / 2, F + .11, .07, 32.4 - y0, 12);
@@ -426,12 +427,12 @@ export function millMine(W, add) {
   canopy(g, W, floor); backRoom(g, floor);
   const sign = blade(g);
   g.recordWall(walls, H, 0, E, 0, 31.1, 33); g.recordWall(walls, E, F, E, B, 30.5, 33.4); g.recordWall(walls, E, B, P, B, 27.5, 33.4);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'mill_and_mine'; mesh.material = lit(); mesh.userData.solidWalls = walls;
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'mill_and_mine'; mesh.material = lamplit(); mesh.userData.solidWalls = walls;
   lettering(mesh, sign);
   const y = new Geo(); yard(y, W, floor); ironFence(y, W, PLAN.posts + .3, 66, F + .15);
   y.push(PLAN.posts, 0, 0, 0, Q); ironFence(y, { groundAt: () => floor }, .25, 5.45, 0); y.pop();
   boardFence(y, W, [66.2, F - 1], [66.2, -13.5], 2.05); boardFence(y, W, [66.2, -13.5], [65.6, -22], 2.05, .75); boardFence(y, W, [65.6, -26.6], [47.8, -26.6], 2.1); boardFence(y, W, [65.6, -22], [65.6, -26.6], 1.95);
-  const lawn = add(y, O[0], 0, O[1], TURN); lawn.name = 'mill_and_mine_yard'; lawn.material = lit();
+  const lawn = add(y, O[0], 0, O[1], TURN); lawn.name = 'mill_and_mine_yard'; lawn.material = lamplit();
 }
 
 // Flat slab and lawn, and what stops a walker.

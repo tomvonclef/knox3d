@@ -1029,8 +1029,8 @@
     "date": "2026-12-29",
     "place": "Depot and Central, mill shops",
     "at": [160, -992],
-    "eye": [125.168, -998.883],
-    "camera": "125.168,27.862,-998.883,144.215,32.827,-995.341@0.05@55.172@-1.039",
+    "eye": [126.418, -998.901],
+    "camera": "126.418,28.012,-998.901,145.427,33.019,-995.216@0.05@56.559@-1.227",
     "source": "Owner’s photograph IMG_8365, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
     "finding": "Replaced generic shops and a red block with the measured stucco corner, warehouse and roof rooms. Two red signs are still blank."
   },
@@ -1038,8 +1038,8 @@
     "date": "2026-12-29",
     "place": "227 West Depot",
     "at": [25, -922],
-    "eye": [27.533, -919.252],
-    "camera": "27.533,29.004,-919.252,38.730,31.674,-935.608@0.05@73.636@1.740",
+    "eye": [27.134, -919.326],
+    "camera": "27.134,28.682,-919.326,38.522,31.845,-935.461@0.05@71.892@-2.080",
     "source": "Owner’s photograph IMG_8358, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
     "finding": "Replaced generic shopfronts with the surveyed gable, entrance, garage, blade sign, canopy and lawn."
   },
@@ -1047,8 +1047,8 @@
     "date": "2026-12-29",
     "place": "Painted corner at Depot and Central",
     "at": [118, -1002],
-    "eye": [144.848, -990.448],
-    "camera": "144.848,27.565,-990.448,127.152,29.066,-999.645@2.87@56.325@-1.056",
+    "eye": [143.802, -991.128],
+    "camera": "143.802,27.426,-991.128,126.002,29.240,-1000.065@2.87@56.823@-0.648",
     "source": "Owner’s photograph IMG_8411, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
     "finding": "Built the cut corner, cornice and shopfronts on the surveyed walls, 1.5 m outside the map outline."
   },
@@ -1056,9 +1056,9 @@
     "date": "2026-12-29",
     "place": "Building site at 100 West Depot",
     "at": [125, -947],
-    "eye": [52.948, -940.858],
-    "camera": "52.948,28.471,-940.858,71.785,34.943,-939.042@0.05@56.843@-0.027",
+    "eye": [51.807, -942.029],
+    "camera": "51.807,28.477,-942.029,70.672,34.826,-940.075@0.05@56.208@-0.131",
     "source": "Owner’s photograph IMG_8360, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
-    "finding": "Added both cranes from crossed sight lines. Plant inside the fence is approximate."
+    "finding": "Replaced the old parking lots with the building site: both cranes from crossed sight lines, the haul road, fences and machines. Smaller plant is approximate."
   }
 ]

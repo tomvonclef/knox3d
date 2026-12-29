@@ -1,7 +1,7 @@
 // The Henley Street Crossover and what stands around it: the enclosed footbridge, its stair hall and lift tower, the glass canopies that lead
 // to it, the conference center, and the hotel with the tower beside it, at either end. Every size is from the LiDAR and the map; the look is from photographs.
 import * as T from 'three';
-import { Geo, propMat, rng, clamp } from './common.js';
+import { Geo, U, propMat, rng, clamp } from './common.js';
 // the bridge's own axes: s runs east along Clinch from the stair, v to the south, y is height
 const BX = -164.816, BZ = 40.823, BR = .6031, STEEL = '#2c3743', PALE = '#cdd5d0', BRICK = '#7d4434', STONE = '#a99f90', INOX = '#c3c6c6';
 const line = pts => s => { let i = 0; while (i + 2 < pts.length && s > pts[i + 1][0]) i++; const [a, b] = [pts[i], pts[i + 1]]; return a[1] + (b[1] - a[1]) * clamp((s - a[0]) / (b[0] - a[0]), 0, 1); };
@@ -151,6 +151,9 @@ export function crossoverWalk(W) {
 }
 // one material for all of it: a pane with a negative glow is lit from inside after dark
 let LIT; export const lit = () => LIT ||= propMat({ side: T.DoubleSide, fade: true, emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);' });
+// The same, but the baked pools of street light also fall on it, on the
+// ground in full and up the walls less and less.
+let STREET; export const lamplit = () => STREET ||= propMat({ side: T.DoubleSide, fade: true, uniforms: { uLamp: U.uLamp }, fpars: 'uniform sampler2D uLamp;', emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.); if(uNight>.01){ vec3 wp=(vec4(vHz,0.)*viewMatrix).xyz+cameraPosition; totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(wp.xz+1024.)/2048.).rgb*uNight*uNight*2.2*exp(-max(wp.y-30.,0.)*.075); }' });
 export function crossover(W, add) {
   const G = new Geo(), F = new Geo(); bridge(G, F, W); gallery(G, F, W); conference(G, W); hotel(G, W); tower(G, W);
   run(G, F, W, [-214.9, 29.6], [-208.2, 60.2], 5, 28.45, [[.8, -1], [.8, 1], [21.8, -1], [21.8, 1], [30.6, -1], [30.6, 1]]); // over Clinch, from the hotel's door

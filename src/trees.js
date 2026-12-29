@@ -1,6 +1,7 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
 import { siteCleared } from './depotSite.js';
+import { millPoint, oakTrunk } from './depotPlan.js';
 import { terminalPoint, depotGrade, depotPath, depotTrunks } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
@@ -359,6 +360,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(-400, 425, 1, KAO_TREES, true);
   tile(-400, 425, 4, kaoShrubs(W), true);
   tile(-78, -857, 1, regasTrees(W), true);
+  // Nine trees that the photographs disprove used four draws each.
+  for (let i = 0; i < 36; i++) river();
   // The hedge grows below the iron fence, with its tips just below
   // the loops. Add it last to keep the other plantings deterministic.
   const hedge = [];
@@ -367,6 +370,11 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     hedge.push([x, z, depotGrade(u) + 1.28 + .08 * Math.sin(u * 2.3), .57]);
   }
   tile(-53, -838, 4, hedge, true);
+  // December 2026: a bushy tree beside Ogden's sidewalk, and a cedar inside
+  // the station's iron fence.
+  const ogden = millPoint(103.6, -.55), cedar = millPoint(-2.6, -21.4);
+  tile(94, -975, 1, [[...ogden, W.groundAt(...ogden) + 6.7, 2.35]], true);
+  tile(19, -891, 3, [[...cedar, W.groundAt(...cedar) + 5.6, 1.7]], true);
   function tile(cx, cz, kind, ids, measured = false) {
     let count = ids.length;
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
@@ -405,6 +413,13 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
         const [, u, radius, v = depotPath.treeRow] = depotTree, [a, b] = terminalPoint(u, v);
         const w = radius / reach[kind];
         M.compose(new T.Vector3(a, W.groundAt(a, b) - .1, b), Q, new T.Vector3(w, h, w));
+      }
+      // The same row toward Central. The December 2026 photographs fix
+      // the trunks, the crown widths and the heights.
+      const oak = oakTrunk(x, z);
+      if (oak) {
+        const [a, b, height, radius] = oak, w = radius / reach[kind];
+        M.compose(new T.Vector3(a, W.groundAt(a, b) + .05, b), Q, new T.Vector3(w, height, w));
       }
       // The 2016 crowns reach 49.34 m and 51.77 m respectively.
       // Move the roots from the paths into the mapped planting beds,

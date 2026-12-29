@@ -50,6 +50,8 @@ import { regasPart } from './regasBlock.js';
 import { millPart } from './millMine.js';
 import { lilyPart } from './lilyCorner.js';
 import { depotCornerPart } from './depotCorner.js';
+import { backdropPart } from './depotBackdrop.js';
+import { STREET_LIGHT } from './depotPlan.js';
 import { roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
@@ -81,6 +83,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   }
   for (const [x, z, r] of [[80, -322, 9], [70, -350, 8], [92, -285, 8], [-254, 101, 12], [-310, 175, 10], [262, -150, 8]]) pool(x, z, r, .16, [1, .76, .5]);
   for (const [x, z, k] of spill) pool(x, z, 2.7, k, [1, .66, .36]);
+  for (const [x, z, h, k, c] of STREET_LIGHT) pool(x, z, h, k, c);
   for (const [x, z] of regasLights) pool(x, z, 3.65, .69, [1, .55, .19]);
   const ld = new Uint8Array(LN * LN * 4); for (let i = 0; i < LN * LN; i++) { for (let q2 = 0; q2 < 3; q2++) ld[i * 4 + q2] = 255 * Math.pow(Math.min(1, lm[i * 3 + q2]), 1 / 2.2); ld[i * 4 + 3] = 255 * (1 - Math.min(1, up[i] / Math.max(lm[i * 3], .02))); } // alpha: how much of it comes from the ground's own lamps, not a bridge's
   const tl = new T.DataTexture(ld, LN, LN); tl.colorSpace = T.SRGBColorSpace; tl.minFilter = tl.magFilter = T.LinearFilter; tl.needsUpdate = true; U.uLamp.value = tl;
@@ -158,7 +161,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       continue;
     }
     const regas = regasPart(part);
-    if (regas === 'historic' || millPart(part) || lilyPart(part) || depotCornerPart(part)) continue;
+    if (regas === 'historic' || millPart(part) || lilyPart(part) || depotCornerPart(part) || backdropPart(part)) continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part) || towerPart(part)) continue;
     const dabney = dabneyPart(part);

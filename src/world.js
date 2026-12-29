@@ -1,5 +1,6 @@
 import { gradeMossman, mossmanWalkHeight } from './mossmanPlaza.js';
 import { jacksonGrade, jacksonWalk } from './jacksonPaving.js';
+import { depotWalkHeight, inSite, depotPaved } from './depotPlan.js';
 import { volunteerLevels } from './volunteerCourt.js';
 import { taylorLevels } from './taylorPlan.js';
 import { cumberlandLevels } from './cumberlandPlan.js';
@@ -45,6 +46,8 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   W.inTraffic = trafficLanes(W.city);
   W.driveway = drivewayFinder(W.city);
+  // West Depot and Central have ground of their own, with its own covers.
+  if (W.city.covers) W.city.covers = W.city.covers.filter(([x, z]) => ![[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90]].some(([i, j]) => depotPaved((x + i) / 100, (z + j) / 100)));
   W.cover = coverFinder(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
   // Retain false aerial detections through the seeded draws for car paint
@@ -57,7 +60,7 @@ export async function loadWorld(read) {
   for (const [x,z] of [[432,-6568],[368,-6472],[402,-6518],[342,-6518],[618,-6732],[572,-6702]]) omissions.add(x*32768+z);
   // One detection is across the upper mouth of the G10 footbridge.
   omissions.add(-3762 * 32768 + 10072);
-  W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
+  W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || inSite(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
   rampGround(W.ground, HALF);
   terminalGround(W.ground, HALF);
@@ -198,7 +201,7 @@ export async function loadWorld(read) {
   }
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = jackson(x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

@@ -1,0 +1,164 @@
+// Ground plan of West Depot, Central and the grade crossing, read off the
+// owner's December 28, 2026 photographs. Ten cameras were solved, two of
+// them together on sixteen shared crosswalk bars (0.3 px at 1,280 wide) and
+// the others on shared curbs, lane lines and the barrier along Depot.
+// Numbers only, so that world.js can use it for walking.
+//   A(s, t)  the mill: s into the block from Central, t down to the tracks
+//   M(u, w)  227 West Depot: u along the front, w into the block
+//   B(u, w)  the painted corner: u along Depot, w into the block
+const frame = (x, z, turn, flip) => { const c = Math.cos(turn), s = Math.sin(turn); return flip ? (a, b) => [x + a * c - b * s, z - a * s - b * c] : (a, b) => [x + a * c + b * s, z - a * s + b * c]; };
+const D = Math.PI / 180;
+export const cornerPoint = frame(160.2, -986.9, 38.2 * D), millPoint = frame(8, -909.5, 37.8 * D, true), depotCornerPoint = frame(106.5, -987.3, 37.8 * D, true);
+const A = cornerPoint, M = millPoint, B = depotCornerPoint;
+export const toCorner = (x, z) => { const c = Math.cos(38.2 * D), s = Math.sin(38.2 * D); return [(x - 160.2) * c - (z + 986.9) * s, (x - 160.2) * s + (z + 986.9) * c]; };
+export const toMill = (x, z) => { const c = Math.cos(37.8 * D), s = Math.sin(37.8 * D); return [(x - 8) * c - (z + 909.5) * s, -(x - 8) * s - (z + 909.5) * c]; };
+
+// Asphalt. Each road is a run of cross lines, both ends in map metres. The
+// edges run on under the walks, which stand above them.
+export const LIFT = .04;
+export const ROADS = [
+  [[M(-32, -15.4), M(-32, -.6)], [M(-14, -15.2), M(-14, -.6)], [M(3, -15.4), M(3, -2.2)], [M(60, -15.4), M(60, -2.6)], [M(118, -15.6), M(118, -2.6)], [A(-26, -20.4), A(-26, -29.6)], [A(-15, -19), A(-15, -29.4)], [A(1, -17.8), A(1, -28.4)], [A(32, -17.8), A(32, -27.8)]],
+  [[A(-13, -44), A(-1, -44)], [A(-13.4, -29.4), A(-1, -29.4)]],
+  [[A(-15, -19), A(1, -17.8)], [A(-13, -15), A(-3.6, -15)], [A(-13, -5), A(-2.6, -5)], [A(-15, 6), A(-1.6, 6)], [A(-15.4, 40), A(-1.6, 40)], [A(-18.4, 50), A(-1.4, 50)], [A(-19.8, 55.2), A(-1.2, 55.2)]],
+  [[M(-10.8, -.9), M(-1, -1.9)], [M(-10.6, 14), M(-1, 14)]],
+  [[M(90.4, -2.7), M(101.4, -2.7)], [M(90.4, 24), M(101.2, 24)]]
+];
+
+// Tracks: rail centres in t at s = 0, from the dark returns in the LiDAR.
+export const RAILS = [57.8, 59.3, 61.65, 63.1], TRACK = { from: -40, to: 22, west: t => -19.8 - (t - 55.2) * .43, east: t => -1.2 - (t - 55.2) * .1, start: 55.2, end: 66.6, top: .3 };
+export const railAt = (i, s) => {
+  // Ease from the surveyed crossing back onto the mapped line at both ends.
+  const map = i < 2 ? 57.52 + .0081 * s : 61.46 + .0034 * s, own = (i < 2 ? 58.55 : 62.38) + .0034 * s, far = Math.max(0, s - 8, -26 - s) / 14, k = Math.min(1, far), e = k * k * (3 - 2 * k);
+  return own + (map - own) * e + (i % 2 ? .73 : -.73);
+};
+// The mapped third track is gone, and the two others are drawn here.
+export const crossingTrack = (x, z) => { const [s, t] = toCorner(x, z); return s > -34 && s < 16 && t > 52 && t < 70; };
+// The road climbs to the rail heads and falls away south of them.
+export const hump = t => { const q = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }; return (TRACK.top - LIFT) * q((t - 53.4) / 3.6) * (1 - q((t - 64) / 4.2)); };
+
+// Sidewalks: [curb point, height above the road, inner point]. A height of
+// 1.5 cm is a ramp. Rows with a third point end at a wall or a lot.
+export const WALKS = {
+  mill: [[A(34, -18.6), .13, A(34, -14.2)], [A(8.5, -18.55), .13, A(8.5, -14.2)], [A(3, -18.65), .13, A(3, -14.2)], [A(1.05, -18.72), .1, A(1.3, -14.2)], [A(.5, -18.78), .015, A(.9, -14.2)], [A(-.8, -18.9), .015, A(.42, -14.2)], [A(-1.5, -18.98), .11, A(.3, -14.2)], [A(-2.8, -18.82), .15, A(.27, -14.12)], [A(-3.8, -18.4), .16, A(.25, -13.95)], [A(-4.5, -17.6), .16, A(.25, -13.7)], [A(-4.85, -16.5), .15, A(.25, -13.4)], [A(-5, -15.2), .11, A(.25, -13)], [A(-5.05, -14.55), .015, A(.25, -12.7)], [A(-5, -13.25), .015, A(.25, -12.1)], [A(-4.8, -12.6), .1, A(.25, -11.6)], [A(-4.3, -11.8), .14, A(.25, -11)], [A(-4.25, -8), .14, A(.25, -8)], [A(-4.2, -3.5), .14, A(.25, -3.5)], [A(-3.4, .6), .14, A(.25, .6)], [A(-2.65, 2.85), .14, A(.25, 2.85)], [A(-2.65, 38), .14, A(.25, 38)], [A(-2.7, 46), .12, A(.25, 46)], [A(-2.9, 50.5), .02, A(.6, 50.5)]],
+  site: [[M(-32, -15.5), .13, M(-32, -18.9)], [M(-15, -15.2), .13, M(-15, -18.8)], [M(-6, -14.8), .13, M(-6, -18.7)], [M(4.4, -14.35), .13, M(4.4, -18.6)], [M(6.2, -14.35), .13, M(6.2, -16.9)], [M(118, -14.3), .13, M(118, -17.1)], [A(-26, -18.7), .13, A(-26, -15.9)], [A(-18, -18.5), .12, A(-18.4, -14.6)], [A(-17.2, -18.45), .015, A(-17.8, -14.5)], [A(-15.5, -18.25), .015, A(-17.2, -14.4)], [A(-14.8, -18.15), .11, A(-17, -14.3)], [A(-13.8, -17.7), .15, A(-16.8, -14.1)], [A(-12.9, -16.6), .15, A(-16.6, -13.9)], [A(-12.3, -15.4), .12, A(-16.5, -13.6)], [A(-12, -14.75), .015, A(-16.45, -13.2)], [A(-11.75, -13.35), .015, A(-16.4, -12.6)], [A(-11.65, -12.6), .1, A(-16.45, -12)], [A(-11.55, -10), .13, A(-16.5, -10)], [A(-12.2, -5), .13, A(-16.6, -5)], [A(-13.5, 5), .13, A(-16.7, 5)], [A(-14.3, 15.3), .13, A(-16.8, 15.3)], [A(-14.35, 16.4), .03, A(-16.4, 16.4)], [A(-14.35, 22), .03, A(-16.4, 22)], [A(-14.4, 23.1), .13, A(-16.9, 23.1)], [A(-14.6, 38), .12, A(-17, 38)], [A(-15.2, 44), .02, A(-17.4, 44)]],
+  corner: [[A(-11.8, -44), .13, B(27.75, 11.4)], [A(-11.85, -36), .13, B(27.7, 3.3)], [A(-12.1, -33.6), .12, B(27.7, 1.25)], [A(-12.25, -32.7), .015, B(27.65, .75)], [A(-12.35, -31.3), .015, B(27.05, .1)], [A(-12.4, -30.6), .12, B(26.6, -.35)], [A(-12.6, -28.9), .15, B(26.2, -.7)], [A(-13.2, -28.15), .14, B(25.7, -1.2)], [A(-14, -27.9), .1, B(25.35, -1.5)], [A(-14.6, -27.8), .015, B(25, -1.6)], [A(-16.2, -27.85), .015, B(24, -1.6)], [A(-16.9, -28), .11, B(23, -1.6)], [A(-18.4, -28.5), .13, B(21.5, -1.6)], [B(18.6, -4.2), .13, B(18.6, -1.6)], [B(.4, -4.1), .13, B(.4, -1.6)], [M(116, -3.1), .13, M(116, -.6)], [M(104.5, -3.1), .13, M(104.5, -.6)], [M(102, -3.05), .12, M(103, -.5)], [M(100.4, -2.9), .06, M(102.6, -.3)], [M(99.2, -2.4), .02, M(102.4, 0)], [M(98.9, -1.2), .015, M(102.3, .5)], [M(99.1, .3), .02, M(102.3, 1)], [M(100, 1.4), .1, M(102.4, 1.8)], [M(100.5, 2.6), .13, M(102.5, 2.8)], [M(100.5, 22), .13, M(102.5, 22)]],
+  lot: [[M(-1.7, 14), .13, M(-.15, 14)], [M(-1.65, 6), .13, M(-.15, 6)], [M(-1.62, 5.2), .1, M(-.15, 5.2)], [M(-1.6, 4.7), .015, M(-.15, 4.7)], [M(-1.55, 1.8), .015, M(-.15, 1.9)], [M(-1.45, 1.3), .1, M(-.15, 1.4)], [M(-1.25, .5), .14, M(-.15, .6)], [M(-.7, -.6), .14, M(-.12, -.2)], [M(.5, -1.6), .14, M(.8, -.62)], [M(2.6, -2.2), .14, M(2.8, -.62)], [M(6, -2.5), .14, M(6, -.62)], [M(10, -2.75), .14, M(10, -.62)], [M(15, -3.15), .13, M(15, -.62)], [M(25.1, -3.28), .13, M(25.1, -.62)], [M(38.6, -3.28), .13, M(38.6, -.62)], [M(44.6, -3.28), .13, M(44.6, -.62)], [M(66.5, -3.25), .13, M(66.5, -.7)], [M(67.5, -3.22), .13, M(67.5, -1.02)], [M(85, -3.12), .13, M(85, -1)], [M(88.5, -3.12), .13, M(88.5, -1)], [M(89.3, -3.1), .13, M(89.2, -1)], [M(89.9, -3), .13, M(89.6, -1)], [M(90.4, -2.75), .13, M(89.75, -.98)], [M(90.75, -2.3), .13, M(89.8, -.9)], [M(90.95, -1.6), .1, M(89.85, -.8)], [M(91.05, -1.1), .015, M(89.9, -.55)], [M(91.12, .7), .015, M(90, .6)], [M(91.15, 1.2), .1, M(90.1, 1.2)], [M(91.15, 2), .13, M(90.1, 2)], [M(91.15, 5), .13, M(89.7, 5)], [M(91.1, 22), .13, M(89.5, 22)]],
+  // Across Williams: Regas Square's corner, and the ramp that reaches out
+  // past the parked cars on the station side.
+  regas: [[M(-9.95, 14), .13, M(-13.2, 14)], [M(-9.95, 6), .13, M(-13.2, 6)], [M(-9.9, 5.2), .1, M(-12.5, 5.2)], [M(-9.87, 4.7), .015, M(-12.4, 4.7)], [M(-9.95, 2.1), .015, M(-12.3, 2.1)], [M(-10, 1.6), .1, M(-12.4, 1.6)], [M(-10.1, .9), .15, M(-12.6, 1.1)], [M(-10.15, -.1), .15, M(-12.8, .7)], [M(-10.5, -.8), .15, M(-13, .4)], [M(-11.1, -1.35), .1, M(-13.2, .2)], [M(-11.7, -1.7), .02, M(-13.4, .1)], [M(-13.2, -1.5), .015, M(-13.8, .1)], [M(-14.2, -1.25), .1, M(-14.4, .3)], [M(-15.2, -1.2), .13, M(-15.2, 1.5)], [M(-26.5, -1.05), .13, M(-26.5, 1.5)], [M(-32, -3.5), .13, M(-32, 1.5)]],
+  bulb: [[M(-14.05, -15.3), .13, M(-12, -15.2)], [M(-14.05, -11.6), .015, M(-12, -11.1)]]
+};
+export const CURB = .2;
+
+// Bars run with the traffic they stop. [first, step per bar, length along, count, width]
+export const CROSSWALKS = [
+  { first: A(-15.93, -17.95), step: [.045, -.654], along: [-1, .035], length: 2.86, count: 16, width: .3 },
+  { first: A(-4.98, -12.6), step: [-.606, 0], along: [0, 1], length: 3.62, count: 11, width: .31 },
+  { first: A(.75, -18.36), step: [.02, -.545], along: [1, 0], length: 3.1, count: 16, width: .28 },
+  { first: A(-12.1, -32.8), step: [.644, 0], along: [0, 1], length: 1.9, count: 16, width: .32 },
+  { first: M(-2.09, 3.2), step: [-.5, .02], along: [0, 1], length: 2.7, count: 16, width: .28 },
+  { first: M(-12.8, -10.8), step: [0, -.535], along: [1, -.12], length: 2.95, count: 17, width: .3 }
+].map(c => ({ ...c, first: toCorner(...c.first) }));
+// Solid lines, [from, to, width, colour]: 'w' white, 'y' yellow.
+const line = (a, b, w, c = 'w') => [a, b, w, c], pair = (P, gap = .1) => P.slice(1).flatMap((q, i) => { const p = P[i], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz), n = [-dz / L * gap, dx / L * gap]; return [1, -1].map(e => line([p[0] + n[0] * e, p[1] + n[1] * e], [q[0] + n[0] * e, q[1] + n[1] * e], .11, 'y')); });
+const HATCH = [[-13.2, -2.4], [-14.45, -2.85], [-15.9, -3.37], [-17.2, -3.75], [-18.4, -3.9], [-20.6, -4], [-26.5, -3.92], [-32, -5.8]], hatchEdge = u => { const i = Math.max(1, HATCH.findIndex(p => p[0] < u)), [a, b] = [HATCH[i - 1], HATCH[i]]; return a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]); };
+export const LINES = [
+  // Central: stop bars, centre, lane edges, the railroad's transverse line and stop bars.
+  line(A(-4.3, -8.9), A(-7.8, -8.35), .5), ...pair([A(-7.95, -8.2), A(-8.7, 0), A(-9.9, 12), A(-10.1, 24), A(-11.2, 40), A(-11.9, 50)]), line(A(-10.3, 24.1), A(-12.5, 24.1), .6), line(A(-14, 53.1), A(-18.8, 52.4), .5),
+  line(A(-5.65, 10.2), A(-4.88, 28.7), .1), line(A(-4.88, 28.7), A(-4.8, 41), .1), line(A(-2.9, 16.75), A(-5.35, 16.75), .1), line(A(-2.9, 22.9), A(-5.1, 22.9), .1), line(A(-2.9, 29), A(-4.9, 29), .1), line(A(-2.9, 35.2), A(-4.85, 35.2), .1),
+  line(A(-12.62, 5), A(-12.62, 40), .1), line(A(-12.7, 19.15), A(-14.2, 19.15), .1), line(A(-12.7, 12.6), A(-14, 12.6), .1), line(A(-12.7, 26), A(-14.3, 26), .1),
+  line(A(-7.2, -36.2), A(-10.7, -36.1), .3), ...pair([A(-6.95, -44), A(-6.95, -36)]), line(A(-10.75, -36), A(-10.75, -44), .1),
+  // Depot: stop bars, centre and the edge of the parking lane.
+  line(A(-18.45, -19), A(-18.75, -23.2), .55), line(A(3.6, -23.9), A(3.6, -27), .5), ...pair([A(4, -23.6), A(32, -23.4)]), ...[...pair([A(-19.2, -23.45), A(-26, -23.6), M(118, -8.6), M(101, -8.5)]), ...pair([M(88, -8.35), M(60, -8.2), M(30, -7.95), M(1.35, -7.8)]), ...pair([M(-16.2, -7.95), M(-32, -7.7)])].map(l => [...l.slice(0, 3), 'worn']),
+  line(M(105.2, -5.2), M(124, -5.2), .1), line(M(105.1, -5.2), M(105, -3.25), .1), line(M(98.7, 10), M(99.2, 7.8), .1), ...[14.5, 32.4, 51.4, 56, 61.2, 69.2, 75.5].map(u => line(M(u, -5.4), M(u, -3.4), .1)),
+  line(M(38, -5.45), M(46.6, -5.38), .17), line(M(46.6, -5.38), M(47.05, -3.75), .09), ...[37.5, 38.6, 39.7, 40.8, 42.1, 43.3, 44.2, 45, 45.9, 46.6].map((u, i) => line(M(u + (i ? 0 : .45), -5.38), M(u, -3.75), .09)),
+  // Station side: edge of the parking lane, its ticks and the bay by the patio.
+  line(M(4.7, -11), M(-11.6, -11.6), .1), line(M(-14.2, -11.7), M(-32, -11.5), .1), line(M(4.6, -11.1), M(4.57, -12.7), .1), line(M(-1.33, -11.25), M(-1.32, -13.1), .1), line(M(-8.8, -11.55), M(-11.8, -13.4), .1),
+  ...[[8.3, -4.8], [6.43, -4.82], [4.7, -4.62], [3.37, -4.42], [2.2, -3.95], [1.1, -3.05]].flatMap((q, i, P) => i ? [line(M(...P[i - 1]), M(...q), .12 + i * .02)] : []), ...[8.2, 7.2, 6.4, 5.5, 4.7, 3.9, 3].map(u => line(M(u, u > 6 ? -4.78 : -4.62 + (4.7 - Math.min(u, 4.7)) * .14), M(u + .8, -3.05), .09)), line(M(9.1, -3.85), M(9.5, -3.1), .09), line(M(10, -3.75), M(10.35, -3.1), .09),
+  // Williams: stop bar, and the hatched strip along Regas Square.
+  line(M(-6.83, 0), M(-9.98, -.26), .52), ...HATCH.slice(1).map((q, i) => line(M(...HATCH[i]), M(...q), i < 2 ? .2 : .12)), ...Array.from({ length: 14 }, (_, i) => { const u = -14.5 - i * 1.22, w = hatchEdge(u); const e = Math.min(-1.3, -1.3 - (-27.5 - u) * .45); return line(M(u, w), M(u + (e - w) * 1.22, e), .09); })
+];
+// The railroad X and its two letters, square to Central.
+export const CROSSBUCK = [[A(-10.51, 20.1), A(-12.23, 15.46)], [A(-12.09, 20), A(-10.59, 15.38)]], RAIL_LETTERS = [A(-12.13, 17.75), A(-10.72, 17.8)];
+export const PADS = [[A(-.13, -18.3), 0, 1], [A(-4.52, -13.9), 1, 1], [A(-12.25, -14.05), 1, 1], [A(-16.35, -17.7), 0, 1], [A(-15.4, -28.3), 0, 1.15], [A(-12.8, -32), 1, 1], [M(90.72, -.2), 1, 1], [M(-1.25, 3.3), 1, 2.4], [M(-10.3, 3.4), 1, 2.2], [M(-12.75, -1.1), 0, 1.1], [M(-13.02, -11.8), 0, 1.6]];
+export const COVERS = [[A(-7.56, -25.5), .46], [A(-6.13, -19.5), .38], [M(88.6, -4.15), .16, '#3f6d9c'], [M(97.1, -7), .38], [M(24.6, -2.15), .075], [M(4.34, -5.5), .15], [M(-8.43, -3.75), .12], [M(-6.71, -3.63), .12]];
+export const PATCHES = [[A(-11.1, -19.5), A(-10.3, -19.55), A(-10.4, -18.55), A(-11.12, -18.45)], [A(-11.1, -18.1), A(-9.8, -18.15), A(-9.75, -17.05), A(-11, -17.1)], [A(-8.6, -19.1), A(-7.9, -19), A(-8, -18.15), A(-8.65, -18.2)], [A(-12.7, -21.6), A(-11.7, -21.65), A(-11.75, -20.9), A(-12.6, -20.9)], [M(10.35, -6.4), M(8.25, -6.5), M(8.2, -3.85), M(10.42, -3.76)], [M(96.3, -6.1), M(97.9, -6.2), M(98, -6.9), M(96.4, -6.8)]];
+export const CHALK = [[A(-12.4, -15.6), A(-12.33, -18.6), A(-12.28, -20.3), A(-12.15, -22.9), A(-11.9, -26.7), A(-11.7, -31)], [A(-11.2, -7), A(-10.9, -12), A(-10.5, -16.1), A(-10.38, -18.6), A(-10.34, -20), A(-10.5, -22.8), A(-10.3, -26.5), A(-9.6, -33.5)], [A(-12.15, -23.1), A(-10.5, -22.9)], [A(-17.6, -29), A(-14.3, -25.6), A(-12.16, -23.2)], [A(-17, -30.4), A(-13.7, -26), A(-11.9, -24.5), A(-10.5, -23)], [A(-13.6, -24.2), A(-12.6, -23.25), A(-12.15, -22.9)]];
+
+// The planted island beside the mill, tip toward Depot.
+// Two more at the railroad end hold the parking lanes back from the tracks.
+export const BEDS = [[[-14.95, 39.8], [-13.4, 40.6], [-12.85, 42], [-12.9, 43.8], [-13.7, 45], [-15.15, 45.6]], [[-2.95, 42.2], [-5.6, 43], [-7.2, 45], [-7.35, 47], [-6.4, 48.5], [-3, 49.3]]];
+// Small street trees on Central: (s, t), height.
+export const YOUNG = [[-4.55, 8.25, 7.6], [-15.25, 10, 6.4], [-14, 42.4, 6.3], [-5.5, 44.9, 6.2]];
+export const ISLAND = [[-3.2, 4.5], [-5.45, 6.93], [-5.85, 7.7], [-5.8, 8.6], [-5.5, 9.6], [-5, 10.2], [-3.22, 10.2]];
+// Hatched bay in the lot at Ogden, its outline and five stripes.
+export const BAY = { outline: [[85.54, 1.32], [85.6, -.27], [90.18, -.03], [90.13, 1.08], [89.73, 3.91]], stripes: [[[86.03, 1.48], [86.99, -.12]], [[86.75, 1.9], [88.16, -.1]], [[87.53, 2.39], [89.36, -.05]], [[88.29, 2.86], [90.12, .5]], [[89.1, 3.36], [90.03, 2]]] };
+
+// Convex pieces that hold the new ground. Generated road paint stops here.
+export const ZONE = [[M(-32, -18.9), M(-32, 1.5), M(-13.2, 1.5), M(-13.2, -18.9)], [M(-13.2, -18.9), M(-13.2, 14), M(-.1, 14), M(-.1, -18.9)], [M(-.1, -18.9), M(-.1, -.6), M(6, -.6), M(6, -18.9)], [M(6, -17.1), M(6, -.6), M(64, -.6), M(64, -17.1)], [M(64, -17.1), M(64, 24.4), M(104.8, 24.4), M(104.8, -17.1)], [M(104.8, -17.1), M(104.8, -1.2), M(122, -1.2), M(122, -17.1)], [M(122, -17.1), M(122, 2.6), A(-14.4, -31.9), A(-16.6, -14)], [A(-16.6, -31.9), A(34, -31.9), A(34, -14.2), A(-16.6, -14.2)], [A(-14.4, -44), A(-1, -44), A(-1, -31.9), A(-14.4, -31.9)], [A(-17, -14.2), A(.25, -14.2), A(.25, 50.5), A(-19.6, 50.5)], [A(-19.6, 50.5), A(.6, 50.5), A(-2.4, 69), A(-25.6, 69)]];
+
+const cross = (a, b, x, z) => (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]);
+export const inside = (poly, x, z) => { let s = 0; for (let i = 0; i < poly.length; i++) { const c = cross(poly[i], poly[(i + 1) % poly.length], x, z); if (Math.abs(c) < 1e-9) continue; if (s && Math.sign(c) !== s) return false; s = Math.sign(c); } return true; };
+export const depotPaved = (x, z) => ZONE.some(p => inside(p, x, z));
+
+// Paint triangles that reach into the zone are cut along its edges, with
+// their attributes carried to the new corners. verts: arrays of numbers.
+export function outsideZone(tri) {
+  let pieces = [tri];
+  for (const zone of ZONE) {
+    const lo = [0, 2].map(k => Math.min(...zone.map(p => p[k / 2]))), hi = [0, 2].map(k => Math.max(...zone.map(p => p[k / 2]))), next = [];
+    for (const p of pieces) {
+      if ([0, 2].some((k, i) => p.every(v => v[k] < lo[i]) || p.every(v => v[k] > hi[i]))) { next.push(p); continue; }
+      let rest = p; const turn = Math.sign(zone.reduce((s, a, i) => { const b = zone[(i + 1) % zone.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0));
+      for (let i = 0; i < zone.length && rest.length > 2; i++) {
+        const a = zone[i], b = zone[(i + 1) % zone.length], f = v => turn * cross(a, b, v[0], v[2]), keep = [], out = [];
+        rest.forEach((v, j) => { const w = rest[(j + 1) % rest.length], d = f(v), e = f(w); (d >= 0 ? keep : out).push(v); if (d * e < 0) { const m = v.map((n, k) => n + (w[k] - n) * d / (d - e)); keep.push(m); out.push(m); } });
+        if (out.length > 2) next.push(out); rest = keep;
+      }
+    }
+    pieces = next;
+  }
+  return pieces.flatMap(p => p.slice(2).map((v, i) => [p[0], p[i + 1], v]));
+}
+
+// Height of the finished surface, or undefined outside it.
+const quads = Object.values(WALKS).flatMap(rows => rows.slice(1).map((b, i) => { const a = rows[i]; return { p: [a[0], b[0], b[2], a[2]], h: [a[1], b[1]] }; }));
+export function surface(x, z) {
+  for (const { p, h } of quads) {
+    if (!inside(p, x, z)) continue;
+    const ex = p[1][0] - p[0][0], ez = p[1][1] - p[0][1], t = Math.max(0, Math.min(1, ((x - p[0][0]) * ex + (z - p[0][1]) * ez) / (ex * ex + ez * ez || 1)));
+    return LIFT + h[0] + (h[1] - h[0]) * t;
+  }
+  const [, t] = toCorner(x, z); for (const rows of ROADS) for (let i = 1; i < rows.length; i++) if (inside([rows[i - 1][0], rows[i][0], rows[i][1], rows[i - 1][1]], x, z)) return LIFT + hump(t);
+  if (t > TRACK.start && t < TRACK.end + 2) { const [s] = toCorner(x, z); if (s > TRACK.west(t) && s < TRACK.east(t)) return LIFT + hump(t); }
+}
+export const depotWalkHeight = (W, x, z) => { if (x < -24 || x > 215 || z > -870) return; const h = surface(x, z); return h === undefined ? undefined : W.groundAt(x, z) + h; };
+
+// Oaks along the station side. The 2016 flight gave their crowns; the
+// trunks are crossed from IMG_8354, IMG_8355, IMG_8356 and IMG_8360.
+// Crown position in trees.dat -> trunk (u, w), height, crown radius.
+export const OAKS = [[4.4, -885.5, -17.7, -16.6, 16.2, 6.8], [14.7, -892.8, -4.05, -16.55, 18, 8.2], [31.5, -909.3, 19.8, -16.6, 17, 7.5], [39.3, -916.7, 32.2, -16.6, 12.9, 5.5], [48.2, -923.8, 45.5, -16.6, 14.2, 6.2], [59.6, -930.4, 57.9, -16.5, 13.8, 6.2]];
+// The street tree by the twin globes, in a strip of soil at the curb.
+export const CURB_TREE = [-13.3, -891.3, -22.2, -.55, 8.6, 3.5];
+export const oakTrunk = (x, z) => { const o = [...OAKS, CURB_TREE].find(([a, b]) => a === x && b === z); return o && [...M(o[2], o[3]), o[4], o[5]]; };
+// The vine-covered stump in the same row, between the second and third.
+export const STUMP = M(8.9, -18.1);
+
+// The building site at 100 West Depot, which took the place of the parking
+// lots in 2026. u runs from the end of the fence toward Central's walk, w
+// from the back of Depot's walk to the old platform roof.
+export const SITE = { u0: 6.4, w0: -16.9, w1: -67.5, end: w => 150.64 - (w + 17) * .007, u2: 84, w2: -80.6 };
+export const inSite = (x, z) => { const [u, w] = toMill(x, z); return w < SITE.w0 - .1 && u < SITE.end(w) && (w > SITE.w1 && u > SITE.u0 || w > SITE.w2 && u > SITE.u2); };
+// Haul road from the gate on Central to the gate on Depot: [u, w, half width].
+export const HAUL = [[153, -51.4, 3.2], [147, -51.4, 2.8], [140, -52, 1.8], [128, -52.6, 1.6], [112, -53, 1.6], [92, -52, 1.6], [80, -45, 1.6], [73, -32, 1.6], [70.5, -17, 1.7]];
+
+// Night light on the ground: [x, z, lamp height, strength, colour]. Roadway
+// lamps and floodlights as they show in IMG_8408, IMG_8411, IMG_8415 and
+// IMG_8416. The corner poles are [foot, height, angle of the lamp arm].
+export const CORNER_POLES = [[A(-16.28, -29.95), 10.9, 4.26], [A(-15.05, -14.5), 12.4, 1.38]];
+const SODIUM = [1, .78, .46], WHITE = [1, .84, .62], WARM = [1, .66, .34];
+export const STREET_LIGHT = [
+  ...[3.5, 25.9, 49, 74.6, 98.5].map(u => [...M(u, -11), 10, .85, WHITE]), [...A(-19.1, -28), 8, .75, SODIUM], [...A(-12.4, -16.8), 8, .8, SODIUM], [...A(-15.6, 49.6), 8, .9, SODIUM],
+  ...[6, 20, 34, 45].map(t => [...A(-1.6, t), 7, .5, SODIUM]), [...A(8, 48.6), 6, .6, SODIUM],
+  ...[4, 12, 20, 28, 36].map(w => [...M(42.8, w), 3.4, .42, WARM]), [...M(63, 24), 10, .7, WHITE], [...M(72, 12), 9, .5, WHITE], ...[[21, -2], [27, -2], [36.5, -2]].map(([u, w]) => [...M(u, w), 3, .55, WARM]), ...[127.5, 142, 149].map(u => [...M(u, -3), 3, .5, WARM])
+];

@@ -1,7 +1,8 @@
 // Things the aerial photo showed lying on the ground, built: railway tracks and freight cars, the marina, piers, pools, fountains, playgrounds, picnic tables, game-day tents.
 import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
-import { JETS } from './market.js'; import { heldSiding, lostTrack } from './depot.js';
+import { JETS } from './market.js'; import { crossingTrack } from './depotPlan.js';
+import { heldSiding, lostTrack } from './depot.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { cruiser } from './flotilla.js';
@@ -71,7 +72,7 @@ export function buildScenery(W, spots, curbParking = []) {
         row.h = o => W.groundAt(x - dz * o, z + dx * o);
         if (south && i === n) row.h = () => 3.05;
         else if (i === 0 || i >= n) meetCreekBridge(row);
-        if (last && !lostTrack(x, z)) {
+        if (last && !lostTrack(x, z) && !crossingTrack(x, z) && !crossingTrack(last[0], last[1])) {
           const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); };
           v(last, -1.4); v(last, 1.4); v(row, 1.4); v(last, -1.4); v(row, 1.4); v(row, -1.4);
           g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85);

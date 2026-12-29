@@ -3,16 +3,17 @@
 // doors and long shop windows. Local x runs along Depot toward Central,
 // z points into Depot. Walls follow the survey, 1.5 m outside the mapped
 // line. Openings are measured on the owner's December 28, 2026 photographs.
+import { depotCornerPoint } from './depotPlan.js';
 import * as T from 'three';
 import { Geo, rng } from './common.js';
-import { lit, shade } from './crossover.js';
+import { lamplit, shade } from './crossover.js';
 import { hole, rect, solid } from './market.js';
 import { poly } from './church.js';
 import { paintSign } from './signs.js';
 
 const TURN = 37.8 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [106.5, -987.3], Q = Math.PI / 2;
-export const depotCornerPoint = (u, w) => [O[0] + u * C - w * S, O[1] - u * S - w * C];
-const F = 1.55, E = 27.85, CUT = [25.5, -.35], BACK = -41, STEP = -20.3, MID = 18;
+export { depotCornerPoint };
+const F = 1.55, E = 27.55, CUT = [25.2, -.65], BACK = -41, STEP = -20.3, MID = 18;
 const GRAY = '#55534f', PAINT = '#737175', LIGHT = '#a5a19e', TRIM = '#34353a', OAK = '#5d3b23', WHITE = '#8b8987';
 const wallPaint = (g, k = 1, c = PAINT) => g.set(shade(c, k), .9, 0, 0, 23);
 const trim = (g, c = TRIM) => g.set(c, .55, .08);
@@ -63,14 +64,14 @@ function barn(g, x, y, z) { // small caged lamp on a bracket
 
 function depotFace(g, r, W) {
   const y = u => W.groundAt(...depotCornerPoint(u, -F - .7)), top = 35.62, wall = rect(.24, 25, CUT[0], top); // butts against the west wall
-  const ups = [5.18, 8.48, 11.87, 14.44, 16.34, 18.91, 21.48, 24.25], shops = [[13.62, 18.72], [20.86, 24.72]], small = [[1.6, 2.72], [4.62, 5.8], [7.96, 9.14]];
+  const ups = [5.3, 8.62, 11.94, 14.52, 16.37, 18.88, 21.37, 24.02], shops = [[13.87, 18.62], [20.8, 24.62]], small = [[1.6, 2.72], [4.62, 5.8], [7.96, 9.14]];
   for (const u of ups) wall.holes.push(hole(u, 31.45, .98, 2.15, 1));
   for (const [a, b] of shops) wall.holes.push(hole((a + b) / 2, 25, b - a, 5.1));
   for (const [a, b] of small) wall.holes.push(hole((a + b) / 2, 27.95, b - a, 2.13));
   wall.holes.push(hole(11.1, 25, 1.36, 5), hole(19.76, 25, .96, 5.1)); wallPaint(g); solid(g, wall, -.34, .34);
   for (const u of ups) windowAt(g, r, u, .98);
   for (const [a, b] of small) { const x = (a + b) / 2; trim(g, '#242629').box(x, 29.02, -.14, b - a, 2.15, .05); for (const [p, h] of [[28.42, 1.06], [29.6, .92]]) glass(g, '#171e22').box(x, p, -.105, b - a - .16, h, .012); g.set(WHITE, .85, 0, 0, 15).box(x, 27.88, .05, b - a + .2, .14, .18); }
-  shopfront(g, 13.62, 18.72, [13.68, 15.42, 17.1, 18.66], y(16)); shopfront(g, 20.86, 24.72, [20.92, 22.18, 23.44, 24.66], y(22.8));
+  shopfront(g, 13.62, 18.72, [13.93, 15.2, 16.95, 18.56], y(16)); shopfront(g, 20.86, 24.72, [20.86, 22.05, 23.4, 24.56], y(22.8));
   // 107: glazed door in a cedar-lined recess, side lights angled in.
   { const a = 10.42, b = 11.78, q = y(11), back = -1.15, col = '#3f454e';
     glass(g, '#c9c1ae', -.9).box((a + b) / 2, 29.55, -.12, b - a - .1, .84, .012); g.set('#25351f', .9).tor(11.04, 29.55, -.09, .24, .075, 6, 16, 0);
@@ -109,14 +110,14 @@ function centralFace(g, r, W) {
   // Across is the distance back from the cut; the upper wall is shorter.
   g.push(E, 0, CUT[1], 0, Q); const y = d => W.groundAt(...depotCornerPoint(E + .7, -CUT[1] + d)), end = -STEP + CUT[1], far = -BACK + CUT[1];
   const wall = poly([[0, 25], [far, 25], [far, 33.05], [end, 33.05], [end, 34.95], [12.4, 34.95], [12.4, 35.3], [0, 35.3]]);
-  const ups = [1.15, 5.05, 7.45, 10.2, 12.75, 16.7]; for (const d of ups) wall.holes.push(hole(d, 31.4, .92, 2.15, 1));
-  wall.holes.push(hole(1, 27.6, 1.12, 2.5), hole(8.6, 25, 4.9, 4.2), hole(15.6, 27.2, .9, 1.7)); for (const d of [23, 27.5, 32, 36.5]) wall.holes.push(hole(d, 27.9, 2.9, 3.4));
+  const ups = [1, 4.15, 6.2, 8.65, 9.98, 13.3]; for (const d of ups) wall.holes.push(hole(d, 31.4, .92, 2.15, 1));
+  wall.holes.push(hole(1, 27.6, 1.12, 2.5), hole(7.9, 25, 4.9, 4.2), hole(14.1, 27.2, .9, 1.7)); for (const d of [23, 27.5, 32, 36.5]) wall.holes.push(hole(d, 27.9, 2.9, 3.4));
   g.set('#8a867c', .92, 0, 0, 23); solid(g, wall, -.34, .34);
   for (const d of ups) windowAt(g, r, d, .92, 31.4, 33.55);
   trim(g, '#242629').box(1, 28.85, -.14, 1.12, 2.5, .05); for (const q of [28.25, 29.48]) glass(g, '#181f23').box(1, q, -.105, .94, 1.08, .012); g.set('#a39f94', .85, 0, 0, 15).box(1, 27.53, .06, 1.4, .15, .2);
   // Loading doors in a dark frame and a boarded light beyond them.
-  { const q = y(8.6); trim(g).box(8.6, (q + 29.2) / 2, -.2, 4.9, 29.2 - q, .06); for (const [a, b, t] of [[6.2, 7.7, 1], [7.8, 9.1, 0], [9.2, 11, 1]]) { glass(g, '#1a2125', t ? 0 : -.12).box((a + b) / 2, (q + (t ? 1 : .35) + 28.95) / 2, -.16, b - a - .1, 28.95 - q - (t ? 1 : .35), .012); if (t) g.set('#8f8b81', .8).box((a + b) / 2, q + .48, -.15, b - a - .1, .9, .05); } trim(g, '#44464a').box(8.6, 29.25, .05, 5.1, .2, .2); }
-  trim(g, '#242629').box(15.6, 28.05, -.14, .9, 1.7, .05); glass(g).box(15.6, 28.05, -.105, .74, 1.54, .012);
+  { const q = y(7.9); trim(g).box(7.9, (q + 29.2) / 2, -.2, 4.9, 29.2 - q, .06); for (const [a, b, t] of [[5.5, 7, 1], [7.1, 8.4, 0], [8.5, 10.3, 1]]) { glass(g, '#1a2125', t ? 0 : -.12).box((a + b) / 2, (q + (t ? 1 : .35) + 28.95) / 2, -.16, b - a - .1, 28.95 - q - (t ? 1 : .35), .012); if (t) g.set('#8f8b81', .8).box((a + b) / 2, q + .48, -.15, b - a - .1, .9, .05); } trim(g, '#44464a').box(7.9, 29.25, .05, 5.1, .2, .2); }
+  trim(g, '#242629').box(14.1, 28.05, -.14, .9, 1.7, .05); glass(g).box(14.1, 28.05, -.105, .74, 1.54, .012);
   // Yellow shed front that steps down Central.
   g.set('#a08a4c', .9, 0, 0, 23).box((end + far) / 2, 29.2, .02, far - end - .1, 7.6, .06); for (const d of [23, 27.5, 32, 36.5]) { trim(g, '#2c2f33').box(d, 29.6, .06, 2.9, 3.4, .04); for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) glass(g, k + j & 1 ? '#39443f' : '#1f282c').box(d - 1.08 + k * .72, 28.5 + j * 1.1, .085, .62, 1, .012); }
   g.set('#3d4146', .6, .2).box(20.4, 29.9, .5, 1.3, 2.3, .9).box(20.4, 31.15, .5, 1.5, .1, 1.05);
@@ -128,13 +129,19 @@ function bands2(g, a, b) { const x = (a + b) / 2, L = b - a; g.set('#a39f94', .8
 
 function rest(g, r, W) {
   // West wall over the lot, back wall and the two roof levels.
-  g.push(-.1, 0, BACK, 0, -Q); const L = F - BACK, wall = poly([[0, 26], [L, 26], [L, 35.62], [28, 35.62], [28, 35.1], [14, 35.1], [14, 34.6], [0, 34.6]]), ups = [L - 4.2, L - 8.1, L - 12, L - 16, L - 20, L - 25, L - 30, L - 35];
+  // IMG_8362: painted for 19.85 m, then a lower brick garage with three wide
+  // steel windows. d runs from the back wall toward Depot.
+  g.push(-.1, 0, BACK, 0, -Q); const L = F - BACK, seam = -BACK - 19.85, wall = poly([[seam, 26], [L, 26], [L, 35.86], [seam + 10.05, 35.86], [seam + 10.05, 35.6], [seam, 35.6]]), ups = [17.45, 15.15, 13.7, 11.95, 8.5, 6.65, 3.4, 1.3].map(w => -BACK - w);
   for (const d of ups) wall.holes.push(hole(d, 31.45, .98, 2.15, 1)); wallPaint(g, 1, '#48474c'); solid(g, wall, -.34, .34); for (const d of ups) windowAt(g, r, d, .98);
-  g.set('#4a4a4a', .7, .1); for (const [a, b, y] of [[28, L, 35.62], [14, 28, 35.1], [0, 14, 34.6]]) g.box((a + b) / 2, y + .04, -.12, b - a, .1, .46); g.pop();
+  const shed = rect(0, 26, seam, 34.95), lights = [[31.74, 35.66], [26.18, 30.24], [20.77, 24.72]].map(([a, b]) => [-BACK - b, -BACK - a]); for (const [a, b] of lights) shed.holes.push(rect(a, 29.88, b, 32.72));
+  g.set('#653629', .92, 0, 0, 16); solid(g, shed, -.34, .34); g.set('#8f7d5e', .92, 0, 0, 16); for (const [a, b] of [[9.9, 10.72], [14.95, 16.1]]) g.box((a + b) / 2, 30.4, .006, b - a, 4.6, .012); g.set('#8c8076', .93, 0, 0, 16).box(2.6, 33.4, .005, 4.2, 2.6, .01).box(18.6, 33.6, .005, 2.2, 1.5, .01);
+  for (const [a, b] of lights) { const w = b - a, n = 10; glass(g, '#2a3032').box((a + b) / 2, 31.3, -.2, w, 2.84, .012); trim(g, '#2b2c2c'); for (let i = 0; i <= n; i++) g.box(a + w * i / n, 31.3, -.17, i % n ? .035 : .08, 2.84, .05); for (let k = 0; k <= 5; k++) g.box((a + b) / 2, 29.9 + k * .56, -.17, w, k % 5 ? .035 : .08, .05); g.set('#4b2b22', .9, 0, 0, 16).box((a + b) / 2, 32.85, .02, w + .2, .24, .05); }
+  { const x = -BACK - 22.05; g.set('#8f9496', .4, .5).box(x, 33.65, .3, 1.7, .9, .6).quad([x - .85, 33.2, .6], [x + .85, 33.2, .6], [x + .85, 32.92, 1], [x - .85, 32.92, 1]).quad([x - .85, 34.1, .6], [x + .85, 34.1, .6], [x + .85, 32.92, 1], [x - .85, 32.92, 1]); }
+  g.set('#4a4a4a', .7, .1); for (const [a, b, y] of [[seam + 10.05, L, 35.86], [seam, seam + 10.05, 35.6], [0, seam, 34.95]]) g.box((a + b) / 2, y + .04, -.12, b - a, .1, .46); g.pop();
   wallPaint(g, .95).box((MID + .24) / 2, 30.3, BACK + .17, MID - .24, 8.6, .34); g.set('#8a867c', .92, 0, 0, 23).box((MID + E - .34) / 2, 29.6, BACK + .17, E - .34 - MID, 6.9, .34);
   wallPaint(g, .9).box(MID, 33.8, (STEP + BACK) / 2, .34, 2.2, STEP - BACK).box((MID + E - .34) / 2, 33.8, STEP, E - .34 - MID, 2.2, .34);
   const mem = c => g.set(c, .94, 0, 0, 15), tilt = (x0, x1, a, b, y, v) => mem('#7e7b76').quad([x0, y, a], [x1, y, a], [x1, v, b], [x0, v, b]);
-  tilt(.2, MID, F - .3, BACK + .3, 35.28, 33.95); tilt(MID, E - .3, CUT[1] - .2, STEP, 35.22, 34.3); tilt(MID, CUT[0], F - .3, CUT[1] - .2, 35.28, 35.22); mem('#8b8881').quad([MID, 32.8, STEP], [E - .3, 32.8, STEP], [E - .3, 32.35, BACK + .3], [MID, 32.35, BACK + .3]);
+  tilt(.2, MID, F - .3, -19.85, 35.28, 34.9); tilt(.2, MID, -19.85, BACK + .3, 34.55, 33.95); tilt(MID, E - .3, CUT[1] - .2, STEP, 35.22, 34.3); tilt(MID, CUT[0], F - .3, CUT[1] - .2, 35.28, 35.22); mem('#8b8881').quad([MID, 32.8, STEP], [E - .3, 32.8, STEP], [E - .3, 32.35, BACK + .3], [MID, 32.35, BACK + .3]);
   for (const [x, z] of [[20.6, .1], [.6, -9], [E - .9, -6.6], [E - .9, -13]]) { g.set('#5a4a46', .92, 0, 0, 16).box(x, 36.1, z, .62, 1.5, .62).set('#6b6862', .85).box(x, 36.88, z, .74, .09, .74); }
   for (const [x, z] of [[6, -12], [11, -20], [6, -30], [21, -11]]) g.roofUnit(() => g.set('#a3a4a0', .6, .3).box(x, 35.35, z, 1.9, 1.2, 1.3).set('#3a3c3d', .7).cyl(x, 35.98, z, .46, .06, 14).set('#6e706e', .7, .3).box(x, 35.2, z + .66, 1.5, .5, .02));
 }
@@ -144,7 +151,7 @@ function lettering(mesh) {
   // Tall thin capitals with one shared stroke, as on both windows.
   const mb = paintSign(288, 512, '#2b2a25', p => { p.strokeStyle = p.fillStyle = '#ece9e2'; p.lineWidth = 7; p.lineJoin = 'miter'; p.beginPath(); p.moveTo(66, 262); p.lineTo(84, 60); p.lineTo(132, 238); p.lineTo(176, 60); p.lineTo(194, 402); p.stroke();
     p.beginPath(); p.moveTo(150, 262); p.lineTo(150, 402); p.moveTo(150, 266); p.bezierCurveTo(206, 262, 206, 326, 150, 328); p.bezierCurveTo(218, 326, 218, 404, 150, 402); p.stroke(); p.font = '37px Optima, "Gill Sans", sans-serif'; p.fillText("MONKEY'S BAR", 144, 466, 262); }, .42);
-  plate('monkeys_bar_west_window', .92, 1.62, 16.26, 28.02, F - .15, 0, mb); plate('monkeys_bar_east_window', .84, 1.5, 22.81, 28, F - .15, 0, mb);
+  plate('monkeys_bar_west_window', .92, 1.62, 16.08, 28.02, F - .15, 0, mb); plate('monkeys_bar_east_window', .84, 1.5, 22.73, 28, F - .15, 0, mb);
   const seal = paintSign(300, 420, '#2a2620', p => { p.fillStyle = '#8b8262'; p.beginPath(); p.arc(150, 214, 104, 0, 7); p.fill(); p.strokeStyle = '#efeadd'; p.fillStyle = '#efeadd'; p.lineWidth = 4;
     p.beginPath(); p.moveTo(118, 278); p.bezierCurveTo(120, 246, 112, 232, 88, 228); p.bezierCurveTo(74, 222, 68, 204, 76, 190); p.bezierCurveTo(98, 186, 104, 164, 134, 160); p.bezierCurveTo(160, 156, 178, 166, 180, 190); p.bezierCurveTo(176, 214, 158, 226, 142, 222); p.bezierCurveTo(130, 206, 140, 180, 158, 172); p.moveTo(186, 212); p.bezierCurveTo(194, 232, 206, 242, 218, 250); p.stroke();
     p.font = '30px Optima, "Gill Sans", sans-serif'; [...'MONKEY’S'].forEach((c, i) => { p.save(); p.translate(150, 214); p.rotate(-1.02 + i * .235); p.fillText(c, 0, -126); p.restore(); }); [...'BAR'].forEach((c, i) => { p.save(); p.translate(150, 214); p.rotate(.95 - i * .24); p.fillText(c, 0, 128); p.restore(); }); }, .42);
@@ -157,6 +164,6 @@ export function depotCorner(W, add) {
   const g = new Geo(), r = rng(904), walls = [];
   g.push(0, 0, F); depotFace(g, r, W); g.recordWall(walls, 0, 0, CUT[0], 0, 30.2, 31.35); g.recordWall(walls, 0, 0, CUT[0], 0, 33.7, 35.5); g.pop();
   corner(g, r, W); centralFace(g, r, W); rest(g, r, W);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_central_corner'; mesh.material = lit(); mesh.userData.solidWalls = walls;
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_central_corner'; mesh.material = lamplit(); mesh.userData.solidWalls = walls;
   lettering(mesh);
 }
