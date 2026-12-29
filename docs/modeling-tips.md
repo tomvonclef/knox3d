@@ -22,6 +22,7 @@ The best lessons from work on this model, kept by Claude Code. Claude adds, rewo
 - **Seat objects on the surface that is drawn.** Sample it at several points under a base, not only at its corners. Sink the base a few centimeters into the lowest point.
 - **Give thin shapes a thickness.** Two faces in the same place, facing opposite ways, shade each other in triangles. Two centimeters is enough.
 - **Keep the edges between kinds of ground on the map's grid.** At any other angle they show as a staircase. The shader also picks a cell up to 1.1 m away, so give the paved cells along a bed the kind of that bed. Otherwise slivers of grass show inside the mulch.
+- **Let one kind of ground run under the next.** Two traced edges never meet exactly, and whatever lies below shows through the gap in bright chips.
 - **When stamping ground, compare the whole mask before and after.** `2f_ground.py` sharpens everything within 7 m again, and a narrow path nearby can close. Always start from the unstamped files.
 - **Make rust and bronze darker and grayer than they look in the photograph.** The evening light in the viewer turns a sampled brown bright orange.
 - **Count draw calls from many places.** The heaviest view is rarely one of the fixed ones.

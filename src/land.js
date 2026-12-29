@@ -196,6 +196,12 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
+ // The alley at Krutch Park runs in under the edge of the bed beside it.
+ // Otherwise chips of the pale walk show in the gaps between the two.
+ if(w.x>180. && w.x<202. && w.y> -180. && w.y< -156.) {
+   vec2 p=mat2(.911862,.410497,-.410497,.911862)*(w-vec2(100.,-223.));
+   if(p.x>57.3 && p.x<60. && p.y>77.6 && p.y<97.5) L.g=max(L.g,.5);
+ }
  // The raised Jackson sidewalks replace the raster curb. Carry the
  // asphalt a little way beneath them, including under the east return.
  if(w.x>192. && w.x<230. && w.y> -876. && w.y< -826.) {
