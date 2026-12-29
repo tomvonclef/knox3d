@@ -39,6 +39,24 @@ USDA NAIP, Tennessee, via Microsoft Planetary Computer. Elevations and profiles 
 
 The photos show the repeated white bays. The arch interpolation, beam thickness and exact edges between survey samples are estimates. The LiDAR profiles distinguish the roof levels from street elevations.
 
+### Coliseum ramps and footbridges
+
+Compared with [USDA NAIP, October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237403,3983905,237583,3984215/540x930.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and the 2016 USGS returns. Two covered footbridges join the terraced garages, the plaza and garage C. Three spiral ramps and a round-ended stair tower meet them, and a raised walk curves round the plaza. The map has only the two bridges, which it drew sagging to the ground, and had taken the tower for a house.
+
+| Part | Measured (map meters, heights above the river) |
+|---|---|
+| Ramp by the west garage | center (798.6, −427.2), 3.3 to 7.4 m from its axis, roof turn 36.0 to 33.2 m |
+| Ramp by the east garage | center (821.2, −431.4), same radii, roof turn 39.0 to 36.0 m |
+| Ramp at the plaza | center (867.8, −352.6), 3.5 to 7.8 m, roof turn 32.8 to 30.0 m |
+| Howard Baker Jr. Avenue bridge | floor 28.8 to 28.5 m, crown of the cover 33.0 to 33.3 m |
+| James White Parkway bridge | floor 35.1 to 36.2 m, crown 39.4 to 40.6 m, low cover at 29.8 m by the tower |
+| Raised walk | 27.7 to 27.9 m, about 4.5 m wide |
+| Stair tower | 10.4 m wide, roof 37.3 m rising to 40.2 m |
+
+The laser sees only the top turn of each ramp. The turns below repeat its slope down to the level of the bridge or walk they reach. The piers, columns, rails, ribs, soffits, the landings between a ramp and its deck and their parapets, the openings in the two garages’ parapets, the tower’s doorway and lobby on the parkway bridge, and the last 4.6 m of the parkway bridge are estimates. So are the brick bands in the plaza's paving. The photograph shows brown pavers there, and planters that are not modeled.
+
+The aerial shows the parkway bridge running past its cover to the edge of the parking lot. The 4 m ground grid slopes there instead of stopping at a wall, so the modeled deck goes on until it meets the lot.
+
 ### Hall of Fame Drive
 
 Rechecked the model against its source, 2016 USGS tiles `2584597SW` and `2584597NW`. Bright pavement returns fit two 94 by 50 ft courts. Higher returns locate the four backboards. The surface and footpaths are measured from USDA NAIP [`tn_m_3508301_ne_17_030_20251011`](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) (October 11, 2025, 30 cm pixels, public domain). A second frame, `m_3508301_ne_17_060_20210403` (April 3, 2021, 60 cm), is available through [The National Map](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer). `ballCourts.js` reconstructs the visible blocks, bands and arcs at model scale without embedding the aerial. The part under the trees, post design and nets are estimates. The painted apron stops short of the steep east bank where the terrain grid blends its edge into the grass.

@@ -39,4 +39,6 @@ The additional marks in `src/surveyMap.js` use the same surveyed coordinates and
 
 See the [Claxton, Immaculate Conception and Radius comparison](../checks/claxton-immaculate-radius.md) for the fixed survey areas, height differences and export checks.
 
+See the [2025 aerial comparison](../checks/aerial-roofs.md) for the roofs, decks and demolished buildings checked across the whole map.
+
 [locations.json](../checks/locations.json) records every inspection.

@@ -18,6 +18,8 @@ Save a clickable offline map with `node tools/spot.mjs --map > history.html`. Ru
 
 Recent checks include the Main Street entrance to the City-County Building, the café patio at Four Market Square and the two painted courts west of Hall of Fame Drive. To see the courts in isolation, use `node tools/export.mjs ball-courts 464,-576,624,-416 --ground 4096 --out out`.
 
+The [2025 aerial comparison](../checks/aerial-roofs.md) lists the roofs, decks and demolished buildings corrected across the map, and those left alone.
+
 ## Mesh normals
 
 Run `node --test test/meshNormals.test.js test/kendrick.test.js` to check the station, scenery and Kendrick Place. Test the source geometry before baking. The exporter can supply a fallback normal that hides a problem in the master.

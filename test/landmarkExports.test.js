@@ -25,7 +25,8 @@ test('exported wall descriptions follow the model styles', async () => {
   const file = new URL('../gis/buildings.geojson', import.meta.url);
   const { features } = JSON.parse(readFileSync(file, 'utf8'));
   const labels = new Map([[3, 'glass curtain wall'], [5, 'industrial'], [7, 'stone masonry']]);
-  assert.equal(features.length, city.parts.length);
+  // An empty outline holds the number of a building that no longer stands.
+  assert.equal(features.length, city.parts.filter(([rings]) => rings[0].length).length);
   for (const { id, properties } of features) {
     const style = city.parts[id][3][0];
     if (labels.has(style)) assert.equal(properties.walls, labels.get(style), 'part ' + id);
