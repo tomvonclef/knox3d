@@ -1,3 +1,4 @@
+import { gradeMossman, mossmanWalkHeight } from './mossmanPlaza.js';
 import { volunteerLevels } from './volunteerCourt.js';
 import { taylorLevels } from './taylorPlan.js';
 import { cumberlandLevels } from './cumberlandPlan.js';
@@ -132,7 +133,7 @@ export async function loadWorld(read) {
   const inGrid = (x, z) => x >= -HALF && x < HALF && z >= -HALF && z < HALF;
   // top surface (roofs, decks, ground), 2 m cells
   W.surfAt = (x, z) => {
-    const ramp = rampSurface(x,z) ?? terminalWalk(x,z);
+    const ramp = rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
     return W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
@@ -145,6 +146,7 @@ export async function loadWorld(read) {
   lowerNeylandGround(W);
   lowerDuncanGround(W);
   lowerAlumniGround(W);
+  gradeMossman(W);
   lowerKaoGround(W);
   eleventhLevels(W);
   hiltonLevels(W);
@@ -191,7 +193,7 @@ export async function loadWorld(read) {
     }
   }
   // where feet go for people: nav height on decks, terrain elsewhere
-  W.walkAt = (x, z) => { const ramp = courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

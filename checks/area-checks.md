@@ -102,3 +102,19 @@ Compare all nine 480 × 360 low quality views with and without wall culling. The
 Repeat the three Mossman cameras above at 750 × 750, then inspect [the open yard](../references/university.md#mossman-equipment-and-roof-edges) from `-620,109,378,-620,52,377.99@.2@42`, `-607,71,396,-620,51,378@.2@69` and `-632,65,371,-617,51,378@.2@74`. Check the low front channels at `-594,71,419,-613,46,399@.2@67`. Compare with the first pass in 6f3aee8. The yard overhead stayed at 97 calls and increased from 1,159,105 to 1,169,017 triangles. The seven views each added 9,912 triangles with no additional calls. The largest channel change when toggling wall culling was 1 in 255.
 
 The additional detail changed 397 surface cells and left ground, walking heights and routing costs unchanged. A downward ray sees the narrow west pipe near (−629, 377) and the eave trim at (−587, 377) above the coarser grid. The grid represents the yard floor and lower deck at these points. Check the exported block with bounds `-760,288,-536,512` in the stock viewer.
+
+### Mossman street elevations and plant
+
+Compare [the street photographs and aerials](../references/university.md#mossman-equipment-and-roof-edges) at 920 × 690. The street camera positions approximate the photograph metadata. Check the third-floor setback, projecting gable, three tall bays and the clear glass above the arch. Check four large fans and seven open exhaust stacks from above. These figures compare c8a8e62 with the rebuilt building, in calls / triangles.
+
+| View | Camera | Before | Rebuilt |
+| --- | --- | ---: | ---: |
+| 13th and Cumberland | `-521.54,21.2,428.61,-611.47,36.2,391.28@0.26@46` | 135 / 1,644,943 | 136 / 1,683,266 |
+| Front | `-578.43,24.6,436.45,-604.35,38,413.25@0.26@57` | 131 / 1,655,691 | 137 / 1,766,547 |
+| Portal | `-599.43,29,427.45,-604.5,33.6,415.48@0.26@56` | 124 / 1,487,189 | 167 / 1,887,270 |
+| Above Cumberland | `-579.78,89,463.66,-612.88,42,385.37@0.26@57` | 210 / 2,374,080 | 212 / 2,412,364 |
+| Equipment | `-620.46,87,377.72,-620.47,54,377.71@0.26@54` | 121 / 1,511,968 | 123 / 1,549,936 |
+
+The full scene’s geometry buffers grew from 563,327,982 to 565,434,666 bytes. The portal view now reveals more of the surrounding scene after replacing the generic wall spans. Keep occlusion behind opaque panes and away from the entry recess. At 480 × 360 the initial eleven comparisons with wall culling enabled and disabled differed by at most 2 in 255 per channel.
+
+Run `node --test test/mossman.test.js test/cumberlandRoofs.test.js` for entry depth, walking and collision data, opaque spans, equipment openings and triangle checks. The rebuild changes 998 stored surface samples and lowers four ground vertices. Routing costs and stored navigation heights are unchanged. Check the approach at `-563.17,24.8,419.5,-581.4,29,418.74@0.26@63` and the equipment at `-595.81,67,384.66,-621.38,56,378.1@0.26@48`. For the stock viewer export a block with bounds `-736,264,-496,504`.
