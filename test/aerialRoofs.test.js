@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { ShapeUtils, Vector2 } from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { curbDraw, uncoveredCar } from '../src/aerialSeeds.js';
@@ -27,6 +28,32 @@ test('demolished buildings keep an empty slot and leave their ground open', () =
   assert.deepEqual(gone, [354, 734, 895, 896, 897, 1037, 1112, 1134]);
   for (const id of gone) assert.ok(!listed.has(id), `part ${id} is still listed`);
   assert.equal(parts.filter(p => !p[0][0].length).length, gone.length);
+});
+
+test('new outlines have no repeated corners or edges that double back', () => {
+  // An edge out and straight back draws a wall with no thickness.
+  for (const { part, pieces } of rows) for (const { ring } of pieces) for (const r of ring ?? []) {
+    const n = r.length / 2, at = i => r.slice(i % n * 2, i % n * 2 + 2).join();
+    for (let i = 0; i < n; i++) {
+      assert.notEqual(at(i), at(i + 1), `part ${part} repeats ${at(i)}`);
+      assert.notEqual(at(i), at(i + 2), `part ${part} doubles back at ${at(i + 1)}`);
+    }
+  }
+});
+
+test('roof triangles cover each outline once and leave courtyards open', () => {
+  // A hole that touches the outer edge breaks the triangulation. Draw it as a notch.
+  const area = r => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2;
+  parts.forEach(([rings], id) => {
+    if (!rings[0].length) return;
+    const P = rings.map((r, k) => {
+      const o = Array.from({ length: r.length / 2 }, (_, i) => new Vector2(r[2 * i] / 10, r[2 * i + 1] / 10));
+      return area(o) > 0 === (k === 0) ? o : o.reverse();
+    });
+    const plan = P.reduce((s, r) => s + area(r), 0), faces = ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat();
+    const drawn = faces.reduce((s, f) => s + Math.abs(area(f.map(i => all[i]))), 0);
+    assert.ok(Math.abs(drawn - plan) < .5, `part ${id}: ${drawn} m² of roof on a plan of ${plan}`);
+  });
 });
 
 test('spots opened by the corrections stay out of the seeded draws', () => {

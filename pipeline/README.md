@@ -152,7 +152,7 @@ node --test test/landmarkSections.test.js
 
 `aerial_roofs.py` runs after `correct_tiers`. Each of the 122 rows in `aerial_roofs.json` gives a part's number, seed and former eave and rise, then the pieces that replace it. The script stops if they don't match. The first piece keeps the number and 28 others go to the end. `why` gives the evidence: `survey` rows were fitted to the 2016 returns, and `aerial` ones follow the October 2025 photograph. Heights of buildings newer than the survey come from their shadows (`aerial and shadow`). Eight rows marked `gone` leave an empty outline.
 
-`coliseum_decks` then stamps the Coliseum's ramps, footbridges and raised walk on the surface. `aerial_walk` closes the walking cells that a new outline covers by more than 42% and opens those that no outline covers any longer. Together they change 17,268 surface cells, close 115 walking cells and open 353. The ground and the walking heights stay as they were. To reproduce the three files:
+`coliseum_decks` then stamps the Coliseum's ramps, footbridges and raised walk on the surface. `aerial_walk` closes the walking cells that a new outline covers by more than 42% and opens those that no outline covers any longer. Together they change 17,273 surface cells, close 115 walking cells and open 353. The ground and the walking heights stay as they were. To reproduce the three files:
 
 ```bash
 mkdir -p out/aerial-base
@@ -168,6 +168,8 @@ node --test test/aerialRoofs.test.js test/coliseumRamps.test.js
 ```
 
 Seven rows at the end of `ground` in `traced.json` give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car, driveway and cover steps were not run again.
+
+A new outline must not repeat a corner or double back along an edge, and a hole must not touch its outer edge. Draw a courtyard that is open on one side as a notch. The tests check this.
 
 Before adding a row, check that street furniture and cars keep their places: see `src/aerialSeeds.js` in [the architecture notes](../docs/architecture.md).
 
