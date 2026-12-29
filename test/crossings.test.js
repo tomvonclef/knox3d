@@ -102,28 +102,45 @@ test('merge lanes end at their taper and paint their outer line on the pavement'
   function sides0(k, s) { return sides.line({ i: k }, s).style; }
 });
 
-test('Jackson pavers share the mitre and stop at the walk on the lot side', async () => {
-  const { jacksonMitre } = await import('../src/jacksonPaving.js');
-  const arms = [true,false].map(west => {
-    const points = [];
-    jacksonMitre(west,(x,y,z,a) => {
+test('Jackson pavers meet along both mitres and stop at all four sidewalks', async () => {
+  const { jacksonStrip } = await import('../src/jacksonPaving.js');
+  const arms = ['west','north','east','south'].map(arm => {
+    const points = [], edges = new Set();
+    jacksonStrip(arm,(x,y,z,a) => {
       assert.equal(a[3], -6);
       assert.ok(y < W.groundAt(x,z) + .03);
-      points.push([x,z]);
+      points.push([x,z,y]);
     },W.groundAt);
     for (let i=0;i<points.length;i+=3) {
       const [[x,z],[a,b],[u,v]]=points.slice(i,i+3);
       assert.ok((a-x)*(v-z)-(b-z)*(u-x)<0);
-      const X=(x+a+u)/3, Z=(z+b+v)/3;
-      assert.ok(W.walkAt(X,Z) < W.groundAt(X,Z) + .045);
+      const tri=points.slice(i,i+3);
+      const key=p=>p.map(Math.fround).join();
+      for (let j=0;j<3;j++) {
+        const p=tri[j], q=tri[(j+1)%3];
+        edges.add([key(p),key(q)].sort().join('|'));
+        // Sample just inside each edge so a shared curb vertex does
+        // not count as paint intruding onto the sidewalk.
+        const X=.45*(p[0]+q[0])+.1*tri[(j+2)%3][0];
+        const Z=.45*(p[1]+q[1])+.1*tri[(j+2)%3][1];
+        assert.ok(W.walkAt(X,Z) < W.groundAt(X,Z) + .02, arm);
+      }
     }
-    return points;
+    return edges;
   });
-  // The inner end of the white border is shared, including depth.
-  assert.deepEqual(arms[0][0],arms[1][0]);
+  // The north strip must share whole edges (including depth) from
+  // its white border to each ramp. A single common point leaves a gap.
+  for (const side of [arms[0],arms[2]]) {
+    let length=0;
+    for (const edge of side) if (arms[1].has(edge)) {
+      const [[x,z],[u,v]]=edge.split('|').map(p=>p.split(',').map(Number));
+      length+=Math.hypot(x-u,z-v);
+    }
+    assert.ok(length>1.5 && length<2.1, 'shared mitre length '+length);
+  }
 });
 
-test('the Jackson curb falls at the three yellow ramps and rises beside the hydrant', async () => {
+test('the Jackson curb falls at all six yellow ramps and rises beside the hydrant', async () => {
   const { jacksonPaving } = await import('../src/jacksonPaving.js');
   const { Geo } = await import('../src/common.js');
   const T = await import('three');
@@ -132,6 +149,7 @@ test('the Jackson curb falls at the three yellow ramps and rises beside the hydr
   const mesh = new T.Mesh(g.done(),new T.MeshBasicMaterial({side:T.DoubleSide}));
   const c=Math.cos(.67), s=Math.sin(.67);
   for(const [u,v,ramp] of [[-8.46,4.12,true],[-6.87,10.02,true],[-6.2,10.08,true],[-3.57,-6.03,true],
+    [8.52,-5.8,true],[10.715,4.99,true],[.81,12.43,true],[-10.8,23.4,false],
     [-6.55,-5.61,false],[-1.08,-8.38,false],[-6.59,6.8,false]]) {
     const x=207.4+c*u+s*v,z=-855.6-s*u+c*v;
     const walk=W.walkAt(x,z), rise=walk-W.groundAt(x,z);

@@ -56,3 +56,44 @@ The last two columns use the same selected camera on each model, high detail and
 | Regas and Williams walk | 136716 → 134940 | 14694204 → 14211080 |
 
 The west mesh passed the 16-bit index limit. The packing checks retained the added detail. The wire runs and open gate fit within the former Regas triangle count.
+
+## Jackson and Central follow-up at the same twelve cameras
+
+Compared with b13be98. IMG_8377 tile D1 shows a continuous curb behind the
+round planter to the utility cabinet. IMG_8406 separates the two ends of
+the south crossing, the double yellow centerline and the pub ramp. The
+centerline offset of 2.32 m and the longer curb tapers are estimates.
+Use the two pub photographs and the brick courses for the level painted
+name. A model view from the opposite direction checks the relationship
+to the cornice. Its apparent slope in IMG_8378 is still imperfect.
+
+The owner’s overhead model crop revealed a gap between two crossing strips.
+It identifies a defect in the mesh, without giving a real-world measurement.
+The northeast and southeast curb radii, the three eastern warning pads
+and the position of the northeast lamp foot are inferred. Keep the shade
+center at (7.278, −5.689) and the foot at (9.57, −5.21) in the Jackson
+frame. The pink shop lamp meets the extended walk at y = 23.577 m.
+The cover generator was run on the new walks. Only covers whose centers
+or footprint corners intersect a changed walking height were refreshed
+in city.dat (ten removed, one added). Other blocks retain their records.
+
+| Model inspection | Camera for tools/photo.mjs |
+|---|---|
+| Whole junction | `207,69,-855,207,22,-854.99@0.05@46@0` |
+| Northeast landing | `211.108247,34,-863.641076,211.114457,22,-863.633238@0.05@48@0` |
+| Looking toward the ramp | `209.843095,24.35,-857.025232,210.669969,22.64,-865.079969@0.05@66@0` |
+
+Edge agreement against IMG_8377 rose from 42.39% to 54.74% in D1 and
+53.31% to 53.94% across the frame. Full-frame agreement fell from 44.53%
+to 44.09% in IMG_8378 and from 27.54% to 25.89% in IMG_8406. The night
+view still differs in brightness, curb projection and storefront depth.
+The crossing mesh grew from 90,134 to 100,706 triangles and from 9,189,760
+to 10,175,040 packed bytes. Each truncated dome uses an open base buried
+in the panel and a four-triangle top. The crossing, court and west pub
+batches had no duplicate triangle positions.
+
+At 960 × 720 with cars and high detail, `tools/photo.mjs` reported
+125 calls overhead (2,284,088 → 2,305,102 triangles) and 367 at IMG_8377
+(5,202,701 → 5,223,715). The twelve 1,200 px comparisons were pixel
+identical with wall culling on and off. Of the eight additional model
+views, one differed by at most one channel value and the rest matched.

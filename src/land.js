@@ -195,6 +195,16 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
+ // The raised Jackson sidewalks replace the raster curb. Carry the
+ // asphalt a little way beneath them, including under the east return.
+ if(w.x>192. && w.x<230. && w.y> -876. && w.y< -826.) {
+   vec2 j=mat2(.783822,.620986,-.620986,.783822)*(w-vec2(207.4,-855.6));
+   float along=dot(j,vec2(-.38802,.92165)), across=dot(j,vec2(.92165,.38802));
+   float street=min(5.35-abs(j.y),min(j.x+12.,20.-j.x));
+   float south=min(4.42-abs(across-2.3),min(along-1.5,29.-along));
+   float north=min(4.18-abs(across-.59),min(-along-3.,14.-abs(along)));
+   L.r=max(L.r,max(street,max(north,south)));
+ }
  // Paving continues below the open canopy on East Summit Hill.
  if(w.x>506.&&w.x<555.&&w.y> -810.&&w.y< -781.){
    vec2 d=w-vec2(514.,-798.2);
@@ -758,13 +768,34 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
  float wob=(fbm(vec2(s*.45,li*5.))-.5)*.7; ov(vec3(.045,.043,.042),ln(lx-lw*.5+wob*.5+.14,.016)*step(.45,vn(vec2(s*.11,li*3.+sd)))*.7); float cs=s+(fbm(vec2(x*.7,s*.02))-.5)*2.6; float ci=floor(cs/7.3); ov(vec3(.045,.043,.042),ln(mod(cs,7.3)-3.6,.015)*step(.66,h21(vec2(ci,sd+2.)))*.7);
  // manholes
  { float mc=floor(s/41.); vec2 mp=vec2(mod(s,41.)-20.+(h21(vec2(mc,1.+sd))-.5)*24.,x-(h21(vec2(mc,4.+sd))-.5)*hw*1.1); float r=length(mp); if(cl>.5&&r<.6){ float e=gW*.6+.01; ov(vec3(.06,.055,.05),(1.-smoothstep(.4,.4+e,r))*.92); ov(vec3(.015),(1.-smoothstep(.015,.03+e,abs(r-.42)))*.9); ov(vec3(.1,.09,.08),step(.5,fract(mp.x*9.))*step(.5,fract(mp.y*9.))*(1.-step(.36,r))*.5*gD); gR=.55; } }
+ // Keep the generated bay dividers out of the east approach and
+ // the stop line clear of the double yellow.
+ if(abs(w.x-207.4)<21. && abs(w.y+855.6)<20.) {
+   vec2 j=mat2(.783822,.620986,-.620986,.783822)*(w-vec2(207.4,-855.6));
+   if(j.x>9. && j.x<17. && abs(j.y)<4.68) {
+     if(j.x>13.94) mark(YE,ln(abs(x)-.122,.047)*(.8+.2*chip));
+     return;
+   }
+ }
+ // South Central at Boyd’s. IMG_8377 and 8406 put the double yellow
+ // 2.32 m east of the building frame. Leave the two tapered walks and
+ // the crosswalk clear. Blend back to the mapped axis beyond the shops.
+ if(w.x>201.&&w.x<230.&&w.y> -847.&&w.y< -801.) {
+   vec2 p=mat2(.268198,-.963364,.963364,.268198)*(w-vec2(207.4,-855.6));
+   if(p.x>10. && p.x<51. && abs(p.y)<6.5) {
+     float off=mix(p.y+2.32,vC.x,smoothstep(32.,51.,p.x));
+     if(p.x>13.5) mark(YE,ln(abs(off)-.122,.047)*(.8+.2*chip));
+     return;
+   }
+ }
  // North Central at the Jackson court. The offset is measured in
- // the frame of the terrace. The hatched buffer protects two wands.
- if(w.x>190.&&w.x<211.&&w.y> -892.&&w.y< -858.){
+ // the frame of the terrace. Blend the offset past the pink shop to
+ // avoid a step where these lines rejoin the mapped lane.
+ if(w.x>188.&&w.x<211.&&w.y> -904.&&w.y< -858.){
    vec2 p=mat2(.745174,.666870,-.666870,.745174)*(w-vec2(190.826124,-869.246339));
    float across=p.x+.49*p.y;
-   if(across>9.6&&across<19.6&&p.y> -9.&&p.y<11.6) {
-     float off=across-12.94+.045*p.y;
+   if(across>9.6&&across<19.6&&p.y> -17.&&p.y<11.6) {
+     float off=mix(x,across-12.94+.045*p.y,smoothstep(-17.,-10.,p.y));
      mark(vec3(.978,.611,.056),ln(abs(off)-.122,.044)*(.79+.21*chip));
      float edge=across-16.07-.448*max(p.y-.216,0.);
      float stripe=ln(edge,.058);

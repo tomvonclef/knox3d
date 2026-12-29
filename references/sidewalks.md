@@ -85,7 +85,7 @@ All of them keep clear of driveways, crossings, walls, lamps, trees and the cars
 
 - The crossings at [Gay and Church](https://www.flickr.com/photos/warrenlemay/52472981957/) have their rose paving but not the orange borders.
 - Most driveways that the open map leaves out do not cut the curb. The [Hilton garage](roof-layouts.md#clinch-avenue-garage) has a surveyed opening on Clinch at (45, −68.7), about 11.4 m wide. The driveways meet the street with a drawn edge. The ground itself has no raised curb to lower.
-- The covers are flat. Curb inlets, drains along the gutter, the dimpled plates on corner ramps and the bases of removed posts are not drawn. Trees that the map puts on a lot, a road or within a few centimeters of a curb have no pit.
+- The generated covers are flat. The raised walks at Jackson and Central have individually modeled warning plates and ironwork. Generic walks omit curb inlets, gutter drains, dimpled ramp plates and removed post bases. Trees that the map puts on a lot, a road or within a few centimeters of a curb have no pit.
 
 ## Cameras
 
