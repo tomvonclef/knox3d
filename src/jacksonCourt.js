@@ -1850,7 +1850,7 @@ function fixtures(g) {
 
 // Three window paintings share a transparent sheet, cut at the mullions.
 // Leave the center clear for the neon. The small figures and falling
-// snow are original approximations of the December window display.
+// snow approximate the December window display, which belongs to its artist.
 function winterWindows(mesh) {
   const ink = paintSign(1152,960,'transparent',p => {
     const red='#a54747', pale='#d1c2ab', gold='#e5ba61';

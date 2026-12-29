@@ -187,13 +187,14 @@ The same camera then photographs the model, so photo and model can be laid side 
 
 | Part | License |
 |---|---|
-| The code and the 3D modeling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed |
+| The code and the 3D modeling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed. A few [borrowed lines](LICENSE.md#borrowed-code) are MIT or Apache 2.0 |
+| Murals, paintings, sculptures, logos and signs shown in the model | belong to their artists and owners, [not CC0](LICENSE.md#artwork-logos-and-signs-not-ours-to-license) |
 | `gis/`, `public/data/`, and the building and water outlines, roads and places in exported scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same license |
 | Heights and terrain | USGS 3D Elevation Program, public domain |
 | Colors measured from aerial photos | USDA NAIP, public domain |
 | Ground and roof textures | the CC0 materials listed in [CREDITS.md](CREDITS.md) |
 
-In short: credit OpenStreetMap, share changes to its data under the same license, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
+In short: credit OpenStreetMap, share changes to its data under the same license, check the artwork and logos before you publish them, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
 
