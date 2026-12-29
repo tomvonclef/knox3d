@@ -1,0 +1,27 @@
+{
+  "camera": "199.59621,25.14485,-858.74411,189.83459,24.05919,-866.04796@0.05@86.34741@-2.41749",
+  "size": [
+    1200,
+    900
+  ],
+  "fitFov": true,
+  "auto": true,
+  "previousCamera": "199.5866778,25.1870679,-858.6365555,189.843978,24.0052896,-865.950741@0.05@86.34741@-2.5605399",
+  "points": [
+    {"name": "Left stair post cap", "photo": [221, 470], "world": [194.290875, 24.770131, -858.462128], "group": "west", "check": false},
+    {"name": "Stair handrail turn", "photo": [456, 459], "world": [195.950944, 24.808515, -859.957374], "group": "rail", "check": true},
+    {"name": "Rail elbow above apron", "photo": [479, 540], "world": [196.777334, 24.348821, -859.736617], "group": "bend", "check": false},
+    {"name": "Left foot on front row", "photo": [490, 725], "world": [196.804583, 23.2785, -859.747419], "group": "foot", "check": false},
+    {"name": "Fence notice center", "photo": [758, 580], "world": [198.050593, 24.187492, -860.823852], "group": "notice", "check": false},
+    {"name": "Center post cap", "photo": [761, 516], "world": [198.03964, 24.556117, -860.874876], "group": "center", "check": true},
+    {"name": "Silver arch crown", "photo": [1056, 379], "world": [199.064902, 25.210573, -861.782953], "group": "arch", "check": false},
+    {"name": "Center door sill", "photo": [727, 450], "world": [193.111269, 24.005989, -866.795527], "group": "sill", "check": true},
+    {"name": "Roof vent top center", "photo": [712, 246], "world": [191.197066, 29.174469, -868.809942], "group": "vent", "check": false},
+    {"name": "Rear window", "photo": [676, 212], "world": [186.520531, 32.698148, -872.964428], "group": "rear", "check": false},
+    {"name": "Pale panel", "photo": [784, 217], "world": [189.453138, 32.021609, -875.806167], "group": "panel", "check": false},
+    {"name": "West sill corner", "photo": [600, 447], "world": [187.969783, 23.98, -867.142118], "group": "west-sill", "check": false},
+    {"name": "East sill corner", "photo": [856, 439], "world": [194.024693, 24.030176, -870.230912], "group": "east-sill", "check": false},
+    {"name": "Left door seam", "photo": [653, 420], "world": [191.007632, 24.768587, -865.996874], "group": "doors", "check": false, "normal": [1, 0]},
+    {"name": "Right door seam", "photo": [795, 410], "world": [193.827333, 24.881179, -867.749108], "group": "doors", "check": false, "normal": [1, 0]}
+  ]
+}
