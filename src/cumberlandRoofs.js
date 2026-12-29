@@ -1,9 +1,9 @@
 import { bank, siteRoofs } from './campusRoofs.js';
 import { hoskins, mossman, terraces, libraryBase, labBase, roofHeight,
   eaves, crest, well, entrance, entranceBack, valley, sideEdges,
-  fanRows, fanColumns, plenum, platform, cabinets, frontDecks, ventRuns } from './cumberlandPlan.js';
+  fanRows, fanColumns, plenum, cabinets, ventRuns, third, glassTop } from './cumberlandPlan.js';
 
-const stone = '#bcab91', cap = '#ded6c8', membrane = '#b0aaa2', tile = '#996e64';
+const stone = '#bcab91', cap = '#ded6c8', membrane = '#b0aaa2', tile = '#864c46';
 const corners = ([l,r,a,b,y]) => [[l,y,a],[l,y,b],[r,y,b],[r,y,a]];
 function ring(G, outer, inner) {
   for (let i=0; i<4; i++) {
@@ -92,8 +92,6 @@ const zinc = '#c2c7c6', dark = '#444947', steel = '#868d8c';
 
 function pitches(G) {
   const [l,r,a,b,h] = eaves, [L,R,A,B,H] = crest;
-  const edge = corners(eaves);
-  ring(G.set('#9f5d48',.87,0,0,16),edge.map(([x,,z]) => [x,labBase,z]),edge);
   // Two straight ridges. Both continue across the end of each side pitch.
   G.set(tile,.82,0,0,19)
     .quad([l,h,a],[l,H,A],[r,H,A],[r,h,a])
@@ -113,7 +111,7 @@ function pitches(G) {
     G.set(steel).quad(...order([[x,h,p[2]],[x,h,q[2]],q,p]));
     G.set('#795649').bar(p,n,.083,5).bar(q,s,.083,5);
     for (const [v,m,t] of [[a,A,p[2]],[q[2],B,b]]) {
-      G.set(stone).tri(...order([[x,h,v],[x,h,t],[x,H,m]]));
+      G.set('#935947',.86,0,0,16).tri(...order([[x,h,v],[x,h,t],[x,H,m]]));
       G.set(cap).bar([x,h,v],[x,H,m],.13).bar([x,H,m],[x,h,t],.13);
     }
     for (let i=0; i<6; i++) {
@@ -126,7 +124,7 @@ function pitches(G) {
 
 function membraneDetails(G) {
   const [l,r,a,b,h] = crest, [L,R,A,B,floor] = well;
-  G.set('#b5b3ae',.9,0,0,5)
+  G.set('#c4c4bf',.9,0,0,5)
     .quad(...corners([l,r,a,A,h])).quad(...corners([l,L,A,b,h])).quad(...corners([R,r,A,b,h]));
   // A long low hood between the north drains and the open yard.
   G.set(steel).box(.56,h+.11,-21.39,11.32,.22,1.41);
@@ -139,47 +137,54 @@ function membraneDetails(G) {
   }
   for (let x=-19.4; x<=19.5; x+=6.2) G.set(cap).box(x,h+.08,a+.62,.91,.16,.91);
   G.set('#595950').quad(...corners(well));
-  ring(G.set('#686863',.86,0,0,17),corners([L,R,A,B,h]),corners(well));
+  ring(G.set('#813f3e',.78,0,0,19),corners([L,R,A,B,h]),corners(well));
   coping(G,L-.13,R+.13,A-.13,B+.13,h,.22,.26);
   for (const z of [A+.07,B-.07]) {
     for (let x=L+1.4; x<R; x+=3.35) G.set(steel).box(x,(floor+h)/2,z,.16,h-floor,.16);
   }
 }
 
-// The dark centres are below the lips. A shallow impeller and a rolled
-// sheet-metal throat give the outlets depth at low viewing angles.
+// Four large round mouths set in square housings. The pale spokes in
+// the aerial are inside each mouth, below the rolled metal lip.
 function fan(G,x,z,h) {
-  G.set(zinc,.46,.34).lathe([[.71,h],[.6,h+.51],[.61,h+.62],[.508,h+.62],[.48,h+.14]],12,x,0,z);
-  G.set('#343a3d').cyl(x,h+.08,z,.52,.16,12);
-  G.set('#687173',.61,.22);
+  G.push(x,h,z);
+  const r = 1.96;
+  G.set(zinc,.48,.34).lathe([[r+.11,0],[r+.07,.18],[r,.21],[r-.035,.018]],32);
+  G.set('#34393c').cyl(0,.018,0,r,.026,32);
   for (let i=0; i<6; i++) {
-    G.push(x,h+.17,z,0,i*Math.PI/3);
-    G.quad([.09,.01,-.045],[.09,.034,.06],[.454,.073,.145],[.46,0,-.039]);
+    G.push(0,0,0,0,i*Math.PI/3);
+    G.set('#a5aaaa',.54,.34).quad([.23,.063,-.084],[.23,.102,.14],
+      [1.89,.15,.31],[1.89,.05,-.1]);
     G.pop();
   }
-  G.set('#a6aba8').cyl(x,h+.226,z,.121,.145,8);
+  G.set(steel).cyl(0,.137,0,.31,.19,12);
+  G.set('#d4d6d1').cyl(0,.246,0,.21,.055,12);
+  G.pop();
 }
 
 function coolingPlant(G) {
   const [l,r,a,b,h] = plenum, floor = well[4];
-  const mid = (l+r)/2, z = (a+b)/2;
-  G.set('#767e7e',.7,.12,0,17).box(mid,(floor+h)/2,z,r-l,h-floor,b-a);
-  G.set(zinc).box(mid,h,z,r-l+.1,.12,b-a+.1);
+  for (const u of [l+.48,(l+r)/2,r-.48]) {
+    for (const z of [a+.57,(a+b)/2,b-.57])
+      G.set(steel).box(u,(54+floor)/2,z,.26,54-floor,.26);
+    G.box(u,54,(a+b)/2,.32,.37,b-a-.55);
+  }
   for (const v of fanRows) for (const u of fanColumns) {
     G.roofUnit(() => {
-      G.set('#798382',.67,.19,0,17).box(u,52.1,v,3.39,1.6,4.12);
-      G.set('#b8c1c2').box(u,52.92,v,3.47,.16,4.22);
-      for (const i of [-1,1]) for (const j of [-1,1]) fan(G,u+.835*i,v+.94*j,53);
+      G.set('#737f81',.64,.19,0,17).box(u,(54+h-.14)/2,v,4.4,h-54-.14,5.07);
+      G.set(zinc,.55,.27).box(u,h-.07,v,4.46,.14,5.15);
+      for (const d of [-1,1]) {
+        G.box(u,54.31,v+d*2.54,4.41,.25,.12);
+        for (const i of [-1,0,1]) G.box(u+i*2.1,56,v+d*2.56,.094,3.51,.13);
+      }
+      fan(G,u,v,h);
     });
   }
-  // Common service platform between rows and two return pipes at its west edge.
-  G.set('#949b97',.58,.21,0,17).box(...platform);
-  for (const x of [-9.67,-1.94]) {
-    for (const v of [-6.42,-1.91,2.56]) G.set(steel).box(x,51.87,v,.12,1.63,.12);
-    G.set(zinc).box(x,52.69,-1.93,.098,.098,9.2);
-  }
-  for (const z of [-5.9,-3.08]) {
-    G.set(steel,.5,.3).hose([[-12.72,50.8,z],[-11.6,50.8,z],[-11.36,51.97,z],[-10.8,52.1,z],[-9.1,52.1,z]],.23,10,6);
+  for (const z of fanRows) {
+    // Turn the front feed back to the short west housing.
+    G.set(steel,.5,.3).hose([[-13.37,54.8,Math.min(z,-1.87)],[-12.48,54.8,Math.min(z,-1.87)],
+      [-12.3,54.8,z],[-11.6,54.8,z],[-11.3,55.63,z],[-10.04,55.63,z]],.23,14,6);
+    G.set(zinc).hose([[-1.45,55.1,z],[-.36,55.1,z],[.29,54.4,z],[2.28,54.4,z]],.18,10,6);
   }
 }
 
@@ -193,14 +198,14 @@ function sidePlant(G) {
       for (let z=a+1.6; z<b-.24; z+=1.6) G.set(steel).box(u,h+.095,z,r-l,.055,.06);
     });
   }
-  // The short west run sits outside the cabinet. The longer east run
-  // faces inwards, leaving the southwest corner of the yard open.
   for (const [x,r,stations] of ventRuns) {
-    G.set(steel).box(x,49.4,(stations[0]+stations.at(-1))/2,r*2.15,4.6,stations.at(-1)-stations[0]+2*r);
+    G.set(steel).box(x,(floor+56.5)/2,(stations[0]+stations.at(-1))/2,
+      r*2.15,56.5-floor,stations.at(-1)-stations[0]+2*r);
     for (const v of stations) G.roofUnit(() => {
-      G.set('#d8d8ce',.49,.24).lathe([[r,51.7],[r,53.44],[r*1.08,53.48],[r*1.08,53.65],
-        [r*.78,53.65],[r*.78,52.94]],12,x,0,v);
-      G.set(dark).cyl(x,52.61,v,r*.81,.67,12);
+      G.set('#bcc6ca',.46,.31).lathe([[r,56.5],[r,57.05],[r*.65,58.04],[r,59.43],
+        [r*1.1,59.45],[r*1.1,59.55],[r*.85,59.55],[r*.57,58.16]],16,x,0,v);
+      G.set(dark).cyl(x,58.1,v,r*.59,.14,16);
+      for (const d of [-1,1]) G.set(zinc).box(x+d*r*.88,57.66,v,.09,1.95,.16);
     });
   }
 }
@@ -208,11 +213,17 @@ function sidePlant(G) {
 function entranceWing(G) {
   const [x,X,z,Z,y] = entrance, mid = (x+X)/2, peak = roofHeight(mossman,mid,z);
   const back = entranceBack;
-  ring(G.set(stone),corners([x,X,back,Z,labBase]),corners([x,X,back,Z,y]));
+  // Only the exposed returns. The front, including the inset lights,
+  // belongs to the entrance elevation.
+  G.set('#935947',.86,0,0,16).quad([X,third,back],[x,third,back],[x,y,back],[X,y,back]);
+  for (const [a,b,h] of [[back,34.25,third],[34.25,37.8,labBase]]) {
+    G.quad([x,h,a],[x,h,b],[x,y,b],[x,y,a]);
+    G.quad([X,h,b],[X,h,a],[X,y,a],[X,y,b]);
+  }
   G.set(tile,.8,0,0,19)
     .quad([x,y,z],[x,y,Z],[mid,peak,Z],[mid,peak,z])
     .quad([mid,peak,z],[mid,peak,Z],[X,y,Z],[X,y,z]);
-  G.set(cap).tri([X,y,Z],[mid,peak,Z],[x,y,Z]);
+  G.set('#935947',.86,0,0,16).tri([X,y,Z],[mid,peak,Z],[x,y,Z]);
   G.set('#814b42').box(mid,peak,(z+Z)/2,.29,.18,Z-z);
   for (const u of [x,X]) {
     G.set(cap).box(u,y,(z+Z)/2,.24,.28,Z-z).bar([u,y,Z],[mid,peak,Z],.15);
@@ -220,31 +231,28 @@ function entranceWing(G) {
 
   // Short return behind the entrance. Its back slope falls toward the
   // higher wall and is in shadow in the October photograph.
-  G.set('#636769',.64,.21,0,19)
+  G.set('#555d60',.64,.21,0,19)
     .tri([x,y,back],[x,y,z],[mid,peak,z])
     .tri([x,y,back],[mid,peak,z],[X,y,back])
     .tri([X,y,back],[mid,peak,z],[X,y,z]);
   for (const u of [x,X]) G.set(steel).bar([u,y,back],[mid,peak,z],.095);
   G.set(cap).bar([x,y,z],[mid,peak,z],.14).bar([X,y,z],[mid,peak,z],.14);
 
-  // Leave the channels open between the stepped deck and the outer curb.
-  for (const rect of frontDecks) {
-    const [l,r,a,b,h] = rect;
-    ring(G.set('#766f64'),corners([l,r,a,b,labBase]),corners(rect));
-    G.set('#b6b4ae',.93,0,0,5).quad(...corners(rect));
-    coping(G,l,r,a,b,h,.19,.19);
-    for (let u=l+2.3; u<r; u+=4.05) G.set(cap).box(u,h+.12,b-.46,.54,.24,.6);
+  // Only the two-storey ledges remain at the old front wall line.
+  function deck(l,r,a,b,h) {
+    G.set('#c5c5c1',.91,0,0,5).quad(...corners([l,r,a,b,h]));
   }
-  for (const [l,r] of [[-21.1,-10.9],[2.25,26.55]]) {
-    G.set(dark).box((l+r)/2,labBase+.025,34.49,r-l,.05,1.48);
-    G.set(cap).box((l+r)/2,labBase+.27,35.37,r-l,.54,.28);
+  for (const [l,r] of [[-21.45,x],[X,27]]) {
+    deck(l,r,34.25,37.8,labBase);
+    deck(l,r,15.05,34.25,third);
   }
-  G.set(dark).box(16.35,labBase+.025,15.8,20.3,.05,1.5);
-  for (let i=0; i<5; i++) G.set(cap).box(6.65+i*4.82,labBase+.49,15.82,.37,.98,1.56);
-  for (const [l,r] of [[-21.35,x],[X,26.85]]) {
-    G.set(cap).box((l+r)/2,labBase+.26,37.41,r-l,.52,.28);
-  }
-  for (const u of [-21.21,26.71]) G.set(cap).box(u,labBase+.26,24.09,.28,.52,26.36);
+  deck(-22.95,-21.45,15.05,26,third);
+  deck(-28.25,6.2,10.55,back,third);
+  deck(-28.25,x,back,15.05,third);
+  deck(X,6.2,back,15.05,third);
+  deck(26.5,27,10.55,15.05,third);
+  deck(6.2,26.5,10.55,15.05,glassTop);
+  deck(-35.15,-28.25,-19.4,-13.25,third);
 }
 
 function laboratory(G, plant) {
