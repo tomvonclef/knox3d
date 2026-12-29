@@ -13,6 +13,7 @@ The best lessons from work on this model, kept by Claude Code. Claude adds, rewo
 
 ## Finding evidence
 
+- **Set walls by the laser survey, not by the map outline.** South of the tracks on Central the outlines are 0.9 to 2.3 m off. Cameras fitted to them missed by a pixel and still made the street 1.2 m too short. Plot the LiDAR returns from above with their heights. Parapets show the walls, and even a garden wall of 2.5 m stands out, stub by stub.
 - **Date every source before trusting it.** Loaned sculptures, planting and shopfronts change. Owners and organizers often post dated pages with a photograph of each item in place. Those beat undated pictures from a search.
 - **Place an object by what stands behind it.** Name three things in the background, then find the spot on the plan where they line up. The horn on Krutch Park's extension was placed from the pump house's apparent width, the hedge and a bench. A guess from the caption had put it 14 m away.
 
@@ -23,9 +24,9 @@ The best lessons from work on this model, kept by Claude Code. Claude adds, rewo
 - **Trust directions, not distances, along the ground.** From eye height a pixel is worth 0.75 m at 30 m. Put the object on a line you know, such as a curb or a wall, and take only the direction from the photograph.
 - **Check the camera against the phone's sensors, but don't fit it to them.** GPS, compass and gravity catch a gross error. Matched points are several times finer. [How far to trust each one](photo-comparison.md#check-against-the-phones-sensors).
 
-## Drawing a mural or a big sign
+## Drawing a wall, a mural or a big sign
 
-- **Flatten the wall first, then rule it.** With the camera solved, resample the photograph onto the plane of the wall in a scratch folder. Print a ruler in centimeters on each crop and read the outlines off it. Redraw the canvas beside that flat picture, which takes 2 seconds, and check the tones again in the model.
+- **Flatten the wall first, then rule it.** This works for every front, not only for paintings. Read windows and pipes off it in meters, then flatten a second photograph and compare. One front read by day and at night agreed within 10 cm. With the camera solved, resample the photograph onto the plane of the wall in a scratch folder. Print a ruler in centimeters on each crop and read the outlines off it. Redraw the canvas beside that flat picture, which takes 2 seconds, and check the tones again in the model.
 - **Draw back to front in the wall's own units.** Smooth outlines through a few points carry most of the likeness. Next come soft patches of light and dark, then thin strokes that only lighten or darken what lies under them. Strokes in fixed colors flatten the shading. Brick courses and real windows cut out of the paint make it read as a mural, not a poster.
 
 ## Finding mistakes
@@ -33,7 +34,9 @@ The best lessons from work on this model, kept by Claude Code. Claude adds, rewo
 - **Photograph from random places, by day and at dusk.** Pick 40 to 50 eye-level spots with a seeded generator and change the seed each round. Fixed views only confirm what you already fixed. Count draw calls there too, because the heaviest view is rarely a fixed one.
 - **Before blaming your change, render the same view on the old commit.** Use a second worktree. Many suspicious spots turn out to be older or to belong to the shader.
 - **Test that every part touches something.** Join the triangles whose surfaces meet, then look for a group that neither rests on the ground nor joins the rest. A sign, a rope, a horn and seven ribs hung in the air through hundreds of reviewed photographs. This test found the last three in six seconds. Then look at the real thing before closing a gap: the sign was missing its base, not hung too high.
+- **Ask which mesh the camera hits.** When a surface looks wrong, cast a ray through that pixel and print the names in order. A plain wall that covered a new one turned out to be an older model of the same building in another file.
 - **Print the numbers under a small blemish.** Read the map cells, the terrain samples or the nearest triangles there before drawing a patch over it.
+- **In tests, compare names, not meshes.** A failed `assert.equal` on two meshes tries to print every vertex. One such test ran for 80 seconds and was killed without a message.
 - **After a scripted edit of coordinates, print the result.** A search-and-replace once turned `20.6` into `2.6` and planted shrubs in the street. All tests passed.
 
 ## Building
