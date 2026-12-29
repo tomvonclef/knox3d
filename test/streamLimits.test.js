@@ -1,6 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSlots, rangePool } from '../experiments/block-streaming/stream-limits.js';
+import { buildAllowance, buildSlots, rangePool } from '../experiments/block-streaming/stream-limits.js';
+
+test('only admitted visible demand boosts the healthy frame build allowance', () => {
+  const counts = { limited: false, missingVisible: 0, deferredVisible: 0 };
+  assert.equal(buildAllowance(counts), 2);
+  counts.missingVisible = 5;
+  counts.deferredVisible = 4;
+  assert.equal(buildAllowance(counts), 8);
+  counts.limited = true;
+  assert.equal(buildAllowance(counts), 1);
+  counts.limited = false;
+  counts.deferredVisible = 5;
+  assert.equal(buildAllowance(counts), 2);
+});
 
 test('batch slots span placements, and cancellation needs no new frame', async () => {
   const builds = buildSlots();

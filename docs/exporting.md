@@ -102,15 +102,29 @@ Infinity uses `useHighPrecisionMatrix` and `useFloatingOrigin`. Navigation, the 
 
 ### Compare the Infinity block scheduler
 
-Build the fork at [17f94be4](https://github.com/tomvonclef/babylon-lite-infinity/commit/17f94be443b96dca51d314b1a88a2349de5c7c75) or a revision containing that change. Run the preparation steps above. Open [the city](http://localhost:5173/experiments/block-streaming/?infinity&scheduler) or [the four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&scheduler&repeat&view=-512,-640,160). Remove `&scheduler` for the default window in a fresh session. Both use the same geometry, texture resolution, visibility tests and terrain.
+Build the fork at [ba7d9cbd](https://github.com/tomvonclef/babylon-lite-infinity/commit/ba7d9cbdd2eecc9a577c6462174219ab1597910a) or a revision containing that change. Run the preparation steps above. Open [the city](http://localhost:5173/experiments/block-streaming/?infinity&scheduler) or [the four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&scheduler&repeat&view=-512,-640,160). Remove `&scheduler` for the default window in a fresh session. Both use the same geometry, texture resolution, visibility tests and terrain.
 
 The [adapter](../experiments/block-streaming/engine-window.js) sends the projected ground bounds to Infinity once per frame. It limits reservations to 24 placements, prepares up to three sources and stages three hidden placements at a time. The engine favors visible blocks, then a 16 m warm band and up to five predicted arrivals. Staged and resident blocks can stay up to 56 m beyond the view. After submitting the scene the preview confirms the frame. Use `&noPredict` to disable prediction. The loading count includes reservations waiting for an available slot.
 
-The [request limits](../experiments/block-streaming/stream-limits.js) allow two simultaneous startup geometry reads and six for detail refinement across the session. This pilot requires uncompressed HTTP 206 ranges with a known length up to 4 MiB each. A 60 second network deadline starts at dispatch. The preview starts at most two new MeshLoD batches per frame, or one after a slow frame. Texture uploads get 8 MiB per frame, or 2 MiB during recovery, with an oversized first texture allowed. Here `&noAdapt` keeps the normal limits. Geometry pages use the renderer's own upload path.
+The [request limits](../experiments/block-streaming/stream-limits.js) allow two simultaneous startup geometry reads and six for detail refinement across the session. This pilot requires uncompressed HTTP 206 ranges with a known length up to 4 MiB each. A 60 second network deadline starts at dispatch. The preview starts up to two new MeshLoD batches per frame. It allows eight while visible placements have reservations and still need to load. After a slow frame it limits starts to one, even during a jump. Texture uploads get 8 MiB per frame, or 2 MiB during recovery, with an oversized first texture allowed. With `useSpareUploadBudget`, up to eight visible texture writes can use remaining bytes after a healthy frame is confirmed. Queued work takes precedence. Here `&noAdapt` keeps the normal limits. Geometry pages use the renderer's own upload path.
 
 To compare, run `node experiments/block-streaming/check.mjs http://localhost:5173 --scheduler` and repeat with `--infinity`. Run `npm run bench:stream -- --mode=scheduler --seconds=60` and `--mode=infinity` separately. Compare missed visible blocks and tracked bytes alongside frame times.
 
-Keep the pilot opt-in while evaluating abrupt camera changes. On one local Chromium WebGPU run at 1280 × 720, both windows maintained 60 FPS with no missing blocks on the 20 second normal route. With `--stress`, detailed coverage after the two jumps took 333 and 433 ms with the pilot and 150 and 183 ms with the default window. Frame rate alone misses the time a viewer sees coarse terrain. These short runs do not establish long-session performance.
+### Jump recovery measurements
+
+With the same local assets in Chromium 153 at 1280 × 720, tuning reduced median jump recovery from 333 to 183 ms and worst recovery from 450 to 183 ms across six jumps per run. Both one-minute runs maintained 60 FPS. For a longer comparison, run `npm run bench:stream -- --mode=infinity --stress --seconds=360` and then repeat with `--mode=scheduler`. Each run covers 18 laps and 36 jumps.
+
+| Six-minute stress run | Original window | Tuned scheduler |
+| --- | ---: | ---: |
+| Median jump recovery | 150 ms | 183 ms |
+| 95th percentile | 183 ms | 200 ms |
+| Slowest jump | 217 ms | 200 ms |
+| Frames missing detail during jumps | 311 | 354 |
+| Median placement load | 41 ms | 116 ms |
+| 99th percentile frame interval | 16.8 ms | 16.8 ms |
+| Peak tracked memory | 349.15 MiB | 348.91 MiB |
+
+Both windows maintained 60 FPS with no frames over 33 ms, no missing blocks during ordinary travel and no incomplete jumps. At seconds 7 and 17 of each lap the median tracked memory in the first and last three laps matched to 0.01 MiB. Individual placements still took longer to load in the pilot. Prediction covered that difference during ordinary travel. Keep the pilot opt-in while the typical jump still takes two extra frames. These measurements cover local preview assets and exclude game startup, collision and shadows.
 
 ### Default window and shared rendering behavior
 

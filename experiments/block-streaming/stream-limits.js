@@ -24,6 +24,13 @@ function queue() {
   };
 }
 
+// A jump can expose several dozen new asset/material pairs. Only raise
+// the limit while there is admitted visible work, and yield on slow frames.
+export function buildAllowance({ limited, missingVisible, deferredVisible }) {
+  if (limited) return 1;
+  return missingVisible > deferredVisible ? 8 : 2;
+}
+
 export function buildSlots() {
   const builds = queue();
   let remaining = 0;

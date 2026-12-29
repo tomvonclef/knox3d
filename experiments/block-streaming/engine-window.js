@@ -5,7 +5,7 @@ import {
   createBlockStream, updateBlockStream, confirmBlockFrame, retryBlockLoads, disposeBlockStream,
 } from '@babylonjs/lite';
 import { column, row, SIZE } from './window.js';
-import { buildSlots, deadline, rangePool } from './stream-limits.js';
+import { buildAllowance, buildSlots, deadline, rangePool } from './stream-limits.js';
 
 function queryTiles(lookup, { min, max }, emit) {
   function candidate(tile) {
@@ -34,7 +34,7 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
   let view;
   const stream = createBlockStream(engine, {
     budgetBytes, maxViews: 1, maxCandidates: 96, maxPlacements: 24,
-    maxSourcesLoading: 3, maxPlacementsLoading: 3,
+    maxSourcesLoading: 3, maxPlacementsLoading: 3, useSpareUploadBudget: true,
     warmDistance: 16, retainDistance: 56, maxPredictions: predict ? 5 : 0,
     leadSeconds: 1, maxLeadDistance: SIZE,
     query: ({ search }, emit) => queryTiles(lookup, search, emit),
@@ -93,7 +93,7 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
       builds.frame(0);
       updateBlockStream(stream, [view], { nowMs, intervalMs: adaptive ? intervalMs : null, renderMs: adaptive ? renderMs : null });
       view.jump = false;
-      builds.frame(counts.limited ? 1 : 2);
+      builds.frame(buildAllowance(counts));
       if (counts.limited) pacing.limitedFrames++;
       pacing.queuedUploads = counts.queuedUploads;
       if (!counts.failed) failed.clear();
