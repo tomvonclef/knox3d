@@ -17,7 +17,8 @@ import * as T from 'three';
 import { U, patch, clamp } from './common.js';
 import { courtPaint } from './ballCourts.js';
 import { narrowed, sidewalkShader } from './curbs.js';
-import { paintSidewalks, pavingShader } from './sidewalks.js';
+import { JOINTS, fillKrutchPits, paveKrutch } from './krutchGround.js';
+import { angleByte, paintSidewalks, pavingId, pavingShader } from './sidewalks.js';
 import { jacksonPaint } from './jacksonCrossing.js';
 import { HALF } from './world.js';
 const NL = 11, PX = 512;    // layers: 0 worn asphalt from above, 1 cracked asphalt, 2 fine concrete, 3 brick, 4 grass, 5 dry grass, 6 leaf litter, 7 stones, 8 gravel, 9 shingles, 10 bark
@@ -195,6 +196,17 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
+ // At Krutch Park the alley runs in under the edge of the bed beside it,
+ // and the parking lot under the grass at the foot of the wall.
+ // Otherwise chips of the pale walk show in the gaps.
+ if(w.x>143. && w.x<200. && w.y> -226. && w.y< -149.) {
+   vec2 p=mat2(.911862,.410497,-.410497,.911862)*(w-vec2(100.,-223.));
+   if(p.x>56.8 && p.x<60. && p.y>77.6 && p.y<105.5) L.g=max(L.g,.5);
+   if(p.x>38. && p.x<59. && p.y>55. && p.y<61.6) L.g=max(L.g,.5);
+   if(p.x>57. && p.x<59. && p.y>61. && p.y<67.8) L.g=max(L.g,.5);
+   if(p.x>37.5 && p.x<41. && p.y>24. && p.y<56.) L.g=max(L.g,.5);
+   if(p.x>40. && p.x<45.5 && p.y>18. && p.y<25.5) L.g=max(L.g,.5);
+ }
  // The raised Jackson sidewalks replace the raster curb. Carry the
  // asphalt a little way beneath them, including under the east return.
  if(w.x>192. && w.x<230. && w.y> -876. && w.y< -826.) {
@@ -401,7 +413,9 @@ export async function loadLand(tex, aniso, roads = []) {
   const brush = paint.getContext('2d', { willReadFrequently: true });
   brush.drawImage(kind, 0, 0);
   const cells = brush.getImageData(0, 0, kind.width, kind.height).data;
+  fillKrutchPits(cells, kind.width);
   paintSidewalks(cells, roads, kind.width);
+  paveKrutch(cells, kind.width, pavingId('krutch'), angleByte(JOINTS));
   const kinds = new T.DataTexture(new Uint8Array(cells.buffer), kind.width, kind.height);
   kinds.colorSpace = T.NoColorSpace; kinds.minFilter = kinds.magFilter = T.LinearFilter; kinds.needsUpdate = true;
   kind.close?.(); tI.dispose();

@@ -10,7 +10,7 @@ import { ayresBeds, westAyresBeds } from './ayresHall.js';
 import { collegeBeds } from './southCollege.js';
 import { fortMyrtles, fortFoliage } from './fort.js';
 import { onClinchPromenade } from './clinch.js';
-import { krutchCrowns, krutchShrubs, replacedInKrutch } from './krutchTrees.js';
+import { krutchCrowns, krutchShrubs, replacedInKrutch, rootInKrutch } from './krutchTrees.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
 // left half: a spray of small leaves on twigs; right half: a needle bough, stem along u
@@ -25,7 +25,8 @@ export function leafSheet() {
 // one tree, a meter tall. kind 0 vase, 1 oval, 2 spreading, 3 pine, 4 shrub, 5 narrow oval; aLeaf = (0 bark or light reaching the leaf, random per spray)
 export function grow(kind, cards, size, wood) {
   const g = { p: [], n: [], u: [], l: [], i: [] }, r = rng(77 + kind * 31), V = (...a) => new T.Vector3(...a); let k = 0;
-  const limb = (a, b, ra, rb, seg = 4) => { const d = V(...b).sub(V(...a)).normalize(), s = d.clone().cross(Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), t = s.clone().cross(d); for (let j = 0; j <= seg; j++) { const q = j / seg * 6.283, n = s.clone().multiplyScalar(Math.cos(q)).addScaledVector(t, Math.sin(q)); for (const [e, w, v] of [[a, ra, 0], [b, rb, 1]]) { g.p.push(e[0] + n.x * w, e[1] + n.y * w, e[2] + n.z * w); g.n.push(n.x, n.y, n.z); g.u.push(j / seg, v); g.l.push(0, .5); } if (j < seg) g.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); k += 2; } };
+  // The pieces of a trunk end in level rings, so that they meet all round.
+  const limb = (a, b, ra, rb, seg = 4, level) => { const d = level ? V(0, 1, 0) : V(...b).sub(V(...a)).normalize(), s = d.clone().cross(Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), t = s.clone().cross(d); for (let j = 0; j <= seg; j++) { const q = j / seg * 6.283, n = s.clone().multiplyScalar(Math.cos(q)).addScaledVector(t, Math.sin(q)); for (const [e, w, v] of [[a, ra, 0], [b, rb, 1]]) { g.p.push(e[0] + n.x * w, e[1] + n.y * w, e[2] + n.z * w); g.n.push(n.x, n.y, n.z); g.u.push(j / seg, v); g.l.push(0, .5); } if (j < seg) g.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); k += 2; } };
   const card = (c, t1, t2, S, nor, sh, pine) => { const w = r(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const P = V(...c).addScaledVector(t1, a * S).addScaledVector(t2, b * S * (pine ? .8 : 1)); g.p.push(P.x, P.y, P.z); g.n.push(nor.x, nor.y, nor.z); g.u.push((pine ? .505 : .005) + (a * .5 + .5) * .49, b * .5 + .5); g.l.push(sh, w); } g.i.push(k, k + 1, k + 2, k, k + 2, k + 3); k += 4; };
   // The far form needs a trunk too, or its crown floats above the ground.
   if (!wood && kind !== 4) limb([0, -.03, 0], [0, kind === 3 || kind === 5 ? .3 : .5, 0], .03, .014);
@@ -35,7 +36,7 @@ export function grow(kind, cards, size, wood) {
     const radius = f => .24 * Math.sin(Math.PI * f) ** .55 * (1.13 - .32 * f);
     if (wood) {
       limb([0, -.03, 0], [0, .06, 0], .021, .014, 8);
-      limb([0, .06, 0], [0, .93, 0], .014, .002, 7);
+      limb([0, .06, 0], [0, .93, 0], .014, .002, 8);
       for (let i = 0; i < 36; i++) {
         const f = (i + .5) / 36, a = i * 2.4, x = Math.cos(a) * radius(f), z = Math.sin(a) * radius(f);
         const y = .04 + f * .64, joint = [x * .59, y + .035 + f * .09, z * .59];
@@ -54,13 +55,13 @@ export function grow(kind, cards, size, wood) {
     }
   }
   else if (kind === 3) {
-    if (wood) limb([0, -.03, 0], [0, .06, 0], .024, .017, 8), limb([0, .06, 0], [0, .5, 0], .017, .01, 7), limb([0, .5, 0], [.004, .97, 0], .01, .002, 4);
+    if (wood) limb([0, -.03, 0], [0, .06, 0], .024, .017, 8), limb([0, .06, 0], [0, .5, 0], .017, .01, 8), limb([0, .5, 0], [.004, .97, 0], .01, .002, 8, true);
     for (let i = 0; i < cards; i++) { const f = (i + .5) / cards, tier = Math.floor(f * 15) / 15, y = .1 + .87 * (tier * .75 + f * .25) ** .92, a = i * 2.39996 + r() * .9, R = (.235 * (1 - f) ** .8 + .022) * (.62 + r() * .45), S = clamp(R * .55, .03, size * 1.05), d = V(Math.cos(a), .2 - .55 * (1 - f) + (r() - .5) * .4, Math.sin(a)).normalize(), t2 = d.clone().cross(V(0, 1, 0)).normalize().applyAxisAngle(d, r() * 3.14), o = Math.max(0, (i % 3 ? R : R * .5) - S), c = [d.x * o, y + d.y * o, d.z * o]; card(c, d, t2, S, V(d.x, .75, d.z).normalize(), clamp(.42 + R * 2.4 + r() * .25, .3, 1), true); }
   } else {
     const lb = []; if (kind === 0) { for (let i = 0; i < 6; i++) { const a = i * 1.047 + r() * .5; lb.push([Math.cos(a) * .25, .6 + r() * .08, Math.sin(a) * .25, .135 + r() * .03]); } for (let i = 0; i < 4; i++) { const a = i * 1.571 + r(); lb.push([Math.cos(a) * .125, .78 + r() * .05, Math.sin(a) * .125, .14]); } lb.push([0, .89, 0, .1], [0, .64, 0, .17]); }
     else if (kind === 1) { for (const [y, R, n, s] of [[.4, .15, 4, .125], [.56, .18, 5, .14], [.72, .13, 4, .135], [.86, .05, 2, .11]]) for (let i = 0; i < n; i++) { const a = (i + r() * .5) / n * 6.283 + y * 9; lb.push([Math.cos(a) * R, y + (r() - .5) * .06, Math.sin(a) * R, s * (.85 + r() * .3)]); } }
     else for (let i = 0; i < 12; i++) { const a = i * 2.39996 + r() * .5, y = .42 + .44 * ((i * .618) % 1), R = (.3 - Math.abs(y - .55) * .55) * (.6 + r() * .5); lb.push([Math.cos(a) * R, y, Math.sin(a) * R, .11 + r() * .055]); }
-    const th = [.2, .33, .25][kind], tp = [0, th, 0]; if (wood) { const t1 = [.0015, .022, .001], t2 = [-.0015, .07, .002], t3 = [.0035, th * .62, -.002]; limb([0, -.03, 0], t1, .043, .027, 10); limb(t1, t2, .027, .0205, 10); limb(t2, t3, .0205, .0175, 9); limb(t3, tp, .0175, .0155, 8); lb.forEach((b, i) => { if (i % 2 && kind !== 0 || i > 7) return; const m = kind === 1 ? [b[0] * .3, th + (b[1] - th) * .55, b[2] * .3] : [b[0] * .42, th + (b[1] - th) * .5, b[2] * .42]; limb([tp[0], tp[1] - .012, tp[2]], m, .012, .0078, 5); limb(m, [b[0] * .95, b[1] + b[3] * .3, b[2] * .95], .0075, .003, 3); }); }
+    const th = [.2, .33, .25][kind], tp = [0, th, 0]; if (wood) { const t1 = [.0015, .022, .001], t2 = [-.0015, .07, .002], t3 = [.0035, th * .62, -.002]; limb([0, -.03, 0], t1, .043, .027, 10, true); limb(t1, t2, .027, .0205, 10, true); limb(t2, t3, .0205, .0175, 10, true); limb(t3, tp, .0175, .0155, 10, true); lb.forEach((b, i) => { if (i % 2 && kind !== 0 || i > 7) return; const m = kind === 1 ? [b[0] * .3, th + (b[1] - th) * .55, b[2] * .3] : [b[0] * .42, th + (b[1] - th) * .5, b[2] * .42]; limb([tp[0], tp[1] - .012, tp[2]], m, .012, .0078, 5); limb(m, [b[0] * .95, b[1] + b[3] * .3, b[2] * .95], .0075, .003, 3); }); }
     const cy = kind === 1 ? .6 : .58; for (let i = 0; i < cards; i++) { const b = lb[i % lb.length], j = Math.floor(i / lb.length), m = Math.ceil(cards / lb.length), y = 1 - 2 * (j + .5) / m + (r() - .5) * .3, a = i * 2.39996 + r(), q = Math.sqrt(Math.max(0, 1 - y * y)), inner = i % 4 === 3, rad = inner ? .1 + r() * .35 : .66 + .34 * r(), d = V(Math.cos(a) * q, y, Math.sin(a) * q), c = [b[0] + d.x * b[3] * rad, b[1] + d.y * b[3] * rad, b[2] + d.z * b[3] * rad];
       // light left after the rest of the crown
       let dep = 0; for (const e of lb) dep = Math.max(dep, 1 - Math.hypot(c[0] - e[0], c[1] - e[1], c[2] - e[2]) / e[3]); const sh = clamp(1.05 - dep * 1.05 - Math.max(0, .5 - c[1]) * .9, .3, 1) * (inner ? .74 : 1);
@@ -392,8 +393,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       // The 2016 crowns reach 49.34 m and 51.77 m respectively.
       // Move the roots from the paths into the mapped planting beds,
       // after assigning the existing size, color and orientation.
-      if (x === 135.4 && z === -209.8) M.setPosition(130.97, W.groundAt(130.97, -207.87) - .1, -207.87);
-      if (x === 144.8 && z === -181.6) M.setPosition(143.15, W.groundAt(143.15, -180.16) - .1, -180.16);
+      const root = rootInKrutch(x, z);
+      if (root) M.setPosition(root[0], W.groundAt(...root) - .1, root[1]);
       if (atGroveCrown(x, z)) {
         const [u, , v] = groveTrunk;
         M.setPosition(u, W.groundAt(u, v) - .1, v);

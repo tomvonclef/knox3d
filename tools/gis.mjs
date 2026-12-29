@@ -4,6 +4,7 @@ import { groupParts } from './parts.js'; import { loadWorld } from '../src/world
 const here = dirname(fileURLToPath(import.meta.url)), arg = k => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : 0; }, out = resolve(arg('out') || join(here, '../gis')); mkdirSync(out, { recursive: true });
 const W = await loadWorld(read);
 import { KAO_TREES, kaoTree } from '../src/kaoGrounds.js';
+import { krutchCrowns, replacedInKrutch, rootInKrutch } from '../src/krutchTrees.js';
 import { ORIGIN, lonlat } from './coordinates.js';
 export { ORIGIN, lonlat };
 const save = (f, features) => { writeFileSync(join(out, f), JSON.stringify({ type: 'FeatureCollection', attribution: '© OpenStreetMap contributors, ODbL 1.0; heights from USGS 3DEP LiDAR; colours from USDA NAIP', features }).replaceAll('{"type":"Feature"', '\n{"type":"Feature"')); console.log(f, features.length); };
@@ -12,9 +13,11 @@ const ring = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(l
 const { groups } = groupParts(W.city), WALL = ['brick', 'stone', 'concrete and glass', 'glass curtain wall', 'house', 'industrial', 'parking garage', 'stone masonry', 'open canopy', 'tank', 'brick'], hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 save('buildings.geojson', groups.flatMap(g => g.parts.map(q => { const [rings, b, t, [st, wall], , roof, gable] = q.p, { x, z } = q; const lo = b / 10, hi = t / 10; return { type: 'Feature', id: q.i, properties: { building: g.id, ...(g.name ? { name: g.name } : {}), base_m: +(lo + ORIGIN.elevation).toFixed(1), top_m: +(hi + ORIGIN.elevation).toFixed(1), height_m: +(hi - lo).toFixed(1), ...(gable > 0 ? { ridge_above_eaves_m: gable / 10 } : {}), walls: WALL[st] ?? 'other', wall_colour: wall, roof_colour: hex(roof), x, z }, geometry: { type: 'Polygon', coordinates: rings.map((r, i) => wind(ring(r), i === 0)) } }; })));
 save('roads.geojson', W.city.roads.map(([r, w, cls, name, bridge]) => { const c = []; for (let i = 0; i < r.length; i += 2) c.push(lonlat(r[i] / 10, r[i + 1] / 10)); return { type: 'Feature', properties: { ...(name ? { name } : {}), width_m: w / 10, class: cls, ...(bridge ? { bridge: true } : {}) }, geometry: { type: 'LineString', coordinates: c } }; }));
-// The scene draws surveyed crowns at Min Kao in place of the detected ones.
-const t = W.trees, crowns = Array.from({ length: W.nTrees }, (_, i) => ({ x: t.x[i] / 10, z: t.z[i] / 10, h: t.h[i] / 7, r: t.r[i] / 10 })).filter(q => !kaoTree(q.x, q.z));
-for (const [x, z, top, r] of KAO_TREES) crowns.push({ x, z, h: top - W.groundAt(x, z), r });
+// The scene draws surveyed crowns at Min Kao and in Krutch Park in place
+// of the detected ones. Both lists give the radius, crown_m the width.
+// Two more in the park stand where trees.js moves their roots.
+const t = W.trees, crowns = Array.from({ length: W.nTrees }, (_, i) => ({ x: t.x[i] / 10, z: t.z[i] / 10, h: t.h[i] / 7, r: t.r[i] / 10 })).filter(q => !kaoTree(q.x, q.z) && !replacedInKrutch(q.x, q.z)).map(q => { const [x, z] = rootInKrutch(q.x, q.z) || [q.x, q.z]; return { ...q, x, z }; });
+for (const [x, z, top, r] of [...KAO_TREES, ...krutchCrowns(W)]) crowns.push({ x, z, h: top - W.groundAt(x, z), r: 2 * r });
 save('trees.geojson', crowns.map(q => ({ type: 'Feature', properties: { height_m: +q.h.toFixed(1), crown_m: +q.r.toFixed(1), ground_m: +(W.groundAt(q.x, q.z) + ORIGIN.elevation).toFixed(1) }, geometry: { type: 'Point', coordinates: lonlat(q.x, q.z) } })));
 // terrain: 513 x 513 for Unity, resampled to 1009 x 1009 for Unreal. Row 0 is north. 0 is the lowest point and 65535 the highest
 let lo = 1e9, hi = -1e9; for (const v of W.ground) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const q16 = v => Math.round((v - lo) / (hi - lo) * 65535);

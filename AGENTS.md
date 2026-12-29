@@ -69,6 +69,7 @@ These hold rules, not background. Before you inspect, photograph or change somet
 
 - [Modeling workflow](docs/modeling-workflow.md): spot checks, matching a place to a photograph, and common modeling pitfalls.
 - Before every model update based on a photograph, read [Photo comparison and correction](docs/photo-comparison.md). It covers fixed camera comparisons, alignment errors, lettering and checks from other angles.
+- [Modeling tips](docs/modeling-tips.md): the best lessons so far on finding evidence, spotting mistakes and building. Claude Code maintains this file and adds, rewords or deletes tips as it learns.
 - [Code architecture](docs/architecture.md): core modules, terrain, visibility culling, exporting, streaming and pipeline notes.
 - [Downtown and Old City landmarks](docs/landmarks-downtown.md): per-file rules for Gay Street, Market Square, Main Street, Locust and Walnut, Old City and Summit Hill.
 - [Park, campus and riverfront landmarks](docs/landmarks-park-and-campus.md): per-file rules for World's Fair Park, Convention Center, UT campus, Neyland Stadium, the riverfront and east side.
