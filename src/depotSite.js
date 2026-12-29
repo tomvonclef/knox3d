@@ -43,30 +43,40 @@ function panel(g, L, h, wire) {
   for (let c = -h; c < L; c += s) { const p = Math.max(0, c), q = Math.min(L, c + h); if (q - p > .02) g.bar([p, p - c, 0], [q, q - c, 0], .0035, 3, 1, true).bar([L - p, p - c, 0], [L - q, q - c, 0], .0035, 3, 1, true); }
 }
 
-function closure(g, W, faces) {
-  const r = rng(1228), put = (x, z, turn) => { g.push(x, W.walkAt(x, z), z, 0, turn); barrier(g, r); g.pop(); };
-  const fence = (name, a, b, banner, s) => {
-    const L = length(a, b), turn = facing(a, b), m = Math.max(1, Math.round(L / 3.05)), w = L / m, off = [Math.sin(turn) * -.62 * s, Math.cos(turn) * -.62 * s];
-    for (let i = 0; i < m; i++) { const [x, z] = along([a, b], i * w); g.push(x - off[0], W.walkAt(x, z) + .02, z - off[1], 0, turn); panel(g, w, 2.45, !banner); g.pop(); if (banner) faces.push([name, i, w, [a, b], off, 1, turn]); }
-  };
+// Everything that closes the site off, once for the mesh and the walkers.
+// blocks: [middle, turn, run], fences: [name, from, to, banner, side they
+// stand on], leaves: [from, to] of single mesh panels.
+const layout = (() => {
+  const blocks = [], fences = []; let run = 0;
   for (const [name, line] of Object.entries(LINES)) {
-    const [a, b] = line, L = length(a, b), turn = facing(a, b), n = Math.floor(L / 1.88);
-    for (let i = 0; i < n; i++) { const [x, z] = along(line, (i + .5) * L / n), u = toMill(x, z)[0]; if (name === 'depot' && GAPS.some(q => u > q[0] - .5 && u < q[1] + .8)) continue; put(x, z, turn + (r() - .5) * .03); }
-    if (name === 'depot') for (const [u0, u1, banner] of FENCE) fence(name, M(u0, -11.4), M(u1, -11.4), banner, 1);
-    else if (name === 'tracks') { const c = along(line, 2.9); fence(name, a, c, 0, 1); fence(name, c, b, 1, 1); }
-    else if (name === 'central') { const c = along(line, 25.2); fence(name, a, c, 1, 1); fence(name, c, b, 0, 1); }
-    else fence(name, a, b, 0, 1);
+    const [a, b] = line, L = length(a, b), turn = facing(a, b), n = Math.floor(L / 1.88); run++;
+    for (let i = 0; i < n; i++) { const p = along(line, (i + .5) * L / n), u = toMill(...p)[0]; if (name === 'depot' && GAPS.some(q => u > q[0] - .5 && u < q[1] + .8)) { run++; continue; } blocks.push([p, turn, run]); }
+    if (name === 'depot') for (const [u0, u1, banner] of FENCE) fences.push([name, M(u0, -11.4), M(u1, -11.4), banner, 1]);
+    else if (name === 'tracks') { const c = along(line, 2.9); fences.push([name, a, c, 0, 1], [name, c, b, 1, 1]); }
+    else if (name === 'central') { const c = along(line, 25.2); fences.push([name, a, c, 1, 1], [name, c, b, 0, 1]); }
+    else fences.push([name, a, b, 0, 1]);
   }
   // The last block turns in toward the curb, and the fence behind it
   // runs back to the station's iron railing.
-  put(...M(4.7, -12.2), facing(M(5.02, -11.4), M(4.38, -13)));
-  fence('rail', RAIL[0], RAIL[1], 0, 1); fence('yard', RAIL[2], RAIL[1], 1, -1);
-  const mesh = (a, b, h = 2.4) => { g.push(a[0], W.walkAt(...a), a[1], 0, facing(a, b)); panel(g, length(a, b), h, true); g.pop(); };
-  // The contractor's gravel yard across Ogden, behind its own banner.
-  fence('yard', M(102.95, 31), M(102.95, 12.2), 1, 1); mesh(M(102.3, 11.9), M(102.3, 9.3)); mesh(M(102.3, 9.3), M(103.6, 6.9)); mesh(M(103.6, 6.9), M(105.6, 4.1)); mesh(M(105.6, 4.1), M(105.9, .6));
-  mesh(M(4.5, -12.05), M(5.3, -15.4)); mesh(M(5.3, -15.4), M(6.2, -18.7)); mesh(M(89.5, -12), M(91.2, -14.6));
+  blocks.push([M(4.7, -12.2), facing(M(5.02, -11.4), M(4.38, -13)), 0]);
+  // The contractor's gravel yard across Ogden has its own banner.
+  fences.push(['rail', RAIL[0], RAIL[1], 0, 1], ['yard', RAIL[2], RAIL[1], 1, -1], ['yard', M(102.95, 31), M(102.95, 12.2), 1, 1]);
+  const chain = P => P.slice(1).map((q, i) => [P[i], q]);
   // Gate leaves on Central stand open, swung in beside the haul road.
-  mesh([162.84, -959.95], [160.19, -958.82]); mesh([158.35, -965.1], [156.6, -963.2]);
+  const leaves = [...chain([M(102.3, 11.9), M(102.3, 9.3), M(103.6, 6.9), M(105.6, 4.1), M(105.9, .6)]), ...chain([M(4.5, -12.05), M(5.3, -15.4), M(6.2, -18.7)]), [M(89.5, -12), M(91.2, -14.6)], [[162.84, -959.95], [160.19, -958.82]], [[158.35, -965.1], [156.6, -963.2]]];
+  return { blocks, fences, leaves };
+})();
+// A fence stands .62 m behind the line of its barriers.
+const setBack = (a, b, s) => { const turn = facing(a, b); return [Math.sin(turn) * -.62 * s, Math.cos(turn) * -.62 * s]; };
+
+function closure(g, W, faces) {
+  const r = rng(1228);
+  for (const [[x, z], turn, run] of layout.blocks) { const t = turn + (run ? (r() - .5) * .03 : 0); g.push(x, W.walkAt(x, z), z, 0, t); barrier(g, r); g.pop(); }
+  for (const [name, a, b, banner, s] of layout.fences) {
+    const L = length(a, b), turn = facing(a, b), m = Math.max(1, Math.round(L / 3.05)), w = L / m, off = setBack(a, b, s);
+    for (let i = 0; i < m; i++) { const [x, z] = along([a, b], i * w); g.push(x - off[0], W.walkAt(x, z) + .02, z - off[1], 0, turn); panel(g, w, 2.45, !banner); g.pop(); if (banner) faces.push([name, i, w, [a, b], off, 1, turn]); }
+  }
+  for (const [a, b] of layout.leaves) { g.push(a[0], W.walkAt(...a), a[1], 0, facing(a, b)); panel(g, length(a, b), 2.4, true); g.pop(); }
 }
 
 function crane(g, W, { at: [x, z], slew, aim, jib }) {
@@ -193,4 +203,10 @@ export function depotSite(W, add) {
 // front of the station’s west windows. The December 2026 photographs show
 // clear sky or an open wall at every one.
 export const siteCleared = (x, z) => inSite(x, z) || x === 53.1 && z === -875.8 || x === 100.7 && z === -962.4 || x === 123.2 && z === -911.4 || x === 125.4 && z === -906.3 || x === .8 && z === -873.8;
-export function depotSiteWalk() { return [[], [...Object.values(LINES), [RAIL[0], RAIL[1]], [RAIL[1], RAIL[2]]].map(([a, b]) => [...a, ...b, 26, 2.5])]; }
+// What stops a walker: each unbroken run of barriers, every fence and leaf.
+export function depotSiteWalk(W) {
+  const wall = (a, b, h) => [...a, ...b, Math.min(...[0, .25, .5, .75, 1].map(t => W.walkAt(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))), h], runs = new Map();
+  for (const [[x, z], turn, run] of layout.blocks) { const e = [Math.cos(turn) * .91, -Math.sin(turn) * .91], from = [x - e[0], z - e[1]], to = [x + e[0], z + e[1]]; if (runs.has(run)) runs.get(run)[1] = to; else runs.set(run, [from, to]); }
+  const back = ([, a, b, , s]) => { const o = setBack(a, b, s); return [a, b].map(p => [p[0] - o[0], p[1] - o[1]]); };
+  return [[], [...[...runs.values()].map(([a, b]) => wall(a, b, 1.05)), ...layout.fences.map(back).map(([a, b]) => wall(a, b, 2.47)), ...layout.leaves.map(([a, b]) => wall(a, b, 2.4))]];
+}

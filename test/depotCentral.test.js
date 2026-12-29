@@ -9,7 +9,9 @@ import { depotCorner, depotCornerPart, depotCornerPoint } from '../src/depotCorn
 import { CRANES, depotSite, depotSiteWalk, GAPS, LINES, siteCleared } from '../src/depotSite.js';
 import { depotGround } from '../src/depotGround.js';
 import { backdropPart, depotBackdrop } from '../src/depotBackdrop.js';
-import { CROSSWALKS, depotPaved, HAUL, inSite, OAKS, oakTrunk, outsideZone, SITE, surface, toCorner, toMill, WALKS } from '../src/depotPlan.js';
+import { crossingSpans, CROSSWALKS, depotPaved, HAUL, inSite, LIFT, OAKS, oakTrunk, outsideZone, railAt, SITE, surface, toCorner, toMill, TRACK, WALKS } from '../src/depotPlan.js';
+import { depot } from '../src/depot.js';
+import { buildScenery } from '../src/scenery.js';
 import { regasTrees } from '../src/regasSite.js';
 import { depotFurniture, depotStreet } from '../src/depotStreet.js';
 import { FENCES } from '../src/walk.js';
@@ -135,5 +137,58 @@ test('generated furniture leaves the two streets but not the blocks around them'
 
 test('walk barriers match the fences that are drawn', () => {
   const round = r => r.map(v => Math.round(v * 100) / 100).join();
-  const saved = new Set(FENCES.map(round)); for (const f of [...millMineWalk()[1], ...depotSiteWalk()[1]]) assert.ok(saved.has(round(f)), `run pipeline/2g_walk.mjs: ${round(f)}`);
+  const saved = new Set(FENCES.map(round)); for (const f of [...millMineWalk()[1], ...depotSiteWalk(W)[1]]) assert.ok(saved.has(round(f)), `run pipeline/2g_walk.mjs: ${round(f)}`);
+});
+
+test('the building site takes no draw from cars elsewhere in the city', () => {
+  // These four detections lie inside the site and never cleared the ground.
+  for (const p of [[96.8, -895.2], [92.8, -892.2], [88.8, -889.2], [83.8, -885.2]]) {
+    assert.ok(inSite(...p) && W.parkingArtifact(...p), `${p} stays out`);
+    assert.ok(!W.parkingSeed(...p) && W.surfAt(...p) - W.walkAt(...p) >= 1.8, `${p} takes no draw`);
+  }
+});
+
+test('walkers meet the site’s fences where they stand and nowhere else', () => {
+  const site = named('depot_building_site'), walls = depotSiteWalk(W)[1]; site.updateMatrixWorld(true);
+  const off = (x, z) => Math.min(...walls.map(([a, b, c, d]) => { const p = c - a, q = d - b, t = Math.max(0, Math.min(1, ((x - a) * p + (z - b) * q) / (p * p + q * q))); return Math.hypot(x - a - p * t, z - b - q * t); }));
+  // The opening across from Ogden, and the gravel yard on the far side.
+  assert.ok(off(...millPoint(94, -11.6)) > 1.2, 'the opening is clear'); assert.ok(off(...millPoint(102.3, 10.6)) < .05, 'the yard is closed');
+  // Every stretch has a drawn block or panel within reach of its line.
+  for (const [a, b, c, d, foot, h] of walls) {
+    const L = Math.hypot(c - a, d - b), n = [(d - b) / L, -(c - a) / L]; assert.ok(foot > 23 && h > 1);
+    for (const t of [.12, .37, .63, .88]) { const x = a + (c - a) * t, z = b + (d - b) * t, y = W.walkAt(x, z); let hit = false; for (let k = 0; k < 48 && !hit; k++) { const e = k % 2 ? 1 : -1; hit = !!new T.Raycaster(new T.Vector3(x - n[0] * .5 * e, y + .12 + (k >> 1) * .03, z - n[1] * .5 * e), new T.Vector3(n[0] * e, 0, n[1] * e), 0, 1).intersectObject(site)[0]; } assert.ok(hit, `nothing drawn at ${toMill(x, z).map(v => v.toFixed(1))}`); }
+  }
+});
+
+test('feet follow the walks that are drawn, across every ramp and seam', () => {
+  const paving = named('depot_central_paving'), down = new T.Vector3(0, -1, 0), from = new T.Vector3();
+  let n = 0, seed = 7; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (const rows of Object.values(WALKS)) for (let i = 1; i < rows.length; i++) for (let k = 0; k < 6; k++) {
+    const [a, , b] = rows[i - 1], [c, , d] = rows[i], s = r(), t = r(), at = j => (a[j] + (c[j] - a[j]) * s) * (1 - t) + (b[j] + (d[j] - b[j]) * s) * t, x = at(0), z = at(1);
+    const hit = new T.Raycaster(from.set(x, 60, z), down).intersectObject(paving, false).find(h => Math.abs(h.face.normal.y) > .5); if (!hit) continue;
+    n++; assert.ok(Math.abs(hit.point.y - W.walkAt(x, z)) < .035, `${x.toFixed(3)}, ${z.toFixed(3)}: drawn ${hit.point.y.toFixed(3)}, walked ${W.walkAt(x, z).toFixed(3)}`);
+  }
+  assert.ok(n > 500, `${n} points`);
+  near(W.walkAt(151.2577, -996.9702), W.walkAt(151.2621, -996.9642), .01, 'ramp seam');
+  assert.ok(surface(...cornerPoint(-8, 20)) >= LIFT);
+});
+
+test('one pair of rails runs through each track on both sides of the joins', () => {
+  assert.deepEqual(crossingSpans(cornerPoint(-60, 57), cornerPoint(-50, 57)), [[0, 1]]); assert.equal(crossingSpans(cornerPoint(-20, 57), cornerPoint(-10, 57)).length, 0);
+  const cut = crossingSpans(cornerPoint(-44, 57), cornerPoint(-38, 57)); assert.equal(cut.length, 1); near(cut[0][1], 4 / 6, 1e-6, 'cut');
+  const mapped = []; buildScenery(W, []).traverse(m => { if (m.isMesh && !m.isInstancedMesh) { m.updateMatrixWorld(); m.material = new T.MeshBasicMaterial({ side: T.DoubleSide }); mapped.push(m); } });
+  const drawn = named('central_grade_crossing');
+  for (const s of [TRACK.from - 2, TRACK.from - .05, TRACK.from + .05, TRACK.from + 3, TRACK.to - 3, TRACK.to - .05, TRACK.to + .05, TRACK.to + 2]) for (const i of [0, 1, 2, 3]) {
+    // Look straight down across the rail: its head must stand once, on line.
+    const tops = []; for (let e = -.45; e <= .45; e += .015) { const [x, z] = cornerPoint(s, railAt(i, Math.max(TRACK.from, Math.min(TRACK.to, s))) + e), h = new T.Raycaster(new T.Vector3(x, 40, z), new T.Vector3(0, -1, 0)).intersectObjects([...mapped, drawn], false)[0]; if (h && h.point.y > W.groundAt(x, z) + .28) tops.push([e, h.point.y - W.groundAt(x, z)]); }
+    assert.ok(tops.length > 1, `no rail ${i} at ${s}`); assert.ok(tops.at(-1)[0] - tops[0][0] < .15, `rail ${i} doubled at ${s}: ${tops.map(t => t[0].toFixed(2))}`);
+    near((tops[0][0] + tops.at(-1)[0]) / 2, 0, .035, `rail ${i} at ${s}`); near(Math.max(...tops.map(t => t[1])), .32, .02, `head ${i} at ${s}`);
+  }
+});
+
+test('the mill’s door on the tracks is open down to its threshold', () => {
+  const own = []; depot(W, (g, x, y, z, turn = 0) => { const m = add(g, x, y, z, turn); made.list.pop(); own.push(m); return m; });
+  const reach = (s, y) => { const [x, z] = cornerPoint(s, 49), [u, v] = cornerPoint(s, 47); return ray([x, y, z], [u - x, 0, v - z], ...own).distance; };
+  for (const y of [25.36, 25.6, 25.9, 26, 26.4]) for (const s of [2, 2.4, 2.8]) assert.ok(reach(s, y) > 1.98, `masonry ${reach(s, y).toFixed(2)} m off at ${s}, ${y}`);
+  for (const [s, y] of [[1.5, 25.6], [3.4, 25.6], [2.4, 25.1]]) near(reach(s, y), 1.74, .03, `plinth at ${s}, ${y}`);
 });

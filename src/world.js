@@ -60,7 +60,11 @@ export async function loadWorld(read) {
   for (const [x,z] of [[432,-6568],[368,-6472],[402,-6518],[342,-6518],[618,-6732],[572,-6702]]) omissions.add(x*32768+z);
   // One detection is across the upper mouth of the G10 footbridge.
   omissions.add(-3762 * 32768 + 10072);
-  W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || inSite(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
+  // Every detection here keeps its place in the seeded draws, so that cars
+  // elsewhere hold their direction and paint. The building site only takes
+  // cars out afterwards: its own detections never gain a draw.
+  W.parkingSeed = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
+  W.parkingArtifact = (x, z) => W.parkingSeed(x, z) || inSite(x, z);
   W.ground = undelta(ground, 0, 513, 513);
   rampGround(W.ground, HALF);
   terminalGround(W.ground, HALF);

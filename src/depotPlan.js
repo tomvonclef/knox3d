@@ -26,13 +26,20 @@ export const ROADS = [
 
 // Tracks: rail centres in t at s = 0, from the dark returns in the LiDAR.
 export const RAILS = [57.8, 59.3, 61.65, 63.1], TRACK = { from: -40, to: 22, west: t => -19.8 - (t - 55.2) * .43, east: t => -1.2 - (t - 55.2) * .1, start: 55.2, end: 66.6, top: .3 };
+// Ease from the surveyed crossing back onto the mapped line at both ends,
+// where line, gauge and rail height all equal those of the mapped track.
+export const railEase = s => { const k = Math.min(1, Math.max(0, s - 8, -26 - s) / 14); return k * k * (3 - 2 * k); };
 export const railAt = (i, s) => {
-  // Ease from the surveyed crossing back onto the mapped line at both ends.
-  const map = i < 2 ? 57.52 + .0081 * s : 61.46 + .0034 * s, own = (i < 2 ? 58.55 : 62.38) + .0034 * s, far = Math.max(0, s - 8, -26 - s) / 14, k = Math.min(1, far), e = k * k * (3 - 2 * k);
-  return own + (map - own) * e + (i % 2 ? .73 : -.73);
+  const map = i < 2 ? 57.689 + .00813 * s : s < 0 ? 61.518 + .0068 * s : 61.465 + .0034 * s, own = (i < 2 ? 58.55 : 62.38) + .0034 * s, e = railEase(s);
+  return own + (map - own) * e + (i % 2 ? 1 : -1) * (.73 + .02 * e);
 };
-// The mapped third track is gone, and the two others are drawn here.
-export const crossingTrack = (x, z) => { const [s, t] = toCorner(x, z); return s > -34 && s < 16 && t > 52 && t < 70; };
+// The mapped third track is gone, and the two others are drawn here. What a
+// piece of mapped track from a to b keeps: spans of its length, 0 to 1,
+// that end exactly where the new rails begin.
+export function crossingSpans(a, b) {
+  const [s0, t0] = toCorner(...a), [s1, t1] = toCorner(...b), mid = (t0 + t1) / 2; if (mid < 52 || mid > 70 || Math.max(s0, s1) <= TRACK.from || Math.min(s0, s1) >= TRACK.to) return [[0, 1]];
+  const [p, q] = [TRACK.from, TRACK.to].map(s => (s - s0) / (s1 - s0 || 1e-9)).sort((m, n) => m - n); return [[0, p], [q, 1]].filter(([m, n]) => n - m > 1e-6 && m < 1 && n > 0);
+}
 // The road climbs to the rail heads and falls away south of them.
 export const hump = t => { const q = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }; return (TRACK.top - LIFT) * q((t - 53.4) / 3.6) * (1 - q((t - 64) / 4.2)); };
 
@@ -49,6 +56,14 @@ export const WALKS = {
   bulb: [[M(-14.05, -15.3), .13, M(-12, -15.2)], [M(-14.05, -11.6), .015, M(-12, -11.1)]]
 };
 export const CURB = .2;
+// The walks as they are cast: rows across, up to 1.7 m apart, each with its
+// curb edge o, joint k to k2, middle m, far edge e and height h. Both the
+// mesh and the height under a walker's feet come from these.
+const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+export const walkStrips = rows => rows.slice(1).flatMap(([c, h1, d], i) => {
+  const [a, h0, b] = rows[i], n = Math.max(1, Math.ceil(gap(a, c) / 1.7)), row = t => { const o = mid(a, c, t), e = mid(b, d, t), L = gap(o, e); return { o, e, k: mid(o, e, CURB / L), k2: mid(o, e, (CURB + .018) / L), m: mid(o, e, .55), h: LIFT + h0 + (h1 - h0) * t }; };
+  return Array.from({ length: n }, (_, j) => ({ i: i + 1, p: row(j / n), q: row((j + 1) / n) }));
+});
 
 // Bars run with the traffic they stop. [first, step per bar, length along, count, width]
 export const CROSSWALKS = [
@@ -122,17 +137,31 @@ export function outsideZone(tri) {
 }
 
 // Height of the finished surface, or undefined outside it.
-const quads = Object.values(WALKS).flatMap(rows => rows.slice(1).map((b, i) => { const a = rows[i]; return { p: [a[0], b[0], b[2], a[2]], h: [a[1], b[1]] }; }));
-export function surface(x, z) {
-  for (const { p, h } of quads) {
-    if (!inside(p, x, z)) continue;
-    const ex = p[1][0] - p[0][0], ez = p[1][1] - p[0][1], t = Math.max(0, Math.min(1, ((x - p[0][0]) * ex + (z - p[0][1]) * ez) / (ex * ex + ez * ez || 1)));
-    return LIFT + h[0] + (h[1] - h[0]) * t;
+// The walks answer with the very triangles that are drawn, split along the
+// same diagonal, found through a 4 m grid.
+const CELL = 4, faces = new Map();
+for (const rows of Object.values(WALKS)) for (const { p, q } of walkStrips(rows)) for (const [i, j] of [['o', 'k'], ['k', 'k2'], ['k2', 'm'], ['m', 'e']]) {
+  const c = [[p[i], p.h], [q[i], q.h], [q[j], q.h], [p[j], p.h]]; if (cross(c[0][0], c[1][0], ...c[2][0]) > 0) c.reverse();
+  for (const t of [[c[0], c[1], c[2]], [c[0], c[2], c[3]]]) {
+    const span = k => [Math.floor(Math.min(...t.map(v => v[0][k])) / CELL), Math.floor(Math.max(...t.map(v => v[0][k])) / CELL)], [x0, x1] = span(0), [z0, z1] = span(1), face = { p: t.map(v => v[0]), h: t.map(v => v[1]) };
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const key = x * 4096 + z; if (!faces.has(key)) faces.set(key, []); faces.get(key).push(face); }
   }
+}
+const weigh = (x, z, at) => {
+  for (const f of faces.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) || []) {
+    const [a, b, c] = f.p; if (!inside(f.p, x, z)) continue;
+    const all = cross(a, b, ...c), u = cross(b, c, x, z) / all, v = cross(c, a, x, z) / all; return at(f, 0) * u + at(f, 1) * v + at(f, 2) * (1 - u - v);
+  }
+};
+// Height of a slab on the map. It spans hollows in the ground between its
+// corners, so it is not the ground below it plus a constant.
+export const slab = (W, x, z) => weigh(x, z, (f, i) => W.groundAt(...f.p[i]) + f.h[i]);
+export function surface(x, z) {
+  const walk = weigh(x, z, (f, i) => f.h[i]); if (walk !== undefined) return walk;
   const [, t] = toCorner(x, z); for (const rows of ROADS) for (let i = 1; i < rows.length; i++) if (inside([rows[i - 1][0], rows[i][0], rows[i][1], rows[i - 1][1]], x, z)) return LIFT + hump(t);
   if (t > TRACK.start && t < TRACK.end + 2) { const [s] = toCorner(x, z); if (s > TRACK.west(t) && s < TRACK.east(t)) return LIFT + hump(t); }
 }
-export const depotWalkHeight = (W, x, z) => { if (x < -24 || x > 215 || z > -870) return; const h = surface(x, z); return h === undefined ? undefined : W.groundAt(x, z) + h; };
+export const depotWalkHeight = (W, x, z) => { if (x < -24 || x > 215 || z > -870) return; const y = slab(W, x, z); if (y !== undefined) return y; const h = surface(x, z); return h === undefined ? undefined : W.groundAt(x, z) + h; };
 
 // Oaks along the station side. The 2016 flight gave their crowns; the
 // trunks are crossed from IMG_8354, IMG_8355, IMG_8356 and IMG_8360.

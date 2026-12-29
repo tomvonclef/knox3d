@@ -1,7 +1,7 @@
 // Things the aerial photo showed lying on the ground, built: railway tracks and freight cars, the marina, piers, pools, fountains, playgrounds, picnic tables, game-day tents.
 import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
-import { JETS } from './market.js'; import { crossingTrack } from './depotPlan.js';
+import { JETS } from './market.js'; import { crossingSpans } from './depotPlan.js';
 import { heldSiding, lostTrack } from './depot.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
@@ -72,15 +72,17 @@ export function buildScenery(W, spots, curbParking = []) {
         row.h = o => W.groundAt(x - dz * o, z + dx * o);
         if (south && i === n) row.h = () => 3.05;
         else if (i === 0 || i >= n) meetCreekBridge(row);
-        if (last && !lostTrack(x, z) && !crossingTrack(x, z) && !crossingTrack(last[0], last[1])) {
+        // The paved crossing on Central draws its own rails between two cuts.
+        const cut = k => { if (k <= 0) return last; if (k >= 1) return row; const e = last[4] + (d - last[4]) * k, [a, b, c, f] = at(e), r = [a, b, c, f, e]; r.h = o => W.groundAt(a - f * o, b + c * o); return r; };
+        if (last && !lostTrack(x, z)) for (const [from, to] of crossingSpans(last, row).map(k => k.map(cut))) {
           const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); };
-          v(last, -1.4); v(last, 1.4); v(row, 1.4); v(last, -1.4); v(row, 1.4); v(row, -1.4);
+          v(from, -1.4); v(from, 1.4); v(to, 1.4); v(from, -1.4); v(to, 1.4); v(to, -1.4);
           g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85);
           for (const o of [-.75, .75]) {
-            const a = [last[0] - last[3] * o, last.h(o) + .26, last[1] + last[2] * o], b = [row[0] - row[3] * o, row.h(o) + .26, row[1] + row[2] * o];
+            const a = [from[0] - from[3] * o, from.h(o) + .26, from[1] + from[2] * o], b = [to[0] - to[3] * o, to.h(o) + .26, to[1] + to[2] * o];
             g.bar(a, b, .065);
           }
-          if (last.joint || row.joint) fillBallast(last, row);
+          if (from.joint || to.joint) fillBallast(from, to);
         }
         last = row;
       }

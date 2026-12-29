@@ -561,7 +561,7 @@ function mill(G, W, r) {
   side(G, 0, WALL, () => blocks.forEach(([a0, a, b, n, pier], A) => { const w = (b - a - pier) / n, H = [], face = rect(a0, FL, b, top);
     for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = PLINTH, y1 = A ? 43.05 : 42.82, c = Math.min(.95, m * .62), p = poly([[x - m, y0], [x + m, y0], [x + m, y1 - c], [x + m - c, y1], [x - m + c, y1], [x - m, y1 - c]]); face.holes.push(p);
       const big = k => A && !i && k < 2; for (const [k, y] of (last ? FIVE : [39.97, 35.3, 30.78, 26.55]).entries()) H.push([x, big(k) ? y - .75 : y, big(k) ? 1.6 : k === 3 && !last ? 1.25 : 1.1, last ? 1.75 : big(k) ? 2.85 : 2.1, 1]); }
-    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, b, FL, top - .1, H); G.pop(); for (const h of H) { r(); sash(G, r, h, win); }
+    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, A ? b - .5 : b, FL, top - .1, H); G.pop(); for (const h of H) { r(); sash(G, r, h, win); }
     tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a0 + b) / 2, top + .04, -.05, b - a0, .16, .5); tint(G, GREY, 1.04); G.box((a0 + b) / 2, top - .22, .05, b - a0, .22, .12);
     // A plinth one brick proud, its top course lighter, and an arched vent
     // under every bay where a vault opens in the walk.
@@ -573,20 +573,21 @@ function mill(G, W, r) {
   // The end that faces the tracks repeats the narrow bays: four white
   // panels between gray piers, five rows of windows and a small door.
   side(G, 3, S0, () => {
-    const a = WALL, b = 255.5, n = 4, pier = .76, w = (b - a - pier) / n, H = [], face = rect(a, FL, b, top), x = i => a + pier / 2 + (i + .5) * w;
+    const a = WALL, b = 255.5, n = 4, pier = .76, w = (b - a - pier) / n, H = [], face = rect(a + .18, FL, b, top), x = i => a + pier / 2 + (i + .5) * w;
+    const entry = [x(0) + .3, 25.3, 1.1, 2.35], foot = [[-1, PLINTH], [-1, entry[1]], [1, entry[1]], [1, PLINTH]].map(([e, y]) => [entry[0] + e * entry[2] / 2, y]);
     for (let i = 0; i < n; i++) {
       const m = (w - pier) / 2, c = Math.min(.95, m * .62), y0 = PLINTH, y1 = 43.05;
-      face.holes.push(poly([[x(i) - m, y0], [x(i) + m, y0], [x(i) + m, y1 - c], [x(i) + m - c, y1], [x(i) - m + c, y1], [x(i) - m, y1 - c]]));
+      // The first bay's opening runs down through the plinth at the door.
+      face.holes.push(poly([[x(i) - m, y0], ...(i ? [] : foot), [x(i) + m, y0], [x(i) + m, y1 - c], [x(i) + m - c, y1], [x(i) - m + c, y1], [x(i) - m, y1 - c]]));
       for (const [k, y] of FIVE.entries()) if (i || k < 4) H.push([x(i), i === 1 && k < 4 ? y - .35 : y, i === 1 && k < 4 ? 1.5 : 1.1, i === 1 && k < 4 ? 2.4 : 1.75, 1]);
     }
-    const entry = [x(0) + .3, 25.3, 1.1, 2.35];
-    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, b, FL, top - .1, [...H, [...entry, 1]]); G.pop();
+    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a + .2, b, FL, top - .1, [...H, [...entry, 1]]); G.pop(); // Central's own wall closes the corner
     for (const h of H) { r(); sash(G, r, h, win); }
     door(G, r, entry, { col: '#5b524d', z: -.38 });
     tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a + b) / 2, top + .04, -.05, b - a, .16, .5);
     // Downpipe, service conduits and one floodlight by the corner.
     G.set(PIPE, .7).box(b - .3, top / 2 + 12, .24, .13, top - 25, .13).box(a + .2, top / 2 + 12, .24, .13, top - 25, .13);
-    G.set('#6f6b67', .5, .4); for (let k = 0; k < 5; k++) G.box(a + 2.5 + k * .13, 28.6, .24, .05, 6.4, .05).box(a + 1.35, 31.85 + k * .1, .24, 2.6 + k * .26, .05, .05);
+    G.set('#6f6b67', .5, .4); for (let k = 0; k < 5; k++) { const q = 3.42 + k * .13, y = 31.85 + k * .1; G.box(a + q, (25.4 + y) / 2, .24, .05, y - 25.4, .05).box(a + (q + .05) / 2, y, .24, q - .05, .05, .05); }
     G.set('#ffdca8', .4, 0, -1.7).box(a + 1.5, 29.3, .3, .24, .16, .1);
   });
   side(G, 2, N0, () => { tint(G, GREY, .96); G.quad([-255.5, FL, 0], [-WALL, FL, 0], [-WALL, top, 0], [-255.5, top, 0]); });

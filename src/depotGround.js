@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lamplit, shade } from './crossover.js';
 import { up } from './church.js';
-import { BAY, BEDS, CHALK, COVERS, CROSSBUCK, CROSSWALKS, CURB, ISLAND as WEDGE, LIFT, LINES, OAKS, PADS, PATCHES, RAILS, RAIL_LETTERS, ROADS, TRACK, WALKS, cornerPoint as A, hump, millPoint as M, railAt, surface, toCorner } from './depotPlan.js';
+import { BAY, BEDS, CHALK, COVERS, CROSSBUCK, CROSSWALKS, ISLAND as WEDGE, LIFT, LINES, OAKS, PADS, PATCHES, RAILS, RAIL_LETTERS, ROADS, TRACK, WALKS, cornerPoint as A, hump, millPoint as M, railAt, railEase, slab, surface, toCorner, walkStrips } from './depotPlan.js';
 
 const ASPHALT = '#48494b', CONCRETE = '#908f8b', JOINT = '#45443f', WHITE = '#c9cac5', YELLOW = '#c3942c', CENTRAL = 38.2 * Math.PI / 180;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -27,10 +27,9 @@ function sheets(g, W) {
 
 function walks(g, W) {
   const at = (p, h) => [p[0], W.groundAt(...p) + h, p[1]];
-  for (const [name, rows] of Object.entries(WALKS)) for (let i = 1; i < rows.length; i++) {
-    const [a, h0, b] = rows[i - 1], [c, h1, d] = rows[i], n = Math.max(1, Math.ceil(dist(a, c) / 1.7));
-    for (let j = 0; j < n; j++) {
-      const row = t => { const o = mix(a, c, t), e = mix(b, d, t), L = dist(o, e), h = LIFT + h0 + (h1 - h0) * t; return { o, e, k: mix(o, e, CURB / L), k2: mix(o, e, (CURB + .018) / L), m: mix(o, e, .55), h }; }, p = row(j / n), q = row((j + 1) / n), ramp = Math.max(p.h, q.h) < LIFT + .03;
+  for (const [name, rows] of Object.entries(WALKS)) {
+    for (const { i, p, q } of walkStrips(rows)) {
+      const ramp = Math.max(p.h, q.h) < LIFT + .03;
       const old = name === 'lot' && i < 14, yellow = name === 'lot' && (i > 9 && i < 14 || i === 15 || i > 18 && i < 23) || name === 'regas' && (i > 5 && i < 10 || i > 13);
       g.set(old ? '#8d897d' : CONCRETE, .93, 0, 0, 35); top(g, at(p.k2, p.h), at(q.k2, q.h), at(q.m, q.h), at(p.m, p.h)); top(g, at(p.m, p.h), at(q.m, q.h), at(q.e, q.h), at(p.e, p.h));
       // The curb is cast on its own, with an open joint behind it.
@@ -43,7 +42,7 @@ function walks(g, W) {
 
 // A thin strip that follows whatever surface lies under it.
 function strip(g, W, a, b, w, lift = .02) {
-  const L = dist(a, b), n = Math.max(1, Math.ceil(L / 1.2)), nx = -(b[1] - a[1]) / L * w / 2, nz = (b[0] - a[0]) / L * w / 2, y = p => W.groundAt(...p) + (surface(...p) ?? LIFT) + lift;
+  const L = dist(a, b), n = Math.max(1, Math.ceil(L / 1.2)), nx = -(b[1] - a[1]) / L * w / 2, nz = (b[0] - a[0]) / L * w / 2, y = p => (slab(W, ...p) ?? W.groundAt(...p) + (surface(...p) ?? LIFT)) + lift;
   for (let i = 0; i < n; i++) { const p = mix(a, b, i / n), q = mix(a, b, (i + 1) / n), s = [[p[0] + nx, p[1] + nz], [q[0] + nx, q[1] + nz], [q[0] - nx, q[1] - nz], [p[0] - nx, p[1] - nz]], hp = y(p), hq = y(q); top(g, [s[0][0], hp, s[0][1]], [s[1][0], hq, s[1][1]], [s[2][0], hq, s[2][1]], [s[3][0], hp, s[3][1]]); }
 }
 const cut = (g, W, a, b, w = .017) => { g.set(JOINT, .97); strip(g, W, a, b, w, .007); };
@@ -137,7 +136,7 @@ function crossing(g, W) {
   // Rails: bright worn heads, dark grooves on the gauge side. Outside the
   // road they stand on ties and ballast.
   const step = 1.1; for (let i = 0; i < 4; i++) for (let s = TRACK.from; s < TRACK.to - .01; s += step) {
-    const q = Math.min(TRACK.to, s + step), t0 = railAt(i, s), t1 = railAt(i, q), a = A(s, t0), b = A(q, t1), h = p => W.groundAt(...p) + TRACK.top + .012, y0 = h(a), y1 = h(b), L = dist(a, b), turn = Math.atan2(a[1] - b[1], b[0] - a[0]), tilt = Math.atan2(y1 - y0, L), m = mix(a, b, .5), road = (s + q) / 2 > west(t0) && (s + q) / 2 < east(t0), side = i % 2 ? 1 : -1;
+    const q = Math.min(TRACK.to, s + step), t0 = railAt(i, s), t1 = railAt(i, q), a = A(s, t0), b = A(q, t1), h = (p, v) => W.groundAt(...p) + TRACK.top + .012 + .013 * railEase(v), y0 = h(a, s), y1 = h(b, q), L = dist(a, b), turn = Math.atan2(a[1] - b[1], b[0] - a[0]), tilt = Math.atan2(y1 - y0, L), m = mix(a, b, .5), road = (s + q) / 2 > west(t0) && (s + q) / 2 < east(t0), side = i % 2 ? 1 : -1;
     g.push(m[0], (y0 + y1) / 2, m[1], 0, turn, tilt); g.set('#a7a9aa', .22, .9).box(0, -.012, 0, L + .01, .024, .058); g.set('#4a3a32', .8, .4).box(0, -.027, 0, L + .01, .03, .072);
     if (road) g.set('#141414', .95).box(0, -.05, side * -.072, L + .01, .05, .072).set('#1d1c1b', .95).box(0, -.03, side * .049, L + .01, .05, .026); else g.set('#4b362b', .85, .35).box(0, -.1, 0, L + .01, .12, .018).box(0, -.168, 0, L + .01, .024, .14); g.pop();
   }
