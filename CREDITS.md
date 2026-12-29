@@ -4,7 +4,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Landmarks
 
-Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work.
+Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
 - Jackson courtyard, front steps, hand-drawn storefront details, drawings of the holiday window paintings and Old City glass reflections, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, drawings of its painted windows and wall paintings, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, graded corner sidewalks and tactile curb ramps, winter lot tree, warehouse arches and sashes, Central balcony trim, storefronts and courtyard lighting, Jackson mural wall and service arch, Williams sidewalk, utility lines and garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center and Hoskins Library roofs, Mossman Building, its roof equipment and entrance plaza by OpenAI Codex, CC0 1.0.

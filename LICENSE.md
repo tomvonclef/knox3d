@@ -10,7 +10,7 @@ Much of this work was made with AI, so parts of it may never have had a copyrigh
 
 ## Artwork, logos and signs: not ours to license
 
-The model shows real murals, window paintings, sculptures, logos and signs. We drew them in code from photographs, but the designs belong to their artists and owners. CC0 covers our drawing code and gives you no rights in those designs. This repository records no permission from their owners.
+The model shows real murals, window paintings, sculptures, logos and signs. We drew them in code from photographs and keep them faithful to the real ones, but the designs belong to their artists and owners. We leave them out of CC0 wherever they appear: in the code that draws them, the exported models and the renders. This repository records no permission from their owners.
 
 Before you publish or sell something that shows them, get permission, replace them, leave them out, or make sure that the law where you are allows your use. [CREDITS.md](CREDITS.md#artwork-shown-in-the-model) names the artists we know of.
 
@@ -22,6 +22,8 @@ Before you publish or sell something that shows them, get permission, replace th
 | Holiday window paintings on Jackson and Central | `src/jacksonCourt.js`, meshes `jackson_winter_windows` and `central_holiday_window` |
 | Krutch Park sculptures, as plain stand-ins | `src/krutchArt.js`, and `src/krutchFixtures.js` for the Rotary Centennial Sculpture, both in mesh `krutch_park` |
 | Business names, logos and sign designs | the individually modeled landmarks throughout `src/` |
+
+Exported models carry a short form of this notice. The files in `scenes/` are older, and theirs says only "Modelling: CC0 1.0". The exception applies to them too.
 
 ## Borrowed code
 
