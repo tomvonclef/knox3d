@@ -1,0 +1,18 @@
+{
+  "camera": "-28.364078696,30.464379427,-953.836623946,-28.436041610,37.990920164,-921.659830975@0.05@70.402708235@0.899481144",
+  "previousCamera": "-28.364078696,30.464379427,-953.836623946,-28.436041610,37.990920164,-921.659830975@0.05@70.402708235@0.899481144",
+  "size": [900, 1200],
+  "points": [
+    {"name": "Roof at balcony recess", "world": [-25.008011, 56.00716, -919.87906], "photo": [379.688, 223.828], "check": false},
+    {"name": "Top window soldier course", "world": [-28.612089, 53.902947, -924.406881], "photo": [460.547, 199.219], "check": false},
+    {"name": "Lower left brick head", "world": [-25.634878, 38.422132, -920.618966], "photo": [380.859, 589.453], "check": false},
+    {"name": "Right casement lintel", "world": [-28.693755, 38.396371, -924.497839], "photo": [454.688, 568.359], "check": true},
+    {"name": "Projected metal corner", "world": [-33.520091, 34.665783, -931.454477], "photo": [639.844, 638.672], "check": false},
+    {"name": "Service niche reveal", "world": [-27.338235, 33.975237, -922.837902], "photo": [420.703, 699.609], "check": false},
+    {"name": "Left garage pier toe", "world": [-28.31025, 28.169302, -924.275134], "photo": [442.969, 873.047], "check": false},
+    {"name": "Service door upper left", "world": [-26.124949, 30.4022, -921.096823], "photo": [385.547, 802.734], "check": false},
+    {"name": "Service door upper right", "world": [-26.818814, 30.365284, -922.044268], "photo": [401.953, 801.562], "check": true},
+    {"name": "FDC diamond", "world": [-24.628896, 30.558391, -919.385158], "photo": [348.047, 793.359], "check": false},
+    {"name": "FDC rectangle", "world": [-24.583779, 29.882581, -919.355252], "photo": [348.047, 813.281], "check": true}
+  ]
+}

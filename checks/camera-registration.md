@@ -1,5 +1,7 @@
 # Old City camera registration
 
+For the latest poses see [the twelve-view comparison](../references/old-city-angles.md) and [selected cameras](camera-registration/recommended.json). The seven-view experiment below remains reproducible with its original marks.
+
 The [December 28 views](../references/old-city.md#december-28-entrances) contain both surveying problems and model errors. To separate them, keep the model at `10576af` and compare camera changes on the same 115 observations. The coordinates below are estimates from the owner's upright comparison images and model ray hits. Obvious wrong-surface hits were excluded. All photographs and rendered comparisons stay private.
 
 ## Repeat the landmark test

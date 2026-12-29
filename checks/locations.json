@@ -966,34 +966,34 @@
     "detail": [-620, 378]
   },
   {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "place": "West Jackson round courtyard",
     "at": [190.83, -869.25],
-    "eye": [199.59621, -858.74411],
-    "camera": "199.59621,25.14485,-858.74411,189.83459,24.05919,-866.04796@0.05@86.34741@-2.41749",
+    "eye": [199.586490567, -858.637483020],
+    "camera": "199.586490567,25.184690924,-858.637483020,189.844402008,24.010238184,-865.953662361@0.05@86.386176177@-2.606579568",
     "reverse": "191.0656,25,-863.4754,197.7024,24.2,-860.5579@0.2@69",
-    "source": "USGS Eastern Tennessee 2016 and owner photographs 8376, 8379 and 8405. See references/old-city.md.",
-    "finding": "Replaced the generic frontage with the surveyed canopy, curved steps, two approaches and railings. Refitted all three views and checked the sloped herringbone pad, stair returns, winter branches and night lighting. Checked the finer rails, table and chain barriers, neon spill, shopfront and lettering. The night parapet remains offset."
+    "source": "USGS Eastern Tennessee 2016 and owner photographs 8376, 8379 and 8405. Additional view 8375. See references/old-city-angles.md.",
+    "finding": "Replaced the generic frontage with the surveyed canopy, curved steps, two approaches and railings. Refitted all three views and checked the sloped herringbone pad, stair returns, winter branches and night lighting. Checked the finer rails, table and chain barriers, neon spill, shopfront and lettering. The night parapet remains offset. Checked the rear guard wires, canopy, shop windows, lamp and street furniture from the north."
   },
   {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "place": "Boyd’s Jig & Reel corner",
     "at": [203.8, -841.8],
-    "eye": [207.18333, -873.55880],
-    "camera": "207.18333,24.41921,-873.55880,203.64742,25.18474,-841.97171@0.05@12.34016@-0.51075",
+    "eye": [206.916286231, -872.978356410],
+    "camera": "206.916286231,24.438330041,-872.978356410,203.563514356,25.203467257,-841.371293387@0.05@12.462917456@-0.940997222",
     "reverse": "209,24.55,-851,203.8,25.1,-841.8@0.1@56",
-    "source": "Owner photographs 8377 and 8378. See references/old-city.md.",
-    "finding": "Checked the corner doors, signs, display bays and yellow-edged steps from both sides. Compared the cornice, wreaths, light strings, illustrated walls and display returns at two focal lengths. Rechecked the drawn sign paths, angled gable, flagpoles, winter window paint and utility hardware. The distant warehouse still differs."
+    "source": "Owner photographs 8377 and 8378. Additional views 8404 and 8406. See references/old-city-angles.md.",
+    "finding": "Checked the corner doors, signs, display bays and yellow-edged steps from both sides. Compared the cornice, wreaths, light strings, illustrated walls and display returns at two focal lengths. Rechecked the drawn sign paths, angled gable, flagpoles, winter window paint and utility hardware. The distant warehouse still differs. Rechecked the service arch, circular openings, ramp, planter and light across Central."
   },
   {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "place": "Regas Square Williams Street garage",
     "at": [-34.56, -925.66],
-    "eye": [-28.26876, -930.50466],
-    "camera": "-28.26876,30.40576,-930.50466,-35.26467,32.72377,-925.10915@2.93@71.20304@-0.44633",
+    "eye": [-28.186718504, -930.554399986],
+    "camera": "-28.186718504,30.193050453,-930.554399986,-35.151636052,32.707532904,-925.206993402@2.93@70.364639837@-0.672272924",
     "reverse": "-28.9944,29.84,-934.6028,-33.4303,30.4,-927.3005@0.2@64",
-    "source": "Owner photographs 8351 and 8419. See references/old-city.md.",
-    "finding": "Checked open grille sightlines, blocked walking route and rising ramp beside the alley recess. Refitted the portrait views and checked the single door, separate niche, wider opening, deeper gate and soffit lights. Verified the split casements, low alley parapet and sightline above it. The interior still narrows beside the side ramp."
+    "source": "Owner photographs 8351 and 8419. Additional views 8348 and 8350. See references/old-city-angles.md.",
+    "finding": "Checked open grille sightlines, blocked walking route and rising ramp beside the alley recess. Refitted the portrait views and checked the single door, separate niche, wider opening, deeper gate and soffit lights. Verified the split casements, low alley parapet and sightline above it. The interior still narrows beside the side ramp. Checked the alley gate, transformer poles, overhead lines, double yellow and grille from both approaches."
   },
   {
     "date": "2026-12-29",

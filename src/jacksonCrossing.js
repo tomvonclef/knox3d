@@ -3,8 +3,7 @@ import { jacksonPaving, jacksonMitre } from './jacksonPaving.js';
 // have stops. The red strips and their white margins show especially well
 // in the 2025 aerial. Coordinates below run east along Jackson.
 import * as T from 'three';
-import { Geo } from './common.js';
-import { lit } from './crossover.js';
+import { Geo, propMat } from './common.js';
 import { jacksonTree } from './jacksonTree.js';
 import { hydrant } from './fixtures.js';
 import { paintSign } from './signs.js';
@@ -383,6 +382,16 @@ export function jacksonCrossing(W, add) {
   for(let j=0;j<8;j++) iron(g).cyl(.157*Math.sin(j*Math.PI/4),.116,.157*Math.cos(j*Math.PI/4),.017,.036,6);
   g.pop();
   const mesh = add(g, 207.4, 0, -855.6, turn);
-  mesh.name = 'jackson_and_central'; mesh.material = lit();
+  mesh.name = 'jackson_and_central';
+  // Same crook and entrance as centralWest, carried over the curb and pads.
+  mesh.material = propMat({ side: T.DoubleSide, fade: true, emis: `
+    if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);
+    if(uNight>0. && vOb.y<25.) {
+      vec2 lamp=vOb.xz-vec2(-10.14,14.14);
+      vec2 entry=vOb.xz-vec2(-10.85,8.43);
+      float spill=.68*exp(-.021*dot(lamp,lamp))+.51*exp(-.026*dot(entry,entry));
+      totalEmissiveRadiance+=uNight*uNight*spill*(diffuseColor.rgb+.023)*vec3(.96,.84,.71);
+    }
+  ` });
   for (const face of faces) mesh.add(face);
 }

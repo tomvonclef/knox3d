@@ -1,0 +1,18 @@
+{
+  "camera": "174.708948912,24.753949753,-839.676399816,187.441458534,27.567994406,-833.604188406@2.86@56.586669949@2.123299528",
+  "previousCamera": "174.708948912,24.753949753,-839.676399816,187.441458534,27.567994406,-833.604188406@2.86@56.586669949@2.123299528",
+  "size": [1200, 900],
+  "points": [
+    {"name": "Jackson paint · upper left", "world": [202.324183, 26.845295, -841.969384], "photo": [110.156, 523.828], "check": false},
+    {"name": "Jackson paint · lower left", "world": [202.324928, 26.357843, -841.970077], "photo": [108.984, 540.234], "check": true},
+    {"name": "Transformer pair", "world": [197.151308, 31.774165, -839.541472], "photo": [175.781, 328.125], "check": true},
+    {"name": "Cabinet cap", "world": [197.11, 24.09, -842.147], "photo": [62.109, 626.953], "check": false},
+    {"name": "Cabinet toe", "world": [197.11, 22.84, -842.147], "photo": [57.422, 678.516], "check": true},
+    {"name": "Paint upper right", "world": [198.294239, 26.84, -838.221559], "photo": [264.844, 525.0], "check": false},
+    {"name": "First round window", "world": [195.401757, 25.85, -835.531569], "photo": [359.766, 564.844], "check": false},
+    {"name": "Second round window", "world": [187.244227, 26.09, -827.945114], "photo": [878.906, 558.984], "check": false},
+    {"name": "Service opening crown", "world": [188.635547, 25.73, -829.239033], "photo": [752.344, 581.25], "check": true},
+    {"name": "End of cornice", "world": [185.772357, 27.36, -826.576283], "photo": [966.797, 487.5], "check": false},
+    {"name": "Left cornice", "world": [202.658591, 27.65, -842.280381], "photo": [97.266, 496.875], "check": false}
+  ]
+}
