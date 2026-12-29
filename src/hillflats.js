@@ -1,5 +1,6 @@
 // The flats on the hill off Hall of Fame Drive, built in 1973: brown brick blocks of three stories under flat white roofs, which step up the slope half a story at a time, with an open stair under a teal gable between each pair.
 // Footprints, roof heights and ridges are parts of style 10 in city.dat, measured on the LiDAR. The brick, roofs and vents follow the aerial photo. No open photograph shows the walls, so the windows, doors and stairs are a guess at what such flats have.
+import { stairCover } from './hillStairs.js';
 import { Geo, rng } from './common.js';
 import { face, shade, roofTop, lit } from './crossover.js'; import { glazed } from './courtblock.js';
 const BRICK = '#64493f', SLAB = '#8f897d', TEAL = '#6b9a96', RAIL = '#2f3533', FLOOR = 2.64, TOP = 8.42;   // the lowest floor lies TOP under the roof
@@ -38,6 +39,23 @@ function stair(G, W, r, s, blocks) {
   for (let k = 0; k < 3; k++) { const y = fA + k * FLOOR, m = fB + k * FLOOR; landing(y, 1); flight(y, hv - D, m - y, -1, -hu / 2); if (m + 2 < eave + .6) { landing(m, -1); if (k < 2) flight(m, -hv + D, y + FLOOR - m, 1, hu / 2); } }
   con(.9).box(0, (lo + Math.max(fA - .15, lo + .3)) / 2, 0, hu * 2, Math.max(fA - .15 - lo, .3), hv * 2);
   for (const [m, y, g] of [[1, fA, g1], [-1, fB, g2]]) { const h = y - g; if (h > .06 && h < 1.7) { const n = Math.ceil(h / .175); for (let i = 0; i < n; i++) con(.97).box(0, (y - h * (i + 1) / n + .02 + g - .5) / 2, m * (hv + .15 + i * .3), hu * 1.3, y - h * (i + 1) / n + .02 - g + .5, .31); if (n > 2) for (const e of [-1, 1]) G.set(RAIL, .5, .4).bar([e * hu * .62, y + .95, m * hv], [e * hu * .62, g + .95, m * (hv + n * .3)], .025, 5).bar([e * hu * .62, g, m * (hv + n * .3)], [e * hu * .62, g + .95, m * (hv + n * .3)], .025, 5); } }
+  const cover = stairCover(x0,z0);
+  if (cover) {
+    // Consume the usual roof tint so the next flats keep their details.
+    const { half, depth, height, pitch } = cover, low = height-depth*pitch;
+    G.set(shade(TEAL, .94 + r() * .12), .5, .35, 0, 19);
+    if (pitch) {
+      for (const m of [-1,1]) {
+        const z = m*depth, x = m*half;
+        G.quad([-x,low,z],[x,low,z],[x,height,0],[-x,height,0]);
+        G.tri([x,low,-z],[x,height,0],[x,low,z]);
+      }
+    } else G.box(0,height-.04,0,2*half,.08,2*depth);
+    G.set('#b7b1a3',.7).box(0,low-.12,0,2*half,.16,2*depth);
+    if (pitch) G.set(TEAL,.5,.35).box(0,low-.02,0,2*half,.04,2*depth);
+    G.pop();
+    return;
+  }
   // the gable: seamed teal sheet with a pale fascia, a boarded soffit, and a cheek over the roof on each side
   const y1 = eave + s.rise, O = .32, k = s.rise / hv, X = hu + .12, E = eave - O * k; G.set(shade(TEAL, .94 + r() * .12), .5, .35, 0, 19); for (const m of [-1, 1]) { const q = [[-X, E, m * (hv + O)], [X, E, m * (hv + O)], [X, y1, 0], [-X, y1, 0]]; m > 0 ? G.quad(...q) : G.quad(q[1], q[0], q[3], q[2]); }
   G.set(TEAL, .5, .35).box(0, y1 + .02, 0, X * 2, .07, .3); for (const m of [-1, 1]) G.set('#b7b1a3', .7).box(0, E - .08, m * (hv + O), X * 2 + .04, .2, .06); G.set('#8d877a', .9, 0, 0, 3).box(0, eave - .28, 0, hu * 2, .06, hv * 2 + O * 2 - .06);

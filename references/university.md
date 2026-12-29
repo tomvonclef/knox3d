@@ -232,3 +232,19 @@ The two low roofs toward the stadium read 36.69 and 40.35 m. Keep their
 GIS outlines, straighten the upper wall and close the slot above the west
 roof. The equipment blocks at 58.21 and 59.1 m represent the larger
 groups on the platform. Dormer trim and equipment details are estimates.
+
+### Estabrook Road and Lower Drive, F14
+
+The older building across Lower Drive from the Zeanah complex (seed 313)
+has three connected red ridges in the [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236246,3983039,236330,3983111/350x300.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and 2023 coverage. The generic flat cap concealed both valleys and raised
+the short east wing. The 2016 USGS survey at F13 also covers this building.
+In axes about (−335, 680) with model yaw 0.43 radians, the main peak runs
+along u = 4.55. The attached ridges run along v = −18.54 and 9.10. They
+meet at about 47.15 m, dropping to the flat court at 42.75 m. The north
+roof overhangs the west recess by 0.66 m. The short lower roof along
+v = 15.29 rises from 39.06 to 43.50 m.
+
+The outline follows the GIS walls, with the roof surface grid sampled from
+the same sections as the mesh. Small fans and stacks on the flat court
+remain unresolved. The survey predates the Zeanah complex across the road.

@@ -557,6 +557,16 @@ export function roadPaint(W, u, lots, pip) {
       // Keep the measured part separate from the rest of each long
       // road ribbon. Retain the surface wear through the intersections.
             if (campus && r.p[0][0] === -745.1) la = Math.max(la, 100.13);
+      // The Oak and Broadway deck ends have stop bars ahead of the
+      // mapped junction. End their centerlines before the crossings.
+      if (r.name === 'Oak Avenue' && r.p[0][0] === -349) la = Math.max(la, 7.65);
+      if (r.name === 'Oak Avenue' && r.p[0][0] === -340.6) lb = -1;
+      if (r.br && r.name === 'Broadway Viaduct' && r.p[0][0] === -339.6) la = Math.max(la, 16.4);
+      // Keep the Broadway lane lines behind the Cooper stop bars.
+      if (r.name === 'North Broadway' && r.p[0][0] === -308.2) la = Math.max(la, 11.55);
+      if (r.name === 'Cooper Street' && r.p[0][0] === -308.2) la = Math.max(la, 12.8);
+      if (r.name === 'West Depot Avenue' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.65);
+      if (!r.br && r.name === 'Broadway Viaduct' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.15);
       // Keep lane dividers south of the angled Blackstock stop line.
       if (r.name === 'Blackstock Avenue Southwest' && r.p[0][0] === -773.2) la = Math.max(la, 17.8);
       if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);

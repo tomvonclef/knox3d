@@ -174,3 +174,57 @@ and shifted about 20 cm toward the median. Car and tree shadows obscure
 parts of the eastern walk. The three rows of dotted guides follow the
 bright marks in the middle. Dash lengths, widths and obscured intervals
 are approximate.
+
+### Oak Avenue and Broadway Viaduct
+
+The [October 2025 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236251,3984172,236311,3984232/1080x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236251,3984172,236311,3984232/1080x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) frames show four
+skewed zebras and five approach stop bars at the south end of the viaduct.
+Green bicycle markings curve from the viaduct past Oak to World's Fair Park
+Drive. The three northern dashes use the viaduct elevation. The rest follow
+the ground. End the two decks' centerlines before their stop bars and leave
+the short continuation of Oak clear through the junction.
+
+The crossing axes and bar lengths follow the 2025 image. The stripe counts
+and endpoints are estimates fitted to the narrower modeled curb openings.
+Oak has seven white bars, World's Fair Park eight, South Broadway thirteen
+and West Jackson seven. The green color and twelve dash positions are
+estimates where traffic or shadow obscures the pavement.
+
+## Western Avenue over Grand Avenue and the railroad
+
+The two rendered road sections narrowed from 27.2 m near the west landing to 20.9 m across most of the bridge. The separate sidewalk records were filtered out as duplicates, and the two road sections met with a 10 cm step. Neither [October 2025 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235999,3983930,236189,3984042/1520x896.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) nor [April 2023 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235999,3983930,236189,3984042/1520x896.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows that narrowing.
+
+I checked cross sections at 22 stations against [USGS Eastern Tennessee 2016 LiDAR](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json). The median offsets of returns 0.53–1.3 m above the local grade put the rails about 27 m apart. The north edge moves from about 12.8 m off the mapped centerline on the east side to 12.2 m toward the west. [westernBridge.js](../src/westernBridge.js) follows that drift, with the two sections sharing the same direction and elevation at the seam. The landing widths continue the fit where trees obscure the parapets.
+
+At the 16 unobstructed interior stations the median absolute difference between the modeled edges and those 32 rail measurements fell from 2.99 m to 0.04 m. This measures the fit to the survey, not the absolute position accuracy. The 42 deck triangles and 1,194 structural triangles have no collapsed or duplicate faces. The 926 top-surface cell centers under the deck follow its triangles, allowing for the 2.8 cm render offset. The walking grid below the bridge is unchanged. This correction leaves lane markings and the existing railing style in place.
+
+### North Central Street at Depot Avenue
+
+The [2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236739,3984733,236787,3984777/960x880.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows four closely striped crossings angled toward
+the curb ramps. The [2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236739,3984733,236787,3984777/960x880.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) also shows the crossing alignments
+where the road is clear of building shadows. Two of the previous crossings
+placed paint on the modeled sidewalks. Offset the stripes from the mapped
+approach points to follow the ramps and retain all four stop bars. Nine
+bars per crossing and their 60 cm width are estimates fitted to the
+modeled pavement. The mapped post locations are unchanged.
+
+### James Agee Street and Clinch Avenue, B11
+
+The [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235808,3983438,235834,3983464/260x260.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows closer spacing than the generic zebras and four stop lines. The
+April 2023 frame also shows all four walks. The open map records four
+marked crossings and no traffic signal. No signal masts are apparent.
+
+Using (−802, 304) and yaw 0.41 radians, the stop lines are centered
+at v = −8.15 and 11.50 on James Agee, u = −9.22 and 10.32 on Clinch.
+The east line is partly hidden by a car. Bright peaks repeat at about
+0.61 m along each crossing. Continue the pattern beneath cars, using
+0.30 m wide stripes. There are 12 on each side of James Agee. Trim the
+walks across Clinch to 11 and 14 bars at the modeled south curb, which
+lies about two metres north of the photographed curb on the west side.
+
+### North Broadway at Cooper Street and West Depot Avenue
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236293,3984490,236337,3984530/1100x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236293,3984490,236337,3984530/1100x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show four marked crossings. In the newer flight the bright centers repeat at about 1.22 m. Read 13 across North Broadway, 12 across the south approach, nine across Cooper and ten across West Depot. The end lengths near the curb ramps, the four pole locations, the western stop bar in shadow and the transitions back to the mapped widths are estimates.
+
+Use the same corner outline for the curb field, printed map, parking exclusion and street fixtures. Keep the lane ribbons clear of all four stops. The first pass clipped the northwest ramp by 12 cm. Moving the endpoint inward left all 7,260 paint samples inside the curb field by at least 11 cm. Painted triangles sit 4.4 to 9.6 cm above the terrain. The average brightness under the modeled paint in the fitting image rose from 181 to 213 on the 0–255 scale. Check the four arms from overhead at (−308, −755) and from Cooper looking east.

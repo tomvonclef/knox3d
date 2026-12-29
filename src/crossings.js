@@ -1,3 +1,4 @@
+import { cooperCrossing } from './cooper.js';
 import { henleyCrossing } from './henleyCrossing.js';
 // Crosswalks, drawn the way each one is marked. pipeline/2i_crossings.py
 // reads the look and the walking direction from the open map and from the
@@ -39,6 +40,16 @@ const walks = [
   { at: [-9256, 108], span: [1.25, 3.15], bar: alongForest, count: 12 },
   { at: [-9127, 57], span: [1.25, 3.15], bar: alongForest, count: 12, mapped: [-9137, 53],
     stop: [-910.38, 2.94, -909.31, 5.81] },
+  // James Agee at Clinch. Stop lines on all four approaches. Shorten
+  // the south ends of the walks across Clinch to clear the modeled curb.
+  { at: [-8032, 2990], span: [3.07, -1.34], bar: [.59, 1.37], count: 12, mapped: [-8046, 2972],
+    stop: [-808.09, 297.76, -801.69, 294.98] },
+  { at: [-7984, 3106], span: [3.07, -1.34], bar: [.59, 1.37], count: 12, mapped: [-7990, 3101],
+    stop: [-796.08, 313.96, -793.63, 312.9] },
+  { at: [-8072, 3063], span: [1.21, 2.78], bar: [1.37, -.59], count: 11, mapped: [-8084, 3055],
+    stop: [-810.45, 307.68, -809.22, 310.51] },
+  { at: [-7962, 3023], span: [1.57, 3.61], bar: [1.37, -.59], count: 14, mapped: [-7968, 3022],
+    stop: [-794.08, 296.34, -792.6, 299.75] },
   // 16th at Laurel. Only the eastbound one-way approach stops here.
   { at: [-10125, 3059], span: [4.24, -1.71], bar: [.55, 1.37], count: 11, width: .45, mapped: [-10130, 3051] },
   { at: [-10080, 3161], span: [4.24, -1.71], bar: [.55, 1.37], count: 11, width: .45, mapped: [-10091, 3152] },
@@ -47,6 +58,14 @@ const walks = [
   { at: [-10031, 3077], span: [1.2, 2.97], bar: [1.37, -.55], count: 8, width: .45, mapped: [-10035, 3070] },
   estabrook
 ];
+// North Central at Depot. The map points locate the approaches and
+// their posts. Offset the stripes to follow the four ramp openings.
+const depotWalks = [
+  { at: [1346, -10083], mapped: [1338, -10093], span: [2.22, -2.44], bar: [.85, 1.15], stop: [128.67, -1010.21, 131.19, -1012.17] },
+  { at: [1337, -9968], mapped: [1333, -9963], span: [1.92, 3], bar: [1.15, -.85], stop: [130.88, -994.16, 132.91, -991.38] },
+  { at: [1466, -9926], mapped: [1463, -9932], span: [2.56, -2.01], bar: [.85, 1.15], stop: [148.59, -990.61, 151.16, -992.52] },
+  { at: [1473, -10070], mapped: [1477, -10072], span: [2.16, 2.7], bar: [1.15, -.85], stop: [147.95, -1012.17, 150.09, -1009.46] }
+].map(row => ({ ...row, width: .6, count: 9 }));
 const hedge = (x, z) => x === -7744 && z === -1059;
 const hallSlip = (x, z) => x === 5095 && z === -6165 || x === 5164 && z === -6070;
 export const unsignalizedWalk = (x, z) => hedge(x, z) || hallSlip(x, z) || walks.some(({ at }) => at[0] === x && at[1] === z);
@@ -117,7 +136,50 @@ function westernCrossing(c, bar) {
   return false;
 }
 
+// Five approaches at the south end of Broadway Viaduct. The Oak and
+// World's Fair Park crossings are separate. Follow the diagonal cycle
+// crossing through their junction, switching levels at the bridge end.
+// The outer stripes are trimmed to the modelled sidewalks.
+function broadwayJunction(c, bar) {
+  const { x, z, r, s } = c;
+  const zebra = (a, b, u, v, n, dx, dz) => {
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1), X = a + t * (u - a), Z = b + t * (v - b);
+      bar(X - dx, Z - dz, X + dx, Z + dz, .59, r, PAINT.white, s);
+    }
+  };
+  const green = [.18, .45, .2, 1];
+  if (x === -352.5 && z === -453.3) {
+    zebra(-351.02, -456.59, -352.87, -448.94, 7, 1.22, .73);
+    bar(-356.82, -450.93, -353.45, -455.9, .58, r, PAINT.white, s);
+    // Broadway's stop bar is 10 cm lower than the crossing end of
+    // the deck. The first three green dashes sit on Broadway as well.
+    bar(-344.5, -469.62, -337.9, -468.88, .58, { br: true, height: () => 31.58 });
+    const deck = { br: true, height: () => 31.68 };
+    const path = [[-343.27, -460.64, .93, .12], [-343.83, -458.26, .92, .21],
+      [-344.87, -456.02, .88, .31], [-345.37, -453.35, .83, .38],
+      [-346.3, -451.67, .83, .43], [-347.32, -449.54, .79, .49],
+      [-348.68, -447.6, .74, .57], [-350.16, -445.71, .67, .64]];
+    path.forEach(([a, b, u, v], i) =>
+      bar(a - u, b - v, a + u, b + v, .65, i < 3 ? deck : null, PAINT.plain, 0, green));
+  } else if (x === -354 && z === -438.8) {
+    zebra(-352.84, -442.54, -352.21, -434.14, 8, 1.19, -.78);
+    bar(-358.55, -435, -356.6, -432.31, .58, null);
+    for (const [a, b] of [[-354.46, -441.61], [-356.74, -440.35], [-358.78, -439.01], [-360.67, -437.56]])
+      bar(a - .35, b - .55, a + .35, b + .55, .65, null, PAINT.plain, 0, green);
+  } else if (x === -341.5 && z === -431) {
+    zebra(-348.14, -427.22, -334.78, -433.97, 13, .045, 1.46);
+    bar(-341.45, -426.81, -334.4, -430.25, .58, null);
+  } else if (x === -323.7 && z === -455.1) {
+    zebra(-323.6, -458.48, -322.43, -452.03, 7, 1.18, -.76);
+    bar(-320.4, -459.98, -319, -458.9, .58, null);
+  } else return false;
+  return true;
+}
+
 export function measuredPaint(c, bar) {
+  if (broadwayJunction(c, bar)) return true;
+  if (cooperCrossing(c.x, c.z, bar)) return true;
   if (henleyCrossing(c, bar)) return true;
   if (westernCrossing(c, bar)) return true;
   if (hallSlip(c.x * 10, c.z * 10)) {
@@ -140,11 +202,12 @@ export function measuredPaint(c, bar) {
     }
     return true;
   }
-  const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z);
+  const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z) ??
+    depotWalks.find(({ mapped }) => mapped[0] / 10 === c.x && mapped[1] / 10 === c.z);
   if (!row) return false;
   const { span: [dx, dz], bar: [u, v], count, width = .3, stop } = row;
   for (let i = 0; i < count; i++) {
-    const t = 2 * i / (count - 1) - 1, x = c.x + t * dx, z = c.z + t * dz;
+    const t = 2 * i / (count - 1) - 1, x = row.at[0] / 10 + t * dx, z = row.at[1] / 10 + t * dz;
     // The two eastern bars on Estabrook change grade at a diagonal
     // terrain edge (x + z = 332) and then at the z = 600 grid line.
     const cuts = row === estabrook && i >= count - 2 ?

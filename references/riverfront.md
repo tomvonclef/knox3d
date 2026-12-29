@@ -154,3 +154,55 @@ Compare the 50 m square at (830, 818) in [October 2025](https://planetarycompute
 In [dawsonRoofs.js](../src/dawsonRoofs.js) local u runs 0.396 radians north of east for part 1143 and 0.422 for part 1119. The north hip rises from 38 to 41.48 m. Two lower roofs cover the sides. The south roof bends from the porch to a gable with a 35.48 m ridge. The short rear extension descends to 32.66 m above the lower yard. Extend its foundation below the lowest point of the terrain. The floor levels, supports, widths of the trim and placement of the walls below the eaves are estimates. The aerials cannot resolve the doors.
 
 Of 654 class 6 points on the two roofs, 628 project onto the old meshes and 653 onto the correction. The median absolute height difference on covered returns fell from 0.756 m to 0.047 m. The count within 20 cm went from 96 to 646. These include the points used to fit the roofs. The unmatched point is just beyond the east eave of the south house.
+
+## Two houses uphill of Sherrod Road
+
+The [October 2025 USDA NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237353,3982840,237417,3982890/1024x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237353,3982840,237417,3982890/1024x800.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show the house east of the drive running diagonally into the bank.
+The old 21 × 22 m square extended well into the yard. The shorter
+west house was rotated the other way. In [2016 USGS LiDAR](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+the eastern ridge runs 24° north of east with two shallow extensions.
+The western cross gables and the lower side roof follow axes at 25°.
+Use parts 1111 and 1151 as anchors in [sherrodRoofs.js](../src/sherrodRoofs.js).
+Roof colors, eave projections and the west extension beneath tree cover
+are estimates. Lower returns farther east are indistinct under trees in
+both images and are excluded from the house.
+
+Compared with 240 building returns within the eastern roof, the median
+absolute height error fell from 0.36 to 0.06 m. For 189 returns within the
+western roof it fell from 0.47 to 0.18 m. The lowest clearance to terrain
+along the revised facade spans is 1.49 m. Keep the old yard edges open in
+both the surface and walking grids.
+
+## Sherrod Road near the south map edge, N16
+
+The east wall of seed 916 extended into the uphill yard and the corner
+of the neighboring house. The old eave crossed the modeled terrain by
+0.63 m. Compare the [October 2025 USDA NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237414,3982725,237450,3982761/300x300.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+with the [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The two projecting gables meet the east hip at about 69.25 m. Use
+(805, 1012) with yaw 0.493 radians, the front ridge at u = 0.55 and
+the lateral ridges along v = 1.34 and −1.44. The shallow apron, eave
+extensions and walls beneath the roof are approximate. Keep the prior
+66.7 m eave and leave the surveyed bank intact.
+
+Of 276 class 6 returns between 65.8 and 69.6 m inside the roof bounds,
+33 missed the old mesh. All project onto the correction. On the shared
+243 points, median absolute vertical error falls from 0.48 to 0.19 m.
+The new eastern wall has 2.13 m minimum clearance and the rear 1.94 m.
+The old footprint extended beyond the navigation grid. Only in-bounds
+yard cells outside the neighboring house are reopened.
+
+## Flagship Way uphill block
+
+The two uphill walls of part 510 reached only 36.7 m above the project datum. Their tops fell 1.02 and 1.85 m below the terrain. The model put a second irregular outline, part 511, on just part of the footprint. The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) predates the building. In the 21.9 by 77 m rectangle aligned to the mapped footprint I found 7,213 ground returns and 4,652 unclassified returns, with no class 6 building points. Those returns do not establish a roof elevation.
+
+The [April 2023 NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237227,3982716,237355,3982844/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237227,3982716,237355,3982844/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show one flat pale roof with the same west recess. Two small features on the roof sit about 4 and 40 m along the building. Neither matches the extent of the second outline.
+
+The adopted roof elevation of 54 m is an estimate with roughly 3 m uncertainty.
+
+- In April the shadow of the northeast corner falls near (715, 939.5), about 20.5 m from the mapped corner at (695.4, 945.2). Use the mapped corner to reduce the effect of roof lean in the photo. The shadow points at a grid bearing near 74°. After allowing for grid convergence, the April 11 sun at that bearing was about 36° above the horizon. A 20.5 m shadow suggests a rise of about 15 m above the parking area at roughly 39 m.
+- For scale I checked Tapp Optical, part 404, in the same NAIP tiles. Its surveyed east roof edge is near 31.3 m and the adjoining pavement near 25.1 m. In the [April crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236971,3982635,237221,3982835/1000x800.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) the shadow spans about 8.3 m across that edge, consistent with a 6.2 m drop at a similar sun angle.
+- In [October](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236971,3982635,237221,3982835/1000x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) the north side of Tapp Optical casts about 5.4 m across a drop of roughly 5.2 m. At Flagship the shadow extends about 13.4 m normal to the north wall and about 11.5 m normal to the west wall. Their combined length of about 18 m on similarly graded pavement is consistent with a roof in the low to mid 50s. Site grading since 2016, tree shade and edge registration limit the estimate.
+
+[flagship.js](../src/flagship.js) keeps the outer footprint, uses the high side for the facade floor and draws the two small roof features with estimated heights. With the correction, the same wall checks give minimum roof clearances of 16.28 and 15.45 m. No air gaps were found on the six main walls. Downward rays at all 408 surface cell centers inside the footprint hit the expected heights.

@@ -28,3 +28,25 @@ export function deckShapes(list) {                       // list: [points as x, 
   }
   return { D, on };
 }
+
+// Sample the 2 m top-surface grid under the same pair of triangles
+// drawn for each deck segment. Leave lower walking routes alone.
+export function sampleDeck({ P, lo, hi, side }, first, emit) {
+  const edge = (i, row) => [P[i][0] + side[i][0] * row[i], P[i][1], P[i][2] + side[i][1] * row[i]];
+  for (let i = first; i + 1 < P.length; i++) {
+    const a = edge(i, lo), b = edge(i, hi), c = edge(i + 1, hi), d = edge(i + 1, lo);
+    for (const [p, q, r] of [[a, b, c], [a, c, d]]) {
+      const u = q[0] - p[0], v = q[2] - p[2], w = r[0] - p[0], t = r[2] - p[2], det = u * t - v * w;
+      const start = k => 2 * Math.floor(Math.min(p[k], q[k], r[k]) / 2) + 1;
+      for (let z = start(2); z <= Math.max(p[2], q[2], r[2]); z += 2) {
+        for (let x = start(0); x <= Math.max(p[0], q[0], r[0]); x += 2) {
+          const s = ((x - p[0]) * t - (z - p[2]) * w) / det;
+          const f = ((z - p[2]) * u - (x - p[0]) * v) / det;
+          if (s < 0 || f < 0 || s + f > 1) continue;
+          const k = ((z + 1024) >> 1) * 1024 + ((x + 1024) >> 1);
+          emit(k, p[1] + s * (q[1] - p[1]) + f * (r[1] - p[1]));
+        }
+      }
+    }
+  }
+}

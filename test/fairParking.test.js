@@ -3,6 +3,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { read } from '../src/read-node.js';
 import { fairParking } from '../src/fairParking.js';
+import { hillParking } from '../src/hillParking.js';
 
 const data = async name => JSON.parse(gunzipSync(await read('data/' + name + '.dat')));
 const { lots } = await data('city'), { rows, cars, omit } = await data('cars');
@@ -15,6 +16,14 @@ function inside(x, z, ring) {
     if ((b > z) !== (v > z) && x < a + (u - a) * (z - b) / (v - b)) hit = !hit;
   }
   return hit;
+}
+
+function nearest(x, z, lines) {
+  return Math.min(...lines.map(([a, b, u, v]) => {
+    const dx = u - a, dz = v - b;
+    const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - a - t * dx, z - b - t * dz);
+  }));
 }
 
 test("World's Fair Park's angled parking stays inside the original lot", () => {
@@ -39,13 +48,41 @@ test('the two rows follow the parked vehicle detections without striping their c
     const x = cars[i] / 10, z = cars[i + 1] / 10;
     if (z < -92.8 || z > -12.35 || Math.abs(x + 553.76 - .442 * (z + 106)) > 5.5) continue;
     if (omitted.has([cars[i], cars[i + 1]].join())) continue;
-    const distance = Math.min(...lines.map(([a, b, u, v]) => {
-      const dx = u - a, dz = v - b;
-      const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)));
-      return Math.hypot(x - a - t * dx, z - b - t * dz);
-    }));
+    const distance = nearest(x, z, lines);
     assert.ok(distance > .9 && distance < 2, [x, z, distance].join());
     count++;
   }
   assert.ok(count >= 40);
+});
+
+test('West Hill dividers stay on the lot and leave the entry aisle open', () => {
+  const lot = lots.find(r => inside(-144.2, 436.4, r));
+  assert.ok(lot && inside(-135.6, 432.5, lot));
+  for (const [a, b] of [[-1442, 4364], [-1356, 4325]]) {
+    assert.ok(rows.some((x, i) => i % 4 === 0 && x === a && rows[i + 1] === b));
+  }
+  const lines = hillParking();
+  assert.equal(new Set(lines.map(q => q.join())).size, lines.length);
+  assert.equal(new Set(lines.filter(([x, z, u, v]) => z === v && x > u).map(q => q[1])).size, 9);
+  assert.equal(new Set(lines.filter(([x, z, u, v]) => z === v && x < u).map(q => q[1])).size, 9);
+  for (const [x, z, u, v] of lines) {
+    for (let i = 0; i <= 50; i++) {
+      const a = x + (u - x) * i / 50, b = z + (v - z) * i / 50;
+      assert.ok(inside(a, b, lot));
+      if (b > 432 && b < 449) assert.ok(Math.abs(a + 150.35 - .45 * (b - 434)) > 1.8);
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    assert.ok(nearest(-152.65 + 1.4 * i, 434.05 + 3.225 * i, lines) < .1);
+  }
+  const omitted = new Set(omit.map(p => p.join()));
+  let count = 0;
+  for (let i = 0; i < cars.length; i += 6) {
+    const x = cars[i] / 10, z = cars[i + 1] / 10;
+    if (x < -160 || x > -126 || z < 416 || z > 456) continue;
+    if (omitted.has([cars[i], cars[i + 1]].join())) continue;
+    assert.ok(nearest(x, z, lines) >= .89);
+    count++;
+  }
+  assert.equal(count, 7);
 });

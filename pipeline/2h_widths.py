@@ -85,11 +85,15 @@ extra.append(approach)
 # alignment. Stop at the end of the surveyed section near the plant gate.
 council = shapely.Polygon(json.loads((DATA.parents[1] / 'src/councilPavement.json').read_text()))
 
+# Cooper Street at Broadway. The turn lanes widen on all four corners.
+cooper = shapely.Polygon(json.loads((DATA.parents[1] / 'src/cooperPavement.json').read_text()))
+aprons = council.union(cooper)
+
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
 wide = unary_union([streets, *extra])
-region = wide.union(council)
-extra.append(council)
+region = wide.union(aprons)
+extra.extend([council, cooper])
 near = region.buffer(40)
 street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
@@ -105,7 +109,7 @@ points = shapely.points(x, z)
 shapely.prepare(wide)
 # Avoid moving the nearby drive opposite the plant. Only the rounded
 # corners and the distance field beside the new shoulder need rebaking.
-close = shapely.dwithin(points, wide, reach) | shapely.dwithin(points, council, FULL + 1.5)
+close = shapely.dwithin(points, wide, reach) | shapely.dwithin(points, aprons, FULL + 1.5)
 shapely.prepare(street)
 d = shapely.distance(points[close], street.boundary)
 d = np.where(shapely.contains(street, points[close]), d, -d)
@@ -138,7 +142,7 @@ if fresh:
     part += (ROAD - part) * cover[..., None]
 else:
     # A baked map may already have the other widenings.
-    stale &= shapely.contains_xy(approach.union(council), gx[1::4, 1::4], gz[1::4, 1::4])
+    stale &= shapely.contains_xy(approach.union(aprons), gx[1::4, 1::4], gz[1::4, 1::4])
     part[stale] = ROAD
 if fresh or stale.any():
     paper[b:d + 1, a:c + 1] = np.rint(part).astype('u1')
