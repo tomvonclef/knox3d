@@ -23,6 +23,7 @@ import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
+import { lowerColiseumGround } from './coliseumRamps.js';
 
 export const HALF = 1024, SIZE = 2048;
 
@@ -144,6 +145,7 @@ export async function loadWorld(read) {
   };
   gradeCourt(W);
   lowerNeylandGround(W);
+  lowerColiseumGround(W);
   lowerDuncanGround(W);
   lowerAlumniGround(W);
   gradeMossman(W);

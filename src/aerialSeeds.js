@@ -1,0 +1,29 @@
+// Street furniture and parked cars are drawn from seeded sequences, and many
+// hand corrections name the spot a draw landed on. The roof corrections in
+// pipeline/aerial_roofs.json opened and closed a few spots. They keep their old
+// answer while the draws are made, so that nothing else in the city moves.
+// Spots are x, z in decimeters.
+const key = (x, z) => Math.round(x * 10) + ',' + Math.round(z * 10), set = list => new Set(list.map(([x, z]) => x + ',' + z));
+
+// Curb spots an old outline covered. They stay empty.
+const OPENED = set([
+  [-6972, 900], [-6970, 899], [-4759, -10115], [-8036, -3691], [-9698, 4854], [-9612, 4819],
+  [-7246, -1018], [-7223, -855], [8727, 669], [-6974, 895], [-1614, -4665], [821, 3700],
+  [566, 3813], [481, 3851],
+]);
+// Curb spots a new outline covers. They are drawn, then left out.
+const CLOSED = set([
+  [-5895, 576], [992, 3623], [906, 3662], [-1788, -4080], [-1873, -4043], [974, 3635],
+  [-1724, -4112], [-5725, 501],
+]);
+// Cars in the 2025 photograph that stood under an old roof. They are parked
+// after the shuffle.
+const CARS = set([
+  [-3702, -5288], [368, -9922], [9178, 6102], [9198, 6178], [-7032, -852], [-3888, -5128],
+  [-4118, -6772], [8318, 862], [-5272, 2778], [-7292, -398], [-7298, -812], [-3842, -6818],
+  [-6688, 8362], [-8278, 2868], [4112, 8378], [-8238, 638], [948, -6438], [6958, 1218],
+  [9228, 468], [-9222, -542], [672, 2848],
+]);
+export const curbDraw = (x, z, free) => CLOSED.has(key(x, z)) || free && !OPENED.has(key(x, z));
+export const curbClosed = (x, z) => CLOSED.has(key(x, z));
+export const uncoveredCar = (x, z) => CARS.has(key(x, z));

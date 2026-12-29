@@ -1,5 +1,6 @@
 import { hesler } from './hesler.js';
 import { eleventhStreet } from './eleventhBridge.js';
+import { coliseumWalks } from './coliseumRamps.js';
 import { forecourt } from './eastSummit.js';
 import { atchley } from './atchley.js';
 // Set pieces at their real places: the Sunsphere's court, the big basketball, the theatre's blade sign, the river bridges, boats and tailgates.
@@ -96,6 +97,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   austinPeay(W, add);
   hesler(W, add);
   eleventhStreet(W, add);
+  for (const [name, geo] of Object.entries(coliseumWalks(W, Geo))) add(geo, 0, 0, 0).name = 'coliseum_' + name;
   fort(W, add);
   daylight(W, add);
   kress(W, add);

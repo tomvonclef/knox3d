@@ -63,7 +63,10 @@ export function hiltonLevels(W) {
   const old = base[0][0];
   base[0] = [podium.slice()];
   base[2] = 433;
-  parts.push([[returnWing.slice()], base[1], 379, base[3], base[4], base[5], 0]);
+  // The bake keeps an empty place for this wing, so that its number holds.
+  const wing = [[returnWing.slice()], base[1], 379, base[3], base[4], base[5], 0];
+  const place = parts.findIndex(p => p[4] === base[4] && !p[0][0].length);
+  if (place < 0) parts.push(wing); else parts[place] = wing;
   hotel[2] = 848;
   upper[0] = [room.slice()];
   upper[1] = 837;
