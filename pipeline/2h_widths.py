@@ -94,17 +94,22 @@ muroran = shapely.Polygon(json.loads((DATA.parents[1] / 'src/muroranPavement.jso
 # West Hill at the north abutment. Leave the refuge clear of pavement.
 hill, refuge = json.loads((DATA.parents[1] / 'src/hillApproach.json').read_text())
 north = shapely.Polygon(hill, [refuge])
-aprons = unary_union([council, cooper, neyland, muroran, north])
+# Hall of Fame Drive. The two merging turns flare around a grassy island.
+slip, grass = json.loads((DATA.parents[1] / 'src/hallSlip.json').read_text())
+hall, island = shapely.Polygon(slip), shapely.Polygon(grass)
+# Florida Street ends in a painted turning circle beside Yardley Flats.
+florida = shapely.Polygon(json.loads((DATA.parents[1] / 'src/floridaPavement.json').read_text()))
+aprons = unary_union([florida, hall, council, cooper, neyland, muroran, north])
 
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
 wide = unary_union([streets, *extra])
 region = wide.union(aprons)
-extra.extend([council, cooper, neyland, muroran, north])
+extra.extend([florida, hall, council, cooper, neyland, muroran, north])
 near = region.buffer(40)
 street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
-street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16).difference(shapely.Polygon(refuge))
+street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16).difference(shapely.Polygon(refuge)).difference(island)
 
 curb = np.array(Image.open(DATA / 'kerb.webp').convert('L'))
 reach = max(WIDTH.values()) / 2 + 8
@@ -125,7 +130,10 @@ new[new < 4], new[new > 251] = 0, 255
 
 part = curb[np.ix_(rows, cols)]
 before = part.copy()
-part[close] = np.maximum(part[close], new.astype('u1'))      # only ever widens the street
+# Replace the old asphalt across the island and its curb. Elsewhere
+# retain the wider of the existing and measured road outlines.
+rim = shapely.dwithin(points[close], island, FULL)
+part[close] = np.where(rim, new, np.maximum(part[close], new)).astype('u1')
 print('texels changed', int((part != before).sum()))
 if (part != before).any():
     curb[np.ix_(rows, cols)] = part
@@ -142,7 +150,8 @@ gx, gz = np.meshgrid(fine[a * 4:c * 4 + 4], fine[b * 4:d * 4 + 4])
 cover = shapely.contains_xy(added, gx, gz).reshape(d - b + 1, 4, c - a + 1, 4).mean((1, 3))
 paper = np.array(Image.open(DATA / 'mini.webp').convert('RGB'))
 part = paper[b:d + 1, a:c + 1].astype(float)
-stale = (cover > .99) & (np.abs(part - ROAD).max(-1) > 30)
+island_pixels = shapely.contains_xy(island, gx[1::4, 1::4], gz[1::4, 1::4])
+stale = (cover > .99) & (np.abs(part - ROAD).max(-1) > 30) & ~island_pixels
 print('map pixels to repaint', int(stale.sum()))
 fresh = stale.sum() > .1 * (cover > .99).sum()
 if fresh:
@@ -151,6 +160,9 @@ else:
     # A baked map may already have the other widenings.
     stale &= shapely.contains_xy(approach.union(aprons), gx[1::4, 1::4], gz[1::4, 1::4])
     part[stale] = ROAD
-if fresh or stale.any():
+# Use the grass color from 2b_land.py at the island, including pixels
+# formerly painted as pavement by the mapped turn lanes.
+if fresh or stale.any() or np.any(part[island_pixels] != [176, 190, 140]):
+    part[island_pixels] = [176, 190, 140]
     paper[b:d + 1, a:c + 1] = np.rint(part).astype('u1')
     Image.fromarray(paper).save(DATA / 'mini.webp', lossless=True, quality=80, method=5)

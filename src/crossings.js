@@ -1,9 +1,17 @@
+import hallSlipOutline from './hallSlip.json' with { type: 'json' };
+import { inside } from './campusPlan.js';
 import { cooperCrossing } from './cooper.js';
 import { henleyCrossing } from './henleyCrossing.js';
 // Crosswalks, drawn the way each one is marked. pipeline/2i_crossings.py
 // reads the look and the walking direction from the open map and from the
 // aerials, and writes them into the crossings of city.dat.
 // references/stripes.md says what was read and what is estimated.
+
+// Override the mapped turn lanes where their old edges cover the island.
+const [apron, island] = hallSlipOutline.map(p => p.flat().map(x => Math.round(x * 10)));
+export function hallSlipTraffic(x, z) {
+  if (x > 617 && x < 648 && z > -388 && z < -359 && inside(apron, x, z)) return !inside(island, x, z);
+}
 
 export const LOOK = { none: 0, zebra: 1, lines: 2, brick: 3, ladder: 4, rose: 6, pale: 7, check: 8, stop: 9, slab: 10 };
 
@@ -26,6 +34,8 @@ const southCentral = { at: [3029, -5715], span: [3.44, -1.26], bar: [.37, 1.01],
 // 60 cm. Continue that spacing beneath the trees on the south side.
 const townView = { at: [7988, -5748], span: [.6, 6], bar: [1.16, -.116], count: 21, look: LOOK.ladder, mapped: [7980, -5753] };
 const walks = [
+  // Hall of Fame Drive. Twelve stripes across the flared slip road.
+  { at: [6311, -3702], span: [2.71, 6.2], bar: [1.36, -.6], count: 12, width: .60, mapped: [6304, -3707] },
   // 13th at Highland. The northern crossing runs diagonally between
   // the ramp openings. Shorten the west stop at the modeled south curb.
   { at: [-7240, 431], span: [3.30, -3.99], bar: [.54, 1.38], count: 16, mapped: [-7247, 416],

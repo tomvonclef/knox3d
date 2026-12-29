@@ -20,6 +20,7 @@ Business names and marks belong to their respective owners. CC0 credits for mode
 - Van Street warehouse, Clark Street house, Historic Preservation Drive wall and grading, and the Sevier and West Summit Hill markings by OpenAI Codex, CC0 1.0.
 - Neyland Drive taper at Henley, Clinch at the park, Hall of Fame ramp, Commerce and Park Drive markings by OpenAI Codex, CC0 1.0.
 - West Vine Avenue parking lines and pavement by OpenAI Codex, CC0 1.0.
+- Woodruff rooftop equipment, Hall of Fame approaches, Florida Street circle, Henley at Main crossings and Blackstock warehouse roof by OpenAI Codex, CC0 1.0.
 - Gay Street north approach, Neyland and Sevier markings, west campus footbridge, Ramsey warehouse and Oak Avenue shed by OpenAI Codex, CC0 1.0.
 - Muroran Drive approaches, James Agee roof, East Summit grassy median and 13th Street crossings at Highland by OpenAI Codex, CC0 1.0.
 - 12th Street gables, Second Creek crossing and Cumberland at Poplar markings by OpenAI Codex, CC0 1.0.

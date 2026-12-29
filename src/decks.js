@@ -2,6 +2,9 @@
 // and which parts of its edge lie on top of another deck, where a railing would cross the road.
 const lerp = (a, b, t) => a + (b - a) * t;
 
+// Northbound Hall of Fame beside Willow. See references/east-side.md.
+export const hallNorth = ([p,,,name]) => name==='Hall of Fame Drive' && p[0]===4575 && p[1]===-8129;
+
 export function deckShapes(list) {                       // list: [points as x, z, height in tenths of a metre, width in tenths, road class, name]
   const D = list.map(src => {
     const [d, w10, cl] = src, w = w10 / 20 + (cl < 5 ? 1.2 : .4), P = []; for (let i = 0; i < d.length; i += 3) P.push([d[i] / 10, d[i + 2] / 10, d[i + 1] / 10]);
@@ -25,6 +28,12 @@ export function deckShapes(list) {                       // list: [points as x, 
   }
   for (const [d, e, lo, hi] of ends) {                   // ease back to full width over sixteen metres
     let run = 0; for (let i = e, n = e ? -1 : 1; d.P[i]; i += n) { if (i !== e) run += Math.hypot(d.P[i][0] - d.P[i - n][0], d.P[i][2] - d.P[i - n][2]); const t = Math.min(run / 16, 1), k = t * t * (3 - 2 * t); d.lo[i] = Math.max(d.lo[i], lerp(lo, -d.w, k)); d.hi[i] = Math.min(d.hi[i], lerp(hi, d.w, k)); if (t === 1) break; }
+  }
+  // Only the inside edge overlaps the southbound deck. The overlap
+  // test would trim the outside parapet through both northbound lanes.
+  for (const span of D) if (hallNorth(span.src)) {
+    span.hi[0] = 8.85;
+    span.hi[1] = 8.3;
   }
   return { D, on };
 }

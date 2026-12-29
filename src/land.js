@@ -1,3 +1,4 @@
+import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
 import { parkwayShoulder } from './parkwayWall.js';
@@ -273,6 +274,11 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      Tn=mix(Tn,vec3(.47,.45,.47),blend);
      sX=mix(sX,-3.,blend);
    }
+ }
+ // Hall of Fame Drive. The flared approach surrounds a grass island.
+ // Its edge follows the curb distance field, leaving a narrow rim.
+ if(w.x>636. && w.x<645. && w.y> -382. && w.y< -370.){
+   L.b=-L.r-.21; sk=0.; kd=0.; sX=-3.;
  }
  // The Gay Street sidewalk ends at the Sterchi retaining wall.
  if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
@@ -585,6 +591,15 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Cumberland Avenue' && r.p[0][0] === -211.1) la = Math.max(la, 19.1);
       if (r.name === 'Cumberland Avenue' && r.p[0][0] === -69) lb = Math.min(lb, 187.2);
       if (r.name === 'Main Street' && r.p[0][0] === -211.1) la = Math.max(la, 11.9);
+      // The dotted guides replace the through stripes across Henley at Main.
+      if (r.name === 'Henley Street') {
+        if (r.p[0][0] === -69) lb = Math.min(lb,r.L-22.4);
+        if (r.p[0][0] === -7.7) la = Math.max(la,18.4);
+        if (r.p[0][0] === -23.5) la = Math.max(la,17.8);
+        if (r.p[0][0] === 32.3) lb = Math.min(lb,r.L-16);
+      }
+      if (r.name === 'Main Street' && r.p[0][0] === -23.5) lb = -1;
+      if (r.name === 'Main Street West' && r.p[0][0] === -7.7) la = Math.max(la,12.8);
       if (r.name === 'West Hill Avenue' && r.p[0][0] === 532.9) lb = Math.min(lb, r.L-15.6);
       if (r.name === 'South Gay Street' && r.p[0][0] === 379.4) lb = Math.min(lb, r.L-14.6);
       // Keep the Commerce parking line and centerline behind the stop.
@@ -686,6 +701,7 @@ export function roadPaint(W, u, lots, pip) {
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
   for (const r of roads) if (r.name === 'Historic Preservation Drive') preservationPaint(r, at, bar, vert, W.groundAt);
+  if (roads.some(r => r.name === 'Florida Street')) floridaPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Council Place Southeast')) councilPaint(vert, W.groundAt);
   drawDriveways(W.city, vert, W.groundAt);
   medianPaint(bar, W.city);

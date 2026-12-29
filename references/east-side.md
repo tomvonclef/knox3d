@@ -101,3 +101,18 @@ about half this rise. The new mound in `src/eastSummit.js` adds up to
 29 cm. At 485 classified ground returns in its central strip (stations
 188–279 m, offsets −0.6 to 2.3 m), the median absolute height error fell
 from about 24 cm on the interpolated terrain to 3.5 cm on the new mesh.
+
+### Hall of Fame Drive northbound at the south abutment (L2)
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237057,3984559,237101,3984591/792x576.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows both lanes continuing across the joint. Trimming the overlap with
+the southbound deck had cut the outside edge across the lanes. The
+[2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+places the parapet 8.23 and 8.09 m to the right of the mapped line at
+the third and fourth cross sections. The flare to 8.85 m at the landing
+is estimated. The exact angle of the expansion joint is not modeled.
+
+The first 12 m of deck now carry pedestrians above the falling bank.
+Of 288 returns at heights 35.67–36.18 m in the first 11 m and offsets
+0.2–7.2 m, 197 missed the original deck. All lie on the repaired deck
+in plan, with a median absolute height difference of 9 cm.

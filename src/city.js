@@ -18,6 +18,7 @@ import { vanRoof } from './vanStreet.js';
 import { sherrodRoof } from './sherrodRoofs.js';
 import { dawsonRoof } from './dawsonRoofs.js';
 import { tulipWorks } from './tulipWorks.js';
+import { blackstockRoof } from './blackstockRoof.js';
 import { samHoustonPorch } from './samHouston.js';
 import { highlandRoof } from './highland.js';
 import { rockRoof } from './rockStreet.js';
@@ -269,6 +270,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       seed === 612 ? ramseyRoof :
       seed === 748 ? oakShed :
       seed === 928 ? vanRoof :
+      seed === 757 ? blackstockRoof :
       seed === 461 || seed === 175 ? sherrodRoof :
       seed === 631 || seed === 5 ? dawsonRoof : null;
     if (measuredBuilding && measuredBuilding(part, yard, t.walls ??= [], ([x,z], [u,w], bottom, top) => {

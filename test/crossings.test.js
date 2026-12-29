@@ -709,3 +709,24 @@ test('West Hill at Gay keeps the five walks, stops and divider on the approach',
     assert.ok(Math.abs(W.groundAt(x,z) - 27.8) < .3);
   }
 });
+
+test('Hall of Fame slip road has twelve bars and a separate traffic island', async () => {
+  const walks = cross.filter(([x,z]) => Math.hypot(x-6311, z+3702) < 90);
+  assert.deepEqual(walks.map(([x,z,,look]) => [x,z,look]), [[6311,-3702,LOOK.zebra]]);
+  assert.ok(unsignalizedWalk(6311,-3702));
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({left:3272,top:1262,width:72,height:80}).greyscale().raw().toBuffer();
+  const bars = near(631.1,-370.2,9,1);
+  assert.equal(bars.length, 24);
+  for (const t of bars) {
+    checkPaint(kerb,72,612,-393,t);
+    for (const [x,z] of t) {
+      assert.ok(Math.abs(.916*(x-631.1)-.401*(z+370.2)) < 1.52);
+      assert.ok(W.inTraffic(x,z));
+    }
+  }
+  for (const [x,z,road] of [[639,-376,false],[635,-376,true],[644,-376,true]]) {
+    assert.equal(W.inTraffic(x,z),road);
+    assert.equal(kerb[(z+393)*2*72+(x-612)*2] > 128,road);
+  }
+});

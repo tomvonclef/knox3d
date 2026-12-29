@@ -288,3 +288,25 @@ at y 27.14. Across 630 building returns, the median absolute height
 difference fell from 0.35 m to 0.025 m and the 90th percentile from
 2.48 m to 0.062 m. All 630 returns now fall on the roof. Its nearest
 corner is 4.37 m clear of the viaduct and its sidewalk.
+
+## Blackstock Avenue west of Van Street · part 632
+
+The [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235927,3984602,235975,3984650/768x768.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235927,3984602,235975,3984650/768x768.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP views show two parallel
+roof ridges and a narrower perpendicular gable on the southeast addition.
+Use the [2016 Eastern Tennessee lidar](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+to locate the edges, since the two orthophotos displace the elevated roofs in
+different directions. [blackstockRoof.js](../src/blackstockRoof.js) replaces
+the flat y=29.3 m roof, parapet and generic equipment with three ridges at
+y=30.18, 30.65 and 30.04 m. The link between the parallel roofs has returns
+at ground level on the west and near y=29 m on the east.
+
+For C2 use local coordinates with origin (−682.4, −887.4), u along
+(0.99762, 0.069), v along (−0.069, 0.99762). Of 1,607 non-noise returns
+above y=28 m in −0.2 < u < 25.25 and 0 < v < 32, the old roof covers
+1,509 and the revision covers 1,580. On the 1,491 points covered in both
+meshes, the median absolute height difference drops from 66 to 1.2 cm
+and the 95th percentile from 127 to 4.6 cm. The same survey informed
+the fit. Eight common hits still differ by over 30 cm. Three high returns
+near (7.8, 2) lack a clear counterpart in either aerial, so no replacement
+plant is inferred there. Roof finishes, link edges and facade details are
+estimates.

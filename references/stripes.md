@@ -454,3 +454,38 @@ first two. The fitted lines in `sevierPaint` replace the automatic yellow
 edge through the taper. Widths are estimated at 45 cm for the bars and
 15 cm for the bordering stripe. The separate lines on the north side of
 Council extend beyond the modeled pavement and remain unresolved.
+
+### Hall of Fame Drive, west slip road (N6)
+
+The [11 October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237235,3984108,237271,3984148/900x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [11 April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237235,3984108,237271,3984148/900x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show a triangular grass island between the turn lanes and the main road.
+The original pavement ran through it and six automatic bars crossed
+only part of the flare at the wrong angle. The twelve stripe centers run
+from about (628.39,−376.4) to (633.81,−364.0). Their width of 60 cm and
+length of 2.97 m are estimates. Neither flight shows a stop line or
+signals at this crossing. The 2016 USGS survey also has no tall returns
+within 3 m of the stripe endpoints.
+
+The road and island outlines in `src/hallSlip.json` control the curb
+distance field, printed map and traffic checks. The grass follows the
+inner edge of the island curb. All 2,184 samples over the rendered
+stripes fall on pavement, 4.3 to 7.8 cm above the terrain.
+
+## Main Street at Henley
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236575,3983436,236639,3983500/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows narrow stripes at all six mapped
+crossings, stop lines on both Henley approaches and three dotted paths.
+The [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236575,3983436,236639,3983500/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) confirms the two turning arcs. The western
+stop is partly obscured and its position is estimated from the old
+layout. The two medians interrupt the north and south crossings.
+[henleyCrossing.js](../src/henleyCrossing.js) fits 95 stripes and 42
+guide marks to the existing roadway. The modeled east and west arms
+are narrower than the photographs, so counts near their curbs are
+estimates. The straight guide begins just clear of the west crossing.
+
+For H11, compare the 64 m square centered on (−16, 287). The
+[USGS 2016 Eastern Tennessee survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+has 745 ground returns within −30 < x < −5, 278 < z < 296. Against
+the terrain, median absolute height error was 2.1 cm and the 95th
+percentile 5.3 cm. No terrain or curb bake was needed.
