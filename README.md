@@ -118,7 +118,7 @@ See [Exporting and streaming](docs/exporting.md) for:
 
 Follow the [setup guide](docs/exporting.md#try-the-moving-block-window), then run `npm run dev:stream`. Choose **Lite · GLB** for the 16 downtown blocks or **Infinity · LoD** for 61 blocks with progressively finer geometry. Both modes load and release blocks as you travel. **Try repeating terrain** mirrors downtown at its edges so the ground meets at the same elevation.
 
-In repeat mode, copies of the same block share geometry and textures until the last copy leaves. Each keeps its own transform and visibility. Try the [four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=-512,-640,160) and check **Performance** for tracked buffers and textures. Sharing preserves the existing geometry, texture resolution and detail settings.
+In repeat mode, copies of the same block share geometry and textures until the last copy leaves. Each keeps its own transform and visibility. Two copies waiting on the same download leave a slot for another block. Infinity rechecks visible blocks when releasing the last copy frees room to load a smaller group. Try the [four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=-512,-640,160) and check **Performance** for tracked buffers and textures. Sharing preserves the existing geometry, texture resolution and detail settings.
 
 Infinity spreads large geometry loads across browser tasks and adjusts loading and texture uploads when frames slow down. Open **Performance → Save stalls** to download the latest 120 frame intervals over 33 ms. A late block can appear even when frame timing is smooth, so the benchmark reports both.
 

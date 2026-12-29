@@ -4,7 +4,61 @@ import { sharedBlocks } from '../experiments/block-streaming/shared.js';
 import { blockWindow, downtown } from '../experiments/block-streaming/window.js';
 
 const tile = { id: 'a1', box: [-512, -640, -256, -384], gpuBytes: 13, copyBytes: 3 };
+const east = { id: 'b1', box: [-256, -640, 0, -384], gpuBytes: 9, copyBytes: 2 };
 const settle = () => new Promise(resolve => setImmediate(resolve));
+
+for (const state of ['resident', 'pending']) {
+  test(`evicting a ${state} batch admits a smaller replacement without another move`, async () => {
+    const ready = Promise.withResolvers();
+    const world = blockWindow(downtown([tile, east], true), () => ready.promise, 22);
+    const view = { across: 32, ahead: 32 };
+    world.move(-512, -640, view);
+    if (state === 'resident') ready.resolve({ dispose() {} });
+    await settle();
+    assert.equal(world.stats.reservedBytes, state === 'resident' ? 22 : 16);
+    // After B1 takes 9 bytes, A1 fits only at its single-copy cost of 13.
+    world.move(-240, -385, view);
+    if (state === 'pending') ready.resolve({ dispose() {} });
+    await settle();
+    assert.equal(world.missingVisible, 0);
+    assert.equal(world.stats.deferred, 0);
+    assert.equal(world.stats.reservedBytes, 22);
+  });
+}
+
+test('a shared download leaves a slot for another source across a cancelled reflection', async () => {
+  const slow = Promise.withResolvers(), source = { instantiate: () => ({ dispose() {} }), dispose() {} };
+  const calls = [];
+  const load = sharedBlocks(({ id }, signal) => {
+    calls.push({ id, signal });
+    return id === 'a1' ? slow.promise : Promise.resolve(source);
+  });
+  const world = blockWindow(downtown([tile, east], true), load);
+  const view = { across: 32, ahead: 32 };
+  world.move(-512, -512, view);
+  world.move(-240, -512, view);
+  await settle();
+  assert.deepEqual(calls.map(c => c.id), ['a1', 'b1']);
+  assert.equal(calls[0].signal.aborted, false);
+  assert.ok(world.active.has('1,0'));
+  slow.resolve(source);
+  await settle();
+  assert.equal(world.missingVisible, 0);
+  assert.equal(world.pending.size, 0);
+});
+
+test('two visible reflections leave room for only one more source', async () => {
+  const south = { id: 'a2', box: [-512, -384, -256, -128] };
+  const ready = Promise.withResolvers(), calls = [];
+  const load = sharedBlocks(({ id }) => { calls.push(id); return ready.promise; });
+  const world = blockWindow(downtown([tile, east, south], true), load);
+  world.move(-425, -440, { across: 100, ahead: 32 });
+  assert.deepEqual(calls, ['a1', 'a2']);
+  ready.resolve({ instantiate: () => ({ dispose() {} }), dispose() {} });
+  await settle();
+  assert.deepEqual(calls, ['a1', 'a2', 'b1']);
+  assert.equal(world.missingVisible, 0);
+});
 
 test('four corners share a source but keep separate placements and a bounded draw reservation', async () => {
   const copies = new Set();

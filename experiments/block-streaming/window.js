@@ -126,7 +126,7 @@ export function nearby(lookup, x, z, view, lead) {
 // already uploading to the GPU can finish late and must still release its work.
 export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
   const active = new Map(), pending = new Map(), failed = new Map();
-  let wanted = [], retained = new Set();
+  let wanted = [], retained = new Set(), replan, peakReleased = false;
   const stats = { loaded: 0, released: 0, budgetBytes, reservedBytes: 0, deferred: 0 };
   // A shared MeshLoD batch grows its draw buffers to the peak number
   // of placements and keeps them until its final instance is removed.
@@ -142,6 +142,7 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     if (batch && --batch.count) return;
     stats.reservedBytes -= cost(tile, 0);
     batches.delete(tile.id);
+    if (batch?.capacity > 1) peakReleased = true;
   }
   let visible = [];
   function release(asset) {
@@ -172,8 +173,16 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     }
   }
   function pump() {
+    // A full eviction can make a smaller batch fit. This also runs after
+    // cancelled loads finish, even if the camera has stopped moving.
+    if (peakReleased && replan) return replan();
     for (const tile of wanted) {
-      if (pending.size >= 2) break;
+      // Two placements sharing a download still leave one source slot.
+      if (pending.size >= 2) {
+        const [a, b] = pending.values();
+        if (pending.size > 2 || a.tile.id !== b.tile.id) break;
+        if (tile.id === a.tile.id) continue;
+      }
       const { key } = tile;
       if (active.has(key) || pending.has(key) || failed.has(key)) continue;
       // A request that moved offscreen must not occupy the only slot
@@ -198,15 +207,17 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     retry() { failed.clear(); pump(); },
     stop() {
       if (pacing) pacing.onRecovery = undefined;
+      replan = undefined;
       wanted = [];
       for (const { request } of pending.values()) request.abort();
     },
-    move(x, z, view, lead) {
+    move: function move(x, z, view, lead) {
       const tiles = nearby(lookup, x, z, view, lead);
       visible = tiles.filter(tile => tile.visible);
       retained = new Set();
       wanted = [];
       stats.deferred = 0;
+      peakReleased = false;
       let remaining = budgetBytes, predictions = 0;
       planned.clear();
       for (const tile of tiles) {
@@ -226,6 +237,7 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
         retained.add(tile.key);
         if (tile.needed) wanted.push(tile);
       }
+      replan = stats.deferred ? () => move(x, z, view, lead) : undefined;
       for (const [key, { asset, tile }] of active) {
         if (retained.has(key)) continue;
         active.delete(key);
