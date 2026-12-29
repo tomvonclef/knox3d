@@ -154,7 +154,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   const river = rng(318), shapes = bareShapes(reach), [barkMat, barkDepth] = bareMaterial(), NONE = new T.Matrix4().makeScale(0, 0, 0);
   // Near West Depot each tree gets a winter form of its own.
   const grown = [], part = [new T.Vector3(), new T.Quaternion(), new T.Vector3()];
-  const strip = (m, kind) => { m.decompose(...part); const [p, , q] = part, [u, w] = toMill(p.x, p.z), big = q.y > 9; grown.push([p.x, p.y, p.z, q.y * .93, q.x * reach[kind] * .96, big && Math.abs(w + 16.6) < 1.5 && u > -20 && u < 65 ? 0 : Math.hypot(u - 40, w + 5) < 110 ? 1 : 2]); };
+  const strip = (m, kind) => { m.decompose(...part); const [p, , q] = part, [u, w] = toMill(p.x, p.z), big = q.y > 9; grown.push([p.x, p.y, p.z, q.y, q.x * reach[kind] * 1.06, big && Math.abs(w + 16.6) < 1.5 && u > -20 && u < 65 ? 0 : Math.hypot(u - 40, w + 5) < 110 ? 1 : 2]); };
   for (const [k, ids] of by) {
     const [kx, kz, kind] = k.split(',').map(Number);
     tile(kx * 256 + 128, kz * 256 + 128, kind, ids);
@@ -364,7 +364,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // the station's iron fence.
   const ogden = millPoint(103.6, -.55), cedar = millPoint(-2.6, -21.4);
   tile(94, -975, 1, [[...ogden, W.groundAt(...ogden) + 6.7, 2.35]], true);
-  tile(19, -891, 3, [[...cedar, W.groundAt(...cedar) + 5.6, 1.7]], true);
+  tile(19, -891, 3, [[...cedar, W.groundAt(...cedar) + 6.6, 2.5, W.groundAt(...cedar), [.3, .22, .035]]], true);
   // Sweetgums on Central, whose winter form depotStreet.js draws by hand.
   tile(166, -951, 5, YOUNG.map(([s, t, h]) => { const p = cornerPoint(s, t); return [...p, W.groundAt(...p) + h * .97, h * .235]; }), true, 'own');
   scene.add(inSeason(handGrown(grown), 'winter'));

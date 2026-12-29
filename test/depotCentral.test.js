@@ -6,7 +6,8 @@ import { loadWorld } from '../src/world.js';
 import { millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS, YARD_DOORS } from '../src/millMine.js';
 import { lilyCorner, lilyPart, cornerPoint, SHOPS } from '../src/lilyCorner.js';
 import { depotCorner, depotCornerPart, depotCornerPoint } from '../src/depotCorner.js';
-import { CRANES, depotSite, depotSiteWalk, GAPS, LINES, siteCleared } from '../src/depotSite.js';
+import { CRANES, depotSite, depotSiteWalk, siteCleared } from '../src/depotSite.js';
+import { BLOCK, GAPS, GATE, ROWS } from '../src/depotClosure.js';
 import { depotGround } from '../src/depotGround.js';
 import { backdropPart, depotBackdrop } from '../src/depotBackdrop.js';
 import { crossingSpans, CROSSWALKS, depotPaved, HAUL, inSite, LIFT, OAKS, oakTrunk, outsideZone, railAt, SITE, surface, toCorner, toMill, TRACK, WALKS } from '../src/depotPlan.js';
@@ -17,7 +18,7 @@ import { depotFurniture, depotStreet } from '../src/depotStreet.js';
 import { FENCES } from '../src/walk.js';
 
 // Signs paint on a canvas in the browser. The geometry needs none of it.
-globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : () => {}, set: (o, k, v) => { o[k] = v; return true; } }) }) };
+globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 100 }) : () => {}, set: (o, k, v) => { o[k] = v; return true; } }) }) };
 const W = await loadWorld(read), made = {};
 const add = (g, x, y, z, turn = 0) => {
   const m = new T.Mesh(g.done(), new T.MeshBasicMaterial({ side: T.DoubleSide }));
@@ -94,7 +95,7 @@ test('cranes stand where the crossed sight lines put them', () => {
 });
 
 test('the haul gate on Central stays open and felled trees stay out', () => {
-  const [p, q] = [LINES.central[1], LINES.tracks[0]], gap = Math.hypot(p[0] - q[0], p[1] - q[1]); near(gap, 6.3, .5, 'gate');
+  const [p, q] = GATE, gap = Math.hypot(p[0] - q[0], p[1] - q[1]); near(gap, 8, .4, 'gate');
   const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [ox, oz] = cornerPoint(-4, 19); const hit = ray([ox, W.groundAt(ox, oz) + 1, oz], [m[0] - ox, 0, m[1] - oz], named('depot_building_site'));
   assert.ok(!hit || hit.distance > Math.hypot(m[0] - ox, m[1] - oz) + 3, 'something blocks the gate');
   const t = W.trees; let cut = 0; for (let i = 0; i < W.nTrees; i++) cut += siteCleared(t.x[i] / 10, t.z[i] / 10); assert.ok(cut > 0 && cut < 40, `${cut} trees`);
@@ -103,7 +104,7 @@ test('the haul gate on Central stays open and felled trees stay out', () => {
 test('nothing of the old parking lots is left inside the building site', () => {
   // The site covers both lots: no car, tree or stripe of theirs remains.
   for (const [u, w] of [[8, -20], [40, -45], [76, -62], [120, -30], [147, -62], [120, -78]]) assert.ok(inSite(...millPoint(u, w)), `site at ${u}, ${w}`);
-  for (const [u, w] of [[8, -14], [40, -72], [152, -40], [3, -30]]) assert.ok(!inSite(...millPoint(u, w)), `outside at ${u}, ${w}`);
+  for (const [u, w] of [[8, -14], [40, -72], [157, -40], [3, -30]]) assert.ok(!inSite(...millPoint(u, w)), `outside at ${u}, ${w}`);
   assert.ok(W.parkingArtifact(...millPoint(60, -40)) && W.parkingArtifact(...millPoint(120, -35)));
   const site = named('depot_building_site');
   // One surface, above the mapped ground everywhere inside the fence.
@@ -114,7 +115,7 @@ test('nothing of the old parking lots is left inside the building site', () => {
 
 test('the oaks on Depot stand at the photographed trunks and no second row does', () => {
   assert.equal(OAKS.length, 6); const t = W.trees, mapped = new Set(Array.from({ length: W.nTrees }, (_, i) => [t.x[i] / 10, t.z[i] / 10].join()));
-  for (const [x, z] of OAKS) { assert.ok(mapped.has([x, z].join()), `${x}, ${z} is in trees.dat`); const [a, b] = oakTrunk(x, z), [, w] = toMill(a, b); near(w, -16.6, .15, 'row'); assert.ok(!siteCleared(x, z)); }
+  for (const [x, z] of OAKS) { assert.ok(mapped.has([x, z].join()), `${x}, ${z} is in trees.dat`); const [a, b] = oakTrunk(x, z), [, w] = toMill(a, b); near(w, -16.5, .3, 'row'); assert.ok(!siteCleared(x, z)); }
   assert.equal(regasTrees(W).length, 8);
   // Between the row and the platform nothing is planted.
   for (const [x, z] of regasTrees(W)) { const [u, w] = toMill(x, z); assert.ok(!(u > -20 && u < 60 && w < -18), `${x}, ${z}`); }

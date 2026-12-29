@@ -13,7 +13,7 @@ import { shade, lit, plank, street } from './crossover.js';
 import { mirrorGlass } from './reflections.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 import { side, up, belt, teeth, ring, disc, rubble, poly } from './church.js';
 const O = [0, -800], TURN = Math.atan2(-U[1], U[0]), Q = Math.PI / 2;
-const CREAM = '#968c83', BUFF = '#b6aaa1', COPE = '#b3aba0', ROCK = '#877b73', GREEN = '#16271f', SLATE = '#666563', PIPE = '#a59a8b', RED = '#693631', DOOR = '#4a2422', DARK = '#23282a';
+const CREAM = '#867f7a', BUFF = '#a8a7a5', COPE = '#b3aba0', ROCK = '#877b73', GREEN = '#16271f', SLATE = '#666563', PIPE = '#a59a8b', RED = '#693631', DOOR = '#4a2422', DARK = '#23282a';
 const tint = (G, c, k = 1) => G.set(shade(c, k), .9, 0, 0, 23), cope = (G, k = 1) => G.set(shade(COPE, k), .85, 0, 0, 15), slate = (G, c = SLATE, k = 1) => G.set(shade(c, k), .88, 0, 0, 21);
 const fan = (G, ...P) => { for (let i = 1; i + 1 < P.length; i++) up(G, P[0], P[i], P[i + 1]); };
 // a wall cut round its openings: [x, y, w, h, head], x at the middle, y at the foot, head 0 flat, 1 low arch, 2 round
@@ -62,7 +62,14 @@ function station(G, W, r) {
   const { W0, W1, X0, X1, E1, E0, sv, nv, SV, NV } = S0, c = [26.25, 46.35], paint = (k = 1) => () => tint(G, CREAM, k), P = paint();
   // upper floor: tall sashes with a light over each, under a smooth lintel course
   const row = xs => xs.map(x => [x, 29.95, 1.46, 3.35]), three = [11.6, 14.55, 17.5], mirror = x => X0 + X1 - x, four = m => [-4.75, -1.6, 1.55, 4.7].map(d => m + d);
-  const upper = (s, list) => { for (const h of list) sash(G, r, h, { tr: 1.05 }); for (const [a, b] of s) { cope(G, .97).box((a + b) / 2, 33.44, .03, b - a, .2, .1); G.box((a + b) / 2, 29.72, .02, b - a, .12, .1); } };
+  // Under the shades of the transoms each window is a pair of dark casements,
+  // and a white bar crosses at the transom (IMG_8354).
+  const pair = ([x, y, w, h]) => {
+    const b = h - 1.05, z = -.13; sash(G, r, [x, y, w, h], { tr: 1.05, blind: 0 }); cope(G, 1.2).box(x, y + b + .02, .02, w + .22, .15, .2).box(x, y + h + .15, .03, w + .3, .3, .09);
+    G.set('#1d2424', .6, .05).box(x, y + b / 2, z, .17, b, .1); for (const e of [-1, 1]) { G.box(x + e * (w / 2 - .06), y + b / 2, z, .12, b, .1).box(x + e * w * .25, y + b * .74, z - .02, .03, b * .5, .04); for (const k of [.5, .74]) G.box(x + e * w * .25, y + b * k, z - .02, w * .42, k < .6 ? .06 : .03, .05); }
+    G.set('#352b25', .9).box(x, y + b + .55, -.17, w - .14, .86, .02); G.set('#4b3f36', .85); for (const e of [-1, 1]) for (const k of [-1, 1]) G.bar([x + e * w * .25 - w * .21, y + b + .55 - k * .4, -.15], [x + e * w * .25 + w * .21, y + b + .55 + k * .4, -.15], .012, 3);
+  };
+  const upper = (s, list) => { for (const h of list) pair(h); for (const [a, b] of s) { cope(G, .97).box((a + b) / 2, 33.44, .03, b - a, .2, .1); G.box((a + b) / 2, 29.72, .02, b - a, .12, .1); } };
   for (const k of [3, 2]) {
     const flip = k === 2, low = flip ? [[45.2, 24.95, 3.3, 2.65], [50.3, 24.95, 1.6, 2.65], [40.9, 24.95, 1.5, 2.65], [22.2, 24.95, 1.6, 2.65], [27.6, 24.95, 3.3, 2.65], [31.6, 24.95, 1.5, 2.65]] : [[22.7, 23.86, 3.2, 3.3], [28.8, 23.86, 3.4, 3.3], [36.3, 23.86, 2.3, 3.1, 2], [41.3, 24.95, 1.4, 2.2], [45, 23.86, 2.7, 3.2], [50, 24.95, 1.6, 2.2]];
     // the tall middle, with a stepped gable at each end of it
@@ -256,7 +263,7 @@ function office(G, W, r) {
   const R = 31.35, Y = d => R - .493 * d, E = 7.12, g = 4.66; for (const [i, j, o] of [[-70, a, -1], [b, -15.4, 1]]) {
     const n = o > 0 ? j : i, f = o > 0 ? i : j;
     const gutterStart = f - o * .87, gutterEnd = n + o * 3;
-    slate(G, '#555764'); for (const h of [-1, 1]) { fan(G, [f, R, FM], [n + o * .45, R, FM], [n + o * .45, Y(g), FM + h * g], [f, Y(g), FM + h * g]); fan(G, [f, Y(g), FM + h * g], [n, Y(g), FM + h * g], [n + o * 3, Y(E), FM + h * E], [gutterStart, Y(E), FM + h * E], [gutterStart, Y(4.9), FM + h * 4.9]); } fan(G, [n, Y(g), FM - g], [n, Y(g), FM + g], [n + o * 3, Y(E), FM + E], [n + o * 3, Y(E), FM - E]);
+    slate(G, '#55575b'); for (const h of [-1, 1]) { fan(G, [f, R, FM], [n + o * .45, R, FM], [n + o * .45, Y(g), FM + h * g], [f, Y(g), FM + h * g]); fan(G, [f, Y(g), FM + h * g], [n, Y(g), FM + h * g], [n + o * 3, Y(E), FM + h * E], [gutterStart, Y(E), FM + h * E], [gutterStart, Y(4.9), FM + h * 4.9]); } fan(G, [n, Y(g), FM - g], [n, Y(g), FM + g], [n + o * 3, Y(E), FM + E], [n + o * 3, Y(E), FM - E]);
     G.set('#3c3f3e', .9, 0, 0, 8).tri([n, Y(g) - .02, FM + o * g], [n, Y(g) - .02, FM - o * g], [n, R - .1, FM]); G.set('#212624', .8, 0, 0, 17).box(n + o * .03, 30.3, FM, .08, 1.1, .75); for (const h of [-1, 1]) { G.set('#a69c8d', .7).bar([n + o * .45, R - .12, FM], [n + o * .45, Y(g) - .1, FM + h * g], .11); }
     G.set('#47484a', .7, .2).bar([f, R + .03, FM], [n + o * .45, R + .03, FM], .08, 5); for (const h of [-1, 1]) G.set('#a69c8d', .6).box((gutterStart + gutterEnd) / 2, 27.78, FM + h * E, Math.abs(gutterEnd - gutterStart), .17, .16).set('#6f6a5f', .85, 0, 0, 3).box((f + n + o * 3) / 2, 27.7, FM + h * (E - 1.2), Math.abs(n + o * 3 - f), .05, 2.4); G.set('#a69c8d', .6).box(n + o * 3, 27.78, FM, .16, .17, 2 * E).set('#6f6a5f', .85, 0, 0, 3).box(n + o * 1.5, 27.7, FM, 3, .05, 2 * E); }
   for (const u of [-51, -57.5, -63.5, -29]) for (const h of [-1, 1]) {
@@ -272,10 +279,10 @@ function office(G, W, r) {
       .bar([u, 26.48, v], [u, 27.59, v + h * 1.76], .095);
   }
   // the tall roof runs across between the gables, down to the gutter, with a brick dormer each way
-  cornice(G, a, b, nv, sv, T1, .85); slate(G, '#444352'); for (const h of [-1, 1]) { fan(G, [FC, 38.6, nv + .3], [FC, 38.6, sv - .3], [FC + h * 6.75, 32.1, sv - .3], [FC + h * 6.75, 32.1, nv + .3]); }
+  cornice(G, a, b, nv, sv, T1, .85); slate(G, '#494b4f'); for (const h of [-1, 1]) { fan(G, [FC, 38.6, nv + .3], [FC, 38.6, sv - .3], [FC + h * 6.75, 32.1, sv - .3], [FC + h * 6.75, 32.1, nv + .3]); }
   G.set('#3a3a39', .7, .2).bar([FC, 38.64, nv + .3], [FC, 38.64, sv - .3], .08, 5); vent(G, FC + 1.5, -33.7, 37.2, Q, .77);
   for (const k of [0, 1]) side(G, k, k ? b : a, s => { const m = s * -35.72; P(); cut(G, m - 1.88, m + 1.88, T1 - .1, 35.2, [[m, 32.4, 1.25, 1.95]], .3); solid(G, poly([[m - 1.88, 35.15], [m + 1.88, 35.15], [m + 1.05, 35.35], [m + .3, 36.2], [m - .3, 36.2], [m - 1.05, 35.35]]), -.3, .3); sash(G, r, [m, 32.4, 1.25, 1.95], { blind: 0 }); ring(G, m, 34.42, 1, .82, 0, .06); cope(G).box(m, 34.36, .02, 3.8, .12, .1).box(m, 36.26, -.14, .8, .14, .46).box(m, 35.2, .08, .18, 1.3, .12); for (const o of [-1, 1]) G.box(m + o * 1.5, 35.26, -.14, .92, .14, .46).bar([m + o * 1.05, 35.36, -.14], [m + o * .32, 36.2, -.14], .1);
-    G.set('#2f3230', .9, 0, 0, 8); for (const o of [-1, 1]) G.tri([m + o * 1.8, 32.1, -.2], [m + o * 1.8, 35.1, -.2], [m + o * 1.8, 35.1, -3.2]); slate(G, '#444352'); G.quad([m - 1.9, 35.1, -.2], [m, 35.9, -.2], [m, 35.9, -4], [m - 1.9, 35.1, -3.2]).quad([m, 35.9, -.2], [m + 1.9, 35.1, -.2], [m + 1.9, 35.1, -3.2], [m, 35.9, -4]);
+    G.set('#2f3230', .9, 0, 0, 8); for (const o of [-1, 1]) G.tri([m + o * 1.8, 32.1, -.2], [m + o * 1.8, 35.1, -.2], [m + o * 1.8, 35.1, -3.2]); slate(G, '#494b4f'); G.quad([m - 1.9, 35.1, -.2], [m, 35.9, -.2], [m, 35.9, -4], [m - 1.9, 35.1, -3.2]).quad([m, 35.9, -.2], [m + 1.9, 35.1, -.2], [m + 1.9, 35.1, -3.2], [m, 35.9, -4]);
     const h = [m + (k ? -1 : 1) * 3.6, 30.1, .95, 1.1]; P(); cut(G, Math.min(s * nv, s * sv), Math.max(s * nv, s * sv), FL, T1, [h]); sash(G, r, h, { blind: 0 }); });
 }
 
@@ -555,21 +562,33 @@ function train(G, W, r) {
 // ---- the flour mill across Central Street, now flats: eleven bays of white panels between gray piers, and the grain silos behind
 const WALL = 241.55;
 function mill(G, W, r) {
-  const GREY = '#75757a', WHITE = '#bbb9b2', win = { frame: '#3c3d40', sill: '#a29a87', nx: 3, z: -.34, blind: .06, out: .13 }, top = 44.72, PLINTH = 25.95;
+  const GREY = '#78777a', WHITE = '#cbc9c2', win = { frame: '#3f4044', sill: 0, nx: 1, z: -.36, blind: .06 }, top = 44.72, PLINTH = 25.95;
   // Bays, floors, piers, vents and the plinth are read off IMG_8365 and
   // IMG_8367. The first pier is wide: [end of wall, first bay, end, bays, pier].
   const N0 = -48.4, S0 = -2.25, blocks = [[N0, -47.87, -26.75, 4, .84], [-26.75, -26.75, S0, 7, .76]], FIVE = [40.95, 37.4, 33.7, 29.95, 26.55];
+  // Gray wood sashes, nine panes over nine, in a molded frame close to the
+  // face of the wall. A stained stone sill stands a hand's width proud.
+  const nine = ([x, y, w, h]) => {
+    G.set('#47484c', .7, .03); for (const e of [-1, 1]) G.box(x + e * (w / 2 - .055), y + h / 2 - .06, -.3, .11, h - .12, .1).box(x + e * (w / 2 - .13), y + h / 2 - .06, -.315, .05, h - .12, .06);
+    G.box(x, y + h - .12, -.3, w - .1, .16, .1).box(x, y + .06, -.3, w, .12, .11).box(x, y + h * .5, -.3, w - .2, .075, .08);
+    for (const e of [-1, 1]) G.box(x + e * (w - .3) / 6, y + h / 2, -.318, .024, h - .2, .03); for (const k of [.18, .34, .66, .81]) G.box(x, y + h * k, -.318, w - .26, .024, .03);
+    G.set('#a19a86', .9, 0, 0, 46).box(x, y - .085, -.2, w + .16, .17, .2); G.set('#837c6a', .95); for (let k = 0; k < 13; k++) G.box(x + (k / 12 - .5) * w + .02 * Math.sin(k * 5.1 + x), y - .05 - .02 * (k % 3), -.0985, .014 + .012 * (k % 3), .09 + .03 * (k % 2), .003);
+  };
+  // Brick steps out from both piers to meet over each bay: right side up, then
+  // left side down, as the ring of the opening runs.
+  const corbel = (x, m, y1) => { const n = 7, flat = m * .46, half = []; for (let k = 0; k < n; k++) { const u = m - (m - flat) * k / n, v = m - (m - flat) * (k + 1) / n, h = y1 - 2.3 * (1 - k / n) ** 1.1; half.push([u, h], [v, h]); } half.push([flat, y1]); return [...half.map(([a, h]) => [x + a, h]), ...half.reverse().map(([a, h]) => [x - a, h])]; };
+  const painted = (c, k = 1) => G.set(shade(c, k), .9, 0, 0, 43);
   side(G, 0, WALL, () => blocks.forEach(([a0, a, b, n, pier], A) => { const w = (b - a - pier) / n, H = [], face = rect(a0, FL, b, top);
-    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = PLINTH, y1 = A ? 43.05 : 42.82, c = Math.min(.95, m * .62), p = poly([[x - m, y0], [x + m, y0], [x + m, y1 - c], [x + m - c, y1], [x - m + c, y1], [x - m, y1 - c]]); face.holes.push(p);
+    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = PLINTH, y1 = A ? 43.05 : 42.82, p = poly([[x - m, y0], [x + m, y0], ...corbel(x, m, y1)]); face.holes.push(p);
       const big = k => A && !i && k < 2; for (const [k, y] of (last ? FIVE : [39.97, 35.3, 30.78, A ? 26.55 : 26.95]).entries()) H.push([x, big(k) ? y - .75 : y, big(k) ? 1.6 : k === 3 && !last ? 1.15 : 1.1, last ? 1.75 : big(k) ? 2.85 : k === 3 && !A ? 2.3 : 2.1, 1]); }
-    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, A ? b - .5 : b, FL, top - .1, H); G.pop(); for (const h of H) { r(); sash(G, r, h, A ? win : { ...win, blind: 0 }); } if (A) for (const [i, h] of H.entries()) { const last = h[0] > S0 - 7.2, amber = [16, 17, 20, 21, 24].includes(i); if (last && (i * 7) % 5 || amber) for (let c = 0; c < 6; c++) { const pw = h[2] / 3, ph = h[3] / 2; G.set(last ? '#6fc4a8' : '#c07a28', .6, 0, last ? -.1 : -.12).box(h[0] + (c % 3 - 1) * pw, h[1] + (c < 3 ? .5 : 1.42) * ph, -.3215, pw - .1, (c < 3 ? 1 : .84) * ph - .1, .003); }}
-    tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a0 + b) / 2, top + .04, -.05, b - a0, .16, .5); tint(G, GREY, 1.04); G.box((a0 + b) / 2, top - .22, .05, b - a0, .22, .12);
+    painted(WHITE); G.push(0, 0, -.16); cut(G, a, A ? b - .5 : b, FL, top - .1, H, .26); G.pop(); for (const h of H) { r(); sash(G, r, h, A ? win : { ...win, blind: 0 }); nine(h); } if (A) for (const [i, h] of H.entries()) { const last = h[0] > S0 - 7.2, amber = [16, 17, 20, 21, 24].includes(i); if (last && (i * 7) % 5 || amber) for (let c = 0; c < 6; c++) { const pw = h[2] / 3, ph = h[3] / 2; G.set(last ? '#6fc4a8' : '#c07a28', .6, 0, last ? -.1 : -.12).box(h[0] + (c % 3 - 1) * pw, h[1] + (c < 3 ? .5 : 1.42) * ph, -.3365, pw - .1, (c < 3 ? 1 : .84) * ph - .1, .003); }}
+    painted(GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a0 + b) / 2, top + .04, -.05, b - a0, .16, .5); tint(G, GREY, 1.04); G.box((a0 + b) / 2, top - .22, .05, b - a0, .22, .12);
     // A plinth one brick proud, its top course lighter, and an arched vent
     // under every bay where a vault opens in the walk.
-    tint(G, GREY, .96); G.box((a0 + b) / 2, (FL + PLINTH) / 2, .13, b - a0, PLINTH - FL, .1); tint(G, GREY, 1.12); G.box((a0 + b) / 2, PLINTH - .035, .135, b - a0, .07, .115);
-    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w; G.set('#1c1b1b', .95); G.plate([[x - .52, 24], [x + .52, 24], [x + .52, 25.27], [x + .36, 25.42], [x, 25.5], [x - .36, 25.42], [x - .52, 25.27]].map(([p, q]) => [p, q]), .012, .001, 0, 0, .187); G.set('#c8c5bb', .8); if (i < n - 1) for (const k of [-.12, 0, .12]) G.box(x + w / 2 - pier + k * 1.4 - .3, 29.62, -.02, .05, .06, .16); }
+    painted('#8b8987'); G.box((a0 + b) / 2, (FL + PLINTH) / 2, .13, b - a0, PLINTH - FL, .1); tint(G, GREY, 1.12); G.box((a0 + b) / 2, PLINTH - .035, .135, b - a0, .07, .115);
+    for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w; G.set('#1c1b1b', .95); G.plate([[x - .52, 24], [x + .52, 24], [x + .52, 25.27], [x + .36, 25.42], [x, 25.5], [x - .36, 25.42], [x - .52, 25.27]].map(([p, q]) => [p, q]), .012, .001, 0, 0, .187); if (i < n - 1) { G.set('#c8c5bb', .8).box(x + w / 2 + pier / 2 + .34, 29.72, -.12, .3, .05, .1); G.set('#232527', .7, .2); for (const k of [0, 1, 2]) G.box(x + w / 2 + pier / 2 + .34 + k * .07, 29.64 - k * .1, -.02, .3, .035, .2); } }
     // corbelled brick under the parapet at every pier
-    for (let i = 0; i <= n; i++) { const x = a + pier / 2 + i * w, f = i === 0 || i === n ? .55 : 1; for (const [dy, q, d] of [[.42, 2.2, .16], [.66, 1.7, .14], [.9, 1.15, .12], [1.14, .6, .1]]) tint(G, GREY, 1.05).box(Math.min(b - .5, Math.max(a + .5, x)), top - dy, d / 2, q * f, .16, d); if (i && i < n) for (const y of [39, 34.43, 29.74, 25.73]) G.set('#2b2b30', .8).cyl(x, y, .03, .15, .05, 10, .7, Q).cyl(x, y, .08, .04, .08, 6, 1, Q); }
+    for (let i = 0; i <= n; i++) { const x = a + pier / 2 + i * w, f = i === 0 || i === n ? .55 : 1; for (const [dy, q, d] of [[.42, 2.2, .16], [.66, 1.7, .14], [.9, 1.15, .12], [1.14, .6, .1]]) tint(G, GREY, 1.05).box(Math.min(b - .5, Math.max(a + .5, x)), top - dy, d / 2, q * f, .16, d); if (i && i < n) for (const y of [39, 34.43, 30.3, 26]) G.set('#2b2b30', .8).cyl(x, y, .03, .15, .05, 10, .7, Q).cyl(x, y, .08, .04, .08, 6, 1, Q); }
     if (!A) G.set('#55565b', .6, .2).cyl(b - .1, (top + 24.9) / 2 - .4, .16, .08, top - 25.7, 10).box(b - .1, top - .75, .17, .34, .5, .3).cyl(a0 + .75, (top + 24.9) / 2 - .4, .16, .07, top - 25.7, 10); }));
   // The end that faces the tracks repeats the narrow bays: four white
   // panels between gray piers, five rows of windows and a small door.
@@ -577,18 +596,20 @@ function mill(G, W, r) {
     const a = WALL, b = 255.5, n = 4, pier = .76, w = (b - a - pier) / n, H = [], face = rect(a + .18, FL, b, top), x = i => a + pier / 2 + (i + .5) * w;
     const entry = [x(0) + .3, 25.3, 1.1, 2.35], foot = [[-1, PLINTH], [-1, entry[1]], [1, entry[1]], [1, PLINTH]].map(([e, y]) => [entry[0] + e * entry[2] / 2, y]);
     for (let i = 0; i < n; i++) {
-      const m = (w - pier) / 2, c = Math.min(.95, m * .62), y0 = PLINTH, y1 = 43.05;
+      const m = (w - pier) / 2, y0 = PLINTH, y1 = 43.05;
       // The first bay's opening runs down through the plinth at the door.
-      face.holes.push(poly([[x(i) - m, y0], ...(i ? [] : foot), [x(i) + m, y0], [x(i) + m, y1 - c], [x(i) + m - c, y1], [x(i) - m + c, y1], [x(i) - m, y1 - c]]));
+      face.holes.push(poly([[x(i) - m, y0], ...(i ? [] : foot), [x(i) + m, y0], ...corbel(x(i), m, y1)]));
       for (const [k, y] of FIVE.entries()) if (i || k < 4) H.push([x(i), i === 1 && k < 4 ? y - .35 : y, i === 1 && k < 4 ? 1.5 : 1.1, i === 1 && k < 4 ? 2.4 : 1.75, 1]);
     }
-    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a + .2, b, FL, top - .1, [...H, [...entry, 1]]); G.pop(); // Central's own wall closes the corner
-    for (const h of H) { r(); sash(G, r, h, win); }
+    painted(WHITE); G.push(0, 0, -.16); cut(G, a + .2, b, FL, top - .1, [...H, [...entry, 1]], .26); G.pop(); // Central's own wall closes the corner
+    for (const h of H) { r(); sash(G, r, h, win); nine(h); }
     door(G, r, entry, { col: '#5b524d', z: -.38 });
-    tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a + b) / 2, top + .04, -.05, b - a, .16, .5);
+    painted(GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a + b) / 2, top + .04, -.05, b - a, .16, .5);
     // Downpipe, service conduits and one floodlight by the corner.
-    G.set(PIPE, .7).box(b - .3, top / 2 + 12, .24, .13, top - 25, .13).box(a + .2, top / 2 + 12, .24, .13, top - 25, .13);
-    G.set('#6f6b67', .5, .4); for (let k = 0; k < 5; k++) { const q = 3.42 + k * .13, y = 31.85 + k * .1; G.box(a + q, (25.4 + y) / 2, .24, .05, y - 25.4, .05).box(a + (q + .05) / 2, y, .24, q - .05, .05, .05); }
+    G.set('#6f6f70', .6, .15).box(b - .3, top / 2 + 12, .24, .13, top - 25, .13).box(a + .2, top / 2 + 12, .24, .13, top - 25, .13);
+    // Cast stars hold the ends of the tie rods on the piers.
+    const star = Array.from({ length: 10 }, (_, i) => { const q = Math.PI / 2 + i * Math.PI / 5, R = i % 2 ? .075 : .19; return [R * Math.cos(q), R * Math.sin(q)]; }); G.set('#26262a', .7, .3); for (let i = 1; i < n; i++) for (const y of [41.05, 37.35, 33.75, 29.95]) { G.push(a + pier / 2 + i * w, y, 0); G.plate(star, .03, .004, 0, 0, .012); G.pop(); }
+    G.set('#a3a6a6', .4, .6); for (let k = 0; k < 5; k++) { const q = 3.42 + k * .13, y = 31.85 + k * .1; G.box(a + q, (25.4 + y) / 2, .24, .05, y - 25.4, .05).box(a + (q + .05) / 2, y, .24, q - .05, .05, .05); }
     G.set('#ffdca8', .4, 0, -1.7).box(a + 1.5, 29.3, .3, .24, .16, .1);
   });
   side(G, 2, N0, () => { tint(G, GREY, .96); G.quad([-255.5, FL, 0], [-WALL, FL, 0], [-WALL, top, 0], [-255.5, top, 0]); });
@@ -604,10 +625,7 @@ function mill(G, W, r) {
     G.set('#334a5b', .2, .4).box(0, .14, 0, 1.2, .03, .91); G.pop();
   }
   for (let i = 0; i < 9; i++) G.set('#9a9c98', .6, .3).box(247 + r() * 5, 46.58, -47 + i * 2.2, 1, .8, .9);
-  // two rows of concrete silos under one deck, with the elevator's frame at the street end
-  for (let i = 0; i < 8; i++) for (const e of [-1, 1]) G.set(shade('#a39d92', .94 + r() * .1), .92, 0, 0, 15).cyl(280.6 + i * 5.36, 36.2, -14.9 + e * 3.05, 2.72, 23, 20, 1); for (let i = 0; i < 7; i++) G.set('#8d877d', .92, 0, 0, 15).box(283.3 + i * 5.36, 36.2, -14.9, 2.6, 23, 3.4);
-  G.set('#8f8a80', .9, 0, 0, 15).box(299.4, 47.75, -14.9, 43.4, .3, 12); G.set('#8d3a2c', .8, .2, 0, 5).box(299.4, 48.6, -14.9, 41, 1.4, 1.3); for (let i = 0; i < 8; i++) G.set('#7c7a75', .7, .3).cyl(280.6 + i * 5.36, 48.2, -17.9, .5, .7, 10).cyl(280.6 + i * 5.36, 48.2, -11.9, .5, .7, 10);
-  G.set('#6e6a64', .7, .4); for (const u of [274.6, 277.4]) for (const v of [-16.6, -13.4]) G.bar([u, 40.4, v], [u, 56, v], .13); for (let y = 43; y < 57; y += 2.6) { for (const v of [-16.6, -13.4]) G.bar([274.6, y, v], [277.4, y, v], .08).bar([274.6, y, v], [277.4, Math.min(56, y + 2.6), v], .05); for (const u of [274.6, 277.4]) G.bar([u, y, -16.6], [u, y, -13.4], .08); G.set('#55524d', .8, .3).box(276, y + .05, -15, 2.9, .08, 3.3).set('#6e6a64', .7, .4); } G.set('#a5a199', .6, .3).cyl(276, 51, -15, .85, 9, 14).cyl(276, 56.4, -15, .4, 1.8, 10).box(269.5, 47.4, -12, 4, 2.4, 3.6); G.set('#8c8880', .6, .4).bar([276, 55, -15], [283, 48.4, -15], .3, 8).bar([270, 41, -8], [274.6, 47, -13.4], .22, 8);
+  // The silos and the machinery beside the tracks are in millYard.js.
 }
 // heldSiding: true on the platform siding occupied by the vintage coaches (scenery.js keeps freight cars off it).
 // lostTrack: true on mislocated map tracks (one under the parking lot, and the siding 1.3 m off in LiDAR) so scenery.js omits rails there.
@@ -635,7 +653,10 @@ export function depotWalk() {
   return [decks, fences];
 }
 // The station’s windows show the street in front of them.
-const stationGlass = () => street({ mirror: mirrorGlass([1.2, 29.6, -890.4], 26, .32) });
+const stationGlass = () => street({ mirror: mirrorGlass([1.2, 29.6, -890.4], 26, .13) });
+// Where SOUTHERN RAILWAY stands over the door toward Depot. depotDetails.js
+// paints it: [x, y, z, turn].
+export function stationName() { const [a, b] = DECK, m = (a + b) / 2, v = S0.NV - .32 - .62; return [O[0] + m * Math.cos(TURN) + v * Math.sin(TURN), 35.4, O[1] - m * Math.sin(TURN) + v * Math.cos(TURN), TURN + Math.PI]; }
 export function depot(W, add) {
-  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [depotBank, 'southern_depot_walk'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = f === mill ? street({ mirror: mirrorGlass([166.8, 32, -963.6], 24, .18) }) : f === station ? stationGlass() : lit(); }
+  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [depotBank, 'southern_depot_walk'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = f === mill ? street({ mirror: mirrorGlass([166.8, 32, -963.6], 24, .18), lamp: .66 }) : f === station ? stationGlass() : lit(); }
 }

@@ -2,11 +2,11 @@
 // crossing around West Depot and Central, drawn from depotPlan.js.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
-import { lamplit, shade } from './crossover.js';
+import { lamplitPaving, shade } from './crossover.js';
 import { up } from './church.js';
 import { BAY, BEDS, CHALK, MARKS, COVERS, CROSSBUCK, CROSSWALKS, ISLAND as WEDGE, LIFT, LINES, OAKS, PADS, PATCHES, RAILS, RAIL_LETTERS, ROADS, TRACK, WALKS, cornerPoint as A, hump, millPoint as M, railAt, railEase, slab, surface, toCorner, walkStrips } from './depotPlan.js';
 
-const ASPHALT = '#5a5958', CONCRETE = '#908f8b', JOINT = '#45443f', WHITE = '#c9cac5', YELLOW = '#c3942c', CENTRAL = 38.2 * Math.PI / 180;
+const ASPHALT = '#5a5958', CONCRETE = '#908f8b', JOINT = '#45443f', WHITE = '#cfccbd', YELLOW = '#c3942c', CENTRAL = 38.2 * Math.PI / 180;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const top = (g, ...p) => up(g, ...p);
 // Where the new asphalt stops and the mapped streets go on: [end, inside].
@@ -18,7 +18,7 @@ const blend = (g, tone, ...p) => { const n = g.c.length; up(g, ...p); for (let i
 const asphalt = (c, x, z) => c.copy(OLD).lerp(NEW, fade([x, z]));
 
 function sheets(g, W) {
-  const at = (p, h) => [p[0], W.groundAt(...p) + h, p[1]]; g.set(ASPHALT, .96, 0, 0, 35);
+  const at = (p, h) => [p[0], W.groundAt(...p) + h, p[1]]; g.set(ASPHALT, .96, 0, 0, 46);
   for (const rows of ROADS) for (let i = 1; i < rows.length; i++) {
     const [a, b] = rows[i - 1], [c, d] = rows[i], n = Math.max(1, Math.ceil(dist(a, c) / 1.6)), m = Math.ceil(Math.max(dist(a, b), dist(c, d)) / 1.8), h = p => LIFT + hump(toCorner(...p)[1]);
     for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) { const q = [[j, k], [j + 1, k], [j + 1, k + 1], [j, k + 1]].map(([u, v]) => { const p = mix(mix(a, c, u / n), mix(b, d, u / n), v / m); return at(p, h(p)); }); blend(g, asphalt, ...q); }
@@ -31,11 +31,11 @@ function walks(g, W) {
     for (const { i, p, q } of walkStrips(rows)) {
       const ramp = Math.max(p.h, q.h) < LIFT + .03;
       const old = name === 'lot' && i < 14, yellow = name === 'lot' && (i > 9 && i < 14 || i === 15 || i > 18 && i < 23) || name === 'regas' && (i > 5 && i < 10 || i > 13);
-      g.set(old ? '#8d897d' : CONCRETE, .93, 0, 0, 35); top(g, at(p.k2, p.h), at(q.k2, q.h), at(q.m, q.h), at(p.m, p.h)); top(g, at(p.m, p.h), at(q.m, q.h), at(q.e, q.h), at(p.e, p.h));
+      g.set(old ? '#8d897d' : CONCRETE, .93, 0, 0, 46); top(g, at(p.k2, p.h), at(q.k2, q.h), at(q.m, q.h), at(p.m, p.h)); top(g, at(p.m, p.h), at(q.m, q.h), at(q.e, q.h), at(p.e, p.h));
       // The curb is cast on its own, with an open joint behind it.
-      g.set('#8b8a83', .94, 0, 0, 35); top(g, at(p.o, p.h), at(q.o, q.h), at(q.k, q.h), at(p.k, p.h)); if (yellow && !ramp) { const e = (o, k) => mix(o, k, .42); g.set('#b08f3c', .9, 0, 0, 35); top(g, at(p.o, p.h + .003), at(q.o, q.h + .003), at(e(q.o, q.k), q.h + .003), at(e(p.o, p.k), p.h + .003)); g.set('#8b8a83', .94, 0, 0, 35); } g.quad(at(p.o, LIFT - .06), at(q.o, LIFT - .06), at(q.o, q.h), at(p.o, p.h));
+      g.set('#8b8a83', .94, 0, 0, 46); top(g, at(p.o, p.h), at(q.o, q.h), at(q.k, q.h), at(p.k, p.h)); if (yellow && !ramp) { const e = (o, k) => mix(o, k, .42); g.set('#b08f3c', .9, 0, 0, 46); top(g, at(p.o, p.h + .003), at(q.o, q.h + .003), at(e(q.o, q.k), q.h + .003), at(e(p.o, p.k), p.h + .003)); g.set('#8b8a83', .94, 0, 0, 46); } g.quad(at(p.o, LIFT - .06), at(q.o, LIFT - .06), at(q.o, q.h), at(p.o, p.h));
       g.set(JOINT, .97); top(g, at(p.k, p.h - .004), at(q.k, q.h - .004), at(q.k2, q.h - .004), at(p.k2, p.h - .004));
-      g.set('#83817a', .95, 0, 0, 35).quad(at(p.e, -.05), at(q.e, -.05), at(q.e, q.h), at(p.e, p.h));
+      g.set('#83817a', .95, 0, 0, 46).quad(at(p.e, -.05), at(q.e, -.05), at(q.e, q.h), at(p.e, p.h));
     }
   }
 }
@@ -48,8 +48,8 @@ function strip(g, W, a, b, w, lift = .02) {
 const cut = (g, W, a, b, w = .017) => { g.set(JOINT, .97); strip(g, W, a, b, w, .007); };
 
 function joints(g, W) {
-  for (const t of [-9.6, -7.9, -6.2, -4.5, -2.8, -1.1, .6, 2.2, 3.77, 5.22, 7.15, 8.89, 10.34, 12.2, 14, 15.45, 17.3, 19.1, 20.55, 22.4]) cut(g, W, A(.25, t), A(-(t < 2.85 ? t < -3 ? 4 : 3.4 - (t - .6) * .33 : 2.45), t));
-  for (let t = 24.2; t < 50; t += 1.75) cut(g, W, A(.25, t), A(-2.45, t));
+  for (const t of [-9.6, -7.9, -6.2, -4.5, -2.8, -1.1, .6, 2.2, 3.77, 5.22, 7.15, 8.89, 10.34, 12.2, 14, 15.45, 17.3, 19.1, 20.55, 22.4]) cut(g, W, A(.25, t), A(-(t < 4.5 ? t < -3 ? 4 : 3.2 - (t - 1) * .23 : 2.2), t));
+  for (let t = 24.2; t < 50; t += 1.75) cut(g, W, A(.25, t), A(-2.17, t));
   for (const [a, b] of [[A(.3, -13.9), A(-4.3, -17.3)], [A(.3, -13), A(-4.6, -15.6)], [A(.3, -11.8), A(-4.75, -12.9)], [A(.3, -14.2), A(-3, -18.6)], [A(.6, -14.2), A(-.95, -18.7)], [A(1, -14.2), A(.65, -18.6)]]) cut(g, W, a, b);
   for (let s = 2.7; s < 34; s += 1.8) cut(g, W, A(s, -14.2), A(s, -18.4));
   const across = (us, a, b) => { for (const u of us) cut(g, W, M(u, a), M(u, b)); }, every = (a, b, d) => Array.from({ length: Math.floor((b - a) / d) + 1 }, (_, i) => a + i * d);
@@ -66,8 +66,8 @@ function joints(g, W) {
   // runs beside the yellow line.
   const r = rng(8354); for (const [, , u, w] of OAKS) { const at = (a, b, h) => { const p = M(u + a, w + b); return [p[0], W.groundAt(...p) + LIFT + h, p[1]]; }, ring = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), k = 1 / Math.max(Math.abs(c) / 2.35, Math.abs(q) / (q > 0 ? 1.95 : 1)); return [c * Math.min(k, 2.5), q * Math.min(k, 2.1)]; }); g.set('#30271f', .98, 0, 0, 36); ring.forEach((p, i) => { const q = ring[(i + 1) % 12]; g.tri(at(0, 0, .3), at(...p, .142), at(...q, .142)); }); for (let i = 0; i < 26; i++) { const a = r() * 6.283, k = .5 + r() * .45, p = ring[Math.floor(a / 6.283 * 12)], q = at(p[0] * k, p[1] * k, .15 + (1 - k) * .15); g.set(shade('#6a4a30', .6 + r() * .7), .98).box(q[0], q[1], q[2], .09, .012, .06, 0, r() * 3, .1); } }
   g.set('#30271f', .98, 0, 0, 36); strip(g, W, M(-19.9, -.55), M(-25, -.55), .72, .012);
-  g.set('#343537', .97, 0, 0, 35); strip(g, W, M(62, -7.86), M(20, -7.6), .24, .004); strip(g, W, M(20, -7.6), M(-9, -7.35), .34, .004);
-  for (const t of [-8, -5.8, -3.6, -1.4, .8, 3, 5.2, 7.4, 9.6, 11.8, 14, 17.5, 19.2, 20.8, 24.5, 26.7, 28.9, 31.1, 33.3, 35.5]) cut(g, W, A(-16.4, t), A(-(t < 5 ? 12.3 + (t + 5) * .13 : 14.5), t)); across(every(6.6, 118, 2.1), -14.6, -16.85);
+  g.set('#343537', .97, 0, 0, 46); strip(g, W, M(62, -7.86), M(20, -7.6), .24, .004); strip(g, W, M(20, -7.6), M(-9, -7.35), .34, .004);
+  for (const t of [-8, -5.8, -3.6, -1.4, .8, 3, 5.2, 7.4, 9.6, 11.8, 14, 17.5, 19.2, 20.8, 24.5, 26.7, 28.9, 31.1, 33.3, 35.5]) cut(g, W, A(t < 20 ? -14.6 : -14.2, t), A(-(t < 8 ? 11.98 + (t + 4) * .025 : 12.4), t)); across(every(6.6, 118, 2.1), -14.6, -16.85);
   const N = (u, w) => { const c = Math.cos(37.8 * Math.PI / 180), s = Math.sin(37.8 * Math.PI / 180); return [106.5 + u * c - w * s, -987.3 - u * s - w * c]; };
   for (const u of [1, 2.9, 4.8, 6.7, 8.6, 10.5, 12.4, 14.27, 16.15, 18.15]) cut(g, W, N(u, -1.6), N(u, -3.95)); for (const [a, b] of [[N(20, -1.6), A(-19.8, -29.3)], [N(22, -1.6), A(-17.8, -28.3)], [N(25.1, -1.5), A(-13.9, -28.2)], [N(26.3, -.6), A(-12.7, -29)], [N(27.5, 1.3), A(-12.2, -33.5)]]) cut(g, W, a, b); for (let w = 3; w < 11; w += 1.8) cut(g, W, N(27.7, w), A(-12, -35.6 - (w - 3) * 1));
 }
@@ -92,7 +92,7 @@ function paint(g, W) {
   // Survey chalk, tar patches, covers and the curb inlet.
   g.set('#c4602c', .85); for (const [a, b] of MARKS) strip(g, W, a, b, .055, .016);
   g.set('#b4b5b2', .9); for (const l of CHALK) for (let i = 1; i < l.length; i++) strip(g, W, l[i - 1], l[i], .032, .019);
-  for (const p of PATCHES) { const h = q => [q[0], W.groundAt(...q) + LIFT + .006, q[1]]; g.set('#37383a', .97, 0, 0, 35); top(g, ...p.map(h)); g.set('#222325', .97); p.forEach((q, i) => strip(g, W, q, p[(i + 1) % 4], .035, .009)); }
+  for (const p of PATCHES) { const h = q => [q[0], W.groundAt(...q) + LIFT + .006, q[1]]; g.set('#37383a', .97, 0, 0, 46); top(g, ...p.map(h)); g.set('#222325', .97); p.forEach((q, i) => strip(g, W, q, p[(i + 1) % 4], .035, .009)); }
   for (const [p, r, c = '#3b3a38'] of COVERS) { const y = W.groundAt(...p) + (surface(...p) ?? LIFT); g.set('#2a2a29', .7, .3).cyl(p[0], y + .005, p[1], r + .05, .008, 24).set(c, .6, .4, 0, 5).cyl(p[0], y + .012, p[1], r, .008, 24); }
   for (const [a, b] of [[A(-4.02, -18.42), A(-4.62, -17.45)], [A(-12.55, -28.95), A(-12.95, -28.35)]]) { const m = mix(a, b, .5), y = W.groundAt(...m); g.push(m[0], y, m[1], 0, Math.atan2(a[1] - b[1], b[0] - a[0])); g.set('#171716', .95).box(0, LIFT + .075, 0, dist(a, b), .13, .12).set('#8f8c85', .9, 0, 0, 15).box(0, LIFT + .165, .1, dist(a, b) + .3, .05, .5); g.pop(); }
   { const p = M(90.75, -3.25), y = W.groundAt(...p) + LIFT; g.push(p[0], y, p[1], 0, 37.8 * Math.PI / 180); g.set('#232322', .8, .3).box(0, .004, 0, .9, .01, .46); g.set('#4b4a47', .6, .4); for (let i = 0; i < 9; i++) g.box(-.4 + i * .1, .012, 0, .035, .012, .44); g.pop(); }
@@ -109,9 +109,9 @@ function pads(g, W) {
 // Concrete wedge with mulch beside the mill, and the gutter behind it.
 function island(g, W, ISLAND, seed) {
   const c = ISLAND.reduce((s, p) => [s[0] + p[0] / ISLAND.length, s[1] + p[1] / ISLAND.length], [0, 0]), n = ISLAND.length, at = (p, h) => { const q = A(...p); return [q[0], W.groundAt(...q) + LIFT + h, q[1]]; }, inner = ISLAND.map((p, i) => { const a = ISLAND[(i + n - 1) % n], b = ISLAND[(i + 1) % n], e = [p[0] - a[0], p[1] - a[1]], f = [b[0] - p[0], b[1] - p[1]], E = Math.hypot(...e), F = Math.hypot(...f), v = [-(e[1] / E + f[1] / F), e[0] / E + f[0] / F], s = v[0] * (c[0] - p[0]) + v[1] * (c[1] - p[1]) > 0 ? 1 : -1, k = .17 * s / Math.max(.35, (v[0] ** 2 + v[1] ** 2) / 2); return [p[0] + v[0] * k, p[1] + v[1] * k]; });
-  ISLAND.forEach((p, i) => { const j = (i + 1) % n; g.set('#96958e', .93, 0, 0, 35); top(g, at(p, .16), at(ISLAND[j], .16), at(inner[j], .16), at(inner[i], .16)); g.quad(at(p, -.05), at(ISLAND[j], -.05), at(ISLAND[j], .16), at(p, .16)).quad(at(inner[i], .05), at(inner[j], .05), at(inner[j], .16), at(inner[i], .16)); g.set('#17120f', .98, 0, 0, 36); top(g, at(inner[i], .11), at(inner[j], .11), at(c, .17)); });
+  ISLAND.forEach((p, i) => { const j = (i + 1) % n; g.set('#96958e', .93, 0, 0, 46); top(g, at(p, .16), at(ISLAND[j], .16), at(inner[j], .16), at(inner[i], .16)); g.quad(at(p, -.05), at(ISLAND[j], -.05), at(ISLAND[j], .16), at(p, .16)).quad(at(inner[i], .05), at(inner[j], .05), at(inner[j], .16), at(inner[i], .16)); g.set('#17120f', .98, 0, 0, 36); top(g, at(inner[i], .11), at(inner[j], .11), at(c, .17)); });
   const r = rng(seed); for (let i = 0; i < 150; i++) { const k = i % n, t = r(), u = Math.sqrt(r()), p = mix(c, mix(inner[k], inner[(k + 1) % n], t), u * .95), q = at(p, .15 - u * .03); g.set(shade('#2b2019', .7 + r() * .9), .98).box(q[0], q[1], q[2], .05 + r() * .07, .02, .025, 0, r() * 3, (r() - .5) * .5); }
-  if (seed === 8367) { g.set('#8b8982', .94, 0, 0, 35); for (let t = 3; t < 10.2; t += 1.2) { const q = [[-2.66, t], [-2.66, Math.min(10.2, t + 1.2)], [-3.2, Math.min(10.2, t + 1.2)], [-3.2, t]].map(p => at(p, .006)); top(g, ...q); } }
+  if (seed === 8367) { g.set('#8b8982', .94, 0, 0, 46); for (let t = 3; t < 10.2; t += 1.2) { const q = [[-2.66, t], [-2.66, Math.min(10.2, t + 1.2)], [-3.2, Math.min(10.2, t + 1.2)], [-3.2, t]].map(p => at(p, .006)); top(g, ...q); } }
 }
 
 // Dry clumps of ornamental grass, thickest at the rim of each bed.
@@ -123,7 +123,7 @@ function grasses(g, W, P, seed) {
 
 // Steel doors over the cellar vaults, flush in their frames, and the low
 // arches they run under.
-export const VAULTS = [...[3.77, 8.89, 14, 19.1].map(t => [t, 1.43]), ...[23.7, 27.2, 30.7, 34.2, 37.7, 41.2].map(t => [t, 1.2])];
+export const VAULTS = [...[3.3, 8.4, 13.55, 18.95].map(t => [t, 1.48]), ...[23.7, 27.2, 30.7, 34.2, 37.7, 41.2].map(t => [t, 1.2])];
 function vaults(g, W) {
   for (const [t, L] of VAULTS) {
     const p = A(-.18, t + L / 2), y = W.groundAt(...p) + (surface(...p) ?? LIFT); g.push(p[0], y, p[1], 0, CENTRAL);
@@ -139,9 +139,9 @@ function crossing(g, W) {
   const pale = new T.Color('#777572'), worn = (c, x, z) => { asphalt(c, x, z); c.lerp(pale, Math.max(0, Math.min(1, (toCorner(x, z)[1] - 53) / 7)) * .9); };
   const n = 14; for (let k = 0; k < 5; k++) for (let j = 0; j < n; j++) { const m = k === 0 || k === 4 ? 5 : 2; for (let i = 0; i < m; i++) {
     const at = (u, v) => { let t = 60; for (let q = 0; q < 3; q++) { const s = west(t) + (east(t) - west(t)) * u, [a, b] = breaks(s)[k]; t = a + (b - a) * v; } return y(west(t) + (east(t) - west(t)) * u, t); };
-    g.set(ASPHALT, .96, 0, 0, 35); blend(g, worn, at(j / n, i / m), at((j + 1) / n, i / m), at((j + 1) / n, (i + 1) / m), at(j / n, (i + 1) / m)); } }
+    g.set(ASPHALT, .96, 0, 0, 46); blend(g, worn, at(j / n, i / m), at((j + 1) / n, i / m), at((j + 1) / n, (i + 1) / m), at(j / n, (i + 1) / m)); } }
   // Broken asphalt edge down to the ballast on the west side.
-  const r = rng(611); for (let t = start; t < 68; t += .5) { const a = [west(t), t], b = [west(t + .5), t + .5], q = p => { const w = A(p[0] - .5 - r() * .35, p[1]); return [w[0], W.groundAt(...w) + .02, w[1]]; }; if (RAILS.some(v => Math.abs(t + .25 - v) < .3)) continue; g.set(shade(ASPHALT, .8 + r() * .3), .97, 0, 0, 35); top(g, y(...a), y(...b), q(b), q(a)); }
+  const r = rng(611); for (let t = start; t < 68; t += .5) { const a = [west(t), t], b = [west(t + .5), t + .5], q = p => { const w = A(p[0] - .5 - r() * .35, p[1]); return [w[0], W.groundAt(...w) + .02, w[1]]; }; if (RAILS.some(v => Math.abs(t + .25 - v) < .3)) continue; g.set(shade(ASPHALT, .8 + r() * .3), .97, 0, 0, 46); top(g, y(...a), y(...b), q(b), q(a)); }
   // Rails: bright worn heads, dark grooves on the gauge side. Outside the
   // road they stand on ties and ballast.
   const step = 1.1; for (let i = 0; i < 4; i++) for (let s = TRACK.from; s < TRACK.to - .01; s += step) {
@@ -151,20 +151,20 @@ function crossing(g, W) {
   }
   for (const k of [0, 2]) for (let s = TRACK.from; s < TRACK.to; s += .55) { const t = (railAt(k, s) + railAt(k + 1, s)) / 2; if (s > west(t) - .1 && s < east(t) + .1) continue; const p = A(s, t), h = W.groundAt(...p) + .13; g.push(p[0], h, p[1], 0, CENTRAL + (r() - .5) * .03); g.set(shade('#4a3d33', .75 + r() * .5), .96, 0, 0, 3).box(0, -.05, 0, .23, .16, 2.55); g.pop(); }
   // Loose stone in place of the mapped paving, from the pole to the fence.
-  for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const P = (u, v) => { const p = A(-33 + u * 1.05, 48.6 + v * 1.12); return [p[0], W.groundAt(...p) + .07 + .03 * Math.sin(u * 2.3 + v * 1.7), p[1]]; }; g.set(shade('#7b7872', .85 + r() * .3), .98, 0, 0, 36); top(g, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)); }
-  for (const k of [0, 2]) for (const [a, b] of [[TRACK.from, -20.5], [-1.4, TRACK.to]]) for (let s = a; s < b - .01; s += 1.4) { const q = Math.min(b, s + 1.4), row = (v, d, h) => { const p = A(v, (railAt(k, v) + railAt(k + 1, v)) / 2 + d); return [p[0], W.groundAt(...p) + h, p[1]]; }; const prof = [[-2.5, .01], [-1.6, .11], [1.6, .11], [2.5, .01]]; for (let i = 0; i < 3; i++) { g.set(shade('#7f7c76', .9 + r() * .2), .98, 0, 0, 36); top(g, row(s, ...prof[i]), row(q, ...prof[i]), row(q, ...prof[i + 1]), row(s, ...prof[i + 1])); } }
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const P = (u, v) => { const p = A(-33 + u * 1.05, 48.6 + v * 1.12); return [p[0], W.groundAt(...p) + .07 + .03 * Math.sin(u * 2.3 + v * 1.7), p[1]]; }; g.set(shade('#85837f', .85 + r() * .3), .98, 0, 0, 45); top(g, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)); }
+  for (const k of [0, 2]) for (const [a, b] of [[TRACK.from, -20.5], [-1.4, TRACK.to]]) for (let s = a; s < b - .01; s += 1.4) { const q = Math.min(b, s + 1.4), row = (v, d, h) => { const p = A(v, (railAt(k, v) + railAt(k + 1, v)) / 2 + d); return [p[0], W.groundAt(...p) + h, p[1]]; }; const prof = [[-2.5, .01], [-1.6, .11], [1.6, .11], [2.5, .01]]; for (let i = 0; i < 3; i++) { g.set(shade('#8b8984', .9 + r() * .2), .98, 0, 0, 45); top(g, row(s, ...prof[i]), row(q, ...prof[i]), row(q, ...prof[i + 1]), row(s, ...prof[i + 1])); } }
 }
 
 // Crossbuck, two pairs of lamps and the raised gate on the west side.
 function signal(g, W) {
-  const p = A(-19.24, 53.1), y = W.groundAt(...p), metal = (c = '#9ca0a0') => g.set(c, .4, .6); g.push(p[0], y, p[1], 0, CENTRAL - .12);
+  const p = A(-19.24, 53.1), y = W.groundAt(...p), metal = (c = '#6f757b') => g.set(c, .5, .4); g.push(p[0], y, p[1], 0, CENTRAL - .12);
   g.set('#8f8c85', .9, 0, 0, 15).box(0, .1, 0, .9, .3, .9); metal().box(0, .55, 0, .5, .7, .5).cyl(0, 2.5, 0, .065, 4, 12); metal('#8a8e8e').box(-.2, 1.55, 0, .5, .95, .62).box(.28, 1.75, .1, .5, .5, .34); g.set('#b4b8b8', .4, .5).box(-.05, 2.25, 0, .3, .3, .3);
   for (const e of [-1, 1]) { g.push(0, 4.05, -.09, 0, 0, e * .82); g.set('#dcdcd6', .5).box(0, 0, 0, 1.25, .23, .02); g.pop(); g.push(0, 4.05, .09, 0, 0, e * .82); g.set('#dcdcd6', .5).box(0, 0, 0, 1.25, .23, .02); g.pop(); }
   metal().box(0, 3.02, 0, 1.4, .06, .06); for (const x of [-.42, .42]) for (const e of [-1, 1]) { g.set('#121314', .8).cyl(x, 2.9, e * .16, .3, .03, 20, 1, Math.PI / 2).cyl(x, 2.9, e * .26, .16, .22, 14, .85, Math.PI / 2, 0, 0, true); g.set('#4a0f0f', .25, .1, -.05).cyl(x, 2.9, e * .185, .135, .03, 16, 1, Math.PI / 2); }
   // The arm stands almost upright, red and white by turns.
   g.push(.5, 1.9, .1, 0, 0, -.015); for (let i = 0; i < 14; i++) g.set(i % 2 ? '#dcdcd6' : '#a8262a', .55).box(0, .75 + i * .47, 0, .1, .47, .045); metal('#8a8e8e').box(0, .25, 0, .12, .7, .1).box(0, -.35, 0, .16, .7, .3); for (const h of [2.4, 4.6, 7]) g.set('#7a1a1a', .3, .1, -.4).cyl(.09, h, 0, .05, .1, 10); g.pop(); g.pop();
   // Steel service pole with its transformers just behind.
-  const q = A(-18.3, 50.6), z = W.groundAt(...q); g.push(q[0], z, q[1], 0, CENTRAL); g.set('#8f9493', .5, .4).cyl(0, 5.5, 0, .13, 11, 12, .72); g.set('#6b6055', .95, 0, 0, 3).box(0, 10.6, .1, 2.2, .1, .1); g.set('#9a9e9d', .5, .4); for (const [x, e] of [[-.4, .1], [.36, .2]]) g.cyl(x, 8.6, e, .17, .7, 14).cyl(x, 9, e, .035, .2, 6); g.pop();
+  const q = A(-15.7, 42), z = W.groundAt(...q); g.push(q[0], z, q[1], 0, CENTRAL); g.set('#8d9396', .5, .35).cyl(0, 7.35, 0, .2, 14.7, 12, .62); g.set('#6b6055', .95, 0, 0, 3).box(0, 14.25, .1, 2.6, .12, .12); g.set('#9a9e9d', .5, .4); for (const [x, e] of [[-.55, .1], [.5, .25]]) g.cyl(x, 11.15, e, .3, 1, 16).cyl(x, 11.75, e, .05, .24, 6); g.set('#6b6055', .95).box(0, 12.9, .1, 1.2, .1, .1); g.pop();
   // Advance signal sign at the mill's corner, barrier blocks beside the ties.
   const s = A(-4, 48.1), h = W.groundAt(...s); g.set('#8f9290', .45, .55).box(s[0], h + 1.42, s[1], .05, 2.84, .035); for (const [a, b] of [[-21.6, 54.9], [-22.1, 55.4]]) { const c = A(a, b); g.set('#8c8981', .94, 0, 0, 15).box(c[0], W.groundAt(...c) + .4, c[1], .5, .85, .6, 0, CENTRAL + .3); }
 }
@@ -173,10 +173,10 @@ function signal(g, W) {
 function lot(g, W) {
   const at = (u, w, h) => { const [x, z] = M(u, w); return [x, W.groundAt(x, z) + h, z]; };
   const edge = v => 90.12 - Math.max(0, v - 1.2) * (v < 5 ? .13 : 0) - (v >= 5 ? .5 : 0);
-  g.set('#2a2b2e', .95, 0, 0, 35); for (let u = 67.4; u < 91; u += 1.75) for (let w = -.35; w < 22.5; w += 1.75) { const u1 = u + 1.75, w1 = Math.min(22.5, w + 1.75), e = edge; if (u >= e(w) || u >= e(w1)) continue; top(g, at(u, w, .05), at(Math.min(u1, e(w)), w, .05), at(Math.min(u1, e(w1)), w1, .05), at(u, w1, .05)); }
+  g.set('#2a2b2e', .95, 0, 0, 46); for (let u = 69.2; u < 91; u += 1.75) for (let w = -.35; w < 22.5; w += 1.75) { const u1 = u + 1.75, w1 = Math.min(22.5, w + 1.75), e = edge; if (u >= e(w) || u >= e(w1)) continue; top(g, at(u, w, .05), at(Math.min(u1, e(w)), w, .05), at(Math.min(u1, e(w1)), w1, .05), at(u, w1, .05)); }
   const bar = (a, b, w) => { const [x0, z0] = M(...a), [x1, z1] = M(...b), L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 1.2), nx = -(z1 - z0) / L * w / 2, nz = (x1 - x0) / L * w / 2; g.set('#cf9f34', .8, 0, 0, 15); for (let i = 0; i < n; i++) { const p = mix([x0, z0], [x1, z1], i / n), q = mix([x0, z0], [x1, z1], (i + 1) / n), h = p => W.groundAt(...p) + .062; top(g, [p[0] + nx, h(p), p[1] + nz], [q[0] + nx, h(q), q[1] + nz], [q[0] - nx, h(q), q[1] - nz], [p[0] - nx, h(p), p[1] - nz]); } };
   BAY.outline.forEach((p, i) => bar(p, BAY.outline[(i + 1) % BAY.outline.length], i > 2 ? .13 : .17)); for (const [a, b] of BAY.stripes) bar(a, b, .11);
-  for (let i = 0; i < 6; i++) bar([69 + i * 2.75, 21.8], [69 + i * 2.75, 16.9], .1);
+  for (let i = 0; i < 6; i++) bar([70.4 + i * 2.75, 21.8], [70.4 + i * 2.75, 16.9], .1);
   // Crushed stone between the paving and the walks.
   const r = rng(8362), stone = (P, Q, n) => { g.set('#66655f', .98, 0, 0, 36); for (let i = 0; i < n; i++) { const a = mix(P[0], P[1], i / n), b = mix(P[0], P[1], (i + 1) / n), c = mix(Q[0], Q[1], i / n), d = mix(Q[0], Q[1], (i + 1) / n); top(g, at(...a, .15), at(...b, .15), at(...d, .062), at(...c, .062)); } };
   stone([[67.4, -1.03], [89.75, -1.03]], [[67.4, -.33], [90.12, -.33]], 15); stone([[90, -.9], [90.05, 1.2]], [[89.9, -.33], [90.12, 1.2]], 2); stone([[90.08, 1.2], [89.7, 5]], [[89.98, 1.2], [89.5, 5]], 3); stone([[89.7, 5], [89.52, 22]], [[89.4, 5], [89.2, 22]], 10);
@@ -184,11 +184,11 @@ function lot(g, W) {
 }
 
 export function depotGround(W, add) {
-  const g = new Geo(); sheets(g, W); walks(g, W); const road = add(g, 0, 0, 0); road.name = 'depot_central_paving'; road.material = lamplit();
-  const p = new Geo(); joints(p, W); paint(p, W); pads(p, W); island(p, W, WEDGE, 8367); BEDS.forEach((b, i) => { island(p, W, b, 8408 + i); grasses(p, W, b, 91 + i); }); vaults(p, W); lot(p, W); const marks = add(p, 0, 0, 0); marks.name = 'depot_central_markings'; marks.material = lamplit();
-  const t = new Geo(); crossing(t, W); signal(t, W); const rails = add(t, 0, 0, 0); rails.name = 'central_grade_crossing'; rails.material = lamplit();
+  const g = new Geo(); sheets(g, W); walks(g, W); const road = add(g, 0, 0, 0); road.name = 'depot_central_paving'; road.material = lamplitPaving();
+  const p = new Geo(); joints(p, W); paint(p, W); pads(p, W); island(p, W, WEDGE, 8367); BEDS.forEach((b, i) => { island(p, W, b, 8408 + i); grasses(p, W, b, 91 + i); }); vaults(p, W); lot(p, W); const marks = add(p, 0, 0, 0); marks.name = 'depot_central_markings'; marks.material = lamplitPaving();
+  const t = new Geo(); crossing(t, W); signal(t, W); const rails = add(t, 0, 0, 0); rails.name = 'central_grade_crossing'; rails.material = lamplitPaving();
   // Black erosion sock round the corner of the site and along the gate.
   const k = new Geo(), hose = (P, r) => { k.set('#1c1d1e', .85); k.hose(P.map(([s, q]) => { const [x, z] = A(s, q); return [x, W.groundAt(x, z) + LIFT + r * .8, z]; }), r, P.length * 5, 8); };
-  hose([[-12.0, -15.9], [-12.6, -17.1], [-13.5, -18.0], [-14.5, -18.45]], .13); hose([[-14.2, 12], [-14.17, 17], [-14.17, 22], [-14.2, 29]], .07); k.set('#d1a51f', .7); k.hose([[-12.5, -16.3], [-13.1, -17.1], [-13.8, -17.55]].map(([s, q]) => { const [x, z] = A(s, q); return [x, W.groundAt(x, z) + LIFT + .3, z]; }), .07, 10, 8);
-  const socks = add(k, 0, 0, 0); socks.name = 'depot_erosion_socks'; socks.material = lamplit();
+  hose([[-12.0, -15.9], [-12.6, -17.1], [-13.5, -18.0], [-14.5, -18.45]], .13); hose([[-12.02, 17.1], [-12.05, 19], [-12.1, 21], [-12.12, 23.5], [-12.2, 26], [-12.24, 29], [-12.28, 33]], .12); k.set('#c8512b', .7); for (let i = 0; i < 9; i++) { const [x, z] = A(-12.2 + .02 * (i % 3), 17.8 + i * 1.75); k.box(x, W.groundAt(x, z) + .3, z, .035, .3, .035, .2 * (i % 2 ? 1 : -1), 0, .15); } k.set('#d1a51f', .7); k.hose([[-12.5, -16.3], [-13.1, -17.1], [-13.8, -17.55]].map(([s, q]) => { const [x, z] = A(s, q); return [x, W.groundAt(x, z) + LIFT + .3, z]; }), .07, 10, 8);
+  const socks = add(k, 0, 0, 0); socks.name = 'depot_erosion_socks'; socks.material = lamplitPaving();
 }

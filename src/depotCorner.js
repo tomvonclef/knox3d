@@ -5,19 +5,20 @@
 // line. Openings are measured on the owner's December 28, 2026 photographs.
 import { depotCornerPoint } from './depotPlan.js';
 import * as T from 'three';
-import { Geo, patch, rng } from './common.js';
+import { Geo, rng } from './common.js';
 import { shade, street } from './crossover.js';
 import { mirrorGlass, mirrorPane } from './reflections.js';
 import { hole, rect, solid } from './market.js';
 import { poly } from './church.js';
-import { paintSign } from './signs.js';
+import { paintSign, vinylSign } from './signs.js';
+import { monkeysMonogram, monkeysSeal } from './depotLogos.js';
 
 const TURN = 37.8 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [106.5, -987.3], Q = Math.PI / 2;
 export { depotCornerPoint };
 const F = 1.55, E = 27.55, CUT = [25.2, -.65], BACK = -41, STEP = -20.3, MID = 18;
-const GRAY = '#55534f', PAINT = '#747379', LIGHT = '#99969a', TRIM = '#1a1b1f', OAK = '#5d3b23', WHITE = '#8b8987';
+const GRAY = '#55534f', PAINT = '#737278', LIGHT = '#9f9ca0', TRIM = '#15161a', OAK = '#5d3b23', WHITE = '#8b8987';
 const wallPaint = (g, k = 1, c = PAINT) => g.set(shade(c, k), .9, 0, 0, 43);
-const trim = (g, c = TRIM) => g.set(c, .55, .08);
+const trim = (g, c = TRIM) => g.set(c, .7, .03);
 const glass = (g, c = '#20282d', glow = 0) => g.set(c, .07, .55, glow);
 
 // part 432 of the map
@@ -36,7 +37,7 @@ function windowAt(g, r, x, w, y0 = 31.45, y1 = 33.6) {
 
 // Belt course and the bracketed cornice, with a taller plain parapet over it.
 function bands(g, a, b, tone, top) {
-  const x = (a + b) / 2, L = b - a, pale = (k = 1) => g.set(shade(tone, k), .85, 0, 0, 15);
+  const x = (a + b) / 2, L = b - a, pale = (k = 1) => g.set(shade(tone, k), .85, 0, -.008, 15);
   pale().box(x, 30.62, .1, L, .12, .22).box(x, 30.48, .06, L, .18, .14).box(x, 30.29, .035, L, .2, .09);
   pale(.96).box(x, 34.26, .05, L, .16, .12).box(x, 34.82, .11, L, .1, .24).box(x, 34.52, .04, L, .34, .1); 
   for (const [y, h, d, step] of [[34.4, .12, .13, .2], [34.68, .14, .17, .2]]) { const n = Math.round(L / step); pale(1.03); for (let i = 0; i < n; i++) g.box(a + (i + .5) * L / n, y, d / 2 + .02, .09, h, d); }
@@ -47,29 +48,32 @@ function bands(g, a, b, tone, top) {
 function shopfront(g, a, b, cuts, y, lights = 2) {
   const z = -.14, head = 30.1, bar = 29.2, sill = y + .98; trim(g);
   g.box((a + b) / 2, bar, z + .1, b - a, .26, .22).box((a + b) / 2, head - .05, z + .06, b - a, .1, .16).box((a + b) / 2, y + .08, z + .12, b - a, .17, .24);
-  g.set('#4c545c', .5, .15).box((a + b) / 2, sill, z + .09, b - a, .06, .16);
-  cuts.forEach((c, i) => { trim(g).box(c, (sill + head) / 2, z + .05, .12, head - sill, .15); if (!i) return;
+  g.set('#2b3036', .5, .1).box((a + b) / 2, sill, z + .09, b - a, .06, .16);
+  cuts.forEach((c, i) => { trim(g).box(c, (sill + head) / 2, z + .03, .1, head - sill, .11); if (!i) return;
     const p = cuts[i - 1] + .06, q = c - .06, x = (p + q) / 2;
     PANES.push([p, q, sill, bar, F + z - .02], [p, q, bar, head, F + z - .02]); trim(g); for (let k = 1; k < lights; k++) g.box(p + (q - p) * k / lights, (bar + head) / 2, z + .02, .05, head - bar, .06);
     const m = Math.max(1, Math.round((q - p) / .78)), w = (q - p) / m;
-    trim(g).box(x, y + .53, z, q - p, .8, .08); for (let k = 0; k < m; k++) trim(g, '#2b2c30').box(p + (k + .5) * w, y + .54, z + .045, w - .15, .56, .012); trim(g); for (let k = 0; k <= m; k++) g.box(p + k * w, y + .54, z + .055, .07, .74, .04);
+    trim(g).box(x, y + .53, z, q - p, .8, .08); for (let k = 0; k < m; k++) trim(g, '#1f2126').box(p + (k + .5) * w, y + .54, z + .045, w - .15, .56, .012); trim(g); for (let k = 0; k <= m; k++) g.box(p + k * w, y + .54, z + .055, .07, .74, .04);
     // Coloured Christmas lights frame the glass.
-    const bulbs = ['#cf3b34', '#3f6fd0', '#d9b04a', '#3aa06a', '#b060c0']; for (let k = 0; k < 16; k++) { const t = k / 15, l = t * (q - p); g.set(bulbs[k % 5], .4, 0, -.7).sph(p + l, bar - .19 - .04 * Math.sin(k * 2.1), z - .05, .011, 5, 4); if (k < 11) for (const e of [p + .05, q - .05]) g.set(bulbs[(k + 2) % 5], .4, 0, -.7).sph(e + .02 * Math.sin(k * 2.7), bar - .25 - k * .15, z - .05, .011, 5, 4); }
+    const bulbs = ['#cf3b34', '#3f6fd0', '#d9b04a', '#3aa06a', '#b060c0']; for (let k = 0; k < 16; k++) { const t = k / 15, l = t * (q - p); g.set(shade(bulbs[k % 5], .6), .4, 0, -1.6).sph(p + l, bar - .19 - .04 * Math.sin(k * 2.1), z - .05, .008, 5, 4); if (k < 11) for (const e of [p + .05, q - .05]) g.set(shade(bulbs[(k + 2) % 5], .6), .4, 0, -1.6).sph(e + .02 * Math.sin(k * 2.7), bar - .25 - k * .15, z - .05, .008, 5, 4); }
   });
 }
+const BULB = new T.OctahedronGeometry(1, 0);
 // Panes of the shop windows, in the mesh's frame: [x0, x1, y0, y1, z].
 const PANES = [];
 // The bar behind the two shop windows: board floor, brick back wall with
 // pictures and shelves, high tables, and the lamps that light it at night.
 function room(g, r, a, b, y) {
   const back = -5.2, x = (a + b) / 2, L = b - a, glow = -.3;
-  g.set('#4a3526', .8, 0, glow, 3).box(x, y + .02, back / 2 - .2, L, .06, -back); g.set('#1c1a19', .95, 0, 0).box(x, 30.2, back / 2 - .2, L, .05, -back); g.set('#5a3a30', .9, 0, glow * 1.4, 40).box(x, (y + 30.2) / 2, back, L, 30.2 - y, .1); g.set('#2b2a2c', .9, 0, glow).box(a, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back).box(b, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back);
-  for (let i = 0; i < L / .95; i++) { const p = a + .55 + i * .95, h = 1.7 + (i % 3) * .28, w = .42 + (i * 7 % 3) * .12; g.set('#17120e', .6).box(p, y + h, back + .08, w + .08, w * .8 + .08, .04); g.set(['#c9b48a', '#8c5a44', '#b9b4a4', '#5f6f63'][i % 4], .8, 0, -.8).box(p, y + h, back + .105, w, w * .8, .01); }
+  g.set('#4a3526', .8, 0, glow, 3).box(x, y + .02, back / 2 - .2, L, .06, -back); g.set('#1c1a19', .95, 0, 0).box(x, 30.2, back / 2 - .2, L, .05, -back); g.set('#4f352b', .9, 0, glow * .8, 37).box(x, (y + 30.2) / 2, back, L, 30.2 - y, .1); g.set('#2b2a2c', .9, 0, glow).box(a, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back).box(b, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back);
+  for (let i = 0; i < L / .95; i++) { const p = a + .55 + i * .95, h = 1.7 + (i % 3) * .28, w = .42 + (i * 7 % 3) * .12; g.set('#17120e', .6).box(p, y + h, back + .08, w + .08, w * .8 + .08, .04); g.set(['#c9b48a', '#8c5a44', '#b9b4a4', '#5f6f63'][i % 4], .8, 0, -.45).box(p, y + h, back + .105, w, w * .8, .01); }
   g.set('#3c2a1d', .7, 0, glow, 3).box(x, y + 1.05, back + .75, L * .7, .08, .6).box(x, y + .52, back + .8, L * .7, 1, .45); for (let i = 0; i < L * 5; i++) g.set(['#5b3a1c', '#2f4a33', '#7a5a2a', '#8f8f86'][i % 4], .2, .2, -.5).cyl(a + L * .15 + (i + .5) * .14, y + 1.24 + (i % 5) * .02, back + .62, .035, .28 + (i % 3) * .04, 7);
   for (let i = 0; i < L / 1.5; i++) { const p = a + .8 + i * 1.5; g.set('#17120e', .6).cyl(p, 29.7, -2 - (i % 2) * 1.2, .008, 1, 4).cyl(p, 29.15, -2 - (i % 2) * 1.2, .12, .14, 12, .4); g.set('#ffdca2', .4, 0, -7).sph(p, 29.06, -2 - (i % 2) * 1.2, .07, 9, 6); }
-  for (let i = 0; i < L / 1.7; i++) { const p = a + .95 + i * 1.7, z = -1.05; g.set('#7a5a38', .6, 0, -.25, 3).cyl(p, y + .76, z, .34, .04, 18); g.set('#1b1c1d', .5, .4).cyl(p, y + .38, z, .025, .74, 6).cyl(p, y + .03, z, .2, .02, 12); for (const e of [-1, 1]) { g.set('#3f5a57', .6, 0, -.25).box(p + e * .52, y + .46, z, .36, .04, .36).box(p + e * .69, y + .72, z, .03, .34, .36); g.set('#1b1c1d', .5, .4); for (const q of [-.14, .14]) for (const t of [-.14, .14]) g.bar([p + e * .52 + q, y + .02, z + t], [p + e * .52 + q * .8, y + .45, z + t * .8], .012, 4); } }
+  for (let i = 0; i < L / 1.7; i++) { const p = a + .95 + i * 1.7, z = -1.05; g.set('#7a5a38', .6, 0, -.25, 3).cyl(p, y + .76, z, .34, .04, 18); g.set('#1b1c1d', .5, .4).cyl(p, y + .38, z, .025, .74, 6).cyl(p, y + .03, z, .2, .02, 12); for (const e of [-1, 1]) { g.set('#22312f', .6, 0, -.25).box(p + e * .52, y + .46, z, .36, .04, .36).box(p + e * .69, y + .72, z, .03, .34, .36); g.set('#1b1c1d', .5, .4); for (const q of [-.14, .14]) for (const t of [-.14, .14]) g.bar([p + e * .52 + q, y + .02, z + t], [p + e * .52 + q * .8, y + .45, z + t * .8], .012, 4); } }
+  // A lit Christmas tree by the glass at one end.
+  { const p = b - 1.05, q = -.95; g.set('#1f3020', .95, 0, -.08).cyl(p, y + 1.45, q, .52, 1.9, 9, .06); for (let i = 0; i < 90; i++) { const t = (i + .5) / 90, a = i * 2.4, R = .54 * (1 - t) + .04; g.set(['#d84a3a', '#4a78e0', '#e0b048', '#48b070', '#b860d0'][i % 5], .4, 0, -2.4).add(BULB, g.tf(p + Math.cos(a) * R, y + .55 + t * 1.85, q + Math.sin(a) * R, .014, .014, .014)); } }
   // Evergreen garland with red and warm lights along the ceiling.
-  for (let i = 0; i < 40; i++) { const t = (i + .5) / 40, p = a + t * L, h = 29.05 - .16 * Math.abs(Math.sin(t * Math.PI * 4)); g.set('#22351f', .95, 0, -.1).sph(p, h, -.62, .075, 5, 4); if (i % 2) g.set(i % 4 === 1 ? '#d8402f' : '#ffd08a', .4, 0, -2.6).sph(p, h - .05, -.55, .016, 5, 4); }
+  for (let i = 0; i < 40; i++) { const t = (i + .5) / 40, p = a + t * L, h = 29.05 - .16 * Math.abs(Math.sin(t * Math.PI * 4)); g.set('#22351f', .95, 0, -.1).sph(p, h, -.62, .05, 5, 4); if (i % 2) g.set(i % 4 === 1 ? '#d8402f' : '#ffd08a', .4, 0, -2.6).sph(p, h - .05, -.55, .016, 5, 4); }
 }
 function barn(g, x, y, z) { // small caged lamp on a bracket
   g.set('#a08d5c', .4, .5).cyl(x, y, z + .03, .07, .05, 10, 1, Q).bar([x, y, z], [x, y + .05, z + .22], .02, 6).cyl(x, y + .02, z + .24, .16, .06, 14, .35);
@@ -128,7 +132,8 @@ function centralFace(g, r, W) {
   const wall = poly([[0, 25], [far, 25], [far, 33.05], [end, 33.05], [end, 34.95], [12.4, 34.95], [12.4, 35.3], [0, 35.3]]);
   const ups = [1, 4.15, 6.2, 8.65, 9.98, 13.3]; for (const d of ups) wall.holes.push(hole(d, 31.4, .92, 2.15, 1));
   wall.holes.push(hole(1, 27.6, 1.12, 2.5), hole(7.9, 25, 4.9, 4.2), hole(14.1, 27.2, .9, 1.7)); for (const d of [23, 27.5, 32, 36.5]) wall.holes.push(hole(d, 27.9, 2.9, 3.4));
-  g.set('#8a867c', .92, 0, 0, 23); solid(g, wall, -.34, .34);
+  // A floodlight washes this side at night.
+  g.set('#837f75', .92, 0, -.012, 43); solid(g, wall, -.34, .34);
   for (const d of ups) windowAt(g, r, d, .92, 31.4, 33.55);
   trim(g, '#242629').box(1, 28.85, -.14, 1.12, 2.5, .05); for (const q of [28.25, 29.48]) glass(g, '#181f23').box(1, q, -.105, .94, 1.08, .012); g.set('#a39f94', .85, 0, 0, 15).box(1, 27.53, .06, 1.4, .15, .2);
   // Loading doors in a dark frame and a boarded light beyond them.
@@ -162,17 +167,11 @@ function rest(g, r, W) {
   for (const [x, z] of [[6, -12], [11, -20], [6, -30], [21, -11]]) g.roofUnit(() => g.set('#a3a4a0', .6, .3).box(x, 35.35, z, 1.9, 1.2, 1.3).set('#3a3c3d', .7).cyl(x, 35.98, z, .46, .06, 14).set('#6e706e', .7, .3).box(x, 35.2, z + .66, 1.5, .5, .02));
 }
 
-// White vinyl letters on clear glass.
-function etched(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const p = c.getContext('2d'); p.textAlign = 'center'; p.textBaseline = 'middle'; draw(p); const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; const m = patch(new T.MeshStandardMaterial({ map, transparent: true, roughness: .8 }), { f: { emissivemap_fragment: 'totalEmissiveRadiance+=diffuseColor.rgb*uNight*.35;' } }); m.depthWrite = false; return m; }
 function lettering(mesh) {
   const plate = (name, w, h, x, y, z, turn, mat) => { const f = new T.Mesh(new T.PlaneGeometry(w, h), mat); f.name = name; f.position.set(x, y, z); f.rotation.y = turn; f.receiveShadow = true; mesh.add(f); };
-  // Tall thin capitals with one shared stroke, as on both windows.
-  const mb = etched(288, 512, p => { p.strokeStyle = p.fillStyle = '#ece9e2'; p.lineWidth = 7; p.lineJoin = 'miter'; p.beginPath(); p.moveTo(66, 262); p.lineTo(84, 60); p.lineTo(132, 238); p.lineTo(176, 60); p.lineTo(194, 402); p.stroke();
-    p.beginPath(); p.moveTo(150, 262); p.lineTo(150, 402); p.moveTo(150, 266); p.bezierCurveTo(206, 262, 206, 326, 150, 328); p.bezierCurveTo(218, 326, 218, 404, 150, 402); p.stroke(); p.font = '37px Optima, "Gill Sans", sans-serif'; p.fillText("MONKEY'S BAR", 144, 466, 262); });
+  const mb = vinylSign(576, 1024, p => { p.scale(2, 2); monkeysMonogram(p); });
   plate('monkeys_bar_west_window', .95, 1.27, 16.08, 28.16, F - .14, 0, mb); plate('monkeys_bar_east_window', .88, 1.18, 22.73, 28.14, F - .14, 0, mb);
-  const seal = paintSign(300, 420, '#2a2620', p => { p.fillStyle = '#8b8262'; p.beginPath(); p.arc(150, 214, 104, 0, 7); p.fill(); p.strokeStyle = '#efeadd'; p.fillStyle = '#efeadd'; p.lineWidth = 4;
-    p.beginPath(); p.moveTo(118, 278); p.bezierCurveTo(120, 246, 112, 232, 88, 228); p.bezierCurveTo(74, 222, 68, 204, 76, 190); p.bezierCurveTo(98, 186, 104, 164, 134, 160); p.bezierCurveTo(160, 156, 178, 166, 180, 190); p.bezierCurveTo(176, 214, 158, 226, 142, 222); p.bezierCurveTo(130, 206, 140, 180, 158, 172); p.moveTo(186, 212); p.bezierCurveTo(194, 232, 206, 242, 218, 250); p.stroke();
-    p.font = '30px Optima, "Gill Sans", sans-serif'; [...'MONKEY’S'].forEach((c, i) => { p.save(); p.translate(150, 214); p.rotate(-1.02 + i * .235); p.fillText(c, 0, -126); p.restore(); }); [...'BAR'].forEach((c, i) => { p.save(); p.translate(150, 214); p.rotate(.95 - i * .24); p.fillText(c, 0, 128); p.restore(); }); }, .42);
+  const seal = paintSign(600, 1225, '#241c17', p => { p.translate(300, 560); p.scale(1.44, 1.44); monkeysSeal(p); }, .3);
   const a = Math.atan2(F - CUT[1], E - CUT[0]), at = d => [CUT[0] + d * Math.cos(a), F - d * Math.sin(a)];
   for (const e of [-1, 1]) { const [x, z] = at(1.55 + e * .382); plate('monkeys_bar_door_' + (e < 0 ? 'left' : 'right'), .48, .98, x - .1 * Math.sin(a), 28.13, z - .1 * Math.cos(a), a, seal); }
   plate('depot_107', .3, .13, 10.88, 26.62, F - 1.1, 0, paintSign(120, 52, '#59625f', p => { p.fillStyle = '#e6e6e0'; p.font = '42px Georgia, serif'; p.fillText('107', 60, 28); }, .2));
@@ -182,7 +181,7 @@ export function depotCorner(W, add) {
   const g = new Geo(), r = rng(904), walls = [];
   g.push(0, 0, F); depotFace(g, r, W); g.recordWall(walls, 0, 0, CUT[0], 0, 30.2, 31.35); g.recordWall(walls, 0, 0, CUT[0], 0, 33.7, 35.5); g.pop();
   corner(g, r, W); centralFace(g, r, W); rest(g, r, W);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_central_corner'; const spot = [...depotCornerPoint(18.5, -F - 1.4)], at = [spot[0], 27.9, spot[1]]; mesh.material = street({ roofs: [[13.5, -8, 25, F - .1, 30.25, .1]], mirror: mirrorGlass(at, 21, .34), lamp: .4 }); mesh.userData.solidWalls = walls;
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_central_corner'; const spot = [...depotCornerPoint(18.5, -F - 1.4)], at = [spot[0], 27.9, spot[1]]; mesh.material = street({ roofs: [[13.5, -8, 25, F - .1, 30.25, .1]], mirror: mirrorGlass(at, 21, .34), lamp: .17 }); mesh.userData.solidWalls = walls;
   const G = new T.BufferGeometry(), p = PANES.flatMap(([a, b, c, d, z]) => [a, c, z, b, c, z, b, d, z, a, c, z, b, d, z, a, d, z]); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(p.map((_, i) => i % 3 === 2 ? 1 : 0), 3)); PANES.length = 0;
   const panes = new T.Mesh(G, mirrorPane(at, 21, .3, .1)); panes.name = 'monkeys_bar_panes'; mesh.add(panes);
   lettering(mesh);

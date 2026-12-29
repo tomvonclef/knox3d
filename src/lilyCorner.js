@@ -12,13 +12,14 @@ import { shade, street } from './crossover.js';
 import { mirrorGlass } from './reflections.js';
 import { hole, rect, solid } from './market.js';
 import { poly } from './church.js';
-import { paintSign } from './signs.js';
+import { paintSign, vinylSign } from './signs.js';
+import { decoCaps, HIGHWAY, jaguar, whiteLily } from './depotLogos.js';
 
 const TURN = 38.2 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [160.2, -986.9], Q = Math.PI / 2;
 export { cornerPoint };
 export const SHOPS = { front: .45, party: 15.05, mill: 1.25, depot: -14.05, step: -6 };
 const { front: F, party: E, mill: M, depot: N, step: K } = SHOPS;
-const STUCCO = '#b2a694', QUOIN = '#4f332b', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#62403d';
+const STUCCO = '#b2a694', QUOIN = '#4f332b', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#5d4340';
 const stucco = (g, k = 1) => g.set(shade(STUCCO, k), .93, 0, 0, 41);
 const block = (g, k = 1) => g.set(shade(BLOCK, k), .92, 0, 0, 40);
 const brick = (g, k = 1, c = QUOIN) => g.set(shade(c, k), .92, 0, 0, 16);
@@ -224,22 +225,19 @@ function millGable(g, r) {
 
 function lettering(mesh, r) {
   const plate = (name, w, h, x, y, z, turn, mat) => { const f = new T.Mesh(new T.PlaneGeometry(w, h), mat); f.name = name; f.position.set(x, y, z); f.rotation.y = turn; f.receiveShadow = true; mesh.add(f); };
-  plate('white_lily_flats_window', 1.02, .42, F + .1, 26.95, -.07, -Q, paintSign(408, 168, '#1d262b', p => {
-    p.fillStyle = '#e9e8e2'; p.save(); p.translate(204, 60); p.scale(.72, 1); p.font = '900 88px "Arial Narrow", "Helvetica Neue", sans-serif'; p.fillText('WHITE LILY', 0, 0, 500); p.restore();
-    p.font = 'bold 36px "Arial Narrow", sans-serif'; p.fillText('FLATS', 204, 132, 110);
-    p.strokeStyle = '#e9e8e2'; p.lineWidth = 3; for (const e of [-1, 1]) for (let i = 0; i < 6; i++) { p.beginPath(); p.moveTo(204 + e * (74 + i * 11), 134); p.quadraticCurveTo(204 + e * (84 + i * 11), 122, 204 + e * (90 + i * 11), 124); p.moveTo(204 + e * (74 + i * 11), 134); p.quadraticCurveTo(204 + e * (84 + i * 11), 145, 204 + e * (90 + i * 11), 142); p.stroke(); }
-  }, .12));
+  plate('white_lily_flats_window', 1.02, .42, F + .1, 26.95, -.07, -Q, vinylSign(900, 370, p => whiteLily(p), .12));
   // Only SALVAGE and the end of the word before it can be read today.
   // White slab capitals on the bar's two red fascias, a small dark jaguar
   // walking inward at each end of the long one.
-  const slab = (p, text, x, y, size, w) => { p.fillStyle = '#ece7dc'; p.strokeStyle = '#ece7dc'; p.lineWidth = size * .07; p.lineJoin = 'round'; p.font = `900 ${size}px Rockwell, "Roboto Slab", Georgia, serif`; const gap = w / (text.length - 1 || 1); [...text].forEach((c, i) => { p.strokeText(c, x - w / 2 + gap * i, y); p.fillText(c, x - w / 2 + gap * i, y); }); };
-  const cat = (p, x, y, d) => { p.save(); p.translate(x, y); p.scale(d, 1); p.fillStyle = '#231214'; p.beginPath(); p.ellipse(0, -2, 22, 8, 0, 0, 7); p.ellipse(25, -8, 8, 6.5, .2, 0, 7); p.fill(); p.strokeStyle = '#231214'; p.lineCap = 'round'; p.lineWidth = 6; p.beginPath(); for (const [a, b] of [[-17, -22], [-9, -6], [11, 7], [18, 23]]) { p.moveTo(a, 0); p.lineTo(b, 17); } p.stroke(); p.lineWidth = 3.5; p.beginPath(); p.moveTo(-20, -4); p.bezierCurveTo(-34, -6, -34, -20, -26, -20); p.stroke(); p.restore(); };
-  plate('jaguar_room_sign', 5.44, .44, F - .026, 28.06, -9.82, -Q, paintSign(1360, 110, RED, p => { slab(p, 'THE JAGUAR ROOM', 700, 58, 56, 600); cat(p, 330, 56, 1); cat(p, 1070, 56, -1); }, .08));
-  plate('cocteles_sign', 1.86, .42, 2.04, 27.99, N - .026, Math.PI, paintSign(520, 118, RED, p => slab(p, 'CÓCTELES', 260, 62, 58, 340), .08));
-  plate('salvage_sign', 9.4, 2.5, 19.7, 51.25, .32 - .05, Math.PI, paintSign(940, 250, '#aca37a', p => {
-    for (let i = 0; i < 48; i++) { p.fillStyle = i % 2 ? '#a0976f' : '#b4ab82'; p.fillRect(i * 19.6, 0, 19.6, 250); }
-    p.fillStyle = '#56615f'; p.font = '900 150px "Arial Narrow", "Helvetica Neue", sans-serif'; p.fillText('RAIL SALVAGE', 470, 130, 900);
-    p.globalAlpha = .4; for (let i = 0; i < 48; i++) { p.fillStyle = i % 3 ? '#a0976f' : '#b4ab82'; p.fillRect(i * 19.6, 0, 3, 250); }
+  const cats = (p, x, y, e) => { p.save(); p.translate(x, y); p.scale(e * .66, .66); p.translate(-48, -27); jaguar(p); p.restore(); };
+  plate('jaguar_room_sign', 5.44, .44, F - .026, 28.06, -9.82, -Q, paintSign(2720, 220, RED, p => { p.scale(2, 2); decoCaps(p, 'THE JAGUAR ROOM', 716, 56, 52, '#f1ece3', 640); cats(p, 312, 56, 1); cats(p, 1120, 56, -1); }, .08));
+  plate('cocteles_sign', 1.86, .42, 2.04, 27.99, N - .026, Math.PI, paintSign(1040, 236, RED, p => { p.scale(2, 2); decoCaps(p, 'CÓCTELES', 260, 63, 52, '#f1ece3', 378); }, .08));
+  plate('salvage_sign', 14.1, 2.5, 22.05, 51.25, .32 - .05, Math.PI, paintSign(1410, 250, '#aca37a', p => {
+    for (let i = 0; i < 72; i++) { p.fillStyle = i % 2 ? '#a0976f' : '#b4ab82'; p.fillRect(i * 19.6, 0, 19.6, 250); }
+    p.fillStyle = '#414a4d'; p.font = `900 232px ${HIGHWAY}`; p.fillText('KNOX RAIL SALVAGE', 705, 140, 1376);
+    // The siding's seams and forty years of weather show through the paint.
+    for (let i = 0; i < 1050; i++) { p.fillStyle = `rgba(172,163,122,${(.1 + r() * .35).toFixed(2)})`; p.fillRect(r() * 1410, r() * 250, 1 + r() * 3, 8 + r() * 46); }
+    p.globalAlpha = .4; for (let i = 0; i < 72; i++) { p.fillStyle = i % 3 ? '#a0976f' : '#b4ab82'; p.fillRect(i * 19.6, 0, 3, 250); }
   }, 0));
 }
 

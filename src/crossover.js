@@ -160,12 +160,16 @@ export const lamplit = () => STREET ||= propMat(NIGHT);
 // the distance in from an open edge, so run a box far past any side that a
 // wall closes. mirror: from mirrorGlass(), what the window glass reflects.
 // lamp: how much of the street light on the ground reaches the walls.
-export function street({ roofs = [], mirror, lamp = 1 } = {}) {
+// pale: how much of it light paint and concrete keep. Below 1 it holds them
+// back next to dark asphalt, as a camera does at night.
+export function street({ roofs = [], mirror, lamp = 1, pale = 1 } = {}) {
   const n = roofs.length, uniforms = { ...NIGHT.uniforms, ...(mirror?.uniforms || {}) }; let pars = NIGHT.fpars + (mirror?.pars || ''), lit = '';
   if (n) { uniforms.uRoof = { value: roofs.map(r => new T.Vector4(...r)) }; uniforms.uUnder = { value: roofs.map(r => new T.Vector2(r[4], r[5])) }; pars += ` uniform vec4 uRoof[${n}]; uniform vec2 uUnder[${n}];`;
     lit = `{ float s=1.; for(int i=0;i<${n};i++){ vec4 b=uRoof[i]; vec2 a=min(vOb.xz-b.xy,b.zw-vOb.xz); float d=min(a.x,a.y), h=uUnder[i].x-vOb.y; if(d>0.&&h>-.02) s*=mix(1.,uUnder[i].y,smoothstep(0.,1.,d/(h*.8+1.))); } reflectedLight.indirectDiffuse*=s; reflectedLight.indirectSpecular*=s; }`; }
-  const m = propMat({ ...NIGHT, emis: NIGHT.emis.replace('*2.2*', `*${(2.2 * lamp).toFixed(2)}*`), uniforms, fpars: pars, f: { aomap_fragment: lit + (mirror?.lit || '') } }); if (mirror) m.userData.mirror = mirror; return m;
+  const m = propMat({ ...NIGHT, emis: NIGHT.emis.replace('*2.2*', `*${(2.2 * lamp).toFixed(2)}*${pale < 1 ? `mix(1.,${pale.toFixed(2)},smoothstep(.1,.42,dot(diffuseColor.rgb,vec3(.33))))*` : ''}`), uniforms, fpars: pars, f: { aomap_fragment: lit + (mirror?.lit || '') } }); if (mirror) m.userData.mirror = mirror; return m;
 }
+// One shared material for paving, fences and signs along a lamplit street.
+let PAVED; export const lamplitPaving = () => PAVED ||= street({ pale: .3 });
 export function crossover(W, add) {
   const G = new Geo(), F = new Geo(); bridge(G, F, W); gallery(G, F, W); conference(G, W); hotel(G, W); tower(G, W);
   run(G, F, W, [-214.9, 29.6], [-208.2, 60.2], 5, 28.45, [[.8, -1], [.8, 1], [21.8, -1], [21.8, 1], [30.6, -1], [30.6, 1]]); // over Clinch, from the hotel's door

@@ -16,7 +16,7 @@ import { depotDetails } from '../src/depotDetails.js';
 import { millYard } from '../src/millYard.js';
 import { overlaps } from './overlap.js';
 
-globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : () => {}, set: (o, k, v) => { o[k] = v; return true; } }) }) };
+globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 100 }) : () => {}, set: (o, k, v) => { o[k] = v; return true; } }) }) };
 const W = await loadWorld(read);
 
 test('the check sees two walls that cross in one plane, and not a joint', () => {

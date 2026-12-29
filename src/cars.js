@@ -20,6 +20,8 @@ export class Cars {
     this.all = spots.map(([x, z, a, y, rgb, placement]) => {
       const u = r() * e, k = placement?.kind ?? ends.findIndex(v => u < v), sx = Math.sin(a), cz = Math.cos(a), g = (f, s) => W.walkAt(x + sx * f + cz * s, z + cz * f - sx * s);   // stand on the slope of the street
       const c = { x, z, a, onGround: y === undefined, y: y ?? (g(1.4, 0) + g(-1.4, 0) + g(0, .8) + g(0, -.8)) / 4, px: y === undefined ? clamp((g(-1.4, 0) - g(1.4, 0)) / 2.8, -.16, .16) : 0, rz: y === undefined ? clamp((g(0, .8) - g(0, -.8)) / 1.6, -.1, .1) : 0, k, col: paintOf(rgb ?? [1, 1, 1].fill(40 + 200 * r2()), r2), dead: false, slot: -1, hm: null, s: .97 + r() * .06 };
+      // A car seen in a photograph keeps its own color.
+      if (placement?.exact) c.col.setRGB(...rgb.map(v => v / 255), T.SRGBColorSpace);
       if (placement?.viaduct) {
         c.viaduct = true;
         c.px = placement.px;
@@ -57,6 +59,8 @@ vec3 cabin(){ vec3 d=normalize(vOb-vEy), i=1./(d+vec3(1e-4)), o=vOb; float b=vM.
       f: {
         color_fragment: `diffuseColor.rgb*=vColor.rgb; gRo=vM.x; gMe=vM.y; gCc=0.; if(vM.w>-.5){ float l=max(vColor.r,max(vColor.g,vColor.b)); gCc=1.; gRo=.42; gMe=.5*(1.-smoothstep(.45,.7,l)); diffuseColor.rgb*=1.+.5*gMe; ${dust} gRo=mix(gRo,.85,k); gCc=1.-k*2.; }`,
         roughnessmap_fragment: 'float roughnessFactor=gRo;', metalnessmap_fragment: 'float metalnessFactor=gMe;', lights_physical_fragment: 'material.clearcoat*=clamp(gCc,0.,1.);',
+        // The sky that lights a gray day is brighter than the one a camera sees in the paint.
+        aomap_fragment: '{ float k=mix(1.,.38,uGray*(1.-uNight)); reflectedLight.indirectSpecular*=k; clearcoatSpecularIndirect*=k; }',
         emissivemap_fragment: `if(vM.w<-1.5) totalEmissiveRadiance+=cabin()*mix(.3,1.,step(-.13,vOb.z));\n` + night } });
     this.hi = [3, 2].map((lod, l) => KINDS.map((k, i) => { const m = new T.InstancedMesh(carGeo(k, lod), fine, this.max[l][i]); m.setColorAt(0, new T.Color()); m.count = 0; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; }));
     // the dark under each of them, soft at the edges
