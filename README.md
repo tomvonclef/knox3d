@@ -150,6 +150,8 @@ A photo says what a building looks like but not how big anything is, and the LiD
 
 The corners of a roof are at known places on the map, so a program can work out where the photographer stood, which way the camera pointed and how far it was zoomed, by finding the one camera that puts all those corners where the photo has them. From then on every pixel is a line of sight. Follow the line through a windowsill to the wall it's in, and you have the sill's height in meters. In the station's photo from the Gay Street viaduct, the corners land, on average, less than 2 pixels from where they should.
 
+To refine a nearby virtual camera, [mark the same landmarks in a render and the photograph](docs/photo-comparison.md#refine-a-camera-from-matched-points). Run `node tools/fit-camera.mjs checks/camera-fit.json` for a worked example with independent check points.
+
 When a photograph has GPS coordinates, convert them with [the map frame](AGENTS.md#map-coordinates) first. An old GPS fix, a nearby building or the wrong deck can put the camera several meters away. For example, the Gay Street Bridge view from Volunteer Landing in [the riverfront notes](references/riverfront.md#cameras) uses the piers to check the recorded position.
 
 The same camera then photographs the model, so photo and model can be laid side by side and the differences fixed, worst first. No part of a photo goes into the model.

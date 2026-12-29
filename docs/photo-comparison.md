@@ -10,10 +10,45 @@ Update this guide whenever you discover a new technique or find a better way to 
 
 1. Start with the original orientation, aspect ratio, lens equivalent and GPS uncertainty. Keep the reported position separate from the fitted eye. A phone fix can land several meters away. Check the eye height against the actual walking surface.
 2. Choose recognizable points across the frame and at several depths. Start with measured parapet corners and roof edges. Add jambs, sills and equipment for local diagnosis. Use the apparent extremum of a round eave from that eye. The point on the rim that forms its silhouette changes with the camera.
-3. Project the points into the full, uncropped frame. Fit the eye, aim, roll and vertical field of view together. A robust loss such as soft L1 limits the influence of one misidentified point. Keep the solution physically plausible and reserve independent controls for validation.
+3. Project the points into the full, uncropped frame. [Refine the eye, aim and roll](#refine-a-camera-from-matched-points). Start with a known vertical field of view and refine it too if the lens is uncertain and the points span several depths. Keep the solution physically plausible and reserve independent controls for validation.
 4. Measure the straight-line distance between each projected and observed point in pixels. Multiply by `1280 / imageWidth` to compare different resolutions. Record both the median and the worst point. At Old City, a median of 14.4 px concealed a 47.5 px discrepancy on one night parapet. The [calibration test](modeling-workflow.md#matching-a-place-to-a-photograph) still applies. Controls used in a fit and estimated details cannot establish independent accuracy.
 
 When returning to a view, copy its exact camera string, viewport, quality and time into every revision. If a new pose looks more convincing, keep the previous one and test the candidate separately. A camera change can move an error from the entrance to the background.
+
+## Refine a camera from matched points
+
+Use [fit-camera.mjs](../tools/fit-camera.mjs) when you can recognize the same landmarks in a photograph and a nearby render. A pixel identifies a ray. To recover translation in meters, the script intersects the render ray with the model once and holds that 3D point fixed. A 2D warp can align one flat wall while leaving the eye in the wrong place.
+
+### Try the Old City example
+
+Run from the repository root with the [Playwright and Chromium](exporting.md#export-a-block) installed. Copy [the example](../checks/camera-fit.json) to a private folder for your own matches. The script reads coordinates only.
+
+```sh
+node tools/fit-camera.mjs checks/camera-fit.json > /tmp/knox-fit.json
+node -e 'const r = require("/tmp/knox-fit.json"); console.log(r.fit, r.check, r.warnings)'
+node tools/photo.mjs /tmp/knox-fitted- 1200x900 "$(node -p 'require("/tmp/knox-fit.json").camera')"
+```
+
+This is a **synthetic recovery test**. We projected the pub and warehouse hits into a second camera at `207.53,24.31,-873.25,203.58,25.25,-841.96@0.05@12.34016@-0.15` and rounded to whole pixels. With 12 fit points the five held-out errors fell from a median of 20.49 to 0.39 px and a maximum of 37.32 to 0.58 px at width 1280. These numbers measure recovery of a known camera. The [fit to the real photograph](../references/old-city.md#december-28-entrances) has separate uncertainties. Changes to the mesh can change which surfaces the example hits.
+
+### Mark the two frames
+
+- Set `camera` to the starting `tools/photo.mjs` string and `size` to the **render** dimensions in pixels. Use the same model revision and quality (`Q=high` by default). Set `photoSize` if the photograph has different dimensions. Re-render the result at the photo dimensions. The lens model assumes square pixels and a centered principal point. Apply the file’s orientation tag and mark the full upright frame before cropping, stretching or correcting perspective. Use a lens-corrected image for wide-angle distortion.
+- Each entry in `points` pairs `"render": [u,v]` with `"photo": [u,v]`, measured from the top left, rightward and downward, in each image's own pixels. Use original image coordinates even when zoomed. Spread points over both axes and include a foreground corner and a distant roof. Avoid moving objects, silhouette tangencies and details you intend to remodel.
+- Prefer `"world": [x,y,z]` in Knox3D meters for surveyed points. It takes precedence over `render`. With all world points the script runs in Node without Chromium. Otherwise inspect the returned `mesh`, `distance` in meters and `world` for each ray. A click just outside a corner can hit a warehouse behind it. Glass, alpha cutouts and shader effects can also mislead a mesh intersection. Replace suspect hits with known coordinates or choose clearer features.
+- Use `"check": true` for landmarks withheld from fitting. The solver needs at least four other points, six with `"fitFov": true` at the top level. Use more for real photos. Give uncertain fit points a smaller positive `weight` than the default 1. For repeat runs, copy verified `world` values back into the matches so the same controls survive changes to the model.
+
+### How the refinement works
+
+This is a local perspective-n-point (PnP) refinement. For photo width `W`, height `H` and vertical field of view θ, the focal length in pixels is `f = H / (2 tan(θ/2))`. Transform each world point into camera coordinates `(X,Y,-D)` with positive depth `D`. Its predicted pixel is `(W/2 + f X/D, H/2 − f Y/D)`. Subtract the observed photo pixel and scale by `1280/W` to get the residual vector `r`.
+
+[The solver](../tools/cameraFit.js) estimates how each residual changes with eye XYZ, yaw, pitch, roll and optionally log focal length. It uses finite differences for the Jacobian `J` and a damped least-squares step (Levenberg–Marquardt). After scaling the columns, solve `(Jᵀ A J + λI) Δ = −Jᵀ A r`. The diagonal weight for both coordinates of a point is `weight / sqrt(1 + (‖r‖/3)²)`. This soft L1 loss limits the pull of a bad click. A step that lowers the loss reduces damping. A failed step increases damping and retries. The output preserves time of day and the original eye-to-target distance.
+
+### Decide whether to use the result
+
+1. Compare `fit` and `check` separately. Both report unweighted median and worst error at width 1280. For each point, `offsetPx` gives projected minus observed in **native photo pixels**. A positive first component means the model lands to the right. Check every large residual against both frames, even if the robust fit barely moved.
+2. Inspect `warnings`, the recovered eye height and the new render. Points on one plane give weak evidence for how the view changes away from that plane. A narrow spread of depths lets a longer lens compensate for backing away. Try a second plausible starting view with the same frozen points, or fix the lens and add nearby controls. If the eyes disagree or independent errors grow, keep investigating. Convergence alone only says that the local optimizer stopped improving.
+3. Apply the [calibration test](modeling-workflow.md#matching-a-place-to-a-photograph) using at least eight independent measured roof corners, each within 3 px at width 1280. The script cannot verify the provenance of a point. Save the accepted camera and use it unchanged for both model revisions.
 
 ## Read the errors in the image
 

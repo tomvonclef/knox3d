@@ -1,0 +1,23 @@
+{
+  "camera": "207.18333,24.41921,-873.55880,203.64742,25.18474,-841.97171@0.05@12.34016@-0.51075",
+  "size": [1200, 900],
+  "points": [
+    {"name": "left pier", "render": [418,178], "photo": [409,183]},
+    {"name": "right pier", "render": [718,169], "photo": [713,176]},
+    {"name": "round sign", "render": [565,255], "photo": [557,262], "check": true},
+    {"name": "left wall", "render": [170,281], "photo": [150,288]},
+    {"name": "left sign", "render": [351,269], "photo": [339,275]},
+    {"name": "right sign", "render": [801,263], "photo": [795,272]},
+    {"name": "right wall sign", "render": [1070,291], "photo": [1061,303]},
+    {"name": "left door", "render": [503,477], "photo": [493,485]},
+    {"name": "right door", "render": [657,592], "photo": [648,602], "check": true},
+    {"name": "left base", "render": [389,713], "photo": [378,722]},
+    {"name": "gable", "render": [920,65], "photo": [906,77]},
+    {"name": "step", "render": [560,747], "photo": [550,758]},
+    {"name": "distant left", "render": [458,65], "photo": [424,80]},
+    {"name": "distant right", "render": [950,20], "photo": [920,38], "check": true},
+    {"name": "left wing", "render": [130,705], "photo": [109,715], "check": true},
+    {"name": "right wing", "render": [1125,630], "photo": [1113,645], "check": true},
+    {"name": "right wall", "render": [914,436], "photo": [906,447]}
+  ]
+}
