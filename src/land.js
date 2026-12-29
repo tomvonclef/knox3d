@@ -1,3 +1,4 @@
+import { parkwayShoulder } from './parkwayWall.js';
 import { summitBridgePaint, summitSpan } from './summitBridge.js';
 import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
 import { henleyGores } from './henleyGores.js';
@@ -17,6 +18,7 @@ import { riverfrontApron, riverfrontParkingLines } from './riverfrontParking.js'
 import { fifthPaint } from './fifth.js';
 import { marionPaint, blackstockCrossing } from './marion.js';
 import { councilPaint } from './councilPlace.js';
+import { gayWalk, sevierJunction } from './sevierJunction.js';
 import { laneLayout, laneMiddle, packMarks, preservationPaint, sideLanes, streetMarks } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
@@ -551,7 +553,10 @@ export function roadPaint(W, u, lots, pip) {
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
       const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...bare.flatMap(s => [s - 1.6, s + 1.6]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
-      const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
+      const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
+        let X = x - dz * v, Z = z + dx * v;
+        if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
+        o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
         // a ramp crosses this edge line where it joins
         o.joined = [lo + .75, hi - .75].map(v => r.cl < 3 && layout.joined(r, s, x - dz * v, z + dx * v)); return o; });
       // Keep the measured part separate from the rest of each long
@@ -567,6 +572,11 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Cooper Street' && r.p[0][0] === -308.2) la = Math.max(la, 12.8);
       if (r.name === 'West Depot Avenue' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.65);
       if (!r.br && r.name === 'Broadway Viaduct' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.15);
+      // Stop the generic lines at the measured Gay and Sevier walks.
+      if (r.name === 'Council Place Southeast' && r.p[0][0] === 922.4) lb = Math.min(lb, r.L - 38);
+      if (!r.name && r.p[0][0] === 656.3 && r.p[0][1] === 711.2) lb = Math.min(lb, 18);
+      if (r.name === 'East Blount Avenue' && r.p[0][0] === 616.2) la = Math.max(la, 15);
+      if (!r.name && r.p.at(-1)[0] === 622.5 && r.p.at(-1)[1] === 754.6) lb = Math.min(lb, r.L - 17);
       // Keep lane dividers south of the angled Blackstock stop line.
       if (r.name === 'Blackstock Avenue Southwest' && r.p[0][0] === -773.2) la = Math.max(la, 17.8);
       if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
@@ -651,6 +661,10 @@ export function roadPaint(W, u, lots, pip) {
     if (x === 588.9 && z === -793.2 || x === 575.4 && z === -791.7 || x === 696.5 && z === -783.5) continue;
     // regasPaint supplies all four arms, including the two skew crossings.
     if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
+    if (gayWalk(x, z)) {
+      if (x === 611.5) sevierJunction(bar, vert, W.groundAt);
+      continue;
+    }
     if (measuredPaint(c, bar)) continue;
     if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;

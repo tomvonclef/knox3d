@@ -511,3 +511,35 @@ test('Broadway at Cooper keeps four crossings and all four stops inside the flar
   for (const [x,z] of [[-313.4,-763],[-298,-758],[-315,-747],[-317,-751]])
     assert.ok(W.inTraffic(x,z));
 });
+
+test('the West Summit Hill turn lane has ten narrow bars and no stop line', async () => {
+  const bars = near(-249.2, -221.8, 8, 1);
+  assert.equal(bars.length, 20);
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 1536, top: 1584, width: 32, height: 32 }).greyscale().raw().toBuffer();
+  for (const [[x,z],[u,v],[a,b]] of bars) {
+    const area = Math.abs((u-x)*(b-z) - (v-z)*(a-x));
+    assert.ok(area > .62 && area < .9);
+    for (const [X,Z] of [[x,z],[u,v],[a,b]]) {
+      const i = Math.floor((X+256)*2), j = Math.floor((Z+232)*2);
+      assert.ok(curb[j*32+i] >= 128);
+    }
+  }
+});
+
+test('South Gay at Sevier has four crossings, two stops and a green bike lane', async () => {
+  const white = near(617,743,21,1), cycle = near(637,728,13,9);
+  assert.equal(white.length, 2*(23+23+19+14+2+4));
+  assert.equal(cycle.length, 50);
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 3248, top: 3480, width: 96, height: 96 }).greyscale().raw().toBuffer();
+  for (const [[x,z],[u,v],[a,b]] of [...white,...cycle]) {
+    assert.ok((v-z)*(a-x)-(u-x)*(b-z) > 1);
+    for (const [X,Z] of [[x,z],[u,v],[a,b]]) {
+      const p = (X-600)*2-.5, q = (Z-716)*2-.5;
+      const i = Math.floor(p), j = Math.floor(q);
+      const sample = k => (1-p+i)*curb[k*96+i] + (p-i)*curb[k*96+i+1];
+      assert.ok((1-q+j)*sample(j)+(q-j)*sample(j+1)>128, [X,Z].join());
+    }
+  }
+});

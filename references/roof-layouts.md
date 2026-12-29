@@ -166,3 +166,40 @@ The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox
 The two aerials disagree in their apparent roof positions. The October 2025 comparison crop moves 5 m east and 1 m north relative to the 88 × 96 m plan centred at (−224, −390) to align the vent caps. The model uses survey coordinates. Vent shapes, surface finishes and the northwestern vent position are estimates. A few returns near 83 m above the central room cannot resolve the structure there. The southern building provided a better height check than the newer row along West Vine, which had yet to appear in the 2016 survey.
 
 For points at least 0.45 m inside the outline and between 73.65 and 80.50 m, the median absolute elevation difference over 5,178 returns fell from 1.52 m to 0.02 m. Of those, 4,740 now lie within 10 cm of the model. The former upper box and generic equipment are omitted. The 2 m grid follows the membrane, raised rooms, caps and parapet. Its 371 roof samples agree with the mesh to within 4 cm.
+
+## Warehouse east of Van Street
+
+[October 2025 USDA NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236009,3984583,236069,3984639/960x896.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236009,3984583,236069,3984639/960x896.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show the dark roof
+fronting Van, the small white patch at its north end and the rust-colored
+wings behind. The former flat roof on part 629 also carried generic rooftop
+equipment. [USGS 2016 LiDAR](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+resolves seven slopes and an elevation change of over a meter along the
+street frontage. Measure local u 4.29° south of east from (−602.2,−876.1).
+The main roof falls east by 0.051 m per meter. The adjoining dark roof
+falls north by 0.084 m per meter. The lower eastern room falls north
+under the adjoining red roof. See [vanStreet.js](../src/vanStreet.js).
+Colors, boundaries beneath trees and the fascia depths are estimates.
+
+Against 2,166 class 6 points inside the roof panels, the median absolute
+height error changed from 1.18 m to 0.03 m and the 90th percentile from
+1.86 m to 0.09 m. All 282 covered surface cells are within the mapped
+footprint. The existing walls are still used for the walking grid.
+
+## Clark Street between McGhee and Cinderella
+
+The [October 2025 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235671,3984459,235709,3984491/950x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2021 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235671,3984459,235709,3984491/950x800.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show a dark
+roof west of Clark with a projecting gable. The prior house on part
+1133 stood diagonally across the curb. Its eave reached 1.48 m from
+the road center. The closest point of the revised porch is 5.90 m away.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+resolves the four unit slopes of the hip and a lower cross gable near
+the southern end. In [clarkHouse.js](../src/clarkHouse.js), positive v
+runs south along Clark from (−915.2,−747.5). The main ridge runs from
+v 29.63 to 31.8 at y 42.06. The cross ridge is at v 33.95 and y 39.91.
+Porch depth, post locations and the colors beneath tree cover are estimates.
+
+Against 198 building returns over this footprint the median absolute
+height difference fell from 0.74 m to 0.05 m and the 90th percentile
+from 1.67 m to 0.13 m. The new roof and side yards use the same outline
+for surface heights and walking clearance.

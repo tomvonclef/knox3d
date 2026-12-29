@@ -228,3 +228,57 @@ lies about two metres north of the photographed curb on the west side.
 The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236293,3984490,236337,3984530/1100x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236293,3984490,236337,3984530/1100x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show four marked crossings. In the newer flight the bright centers repeat at about 1.22 m. Read 13 across North Broadway, 12 across the south approach, nine across Cooper and ten across West Depot. The end lengths near the curb ramps, the four pole locations, the western stop bar in shadow and the transitions back to the mapped widths are estimates.
 
 Use the same corner outline for the curb field, printed map, parking exclusion and street fixtures. Keep the lane ribbons clear of all four stops. The first pass clipped the northwest ramp by 12 cm. Moving the endpoint inward left all 7,260 paint samples inside the curb field by at least 11 cm. Painted triangles sit 4.4 to 9.6 cm above the terrain. The average brightness under the modeled paint in the fitting image rose from 181 to 213 on the 0–255 scale. Check the four arms from overhead at (−308, −755) and from Cooper looking east.
+
+### Historic Preservation Drive above James White Parkway, P7
+
+At the east end of the drive, the [October 2025 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237570,3983951,237642,3983999/480x320.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917)
+shows a continuous brown barrier south of the dashed white divider. In
+the April 2023 image the separation is also visible. Use (980, −225) and
+yaw 0.55 radians. The wall follows v = 5.98 − 0.005u. Fit the upper
+profile along the bend and a straight lower grade to the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+At u = 0 the two roads are 3.79 m apart vertically. The top of the
+barrier sits about 0.8 m above Historic Preservation. The section,
+cap width, and changes in color are estimates.
+
+The 90 m barrier uses separate terrain triangles for each road. The
+outer ends gradually meet the unmodified terrain. This section
+does not extend as far west as (868.55, −158.25). The bridge over
+the parkway retains its own deck. On 1,110 ground returns with
+|u| < 27 and 0.8 < |v − 6| < 3.2 m, median absolute vertical
+error falls from 59.3 cm to 1.2 cm. These points include controls
+used for fitting the road profiles.
+
+## West Summit Hill turn lane
+
+The [2025 NAIP frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236362,3983965,236386,3983989/600x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows narrow bars at
+roughly 65 cm spacing on the west side of the car. Extend this spacing over
+the eastern half. The [2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236362,3983965,236386,3983989/600x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[2021 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236362,3983965,236386,3983989/600x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show the full span but lack the
+resolution for an exact count. Ten bars of width 30 cm are estimates. The
+three images show no separate stop bar on the turn. Shorten the first
+stripe at the modeled curb. The old stop line and first stripe reached up
+to 48 cm beyond the pavement. The replacement stays 14 cm inside across
+1,320 samples. Compare north up on a 24 m square centered on (−249, −222).
+
+### South Gay Street at Sevier Avenue and Council Place
+
+The [October 2025 NAIP flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237207,3982977,237277,3983047/1120x1120.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[April 2023 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237207,3982977,237277,3983047/1120x1120.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show four distinct crossings.
+Two mapped points previously gave a bent zebra on the north side and
+a stop in the middle of the east walk. Keep the points for street
+furniture and paint the four arms together. Measure north up in the 70 m
+square centered on (619, 743).
+
+Fit 23, 23 and 19 narrow bars to the north, east and southeast walks,
+at about 60 cm intervals. The west arm has wider stripes at about twice
+the pitch. Estimate 14 across the tree shadow using the earlier flight.
+The southeastern corner of Council Place cuts across the photographed
+road. Shorten the east walk and stop by about 5 m to fit the modeled curb.
+The two stop lines, stripe widths, and the 1.4 m width of the green bike
+lane are estimates. The corner outline and stop positions on the other
+approaches remain unresolved.
+
+The ground agrees with 5,998 USGS 2016 ground returns within 3 cm at
+the median and 11 cm at the 95th percentile in the box x = 602–642,
+z = 718–763. At 14,520 samples the rendered paint is 3–10 cm above the
+terrain and at least 15 cm inside the curb field.

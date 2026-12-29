@@ -9,6 +9,8 @@ import { middleRoof } from './middleRoof.js';
 import { arthurGables } from './arthurGables.js';
 import { arthurRoof } from './arthurRoof.js';
 import { clarkRoof } from './clarkRoof.js';
+import { clarkHouse } from './clarkHouse.js';
+import { vanRoof } from './vanStreet.js';
 import { sherrodRoof } from './sherrodRoofs.js';
 import { dawsonRoof } from './dawsonRoofs.js';
 import { tulipWorks } from './tulipWorks.js';
@@ -24,6 +26,7 @@ import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
 import { garageWalls } from './hiltonGarage.js';
 import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
+import { cutParkway, parkwayWall } from './parkwayWall.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
 import { campusPart, upperPlan } from './campusPlan.js';
@@ -115,6 +118,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   for (let cj = 0; cj < 8; cj++) for (let ci = 0; ci < 8; ci++) { const p = new Float32Array(65 * 65 * 3), n = new Float32Array(65 * 65 * 3); let k = 0; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const I = ci * N + i, J = cj * N + j; p[k] = I * 4 - HALF; p[k + 1] = hAt(I, J); p[k + 2] = J * 4 - HALF; const nx = hAt(I - 1, J) - hAt(I + 1, J), nz = hAt(I, J - 1) - hAt(I, J + 1), l = Math.hypot(nx, 8, nz); n[k] = nx / l; n[k + 1] = 8 / l; n[k + 2] = nz / l; k += 3; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx);
     if (ci === 4 && cj === 1) cutCourt(g);
+    if (ci === 7 && cj === 3) cutParkway(g,W);
     const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
   await tick('Raising the hills', .52);
 
@@ -164,6 +168,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   kaoWalls(yard);
   kaoGrounds(yard, W);
   scene.add(kaoSign());
+  parkwayWall(W,yard);
   const drive = new Geo(), driveSpans = [];
   let hasHiltonGarage = false;
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
@@ -252,6 +257,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const quad = (a, b, ya, yb, nx, nz, c, u0, u1, L, s, vb = 0) => { const V = (p, y, u) => v(p.x, y, p.y, nx, 0, nz, c, u, y - y0 - 1.5 + vb, L, H + vb, s); V(a, ya, u0); V(a, yb, u0); V(b, ya, u1); V(b, ya, u1); V(a, yb, u0); V(b, yb, u1); };
     const measuredBuilding = seed === 313 ? lowerDriveRoof : seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : seed === 632 ? arthurGables : seed === 890 ? clarkRoof :
       seed === 916 ? sherrodHillRoof :
+      seed === 204 ? clarkHouse :
+      seed === 928 ? vanRoof :
       seed === 461 || seed === 175 ? sherrodRoof :
       seed === 631 || seed === 5 ? dawsonRoof : null;
     if (measuredBuilding && measuredBuilding(part, yard, t.walls ??= [], ([x,z], [u,w], bottom, top) => {

@@ -12,6 +12,8 @@ import { middleLevels } from './middleRoof.js';
 import { arthurGableLevels } from './arthurGables.js';
 import { arthurLevels } from './arthurRoof.js';
 import { clarkLevels } from './clarkRoof.js';
+import { clarkHouseLevels } from './clarkHouse.js';
+import { vanLevels } from './vanStreet.js';
 import { sherrodLevels } from './sherrodRoofs.js';
 import { dawsonLevels } from './dawsonRoofs.js';
 import { tulipLevels } from './tulipWorks.js';
@@ -50,6 +52,7 @@ import { atchleySurface } from './atchleyPlan.js';
 import { lowerCourtGround } from './courtGround.js';
 import { lowerKrutchGround } from './krutchGround.js';
 import { lowerAlumniGround } from './alumniGround.js';
+import { gradeParkway, parkwayHeight, parkwaySurface } from './parkwayWall.js';
 import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
@@ -169,7 +172,7 @@ export async function loadWorld(read) {
   const q = v => v / 20 - 400; W.farNear = Float32Array.from(new Uint16Array(far.slice(0, 129 * 129 * 2)), q); W.farR = new Float32Array(far.slice(129 * 129 * 2, 129 * 129 * 2 + 34 * 4)); W.farH = Float32Array.from(new Uint16Array(far.slice(129 * 129 * 2 + 34 * 4)), q);
   // bare ground, bilinear over the same 4 m grid the terrain mesh draws
   W.groundAt = (x, z) => {
-    const h = courtHeight(x,z);
+    const h = courtHeight(x,z) ?? parkwayHeight(W,x,z);
     if (h !== undefined) return h;
     const u = Math.min(Math.max((x + HALF) / 4, 0), 511.999), v = Math.min(Math.max((z + HALF) / 4, 0), 511.999), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * 513 + i, g = W.ground;
     return a + b < 1 ? g[k] + (g[k + 1] - g[k]) * a + (g[k + 513] - g[k]) * b : g[k + 514] + (g[k + 513] - g[k + 514]) * (1 - a) + (g[k + 1] - g[k + 514]) * (1 - b);
@@ -187,6 +190,7 @@ export async function loadWorld(read) {
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
     const top = W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
+    if (top < 32 && x > 940 && z < -188 && z > -252) return parkwaySurface(W,x,z) ?? top;
     return Math.max(top, skywalkRoof(x, z) ?? top);
   };
   W.cell = (x, z) => {
@@ -204,6 +208,7 @@ export async function loadWorld(read) {
     if (cap !== undefined) W.surf[(z + 1023)/2 * 1024 + (x + 1023)/2] = cap;
   }
   gradeCourt(W);
+  gradeParkway(W);
   westboundSurface(W);
   westernLevels(W);
   summitLevels(W);
@@ -217,6 +222,8 @@ export async function loadWorld(read) {
   clarkLevels(W);
   dawsonLevels(W);
   sherrodLevels(W);
+  vanLevels(W);
+  clarkHouseLevels(W);
   sherrodHillLevels(W);
   middleLevels(W);
   lowerDriveLevels(W);
@@ -281,7 +288,7 @@ export async function loadWorld(read) {
   }
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

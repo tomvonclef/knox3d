@@ -17,6 +17,7 @@ Business names and marks belong to their respective owners. CC0 credits for mode
 - Town View stair roofs and West Hill parking lines at Poplar by OpenAI Codex, CC0 1.0.
 - Western Avenue bridge over Grand, Lower Drive gables, Oak and Broadway cycle crossing, North Central, Clinch and Cooper crossings and the approaches at Cooper by OpenAI Codex, CC0 1.0.
 - Sherrod hillside roofs and the Flagship roof by OpenAI Codex, CC0 1.0.
+- Van Street warehouse, Clark Street house, Historic Preservation Drive wall and grading, and the Sevier and West Summit Hill markings by OpenAI Codex, CC0 1.0.
 - Jackson courtyard, front steps, hand-drawn storefront details, holiday window artwork and Old City glass reflections, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, painted windows and original wall illustrations, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, graded corner sidewalks and tactile curb ramps, winter lot tree, warehouse arches and sashes, Central balcony trim, storefronts and courtyard lighting, Jackson mural wall and service arch, Williams sidewalk, utility lines and garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center and Hoskins Library roofs, Mossman Building, its roof equipment and entrance plaza by OpenAI Codex, CC0 1.0.
 - Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.

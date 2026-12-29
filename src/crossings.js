@@ -178,6 +178,16 @@ function broadwayJunction(c, bar) {
 }
 
 export function measuredPaint(c, bar) {
+  // West Summit Hill turn lane. The narrow stripes follow the skew
+  // between the ramps. Shorten the first at the modeled west curb.
+  if (c.x === -249.2 && c.z === -221.8) {
+    for (let i = 0; i < 10; i++) {
+      const x = -252.23 + .62*i, z = -222.36 + .19*i;
+      const t = i === 0 ? .51 : 1;
+      bar(x + .88, z - 1.15, x - .88*t, z + 1.15*t, .3, null);
+    }
+    return true;
+  }
   if (broadwayJunction(c, bar)) return true;
   if (cooperCrossing(c.x, c.z, bar)) return true;
   if (henleyCrossing(c, bar)) return true;
