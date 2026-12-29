@@ -2,8 +2,8 @@
 // Split them at the checkerboard front. Farther east the street bends,
 // carrying the brick shops and their stepped parapet round with it.
 import * as T from 'three';
-import { Geo, rng } from './common.js';
-import { face, lit } from './crossover.js';
+import { Geo, rng, propMat } from './common.js';
+import { face } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { teeth, ring, up } from './church.js';
@@ -248,29 +248,57 @@ function shops(g, r, w) {
 }
 
 function eastWall(g, r, w) {
-  const wall = rect(0, 19.492, w, 35.118);
-  for (const y of [28.228, 31.709]) {
-    for (let i = 0; i < 5; i++) {
-      const x = w - 4.139 - 5.694 * i;
-      light(g, r, wall, x, 1.633, y, 1.963, 5, 4, 0, '#4a4946');
-      cut(g, '#807b72').box(x, y - .053, .049, 1.851, .103, .154);
-      // The exposed side behind Boyd's has weathered, shallow brick arches.
-      for (let j=-9;j<=9;j++) {
-        const h=2.104-.0015*j*j;
-        brick(g, j%2 ? '#703b31' : '#804131')
-          .box(x+j*.098,y+h,.044,.092,.173,.121,0,0,-.029*j);
+  // The December view resolves six bays, including the one behind
+  // the utility pole. Offsets are measured from the Jackson corner.
+  const wall = rect(0, 19.492, w, 36.32);
+  const bays = [4.44, 8.63, 13.11, 17.24, 21.53, 25.91];
+  for (const [i, offset] of bays.entries()) {
+    const x = w - offset;
+    for (const y of [28.426 + .049*i, 32.141 + .048*i]) {
+      const h = 2.071, span = 1.783;
+      wall.holes.push(hole(x, y, span, h));
+      const pane = i % 2 ? '#202027' : '#24282f';
+      g.set(pane,.275,.265).box(x, y + h/2, -.179, span, h, .044);
+      for (let j=1; j<5; j++) metal(g, '#484741')
+        .box(x + (j/5-.5)*span, y + h/2, -.127, .033, h, .053);
+      for (let j=1; j<4; j++) metal(g, '#43423f')
+        .box(x, y + h*j/4, -.104, span, .029, .052);
+      // Returning iron sash, central hopper pane and weathered stone sill.
+      for (const side of [-1, 1])
+        metal(g, '#34343a').box(x + side*.809, y + h/2, -.072, .071, h, .144);
+      for (const dh of [.514, 1.493])
+        metal(g, '#2e2d31').box(x, y + dh, -.055, span, .057, .081);
+      cut(g, '#70655e').box(x, y - .059, .049, 1.84, .117, .179);
+      for (let j = -9; j <= 9; j++) {
+        const top = h + .164 - .0012*j*j;
+        brick(g, j%2 ? '#75392f' : '#8e4938')
+          .box(x + j*.098, y + top, .041, .093, .15, .114, 0, 0, -.025*j);
       }
-      metal(g,'#5b5550').box(x,y+1.99,.068,1.77,.042,.079);
+      metal(g,'#45403c').box(x, y + h + .031, .071, 1.77, .054, .078);
+      for (let j = 0; j < 11; j++) {
+        const x0 = x + r()*1.98 - .99;
+        cut(g, j%3 ? '#9d7b67' : '#b39d87').box(x0,y + h + .167 + r()*.12,.025,.036 + r()*.156,.044,.059);
+      }
     }
+    const rail = w - .66 - i*4.48;
+    metal(g, '#343435').bar([rail,36.826,-.504],[rail-3.97,36.826,-.504],.035,5);
+    for (const u of [rail, rail-3.97])
+      g.bar([u,36.325,-.082],[u,36.826,-.504],.033,5);
   }
-  brick(g, '#894633'); solid(g, wall, -.249, .249);
-  // Vertical drain at the end of the cornice and short roof-edge rails.
-  metal(g,'#5c4b40').cyl(w-.238,30.956,.101,.061,8.312,9);
-  for (let i=0;i<5;i++) {
-    const x=w-3.826-i*3.01;
-    metal(g,'#464643').bar([x,35.63,-.438],[x-2.594,35.63,-.438],.031,5);
-    for (const u of [x,x-2.594]) g.bar([u,35.081,-.016],[u,35.63,-.438],.029,5);
+  g.set('#76362b', .96, 0, 0, 28);
+  solid(g, wall, -.249, .249);
+  brick(g, '#652d25').box(w/2,36.366,-.085,w,.093,.364);
+  metal(g,'#4d423e').cyl(w-.238,31.561,.101,.061,9.677,9);
+  for (const y of [28.99,31.78,34.64]) g.tor(w-.238,y,.101,.078,.016,5,12);
+  // Short brackets carry the louvered unit above the return.
+  for (const a of [w-7.12,w-4.86]) {
+    metal(g).bar([a,28.716,0],[a,28.716,.841],.042,5);
+    g.bar([a,28.07,0],[a,28.716,.812],.041,5);
   }
+  // Short louvered plant above the pub's west return.
+  metal(g, '#808477').box(w-5.96,29.139,.431,2.812,.83,.859);
+  for (let i=0; i<24; i++) metal(g, '#454d48').box(w-7.211+i*.11,29.155,.872,.043,.629,.054);
+  metal(g, '#a4a392').box(w-5.96,29.58,.431,2.88,.066,.906);
 }
 
 function lowerRear(g, r, w, n) {
@@ -325,6 +353,18 @@ export function jacksonSouth(W, add) {
   const g = new Geo(), r = rng(120);
   tall(g, r); lower(g, r, W);
   const mesh = add(g, 207.4, 0, -855.6, .67);
-  mesh.name = 'south_jackson_warehouses'; mesh.material = lit();
+  mesh.name = 'south_jackson_warehouses'; mesh.material = propMat({
+    side: T.DoubleSide, fade: true,
+    color: `if(vM.w > 27.5 && vM.w < 28.5) {
+      vec2 wall = vOb.zy;
+      float wet = fbm(wall*.86);
+      float wear = vn(wall*5.6);
+      float bricks = h21(floor(wall*vec2(4.77,12.15)));
+      diffuseColor.rgb *= vec3(.87,.66,.64)*(.54+.42*wet+.21*wear+.29*bricks);
+      float lime = smoothstep(.48,.78,wear)*smoothstep(.73,.91,bricks);
+      diffuseColor.rgb += vec3(.09,.065,.043)*lime;
+    }`,
+    emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
+  });
   clothingSigns(mesh);
 }

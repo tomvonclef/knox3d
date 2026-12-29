@@ -1,0 +1,203 @@
+// Jackson runs along u. The two corners in IMG_8377 are on opposite
+// sides of the same west crossing. Distances in the street frame, metres.
+const c = Math.cos(.67), s = Math.sin(.67);
+const world = (u, v) => [207.4 + u*c + v*s, -855.6 - u*s + v*c];
+const local = (x, z) => [(x-207.4)*c - (z+855.6)*s, (x-207.4)*s + (z+855.6)*c];
+
+// The 4 m ground samples blend the kerbs into the asphalt. Restore the
+// gutter below the walk. Fade the adjustment before the shop foundations.
+export function jacksonGrade(grid, half) {
+  const stride = half / 2 + 1;
+  for (let x = 184; x <= 224; x += 4) for (let z = -880; z <= -832; z += 4) {
+    const [u,v] = local(x,z);
+    const weight = Math.min(1,(u+17)/8,(10-u)/6,(16-v)/7,(v+13)/5);
+    if (weight > 0) grid[(z+half)/4*stride+(x+half)/4] -= .187 * weight;
+  }
+}
+
+// Front edge, height above asphalt, inner edge. The radii and joint
+// endpoints come from the two pub views, with a falling grade along Central.
+const pub = [
+  [-20,3.37,.012, -20,6.31], [-17,3.32,.062, -17,6.31],
+  [-14,3.26,.132, -14,6.3], [-11.34,3.16,.163, -11.94,6.4],
+  [-9.66,3.13,.169, -10.96,6.52], [-9.13,3.18,.087, -10.62,6.68],
+  [-8.92,3.27,.067, -10.41,6.78], [-7.46,4.02,.067, -9.47,7.67],
+  [-7.15,4.25,.087, -9.28,7.95], [-6.67,4.91,.165, -9.07,8.47],
+  [-6.39,5.72,.173, -8.9,8.98], [-6.21,6.82,.176, -8.86,9.53],
+  [-6.06,7.94,.167, -8.82,10.16], [-6.05,8.89,.097, -8.86,10.75],
+  [-6.09,9.38,.065, -8.98,11.04], [-6.66,10.97,.065, -9.54,12.42],
+  [-7.03,11.47,.106, -9.97,13.28], [-7.45,12.25,.162, -10.45,14.1],
+  [-8.04,13.64,.154, -11.06,15.57], [-8.72,15.26,.11, -11.74,17.19],
+  [-9.36,16.78,.078, -12.38,18.71], [-10.7,19.96,.016, -13.72,21.89]
+];
+const lot = [
+  [-15,-4.7,.012, -15,-7.04], [-12,-4.9,.076, -12,-7.21],
+  [-9,-5.04,.147, -9,-7.4], [-7.08,-5.12,.177, -7.44,-7.47],
+  [-5.83,-5.18,.178, -6.99,-7.56], [-5.31,-5.28,.123, -6.62,-7.72],
+  [-4.56,-5.27,.065, -6.26,-7.91], [-3.09,-5.98,.065, -5.18,-8.68],
+  [-2.58,-6.26,.085, -4.81,-9.07], [-2.05,-6.66,.15, -4.51,-9.41],
+  [-1.18,-7.61,.169, -4.01,-10.13], [-.29,-8.97,.151, -3.41,-11.25],
+  [.33,-10.38,.098, -2.83,-12.63],
+  // IMG_8376 follows the lowered approach to the full-height Central
+  // curb. Pair the transverse joints with the edge against the terrace.
+  [.899,-11.145,.132, -1.769,-12.259],
+  [1.397,-12.337,.141, -1.271,-13.451],
+  [2.019,-13.477,.178, -.541,-14.546],
+  [2.517,-14.669,.178, -.044,-15.738],
+  [3.015,-15.861,.178, .454,-16.93],
+  [3.513,-17.053,.178, .952,-18.122],
+  [4.011,-18.245,.178, 1.45,-19.314],
+  [4.508,-19.437,.178, 1.948,-20.506],
+  [5.006,-20.629,.178, 2.446,-21.698],
+  [5.504,-21.821,.178, 2.943,-22.89],
+  [6.002,-23.013,.178, 3.441,-24.082],
+  [6.5,-24.205,.178, 3.939,-25.274],
+  [6.997,-25.397,.178, 4.437,-26.466],
+  [7.495,-26.589,.141, 4.935,-27.658],
+  [7.993,-27.781,.141, 5.433,-28.85],
+  [8.491,-28.973,.127, 5.93,-30.042],
+  [8.989,-30.165,.048, 6.428,-31.234],
+  [9.487,-31.357,.028, 6.926,-32.426]
+];
+const mix = (a,b,t) => a.map((x,i) => x + (b[i]-x)*t);
+
+// Use the same ruled surfaces for the slab triangles and walk query.
+// Subdivide the edges where they cross the sloping 4 m terrain cells.
+function paving(W, draw) {
+  const triangles = [];
+  const point = (u,v,h) => [u,W.groundAt(...world(u,v))+h,v];
+  for (const rows of [pub,lot]) {
+    const sample = ([x,z,h,a,b]) => {
+      const w = Math.hypot(a-x,b-z);
+      const inside = t => point(x+(a-x)*t,z+(b-z)*t,h+((rows===lot && z< -11 ? .031 : .023)-h)*t);
+      return [point(x,z,h), inside(.164/w), inside(.48), inside(1)];
+    };
+    for (let i=1; i<rows.length; i++) {
+      const a=rows[i-1], b=rows[i], n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.47);
+      let L=sample(a);
+      for (let j=1; j<=n; j++) {
+        const R=sample(mix(a,b,j/n));
+        for (let k=0; k<3; k++) {
+          const A=L[k], B=R[k], C=R[k+1], D=L[k+1];
+          if (draw) draw(A,B,C,D,k,i,j===1,rows===lot);
+          else triangles.push([A,B,C],[A,C,D]);
+        }
+        L=R;
+      }
+    }
+  }
+  return triangles;
+}
+
+export function jacksonWalk(W) {
+  // Index in 2 m squares so a footstep tests only the nearest slabs.
+  const cells = new Map(), key = (x,z) => x * 1024 + z;
+  for (const tri of paving(W)) {
+    const U=tri.map(p=>Math.floor(p[0]/2)), V=tri.map(p=>Math.floor(p[2]/2));
+    for(let a=Math.min(...U);a<=Math.max(...U);a++) for(let b=Math.min(...V);b<=Math.max(...V);b++) {
+      const k=key(a,b);
+      if (!cells.has(k)) cells.set(k,[]);
+      cells.get(k).push(tri);
+    }
+  }
+  return (x,z) => {
+    if (x<190 || x>215 || z< -893 || z> -829) return;
+    const [u,v]=local(x,z);
+    const nearby=cells.get(key(Math.floor(u/2),Math.floor(v/2)));
+    if (!nearby) return;
+    for (const [a,b,d] of nearby) {
+      const X=b[0]-a[0], Z=b[2]-a[2], Y=d[0]-a[0], T=d[2]-a[2], det=X*T-Y*Z;
+      const i=((u-a[0])*T-(v-a[2])*Y)/det, j=((v-a[2])*X-(u-a[0])*Z)/det;
+      if (i>=0 && j>=0 && i+j<=1) return a[1]+i*(b[1]-a[1])+j*(d[1]-a[1]);
+    }
+  };
+}
+
+export function jacksonPaving(g,W) {
+  const lower = ([x,y,z]) => [x,y-.23,z];
+  const joint = (a,b) => g.set('#655e59',.94).bar(a,b,.006,4,1,true);
+  const slabs = ['#b9b3ad','#c2bcb1','#b9b2a7','#c6beb4'];
+  const central = ['#aaa49e','#b2aca2','#aaa399','#b5aea5'];
+  paving(W,(A,B,C,D,k,i,first,lotSide) => {
+    const palette = lotSide && i>14 ? central : slabs;
+    g.set(k ? palette[(i+k)%4] : '#958e88',.93,0,0,35).quad(A,B,C,D);
+    if (!k) {
+      const edge = ([x,y,z]) => [x,y-.026,z];
+      g.set('#8c8784',.95,0,0,35).quad(A,edge(A),edge(B),B);
+      g.set('#4e4a48',.95,0,0,35).quad(edge(A),lower(A),lower(B),edge(B));
+      if (first) joint(A,lower(A));
+    }
+    if (k===2) g.set('#8c8379',.96).quad(D,C,lower(C),lower(D));
+    if (first) joint(A,D);
+    if (k) joint(A,B);
+  });
+  // Round inspection covers in the asphalt. Sample the slope of the
+  // underlying triangles at each rim instead of using a level disk.
+  for(const [u,v,r] of [[-5.18,4.03,.364],[-3.57,4.18,.317]]) {
+    const point=(j,size,h) => {
+      const t=j*Math.PI/16, x=u+size*Math.cos(t), z=v+size*Math.sin(t);
+      return [x,W.groundAt(...world(x,z))+h,z];
+    };
+    for(let j=0;j<32;j++){
+      g.set('#524e4d',.75,.41).quad(point(j,r,.014),point(j+1,r,.014),
+        point(j+1,r-.047,.019),point(j,r-.047,.019));
+      g.set('#77716e',.9,.28,0,35).tri(point(j,r-.047,.019),point(j+1,r-.047,.019),point(0,0,.02));
+    }
+  }
+  // Truncated domes stand normal to each sloped warning panel.
+  for (const [rows,i,width,f] of [[pub,6,1.4,.34],[pub,14,1.42,.69],[lot,6,1.43,.55]]) {
+    const [x,z]=rows[i], [a,b]=rows[i+1], yaw=Math.atan2(z-b,a-x);
+    const side=rows===pub ? 1 : -1;
+    const center=mix(rows[i],rows[i+1],f);
+    const u=center[0]+side*.5*Math.sin(yaw), v=center[1]+side*.5*Math.cos(yaw);
+    const at = (x,z) => W.walkAt(...world(u+x*Math.cos(yaw)+z*Math.sin(yaw),v-x*Math.sin(yaw)+z*Math.cos(yaw)));
+    const y=at(0,0), tilt=Math.atan2(at(width/2,0)-at(-width/2,0),width);
+    g.push(u,y+.011,v,0,yaw);
+    g.push(0,0,0,Math.atan2(at(0,-.27)-at(0,.27),.54),0,tilt);
+    g.set('#ffb827',.86).box(0,0,0,width,.016,.578);
+    for(let j=-10;j<=10;j++)for(let k=0;k<8;k++)
+      g.set('#e49c23',.81).cyl(j*.065,.012,(k-3.5)*.069,.017,.009,6,.65);
+    g.pop(); g.pop();
+  }
+}
+
+// Trim the two strips at the actual curb profiles. The paint material
+// uses a depth offset. Letting it run under a ramp can paint over the
+// warning domes at a shallow viewing angle even when the deck is higher.
+function intersection(P,Q,rows) {
+  const dx=Q[0]-P[0], dz=Q[1]-P[1];
+  for (let j=1; j<rows.length; j++) {
+    const [x,z]=rows[j-1], ex=rows[j][0]-x, ez=rows[j][1]-z;
+    const d=dx*ez-dz*ex;
+    if (Math.abs(d)<1e-8) continue;
+    const t=((x-P[0])*ez-(z-P[1])*ex)/d;
+    const k=((x-P[0])*dz-(z-P[1])*dx)/d;
+    if (k>=0 && k<=1 && t>=0 && t<=1) return t;
+  }
+}
+
+export function jacksonMitre(west, vert, groundAt) {
+  // The inside and outside corners are shared. Each division across
+  // the stripe finds its own intersections with the two rounded walks.
+  const A=[-2.62,-4.09], B=[-4.66,-7.46];
+  const C=west ? [-7.44,5.78] : [9.49,-3.72], D=west ? [-10.42,4.33] : [9.59,-7.03];
+  const sections=12, steps=12;
+  const edge = n => {
+    const f=n/sections, P=mix(A,B,f), Q=mix(C,D,f);
+    const lo=intersection(P,Q,lot) ?? 0, hi=west ? intersection(P,Q,pub) ?? 1 : 1;
+    const length=Math.hypot(Q[0]-P[0], Q[1]-P[1]);
+    return Array.from({length:steps+1},(_,i) => {
+      const t=lo+(hi-lo)*i/steps, [x,z]=world(...mix(P,Q,t));
+      return [x,groundAt(x,z)+.021,z,[(f-.5)*3.31,t*length,1.655,-6],[0,0,0,0],[-1,0,0,1]];
+    });
+  };
+  let L=edge(0);
+  for(let n=1; n<=sections; n++) {
+    const R=edge(n);
+    for(let j=0; j<steps; j++) {
+      const V=[L[j],R[j],L[j+1],R[j+1]];
+      for(const k of west ? [0,1,3,0,3,2] : [0,3,1,0,2,3]) vert(...V[k]);
+    }
+    L=R;
+  }
+}

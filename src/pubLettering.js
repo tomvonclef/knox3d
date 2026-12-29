@@ -3,30 +3,30 @@
 // six coordinates continue it with a cubic. Keep the hooked terminals
 // and the long ascenders visible even when the board is foreshortened.
 const letters = {
-  A: [62, [7, -5, 30, -6, 29, 55, 55, 100], [27, 33, -6, 78, 5, 119, 39, 72]],
-  B: [61, [8, 5, 7, 41, 8, 80, 16, 97], [7, 16, 53, -25, 67, 33, 26, 45, 72, 34, 60, 99, 15, 94]],
+  A: [62, [5,-4,26,-6,25,42,47,90,52,98,56,96,61,98], [26,22,23,47,13,56,5,76,16,89,22,91,37,65]],
+  B: [62, [5,4,14,6,7,65,13,89,46,107,69,53,32,39,64,2,31,-6,11,22]],
   C: [56, [46, 25, 50, -14, 5, 2, 7, 48, 8, 89, 31, 109, 51, 81]],
-  D: [65, [2, -15, 73, 35, 66, 81, 32, 96, 1, 88, -5, 21, 27, 13]],
+  D: [64, [6,-13,69,25,61,85,28,96,-2,88,2,40,17,17]],
   E: [54, [48, 18, 27, -12, 4, 13, 7, 48, 9, 93, 33, 108, 50, 80], [6, 50, 43, 45]],
   G: [62, [50, 26, 51, -16, 6, -1, 7, 46, 8, 92, 30, 108, 54, 84], [30, 56, 54, 51, 54, 86]],
-  I: [22, [6, 5, 14, 31, 6, 77, 15, 97]],
+  I: [22, [3,4,14,5,9,24,11,83,11,91,16,94,20,94]],
   J: [38, [23, 6, 38, 73, 27, 106, -2, 114]],
-  L: [48, [9, -5, 14, 48, 5, 82, 15, 93, 41, 91]],
-  M: [96, [18, 97, -7, 65, 4, 5, 22, 5, 42, 5, 47, 66, 44, 95], [45, 61, 37, -12, 84, -13, 87, 44, 89, 64, 86, 94, 79, 105]],
-  N: [68, [13, 96, 9, 64, 14, 27, 6, 1, 23, 8, 39, 81, 58, 93, 51, 54, 62, 14, 51, 3]],
+  L: [47, [4,-16,13,-17,9,32,11,94,24,91,31,96,44,92]],
+  M: [95, [27,94,4,93,-3,7,24,5,49,2,43,47,44,95], [44,57,44,-22,86,-1,84,46,83,71,81,93,62,96]],
+  N: [68, [8,97,8,80,13,14,6,5,22,24,28,63,57,88,56,29,56,3,49,4]],
   O: [62, [32, 96, 1, 81, -2, 5, 26, 4, 57, 1, 69, 83, 32, 96]],
-  P: [57, [7, 4, 15, 40, 6, 76, 13, 103], [11, 26, 42, -25, 73, 26, 38, 54, 32, 60, 22, 63, 13, 61]],
-  R: [64, [6, 3, 14, 47, 6, 75, 13, 96], [12, 29, 34, -26, 81, 21, 27, 47, 47, 56, 42, 89, 64, 101]],
-  S: [52, [44, 23, 41, -19, -19, 14, 23, 45, 71, 75, 24, 117, 7, 83]],
-  T: [56, [2, 12, 10, -1, 32, 14, 52, 5], [25, 9, 31, 48, 20, 101, 41, 96]],
-  U: [67, [6, 5, 19, 38, -4, 96, 30, 94, 64, 90, 58, 32, 53, 4], [54, 34, 59, 56, 47, 74, 65, 96]],
-  Y: [59, [5, 5, 11, 19, 14, 44, 28, 55], [52, 4, 54, 28, 26, 44, 26, 103]],
+  P: [57, [4,4,12,22,8,73,11,118], [10,26,42,-29,70,42,34,74,27,81,22,80,16,78]],
+  R: [64, [3,4,14,5,8,67,9,94], [10,27,35,-26,65,20,30,47,43,61,42,87,62,96]],
+  S: [52, [41,24,60,0,3,-6,8,30,11,53,46,31,44,67,42,100,17,97,6,83]],
+  T: [56, [1,9,6,2,31,15,52,5], [25,9,30,48,19,101,41,96]],
+  U: [67, [5,7,16,9,2,31,9,68,14,94,32,107,50,76], [48,6,61,5,51,75,58,99]],
+  Y: [59, [3,5,13,10,12,48,25,69], [49,3,52,27,18,53,27,114]],
   '’': [19, [8, -9, 17, -2, 14, 11, 3, 18]],
   '&': [58, [44, 16, 21, -14, -2, 24, 25, 56, 38, 72, 45, 88, 57, 93], [21, 49, -13, 74, 22, 135, 49, 43]],
   ' ': [33]
 };
 
-export function fascia(p, text, center, middle, width, height) {
+export function fascia(p, text, center, middle, width, height, weight = 1) {
   const glyphs = Array.from(text, c => letters[c]);
   const advance = glyphs.reduce((s, [w]) => s + w + 7, -7);
   p.save();
@@ -47,14 +47,15 @@ export function fascia(p, text, center, middle, width, height) {
         }
       }
       // The broad pen leaves a fine edge on the right of a downstroke.
-      p.lineWidth = 8.7;
+      p.lineWidth = 10.3 * weight;
       p.stroke();
       p.save();
-      p.translate(4.6, -1.8);
-      p.lineWidth = 5.5;
+      p.translate(5.2*weight, -2.4*weight);
+      p.lineWidth = 5.8 * weight;
       p.stroke();
       p.restore();
     }
+    // Broad flat pen exits at a slant on the open A and D.
     if (paths.length && w > 20) {
       const [[u, v]] = paths;
       p.beginPath();
@@ -92,7 +93,7 @@ export function roundel(p, x, y, r) {
   p.arc(0, 0, 175, 0, 2 * Math.PI);
   p.clip();
   for (let i = -5; i < 5; i++) {
-    p.fillStyle = ['#21452d', '#364b62', '#82293a', '#963849', '#243a38'][(i + 5) % 5];
+    p.fillStyle = ['#15543d','#ba9b45','#277449','#34654d','#263341','#582c40','#9d2539','#bc2837','#243047','#ede0ba'][i+5];
     p.fillRect(i * 36, -170, 36, 350);
   }
   for (let i = -5; i <= 5; i++) {
@@ -134,23 +135,29 @@ export function roundel(p, x, y, r) {
     for (let n = -1; n <= 1; n++) line('#f5cf8a', 2, [n * 4, -len], [n * 7, 31]);
     p.restore();
   }
+  for (let i=0;i<3;i++) {
+    const u=-33+i*16, v=5+i*57, y=-195+i*19;
+    line(white,9,[u,-80],[v,y]);
+    line('#3b3741',5,[u,-80],[v,y]);
+  }
   p.fillStyle = '#242427';
   p.fillRect(-194, -55, 388, 110);
   for (const k of [-1, 1]) line(white, 6, [-188, k * 55], [188, k * 55]);
-  p.fillStyle = gold;
-  p.font = 'bold 89px Georgia, serif';
-  p.fillText('JIG & REEL', 0, 4, 536);
+  // The broad title and the lower legend have a much wider hand
+  // than the long boards. Reuse the open counters and hooked stems.
+  p.strokeStyle = gold;
+  fascia(p, 'JIG & REEL', 0,0,516,64,1.79);
   function arc(text, radius, step, side) {
     for (const [i, c] of Array.from(text).entries()) {
       p.save();
       p.rotate(side * (i - (text.length - 1) / 2) * step);
-      p.fillText(c, 0, -side * radius);
+      if (c !== ' ') fascia(p, c, 0, -side * radius, letters[c][0]*.65,41,1.72);
       p.restore();
     }
   }
   p.fillStyle = white;
-  p.font = 'bold 55px Georgia, serif';
+  p.strokeStyle = white;
   arc('BOYD’S', 225, .199, 1);
-  arc('A MUSICAL PUB', 236, .173, -1);
+  arc('A MUSICAL PUB',236,.19,-1);
   p.restore();
 }

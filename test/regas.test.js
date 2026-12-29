@@ -31,7 +31,11 @@ test('Regas Square stays on its lot and every face retains area at viewer precis
   for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) > .99, `normal ${i / 3}`);
   for (const [u, d, y] of points) {
     const rod = Math.abs(d + 8) < .4 && (Math.abs(u - 2) < .4 || Math.abs(u - 18) < .4);
-    assert.ok(u > -7 && u < 359.5 && d > -14 && d < 123.5 && y > 26 && y < (rod ? 62.6 : 60.2), `${u}, ${d}, ${y}`);
+    // IMG_8351 shows the five cantilevered slab ends and their rails
+    // past the north lot line. Restrict the projection to those floors.
+    const balcony = u >= 330.995 && u <= 343.205 &&
+      FLOORS.some(f => y >= height(f) - .301 && y <= height(f) + 1.071);
+    assert.ok(u > -7 && u < 359.5 && d > -14 && d < (balcony ? 126.47 : 123.5) && y > 26 && y < (rod ? 62.6 : 60.2), `${u}, ${d}, ${y}`);
   }
 });
 
@@ -312,4 +316,20 @@ test('Williams grille admits sightlines up the ramp and blocks pedestrian entry'
   assert.ok(through > 12 && through < 14);
   const [a, b] = place(356.2 - 6.4 / .3048, 98), [c, e] = place(356.2 - 6.4 / .3048, 119.25);
   assert.ok(FENCES.some(([u, v, w, t]) => Math.hypot(u - a, v - b, w - c, t - e) < .015));
+});
+
+test('the two walk segments on Williams follow the rendered apron to the sill', () => {
+  const [decks] = regasWalk(W);
+  const [lower, upper] = decks.slice(-2);
+  assert.deepEqual(lower.slice(3,6), upper.slice(0,3));
+  assert.equal(upper[1], 28.957);
+  assert.equal(upper[4], 29.296);
+  for (const row of [lower, upper]) {
+    assert.ok(DECKS.some(deck => row.every((v,i) => Math.abs(v - deck[i]) < .0051)));
+    for (const t of [.1,.5,.9]) {
+      const [x,y,z] = row.slice(0,3).map((a,i) => a + (row[i+3]-a)*t);
+      const down = new T.Raycaster(new T.Vector3(x,y+.35,z), new T.Vector3(0,-1,0));
+      assert.ok(Math.abs(down.intersectObject(mesh)[0].point.y-y)<.005);
+    }
+  }
 });

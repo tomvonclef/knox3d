@@ -192,3 +192,37 @@ No zero-area or repeated position triangles were found within those meshes. A se
 Disabling wall culling and comparing decoded JPEGs at the same quality left five frames identical. In IMG_8376, 1,442 pixels changed at x 0–32, y 543–640 (maximum channel difference 58/255). In IMG_8377, 251 pixels changed at x 0–16, y 655–679 (maximum 11/255). The baseline also showed differences at these edges. Inspect the far left pub return and the distant lamp when changing occluders. Compression spreads small changes into neighboring pixels. No new wall spans cover the openings.
 
 With stock lighting and the same three 1,200 × 900 cameras, `tools/photo.mjs` recorded 161 / 2,678,873 → 160 / 2,731,625 for the terrace, 239 / 2,954,651 → 239 / 3,031,185 for the corner and 350 / 4,536,495 → 350 / 4,619,361 for the intersection before the last lantern refinement. The fitted report counts above include that refinement. Keep frame order consistent when comparing totals with parked cars enabled.
+
+### Seven individual view checks
+
+Compare 16d1c70 to the revised geometry with the same lens, pose, light and frame size on each side. Use [the individual view notes](../references/old-city.md#individual-view-checks-after-16d1c70) for IMG_8405. The previous geometry was rendered again at the new night pose to keep the rail out of the foreground. The other six use the fourth pass cameras.
+
+Distances below are Euclidean offsets from hand-marked details in the photos, in comparison pixels (1,200 × 900 or 900 × 1,200). These 134 selected features guided the edits. They are approximate and do not measure independent camera accuracy or error across a whole image. The large initial offset in 8379 compares the top of the short right post with the top of the taller photographed one.
+
+| Photo | Points | Median px before → after | Largest px after | Draw calls before → after | Triangles before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 8379 | 11 | 24.0 → 4.5 | 16.0 | 160 → 162 | 2,731,625 → 2,999,909 |
+| 8405 | 13 | 14.3 → 6.4 | 15.0 | 141 → 141 | 2,441,015 → 2,603,349 |
+| 8376 | 26 | 11.3 → 3.5 | 14.3 | 342 → 343 | 4,911,864 → 5,147,036 |
+| 8378 | 22 | 14.3 → 2.9 | 20.2 | 239 → 238 | 3,032,333 → 3,257,332 |
+| 8377 | 21 | 23.7 → 5.0 | 27.2 | 350 → 349 | 4,620,509 → 4,848,692 |
+| 8351 | 22 | 11.2 → 3.7 | 10.6 | 271 → 271 | 3,516,337 → 3,529,765 |
+| 8419 | 19 | 21.4 → 1.1 | 14.0 | 223 → 223 | 3,000,677 → 3,013,591 |
+
+Both wide views still exceed the viewer’s 340-call target. The master retains the branches, molded paving, crossing panels and façade details. Compare application reductions from the same poses.
+
+| Opaque mesh | Triangles before → after | Packed bytes before → after |
+| --- | ---: | ---: |
+| Court | 120,070 → 151,637 | 9,108,396 → 12,337,580 |
+| Pub | 35,809 → 45,802 | 2,392,354 → 2,915,112 |
+| Crossing with paving and tree | 9,788 → 82,210 | 554,548 → 8,691,828 |
+| Jackson South | 21,475 → 25,623 | 2,176,454 → 2,595,658 |
+| Regas including Williams walk | 126,102 → 132,610 | 13,679,144 → 14,324,300 |
+
+No zero-area or repeated triangles within those meshes or exact position repeats between the four Jackson meshes after transforming to world coordinates. Balcony glazing stayed at 496 triangles and 54,560 bytes. With wall culling disabled, four decoded images were identical. IMG_8405 differed by one channel level in 16 pixels. IMG_8376 and IMG_8377 had 1,776 and 251 differing pixels confined to the far left (x ≤ 32 and x ≤ 16 respectively). Inspect the distant return at that edge. The new sidewalks and crossings were unaffected.
+
+Check Jackson from above and from the opposite ramp. The pink paving and white border must stop at the curb, with all three yellow panels on the sloping concrete. Check the stair bottom and both edges of the raised curb along Central. Sample the raised walks in the Jackson frame at 0.17 m intervals over −13 ≤ u < −1 and −10 ≤ v < 17. All 2,816 downward rays with walking height at least 1 mm above grade hit the paving mesh. The maximum difference from the walk height was 29.5 mm including the warning studs. Both crossing strips had 288 upward-facing triangles each. Walk regeneration was byte-stable.
+
+The Jackson block export with marks (182,−878 to 225,−833) had 691 paint triangles. Stock Three.js loaded 240,081 triangles including trees without errors or warnings. Check the angled intersection and the warning panels in overhead and reverse views.
+
+With stock lighting, `Q=low` and 800 × 600 frames, `tools/photo.mjs` recorded 330 / 4,047,347 → 329 / 4,277,036 for 8377, 317 / 4,404,912 → 318 / 4,640,838 for 8376 and 103 / 1,595,667 → 104 / 1,827,434 from above (205,46,−856 looking at 205,22.6,−855.95 with 53° vertical field of view). Use that order with cars enabled.

@@ -64,7 +64,7 @@ test('the pub keeps its sign and painted wall batches separate from solid fittin
 test('both stairs admit a walker while guardrails and closed doors block crossings', () => {
   const gap = (x, z) => Math.min(...rails.map(row => distance(courtPoint(x, z), row)));
   for (const [x, z] of [[-5.95, 10.8], [-5.95, 9], [8.4, -1.89], [5, -2.14], [0, 4]]) assert.ok(gap(x, z) > .4);
-  for (const [x, z] of [[0, 10.8], [0, 3.27], [6.85 + .49 * 1.18 + .5, -.935]]) assert.ok(gap(x, z) < .01);
+  for (const [x, z] of [[0, 11.03], [0, 3.27], [6.85 + .49 * 1.18 + .5, -.935]]) assert.ok(gap(x, z) < .01);
   assert.ok(paths.some(([, y, , , h]) => y === 23.55 && h === 23.98));
 });
 
@@ -107,4 +107,41 @@ test('crossing plate keeps the bent arm, separate head and open stride', async (
   assert.ok(ink(.129, .042) && !ink(.085, .043));
   assert.ok(ink(-.217, .025));
   assert.ok(ink(-.132, -.27) && !ink(0, -.27) && ink(.122, -.27));
+});
+
+test('the Jackson lot tree clears the sidewalk and reaches the crown in both December views', async () => {
+  const { jacksonTree, jacksonTrunk } = await import('../src/jacksonTree.js');
+  const { Geo } = await import('../src/common.js');
+  const W = await loadWorld(read);
+  const ground = W.walkAt(...jacksonTrunk);
+  const tree = new Geo();
+  jacksonTree(tree, W);
+  const g = tree.done();
+  g.computeBoundingBox();
+  assert.ok(g.boundingBox.min.y <= ground && g.boundingBox.min.y > ground - .25);
+  const p = g.attributes.position;
+  const top = new T.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    top.fromBufferAttribute(p, i);
+    if (top.y > ground + .6 && top.y < ground + 2.3)
+      assert.ok(Math.hypot(top.x - jacksonTrunk[0], top.z - jacksonTrunk[1]) < .3);
+  }
+  // Check the projected crown rather than a fixed twig. A single
+  // height in the map frame projects differently as depth changes.
+  for (const [eye, aim, fov, roll, target] of [
+    [[207.8188,24.5095,-874.0463], [201.2625,29.4615,-839.0072], 31.6672, -1.574, 35],
+    [[204.7985,24.959,-885.3813], [191.2101,29.5428,-865.7886], 57.4887, .025, 380]
+  ]) {
+    const camera = new T.PerspectiveCamera(fov, 4/3, .8, 6500);
+    camera.position.set(...eye);
+    camera.lookAt(...aim);
+    camera.rotateZ(T.MathUtils.degToRad(roll));
+    camera.updateMatrixWorld();
+    let y = Infinity;
+    for (let i = 0; i < p.count; i++) {
+      top.fromBufferAttribute(p, i).project(camera);
+      if (Math.abs(top.x) < 1) y = Math.min(y, (1 - top.y) * 450);
+    }
+    assert.ok(Math.abs(y - target) < 20);
+  }
 });

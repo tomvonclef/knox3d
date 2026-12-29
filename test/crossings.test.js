@@ -101,3 +101,42 @@ test('merge lanes end at their taper and paint their outer line on the pavement'
   assert.deepEqual([sides0(i, 10), sides0(i, 350)], [1, 2]);
   function sides0(k, s) { return sides.line({ i: k }, s).style; }
 });
+
+test('Jackson pavers share the mitre and stop at the walk on the lot side', async () => {
+  const { jacksonMitre } = await import('../src/jacksonPaving.js');
+  const arms = [true,false].map(west => {
+    const points = [];
+    jacksonMitre(west,(x,y,z,a) => {
+      assert.equal(a[3], -6);
+      assert.ok(y < W.groundAt(x,z) + .03);
+      points.push([x,z]);
+    },W.groundAt);
+    for (let i=0;i<points.length;i+=3) {
+      const [[x,z],[a,b],[u,v]]=points.slice(i,i+3);
+      assert.ok((a-x)*(v-z)-(b-z)*(u-x)<0);
+      const X=(x+a+u)/3, Z=(z+b+v)/3;
+      assert.ok(W.walkAt(X,Z) < W.groundAt(X,Z) + .045);
+    }
+    return points;
+  });
+  // The inner end of the white border is shared, including depth.
+  assert.deepEqual(arms[0][0],arms[1][0]);
+});
+
+test('the Jackson curb falls at the three yellow ramps and rises beside the hydrant', async () => {
+  const { jacksonPaving } = await import('../src/jacksonPaving.js');
+  const { Geo } = await import('../src/common.js');
+  const T = await import('three');
+  const g = new Geo();
+  jacksonPaving(g,W);
+  const mesh = new T.Mesh(g.done(),new T.MeshBasicMaterial({side:T.DoubleSide}));
+  const c=Math.cos(.67), s=Math.sin(.67);
+  for(const [u,v,ramp] of [[-8.46,4.12,true],[-6.87,10.02,true],[-3.57,-6.03,true],
+    [-6.55,-5.61,false],[-1.08,-8.38,false],[-6.59,6.8,false]]) {
+    const x=207.4+c*u+s*v,z=-855.6-s*u+c*v;
+    const walk=W.walkAt(x,z), rise=walk-W.groundAt(x,z);
+    assert.ok(ramp ? rise>.025 && rise<.085 : rise>.11, [u,v,rise].join());
+    const ray = new T.Raycaster(new T.Vector3(u,24,v),new T.Vector3(0,-1,0));
+    assert.ok(Math.abs(ray.intersectObject(mesh)[0].point.y-walk)<.035);
+  }
+});

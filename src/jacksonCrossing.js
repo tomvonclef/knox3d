@@ -1,9 +1,11 @@
+import { jacksonPaving, jacksonMitre } from './jacksonPaving.js';
 // Central Street at Jackson. In the 2019 street view the four approaches
 // have stops. The red strips and their white margins show especially well
 // in the 2025 aerial. Coordinates below run east along Jackson.
 import * as T from 'three';
 import { Geo } from './common.js';
 import { lit } from './crossover.js';
+import { jacksonTree } from './jacksonTree.js';
 import { hydrant } from './fixtures.js';
 import { paintSign } from './signs.js';
 
@@ -17,9 +19,9 @@ const fromCentral = (x, z) => [Math.cos(central) * x + Math.sin(central) * z, Ma
 // Each row gives the map position, paver strip, and approach stop bar.
 const crossings = [
   [2155, -8623, [9.49, -4.43, 11.04, 4.51], [13.61, -3.84, 13.69, -.05]],
-  [2048, -8622, [-3.86, -5.12, 9.47, -5.05], [-1.01, -8.51, 2.45, -8.31]],
-  [2011, -8521, [-4.39, -5.43, -8.60, 3.76], [-10.94, -1.29, -11.43, 2.19]],
-  [2107, -8463, [-7.13, 10.19, 1.29, 13.17], [-3.62, 14.79, -.13, 16.1]],
+  [2048, -8622, null, [-.18, -8.11, 2.45, -8.15]],
+  [2011, -8521, null, [-10.94, -1.29, -11.43, 2.19]],
+  [2107, -8463, [-6.51, 10.05, 1.29, 13.17], [-3.62, 14.79, -.13, 16.1]],
 ];
 function record(x, z) {
   const X = Math.round(10 * x), Z = Math.round(10 * z);
@@ -27,11 +29,14 @@ function record(x, z) {
 }
 export const jacksonCorner = (x, z) => !!record(x, z);
 
-export function jacksonPaint(x, z, bar) {
+export function jacksonPaint(x, z, bar, vert, groundAt) {
   const q = record(x, z);
   if (!q) return false;
   const line = ([u, v, a, b], width, kind) => bar(...world(u, v), ...world(a, b), width, false, kind);
-  line(q[2], 3.31, 3);
+  // The two western strips meet on a mitre. Independent rectangular
+  // stamps used to leave a white line running through this junction.
+  if (!q[2]) jacksonMitre(q[0] === 2011, vert, groundAt);
+  else bar(...world(q[2][0],q[2][1]), ...world(q[2][2],q[2][3]), 3.31, false, 6, 0, [-1,0,0,1]);
   line(q[3], .273, 1);
   return true;
 }
@@ -41,8 +46,8 @@ const silver = g => g.set('#989997', .56, .42);
 const grade = (W, u, v) => W.walkAt(...world(u, v));
 const stops = [
   [14.54, -4.63, Math.PI / 2],
-  [-2.386, -8.92, central - Math.PI / 2],
-  [-13.33, 3.73, -Math.PI / 2 - .147],
+  [-1.92, -9.86, central - Math.PI / 2],
+  [-13.21, 3.453, -Math.PI / 2 - .147],
   [...fromCentral(14.03, -5.16), central + Math.PI / 2],
 ];
 
@@ -165,8 +170,8 @@ function jacksonWires(g, W) {
   ]) {
     const y = grade(W, x, z);
     g.push(x, 0, z);
-    g.set('#635643', .89, 0, 0, 3).cyl(0, (y + top) / 2, 0, .188, top - y + .46, 10, .628);
-    g.box(0, top - .211, 0, .124, .128, 2.119);
+    g.set('#444334', .89, 0, 0, 3).cyl(0, (y + top) / 2, 0, .188, top - y + .46, 10, .628);
+    if (x > 0) g.box(0, top - .211, 0, .124, .128, 2.119);
     for (const k of [-.8, 0, .8]) silver(g).cyl(0, top - .074, k, .062, .21, 7);
     if (x > 0) {
       metalCan(g, top - .831);
@@ -176,16 +181,24 @@ function jacksonWires(g, W) {
     } else {
       // Both porcelain cans and the two lower coils appear over the
       // pub in IMG_8377. Keep the measured crossarm and wire heights.
+      g.set('#413e32').box(.18, 35.577, 0, .115, .089, 2.703);
       for (const k of [-1, 1]) {
-        silver(g).cyl(0, top - 2.24, k * .285, .156, .612, 16);
-        iron(g).cyl(0, top - 1.916, k * .285, .167, .038, 16);
-        g.bar([0, top - 1.906, k * .285], [0, top - .214, k * .812], .012, 5);
-        for (let j = 0; j < 4; j++) g.tor(.14 + j * .029, top - 3.58, k * .194, .241, .016, 5, 18, 0, Math.PI / 2);
-        g.bar([0, top - 3.01, 0], [0, top - 4.19, k * .377], .026, 5);
+        silver(g).cyl(.025, 31.74, k*.259, .196, .743, 16);
+        g.cyl(.025, 32.118, k*.259, .218, .044, 16);
+        g.cyl(.025, 32.21, k*.259, .057, .155, 8);
+        iron(g).bar([.025, 32.29, k*.259], [0, 35.54, k*.81], .012, 5);
+        for (let i=0; i<4; i++)
+          silver(g).cyl(.03, 35.606 + .035*i, k*.932, .085, .022, 8);
+        iron(g).bar([0, 34.512, 0], [.082, 33.945, k*.393], .013, 5);
+        silver(g).bar([.082, 33.945, k*.393], [.19,33.544,k*.361],.049,7);
+        for (let j=0; j<3; j++)
+          iron(g).tor(.16+j*.043,30.31,k*.197,.264,.019,5,16,0,Math.PI/2);
       }
-      silver(g).box(.067, top - 3.025, .31, .215, .707, .352);
-      iron(g).bar([.17, y, .12], [.17, top - 3.33, .12], .031, 7);
-      for (let i = 0; i < 3; i++) g.cyl(0, top - 3.44 - i * .44, 0, .173, .051, 12);
+      silver(g).box(.043, 30.906, .207, .227, .568, .298);
+      iron(g).bar([.17, y, .12], [.17, 31.675, .12], .031, 7);
+      for (let i=0; i<3; i++) g.cyl(0, 31.191-i*.445, 0, .172, .05, 12);
+      silver(g).box(.094, y + 2.31, -.149, .318, .427, .052, 0, -.71);
+      for(let j=0; j<4; j++) g.set('#713c37').box(.115,y+2.45-.081*j,-.173,.184,.026,.015,0,-.71);
     }
     g.pop();
   }
@@ -194,6 +207,41 @@ function jacksonWires(g, W) {
     const pt = t => [a + t * (b - a), 35.61 - .144 * t - 5.35 * t * (1 - t), 6.277 + k - 1.25 * t];
     for (let i = 0; i < 16; i++) g.bar(pt(i / 16), pt((i + 1) / 16), .014, 4, 1, true);
   }
+  // Lower runs on the east-west span below the three power lines.
+  for (const [height,radius] of [[32.214,.012],[30.008,.022]]) {
+    const point=t=>[a+t*(b-a), height-.64*t-4.38*t*(1-t),6.277-1.25*t];
+    for (let j=0; j<18; j++) g.bar(point(j/18),point((j+1)/18),radius,5,1,true);
+  }
+  // The dark telecom bundle crosses the intersection obliquely.
+  // Four lines follow the messenger and a closure hangs from two
+  // straps. Depth and sag are estimates from both December sightlines.
+  const [endU,endV] = fromCentral(...poles[0]);
+  const cable = (t,k) => [a + t*(endU-a),
+    30.19 - .29*t - (5.44-3.2*(k-.5))*t*(1-t) + (k-.68)*2.35*t, 6.277 + t*(endV-6.277) + .55*t + k-.65];
+  for (const t of [0,1]) {
+    const [x,y,z] = cable(t,0);
+    iron(g).bar([x,y,z],[x,y,z+1.124],.052,6);
+    if (t === 1) {
+      // Three anchor heights separate the lines at the far end.
+      for (const k of [1.053,.884,.779,.728,.68]) {
+        const q = cable(t,k);
+        g.bar([x,y,z+k],q,.021,5);
+      }
+    }
+  }
+  for (const [k,r] of [[1.053,.006],[.884,.012],[.779,.007],[.728,.013],[.68,.017]]) {
+    for(let j=0; j<24; j++) iron(g).bar(cable(j/24,k),cable((j+1)/24,k),r,5,1,true);
+  }
+  const center = cable(.65,.68);
+  for (const t of [.646,.654]) {
+    const [x,y,z]=cable(t,.68);
+    iron(g).bar([x,y,z],[x,y-.649,z],.011,5);
+  }
+  g.push(center[0],center[1]-.67,center[2],0,Math.atan2(6.277-endV,endU-a));
+  iron(g, '#11121c').cyl(0,0,0,.121,.451,16,1,0,0,Math.PI/2);
+  for (const x of [-.22,-.183,.18,.22]) g.cyl(x,0,0,.138,.027,16,1,0,0,Math.PI/2);
+  for (let j=0; j<8; j++) silver(g).sph(.238,.098*Math.cos(j*.785),.098*Math.sin(j*.785),.009,5,3);
+  g.pop();
 }
 
 function metalCan(g, y) {
@@ -215,13 +263,7 @@ function curb(W, g) {
     silver(g).bar([0, .692, -.213], [0, .692, .213], .05, 7);
     g.pop();
   }
-  // Detectable warning on the Jackson ramp at the pub corner.
-  const x = -9.09, z = 4.33;
-  g.push(x, grade(W, x, z) + .047, z, 0, -.47);
-  g.set('#ebb443', .84).box(0, 0, 0, 1.51, .022, .604);
-  for (let i = 0; i < 22; i++) for (let j = 0; j < 8; j++)
-    g.cyl((i - 10.5) * .066, .013, (j - 3.5) * .072, .017, .011, 6, .64, 0, 0, 0, true);
-  g.pop();
+  jacksonPaving(g, W);
   const u = 17.76, v = -4.944;
   silver(g).cyl(u, grade(W, u, v) + 1.221, v, .034, 2.559, 8);
   g.box(u, grade(W, u, v) + 2.267, v, .41, .527, .042, 0, .49);
@@ -229,18 +271,32 @@ function curb(W, g) {
 
 export function jacksonCrossing(W, add) {
   const g = new Geo(), faces = [];
+  // Build the lot tree in world coordinates inside the street batch.
+  g.push(0, 0, 0, 0, -turn);
+  g.push(-207.4, 0, 855.6);
+  jacksonTree(g, W);
+  g.pop(); g.pop();
   signs(W, g, faces); overhead(W, g); jacksonWires(g, W); curb(W, g);
   // Dark mast visible from both Central and the corner. The line
   // of sight puts its base on the curb return, west of the hydrant.
-  const u = -6.55, v = -5.61, foot = grade(W,u,v);
-  g.push(u,foot,v);
-  iron(g).lathe([[.224,-.15],[.224,.175],[.161,.23],[.147,.54],[.117,.71],[.098,10.34],
-    [.175,10.51],[.184,11.95],[.144,12.011],[.012,12.011]],16);
+  const u = -6.55, v = -5.535, foot = grade(W,u,v);
+  g.push(u,foot,v,-.023);
+  iron(g).lathe([[.224,-.15],[.224,.175],[.161,.23],[.147,.54],[.117,.71],[.098,11.059],
+    [.201,11.304],[.229,13.117],[.183,13.201],[.012,13.201]],16);
   for (const h of [.32,1.98,5.23,8.841,10.32]) g.cyl(0,h,0,h<.5?.173:.127,.051,12);
-  silver(g).box(.11,5.184,0,.029,.273,.133);
+  iron(g, '#18191b').box(.11,5.184,0,.029,.273,.133);
+  iron(g, '#23272a').box(.118,1.55,-.14,.296,.668,.232,0,-.67);
+  for(const y of [1.42,1.68]) g.cyl(.206,y,-.233,.083,.119,12,1,Math.PI/2,-.67);
+  g.set('#eee9d4').box(.085,8.02,-.095,.193,.107,.028,0,-.67);
+  for (const y of [1.194,1.89,4.282,4.397]) silver(g).cyl(0,y,0,.159,.022,14);
   g.pop();
   // The hydrant is just behind the ramp at the northwest corner.
-  hydrant(g, -3.55, W.groundAt(200.3, -858.85), -6.96);
+  const hx = -1.08, hz = -8.38, hy = grade(W,hx,hz);
+  g.push(hx,hy,hz,0,-.4,0,.82);
+  hydrant(g,0,0,0);
+  iron(g).cyl(0,.046,0,.192,.092,12);
+  for(let j=0;j<8;j++) iron(g).cyl(.157*Math.sin(j*Math.PI/4),.116,.157*Math.cos(j*Math.PI/4),.017,.036,6);
+  g.pop();
   const mesh = add(g, 207.4, 0, -855.6, turn);
   mesh.name = 'jackson_and_central'; mesh.material = lit();
   for (const face of faces) mesh.add(face);

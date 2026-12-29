@@ -11,17 +11,19 @@ const turn = .73,
 export const courtPoint = (x, z) => [189.7 + c * (x + .67) + s * (z + .94), -869.5 - s * (x + .67) + c * (z + .94)];
 const polar = (a, r) => [r * Math.sin(a), r * Math.cos(a)];
 const pi = Math.PI,
-  pane = pi / 12,
-  wall = 3.27,
+  // Intersecting the night photograph’s mullions with the glass
+  // cylinder gives 11.25 degree bays, with a joint on the axis.
+  pane = pi / 16,
+  wall = 3.27 * Math.cos(pane / 2),
   landing = 23.98,
   yard = 23.55;
 const trees = [
-  [-3.254, 9.395],
-  [2.47, 6.27]
+  [-2.895, 9.727],
+  [2.873, 6.24]
 ];
 const metal = g => g.set('#312c2a', .53, .35, -.035);
 const masonry = g => g.set('#703c32', .94, 0, -.031, 16);
-const path = g => g.set('#817969', .96, 0, -.008, 36);
+const path = g => g.set('#534b41', .96, 0, -.008, 36);
 const wood = g => g.set('#654330', .69, 0, -.034);
 const point = ([x, z], y) => [x, y, z];
 
@@ -30,7 +32,7 @@ const point = ([x, z], y) => [x, y, z];
 function canopy(g) {
   const radius = 5.18,
     edge = 26.55;
-  g.set('#393838', .86, .08).lathe(
+  g.set('#48443f', .86, .08).lathe(
     [
       [radius, edge - .094],
       [radius, edge],
@@ -45,8 +47,8 @@ function canopy(g) {
     ],
     64
   );
-  metal(g).cyl(0, 29.01, 0, .594, .33, 24, .93);
-  g.set('#7b7971', .5, .48).cyl(0, 29.19, 0, .59, .06, 24);
+  g.set('#9d9e99',.5,.32).cyl(0, 29.01, 0, .594, .33, 24, .93);
+  g.set('#a7a8a4', .5, .42).cyl(0, 29.19, 0, .59, .06, 24);
   g.set('#665f56', .73, .27, -.024).lathe(
     [
       [3.19, 26.456],
@@ -64,7 +66,7 @@ function canopy(g) {
     const a = (i * pi) / 72;
     g.set('#9e9086', .61, .31, -.026).bar(point(polar(a, 3.32), 26.432), point(polar(a, 5.14), 26.432), .011, 4, 1, true);
   }
-  g.set('#f7c581', .7, 0, -.48).lathe(
+  g.set('#f6c993', .7, 0, -.407).lathe(
     [
       [5.193, 26.467],
       [5.193, 26.493]
@@ -77,18 +79,18 @@ function entrance(g) {
   // Rectangular door leaves share the same chords as the fixed lights.
   const rand = rng(8405);
   const width = 2 * wall * Math.tan(pane / 2);
-  for (let i = -8; i < 16; i++) {
-    const door = [-3, -2, 2, 3, 6, 7].includes(i);
-    g.push(0, landing, 0, 0, i * pane).push(0, 0, wall);
-    if (i < -5 || i > 9) {
+  for (let i = -11; i < 21; i++) {
+    const door = [-3, -2, 2, 3, 8, 9].includes(i);
+    g.push(0, landing, 0, 0, (i - .5) * pane).push(0, 0, wall);
+    if (i < -7 || i > 12) {
       masonry(g).quad([-width / 2, -.64, 0], [width / 2, -.64, 0], [width / 2, 2.51, 0], [-width / 2, 2.51, 0]);
     } else {
       const half = width / 2,
-        frame = door ? .097 : .035;
-      const bottom = door ? .235 : .058,
-        top = door ? 1.96 : 2.058;
+        frame = door ? .114 : .025;
+      const bottom = door ? .213 : .117,
+        top = door ? 1.917 : 2.089;
       const near = Math.abs(i) < 2;
-      g.set(near ? '#272036' : '#202d2f', .14, .43, near ? -.236 : -.105);
+      g.set(near ? '#211e2b' : '#1f292d', .14, .43, near ? -.123 : -.096);
       g.quad([-half, 0, 0], [half, 0, 0], [half, 2.51, 0], [-half, 2.51, 0]);
       // Highlights broken by reflected brick bays, pin lights and interior silhouettes.
       for (let j = 0; j < 36; j++) {
@@ -136,7 +138,18 @@ function entrance(g) {
       for (const k of [-1, 1]) g.box(k * (half - frame / 2 - .016), (top + bottom) / 2, .042, frame, top - bottom, .072);
       g.box(0, bottom / 2, .043, width - .035, bottom, .087);
       if (door) {
-        g.box(0, 2.012, .042, width - .035, .104, .08);
+        g.box(0, 1.994, .042, width - .035, .154, .08);
+        g.set('#9b8d79',.4,.42,-.032).box(0,.062,.091,width-.046,.123,.018);
+        // Hinges and the red, green and amber bulbs on the door glass.
+        for (const h of [.323,1.182,1.845]) metal(g).cyl((i%2===0?-1:1)*(half-.045),h,.087,.016,.098,6);
+        const light = t => [.19*Math.sin(8*t),.342+t*1.45,.04];
+        for (let j=0;j<24;j++) {
+          metal(g).bar(light(j/24),light((j+1)/24),.005,4,1,true);
+          if (j%2) continue;
+          const [u,v,w]=light(j/24);
+          g.set(['#ac7754','#618665','#b24e42'][j%3],.46,.14,-.092)
+            .sph(u+.019,v-.027,w,.018,5,4,1.78,0,0,.58);
+        }
         const x = (i % 2 === 0 ? 1 : -1) * (half - .103);
         metal(g).box(x, 1.016, .136, .03, .36, .034);
         for (const y of [.872, 1.16]) g.box(x, y, .094, .031, .03, .101);
@@ -146,22 +159,28 @@ function entrance(g) {
   }
   // Recessed service door and connection back to the host wall.
   masonry(g).box(-1.54, 24.89, -3.48, 5.8, 3.58, 3.04);
-  metal(g).box(-3.78, 24.72, -1.92, 1.18, 2.39, .14);
-  wood(g).box(-3.78, 24.7, -1.843, 1.04, 2.28, .046);
-  g.set('#ffce81', .5, 0, -.92).box(-3.78, 26.04, -1.72, .36, .085, .21);
-  // A second door and canopy return fill the service bay to the left
+  // The return hides the interior leaf from the forecourt.
+  masonry(g).box(-3.94,25.006,-1.421,.991,3.09,1.117);
+  // A single door and canopy return fill the service bay to the left
   // of the pavilion. The visible boards are recessed behind the jambs.
   masonry(g).box(-5.36,24.91,-2.07,1.96,3.5,.22);
-  wood(g).box(-5.016,24.925,-1.939,1.048,1.894,.051);
+  wood(g).box(-5.192,25.012,-1.939,1.048,2.102,.051);
   for (let j=0;j<8;j++)
-    g.set(j%3?'#6c4326':'#795032',.73,0,-.051).box(-5.471+j*.13,24.928,-1.904,.126,1.89,.03);
-  for (const k of [-1,1]) metal(g).box(-5.015+.578*k,24.956,-1.881,.082,1.991,.117);
-  metal(g).box(-5.015,25.962,-1.88,1.247,.068,.143);
-  g.box(-5.016,25.365,-1.871,.171,.397,.048);
-  g.set('#cfb276',.52,.33).box(-4.64,24.86,-1.846,.028,.244,.041);
-  g.set('#fff1c1',.52,0,-1.98).box(-5.026,26.13,-1.574,.427,.117,.18);
-  metal(g).box(-5.026,26.248,-1.574,.478,.123,.217);
+    g.set(j%3?'#614428':'#724c2f',.73,0,-.042).box(-5.647+j*.13,25.015,-1.904,.126,2.098,.03);
+  for (const k of [-1,1]) metal(g).box(-5.192+.578*k,25.024,-1.881,.082,2.137,.117);
+  metal(g).box(-5.192,26.089,-1.88,1.247,.068,.143);
+  g.box(-5.192,25.564,-1.871,.159,.48,.048);
+  g.box(-5.192,25.168,-1.864,.142,.131,.038);
+  g.set('#cfb276',.52,.33).box(-5.558,24.868,-1.846,.028,.244,.041);
+  g.set('#d6c8a9',.54,0,-.16).box(-5.887,25.508,-1.80,.262,.447,.044);
+  for (const h of [25.43,25.57,25.62]) g.set('#3b5367').box(-5.887,h,-1.771,.218,.025,.021);
+  g.set('#fff1c1',.52,0,-2.48).box(-5.13,26.479,-1.574,.349,.112,.277);
+  metal(g).box(-5.13,26.595,-1.574,.453,.121,.314);
   for (let i=0;i<5;i++) metal(g).box(-5.345,26.49,-1.62+i*.453,2.36,.112,.048);
+  // Vertical side partition and drip trim over the threshold.
+  metal(g).box(-4.47,26.555,-1.439,.078,.11,1.214);
+  for (let j=0;j<5;j++)
+    g.set('#785d47',.92,0,-.049).box(-4.444,24.245+.481*j,-1.421,.019,.042,1.138);
   // Continuous drip trim and illuminated cable under the open eave.
   for (let j = 0; j < 34; j++) {
     const a = j * .163 - 2.6;
@@ -171,13 +190,13 @@ function entrance(g) {
       .bar(at(a + .0815), at(a + .163), .009, 4, 1, true);
     g.set('#ffcd88', .6, 0, -1.05).sph(...at(a + .0815), .022, 6, 4);
   }
-  g.push(-.263, .175, 0);
+  g.push(0, .115, 0, 0, -.5*pane);
   // Narrow purple and red tubes behind the center light.
-  g.set('#130f21').box(0, 25.45, wall + .018, .39, .88, .018);
-  g.set('#4e3cfe', .4, 0, -1.7);
+  g.set('#130f21').box(0, 25.45, wall + .018, .275, .745, .018);
+  g.set('#6158fd', .4, 0, -3.8);
   for (const k of [-1, 1])
-    g.box(k * .163, 25.45, wall + .037, .022, .81, .024).box(0, 25.45 + k * .405, wall + .037, .348, .022, .024);
-  g.set('#ff1841', .51, 0, -.94);
+    g.box(k * .108, 25.45, wall + .037, .019, .667, .024).box(0, 25.45 + k * .333, wall + .037, .234, .016, .024);
+  g.set('#fd113d', .51, 0, -1.45);
   const letters = [
     [
       [-1, 1],
@@ -210,7 +229,11 @@ function entrance(g) {
     ]
   ];
   letters.forEach((path, i) => {
-    const at = ([x, y]) => [x * .058, 25.72 - i * .18 + y * .067, wall + .042];
+    const at = ([x, y]) => [x * .056, 25.663 - i * .149 + y * .055, wall + .042];
+    if (i===0) {
+      g.tor(0,25.663,wall+.042,.056,.012,5,16,0);
+      return;
+    }
     for (let j = 1; j < path.length; j++) {
       if (i === 2 && j === 4) continue; // lift the pen after the middle stroke
       g.bar(at(path[j - 1]), at(path[j]), .012, 5, 1, true);
@@ -219,22 +242,28 @@ function entrance(g) {
   g.pop();
 }
 
-const right = z => 6.85 - .49 * z;
+// At Jackson, the three treads project beyond the mapped facade plane.
+// Use the same front, step run and break for the mesh and walk decks.
+const right = z => 6.85 - .49 * z - .117 * Math.max(0,z-10);
+const upper = 10.364, run = .26, end = upper + run * 3;
+const apronEdge = 7.663;
+const breakX = -2.01, stairLeft = -5.84;
+const taper = z => breakX + (upper - z) * .359;
 const rails = [
   [
-    [-1.895, 10.8],
-    [right(10.8), 10.8]
+    [-1.895, 11.03],
+    [right(11.03), 11.03]
   ],
   [
-    [-1.895, 10.8],
-    [-2.88, 10.365]
+    [-1.895, 11.03],
+    [-2.385, 10.32]
   ],
   [
-    [-2.88, 10.365],
-    [-4.71, 10.365]
+    [-2.385, 10.32],
+    [-4.63, 10.32]
   ],
   [
-    [right(10.8), 10.8],
+    [right(11.03), 11.03],
     [right(-1.18), -1.18]
   ],
   [
@@ -242,16 +271,16 @@ const rails = [
     [right(-5.65), -5.65]
   ]
 ];
-const tableSites = [
-  [-5.36, 4.94],
-  [-5.36, 6.68],
-  [2.86, 5.16]
-];
+// The right-hand stack uses the two service tables in fixtures().
+// Keep the central arc and its three treads clear of loose furniture.
+const tableSites = [[-5.41, 3.92]];
+// Bases measured at yard level, not at the four corners of the top.
+const pedestalRows = [[-3.365, 5.567, 2], [2.032, 5.98, 1]];
 const arc = a => polar(a, 4.51);
 
 // Use the street grade at the front of the pad. The ground rises
 // toward the terrace and would break through a level course.
-const pad = z => 23.282 + (10.82 - z) * .053;
+const pad = z => 23.241 + (end - z) * .047;
 function court(g) {
   // Exposed treads only. Each riser reaches the next tread or the yard.
   const strip = (a, b, p, q, h) => g.quad(point(a, h), point(b, h), point(q, h), point(p, h));
@@ -267,33 +296,37 @@ function court(g) {
     strip(a, b, p, q, h);
     riser(p, q, 22.7, h);
   };
-  const end = 10.82;
-  // Soldier border, exposed bedding and worn mortar along the Jackson face.
+  // Mortar is visible between adjacent bricks. Stagger the clay shades
+  // and vary the nosing heights very slightly on these worn courses.
   const rand = rng(421);
-  for (let j = 0; j < 33; j++) {
-    const x = -1.953 + (j + .5) * .105;
-    g.set(['#855043', '#996154', '#885c4b', '#754738'][j % 4], .96).box(x, pad(10.72) + .022, 10.73, .101, .027, .199, .066);
+  const soldier = (x, y, z, length, slope = 0) => {
+    const colors = ['#60372a', '#764738', '#4a352f', '#764332', '#593f35', '#604637'];
+    g.set(colors[Math.floor(rand()*colors.length)], .96)
+      .box(x, y - .006 + rand()*.006, z, .097, .047, length, slope);
+  };
+  for (let j=0; j<31; j++)
+    soldier(breakX+(j+.5)*.1047, pad(end-.099), end-.099, .198, .047);
+  for (let i=0; i<4; i++) {
+    const z=upper+i*run, y=yard-i*.111;
+    for (let j=0; j<37; j++)
+      soldier(stairLeft+(j+.5)*.1034, y, z-(i?run:.198)/2, i?run-.004:.199);
   }
-  // Exposed edge of the bed, mortar under the soldier course and
-  // mineral streaks on the three cast risers.
-  g.set('#93897a',.97,0,0,15).box(-.222,23.124,10.817,3.511,.309,.059);
-  for (let i=0;i<3;i++) {
-    const h=yard-.121*i;
-    g.set('#746b5f',.96,0,0,15).box(-4.612,h-.05,9.91+i*.31,5.272,.106,.044);
-    if (i === 0) for (let j=0;j<49;j++) {
-      const x=-7.254+(j+.5)*.1076;
-      g.set(['#996551','#834f42','#784e43','#684139'][j%4],.92)
-        .box(x,h+.007,9.824+i*.31,.097,.032,.201);
-    }
+  // The narrow exposed side by the wall has a turned brick curb.
+  for(let i=0;i<12;i++){
+    const z=upper-.16+i*.105;
+    g.set('#704437',.93).box(stairLeft-.094,yard-.059-(z-upper)*.25,z,.189,.161,.101,.243);
   }
-  // Samples of the sidewalk at the foot of the riser. A flat strip
-  // floats on the Central end and disappears at the opposite end.
+  g.set('#837d74',.98,0,0,15).box(stairLeft-.09,23.142,upper+.417,.177,.256,1.252);
+  // Leaf litter rests against the threshold. Sample the sloping concrete
+  // along the toe rather than leaving a gap at one end of the landing.
   const levels = [23.153,23.157,23.162,23.166,23.159,23.128,23.089,23.05,23.01];
-  for (let j=0;j<1460;j++) {
-    const x=-6+rand()*7.42, z=10.858+rand()**3*.386, k=Math.floor(x+6);
+  for (let j=0;j<3040;j++) {
+    const x=-5.924+rand()*7.178, k=Math.floor(x+6);
+    const drift=.063+.39*Math.exp(-((x+4.75)**2)*5)+.19*Math.exp(-((x+1.46)**2)*3);
+    const z=end+.016+rand()**2*drift;
     const grade=levels[k]+(x+6-k)*(levels[k+1]-levels[k]);
-    const y=grade-(z-10.85)*(x<-2?.08:.063)+.018+rand()*.009;
-    const a=rand()*2*pi, r=.009+rand()*.017, dx=r*Math.cos(a), dz=r*Math.sin(a);
+    const y=grade-(z-10.85)*(x<-2?.08:.063)+.018+rand()*.016;
+    const a=rand()*2*pi, r=.012+rand()*.021, dx=r*Math.cos(a), dz=r*Math.sin(a);
     g.set(['#925b27','#593714','#723b17','#B3824a'][j%4],.94);
     g.quad([x-dx,y,z-dz],[x-dz*.55,y+.006,z+dx*.55],[x+dx,y+.003,z+dz],[x+dz*.52,y,z-dx*.52]);
   }
@@ -305,8 +338,10 @@ function court(g) {
   ])
     riser([right(a), a], [right(b), b], 22.7, landing);
   riser([right(-3.1), -3.1], [right(-1.18), -1.18], landing - .14, landing);
-  slab([-6.92, 1.35], [right(1.35), 1.35], [-7.18, 8], [right(8), 8], yard);
-  slab([-7.18, 8], [-.842, 8], [-7.26, 9.9], [-1.97, 9.9], yard);
+  slab([-6.92, 1.35], [right(1.35), 1.35], [-7.18, apronEdge], [right(apronEdge), apronEdge], yard);
+  slab([stairLeft, apronEdge], [taper(apronEdge), apronEdge], [stairLeft, upper], [breakX, upper], yard);
+  slab([-7.18, apronEdge], [stairLeft, apronEdge], [-7.26, 10.78], [stairLeft, 10.78], yard);
+  riser([stairLeft, upper], [stairLeft, 10.78], 22.7, yard);
   const apron = (a, b, c, d) => {
     const top = v => point(v, pad(v[1]));
     g.set('#454039',.96).quad(top(a), top(b), top(d), top(c));
@@ -316,11 +351,20 @@ function court(g) {
     ])
       masonry(g).quad(point(u, 22.7), point(v, 22.7), top(v), top(u));
   };
-  apron([-.842, 8], [right(8), 8], [-1.97, 9.9], [right(9.9), 9.9]);
-  riser([-.842, 8], [-1.97, 9.9], pad(9.9), yard);
-  riser([right(1.35), 1.35], [right(8), 8], 22.7, yard);
-  apron([-1.97, 9.9], [right(9.9), 9.9], [-1.97, end], [right(end), end]);
-  riser([-1.97, end], [right(end), end], 22.7, pad(end));
+  apron([taper(apronEdge), apronEdge], [right(apronEdge), apronEdge], [breakX, upper], [right(upper), upper]);
+  riser([taper(apronEdge), apronEdge], [breakX, upper], pad(upper), yard);
+  riser([right(1.35), 1.35], [right(apronEdge), apronEdge], 22.7, yard);
+  apron([breakX, upper], [right(upper), upper], [breakX, end], [right(end), end]);
+  riser([breakX, end], [right(end), end], 22.7, pad(end));
+  // Soldier curb against the asphalt. Its return runs down to the
+  // Jackson post. Both the corner and seams show in the night view.
+  for (let j=0; j<37; j++)
+    soldier(taper(apronEdge)+.05+j*.101, yard-.013, apronEdge-.099, .196);
+  for (let j=0; j<27; j++) {
+    const z=apronEdge+.049+j*.098;
+    g.set(j%3?'#744338':'#80504a',.91)
+      .box(taper(z)-.105, yard-.065,z,.204,.151,.101,0,-.344);
+  }
   // A 2:1 herringbone bond. Each 4-cell diagonal contains one
   // horizontal and one vertical brick. Cut the outside row to the curb.
   const tint = rng(928),
@@ -333,11 +377,11 @@ function court(g) {
     };
     let polygon = [vertex(grout, grout), vertex(grout, h - grout), vertex(w - grout, h - grout), vertex(w - grout, grout)];
     for (const inside of [
-      ([x, z]) => z - 8.01,
-      ([x, z]) => end - z - .01,
+      ([x, z]) => z - apronEdge - .01,
+      ([x, z]) => end - z - .198,
       ([x, z]) => right(z) - x - .01,
-      ([x]) => x + 1.96,
-      ([x, z]) => x + 1.96 - (9.9 - z) * .594
+      ([x]) => x - breakX - .01,
+      ([x, z]) => x - taper(z) - .01
     ]) {
       const next = [];
       for (let k = 0; k < polygon.length; k++) {
@@ -362,10 +406,14 @@ function court(g) {
       if (phase === 2) paving(i, j, .103, .206);
     }
   for (let i = 0; i < 3; i++) {
-    const z = 9.9 + i * .31,
-      h = yard - .121 * (i + 1);
-    slab([-7.26, z], [-1.97, z], [-7.26, z + .31], [-1.97, z + .31], h);
-    riser([-7.26, z], [-7.26, z + .31], 22.7, h);
+    const z = upper + i * run, h = yard - .111 * (i + 1);
+    slab([stairLeft, z], [breakX, z], [stairLeft, z + run], [breakX, z + run], h);
+    riser([stairLeft, z], [stairLeft, z + run], 22.7, h);
+    // The first two treads stand proud of the sloping apron.
+    if (h > pad(z))
+      g.set('#82796e', .95, 0, 0, 15).quad(
+        [breakX, pad(z), z], [breakX, pad(z+run), z+run],
+        [breakX, h, z+run], [breakX, h, z]);
     // A dark line of bedding runs below each tread facing Central.
     const a = .34 * i,
       b = a + .34;
@@ -375,7 +423,13 @@ function court(g) {
     ];
     const [l, r] = side(a),
       [p, q] = side(b);
-    slab(l, r, p, q, landing - .14 * (i + 1));
+    const hCentral=landing-.14*(i+1);
+    riser(p,q,i===2?22.7:hCentral-.14,hCentral);
+    // The three horizontal stone nosings contrast with the brick risers.
+    const span=(u,v)=>[p[0]+(q[0]-p[0])*u+.009,hCentral+v,p[1]+(q[1]-p[1])*u+.004];
+    g.set('#3c302a',.97).quad(span(0,-.047),span(1,-.047),span(1,.003),span(0,.003));
+    g.set('#936c5c',.92).quad(span(0,.003),span(1,.003),point(r,hCentral+.003),point(l,hCentral+.003));
+    for(let k=1;k<18;k++)g.set('#43322f',.94).bar(span(k/18,-.047),span(k/18,-.14),.006,4,1,true);
     riser(l, p, 22.7, landing - .14 * (i + 1));
     riser(r, q, 22.7, landing - .14 * (i + 1));
   }
@@ -413,33 +467,42 @@ function court(g) {
 }
 
 function furniture(g) {
-  const posts = new Set();
-  const railBase = z => (z < 0 ? landing : z > 10.5 ? 23.18 : yard);
-  for (const [a, b] of rails)
-    face(g, a, b, L => {
-      const n = Math.ceil(L / 1.84),
-        start = railBase(a[1]),
-        end = railBase(b[1]);
-      for (let i = 0; i <= n; i++) {
-        if (i === 0 || i === n) {
-          const key = (i === 0 ? a : b).join(',');
-          if (posts.has(key)) continue;
-          posts.add(key);
-        }
-        metal(g).box((i * L) / n, start + ((end - start) * i) / n + .27, 0, .036, 1.72, .049);
-      }
-      for (let j=0;j<n;j++) {
-        const y=start+(end-start)*j/n;
-        metal(g).box(L*j/n,y+.05,0,.095,.066,.095);
-        g.cyl(L*j/n,y+1.14,0,.031,.048,8);
-      }
-      g.set('#d2d6d4', .35, .44, -.118);
-      for (let i = 0; i < 5; i++) {
-        const y = .222 + i * .212;
-        const at = t => [L * t, start + (end - start) * t + y - .036 * Math.abs(Math.sin(t * pi * n)), 0];
-        for (let j = 0; j < n * 4; j++) g.bar(at(j / (n * 4)), at((j + 1) / (n * 4)), .009, 6, 1, true);
-      }
-    });
+  // Four taut rails wrap the low Jackson edge and turn up the stair.
+  // Their tops terminate in a dark handrail along the high return.
+  const steel = () => g.set('#a7b8bd', .36, .53, -.09);
+  const post = (x,z,lo,hi) => {
+    g.set('#12171b',.6,.37).cyl(x,(lo+hi)/2,z,.029,hi-lo,10);
+    g.cyl(x,hi,z,.034,.027,9).sph(x,hi+.016,z,.029,7,4,.58);
+    g.cyl(x,lo+.036,z,.042,.055,10);
+  };
+  post(-1.895,11.03,23.215,24.47);
+  post(-.201,11.03,23.218,24.53);
+  post(right(11.03),11.03,23.22,25.742);
+  for(const x of [-4.63,-3.482,-2.385]) post(x,10.32,23.406,24.83);
+  metal(g).bar([-4.668,24.808,10.32],[-2.315,24.808,10.32],.023,7);
+  for(const [h,rise] of [[23.527,.382],[23.88,.432],[24.239,.308],[24.38,.344]]) {
+    const t=h+rise;
+    const a=[right(11.03),h+.031,11.058], b=[-1.916,h-.026,11.058], c=[-2.37,t,10.345];
+    steel().bar(a,b,.009,6).bar(b,c,.01,6).bar(c,[-4.667,t,10.345],.009,6);
+    const hr=z=>[right(z),h+.26*Math.min(1,(11.03-z)/3.8),z];
+    g.bar(a,hr(7.23),.009,6).bar(hr(7.23),hr(-1.18),.009,6);
+    g.bar(hr(-3.1),hr(-5.65),.009,6);
+  }
+  // A curved lower wire climbs from the outside stair post into the bed.
+  const sweep=t=>[-4.63+2.244*t*t,23.911+.618*t,10.348];
+  for(let j=0;j<22;j++) steel().bar(sweep(j/22),sweep((j+1)/22),.007,5,1,true);
+  for(const z of [9.29,7.55,5.82,4.08,2.34,.6,-1.18,-3.1,-4.375,-5.65]){
+    const lo=z>8?pad(z):z>1.35?yard:landing;
+    post(right(z),z,lo-.085,z<1.35?25.053:24.806);
+  }
+  // The open silver return rises from the lowest wire to the high post.
+  const bend = t => [1.161+.218*Math.cos(t), 24.98+.222*Math.sin(t), 11.05];
+  for (let i=0;i<24;i++) steel().bar(bend(i*pi/24),bend((i+1)*pi/24),.011,6,1,true);
+  const foot = t => [1.133+.19*Math.cos(t),23.688+.19*Math.sin(t),11.05];
+  steel().bar(bend(pi),foot(pi),.011,6).bar(foot(1.5*pi),[right(11.03),23.498,11.05],.011,6);
+  for(let i=0;i<12;i++) g.bar(foot(pi+i*pi/24),foot(pi+(i+1)*pi/24),.011,6,1,true);
+  const hoop = t => [.97+.297*Math.cos(t),24.631+.28*Math.sin(t),11.053];
+  for(let i=0;i<16;i++) g.bar(hoop(i*pi/16-pi/2),hoop((i+1)*pi/16-pi/2),.009,6,1,true);
   for (const z of [-3.1, -1.18]) {
     g.push(right(z), 0, z, 0, -Math.atan(.49));
     metal(g).box(1.09, 23.99, 0, .046, 1.49, .046);
@@ -450,25 +513,16 @@ function furniture(g) {
   for (const [x, z] of trees) {
     // Lower forks join the branching crown.
     g.set('#342e2c', .94, 0, 0, 3);
-    g.bar([x, yard, z], [x - .09, 25.31, z + .1], .219, 9, .76, true);
+    g.bar([x, yard, z], [x - .09, 24.972, z + .1], .193, 12, .88, true);
     for (let j=0; j<17; j++) {
       const a=j*2*pi/17, dx=Math.cos(a), dz=Math.sin(a);
-      g.set(j%2?'#4f4337':'#2b2928',.97).bar([x+dx*.37,yard+.04,z+dz*.37],
-        [x+dx*.177,yard+.48,z+dz*.202],.061,5,.53,true);
+      g.set(j%2?'#4f4337':'#2b2928',.97).bar([x+dx*.261,yard+.04,z+dz*.261],
+        [x+dx*.138,yard+.32,z+dz*.161],.061,5,.53,true);
     }
     g.set('#44392c', 1, 0, 0, 36).box(x, yard + .008, z, 1.34, .04, 1.018);
     for (const k of [-1, 1]) {
       masonry(g).box(x + k * .69, yard + .02, z, .093, .086, 1.191);
       g.box(x, yard + .02, z + k * .554, 1.28, .086, .092);
-    }
-    g.set('#5d662f');
-    for (let j = 0; j < 18; j++) {
-      const [u, v] = polar((j * pi) / 9, .56);
-      g.tri(
-        [x + u - .12, yard + .031, z + v],
-        [x + u + .11, yard + .031, z + v],
-        [x + u * 1.28, yard + .103 + .037 * (j % 3), z + v * 1.21]
-      );
     }
   }
   for (const [x, z] of tableSites) {
@@ -491,13 +545,7 @@ function furniture(g) {
       for (let j = 0; j < 4; j++) g.box(seat + side * .2, yard + .62 + j * .1, z, .041, .076, .41);
     }
   }
-  for (const [x, z] of trees) {
-    const at = t => [x * (1 - t), 27.06 - .62 * t - .47 * Math.sin(pi * t), z + (4.95 - z) * t];
-    for (let i = 0; i < 10; i++) {
-      metal(g).bar(at(i / 10), at((i + 1) / 10), .012, 4, 1, true);
-      if (i % 2 === 1) g.set('#ffce80', .5, 0, -1.4).sph(...at(i / 10), .028, 6, 4, 1.3);
-    }
-  }
+
 }
 
 // Upper sash windows facing the patio. Build out from the existing
@@ -536,9 +584,9 @@ function courtyardWalls(g) {
       masonry(g).box(x, 36.739, .04, 1.292, .466, .611);
       stone().box(x, 36.978, .04, 1.399, .082, .662);
     }
-    for (const x of [4.95, 8.79, 13.13]) {
-      sash(x, 34.43, 1.09, 1.63);
-      if (x > 5) sash(x, 31.25, 1.08, 1.68);
+    for (const x of [4.73,8.71,13.09]) {
+      sash(x,34.24,1.061,1.675);
+      if (x > 5) sash(x+(x>12?.253:-.103),31.102,1.042,1.624);
     }
     for (const y of [32.74, 33.12, 35.89]) g.set('#443933', .87, 0, -.05, 16).box(L / 2, y, .178, L, .151, .154);
     // Tie anchors and a projecting course along the old painted wall.
@@ -563,6 +611,10 @@ function courtyardWalls(g) {
     metal(g).box(L - .26, 28.93, .243, .135, 10.21, .154);
     g.set('#263030', .3, .3, -.036).cyl(14.36,25.3,.173,.486,.101,32,1,pi/2);
     g.set('#bed98a',.35,.22,-.083).tor(14.36,25.3,.25,.404,.054,6,32,0);
+    // Projecting green shop marker and two thin metal support arms.
+    for(const y of [26.51,26.73]) metal(g).box(14.13,y,.363,.031,.024,.491);
+    g.set('#80b13d').cyl(14.13,26.62,.645,.225,.077,20,1,0,0,pi/2);
+    g.set('#2d2b22').box(14.13,26.62,.645,.085,.05,.297);
     g.set('#82935e',.39,.2,-.09).cyl(14.36,25.17,.239,.225,.012,20,1,pi/2);
     stone().tor(14.36, 25.3, .241, .502, .071, 8, 40, 0);
     for (let j = 0; j < 4; j++) {
@@ -571,25 +623,32 @@ function courtyardWalls(g) {
       g.set('#989d90', .4, .3, -.09).cyl(x, 24.52, .443, .106, .047, 12, 1, pi / 2);
     }
   });
-  // Upper trim on the cream-painted window arches above the shop.
   // The pink shop immediately north of the terrace.
   face(g, [8.9, -5.93], [16.35, -22.1], L => {
     const paint = () => g.set('#e383b6', .64, 0, -.038);
-    paint().box(1.86, 27.63, .34, 2.81, .177, .48);
-    for (const x of [1.21, 2.49]) {
-      g.set('#232126', .17, .47).box(x, 25.42, .39, 1.22, 4.19, .16);
-      paint().box(x, 23.963, .523, 1.173, .862, .133);
-      for (const y of [24.49, 25.27, 25.97]) paint().box(x, y, .501, 1.21, .066, .12);
-      for (const k of [-1, 1]) paint().box(x + k * .19, 27.027, .51, .044, .942, .118);
-      for (const k of [-1, 1]) paint().box(x + .606 * k, 25.42, .557, .128, 4.22, .16);
-      for (const y of [23.49, 26.54, 27.53]) paint().box(x, y, .55, 1.25, .114, .17);
-      sash(x, 29.05, .98, 1.71);
-      sash(x, 31.92, .98, 1.71);
-      for (const y of [29.05, 31.92]) {
+    // The north shop has a broad red end pier and two recessed sashes
+    // above its pink fascia. Their heights are independent of the back wall.
+    g.set('#693937',.96,0,0,16).box(.046,28.57,.277,.76,10.64,.414);
+    g.box(1.81,30.29,.218,2.77,6.774,.231);
+    paint().box(1.764, 27.007, .34, 2.712, .238, .48);
+    for (const x of [1.03, 2.157]) {
+      g.set('#232126', .17, .47).box(x, 25.175, .39, 1.112, 3.585, .16);
+      paint().box(x, 23.88, .523, 1.105, .569, .133);
+      for (const y of [24.151, 25.079, 26.07]) paint().box(x, y, .501, 1.115, .066, .12);
+      paint().box(x,25.557,.51,.041,2.706,.118);
+      for (const k of [-1, 1]) paint().box(x + .563 * k, 25.175, .557, .103, 3.71, .16);
+      for (const y of [23.553, 26.085, 26.933]) paint().box(x, y, .55, 1.124, .114, .17);
+      for (const y of [28.095, 30.605]) {
         for (const k of [-1, 1]) stone().box(x + k * .521, y, .493, .061, 1.774, .075);
         for (let j = -7; j <= 7; j++)
           masonry(g).box(x + j * .084, y + 1.029 - j * j * .002, .482, .079, .166, .113, 0, 0, -j * .029);
-        g.set('#424243', .33, .29).box(x, y, .391, .985, 1.721, .056);
+        g.set(y>29?'#545662':'#242326', .33, .29).box(x, y, .391, .985, 1.721, .056);
+        if(y<29) {
+          stone().box(x,y-.35,.479,1.034,.037,.035);
+          for(const k of [-1,1])g.set('#6a543e').tor(x+k*.178,y+.158,.464,.175,.011,5,14,0);
+          g.set('#685a40').box(x,y-.438,.453,.035,.785,.038);
+          for(let j=-2;j<3;j++)g.bar([x,y-.26,.457],[x+j*.18,y+.51,.456],.009,4);
+        }
         for (const offset of [-.841, 0, .841]) stone().box(x, y + offset, .49, 1.041, .056, .083);
       }
     }
@@ -621,55 +680,75 @@ function crown(g, x, z) {
         n - 1
       );
   }
-  for (let i = 0; i < 11; i++)
-    limb(
-      [x - .09, 25.04 + r() * .21, z + .1],
-      (i * 2 * pi) / 11 + r() * .45,
-      .59 + r() * .56,
-      .67 + r() * 1.93,
-      .054 + r() * .036,
-      7
-    );
+  // Major forks observed from Jackson. Offset the upper branches in
+  // depth before adding fine shoots, so the canopy has volume from Central.
+  const arms = x < 0 ? [
+    [[-.38,25.52,.29],[-.556,27.09,.24],[-.97,29.17,-.18]],
+    [[.148,25.48,.26],[.465,26.28,.397],[.714,28.97,.05]],
+    [[.32,25.2,.03],[.76,26.34,-.044],[1.55,28.25,-.45]],
+    [[-1.11,25.83,.14],[-1.82,27.09,.18],[-2.57,28.122,.42]],
+    [[.41,25.79,-.14],[.909,27.12,-.52],[2.95,28.505,-1.12]]
+  ] : [
+    [[-.41,25.17,.02],[-.76,27.06,-.15],[-.48,30.24,-.38]],
+    [[-.02,25.4,.1],[.27,27.4,.1],[.305,29.08,.5]],
+    [[.79,25.68,-.02],[1.72,26.99,.08],[2.504,28.13,.18]],
+    [[-.24,25.55,-.77],[-.63,27.19,-1.35],[-2.1,28.19,-1.787]]
+  ];
+  for(const [i,arm] of arms.entries()){
+    let prev=[x-.08,24.72,z+.09];
+    for(const [j,[dx,y,dz]] of arm.entries()){
+      const next=[x+dx,y,z+dz], rad=(i===1?.145:i===0?.121:i===4?.073:.089)*.778**j;
+      g.set('#252223',.96,0,0,3).bar(prev,next,rad,8,.8,true);
+      g.sph(...next,rad*.806,6,4);
+      if(j!==0) {
+        const a=Math.atan2(dz,dx);
+        for (const k of [-1,1]) limb(next, a+k*(.46+r()*.86),.546+r()*.52,.51+r()*1.15,rad*.61,6);
+      }
+      // Feed the fine sprays from both sides of each main bough.
+      const side = (i+j)%2===0?1:-1;
+      const start = next.map((v,k)=>v*.69+prev[k]*.31);
+      limb(start,Math.atan2(dz,dx)+side*1.154,.461+r()*.38,.12+r()*1.27,rad*.311,5);
+      prev=next;
+    }
+  }
 }
 
 function patioDetails(g) {
   const rand = rng(4401);
-  // Narrow soldier courses, exposed mortar joints and herringbone work
-  // on the lower pad. Leave the main walking path clear.
-  for (let i = 0; i < 3; i++) {
-    const z = 10.055 + i * .31,
-      y = yard - .121 * (i + 1);
-    for (let j = 0; j < 49; j++) {
-      const x = -7.254 + (j + .5) * .1076;
-      g.set(['#804c3c', '#995d45', '#714536', '#986452'][Math.floor(rand() * 4)], .96).box(x, y + .008, z, .102, .02, .297);
-    }
+  // Grass clumps along the wall grow in the narrow soil seam.
+  for(let j=0;j<377;j++){
+    const v=4.1+rand()*4.7, u=-6.78-.05*v+rand()*.25;
+    const a=rand()*pi*2, dx=.22*Math.cos(a), dz=.22*Math.sin(a);
+    const h=yard+.08+.21*rand();
+    g.set(['#574e2a','#6d6e37','#394424'][j%3],.97);
+    g.quad([u-.016,yard,v],[u+.017,yard,v],[u+.016+dx*.48,h,v+dz*.5],[u-.016+dx*.48,h,v+dz*.5]);
+    g.tri([u+.016+dx*.48,h,v+dz*.5],[u-.016+dx*.48,h,v+dz*.5],[u+dx,yard+.071,v+dz]);
   }
   for (const [x, z] of trees) {
     crown(g, x, z);
-    for (let i = 0; i < 509; i++) {
-      const a = rand() * pi * 2,
-        r = .23 + rand() * .51,
-        u = x + Math.sin(a) * r,
-        v = z + Math.cos(a) * r;
-      g.set(i % 3 ? '#737444' : '#ac9a55', .9);
-      g.tri(
-        [u - .023, yard + .031, v],
-        [u + .023, yard + .031, v],
-        [u + .19 * Math.sin(a), yard + .092 + rand() * .141, v + .19 * Math.cos(a)]
-      );
+    // Liriope leaves arch out of small clumps around the exposed roots.
+    for(let i=0;i<43;i++){
+      const a=i*2*pi/43, u=x+.589*Math.sin(a), v=z+.457*Math.cos(a);
+      for(let j=0;j<19;j++){
+        const t=rand()*pi*2, l=.13+rand()*.21, h=.12+rand()*.141;
+        const leaf=(k,side)=>[u+l*Math.sin(t)*k+side*.008*Math.cos(t),
+          yard+.036+h*k*(3.45-3.23*k),v+l*Math.cos(t)*k-side*.008*Math.sin(t)];
+        g.set(['#595e32','#907f48','#404f23','#303d1f','#6e702e'][j%5],.94);
+        for(let k=0;k<3;k++) g.quad(leaf(k/4,-1),leaf(k/4,1),leaf((k+1)/4,1),leaf((k+1)/4,-1));
+        g.tri(leaf(.75,-1),leaf(.75,1),leaf(1,0));
+      }
     }
   }
   // Stackable chairs along both edges, nested at the same rake.
   for (const [x, z, k, n] of [
-    [-6.46, 7.76, 1, 5],
-    [-4.58, 5.91, 1, 4],
-    [-4.67, 4.16, 1, 7],
-    [3.57, 4.43, -1, 6]
+    [-4.741, 6.976, 1, 7],
+    [-4.535, 2.743, 1, 7],
+    [2.96, 5.402, -1, 5]
   ]) {
     for (let i = 0; i < n; i++) {
       const u = x + k * i * .102,
         v = yard + i * .029;
-      g.set('#805f46', .73, 0, -.061);
+      g.set('#694b37', .63, 0, -.029);
       g.box(u, v + .468, z, .483, .053, .52);
       for (let b=0;b<4;b++)
         g.box(u-k*(.21+.014*b),v+.654+b*.097,z,.041,.084,.483,0,0,k*.145);
@@ -679,32 +758,39 @@ function patioDetails(g) {
       }
     }
   }
-  // Fluted street lamp just outside the Central guard rail.
-  g.push(7.09, 23.14, 1.39);
+  // The lamp sits on the curb stringer. The rising walk under the
+  // shaft puts its foot above the roadway beside the terrace.
+  g.push(9.389, 23.47, .665);
   metal(g).lathe(
-    [
-      [.16, -.18],
-      [.16, .11],
-      [.111, .19],
-      [.087, .83],
-      [.052, .98],
-      [.05, 4.49]
-    ],
-    14
-  );
-  const bend = t => [.17 * (1 - Math.cos(t)), 4.48 + .49 * Math.sin(t), -.44 * (1 - Math.cos(t))];
-  for (let j = 0; j < 18; j++) g.bar(bend((j * pi) / 18), bend(((j + 1) * pi) / 18), .037, 6, 1, true);
-  g.cyl(.34, 4.36, -.88, .077, .279, 9).cyl(.34, 4.19, -.88, .225, .138, 14, .37);
-  g.set('#a39884', .3, .21, -.21).sph(.34, 3.99, -.88, .153, 10, 7, 1.21);
-  for (const y of [3.91, 4.11]) metal(g).tor(.34, y, -.88, .182, .014, 5, 16);
+    [[.158,-.078],[.158,.073],[.116,.112],[.092,.376],[.055,.504],[.046,3.781]],14);
+  const bend = t => [.086*(1-Math.cos(t)),3.78+.191*Math.sin(t),-.225*(1-Math.cos(t))];
+  for(let j=0;j<18;j++)g.bar(bend(j*pi/18),bend((j+1)*pi/18),.032,6,1,true);
+  g.cyl(.172,3.66,-.45,.061,.255,9).cyl(.172,3.45,-.45,.173,.153,14,.42);
+  g.set('#826f52',.3,.3,-.11).sph(.172,3.28,-.45,.117,10,7,1.36);
+  for(const y of [3.17,3.36,3.41])metal(g).tor(.172,y,-.45,.15,.012,5,16);
+  for(const q of [-.134,.134])g.bar([.172+q,3.42,-.45],[.172+q*.54,3.12,-.45],.011,5);
+  const cable=t=>[.061*Math.sin(25*t),.13+3.57*t,.061*Math.cos(25*t)];
+  for(let j=0;j<92;j++)g.set('#c8c4b5').bar(cable(j/92),cable((j+1)/92),.008,4,1,true);
+  g.set('#eeeeeb').box(.085,2.081,.047,.041,.384,.206);
+  g.set('#af3028').tor(.112,2.139,.047,.077,.012,4,18,0,pi/2);
+  g.bar([.112,2.19,-.005],[.112,2.093,.097],.012,4);
   g.pop();
+  // Flexible white lane posts and their bolted feet at the buffer.
+  for (const [x,y,z] of [[14.855,23.147,4.069],[16.38,23.213,1.694]]) {
+    g.push(x,y,z,0,.435);
+    g.set('#e6e3d9',.9).box(0,.039,0,.158,.046,.663);
+    for(const offset of [-.229,.229])metal(g).cyl(0,.078,offset,.016,.012,6);
+    g.set('#e1decc',.92).cyl(0,.452,0,.031,.791,9);
+    for(const y of [.559,.746])g.set('#5a5550').cyl(0,y,0,.032,.059,9);
+    g.pop();
+  }
   // Tall fabric blade on the upper landing beside the shop.
-  metal(g).bar([8.5, landing, -4.56], [8.37, 28.19, -4.56], .019, 6);
+  metal(g).bar([8.196, landing, -4.347], [8.02, 27.884, -4.347], .019, 6);
   for (let j = 0; j < 18; j++) {
     const flag = (t, k) => [
-      8.48 - .11 * t + .081 * Math.sin(7 * t) + k * .18,
-      24.28 + 3.93 * t,
-      -4.56 + k * (.31 + .39 * Math.sin(2.5 * t))
+      8.173 - .171 * t + .081 * Math.sin(7 * t) + k * .18,
+      24.538 + 3.35 * t,
+      -4.347 + k * (.241 + .341 * Math.sin(2.5 * t))
     ];
     g.set('#f6f1ed', .9).quad(flag(j / 18, 0), flag(j / 18, 1), flag((j + 1) / 18, 1), flag((j + 1) / 18, 0));
   }
@@ -718,25 +804,16 @@ function patioDetails(g) {
     curl(right(z) + .62, 24.39, z + .32, Math.atan(.49), .48);
     curl(right(z) + .84, 24.95, z + .45, Math.atan(.49), .105);
   }
-  // The outer Jackson post curls back over the rails into two loops.
-  curl(1.12,24.327,10.836,0,.234);
-  curl(1.13,24.589,10.844,0,.158);
-  const silver = () => g.set('#cbcbca', .41, .34, -.026);
-  const flute = t => [1.332 + .241 * Math.cos(t), 24.717 + .248 * Math.sin(t), 10.821];
-  for (let i = 0; i < 18; i++) silver().bar(flute((i * pi) / 18), flute(((i + 1) * pi) / 18), .012, 6, 1, true);
-  silver().bar(flute(pi), [1.091, 23.383, 10.82], .012, 6);
   for (const z of [1.87, 6.11, 8.61]) {
     curl(right(z), 24.187, z, -1.115, .345);
     curl(right(z), 24.719, z, -1.115, .125);
   }
 
-  metal(g).box(-.33, 24.084, 10.842, .726, .14, .025);
-  g.set('#e0d9c0').box(-.33, 24.084, 10.858, .704, .118, .014);
-  // Door viewer, kick plate, small hardware and side wall sconce.
-  metal(g).box(-3.78, 25.14, -1.802, .168, .49, .045).box(-3.44, 24.66, -1.789, .036, .212, .062);
-  g.set('#b8ac97').box(-3.78, 23.992, -1.804, .995, .155, .021);
-  g.set('#52504c').box(-4.21, 24.98, -1.76, .238, .417, .139);
-  g.set('#f7df96', .6, 0, -.484).box(-4.21, 25.03, -1.673, .19, .241, .038);
+  metal(g).box(-.236, 24.185, 11.065, .558, .14, .025);
+  g.set('#e0d9c0').box(-.236, 24.185, 11.081, .549, .118, .014);
+  // Service door kick plate, lock cylinder and pull.
+  g.set('#998675',.47,.42).box(-5.192,24.027,-1.873,1.018,.097,.021);
+  metal(g).cyl(-5.56,25.093,-1.854,.028,.027,8,1,pi/2);
 }
 
 export function jacksonCourt(add) {
@@ -757,7 +834,7 @@ export function jacksonCourt(add) {
     const mat = paintSign(
       1024,
       Math.round((1024 * height) / width),
-      faded ? '#473833' : '#e0e0d7',
+      faded ? 'transparent' : '#e0e0d7',
       p => {
         const h = Math.round((1024 * height) / width);
         p.fillStyle = faded ? '#e6d5b8' : '#191e20';
@@ -766,7 +843,7 @@ export function jacksonCourt(add) {
         if (faded) {
           const rand = rng(542);
           p.globalCompositeOperation = 'destination-out';
-          for (let i = 0; i < 8000; i++) p.fillRect(rand() * 1024, rand() * h, rand() * 12, rand() * 7);
+          for (let i = 0; i < 2600; i++) p.fillRect(rand() * 1024, rand() * h, rand() * 12, rand() * 7);
         }
       },
       .025
@@ -779,7 +856,8 @@ export function jacksonCourt(add) {
     m.receiveShadow = true;
     mesh.add(m);
   }
-  sign('DON’T JUMP THE FENCE', .69, .113, -.33, 24.084, 10.873, 0);
+  sign('DON’T JUMP THE FENCE', .538, .112, -.236, 24.185, 11.094, 0);
+  winterWindows(mesh);
   shopDecor(mesh);
   const angle = Math.atan2(16.697, .985);
   for (const [label, u, y, w, h] of [
@@ -794,14 +872,18 @@ export function jacksonCourtWalk() {
   const p = (x, z, y) => point(courtPoint(x, z), y);
   const decks = [];
   const walk = (a, b, w) => decks.push([...p(...a), ...p(...b), w]);
-  walk([-4.615, 10.83, 23.14], [-4.615, 9.9, yard], 5.29);
-  walk([-1.97, 10.36, pad(10.36) + .019], [right(10.36), 10.36, pad(10.36) + .019], .92);
+  const mid = (stairLeft+breakX)/2;
+  walk([mid, end, 23.235], [mid, upper, yard], breakX-stairLeft);
+  walk([-7.23, 9.38, yard], [stairLeft, 9.38, yard], 2.76);
+  const low = (end+upper)/2;
+  walk([breakX, low, pad(low) + .019], [right(low), low, pad(low) + .019], end-upper);
   // Subdivide the taper so the path follows the rail along Central.
-  for (let i = 0; i < 9; i++) {
-    const z = 9.9 - (i + .5) * .95;
-    const edge = i < 2 ? -1.97 + (9.9 - z) * .594 : right(z);
-    walk([-6.87 - .04 * z, z, yard], [edge, z, yard], .95);
-    if (i < 2) walk([edge, z, pad(z) + .019], [right(z), z, pad(z) + .019], .95);
+  for (let i = 0; i < 10; i++) {
+    const width = i < 3 ? (upper-apronEdge)/3 : (apronEdge-1.35)/7;
+    const z = i < 3 ? upper-(i+.5)*width : apronEdge-(i-2.5)*width;
+    const edge = i < 3 ? taper(z) : right(z);
+    walk([i < 3 ? stairLeft : -6.87 - .04 * z, z, yard], [edge, z, yard], width);
+    if (i < 3) walk([edge, z, pad(z) + .019], [right(z), z, pad(z) + .019], width);
   }
   walk([right(-2.14) + 1.02, -1.64, 23.56], [right(-2.14), -2.14, landing], 2.138);
   for (let i = 0; i < 7; i++) {
@@ -818,9 +900,9 @@ export function jacksonCourtWalk() {
   for (const z of [-3.1, -1.18]) walls.push(fence([right(z), z], [right(z) + 1.02, z + .5], 2.2));
   for (const [x, z] of [...trees, ...tableSites]) walls.push(fence([x - .71, z], [x + .71, z]));
   walls.push(fence([-5.84, 1.68], [-5.84, 4.96], 1.65));
-  for (const x of [-3.81, 3.024]) walls.push(fence([x, 4.66], [x, 6.27], 1.56));
-  const corner = i => polar((i - .5) * pane, wall / Math.cos(pane / 2));
-  for (let i = 0; i < 24; i++) walls.push(fence(corner(i), corner(i + 1), 3.7));
+  for (const [x,z,n] of pedestalRows) walls.push(fence([x, z-.4], [x,z+(n-.5)*.804], 1.56));
+  const corner = i => polar(i * pane, wall / Math.cos(pane / 2));
+  for (let i = 0; i < 32; i++) walls.push(fence(corner(i), corner(i + 1), 3.7));
   walls.push(fence([-6.34, -1.96], [-4.44, -1.96]));
   walls.push(fence([-4.44, -5], [-4.44, -1.96]), fence([-4.44, -1.96], [0, -1.96]));
   return [decks, walls];
@@ -834,12 +916,35 @@ function patioMaterial() {
     fade: true,
     color: `
   float y=vOb.y;
+  if(y<23.6 && vOb.z>7.45){
+    vec2 uv=vOb.xz+vec2(0.,y*1.33);
+    float wear = vn(uv*34.)*.61+vn(uv*161.)*.39;
+    float crust = smoothstep(.52,.85,fbm(uv*3.7)+.29*(wear-.5));
+    diffuseColor.rgb*=.32+.63*wear;
+    if(abs(vOn.y)<.5 && vM.w>14.5 && vM.w<15.5)
+      diffuseColor.rgb = mix(diffuseColor.rgb*.405,vec3(.568,.548,.525),smoothstep(.01,.5,crust)*.61+.14);
+  }
+  // Kiln-darkened street pier, washed limestone joints and header band.
+  if(vM.w>15.5 && vM.w<16.5 && vOb.y<24.05 && vOb.x>2.3){
+    vec2 uv=vec2((vOb.z-vOb.x*.49)*4.01,y*12.);
+    float key=vn(floor(uv));
+    diffuseColor.rgb=mix(vec3(.057,.037,.029),vec3(.167,.121,.096),key);
+    diffuseColor.rgb+=vec3(.075,.068,.058)*smoothstep(.54,.83,fbm(uv*.4));
+  }
   float radius=length(vOb.xz);
   if(vM.w>15.5 && vM.w<16.5 && (vOb.x < -5.9 || vOb.z < -5.35)){
     vec2 uv=vec2(vOb.x-vOb.z,y);
     float stain=fbm(uv*vec2(.67,.28))*.67+vn(uv*3.2)*.21+vn(uv*13.)*.12;
     float band=smoothstep(31.6,33.1,y)*(1.-smoothstep(32.9,34.1,y));
-    diffuseColor.rgb*=mix(.42,1.06,smoothstep(.32,.68,stain))*(1.-.29*band);
+    diffuseColor.rgb*=mix(.511,1.22,smoothstep(.32,.68,stain))*(1.-.29*band);
+    vec2 course=vec2((vOb.z-vOb.x)*4.86, y*12.35);
+    course.x+=.5*mod(floor(course.y),2.);
+    vec2 gap=abs(fract(course)-.5);
+    float pointing=smoothstep(.42,.49,max(gap.y,gap.x*.967));
+    float abrasion=vn(uv*93.);
+    float visibility = 1.-smoothstep(.18,.61,fwidth(course.y));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.535,.47),mix(.058,pointing*(.08+.144*abrasion)*(1.-.48*uNight),visibility));
+    diffuseColor.rgb*=(.631+.69*abrasion)*(vOb.x< -5.9?.712:.844);
     float salt=smoothstep(.57,.78,stain)*(1.-smoothstep(24.,29.,y));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.51,.46,.39),salt*.29);
   }
@@ -849,37 +954,57 @@ function patioMaterial() {
   }
   if(vM.w>2.5 && vM.w<3.5){
     vec2 grain=vec2(vOb.x+vOb.z,y);
-    diffuseColor.rgb*=.46+1.03*vn(grain*vec2(53.,8.));
+    float bark=vn(grain*vec2(71.,18.));
+    diffuseColor.rgb*=.27+1.5*bark;
+    diffuseColor.rgb+=vec3(.051,.047,.045)*smoothstep(.67,.91,vn(grain*157.)*.75+.25*bark);
   }
   // Permanent shade below the skirt, under the side canopy and on the
   // low steps. Keep the open upper sheets lit from the sky.
   float inside=1.-smoothstep(4.7,6.1,radius);
   float shelter=(1.-smoothstep(-5.2,-3.3,vOb.x))*(1.-smoothstep(.5,3.2,vOb.z));
-  if (y<26.46) diffuseColor.rgb*=1.-.68*max(inside,shelter)*(1.-uNight);
+  if (y<26.46) diffuseColor.rgb*=1.-.862*max(inside,shelter)*(1.-uNight);
   if (y<24.1 && vOb.x>4.2 && abs(vOn.y)<.5) diffuseColor.rgb*=.49+.27*vn(vOb.zy*6.);
-  if(y>26.49 && y<29.2 && radius<5.22)diffuseColor.rgb*=1.-.87*uNight;
+  if(y>26.49 && y<29.2 && radius<5.18)diffuseColor.rgb*=1.-.79*uNight;
   if(y<24.05 && vOn.y>.6){
     float wet=fbm(vOb.xz*.78);
     diffuseColor.rgb*=mix(.71,1.14,wet)*(1.-.64*uNight);
     gRo=mix(.45,.96,wet);
+    if(y>23.53 && y<23.58){
+      float grit = h21(mod(floor(vOb.xz*294.),251.));
+      diffuseColor.rgb *= (.57+.63*grit)*(1.-.48*uNight);
+      diffuseColor.rgb += vec3(.24,.217,.21)*smoothstep(.967,1.,grit);
+    }
   }
  `,
     emis: `
   if(vM.z<0.)totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*8.);
-  vec3 offset=vOb-vec3(-.223,25.55,3.3);
+  vec3 offset=vOb-vec3(-.312,25.575,3.3);
   float neon=exp(-1.9*length(offset*vec3(.81,.64,1.)));
   float violet=exp(-1.14*length(offset.xz*vec2(.82,.52)));
-  vec3 door=vOb-vec3(-5.026,26.13,-1.574);
+  vec3 door=vOb-vec3(-5.13,26.479,-1.574);
   vec3 port=vOb-vec3(7.96,25.3,-5.72);
-  float lamp=exp(-length(door)*1.53)+exp(-length(port)*1.94);
+  float lamp=exp(-length(door)*1.22);
+  float rimLight=exp(-length(port*vec3(.78,1.,1.21))*.72);
+  float pavers=exp(-length((vOb-vec3(-.12,23.62,6.4))*vec3(.421,2.,.379)));
+  float brick=exp(-length((vOb-vec3(-6.53,26.71,2.88))*vec3(1.,.57,.39)));
   float soffit=smoothstep(26.23,26.43,y)*(1.-smoothstep(26.47,26.5,y));
   float pool=exp(-.81*length(vOb-vec3(-5.3,25.12,3.75)));
   float wallLight=exp(-.48*length((vOb-vec3(1.55,30.5,-5.56))*vec3(.81,1.,1.6)));
   totalEmissiveRadiance+=uNight*uNight*(
-    diffuseColor.rgb*vec3(1.,.72,.36)*(wallLight*1.65+pool*2.65+lamp*2.45)
-    +vec3(.092,.018,.58)*soffit*exp(-.95*abs(vOb.x))*smoothstep(3.,4.,vOb.z)
-    +vec3(.32,.068,.37)*exp(-2.04*length(vOb-vec3(-.26,24.,4.27))));
-  totalEmissiveRadiance+=uNight*uNight*(vec3(.081,.018,.77)*(neon*.39+violet*.099)+vec3(1.,.64,.28)*lamp*.137);
+    diffuseColor.rgb*vec3(1.,.72,.36)*(wallLight*1.44+pool*1.54+lamp*5.12+brick*1.43)
+    +vec3(.15,.025,.79)*soffit*exp(-.83*abs(vOb.x))*smoothstep(3.,4.,vOb.z)*(.57+max(.04,vM.y))
+    +vec3(.026,.017,.007)*brick + vec3(.019,.006,.023)*pavers
+    +vec3(.03,.045,.022)*rimLight+vec3(.46,.69,.47)*rimLight*diffuseColor.rgb*3.1
+    +vec3(.049,.018,.107)*exp(-1.24*length(vOb-vec3(-.26,24.,4.27))));
+  totalEmissiveRadiance+=uNight*uNight*(vec3(.081,.018,.77)*(neon*.22+violet*.055)+vec3(1.,.64,.28)*lamp*.094);
+  if(vM.w>2.5 && vM.w<3.5)
+    totalEmissiveRadiance+=diffuseColor.rgb*uNight*.31;
+  if (y<25.1 && y>23.53 && vOb.z>2.) {
+    float light=exp(-.85*length(vOb.xz-vec2(-3.68,5.65)));
+    totalEmissiveRadiance+=diffuseColor.rgb*uNight*(vec3(.45,.36,.2)*light+vec3(.09,.02,.31)*pavers);
+  }
+  if(abs(vOn.y)<.5 && y>26.14 && y<26.427 && radius<3.4)
+    totalEmissiveRadiance+=vec3(.095,.08,.074)*uNight*(.19+vn(vOb.xy*vec2(7.,4.)));
   if(vM.x<.27 && abs(vOn.y)<.1){
     vec2 pane=vec2(atan(vOb.x,vOb.z)*19.,vOb.y*1.12);
     float reflection=vn(pane*vec2(1.6,.82))*.53+vn(pane*vec2(7.,5.))*.47;
@@ -910,40 +1035,55 @@ function fixtures(g) {
       );
     }
   }
-  for (const k of [-1, 1]) metal(g).box(-3.01 + k * .306, 24.61, -1.448, .029, 1.36, .034);
-  for (let j = 0; j < 9; j++) g.box(-3.01, 24.06 + .138 * j, -1.444, .61, .021, .031);
+
   for (let j = 0; j < 4; j++) {
     const u = 6.05 + .47 * j;
     metal(g).bar([u, 24.472, -5.374], [u, 23.962, -5.374], .032, 6);
     g.bar([u, 23.962, -5.374], [u + .114, 23.962, -5.374], .034, 6);
     g.cyl(u + .114, 24.05, -5.374, .052, .19, 8);
   }
-  // Pendant string from the masonry hook to the underside of the rim.
-  // Each socket hangs vertically even where the cable rises steeply.
-  for (const k of [-1,1]) {
-    const at = t => [k*(6.11-5.79*t),27.93-1.58*t-.72*Math.sin(t*pi),4.09+.99*t];
-    for (let j=0;j<36;j++) {
-      metal(g).bar(at(j/36),at((j+1)/36),.009,4,1,true);
-      if (j%4) continue;
-      const [x,y,z]=at(j/36);
-      metal(g).cyl(x,y-.039,z,.022,.079,6);
-      g.set('#ffe5ad',.4,0,-2.08).sph(x,y-.092,z,.038,8,5,1.38);
+  // IMG_8405 shows one deep festoon between the masonry hook and
+  // the east tree, a second softer sag behind it and the rim cable.
+  // Sockets hang plumb below paired wires, with loops of slack.
+  const festoon = (xs, path, slack) => {
+    for (const [i,u] of xs.entries()) {
+      const [x,y,z]=path(u);
+      metal(g).cyl(x,y-.034,z,.018,.066,6);
+      g.set('#ffe3a8',.4,0,-2.13).sph(x,y-.089,z,z<4?.022:.032,8,5,1.38);
+      if (i===0) continue;
+      const at = (t,drop) => {
+        const a=path(xs[i-1]*(1-t)+u*t);
+        a[1]-=drop*Math.sin(t*pi);
+        return a;
+      };
+      metal(g).bar(at(0,0),at(1,0),.006,4,1,true);
+      for (let j=0;j<6;j++)
+        g.bar(at(j/6,slack),at((j+1)/6,slack),.005,4,1,true);
     }
-  }
+  };
+  festoon([-6.451,-5.371,-4.915,-4.386,-3.965,-3.442,-3.101,-2.756,-2.449,-1.994,-1.716,-1.416,
+    -1.037,-.598,-.064,.548,1.286,2.118,2.508],
+    x=>[x,26.078+(x< -1.486?.151:.168)*(x+1.486)**2,5.62],.084);
+  festoon([-6.51,-5.62,-4.81,-4.11,-3.46,-2.92,-2.34,-1.782,-1.13,-.501,.07,.7],
+    x=>[x,26.411+.034*(x+2.155)**2,3.65],.043);
+  // The left side run turns around the masonry reveal.
+  festoon([-6.445,-5.391,-4.991,-4.244,-3.706],
+    x=>[x,26.157+.091*(x+3.512)**2,4.17],.092);
+  // Anchor the lamp runs to brick, return framing and the tree fork.
+  for (const [wire,hook] of [
+    [[-6.451,29.799,5.62],[-6.92,30.44,5.62]],
+    [[2.508,28.758,5.62],[2.264,28.761,5.974]],
+    [[-6.51,27.056,3.65],[-6.82,27.19,3.65]],
+    [[.7,26.688,3.65],[.73,26.424,3.89]],
+    [[-6.445,26.94,4.17],[-6.829,27.17,4.17]],
+    [[-3.706,26.16,4.17],[-3.39,26.462,3.87]]
+  ]) metal(g).bar(wire,hook,.008,4,1,true);
   // Receiver above the curved entrance and the hanging chain at the tables.
-  g.set('#9e988c',.64,0,-.086).box(-.996,26.244,3.247,.333,.246,.106);
-  g.set('#484642',.69).tor(-.996,26.244,3.311,.081,.012,5,12,0);
-  g.cyl(-.996,26.244,3.308,.047,.022,10,1,pi/2);
-  // The second light run crosses the open seating, in front of the eave.
-  for (const side of [-1, 1]) {
-    const at = t => [side * (5.93 - 5.36 * t), 27.11 - .79 * t - .51 * Math.sin(t * pi), 1.34 + 3.45 * t];
-    for (let i = 0; i < 27; i++) {
-      metal(g).bar(at(i / 27), at((i + 1) / 27), .007, 4, 1, true);
-      if (i % 3 === 0) g.set('#ffda95', .51, 0, -1.19).sph(...at(i / 27), .028, 6, 4, 1.19);
-    }
-  }
+  g.set('#9e988c',.64,0,-.086).box(-1.28,26.294,3.125,.343,.246,.106);
+  g.set('#484642',.69).tor(-1.28,26.294,3.189,.081,.012,5,12,0);
+  g.cyl(-1.28,26.294,3.186,.047,.022,10,1,pi/2);
   // Low storage trolley with tubular sides and a pair of casters.
-  for (const x of [-3.969,-3.184]) {
+  for (const x of [-4.601,-4.025]) {
     for (let j=0;j<3;j++) {
       const y=24.593+j*.331;
       metal(g).bar([x,y,-1.39],[x,y,-.73],.019,6);
@@ -951,22 +1091,105 @@ function fixtures(g) {
     g.set('#817b68',.51,.4,-.07).bar([x,24.124,-.73],[x,25.238,-.73],.022,8);
     g.cyl(x,24.033,-.73,.081,.038,10,1,0,0,pi/2);
   }
-  for (const y of [24.18,24.59,24.92,25.26]) metal(g).box(-3.577,y,-.733,.817,.032,.044);
+  for (const y of [24.18,24.59,24.92,25.26]) metal(g).box(-4.313,y,-.733,.621,.032,.044);
+  for (let i=0;i<4;i++) {
+    const h=24.651+i*.163;
+    g.set('#665f53',.64,.34,-.043).box(-4.313,h,-.891,.545,.153,.27);
+    metal(g).box(-4.313,h+.015,-.745,.071,.015,.023);
+  }
+  g.set('#803527',.73).cyl(-4.784,24.33,-.476,.084,.72,8);
+  metal(g).cyl(-4.784,24.729,-.476,.025,.078,6);
   // The planter along the guard and the stacked chairs sit on the yard.
-  for (const x of [-3.81, 3.024]) {
-    for (let j = 0; j < 2; j++) {
-      const z = 5.041 + j * .83;
+  for (const [x, z0, count] of pedestalRows) {
+    for (let j = 0; j < count; j++) {
+      const z = z0 + j * .804;
       metal(g).box(x, 23.595, z, .586, .044, .416).box(x, 23.931, z, .077, .697, .075);
       for (const k of [-1,1]) g.box(x+k*.29,23.579,z,.071,.058,.682);
-      g.set('#76604b', .76).box(x, 24.301, z, .73, .049, .796);
+      g.set('#696458', .35, .21, -.051).box(x, 24.301, z, .73, .028, .796);
+      metal(g).box(x,24.27,z,.693,.034,.754);
     }
   }
+  // Low pipe guard in front of the utility wall.
+  for(let k=0;k<4;k++){
+    const x=6.074+.784*k;
+    metal(g).bar([x,landing,-4.723],[x,24.856,-4.723],.023,6);
+  }
+  for(const h of [24.764,24.856])
+    metal(g).bar([6.074,h,-4.723],[8.426,h,-4.723],.022,6);
+  // Square metal cover turned across the entrance slab.
+  g.set('#6b5c64',.73,.18,-.054).box(-1.811, yard+.005, 7.412,.319,.009,.319,0,.528);
   const spiral = t => [7.09 + .067 * Math.cos(t * 56.55), 23.46 + t * 4.04, 1.39 + .067 * Math.sin(t * 56.55)];
   for (let i = 0; i < 144; i++) g.set('#d8d4c9', .72, .22, -.041).bar(spiral(i / 144), spiral((i + 1) / 144), .009, 4, 1, true);
   for (const h of [2.85, 3.04]) {
     g.set('#893738', .48).box(7.139, 23.14 + h, 1.473, .246, .153, .031, 0, -.535);
     g.set('#f0ede4').box(7.125, 23.14 + h, 1.495, .19, .029, .024, 0, -.535);
   }
+}
+
+// Three window paintings share a transparent sheet, cut at the mullions.
+// Leave the center clear for the neon. The small figures and falling
+// snow are original approximations of the December window display.
+function winterWindows(mesh) {
+  const ink = paintSign(1152,960,'transparent',p => {
+    const red='#a54747', pale='#d1c2ab', gold='#e5ba61';
+    p.lineWidth=8;
+    p.strokeStyle='#251f34';
+    const oval=(x,y,rx,ry,color,angle=0)=>{
+      p.fillStyle=color;
+      p.beginPath();
+      p.ellipse(x,y,rx,ry,angle,0,2*pi);
+      p.fill(); p.stroke();
+    };
+    const rand=rng(452);
+    for(let i=0;i<71;i++){
+      const x=22+rand()*1108, y=72+rand()*713;
+      if(x>465&&x<692&&y<465)continue;
+      oval(x,y,4+rand()*8,9+rand()*7,'#958e93',rand()*pi);
+    }
+    for(const [x,y] of [[163,408],[966,355]]){
+      p.fillStyle=x<500?red:pale;
+      p.fillRect(x-93,y,186,153);
+      p.strokeRect(x-93,y,186,153);
+      p.fillStyle=red;
+      p.fillRect(x-112,y-27,224,37);
+      p.strokeRect(x-112,y-27,224,37);
+      for(let k=1;k<6;k++) {
+        p.beginPath();p.moveTo(x-90,y+k*25);p.lineTo(x+90,y+k*25);p.stroke();
+      }
+      oval(x-6,y-52,54,45,pale);
+      oval(x+24,y-109,75,47,pale,.18);
+      oval(x+84,y-105,21,14,'#241e2d');
+      oval(x-28,y-105,17,34,'#473843',.38);
+      oval(x+12,y-122,5,7,'#241e2d');
+      for(const k of [-1,1])oval(x+k*26,y-34,16,30,pale,.29*k);
+    }
+    for(const [x,y] of [[554,586],[997,787]]) {
+      oval(x,y,22,35,gold);
+      oval(x+13,y-42,38,23,gold,.22);
+      oval(x+19,y-51,3,4,'#261e37');
+      for(const k of [-1,1])oval(x+k*12,y+34,19,6,gold);
+    }
+  },'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.23,.14,.57)*uNight;',.24);
+  ink.alphaTest=.48;
+  const geometry=new T.PlaneGeometry(.553,1.912);
+  // Use three disconnected panes so each follows the true chord.
+  const positions=[],uv=[],indices=[];
+  for(let i=-1;i<=1;i++){
+    const panel=geometry.clone().translate(0,landing+1.079,wall+.057).rotateY(pane*(i-.5));
+    const start=positions.length/3;
+    positions.push(...panel.attributes.position.array);
+    for(let j=0;j<panel.attributes.uv.count;j++)
+      uv.push((i+1+panel.attributes.uv.getX(j))/3,panel.attributes.uv.getY(j));
+    for (const j of panel.index.array) indices.push(start+j);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const paint=new T.Mesh(geo,ink);
+  paint.name='jackson_winter_windows';
+  mesh.add(paint);
 }
 
 // Two painted holiday windows and the tall feather flag photographed
@@ -991,8 +1214,18 @@ function shopDecor(mesh) {
         p.restore();
       }
       p.fillStyle = '#fff8df';
-      p.font = 'bold 69px serif';
-      p.fillText('CANNOLI', 256, 238, 469);
+      p.font = 'bold 91px serif';
+      p.fillStyle='#f6dddb';
+      for(let i=0;i<4;i++) {
+        p.save();
+        p.translate(64+i*128,72);
+        p.rotate(i%2?.4:-.4);
+        p.fillText('C',0,0);
+        p.restore();
+      }
+      p.fillStyle='#c9f5b1';
+      p.font = 'bold 79px sans-serif';
+      p.fillText('CANNOLI', 256, 190, 469);
       for (let i = 0; i < 20; i++) {
         p.fillStyle = i % 2 ? '#78a86a' : '#276044';
         p.beginPath();
@@ -1001,15 +1234,21 @@ function shopDecor(mesh) {
       }
       p.fillStyle = '#d6586a';
       p.fillRect(178, 458, 155, 38);
+      for(const k of [-1,1]){
+        p.beginPath();p.moveTo(256,481);
+        p.lineTo(256+k*162,435);p.lineTo(256+k*99,551);
+        p.closePath();p.fill();
+        p.fillRect(233+k*31,493,31,141);
+      }
     },
     .13
   );
   glass.alphaTest = .47;
   const angle = Math.atan2(16.17, 7.45);
-  for (const x of [1.21, 2.49]) {
-    const m = new T.Mesh(new T.PlaneGeometry(1.078, 1.987), glass);
+  for (const x of [1.03, 2.157]) {
+    const m = new T.Mesh(new T.PlaneGeometry(.984, 1.836), glass);
     m.name = 'central_holiday_window';
-    m.position.set(8.9 + x * Math.cos(angle) + .522 * Math.sin(angle), 25.47, -5.93 - x * Math.sin(angle) + .522 * Math.cos(angle));
+    m.position.set(8.9 + x * Math.cos(angle) + .522 * Math.sin(angle), 25.106, -5.93 - x * Math.sin(angle) + .522 * Math.cos(angle));
     m.rotation.y = angle;
     mesh.add(m);
   }
@@ -1044,9 +1283,9 @@ function shopDecor(mesh) {
       k = .5 - pos.getX(i);
     pos.setXYZ(
       i,
-      8.504 - .11 * t + .081 * Math.sin(7 * t) + k * .18,
-      24.28 + 3.93 * t,
-      -4.56 + k * (.31 + .39 * Math.sin(2.5 * t))
+      8.197 - .171 * t + .081 * Math.sin(7 * t) + k * .18,
+      24.538 + 3.35 * t,
+      -4.347 + k * (.241 + .341 * Math.sin(2.5 * t))
     );
   }
   geo.computeVertexNormals();
