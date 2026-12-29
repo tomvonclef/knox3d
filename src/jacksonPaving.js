@@ -213,7 +213,7 @@ export function jacksonPaving(g,W) {
   const central = ['#aaa49e','#b2aca2','#aaa399','#b5aea5'];
   paving(W,(A,B,C,D,k,i,first,rows,lip) => {
     if (lip!==undefined) {
-      g.set(lip<.01 ? '#77736c' : lip<.02 ? '#493c34' : '#8b8b87',.96,0,0,35).quad(A,B,C,D);
+      g.set(lip<.01 ? '#958b7f' : lip<.02 ? '#4c3e31' : '#b3b3b0',.96,0,0,35).quad(A,B,C,D);
       return;
     }
     const lotSide = rows===lot;

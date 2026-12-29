@@ -252,3 +252,51 @@ test('the northeast lamp stands on the sidewalk beside the ramp and clears the v
     assert.equal(ray.intersectObject(mesh).length, 0);
   }
 });
+
+test('Jackson has two treads below the brick landing and a continuous walk down to the leaf line', () => {
+  let mesh;
+  jacksonCourt(g => (mesh = new T.Mesh(g.done(), new T.MeshBasicMaterial({ side: T.DoubleSide }))));
+  const down = (x,z) => new T.Raycaster(new T.Vector3(x,23.63,z),new T.Vector3(0,-1,0))
+    .intersectObject(mesh)[0]?.point.y;
+  const deckAt = (x,z,y) => {
+    const [X,Z] = courtPoint(x,z);
+    return paths.some(([u,h,v,a,k,b,w]) => {
+      const dx = a-u, dz = b-v;
+      const t = ((X-u)*dx + (Z-v)*dz)/(dx*dx + dz*dz);
+      return t>=0 && t<=1 && Math.hypot(X-u-dx*t,Z-v-dz*t)<=w/2 && Math.abs(h+(k-h)*t-y)<.025;
+    });
+  };
+  // Sample both sides of each visible nose. A uniform run would miss
+  // the left ends and a fourth row would put an extra level in between.
+  for (const [x,upper,middle,bottom] of [[-5.12,10.69,11.084,11.467],[-2.32,10.582,10.933,11.299]]) {
+    for (const [start,end,y] of [[upper-.17,upper,23.56],[upper,middle,23.4],[middle,bottom,23.25]]) {
+      for (let z=start+.04;z<end-.015;z+=.05) {
+        assert.ok(Math.abs(down(x,z)-y)<.022, 'brick at '+[x,z]);
+        assert.ok(deckAt(x,z,y), 'walk at '+[x,z]);
+      }
+    }
+    assert.ok((down(x,bottom+.06) ?? 0)<23.14);
+  }
+});
+
+test('the shop panels share one atlas and the guitar head keeps its scale beyond the rim', async t => {
+  const W = await loadWorld(read);
+  stubCanvas(t);
+  let pub, court;
+  centralWest(W,g => (pub=new T.Mesh(g.done())));
+  jacksonCourt(g => (court=new T.Mesh(g.done())));
+  const boards = court.getObjectByName('central_shop_panels');
+  assert.equal(boards.geometry.attributes.position.count,16);
+  assert.equal(boards.material.map.image.width,1024);
+  const sign = pub.getObjectByName('music_pub');
+  const {position,uv} = sign.geometry.attributes;
+  const center = new T.Vector3().fromBufferAttribute(position,8);
+  const radii = [];
+  for (let i=9;i<position.count-4;i++) {
+    const r = new T.Vector3().fromBufferAttribute(position,i).distanceTo(center);
+    const texels = Math.hypot(uv.getX(i)*1024-316,(1-uv.getY(i))*1024-700);
+    assert.ok(Math.abs(r-texels*1.153/600)<.00001);
+    radii.push(r);
+  }
+  assert.ok(Math.max(...radii)>.67);
+});
