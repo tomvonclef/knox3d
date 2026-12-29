@@ -79,3 +79,31 @@ test('the shared footprint represents the overhead roof and its clipped corners'
   assert.equal(belowForecourt(...canopyPoint(33, 1.74), 38), false);
   assert.equal(belowForecourt(...canopyPoint(.21, 9), 38), false);
 });
+
+test('the Town View brick strip widens into a grass crown and tapers at the east turn', () => {
+  for (const u of [188,205,235,265,280]) {
+    const rise = height(u,.85);
+    assert.ok(rise>.22 && rise<.34);
+    assert.ok(height(u,-1.42) && height(u,3.24));
+    assert.equal(height(u,-2.42),undefined);
+    assert.equal(height(u,4.1),undefined);
+  }
+  assert.ok(height(310,-.2)>.17);
+  assert.equal(height(310,1.6),undefined);
+  assert.equal(height(364,3.35),undefined);
+  const bars = [];
+  summitPaint((x,z,a,b,width) => {
+    const station = ((x-590.2)-.1314*(z+781.55))/Math.hypot(1,.1314);
+    if (station>172) bars.push([x,z,a,b,width]);
+  });
+  assert.equal(bars.length,38);
+  for (const [x,z,a,b,w] of bars) {
+    const dx = a-x, dz = b-z, l = Math.hypot(dx,dz);
+    for (const s of [-w/2,w/2]) for (const t of [0,.5,1]) {
+      const X = x+dx*t-dz*s/l, Z = z+dz*t+dx*s/l;
+      assert.ok(W.inTraffic(X,Z));
+      const ray = new T.Raycaster(new T.Vector3(X,60,Z),new T.Vector3(0,-1,0));
+      assert.equal(ray.intersectObject(mesh).length,0);
+    }
+  }
+});

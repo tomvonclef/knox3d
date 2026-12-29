@@ -19,6 +19,7 @@ import { riverfrontApron, riverfrontParkingLines } from './riverfrontParking.js'
 import { fifthPaint } from './fifth.js';
 import { marionPaint, blackstockCrossing } from './marion.js';
 import { councilPaint } from './councilPlace.js';
+import { muroranPaint } from './muroran.js';
 import { gayWalk, sevierJunction } from './sevierJunction.js';
 import { laneLayout, laneMiddle, packMarks, preservationPaint, sideLanes, streetMarks } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
@@ -546,6 +547,7 @@ export function roadPaint(W, u, lots, pip) {
     const unmarked = coliseumLane(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
+    const muroranMouth = r.name === 'Worlds Fair Park Drive' && r.p[0][0] === -284.6;
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
     // The North Gay deck owns the marked parking and stop bar at Jackson.
     const northGay = r.br && W.city.roads[r.i][3] === 'North Gay Street';
@@ -578,6 +580,10 @@ export function roadPaint(W, u, lots, pip) {
       // and stop the ramp markings short of the west crosswalk.
       if (r.br && r.name === 'Hall of Fame Drive' && r.p[0][0] === 813.3) la = Math.max(la, 6.8);
       if (!r.name && r.p.at(-1)[0] === 814.7 && r.p.at(-1)[1] === -74.8) lb = Math.min(lb, r.L - 12.8);
+      // At Poplar the outer lines meet the stops at different angles.
+      if (r.name === 'Cumberland Avenue' && r.p[0][0] === -211.1) la = Math.max(la, 19.1);
+      if (r.name === 'Cumberland Avenue' && r.p[0][0] === -69) lb = Math.min(lb, 187.2);
+      if (r.name === 'Main Street' && r.p[0][0] === -211.1) la = Math.max(la, 11.9);
       // Keep the Commerce parking line and centerline behind the stop.
       if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
       // Stop the generic lines at the measured Gay and Sevier walks.
@@ -585,6 +591,16 @@ export function roadPaint(W, u, lots, pip) {
       if (!r.name && r.p[0][0] === 656.3 && r.p[0][1] === 711.2) lb = Math.min(lb, 18);
       if (r.name === 'East Blount Avenue' && r.p[0][0] === 616.2) la = Math.max(la, 15);
       if (!r.name && r.p.at(-1)[0] === 622.5 && r.p.at(-1)[1] === 754.6) lb = Math.min(lb, r.L - 17);
+      // Keep the lane lines behind the two measured stops at Second Creek.
+      if (r.name === 'Neyland Drive') {
+        if (r.p[0][0] === -135 && r.p[0][1] === 732.2) {
+          if (r.one) la = r.L;
+          else la = Math.max(la,10.42);
+        }
+        if (r.p[0][0] === -145.7 && r.p[0][1] === 752) lb = -1;
+        if (r.p[0][0] === -147.2 && r.p[0][1] === 754.1) lb = -1;
+        if (r.br && r.p[0][0] === -164 && r.p[0][1] === 778.6) lb = r.L-3.6;
+      }
       // Keep lane dividers south of the angled Blackstock stop line.
       if (r.name === 'Blackstock Avenue Southwest' && r.p[0][0] === -773.2) la = Math.max(la, 17.8);
       if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
@@ -596,7 +612,7 @@ export function roadPaint(W, u, lots, pip) {
           const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
           if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
           return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
-        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), median && mid>medianStart && mid<medianEnd || bare.some(q => Math.abs(q - mid) < 1.6));
+        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), median && mid>medianStart && mid<medianEnd || muroranMouth && mid > 108 && mid < 137 || bare.some(q => Math.abs(q - mid) < 1.6));
         // no parking where a driveway leaves the street
         const open = [-1, 1].map(side => gaps.some(g => g.side === side && mid > g.from && mid < g.to)), flags = fl[1] + 1024 * open[0] + 2048 * open[1];
         for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], fl[0], flags], lim, [v[5], v[6], code, v[7]]); }
@@ -657,6 +673,8 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
   const hall = roads.find(r => r.br && r.name === 'Hall of Fame Drive' && r.p[0][0] === 813.3);
   if (hall?.dk) hallBridgePaint({ br: true, height: (x, z) => along(hall.dk, x, z)[1] + .075 }, bar);
+  const muroran = W.city.roads.some(r => r[3] === 'Muroran Drive');
+  if (muroran) muroranPaint(bar, vert, W.groundAt);
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
   for (const r of roads) if (r.name === 'Historic Preservation Drive') preservationPaint(r, at, bar, vert, W.groundAt);
@@ -671,8 +689,28 @@ export function roadPaint(W, u, lots, pip) {
     if (x === 588.9 && z === -793.2 || x === 575.4 && z === -791.7 || x === 696.5 && z === -783.5) continue;
     // regasPaint supplies all four arms, including the two skew crossings.
     if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
+    if (muroran && (x === -333.7 && z === -86.7 || x === -340.6 && z === -100.5)) continue;
     if (gayWalk(x, z)) {
       if (x === 611.5) sevierJunction(bar, vert, W.groundAt);
+      continue;
+    }
+    // One skew walk spans both mapped carriageways at Second Creek.
+    if (x===-151.1 && z===745.1) {
+      for (let i = 0; i < 25; i++) {
+        const a = -152.84+.411*i, b = 743.19+.454*i;
+        const t = i===24 ? .65 : 1; // end at the modeled riverside curb
+        bar(a-1.11,b+.95,a+1.11*t,b-.95*t,.31,null);
+      }
+      continue;
+    }
+    if (x===-145.7 && z===752) {
+      // The eastbound stop sits three meters onto the bridge deck.
+      const deck = roads.find(o => o.br && o.name==='Neyland Drive' && o.p[0][0]===-164 && o.p[0][1]===778.6);
+      bar(-151.7,754.4,-145.9,759,.55,deck,1,deck ? deck.L-3 : 0);
+      continue;
+    }
+    if (x===-135 && z===732.2) {
+      bar(-133.46,720.4,-128.79,724.25,.55,null);
       continue;
     }
     if (measuredPaint(c, bar)) continue;
@@ -886,10 +924,10 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
  }
  // Follow the island offsets at Willow Avenue, including the
  // turn lanes that shift across the mapped road axis.
- if(w.x>483.&&w.x<765.&&w.y> -851.&&w.y< -738.){
+ if(w.x>483.&&w.x<956.&&w.y> -851.&&w.y< -738.){
    vec2 p=w-vec2(590.2,-781.55);
    float u=dot(p,vec2(.991477,-.13028)), v=dot(p,vec2(.13028,.991477));
-   if(u> -104.&&u<172.2&&abs(v)<15.) return;
+   if(u> -104.&&u<363.&&abs(v)<(u>320.?18.:15.)) return;
    if(u> -30.&&u<8.&&v> -59.&&v< -9.5) return;
  }
  // Middle Drive has an unstriped lane by the Alumni Memorial steps.

@@ -363,3 +363,66 @@ inside the curb field. Within the new ramp crossing, the terrain
 matches 33 ground returns within 4 cm at the median and 8.1 cm at
 the 95th percentile. The bank alongside the abutment remains
 smoothed by the 4 m terrain grid.
+
+### Muroran Drive and World’s Fair Park Drive
+
+The [October 2025 NAIP flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236233,3983830,236329,3983926/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a
+two-way approach with a yellow centerline, a single stop on the west
+half of the road and ten bright bars at the mouth. The mapped service
+road carries a 4.6 m width and falls outside the normal street paint and
+curb passes. The [April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236233,3983830,236329,3983926/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+also shows the centerline and the zebra at the west fork. Compare a
+north-up 96 m square centered at (−342, −123).
+
+At z = −106.5 the 2016 USGS ground returns step up about 15 cm west of
+x = −344 and 10 cm east of −334. The fitted curb width there is 9.8 m.
+Within −344 < x < −334 and −110 < z < −100, the median absolute height
+difference to the terrain is 2.2 cm for 311 ground returns. The 95th
+percentile is 7.7 cm. Share the measured outline in
+[muroranPavement.json](../src/muroranPavement.json) between the curb
+bake, printed map and runtime traffic and fixture tests. The outline ends at
+the loading court and the west drive.
+
+Across the west fork, fit five broad bars to the bright peaks. At the
+park entrance, use ten stripes on Muroran and eight across World’s Fair
+Park Drive. The first fit reached 38 cm beyond the eastern curb. Move
+that endpoint inward 62 cm. The widths, the path under the cars and the
+junction flares are estimates. The divider on the park road breaks
+between stations 108 and 137. All 12,276 samples on the final painted
+triangles clear the ground by 4.6–6.9 cm and lie at least 24 cm inside
+the curb field.
+
+### 13th Street at Highland Avenue
+
+The [October 2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235878,3983687,235922,3983731/880x880.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows three
+crossings and three stop lines. At the two Highland crossings the painted
+bars are approximately 60 cm apart. On 13th the line between the ramps is
+diagonal and the stop line covers only the approach lane. Estimate the
+east count across the car using the [April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235878,3983687,235922,3983731/880x880.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+Use 13 bars on the west, 14 on the east and 16 on the north. End the west
+stop about one meter short of the photographed south end to fit the curb.
+
+At 6,336 points on the white paint the filtered curb clearance is at
+least 17 cm. Mean image brightness under the markings rose from 182.5
+to 194.7 in the 2025 image and 190.3 to 200.8 in 2023. Both images were
+used to fit the paint. Compare a north-up 44 m square at (−723,46).
+
+### Cumberland Avenue at Poplar Street Southwest
+
+The [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236382,3983387,236444,3983449/1116x1116.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows narrow
+stripes on the diagonal crossing and on Poplar. The bright centers repeat
+about every 61–63 cm perpendicular to the bars. Use the
+[April 2023 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236382,3983387,236444,3983449/1116x1116.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) to trace the landing
+beneath the tree and vehicle shadows. Fit 22 bars on Cumberland and
+ten on Poplar. The counts, stripe widths and two stops under shadows
+are estimates. Both flights show the third stop across westbound
+Cumberland. Compare the 62 m square centered on (−210, 337).
+
+Cut the Poplar stripes at the terrain edge z = 348. At 6,732 samples,
+the final paint is 4.2–6.8 cm above ground and at least 27 cm inside
+the curb field. The absolute height difference to 2,029 USGS 2016
+ground returns in −226 < x < −201 and 326 < z < 348 has median 1.8 cm
+and 95th percentile 5.9 cm. Shortening the approach lines removes 53
+overlapping pixels in the 1,116 px plan. Mean brightness beneath the
+white paint rose from 170 to 179 in 2025 and 187 to 191 in 2023 on a
+0–255 scale. Both images were used in the fit.

@@ -10,6 +10,8 @@ import { arthurGables } from './arthurGables.js';
 import { arthurRoof } from './arthurRoof.js';
 import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
+import { ageeRoof } from './ageeRoof.js';
+import { twelfthRoof } from './twelfthRoof.js';
 import { vanRoof } from './vanStreet.js';
 import { sherrodRoof } from './sherrodRoofs.js';
 import { dawsonRoof } from './dawsonRoofs.js';
@@ -19,6 +21,7 @@ import { highlandRoof } from './highland.js';
 import { rockRoof } from './rockStreet.js';
 import { jacksonRoof } from './jacksonRoof.js';
 import { fairParking } from './fairParking.js';
+import { vineParking } from './vineParking.js';
 import { hillParking } from './hillParking.js';
 import { hedgeRow, drawHedgeRow } from './hedgeRow.js';
 import { krutchFallFoot, krutchStreams } from './krutch.js';
@@ -258,6 +261,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const measuredBuilding = seed === 313 ? lowerDriveRoof : seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : seed === 632 ? arthurGables : seed === 890 ? clarkRoof :
       seed === 916 ? sherrodHillRoof :
       seed === 204 ? clarkHouse :
+      seed === 789 ? ageeRoof :
+      seed === 334 ? twelfthRoof :
       seed === 928 ? vanRoof :
       seed === 461 || seed === 175 ? sherrodRoof :
       seed === 631 || seed === 5 ? dawsonRoof : null;
@@ -434,6 +439,17 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   for (let i = 0; i < rows.length; i += 4) {
     const [X, Z, a, n] = rows.slice(i, i + 4);
     const x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958);
+    if ((X === -843 && Z === -5229) || (X === -861 && Z === -5338) ||
+        (X === -974 && Z === -5293) || (X === -1071 && Z === -5237)) {
+      if (X === -843) stripes.push(...vineParking());
+      // The west end overlaps the adjacent mapped lot. Keep the original
+      // centers so the automatic lot filler does not add an extra row.
+      for (let k = 0; k <= n; k++) {
+        const v = (k - n / 2) * 2.7;
+        mids.push([x - v * s, z + v * c]);
+      }
+      continue;
+    }
     if ((X === -1442 && Z === 4364) || (X === -1356 && Z === 4325)) {
       // One survey covers both detected rows on West Hill.
       if (X === -1442) stripes.push(...hillParking());

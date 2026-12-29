@@ -89,13 +89,15 @@ council = shapely.Polygon(json.loads((DATA.parents[1] / 'src/councilPavement.jso
 cooper = shapely.Polygon(json.loads((DATA.parents[1] / 'src/cooperPavement.json').read_text()))
 # The striped median taper and river-side shoulder east of Henley.
 neyland = shapely.Polygon(json.loads((DATA.parents[1] / 'src/neylandPavement.json').read_text()))
-aprons = unary_union([council, cooper, neyland])
+# The Muroran service road has two lanes and flares into World's Fair Park Drive.
+muroran = shapely.Polygon(json.loads((DATA.parents[1] / 'src/muroranPavement.json').read_text()))
+aprons = unary_union([council, cooper, neyland, muroran])
 
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
 wide = unary_union([streets, *extra])
 region = wide.union(aprons)
-extra.extend([council, cooper, neyland])
+extra.extend([council, cooper, neyland, muroran])
 near = region.buffer(40)
 street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)

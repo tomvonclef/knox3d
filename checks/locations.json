@@ -1088,5 +1088,15 @@
     "reverse": "-264.05,7.16,959.45,-263.83,7.76,935.45@0@58",
     "source": "Springtime on Neyland Greenway panorama, USGS 2016 survey and USDA NAIP April 2023 and October 2025. See references/riverfront.md.",
     "finding": "Added both signals and stop bars and embedded the rails in the pavement. All 606 stop bar samples lie on the roadway. Five before and after visibility comparisons had no significant changes with culling disabled. The southern approach remains about 1.5 m west of the photograph."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Blackstock Avenue at Tulip",
+    "at": [-676.9, -424.5],
+    "eye": [-676.9, -424.5],
+    "camera": "-676.9,21.19,-424.5,-691.96,21.79,-405.81@0@58",
+    "reverse": "-676.9,21.19,-424.5,-661.84,21.79,-443.19@0@58",
+    "source": "USDA NAIP October 2025 and USGS 2016 survey. See references/sidewalks.md.",
+    "finding": "Added the raised refuge and tactile panels and removed three automatic signals. Median ground error is 1.6 cm on 93 points. All five visibility comparisons before and after have zero significant differences. All 20,767 revised triangles in the inspection radius are finite and noncollapsed."
   }
 ]

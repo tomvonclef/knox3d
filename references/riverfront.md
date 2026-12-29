@@ -208,3 +208,18 @@ The adopted roof elevation of 54 m is an estimate with roughly 3 m uncertainty.
 - In [October](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236971,3982635,237221,3982835/1000x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) the north side of Tapp Optical casts about 5.4 m across a drop of roughly 5.2 m. At Flagship the shadow extends about 13.4 m normal to the north wall and about 11.5 m normal to the west wall. Their combined length of about 18 m on similarly graded pavement is consistent with a roof in the low to mid 50s. Site grading since 2016, tree shade and edge registration limit the estimate.
 
 [flagship.js](../src/flagship.js) keeps the outer footprint, uses the high side for the facade floor and draws the two small roof features with estimated heights. With the correction, the same wall checks give minimum roof clearances of 16.28 and 15.45 m. No air gaps were found on the six main walls. Downward rays at all 408 surface cell centers inside the footprint hit the expected heights.
+
+## Neyland Drive at Second Creek (H14)
+
+The [October 2025 USDA NAIP aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236455,3982989,236521,3983055/792x792.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and April 2023 flight show one continuous skew crossing on the southwest
+side of the signal. The two mapped carriageways had produced two groups
+of six bars at different angles. Twenty-five peaks in the 2025 brightness
+profile suggest bars about 61 cm apart. Their exact widths and the bars
+under a car are estimated. The last one ends at the modeled riverbank curb.
+
+The westbound stop is about 10 m back from the junction. The eastbound
+line lies about 3 m onto the bridge, where its deck is higher than the
+ground. Use the bridge's own height and mark this line as deck paint.
+Clipping against the end section of the modeled deck preserved all six
+triangles. All 3,696 samples of the remaining paint fell on the road.

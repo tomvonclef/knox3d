@@ -64,3 +64,26 @@ Two detected rows centered at (−144.2, 436.4) and (−135.6, 432.5) ran across
 [hillParking.js](../src/hillParking.js) follows the diagonal centerline for 32.3 m with nine staggered dividers on each side. Positions beneath cars are estimates from the other year and adjacent spacing. The dark vehicle near (−135.2, 437.8) straddles a 2023 divider, so only its two ends are drawn. Across the entrance aisle, six diagonal dividers follow the Poplar side of the lot. The short segments there follow the slope without dipping into the ground.
 
 Before correction, 1,140 of 8,448 samples on the paint triangles fell outside the lot polygon. All 17,952 samples after correction fall inside and clear the ground by 2.8 to 6.5 cm. The seven retained vehicle detections in the area stay at least 0.9 m from the nearest stripe centerline. The set of nearby lots eligible for automatic stripes is unchanged.
+
+## West Vine Avenue opposite the hotel
+
+The [October 2025 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236483,3984220,236643,3984330/1600x1100.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows two long
+rows, a clear aisle and a triangular hatched area east of the stalls. The
+[April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236483,3984220,236643,3984330/1600x1100.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the same bend
+with different cars. Use the aisle frame at (−62.4, −538.6), 0.395 radians
+north of east. Divider spacing around 2.6 m, individual lengths, hatch
+ends and the sections under trees are estimates. The two ends of the
+aisle follow the map where the imagery is unclear. The mapped curb
+remains in place.
+
+The lot polygon in  extends the surface under
+the eastern bays. The local bake uses the lot and grass channels of
+the ground overlay in . All 198 earlier tiles
+remain identical. Twenty-eight new tiles carry the correction. On the
+old mesh 748 of 13,464 samples fell off the pavement. The corrected
+72,468 samples clear it by at least 14 cm and sit 2.0–7.8 cm above
+grade. The closest of six vehicle centers moved from 17 cm to 1.06 m
+from a stripe. Keep the original row centers for the automatic lot
+check on the west side.
+
+Compare north up over a 160 × 110 m rectangle centered on (−60, −520).

@@ -1,3 +1,4 @@
+import { vineParking } from '../src/vineParking.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
@@ -6,7 +7,7 @@ import { fairParking } from '../src/fairParking.js';
 import { hillParking } from '../src/hillParking.js';
 
 const data = async name => JSON.parse(gunzipSync(await read('data/' + name + '.dat')));
-const { lots } = await data('city'), { rows, cars, omit } = await data('cars');
+const { lots, roads } = await data('city'), { rows, cars, omit } = await data('cars');
 const lines = fairParking();
 
 function inside(x, z, ring) {
@@ -85,4 +86,29 @@ test('West Hill dividers stay on the lot and leave the entry aisle open', () => 
     count++;
   }
   assert.equal(count, 7);
+});
+
+test('West Vine leaves both parked rows and the aisle clear', () => {
+  const [axis, width] = roads.find(([p]) => p[0] === -1098 && p[1] === -4929);
+  const aisle = [];
+  for (let i = 2; i + 3 < axis.length; i += 2)
+    aisle.push(axis.slice(i, i+4).map(x => x/10));
+  const lines = vineParking(), omitted = new Set(omit.map(p => p.join()));
+  assert.equal(new Set(lines.map(q => q.join())).size, lines.length);
+  for (const [x,z,u,v] of lines) {
+    assert.ok(Math.hypot(x-u,z-v) <= .73);
+    for (const [a,b] of [[x,z],[u,v]]) {
+      assert.ok(nearest(a,b,aisle) > width/20 + .05, [a,b,nearest(a,b,aisle)].join());
+    }
+  }
+  let count = 0;
+  for (let i = 0; i < cars.length; i += 6) {
+    const x = cars[i]/10, z = cars[i+1]/10;
+    if (x <= -125 || x >= -10 || Math.abs(z+538.6+.42*(x+62.4)) >= 13) continue;
+    if (omitted.has([cars[i],cars[i+1]].join())) continue;
+    const gap = nearest(x,z,lines);
+    assert.ok(gap > 1 && gap < 1.4, [x,z,gap].join());
+    count++;
+  }
+  assert.equal(count,6);
 });

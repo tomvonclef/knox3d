@@ -597,3 +597,75 @@ test('the Hall of Fame bridge carries the north crossing above the ramp', () => 
   }
   assert.deepEqual([deck,ramp,stop], [52,18,6]);
 });
+
+test('Muroran has a centerline, three crossings and a stop on the two-way pavement', async () => {
+  const west = near(-359.8, -156.6, 4, 1);
+  const south = near(-340, -100, 6, 1);
+  const park = near(-332.5, -86, 5, 1);
+  // Two pieces in the stop line on the southbound side.
+  assert.deepEqual([west.length, south.length, park.length], [10, 24, 16]);
+  const yellow = near(-345, -130, 34, 5);
+  assert.equal(yellow.length, 136);
+  for (const x of [-343.5, -340, -335]) assert.ok(W.inTraffic(x, -106.5));
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 1312, top: 1720, width: 88, height: 168 }).greyscale().raw().toBuffer();
+  for (const [x,z] of [...west,...south,...park,...yellow].flat()) {
+    const p = (x+368)*2-.5, q = (z+164)*2-.5;
+    const i = Math.floor(p), j = Math.floor(q);
+    const sample = k => (1-p+i)*curb[k*88+i] + (p-i)*curb[k*88+i+1];
+    assert.ok((1-q+j)*sample(j)+(q-j)*sample(j+1)>128, [x,z].join());
+  }
+});
+
+test('13th and Highland keep three skew crossings and stop lines inside the pavement', async () => {
+  const walks = cross.filter(([x,z]) => Math.hypot(x+7230,z-460) < 120);
+  assert.equal(walks.length, 3);
+  for (const [x,z,,look] of walks) {
+    assert.equal(look,LOOK.zebra);
+    assert.ok(unsignalizedWalk(x,z));
+  }
+  const bars = near(-723,46,14,1);
+  // 43 narrow stripes, plus three stop lines in five segments.
+  assert.equal(bars.length, 96);
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 560, top: 2096, width: 88, height: 88 }).greyscale().raw().toBuffer();
+  for (const triangle of bars) checkPaint(kerb,88,-744,24,triangle);
+});
+
+test('Neyland at Second Creek has a continuous zebra and a stop on the deck', async () => {
+  const stripes = near(-147.6,749.15,9,1).filter(t => t.every(([x,z]) => x-z > -902));
+  const stop = near(-131.15,722.33,4,1);
+  assert.equal(stripes.length,50);
+  assert.equal(stop.length,6);
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({left:1728,top:3480,width:80,height:96}).greyscale().raw().toBuffer();
+  for (const t of [...stripes,...stop]) checkPaint(kerb,80,-160,716,t);
+  const { position, aA } = paint;
+  let n = 0;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), z = position.getZ(i);
+    if (aA.getW(i)!==-.75 || Math.hypot(x+148.8,z-756.7)>4) continue;
+    assert.ok(Math.abs(position.getY(i)-3.88)<.001);
+    const depth = -.576*(x+147.2)+.817*(z-754.1);
+    assert.ok(depth>2.5 && depth<3.6);
+    assert.ok(Math.abs(.817*(x+147.2)+.576*(z-754.1))<4);
+    n++;
+  }
+  assert.equal(n,18);
+});
+
+test('Cumberland at Poplar clears the skew walks and westbound stop', () => {
+  const white = near(-214, 338, 18.5, 1);
+  // Ten split bars on Poplar, 22 on Cumberland, three stops.
+  assert.equal(white.length, 2*(2*10+22+3+4+2));
+  const turn = white.filter(t => t.every(([x,z]) => x > -207 && z < 335));
+  assert.equal(turn.length, 8);
+  const west = white.filter(t => t.every(([x]) => x < -212));
+  assert.equal(west.length, 2*(22+3));
+  for (const t of white) {
+    const z = t.map(([,z]) => z);
+    // The cut runs through the bar center at 348. Across the stripe,
+    // each end of the skew cut lies 6.4 cm away from that grid line.
+    if (t.every(([x]) => x > -211)) assert.ok(Math.min(...z) >= 347.935 || Math.max(...z) <= 348.065);
+  }
+});

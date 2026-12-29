@@ -203,3 +203,47 @@ Against 198 building returns over this footprint the median absolute
 height difference fell from 0.74 m to 0.05 m and the 90th percentile
 from 1.67 m to 0.13 m. The new roof and side yards use the same outline
 for surface heights and walking clearance.
+
+## James Agee Street south of Forest
+
+The [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235707,3983715,235741,3983749/850x850.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows one long ridge parallel to the street on the east side of the block.
+In the [October 2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235707,3983715,235741,3983749/850x850.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+the two smaller ridges run toward the street. The previous roof on part 472
+carried the middle entrance up to the main eave and hipped the north end.
+
+[USGS 2016 returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+put the main ridge near y 51.77 and the two short ridges at y 50.5.
+In [ageeRoof.js](../src/ageeRoof.js), local v follows the street south
+from (−907.8,15.9), with the short ridges at 3.45 and 16.07 m. Scattered
+returns around y 46.5–47.1 suggest a lower entrance canopy. Its outline
+and the short southern projection are estimates. The latter is visible
+in the recent images where the earlier flight recorded ground.
+
+Across 358 building returns, median absolute roof height error fell from
+0.29 to 0.03 m, and the 90th percentile from 0.88 to 0.07 m. One point
+outside the earlier roof is now covered. All three long wall spans
+meet the ground with more than 5.3 m of clearance to the eaves.
+
+## 12th Street south of Forest
+
+Part 445 on the east side of 12th had one uninterrupted gable.
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235933,3983795,235995,3983875/806x1040.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235933,3983795,235995,3983875/806x1040.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show four small dormers and a larger projecting gable toward the street.
+Three large gables face the parking lot. In [twelfthRoof.js](../src/twelfthRoof.js)
+the ridge shifts 1.08 m toward 12th along the middle section. The north
+and south sections rise to y 51.12 and the middle to y 51.57.
+
+The [2016 laser survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+supports a 0.415 main slope and roughly twice that on the large gables.
+The two end cross ridges meet the main ridge at its height. This is a
+simplification of their slightly higher crests. Dormer widths and trim
+depths are estimates. Across 1,783 building returns the absolute median
+height error fell from 0.37 m to 0.03 m, and the 90th percentile from
+1.00 m to 0.14 m. The six long walls meet grade. The north wall leaves
+the two former obstruction cells free for walking.
+
+The pipeline records the surveyed eave, maximum rise and simplified
+wall outline for both this building and James Agee. The detailed roof
+and surface elevations load with either version of the city data.

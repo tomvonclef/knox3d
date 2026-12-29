@@ -84,3 +84,20 @@ Compare the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/da
 In the USGS 2016 returns take the inner 2.58 × 5.68 m of each stair and heights above 60 m. At (701.4, −610.4), local x turned 60° toward positive z, the 66 returns show an almost level cover at 62.37 m. At (693, −596.15), angle −30°, the 67 returns give slopes of +0.494 and −0.504 across the opening. Use a ridge at 62.64 m with 1 in 2 pitches. Overhangs and the thickness and color of the fascia are estimates.
 
 On the same points the median absolute difference from the rendered triangles fell from 0.487 to 0.010 m on the flat cover and from 0.102 to 0.044 m on the pitched roof. One low return remains 1.51 m below the upper sheet. All eleven surface cells now agree with the roof to within 0.01 mm. Check the step in profile from (755, 86, −597) toward (697, 57, −607).
+
+### East Summit Hill Drive east of Town View (N2)
+
+The modeled brick island ended 172 m east of Willow Avenue. The
+[October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237353,3984527,237653,3984617/1200x360.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237353,3984527,237653,3984617/1200x360.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show its continuation as a grass mound about 5.6 m wide, then brick
+again beside a left turn lane. Two through lanes continue on each side.
+The lane dashes follow the visible white marks. Their lengths, faded
+segments and the exact limits of brick beneath the trees are estimates.
+
+Several profiles in the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+show the grass about 60 cm above the road. The terrain grid retained
+about half this rise. The new mound in `src/eastSummit.js` adds up to
+29 cm. At 485 classified ground returns in its central strip (stations
+188–279 m, offsets −0.6 to 2.3 m), the median absolute height error fell
+from about 24 cm on the interpolated terrain to 3.5 cm on the new mesh.

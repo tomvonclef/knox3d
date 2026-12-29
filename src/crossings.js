@@ -26,6 +26,14 @@ const southCentral = { at: [3029, -5715], span: [3.44, -1.26], bar: [.37, 1.01],
 // 60 cm. Continue that spacing beneath the trees on the south side.
 const townView = { at: [7988, -5748], span: [.6, 6], bar: [1.16, -.116], count: 21, look: LOOK.ladder, mapped: [7980, -5753] };
 const walks = [
+  // 13th at Highland. The northern crossing runs diagonally between
+  // the ramp openings. Shorten the west stop at the modeled south curb.
+  { at: [-7240, 431], span: [3.30, -3.99], bar: [.54, 1.38], count: 16, mapped: [-7247, 416],
+    stop: [-728.1, 39.6, -723.7, 37.9] },
+  { at: [-7268, 539], span: [1.45, 3.36], bar: [1.38, -.55], count: 13, mapped: [-7272, 536],
+    stop: [-729.05, 55.8, -728.14, 58.53] },
+  { at: [-7166, 421], span: [1.38, 3.7], bar: [1.35, -.58], count: 14, mapped: [-7172, 421],
+    stop: [-715.55, 38.5, -714.2, 41.74] },
   // Clinch at World's Fair Park Drive. Only the two approaches from
   // the park drive have stop bars. Leave the through lanes clear.
   { at: [-4318, 1434], span: [.68, 4.89], bar: [1.36, -.6], count: 13, width: .54, mapped: [-4320, 1438] },
@@ -204,6 +212,29 @@ export function hallBridgePaint(deck, bar) {
 }
 
 export function measuredPaint(c, bar) {
+  // At Poplar the diagonal west walk is in tree and vehicle shadow
+  // in the 2025 flight. Use the 2023 frame for its south landing.
+  if (c.x === -220.9 && c.z === 340.9) {
+    for (let i = 0; i < 22; i++) {
+      const x = -227.1 + .578 * i, z = 336.4 + .499 * i;
+      bar(x - 1.33, z + .36, x + 1.33, z - .36, .31, null);
+    }
+    bar(-228.75, 343.59, -226.7, 350.38, .5, null);
+    // Stop on westbound Cumberland, across the left turn lane as well.
+    bar(-206, 325.33, -201, 333.55, .6, null);
+    return true;
+  }
+  if (c.x === -206 && c.z === 347.5) {
+    for (let i = 0; i < 10; i++) {
+      const x = -209.55 + .59 * i, z = 348.45 - .15 * i;
+      // Each bar crosses the terrain edge at z = 348.
+      const mid = x + .54 * (348 - z) / 1.19;
+      bar(x - .54, z - 1.19, mid, 348, .31, null);
+      bar(mid, 348, x + .54, z + 1.19, .31, null);
+    }
+    bar(-203.8, 351, -200.88, 349.47, .5, null);
+    return true;
+  }
   // Keep the ramp crossing clear of the bridge abutment. The south
   // curb is several meters north of its photographed position.
   if (c.x === 804.3 && c.z === -72) {
