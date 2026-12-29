@@ -55,7 +55,7 @@ export function grow(kind, cards, size, wood) {
     }
   }
   else if (kind === 3) {
-    if (wood) limb([0, -.03, 0], [0, .06, 0], .024, .017, 8), limb([0, .06, 0], [0, .5, 0], .017, .01, 8), limb([0, .5, 0], [.004, .97, 0], .01, .002, 4);
+    if (wood) limb([0, -.03, 0], [0, .06, 0], .024, .017, 8), limb([0, .06, 0], [0, .5, 0], .017, .01, 8), limb([0, .5, 0], [.004, .97, 0], .01, .002, 8, true);
     for (let i = 0; i < cards; i++) { const f = (i + .5) / cards, tier = Math.floor(f * 15) / 15, y = .1 + .87 * (tier * .75 + f * .25) ** .92, a = i * 2.39996 + r() * .9, R = (.235 * (1 - f) ** .8 + .022) * (.62 + r() * .45), S = clamp(R * .55, .03, size * 1.05), d = V(Math.cos(a), .2 - .55 * (1 - f) + (r() - .5) * .4, Math.sin(a)).normalize(), t2 = d.clone().cross(V(0, 1, 0)).normalize().applyAxisAngle(d, r() * 3.14), o = Math.max(0, (i % 3 ? R : R * .5) - S), c = [d.x * o, y + d.y * o, d.z * o]; card(c, d, t2, S, V(d.x, .75, d.z).normalize(), clamp(.42 + R * 2.4 + r() * .25, .3, 1), true); }
   } else {
     const lb = []; if (kind === 0) { for (let i = 0; i < 6; i++) { const a = i * 1.047 + r() * .5; lb.push([Math.cos(a) * .25, .6 + r() * .08, Math.sin(a) * .25, .135 + r() * .03]); } for (let i = 0; i < 4; i++) { const a = i * 1.571 + r(); lb.push([Math.cos(a) * .125, .78 + r() * .05, Math.sin(a) * .125, .14]); } lb.push([0, .89, 0, .1], [0, .64, 0, .17]); }

@@ -18,20 +18,14 @@ test('treeShapes defaults to high foliage density and respects a lower setting',
 });
 
 test('the pieces of a trunk meet without a gap', () => {
-  // Bark vertices, by height: each joint is shared by the piece below and the one above.
+  // The height of every joint in each trunk. Each piece ends in a ring of
+  // bark vertices there, so each vertex has a match in the other piece.
+  const joints = { 0: [.022, .07, .124], 1: [.022, .07, .2046], 2: [.022, .07, .155], 3: [.06, .5], 5: [.06] };
   const { hi } = treeShapes();
-  for (const kind of [0, 1, 2, 3, 5]) {
-    const shape = hi[kind], p = shape.getAttribute('position'), leaf = shape.getAttribute('aLeaf'), rings = new Map();
-    for (let i = 0; i < p.count; i++) if (leaf.getX(i) === 0 && p.getY(i) < .19 && Math.hypot(p.getX(i), p.getZ(i)) < .05) {
-      const y = p.getY(i).toFixed(5);
-      if (!rings.has(y)) rings.set(y, []);
-      rings.get(y).push([p.getX(i), p.getZ(i)].map(n => n.toFixed(5)).join());
-    }
-    let joints = 0;
-    for (const at of [.022, .06, .07]) for (const [y, points] of rings) if (Math.abs(y - at) < 1e-4 && points.length > 12) {
-      joints++;
-      for (const q of new Set(points)) assert.ok(points.filter(k => k === q).length > 1, `kind ${kind} has an open joint at ${y}`);
-    }
-    assert.ok(joints > 0, `kind ${kind} has no joint to check`);
+  for (const [kind, heights] of Object.entries(joints)) for (const height of heights) {
+    const shape = hi[kind], p = shape.getAttribute('position'), leaf = shape.getAttribute('aLeaf'), ring = [];
+    for (let i = 0; i < p.count; i++) if (leaf.getX(i) === 0 && Math.abs(p.getY(i) - height) < 1e-4) ring.push([p.getX(i), p.getY(i), p.getZ(i)].map(n => n.toFixed(6)).join());
+    assert.ok(ring.length >= 18, `kind ${kind} has no joint at ${height}`);
+    for (const q of ring) assert.ok(ring.filter(k => k === q).length > 1, `kind ${kind} has an open joint at ${height}`);
   }
 });
