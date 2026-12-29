@@ -132,9 +132,9 @@ async function run() {
     }
   }
   const load = sharedBlocks(city ? city.prepare : prepareGlb);
-  const stream = blockWindow(lookup, async (tile, signal) => {
+  const stream = blockWindow(lookup, async (tile, signal, onInstantiate) => {
     const start = performance.now();
-    const asset = await load(tile, AbortSignal.any([signal, AbortSignal.timeout(60000)]));
+    const asset = await load(tile, AbortSignal.any([signal, AbortSignal.timeout(60000)]), onInstantiate);
     if (!signal.aborted) {
       try { asset.place(originX, originZ); }
       catch (error) { asset.dispose(); throw error; }

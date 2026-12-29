@@ -139,7 +139,11 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
   }
   function unreserve(tile) {
     const batch = batches.get(tile.id);
-    if (batch && --batch.count) return;
+    if (batch && --batch.count) {
+      // Pending copies reserve space but only instantiated copies grow the batch.
+      if (batch.count >= batch.capacity) stats.reservedBytes -= tile.copyBytes;
+      return;
+    }
     stats.reservedBytes -= cost(tile, 0);
     batches.delete(tile.id);
     if (batch?.capacity > 1) peakReleased = true;
@@ -151,16 +155,17 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
   }
   async function start(tile, bytes) {
     const { key } = tile, request = new AbortController();
+    let onInstantiate;
     if (tile.copyBytes !== undefined) {
-      const batch = batches.get(tile.id) ?? { count: 0, capacity: 0 };
+      const batch = batches.get(tile.id) ?? { count: 0, capacity: 1 };
       batch.count++;
-      batch.capacity = Math.max(batch.capacity, batch.count);
+      onInstantiate = count => { batch.capacity = Math.max(batch.capacity, count); };
       batches.set(tile.id, batch);
     }
     stats.reservedBytes += bytes;
     pending.set(key, { tile, request });
     try {
-      const asset = await load(tile, request.signal);
+      const asset = await load(tile, request.signal, onInstantiate);
       stats.loaded++;
       if (request.signal.aborted || !retained.has(key)) release(asset);
       else active.set(key, { tile, asset });
@@ -177,10 +182,12 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     // cancelled loads finish, even if the camera has stopped moving.
     if (peakReleased && replan) return replan();
     for (const tile of wanted) {
-      // Two placements sharing a download still leave one source slot.
+      // In Infinity, keep the extra slot for visible work. Offscreen copies
+      // could otherwise expand a batch before the next view needs the space.
       if (pending.size >= 2) {
+        if (pending.size > 2 || (!tile.visible && tile.copyBytes !== undefined)) break;
         const [a, b] = pending.values();
-        if (pending.size > 2 || a.tile.id !== b.tile.id) break;
+        if (a.tile.id !== b.tile.id) break;
         if (tile.id === a.tile.id) continue;
       }
       const { key } = tile;
