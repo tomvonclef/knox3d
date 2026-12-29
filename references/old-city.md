@@ -277,7 +277,7 @@ To repeat these framings, use the following estimates with `camera.setViewOffset
 
 The owner supplied street photographs taken that afternoon and evening. The originals and the slider comparison stay outside the repository. Each camera starts from the file’s position, lens and orientation, with the eye about 1.6 m above the walk. The phone’s compass was wrong by up to 180° beside the steel and was not used.
 
-**The lens is held.** All but two of these photographs come from one phone’s 14 and 24 mm lenses, whose vertical fields are 84.8° and 56.6° (71.35° upright). Earlier solutions let the field drift by up to 3°. That hid errors in position: IMG_8361 and 8415 missed their points by only 6 to 8 pixels, and still made the yard at 227 7 m too short and 10 m too narrow. Every camera except IMG_8357, 8359, 8364, 8365, 8411 and 8416 was solved again with the field held within about 0.3°. IMG_8356 came out at 85.8°.
+**The lens is held.** IMG_8359 was taken at 120 mm and IMG_8417 at 48 mm. The others come from the phone’s 14 and 24 mm lenses, whose vertical fields are 84.8° and 56.6° (71.35° upright). Earlier solutions let the field drift by up to 3°. That hid errors in position: IMG_8361 and 8415 missed their points by only 6 to 8 pixels, and still made the yard at 227 7 m too short and 10 m too narrow. Every camera except IMG_8357, 8359, 8364, 8365, 8411 and 8416 was solved again with the field held within about 0.3°. IMG_8356 came out at 85.8°.
 
 At 1,024 pixels across the long side, the median / worst misses are:
 
@@ -288,7 +288,7 @@ At 1,024 pixels across the long side, the median / worst misses are:
 - **IMG_8358.** The blade sign, three points of the wall from IMG_8357, the canopy’s first column and the far end of the iron fence: 3 / 10.
 - **Unchanged:** 8357: 1 / 10, 8359: 4 / 14, 8364: 10 / 22, 8365: 0.3 / 1, 8411: 0.2 / 3, 8416: 4 / 28.
 
-The fits were made against measured walls. They do not test the finished trim independently, and shared points show that a result is consistent, not that it is right. The aerial is the independent check. Against the crosswalks at Depot and Central it is good to about 1 m.
+The fits were made against measured walls. They do not test the finished trim independently, and shared points show that a result is consistent, not that it is right. The aerial is the outside check. Against the crosswalks at Depot and Central it is good to about 1 m. The yard and the corner at Williams were first solved without it. The lawn’s edges then lay within 1 m of it and the crosswalk within 0.1 m. The final solutions also use it as a loose guide.
 
 **Aerial.** USDA NAIP, October 11, 2025: [the yard and the lot at Ogden](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236633,3984670,236713,3984750/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [Williams at Depot](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236588,3984635,236648,3984695/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [Depot at Central](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236743,3984725,236803,3984785/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
 
