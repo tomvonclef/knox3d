@@ -82,6 +82,9 @@ function walks(W, g) {
         const t = a < 0 ? b : a, h = a < 0 ? yb : ya;
         const left = at(t, -half), right = at(t, half);
         g.quad(point(left, h), point(right, h), point(right, h - low), point(left, h - low));
+        // The joint where the approach slab meets the scored walk
+        const [p, q] = a < 0 ? [l, m] : [o, n], y = (a < 0 ? ya : yb) + .002;
+        g.set('#5f5a53', .95).bar(point(p, y), point(q, y), .008, 4, 1, true);
       }
     };
     const apron = i ? 2.009 : 2.881;
