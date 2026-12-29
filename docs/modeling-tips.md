@@ -15,6 +15,7 @@ The best lessons from work on this model, kept by Claude Code. Claude adds, rewo
 - **Before blaming your change, render the same view on the old commit.** Use a second worktree. Many suspicious spots turn out to be older or to belong to the shader.
 - **Print the numbers under a small blemish.** Read the map cells, the terrain samples or the nearest triangles there before drawing a patch over it.
 - **Write the test, then break the code to see it fail.** Do this for every fix. Test positions as they are drawn. A sculpture once passed its test and still stood in a trunk, because `trees.js` moves two mapped trees after the lists are read.
+- **Test that every part touches something.** Join the triangles whose surfaces meet, then look for a group that neither rests on the ground nor joins the rest. A sign, a rope, a horn and seven ribs hung in the air through hundreds of reviewed photographs. This test found the last three in six seconds. Then look at the real thing before closing a gap: the sign was missing its base, not hung too high.
 - **After a scripted edit of coordinates, print the result.** A search-and-replace once turned `20.6` into `2.6` and planted shrubs in the street. All tests passed.
 
 ## Building

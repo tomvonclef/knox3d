@@ -64,7 +64,7 @@ Positions below are in the park's frame from `src/krutchGround.js`: u runs east 
   - *Swoop*, Seth Thibodaux: the south end of the same bed, with a lamp beyond it.
   - *Suddenly*, Chris Wubbena: the next bed, beside its tree. *Swoop* shows it in the distance.
   - *Persephone*, Joni Younkins-Herzog: the bed after that. Its petals show behind *Suddenly*.
-  - *OBJECTS IN MIRROR…*, Chris Plaisted: the bed by Union, with Market Square behind.
+  - *OBJECTS IN MIRROR…*, Chris Plaisted: the bed by Union, with Market Square behind. The yellow sign stands on a low black base, about 10 cm high.
   - *Mining Ant*, Kirk Seese: the southern bed, with the white building at Market and Clinch behind.
   - *Astra Apis*, Kirk Seese: beside the stones of the stream.
   - *Golden Hour*, Denice Bizot: the strip of grass between the stream and the walk, with the shops on Market behind.

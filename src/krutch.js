@@ -6,7 +6,7 @@ import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
 import { A, JOINTS, X, Z, grade, world } from './krutchGround.js';
 import { FALL, bedEdges, footing, krutchBanks, northWall, pebble, toWall, westWall } from './krutchBanks.js';
-import { CABINET, FENCE, MONUMENT, PUMP, SCREEN, bins, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
+import { BENCH, CABINET, FENCE, MONUMENT, PUMP, SCREEN, benches, bins, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
 import { works } from './krutchArt.js';
 import { krutchLettering } from './krutchLettering.js';
 import { angleByte, byteAngle, pavings } from './sidewalks.js';
@@ -198,6 +198,10 @@ function walks(W, g) {
   for (const [u, v] of lampPosts) post(u, v, .131, 4.99);
   for (const [u, v, top] of columns) post(u, v, .33, top - grade(W, u, v));
   for (const [u, v] of bins) post(u, v, .33, 1.3);
+  for (const [u, v, turn] of benches) {
+    const a = [u - Math.cos(turn) * BENCH, v + Math.sin(turn) * BENCH], b = [2 * u - a[0], 2 * v - a[1]];
+    edge(a, b, grade(W, ...a), grade(W, ...b), .85);
+  }
   for (const [, u, v, , , , , half, height] of works) post(u, v, half, height);
   post(...CABINET, .6, 1.05);
   edge([FENCE[0], FENCE[1]], [FENCE[0], FENCE[2]], grade(W, FENCE[0], FENCE[1]), grade(W, FENCE[0], FENCE[2]), 1.1);

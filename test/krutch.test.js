@@ -5,7 +5,7 @@ import { Color, Raycaster, Vector3 } from 'three';
 import { LANDING, krutch, krutchStreams, krutchWalk } from '../src/krutch.js';
 import { FALL, WALL, bedAt, bedEdges, footing, krutchBeds, northWall, westWall } from '../src/krutchBanks.js';
 import { BENCH, CABINET, CREEK, MONUMENT, PEDESTAL, STONE, benches, bins, columns, grates, jets, lampPosts } from '../src/krutchFixtures.js';
-import { padCorners, pads, works } from '../src/krutchArt.js';
+import { krutchArt, padCorners, pads, works } from '../src/krutchArt.js';
 import { A, BED, PITS, X, Z, fillKrutchPits, grade, local, paveKrutch, world } from '../src/krutchGround.js';
 import { letteringGeometry } from '../src/krutchLettering.js';
 import { krutchCrowns, krutchShrubs, ornamentals, replacedInKrutch, rootInKrutch } from '../src/krutchTrees.js';
@@ -212,7 +212,10 @@ test('no stone lies on the landing', () => {
 
 test('gis/ lists the trees that the park draws, not the ones it replaces', () => {
   const file = readFileSync(new URL('../gis/trees.geojson', import.meta.url), 'utf8'), at = (x, z) => file.includes(`"coordinates":[${lonlat(x, z).join()}]`);
-  for (let i = 0; i < W.nTrees; i++) { const x = W.trees.x[i] / 10, z = W.trees.z[i] / 10; if (replacedInKrutch(x, z)) assert.ok(!at(x, z), `${x}, ${z} is still listed`); }
+  for (let i = 0; i < W.nTrees; i++) { const x = W.trees.x[i] / 10, z = W.trees.z[i] / 10; if (replacedInKrutch(x, z)) assert.ok(!at(x, z), `${x}, ${z} is still listed`);
+    const root = rootInKrutch(x, z);
+    if (root) assert.ok(at(...root) && !at(x, z), `${x}, ${z} is listed where the map has it, not where trees.js draws it`);
+  }
   for (const [x, z] of krutchCrowns(W)) assert.ok(at(x, z), `${x}, ${z} is missing: run tools/gis.mjs`);
 });
 
@@ -295,6 +298,39 @@ test('the inscriptions lie on the pedestal and on the dedication stone', () => {
   assert.equal(stone, p.count - 18);
 });
 
+test('every part of a sculpture is joined to the rest or stands on something', () => {
+  const g = new park.g.constructor(), spans = [], { push, pop } = g, C = .025;
+  let depth = 0;
+  g.push = (...a) => { if (!depth++) spans.push([g.p.length, a[1]]); return push.apply(g, a); };
+  g.pop = () => { const r = pop.call(g); if (!--depth) spans.at(-1).push(g.p.length); return r; };
+  krutchArt(W, g);
+  assert.equal(spans.length, works.length);
+  for (const [n, [from, base, to]] of spans.entries()) {
+    // Sample every triangle, and join those with samples in touching cells
+    const count = (to - from) / 9, join = Array.from({ length: count }, (_, i) => i), cells = new Map(), low = Array(count).fill(Infinity);
+    const find = i => { while (join[i] !== i) i = join[i] = join[join[i]]; return i; };
+    for (let i = 0; i < count; i++) {
+      const [a, b, c] = [0, 3, 6].map(k => g.p.slice(from + i * 9 + k, from + i * 9 + k + 3)), size = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+      const m = Math.ceil(Math.max(size(a, b), size(b, c), size(c, a)) / .02);
+      low[i] = Math.min(a[1], b[1], c[1]) - base;
+      for (let p = 0; p <= m; p++) for (let q = 0; q <= m - p; q++) {
+        const key = a.map((v, k) => Math.floor((v + (b[k] - v) * p / m + (c[k] - v) * q / m) / C)).join();
+        if (cells.has(key)) join[find(i)] = find(cells.get(key)); else cells.set(key, i);
+      }
+    }
+    for (const [key, i] of cells) {
+      const [x, y, z] = key.split(',').map(Number);
+      for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1]]) {
+        const other = cells.get([x + a, y + b, z + c].join());
+        if (other !== undefined) join[find(i)] = find(other);
+      }
+    }
+    const lowest = new Map();
+    for (let i = 0; i < count; i++) lowest.set(find(i), Math.min(lowest.get(find(i)) ?? Infinity, low[i]));
+    for (const y of lowest.values()) assert.ok(y < .02, `part of ${works[n][0]} hangs ${y.toFixed(2)} m up`);
+  }
+});
+
 test('nobody can walk in under the banks, even by wading the stream', () => {
   const inPark = (x, z) => { const [u, v] = local(x, z); return u > 5 && u < 115 && v > 5 && v < 115; };
   const fences = FENCES.filter(([x, z]) => inPark(x, z)), decks = DECKS.filter(([x, , z]) => inPark(x, z));
@@ -345,6 +381,11 @@ test('walls, beds, columns and the monument stop a walker, and the paths stay op
   assert.ok(crosses([80, 92], [80, 95]), 'screen');
   assert.ok(crosses([MONUMENT[0], 93.5], [MONUMENT[0], 98]), 'monument');
   for (const [u, v] of columns) assert.ok(crosses([u - 1, v + .1], [u + 1, v + .1]), 'column');
+  for (const [u, v] of benches) for (const x of [-.8, 0, .8]) {
+    assert.ok(crosses([u + x, v - .8], [u + x, v + .8]), `bench at ${u}, ${v}`);
+    assert.ok(!crosses([u + 1.4, v - .8], [u + 1.4, v + .8]) && !crosses([u - 1.4, v - .8], [u - 1.4, v + .8]), `beside the bench at ${u}, ${v}`);
+  }
+  assert.ok(!crosses([66, 64.6], [100, 64.6]) && !crosses([66, 85.3], [100, 85.3]), 'walks along the lawn');
   assert.ok(!crosses([37.2, 107.5], [37.4, 98]), 'gate');
   assert.ok(!crosses([26.5, 32], [25, 40]) && !crosses([25, 40], [26, 48]), 'west path');
   assert.ok(!crosses([47.5, 74.8], [59, 74.9]), 'walk to Gay Street');
