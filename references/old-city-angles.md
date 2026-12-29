@@ -134,3 +134,44 @@ At 1,200 × 900 with high detail and cars, the official IMG_8379 capture
 submitted 161 → 162 calls and 3,172,647 → 3,164,469 triangles. The
 batched shop plates cost one extra call from the garden camera. In the
 matched shop view the frame went from 182 to 180 calls.
+
+## December 28 detail crops
+
+The twelve cameras stayed at the [selected poses](../checks/camera-registration/recommended.json).
+Refitting the eye, aim, roll and log focal length against the training
+points and verticals improved the check points in 8348, 8377 and 8419.
+Both the full update and a quarter step reduced the agreement with
+photographic edges in all three. Keep the previous poses for comparisons.
+The street views at night still have large check residuals, particularly
+8406 at 58.74 pixels RMS at width 1,280.
+
+- IMG_8375, 768 × 1,024, rectangle (346,686) to (558,896). The snowman
+  wears a black hat above the rail. A penguin holds a pink cone across
+  from a green sleeve. The writing on the posted notices is unresolved.
+  The side of the green heart is visible in IMG_8376. The estimated
+  blade yaw is 1.54 radians from the shop wall and thickness is 64 mm.
+  The lettering and banner are drawings based on these two views.
+- IMG_8378, 1,200 × 900, rectangle (393,121) to (721,382). Each
+  bell-shaped shade has a separate pivot above the gold border. The
+  mounting depth and tilt are estimates. Check the glass beneath the
+  lettering against 8377 and the street at night in 8406.
+- In 8405 the chairs rise toward the service door. Compare the gaps
+  between tables against 8379 in daylight. The individual chair angles
+  and 33 mm increase in seat height per chair are estimates.
+- The tinted glazing in 8351, 8350 and 8348 reflects pale sky, with
+  shades behind it. The skyline, window spacing across the street and
+  material response are estimates. The modeled sky and a procedural
+  street supply the reflections. No photograph supplies texture pixels.
+
+At fixed poses compared with f74ebea, full-frame edge agreement rose
+from 29.67% to 32.80% in 8375, from 44.37% to 44.86% in 8378 and from
+57.36% to 57.87% in 8351. Six views improved, five declined and one
+stayed level. The largest decline was 8376, from 51.54% to 50.69%.
+Toggling wall culling preserved every pixel in all twelve views.
+The court's packed opaque geometry grew from 205,991 to 206,687
+triangles and from 16,418,448 to 16,460,652 bytes. The pub went from
+62,433 to 62,529 triangles and from 4,344,216 to 4,340,272 bytes.
+The official 900 × 1,200 capture of IMG_8375 submitted 180 draws in
+both revisions and 2,955,519 → 2,957,019 triangles. Four rails buried
+inside the transom trim were removed. The window drawings and lettering
+still fit in the existing atlases.

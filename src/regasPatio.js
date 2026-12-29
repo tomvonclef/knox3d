@@ -196,7 +196,7 @@ export function regasMaterial() {
       }
       // Light caught by the roller shades varies through the height
       // of the glass. Keep it off the aluminium frame and brick.
-      if(vM.x>.26 && vM.x<.28 && vOb.y>35.1) {
+      if(vM.x<.09 && vM.y>.23 && vOb.y>35.1) {
         float rise = fract((vOb.y-35.54)/3.6576);
         float folds = vn(vec2(gx*11.,floor(vOb.y/3.6576)));
         diffuseColor.rgb*=.83+.3*rise+.092*folds;
@@ -291,7 +291,7 @@ export function regasMaterial() {
       vec2 horizon = ray.xz * 7.;
       float sky = smoothstep(-.055,.075,ray.y + .27*(vn(horizon)-.5) + .07*(vn(horizon*6.)-.5));
       vec3 reflection = mix(vec3(.013,.031,.018), vec3(.16,.22,.24), sky);
-      totalEmissiveRadiance += reflection*(1.-uNight)*(.7+vColor.g);
+      totalEmissiveRadiance += reflection*(1.-uNight)*(vM.x<.09 ? .48 : .7+vColor.g);
     }
     // Window spill and the pools below the canopy and courtyard sconces.
     // Reuse the local facade coordinates in both the viewer and the bake.

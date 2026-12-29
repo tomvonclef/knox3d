@@ -300,3 +300,42 @@ test('the shop panels share one atlas and the guitar head keeps its scale beyond
   }
   assert.ok(Math.max(...radii)>.67);
 });
+
+test('the hanging heart turns away from the wall and its lettering sits on the blade', t => {
+  stubCanvas(t);
+  let court;
+  jacksonCourt(g => (court=new T.Mesh(g.done())));
+  const panels=court.getObjectByName('central_shop_panels');
+  const {position,normal}=panels.geometry.attributes;
+  const n=new T.Vector3().fromBufferAttribute(normal,12);
+  const wall=new T.Vector3().fromBufferAttribute(normal,0);
+  assert.ok(Math.abs(n.dot(wall))<.2);
+  assert.equal(panels.material.alphaTest,0, 'small letters retain filtered coverage');
+  court.updateMatrixWorld();
+  for (const i of [12,13,14,15]) {
+    const p=new T.Vector3().fromBufferAttribute(position,i);
+    const ray=new T.Raycaster(p.applyMatrix4(panels.matrixWorld),
+      n.clone().transformDirection(panels.matrixWorld).negate(),0,.01);
+    const hit=ray.intersectObject(court,false)[0];
+    assert.ok(hit && Math.abs(hit.distance-.002)<.00001);
+  }
+});
+
+test('all four window paintings have glossy glass behind them', t => {
+  stubCanvas(t);
+  let court;
+  jacksonCourt(g => (court=new T.Mesh(g.done())));
+  court.updateMatrixWorld();
+  const panes=court.getObjectsByProperty('name','central_holiday_window');
+  assert.equal(panes.length,4);
+  for (const pane of panes) {
+    assert.ok(pane.material.alphaTest>0);
+    const origin=new T.Vector3(.13,.25,0).applyMatrix4(pane.matrixWorld);
+    const ray=new T.Raycaster(origin,new T.Vector3(0,0,-1).transformDirection(pane.matrixWorld),0,.06);
+    const hit=ray.intersectObject(court,false)[0];
+    const material=court.geometry.attributes.aM;
+    assert.ok(Math.abs(hit.distance-.035)<.001);
+    assert.ok(material.getX(hit.face.a)<.1);
+    assert.ok(material.getY(hit.face.a)>.2);
+  }
+});
