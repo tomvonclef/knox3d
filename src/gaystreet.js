@@ -1,4 +1,4 @@
-// The east side of Gay Street across from Krutch Park, from the cinema to the alley by the old hotel, and the two brick pylons and the pump house in the park.
+// The east side of Gay Street across from Krutch Park, from the cinema to the alley by the old hotel, and the two brick pylons in the park.
 // Widths, depths and heights are from the LiDAR; what fills them is read from two photographs, square on (2010) and up the street (2025).
 import * as T from 'three';
 import { paintSign } from './signs.js';
@@ -233,14 +233,8 @@ function pylon(G, r, x, z, g) {
   const y0 = g + 2.9, y1 = 45; for (const i of [-1, 1]) for (const j of [-1, 1]) G.set(STEEL, .6, .2, 0, 5).box(i * .29, (y0 + y1 - .9) / 2, j * .29, .15, y1 - .9 - y0, .15); G.set(shade(STEEL, .32), .8).box(0, (y0 + y1 - .9) / 2, 0, .3, y1 - .9 - y0, .3); const n = 4; for (let k = 0; k < n; k++) { const y = y0 + .16 + k * (y1 - 1.15 - y0) / (n - 1); for (const [h, w, t] of [[-.2, .92, .09], [0, .8, .3], [.2, .92, .09]]) box(y + h - t / 2, y + h + t / 2, w, dim(r, STEEL, .08), .6, .2, 0, 5); }
   for (const i of [-1, 1]) for (const j of [-1, 1]) G.set(STEEL, .6, .2, 0, 5).box(i * .13, y1 - .4, j * .13, .09, 1.1, .09); [[0, .62, .1], [.14, .9, .12], [.3, 1.24, .12], [.46, 1.56, .14]].forEach(([h, w, t]) => box(y1 + h, y1 + h + t, w, STEEL, .6, .2, 0, 5)); G.pop();
 }
-// the park's pump house: a flat-roofed brick box with steel doors and louvers and no windows
-const HOUSE = [[174.1, -190.2], [177.4, -183.3], [181.2, -185], [177.9, -192]];
-function pumpHouse(G, r, W) {
-  const top = 39.9; HOUSE.forEach((a, i) => face(G, a, HOUSE[(i + 1) % 4], (L, w) => { const lo = Math.min(...[0, .5, 1].map(f => W.groundAt(...w(L * f, .6)))), hi = Math.max(...[0, .5, 1].map(f => W.groundAt(...w(L * f, .6)))); G.set('#6b382b', .92, 0, 0, 16).box(L / 2, (lo - .5 + top) / 2, -.15, L, top - lo + .5, .3).set('#8d867a', .9, 0, 0, 15).box(L / 2, top + .05, -.12, L + .16, .14, .46).box(L / 2, (lo - .5 + hi + .12) / 2, .02, L + .06, hi + .62 - lo, .08); if (i % 2 === 0) { for (const e of [-.5, .5]) { G.set('#39423f', .55, .3, 0, 5).box(L * .3 + e, hi + 1.2, .02, .96, 2.15, .08).set('#9a9688', .4, .7).box(L * .3 + e * .3, hi + 1.15, .08, .04, .18, .04); } G.set('#8d867a', .85).box(L * .3, hi + 2.36, .02, 2.2, .16, .12); for (const x of [.62, .84]) G.set('#4a4f4c', .6, .3, 0, 17).box(L * x, hi + 1.75, .02, 1.1, .9, .06); } else { G.set('#4a4f4c', .6, .3, 0, 17).box(L / 2, hi + 1.95, .02, 1.6, .8, .06); } }));
-  G.set('#55524c', .95, 0, 0, 15); const [a, b, c, d] = HOUSE.map(p => [p[0], top - .25, p[1]]); G.quad(a, b, c, d); G.set('#8f918c', .6, .4, 0, 5).box(177.6, top + .1, -187.7, 1, .7, 1.2, 0, .42, 0);
-}
 export function gayStreet(W, add) {
   const G = new Geo(), r = rng(41), g = t => W.walkAt(...at(t, -1)); G.push(O[0], 0, O[1], 0, Math.atan2(-U[1], U[0])); wing(G, r, g(9)); cinema(G, r, g(26)); terracotta(G, r, g(45)); redfront(G, r, g(56)); ivory(G, r, g(63.5));
   const signs = streetSigns(G); G.pop();
-  for (const [x, z] of [[224.03, -202.09], [228.81, -191.32]]) pylon(G, r, x, z, W.groundAt(x, z)); pumpHouse(G, r, W); const m = add(G, 0, 0, 0); m.name = 'gay_street_fronts'; m.material = lit(); m.add(...signs);
+  for (const [x, z] of [[224.03, -202.09], [228.81, -191.32]]) pylon(G, r, x, z, W.groundAt(x, z)); const m = add(G, 0, 0, 0); m.name = 'gay_street_fronts'; m.material = lit(); m.add(...signs);
 }

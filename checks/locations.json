@@ -1024,5 +1024,50 @@
     "reverse": "60,47,262,53,40,300",
     "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See checks/aerial-roofs.md.",
     "finding": "Turned a roofed building into the open parking deck the aerial shows."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park waterfall and upper pond",
+    "at": [142.77, -204.97],
+    "eye": [143.48, -197.06],
+    "camera": "143.48,38.20,-197.06,142.77,36.80,-204.97@0@60",
+    "source": "clembore, August 31, 2019. See references/market-square.md. Heights from USGS Eastern Tennessee, 2016. Also checked the exported c2 block.",
+    "finding": "The waterfall, stone ledges and laid river stones were missing. Added them and a shaded pond surface. Ledge shapes are approximate."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park from Clinch",
+    "at": [171.5, -155.36],
+    "eye": [167.81, -135.71],
+    "camera": "167.81,37.19,-135.71,171.50,36.63,-155.36@.42@36.61@2.92",
+    "source": "kinseikun, December 11, 2019. See references/market-square.md.",
+    "finding": "Added the Rotary monument, six columns, lamps, beds and small trees where the solved camera places them. Lettering and loaned sculptures are omitted."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park bank above the parking lot",
+    "at": [147.6, -204.95],
+    "eye": [152.44, -213.71],
+    "camera": "152.44,37.40,-213.71,147.60,38.40,-204.95@0@62",
+    "source": "USGS Eastern Tennessee, 2016 and Knoxville Area Transit, January 16, 2020. See references/market-square.md.",
+    "finding": "The terrain sloped through the lot. Added the concrete walls and planted banks, and lowered the samples beside them."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park pump house and cobbles",
+    "at": [176.93, -188.54],
+    "eye": [171.11, -172.22],
+    "camera": "171.11,37.90,-172.22,176.93,38.00,-188.54@.42@50",
+    "source": "Knoxville Area Transit, January 16, 2020. See references/market-square.md.",
+    "finding": "Replaced a flat-roofed brick box with dark walls under a hipped gray roof. The door is unknown."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park jets and lawn from Gay Street",
+    "at": [183.45, -183.8],
+    "eye": [235.31, -198.92],
+    "camera": "235.31,37.60,-198.92,183.45,39.60,-183.80@.42@52",
+    "source": "clembore, August 31, 2019. See references/market-square.md.",
+    "finding": "Replaced a raised basin with flush jets on wet concrete. Added both tree rows and the mapped lamps."
   }
 ]

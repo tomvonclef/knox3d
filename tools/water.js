@@ -33,7 +33,7 @@ export function waterGeometry(mesh, [west, north, east, south], terrain) {
       const area = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
       if (Math.abs(area) < 1e-8) continue;
       for (const p of area > 0 ? [a, b, c] : [a, c, b]) {
-        position.push(p.x - cx, level, p.z - cz);
+        position.push(p.x - cx, level ?? p.y, p.z - cz);
         normal.push(0, 1, 0);
         uv.push(p.x / PERIOD, p.z / PERIOD);
       }
@@ -55,13 +55,14 @@ export function waterGeometry(mesh, [west, north, east, south], terrain) {
   } else {
     // A long lake triangle can cover several blocks, even when its
     // center and all three vertices lie outside the requested block.
+    // A stream keeps the height of each vertex as it runs downhill.
     const g = mesh.geometry, p = g.attributes.position;
     const at = i => new Vector3().fromBufferAttribute(p, g.index ? g.index.getX(i) : i).applyMatrix4(mesh.matrixWorld);
     for (let i = 0; i < (g.index?.count ?? p.count); i += 3) {
       let poly = clip([at(i), at(i + 1), at(i + 2)], 'x', west, 1);
       poly = clip(poly, 'x', east, -1);
       poly = clip(poly, 'z', north, 1);
-      surface(clip(poly, 'z', south, -1), level);
+      surface(clip(poly, 'z', south, -1));
     }
   }
   if (!position.length) return null;

@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { krutch, krutchStreams, krutchWalk } from '../src/krutch.js';
+import { FALL, WALL, bedAt, bedEdges, footing, krutchBeds, northWall, westWall } from '../src/krutchBanks.js';
+import { MONUMENT, columns, jets, lampPosts, pads } from '../src/krutchFixtures.js';
+import { A, X, Z, grade, local, world } from '../src/krutchGround.js';
+import { krutchCrowns, krutchShrubs, ornamentals, replacedInKrutch } from '../src/krutchTrees.js';
+import { krutchDrops, krutchWater } from '../src/krutchWater.js';
+import { read } from '../src/read-node.js';
+import { DECKS, FENCES } from '../src/walk.js';
+import { loadWorld } from '../src/world.js';
+
+const W = await loadWorld(read);
+let park;
+krutch(W, (g, x, y, z, turn) => { park = { g, at: [x, y, z, turn] }; return { parent: { add() {} } }; });
+
+test('the park is one finite mesh without empty or repeated triangles', () => {
+  const { g, at } = park;
+  assert.deepEqual(at, [X, 0, Z, A]);
+  assert.ok(g.p.every(Number.isFinite) && g.n.every(Number.isFinite));
+  assert.ok(g.p.length / 9 < 140000, `${g.p.length / 9} triangles`);
+  for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.abs(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) - 1) < .01, `normal ${i / 3}`);
+  const seen = new Set();
+  for (let i = 0; i < g.p.length; i += 9) {
+    const [a, b, c] = [0, 3, 6].map(k => g.p.slice(i + k, i + k + 3)), e = b.map((n, k) => n - a[k]), f = c.map((n, k) => n - a[k]);
+    assert.ok(Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) > 1e-9, `triangle ${i / 9}`);
+    const key = [a, b, c].map(p => p.map(n => n.toFixed(4)).join()).sort().join('|');
+    assert.ok(!seen.has(key), `triangle ${i / 9} is drawn twice`);
+    seen.add(key);
+  }
+});
+
+test('the park frame converts both ways', () => {
+  for (const [u, v] of [[0, 0], [31.5, 33], [104, 75]]) {
+    const [x, , z] = world(u, 0, v), [a, b] = local(x, z);
+    assert.ok(Math.hypot(a - u, b - v) < 1e-9);
+  }
+});
+
+test('planted banks match the survey and cover the terrain', () => {
+  // [u, v, height] from the 2016 ground returns
+  for (const [u, v, h] of [[36.2, 38.9, 37.78], [34.5, 38.9, 37.72], [33.24, 41.1, 37.45], [35.2, 44.45, 37.35], [38.5, 20, 37.15], [36.2, 22, 37.62], [49.6, 67, 36.62]])
+    assert.ok(Math.abs(bedAt(W, u, v) - h) < .08, `${u}, ${v}: ${bedAt(W, u, v)}`);
+  let below = 0, count = 0;
+  for (const grid of krutchBeds(W)) for (const row of grid.slice(1, -1)) for (const [u, y, v] of row.slice(1, -1)) { count++; if (y < grade(W, u, v) - .02) below++; }
+  assert.ok(below / count < .02, `${below} of ${count} points lie under the terrain`);
+  assert.equal(bedAt(W, 45, 40), null, 'the parking lot is not a bed');
+});
+
+test('the walls hold the banks above the parking lot', () => {
+  for (const [u, v, top] of westWall.slice(1, 3)) {
+    assert.ok(top - grade(W, u + .5, v) > (v < 50 ? 2 : 1.5), `${top - grade(W, u + .5, v)} m at ${v}`);
+    assert.ok(top > (bedAt(W, u - .2, v) ?? 0), 'soil stays below the top');
+  }
+  for (const [u, v] of [[40, 30], [41, 40], [40, 50]]) assert.ok(Math.abs(grade(W, u, v) - 35.55) < .2, `lot at ${u}, ${v}: ${grade(W, u, v)}`);
+});
+
+test('the streams run downhill between the three ponds', () => {
+  const p = krutchStreams(), heights = p.filter((_, i) => i % 3 === 1);
+  assert.equal(p.length % 9, 0);
+  assert.ok(Math.min(...heights) >= 35.589 && Math.max(...heights) <= 36.678);
+  const levels = W.city.ponds.flatMap(([polys, y]) => polys.map(q => [q[0][0] / 10, q[0][1] / 10, y + .12]))
+    .filter(([x, z]) => Math.hypot(x - 140, z + 180) < 60).map(q => +q[2].toFixed(3)).sort();
+  assert.deepEqual(levels, [35.59, 36.34, 36.56]);
+  assert.equal(FALL.water, levels[2]);
+  // tools/water.js drops a triangle that covers no ground
+  for (let i = 0; i < p.length; i += 9) {
+    const [x, , z, a, , b, c, , d] = p.slice(i, i + 9);
+    assert.ok(Math.abs((b - z) * (c - x) - (a - x) * (d - z)) > .01, `triangle ${i / 9} is upright`);
+  }
+});
+
+test('drops land at the water and the jets stay under a meter', () => {
+  const drops = krutchDrops(W);
+  assert.ok(drops.length < 2500);
+  for (const [[x, y, z], a, up, b, t] of drops) {
+    const end = y + up * t - 4.905 * t * t;
+    assert.ok(t > 0 && t < 1.2 && [x, y, z, a, b].every(Number.isFinite));
+    assert.ok(Math.abs(end - (y > 37 ? FALL.water : y)) < .001, `ends at ${end}`);
+    assert.ok(up * up / 19.62 < .8);
+  }
+  assert.ok(krutchWater(W, A).renderOrder > 0, 'drawn after the ponds, which would cover it');
+  for (const [u, v] of jets) assert.ok(u > 102.9 && u < 105.6 && v > 71.4 && v < 78.6, 'inside the mapped fountain');
+});
+
+test('trees stand on the drawn ground, clear of the lamps, bridges and wall', () => {
+  const crowns = krutchCrowns(W), decks = krutchWalk(W)[0];
+  for (const [x, z, top, r, y] of crowns) {
+    const [u, v] = local(x, z);
+    assert.ok(Math.abs(y - footing(W, u, v)) < 1e-9 && top - y > 7 && r > 2);
+    for (const [a, b] of lampPosts) assert.ok(Math.hypot(a - u, b - v) > .75, `trunk ${u}, ${v} at a lamp`);
+    for (const [a, , b, c, , d, w] of decks) {
+      const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
+      assert.ok(Math.hypot(x - a - t * (c - a), z - b - t * (d - b)) > w / 2 + .1, `trunk ${u}, ${v} on a deck`);
+    }
+    if (v > 25 && v < 58) assert.ok(Math.abs(u - 37.42) > .4, `trunk ${u}, ${v} in the wall`);
+  }
+  for (const s of krutchShrubs(W)) assert.ok(s.slice(0, 5).every(Number.isFinite) && s[3] > .2);
+  const { trees, nTrees } = W;
+  let found = 0;
+  for (let i = 0; i < nTrees; i++) if (replacedInKrutch(trees.x[i] / 10, trees.z[i] / 10)) found++;
+  assert.equal(found, 8, 'every replaced tree is still on the map');
+});
+
+test('nothing planted or built stands in a pond, and no trunk on a pad', () => {
+  const ponds = W.city.ponds.flatMap(([polys, y]) => polys.map(q => [Array.from({ length: q[0].length / 2 }, (_, i) => local(q[0][i * 2] / 10, q[0][i * 2 + 1] / 10)), y + .12]))
+    .filter(([[[u, v]]]) => u > 0 && u < 110 && v > 0 && v < 110);
+  assert.equal(ponds.length, 3);
+  const inside = (u, v, P) => P.reduce((hit, [a, b], i) => {
+    const [c, d] = P.at(i - 1);
+    return (b > v) !== (d > v) && u < a + (c - a) * (v - b) / (d - b) ? !hit : hit;
+  }, false);
+  const trunks = [...krutchCrowns(W).map(([x, z]) => local(x, z)), ...ornamentals];
+  const corners = pads.flatMap(([u, v, w, l, turn]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
+    u + (Math.cos(turn) * a * w + Math.sin(turn) * b * l) / 2, v + (Math.cos(turn) * b * l - Math.sin(turn) * a * w) / 2]));
+  // The upper pond's outline runs on beneath the raised bank.
+  for (const [u, v] of [...trunks, ...corners, ...lampPosts, ...columns])
+    assert.ok(!ponds.some(([P, water]) => inside(u, v, P) && footing(W, u, v) < water), `${u}, ${v} is in a pond`);
+  for (const [u, v, w, l] of pads) for (const [a, b] of trunks) assert.ok(Math.hypot(a - u, b - v) > Math.hypot(w, l) / 2 + .4, `trunk ${a}, ${b} on a pad`);
+});
+
+test('nobody can walk in under the banks, even by wading the stream', () => {
+  const inPark = (x, z) => { const [u, v] = local(x, z); return u > 5 && u < 115 && v > 5 && v < 115; };
+  const fences = FENCES.filter(([x, z]) => inPark(x, z)), decks = DECKS.filter(([x, , z]) => inPark(x, z));
+  const side = (a, b, c, d, x, z) => (c - a) * (z - b) - (d - b) * (x - a);
+  const blocked = (x, z, r, s) => fences.some(([a, b, c, d]) => side(a, b, c, d, x, z) * side(a, b, c, d, r, s) < 0 && side(x, z, r, s, a, b) * side(x, z, r, s, c, d) < 0);
+  const onDeck = (x, z) => decks.some(([a, , b, c, , d, w]) => {
+    const L = (c - a) ** 2 + (d - b) ** 2, t = ((x - a) * (c - a) + (z - b) * (d - b)) / L;
+    return t >= 0 && t <= 1 && Math.abs(side(a, b, c, d, x, z)) <= w / 2 * Math.sqrt(L);
+  });
+  const inWall = (u, v) => [northWall, westWall].some(line => line.slice(1).some(([c, d], i) => {
+    const [a, b] = line[i], t = Math.max(0, Math.min(1, ((u - a) * (c - a) + (v - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
+    return Math.hypot(u - a - t * (c - a), v - b - t * (d - b)) <= WALL / 2;
+  }));
+  // Several grids, so that a narrow gap shows in one of them. Offset
+  // each, so that no point lies on a wall's own line.
+  for (const [step, offset] of [[.4, .137], [.4, .033], [.3, .071], [.25, .09]]) {
+    const at = n => n * step + offset, seen = new Set(), todo = [[24, 45].map(n => Math.round(n / step))];
+    let under = '';
+    while (todo.length && !under) {
+      const [i, j] = todo.pop(), [x, , z] = world(at(i), 0, at(j));
+      for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+        const u = at(a), v = at(b), key = a + ',' + b;
+        if (seen.has(key) || u < 15 || u > 65 || v < 12 || v > 108) continue;
+        const [r, , s] = world(u, 0, v);
+        if (blocked(x, z, r, s) || !W.cost0[W.cell(r, s)] && !onDeck(r, s)) continue;
+        seen.add(key); todo.push([a, b]);
+        if (!onDeck(r, s) && !inWall(u, v) && (bedAt(W, u, v) ?? 0) - W.walkAt(r, s) > .45) under = `${u.toFixed(2)}, ${v.toFixed(2)}`;
+      }
+    }
+    assert.equal(under, '', `walked in under the soil on the ${step} m grid`);
+    assert.ok(seen.size * step ** 2 > 1500, `${seen.size} places reached`);
+  }
+});
+
+test('walls, beds, columns and the monument stop a walker, and the paths stay open', () => {
+  const rows = krutchWalk(W)[1];
+  for (const row of rows) assert.ok(FENCES.some(f => f.every((n, i) => Math.abs(n - row[i]) < .006)), 'src/walk.js is stale: run pipeline/2g_walk.mjs');
+  const crosses = (p, q) => {
+    const [a, , b] = world(p[0], 0, p[1]), [c, , d] = world(q[0], 0, q[1]);
+    return rows.some(([x, z, r, s]) => {
+      const side = (i, j, k, l, m, n) => (k - i) * (n - j) - (l - j) * (m - i);
+      return side(a, b, c, d, x, z) * side(a, b, c, d, r, s) < 0 && side(x, z, r, s, a, b) * side(x, z, r, s, c, d) < 0;
+    });
+  };
+  assert.ok(crosses([39, 40], [36, 40]), 'west wall');
+  assert.ok(crosses([44, 60], [44, 63]), 'south wall');
+  assert.ok(crosses([53, 64], [56, 64]), 'pump house');
+  assert.ok(crosses([80, 92], [80, 95]), 'screen');
+  assert.ok(crosses([MONUMENT[0], 93.5], [MONUMENT[0], 98]), 'monument');
+  for (const [u, v] of columns) assert.ok(crosses([u - 1, v + .1], [u + 1, v + .1]), 'column');
+  assert.ok(!crosses([37.2, 107.5], [37.4, 98]), 'gate');
+  assert.ok(!crosses([26.5, 32], [25, 40]) && !crosses([25, 40], [26, 48]), 'west path');
+  assert.ok(!crosses([47.5, 74.8], [59, 74.9]), 'walk to Gay Street');
+  assert.ok(northWall.length > 4 && bedEdges.length === 4 && pads.length === 6);
+});
+
+test('nothing solid stands in a lamp, a pad or the gate', () => {
+  for (const [i, [u, v]] of lampPosts.entries()) {
+    for (const [a, b] of lampPosts.slice(i + 1)) assert.ok(Math.hypot(a - u, b - v) > 2.5);
+    for (const [a, b, w] of pads) assert.ok(Math.hypot(a - u, b - v) > w / 2 + .2, `lamp ${u}, ${v} on a pad`);
+    for (const [a, b] of columns) assert.ok(Math.hypot(a - u, b - v) > .7);
+  }
+});
