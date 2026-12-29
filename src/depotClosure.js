@@ -16,14 +16,14 @@ export const BLOCK = { pitch: 1.596, body: 1.38, high: .8, foot: .3, scale: 1.06
 // Rows of blocks, from and to, and the cloths on them: start, end and the
 // middle of each printed logo, in metres along the row. Along Depot the
 // logos cross from IMG_8355, 8356, 8360 and 8362 to within .4 m.
-const depot = (u, w = -11.35 - u * .002) => M(u, w), along = (u0, L) => L.map(([a, b, ...m]) => [a - u0, b - u0, m.map(v => v - u0)]);
+const depot = (u, w = -11.77) => M(u, w), along = (u0, L) => L.map(([a, b, ...m]) => [a - u0, b - u0, m.map(v => v - u0)]);
 export const ROWS = [
   { name: 'depot', from: depot(4.81), to: depot(68.4), cloths: along(4.81, [[18.65, 32.05, 22.1, 28.5], [32.65, 45.9, 36.15, 42.65], [46.1, 53.4, 49.8], [53.6, 66.75, 57.1, 63.3]]) },
-  { name: 'depot', from: depot(71.8, -11.78), to: depot(89.3, -11.76), cloths: along(71.8, [[72.85, 86.25, 76.2, 82.6]]) },
-  { name: 'depot', from: depot(98.1, -11.53), to: depot(131.8, -11.53), cloths: along(98.1, [[98.15, 111.75, 101.45, 107.95], [111.85, 125.35, 115.7, 122]]) },
-  { name: 'corner', from: M(132.3, -11.8), to: M(147.1, -15.3), cloths: [] },
-  { name: 'corner', from: M(147.3, -15.35), to: M(153.1, -15.5), cloths: [] },
-  { name: 'central', from: A(-14.75, -15.9), to: A(-14.65, 12), cloths: [[2.8, 14.9, [6, 12]], [15, 27.6, [18.3, 24.5]]] },
+  { name: 'depot', from: depot(71.65, -11.95), to: depot(89.15, -11.93), cloths: along(71.8, [[72.85, 86.25, 76.2, 82.6]]) },
+  { name: 'depot', from: depot(98.1, -11.57), to: depot(131.8, -11.57), cloths: along(98.1, [[98.15, 111.75, 101.45, 107.95], [111.85, 125.35, 115.7, 122]]) },
+  { name: 'corner', from: M(132.3, -11.8), to: M(147.2, -15.7), cloths: [] },
+  { name: 'corner', from: M(147.4, -15.75), to: M(153.2, -16), cloths: [] },
+  { name: 'central', from: A(-14.42, -16.05), to: A(-14.6, 12), cloths: [[2.8, 14.9, [6, 12]], [15, 27.6, [18.3, 24.5]]] },
   { name: 'central', from: A(-14.03, 14.97), to: A(-14, 18.16), cloths: [] },
   { name: 'tracks', from: A(-13.74, 26.14), to: A(-13.8, 37.4), cloths: [[1.05, 11.2, [2.95, 10.4]]] }
 ];
@@ -32,13 +32,13 @@ export const GAPS = [[68.4, 71.8], [90.9, 98]];
 export const GATE = [ROWS[6].to, ROWS[7].from];
 // Mesh that stands on the ground: from, to, height, cloth, and the side the
 // cloth faces. The contractor's yard across Ogden has its own.
-const YARD = [A(-13.85, 37.9), A(-20.6, 49), A(-66, 47.6)], chain = (P, h) => P.slice(1).map((q, i) => ({ a: P[i], b: q, h }));
+const YARD = [A(-13.85, 38.1), A(-20.9, 48.2), A(-66, 47.5)], chain = (P, h) => P.slice(1).map((q, i) => ({ a: P[i], b: q, h }));
 export const LEAVES = [
-  { a: YARD[0], b: YARD[1], h: 1.8 }, { a: YARD[2], b: YARD[1], h: 1.8, cloth: -1 }, { a: M(102.95, 31), b: M(102.95, 12.2), h: 1.8, cloth: -1 },
+  { a: YARD[0], b: YARD[1], h: 1.8 }, { a: YARD[2], b: YARD[1], h: 1.8, cloth: -1, plain: true }, { a: M(102.95, 31), b: M(102.95, 12.2), h: 1.8, cloth: -1 },
   ...chain([M(102.3, 11.9), M(102.3, 9.3), M(103.6, 6.9), M(105.6, 4.1), M(105.9, .6)], 1.8),
   // From the last block back to the station's iron railing.
-  ...chain([M(4.9, -13.8), M(5.55, -17.2), M(6.1, -20.4)], 1.65),
-  ...chain([depot(68.3, -11.3), depot(70.1, -11.3), depot(71.9, -11.3)], 1.5),
+  ...chain([M(4.9, -14.1), M(5.55, -17.2), M(6.1, -20.4)], 1.65),
+  ...chain([depot(68.3, -11.6), depot(70, -11.6), depot(71.7, -11.6)], 1.5),
   { a: M(90.1, -12.4), b: M(91.7, -14.8), h: 1.8 }, { a: M(97.9, -11.9), b: M(96.7, -14.4), h: 1.8 },
   // The gate on Central stands open. Spare leaves lean by the right post.
   { a: A(-14.05, 26.05), b: A(-16.2, 24.9), h: 1.42 }, { a: A(-13.95, 18.3), b: A(-16.5, 18.9), h: 1.42 },
@@ -51,7 +51,7 @@ const at = (a, b, d) => { const t = d / length(a, b); return [a[0] + (b[0] - a[0
 // Middles of the blocks in a row, and its true pitch.
 const blocks = ({ from, to }) => { const L = length(from, to), n = Math.max(1, Math.round(L / BLOCK.pitch)); return { n, step: L / n, turn: facing(from, to) }; };
 // The block that turns the end of the row in toward the curb.
-const ENDS = [[M(4.5, -12), facing(M(4.75, -11.25), M(4.25, -12.75))], [M(89.95, -12.25), facing(M(89.35, -11.75), M(90.6, -12.75))]];
+const ENDS = [[M(4.45, -12.42), facing(M(4.7, -11.67), M(4.2, -13.17))], [M(89.85, -12.4), facing(M(89.25, -11.9), M(90.5, -12.9))]];
 
 // Square to the hint, so no face needs its corners counted by hand.
 function face(g, out, ...p) { const [a, b, c] = p, u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) p.reverse(); for (let i = 2; i < p.length; i++) g.tri(p[0], p[i - 1], p[i]); }
@@ -121,7 +121,7 @@ export function cloths(W, site) {
   };
   const hung = [];
   for (const row of ROWS) row.cloths.forEach(([d0, d1, logos], i) => { const c = { row, a: row.from, b: row.to, out: facing(row.from, row.to) + Math.PI, y0: TOP + .02, high: HIGH, seed: hung.length * 1.7 }; hung.push(c); cloth(c, d0, d1, logos); });
-  for (const { a, b, cloth: side } of LEAVES) if (side) { const L = length(a, b), n = Math.max(1, Math.round(L / 6.1)); cloth({ a: side > 0 ? a : b, b: side > 0 ? b : a, out: facing(a, b) + (side > 0 ? Math.PI : 0), y0: .12, high: 1.6, seed: L }, .05, L - .05, Array.from({ length: n }, (_, i) => (i + .5) * L / n)); }
+  for (const { a, b, cloth: side, plain } of LEAVES) if (side) { const L = length(a, b), n = Math.max(1, Math.round(L / 6.1)); cloth({ a: side > 0 ? a : b, b: side > 0 ? b : a, out: facing(a, b) + (side > 0 ? Math.PI : 0), y0: .12, high: 1.6, seed: L }, .05, L - .05, Array.from({ length: n }, (_, i) => (i + .5) * L / n).slice(plain ? 1 : 0)); }
   const add = (name, { p, n, uv }, material) => { const f = new T.BufferGeometry(); for (const [k, d, m] of [['position', p, 3], ['normal', n, 3], ['uv', uv, 2]]) f.setAttribute(k, new T.Float32BufferAttribute(d, m)); const m = new T.Mesh(f, material); m.name = name; m.receiveShadow = true; site.add(m); return m; };
   add('depot_site_banners', front, paintSign(2048, 364, BLUE, p => {
     p.strokeStyle = '#16264f'; p.lineWidth = 11; p.globalAlpha = .5; for (let i = 0; i < 9; i++) { p.beginPath(); p.moveTo(105 + i * 236, 0); p.bezierCurveTo(60 + i * 236, 140, 180 + i * 222, 260, 90 + i * 236, 364); p.stroke(); } p.globalAlpha = 1;

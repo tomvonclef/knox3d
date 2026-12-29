@@ -15,7 +15,7 @@ import { closure, closureWalls, cloths } from './depotClosure.js';
 import { HAUL, SITE, cornerPoint as A, inSite, millPoint as M, toCorner, toMill } from './depotPlan.js';
 
 const RED = '#5f1c23', YELLOW = '#c39320';
-export const CRANES = [{ at: [130.6, -949.1], slew: 59.75, tip: [110.27, -913.08], trolley: 37.1, hook: 43, bob: 36.3 }, { at: [66.8, -899.7], slew: 60.1, tip: [32, -895.3], trolley: 29.7, hook: 42.4, bob: 36.5 }]
+export const CRANES = [{ at: [130.74, -949], slew: 59.75, tip: [110.34, -913], trolley: 37.1, hook: 43, bob: 36.3 }, { at: [66.7, -899.55], slew: 59.9, tip: [31.9, -895.15], trolley: 29.7, hook: 42.4, bob: 36.5 }]
   .map(c => { const d = [c.tip[0] - c.at[0], c.tip[1] - c.at[1]], jib = Math.hypot(...d); return { ...c, jib, aim: d.map(v => v / jib) }; });
 // The compressor on its trailer inside the Central fence: IMG_8367 and 8368.
 const PACKS = [[-16.1, 27.75]];
@@ -168,6 +168,6 @@ export function depotSite(W, add) {
 // Crowns in trees.dat that stood in the old lots, beside the platform or in
 // front of the station’s west windows. The December 2026 photographs show
 // clear sky or an open wall at every one.
-export const siteCleared = (x, z) => inSite(x, z) || x === 53.1 && z === -875.8 || x === 100.7 && z === -962.4 || x === 123.2 && z === -911.4 || x === 125.4 && z === -906.3 || x === .8 && z === -873.8;
+export const siteCleared = (x, z) => inSite(x, z) || x === 53.1 && z === -875.8 || x === 100.7 && z === -962.4 || x === 123.2 && z === -911.4 || x === 125.4 && z === -906.3 || x === .8 && z === -873.8 || Math.hypot(x + 18.1, z + 869) < .3;
 // What stops a walker: the rows of blocks and every leaf of mesh.
 export const depotSiteWalk = W => [[], closureWalls(W)];

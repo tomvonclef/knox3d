@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as T from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS, YARD_DOORS } from '../src/millMine.js';
+import { LAWN, millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS, YARD_DOORS } from '../src/millMine.js';
 import { lilyCorner, lilyPart, cornerPoint, SHOPS } from '../src/lilyCorner.js';
 import { depotCorner, depotCornerPart, depotCornerPoint } from '../src/depotCorner.js';
 import { CRANES, depotSite, depotSiteWalk, siteCleared } from '../src/depotSite.js';
@@ -48,7 +48,7 @@ test('the venue has the surveyed gable and stepped side wall', () => {
   const hall = named('mill_and_mine'), top = (u, w) => { const [x, z] = millPoint(u, w); return ray([x, 60, z], [0, -1, 0], hall).point.y; };
   near(top(29.25, -.4), 34, .15, 'gable peak'); near(top(35.6, -.4), 33.1, .15, 'shoulder');
   for (const [d, y] of STEPS.slice(1, -1)) near(top(PLAN.side - .2, d + .8), y + .08, .12, `step ${d} m back`);
-  assert.equal(POSTS.length, 8); for (let i = 2; i < POSTS.length; i++) near(POSTS[i] - POSTS[i - 1], 5.95, .4, 'canopy bay');
+  assert.equal(POSTS.length, 8); for (let i = 2; i < POSTS.length; i++) near(POSTS[i] - POSTS[i - 1], 5.45, .2, 'canopy bay');
 });
 
 test('yard doors stand clear of the front wall and the corner column', () => {
@@ -83,7 +83,9 @@ test('the painted corner is cut at the junction and meets the pavement', () => {
 
 test('the buildings behind the lawn stand on their mapped walls', () => {
   const back = named('depot_backdrop'), top = (u, w) => { const [x, z] = millPoint(u, w); return ray([x, 80, z], [0, -1, 0], back).point.y; };
-  near(top(80, 48.75), 43.4, .15, 'flats'); near(top(66, 75.5), 44.8, .15, 'rear wing'); near(top(58, 59.95), 35.3, .15, 'shop'); near(top(109, 48.2), 35.55, .15, 'stepped front'); near(top(118, 58), 38.7, .15, 'top floor');
+  near(top(80, 48.75), 44.32, .15, 'flats'); near(top(66, 75.5), 45.7, .15, 'rear wing'); near(top(58, 59.95), 35.5, .15, 'shop'); near(top(109, 48.2), 37.7, .15, 'stepped front'); near(top(118, 58), 40.8, .15, 'top floor');
+  // The survey has that roof at 40.1 m.
+  near(top(118, 58), W.city.parts[730][2] / 10, 1, 'top floor against the survey');
   const p = W.city.parts, ring = i => { const f = p[i][0][0], o = []; for (let k = 0; k < f.length; k += 2) o.push(toMill(f[k] / 10, f[k + 1] / 10)); return o; }, box = i => { const r = ring(i); return [0, 1].flatMap(k => [Math.min(...r.map(v => v[k])), Math.max(...r.map(v => v[k]))]); };
   near(box(433)[0], 67.5, .2, 'flats, west wall'); near(box(730)[2], 47.7, .2, 'stepped front');
 });
@@ -199,4 +201,20 @@ test('window mirrors stand in the open, out in front of the glass', () => {
   depot(W, (g, x, y, z) => { const m = new T.Mesh(g.done()); return Object.defineProperty(m, 'material', { set(v) { if (v.userData?.mirror) spots.push([m.name, v.userData.mirror]); }, get: () => undefined }); });
   assert.ok(new Set(spots.map(s => s[0])).size >= 7, spots.map(s => s[0]).join());
   for (const [name, { at: [x, y, z], uniforms }] of spots) { assert.ok(y > W.groundAt(x, z) + 1 && y < W.groundAt(x, z) + 8, `${name}: ${y} m`); assert.ok(W.surfAt(x, z) < y || W.surfAt(x, z) > W.groundAt(x, z) + 9 || name.startsWith('mill_and_mine'), `${name} mirror is inside something`); assert.equal(uniforms.uMirrorK.value.y, 0, 'dark until a cube is drawn'); }
+});
+
+test('the yard at 227 matches its two photographs and the 2025 aerial', () => {
+  // Lawn corners read off the USDA aerial of October 11, 2025, good to 1 m.
+  const [x0, x1, z0, z1] = LAWN; for (const [a, b, what] of [[x0, 51.4, 'west'], [x1, 68.5, 'east'], [z0, -32.2, 'back'], [z1, -3.6, 'front']]) near(a, b, 1, 'lawn, ' + what);
+  // No post of the iron fence stands in front of the lens in IMG_8361.
+  const yard = named('mill_and_mine_yard'); let hoops = 0;
+  for (let u = 54.95; u < 55.85; u += .02) { const [x, z] = millPoint(u, -.447), g = W.groundAt(x, z), hit = ray([x, g + 3, z], [0, -1, 0], yard); assert.ok(hit.point.y < g + 1.71, `a post at ${u.toFixed(2)}`); if (hit.point.y > g + 1.6) hoops++; }
+  assert.ok(hoops > 4, 'the hoops are missing');
+  // The parking board and the pay sign stay out of the photographs that do not show them.
+  const site = named('depot_street_fixtures'); for (const [u, w] of [[84.6, -.75], [62.9, -2.65], [51.4, -2.75]]) { const [x, z] = millPoint(u, w), hit = ray([x, W.groundAt(x, z) + 3, z], [0, -1, 0], site); assert.ok(!hit || hit.point.y < W.groundAt(x, z) + .4, `something stands at ${u}, ${w}`); }
+});
+
+test('the crosswalks at Williams are a standard width apart', () => {
+  const [, , , , williams, depot] = CROSSWALKS, step = c => Math.hypot(...c.step);
+  near(step(depot), .61, .02, 'bars across Depot'); near(step(williams), .53, .03, 'bars across Williams'); near(williams.length, 3.05, .1, 'bar length');
 });

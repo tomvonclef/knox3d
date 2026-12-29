@@ -3,7 +3,8 @@
 // flats under the billboard and the pair of stepped fronts with a dark
 // top floor. They stand on map parts 433, 434, 435 and 730. Two of them
 // have grown since the 2016 survey, so heights and openings come from
-// the photograph, crossed with the mapped walls. The backs are estimates.
+// the photograph, crossed with the mapped walls. The survey puts the dark
+// roof at 40.1 m, against 40.7 m here. The backs are estimates.
 // Local x runs along Depot toward Central, z points out into Depot.
 import { Geo, rng } from './common.js';
 import { shade, street } from './crossover.js';
@@ -34,8 +35,8 @@ function wall(g, outline, holes, z, colour, pattern) {
 
 // Brick flats: cream base and cornice, three floors of paired windows.
 function flats(g) {
-  const a = 68.2, b = 88.6, F = -48.7, back = -69.4, top = 43.4, base = 33.55, floor = 28.8;
-  const rows = [[38.45, 40.85], [34.2, 36.5]], ground = [[29.9, 32.25]], cols = [76.6, 79.05, 81.7], sides = [51.75, 55.65, 60.2, 63.4, 66.6];
+  const a = 68.2, b = 88.6, F = -48.7, back = -69.4, top = 43.4, base = 33.6, floor = 27.9;
+  const rows = [[38.45, 40.85], [34.2, 36.5]], ground = [[29.9, 32.25]], cols = [77.2, 79.65, 82.25], sides = [51.75, 55.65, 60.2, 63.4, 66.6];
   const up = cols.flatMap(x => rows.map(([p, q]) => [x, p, q, .82])), low = cols.map(x => [x, ...ground[0], .82]);
   wall(g, rect(a, base, b, 42.72), up, F, BRICK, 16); wall(g, rect(a, floor, b, base), low, F + .05, CREAM, 0);
   for (const h of [...up, ...low]) light(g, h[0], h[1], h[2], h[3], F + (h[1] < base ? .05 : 0), { pane: '#8d9797' });
@@ -64,8 +65,8 @@ function shop(g) {
   g.set('#2c3032', .5, .3); for (const x of [47.36, 49.3, 52.34]) g.box(x, 33.05, F - .46, .07, 3.3, .1); g.box(49.85, 34.7, F - .46, 5, .07, .1).box(49.85, 31.42, F - .46, 5, .07, .1).box(49.85, 34.2, F - .46, 5, .05, .08); g.set('#55585a', .7).box(46.3, 32.95, F - 2.4, 2.1, 4.2, .1); g.set('#1d2022', .5).box(46.7, 31.95, F - 2.33, .95, 2.15, .06); for (let i = 0; i < 5; i++) g.set('#8f8f8a', .85, 0, 0, 15).box(46.2, 28.8 + i * .42, F + .9 - i * .32, 1.7, .2, .4);
   g.set('#6b6459', .92, 0, 0, 23).box(49.4, 29.5, F - 3.3, 7.6, 2.3, 6.4);
   const holes = [[56.1, 32.62, 33.92, .95], [59.15, 32.56, 33.79, .95], [55.5, 28.4, 30.76, 1.25], [59, 28.4, 30.6, 1.1], [57.1, 30.9, 31.35, 1.3]];
-  wall(g, rect(53.16, floor, 61.55, 35.2), holes, S, WASH, 23); for (const h of holes) light(g, h[0], h[1], h[2], h[3], S, { sill: h[1] > 30 ? '#9b998f' : null, pane: '#59646a' });
-  g.set('#8a877d', .8).box(57.35, 35.26, S - .1, 8.5, .12, .5); g.set('#7d7a72', .8, .1).box(55.05, 31.6, S + .1, .1, 3.8, .1).box(55.3, 31.1, S + .16, .45, .5, .3); g.set('#24282a', .7).box(54.6, 33.75, S + .05, .45, .4, .08);
+  wall(g, rect(53.16, floor, 61.55, 35.42), holes, S, WASH, 23); for (const h of holes) light(g, h[0], h[1], h[2], h[3], S, { sill: h[1] > 30 ? '#9b998f' : null, pane: '#59646a' });
+  g.set('#8a877d', .8).box(57.35, 35.48, S - .1, 8.5, .12, .5); g.set('#7d7a72', .8, .1).box(55.05, 31.6, S + .1, .1, 3.8, .1).box(55.3, 31.1, S + .16, .45, .5, .3); g.set('#24282a', .7).box(54.6, 33.75, S + .05, .45, .4, .08);
   g.set(WASH, .92, 0, 0, 23).box(61.4, (floor + 35.2) / 2, -74.9, .32, 35.2 - floor, 29.6).box(44.3, (floor + 34.7) / 2, -75, .32, 34.7 - floor, 30).box(52.9, (floor + 35) / 2, -89.8, 16.8, 35 - floor, .32); g.set('#75736d', .95, 0, 0, 15).box(52.9, 34.65, -75, 16.7, .12, 29.4);
   g.set('#8a8d8e', .4, .6); for (const [x, y, z] of [[48.2, 42.5, -56], [47.6, 38.4, -58], [55, 37.4, -64]]) g.cyl(x, (34.7 + y) / 2, z, .03, y - 34.7, 6);
 }
@@ -73,7 +74,7 @@ function shop(g) {
 // Two brick fronts whose parapets step up to flat peaks. A dark upper
 // floor stands well back from them.
 function stepped(g) {
-  const a = 102.4, b = 133.1, F = -48.1, S = -64, floor = 28.6, light0 = '#8d8878';
+  const a = 102.4, b = 133.1, F = -48.1, S = -64, floor = 26.9, light0 = '#8d8878';
   const crest = [[a, 33.72], [104.4, 33.72], [104.4, 34.36], [105.7, 34.36], [105.7, 34.72], [106.9, 34.72], [106.9, 35.5], [111, 35.5], [111, 34.95], [111.8, 34.95], [111.8, 34.4], [112.95, 34.4], [112.95, 33.72], [118.3, 33.72], [118.3, 34.16], [119.7, 34.16], [119.7, 34.6], [120.9, 34.6], [120.9, 34.95], [126.4, 34.95], [126.4, 34.6], [127.7, 34.6], [127.7, 34.16], [129.7, 34.16], [129.7, 33.6], [b, 33.6]];
   const up = [106, 108.95, 112.15, 120.7, 123.9, 127.2].map(x => [x, 31.75, 33.7, 1.3]), low = [103.6, 106.2, 108.95, 111.6, 114.45, 117.1, 120.85, 123.35, 126].map(x => [x, 28.75, 30.35, 1.15]);
   wall(g, [[a, floor], [b, floor], ...crest.slice().reverse()], [...up, ...low], F, '#4e3734', 16);
@@ -92,8 +93,8 @@ function stepped(g) {
 }
 
 export function depotBackdrop(W, add) {
-  const g = new Geo(); flats(g); shop(g); stepped(g);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_backdrop'; mesh.material = street({ mirror: mirrorGlass([42.5, 32, -967.5], 45, .3) }); const f = new T.Mesh(new T.PlaneGeometry(7.75, 3), paintSign(1560, 610, '#b3b5b1', p => { p.scale(2, 2); towBoard(p); }, .5)); f.name = 'magnolia_billboard'; f.position.set(68.67, 45.52, -53.5); f.rotation.y = -Q; mesh.add(f);
+  const g = new Geo(); g.push(0, .92, 0); flats(g); g.pop(); shop(g); g.push(.35, 2.15, 0); stepped(g); g.pop();
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_backdrop'; mesh.material = street({ mirror: mirrorGlass([42.5, 32, -967.5], 45, .3) }); const f = new T.Mesh(new T.PlaneGeometry(7.75, 3), paintSign(1560, 610, '#b3b5b1', p => { p.scale(2, 2); towBoard(p); }, .5)); f.name = 'magnolia_billboard'; f.position.set(68.67, 46.44, -53.5); f.rotation.y = -Q; mesh.add(f);
   // The old initials down the corner of the painted wall.
   const t = new T.Mesh(new T.PlaneGeometry(.42, 1.7), paintSign(84, 340, '#a9a79e', p => { p.fillStyle = '#2a2a28'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.font = '900 74px "Arial Narrow", sans-serif'; ['T', 'V', 'B'].forEach((c, i) => p.fillText(c, 42, 62 + i * 108)); }, 0)); t.name = 'magnolia_shop_initials'; t.position.set(54.0, 34.1, -59.9 + .335); mesh.add(t);
 }

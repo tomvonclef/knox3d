@@ -40,8 +40,8 @@ export function bareMaterial() {
   if (shared) return shared; const map = twigSheet(), vary = { uniforms: { uLamp: U.uLamp, uCapture: CAPTURE }, vpars: 'attribute vec2 aLeaf; varying vec2 vL; varying vec3 vO; uniform float uCapture;', v: { begin_vertex: 'vL=aLeaf; vO=position;', project_vertex: TWIG } };
   // On cards, alpha is the true share of a pixel that twigs cover. A little
   // dither carries it over the coverage steps of the multisampled target.
-  const surface = `if(vL.x<.5) diffuseColor.rgb=mix(vec3(.011,.0098,.009),vec3(.03,.0265,.024),vL.y)*(.7+.6*vn(vO.xz*23.+vO.y*vec2(3.1,2.3)));
-   else if(vL.x>1.5) diffuseColor.rgb=vec3(.017,.0145,.0125);
+  const surface = `if(vL.x<.5) diffuseColor.rgb=mix(vec3(.0065,.0061,.0058),vec3(.018,.0168,.0158),vL.y)*(.7+.6*vn(vO.xz*23.+vO.y*vec2(3.1,2.3)));
+   else if(vL.x>1.5) diffuseColor.rgb=vec3(.0125,.0112,.0102);
    else { diffuseColor*=texture2D(map,vMapUv); if(diffuseColor.a<.012) discard; vec2 q=gl_FragCoord.xy; diffuseColor.a=clamp(diffuseColor.a*1.02+(fract(52.9829189*fract(dot(q,vec2(.06711056,.00583715))))-.5)*.25,0.,1.); if(uCapture>.5&&diffuseColor.a<fract(52.9829189*fract(dot(q,vec2(.0671,.0058))))) discard; }\n`;
   const m = patch(new T.MeshStandardMaterial({ map, alphaToCoverage: true, side: T.DoubleSide, roughness: .97, envMapIntensity: .8 }), { ...vary, fpars: 'varying vec2 vL; varying vec3 vO; uniform sampler2D uLamp; uniform float uCapture;', f: { map_fragment: surface, normal_fragment_maps: 'if(vL.x>1.5) normal=normalize(mat3(viewMatrix)*vec3(0.,.7,0.)+vec3(0.,0.,.6));', emissivemap_fragment: 'if(uNight>.01){ vec3 wp=(vec4(vHz,0.)*viewMatrix).xyz+cameraPosition; totalEmissiveRadiance+=(diffuseColor.rgb+.03)*texture2D(uLamp,(wp.xz+1024.)/2048.).rgb*uNight*uNight*7.*exp(-max(wp.y-30.,0.)*.06); }' } });
   const depth = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .3, side: T.DoubleSide }), { ...vary, fog: false, fpars: 'varying vec2 vL; varying vec3 vO;', f: { map_fragment: 'if(vL.x>.5&&vL.x<1.5) diffuseColor*=texture2D(map,vMapUv);\n' } });

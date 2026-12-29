@@ -208,6 +208,10 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   // The three warehouses facing the railway and two low neighbors.
   // The bank tower behind Sterchi Lofts is a cool off-white in IMG_8368.
   [63.85, -423.1, { r: 7, col: '#c9cdd1' }],
+  // Past the tracks in IMG_8360: a long blank wall of dark brick, and flats
+  // in brown and gray.
+  [261.5, -939.1, { r: 6, st: 0, w: 0, c: 1, top: 0, pier: 0, band: 0, bare: 1, col: '#553a33', trim: '#7d736a' }],
+  [307, -829, { r: 9, st: 0, w: 1, c: 1, top: 0, pier: 0, col: '#6d5f5a', trim: '#b9b6b0' }],
   // The brick pair by the crossing on Central, dark in IMG_8355 and 8367.
   [182.4, -890.8, { r: 4, st: 0, w: 1, c: 3, top: 0, pier: 0, band: 0, col: '#5d4a44', trim: '#8f8a82' }], [175.6, -873.5, { r: 4, st: 0, w: 1, c: 3, top: 0, pier: 0, band: 0, col: '#5b5049', trim: '#6d655d' }],
   [170.175, -866.55, { r: .75, bare: 1, st: 0, w: 1, col: '#673a2c' }],

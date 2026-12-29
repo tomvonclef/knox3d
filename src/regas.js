@@ -152,7 +152,7 @@ const sill = i => FLOORS[i] + (i === 4 ? 2.8 : 3.2), lintel = i => FLOORS[i] + (
 function brickwork(g, r, x0, x1, windows, top = PARAPET, upper = PALE, start = 0, williams = false) {
   const y = height, spans = windows.map(q => [...q].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]);
   // Toward Depot the wall keeps a little of the city's glow at night (IMG_8415).
-  const lay = (k, col) => williams ? g.set(shade(col, k), .93, 0, -.012, 16) : brick(g, k, col), course = (from, to, col) => { lay(.97 + r() * .05, col); flat(g, x0, x1, y(from), y(to), 0); };
+  const lay = (k, col) => williams ? g.set(shade(col, k), .93, 0, 0, 16) : brick(g, k, col), course = (from, to, col) => { lay(.97 + r() * .05, col); flat(g, x0, x1, y(from), y(to), 0); };
   let from = FLOORS[start];
   FLOORS.forEach((_, i) => {
     if (i < start) return;

@@ -18,9 +18,9 @@ export { millPoint };
 const at = (x, z) => millPoint(x, -z);
 
 // Depot front, side wall over the yard, back wall, and the two party lines.
-export const PLAN = { front: .55, side: 40.45, back: -43.6, patio: 9.5, hall: 18, slab: 47.3, posts: 45.8, porch: 18.2 };
+export const PLAN = { front: .55, side: 40.45, back: -43.6, patio: 9.5, hall: 18, slab: 48.5, posts: 47.42, porch: 18.2 };
 const { front: F, side: E, back: B, patio: P, hall: H } = PLAN;
-const PEAK = 29.25, BRICK = '#5a4443', PALE = '#6e5650', OLD = '#6d5548', TRIM = '#605d52', COPE = '#b5b1a7', IRON = '#26272a', WOOD = '#bd9563', BLOCK = '#cfcabd';
+const PEAK = 29.25, BRICK = '#5a4443', PALE = '#6e5650', OLD = '#5f4d42', TRIM = '#605d52', COPE = '#b5b1a7', IRON = '#26272a', WOOD = '#a48660', BLOCK = '#cfcabd';
 const brick = (g, k = 1, c = BRICK) => g.set(shade(c, k), .92, 0, 0, c === BRICK ? 37 : 44);
 // One brick of a soldier course: red, orange or burnt.
 const FIRING = ['#5d433e', '#4e3b39', '#6a4a42', '#393132', '#56403c', '#443737', '#60443e', '#332d2e', '#58403c', '#4a3937', '#6b4d44'];
@@ -29,17 +29,18 @@ const cream = g => g.set(BLOCK, .85, 0, 0, 15);
 
 // Side parapet over the yard: [distance back from the survey line, top].
 // The front face stands .55 m ahead of that line.
-export const STEPS = [[-F, 33.5], [1.9, 33.82], [6.6, 34.18], [11.9, 34.55], [30.2, 34.2], [35, 33.98], [39.1, 33.62], [-B, 33.62]];
-// Canopy columns, back from the same line. Both yard views put them 5.9 m
-// apart. The first stands level with the brick front.
-export const POSTS = [-.45, 5.6, 11.2, 17.4, 23.6, 29.6, 35.5, 41.2];
-export const YARD_DOORS = [[-.1, 1.77, 29.52], [2.13, 4.03, 29.52], [10.62, 12.47, 29.62]]; // from, to, top
+export const STEPS = [[-F, 33.45], [1.76, 33.72], [6.41, 34.19], [12.04, 34.59], [30.5, 34.34], [35.85, 34.05], [41.2, 33.7], [-B, 33.7]];
+// Canopy columns, back from the same line, 5.1 to 5.7 m apart in both yard
+// views. The first stands level with the brick front.
+export const POSTS = [-.38, 4.95, 10.4, 15.7, 21.25, 26.8, 32.2, 37.6];
+export const YARD_DOORS = [[.09, 1.97, 29.68], [2.32, 4.24, 29.68], [10.89, 12.76, 29.64]]; // from, to, top
 const RAMP = .15; // the slab starts here, with a ramp down to the sidewalk
-// The turf. IMG_8361 and IMG_8415 were solved with its edges straight and
-// square, and agree on them to .3 m.
-export const LAWN = [51.13, 63.96, -23.7, -2.31];
-// The fences behind it, the brick stub and the jog: [x, z] corners.
-const BOARDS = [[68.9, -.6], [68.7, -12], [67.2, -12.7], [67.05, -21.6], [63.95, -23.2], [49.6, -25.4]];
+// The turf. IMG_8361 and IMG_8415, solved together, and the October 2025
+// aerial agree on its edges to .7 m.
+export const LAWN = [51.2, 68.1, -32.2, -3.3];
+// The board fence: from, to, height, and how much of it is old brick. The
+// long side has a jog, and the back runs into it.
+const BOARDS = [[[79, .1], [77.8, -19.2], 2.6], [[77.8, -19.2], [75.2, -20.3], 3.05], [[75.2, -20.3], [74.9, -46], 3.3, 1.2], [[74.8, -34.2], [66, -34.2], 2.35], [[66, -34.2], [57.5, -34.2], 2.6], [[57.5, -34.2], [49.2, -34.2], 2.85]];
 
 // part 509 of the map, whose shell, roof and shop windows this replaces
 export const millPart = ([[ring], , , , seed]) => seed === 133 && ring[0] === 130;
@@ -219,7 +220,7 @@ function yardWall(g, r, floor) {
   // It butts against the back of the front wall, so no two faces share a plane.
   const top = STEPS, joint = .36 - F, shape = [[joint, floor - .6], [-B, floor - .6]];
   for (let i = top.length - 2; i >= 0; i--) shape.push([top[i + 1][0], top[i][1]], [Math.max(joint, top[i][0]), top[i][1]]);
-  const wall = poly(shape), pairs = YARD_DOORS, big = [21.45, 25.05, 30.3];
+  const wall = poly(shape), pairs = YARD_DOORS, big = [22.25, 25.55, 30.3];
   for (const [a, b, t] of pairs) wall.holes.push(hole((a + b) / 2, floor, b - a, t - floor));
   wall.holes.push(hole((big[0] + big[1]) / 2, floor, big[1] - big[0], big[2] - floor));
   g.set(OLD, .92, 0, -.012, 38); solid(g, wall, -.36, .36);
@@ -229,14 +230,14 @@ function yardWall(g, r, floor) {
     const m = (a + b) / 2, h = t - .1;
     wood(g, .9).box(m, h + .05, -.07, b - a, .1, .2); for (const x of [a + .04, b - .04]) g.box(x, (floor + h) / 2, -.07, .08, h - floor, .2);
     leaf(g, r, a + .08, m - .005, floor + .03, h, -.08, -1); leaf(g, r, m + .005, b - .08, floor + .03, h, -.08, 1);
-    gooseneck(g, m, 30.25, .01, .55);
+    gooseneck(g, m, 30.2, .01, .55);
   }
   // Plaster up to shoulder height between the brick piers, stained at the foot.
-  for (const [a, b] of [[7.6, 9.3], [9.75, 10.4], [12.8, 14.4], [14.85, 20.1], [25.6, 27.4], [27.8, 29.2]]) {
-    g.set('#878070', .92, 0, -.012, 41).box((a + b) / 2, (floor + 28.96) / 2, .025, b - a, 29.16 - floor, .05);
+  for (const [a, b] of [[7.56, 10.04], [10.45, 10.75], [12.9, 14.9], [15.4, 20.5], [21.1, 21.8], [26.6, 27.7], [28.2, 29.2]]) {
+    g.set('#726c5c', .92, 0, 0, 41).box((a + b) / 2, (floor + 28.96) / 2, .025, b - a, 29.16 - floor, .05);
     g.set('#6e685d', .95, 0, 0, 15).box((a + b) / 2, floor + .14, .03, b - a, .28, .05);
   }
-  brick(g, .95, OLD); for (const x of [7.4, 9.52, 14.62, 20.35, 25.35, 27.6]) g.box(x, (floor + 31.3) / 2, .05, .42, 31.3 - floor, .1);
+  brick(g, .95, OLD); for (const x of [7.3, 10.25, 15.15, 20.8, 26.2, 27.95]) g.box(x, (floor + 31.3) / 2, .05, .42, 31.3 - floor, .1);
   // Steel sash doors with a deep header.
   const [p, q, h] = big, m = (p + q) / 2;
   g.set('#3c3d3a', .6, .2).box(m, (floor + h) / 2, -.12, q - p, h - floor, .04); g.set('#85867f', .55, .25).box(m, h - .1, -.06, q - p, .3, .14);
@@ -244,10 +245,10 @@ function yardWall(g, r, floor) {
     g.set('#bcbbae', .6, .05).box((a + b) / 2, floor + .52, -.07, b - a - .03, .98, .06).box((a + b) / 2, h - .3, -.07, b - a - .03, .12, .06); g.set('#a9a89b', .65, .05); for (const e of [-.25, .25]) g.box((a + b) / 2 + e * (b - a), floor + .54, -.036, (b - a) * .4, .7, .012);
     sash(g, a + .06, b - .06, floor + 1.1, h - .35, -.08, 5, 3, '#141c20');
   }
-  // Two reddish panels lean on the wall past the second pair of doors.
-  for (const x of [5.27, 6.12]) g.set('#6d483d', .75, 0, -.01, 3).box(x, floor + .97, .16, .83, 1.94, .06, -.05).set('#4c332b', .8).box(x, floor + 1.95, .13, .85, .05, .07);
+  // Two pinkish sheets lean on the wall past the second pair of doors.
+  g.set('#7a5a4c', .8, 0, 0, 15); for (const x of [5.51, 6.06]) g.box(x, floor + .95, .16, .53, 1.9, .05, -.05);
   // Downlights, speakers and conduit under the canopy.
-  metal(g); for (const x of [9.55, 20.4]) g.box(x, 30.95, .22, .36, .5, .32); g.box(13, 31.25, .04, 25, .035, .035);
+  metal(g); for (const x of [10.28, 21.28]) g.box(x, 30.42, .22, .36, .5, .32); g.box(13, 31.05, .04, 25, .035, .035);
   g.pop();
 }
 
@@ -305,7 +306,7 @@ function patioRoof(g, W) {
   }
   const cols = [[0, z1], [P / 2, z1], [P - .1, z1], [0, -6.1], [0, -12.1], [0, z0 + .2]];
   for (const [x, z] of cols) { const y = W.groundAt(...at(x, z)); g.set(steel, .55, .35).box(x, (y + 31.1) / 2, z, .3, 31.1 - y, .3); }
-  const brace = (a, b) => { const p = W.groundAt(...at(...a)) + .25, q = W.groundAt(...at(...b)) + .25; g.set('#5a3b31', .6, .3).bar([a[0], p, a[1]], [b[0], 31, b[1]], .035, 4).bar([a[0], 31, a[1]], [b[0], q, b[1]], .035, 4); };
+  const brace = (a, b) => { const p = W.groundAt(...at(...a)) + .25, q = W.groundAt(...at(...b)) + .25; g.set('#2b2523', .6, .3).bar([a[0], p, a[1]], [b[0], 31, b[1]], .035, 4).bar([a[0], 31, a[1]], [b[0], q, b[1]], .035, 4); };
   brace([.2, z1 + .12], [P / 2 - .2, z1 + .12]); brace([-.14, z1 - .2], [-.14, -5.9]); brace([-.14, -6.3], [-.14, -11.9]);
   for (const [a, b] of [[.2, P / 2 - .2], [P / 2 + .2, P - .3]]) lattice(g, a, b, W.groundAt(...at((a + b) / 2, z1)) + .16, z1);
   for (const [a, b] of [[z1 - .2, -5.9], [-6.3, -11.9], [-12.3, z0 + .4]]) { g.push(0, 0, a, 0, Q); lattice(g, 0, a - b, W.groundAt(...at(0, (a + b) / 2)) + .16, 0); g.pop(); }
@@ -318,44 +319,48 @@ function patioRoof(g, W) {
   }
 }
 
-// Nearly flat steel canopy over the slab, with string lights along the joists.
+// Steel canopy over the slab, with string lights along the joists. It falls
+// a little toward the lawn. Its front edge agrees in IMG_8359, 8361, 8415
+// and 8416 to about 5 cm.
 function canopy(g, W, floor) {
-  const X = PLAN.posts, z1 = .5, z0 = B + 2.4, roof = 31.8, eave = X + .78;
-  g.set('#6b6d6c', .55, .4, 0, 19).box((E + eave) / 2, roof + .03, (z0 + z1) / 2, eave - E, .07, z1 - z0);
-  g.set('#5a4433', .88, 0, 0, 3).box((E + eave - .1) / 2, roof - .02, (z0 + z1) / 2 - .1, eave - .1 - E, .02, z1 - z0 - .2);
-  g.set('#33363a', .5, .4).box(eave - .02, roof - .05, (z0 + z1) / 2, .1, .27, z1 - z0);
+  const X = PLAN.posts, z1 = .5, z0 = B + 1.2, eave = X + 1.48, slope = -.034, tilt = Math.atan(slope), roof = x => 31.58 + (x - E) * slope, m = (E + eave) / 2;
+  g.set('#6b6d6c', .55, .4, 0, 19).box(m, roof(m) + .02, (z0 + z1) / 2, eave - E, .07, z1 - z0, 0, 0, tilt);
+  g.set('#4c3b2e', .88, 0, 0, 3).box(m - .05, roof(m) - .04, (z0 + z1) / 2 - .1, eave - .1 - E, .02, z1 - z0 - .2, 0, 0, tilt);
+  g.set('#33363a', .5, .4).box(eave - .02, roof(eave) - .09, (z0 + z1) / 2, .1, .26, z1 - z0);
   // A deep channel spans from the brick to the first column, under a dark
   // two-part gutter. Seen flat along the street, the gutter mirrors the sky.
   const e = E + .02, mid = (e + X + .1) / 2, L = X + .1 - e;
-  g.set('#463428', .75, .1).box(mid, 31.03, z1 - .05, L, .34, .03).box(mid, 30.87, z1 - .02, L, .03, .1).box(mid, 31.2, z1 - .02, L, .03, .1);
-  for (let i = 0; i < 9; i++) g.sph(e + .3 + i * (L - .6) / 8, 30.9, z1 - .03, .016, 6, 4);
-  g.set('#3b3937', .22, .55).box(mid + .33, 31.35, z1 + .01, L + .66, .2, .1).box(mid + .33, 31.58, z1 - .01, L + .66, .2, .08);
-  for (const w of POSTS) {
-    const z = -w;
-    metal(g, '#2c2624').box(X, (floor + roof - .5) / 2, z, .2, roof - .5 - floor, .19).box(X, floor + .02, z, .42, .04, .42);
-    if (w > 1) g.set('#45352b', .8, 0, 0, 3).box((E + X) / 2, roof - .42, z, X - E, .3, .16);
-    g.bar([X, roof - 1.35, z], [X, roof - .5, z - .85], .045, 4); if (w > 1) g.bar([X, roof - 1.35, z], [X, roof - .5, z + .85], .045, 4);
-  }
-  g.set('#31261f', .75, .1).box(X, roof - .3, (z0 + z1) / 2, .16, .36, z1 - z0);
+  g.set('#463428', .75, .1).box(mid, 30.99, z1 - .05, L, .46, .03).box(mid, 30.77, z1 - .02, L, .03, .1).box(mid, 31.22, z1 - .02, L, .03, .1);
+  for (let i = 0; i < 9; i++) g.sph(e + .3 + i * (L - .6) / 8, 30.8, z1 - .03, .016, 6, 4);
+  g.set('#3b3937', .22, .55); for (const [d, h, k] of [[-.24, .15, .01], [-.08, .13, -.01]]) g.box(m, roof(m) + d, z1 + k, eave - E, h, .1, 0, 0, tilt);
+  POSTS.forEach((w, i) => {
+    const z = -w, up = roof(X) - .42; metal(g, '#1d1917').box(X, (floor + up) / 2, z, .2, up - floor, .19).box(X, floor + .02, z, .42, .04, .42);
+    if (i) g.set('#4b392d', .8, 0, 0, 3).box((E + X) / 2 + .35, 30.72, z, X - E + .7, .26, .16);
+    // One knee brace, on every other column.
+    if (i && i % 2 === 0) metal(g, '#1d1917').bar([X, up - .75, z], [X, up, z - .72], .045, 4);
+  });
+  g.set('#31261f', .75, .1).box(X, roof(X) - .26, (z0 + z1) / 2, .16, .32, z1 - z0);
   const n = Math.round((z1 - z0) / .62);
-  for (let i = 0; i < n; i++) g.set(i % 2 ? '#5b4733' : '#4d3b2b', .85, 0, 0, 3).box((E + eave) / 2 - .05, roof - .12, z1 - .3 - i * (z1 - z0 - .5) / n, eave - E - .1, .16, .05);
+  for (let i = 0; i < n; i++) g.set(i % 2 ? '#4b3a2b' : '#403124', .85, 0, 0, 3).box(m - .05, roof(m) - .14, z1 - .3 - i * (z1 - z0 - .5) / n, eave - E - .1, .16, .05, 0, 0, tilt);
   // Two cables of bulbs sag between the beams.
   for (const x of [E + 1.3, X - .8]) for (let i = 0; i + 1 < POSTS.length; i++) {
-    const a = -POSTS[i], b = -POSTS[i + 1], y = t => roof - .58 - .24 * Math.sin(Math.PI * t);
+    const a = -POSTS[i], b = -POSTS[i + 1], y = t => roof(x) - .5 - .24 * Math.sin(Math.PI * t);
     for (let k = 0; k < 6; k++) metal(g).bar([x, y(k / 6), a + (b - a) * k / 6], [x, y((k + 1) / 6), a + (b - a) * (k + 1) / 6], .008, 4, 1, true);
     for (let k = 1; k < 6; k++) g.set('#8f8a7c', .3, .1, -.02).sph(x, y(k / 6) - .09, a + (b - a) * k / 6, .034, 6, 5).set('#1d1d1c', .7).cyl(x, y(k / 6) - .03, a + (b - a) * k / 6, .016, .07, 5);
   }
   // Galvanized buckets stand at the feet of the columns.
-  for (const w of POSTS.slice(1, 6)) for (const k of [-.24, .24]) g.set('#83878a', .45, .5).cyl(X + .3, floor + .18, -w + k, .115, .35, 16, 1.32, 0, 0, 0, true).set('#5d6163', .6, .3).cyl(X + .3, floor + .3, -w + k, .135, .02, 16);
+  for (const w of POSTS.slice(1, 5)) for (const k of w > 12 ? [.24] : [-.24, .24]) g.set('#83878a', .45, .5).cyl(X + .3, floor + .18, -w + k, .115, .35, 16, 1.32, 0, 0, 0, true).set('#5d6163', .6, .3).cyl(X + .3, floor + .3, -w + k, .135, .02, 16);
 }
 
 // Wall of old boards and a green door at the back of the slab.
 function backRoom(g, floor) {
   const z = -29.28, r = rng(313);
   g.push(E, 0, z, 0, Q);
-  for (let i = 0; i < 13; i++) g.set(shade('#4b3529', .7 + r() * .5), .9, 0, 0, 3).box(5.6, floor + .1 + i * .2, .5, 11.2, .19, .07);
-  g.set('#3a4a45', .85, 0, 0, 3).box(4.6, floor + 1.05, .56, 1.9, 2.1, .06); g.set('#2d3a36', .8).box(4.6, floor + 1.05, .6, .04, 2.1, .02).box(4.6, floor + 1.15, .6, 1.9, .05, .02);
-  g.set('#70513b', .9, 0, 0, 3); for (const x of [.1, 3.3, 5.9, 8.6, 11.1]) g.box(x, floor + 1.35, .56, .16, 2.7, .09);
+  for (let i = 0; i < 18; i++) g.set(shade('#44342b', .7 + r() * .5), .9, 0, 0, 3).box(6.1, floor + .1 + i * .2, .5, 12.2, .19, .07);
+  g.set('#3a4a45', .85, 0, 0, 3).box(4.25, floor + 1.22, .56, 2.6, 2.44, .06); g.set('#2d3a36', .8).box(4.25, floor + 1.22, .6, .04, 2.44, .02).box(4.25, floor + 1.3, .6, 2.6, .05, .02);
+  g.set('#70513b', .9, 0, 0, 3); for (const x of [.1, 2.8, 5.8, 8.3]) g.box(x, floor + 1.5, .56, .16, 3, .09); g.set('#7d6550', .9, 0, 0, 3).box(10.5, floor + 1.7, .6, .2, 3.4, .16);
+  // The dark end of the bay, behind the stair.
+  g.push(12.2, 0, 4.7, 0, -Q); g.set('#231d1a', .95).box(0, floor + 1.7, -.07, 9.2, 5.4, .05); for (let i = 0; i < 21; i++) g.set(shade('#2f2723', .7 + r() * .5), .92, 0, 0, 3).box(0, floor + .1 + i * .2, 0, 9.2, .19, .07); g.pop();
   g.pop();
 }
 
@@ -371,31 +376,31 @@ function yard(g, W, floor) {
   const [x0, x1, z0, z1] = LAWN, edge = .28;
   g.set('#504e49', .85, 0, 0, 15).box((E + PLAN.slab) / 2, floor - .16, (B + 1.2 - RAMP) / 2, PLAN.slab - E, .36, -RAMP - B - 1.2);
   { const n = 5, y = x => W.groundAt(...at(x, F + .1)) + .09; for (let i = 0; i < n; i++) { const a = E + (PLAN.slab - E) * i / n, b = E + (PLAN.slab - E) * (i + 1) / n; g.quad([a, y(a), F + .06], [b, y(b), F + .06], [b, floor + .02, -RAMP], [a, floor + .02, -RAMP]); } }
-  g.set('#3b3a38', .9, 0, 0, 39);
-  sheet(g, W, PLAN.slab, x0 - edge, B + 2, F - .1, .075); sheet(g, W, x0 - edge, 68.9, z1 + edge, F - .1, .075);
-  g.set('#4b4743', .97, 0, 0, 35); sheet(g, W, x1 + edge, 68.9, z0 - .6, z1 + edge, .06);
-  g.set('#b3ada0', .88, 0, 0, 15);
-  sheet(g, W, x0 - edge, x1 + edge, z1, z1 + edge, .12); sheet(g, W, x0 - edge, x0, z0, z1, .12); sheet(g, W, x1, x1 + edge, z0, z1, .12);
+  g.set('#302f2e', .9, 0, 0, 39);
+  sheet(g, W, PLAN.slab, x0 - edge, -40, .3, .05); sheet(g, W, x0 - edge, 79, z1 + edge, .3, .05);
+  // Fine gravel between the turf and the board fence.
+  g.set('#4e4b48', .97, 0, 0, 35); sheet(g, W, x1 + edge, 75.1, -46, -20.35, .04); sheet(g, W, x1 + edge, 77.9, -20.35, z1 + edge, .04); sheet(g, W, 77.9, 78.9, -10, z1 + edge, .04); sheet(g, W, x0 - edge, x1 + edge, -34.2, z0, .04);
+  g.set('#a39d90', .88, 0, 0, 15);
+  sheet(g, W, x0 - edge, x1 + edge, z1, z1 + edge, .075); sheet(g, W, x0 - edge, x0, z0, z1, .075); sheet(g, W, x1, x1 + .12, z0, z1, .075);
+  // The low curb that carries the iron fence.
+  { const n = 12, a = PLAN.posts, b = 79; for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + .5) / n, y = W.groundAt(...at(x, RAIL)); g.set('#6f6b61', .95, 0, 0, 46).box(x, y + .06, RAIL, (b - a) / n + .01, .42, .3); } }
   // Rolls of turf run away from the street, each a little different.
-  for (let i = 0; i < 4; i++) { g.set(['#3f4d27', '#425029', '#3d4b26', '#404e28'][i], .97, 0, 0, 14); sheet(g, W, x0 + (x1 - x0) * i / 4, x0 + (x1 - x0) * (i + 1) / 4, z0, z1, .105); }
+  for (let i = 0; i < 5; i++) { g.set(['#3b4928', '#3d4b29', '#3a4827', '#3c4a28', '#3b4928'][i], .97, 0, 0, 14); sheet(g, W, x0 + (x1 - x0) * i / 5, x0 + (x1 - x0) * (i + 1) / 5, z0, z1, .06); }
 }
 
-// Black pickets joined in pairs by tall hoops, over a band of crossed bars.
-// Seven hoops, .72 m apart, fill each panel. The big post in IMG_8415 is
-// the one at 63.2 m.
-const FENCE = [45.9, 47.3, 52.52, 57.75, 63.2, 68.9], RAIL = F - .13;
-function ironFence(g, W, posts, z) {
-  for (const x of posts) { const y = W.groundAt(...at(x, z)); g.set('#33363a', .5, .4).box(x, y + .69, z, .1, 1.38, .1); g.set('#565a5e', .45, .5).cyl(x, y + 1.42, z, .1, .07, 4, .25, 0, Math.PI / 4); }
+// Black pickets in pairs under small hoops, 16.3 cm from bar to bar, over a
+// band of crossed bars. IMG_8361 and IMG_8415 agree on the spacing, on the
+// rail 1.53 m up and on the place of the big posts.
+const FENCE = [PLAN.posts + .15, 50.4, 53.37, 56.08, 58.25, 61.02, 63.79, 66.55, 69.3, 72.1, 74.85, 77.6, 79], RAIL = .447;
+function ironFence(g, W, posts, z, lift = .27) {
+  const foot = x => W.groundAt(...at(x, z)) + lift;
+  for (const x of posts) { const y = foot(x); g.set('#33363a', .5, .4).box(x, y + .7, z, .07, 1.42, .07); g.set('#5c625c', .55, .3).box(x, y + 1.42, z, .088, .035, .088).cyl(x, y + 1.45, z, .058, .025, 4, .3, 0, Math.PI / 4); }
   for (let i = 0; i + 1 < posts.length; i++) {
-    const x = posts[i], w = posts[i + 1] - x, y0 = W.groundAt(...at(x, z)), y1 = W.groundAt(...at(x + w, z)), y = t => y0 + (y1 - y0) * t, tilt = Math.atan2(y1 - y0, w);
-    metal(g, '#2d3033'); for (const [h, t] of [[.09, .035], [.35, .035], [1.17, .055]]) g.box(x + w / 2, y(.5) + h, z, w - .08, t, .042, 0, 0, tilt);
-    const n = Math.round((w - .1) / .72), q = (w - .1) / n / 2, r = q / 2;
-    for (let k = 0; k < n; k++) {
-      const u = .05 + (2 * k + 1) * q, h = y(u / w);
-      for (const e of [-r, r]) g.box(x + u + e, h + (.35 + 1.4 - r) / 2, z, .018, 1.05 - r, .018);
-      g.tor(x + u, h + 1.4 - r, z, r, .0105, 6, 14, 0, 0, 0, Math.PI);
-      for (const e of [-1, 1]) g.bar([x + u - q, h + .22 - e * .11, z + e * .006], [x + u + q, h + .22 + e * .11, z + e * .006], .008, 4);
-    }
+    const x = posts[i], w = posts[i + 1] - x, y0 = foot(x), y1 = foot(x + w), y = t => y0 + (y1 - y0) * t, tilt = Math.atan2(y1 - y0, w);
+    metal(g, '#2d3033'); for (const [h, t] of [[.1, .04], [.32, .04], [1.25, .05]]) g.box(x + w / 2, y(.5) + h, z, w - .08, t, .045, 0, 0, tilt);
+    const n = 2 * Math.round((w - .1) / .326), s = (w - .1) / n;
+    for (let k = 0; k < n; k++) { const u = .05 + (k + .5) * s; g.cyl(x + u, y(u / w) + (.32 + 1.4 - s / 2) / 2, z, .0115, 1.08 - s / 2, 7); if (k % 2) g.tor(x + u - s / 2, y((u - s / 2) / w) + 1.4 - s / 2, z, s / 2, .0115, 7, 14, 0, 0, 0, Math.PI); }
+    const c = Math.max(1, Math.round((w - .1) / .46)), q = (w - .1) / c; for (let k = 0; k < c; k++) for (const e of [-1, 1]) g.bar([x + .05 + k * q, y((k * q) / w) + .21 - e * .1, z + e * .006], [x + .05 + (k + 1) * q, y(((k + 1) * q) / w) + .21 + e * .1, z + e * .006], .008, 4);
   }
 }
 
@@ -407,7 +412,7 @@ function boardFence(g, W, a, b, h, base = 0, tone = '#6d6b68') {
   for (let i = 0; i < n; i++) {
     const x = (i + .5) * L / n, y = y0 + (y1 - y0) * (i + .5) / n + base, rows = Math.round((h - base) / .15);
     for (let k = 0; k < rows; k++) g.set(shade(tone, .7 + r() * .45), .95, 0, 0, 3).box(x, y + .08 + k * .15, (r() - .5) * .012, L / n - .006, .142, .035);
-    if (base) { const lime = k => g.set(shade('#8b776c', k), .93, 0, 0, 44); lime(1).box(x, y - base / 2, .05, L / n, base + .1, .34); if (i % 2 || n < 3) lime(.9).box(x, y - base / 2 + .3, .12, .44, base + .7, .46); }
+    if (base) { const lime = k => g.set(shade('#6d5d52', k), .93, 0, 0, 44); lime(1).box(x, y - base / 2, .05, L / n, base + .1, .34); if (i % 2 || n < 3) lime(.9).box(x, y - base / 2 + .3, .12, .44, base + .7, .46); }
   }
   g.set('#686765', .95, 0, 0, 3); for (let i = 0; i <= n; i++) g.box(i * L / n, y0 + (y1 - y0) * i / n + h / 2, -.08, .1, h, .1);
   g.pop();
@@ -461,7 +466,7 @@ export function millMine(W, add) {
   metal(g).cyl(lead, foot, F + .11, .085, .2, 12).cyl(lead + .1, foot - .02, F + .15, .075, .2, 12, 1, 0, 0, Q);
   yardWall(g, r, floor); sideBuilding(g, r, W, floor); roofs(g); patioRoof(g, W);
   canopy(g, W, floor); backRoom(g, floor);
-  const sign = blade(g), shelter = [[E - 30, B + 2.4, PLAN.posts + .73, .5, 31.72, .13], [-.2, -40, P + 30, F - .1, 31.32, .14], [DOORS[0], -9, DOORS[1], F, 29.6, .45]], roofed = street({ roofs: shelter, lamp: .42, mirror: mirrorGlass([...millPoint(52, 14).slice(0, 1), 29.4, millPoint(52, 14)[1]], 24, .17) });
+  const sign = blade(g), shelter = [[E - 30, B + 1.2, PLAN.posts + 1.45, .5, 31.75, .1], [-.2, -40, P + 30, F - .1, 31.32, .14], [DOORS[0], -9, DOORS[1], F, 29.6, .45]], roofed = street({ roofs: shelter, lamp: .42, mirror: mirrorGlass([...millPoint(52, 14).slice(0, 1), 29.4, millPoint(52, 14)[1]], 24, .17) });
   g.recordWall(walls, H, 0, E, 0, 31.1, 33); g.recordWall(walls, E, F, E, B, 30.5, 33.4); g.recordWall(walls, E, B, P, B, 27.5, 33.4);
   const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'mill_and_mine'; mesh.material = roofed; mesh.userData.solidWalls = walls;
   lettering(mesh, sign);
@@ -473,15 +478,15 @@ export function millMine(W, add) {
     const [x, z] = millPoint(u, -F - 1.3), m = new T.Mesh(G, mirrorPane([x, 28.8, z], 17, k, .3)); m.name = 'mill_and_mine_panes_' + name; mesh.add(m);
   }
   const y = new Geo(); yard(y, W, floor); ironFence(y, W, FENCE, RAIL);
-  y.push(PLAN.posts, 0, 0, 0, Q); ironFence(y, { groundAt: () => floor }, [-.3, 2.87, 5.62], 0); y.pop();
-  BOARDS.slice(1).forEach((b, i) => boardFence(y, W, BOARDS[i], b, i === 2 ? 2.2 : 2.05, i === 2 ? .85 : 0, i < 2 ? '#5d5954' : '#6d6b68'));
+  y.push(PLAN.posts, 0, 0, 0, Q); ironFence(y, { groundAt: () => floor }, [-.25, 2.35, 4.85], 0, 0); y.pop();
+  for (const [a, b, h, brick] of BOARDS) boardFence(y, W, a, b, h, brick);
   // Behind the end of the canopy a stair climbs along a wall of dark boards.
-  { const foot = W.groundAt(...at(47.5, -31)) + .06, r = rng(29); for (let i = 0; i < 22; i++) y.set(shade('#46322a', .7 + r() * .5), .92, 0, 0, 3).box(47.6, foot + .1 + i * .19, -34.2, 6.4, .18, .08).box(49.4, foot + .1 + i * .19, -30, .08, .18, 8.4); for (let i = 0; i < 9; i++) y.set('#3a3431', .85).box(47.6, foot + .18 * (i + 1), -31.2 - i * .27, 1.5, .05, .3); for (const x of [46.85, 48.35]) { y.set('#2c2826', .8).bar([x, foot + .95, -30.9], [x, foot + 2.6, -33.5], .035, 4); for (let i = 0; i < 6; i++) y.bar([x, foot + .15 + i * .33, -31 - i * .5], [x, foot + .98 + i * .33, -31 - i * .5], .022, 4); } }
+  { const foot = W.groundAt(...at(48.5, -31)) + .06, r = rng(29), X = 48.5, Z = -32.4; for (let i = 0; i < 22; i++) y.set(shade('#46322a', .7 + r() * .5), .92, 0, 0, 3).box(X - .4, foot + .1 + i * .19, Z - 3.1, 3.4, .18, .08); for (let i = 0; i < 9; i++) y.set('#3a3431', .85).box(X, foot + .18 * (i + 1), Z - i * .27, 1.3, .05, .3); for (const x of [X - .65, X + .65]) { y.set('#2c2826', .8).bar([x, foot + .95, Z + .3], [x, foot + 2.6, Z - 2.3], .035, 4); for (let i = 0; i < 6; i++) y.bar([x, foot + .15 + i * .33, Z + .2 - i * .5], [x, foot + .98 + i * .33, Z + .2 - i * .5], .022, 4); } }
   const lawn = add(y, O[0], 0, O[1], TURN); lawn.name = 'mill_and_mine_yard'; lawn.material = street({ roofs: shelter, lamp: .85, pale: .4 });
 }
 
 // Flat slab and lawn, and what stops a walker.
 export function millMineWalk() {
   const fence = (a, b, foot, h) => [...at(...a), ...at(...b), foot, h];
-  const deck = [(E + PLAN.slab) / 2, 27.12]; return [[[at(deck[0], -RAMP)[0], deck[1], at(deck[0], -RAMP)[1], at(deck[0], -28.8)[0], deck[1], at(deck[0], -28.8)[1], PLAN.slab - E - .2]], [fence([PLAN.posts + .3, RAIL], [68.9, RAIL], 26.6, 1.4), fence([PLAN.posts, .3], [PLAN.posts, -5.62], 26.8, 1.45), ...BOARDS.slice(1).map((b, i) => fence(BOARDS[i], b, 26.8, i === 2 ? 2.8 : 2.2)), ...POSTS.map(w => fence([PLAN.posts - .15, -w], [PLAN.posts + .15, -w], 27, 4))]];
+  const deck = [(E + PLAN.slab) / 2, 27.12]; return [[[at(deck[0], -RAMP)[0], deck[1], at(deck[0], -RAMP)[1], at(deck[0], -28.8)[0], deck[1], at(deck[0], -28.8)[1], PLAN.slab - E - .2]], [fence([PLAN.posts + .2, RAIL], [79, RAIL], 26.6, 1.9), fence([PLAN.posts, .2], [PLAN.posts, -4.85], 26.8, 1.75), ...BOARDS.map(([a, b, h]) => fence(a, b, 26.8, h)), ...POSTS.map(w => fence([PLAN.posts - .15, -w], [PLAN.posts + .15, -w], 27, 4))]];
 }
