@@ -76,6 +76,8 @@ Neighborhood-by-neighborhood notes on what is measured from LiDAR and aerials, w
 
 ## University of Tennessee and Neyland Stadium
 
+[Dabney–Buehler](../references/university.md#north-stadium-ramp-vision-and-dabneybuehler) uses surveyed roof sections and a lower mechanical deck. The [west courtyard at Volunteer Hall](../references/university.md#volunteer-hall) follows the paving and upper wall returns. The concealed underside and service details are approximate.
+
 [Hodges Library and the Haslam Business Building](../references/university.md#hodges-library-and-haslam-business-building) use surveyed terraces and roof slopes. Glazing, dormers and fan details are estimates. GIS retains the original simplified parts.
 
 - **At Neyland Parking Garage G10,** the long ramp rises at both ends beside a level river aisle. The deck and headhouse outlines follow LiDAR. The structural rhythm, lamps and stall divisions are estimates. The far end extends beyond the terrain and walking grid.

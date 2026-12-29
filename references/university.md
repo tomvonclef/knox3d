@@ -108,6 +108,8 @@ USDA NAIP, Tennessee, via Microsoft Planetary Computer. Elevations and profiles 
 
 - Volunteer Hall east courtyard — [3 April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235711,3983313,235841,3983443/480x480.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235711,3983313,235841,3983443/480x480.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
 
+In the [October 2025 aerial and 2016 laser survey](roof-layouts.md), check the west end of the raised courtyard, near (−909, 387). In the frame (−847, 377, 0.395 radians), 485 returns in −68 < u < −54 and −18.5 < v < −9.5 have median elevation 46.25 m and 10th percentile 46.19. The paving continues into two wall returns. The parapet near v = −8.85 reaches about 47.18. The low planting bed, finish, coping and underside at 45.82 are estimates. The survey cannot establish use of the space below, so existing ground routes remain open.
+
 The photos show the open courtyard. The LiDAR profiles distinguish the roof levels from street elevations. Terrace finishes and exact edges between survey samples are estimates.
 
 The 2016 public USGS survey supports the roof levels and changes in footprint. Use the earlier survey for comparison. The wider USDA NAIP crop from 11 October 2025 shows [Volunteer Hall](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235668,3983287,235850,3983469/660x660.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). See the close crops above for the courtyard.
@@ -119,6 +121,10 @@ Street views by Warren LeMay via Wikimedia Commons, [CC BY-SA 2.0](https://creat
 ### North stadium ramp, Vision and Dabney–Buehler
 
 The profiles and heights use 2016 USGS 3DEP Knoxville LiDAR. USDA NAIP aerial views from 2018, 2021, 2023 and 2025 helped check that the features persisted. See [the area check notes](../checks/area-checks.md#north-stadium-ramp-vision-and-dabneybuehler) for model details and estimates.
+
+For the rest of Dabney–Buehler, compare the 180 m square centered on (−425, 501) in the [October 11, 2025 aerial](roof-layouts.md) with the 2016 returns. Local u runs east and t runs south in the [connector frame](../src/northBay.js). The high edges of the north wings level off near 48.3 m above the river. The main membrane is around 45.35, dropping to 43.65 between t = 68.7 and 81.65. The two ranges flanking it peak near 49. The higher southwest ridge approaches 52.8 and the transverse roof at t = 112 reaches 49.6.
+
+In the southeast, the returns around u = 25 are near 34.7. The continuous housings around u = 19 reach 41.7, with eight circular tops near 43.2 at roughly 3.8 m intervals. Preserve the low deck around them. The individual grilles, pipework, gable trim, ends of the roof sections and small fittings are estimates. The model keeps the original footprint and omits a short projection past the southwest end. The surface grid samples the main fan housings and roof planes, leaving out the grilles and trim.
 
 ### Min H. Kao and the Student Union wing
 
