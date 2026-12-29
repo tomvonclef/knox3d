@@ -58,12 +58,14 @@ const pub = [
   [-9.66,3.13,.169, -11.84,7.99], [-9.13,3.18,.087, -11.72,8.18],
   [-8.92,3.27,.067, -11.61,8.39], [-7.46,4.02,.067, -11.26,8.98],
   [-7.15,4.25,.087, -11.11,9.22], [-6.67,4.91,.165, -10.95,9.56],
-  [-6.39,5.72,.173, -10.83,9.99], [-6.21,6.82,.176, -11.04,10.51],
-  [-6.06,7.94,.167, -11.29,11.13], [-6.05,8.89,.097, -11.51,11.64],
-  [-6.09,9.38,.065, -11.67,12.01], [-6.66,10.97,.065, -12.22,13.36],
-  [-7.03,11.47,.106, -12.48,13.96], [-7.45,12.25,.162, -12.77,14.66],
-  [-8.04,13.64,.154, -13.38,16.08], [-8.72,15.26,.11, -14.02,17.58],
-  [-9.36,16.78,.078, -14.44,18.71], [-10.7,19.96,.016, -13.72,21.89]
+  // IMG_8406 looks down Central. Carry the curb out around the
+  // round planter and turn the second ramp towards the crosswalk.
+  [-6.21,5.72,.173, -10.83,9.99], [-5.83,6.82,.176, -11.04,10.51],
+  [-5.55,7.94,.167, -11.29,11.13], [-5.49,8.89,.097, -11.51,11.64],
+  [-5.53,9.38,.065, -11.67,12.01], [-5.94,10.97,.065, -12.22,13.36],
+  [-6.12,11.47,.106, -12.48,13.96], [-6.43,12.25,.162, -12.77,14.66],
+  [-7.01,13.64,.154, -13.38,16.08], [-7.76,15.26,.11, -14.02,17.58],
+  [-8.72,16.78,.078, -14.44,18.71], [-10.7,19.96,.016, -13.72,21.89]
 ];
 const lot = [
   [-15,-3.96,.012, -15,-7.04], [-12,-3.79,.092, -12,-7.21],
@@ -219,7 +221,7 @@ export function jacksonPaving(g,W) {
   const joints=[[-12.84,6.57],[-10.306,5.025],[-9.178,6.342],[-8.173,8.712],[-9.039,11.138],[-10.35,13.48]];
   for(let i=1;i<joints.length;i++) cut(joints[i-1],joints[i]);
   for(const [i,p] of [[0,[-13.2,3.46]],[1,[-9.34,3.42]],[2,[-6.63,5.47]],
-    [3,[-6.39,6.96]],[4,[-6.84,10.87]],[5,[-8.16,13.66]]]) cut(joints[i],p);
+    [3,[-5.94,6.96]],[4,[-6.14,10.87]],[5,[-7.19,13.66]]]) cut(joints[i],p);
   // The tree bed extends along the inside of the lot-side curb.
   // Follow the grade under the exposed roots and taper into the walk.
   const mulch=(i,rise)=>{
@@ -235,7 +237,7 @@ export function jacksonPaving(g,W) {
   }
   // Round inspection covers in the asphalt. Sample the slope of the
   // underlying triangles at each rim instead of using a level disk.
-  for(const [u,v,r] of [[-5.18,4.03,.364],[-3.57,4.18,.317]]) {
+  for(const [u,v,r] of [[-4.855,5.079,.373],[-3.475,6.527,.326]]) {
     const point=(j,size,h) => {
       const t=j*Math.PI/16, x=u+size*Math.cos(t), z=v+size*Math.sin(t);
       return [x,W.groundAt(...world(x,z))+h,z];
@@ -247,7 +249,7 @@ export function jacksonPaving(g,W) {
     }
   }
   // Truncated domes stand normal to each sloped warning panel.
-  for (const [rows,i,width,f] of [[pub,6,1.4,.34],[pub,14,1.42,.69],[lot,6,1.43,.67]]) {
+  for (const [rows,i,width,f] of [[pub,6,1.4,.34],[pub,14,1.42,.54],[lot,6,1.43,.67]]) {
     const [x,z]=rows[i], [a,b]=rows[i+1], yaw=Math.atan2(z-b,a-x);
     const side=rows===pub ? 1 : -1;
     const center=mix(rows[i],rows[i+1],f);

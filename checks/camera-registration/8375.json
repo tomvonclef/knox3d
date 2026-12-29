@@ -1,0 +1,25 @@
+{
+  "camera": "205.317164628,24.579786816,-892.469719524,191.784156471,28.387382887,-881.235449927@0.05@40.196100636@-1.376761623",
+  "previousCamera": "205.317164628,24.579786816,-892.469719524,191.784156471,28.387382887,-881.235449927@0.05@40.196100636@-1.376761623",
+  "size": [900, 1200],
+  "points": [
+    {"name": "Coping left edge", "photo": [163, 162], "world": [194.159299, 33.6, -878.96498], "group": "coping", "check": false},
+    {"name": "Pink fascia left end", "photo": [252, 704], "world": [193.914043, 27.13, -880.239166], "group": "fascia", "check": false},
+    {"name": "Cannoli display top left", "photo": [264, 819], "world": [193.827306, 26.02, -880.317119], "group": "display", "check": true},
+    {"name": "Cannoli display bottom left", "photo": [255, 1013], "world": [193.827306, 24.17, -880.317119], "group": "display", "check": true},
+    {"name": "Plinth left", "photo": [244, 1083], "world": [193.914043, 23.41, -880.239166], "group": "plinth", "check": false},
+    {"name": "Door jamb foot", "photo": [329, 1091], "world": [193.620929, 23.41, -881.226629], "group": "plinth", "check": false},
+    {"name": "First sill lower", "photo": [250, 697], "world": [193.826702, 27.29, -880.251024], "group": "lower", "check": false},
+    {"name": "First head lower", "photo": [251, 534], "world": [193.826702, 28.93, -880.251024], "group": "lower", "check": false},
+    {"name": "First sill upper", "photo": [251, 475], "world": [193.826702, 29.57, -880.251024], "group": "upper", "check": false},
+    {"name": "First head upper", "photo": [252, 291], "world": [193.826702, 31.61, -880.251024], "group": "upper", "check": false},
+    {"name": "First sill upper right", "photo": [326, 461], "world": [193.523148, 29.57, -881.238416], "group": "upper", "check": false},
+    {"name": "Second sill lower", "photo": [375, 681], "world": [193.379158, 27.29, -881.706782], "group": "second lower", "check": true},
+    {"name": "Second head lower", "photo": [376, 517], "world": [193.379158, 28.93, -881.706782], "group": "second lower", "check": true},
+    {"name": "Second sill upper", "photo": [374, 452], "world": [193.379158, 29.57, -881.706782], "group": "second upper", "check": false},
+    {"name": "Second head upper", "photo": [376, 255], "world": [193.379158, 31.61, -881.706782], "group": "second upper", "check": false},
+    {"name": "Second sill upper right", "photo": [458, 438], "world": [193.085302, 29.57, -882.662632], "group": "second upper", "check": false},
+    {"name": "Upper warehouse sash", "photo": [100, 439], "world": [184.889307, 35.205895, -866.198725], "group": "warehouse", "check": false},
+    {"name": "Lower warehouse sash", "photo": [96, 587], "world": [184.846701, 31.917088, -866.508886], "group": "warehouse lower", "check": true}
+  ]
+}
