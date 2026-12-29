@@ -24,10 +24,12 @@ test('corrected parts keep their numbers and carry the traced outlines', () => {
 });
 
 test('demolished buildings keep an empty slot and leave their ground open', () => {
-  const gone = rows.filter(r => r.gone).map(r => r.part), listed = new Set(groupParts(W.city).groups.flatMap(g => g.parts.map(q => q.i)));
+  const gone = rows.filter(r => r.gone).map(r => r.part), grouped = groupParts(W.city), listed = new Set(grouped.groups.flatMap(g => g.parts.map(q => q.i)));
   assert.deepEqual(gone, [354, 734, 895, 896, 897, 1037, 1112, 1134]);
   for (const id of gone) assert.ok(!listed.has(id), `part ${id} is still listed`);
   assert.equal(parts.filter(p => !p[0][0].length).length, gone.length);
+  // The exporter looks up the home of every part.
+  assert.ok(grouped.parts.every(q => q.home));
 });
 
 test('new outlines have no repeated corners or edges that double back', () => {
