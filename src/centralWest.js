@@ -352,7 +352,21 @@ function pubLettering(mesh, a, b, c, d) {
   const size = 1024, panels = [], corner = Math.hypot(b[0] - c[0], b[1] - c[1]) / 2;
   function panel(from, to, u, h, depth, width, height, left, top, pixels, round = false) {
     const angle = Math.atan2(from[1] - to[1], to[0] - from[0]);
-    const g = round ? new T.CircleGeometry(width / 2, 48) : new T.PlaneGeometry(width, height);
+    const g = round ? new T.CircleGeometry(width / 2, 144) : new T.PlaneGeometry(width, height);
+    if(round) {
+      // The guitar head extends beyond the disk at eleven o’clock.
+      // Extend the rim and its UV together so the circle stays circular.
+      const {position,uv}=g.attributes;
+      for(let i=1;i<position.count;i++){
+        const x=position.getX(i)/width, y=position.getY(i)/height;
+        const along=-.65*x+.76*y, across=.76*x+.65*y;
+        if(along>.48 && Math.abs(across-.021)<.03) {
+          const k=.592/along;
+          position.setXY(i,width*x*k,height*y*k);
+          uv.setXY(i,.5+x*k,.5+y*k);
+        }
+      }
+    }
     const uv = g.attributes.uv, rows = Math.round(pixels * height / width);
     for (let i = 0; i < uv.count; i++) {
       uv.setXY(i, (left + uv.getX(i) * pixels) / size, 1 - (top + (1 - uv.getY(i)) * rows) / size);
@@ -362,7 +376,8 @@ function pubLettering(mesh, a, b, c, d) {
     panels.push(g);
     return rows;
   }
-  const mat = paintSign(size, size, '#2a2a32', p => {
+  const mat = paintSign(size*2, size*2, '#2a2a32', p => {
+    p.scale(2,2);
     function inscription(text, from, to, field, top, shift = 0) {
       const { center, y, width, height } = field;
       const u = center + shift;
