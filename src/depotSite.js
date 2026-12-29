@@ -189,7 +189,8 @@ export function depotSite(W, add) {
   const banners = new T.Mesh(sheet, cloth); banners.name = 'depot_site_banners'; banners.receiveShadow = true; site.add(banners);
   CRANES.forEach((c, i) => { const k = new Geo(); crane(k, W, c); const m = add(k, 0, 0, 0); m.name = 'depot_tower_crane_' + (i + 1); m.material = lamplit(); });
 }
-// Crowns in trees.dat that stood in the old lots or beside the platform.
-// The December 2026 photographs show clear sky at every one.
-export const siteCleared = (x, z) => inSite(x, z) || x === 53.1 && z === -875.8 || x === 100.7 && z === -962.4 || x === 123.2 && z === -911.4 || x === 125.4 && z === -906.3;
+// Crowns in trees.dat that stood in the old lots, beside the platform or in
+// front of the station’s west windows. The December 2026 photographs show
+// clear sky or an open wall at every one.
+export const siteCleared = (x, z) => inSite(x, z) || x === 53.1 && z === -875.8 || x === 100.7 && z === -962.4 || x === 123.2 && z === -911.4 || x === 125.4 && z === -906.3 || x === .8 && z === -873.8;
 export function depotSiteWalk() { return [[], [...Object.values(LINES), [RAIL[0], RAIL[1]], [RAIL[1], RAIL[2]]].map(([a, b]) => [...a, ...b, 26, 2.5])]; }

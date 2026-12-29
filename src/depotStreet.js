@@ -25,17 +25,18 @@ const BLADES = CORNER_POLES[1][0], OGDEN = millPoint(101.1, -.95), WILLIAMS = mi
 // Black roadway lights every 23 to 25 m along the station side, and the
 // parking notices between them.
 const LIGHTS = [3.5, 25.9, 49, 74.6].map(u => millPoint(u, -15.4)), NOTICES = [[4.8, -14.95], [31.9, -15], [63.5, -15], [51.4, -2.75], [102.1, 9.15]].map(p => millPoint(...p));
-const POLES = [...CORNER_POLES.map(([p, h, turn]) => [...p, h, turn]), [...cornerPoint(-3.75, -1), 9.6, 0], [101.4, -1006.8, 11, 0]];
-const OGDEN_POLE = millPoint(102.7, 7.2), POST = cornerPoint(-14.85, 2.07);
+const POLES = [...CORNER_POLES.map(([p, h, turn]) => [...p, h, turn]), [...cornerPoint(-3.57, -.15), 6.8, 0], [101.4, -1006.8, 11, 0]];
+const OGDEN_POLE = millPoint(102.7, 7.2), POST = cornerPoint(-14.85, 2.07), AHEAD = cornerPoint(-4, 48.1), BOARD = millPoint(67.8, -1.4);
 
 function post(g, x, y, z, h) { g.set('#8f9290', .45, .55).box(x, y + h / 2, z, .05, h, .035); }
 function pole(g, x, y, z, h, arm) {
   g.set(TIMBER, .95, 0, 0, 3).cyl(x, y + h / 2, z, .17, h, 10, .72);
+  if (h < 8) return;
   g.push(x, y + h - .7, z, 0, CENTRAL); g.set('#655b4e', .95, 0, 0, 3).box(0, 0, .16, 2.5, .13, .11).box(0, -1.15, .16, 1.9, .12, .1); g.set('#77736b', .5, .1); for (const k of [-1.1, -.45, .45, 1.1]) g.cyl(k, .16, .16, .05, .2, 8, .6); g.pop();
   if (arm) { g.set('#8d918f', .5, .4).cyl(x + .42, y + h - 3.1, z + .2, .29, .95, 14).cyl(x + .42, y + h - 2.6, z + .2, .05, .18, 6); g.push(x, y + h - 4.6, z, 0, arm); g.set('#8f9290', .45, .5).hose([[0, 0, 0], [.8, .75, 0], [1.9, 1.35, 0], [3, 1.5, 0]], .035, 8, 6).bar([0, .75, 0], [1.5, 1.2, 0], .02, 5); g.box(3.3, 1.45, 0, .75, .12, .26); g.set('#ffd9a0', .4, 0, -3.4).box(3.32, 1.37, 0, .52, .05, .22); g.pop(); }
 }
 function wires(g, y) {
-  const runs = [[0, 1], [1, 2], [0, 3]];
+  const runs = [[0, 1], [0, 3]];
   g.set('#191a1c', .7, .1);
   for (const [i, j] of runs) { const a = POLES[i], b = POLES[j], u = Math.sin(CENTRAL + Math.PI / 2), w = Math.cos(CENTRAL + Math.PI / 2);
     for (const [k, dy, sag] of [[-1.1, -.5, .55], [-.45, -.5, .6], [.45, -.5, .55], [1.1, -.5, .6], [.1, -2.6, .9], [-.1, -2.9, 1]]) { const p = t => [a[0] + (b[0] - a[0]) * t + u * k, (y(a) + a[2]) * (1 - t) + (y(b) + b[2]) * t + dy - sag * 4 * t * (1 - t), a[1] + (b[1] - a[1]) * t + w * k]; for (let n = 0; n < 9; n++) g.bar(p(n / 9), p((n + 1) / 9), k === .1 ? .026 : .011, 3, 1, true); } }
@@ -61,11 +62,11 @@ function youngTree(g, W, r, [s, t, height]) {
     if (!n) { if (r() < .62) g.set('#33261e', .96).sph(b[0], b[1] - .05, b[2], .021, 4, 3); return; }
     for (let i = 0; i < (n > 1 ? 4 : 3); i++) { const t = .35 + .65 * (i + r() * .6) / (n > 1 ? 4 : 3), c = a.map((v, k) => v + (b[k] - v) * Math.min(1, t)), s = r() * 6.283, o = .55 + r() * .35, e = [d[0] + Math.cos(s) * o, d[1] + .25 + (r() - .5) * .3, d[2] + Math.sin(s) * o], l = Math.hypot(...e); limb(c, e.map(v => v / l), L * (.46 + r() * .16), w * .55, n - 1); }
   };
-  for (let i = 0; i < 26; i++) { const k = Math.min(8, i * .33), a = leader[Math.floor(k)], s = i * 2.4 + r() * .5, L = (2.15 - k * .2) * (.8 + r() * .35), up = .42 + k * .07, l = Math.hypot(1, up); limb(a, [Math.cos(s) / l, up / l, Math.sin(s) / l], L, .028 - k * .0018, 2); }
+  for (let i = 0; i < 40; i++) { const k = Math.min(8, i * .215), a = leader[Math.floor(k)], s = i * 2.4 + r() * .5, L = (2.65 - k * .26) * (.75 + r() * .4), up = .42 + k * .07, l = Math.hypot(1, up); limb(a, [Math.cos(s) / l, up / l, Math.sin(s) / l], L, .028 - k * .0018, 2); }
   g.pop();
 }
 // Guy wire from the pole by the mill, in its yellow guard.
-function guy(g, W) { const [x, z] = cornerPoint(-2.13, 2.91), y = W.walkAt(x, z), [a, b] = [POLES[2][0], POLES[2][1]], t = [a, W.groundAt(a, b) + 8, b], m = [x + (t[0] - x) * .3, y + (t[1] - y) * .3, z + (t[2] - z) * .3]; g.set('#6d7070', .5, .6).bar([x, y, z], t, .008, 5).cyl(x, y + .02, z, .05, .05, 8); g.set('#d3a31e', .6).bar([x + (t[0] - x) * .035, y + (t[1] - y) * .035, z + (t[2] - z) * .035], m, .032, 8); }
+function guy(g, W) { const [x, z] = cornerPoint(-2.13, 2.91), y = W.walkAt(x, z), [a, b] = [POLES[2][0], POLES[2][1]], t = [a, W.groundAt(a, b) + 6.5, b], m = [x + (t[0] - x) * .3, y + (t[1] - y) * .3, z + (t[2] - z) * .3]; g.set('#6d7070', .5, .6).bar([x, y, z], t, .008, 5).cyl(x, y + .02, z, .05, .05, 8); g.set('#d3a31e', .6).bar([x + (t[0] - x) * .035, y + (t[1] - y) * .035, z + (t[2] - z) * .035], m, .032, 8); }
 function siteOffice(g, W) {
   // White modular office on blocks with two wall-hung air conditioners.
   const [x, z] = millPoint(109, 5.3), y = W.groundAt(x, z); g.push(x, y, z, 0, -.911);
@@ -88,6 +89,7 @@ export function depotFurniture(W, add) {
   for (const [u, c] of [[102.75, '#6a4e40'], [103.75, '#1d2022'], [104.5, '#1d2022'], [105.25, '#1d2022']]) { const [x, z] = millPoint(u, -3.4), h = Y(x, z); g.push(x, h, z, 0, DEPOT); g.set(c, .7).box(0, .56, 0, .6, .92, .66).box(0, 1.05, .03, .66, .07, .78).set('#141516', .8); for (const k of [-.27, .27]) g.cyl(k, .12, .3, .12, .05, 10, 1, 0, 0, Math.PI / 2); g.pop(); }
   { const [x, z] = OGDEN_POLE, h = W.groundAt(x, z); g.set('#3f3a34', .95, 0, 0, 3).cyl(x, h + 5.4, z, .16, 10.8, 10, .75); g.set('#191a1c', .7, .1); const end = [106.5, h + 8.7, -987.3]; for (let i = 0; i < 6; i++) { const p = t => [x + (end[0] - x) * t, h + 10.3 + (end[1] - h - 10.3) * t - 1.2 * t * (1 - t), z + (end[2] - z) * t]; g.bar(p(i / 6), p((i + 1) / 6), .012, 3, 1, true); } }
   { const [x, z] = millPoint(-18.45, -.45); g.push(x, Y(x, z), z, 0, DEPOT); g.set(IRON, .5, .4).lathe([[.3, 0], [.3, .16], [.21, .24], [.23, .5], [.16, .7], [.1, .95], [.075, 3.6], [.1, 3.7], [.05, 4.25], [.01, 4.4]], 12).box(0, 3.75, 0, 1, .08, .08); for (const e of [-.42, .42]) { g.set(IRON, .5, .4).lathe([[.05, 3.55], [.09, 3.7], [.15, 4.02], [.15, 4.06]], 10, e); g.set('#e9e6da', .35, 0, -.5, 9).lathe([[.11, 4.06], [.19, 4.22], [.18, 4.45], [.1, 4.62], [.04, 4.72], [.01, 4.8]], 10, e); } g.pop(); }
+  { const [x, z] = BOARD, h = Y(x, z); g.set('#1d1f20', .8).box(x, h + .05, z, .66, .08, .5, 0, CENTRAL); for (const e of [-1, 1]) { g.push(x + e * .16 * Math.sin(CENTRAL), h + .6, z + e * .16 * Math.cos(CENTRAL), 0, CENTRAL); g.box(0, 0, 0, .68, 1.02, .02, -e * .16); g.pop(); } }
   // Black post with a banner arm in the line of barriers on Central.
   { const [x, z] = POST, h = W.groundAt(x, z); g.set(IRON, .5, .4).cyl(x, h + 2.6, z, .085, 5.2, 12, .8).cyl(x, h + .25, z, .16, .5, 12, .8).sph(x, h + 5.3, z, .1, 12, 8); for (const k of [2.68, 5.02]) g.bar([x, h + k, z], [x - .76 * Math.sin(CENTRAL - Math.PI / 2), h + k, z - .76 * Math.cos(CENTRAL - Math.PI / 2)], .016, 6); }
   // Vines and dry canes over the wrapped stump between the oaks.
@@ -105,6 +107,10 @@ export function depotFurniture(W, add) {
   NOTICES.forEach(([x, z], i) => { const t = i < 3 ? DEPOT + Math.PI : i === 3 ? DEPOT : CENTRAL + Math.PI; plate('depot_notice_' + i, .47, .77, x, Y(x, z) + 1.95, z, t, pay); plate('depot_notice_back_' + i, .47, .77, x, Y(x, z) + 1.95, z, t + Math.PI, plain); });
   plate('depot_railroad_ahead', 0, 0, BLADES[0], Y(...BLADES) + 2.94, BLADES[1], 4.05, rr, new T.CircleGeometry(.49, 28));
   const tow = paintSign(120, 180, '#dcdcd6', p => { p.strokeStyle = '#b02a2c'; p.lineWidth = 9; p.beginPath(); p.arc(60, 56, 38, 0, 7); p.moveTo(34, 30); p.lineTo(86, 82); p.stroke(); p.fillStyle = '#1c1b1a'; p.font = 'bold 54px sans-serif'; p.fillText('P', 60, 58); p.fillStyle = '#b02a2c'; p.font = 'bold 24px sans-serif'; p.fillText('ANYTIME', 60, 128, 104); p.font = 'bold 13px sans-serif'; p.fillText('TOW AWAY ZONE', 60, 156, 104); }, .05);
+  const ahead = paintSign(200, 200, '#d9a21b', p => { p.strokeStyle = '#1b1a17'; p.lineWidth = 6; p.strokeRect(9, 9, 182, 182); p.save(); p.translate(100, 100); p.rotate(-Math.PI / 4); p.fillStyle = '#1b1a17'; p.beginPath(); p.moveTo(0, -66); p.lineTo(24, -38); p.lineTo(9, -38); p.lineTo(9, -14); p.lineTo(-9, -14); p.lineTo(-9, -38); p.lineTo(-24, -38); p.fill(); p.fillStyle = '#a5232b'; p.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; p.lineTo(31 * Math.cos(a), 24 + 31 * Math.sin(a)); } p.fill(); p.restore(); }, .08);
+  { const [x, z] = AHEAD, f = new T.Mesh(new T.PlaneGeometry(.78, .78), ahead); f.name = 'depot_stop_ahead'; f.rotation.set(0, DEPOT, Math.PI / 4, 'YXZ'); f.position.set(x + .05 * Math.sin(DEPOT), Y(x, z) + 2.35, z + .05 * Math.cos(DEPOT)); f.receiveShadow = true; mesh.add(f); }
+  const lot = paintSign(160, 240, '#a8341f', p => { p.fillStyle = '#ece8df'; p.font = 'bold 40px sans-serif'; p.fillText('PUBLIC', 80, 52, 140); p.fillText('PARKING', 80, 104, 140); p.fillRect(44, 170, 80, 14); p.beginPath(); p.moveTo(48, 152); p.lineTo(20, 177); p.lineTo(48, 202); p.fill(); }, .05);
+  { const [x, z] = BOARD, h = Y(x, z); for (const e of [-1, 1]) { const f = new T.Mesh(new T.PlaneGeometry(.62, .95), lot); f.name = 'depot_public_parking' + (e > 0 ? '_b' : '_a'); f.rotation.set(-.16, CENTRAL + (e > 0 ? 0 : Math.PI), 0, 'YXZ'); f.position.set(x + e * .17 * Math.sin(CENTRAL), h + .6, z + e * .17 * Math.cos(CENTRAL)); f.receiveShadow = true; mesh.add(f); } }
   plate('depot_no_parking', .3, .46, BLADES[0], Y(...BLADES) + 2.2, BLADES[1], 4.05, tow);
   const flag = paintSign(120, 330, '#5b1f2c', p => { p.save(); p.translate(60, 165); p.rotate(Math.PI / 2); p.fillStyle = '#d8d2c8'; p.font = '44px Georgia, serif'; p.fillText('THE OLD CITY', -30, 0, 240); p.restore(); }, .05);
   { const [x, z] = POST, m = CENTRAL; for (const k of [0, Math.PI]) { const f = new T.Mesh(new T.PlaneGeometry(.62, 2.3), flag); f.name = 'old_city_banner' + (k ? '_b' : '_a'); f.position.set(x - .42 * Math.sin(m - Math.PI / 2) , Y(x, z) + 3.85, z - .42 * Math.cos(m - Math.PI / 2)); f.rotation.y = m + k + .012; f.receiveShadow = true; mesh.add(f); } }

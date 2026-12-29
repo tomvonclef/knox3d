@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as T from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS } from '../src/millMine.js';
+import { millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS, YARD_DOORS } from '../src/millMine.js';
 import { lilyCorner, lilyPart, cornerPoint, SHOPS } from '../src/lilyCorner.js';
 import { depotCorner, depotCornerPart, depotCornerPoint } from '../src/depotCorner.js';
 import { CRANES, depotSite, depotSiteWalk, GAPS, LINES, siteCleared } from '../src/depotSite.js';
@@ -52,11 +52,11 @@ test('yard doors stand clear of the front wall and the corner column', () => {
   const hall = named('mill_and_mine'), face = PLAN.side;
   // Look square at each leaf 4 cm inside its frame. Brick flush with the wall
   // here would mean that something crosses the opening.
-  for (const [a, b] of [[.2, 2.1], [2.4, 4.3], [10.65, 12.5]]) for (const w of [a + .04, a + .3, (a + b) / 2 - .2, (a + b) / 2 + .2, b - .3, b - .04]) for (const y of [27.7, 28.3, 29.1]) {
+  for (const [a, b] of YARD_DOORS) for (const w of [a + .04, a + .3, (a + b) / 2 - .2, (a + b) / 2 + .2, b - .3, b - .04]) for (const y of [27.7, 28.3, 29.1]) {
     const [x, z] = millPoint(face + 1.2, w), [u, v] = millPoint(face, w), hit = ray([x, y, z], [u - x, 0, v - z], hall); assert.ok(hit.distance > 1.2 - .04 && hit.distance < 1.36, `door at ${w} m, ${y}: ${hit.distance}`);
     assert.ok(hit.distance > 1.21 || Math.abs(w - a) < .1 || Math.abs(w - b) < .1, `brick across the door at ${w} m, ${y}`);
   }
-  assert.ok(POSTS[0] < .2 - .1, 'the corner column hides the first door');
+  assert.ok(POSTS[0] < YARD_DOORS[0][0] - .1, 'the corner column hides the first door');
   // One skin of brick at the corner, from the yard and from the street.
   const skins = (from, dir) => { const h = new T.Raycaster(new T.Vector3(...from), new T.Vector3(...dir)).intersectObject(hall, false); return h.filter(k => k.distance < h[0].distance + .004 && Math.abs(k.face.normal.y) < .5).length; };
   const [cx, cz] = millPoint(1, 0), n = [cx - millPoint(0, 0)[0], cz - millPoint(0, 0)[1]], [qx, qz] = millPoint(0, 1), m = [qx - millPoint(0, 0)[0], qz - millPoint(0, 0)[1]];

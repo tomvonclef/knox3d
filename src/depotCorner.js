@@ -71,7 +71,7 @@ function depotFace(g, r, W) {
   wall.holes.push(hole(11.1, 25, 1.36, 5), hole(19.76, 25, .96, 5.1)); wallPaint(g); solid(g, wall, -.34, .34);
   for (const u of ups) windowAt(g, r, u, .98);
   for (const [a, b] of small) { const x = (a + b) / 2; trim(g, '#242629').box(x, 29.02, -.14, b - a, 2.15, .05); for (const [p, h] of [[28.42, 1.06], [29.6, .92]]) glass(g, '#171e22').box(x, p, -.105, b - a - .16, h, .012); g.set(WHITE, .85, 0, 0, 15).box(x, 27.88, .05, b - a + .2, .14, .18); }
-  shopfront(g, 13.62, 18.72, [13.93, 15.2, 16.95, 18.56], y(16)); shopfront(g, 20.86, 24.72, [20.86, 22.05, 23.4, 24.56], y(22.8));
+  shopfront(g, 13.87, 18.62, [13.93, 15.2, 16.95, 18.56], y(16)); shopfront(g, 20.86, 24.72, [20.86, 22.05, 23.4, 24.56], y(22.8));
   // 107: glazed door in a cedar-lined recess, side lights angled in.
   { const a = 10.42, b = 11.78, q = y(11), back = -1.15, col = '#3f454e';
     glass(g, '#c9c1ae', -.9).box((a + b) / 2, 29.55, -.12, b - a - .1, .84, .012); g.set('#25351f', .9).tor(11.04, 29.55, -.09, .24, .075, 6, 16, 0);
@@ -142,7 +142,7 @@ function rest(g, r, W) {
   wallPaint(g, .9).box(MID, 33.8, (STEP + BACK) / 2, .34, 2.2, STEP - BACK).box((MID + E - .34) / 2, 33.8, STEP, E - .34 - MID, 2.2, .34);
   const mem = c => g.set(c, .94, 0, 0, 15), tilt = (x0, x1, a, b, y, v) => mem('#7e7b76').quad([x0, y, a], [x1, y, a], [x1, v, b], [x0, v, b]);
   tilt(.2, MID, F - .3, -19.85, 35.28, 34.9); tilt(.2, MID, -19.85, BACK + .3, 34.55, 33.95); tilt(MID, E - .3, CUT[1] - .2, STEP, 35.22, 34.3); tilt(MID, CUT[0], F - .3, CUT[1] - .2, 35.28, 35.22); mem('#8b8881').quad([MID, 32.8, STEP], [E - .3, 32.8, STEP], [E - .3, 32.35, BACK + .3], [MID, 32.35, BACK + .3]);
-  for (const [x, z] of [[20.6, .1], [.6, -9], [E - .9, -6.6], [E - .9, -13]]) { g.set('#5a4a46', .92, 0, 0, 16).box(x, 36.1, z, .62, 1.5, .62).set('#6b6862', .85).box(x, 36.88, z, .74, .09, .74); }
+  for (const [x, z] of [[20.6, .1], [.6, -2.6], [E - .9, -6.6], [E - .9, -13]]) { g.set('#5a4a46', .92, 0, 0, 16).box(x, 36.1, z, .62, 1.5, .62).set('#6b6862', .85).box(x, 36.88, z, .74, .09, .74); }
   for (const [x, z] of [[6, -12], [11, -20], [6, -30], [21, -11]]) g.roofUnit(() => g.set('#a3a4a0', .6, .3).box(x, 35.35, z, 1.9, 1.2, 1.3).set('#3a3c3d', .7).cyl(x, 35.98, z, .46, .06, 14).set('#6e706e', .7, .3).box(x, 35.2, z + .66, 1.5, .5, .02));
 }
 

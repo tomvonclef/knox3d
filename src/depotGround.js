@@ -156,7 +156,7 @@ function signal(g, W) {
   // Steel service pole with its transformers just behind.
   const q = A(-18.3, 50.6), z = W.groundAt(...q); g.push(q[0], z, q[1], 0, CENTRAL); g.set('#8f9493', .5, .4).cyl(0, 5.5, 0, .13, 11, 12, .72); g.set('#6b6055', .95, 0, 0, 3).box(0, 10.6, .1, 2.2, .1, .1); g.set('#9a9e9d', .5, .4); for (const [x, e] of [[-.4, .1], [.36, .2]]) g.cyl(x, 8.6, e, .17, .7, 14).cyl(x, 9, e, .035, .2, 6); g.pop();
   // Advance signal sign at the mill's corner, barrier blocks beside the ties.
-  const s = A(-3.2, 47), h = W.groundAt(...s); g.set('#8f9290', .45, .55).box(s[0], h + 1.4, s[1], .05, 2.8, .035); for (const [a, b] of [[-21.6, 54.9], [-22.1, 55.4]]) { const c = A(a, b); g.set('#8c8981', .94, 0, 0, 15).box(c[0], W.groundAt(...c) + .4, c[1], .5, .85, .6, 0, CENTRAL + .3); }
+  const s = A(-4, 48.1), h = W.groundAt(...s); g.set('#8f9290', .45, .55).box(s[0], h + 1.42, s[1], .05, 2.84, .035); for (const [a, b] of [[-21.6, 54.9], [-22.1, 55.4]]) { const c = A(a, b); g.set('#8c8981', .94, 0, 0, 15).box(c[0], W.groundAt(...c) + .4, c[1], .5, .85, .6, 0, CENTRAL + .3); }
 }
 
 // The lot at Ogden: fresh asphalt, hatched bay, gravel margin.
