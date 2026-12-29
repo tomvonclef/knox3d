@@ -21,6 +21,9 @@ from landmark_sections import ground_at
 
 ROWS = json.loads(Path(__file__).with_name('aerial_roofs.json').read_text())
 HIP, SKIRT = 3, 4
+# src/hiltonPlan.js adds the hotel's return wing when the map loads. This holds
+# its number, 1294, ahead of the pieces added here.
+HILTON_WING = [[[]], 0, 0, [1, '#a75b41'], 435, [205, 209, 208], 0]
 
 
 def polygon(rings):
@@ -112,7 +115,9 @@ def correct_aerial_roofs(parts, surface, ground):
     for area, k, part in stamps:
         grid, (Z, X) = surface[area], (np.mgrid[area] + .5)*2 - 1024
         grid[k] = np.maximum(grid[k], height(part, X[k], Z[k]))
-    parts += late
+    if len(parts) != 1294:
+        raise ValueError('The Hilton return wing must keep number 1294')
+    parts += [HILTON_WING, *late]
 
 
 def coliseum_decks(surface):

@@ -27,6 +27,8 @@ test('demolished buildings keep an empty slot and leave their ground open', () =
   assert.deepEqual(gone, [354, 734, 895, 896, 897, 1037, 1112, 1134]);
   for (const id of gone) assert.ok(!listed.has(id), `part ${id} is still listed`);
   assert.equal(parts.filter(p => !p[0][0].length).length, gone.length);
+  // The wing that src/hiltonPlan.js adds on loading keeps its number too.
+  assert.deepEqual([parts[1294][4], parts[1294][2]], [435, 379]);
 });
 
 test('spots opened by the corrections stay out of the seeded draws', () => {
