@@ -53,5 +53,7 @@ export function krutchWater(W, turn) {
   // The jets pull this mesh's center far to the east, so sorting by
   // distance would draw the drops first and the ponds over them.
   mesh.renderOrder = 1;
+  // A ray would meet the unmoved squares, a meter wide, not the drops.
+  mesh.raycast = () => {};
   return mesh;
 }

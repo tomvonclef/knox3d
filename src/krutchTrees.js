@@ -3,7 +3,7 @@
 // crowns from the April 2021 aerial. [u, v, top, crown radius, kind].
 import { world } from './krutchGround.js';
 import { footing } from './krutchBanks.js';
-import { roses } from './krutchFixtures.js';
+import { CREEK, roses } from './krutchFixtures.js';
 import { rng } from './common.js';
 
 const EVERGREEN = [.3, .34, .062], RED = [.985, .46, .085], OAK = [.262, .3, .098];
@@ -38,7 +38,7 @@ export const krutchCrowns = W => crowns.map(([u, v, top, r, tint]) => {
 // Small trees with several leaning stems: crape myrtles round the lower
 // pond, two dogwoods by Union and two red Japanese maples.
 // [u, v, top, crown radius, height of the foliage, color]
-export const ornamentals = [[31.4, 87.5, 42.9, 2.6, 38.1], [32.9, 84, 43.1, 2.5, 38.2], [34.3, 88.9, 42.4, 2, 38],
+export const ornamentals = [[31.4, 87.5, 42.9, 2.6, 38.1], [32.9, 84, 43.1, 2.5, 38.2], [33.4, 89.3, 42.4, 2, 38],
   [45.3, 86.3, 44.4, 2.5, 38.4], [41.9, 93, 43.4, 2.4, 38.3], [39.4, 94.7, 42.8, 2.1, 38.1],
   [27.4, 18.6, 42.2, 2.5, 38.6], [40, 21.9, 42.8, 2.7, 39.7], [31.7, 31.1, 42, 2.9, 38.9, RED], [37.8, 81.5, 42.4, 3.4, 37.7, RED]];
 const branches = ([u, v, top, r, low], k) => {
@@ -84,16 +84,21 @@ export function krutchShrubs(W) {
       put(w, v, 37.72 - y, .66, [.27, .36, .07]);
     }
   // Evergreens in the east bed at Clinch, lower shrubs in the west one
-  for (const [u, v] of [[39.8, 98.7], [40.6, 100], [41.9, 100.9], [43.1, 101.6], [42.7, 102.9], [43.7, 103.4], [44.6, 103.1], [44.3, 104.6], [43.9, 105.6], [45, 105.2]])
+  for (const [u, v] of [[40.7, 99.2], [40.7, 100.1], [41.9, 100.9], [43.1, 101.6], [42.7, 102.9], [43.7, 103.4], [44.6, 103.1], [44.3, 104.6], [43.8, 105.2], [44.8, 104.7]])
     put(u, v, .95 + rand() * .25, .82, [.29, .33, .068]);
-  for (const [u, v] of [[34.6, 98.7], [33.4, 99.4], [34.7, 99.9], [33.2, 100.8], [31.2, 101], [32.1, 101.7], [30.5, 102.2], [31.5, 103], [30, 103.6], [31, 104.4], [29.8, 105.2], [30.9, 105.6]])
+  for (const [u, v] of [[34.1, 98.9], [33.4, 99.4], [34.7, 99.9], [33.2, 100.8], [31.2, 101], [32.1, 101.7], [30.5, 102.2], [31.5, 103], [30, 103.6], [31, 104.4], [30.1, 104.5], [30.8, 105]])
     put(u, v, .7 + rand() * .25, .72);
   for (const [u, v, h, r] of roses) put(u, v, h, r, [.25, .32, .085]);
   // Azaleas and liriope in the straw beside the water
-  for (const [u, v, h, r, y] of [[28.4, 43.4, .95, .8], [29.75, 46.75, .6, .55], [29.6, 32.4, .8, .7], [28.7, 33.2, .7, .6], [33.6, 30.2, .9, .8],
+  for (const [u, v, h, r, y] of [[28.4, 43.4, .95, .8], [29.75, 46.75, .6, .55], [30.3, 31.6, .8, .7], [31.3, 30.9, .7, .6], [33.6, 30.2, .9, .8],
     [31.65, 51.2, .5, .42, 36.76], [31.1, 55, .5, .42, 36.75], [33.4, 72.6, .75, .75], [34.7, 72.4, .7, .7], [39.2, 71.3, .75, .8], [40.6, 70.9, .7, .7], [38.3, 72.4, .65, .7],
     [48.9, 78.6, .7, .7], [49.6, 80.6, .75, .75], [48.9, 84.6, .7, .7], [49.7, 88.6, .75, .75], [53.6, 95.4, .8, .8], [51.8, 99.8, .75, .8], [50.2, 103.2, .8, .8],
     [51.6, 74.2, .55, .6], [54.6, 73.6, .6, .6], [22, 35, 1.2, 1.1], [21.6, 36.5, 1, .9], [22, 47, 1.1, 1.1], [21.2, 48.4, .9, .8]])
     put(u, v, h, r, undefined, y);
+  // Daylilies and liriope along the dry creek
+  for (let i = 0; i < 16; i++) {
+    const t = i / 15 * (CREEK.length - 1), k = Math.min(CREEK.length - 2, Math.floor(t)), [a, b] = CREEK[k], [c, d] = CREEK[k + 1], s = i % 2 ? 1 : -1, L = Math.hypot(c - a, d - b), o = s * (.8 + rand() * .35);
+    put(a + (c - a) * (t - k) - (d - b) / L * o, b + (d - b) * (t - k) + (c - a) / L * o, .34 + rand() * .16, .28 + rand() * .1, [.24, .42, .1]);
+  }
   return out.map(p => p[5] ? p : p.slice(0, 5));
 }

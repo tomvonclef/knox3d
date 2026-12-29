@@ -1,8 +1,9 @@
-// Krutch Park's monument, gate columns, lamps, sculpture pads, pump
-// house and play fountain. Coordinates are the park's u and v. Evidence
-// for each position is in references/market-square.md.
-import { A, grade, world } from './krutchGround.js';
-import { boulder, footing, surface } from './krutchBanks.js';
+// Krutch Park's monument, gate columns, lamps, benches, sculpture pads,
+// pump house, play fountain and the bed by the hotel. Coordinates are the
+// park's u and v. Evidence for each position is in
+// references/market-square.md.
+import { grade, world } from './krutchGround.js';
+import { boulder, footing, pebble, surface } from './krutchBanks.js';
 import { rng } from './common.js';
 
 // Lamp posts: the first globe was measured, the others stand at the
@@ -112,10 +113,89 @@ function column(W, g, u, v, top, tall) {
   g.pop();
 }
 
-// Three benches on the south walk look across the lawn, with a bin by
-// the first. street.js adds them to the shared furniture.
-export const benches = [[92.6, 87.35], [82.2, 87.35], [74.4, 87.35]], bin = [96.2, 87.4];
-export const krutchSeats = benches.map(([u, v]) => { const [x, , z] = world(u, 0, v); return [x, z, A + Math.PI]; });
+// Black steel benches on both walks, facing the lawn: [u, v, turn].
+export const BENCH = .98;
+export const benches = [[92.6, 87.5, 0], [82.2, 87.5, 0], [74.4, 87.5, 0], [71.1, 62.5, Math.PI], [98.9, 62.4, Math.PI]];
+function bench(W, g, [u, v, turn]) {
+  g.push(u, grade(W, u, v), v, 0, turn).set('#191a1c', .45, .55);
+  // Steel straps run from the rolled front edge back over the seat and up.
+  const profile = [[.37, -.31], [.44, -.29], [.41, .12], [.46, .2], [.85, .32], [.83, .37]];
+  for (let k = 0; k < 20; k++) {
+    const x = (k - 9.5) * .093 + Math.sign(k - 9.5) * .015;
+    for (let i = 1; i < profile.length; i++) {
+      const [b, a] = profile[i - 1], [d, c] = profile[i];
+      g.box(x, (b + d) / 2, (a + c) / 2, .05, .012, Math.hypot(d - b, c - a) + .008, Math.atan2(b - d, c - a));
+    }
+  }
+  for (const x of [-.96, 0, .96]) {
+    // a leg, a looped arm and the back post
+    for (const [p, q] of [[[0, -.24], [.62, -.24]], [[.62, -.24], [.66, -.18]], [[.66, -.18], [.66, .2]], [[0, .26], [.4, .15]], [[.4, .15], [.84, .32]]])
+      g.bar([x, p[0], p[1]], [x, q[0], q[1]], .017, 6, 1);
+  }
+  g.bar([-.96, .4, -.24], [.96, .4, -.24], .015, 5, 1).bar([-.96, .39, .13], [.96, .39, .13], .015, 5, 1).pop();
+}
+
+// Square litter bins with a sloped hood, blank here, and the gray cabinet
+// at the west end of the lawn. [u, v, turn]
+export const bins = [[97, 87.2, 0], [77.8, 63.2, Math.PI]], CABINET = [59, 81.3];
+function bin(W, g, [u, v, turn]) {
+  g.push(u, grade(W, u, v), v, 0, turn);
+  g.set('#17181a', .5, .3).box(0, .59, 0, .62, 1.18, .66);
+  const [a, b, c, d] = [[-.31, 1.18], [.31, 1.18], [.31, 1.3], [-.31, 1.3]];
+  g.quad([a[0], a[1], -.33], [d[0], 1.24, -.33], [c[0], 1.24, -.33], [b[0], b[1], -.33]).quad([-.31, 1.24, -.33], [-.31, 1.3, .33], [.31, 1.3, .33], [.31, 1.24, -.33])
+    .quad([-.31, 1.18, .33], [.31, 1.18, .33], [.31, 1.3, .33], [-.31, 1.3, .33]).quad([-.31, 1.18, -.33], [-.31, 1.18, .33], [-.31, 1.3, .33], [-.31, 1.24, -.33]).quad([.31, 1.18, -.33], [.31, 1.24, -.33], [.31, 1.3, .33], [.31, 1.18, .33]);
+  g.set('#050505', .9).box(0, 1.04, -.332, .46, .15, .01).pop();
+}
+function cabinet(W, g) {
+  const [u, v] = CABINET, y = grade(W, u, v);
+  g.set('#5c5e5d', .8, .1).box(u, y + .45, v, 1.35, 1.1, .8).set('#b5b3aa', .85).box(u, y + 1.02, v, 1.42, .05, .87);
+}
+
+// A black picket fence stands behind the hedge along the alley.
+export const FENCE = [63.15, 47.8, 62];
+function alleyFence(W, g) {
+  const [u, a, b] = FENCE, n = Math.round((b - a) / .125), at = i => a + (b - a) * i / n, y = v => grade(W, u, v);
+  g.set('#17181a', .5, .4);
+  for (let i = 0; i <= n; i++) {
+    const v = at(i), post = i % 19 === 0 || i === n;
+    g.box(u, y(v) + (post ? .55 : .56), v, post ? .05 : .016, post ? 1.16 : .96, post ? .05 : .016);
+    if (i % 19 === 0 && i < n) { const w = at(Math.min(n, i + 19)); for (const h of [.14, .92]) g.bar([u, y(v) + h, v], [u, y(w) + h, w], .018, 4, 1, true); }
+  }
+}
+
+// The dry creek of 2024 in the bed by the hotel. The stones follow the
+// stretch that a photograph shows. Its full course is not known.
+export const CREEK = [[69, 59.4], [70.2, 58.4], [71.6, 57.7], [73, 56.6], [74.2, 55.4]];
+function dryCreek(W, g) {
+  const rand = rng(2024);
+  for (let i = 1; i < CREEK.length; i++) {
+    const [a, b] = CREEK[i - 1], [c, d] = CREEK[i], L = Math.hypot(c - a, d - b), n = Math.round(L / .2);
+    for (let k = 0; k < n; k++) for (const s of [-1, 0, 1]) {
+      const t = (k + rand() * .7) / n, o = s * .33 + (rand() - .5) * .16, u = a + (c - a) * t - (d - b) / L * o, v = b + (d - b) * t + (c - a) / L * o;
+      const r = .11 + rand() * .1;
+      pebble(g, rand, u, grade(W, u, v) + .02 + Math.abs(s) * .035, v, r * 1.35, .05 + rand() * .035, r, rand() * 6.283, .3, ['#b7a78b', '#c3b59a', '#a39782', '#b09b7c'][Math.floor(rand() * 4)]);
+    }
+  }
+}
+
+// The park's dedication stone, a disc of pink granite set flush in the
+// paving near the south pylon. Its inscription is not drawn.
+export const STONE = [105.1, 85.5, .85];
+function dedication(W, g) {
+  const [u, v, r] = STONE, at = (k, t, h) => { const a = u + k * Math.cos(t), b = v + k * Math.sin(t); return [a, grade(W, a, b) + h, b]; };
+  const ring = (inner, outer, h, color) => {
+    const P = [], n = 40;
+    for (let i = 0; i < n; i++) {
+      const t = i / n * Math.PI * 2, q = (i + 1) / n * Math.PI * 2;
+      P.push(at(inner, t, h), at(outer, q, h), at(outer, t, h));
+      if (inner) P.push(at(inner, t, h), at(inner, q, h), at(outer, q, h));
+    }
+    g.set(color, .45, .02).add(surface(P, P.map(() => [0, 1, 0])));
+  };
+  ring(0, r - .13, .014, '#8d7a78');
+  ring(r - .13, r - .115, .014, '#3d3533');
+  ring(r - .115, r, .014, '#857270');
+}
 
 // Dark mesh on a low fence beside the Holston.
 export const SCREEN = [[63.4, 93.4], [105, 93.4]];
@@ -143,8 +223,8 @@ const boulders = [[31.4, 53.6, .6, .46, .45, .4, 36.74], [30.75, 48.35, .5, .36,
   [26.55, 59.75, .44, .33, .4, .2], [27.75, 59.85, .42, .3, .33, .6], [42.35, 72.5, .7, .46, .5, .3],
   [48.7, 71.9, .62, .44, .5, 1.4], [49.6, 72.6, .5, .36, .42, .2]];
 
-// The hipped metal roof stands about 40 cm outside the walls. No
-// photograph shows a door, so the lot side is left plain.
+// The hipped metal roof stands about 40 cm outside the walls. The door
+// and an air conditioner face the lawn.
 export const PUMP = [54.15, 60.3, 58.35, 67.9];
 function pumpHouse(g) {
   const [a, b, c, d] = PUMP, eave = 39.06, ridge = 39.87, o = .42, foot = 35.3;
@@ -157,11 +237,17 @@ function pumpHouse(g) {
   g.set('#5b5f61', .6, .3).bar(P, Q, .045, 5);
   for (const [p, q] of [[A, P], [B, P], [D, Q], [E, Q]]) g.bar(p, q, .038, 5);
   const low = p => [p[0], p[1] - .15, p[2]];
-  g.set('#4a4d4e', .65, .2);
+  g.set('#7c8083', .65, .2);
   for (const [p, q] of [[A, B], [B, D], [D, E], [E, A]]) g.quad(p, q, low(q), low(p));
   g.set('#39403a', .85).quad(low(A), low(B), low(D), low(E));
   // the small white window toward the stream
   g.set('#d6d5cc', .7).box(a - .1, 38.47, 62.65, .07, .62, .62).set('#22282b', .25, .3).box(a - .14, 38.47, 62.65, .02, .38, .38);
+  // The lawn side: a flush door in its frame, the air conditioner and a meter.
+  const y = 36.5;
+  g.set('#1c2720', .7, .1).box(c + .09, y + 1.04, 67.2, .04, 2.1, .98).set('#2a3a30', .7, .1).box(c + .1, y + 1.02, 67.2, .05, 2.02, .88)
+    .set('#9a9a92', .4, .6).box(c + .15, y + 1, 66.86, .06, .12, .03);
+  g.set('#c9c5b8', .7).box(c + .2, y + 1.65, 66.4, .3, .38, .58).set('#5d5c56', .8).box(c + .356, y + 1.65, 66.44, .01, .3, .42);
+  g.set('#59625c', .6, .3).box(c + .14, y + 1.5, 65.05, .14, .5, .32);
 }
 
 // Rose bushes in the four beds round the monument, red all summer.
@@ -199,17 +285,21 @@ function flowers(W, g) {
   }
 }
 
-// Two staggered rows of jets, flush with the paving between the two
-// pylons on Gay Street. [u, v, height]
+// Two rows of jets over a grate, flush with the paving between the two
+// pylons on Gay Street. The row toward the lawn has six, and the middle
+// four rise highest. [u, v, height]
 export const FOUNTAIN = [102.9, 71.4, 105.6, 78.6];
-export const jets = Array.from({ length: 20 }, (_, i) => [103.98 + (i % 2) * .56, 71.75 + i * .342, .4 + .13 * ((i * 7) % 5) / 4]);
+export const jets = [...[.3, .74, .76, .9, .8, .32].map((h, i) => [104.34, 72.7 + i * .96, h]),
+  ...Array.from({ length: 12 }, (_, i) => [104.84, 72.4 + i * .45, .26 + .05 * ((i * 5) % 4) / 3])];
+// [u, v, width, length]
+export const grates = [[104.6, 75, .95, 5.7], [101.95, 75.45, 1.35, 1.35], [101.95, 72.3, 1.35, 1.35]];
 function playFountain(W, g) {
   const [a, b, c, d] = FOUNTAIN;
   // Follow the paving, and darken it where the water runs. The edge of
   // the wet concrete wanders, further out on the side toward the street.
   const wet = Array.from({ length: 8 }, (_, i) => Array.from({ length: 41 }, (_, j) => {
-    const t = j % 40 / 20 * Math.PI, r = i / 7, wave = 1 + .07 * Math.sin(3 * t + 1) + .05 * Math.sin(5 * t), k = Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t))) ** -.55;
-    const u = (a + c) / 2 + .25 + r * wave * k * 1.62 * Math.cos(t), v = (b + d) / 2 + r * wave * k * 3.75 * Math.sin(t);
+    const t = j % 40 / 20 * Math.PI, r = i / 7, wave = 1 + .07 * Math.sin(3 * t + 1) + .05 * Math.sin(5 * t), k = Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t))) ** -.3;
+    const u = 104.35 + r * wave * k * 1.3 * Math.cos(t), v = (b + d) / 2 + r * wave * k * 3.75 * Math.sin(t);
     return [u, grade(W, u, v) + .016, v];
   }));
   const P = [], up = [0, 1, 0];
@@ -217,10 +307,14 @@ function playFountain(W, g) {
     if (i > 1) P.push(wet[i - 1][j - 1], wet[i][j], wet[i - 1][j]);
     P.push(wet[i - 1][j - 1], wet[i][j - 1], wet[i][j]);
   }
-  g.set('#7f7364', .62, 0, 0, 35).add(surface(P, P.map(() => up)));
-  for (const [u, v] of jets) g.set('#2a2d2d', .45, .6).cyl(u, grade(W, u, v) + .017, v, .06, .02, 10);
-  // the long drain on the lawn side
-  for (let v = b + .7; v < d - .7; v += .3) g.set('#3b3d3c', .6, .4).box(a - .85, grade(W, a - .85, v) + .012, v, .24, .02, .26);
+  g.set('#7d6850', .55, 0, 0, 35).add(surface(P, P.map(() => up)));
+  // Steel grates: a strip under the jets, and two squares toward the lawn.
+  for (const [u, v, w, l] of grates) {
+    const y = grade(W, u, v), n = Math.round(l / .12);
+    g.set('#262929', .85, .1).box(u, y + .012, v, w, .02, l);
+    g.set('#565a5a', .8, .2);
+    for (let k = 0; k < n; k++) g.box(u, y + .025, v + ((k + .5) / n - .5) * l, w - .05, .012, l / n * .5);
+  }
 }
 
 export function krutchFixtures(W, g) {
@@ -242,4 +336,10 @@ export function krutchFixtures(W, g) {
   circle(W, g);
   flowers(W, g);
   playFountain(W, g);
+  for (const b of benches) bench(W, g, b);
+  for (const b of bins) bin(W, g, b);
+  cabinet(W, g);
+  alleyFence(W, g);
+  dryCreek(W, g);
+  dedication(W, g);
 }

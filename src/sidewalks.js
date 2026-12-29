@@ -42,6 +42,9 @@ export const pavings = {
   tan: style({ long: 1.8, across: 1.8, tone: '#b9a68d', age: .35, curb: '#b0a28c', lot: 2.2 }),
   plain: style({ long: 1.5, across: 0, tone: '#afa99f', age: .5, yellow: .35, lot: 1.8 }),
 
+  // The walks and plaza of Krutch Park, painted by krutchGround.js
+  krutch: style({ long: 2.4, across: 2.4, tone: '#b3aea3', age: .45 }),
+
   // South and east of Market Square
   small: style({ long: 1.05, across: 1.05, tone: '#aca598', age: .55, lot: 2.1 }),
   brown: style({ long: 1.5, across: 1.5, tone: '#a39484', age: .6, curb: '#9e9688', lot: 1.8 }),
@@ -126,7 +129,8 @@ export function pavingAt(street, kind, x, z, nx, nz) {
 // Angle of a street in the units of the material map's blue channel,
 // which counts just over half a turn.
 const BACK = 24; // meters behind a curb that take the paving of its street
-const TURN = 3.2044, angleByte = a => Math.round((a % Math.PI + Math.PI) % Math.PI / TURN * 255);
+const TURN = 3.2044;
+export const angleByte = a => Math.round((a % Math.PI + Math.PI) % Math.PI / TURN * 255);
 
 // Writes into the RGBA pixels of kind.webp (2048 x 2048, 1 m): the number of
 // the paving goes in alpha and, except on squares, the direction of the

@@ -6,12 +6,16 @@ import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
 import { A, X, Z, grade, world } from './krutchGround.js';
 import { FALL, bedEdges, footing, krutchBanks, northWall, pebble, toWall, westWall } from './krutchBanks.js';
-import { MONUMENT, PUMP, SCREEN, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
+import { CABINET, FENCE, MONUMENT, PUMP, SCREEN, bins, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
 import { krutchStems } from './krutchTrees.js';
 import { krutchWater } from './krutchWater.js';
 
 const point = ([u, v], h) => [u, h, v];
 const mix = (a, b, f) => a + (b - a) * f;
+const inside = (P, u, v) => P.reduce((hit, [a, b], i) => {
+  const [c, d] = P.at(i - 1);
+  return (b > v) !== (d > v) && u < a + (c - a) * (v - b) / (d - b) ? !hit : hit;
+}, false);
 const paving = g => g.set('#a9a49b', .89, 0, 0, 15);
 
 // OSM 1308877353, 1308877355. Width and bearing from both outlines,
@@ -20,6 +24,11 @@ const bridges = [
   [28.68, 57.17, 31.2, 61.4, 2.329, 36.775, 36.84, 36.81],
   [43., 74.18, 47.54, 74.695, 2.476, 36.23, 36.266, 36.225]
 ];
+
+// The round concrete landing: OSM 1308943826.
+export const LANDING = [[30.2, 62], [30.2, 63.2], [30.6, 64.8], [31.4, 66], [32.5, 66.9], [33.6, 67.1],
+  [34.8, 66.9], [35.5, 66.2], [35.8, 65.6], [36, 65], [36, 64.4], [35.7, 63.7], [35.1, 63],
+  [34.7, 62.6], [33.9, 62.3], [33.1, 62.1], [32.6, 61.5], [32.2, 60.8]];
 
 // Limits of the paths at the two stone abutments. The west crossing
 // leads onto the small round concrete landing in the middle of the fork.
@@ -79,11 +88,9 @@ function walks(W, g) {
     }
   }
 
-  // 1308943826. The top falls from 36.81 at the mouth of the bridge
+  // The landing's top falls from 36.81 at the mouth of the bridge
   // to about 36.62 by the channel. Share that plane with the walk strips.
-  const pad = [[30.2, 62], [30.2, 63.2], [30.6, 64.8], [31.4, 66], [32.5, 66.9], [33.6, 67.1],
-    [34.8, 66.9], [35.5, 66.2], [35.8, 65.6], [36, 65], [36, 64.4], [35.7, 63.7], [35.1, 63],
-    [34.7, 62.6], [33.9, 62.3], [33.1, 62.1], [32.6, 61.5], [32.2, 60.8]];
+  const pad = LANDING;
   const h = v => 36.81 - .034 * Math.max(v - 61.8, 0);
   const mid = [33.069, 64.411];
   if (g) {
@@ -158,6 +165,9 @@ function walks(W, g) {
   for (const [a, b] of [[[pa, pb], [pa, pd]], [[pc, pb], [pc, pd]], [[pa, pb], [pc, pb]], [[pa, pd], [pc, pd]]]) edge(a, b, 36.2, 36.2, 2.8);
   for (const [u, v] of lampPosts) post(u, v, .131, 4.99);
   for (const [u, v, top] of columns) post(u, v, .33, top - grade(W, u, v));
+  for (const [u, v] of bins) post(u, v, .33, 1.3);
+  post(...CABINET, .6, 1.05);
+  edge([FENCE[0], FENCE[1]], [FENCE[0], FENCE[2]], grade(W, FENCE[0], FENCE[1]), grade(W, FENCE[0], FENCE[2]), 1.1);
   const [mu, mv, turn, side] = MONUMENT, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
     mu + (Math.cos(turn) * a - Math.sin(turn) * b) * side / 2, mv + (Math.sin(turn) * a + Math.cos(turn) * b) * side / 2]);
   for (let i = 0; i < 4; i++) edge(q[i], q[(i + 1) % 4], 35.8, 35.8, 1.4);
@@ -170,9 +180,10 @@ export function krutchWalk(W) {
 
 // The sandstone in krutchBanks.js takes the place of river stones here.
 const dry = (u, v) => u > 29.5 && u < 33 && v > 32.6 && v < 39.6;
-// [u, v, water, rise to upper edge]. Build a continuous toe underneath
+// [u, v, water, rise to upper edge, width of the soil]. Build a continuous toe underneath
 // each group of stones. Some four-meter terrain triangles dip over a
 // meter below the outer edge of a pond before reaching the bank.
+const REACH = .998;
 function bank(W, g, rand, line) {
   const edge = [];
   for (let k = 0; k + 1 < line.length; k++) {
@@ -181,13 +192,13 @@ function bank(W, g, rand, line) {
     for (let i = 0; i < n; i++) edge.push(a.map((v, j) => mix(v, b[j], i / n)));
   }
   edge.push(line.at(-1));
-  const rows = edge.map(([u, v, y, rise], i) => {
+  const rows = edge.map(([u, v, y, rise, reach], i) => {
     const a = edge[Math.max(0, i - 1)], b = edge[Math.min(edge.length - 1, i + 1)];
     const angle = Math.atan2(b[1] - a[1], b[0] - a[0]), dx = Math.sin(angle), dz = -Math.cos(angle);
     const offset = d => [u + d * dx, v + d * dz];
     // Where the wall is closer than a full bank, the soil ends inside it.
     const room = toWall(u, v, dx, dz) - .04;
-    const l = offset(-.088), m = offset(Math.min(.389, room - .1)), n = offset(Math.min(.998, room));
+    const l = offset(-.088), m = offset(Math.min(.389, room - .1)), n = offset(Math.min(reach, room));
     const h = y + rise, floor = Math.min(grade(W, ...l) - .173, y - .238);
     return [point(l, floor), point(l, h - .2), point(m, h - .13), point(n, footing(W, ...n) - .086)];
   });
@@ -205,8 +216,12 @@ function bank(W, g, rand, line) {
       const f = along / length, [u, v, y, rise] = a.map((n, j) => mix(n, b[j], f));
       if (dry(u, v)) continue;
       const room = toWall(u, v, ...out) - .22;
-      const lay = (h, away, size, tall, back = Math.min(away, room)) => pebble(g, rand, u + out[0] * back, h + (rand() - .5) * .03, v + out[1] * back,
-        size * (1.05 + rand() * .3), tall, size * (.74 + rand() * .2), -angle + (rand() - .5) * .5, .16);
+      const lay = (h, away, size, tall) => {
+        const back = Math.min(away, room), a = u + out[0] * back, b = v + out[1] * back;
+        const stone = [h + (rand() - .5) * .03, size * (1.05 + rand() * .3), size * (.74 + rand() * .2), -angle + (rand() - .5) * .5];
+        // Leave the landing's concrete clear.
+        if (!inside(LANDING, a, b)) pebble(g, rand, a, stone[0], b, stone[1], tall, stone[2], stone[3], .16);
+      };
       for (let h = y - .02, k = 0; h < y + rise - .08; h += .145, k++)
         lay(h, -.05 + .04 * k + (rand() - .5) * .06, .2 + rand() * .06, .092 + rand() * .03);
       lay(y + rise - .06, .1 + (rand() - .5) * .08, .21 + rand() * .07, .1 + rand() * .035);
@@ -221,7 +236,8 @@ function bank(W, g, rand, line) {
 // and a longer channel falling 75 cm toward the pond beside Clinch.
 // OSM 685712788 and 685712787. Water heights below the second bridge are
 // 35.75–35.85. Both ends meet the original open water.
-// [u, v] on the left and right edges, water, rise to the upper edge.
+// [u, v] on the left and right edges, water, rise to the upper edge,
+// width of the soil on the right.
 const channels = [[
   [32.561, 59.95, 34, 57.673, 36.34, .277], [33.31, 61.31, 35.9, 59.1, 36.589, .193],
   [33.952, 62.072, 37.9, 60.9, 36.677, .136], [34.81, 62.398, 38.85, 62.1, 36.663, .141],
@@ -232,7 +248,7 @@ const channels = [[
   [44.28, 68.42, 45.8, 66.2, 36.27, .221], [44.8, 68.8, 47.4, 67.6, 36.21, .194],
   [45.39, 70.45, 48.1, 69.6, 36.04, .212], [45.7, 71.7, 47.6, 72.4, 35.87, .226],
   [45.1, 73.4, 47.2, 73.6, 35.82, .142], [43.2, 76, 46.6, 75.7, 35.78, .139],
-  [42.1, 78.4, 45, 78.6, 35.72, .267], [40.71, 79.849, 43.943, 81.195, 35.59, .324]
+  [42.1, 78.4, 45, 78.6, 35.72, .267, 1.7], [40.71, 79.849, 43.943, 81.195, 35.59, .324, 2.2]
 ]];
 
 // Where the fall meets the upper pond, for the foam and rings in city.js.
@@ -257,9 +273,9 @@ export function krutchStreams() {
 
 function channel(W, g, rand, rows) {
   const left = [], right = [];
-  for (const [u, v, x, z, h, rise] of rows) {
-    left.push([u, v, h, rise]);
-    right.push([x, z, h, rise]);
+  for (const [u, v, x, z, h, rise, reach = REACH] of rows) {
+    left.push([u, v, h, rise, REACH]);
+    right.push([x, z, h, rise, reach]);
   }
   bank(W, g, rand, left.reverse());
   bank(W, g, rand, right);
@@ -277,7 +293,7 @@ function ponds(W, g) {
   const rand = rng(130887);
   // The long reaches use the same simplified OSM boundaries as
   // city.dat, in park coordinates. Leave gaps at the shared weirs.
-  const shore = (y, path) => bank(W, g, rand, path.map(([u, v, rise]) => [u, v, y, rise]));
+  const shore = (y, path) => bank(W, g, rand, path.map(([u, v, rise, reach = REACH]) => [u, v, y, rise, reach]));
   shore(36.56, [[31.454, 47.06, .231], [28.482, 42.212, .193], [27.047, 36.631, .222],
     [29.427, 33.536, .249], [32.314, 32.971, .237]]);
   shore(36.56, [[32.314, 32.971, .237], [31.80, 34.3, .34], [32.18, 36.1, .358],
@@ -294,8 +310,10 @@ function ponds(W, g) {
   shore(36.34, [[42.841, 67.32, .195], [32.741, 70.998, .137], [27.849, 70.66, .149],
     [25.884, 69.665, .168], [25.273, 67.855, .162], [26.372, 65.17, .131], [24.818, 63.264, .18],
     [25.571, 60.861, .239], [30.805, 57.515, .207], [32.179, 50.566, .341], [31.454, 47.06, .342]]);
-  shore(35.59, [[43.943, 81.195, .376], [44.161, 86.557, .417], [42.473, 89.087, .29],
-    [40.713, 89.83, .171], [40.056, 91.289, .178], [38.684, 91.658, .121], [34.713, 89.761, .149],
+  // The terrain dips behind the stones on the east side of this pond, and
+  // the ground map leaves bare concrete there. Carry the soil across both.
+  shore(35.59, [[43.943, 81.195, .376, 2.2], [44.161, 86.557, .417, 1.9], [42.473, 89.087, .29, 1.7],
+    [40.713, 89.83, .171, 1.3], [40.056, 91.289, .178], [38.684, 91.658, .121], [34.713, 89.761, .149],
     [34.18, 86.56, .205], [36.173, 83.838, .345], [40.309, 80.985, .262], [40.71, 79.849, .351]]);
 
   for (const rows of channels) channel(W, g, rand, rows);
