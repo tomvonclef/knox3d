@@ -8,7 +8,7 @@
     "./node": "./src/read-node.js",
     "./*": "./src/*"
   },
-  "license": "(CC0-1.0 AND ODbL-1.0)",
+  "license": "(CC0-1.0 AND ODbL-1.0 AND MIT)",
   "files": [
     "src",
     "public",

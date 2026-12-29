@@ -4,9 +4,9 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 ## Landmarks
 
-Business names and marks belong to their respective owners. CC0 credits for model geometry and drawing code apply to the contributors’ original work.
+Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work.
 
-- Jackson courtyard, front steps, hand-drawn storefront details, holiday window artwork and Old City glass reflections, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, painted windows and original wall illustrations, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, graded corner sidewalks and tactile curb ramps, winter lot tree, warehouse arches and sashes, Central balcony trim, storefronts and courtyard lighting, Jackson mural wall and service arch, Williams sidewalk, utility lines and garage details by OpenAI Codex, CC0 1.0.
+- Jackson courtyard, front steps, hand-drawn storefront details, drawings of the holiday window paintings and Old City glass reflections, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, drawings of its painted windows and wall paintings, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, graded corner sidewalks and tactile curb ramps, winter lot tree, warehouse arches and sashes, Central balcony trim, storefronts and courtyard lighting, Jackson mural wall and service arch, Williams sidewalk, utility lines and garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center and Hoskins Library roofs, Mossman Building, its roof equipment and entrance plaza by OpenAI Codex, CC0 1.0.
 - Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.
 - Hodges Library terraces and Haslam Business Building roofs by OpenAI Codex, CC0 1.0.
@@ -19,19 +19,21 @@ Business names and marks belong to their respective owners. CC0 credits for mode
 - Old Regas restaurant, arch and roof lettering, Magnolia storefront, service roofs, Depot and Williams crossings, parking and planting details by OpenAI Codex, CC0 1.0.
 - Southern Depot street entrance, lettering, sidewalk, fence and planting corrections by OpenAI Codex, CC0 1.0.
 - Southern Station gable and World’s Fair Park fountain mesh corrections by OpenAI Codex, CC0 1.0.
-- Krutch Park's banks, water, planting, fixtures, lettering and sculpture stand-ins by Claude Code, CC0 1.0. The sculptures themselves belong to their artists, who are named in [the references](references/market-square.md#krutch-park).
+- Krutch Park's banks, water, planting, fixtures, lettering and sculpture stand-ins by Claude Code, CC0 1.0. The sculptures themselves belong to [their artists](#artwork-shown-in-the-model).
 
 ## Build tools and rendering
 
 - Matched-point and multi-view camera fitting, Old City registration checks, depth capture and image edge refinement tools by OpenAI Codex, CC0 1.0.
 - Incremental city builds, mesh packing, draw range culling, combined wall occlusion and parking stripe cleanup by OpenAI Codex, CC0 1.0.
+- The ACES tone curve in `src/view.js` is Stephen Hill's (@self_shadow) fit, from [BakingLab](https://github.com/TheRealMJP/BakingLab), copyright (c) 2016 MJP, [MIT License](LICENSES/BakingLab-MIT.txt).
+- `tools/city/street-detail.patch` quotes and changes lines of [MegameshCLI](https://github.com/CedricGuillemet/MegameshCLI) by Cedric Guillemet, [Apache License 2.0](LICENSES/Apache-2.0.txt), and of [meshoptimizer](https://github.com/zeux/meshoptimizer), copyright (c) 2016-2026 Arseny Kapoulkine, [MIT License](LICENSES/meshoptimizer-MIT.txt).
 
 ## Map data
 
 - Streets, building footprints, water and place names: © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). Everything in `public/data` and `gis`, except the terrain and the materials, is derived from that data and offered under the same license.
 - Elevation, rooftops, bridges, the stadium's shape, tree heights and buildings missing from OpenStreetMap: USGS 3D Elevation Program LiDAR, 2016. Public domain.
 - Aerial photography: USDA National Agriculture Imagery Program, April 2016, October 2018, April 2021, April 2023 and October 2025, and USGS imagery for the surroundings. Public domain. Used only to measure what is on the ground. No part of any photo is in the model.
-- Horizon: Mapzen terrain tiles, built on USGS 3DEP and SRTM data.
+- Horizon: Mapzen terrain tiles. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
 
 ## Ground and roof materials
 
@@ -59,16 +61,30 @@ On Wikimedia Commons:
 
 - [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): allen (Mapillary), Antony-22, AppalachianCentrist, Bigmacthealmanac, Burdettekevin, Cebtopp, ChicagoAreaTom, Col919, Michaelkaplan22, Neomrbungle, Nheyob, TomasVial, Walker Kinsler, Wikionright and Ɱ
 - [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): Craig D. Thomas, Fredlyfish4, Nascarking, Nfutvol, Robbielc3, Scott Basford (Blinutne), Sharpkj and yourmanstan
-- [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/): Doug Kerr, Knoxville Area Transit and Warren LeMay (w_lemay)
+- [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/): Doug Kerr, Knoxville Area Transit, mike22234 and Warren LeMay (w_lemay)
 - [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Harrison Keely, Lee Ann Ratledge, Quintin Soloviev and WeaponizingArchitecture
 - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): Brian Stansberry and Eric Scott Whitehead (OnceAnArtifact)
 - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): CaptainTeebs, Gary Todd, Knoxvillearts, Northern-Virginia-Photographer and Ɱ
 - Public domain: Bruce McCarty, Jack Boucher and the Historic American Buildings Survey, and William Lee Stoddart's 1919 Farragut Hotel plan
 
+On Flickr: clembore ([CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)) and kinseikun ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)).
+
+On Panoramax: slinky309 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+
 On Pexels: Betty Krachey, Giant Asparagus and William Finn.
 
-Photographs and articles from Inside of Knoxville (Knoxville Urban Guy and Leslie Bateman), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery, Steven Bridges and the University of Tennessee College of Education, Health, and Human Sciences, UT News and University of Tennessee Athletics were also consulted. A winter view of the storefront is from the Clayton’s Furniture website. Two additional reference photographs show the pool and shower area at Embassy Suites. No open license is assumed for these reference images.
+Photographs and articles from Inside of Knoxville (Knoxville Urban Guy and Leslie Bateman), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery, Steven Bridges and the University of Tennessee College of Education, Health, and Human Sciences, UT News, University of Tennessee Athletics, Dogwood Arts, Legacy Parks Foundation and WBIR were also consulted. A winter view of the storefront is from the Clayton’s Furniture website. Two additional reference photographs show the pool and shower area at Embassy Suites. No open license is assumed for these reference images.
 
 ## Artwork shown in the model
 
+These works belong to their artists and are not CC0. We drew them in code from photographs. [LICENSE.md](LICENSE.md#artwork-logos-and-signs-not-ours-to-license) says where each one is and what to do before you publish it.
+
 The painted stairs at Jackson Terminal are a simplified drawing of a Central Business Improvement District project: concept by Robin Easter Design, lead designer Erik Vass, lighting by Dollar and Ewers Architecture with Jack O’Hanlon. The design remains the work of its creators.
+
+The wall and window paintings at Boyd's Jig & Reel and the holiday window paintings on Jackson and Central are drawn from photographs. We don't know who painted them. If you do, please open an issue so that we can name them.
+
+The sculptures in Krutch Park are plain stand-ins with each work's size, color and general shape:
+
+- Loaned by Dogwood Arts for 2026–27: *Mjolnir* by Durant Thompson, *Swoop* by Seth Thibodaux, *Suddenly* by Chris Wubbena, *Persephone* by Joni Younkins-Herzog, *OBJECTS IN MIRROR…* by Chris Plaisted, *Mining Ant* and *Astra Apis* by Kirk Seese, *Golden Hour* by Denice Bizot, *Flat Curves* by Jennifer Rubin Garey, *Lifted* by Nathan Pierce, *Obelisk* by Russell Whiting, *Needles Eye* by Jim Weitzel and *Wave* by Adam Walls.
+- Permanent: *Sailor's Warning* by Duke Oursler and *Self Reflection* by J. Taylor Wallace.
+- The Rotary Centennial Sculpture: a plain figure in place of the bronze.
