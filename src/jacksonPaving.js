@@ -4,6 +4,37 @@ const c = Math.cos(.67), s = Math.sin(.67);
 const world = (u, v) => [207.4 + u*c + v*s, -855.6 - u*s + v*c];
 const local = (x, z) => [(x-207.4)*c - (z+855.6)*s, (x-207.4)*s + (z+855.6)*c];
 
+// The round court faces slightly across Jackson. Use the survey axis for the
+// building and rotate the expansion joints independently in this frame.
+export const courtTurn = .73;
+const cx = Math.cos(courtTurn), cz = Math.sin(courtTurn);
+export const courtPoint = (x,z) => [189.7 + cx*(x+.67) + cz*(z+.94), -869.5 - cz*(x+.67) + cx*(z+.94)];
+export const toeHeight = (x,z) => 23.105 + .009*x - .03*(z-11.144);
+
+// IMG_8379. Three transverse cuts meet one continuous lengthwise joint.
+// Splay the outer rows into the existing corner ramp and street grade.
+function courtWalk(emit, detail) {
+  const cols = [-7.95,-6.72,-5.74,-3.86,-1.907,-.145,1.79,2.84];
+  const rows = [10.51,11.1,11.687,12.225,13.53];
+  const pos = (u,t,depth) => {
+    const x=(u+.06*(t-11))/1.0036, z=t-.06*x;
+    const [a,b]=local(...courtPoint(x,z));
+    const fall=.17*Math.max(0,t-12.225)+.26*Math.max(0,u-1.79,-6.72-u)
+      +.27*Math.max(0,11.1-t)*Math.max(0,Math.min(1,u-1));
+    return [a,toeHeight(x,z)-fall-depth,b];
+  };
+  // Cut the joint into the concrete. The two sloping lips share their
+  // boundaries with the bottom, so no lines are painted over the slab.
+  const split=(arr,cut) => arr.flatMap(x=>detail && cut(x)
+    ? [[x-.012,0],[x-.008,.006],[x+.008,.006],[x+.012,0]] : [[x,0]]);
+  const U=split(cols,u=>u>=-5.74 && u<2), V=split(rows,t=>t===11.687);
+  for(let i=1;i<U.length;i++) for(let j=1;j<V.length;j++){
+    const vertex=(p,q)=>pos(U[p][0],V[q][0],Math.max(U[p][1],V[q][1]));
+    const lip=Math.min(U[i][0]-U[i-1][0],V[j][0]-V[j-1][0]);
+    emit(vertex(i-1,j-1),vertex(i-1,j),vertex(i,j),vertex(i,j-1),lip);
+  }
+}
+
 // The 4 m ground samples blend the kerbs into the asphalt. Restore the
 // gutter below the walk. Fade the adjustment before the shop foundations.
 export function jacksonGrade(grid, half) {
@@ -17,18 +48,20 @@ export function jacksonGrade(grid, half) {
 
 // Front edge, height above asphalt, inner edge. The radii and joint
 // endpoints come from the two pub views, with a falling grade along Central.
+// Carry the slabs to the building line behind both steps. The baskets
+// were beyond the old strip and sat over the bare earth of the lot.
 const pub = [
-  [-20,3.37,.012, -20,6.31], [-17,3.32,.062, -17,6.31],
-  [-14,3.26,.132, -14,6.3], [-11.34,3.16,.163, -11.94,6.4],
-  [-9.66,3.13,.169, -10.96,6.52], [-9.13,3.18,.087, -10.62,6.68],
-  [-8.92,3.27,.067, -10.41,6.78], [-7.46,4.02,.067, -9.47,7.67],
-  [-7.15,4.25,.087, -9.28,7.95], [-6.67,4.91,.165, -9.07,8.47],
-  [-6.39,5.72,.173, -8.9,8.98], [-6.21,6.82,.176, -8.86,9.53],
-  [-6.06,7.94,.167, -8.82,10.16], [-6.05,8.89,.097, -8.86,10.75],
-  [-6.09,9.38,.065, -8.98,11.04], [-6.66,10.97,.065, -9.54,12.42],
-  [-7.03,11.47,.106, -9.97,13.28], [-7.45,12.25,.162, -10.45,14.1],
-  [-8.04,13.64,.154, -11.06,15.57], [-8.72,15.26,.11, -11.74,17.19],
-  [-9.36,16.78,.078, -12.38,18.71], [-10.7,19.96,.016, -13.72,21.89]
+  [-20,3.37,.012, -20,6.31], [-17,3.32,.062, -17,7.99],
+  [-14,3.26,.132, -14,7.89], [-11.34,3.16,.163, -12.15,7.71],
+  [-9.66,3.13,.169, -11.84,7.99], [-9.13,3.18,.087, -11.72,8.18],
+  [-8.92,3.27,.067, -11.61,8.39], [-7.46,4.02,.067, -11.26,8.98],
+  [-7.15,4.25,.087, -11.11,9.22], [-6.67,4.91,.165, -10.95,9.56],
+  [-6.39,5.72,.173, -10.83,9.99], [-6.21,6.82,.176, -11.04,10.51],
+  [-6.06,7.94,.167, -11.29,11.13], [-6.05,8.89,.097, -11.51,11.64],
+  [-6.09,9.38,.065, -11.67,12.01], [-6.66,10.97,.065, -12.22,13.36],
+  [-7.03,11.47,.106, -12.48,13.96], [-7.45,12.25,.162, -12.77,14.66],
+  [-8.04,13.64,.154, -13.38,16.08], [-8.72,15.26,.11, -14.02,17.58],
+  [-9.36,16.78,.078, -14.44,18.71], [-10.7,19.96,.016, -13.72,21.89]
 ];
 const lot = [
   [-15,-4.7,.012, -15,-7.04], [-12,-4.9,.076, -12,-7.21],
@@ -70,6 +103,18 @@ function paving(W, draw) {
     const sample = ([x,z,h,a,b]) => {
       const w = Math.hypot(a-x,b-z);
       const inside = t => point(x+(a-x)*t,z+(b-z)*t,h+((rows===lot && z< -11 ? .031 : .023)-h)*t);
+      if (rows===pub) {
+        // Leave the curb and warning pads at street grade. The inner
+        // strip follows a second grade fitted to the three basket feet.
+        const ramp=inside(.86/w);
+        const top=t=>{
+          const [u,y,v]=inside(t);
+          const weight=Math.max(0,Math.min(1,(u+19)/3,(17-v)/5));
+          const level=22.838-.019*(u+11.222)-.023*(v-7.056);
+          return [u,y+weight*(level-y),v];
+        };
+        return [point(x,z,h),inside(.164/w),ramp,top(1-1.65/w),top(1)];
+      }
       return [point(x,z,h), inside(.164/w), inside(.48), inside(1)];
     };
     for (let i=1; i<rows.length; i++) {
@@ -77,7 +122,7 @@ function paving(W, draw) {
       let L=sample(a);
       for (let j=1; j<=n; j++) {
         const R=sample(mix(a,b,j/n));
-        for (let k=0; k<3; k++) {
+        for (let k=0; k<L.length-1; k++) {
           const A=L[k], B=R[k], C=R[k+1], D=L[k+1];
           if (draw) draw(A,B,C,D,k,i,j===1,rows===lot);
           else triangles.push([A,B,C],[A,C,D]);
@@ -86,6 +131,10 @@ function paving(W, draw) {
       }
     }
   }
+  courtWalk((A,B,C,D,lip) => {
+    if (draw) draw(A,B,C,D,3,0,false,false,lip);
+    else triangles.push([A,B,C],[A,C,D]);
+  }, !!draw);
   return triangles;
 }
 
@@ -105,11 +154,13 @@ export function jacksonWalk(W) {
     const [u,v]=local(x,z);
     const nearby=cells.get(key(Math.floor(u/2),Math.floor(v/2)));
     if (!nearby) return;
+    let highest = -Infinity;
     for (const [a,b,d] of nearby) {
       const X=b[0]-a[0], Z=b[2]-a[2], Y=d[0]-a[0], T=d[2]-a[2], det=X*T-Y*Z;
       const i=((u-a[0])*T-(v-a[2])*Y)/det, j=((v-a[2])*X-(u-a[0])*Z)/det;
-      if (i>=0 && j>=0 && i+j<=1) return a[1]+i*(b[1]-a[1])+j*(d[1]-a[1]);
+      if (i>=0 && j>=0 && i+j<=1) highest = Math.max(highest,a[1]+i*(b[1]-a[1])+j*(d[1]-a[1]));
     }
+    if (highest > -Infinity) return Math.max(highest,W.groundAt(x,z));
   };
 }
 
@@ -118,19 +169,44 @@ export function jacksonPaving(g,W) {
   const joint = (a,b) => g.set('#655e59',.94).bar(a,b,.006,4,1,true);
   const slabs = ['#b9b3ad','#c2bcb1','#b9b2a7','#c6beb4'];
   const central = ['#aaa49e','#b2aca2','#aaa399','#b5aea5'];
-  paving(W,(A,B,C,D,k,i,first,lotSide) => {
+  paving(W,(A,B,C,D,k,i,first,lotSide,lip) => {
+    if (lip!==undefined) {
+      g.set(lip<.01 ? '#70645b' : lip<.02 ? '#473b32' : '#a6a49e',.96,0,0,35).quad(A,B,C,D);
+      return;
+    }
     const palette = lotSide && i>14 ? central : slabs;
-    g.set(k ? palette[(i+k)%4] : '#958e88',.93,0,0,35).quad(A,B,C,D);
+    const pubCorner = !lotSide && i>=3 && i<=17;
+    const concrete = pubCorner ? '#bdbab2' : palette[(i+k)%4];
+    g.set(k ? concrete : '#958e88',.93,0,0,35).quad(A,B,C,D);
     if (!k) {
       const edge = ([x,y,z]) => [x,y-.026,z];
       g.set('#8c8784',.95,0,0,35).quad(A,edge(A),edge(B),B);
       g.set('#4e4a48',.95,0,0,35).quad(edge(A),lower(A),lower(B),edge(B));
       if (first) joint(A,lower(A));
     }
-    if (k===2) g.set('#8c8379',.96).quad(D,C,lower(C),lower(D));
-    if (first) joint(A,D);
-    if (k) joint(A,B);
+    if (k===(lotSide ? 2 : 3)) g.set('#8c8379',.96).quad(D,C,lower(C),lower(D));
+    if (first && (!pubCorner || !k)) joint(A,D);
+    if (k && (!pubCorner || k===1)) joint(A,B);
   });
+  // The control cuts in IMG_8378 cross several sloping strips. Follow
+  // the surface along each cut, independently of the curb subdivisions.
+  const cut=(a,b)=>{
+    const count=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.105);
+    const at=i=>{
+      const [u,v]=mix(a,b,i/count);
+      return [u,W.walkAt(...world(u,v))+.001,v];
+    };
+    let start=at(0);
+    for(let i=1;i<=count;i++){
+      const end=at(i);
+      g.set('#847c71',.97).bar(start,end,.006,4,1,true);
+      start=end;
+    }
+  };
+  const joints=[[-12.84,6.57],[-10.306,5.025],[-9.178,6.342],[-8.173,8.712],[-9.039,11.138],[-10.35,13.48]];
+  for(let i=1;i<joints.length;i++) cut(joints[i-1],joints[i]);
+  for(const [i,p] of [[0,[-13.2,3.46]],[1,[-9.34,3.42]],[2,[-6.63,5.47]],
+    [3,[-6.39,6.96]],[4,[-6.84,10.87]],[5,[-8.16,13.66]]]) cut(joints[i],p);
   // Round inspection covers in the asphalt. Sample the slope of the
   // underlying triangles at each rim instead of using a level disk.
   for(const [u,v,r] of [[-5.18,4.03,.364],[-3.57,4.18,.317]]) {

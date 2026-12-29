@@ -37,6 +37,37 @@ test('the Jackson roof and curved masonry retain their profile at viewer precisi
   }
 });
 
+test('Jackson rear rails, folded canopy, Central doors and recessed stair follow the photographed profiles', () => {
+  let mesh;
+  jacksonCourt(g => (mesh = new T.Mesh(g.done(),new T.MeshBasicMaterial({side:T.DoubleSide}))));
+  const hit = (origin,dir) => new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...dir))
+    .intersectObject(mesh,false)[0]?.point;
+  const down = (x,z) => hit([x,24.03,z],[0,-1,0]).y;
+  const gap = (x,z) => Math.min(...rails.map(r => distance(courtPoint(x,z),r)));
+  for (const [x,z] of [[-5.33,9.45],[-5.21,8.59],[-5.06,7.12]]) {
+    assert.ok(gap(x,z)<.002);
+    assert.ok(hit([x,24.93,z],[0,-1,0]).y>24.69);
+  }
+  // Open passage behind the rail, closed glass at both Central leaves.
+  for(const z of [8,8.7,9.4,10.1]) assert.ok(gap(-6.04,z)>.5);
+  for(const z of [-2.805,-3.725]){
+    assert.ok(gap(3.27,z)<.01);
+    const glass=hit([4,25.28,z],[-1,0,0]);
+    assert.ok(Math.abs(glass.x-3.27)<.01);
+    assert.ok(hit([4,24.06,z],[-1,0,0]).x>glass.x+.1);
+  }
+  const level=(z,d)=>down(6.85-.49*z+d,z+.49*d);
+  for(const z of [-3.55,-.8]) assert.ok(Math.abs(level(z,.79)-23.98)<.003);
+  for(const d of [.08,.31,.56,.81]) {
+    assert.ok(Math.abs(level(-2.14,d)-(23.98-.123*Math.floor((d+.07)/.25)))<.005);
+    assert.ok(gap(6.85+.49*2.14+d,-2.14+.49*d)>.4);
+  }
+  const pos=mesh.geometry.attributes.position,points=new Set();
+  for(let i=0;i<pos.count;i++) if(Math.abs(pos.getY(i)-27.305)<.0001)
+    points.add(Math.round(Math.atan2(pos.getX(i),pos.getZ(i))*1000));
+  assert.equal(points.size,48);
+});
+
 test('the pub keeps its sign and painted wall batches separate from solid fittings', async t => {
   const W = await loadWorld(read);
   const context = new Proxy({}, { get: () => () => {} });
@@ -49,6 +80,20 @@ test('the pub keeps its sign and painted wall batches separate from solid fittin
   let pub;
   centralWest(W, g => (pub = new T.Mesh(g.done())));
   assert.deepEqual(pub.children.map(m => m.name).sort(), ['jackson_painted_panels', 'music_pub', 'pub_window_paint']);
+  // The twelve vertical bars of each round planter end on the sloped
+  // walk. Find the actual foot vertices so moving the pot breaks this test.
+  const pos=pub.geometry.attributes.position;
+  for(const [u,v] of [[-9.978,9.245],[-11.222,7.056],[-14.493,7.255]]) {
+    const feet=new Set();
+    const c=Math.cos(.67),s=Math.sin(.67);
+    for(let i=0;i<pos.count;i++){
+      const a=pos.getX(i),b=pos.getZ(i),r=Math.hypot(a-u,b-v);
+      if(r<.254 || r>.36 || pos.getY(i)>23) continue;
+      const y=W.walkAt(207.4+c*a+s*b,-855.6-s*a+c*b);
+      if(Math.abs(pos.getY(i)-y)<.005) feet.add(Math.round(a*1000)+','+Math.round(b*1000));
+    }
+    assert.ok(feet.size>=48,[u,v,feet.size].join());
+  }
   const count = pub.geometry.attributes.position.count;
   packTriangles(pub.geometry);
   assert.equal(pub.geometry.index.count, count);

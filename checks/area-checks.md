@@ -226,3 +226,21 @@ Check Jackson from above and from the opposite ramp. The pink paving and white b
 The Jackson block export with marks (182,−878 to 225,−833) had 691 paint triangles. Stock Three.js loaded 240,081 triangles including trees without errors or warnings. Check the angled intersection and the warning panels in overhead and reverse views.
 
 With stock lighting, `Q=low` and 800 × 600 frames, `tools/photo.mjs` recorded 330 / 4,047,347 → 329 / 4,277,036 for 8377, 317 / 4,404,912 → 318 / 4,640,838 for 8376 and 103 / 1,595,667 → 104 / 1,827,434 from above (205,46,−856 looking at 205,22.6,−855.95 with 53° vertical field of view). Use that order with cars enabled.
+
+### Jackson railings and Boyd’s planter feet
+
+Use [the December close-ups](../references/old-city.md#individual-view-checks-after-16d1c70). Keep the lens, roll, eye position and lighting from 3f86d2d. Use IMG_8379 to follow each rail behind the front guard. Check three intersections of the sidewalk joints across the width of the frame. In IMG_8376 follow the left and right retaining walls past the upper riser. The three tread ends should be hidden. Verify the closed Central door leaves through the wire guard. Check the folded panels at the lower edge of the metal from both cameras.
+
+The three planter bases were 210, 184 and 107 mm above the old ground samples. The front sidewalk ended before the planter centers. Check all 12 feet per basket against the sloping mesh. The bars now reach 3 mm into the surface. The pub control joints cross multiple strips and remain independent of the divisions needed to shape the ramps.
+
+Run `node --test test/oldCityEntrances.test.js test/crossings.test.js test/covers.test.js`. After changing the grade, run `node pipeline/2k_covers.mjs` on a copy. Compare decoded data. This correction takes only its cover rows inside 194 < x < 206 and −873 < z < −840 to avoid unrelated regeneration elsewhere. The local delta replaces six estimated rows with two. No measured covers listed in `SEEN` are in this rectangle.
+
+On a 0.15 m grid, 5,561 downward rays over raised pavement in the two Jackson rectangles hit pavement. The largest difference from walking height was 26 mm including the raised studs. Across the concrete at the stair foot the maximum was 6.1 mm, including the inset cuts. The line from (−6.02, 11.05) to (−6.08, 7.6) in the court frame clears the nearest barrier by 0.71 m or more. Check Central separately from (8.94, −1.63) via (6.97, −2.57) and (4.37, −2.78) to (4.63, 0.18). Minimum clearance along this route was 0.77 m.
+
+| Mesh | Packed triangles before → after | Packed bytes before → after |
+| --- | ---: | ---: |
+| Jackson court | 151,637 → 151,745 | 12,337,580 → 12,382,556 |
+| Pub | 45,802 → 45,802 | 2,915,112 → 2,915,112 |
+| Crossing and sidewalk | 82,210 → 84,524 | 8,691,828 → 8,877,780 |
+
+The opaque meshes had no zero-area triangles, repeated faces or exact duplicates across the three meshes in world coordinates. Before refreshing the generated cover list, culling on and off produced identical decoded images for 8378 and 8379. Sixteen pixels in 8405 changed by one level. The two wider frames had small differences at the left edge, 1,724 pixels at x ≤ 64 for 8376 and 251 at x ≤ 16 for 8377. The doors, railings, steps and planters stayed visible.

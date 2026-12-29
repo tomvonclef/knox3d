@@ -366,7 +366,7 @@ export function crossingPlate(g) {
 
 // Fixed fittings and the December display. Keep the notices, wreaths,
 // flower baskets and individual bulbs separate from the sign texture.
-function pubDetails(g, A, B, C) {
+function pubDetails(g, A, B, C, W) {
   const r = rng(8378);
   function bulbs(width) {
     const n = Math.round(width / (width>3 ? .355 : width>2.55 ? .233 : .293));
@@ -376,13 +376,26 @@ function pubDetails(g, A, B, C) {
       g.set('#e8d8bb', .54, 0, -.35).sph(x, 25.925, .451, .015, 5, 3, 1.61);
     }
   }
-  function basket(x, y, z, wide = .51) {
+  // Place each short iron foot on the graded walk. The hanging
+  // baskets on the other return keep their bracket heights.
+  function floorBasket(a,b,x,z,wide) {
+    const angle = Math.atan2(b[1]-a[1],b[0]-a[0]);
+    const ground = (p,q) => {
+      const u=a[0]+p*Math.cos(angle)-q*Math.sin(angle);
+      const v=a[1]+p*Math.sin(angle)+q*Math.cos(angle);
+      return W.walkAt(207.4+u*Math.cos(turn)+v*Math.sin(turn),
+        -855.6-u*Math.sin(turn)+v*Math.cos(turn));
+    };
+    basket(x,ground(x,z)+.013,z,wide,ground);
+  }
+  function basket(x, y, z, wide = .51, ground) {
     g.set('#1e2122').cyl(x, y + .216, z, wide * .51, .43, 14, .908);
     for (const h of [.05, .206, .39]) iron(g, '#45454b').tor(x, y + h, z, wide * .53, .018, 4, 16);
     for (let j = 0; j < 12; j++) {
       const a = (j * Math.PI) / 6;
       const u=x+.52*wide*Math.sin(a),v=z+.52*wide*Math.cos(a);
-      iron(g).box(u,y+.193,v,.026,.367,.027);
+      const base=ground ? ground(u,v)-.003 : y+.0095;
+      iron(g).box(u,(base+y+.3765)/2,v,.026,y+.3765-base,.027);
       g.tor(u,y+.358,v,wide*.101,.012,4,10,0,a);
     }
     for (let j = 0; j < 56; j++) {
@@ -478,7 +491,7 @@ function pubDetails(g, A, B, C) {
     for (let j=0;j<4;j++) g.set('#fff6d9').box(x,24.163-j*.028,-.039,.112-.015*j,.014,.009);
     for (let j=0;j<6;j++) g.set('#ede6d8').box(x-.071+j*.029,24.002,-.041,.014,.016,.011,0,0,-.38);
     iron(g, '#55433b').box(x, 24.809, -.081, .016, .317, .016);
-    basket(w / 2 + k * 1.259, k>0 ? 22.84 : 22.76, .883,.542);
+    floorBasket(C,B,w / 2 + k * 1.259,.883,.542);
     for (let i = 0; i < 5; i++) iron(g, '#403938').box(w / 2 + k * (w / 2 - .13 + i * .042), 24.385, .171, .021, 2.63, .052);
   }
   iron(g).bar([w / 2, 25.696, .125], [w / 2, 25.414, .125], .016, 6);
@@ -523,7 +536,7 @@ function pubDetails(g, A, B, C) {
   }
   iron(g).box(1.943,24.284,.119,.237,.237,.153);
   g.box(1.943,24.391,.161,.257,.044,.149,-.36);
-  basket(2.478,22.892,.438,.618);
+  floorBasket(B,A,2.478,.438,.618);
   for (let i=0;i<5;i++) g.set('#365031').cyl(2.478,23.327+i*.063,.438,.126-i*.022,.127,8,.51);
   // Wall wash, conduit, street cabinets and a hinged gate at the alley.
   metalLamp(g,3.475,26.261);
@@ -819,7 +832,7 @@ export function centralWest(W, add) {
   roof(g, A, B, C, D, E);
   streetFurniture(g, W);
   crossingLamp(g, W);
-  pubDetails(g, A, B, C);
+  pubDetails(g, A, B, C, W);
   const mesh = add(g, 207.4, 0, -855.6, turn);
   mesh.name = 'central_and_jackson_pub';
   mesh.material = propMat({
