@@ -105,6 +105,8 @@ Overall RMS fell from 12.74 to 11.04 px and median distance from 7.86 to 6.71 px
 
 The local report uses the same estimated lighting for every revision. For the overcast frames use sun RGB (.47, .455, .435), zenith (.62, .71, .82), horizon (1.45, 1.54, 1.66), glow (.03, .03, .03), cloud (2.25, 2.29, 2.32), cloud amount 1.04, a fresh environment map at intensity 1.55 and saturation .87. For the two evening views multiply environment intensity by 1.14 and use saturation 1. These settings leave the regular viewer unchanged.
 
+See [the twelve-view follow-up](old-city-angles.md) for the current cameras, five additional angles and revised curb and building estimates. The earlier results below describe their original revisions.
+
 #### Individual view checks after 16d1c70
 
 Retain six of the cameras above. In IMG_8405 a tree fork and the front rail blocked the lower left corner. Moving the eye to the outside of the modeled railing at local z = 11.15 m puts it 1.81 m above grade. Use `196.9671977,24.9650729,-859.7791527,189.5920344,26.1760556,-868.5658749@2.87@59.4733697@0.5610150` for both revisions in this comparison. Fit all 14 frame landmarks with soft L1 loss at scale 4 native pixels, adding residuals of 22 pixels per meter of lateral and vertical eye movement and 1.8 pixels per degree of departure from 56°. The focal length is uncertain. RMS on the old landmarks went from 10.37 to 10.53 native pixels. The closer estimate gives a better foreground sightline. None of these marks was reserved for independent validation.

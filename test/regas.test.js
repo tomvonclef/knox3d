@@ -6,7 +6,7 @@ import { alleyWalk, regasBlock, regasPart } from '../src/regasBlock.js';
 import { blockAngle, blockPoint, regasLights, regasPaint, regasParking, regasTrees } from '../src/regasSite.js';
 import { Cars } from '../src/cars.js';
 import { read } from '../src/read-node.js';
-import { courtGlass, DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls } from '../src/regas.js';
+import { courtGlass, DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls, williamsWalk } from '../src/regas.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { loadWorld } from '../src/world.js';
 
@@ -331,6 +331,25 @@ test('Williams grille admits sightlines up the ramp and blocks pedestrian entry'
   assert.ok(through > 12 && through < 14);
   const [a, b] = place(356.2 - 6.4 / .3048, 98), [c, e] = place(356.2 - 6.4 / .3048, 119.25);
   assert.ok(FENCES.some(([u, v, w, t]) => Math.hypot(u - a, v - b, w - c, t - e) < .015));
+});
+
+test('the alley gate has open pickets above the latch and a short walk leaf', () => {
+  const gate = new Geo();
+  williamsWalk(gate, W);
+  const alley = new T.Mesh(gate.done(), mesh.material);
+  const y = W.groundAt(...place(356.2, 123.32));
+  const blocked = (d, h) => {
+    const [x,z] = place(356.2 + 1, d);
+    const ray = new T.Raycaster(new T.Vector3(x,y+h,z), new T.Vector3(-.78622,0,.61795).normalize(), 0, .61);
+    return ray.intersectObject(alley).length > 0;
+  };
+  assert.ok(blocked(128, 1.7), 'latch stile');
+  assert.ok(blocked(124.066, 1.7), 'first picket');
+  assert.ok(!blocked(124.27, 1.7), 'open beside the first picket');
+  assert.ok(blocked(124.27, 2.155), 'level top rail');
+  assert.ok(!blocked(130, 3), 'no pitched infill above either leaf');
+  const [a, b] = place(356.2, 123.32), [c, e] = place(356.2, 137.16);
+  assert.ok(FENCES.some(([u,v,w,t]) => Math.hypot(u-a,v-b,w-c,t-e)<.015));
 });
 
 test('the two walk segments on Williams follow the rendered apron to the sill', () => {

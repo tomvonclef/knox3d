@@ -131,7 +131,7 @@ test('the Jackson curb falls at the three yellow ramps and rises beside the hydr
   jacksonPaving(g,W);
   const mesh = new T.Mesh(g.done(),new T.MeshBasicMaterial({side:T.DoubleSide}));
   const c=Math.cos(.67), s=Math.sin(.67);
-  for(const [u,v,ramp] of [[-8.46,4.12,true],[-6.87,10.02,true],[-3.57,-6.03,true],
+  for(const [u,v,ramp] of [[-8.46,4.12,true],[-6.87,10.02,true],[-6.2,10.08,true],[-3.57,-6.03,true],
     [-6.55,-5.61,false],[-1.08,-8.38,false],[-6.59,6.8,false]]) {
     const x=207.4+c*u+s*v,z=-855.6-s*u+c*v;
     const walk=W.walkAt(x,z), rise=walk-W.groundAt(x,z);
@@ -139,4 +139,15 @@ test('the Jackson curb falls at the three yellow ramps and rises beside the hydr
     const ray = new T.Raycaster(new T.Vector3(u,24,v),new T.Vector3(0,-1,0));
     assert.ok(Math.abs(ray.intersectObject(mesh)[0].point.y-walk)<.035);
   }
+  // The new curb carries the whole planter footprint, then drops to asphalt.
+  for (let i=0;i<=12;i++) {
+    const t=i*Math.PI/6, r=i===12?0:.49;
+    const u=-7.82+r*Math.cos(t), v=12.98+r*Math.sin(t);
+    const x=207.4+c*u+s*v, z=-855.6-s*u+c*v, walk=W.walkAt(x,z);
+    assert.ok(walk-W.groundAt(x,z)>.04);
+    const ray=new T.Raycaster(new T.Vector3(u,24,v),new T.Vector3(0,-1,0));
+    assert.ok(Math.abs(ray.intersectObject(mesh)[0].point.y-walk)<.035);
+  }
+  const x=207.4-5.28*c+10.08*s, z=-855.6+5.28*s+10.08*c;
+  assert.ok(W.walkAt(x,z)-W.groundAt(x,z)<.025);
 });
