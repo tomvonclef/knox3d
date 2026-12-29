@@ -36,21 +36,70 @@ export const terraces = [
 export const eaves = [-28.25,27,-34.85,10.55,49.6];
 export const crest = [-20.45,20.55,-27.25,5.25,53.9];
 export const well = [-19.5,10.6,-10.8,5.25,47.1];
+export const entranceBack = 12.4;
 export const entrance = [-10.5,1.8,20.6,39.45,46.6];
 
+// The side roofs stop short of the masonry and turn in behind the
+// two long transverse ridges. Locations are measured from the 2025 image.
+export const sideEdges = [-26.15,25.55], valley = 5.35;
+export const plenum = [-10.5,-1.1,-7.45,3.9,51.3];
+export const platform = [-5.8,52.37,-1.91,8.25,.17,1.36];
+export const fanRows = [-4.74,.92], fanColumns = [-7.46,-3.94];
+export const ventRuns = [
+  [-18.42,.51,[-6.78,-5.54,-4.21,-2.85]],
+  [2.84,.75,[-6.61,-4.38,-1.82,.93,3.61]],
+];
+export const cabinets = [
+  [-17.55,-12.65,-7.38,-1.35,52.65],
+  [-15.6,-12.65,-10.25,-7.38,52.1],
+  [1.78,8.64,-10.28,-7.54,52.7],
+  [6.32,8.64,-7.54,4.36,52.7],
+  [3.82,6.32,-6.9,1.48,52.12],
+];
+export const frontDecks = [
+  [-21.03,-10.95,16.1,33.74,46.05],
+  [2.28,26.5,16.55,33.74,46.05],
+  [6.2,26.5,10.96,15.05,46.35],
+];
+
 export function roofHeight(site,u,v) {
-  const covers = ([l,r,a,b]) => u >= l && u <= r && v >= a && v <= b;
-  if (site === hoskins) return terraces.find(covers)?.[4] ?? libraryBase;
-  if (covers(well)) return well[4];
-  if (covers(eaves)) {
-    const [l,r,a,b,h] = eaves, [L,R,A,B,H] = crest;
-    return h+(H-h)*Math.min(1,(u-l)/(L-l),(r-u)/(r-R),(v-a)/(A-a),(b-v)/(b-B));
+  const covers = ([l,r,a,b], margin=0) =>
+    u >= l-margin && u <= r+margin && v >= a-margin && v <= b+margin;
+  if (site === hoskins) return terraces.find(rect => covers(rect))?.[4] ?? libraryBase;
+  // The rim and runs of exhaust stacks are several metres above the
+  // floor. A cell centred on one should not fall through to the yard.
+  if (covers(well)) {
+    const [l,r,a,b] = well;
+    if (Math.min(u-l,r-u,v-a,b-v) <= .13) return crest[4]+.22;
+    for (const [x,radius,stations] of ventRuns) {
+      if (Math.abs(x-u) > radius*1.075) continue;
+      if (stations.some(z => Math.hypot(x-u,z-v) <= radius*1.08)) return 53.65;
+      if (v >= stations[0]-radius && v <= stations.at(-1)+radius) return 51.7;
+    }
+    const [x,y,z,width,h,depth] = platform;
+    if (Math.abs(u-x) <= width/2 && Math.abs(v-z) <= depth/2) return y+h/2;
+    if (covers(plenum,.05)) {
+      const onBank = fanRows.some(z => Math.abs(v-z)<2.12) && fanColumns.some(x => Math.abs(u-x)<1.74);
+      return onBank ? 53 : plenum[4];
+    }
+    return cabinets.find(rect => covers(rect))?.[4] ?? well[4];
   }
-  if (covers(entrance)) {
-    const [l,r,,,h] = entrance;
-    return h+3.2*(1-Math.abs(2*u-l-r)/(r-l));
+  if (covers(eaves,.08)) {
+    const [,,a,b,h] = eaves, [L,R,A,B,H] = crest, [l,r] = sideEdges;
+    if (!covers(eaves)) return h;
+    if (v < A) return h+(H-h)*(v-a)/(A-a);
+    if (v > B) return h+(H-h)*(b-v)/(b-B);
+    const side = Math.min(1,(u-l)/(L-l),(r-u)/(r-R));
+    const end = 1-Math.min(v-A,B-v)/valley;
+    return h+(H-h)*Math.max(0,side,end);
   }
-  return labBase;
+  const [l,r,a,b,h] = entrance;
+  if (v >= a && v <= b && u >= l-.12 && u <= r+.12 && !covers(entrance)) return h;
+  if (u >= l && u <= r && v >= entranceBack && v <= b) {
+    const rise = Math.min(1-Math.abs(2*u-l-r)/(r-l),(v-entranceBack)/(a-entranceBack));
+    return h+3.2*rise;
+  }
+  return frontDecks.find(rect => covers(rect))?.[4] ?? labBase;
 }
 
 export function cumberlandLevels(W) {

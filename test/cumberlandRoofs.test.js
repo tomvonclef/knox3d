@@ -35,9 +35,12 @@ test('Hoskins terraces descend behind the tower and expose the roof inside its p
 });
 
 test('Mossman pitches surround a deep plant yard and drop behind the entrance', () => {
-  check(mossman,[[0,-19,53.9],[24,-15,51.6,.95],[-5,3.9,47.1],[-4.35,28,49.89,.85]]);
-  near(top(...point(mossman,-4.08,.2)),52.83);
-  near(W.surfAt(...point(mossman,9,28)),45.2);
+  check(mossman,[[0,-19,53.9],[24,-15,50.933,1.2],[-15,2.7,47.1],[-4.35,28,49.89,.85]]);
+  near(top(...point(mossman,-4.35,16.5)),48.2);
+  near(top(...point(mossman,12,34.5)),45.25);
+  near(top(...point(mossman,24,-25)),52.09);
+  near(top(...point(mossman,-24,3)),52.09);
+  near(W.surfAt(...point(mossman,9,28)),46.05);
   for (const p of [point(mossman,32,-8),point(hoskins,-18,-30)]) {
     assert.equal(top(...p),undefined);
     assert.ok(W.cost0[W.cell(...p)] > 0);
@@ -45,8 +48,24 @@ test('Mossman pitches surround a deep plant yard and drop behind the entrance', 
   }
 });
 
+test('Mossman has four fan groups with recessed throats and unequal side runs', () => {
+  for (const x of [-8.295,-6.625,-4.775,-3.105]) {
+    for (const z of [-5.68,-3.8,-.02,1.86]) {
+      near(top(...point(mossman,x,z)),53.2985);
+      near(top(...point(mossman,x+.55,z)),53.62);
+    }
+  }
+  for (const z of [-6.61,-4.38,-1.82,.93,3.61]) near(top(...point(mossman,2.84,z)),52.945);
+  near(top(...point(mossman,-18.42,-2.85)),52.945);
+  near(top(...point(mossman,-18.42,2.85)),47.1);
+  near(top(...point(mossman,7.6,2.85)),52.775);
+  // Yard, cabinet and both exhaust runs have distinct surface levels.
+  for (const [x,z] of [[-635,381],[-615,373],[-605,377],[-613,377],[-619,377],[-621,379]])
+    near(W.surfAt(x,z),top(x,z),.9);
+});
+
 test('Cumberland roofs have separate fan banks and no collapsed or repeated faces', () => {
-  assert.deepEqual(plant.map(m => m.geometry.userData.roofUnits.length),[6,12]);
+  assert.deepEqual(plant.map(m => m.geometry.userData.roofUnits.length),[6,18]);
   const seen = new Set();
   for (const mesh of roofs) {
     const pos = mesh.geometry.attributes.position;
