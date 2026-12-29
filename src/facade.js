@@ -247,6 +247,8 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [247.4, -837, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#733a2b', y1: 31.84 }],
   [235.025, -819.175, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#924e39', y1: 31.9 }],
   [240.05, -812.925, { r: .75, st: 0, w: 0, c: 3, top: 0, hall: 1, bare: 1, col: '#5a342c', y1: 36.18 }],
+  // Round courtyard at Jackson and North Central.
+  [189.09, -869.03, { r: .6, skip: 1 }],
   // Boyd’s Jig & Reel.
   [201.52, -824.1, { r: 0.75, skip: 1 }],
   // West side of South Central by Commerce.

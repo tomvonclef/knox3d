@@ -4,6 +4,8 @@ Knox3D models downtown Knoxville, Tennessee, at real scale using open data from 
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
+The [Old City entrances](references/old-city.md#december-28-entrances) include the round courtyard at Jackson and North Central, the diagonal doors at Boyd’s Jig & Reel and the sloping Williams Street garage at Regas Square. The pub’s long signs use hand-drawn letterforms painted into the brick. The courtyard lamps cast light onto the metal canopy, tables and steps. The Williams garage has a sloping outer soffit and a screened ramp behind the grille. Seven fixed cameras record the December views and the errors from the original fit.
+
 The [G10 decks, North Gay row at 517 and Convention Center roofs](references/roof-tiers.md) use the original LiDAR returns to separate ramps, shallow ridges, raised roof edges, service courts and lower canopies. See the [height comparison and Blender checks](checks/roof-tiers.md). The two buildings at the edge of the map are in the full model. The [export commands](checks/roof-tiers.md#blender) include both ends of each building.
 
 The [flat roof survey](references/roof-layouts.md) covers sixteen sites, including the rounded rooftop rooms at Stokely Management Center, the Hilton tower, pool terrace and split-level garage, and the twin ridges at the former City Hall. Other generic flat roofs still have estimated vents and equipment.
@@ -148,6 +150,8 @@ The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points und
 A photo says what a building looks like but not how big anything is, and the LiDAR is the other way round: it knows every roof to about 10 centimeters and sees almost nothing of the walls. Together they give both.
 
 The corners of a roof are at known places on the map, so a program can work out where the photographer stood, which way the camera pointed and how far it was zoomed, by finding the one camera that puts all those corners where the photo has them. From then on every pixel is a line of sight. Follow the line through a windowsill to the wall it's in, and you have the sill's height in meters. In the station's photo from the Gay Street viaduct, the corners land, on average, less than 2 pixels from where they should.
+
+To refine a nearby virtual camera, [mark the same landmarks in a render and the photograph](docs/photo-comparison.md#refine-a-camera-from-matched-points). Run `node tools/fit-camera.mjs checks/camera-fit.json` for a worked example with independent check points. See [the seven Old City fits](references/old-city.md#seven-camera-refinements) for measured errors on real photographs. See [the per-view model checks](checks/area-checks.md#seven-individual-view-checks) for sidewalk, crossing and entrance measurements.
 
 When a photograph has GPS coordinates, convert them with [the map frame](AGENTS.md#map-coordinates) first. An old GPS fix, a nearby building or the wrong deck can put the camera several meters away. For example, the Gay Street Bridge view from Volunteer Landing in [the riverfront notes](references/riverfront.md#cameras) uses the piers to check the recorded position.
 

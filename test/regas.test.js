@@ -31,8 +31,27 @@ test('Regas Square stays on its lot and every face retains area at viewer precis
   for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) > .99, `normal ${i / 3}`);
   for (const [u, d, y] of points) {
     const rod = Math.abs(d + 8) < .4 && (Math.abs(u - 2) < .4 || Math.abs(u - 18) < .4);
-    assert.ok(u > -7 && u < 359.5 && d > -14 && d < 123.5 && y > 26 && y < (rod ? 62.6 : 60.2), `${u}, ${d}, ${y}`);
+    // IMG_8351 shows the five cantilevered slab ends and their rails
+    // past the north lot line. Restrict the projection to those floors.
+    const balcony = u >= 330.995 && u <= 343.205 &&
+      FLOORS.some(f => y >= height(f) - .301 && y <= height(f) + 1.071);
+    assert.ok(u > -7 && u < 359.5 && d > -14 && d < (balcony ? 126.47 : 123.5) && y > 26 && y < (rod ? 62.6 : 60.2), `${u}, ${d}, ${y}`);
   }
+});
+
+test('the Williams soffit meets the pier and leaves the alley open in IMG_8419', () => {
+  const camera = new T.PerspectiveCamera(70.2670362, .75, .25, 100);
+  camera.position.set(-28.1640379,30.2140177,-930.5478717);
+  camera.lookAt(-35.1486783,32.6945573,-925.2103463);
+  camera.rotateZ(-.626393 * Math.PI/180);
+  camera.updateMatrixWorld();
+  const at = (x,y) => {
+    const ray = new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(x/450-1,1-y/600),camera);
+    return ray.intersectObject(mesh,false)[0];
+  };
+  assert.ok(Math.abs(at(745,566).point.y-33.42)<.04);
+  assert.equal(at(746,568),undefined);
 });
 
 test('floors, parapet and corner stand at the heights in the approved drawings', () => {
@@ -88,11 +107,17 @@ test('no wall lets you see into the hollow building', () => {
   for (const u of [245.26, 254.22, 257.35, 260.49, 269.13]) look([u, -12], [u, 12], 106);
   // The backs of the parking openings stay recessed, with a return on each side.
   look([333, 124], [318, 99], 106);
-  look([341, 126], [352, 101], 106);
+  // At this height a view from the alley crosses the open driveway.
+  // Continue to the far jamb. A lower ray must hit the parapet instead.
+  assert.ok(look([341, 126], [355.08, 94], 106) > 8);
+  assert.ok(look([341, 126], [355.08, 94], 103) < 2);
   look([361, 111], [330, 85], 106);
-  look([361, 111], [345, 120], 106);
-  assert.ok(Math.abs(look([337, 121], [337, 100], 106) - 3) < .02);
-  assert.ok(Math.abs(look([356.2, 110], [335, 110], 106) - 3.9) < .02);
+  look([361, 111], [345, 120], 103);
+  // The former 3 m recess cut across the wide ramp seen through the grille.
+  const partition = (121 - 119.25) * .3048 + .10;
+  assert.ok(Math.abs(look([332, 121], [332, 100], 106) - partition) < .006);
+  assert.ok(Math.abs(look([331, 113], [331, 122], 106) - ((119.25 - 113)*.3048 - .134)) < .01);
+  assert.ok(Math.abs(look([356.2, 110], [332, 110], 110) - 6.4) < .02);
 });
 
 test('the market has a level terrace up to its doors, closed by rails except at the steps', () => {
@@ -199,7 +224,7 @@ test('the Regas arcades and service doors follow the grade at each threshold', (
   for (const u of [88-.6/.3048, 116.6, 145.2, 173.2, 201.2]) front(u, -3.8+.85/.3048);
   for (const d of [28, 54]) checkDoor(mesh, place(8, d), place(10.6-.1/.3048, d));
   checkDoor(mesh, place(347, 40), place(344.4+.1/.3048, 40));
-  for (const d of [84, 90]) checkDoor(mesh, place(359, d), place(356.2-.02/.3048, d));
+  checkDoor(mesh, place(359, 81.9), place(356.2-.215/.3048, 81.9));
   for (const u of [40.8, 67]) checkDoor(mesh, place(u, 104), place(u, 101.4+.06/.3048));
 });
 
@@ -294,5 +319,32 @@ test('parked vehicles clear the travel lanes, roofs and planting', () => {
     assert.ok(!W.inTraffic(x,z));
     assert.ok(W.surfAt(x,z) - W.walkAt(x,z) < 1.8);
     assert.ok(trees.every(([u,v]) => Math.hypot(u-x,v-z) > 1.6));
+  }
+});
+
+test('Williams grille admits sightlines up the ramp and blocks pedestrian entry', () => {
+  const d = 106, [x, z] = place(356.2, d);
+  const ray = y => new T.Raycaster(new T.Vector3(x, y, z), new T.Vector3(-.78622, 0, .61795).normalize())
+    .intersectObject(mesh)[0].distance;
+  assert.ok(Math.abs(ray(29.351 + 8 * .061) - 6.4) < .02);
+  const through = ray(29.351 + 8.5 * .061);
+  assert.ok(through > 12 && through < 14);
+  const [a, b] = place(356.2 - 6.4 / .3048, 98), [c, e] = place(356.2 - 6.4 / .3048, 119.25);
+  assert.ok(FENCES.some(([u, v, w, t]) => Math.hypot(u - a, v - b, w - c, t - e) < .015));
+});
+
+test('the two walk segments on Williams follow the rendered apron to the sill', () => {
+  const [decks] = regasWalk(W);
+  const [lower, upper] = decks.slice(-2);
+  assert.deepEqual(lower.slice(3,6), upper.slice(0,3));
+  assert.equal(upper[1], 28.957);
+  assert.equal(upper[4], 29.296);
+  for (const row of [lower, upper]) {
+    assert.ok(DECKS.some(deck => row.every((v,i) => Math.abs(v - deck[i]) < .0051)));
+    for (const t of [.1,.5,.9]) {
+      const [x,y,z] = row.slice(0,3).map((a,i) => a + (row[i+3]-a)*t);
+      const down = new T.Raycaster(new T.Vector3(x,y+.35,z), new T.Vector3(0,-1,0));
+      assert.ok(Math.abs(down.intersectObject(mesh)[0].point.y-y)<.005);
+    }
   }
 });
