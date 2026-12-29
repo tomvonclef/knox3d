@@ -15,6 +15,8 @@ import { roofTierAnchor } from './roofSites.js';
 import { hallDetail } from './hallDetail.js';
 import { civicRoof } from './civicRoof.js';
 import { stagePart, stage, podium } from './stateStreet.js';
+import { dabneyPart, membrane } from './northBay.js';
+import { dabneyPlant, dabneyRoofs, wellRing } from './dabney.js';
 import { dabneyBay, vision, northRamp } from './surveyProfiles.js';
 import { gayStair, gayParapet } from './gayStair.js';
 import { viaductParking } from './viaductParking.js';
@@ -147,6 +149,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (regas === 'historic') continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part)) continue;
+    const dabney = dabneyPart(part);
+    if (dabney === 'upper') continue;
     const campus = campusPart(part);
     if (campus === 'skip') continue;
     const school = schoolPart(part);
@@ -165,7 +169,11 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       for (let k = 0; k < lk.omit.length; k += 2) P[0].splice(lk.omit[k], lk.omit[k + 1] - lk.omit[k] + 1);
     }
     if (campus === 52.2) P[0] = upperPlan.map(p => new T.Vector2(...p));
-    if (seed === 284 && y1d === 453 && rings[0][0] === -3873) dabneyBay(yard, P[0]);
+    if (dabney === 'base') {
+      dabneyBay(yard, P[0]);
+      dabneyRoofs(yard, P[0]);
+      lk = { ...lk, lid: 1, bare: 1, y1: membrane };
+    }
     // Volunteer Hall has a paved courtyard above the garage. Keep the
     // garage walls but omit both the stall shader and parked vehicles.
     const courtyard = seed === 182 && rings[0][0] === -9124;
@@ -227,6 +235,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         if (kd === 2 && sid < 2 && ri === 0 && !r.mk) { const [x, z, nx, nz] = r.at(.5), e = kit.partAt(x + nx * 1.2, z + nz * 1.2, part); kit.blanks.push({ x, z, nx, nz, L: r.L, h0: e ? e.y1 : base, h1: y1, seed }); }
         if (kd === 0 && r.L > 5 && !up && !(seed === 619 && y1d === 207)) { const [x, z, nx, nz] = r.at(.5); kit.fronts.push({ x, z, nx, nz, L: r.L, y: sb, H: Hs, g0, sid, seed, st: r.st, at: r.at, lk }); } });
     });
+    if (dabney === 'base') P.push(wellRing());
     const yr = gar ? y1 : y1 - par; const tr = T.ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat(); const rc = albedo(roof);
     const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.at, ra0, gar.fill]);
     if (deck && deck.split) for (const [rs, h, a, b, c] of deck.split) { const F = rs.map(r => r.map(p => new T.Vector2(...p))), f = F.flat(), l = Math.hypot(b, 1, c); for (const q2 of T.ShapeUtils.triangulateShape(F[0], F.slice(1))) { const [A, B, D] = q2.map(i => f[i]); for (const p of (B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y) > 0 ? [A, D, B] : [A, B, D]) v(p.x, h(p.x, p.y), p.y, -b / l, 1 / l, -c / l, ro, -ra0, rt, 1, H, 20); } }
@@ -282,7 +291,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }
   const pm = propMat(); out.pm = pm;
-  scene.add(...campusRoofs(yard, pm));
+  scene.add(...campusRoofs(yard, pm), dabneyPlant(pm));
   { const m = new T.Mesh(yard.done(), pm); m.castShadow = m.receiveShadow = true; scene.add(...chunk(m, 700), kaoEquipment(pm)); }
   if (drive.p.length) {
     const mesh = new T.Mesh(drive.done(), pm);

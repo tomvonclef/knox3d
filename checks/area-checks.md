@@ -53,3 +53,22 @@ To check the overhead views, center north-up orthographic cameras on (−847, 37
 During the detail pass, a one-meter grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual facade details. The largest residuals include roof edges and recesses.
 
 For street checks use `tools/photo.mjs` with views `"-827,37,427,-845,56,415@0@76"` and `"-292,18.3,-21,-280,20,-7@0@69"`. Check that the caps sit behind the gables and no generated storefront awning crosses the park entrance.
+
+## Dabney–Buehler roofs and Volunteer Hall west courtyard
+
+Compare the [campus survey](../references/university.md#volunteer-hall) with an archive of 1ce6686. Run `node tools/photo.mjs out/hill_ 660x660` with the cameras below. The figures cover all draw calls and triangles in each view, including the surrounding blocks.
+
+| View | Camera | Before | After |
+|---|---|---:|---:|
+| Dabney overhead | `-425,261.3,501,-425,44,500.99@.2@45` | 155 / 1,835,039 | 157 / 1,837,789 |
+| East gables | `-332,110,545,-428,44,490@.2@48` | 164 / 1,868,187 | 166 / 1,867,941 |
+| South return | `-356,83,602,-402,44,538@.2@55` | 216 / 2,327,034 | 218 / 2,330,244 |
+| North inlet | `-460,126,410,-432,43,491@.2@53` | 175 / 1,922,705 | 177 / 1,925,455 |
+| Volunteer overhead | `-860,263.5,380,-860,68,379.99@.2@45` | 83 / 1,052,072 | 83 / 1,053,760 |
+| West courtyard | `-925,108,426,-903,46,382@.2@52` | 112 / 1,397,289 | 112 / 1,397,842 |
+
+Check the west returns at `-909,109,387,-909,46,386.99@.2@45`, the underside at `-908.57,33.37,395.63,-909.1,45.9,386.6@.2@75` and the fan stacks at `-362,62,539,-385,39,537@.2@53`. With wall culling on and off at 480 × 360, no color channel differed by more than 2/255 across the nine views. The shared low quality city and land buffers grew from 563,017,884 to 563,160,966 bytes. Replacing capped fan cylinders and solid louvres with open rims and folded faces reduced the plant mesh from 3,660 to 2,316 triangles.
+
+The two-metre surface grid changes at 1,171 cells at Dabney and 42 at Volunteer. Ground heights, routing costs and walking heights at cell centers are unchanged. Run `node --test test/dabney.test.js test/surveyProfiles.test.js test/volunteerCourt.test.js`.
+
+For the elevation check, compare the highest USGS return in each occupied metre square with the highest static mesh triangle over its center in the low quality viewer. Exclude point and line objects and instanced scenery. Sample at least 1.5 m inside part 82 at Dabney and use the west courtyard rectangle in the [Volunteer notes](../references/university.md#volunteer-hall). Differences over 2 m dropped from 1,844 to 426 of 4,646 cells at Dabney and from 124 to 7 of 124 at Volunteer. This is agreement with the fitting survey. A cell straddling a wall can sample two different roofs.

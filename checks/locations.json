@@ -913,5 +913,25 @@
     "reverse": "-828,80,739,-760,48,750@.2@52",
     "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
     "finding": "Rebuilt the missing atrium and west ridge, set back the upper walls and separated the cross gables from the two equipment courts."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Dabney–Buehler Hall",
+    "at": [-425, 501],
+    "eye": [-425, 501],
+    "camera": "-425,261.3,501,-425,44,500.99@.2@45",
+    "reverse": "-332,110,545,-428,44,490@.2@48",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
+    "finding": "Restored the sloping roofs and central well. Replaced the high southeast wing with the low deck and eight fan cells."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Volunteer Hall west courtyard",
+    "at": [-909, 387],
+    "eye": [-925, 426],
+    "camera": "-925,108,426,-903,46,382@.2@52",
+    "reverse": "-908.57,33.37,395.63,-909.1,45.9,386.6@.2@75",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
+    "finding": "Continued the raised paving across the missing west end of the courtyard and preserved the route below it."
   }
 ]
