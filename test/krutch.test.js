@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Raycaster, Vector3 } from 'three';
+import { Color, Raycaster, Vector3 } from 'three';
 import { LANDING, krutch, krutchStreams, krutchWalk } from '../src/krutch.js';
 import { FALL, WALL, bedAt, bedEdges, footing, krutchBeds, northWall, westWall } from '../src/krutchBanks.js';
 import { BENCH, CABINET, CREEK, MONUMENT, STONE, benches, bins, columns, grates, jets, lampPosts, padCorners, pads } from '../src/krutchFixtures.js';
@@ -111,14 +111,15 @@ test('mulch pits of the replaced trees turn back into grass', () => {
 test('the walks are plain concrete as far as the curbs, and the bed by the hotel is mulch', () => {
   const size = 2048, cells = new Uint8Array(size * size * 4), at = (u, v) => { const [x, , z] = world(u, 0, v); return ((Math.floor(z) + size / 2) * size + Math.floor(x) + size / 2) * 4; };
   for (let i = 0; i < cells.length; i += 4) { cells[i + 1] = 1; cells[i + 3] = 5; }
-  for (const [u, v, k] of [[36, 46, 11], [90, 74, 1], [12.8, 60, 10]]) cells[at(u, v) + 1] = k;
+  for (const [u, v, k] of [[36, 46, 11], [50, 112, 11], [90, 74, 1], [12.8, 60, 10]]) cells[at(u, v) + 1] = k;
   cells[at(40, 108) + 3] = cells[at(40, 15.5) + 3] = 0;
   paveKrutch(cells, size, 42, 7);
   for (const v of [15.5, 108]) assert.equal(cells[at(40, v) + 3], 42, `plaza sliver at ${v}`);
   for (const v of [15.5, 108]) assert.equal(cells[at(50, v) + 3], 5, `street walk at ${v}`);
   for (const [u, v] of [[27, 24], [27, 94], [37, 104], [60, 64], [99, 75], [104, 84]]) assert.deepEqual([...cells.slice(at(u, v) + 1, at(u, v) + 4)], [0, 7, 42], `${u}, ${v}`);
-  for (const [u, v] of [[111, 75], [50, 112], [5, 60]]) assert.deepEqual([...cells.slice(at(u, v) + 1, at(u, v) + 4)], [1, 0, 5], `${u}, ${v}`);
-  assert.equal(cells[at(36, 46) + 1], 11, 'other surfaces stay');
+  for (const [u, v] of [[111, 75], [60, 112], [5, 60]]) assert.deepEqual([...cells.slice(at(u, v) + 1, at(u, v) + 4)], [1, 0, 5], `${u}, ${v}`);
+  assert.equal(cells[at(36, 46) + 1], 0, 'no hole under the ponds');
+  assert.equal(cells[at(50, 112) + 1], 11, 'water elsewhere stays');
   assert.equal(cells[at(12.8, 60) + 1], 10, 'so does the street');
   assert.equal(cells[at((BED[0] + BED[2]) / 2, 55) + 1], 16);
 });
@@ -130,6 +131,25 @@ test('benches, bins and stones stand apart on open ground', () => {
   for (const [u, v] of CREEK) assert.ok(u > BED[0] && u < BED[2] && v > BED[1] && v < BED[3]);
   assert.ok(fences.length > 100);
   assert.equal(jets.length, 18);
+});
+
+test('the west path runs down to the lawn, and its soil stays behind the stones', () => {
+  const { p, c } = park.g, soil = new Color('#4b3a2e'), shore = [[31.54, 47.5], [31.86, 49], [32.1, 50.2], [32.03, 51.3], [31.8, 52.5], [31.64, 53.3], [31.4, 54.5], [31.01, 56.5]];
+  let ends = 0, slope = 0;
+  for (let i = 0; i < p.length; i += 9) {
+    const P = [0, 3, 6].map(k => p.slice(i + k, i + k + 3)); // [u, height, v]
+    if (!P.every(([u, y, v]) => y < 38 && u > 25 && u < 32.6 && v > 46 && v < 57)) continue;
+    // A cut straight across the bank, standing clear of the ground
+    if (P.every(q => Math.abs(q[2] - P[0][2]) < 1e-3 && q[2] < 56) && P.some(([u, y, v]) => y > grade(W, u, v) + .1)) ends++;
+    if (Math.abs(c[i] - soil.r) + Math.abs(c[i + 1] - soil.g) + Math.abs(c[i + 2] - soil.b) > 1e-3) continue;
+    slope++;
+    for (const [u, , v] of P) {
+      const k = Math.max(1, shore.findIndex(q => q[1] >= v)), [a, b] = shore[k - 1], [x, z] = shore[k];
+      if (v >= 47.5) assert.ok(u < a + (x - a) * (v - b) / (z - b), `soil at ${u}, ${v} covers the stones`);
+    }
+  }
+  assert.equal(ends, 0);
+  assert.ok(slope >= 16);
 });
 
 test('the streams run downhill between the three ponds', () => {

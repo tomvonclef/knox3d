@@ -56,13 +56,16 @@ export function fillKrutchPits(cells, size) {
 // number from sidewalks.js and turn its direction. The strip by the hotel
 // is a mulched bed, not lawn. [west, north, east, south] A sliver of the
 // mapped plaza runs up to EDGE meters farther, to the sidewalks of Union
-// and Clinch, which keep their own paving.
-const EDGE = 2.6;
+// and Clinch, which keep their own paving. The land shader cuts the ground
+// away in WATER squares, a meter wide, which left holes in the paths. The
+// ground lies below the ponds here, so it can stay.
+const EDGE = 2.6, WATER = 11;
 export const PARK = [12.4, 17, 107.4, 106.8], BED = [62.6, 46, 107, 63.2];
 export function paveKrutch(cells, size, paving, turn) {
   const half = size / 2, within = ([a, b, c, d], u, v) => u >= a && u <= c && v >= b && v <= d;
   for (let j = -280; j < -80; j++) for (let i = 80; i < 260; i++) {
     const [u, v] = local(i + .5, j + .5), k = ((j + half) * size + i + half) * 4;
+    if (within(PARK, u, v) && (cells[k + 1] & 15) === WATER) cells[k + 1] &= 240;
     const sliver = (cells[k + 1] & 15) === 1 && !cells[k + 3] && within([PARK[0] - EDGE, PARK[1] - EDGE, PARK[2], PARK[3] + EDGE], u, v);
     if (sliver || within(PARK, u, v) && (cells[k + 1] & 15) < 2) { cells[k + 1] &= 240; cells[k + 2] = turn; cells[k + 3] = paving; }
     if (within(BED, u, v) && cells[k + 1] >> 4 < 3) cells[k + 1] = cells[k + 1] & 15 | 16;

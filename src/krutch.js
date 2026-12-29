@@ -7,6 +7,7 @@ import { lit } from './crossover.js';
 import { A, X, Z, grade, world } from './krutchGround.js';
 import { FALL, bedEdges, footing, krutchBanks, northWall, pebble, toWall, westWall } from './krutchBanks.js';
 import { CABINET, FENCE, MONUMENT, PUMP, SCREEN, bins, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
+import { angleByte, byteAngle, pavings } from './sidewalks.js';
 import { krutchStems } from './krutchTrees.js';
 import { krutchWater } from './krutchWater.js';
 
@@ -29,6 +30,28 @@ const bridges = [
 export const LANDING = [[30.2, 62], [30.2, 63.2], [30.6, 64.8], [31.4, 66], [32.5, 66.9], [33.6, 67.1],
   [34.8, 66.9], [35.5, 66.2], [35.8, 65.6], [36, 65], [36, 64.4], [35.7, 63.7], [35.1, 63],
   [34.7, 62.6], [33.9, 62.3], [33.1, 62.1], [32.6, 61.5], [32.2, 60.8]];
+
+// Saw cuts over one quad of raised paving, in line with the slabs that
+// the ground shader draws round it: every slab from the map's origin, at
+// the angle that the material map stores, which is a little off the park's.
+const SLAB = pavings.krutch.long, START = (() => {
+  const [u, v] = [29.5, 51.5], [x, , z] = world(u, 0, v), a = byteAngle(angleByte(-A)), c = Math.cos(a), s = Math.sin(a);
+  return [u + (c * x + s * z) % SLAB, v + (c * z - s * x) % SLAB];
+})();
+function seams(g, a, b, c, d) {
+  g.set('#5f5a53', .95);
+  // One flat triangle at a time, so that no cut dips under the surface
+  for (const tri of [[a, b, c], [a, c, d]]) for (const axis of [0, 2]) {
+    const all = tri.map(p => p[axis]), start = START[axis / 2], hi = Math.max(...all);
+    for (let at = start + Math.ceil((Math.min(...all) - start) / SLAB) * SLAB; at < hi; at += SLAB) {
+      const cut = tri.flatMap((p, i) => {
+        const q = tri[(i + 1) % 3], f = (at - p[axis]) / (q[axis] - p[axis]);
+        return (p[axis] > at) !== (q[axis] > at) ? [p.map((n, k) => mix(n, q[k], f) + (k === 1 ? .002 : 0))] : [];
+      });
+      if (cut.length === 2 && Math.hypot(cut[0][0] - cut[1][0], cut[0][2] - cut[1][2]) > .02) g.bar(...cut, .008, 4, 1, true);
+    }
+  }
+}
 
 // Limits of the paths at the two stone abutments. The west crossing
 // leads onto the small round concrete landing in the middle of the fork.
@@ -123,18 +146,22 @@ function walks(W, g) {
 
   // OSM 1308877352. Tie the outer edge of the west path into the
   // planted strip beside the water. The survey stays nearly level
-  // here as the four-meter ground grid drops toward the stream.
+  // here as the four-meter ground grid drops toward the stream. Its north
+  // end runs down to the lawn. The soil stops behind the stones at the
+  // water. [v, edge of the walk, shoreline, height of the walk]
   let prev;
-  for (const [v, x, bank, h] of [
-    [47.5, 28.2, 31.68, 36.794], [49, 29.6, 31.97, 36.763],
-    [50.2, 30.5, 32.18, 36.72], [51.3, 31.1, 32.18, 36.725],
-    [52.5, 31.4, 32.04, 36.758], [53.3, 31.2, 31.92, 36.763],
-    [54.5, 30.3, 31.53, 36.737], [56.5, 29.68, 30.96, 36.768]
+  for (const [v, x, shore, top] of [
+    [46.4, 27.2, 31.05], [47.5, 28.2, 31.54, 36.794], [49, 29.6, 31.86, 36.763],
+    [50.2, 30.5, 32.1, 36.72], [51.3, 31.1, 32.03, 36.725],
+    [52.5, 31.4, 31.8, 36.758], [53.3, 31.2, 31.64, 36.763],
+    [54.5, 30.3, 31.4, 36.737], [56.5, 29.68, 31.01, 36.768]
   ]) {
     // The last section ends flush with the north side of the apron.
     const left = Math.max(x - 1.88, 29.64 + (v - 56.57) * .596);
+    const h = top ?? grade(W, x, v) + .021;
     const a = [left, v > 56 ? 36.774 : grade(W, left, v) + .021, v], b = [x, h, v];
-    const row = [a, b, [bank - .28, h + .05, v], [bank, 36.255, v]];
+    const brow = Math.max(shore - .55, x + .1), foot = [shore - .12, 36.42, v];
+    const row = top ? [a, b, [brow, h + .04, v], foot] : [a, b, ...[brow, shore - .12].map(u => [u, grade(W, u, v) + .015, v])];
     if (g && (!prev || v === 56.5)) {
       for (let i = 1; i < row.length; i++) {
         const p = row[i - 1], q = row[i];
@@ -149,6 +176,7 @@ function walks(W, g) {
       }
       if (g) {
         paving(g).quad(prev[0], a, b, prev[1]);
+        seams(g, prev[0], a, b, prev[1]);
         g.set('#5a4435', .97, 0, 0, 36).quad(prev[1], b, row[2], prev[2]);
         g.set('#4b3a2e', .97, 0, 0, 36).quad(prev[2], row[2], row[3], prev[3]);
       }

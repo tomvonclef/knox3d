@@ -130,7 +130,7 @@ export function pavingAt(street, kind, x, z, nx, nz) {
 // which counts just over half a turn.
 const BACK = 24; // meters behind a curb that take the paving of its street
 const TURN = 3.2044;
-export const angleByte = a => Math.round((a % Math.PI + Math.PI) % Math.PI / TURN * 255);
+export const angleByte = a => Math.round((a % Math.PI + Math.PI) % Math.PI / TURN * 255), byteAngle = b => b / 255 * TURN;
 
 // Writes into the RGBA pixels of kind.webp (2048 x 2048, 1 m): the number of
 // the paving goes in alpha and, except on squares, the direction of the
