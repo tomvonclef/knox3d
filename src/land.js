@@ -199,10 +199,11 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  // At Krutch Park the alley runs in under the edge of the bed beside it,
  // and the parking lot under the grass at the foot of the wall.
  // Otherwise chips of the pale walk show in the gaps.
- if(w.x>143. && w.x<202. && w.y> -226. && w.y< -156.) {
+ if(w.x>143. && w.x<200. && w.y> -226. && w.y< -149.) {
    vec2 p=mat2(.911862,.410497,-.410497,.911862)*(w-vec2(100.,-223.));
-   if(p.x>57.3 && p.x<60. && p.y>77.6 && p.y<97.5) L.g=max(L.g,.5);
+   if(p.x>56.8 && p.x<60. && p.y>77.6 && p.y<105.5) L.g=max(L.g,.5);
    if(p.x>38. && p.x<59. && p.y>55. && p.y<61.6) L.g=max(L.g,.5);
+   if(p.x>57. && p.x<59. && p.y>61. && p.y<67.8) L.g=max(L.g,.5);
    if(p.x>37.5 && p.x<41. && p.y>24. && p.y<56.) L.g=max(L.g,.5);
    if(p.x>40. && p.x<45.5 && p.y>18. && p.y<25.5) L.g=max(L.g,.5);
  }
