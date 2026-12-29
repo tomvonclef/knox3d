@@ -282,3 +282,84 @@ The ground agrees with 5,998 USGS 2016 ground returns within 3 cm at
 the median and 11 cm at the 95th percentile in the box x = 602–642,
 z = 718–763. At 14,520 samples the rendered paint is 3–10 cm above the
 terrain and at least 15 cm inside the curb field.
+
+### South Central Street at Commerce Avenue Southwest
+
+The [October 2025 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236897,3984311,236947,3984361/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+puts the walk on Commerce about 1.5 m southeast of the mapped point.
+The [2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236897,3984311,236947,3984361/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows part of the stop
+line in the building shadow. The [2021 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236897,3984311,236947,3984361/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows both walks clear of cars. Compare a 50 m square at (299, −581).
+
+Brightness peaks through both walks repeat at about 61 cm. Use 13 bars
+per walk and the two bright outer lines on South Central. The stripe
+widths, the endpoints and the length of the stop in shadow are estimates.
+Shorten the parking line and the double yellow on Commerce to clear the
+stop. Mean brightness in the 2025 image beneath the paint rises from
+181 to 196 on a 0–255 scale. The same image was used to fit the marks.
+
+At 4,356 samples over the revised triangles, paint clears the terrain by
+4.8–8.3 cm and stays at least 81 cm inside the modeled curb. In the box
+290 < x < 309, −581 < z < −569, the median absolute difference between
+terrain and 750 USGS 2016 ground returns is 3 cm. The parking layout and
+curb changes farther north are outside this correction.
+
+### Clinch Avenue at World’s Fair Park Drive
+
+The [October 2025 USDA aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236175,3983591,236225,3983641/900x900.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236175,3983591,236225,3983641/900x900.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show
+four skewed zebras. Stop bars belong on the park drive approaches.
+OpenStreetMap records [west](https://www.openstreetmap.org/node/5771663077),
+[north](https://www.openstreetmap.org/node/5771663078),
+[east](https://www.openstreetmap.org/node/5771663079) and
+[south](https://www.openstreetmap.org/node/5771663080) as marked crossings.
+Neither the map nor the two aerials show traffic signals here.
+
+Align the bars with the photographed ramps. Model thirteen bars across
+each side of Clinch, nine on the north and eight on the south of the
+narrower park drive. The counts, widths and endpoints are estimates where
+the ramps extend beyond the modeled asphalt or trees obscure the paint.
+The bridge markings east of the junction are unchanged.
+
+### Neyland Drive eastbound at Henley Street (J12)
+
+The USDA NAIP [October 2025 crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236728,3983244,236812,3983300/672x448.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the 11 April 2023 flight show five diagonal yellow bars where the median
+narrows, ahead of the signed turn lane. The 7.5 m road ribbon missed much
+of this paved taper. Use the photographed edge in `src/neylandPavement.json`
+for the road masks and traffic clearance. Keep the travel lanes on the
+existing road and let the ordinary turn arrows resume after the taper.
+
+`src/neylandMedian.js` fits the edges and eight broken white stripes from
+station 182 to 280 m on the eastbound road. The local origin is (146,489)
+and the road heads 0.609 radians north of east. Bar widths and the joins
+under the bridge and tree cover are estimates. A check of 23,892 samples
+on the new paint found 13,140 outside the old curb mask and none outside
+the revised one.
+
+### Hall of Fame Drive over James White Parkway
+
+The [October 2025 NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237411,3983803,237461,3983853/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a zebra
+across the south end of the bridge, another on the ramp to the west
+and a stop line on the south approach. The [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237411,3983803,237461,3983853/1000x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+confirms their positions. Measure in the 50 m square at (813, −73).
+The stripe counts and 31 cm widths are estimates using a 61 cm pitch.
+The north stop line is too faint to place reliably.
+
+Along the bridge from (813.3, −78) toward (810.8, −83.5), place 26
+stripes between stations 3.34 and 6.24. The deck drops 10 cm in
+the first 6.04 m. Project each paint vertex onto its nearest deck
+segment. All 52 triangles clear the deck by 5.1–5.4 cm and retain
+their full area in the deck texture export. The absolute difference
+between the deck profile and 212 USGS 2016 returns over stations 3–10
+and offsets within 7.5 m has median 9.5 cm and 95th percentile 20 cm.
+
+The west ramp flares much less in the model. Stop the nine stripes at
+the existing curb, roughly 8 m short of the south end in the aerial.
+The old northern bars dipped 15 cm into the ground and overlapped the
+deck at 145 of 924 sample positions. All 1,188 samples on the new
+stripes clear the deck footprint. On the ramp and south stop together,
+1,584 samples sit 3.4–6.8 cm above the terrain and at least 12 cm
+inside the curb field. Within the new ramp crossing, the terrain
+matches 33 ground returns within 4 cm at the median and 8.1 cm at
+the 95th percentile. The bank alongside the abutment remains
+smoothed by the 4 m terrain grid.

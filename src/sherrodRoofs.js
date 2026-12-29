@@ -1,9 +1,9 @@
 // The two uphill houses north of the bend on Sherrod. Coordinates
 // in the roof frames, in metres. See references/riverfront.md.
-const east = { seed: 461, old: [7849,8760], x: 769, z: 886, angle: 24 * Math.PI/180,
-  bounds: [-5.5,4.2,-3.2,7.9], floor: 350, eave: 41.6, rise: 32 };
-const west = { seed: 175, old: [7573,8940], x: 749, z: 895, angle: 25 * Math.PI/180,
-  bounds: [-5.8,5.35,-5.15,5.9], floor: 375, eave: 42.4, rise: 34 };
+const east = { seed: 461, old: [7849,8760,7837,8978,7625,8967,7637,8749], x: 769, z: 886, angle: 24 * Math.PI/180,
+  bounds: [-5.5,4.2,-3.2,7.9], floor: 350, eave: 41.6, rise: 30, direction: 156 };
+const west = { seed: 175, old: [7573,8940,7470,9043,7367,8940,7470,8837], x: 749, z: 895, angle: 25 * Math.PI/180,
+  bounds: [-5.8,5.35,-5.15,5.9], floor: 375, eave: 42.4, rise: 34, direction: 65 };
 const houses = [east,west];
 const profile = [[-4.55,41.44],[-2,41.98],[1.08,44.62],[4.12,42.09],[8.95,41.56]];
 const world = ({x,z,angle},u,v) => [x + u*Math.cos(angle) + v*Math.sin(angle), z - u*Math.sin(angle) + v*Math.cos(angle)];
@@ -30,9 +30,12 @@ function height(h,u,v) {
 
 export function sherrodLevels(W) {
   for (const h of houses) {
-    const part = W.city.parts.find(([[p], , , ,seed]) => seed === h.seed && p[0] === h.old[0] && p[1] === h.old[1]);
+    // The distributed city may predate the pipeline outline update.
+    // Both versions use the same detailed roof and yard corrections.
+    const part = W.city.parts.find(([[p], , , ,seed]) => seed === h.seed &&
+      [h.old,h.ring].some(r => p.length === r.length && p.every((x,i) => x === r[i])));
     if (!part) continue;
-    const old = part[0][0];
+    const old = h.old;
     const previous = (x,z) => old.every((a,i) => {
       if (i%2) return true;
       const j = (i+2)%old.length;
@@ -42,6 +45,7 @@ export function sherrodLevels(W) {
     part[1] = h.floor;
     part[2] = Math.round(h.eave*10);
     part[6] = h.rise;
+    part[7] = [1,h.direction,0,...part[5]];
     for (let x = h.x-16; x <= h.x+16; x += 2) for (let z = (h.z|1)-16; z <= h.z+16; z += 2) {
       const [u,v] = local(h,x,z), k = (z+1023)/2*1024 + (x+1023)/2;
       if (contains(h,u,v) || h === east && u >= -5.5 && u <= 4.2 && v >= -4.55 && v <= 8.95) W.surf[k] = height(h,u,v);

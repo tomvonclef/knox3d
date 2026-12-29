@@ -1,3 +1,4 @@
+import { neylandEast, medianStart, medianEnd, neylandMedianPaint } from './neylandMedian.js';
 import { parkwayShoulder } from './parkwayWall.js';
 import { summitBridgePaint, summitSpan } from './summitBridge.js';
 import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
@@ -10,7 +11,7 @@ import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { drawDriveways, drivewayShader, openings } from './driveways.js';
 import { coverShader, drawCovers } from './covers.js';
-import { crossingPath, drawCrossing, measuredPaint, junctionPavers, sherrodStops, sevierPaint, painted as marked, reach, LOOK } from './crossings.js';
+import { crossingPath, drawCrossing, hallBridgePaint, measuredPaint, junctionPavers, sherrodStops, sevierPaint, painted as marked, reach, LOOK } from './crossings.js';
 import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
 import { neylandStops } from './neylandCrossing.js';
 import { sherrodGrass } from './sherrodIsland.js';
@@ -550,9 +551,10 @@ export function roadPaint(W, u, lots, pip) {
     const northGay = r.br && W.city.roads[r.i][3] === 'North Gay Street';
     const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
     const frame = layout.frame(r);
+    const median = neylandEast(r);
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
-      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...bare.flatMap(s => [s - 1.6, s + 1.6]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
+      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...(median ? [medianStart,medianEnd] : []), ...bare.flatMap(s => [s - 1.6, s + 1.6]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
         let X = x - dz * v, Z = z + dx * v;
         if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
@@ -572,6 +574,12 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Cooper Street' && r.p[0][0] === -308.2) la = Math.max(la, 12.8);
       if (r.name === 'West Depot Avenue' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.65);
       if (!r.br && r.name === 'Broadway Viaduct' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.15);
+      // Clear the walk over the south end of the Hall of Fame bridge
+      // and stop the ramp markings short of the west crosswalk.
+      if (r.br && r.name === 'Hall of Fame Drive' && r.p[0][0] === 813.3) la = Math.max(la, 6.8);
+      if (!r.name && r.p.at(-1)[0] === 814.7 && r.p.at(-1)[1] === -74.8) lb = Math.min(lb, r.L - 12.8);
+      // Keep the Commerce parking line and centerline behind the stop.
+      if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
       // Stop the generic lines at the measured Gay and Sevier walks.
       if (r.name === 'Council Place Southeast' && r.p[0][0] === 922.4) lb = Math.min(lb, r.L - 38);
       if (!r.name && r.p[0][0] === 656.3 && r.p[0][1] === 711.2) lb = Math.min(lb, 18);
@@ -588,7 +596,7 @@ export function roadPaint(W, u, lots, pip) {
           const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
           if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
           return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
-        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), bare.some(q => Math.abs(q - mid) < 1.6));
+        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), median && mid>medianStart && mid<medianEnd || bare.some(q => Math.abs(q - mid) < 1.6));
         // no parking where a driveway leaves the street
         const open = [-1, 1].map(side => gaps.some(g => g.side === side && mid > g.from && mid < g.to)), flags = fl[1] + 1024 * open[0] + 2048 * open[1];
         for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], fl[0], flags], lim, [v[5], v[6], code, v[7]]); }
@@ -647,6 +655,8 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
   if (W.city.roads.some(r => r[3] === 'Sevier Avenue Southeast' && r[0][0] === 9224)) sevierPaint(bar, vert, W.groundAt);
   if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
+  const hall = roads.find(r => r.br && r.name === 'Hall of Fame Drive' && r.p[0][0] === 813.3);
+  if (hall?.dk) hallBridgePaint({ br: true, height: (x, z) => along(hall.dk, x, z)[1] + .075 }, bar);
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
   for (const r of roads) if (r.name === 'Historic Preservation Drive') preservationPaint(r, at, bar, vert, W.groundAt);
@@ -688,9 +698,11 @@ export function roadPaint(W, u, lots, pip) {
     const point = s => { const [x, z, dx, dz] = at(r, s), v = bay.side * (r.w / 2 - .75 + bay.width(s)); return [x - dz * v, z + dx * v]; };
     // The northbound Henley turn lane ends before the Western zebra.
     const setback = r.name === 'Henley Street' && r.p[0][0] === -163.2 ? 2.2 : 0;
-    const end = Math.min(bay.to, r.L), n = Math.ceil((end - bay.from) / 4);
+    const first = neylandEast(r) ? medianEnd : bay.from;
+    if (neylandEast(r)) neylandMedianPaint(bar,vert,W.groundAt);
+    const end = Math.min(bay.to, r.L), n = Math.ceil((end - first) / 4);
     for (let k = 0; k < n; k++) {
-      const [a, b] = [k, k + 1].map(q => point(bay.from + (end - bay.from) * q / n - (q === n ? setback : 0)));
+      const [a, b] = [k, k + 1].map(q => point(first + (end - first) * q / n - (q === n ? setback : 0)));
       bar(...a, ...b, .12, null, bay.side < 0 ? 5 : 1);
     }
   }

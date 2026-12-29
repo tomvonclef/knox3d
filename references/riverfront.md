@@ -157,6 +157,8 @@ Of 654 class 6 points on the two roofs, 628 project onto the old meshes and 653 
 
 ## Two houses uphill of Sherrod Road
 
+The rebuild records in `pipeline/aerial_roofs.json` and the viewer use the same outlines. The viewer accepts both generations of the city file. The main roof peaks are 44.6 and 45.8 m above the project datum.
+
 The [October 2025 USDA NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237353,3982840,237417,3982890/1024x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237353,3982840,237417,3982890/1024x800.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
 show the house east of the drive running diagonally into the bank.
 The old 21 × 22 m square extended well into the yard. The shorter

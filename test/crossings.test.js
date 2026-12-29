@@ -424,6 +424,18 @@ test('Henley at Cumberland keeps both median gaps, three stop lines and the dott
   }
 });
 
+// Sample the curb texture between texel centers, as the shader does.
+function checkPaint(kerb, width, x0, z0, triangle) {
+  const [[x,z],[u,v],[a,b]] = triangle;
+  for (let i = 0; i <= 12; i++) for (let j = 0; i+j <= 12; j++) {
+    const X = x+(u-x)*i/12+(a-x)*j/12, Z = z+(v-z)*i/12+(b-z)*j/12;
+    const p = (X-x0)*2-.5, q = (Z-z0)*2-.5;
+    const k = Math.floor(p), r = Math.floor(q);
+    const at = t => (1-p+k)*kerb[t*width+k] + (p-k)*kerb[t*width+k+1];
+    assert.ok((1-q+r)*at(r)+(q-r)*at(r+1) > 128, 'paint over curb at '+[X,Z]);
+  }
+}
+
 test('Five Broadway approaches keep four zebras and the green cycle dashes on pavement', async () => {
   const { position, aA, aB, aC } = paint;
   const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
@@ -450,10 +462,7 @@ test('Five Broadway approaches keep four zebras and the green cycle dashes on pa
       counts[flag === -9 ? 'groundGreen' : 'deckGreen']++;
     } else if (Math.abs(aA.getZ(i) - .295) < .001) counts.zebra++;
     if (flag === -1 || flag === -9) {
-      for (let j = i; j < i + 3; j++) {
-        const u = Math.floor((position.getX(j) + 372) * 2), v = Math.floor((position.getZ(j) + 477) * 2);
-        assert.ok(kerb[v * 120 + u] >= 128, 'paint over curb');
-      }
+      checkPaint(kerb,120,-372,-477,[i,i+1,i+2].map(j => [position.getX(j),position.getZ(j)]));
     }
   }
   assert.ok(oak && broadway);
@@ -465,10 +474,7 @@ test('Depot at North Central fits four skewed zebras inside the curb openings', 
     .extract({ left: 2280, top: 4, width: 96, height: 88 }).greyscale().raw().toBuffer();
   const bars = near(140, -1000, 17, 1);
   assert.equal(bars.length, 4 * (9 * 2 + 4)); // nine bars plus a stop line on each approach
-  for (const [x, z] of bars.flat()) {
-    const u = Math.floor((x - 116) * 2), v = Math.floor((z + 1022) * 2);
-    assert.ok(kerb[v * 96 + u] >= 128, 'paint over curb');
-  }
+  for (const triangle of bars) checkPaint(kerb,96,116,-1022,triangle);
 });
 
 test('James Agee at Clinch has four narrow-bar crossings and four stop lines', () => {
@@ -542,4 +548,52 @@ test('South Gay at Sevier has four crossings, two stops and a green bike lane', 
       assert.ok((1-q+j)*sample(j)+(q-j)*sample(j+1)>128, [X,Z].join());
     }
   }
+});
+
+test('Commerce and South Central have two narrow crossings and a single stop line', () => {
+  assert.equal(cross.find(([x,z]) => x===3029 && z===-5715)[3], LOOK.ladder);
+  assert.equal(cross.find(([x,z]) => x===2952 && z===-5768)[3], LOOK.zebra);
+  const bars = near(299,-574,10,1);
+  // 26 narrow stripes, two long borders in three parts and one stop.
+  assert.equal(bars.length, 2*(26+6+1));
+  const sizes = bars.map(([[x,z],[u,v],[a,b]]) => (v-z)*(a-x)-(u-x)*(b-z));
+  assert.equal(sizes.filter(s => s>.64 && s<.65).length, 26);
+  assert.equal(sizes.filter(s => s>.81 && s<.83).length, 26);
+  assert.equal(sizes.filter(s => s>.78 && s<.80).length, 12);
+  assert.equal(sizes.filter(s => s>1.4 && s<1.5).length, 2);
+});
+
+test('Clinch crosses World’s Fair Park Drive with four zebras and two stop bars', async () => {
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 1152, top: 2276, width: 100, height: 100 }).greyscale().raw().toBuffer();
+  const approaches = cross.filter(([x,z]) => Math.hypot(x+4230,z-1390) < 150);
+  assert.equal(approaches.length,4);
+  for (const [x,z] of approaches) assert.ok(unsignalizedWalk(x,z));
+  const bars = near(-423,139,23,1);
+  assert.equal(bars.length,2*(13+9+13+8)+6);
+  for (const triangle of bars) checkPaint(kerb,100,-448,114,triangle);
+});
+
+test('the Hall of Fame bridge carries the north crossing above the ramp', () => {
+  const { position: p, aA } = paint;
+  let deck = 0, ramp = 0, stop = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    const flag = aA.getW(i), x = p.getX(i), z = p.getZ(i);
+    if (x < 796 || x > 832 || z < -90 || z > -58 || flag !== -.75 && flag !== -1) continue;
+    if (flag === -.75) deck++;
+    else if (x < 810) ramp++;
+    else stop++;
+    for (let j = i; j < i + 3; j++) {
+      const X = p.getX(j), Y = p.getY(j), Z = p.getZ(j);
+      const u = -(2.5*(X-813.3)+5.5*(Z+78))/Math.hypot(2.5,5.5);
+      if (flag === -.75) {
+        assert.ok(u > 3.3 && u < 6.3);
+        assert.ok(Math.abs(Y - (23.98 - .1*u/Math.hypot(2.5,5.5))) < .004);
+      } else {
+        assert.ok(u < 0, 'ramp paint under the bridge');
+        assert.ok(Math.abs(Y - W.groundAt(X,Z) - .055) < .001);
+      }
+    }
+  }
+  assert.deepEqual([deck,ramp,stop], [52,18,6]);
 });

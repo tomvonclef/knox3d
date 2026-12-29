@@ -20,11 +20,23 @@ const BED = [1, 0, 1, 1];               // pale pavers that stop at the curb
 const alongForest = [1.39, -.55], along13th = [.53, 1.4], alongAgee = [.55, 1.39];
 const estabrook = { at: [-2704, 6014], span: [3.46, -1.83], bar: [.43, .81], count: 14 };
 const alongBaker = [1.28, -.74];
+// At Commerce the walk across South Central has two long edge lines.
+const southCentral = { at: [3029, -5715], span: [3.44, -1.26], bar: [.37, 1.01], count: 13, look: LOOK.ladder, mapped: [3025, -5721] };
 // Town View ladder. The east and west stripes flank short rungs every
 // 60 cm. Continue that spacing beneath the trees on the south side.
 const townView = { at: [7988, -5748], span: [.6, 6], bar: [1.16, -.116], count: 21, look: LOOK.ladder, mapped: [7980, -5753] };
 const walks = [
+  // Clinch at World's Fair Park Drive. Only the two approaches from
+  // the park drive have stop bars. Leave the through lanes clear.
+  { at: [-4318, 1434], span: [.68, 4.89], bar: [1.36, -.6], count: 13, width: .54, mapped: [-4320, 1438] },
+  { at: [-4265, 1319], span: [3.42, -1.47], bar: [.33, 1.44], count: 9, width: .54, mapped: [-4270, 1306],
+    stop: [-430.98, 129.56, -428.16, 128.95] },
+  { at: [-4130, 1352], span: [.28, 5], bar: [1.36, -.6], count: 13, width: .54, mapped: [-4130, 1355] },
+  { at: [-4214, 1490], span: [3, -1.56], bar: [.6, 1.36], count: 8, width: .54, mapped: [-4217, 1487],
+    stop: [-420.27, 151.48, -417.42, 149.99] },
   townView,
+  southCentral,
+  { at: [2952, -5768], span: [1.43, 3.39], bar: [1.26, -.53], count: 13, stop: [291.45, -575.6, 292.63, -572.95], mapped: [2939, -5776] },
   // Howard Baker Jr. Avenue. Each pair of marked approaches lines up
   // with one gap in the raised median. The old diagonals are faded.
   { at: [8504, -3885], span: [1.54, 2.29], bar: alongBaker, count: 10, mapped: [8748, -4027] },
@@ -163,7 +175,7 @@ function broadwayJunction(c, bar) {
     path.forEach(([a, b, u, v], i) =>
       bar(a - u, b - v, a + u, b + v, .65, i < 3 ? deck : null, PAINT.plain, 0, green));
   } else if (x === -354 && z === -438.8) {
-    zebra(-352.84, -442.54, -352.21, -434.14, 8, 1.19, -.78);
+    zebra(-352.84, -442.54, -352.21, -434.42, 8, 1.19, -.78);
     bar(-358.55, -435, -356.6, -432.31, .58, null);
     for (const [a, b] of [[-354.46, -441.61], [-356.74, -440.35], [-358.78, -439.01], [-360.67, -437.56]])
       bar(a - .35, b - .55, a + .35, b + .55, .65, null, PAINT.plain, 0, green);
@@ -177,7 +189,30 @@ function broadwayJunction(c, bar) {
   return true;
 }
 
+// Hall of Fame Drive at the eastbound James White Parkway ramp.
+// Bridge stations run north from the south joint. The stripes sit on
+// the deck, well above the terrain at the north side of the crossing.
+export function hallBridgePaint(deck, bar) {
+  const r = Math.hypot(2.5, 5.5), s = 2.5 / r, c = 5.5 / r;
+  const at = (u, v) => [813.3 - s * u + c * v, -78 - c * u - s * v];
+  for (let i = 0; i < 26; i++) {
+    const v = -6.67 + i * .61;
+    bar(...at(3.34, v), ...at(6.24, v), .31, deck);
+  }
+  // Stop line on the south approach, ending at the modeled east curb.
+  bar(816.45, -66.18, 824.72, -68.24, .56, null);
+}
+
 export function measuredPaint(c, bar) {
+  // Keep the ramp crossing clear of the bridge abutment. The south
+  // curb is several meters north of its photographed position.
+  if (c.x === 804.3 && c.z === -72) {
+    for (let i = 0; i < 9; i++) {
+      const x = 804.27 + .17 * i, z = -73.08 + .587 * i;
+      bar(x - 1.34, z + .39, x + 1.34, z - .39, .31, null);
+    }
+    return true;
+  }
   // West Summit Hill turn lane. The narrow stripes follow the skew
   // between the ramps. Shorten the first at the modeled west curb.
   if (c.x === -249.2 && c.z === -221.8) {
@@ -225,6 +260,12 @@ export function measuredPaint(c, bar) {
     for (let j = 1; j < cuts.length; j++) {
       const a = cuts[j - 1], b = cuts[j];
       bar(x + a * u, z + a * v, x + b * u, z + b * v, width, c.r, PAINT.white, c.s);
+    }
+  }
+  if (row === southCentral) {
+    for (const side of [-1, 1]) {
+      const x = c.x + .44 * side, z = c.z + 1.2 * side;
+      bar(x - 3.58, z + 1.31, x + 3.58, z - 1.31, .31, null);
     }
   }
   if (row === townView) {

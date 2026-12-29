@@ -1,4 +1,5 @@
 import { sherrodHillLevels } from './sherrodHill.js';
+import { onNeylandApron } from './neylandMedian.js';
 import { onCooper } from './cooper.js';
 import { lowerDriveLevels } from './lowerDrive.js';
 import { stairCoverLevels } from './hillStairs.js';
@@ -81,7 +82,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => onMarion(x, z) || onCouncil(x, z) || onCooper(x, z) || traffic(x, z);
+  W.inTraffic = (x, z) => onMarion(x, z) || onCouncil(x, z) || onNeylandApron(x, z) || onCooper(x, z) || traffic(x, z);
   W.driveway = drivewayFinder(W.city);
   W.cover = coverFinder(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }

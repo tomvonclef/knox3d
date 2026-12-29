@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { Mesh, MeshBasicMaterial, Raycaster, Triangle, Vector3 } from 'three';
 import { read } from '../src/read-node.js';
@@ -16,10 +17,13 @@ const heights = async (name,n) => {
   return Float32Array.from(d,v => v/100-20);
 };
 const ground = await heights('ground',513), surf = await heights('surf',1024), prior = surf.slice();
-const cost0 = gunzipSync(await read('data/nav.dat')).subarray(0,512*512);
+const readNav = await read('data/nav.dat');
+const cost0 = gunzipSync(readNav).subarray(0,512*512);
 const cell = (x,z) => ((z+1024)>>2)*512 + ((x+1024)>>2);
 const groundAt = (x,z) => terrainHeight(ground,x,z);
-const old = [city.parts[1111][0][0],city.parts[1151][0][0]];
+// Keep the original polygons as fixtures even after city.dat is rebuilt.
+const old = [[7849,8760,7837,8978,7625,8967,7637,8749],
+  [7573,8940,7470,9043,7367,8940,7470,8837]];
 sherrodLevels({city,surf,cost0,cell,groundAt});
 const roof = new Geo(), outer = new Geo(), walls = [];
 const facade = ([x,z],[u,v],a,b) => outer.quad([x,a,z],[x,b,z],[u,b,v],[u,a,v]);
@@ -91,5 +95,28 @@ test('Sherrod wall spans lie on opaque faces and the geometry has no repeated tr
       const hits = new Raycaster(eye,dir).intersectObjects(model);
       assert.ok(hits.some(h => Math.abs(h.distance-.1) < .001));
     }
+  }
+});
+
+test('Legacy and newly baked Sherrod parts use the same outlines and surveyed roof heights', () => {
+  const rows = JSON.parse(readFileSync(new URL('../pipeline/aerial_roofs.json', import.meta.url)));
+  const pieces = [1111,1151].map(id => rows.find(r => r.part === id).pieces[0]);
+  const baked = pieces.map(({ring,base,top,rise,form},i) => {
+    const [,,,style,seed,color] = parts[i];
+    return [ring,base,top,style,seed,color,rise,[...form,...color]];
+  });
+  assert.deepEqual(parts,baked);
+  const legacy = old.map((ring,i) => {
+    const [,,,style,seed,color] = parts[i];
+    return i ? [[ring],349,418,style,seed,color,30,[1,45,0,...color]]
+      : [[ring],329,411,style,seed,color,12,[3,93,0,...color]];
+  });
+  for (const input of [legacy,baked]) {
+    const next = { city:{parts: structuredClone(input)}, surf:prior.slice(),
+      cost0:gunzipSync(readNav).subarray(0,512*512), cell, groundAt };
+    sherrodLevels(next);
+    assert.deepEqual(next.city.parts,baked);
+    assert.deepEqual(next.surf,surf);
+    assert.deepEqual(next.cost0,cost0);
   }
 });
