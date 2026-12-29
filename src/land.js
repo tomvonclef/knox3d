@@ -332,10 +332,13 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   // The sealed diagonal follows ground-plane hits from IMG_8376.
   if(abs(w.x-201.)<6. && abs(w.y+879.)<5.) {
     float u=w.x-201., v=w.y+879.04;
-    float grit=vn(w*55.);
+    // Hash small local coordinates. At city scale the high-frequency
+    // sample loses precision and leaves diagonal bands in the road.
+    vec2 localRoad=vec2(u,v);
+    float grit=vn(localRoad*51.);
     float asphaltArea=(1.-smoothstep(3.,5.,abs(v)))*(1.-smoothstep(4.,6.,abs(u)));
-    g=mix(g,g*vec3(.99,1.,1.06)*(.63+.74*grit),asphaltArea*gD);
-    float split=v+.34*u+.19*max(u-1.,0.)-.072*(vn(w*5.)-.5)-.032*(grit-.5);
+    g=mix(g,g*vec3(.99,1.,1.06)*(.74+.52*grit),asphaltArea*(1.-smoothstep(.022,.082,gW)));
+    float split=v+.34*u+.19*max(u-1.,0.)-.072*(vn(localRoad*5.)-.5)-.032*(grit-.5);
     float seal=1.-smoothstep(.004,.012+.36*gW,abs(split));
     g*=1.-.68*seal*(1.-smoothstep(.015,.065,gW))*(1.-smoothstep(1.2,2.1,abs(u-.19)));
   }

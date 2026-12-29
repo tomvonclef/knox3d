@@ -99,6 +99,8 @@ Divide each matched pair into four rows A–D and four columns 1–4. Use identi
 
 Render again and revisit each pair. For a quick way to find regressions, compare the strong edges of both revisions to the same photograph. Smooth grayscale at σ 1.55 px, extract local peaks of the Sobel gradient above 8 gray levels per pixel and represent a peak by (x, y, 3 cos 2θ, 3 sin 2θ) where θ is the gradient angle. Count peaks within distance 4 of a peak in the other set, pooling both directions. Find neighbors over the full frame so a tile border cannot delete a match. Suppress rates for sparse tiles. Inspect low or falling agreement visually. Repeated bricks, sky, traffic, foliage, highlights and different shadows can all mislead this check.
 
+If a fine surface texture turns into bands, inspect the same patch from above and near ground level. Center noise coordinates on a nearby world point before scaling to millimeters. Large inputs to the hash in `common.js` can lose precision. On Central the asphalt appeared striped even though the mesh was continuous. Fade detail as the footprint of a pixel approaches the size of the pattern.
+
 Check long lines again across the joins and in the other cameras. On Central the paving cuts continued across the mesh subdivisions, and on Williams the height of the lamp could be checked against the balcony in the tile above the post.
 
 ## Match lettering at reading distance

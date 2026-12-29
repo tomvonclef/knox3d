@@ -994,5 +994,35 @@
     "reverse": "-28.9944,29.84,-934.6028,-33.4303,30.4,-927.3005@0.2@64",
     "source": "Owner photographs 8351 and 8419. See references/old-city.md.",
     "finding": "Checked open grille sightlines, blocked walking route and rising ramp beside the alley recess. Refitted the portrait views and checked the single door, separate niche, wider opening, deeper gate and soffit lights. Verified the split casements, low alley parapet and sightline above it. The interior still narrows beside the side ramp."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Civic Coliseum ramps and footbridges",
+    "at": [820, -428],
+    "eye": [840, -395],
+    "camera": "840,29,-395,818,32,-428",
+    "reverse": "790,30,-455,806,32,-428",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/east-side.md.",
+    "finding": "Added three spiral ramps, two level covered bridges, the raised plaza walk and the stair tower. Lower turns and supports estimated."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "12th Street student blocks",
+    "at": [-580, 62],
+    "eye": [-612, 40],
+    "camera": "-612,49,40,-580,50,62",
+    "reverse": "-545,48,90,-580,50,62",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See checks/aerial-roofs.md.",
+    "finding": "Replaced two hipped roofs with the flat blocks in the aerial. Heights estimated from shadows."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Main Avenue parking deck",
+    "at": [53, 298],
+    "eye": [80, 330],
+    "camera": "80,48,330,53,45,300",
+    "reverse": "60,47,262,53,40,300",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See checks/aerial-roofs.md.",
+    "finding": "Turned a roofed building into the open parking deck the aerial shows."
   }
 ]

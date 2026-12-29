@@ -1214,10 +1214,14 @@ function patioMaterial() {
     if(abs(vOn.y)<.5 && vM.w>14.5 && vM.w<15.5)
       diffuseColor.rgb = mix(diffuseColor.rgb*.405,vec3(.568,.548,.525),smoothstep(.01,.5,crust)*.44+.28);
   }
-  if(vOb.z>1.35 && vOb.z<10.354 && y>23.54 && y<23.558 && abs(vOn.y)>.85){
-    float chips=vn(vOb.xz*162.);
-    diffuseColor.rgb*=.5+.99*chips;
-    diffuseColor.rgb+=vec3(.263,.241,.195)*smoothstep(.74,.91,chips);
+  // Filter the aggregate once, including at grazing angles. Two layers
+  // of subpixel flecks made distant pavement sparkle in the day view.
+  float aggregate=1.-smoothstep(.005,.035,length(fwidth(vOb.xz)));
+  if(y>23.53 && y<23.58 && vOn.y>.6){
+    float chips=vn(vOb.xz*79.);
+    float grit=vn(vOb.xz*27.);
+    diffuseColor.rgb*=(.72+.43*grit+aggregate*.56*(chips-.5))*(1.-.48*uNight);
+    diffuseColor.rgb+=vec3(.118,.104,.084)*aggregate*smoothstep(.70,.96,chips);
     // Damp seams at the retaining wall, beds and table feet.
     float contact=1.-smoothstep(.1,.48,vOb.x+6.842);
     float beds=min(length(vOb.xz-vec2(-2.895,9.727)),length(vOb.xz-vec2(2.873,6.24)));
@@ -1309,11 +1313,6 @@ function patioMaterial() {
     float wet=fbm(vOb.xz*.78);
     diffuseColor.rgb*=mix(.71,1.14,wet)*(1.-.64*uNight);
     gRo=mix(.45,.96,wet);
-    if(y>23.53 && y<23.58){
-      float grit = h21(mod(floor(vOb.xz*294.),251.));
-      diffuseColor.rgb *= (.57+.63*grit)*(1.-.48*uNight);
-      diffuseColor.rgb += vec3(.24,.217,.21)*smoothstep(.967,1.,grit);
-    }
   }
  `,
     emis: `

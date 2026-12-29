@@ -13,7 +13,7 @@ if overlay:
     if not 1 <= count <= len(all_shapes): raise ValueError('Invalid ground shape count')
     touched = np.zeros((M, M), bool)
 J = all_shapes[-count:] if overlay else all_shapes
-KIND = dict(walk=0, plaza=1, pavers=2, brick_walk=2); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
+KIND = dict(walk=0, plaza=1, pavers=2, brick_walk=2, dirt=3); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
 kept = np.zeros((M, M), bool)
 if overlay and Path(f'{OUT}/land-overlay.webp').exists():
     sheet = np.array(Image.open(f'{OUT}/land-overlay.webp').convert('RGBA'))

@@ -289,3 +289,20 @@ Opaque model buffers before and after this pass, packed with `packTriangles`. No
 | South warehouses | 25,623 → 28,535 | 2,595,658 → 2,798,458 |
 | Regas | 132,610 → 135,208 | 14,324,300 → 14,572,628 |
 | Paving before batching | 21,142 → 22,384 | 1,491,072 → 1,551,148 |
+
+With the Coliseum aerial update integrated, the following stock `tools/photo.mjs` checks used `Q=low` at 800 × 600 and 600 × 800. The first column of each pair is d7bdc67. This comparison includes changes to other buildings and background objects in 8e0ff78. The Central overhead view looks from (194.1,32,−876) to (194.1,23,−876.1) with a 65° vertical field. The intersection exceeds the 340-call street target. The full-detail Central and intersection views are also expensive. Retain their source geometry for offline comparison.
+
+| View | Calls | Triangles |
+| --- | ---: | ---: |
+| 8379 | 144 → 144 | 2,691,250 → 2,841,335 |
+| 8405 | 121 → 121 | 2,147,844 → 2,280,399 |
+| 8376 | 318 → 321 | 4,644,076 → 4,805,650 |
+| 8377 | 330 → 346 | 4,262,194 → 4,606,082 |
+| 8378 | 224 → 227 | 2,918,981 → 3,070,521 |
+| 8351 | 261 → 261 | 3,304,851 → 3,297,107 |
+| 8419 | 213 → 213 | 2,800,485 → 2,791,812 |
+| Central overhead | 97 → 97 | 1,840,867 → 1,980,917 |
+
+At 5b67a32 the five close views were identical with wall culling on and off. In 8376 three pixels varied by more than 35 channel levels at the left edge. The largest difference in 8377 was 11. After integration, compare the diagonal road seal at the bottom of 8376 for texture aliasing. Both runs of `pipeline/2g_walk.mjs` must agree, with the court and Coliseum decks and rails present. The merged city uses the latest aerial building records and the existing Old City cover list.
+
+The full-detail Central and intersection views still exceed both street targets after the merge. Keep the observed winter branches and foreground fixtures in the master. The five opaque landmark meshes shared no exact triangles in world coordinates at viewer precision. The pavement close-ups exposed two texture issues. Centering the asphalt noise on the local road removed diagonal bands, and filtering one layer of aggregate on the courtyard removed bright speckles. Recheck row C in 8379 and row D in 8376.

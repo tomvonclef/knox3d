@@ -264,6 +264,7 @@ function paintedBrick(p, a, b, {center, y, width, height, tilt = 0}, top, rows) 
   const axis = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]) ? 0 : 1;
   const dx = (a[axis] - b[axis]) / Math.hypot(a[0] - b[0], a[1] - b[1]);
   const mid = b[axis] + dx * center, scale = 960 / (width * dx);
+  const step = Math.abs(.24 * scale);
   const extent = (height + Math.abs(Math.sin(tilt)) * width) / 2;
   const rand = rng(top);
   p.save();
@@ -272,12 +273,11 @@ function paintedBrick(p, a, b, {center, y, width, height, tilt = 0}, top, rows) 
   p.rotate(tilt);
   for (let r = Math.floor((y + extent) / .08); r >= Math.floor((y - extent) / .08); r--) {
     const bed = rows * (y - r * .08) / height, h = .08 * rows / height;
-    const shift = (r % 2) * .5;
-    for (let j = Math.ceil((mid - 500 / scale) / .24 + shift); ; j--) {
-      const x = ((j - shift) * .24 - mid) * scale;
-      if (x > 500) break;
+    const origin = (-.12 * (r % 2) - mid) * scale;
+    const first = origin + step * Math.floor((-500 - origin) / step);
+    for (let x = first; x <= 500; x += step) {
       p.fillStyle = rand() < .5 ? '#ded8cc0a' : '#1516221c';
-      p.fillRect(x, bed - h, -.24 * scale, h);
+      p.fillRect(x, bed - h, step, h);
       p.fillStyle = '#b4aa9d30';
       p.fillRect(x - .8, bed - h, 1.6, h);
     }

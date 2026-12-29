@@ -471,9 +471,13 @@ surf2 = surf.reshape(1024, 2, 1024, 2).max(axis=(1, 3));
 from survey_roofs import correct, kao_walk
 from landmark_sections import correct_sections, section_walk
 from roof_tiers import correct_tiers, tier_walk
+from aerial_roofs import aerial_walk, coliseum_decks, correct_aerial_roofs
 correct(parts, surf2)
 correct_sections(parts, surf2, g4)
 correct_tiers(parts, surf2, g4)
+before_aerial = list(parts)
+correct_aerial_roofs(parts, surf2, g4)
+coliseum_decks(surf2)
 u = u16(surf2); dat('surf.dat', np.diff(u.astype('<i4'), axis=1, prepend=0).astype('<i2'))
 dat('ground.dat', np.diff(u16(g4).astype('<i4'), axis=1, prepend=0).astype('<i2'))
 # ---- nav grid, 4 m ---------------------------------------------------------------------------------------------
@@ -503,6 +507,7 @@ for z, first, last in [(-14, 738, 742), (-10, 734, 742), (-6, 734, 746),
 kao_walk(cost)
 section_walk(cost)
 tier_walk(cost)
+aerial_walk(cost, before_aerial, parts)
 dat('nav.dat', cost.astype('u1'), u16(nh))
 # ---- trees -------------------------------------------------------------------------------------------------------
 can = nd * (bmask == 0) * (rast([q.buffer(1.2) for q, _ in B]) == 0) * (~deckOn) * (~river) * (rast([stad.buffer(3)]) == 0) * (roadm*(nd < 7) == 0)

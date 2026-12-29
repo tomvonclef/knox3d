@@ -8,6 +8,7 @@
 import { roofTierAnchor, g10Anchor } from './roofSites.js';
 import * as T from 'three';
 import { Geo, rng, clamp } from './common.js';
+import { garageDoor } from './coliseumRamps.js';
 import { lit, face, shade } from './crossover.js';
 
 const CREAM = '#b0a899', WARM = '#9c9486', GREY = '#8f8c84', PALE = '#aaa79d', BRICK = '#7a4032', TAN = '#a1947f';
@@ -17,6 +18,7 @@ const CREAM = '#b0a899', WARM = '#9c9486', GREY = '#8f8c84', PALE = '#aaa79d', B
 //   bay, pw, po: pier spacing, width and projection (< 0 sits behind the bands);
 //   rows: uneven band tops below the first; panel: [side, from, to, top, foot] solid wall;
 //   blank: [from, to] spans without openings; fill: fraction of roof stalls occupied;
+//   door: two points on the outline between which the roof's parapet is left out;
 //   box / stair: towers [e0, e1, s0, s1, top] (plus optional window spacing and base height for boxes).
 const LIST = [
   { name: 'state_street_garage', at: [373.3, -290.6], pitch: 3.25, sp: 1.95, bay: 12.2, bays: { W: 6.1, N: 13.3, S: 13.3 }, pw: .75, po: .03, col: CREAM, deck: [.5, .475, .42], fill: .85, joint: 3, open: { E: 1 }, poles: 1,
@@ -37,8 +39,11 @@ const LIST = [
   { name: 'main_street_garage', at: [147.6, 299.9], pitch: 3.05, sp: 1.7, bay: 6.4, pw: .9, po: .14, col: '#9d9482', deck: [.4, .39, .37], fill: .2 },
   { name: 'hotel_garage', at: [19.1, -519.1], pitch: 3, sp: 1.55, bay: 8.4, pw: .6, po: .05, col: '#a1967f', deck: [.4, .39, .37], fill: .3 },
   { name: 'clinic_garage', at: [-40.9, -479.8], pitch: 3, sp: 1.3, bay: 6.8, pw: .45, po: -.08, col: '#85817a', deck: [.38, .38, .37], fill: .4 },
+  // Parking decks tucked against other buildings, which stand in for the walls on those sides.
+  { name: 'main_avenue_deck', at: [53, 298.3], pitch: 3.1, sp: 1.35, bay: 8.2, pw: .5, po: .04, col: PALE, deck: [.44, .43, .4], fill: .5, late: 1, none: { W: 1 } },
+  ...[['riverfront_deck_a', [373, 824.1], .35], ['riverfront_deck_b', [233.7, 903.6], .5]].map(([name, at, fill]) => ({ name, at, pitch: 3.1, sp: 1.35, bay: 8.2, pw: .5, po: .04, col: PALE, deck: [.44, .43, .4], fill, late: 1, none: { E: 1, W: 1, N: 1, S: 1 } })),
   // the Coliseum's two terraced garages step down their slope: each deck stands against the one above it
-  ...[['a', [739.4, -402.3], [748.7, -379.6], [752.7, -365.9]], ['b', [875.2, -475.4], [886.8, -454.6], [893.9, -442.4]]].flatMap(([k, ...Q]) => Q.map(([x, z], i) => ({ name: 'coliseum_garage_' + k, at: [x, z], pitch: 3.2, sp: 1.25, bay: 9.8, pw: .5, po: -.15, col: '#98948a', deck: [.42, .41, .385], fill: .04, none: i ? { N: 1 } : {}, joint: 4.9 }))),
+  ...[['a', [739.4, -402.3], [748.7, -379.6], [752.7, -365.9]], ['b', [875.2, -475.4], [886.8, -454.6], [893.9, -442.4]]].flatMap(([k, ...Q]) => Q.map(([x, z], i) => ({ name: 'coliseum_garage_' + k, at: [x, z], pitch: 3.2, sp: 1.25, bay: 9.8, pw: .5, po: -.15, col: '#98948a', deck: [.42, .41, .385], fill: .04, none: i ? { N: 1 } : {}, ...(i ? {} : { door: garageDoor(k) }), joint: 4.9 }))),
   { name: 'coliseum_garage_c', at: [980.4, -277.9], near: [990.8, -283.9], pitch: 3.2, sp: 1.25, bay: 9.8, pw: .5, po: -.15, col: '#98948a', deck: [.42, .41, .385], fill: .12, joint: 4.9 },
 ];
 const D = [.9125, -.409], G0 = p => { let x = 0, z = 0; for (const [a, b] of p) { x += a / p.length; z += b / p.length; } return [x, z]; };
@@ -86,7 +91,7 @@ function build(G, W, q, P, r, part) {
   for (let i = 0; i < E.length; i++) { const e = E[i]; if (e.L <= 6) continue; for (const s of [-1, 1]) { let j = i; do j = (j + s + n) % n; while (E[j].L <= 6); const f = E[j], x = e.d[0] * f.d[1] - e.d[1] * f.d[0], o = off(e); let t = s < 0 ? 0 : e.L; if (Math.abs(x) > .3) { const g = off(f); t = ((g[0] - o[0]) * f.d[1] - (g[1] - o[1]) * f.d[0]) / x; } e[s < 0 ? 'i0' : 'i1'] = [o[0] + e.d[0] * t, o[1] + e.d[1] * t]; } }
   E.forEach((e, i) => { if (e.L > 6) return; let j = i, k = i; do j = (j - 1 + n) % n; while (E[j].L <= 6); do k = (k + 1) % n; while (E[k].L <= 6); e.i0 = E[j].i1; e.i1 = E[k].i0; });
   for (const e of E) if (!q.none?.[e.side]) face(G, e.a, e.b, (L, at) => {
-    const xOf = c => (c - e.c0) / (e.c1 - e.c0) * L, rise = x => { if (!deck.split || L < 1) return 0; x = clamp(x, .4, L - .4); for (const d of [1.2, 2.5]) { const y = deck.at(...at(x, -d)); if (y !== y1) return y - y1; } return 0; }, tk = (x, k) => top + rise(x) - (q.rows ? q.rows[k] ?? 99 : k * pitch), gs = x => Math.max(W.groundAt(...at(x, 1.2)), -3), lo = Math.min(gs(.3), gs(L / 2), gs(L - .3)) - .9, bay = q.bays?.[e.side] || q.bay, IX = p => (p[0] - e.a[0]) * e.d[0] + (p[1] - e.a[1]) * e.d[1], x0 = IX(e.i0), x1 = IX(e.i1);
+    const xOf = c => (c - e.c0) / (e.c1 - e.c0) * L, rise = x => { if (!deck.split || L < 1) return 0; x = clamp(x, .4, L - .4); for (const d of [1.2, 2.5]) { const y = deck.at(...at(x, -d)); if (y !== y1) return y - y1; } return 0; }, tk = (x, k) => top + rise(x) - (q.rows ? q.rows[k] ?? 99 : k * pitch), gs = x => Math.max(W.groundAt(...at(x, 1.2)), -3), lo = Math.min(gs(.3), gs(L / 2), gs(L - .3)) - .9, bay = q.bays?.[e.side] || q.bay, IX = p => (p[0] - e.a[0]) * e.d[0] + (p[1] - e.a[1]) * e.d[1], door = q.door?.every(p => Math.abs((p[0] - e.a[0]) * e.N[0] + (p[1] - e.a[1]) * e.N[1]) < .3) ? q.door.map(IX).sort((a, b) => a - b) : null, x0 = IX(e.i0), x1 = IX(e.i1);
     // where the roof's edge bends or steps
     const bend = [0]; if (deck.split) for (let x = 1.5, a = rise(0), s = rise(1.5) - a; x < L - 1; x += 1.5) { const h = rise(x + 1.5), d = h - rise(x); if (Math.abs(d - s) > .04) { if (x - bend.at(-1) > 2 || Math.abs(d) > .6) bend.push(x); if (Math.abs(d) > .6) bend.push(x + 1.4); } s = d; } bend.push(L);
     // stretches with and without openings
@@ -97,13 +102,16 @@ function build(G, W, q, P, r, part) {
     for (const [f, c0, c1, t, b] of q.panel || []) if (f === e.side && L > 6) { const [a, d] = [xOf(c0), xOf(c1)].sort((a, b) => a - b).map(x => clamp(x, 0, L)), m = Math.max(1, Math.round((d - a) / 6)), y = Math.max(b, lo); if (d - a > .5) for (let i = 0; i < m; i++) { con(); bar(G, a + (d - a) * i / m + .012, a + (d - a) * (i + 1) / m - .012, y, t, y, t, -.25, .045); } }
     for (const [a, b] of runs) { const m = Math.max(1, Math.round((b - a) / bay)), w = (b - a) / m;
       // piers, on the face or behind the bands
-      if (L > 5) for (let i = 0; i <= m; i++) { const edge = i === 0 || i === m, z1 = po, z0 = po < 0 ? po - .62 : -.32, pw = q.pw * (edge && !q.pier ? .7 : 1), px = clamp(a + i * w, a + pw / 2, b - pw / 2), t = tk(px, 0) - (po > 0 ? -.04 : .3), y0 = q.bare ? tk(px, 1) - .5 : lo; con(pier, .04); G.box(px, (y0 + t) / 2, (z0 + z1) / 2, pw, t - y0, z1 - z0); }
+      if (L > 5) for (let i = 0; i <= m; i++) { const edge = i === 0 || i === m, z1 = po, z0 = po < 0 ? po - .62 : -.32, pw = q.pw * (edge && !q.pier ? .7 : 1), px = clamp(a + i * w, a + pw / 2, b - pw / 2), t = tk(px, 0) - (door && px > door[0] - pw / 2 && px < door[1] + pw / 2 ? up + .05 : po > 0 ? -.04 : .3), y0 = q.bare ? tk(px, 1) - .5 : lo; con(pier, .04); G.box(px, (y0 + t) / 2, (z0 + z1) / 2, pw, t - y0, z1 - z0); }
       for (let i = 0; i < m; i++) { const xa = a + i * w, xb = xa + w, xm = xa + w / 2, g = gs(xm), gate = GATES.some(([X, Z]) => { const [gx, gz] = at(xm, 0); return Math.hypot(gx - X, gz - Z) < w * .5 + 2.5; });
         for (let k = 0; k < 14; k++) { const ta = tk(xa, k), tb = tk(xb, k), t = (ta + tb) / 2; if (t < g + .25) break; const nx = tk(xm, k + 1), dp = k ? sp : q.sp0 || sp, foot = t - dp, last = nx < g + .5; let ba = ta - dp, bb = tb - dp;
           if (last) { const h = foot - g; if (h < 2.35 && !gate) ba = bb = Math.min(lo, ba, bb); // the last band runs into the ground
             else if (gate) { G.set('#b08a20', .6, .1, 0, 5).box(xm, g + 2.3, .25, Math.min(w - 1, 6.2), .16, .16); G.set('#8f9291', .5, .4); for (const s of [-1, 1]) G.bar([xm + s * 2.4, g + 2.35, .25], [xm + s * 2.4, foot, .1], .02, 4); G.set('#8d8a82', .9, 0, 0, 15).box(xm, g + .1, -1.6, .8, .34, 3.4).set('#3c4448', .5, .4).box(xm, g + .85, -1.4, .38, 1.25, .5); }
             else if (!q.open?.[e.side] && L > 5) { const wall = r() < .45; con(); if (wall) { bar(G, xa, xb, lo, foot + .02, lo, foot + .02, -.32, -.08, 0); if (r() < .55) G.set('#4f5250', .7, .3, 0, 17).box(xm, foot - .75, -.05, Math.min(3.2, w * .5), .9, .08); } else bar(G, xa, xb, lo, g + .95, lo, g + .95, -.3, -.06, 0); } }
-          const j = Math.max(1, Math.round(w / (q.joint || 99))), z1 = 0; for (let c = 0; c < j; c++) { const f0 = c / j, f1 = (c + 1) / j; con(); bar(G, xa + w * f0 + .012, xa + w * f1 - .012, ba + (bb - ba) * f0, ta + (tb - ta) * f0, ba + (bb - ba) * f1, ta + (tb - ta) * f1, -.2, z1, k === 0 || j > 1); }
+          const j = Math.max(1, Math.round(w / (q.joint || 99))), z1 = 0; for (let c = 0; c < j; c++) { const f0 = c / j, f1 = (c + 1) / j; con();
+            const p0 = xa + w * f0 + .012, p1 = xa + w * f1 - .012, band = (u, v, drop = 0) => { const g0 = (u - xa) / w, g1 = (v - xa) / w; bar(G, u, v, ba + (bb - ba) * g0, ta + (tb - ta) * g0 - drop, ba + (bb - ba) * g1, ta + (tb - ta) * g1 - drop, -.2, z1, k === 0 || j > 1); };
+            if (k || !door || door[1] <= p0 || door[0] >= p1) bar(G, p0, p1, ba + (bb - ba) * f0, ta + (tb - ta) * f0, ba + (bb - ba) * f1, ta + (tb - ta) * f1, -.2, z1, k === 0 || j > 1);
+            else { const m0 = Math.max(p0, door[0]), m1 = Math.min(p1, door[1]); if (m0 > p0 + .01) band(p0, m0); band(m0, m1, up); if (m1 < p1 - .01) band(m1, p1); } }
           if (q.score) { G.set(shade(col, .62), .95); const s = Math.round(w / q.score); for (let c = 1; c < s; c++) { const X = xa + w * c / s, T0 = tk(X, k); G.quad([X - .02, T0 - sp + .02, .008], [X + .02, T0 - sp + .02, .008], [X + .02, T0 - .02, .008], [X - .02, T0 - .02, .008]); } }
           if (last) break;
           // people's cars, nose to the wall: all that shows over it is glass and roof
