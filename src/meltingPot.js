@@ -112,6 +112,12 @@ function neighbours(g) {
     for (const [x, w] of [[3.1, .62], [4.35, .78]]) { g.box(x, 29.8, .5, w, 6.2, .62); for (let y = 27.2; y < 33; y += 1.2) g.set('#434a4c', .55, .5).box(x, y, .5, w + .06, .06, .68).set('#4f5557', .5, .5); g.box(x, 33.1, .05, w, .62, 1.6); g.box(x, 26.75, .62, w, .5, .8, .4); } g.set('#1d1f20', .7); for (const y of [28.1, 29.7, 31.3]) g.box(3.75, y, .1, 2.5, .06, .9); g.set('#b9bcb9', .45, .5).cyl(.6, 34.5, -.9, .42, 1, 18).cyl(.6, 35.05, -.9, .52, .14, 18);
   });
 }
+// Where the long side ends, the building steps back from the drive behind a
+// gate of chain link. The step is an estimate.
+function step(g) {
+  const W0 = -52.83, W1 = -55.7, B = 81.6, brick = len => g.set(SOOT, .95, 0, 0, 16).box(len / 2, (FLOOR + 31.95) / 2, -.1, len, 31.95 - FLOOR, .2); face(g, A(W0, 78.32), A(W0, B), brick); face(g, A(W0, B), A(W1, B), brick); face(g, A(W1, B), A(W1, 79.12), len => g.set('#443c39', .96, 0, 0, 16).box(len / 2, 29, -.1, len, 12, .2));
+  face(g, A(W0, 78.55), A(W1, 78.8), len => { const steel = () => g.set('#8a8e8e', .5, .5); steel(); for (const x of [.03, len / 2, len - .03]) g.cyl(x, 25.2, 0, .03, 2.1, 8); for (const y of [24.35, 26.2]) g.cyl(len / 2, y, 0, .022, len, 7, 1, 0, 0, Math.PI / 2); g.set('#7f8484', .55, .45); for (let x = -1.8; x < len; x += .16) for (const e of [-1, 1]) { const lo = e > 0 ? x : x + 1.85, hi = e > 0 ? x + 1.85 : x, a = Math.max(0, Math.min(1, (0 - lo) / (hi - lo))), b = Math.max(0, Math.min(1, (len - lo) / (hi - lo))), [p, q] = a < b ? [a, b] : [b, a]; if (q - p > .02) g.bar([lo + (hi - lo) * p, 24.35 + 1.85 * p, 0], [lo + (hi - lo) * q, 24.35 + 1.85 * q, 0], .004, 3, 1, true); } });
+}
 function roof(g) {
   const y = t => 31.9 + (t - 76) * .048, P = (s, t, h = 0) => { const [x, z] = A(s, t); return [x, y(t) + h, z]; }; g.set('#57565a', .95, 0, 0, 15); const n = 8, west = t => -55.5, east = t => -.4076 * t + 3.05, north = 76.3, south = 105.1;
   for (let i = 0; i < n; i++) { const a = north + (south - north) * i / n, b = north + (south - north) * (i + 1) / n; up(g, P(east(a), a + (i ? 0 : -.1)), P(east(b), b), P(west(b), b), P(west(a), a + (i ? 0 : 2.6))); }
@@ -126,7 +132,7 @@ export function meltingPotWalk(W) {
   return [decks, [wall(front(L), front(0)), wall(drive(0), drive(SIDE_LENGTH)), wall(drive(SIDE_LENGTH), A(-55.8, 79.12)), wall(A(-55.8, 79.12), A(-62.6, 79.4))]];
 }
 export function meltingPot(W, add) {
-  const g = new Geo(); face(g, front(L), front(0), () => frontWall(g)); face(g, drive(0), drive(SIDE_LENGTH), () => sideWall(g)); neighbours(g); roof(g);
+  const g = new Geo(); face(g, front(L), front(0), () => frontWall(g)); face(g, drive(0), drive(SIDE_LENGTH), () => sideWall(g)); neighbours(g); step(g); roof(g);
   const mesh = add(g, 0, 0, 0), eye = A(-24.5, 88); mesh.name = 'melting_pot_building'; mesh.material = street({ pale: .12, mirror: mirrorGlass([eye[0], 28.5, eye[1]], 24, .32) }); return mesh;
 }
 // Where its two signs hang, for tracksSigns.js: corners in map coordinates.

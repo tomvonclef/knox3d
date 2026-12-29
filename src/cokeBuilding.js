@@ -127,7 +127,7 @@ function hedge(g, W, r, s, t, w, h, d, gold = 0) {
 // The side of the building with the mural closes the yard. It has no
 // windows (IMG_8407). Its parapet falls to the south in steps.
 function eastWall(g) {
-  const T0 = 78.5, X = t => t - T0, tops = [[78.5, 33.05], [84, 32.75], [90, 32.5], [96.85, 32.12], [102.5, 31.98], [103.5, 32.25], [107.4, 31.78]]; face(g, A(-8.24, T0), A(-8.24, 107.4), len => {
+  const T0 = 78.5, X = t => t - T0, tops = [[78.5, 33.05], [84, 32.75], [90, 32.5], [96.85, 32.12], [102.5, 31.98], [103.5, 32.25], [110.7, 31.78]]; face(g, A(-8.24, T0), A(-8.24, 110.7), len => {
     g.set('#43332f', .95, 0, 0, 40); solid(g, poly([[0, FLOOR], [len, FLOOR], ...tops.slice(1).reverse().flatMap(([t, y], i, S) => [[X(t), y], [X(i + 1 < S.length ? S[i + 1][0] : T0), y]])]), -.16, .16); g.set('#6f6c65', .85, 0, 0, 15); tops.slice(1).forEach(([t, y], i) => g.box((X(t) + X(tops[i][0])) / 2, y + .05, -.12, t - tops[i][0], .1, .4)); g.set('#a5a39b', .6, .2).cyl(X(105.1), 27.7, .1, .06, 7.8, 10).box(X(105.1), 31.65, .1, .3, .3, .24);
     const r = rng(371); for (let i = 0; i < 170; i++) { const x = r() * len, y = 24.5 + r() * 7; g.set(shade('#2d2422', .8 + r() * .5), .95).box(x, (Math.floor(y / .0725) + .5) * .0725, .002, .2 * (1 + (r() * 3 | 0)), .06, .006); }
   });

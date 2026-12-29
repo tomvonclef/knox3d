@@ -22,7 +22,7 @@ const eastEdge = t => { const i = Math.max(1, Math.min(EDGE.length - 1, EDGE.fin
 // Central south of the tracks: east and west curb in s at t (IMG_8371 to
 // 8375 and 8407), and the double yellow line, which swings over the crossing.
 export const EAST_CURB = t => -16.47 - .388 * (t - 75.1), WEST_CURB = t => t < 98 ? -.4076 * t + 5.5 : t < 105.5 ? -34.44 - .261 * (t - 98) : t < 107 ? -36.4 - .53 * (t - 105.5) : -37.2 - .414 * (t - 107);
-export const CENTER = [[-12.75, 54.96], [-12.9, 57.3], [-13.35, 59], [-18.6, 70.15], [-20.85, 75], [-22.57, 78.84], [-25.8, 85.52], [-29.1, 93], [-32.4, 101.35], [-35.4, 108.2], [-37.4, 113]];
+export const CENTER = [[-12.75, 54.96], [-12.9, 57.3], [-13.35, 59], [-18.6, 70.15], [-20.85, 75], [-22.57, 78.84], [-25.8, 85.52], [-29.1, 93], [-32.4, 101.35], [-35.2, 108.2], [-37, 113]];
 const SOUTH = [75.6, 78, 82, 86, 90, 95, 100, 106, 113];
 // Asphalt. Each road is a run of cross lines, both ends in map metres. The
 // edges run on under the walks, which stand above them.
