@@ -943,14 +943,16 @@ function courtyardWalls(g) {
     // The second bent lamp stands on the curb strip in line with
     // the last pink window, with its own pair of parking placards.
     g.push(4.585,23.485,3.305);
-    metal(g).lathe([[.151,-.071],[.151,.051],[.135,.076],[.107,.088],[.061,.181],[.054,4.087]],14);
+    // The extended walk reaches y=23.577 here. Raise just the
+    // flared foot, keeping the head and signs at the photo heights.
+    metal(g).lathe([[.151,.021],[.151,.143],[.135,.168],[.107,.18],[.061,.273],[.054,4.087]],14);
     const crook=t=>[.253*(1-Math.cos(t)),4.087+.421*Math.sin(t),0];
     for(let j=0;j<24;j++)g.bar(crook(j*pi/24),crook((j+1)*pi/24),.031,6,1,true);
     g.cyl(.506,3.951,0,.049,.293,9).cyl(.506,3.771,0,.179,.134,14,.43);
     g.set('#554737',.34,.25,-.068).sph(.506,3.595,0,.114,10,7,1.33);
     for(const h of [3.501,3.689,3.718])metal(g).tor(.506,h,0,.148,.011,4,16);
     for(const q of [-.14,.14])g.bar([.506+q,3.72,0],[.506+q*.54,3.447,0],.011,5);
-    const cord=t=>[.062*Math.sin(72*t),.17+3.901*t,.062*Math.cos(72*t)];
+    const cord=t=>[.062*Math.sin(72*t),.262+3.809*t,.062*Math.cos(72*t)];
     for(let j=0;j<180;j++)g.set('#dddcd5').bar(cord(j/180),cord((j+1)/180),.007,4,1,true);
     g.set('#d9d8cb').box(0,2.831,.082,.633,.606,.031).box(0,2.243,.079,.297,.503,.03);
     g.set('#a33b35').tor(0,2.319,.101,.108,.016,4,22,0);

@@ -13,7 +13,7 @@ import { paintSign } from './signs.js';
 const turn = .67, central = -Math.PI / 2 - Math.atan(.421);
 const toJackson = (s, d) => [s * Math.cos(central) + d * Math.sin(central), d * Math.cos(central) - s * Math.sin(central)];
 const lower = 45.36, divide = 30.236, start = 13.09, setback = 6.15;
-const centralPaint = { center: -17.236, y: 26.715, width: 6.04, height: .572, tilt: -.024 };
+const centralPaint = { center: -17.236, y: 26.683, width: 6.04, height: .572 };
 const jacksonPaint = { center: 3.21, y: 26.598, width: 5.503, height: .487 };
 const dark = '#232935', red = '#a93f4d';
 const brick = (g, color = red) => g.set(color, .877, 0, color === red ? -.088 : 0, color === red ? 23 : 16);
@@ -57,7 +57,7 @@ function display(g, r, wall, x, width, floor, head, shape, color) {
   }
 }
 
-function paintedWall(g, wall, depth, { center, y, width, height, tilt = 0 }) {
+function paintedWall(g, wall, depth, { center, y, width, height }) {
   // The inscription replaces part of the street face. Leave the back
   // and the reveals intact, with no second skin beneath the paint.
   const shell = new T.ExtrudeGeometry(wall, { depth, bevelEnabled: false, curveSegments: 7 });
@@ -66,16 +66,8 @@ function paintedWall(g, wall, depth, { center, y, width, height, tilt = 0 }) {
     if (normals.getZ(i) < .99) keep.push(i, i + 1, i + 2);
   }
   g.add(shell.setIndex(keep).toNonIndexed().translate(0, 0, -depth));
-  const outline = new T.Path();
-  const c = Math.cos(tilt), s = Math.sin(tilt);
-  for (const [i, [u, v]] of [[-1,-1], [1,-1], [1,1], [-1,1]].entries()) {
-    const x = center + (c * u * width - s * v * height) / 2;
-    const h = y + (s * u * width + c * v * height) / 2;
-    if (i === 0) outline.moveTo(x, h);
-    else outline.lineTo(x, h);
-  }
-  outline.closePath();
-  wall.holes.push(outline);
+  // Both long borders follow the level brick courses and cornice.
+  wall.holes.push(hole(center, y - height / 2, width, height));
   g.add(new T.ShapeGeometry(wall, 7).toNonIndexed());
 }
 
@@ -322,18 +314,17 @@ function roof(g, A, B, C, D, E) {
 
 // Carry pattern 23's running bond through both colors. Project on
 // the dominant horizontal coordinate in the mesh frame, just as the
-// brick shader does. The mortar stays level even on a tilted inscription.
-function paintedBrick(p, a, b, {center, y, width, height, tilt = 0}, top, rows) {
+// brick shader does.
+function paintedBrick(p, a, b, {center, y, width, height}, top, rows) {
   const axis = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]) ? 0 : 1;
   const dx = (a[axis] - b[axis]) / Math.hypot(a[0] - b[0], a[1] - b[1]);
   const mid = b[axis] + dx * center, scale = 960 / (width * dx);
   const step = Math.abs(.24 * scale);
-  const extent = (height + Math.abs(Math.sin(tilt)) * width) / 2;
+  const extent = height / 2;
   const rand = rng(top);
   p.save();
   p.beginPath(); p.rect(32, top, 960, rows); p.clip();
   p.translate(512, top + rows / 2);
-  p.rotate(tilt);
   for (let r = Math.floor((y + extent) / .08); r >= Math.floor((y - extent) / .08); r--) {
     const bed = rows * (y - r * .08) / height, h = .08 * rows / height;
     const origin = (-.12 * (r % 2) - mid) * scale;
@@ -359,29 +350,30 @@ function paintedBrick(p, a, b, {center, y, width, height, tilt = 0}, top, rows) 
 // around each panel so the smaller mip levels don't bleed into its neighbor.
 function pubLettering(mesh, a, b, c, d) {
   const size = 1024, panels = [], corner = Math.hypot(b[0] - c[0], b[1] - c[1]) / 2;
-  function panel(from, to, u, h, depth, width, height, left, top, pixels, round = false, tilt = 0) {
+  function panel(from, to, u, h, depth, width, height, left, top, pixels, round = false) {
     const angle = Math.atan2(from[1] - to[1], to[0] - from[0]);
     const g = round ? new T.CircleGeometry(width / 2, 48) : new T.PlaneGeometry(width, height);
     const uv = g.attributes.uv, rows = Math.round(pixels * height / width);
     for (let i = 0; i < uv.count; i++) {
       uv.setXY(i, (left + uv.getX(i) * pixels) / size, 1 - (top + (1 - uv.getY(i)) * rows) / size);
     }
-    g.rotateZ(tilt).rotateY(angle).translate(from[0] + u * Math.cos(angle) + depth * Math.sin(angle), h,
+    g.rotateY(angle).translate(from[0] + u * Math.cos(angle) + depth * Math.sin(angle), h,
       from[1] - u * Math.sin(angle) + depth * Math.cos(angle));
     panels.push(g);
     return rows;
   }
   const mat = paintSign(size, size, '#2a2a32', p => {
     function inscription(text, from, to, field, top, shift = 0) {
-      const { center, y, width, height, tilt } = field;
+      const { center, y, width, height } = field;
       const u = center + shift;
-      const rows = panel(from, to, u, y, 0, width, height, 32, top, 960, false, tilt);
+      const rows = panel(from, to, u, y, 0, width, height, 32, top, 960);
+      const name = field === centralPaint;
       p.fillStyle = '#202432';
       p.fillRect(32, top, 960, rows);
-      p.strokeStyle = tilt ? '#ffc3a2' : '#f7b281';
+      p.strokeStyle = name ? '#ffcdad' : '#f7b281';
       p.lineWidth = 4.6;
       p.strokeRect(40, top + 10, 944, rows - 20);
-      fascia(p, text, tilt ? 516 : 510, top + rows * .49, tilt ? 864 : 842, rows * .437, tilt ? 1.2 : 1.09);
+      fascia(p, text, name ? 512 : 510, top + rows * .49, name ? 864 : 842, rows * .437, name ? 1.2 : 1.09);
       paintedBrick(p, to, from, { ...field, center: u }, top, rows);
     }
     inscription('A TRADITIONAL MUSIC PUB', b, a, jacksonPaint, 24);

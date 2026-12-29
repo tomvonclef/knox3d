@@ -78,8 +78,7 @@ test('Jackson rear rails, folded canopy, Central doors and recessed stair follow
   assert.equal(points.size,48);
 });
 
-test('the pub keeps its sign and painted wall batches separate from solid fittings', async t => {
-  const W = await loadWorld(read);
+function stubCanvas(t) {
   const context = new Proxy({}, { get: () => () => {} });
   const original = globalThis.document;
   t.after(() => {
@@ -87,6 +86,11 @@ test('the pub keeps its sign and painted wall batches separate from solid fittin
     else globalThis.document = original;
   });
   globalThis.document = { createElement: () => ({ getContext: () => context }) };
+}
+
+test('the pub keeps its sign and painted wall batches separate from solid fittings', async t => {
+  const W = await loadWorld(read);
+  stubCanvas(t);
   let pub;
   centralWest(W, g => (pub = new T.Mesh(g.done())));
   assert.deepEqual(pub.children.map(m => m.name).sort(), ['jackson_painted_panels', 'music_pub', 'pub_window_paint']);
@@ -97,6 +101,9 @@ test('the pub keeps its sign and painted wall batches separate from solid fittin
   for (const [index, width] of [[0, 5.503], [4, 6.04]]) {
     const n = new T.Vector3().fromBufferAttribute(normal, index);
     const left = new T.Vector3().fromBufferAttribute(position, index);
+    // Both painted borders follow level brick courses in world space.
+    assert.equal(left.y, position.getY(index + 1));
+    assert.equal(position.getY(index + 2), position.getY(index + 3));
     const across = new T.Vector3().fromBufferAttribute(position, index + 1).sub(left).normalize();
     for (const u of [-.08, .08, 2.1, width - .08, width + .08]) {
       const eye = left.clone().addScaledVector(across, u).addScaledVector(n, .3);
@@ -215,5 +222,33 @@ test('the Jackson lot tree clears the sidewalk and reaches the crown in both Dec
       if (Math.abs(top.x) < 1) y = Math.min(y, (1 - top.y) * 450);
     }
     assert.ok(Math.abs(y - target) < 20);
+  }
+});
+
+test('the northeast lamp stands on the sidewalk beside the ramp and clears the view down Central', async t => {
+  const { jacksonCrossing } = await import('../src/jacksonCrossing.js');
+  const W = await loadWorld(read);
+  stubCanvas(t);
+  let mesh;
+  jacksonCrossing(W, g => (mesh = new T.Mesh(g.done(), new T.MeshBasicMaterial({ side: T.DoubleSide }))));
+  const c = Math.cos(.67), s = Math.sin(.67);
+  const world = (u, v) => [207.4 + u*c + v*s, -855.6 - u*s + v*c];
+  const foot = new T.Vector3(9.57, W.walkAt(...world(9.57, -5.21)) + .06, -5.21);
+  for (let i = 0; i < 8; i++) {
+    const dir = new T.Vector3(Math.cos(i*Math.PI/4), 0, Math.sin(i*Math.PI/4));
+    const p = foot.clone().addScaledVector(dir, .201);
+    const [x,z] = world(p.x,p.z);
+    assert.ok(W.walkAt(x,z) > W.groundAt(x,z) + .035);
+    const rim = new T.Raycaster(foot, dir, 0, .21).intersectObject(mesh)[0];
+    assert.ok(rim?.distance > .19);
+  }
+  // IMG_8377, D1. The near lamp shade is visible, but the shaft
+  // must stay out of the first ten metres of the rays to the far walk.
+  const x = 207.837545 - 207.4, z = -874.093012 + 855.6;
+  const eye = new T.Vector3(c*x - s*z, 24.552853, s*x + c*z);
+  for (const [u,v] of [[-9.29,19.96],[-12.83,29.32],[-17.89,41.8]]) {
+    const target = new T.Vector3(u, W.walkAt(...world(u,v)), v);
+    const ray = new T.Raycaster(eye, target.sub(eye).normalize(), 0, 10);
+    assert.equal(ray.intersectObject(mesh).length, 0);
   }
 });
