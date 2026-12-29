@@ -21,6 +21,7 @@ const sites = {
   641: [207.5, -592.6, .38, 385, oldCity],
   253: [300.4, -169.1, .425, 461, state],
   670: [195.5, -12.7, .41, 466, vents],
+  869: [527, 2, .405, 189, southCentral],
   555: [-797.1, -285.1, -.419, 319, shed],
 };
 
@@ -31,7 +32,11 @@ export function roofLayout(part) {
   if (Math.hypot(u / 10 - x, v / 10 - z) > 55) return;
   // The surveyed room replaces the corresponding GIS envelope in the render.
   if (upper && part[2] === upper) return { skip: true };
-  if (part[2] === top) return { x, z, angle, draw };
+  if (part[2] === top) {
+    // At South Central the recorded top is only 5 cm above the membrane.
+    const parapet = draw === southCentral ? .05 : undefined;
+    return { x, z, angle, draw, parapet };
+  }
 }
 
 // Permanent shells go in the yard. The air handlers retain the same tiled
@@ -214,4 +219,18 @@ function vents(G, put) {
 function shed(G) {
   // A single falling plane, clear of the parapet at each end.
   G.set('#a29e93', .77, .18, 0, 5).quad([-19.61, 31.88, -8.28], [-19.61, 30.84, 7.88], [19.36, 30.84, 7.88], [19.36, 31.88, -8.28]);
+}
+
+// Low units on the six-sided roof west of South Central. Heights are
+// scaled independently from footprints (references/roof-layouts.md).
+function southCentral(G, put) {
+  put('mush', -7.4, -10.18, 0, .74, .66);
+  put('cond', -.16, -4.66, 0, .86, .81);
+  put('cond', -1.54, -3.55, 0, .9, .81);
+  put('cond', -1.21, -1.71, 0, .92, .74);
+  put('rtuS', 1.12, -2.49, 0, 1.07, .7);
+  put('cond', 1.51, -1.04, 0, .76, .8);
+  put('stack', -.44, -.22, 0, 1, 1.5);
+  put('rtuS', -3.17, 2.19, Math.PI, .94, .54);
+  put('stack', -2.58, 4.27, 0, 1, .9);
 }

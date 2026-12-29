@@ -8,6 +8,11 @@ import { hiltonLevels } from './hiltonPlan.js';
 import { coverFinder } from './covers.js';
 import { drivewayFinder } from './driveways.js';
 import { trafficLanes } from './stripes.js';
+import { onMarion } from './marion.js';
+import { westboundSurface } from './i40.js';
+import { blackstockHeight } from './blackstock.js';
+import { skywalkRoof } from './blountSkywalkPlan.js';
+import { measuredCrossings } from './crossings.js';
 import { baySurface } from './northBay.js';
 import { stairFootprint } from './gayStair.js';
 import { terminalGround, terminalWalk, terminalParkingConflict } from './terminalPlan.js';
@@ -24,6 +29,7 @@ import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
+import { riverfrontGarages } from './riverfrontGarages.js';
 import { lowerColiseumGround } from './coliseumRamps.js';
 
 export const HALF = 1024, SIZE = 2048;
@@ -43,7 +49,9 @@ export async function loadWorld(read) {
   heslerLevels(W.city);
   straightenBridge(W.city);
   joinGayWalks(W.city);
-  W.inTraffic = trafficLanes(W.city);
+  measuredCrossings(W.city);
+  const traffic = trafficLanes(W.city);
+  W.inTraffic = (x, z) => onMarion(x, z) || traffic(x, z);
   W.driveway = drivewayFinder(W.city);
   W.cover = coverFinder(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
@@ -59,6 +67,12 @@ export async function loadWorld(read) {
   omissions.add(-3762 * 32768 + 10072);
   W.parkingArtifact = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
   W.ground = undelta(ground, 0, 513, 513);
+  // Estabrook Road. The coarse grid blended the uphill bank into the
+  // lane. Sample the road side of the curb, including the yellow band.
+  for (const [x, z, y] of [
+    [-276, 600, 16.38], [-272, 608, 16.75], [-268, 612, 16.95], [-268, 616, 17.12],
+    [-264, 612, 17.22], [-264, 620, 17.33], [-260, 612, 17.24]
+  ]) W.ground[(z + HALF) / 4 * 513 + (x + HALF) / 4] = y;
   rampGround(W.ground, HALF);
   terminalGround(W.ground, HALF);
   jacksonGrade(W.ground, HALF);
@@ -139,13 +153,16 @@ export async function loadWorld(read) {
     const ramp = rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
-    return W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
+    const top = W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
+    return Math.max(top, skywalkRoof(x, z) ?? top);
   };
   W.cell = (x, z) => {
     if (!inGrid(x, z)) return -1;
     return ((z + HALF) >> 2) * 512 + ((x + HALF) >> 2);
   };
   gradeCourt(W);
+  westboundSurface(W);
+  riverfrontGarages(W);
   lowerNeylandGround(W);
   lowerColiseumGround(W);
   lowerDuncanGround(W);
@@ -198,7 +215,7 @@ export async function loadWorld(read) {
   }
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = jackson(x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = blackstockHeight(x,z) ?? jackson(x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

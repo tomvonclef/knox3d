@@ -59,6 +59,18 @@ test('known entrances have the right surface', () => {
   assert.equal(near(-514.8, -717.7).kind, KIND.end);
 });
 
+test('the west lot on Clark opens between the two grass verges', () => {
+  const d = near(-967.6, -602.1);
+  assert.equal(W.city.roads[d.road][3], 'Clark Street Northwest');
+  assert.equal(d.kind, KIND.mouth);
+  assert.ok(d.nx < 0 && d.nz < 0);
+  // A meter behind the curb, the full entrance should be clear of posts.
+  for (const u of [-3, 0, 3, 5, -5]) {
+    const x = d.x + d.nx - u * d.nz, z = d.z + d.nz + u * d.nx;
+    assert.equal(!!W.driveway(x, z), Math.abs(u) < 4);
+  }
+});
+
 test('the old brick walk at Kendrick Place has its measured curb', () => {
   // Locust: u meters west of the middle of the mapped street, s along it
   const locust = (s, u) => sidewalk(-123.9 + .433 * s - .902 * u, -231.3 + .902 * s + .433 * u);

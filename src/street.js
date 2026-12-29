@@ -5,9 +5,12 @@ import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './ja
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
 import { raisedMedians } from './medians.js';
+import { blackstockIsland } from './blackstock.js';
+import { unsignalizedWalk } from './crossings.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
 import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
+import { onMarion } from './marion.js';
 import { centralBulbs } from './centralRow.js';
 import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
@@ -455,6 +458,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   const jacksonLot = new Geo();
   lotFixtures(jacksonLot, W);
   S.geo(jacksonLot, 158, -843);
+  const island = new Geo();
+  blackstockIsland(island);
+  S.geo(island, -680, -431);
   const medians = new Geo();
   summitMedians(medians, W);
   willowSplitter(medians, W);
@@ -467,6 +473,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) {
     const x = X / 10, z = Z / 10;
+    if (unsignalizedWalk(X, Z)) continue;
+    // Unsignalized crossings on the two sides of the Tulip refuge.
+    if (X === -6861 && Z === -4261 || X === -6777 && Z === -4415) continue;
     // The West 5th service lane has diagonal hatching without signals.
     if (X === -6508 && Z === -9286) continue;
     // The crossing at Alumni Memorial has a single lamp and no signals.
@@ -538,7 +547,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
-    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z)) return;
+    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onMarion(x,z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
     const depot = depotFixture(x, z);
@@ -652,7 +661,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
       if (!inGarden && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45 && !curbClosed(x, z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
+  } else if (k < .45 && !curbClosed(x, z) && !onMarion(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of [...seats, ...krutchSeats]) S.put('bench', x, W.walkAt(x, z), z, a, 1);
@@ -701,7 +710,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); let y = W.walkAt(x, z) - .1; const a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // Both Regas views show a clear run between Williams and Gay.
     // End the wire here, after sampling height and lean for this post.
-    if (r[3] === 'West Depot Avenue' && x > -100 && x < 6) { last = null; continue; }
+    if (r[3] === 'West Depot Avenue' && x > -100 && x < 6 || onMarion(x,z)) { last = null; continue; }
     // No pole or wire crosses the museum forecourt. Keep both random draws.
     if (gayJunction(x,z) || rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.

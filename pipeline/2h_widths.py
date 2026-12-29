@@ -75,6 +75,12 @@ def lane(index, side, shape):
     return shapely.Polygon(np.concatenate([m + n * (half - 1), (m + n * (half + np.interp(s, *w.T))[:, None])[::-1]])).buffer(0)
 extra = [lane(*b[:3]) for b in bays]
 
+# Both sides of the Marion approach flare out around the turn lane.
+# Share the aerial curb stations with the parking and fixture checks.
+marion = json.loads((DATA.parents[1] / 'src/marionCurbs.json').read_text())
+approach = shapely.Polygon([(w, z) for z, w, e in marion] + [(e, z) for z, w, e in reversed(marion)])
+extra.append(approach)
+
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
 wide = unary_union([streets, *extra])
@@ -119,7 +125,13 @@ paper = np.array(Image.open(DATA / 'mini.webp').convert('RGB'))
 part = paper[b:d + 1, a:c + 1].astype(float)
 stale = (cover > .99) & (np.abs(part - ROAD).max(-1) > 30)
 print('map pixels to repaint', int(stale.sum()))
-if stale.sum() > .1 * (cover > .99).sum():
+fresh = stale.sum() > .1 * (cover > .99).sum()
+if fresh:
     part += (ROAD - part) * cover[..., None]
+else:
+    # The already baked map can be missing just this one approach.
+    stale &= shapely.contains_xy(approach, gx[1::4, 1::4], gz[1::4, 1::4])
+    part[stale] = ROAD
+if fresh or stale.any():
     paper[b:d + 1, a:c + 1] = np.rint(part).astype('u1')
     Image.fromarray(paper).save(DATA / 'mini.webp', lossless=True, quality=80, method=5)

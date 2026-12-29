@@ -434,6 +434,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.
           x === 755.8 && z === -6.1 ||
+          // Sherrod at Mimosa. Open turf beneath the overhead lines.
+          x === 726.8 && z === 879.7 ||
           // Lawn outside James White’s Fort, clear in the survey and 2025 aerial.
           x === 744.2 && z === 35.4 || x === 761.3 && z === 32.3 || x === 738.1 && z === 22.1 ||
           x === -458.2 && z === 603.4 || x === -453.1 && z === 563.5 ||

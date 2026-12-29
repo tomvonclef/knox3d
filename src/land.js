@@ -6,9 +6,12 @@ import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { drawDriveways, drivewayShader, openings } from './driveways.js';
 import { coverShader, drawCovers } from './covers.js';
-import { crossingPath, drawCrossing, junctionPavers, painted as marked, reach, LOOK } from './crossings.js';
+import { crossingPath, drawCrossing, measuredPaint, junctionPavers, sherrodStops, painted as marked, reach, LOOK } from './crossings.js';
 import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
+import { neylandStops } from './neylandCrossing.js';
+import { sherrodGrass } from './sherrodIsland.js';
 import { fifthPaint } from './fifth.js';
+import { marionPaint } from './marion.js';
 import { laneLayout, laneMiddle, packMarks, sideLanes, streetMarks } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
@@ -156,6 +159,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    d=min(d,abs(t.x+.36)-1.4);
    if(d>0.){ L=vec3(-3.,-3.,d); sk=4.; sX=-3.; kd=0.; }
  }
+ ${sherrodGrass}
  // The 2025 aerial shows a short slip lane at Willow with a small
  // triangular splitter. The earlier diagonal extended into the grass.
  if(w.x>541.&&w.x<618.&&w.y> -851.&&w.y< -785.){
@@ -414,9 +418,12 @@ export const groundMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, m
   if(bk>.01){ float sz=mix(.5,.95,smoothstep(.35,.65,vn(q*.31+3.))); vec2 v=q/vec2(.8,.62)*1.25+vec2(vn(q*2.3),vn(q*2.3+9.))*.55, i=floor(v), pp=vec2(0.); float d1=9.,d2=9.,hh=0.; for(int a=-1;a<2;a++) for(int e=-1;e<2;e++){ vec2 o=vec2(a,e), p=o+vec2(h21(i+o),h21(i+o+9.))-fract(v); float d=dot(p,p); d*=.55+h21(i+o+5.); if(d<d1){ d2=d1; d1=d; hh=h21(i+o+3.); pp=p; } else if(d<d2) d2=d; } float gp=smoothstep(-.02,.2,sqrt(d2)-sqrt(d1)+(vn(q*9.)-.5)*.12); gp=mix(.8,gp,gD); float rd=smoothstep(.75,.1,sqrt(d1)); vec2 tl=clamp(pp*1.5,-1.,1.)*gD*.75; vec3 rr=mt(2.,q,1.7,1.4)*mix(vec3(.25,.235,.205),vec3(.36,.34,.3),hh)*(.6+.6*hh)*mix(.7,1.08,rd)*mix(.42,1.,gp)*(.8+.4*sz);
    vec3 ea=mix(mt(8.,q,2.1,1.4)*vec3(.17,.125,.08),mt(6.,q,2.4,1.2)*vec3(.15,.1,.05),smoothstep(.4,.6,b))*(.6+.7*f); vec3 sc=mix(mt(5.,q,1.7,1.6)*vec3(.17,.17,.085),mt(4.,q,1.5,1.6)*vec3(.075,.11,.04),smoothstep(.35,.65,fbm(q*.4+5.)))*(.6+.7*b); float up=vS.w+(fbm(q*.33+2.)-.5)*4.2; vec3 bc=mix(rr,ea,max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85)); bc=mix(bc,sc,smoothstep(1.5,2.5,up+(vn(q*1.9)-.5)*.8)); bc*=mix(.42,1.,smoothstep(.25,.85,vS.w+(b-.5)*.5)); c=mix(c,bc,bk); tl*=1.-max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85); bn=(ax?vec2(n.x*-tl.y,-tl.x):vec2(-tl.x,n.z*-tl.y))*bk; }
   diffuseColor.rgb=mix(diffuseColor.rgb,c,k); gN=mix(g0,bn,k); gR=mix(gR,.95,k); } }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT.replace('*2.6;', '*2.6*texture2D(uLamp,(vXZ+1024.)/2048.).a;') } });
-// bridge decks: aD = meters across from the middle, meters along, half width, tint: -3 North Gay, -2 West 5th Avenue, -1 Gay Street, 0 gray to 1 tan, and 2 more for concrete that is new and pale
+// bridge decks: aD = meters across from the middle, meters along, half width, tint: -4 I-40 west, -3 North Gay, -2 West 5th Avenue, -1 Gay Street, 0 gray to 1 tan, and 2 more for concrete that is new and pale
 export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: `setW(vXZ); { vec2 q=vD.yx; float g=fbm(vXZ*.12), e=vD.z-abs(vD.x), pale=step(1.5,vD.w); vec3 c=mt(2.,vXZ,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,vD.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(vD.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(vXZ*.5))*.6); float curb=e-1.3;
- if(vD.w < -2.5) {
+ if(vD.w < -3.5) {
+  // The shoulder runs to the concrete barrier without a sidewalk.
+  curb=e+.1;
+ } else if(vD.w < -2.5) {
   // North Gay. Bridge coordinates start at the Jackson end. The
   // east row starts with one parallel bay before the diagonal stalls.
   float s=vD.y, x=vD.x, w=max(.01,.5*fwidth(s)), d=abs(x);
@@ -525,8 +532,9 @@ export function roadPaint(W, u, lots, pip) {
       r.one && W.city.roads[r.i][3] === 'Circle Drive' && !W.city.roads[r.i][6]);
     // The two visible ends of Carmichael and the full length of
     // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
+    // Marion has its own surveyed centerline and turn lane below.
     const unmarked = !r.br && r.cl === 4 &&
-      ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street'].includes(W.city.roads[r.i][3]);
+      ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
     // The North Gay deck owns the marked parking and stop bar at Jackson.
@@ -606,6 +614,9 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
+  if (W.city.roads.some(r => r[3] === 'Neyland Drive' && r[0][0] === -2641)) neylandStops(bar);
+  if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
+  if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
   drawDriveways(W.city, vert, W.groundAt);
   medianPaint(bar, W.city);
   if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);
@@ -616,6 +627,7 @@ export function roadPaint(W, u, lots, pip) {
     if (x === 588.9 && z === -793.2 || x === 575.4 && z === -791.7 || x === 696.5 && z === -783.5) continue;
     // regasPaint supplies all four arms, including the two skew crossings.
     if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
+    if (measuredPaint(c, bar)) continue;
     if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;
     if (jacksonPaint(x, z, bar, vert, W.groundAt)) continue;

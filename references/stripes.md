@@ -39,6 +39,40 @@ Both aerials are in the public domain.
 - **Merge lanes on narrow decks** are missing. Five highway and ramp decks would have to be widened first.
 - **Words** on the pavement, such as ONLY, aren't drawn.
 
+## 13th Street at Hedge and Forest
+
+The [October 11, 2025 NAIP frame](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) shows unstriped asphalt across the Hedge Avenue alley at (−774.4, −105.9). April 2023 also shows no bars there. The map's crossing point remains in place. The viewer suppresses its default zebra and signals.
+
+At Forest Avenue, three striped walks absent from the mapped crossings are visible in the 2025 frame. In EPSG:26917, the 50 m square from (235835, 3983786) to (235885, 3983836) shows two parallel, skewed crossings over 13th and a shorter one over the west arm of Forest. The only clear stop line is on the approach from Grand. The aerial shows no signal masts. No open street photograph of either junction turned up in the Commons, Panoramax or archive searches.
+
+Stripe peaks about 0.6 m apart across traffic suggest 17 stripes on each skew crossing and 12 on the worn west crossing. Counts in the worn sections, 30 cm widths and 3 m lengths are estimates. The skew spans fit the model's 9.1 m carriageway. The load-time correction in `src/crossings.js` feeds the same locations to parking clearance and road paint. Compare `-772,79,-106,-772,33,-106.05@.25@43` and `-763,88,-56,-763,37,-56.05@.25@44`.
+
+## James Agee Street at Forest Avenue
+
+The [October 11, 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235682.5,3983727.5,235722.5,3983767.5/640x640.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) covers a 40 m square centered at (−920.5, 7.5). Four striped walks and stop lines on the north and east approaches are visible. The map omitted the north and west crossings. The east and south centers were about 1.1 m and 1.4 m from the measured stripes. No signal masts are apparent. Searches of Commons, Panoramax and local archives turned up no useful street photo.
+
+The pitch is about 0.6 m. Several bars are worn or hidden, so the 16 north, 17 south and 12 on each side of Forest are estimates. The south walk ends about 0.65 m early to clear the model's east curb.
+
+## Estabrook Road
+
+The [October 11, 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236338.0,3983130.0,236374.0,3983166.0/720x720.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) covers the 36 m square centered at (−267, 607). The crossing also appears in April 2023. On the brighter east half, peaks about 0.60 m apart suggest 14 white bars over the full 8.1 m span. The count and the 1.84 m lengths are estimates. The modeled center at (−270.4, 601.4) is about 0.2 m west of the measured center to clear the east curb. No traffic signals are visible.
+
+The yellow band farther south measures about 5.8 m by 1.9 m, centered at (−264.3, 613.1). The 2016 USGS Eastern Tennessee survey shows a shallow rise slightly north of the paint. The current profile is uncertain. The model keeps the surveyed road grade without adding a separate hump. At seven terrain grid points, `src/world.js` uses nearby ground returns from the road side of the bank. For 37 ground returns in a 5.8 m by 2 m rectangle around the band, the median absolute elevation error falls from 13.2 cm to 2.0 cm. Those survey points include controls used to set the grade.
+
+At the bend farther south, 24 ground returns within 1.5 m of (−253.25, 635.05) give a median of 17.94 m. The model is 0.31 m high there. Changing individual 4 m grid elevations made the bank undulate along the west curb, so this part of the road still needs a finer surface.
+
+## Marion Street at West 5th Avenue
+
+The [October 11, 2025 NAIP frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235801,3984701,235879,3984779/800x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the yellow stripes opening around a hatched median above the bend. The extra width becomes a left-turn lane beside the through and right-turn lane. Both arrows and the skew crossing are visible in [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235758,3984645,235938,3984825/300x300.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) as well. The Commons, Panoramax and archive searches yielded no useful street view.
+
+The mapped width is 8.5 m. At z = −980 the east and west edges in the 2025 aerial lie about 11.9 m apart on the x axis. The curb stations in `src/marionCurbs.json` include the flare into West 5th and an estimated transition to its mapped width. The east and south crossings still use that narrower road layout. The yellow hatch count, the 41 white bars at roughly 60 cm intervals and their clipped ends are estimates. The [2016 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235758,3984645,235938,3984825/400x400.png?collection=naip&item=tn_m_3508301_ne_17_1_20160418&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) predates the road. The USGS ground returns from that year agree with the model terrain to a median of 3 cm along the approach but cannot establish the grade after construction. Compare the 78 m square from `-783,158.4,-984.99,-783,28.4,-985@.25@33.39849`.
+
+## I-40 west over Blackstock Avenue
+
+The [November 16, 2025 view west](https://api.panoramax.xyz/#focus=pic&pic=ba95a580-2128-4751-8168-be1a416bf0c4) and [the exit to the north](https://api.panoramax.xyz/#focus=pic&pic=37c04f19-fe06-497b-8836-4e4afe54724d) show continuous concrete barriers and broad shoulders. Both are by slinky309 on Panoramax, CC BY-SA 4.0. The phone fix puts the first camera at (−587.7, −757.7), with 5 m reported GPS uncertainty. Compare the estimated middle-lane view at `-588.2,31.44,-759.16,-611.49,31.61,-753.36@.34@54`, 4:3. The photos show the upper roadway only.
+
+I checked the deck edges in [October 2025 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235972,3984467,236050,3984545/800x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [2016 USGS LiDAR](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json). Near (−601.8, −754.8) the median offsets of the raised returns were 10.39 m south and 11.44 m north of the centreline, 0.80 m and 0.79 m above the deck. The old span extended 7.5 m on each side. The new outer edges lie at 10.8 m and 11.8 m. The sloped faces, 62 cm feet, 26 cm coping, transition lengths and tie-in at the ramp nose are estimates. The adjoining ramp and eastbound span retain their generic railings. The walking route stays on Blackstock under the deck. Compare the 78 m square at `-612,159.4,-750.99,-612,29.4,-751@.25@33.39849`.
+
 ## Parked cars
 
 The aerial detector sometimes mistook curbs, shadows and leaves for cars. The April 2023 aerial showed that most of the detections checked in travel lanes were false positives.

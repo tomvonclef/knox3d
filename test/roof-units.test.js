@@ -75,8 +75,13 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
     if (!layout) continue;
     if (layout.skip) { replaced.push(index); continue; }
     bases.push(index);
-    const g = new Geo(), y = part[2] / 10 - (index === 328 ? .5 : 1.1);
+    const g = new Geo(), y = part[2] / 10 - (layout.parapet ?? (index === 328 ? .5 : 1.1));
     const stamps = drawLayout(g, layout, y);
+    if (index === 713) {
+      assert.ok(Math.abs(y - 18.85) < .001);
+      assert.equal(stamps.length, 9);
+      assert.equal(stamps.filter(([kind]) => kind === 'cond' || kind === 'rtuS').length, 6);
+    }
     roofs.measured.push(...stamps);
     const ring = part[0][0];
     function inside(x, z) {
@@ -101,7 +106,7 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 296, 328, 343, 372, 414, 543, 695, 700, 718, 743, 1016]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 296, 328, 343, 372, 414, 543, 695, 700, 713, 718, 743, 1016]);
   assert.deepEqual(replaced, [55, 96, 97, 98, 168, 237, 238]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });

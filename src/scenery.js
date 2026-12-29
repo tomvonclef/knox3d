@@ -4,6 +4,7 @@ import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
 import { JETS } from './market.js'; import { heldSiding, lostTrack } from './depot.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
+import { neylandSignals, neylandTrack } from './neylandCrossing.js';
 import { cruiser } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
@@ -63,6 +64,7 @@ export function buildScenery(W, spots, curbParking = []) {
     }
     for (const [pts, dead, yard] of X.rails) { const P = ring(pts), s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = s[s.length - 1], at = d => { let k = 0; while (k < s.length - 2 && s[k + 1] < d) k++; const l = s[k + 1] - s[k] || 1, t = (d - s[k]) / l; return [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, (P[k + 1][0] - P[k][0]) / l, (P[k + 1][1] - P[k][1]) / l]; };
       const n = Math.max(1, Math.ceil(L / 6)), south = creek && pts.at(-2) === creek[0][0] && pts.at(-1) === creek[0][1];
+      if (south) neylandSignals(g, W.groundAt);
       let last = null;
       for (let i = 0; i <= n + (south ? 1 : 0); i++) {
         // Keep the last 2.6 m below the corner of the adjacent footbridge.
@@ -71,7 +73,7 @@ export function buildScenery(W, spots, curbParking = []) {
         row.h = o => W.groundAt(x - dz * o, z + dx * o);
         if (south && i === n) row.h = () => 3.05;
         else if (i === 0 || i >= n) meetCreekBridge(row);
-        if (last && !lostTrack(x, z)) {
+        if (last && !lostTrack(x, z) && !(south && neylandTrack(g, last, row, W.groundAt))) {
           const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); };
           v(last, -1.4); v(last, 1.4); v(row, 1.4); v(last, -1.4); v(row, 1.4); v(row, -1.4);
           g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85);

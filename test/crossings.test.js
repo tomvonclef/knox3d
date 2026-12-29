@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { arrowRoads, arrows, arrowShape, parseArrows } from '../src/arrows.js';
-import { crossingPath, drawCrossing, LOOK, reach } from '../src/crossings.js';
+import { crossingPath, drawCrossing, LOOK, reach, unsignalizedWalk } from '../src/crossings.js';
 import { roadPaint } from '../src/land.js';
 import { read } from '../src/read-node.js';
 import { laneMiddle, readRoad, sideLanes, streetMarks } from '../src/stripes.js';
@@ -36,6 +36,61 @@ test('Gay Street crosses on rose pavers and the stadium on a checkerboard', () =
   assert.ok(near(296.2, -76.2, 8, 6).length);      // Church
   assert.ok(near(-603.7, 974.5, 4, 8).length);     // Peyton Manning Pass
   assert.equal(near(-603.7, 974.5, 2, 1).length, 0);
+});
+
+test('13th is bare at Hedge and has three unsignalized zebra crossings at Forest', () => {
+  assert.equal(near(-774.4, -105.9, 5, 1).length, 0);
+  assert.equal(cross.find(([x, z]) => x === -7744 && z === -1059)[3], LOOK.none);
+  const walks = cross.filter(([x, z, , look]) => Math.hypot(x + 7622, z + 565) < 150 && unsignalizedWalk(x, z) && look === LOOK.zebra);
+  assert.equal(walks.length, 3);
+  for (const [x, z] of walks) assert.ok(W.inTraffic(x / 10, z / 10));
+  const bars = near(-762.2, -56.5, 15, 1);
+  // Two triangles per stripe and four for the split stop line.
+  assert.equal(bars.length, 2 * (17 + 17 + 12) + 4);
+  assert.equal(near(-768.2, -66.6, 2, 1).length, 4);
+  for (const [[x, z], [u, v], [a, b]] of bars)
+    assert.ok(Math.abs((u - x) * (b - z) - (v - z) * (a - x)) > .8);
+});
+
+test('all four walks at James Agee and Forest have bars with two stop lines on the approaches', () => {
+  const walks = cross.filter(([x, z]) => Math.hypot(x + 9205, z - 75) < 110);
+  assert.equal(walks.length, 4);
+  for (const [x, z, , look] of walks) {
+    assert.equal(look, LOOK.zebra);
+    assert.ok(unsignalizedWalk(x, z));
+    assert.ok(W.inTraffic(x / 10, z / 10));
+  }
+  const bars = near(-920.5, 7.5, 14, 1);
+  assert.equal(bars.length, 2 * (16 + 17 + 12 + 12) + 10);
+  const onLine = (x, z, dx, dz) => bars.filter(t => t.every(([u, v]) =>
+    Math.abs((u - x) * dz - (v - z) * dx) < .26 * Math.hypot(dx, dz)));
+  assert.equal(onLine(-925.2, .44, 5.8, -2.07).length, 6);
+  assert.equal(onLine(-910.38, 2.94, 1.07, 2.87).length, 4);
+});
+
+test('Estabrook has a short zebra and a separate yellow band clear of the bank', () => {
+  assert.equal(cross.filter(([x, z]) => x === -2704 && z === 6014).length, 1);
+  assert.ok(unsignalizedWalk(-2704, 6014));
+  assert.ok(W.inTraffic(-270.4, 601.4));
+  const white = near(-270.4, 601.4, 5, 1), yellow = near(-264.3, 613.1, 4, 5);
+  assert.equal(white.length, 2 * (12 + 2 * 3));
+  assert.equal(yellow.length, 6);
+  for (const [x, z] of white.flat()) {
+    assert.ok(Math.abs(.468 * (x + 270.4) + .884 * (z - 601.4)) < .93);
+  }
+  for (const [x, z] of yellow.flat()) {
+    const y = W.groundAt(x, z);
+    assert.ok(y > 17 && y < 17.4);
+    assert.ok(Math.abs(W.walkAt(x, z) - y) < .01);
+  }
+  for (const [[x,z],[u,v],[a,b]] of [...white, ...yellow]) {
+    const h = W.groundAt(x,z), dh = W.groundAt(u,v) - h, db = W.groundAt(a,b) - h;
+    for (let i = 0; i <= 10; i++) for (let j = 0; i + j <= 10; j++) {
+      const terrain = W.groundAt(x + (u-x)*i/10 + (a-x)*j/10, z + (v-z)*i/10 + (b-z)*j/10);
+      const clearance = h + dh*i/10 + db*j/10 + .055 - terrain;
+      assert.ok(clearance > 0 && clearance < .09);
+    }
+  }
 });
 
 test('a slanted crossing follows the path and its bars follow the traffic', () => {
@@ -168,4 +223,54 @@ test('the Jackson curb falls at all six yellow ramps and rises beside the hydran
   }
   const x=207.4-5.28*c+10.08*s, z=-855.6+5.28*s+10.08*c;
   assert.ok(W.walkAt(x,z)-W.groundAt(x,z)<.025);
+});
+
+test('Neyland Drive has stop bars on the approaching lanes and flush rails between them', async () => {
+  for (const [x, z] of [[-262.78, 949.93], [-264.51, 979.3]]) {
+    const bars = near(x, z, 4, 1).flat();
+    assert.ok(bars.length);
+    const xs = bars.map(p => p[0]);
+    assert.ok(Math.min(...xs) < x - 3.1 && Math.max(...xs) > x + 3.1);
+    if (z > 970) {
+      for (const [u, v] of bars) {
+        const offset = ((u + 265.9) * 82.8 + (v - 971.2) * 23.9) / Math.hypot(82.8, 23.9);
+        assert.ok(offset > .2 && offset < 7.2, 'paint outside the northbound lanes');
+      }
+    }
+  }
+  const { buildScenery } = await import('../src/scenery.js');
+  const { Raycaster, Vector3 } = await import('three');
+  // Include only the track from the map boundary to Second Creek.
+  const extra = Object.fromEntries(Object.keys(W.extra).map(k => [k, []]));
+  extra.railbridges = W.extra.railbridges;
+  extra.rails = W.extra.rails.filter(([p]) => p.at(-2) === -1564 && p.at(-1) === 7898);
+  const crossing = buildScenery({ ...W, extra, city: { ponds: [] }, cars: { tents: [] } }, []);
+  const hit = (x, z) => new Raycaster(new Vector3(x, 20, z), new Vector3(0, -1, 0)).intersectObject(crossing);
+  for (const side of [-1, 1]) {
+    const x = -262.74 + side * .75 * .84, z = 962.69 + side * .75 * .54;
+    const rise = hit(x, z)[0].point.y - W.groundAt(x, z);
+    assert.ok(rise > 0 && rise < .03, 'rail height ' + rise);
+  }
+  for (const [x, z, y] of [[-265.9, 948.56, 11.24], [-258.45, 979.59, 10.97]]) {
+    const arm = hit(x, z);
+    assert.ok(arm.some(h => Math.abs(h.point.y - y) < .05), 'missing signal platform');
+    assert.ok(arm.every(h => h.point.y > W.groundAt(x, z) + 5), 'low obstruction');
+  }
+});
+
+test('four stop lines surround the Sherrod island and stay on their approaches', () => {
+  for (const [x, z, road, sign] of [
+    [704.6, 874.96, [631.9, 901.4, 710.8, 870.2], 1],
+    [723.08, 868.54, [710.8, 870.2, 738.7, 871.3], -1],
+    [719.51, 880.74, [710.8, 870.2, 722, 889.5], -1],
+    [742.51, 879.35, [722.8, 891.2, 751.8, 873.2], 0]
+  ]) {
+    const [a, b, u, v] = road, dx = u - a, dz = v - b;
+    const faces = near(x, z, 4, 1);
+    assert.ok(faces.length, 'missing stop line at ' + [x, z]);
+    for (const [X, Z] of faces.flat()) {
+      const offset = ((Z - b) * dx - (X - a) * dz) / Math.hypot(dx, dz);
+      assert.ok(Math.abs(offset) < 4.25 && (!sign || sign * offset > .2), 'outside approach at ' + [X, Z]);
+    }
+  }
 });

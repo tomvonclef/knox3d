@@ -48,6 +48,12 @@ The mapped street runs up to the wall here, so `src/curbs.js` sets the curb from
 
 The brick is therefore about 1.8 m wide on Locust. On Union it is a strip up to 2 m wide between the bays of the building. The corner's 4 m radius is estimated. The building itself is in [Locust and Walnut streets](locust-and-walnut.md#kendrick-place). The north side of Union gave no clear step and keeps the mapped edge.
 
+## Clark Street Northwest, between Tulip and Oak
+
+The west lot opens onto Clark between two grass verges. USDA NAIP shows the gap on [April 11, 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235577,3984286,235757,3984466/600x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235577,3984286,235757,3984466/600x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Projecting the 2025 grass edges onto the mapped curb gives roughly 44 to 52 m along Clark from Tulip. The model uses a 7.5 m asphalt opening centered at (−967.6, −602.1). Its rounded corners are estimates. Check from across the street at `-958,33.63,-599,-970,31.9,-603@.25@52`.
+
+The 2016 USGS Eastern Tennessee LiDAR (Del2) has 120 ground returns across that width, from 2 m into the street to 3 m into the lot. The median absolute difference from the terrain triangles is 4.9 cm and the largest is 11.7 cm. The terrain grade is unchanged.
+
 ## Estimates
 
 - **Where one paving gives way to another** within a street is set at the nearest corner, not surveyed.
@@ -99,3 +105,11 @@ These are views along the walk, not matched to a photograph.
 | Market Street, brick strips from above | — | 3:2 | `185,52,-58,195,36,-45@0@50` |
 | Emporium, glass over the cellar | — | 3:2 | `26.2,32.6,-653.4,29.5,30.4,-648.4@.3@50` |
 | Phillip Fulmer, crossing joints | — | 3:2 | `-697.42,24.84,643.01,-694.03,22.53,651.35@.3@60` |
+
+## Blackstock and Tulip
+
+The [USDA NAIP aerial from October 11, 2025](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) shows a triangular pedestrian refuge at the mouth of Tulip Avenue. The western edge curves beside the turn lane. Two yellow warning strips face the unpainted crossings. The April 2023 image is mostly in bridge shadow. Commons, Panoramax, the Knox County archive and the Library of Congress yielded no useful street photograph.
+
+The [2016 USGS Eastern Tennessee survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) puts the crown near 19.60 m. The 15 ground returns within 1.5 m of (−679.90, −431.27) have median height 19.58 m. Beside it the turn lane at (−686.1, −426.1) has median height 19.38 m. The mesh and walking surface in `src/blackstock.js` use the same slopes. Against the 93 ground returns inside the outline, the median absolute height error is 1.6 cm and the 95th percentile is 9.3 cm. These returns also informed the fit. Curb rounding, colors and the individual warning studs are estimates.
+
+Neither the aerial nor the laser returns substantiate automatic traffic signals at the three modeled post positions near the crossings. One high return at (−680.41, −431.83) is insufficient to identify the object on the island. The overhead view `-681,48.5,-429.95,-681,19.5,-430@.25@40` matches a 21.1 m square of the aerial at road height. Check the approaches at `-676.9,21.19,-424.5,-680.4,19.6,-430.5@.25@50` and `-686.4,21.04,-432,-679.8,19.55,-430.1@.25@56`.

@@ -11,6 +11,66 @@ const BARE = [1, 0, 0, 1];              // pavers without the white lines at the
 const TAN = [2, 0, 0, 1];               // the same in a warm tan
 const BED = [1, 0, 1, 1];               // pale pavers that stop at the curb
 
+// October 2025 NAIP, see references/stripes.md. The two skew walks on
+// 13th follow the curb ramps rather than a perpendicular to the street.
+// Center in decimeters, half-span and half-bar in meters, stripe count.
+// The stop lines on the approaches are independent of the crossing angle.
+const alongForest = [1.39, -.55], along13th = [.53, 1.4], alongAgee = [.55, 1.39];
+const estabrook = { at: [-2704, 6014], span: [3.46, -1.83], bar: [.43, .81], count: 14 };
+const walks = [
+  { at: [-7647, -616], span: [2.9, -4.4], bar: along13th, count: 17, stop: [-770.4, -65.8, -766, -67.4] },
+  { at: [-7591, -484], span: [2.9, -4.4], bar: along13th, count: 17 },
+  { at: [-7675, -490], span: [1, 3.2], bar: alongForest, count: 12 },
+  // James Agee Street. The south and east arms already have map points.
+  { at: [-9212, 23], span: [4.37, -1.75], bar: alongAgee, count: 16, stop: [-925.2, .44, -919.4, -1.63] },
+  { at: [-9169, 143], span: [4.25, -1.7], bar: alongAgee, count: 17, mapped: [-9181, 136] },
+  { at: [-9256, 108], span: [1.25, 3.15], bar: alongForest, count: 12 },
+  { at: [-9127, 57], span: [1.25, 3.15], bar: alongForest, count: 12, mapped: [-9137, 53],
+    stop: [-910.38, 2.94, -909.31, 5.81] },
+  estabrook
+];
+const hedge = (x, z) => x === -7744 && z === -1059;
+export const unsignalizedWalk = (x, z) => hedge(x, z) || walks.some(({ at }) => at[0] === x && at[1] === z);
+
+// Correct the crossings before building the traffic index so parking and
+// road ribbons respect the same locations as the painted bars.
+export function measuredCrossings(city) {
+  const alley = city.cross.find(([x, z]) => hedge(x, z));
+  if (alley) alley[3] = LOOK.none;
+  for (const { at: [x, z], span: [dx, dz], mapped } of walks) {
+    const scale = 100 / Math.hypot(dx, dz);
+    const row = [x, z, 1, LOOK.zebra, Math.round(dx * scale), Math.round(dz * scale)];
+    const existing = mapped ? city.cross.findIndex(([u, v]) => u === mapped[0] && v === mapped[1]) : -1;
+    if (existing >= 0) city.cross[existing] = row;
+    else if (!city.cross.some(([u, v]) => Math.hypot(u - x, v - z) < 15)) city.cross.push(row);
+  }
+}
+
+export function measuredPaint(c, bar) {
+  const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z);
+  if (!row) return false;
+  const { span: [dx, dz], bar: [u, v], count, stop } = row;
+  for (let i = 0; i < count; i++) {
+    const t = 2 * i / (count - 1) - 1, x = c.x + t * dx, z = c.z + t * dz;
+    // The two eastern bars on Estabrook change grade at a diagonal
+    // terrain edge (x + z = 332) and then at the z = 600 grid line.
+    const cuts = row === estabrook && i >= count - 2 ?
+      [-1, (332 - x - z) / (u + v), (600 - z) / v, 1] : [-1, 1];
+    for (let j = 1; j < cuts.length; j++) {
+      const a = cuts[j - 1], b = cuts[j];
+      bar(x + a * u, z + a * v, x + b * u, z + b * v, .3, c.r, PAINT.white, c.s);
+    }
+  }
+  if (stop) bar(...stop, .5, c.r, PAINT.white, c.s);
+  if (row === estabrook) {
+    // Split the yellow approach band at x = -264 to clear the crown.
+    const z = 614.45 - 2.7 * 2.86 / 5.12;
+    bar(-266.86, 614.45, -264, z, 1.9, null, PAINT.yellow);
+    bar(-264, z, -261.74, 611.75, 1.9, null, PAINT.yellow);
+  }
+  return true;
+}
+
 // The paved tables on Volunteer Boulevard and World's Fair Park Drive, by
 // position: meters along the street, 0 where another table covers it.
 const tables = { '-794.4,832.6': 44, '-784.7,826.9': 44, '-461.8,29.8': 12.5, '-856.6,689': 14, '-851.3,686.8': 14 };
@@ -95,4 +155,20 @@ export function junctionPavers(bar) {
     across(wide, long, PAINT.rose, BARE);
     if (tan) across(tan, tan, PAINT.pale, TAN);
   }
+}
+
+// October 2025 NAIP shows four stop lines around the triangular island.
+// Fit the two on Mimosa between the modeled curb and double yellow.
+// See references/riverfront.md for the measured endpoints.
+export function sherrodStops(bar) {
+  // Split at the terrain breaks so a single strip cannot bridge the slope.
+  const stop = (x, z, u, v, t, width = .66) => {
+    const a = x + t * (u - x), b = z + t * (v - z);
+    bar(x, z, a, b, width, null);
+    bar(a, b, u, v, width, null);
+  };
+  stop(703.94, 873.25, 705.27, 876.66, .80645); // z = 876
+  stop(723.03, 866.71, 723.13, 870.36, .35342); // z = 868
+  stop(720.65, 880.05, 718.36, 881.44, .28384); // x = 720
+  stop(740.48, 877.02, 744.54, 881.68, .74541, .70); // x + z = 1624
 }

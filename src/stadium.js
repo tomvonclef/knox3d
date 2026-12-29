@@ -2,7 +2,7 @@
 // box towers and press rooms on both sidelines and a video board at each end. Local axes: x along the field, z across it, y up from the grass.
 import * as T from 'three';
 import { patch, propMat, Geo } from './common.js';
-import { neylandBoards } from './neyland.js';
+import { neylandBoards, volsSigns } from './neyland.js';
 import { neylandRamp } from './neylandRamp.js';
 const D = 62, BRICK = '#8a4a36', CON = '#b9b3a4', DIM = '#8f897c', GLASS = '#1b2730';
 // the plan at distance d behind the front row: a rounded rectangle that gets rounder as it grows
@@ -116,10 +116,11 @@ export function buildStadium(W, scene) {
     }
     G.set('#d85714').cyl(s * 56.27, .935, 0, .243, 1.87);
   }
-  // The south end has bare flagpoles between the board and the suites.
+  // The twin signposts replace the flagpoles along the lettered bays.
+  volsSigns(G, bay => at(NS + bay, 59.95));
   for (let k = 0; k < K; k++) {
     const [x, z] = at(k, 60);
-    if (x < 48 || Math.abs(z) < 24) continue;
+    if (x < 48 || Math.abs(z) < 24 || (Math.abs(z) > 44 && Math.abs(z) < 75)) continue;
     G.set('#bbbdbd', .38, .53).cyl(x, 44.52, z, .061, 8.7, 5);
   }
   const two = propMat({ side: T.DoubleSide });

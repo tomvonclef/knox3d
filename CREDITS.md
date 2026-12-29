@@ -6,6 +6,8 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names and marks belong to their respective owners. CC0 credits for model geometry and drawing code apply to the contributors’ original work.
 
+- East Blount Avenue skywalk, Neyland Stadium south rim letters and Neyland Drive rail crossing, street markings on Forest, Sherrod, Hedge and Marion, Clark Street driveway and Blackstock pedestrian refuge by OpenAI Codex, CC0 1.0.
+- Riverfront Way garages, Sherrod Road grass island, Estabrook Road markings and grade, I-40 westbound deck and barriers at Blackstock and the South Central Street roof layout by OpenAI Codex, CC0 1.0.
 - Jackson courtyard, front steps, hand-drawn storefront details, holiday window artwork and Old City glass reflections, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, painted windows and original wall illustrations, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, graded corner sidewalks and tactile curb ramps, winter lot tree, warehouse arches and sashes, Central balcony trim, storefronts and courtyard lighting, Jackson mural wall and service arch, Williams sidewalk, utility lines and garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center and Hoskins Library roofs, Mossman Building, its roof equipment and entrance plaza by OpenAI Codex, CC0 1.0.
 - Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.

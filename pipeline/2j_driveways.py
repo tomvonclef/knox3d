@@ -186,6 +186,13 @@ _, i, (dx, dz) = street(x, z)
 if city['roads'][i][3] == 'Clinch Avenue':
     out.append((x, z, dz, -dx, 11.4, KIND['apron'], i))
 
+# The west lot on Clark has no mapped service road. The asphalt runs
+# between two grass verges in both NAIP flights (references/sidewalks.md).
+x, z = -967.6, -602.1
+_, i, (dx, dz) = street(x, z)
+if city['roads'][i][3] == 'Clark Street Northwest':
+    out.append((x, z, dz, -dx, 7.5, KIND['mouth'], i))
+
 # One opening where two driveways run side by side
 kept = []
 for a in sorted(out, key=lambda a: -a[4]):
