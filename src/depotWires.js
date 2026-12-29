@@ -51,7 +51,7 @@ export function depotWires(g, W) {
     if (p.jumpers) { g.set('#1d1e20', .7); for (const e of [-1, 0, 1]) { const [a, b] = side('s'), q = e * 1.05; g.hose([[x + a * q, y + h - .3, z + b * q], [x + a * q + .5 * Math.sin(S), y + h - .75, z + b * q + .5 * Math.cos(S)], [x + a * q * .8, y + h - 1.6, z + b * q * .8]], .012, 8, 4); } }
     if (p.can) { const [a, b] = side('s'); g.set('#a3a6a3', .5, .35).cyl(x - a * .42, y + h - 5.4, z - b * .42, .3, .95, 16).cyl(x - a * .42, y + h - 4.85, z - b * .42, .06, .22, 8); }
     if (p.cans) { const [a, b] = side('s'); for (const e of [-.52, .52]) g.set('#a3a6a3', .5, .35).cyl(x + a * e, y + h - 3.1, z + b * e, .3, .95, 16).cyl(x + a * e, y + h - 2.55, z + b * e, .05, .2, 8); }
-    if (p.lamp) { const drop = h > 12 ? 6.1 : 4.6; g.push(x, y + h - drop, z, 0, p.lamp); g.set('#8f9290', .45, .5).hose([[0, 0, 0], [.8, .35, 0], [1.9, .55, 0], [3, .5, 0]], .035, 8, 6); g.box(3.3, .43, 0, .75, .12, .26); g.set('#ffd9a0', .4, 0, -9).box(3.32, .35, 0, .52, .05, .22); g.pop(); }
+    if (p.lamp) { const drop = h > 12 ? 6.1 : 4.6; g.push(x, y + h - drop, z, 0, p.lamp); g.set('#8f9290', .45, .5).hose([[0, 0, 0], [.8, .35, 0], [1.9, .55, 0], [3, .5, 0]], .035, 8, 6); g.box(3.3, .43, 0, .75, .12, .26); g.set('#ffd9a0', .4, 0, -22).box(3.32, .35, 0, .52, .05, .22); g.pop(); }
   }
   g.set('#191a1c', .7, .1);
   for (const [from, to, lines, k] of RUNS) { const p = UTILITY[from], q = UTILITY[to], [a, b] = side(k); for (const [u, d, v, e, sag, r] of lines) cable(g, [p.at[0] + a * u, top(p) - d, p.at[1] + b * u], [q.at[0] + a * v, top(q) - e, q.at[1] + b * v], sag, r); }

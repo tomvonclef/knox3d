@@ -15,7 +15,7 @@ import { HAUL, SITE, cornerPoint as A, inSite, millPoint as M, toCorner, toMill 
 const ORANGE = '#cc5524', RED = '#8e1f22', BLUE = '#1d3365', YELLOW = '#c39320';
 // Outer edge of the closure: along Depot, round the corner and down
 // Central to the gate, then on to the railroad.
-export const LINES = { depot: [M(5.1, -11.35), M(140.4, -11.7)], corner: [A(-26, -20.3), A(-14.35, -16.55)], central: [A(-14.5, -15.6), A(-14.95, 16)], tracks: [A(-14.95, 22.4), A(-15.4, 34.5)] };
+export const LINES = { depot: [M(5.1, -11.35), M(140.4, -11.7)], corner: [A(-26, -20.3), A(-14.9, -16.75)], central: [A(-14.5, -15.6), A(-14.95, 16)], tracks: [A(-14.95, 22.4), A(-15.4, 34.5)] };
 // Fence without barriers, from the last block to the railroad and along it.
 const RAIL = [A(-15.5, 35), A(-21.2, 49), A(-66, 47.6)];
 export const CRANES = [{ at: [125, -947.5], slew: 59.1, aim: [-.438, .899], jib: 36.5, trolley: 33.5, drop: 18.4 }, { at: [65.6, -899.7], slew: 61.1, aim: [-.987, .162], jib: 35, trolley: 24.3, drop: 20.1 }];
@@ -166,7 +166,7 @@ const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i,
 const tint = (g, tone, ...p) => { const n = g.c.length; g.quad(...p); for (let i = n; i < g.c.length; i += 3) { const k = tone(noise(g.p[i] * 1.3, g.p[i + 2] * 1.3)); g.c[i] *= k; g.c[i + 1] *= k; g.c[i + 2] *= k; } };
 const haul = (u, w) => { let best = -9; for (let i = 1; i < HAUL.length; i++) { const [a, b, r0] = HAUL[i - 1], [c, d, r1] = HAUL[i], dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((u - a) * dx + (w - b) * dz) / (dx * dx + dz * dz))); best = Math.max(best, r0 + (r1 - r0) * t - Math.hypot(u - a - dx * t, w - b - dz * t)); } return best; };
 function earth(g, W) {
-  const { u0, w0, w1, end } = SITE, n = 98, m = 34, c = new T.Color(), DIRT = new T.Color('#5b5147'), WET = new T.Color('#3c3732'), CLAY = new T.Color('#6e5b49'), STONE = new T.Color('#7f7d79'), high = (x, z) => Math.max(...[[0, 0], [.8, 0], [-.8, 0], [0, .8], [0, -.8]].map(([a, b]) => W.groundAt(x + a, z + b)));
+  const { u0, w0, w1, end } = SITE, n = 98, m = 34, c = new T.Color(), DIRT = new T.Color('#5b5147'), WET = new T.Color('#3c3732'), CLAY = new T.Color('#6e5b49'), STONE = new T.Color('#8a8883'), high = (x, z) => Math.max(...[[0, 0], [.8, 0], [-.8, 0], [0, .8], [0, -.8]].map(([a, b]) => W.groundAt(x + a, z + b)));
   const at = (i, j) => { const w = w0 + (w1 - w0) * j / m, u = u0 + (end(w) - u0) * i / n, [x, z] = M(u, w), k = haul(u, w), edge = Math.min(1, Math.min(i, n - i) / 2, Math.min(j, m - j) / 2); return { u, w, p: [x, high(x, z) + .1 + edge * (k > 0 ? -.02 : .16 * (noise(x * .55, z * .55) - .45) + .05 * noise(x * 2, z * 2)), z] }; };
   g.set('#ffffff', .98, 0, 0, 36);
   const tone = v => { const [x, , z] = v.p, k = Math.max(0, Math.min(1, haul(v.u, v.w) + .5 + (noise(x * .9, z * .9) - .5) * 1.6)), q = noise(x * .21 + 7, z * .21), s = noise(x * 1.4, z * 1.4); c.copy(DIRT).lerp(WET, Math.max(0, Math.min(1, q * 2.2 - .75))).lerp(CLAY, Math.max(0, .75 - q * 2) * .8).multiplyScalar(.8 + s * .4); return c.lerp(STONE, k * .9); };
@@ -179,7 +179,7 @@ function earth(g, W) {
   const grey = v => c.set('#77756f').multiplyScalar(.72 + .5 * noise(v[0] * 1.1, v[2] * 1.1)), Y0 = [102.55, 3.2], K = 14, N = 26, q0 = (i, j) => { const [x, z] = M(Y0[0] + (125.2 - Y0[0]) * i / K, Y0[1] + 39 * j / N); return [x, high(x, z) + .07, z]; };
   for (let j = 0; j < N; j++) for (let i = 0; i < K; i++) for (const t of [[q0(i, j), q0(i, j + 1), q0(i + 1, j + 1)], [q0(i, j), q0(i + 1, j + 1), q0(i + 1, j)]]) { const k = g.c.length; g.tri(...t); t.forEach((v, q) => { const e = grey(v); g.c[k + q * 3] = e.r; g.c[k + q * 3 + 1] = e.g; g.c[k + q * 3 + 2] = e.b; }); }
   // Loose stone where the trucks turn in from Central.
-  const r = rng(8368); for (let i = 0; i < 2200; i++) { const u = 153 - 12 * r() * r(), w = -51.4 + (r() - .5) * (6.8 - (153 - u) * .3), [x, z] = M(u, w), y = W.groundAt(x, z) + .1, s = .02 + r() * r() * .05, t = r() * 6.283; if (toCorner(x, z)[0] > -17) continue; const q = [0, 2.1, 4.2].map(o => [x + Math.cos(t + o) * s, y, z + Math.sin(t + o) * s]), k = [x, y + s * 1.1, z]; g.set(shade('#85837e', .7 + r() * .6), .97); for (let o = 0; o < 3; o++) g.tri(q[(o + 1) % 3], q[o], k); }
+  const r = rng(8368); for (let i = 0; i < 4200; i++) { const u = 153 - 12 * r() * r(), w = -51.4 + (r() - .5) * (6.8 - (153 - u) * .3), [x, z] = M(u, w), y = W.groundAt(x, z) + .1, s = .025 + r() * r() * .075, t = r() * 6.283; if (toCorner(x, z)[0] > -17) continue; const q = [0, 2.1, 4.2].map(o => [x + Math.cos(t + o) * s, y, z + Math.sin(t + o) * s]), k = [x, y + s * 1.1, z]; g.set(shade('#85837e', .7 + r() * .6), .97); for (let o = 0; o < 3; o++) g.tri(q[(o + 1) % 3], q[o], k); }
 }
 
 export function depotSite(W, add) {

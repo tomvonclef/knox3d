@@ -14,7 +14,7 @@ let cars = null; if (!still || P.has('cars')) { cars = new Cars(W, city.cars.spo
 packScene(v.scene);
 hideBehindWalls(v.scene, v.sun, city.scene, land.g);
 const showSigns = flatSignViews(v.scene), reflect = still || v.qn === 'high' ? still ? mirrors(v, 1024) : mirrors(v, 512, 90, 1) : () => false;
-const near = new T.Vector3(), detail = (sx, sz) => { showSigns(v.cam.position); const { x, z } = v.cam.position; if (cars) cars.update(x, z, sx, sz); for (const t of city.trees) { showTrees(t, Math.hypot(t.x - x, t.z - z) < v.q.treeR); } };
+const near = new T.Vector3(), detail = (sx, sz) => { showSigns(v.cam.position); const { x, z } = v.cam.position; if (cars) cars.update(x, z, sx, sz); for (const t of city.trees) { showTrees(t, Math.hypot(t.x - x, t.z - z) < v.q.treeR * (season() === 'winter' ? .6 : 1)); } };
 setSeason(P.get('season') || 'summer');
 Object.assign(window, { V: v, W, U, city, land, cars, setSeason });
 if (still) {

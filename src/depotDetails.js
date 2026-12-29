@@ -18,7 +18,7 @@ const PLANTERS = [[-30.6, -17.3], [-36.2, -17.7], [-43.5, -18.1], [-46.6, -18.2]
 // Parked cars that show in the photographs: x, z, heading, height, colour
 // and body (cars.js), in the order they are met.
 const curb = (u, w, e, rgb, kind) => { const [x, z] = M(u, w); return [x, z, Math.PI / 2 + DEPOT + (e < 0 ? Math.PI : 0), undefined, rgb, { kind, parked: true }]; };
-export const depotParked = () => [curb(-6.2, -13, 1, [168, 171, 173], 2), curb(120.4, -4.35, -1, [150, 156, 160], 1), curb(126.6, -4.35, -1, [226, 228, 226], 1), curb(139.2, -4.4, -1, [214, 215, 212], 1), curb(145.4, -4.4, -1, [24, 26, 32], 2), (() => { const [x, z] = A(-3.95, 31.6); return [x, z, CENTRAL + Math.PI, undefined, [22, 24, 28], { kind: 3, parked: true }]; })()];
+export const depotParked = () => [curb(-6.2, -13, 1, [168, 171, 173], 2), curb(120.4, -4.35, -1, [150, 156, 160], 1), curb(126.6, -4.35, -1, [226, 228, 226], 1), curb(139.2, -4.4, -1, [214, 215, 212], 1), curb(145.4, -4.4, -1, [24, 26, 32], 2), (() => { const [x, z] = A(-3.95, 31.6); return [x, z, CENTRAL + Math.PI, undefined, [8, 9, 11], { kind: 3, parked: true }]; })()];
 
 function hoopFence(g, W, posts, w) {
   const at = u => { const [x, z] = M(u, w); return [x, W.walkAt(x, z), z]; }, iron = () => g.set(IRON, .55, .35);
@@ -77,6 +77,9 @@ export function depotDetails(W, add) {
   const mesh = add(g, 0, 0, 0); mesh.name = 'depot_details'; mesh.material = lamplit();
   const sheet = (name, w, h, x, y, z, turn, mat) => { const f = new T.Mesh(new T.PlaneGeometry(w, h), mat); f.name = name; f.position.set(x, y, z); f.rotation.y = turn; f.receiveShadow = true; mesh.add(f); };
   sheet('axle_sign', 6.2, 2, axle.x, axle.y, axle.z, axle.face, paintSign(620, 200, '#1f2224', p => { p.fillStyle = '#eceeed'; p.beginPath(); p.moveTo(40, 160); p.lineTo(118, 28); p.lineTo(150, 82); p.lineTo(112, 160); p.lineTo(92, 160); p.lineTo(124, 96); p.lineTo(112, 76); p.lineTo(66, 160); p.fill(); p.font = 'bold 120px Georgia, serif'; p.fillText('AXLE', 392, 78, 420); p.font = '40px Georgia, serif'; p.fillText('LOGISTICS', 408, 158, 330); }, .9));
+  // The wall by the tracks that carries a mural of a cyclist: only its blue
+  // sky and green ground are drawn.
+  { const [x, z] = A(-2.6, 77.4), c = paintSign(420, 330, '#2f69a8', p => { const n = rng(371); p.fillStyle = '#4b6a3a'; p.fillRect(0, 232, 420, 98); for (let i = 0; i < 500; i++) { p.fillStyle = i % 2 ? `rgba(${60 + n() * 70 | 0},${100 + n() * 70 | 0},${50 + n() * 40 | 0},.4)` : `rgba(${40 + n() * 50 | 0},${100 + n() * 50 | 0},${165 + n() * 60 | 0},.22)`; p.fillRect(n() * 420, i % 2 ? 226 + n() * 100 : n() * 226, 5 + n() * 26, i % 2 ? 3 + n() * 10 : 4 + n() * 9); } }, .1); sheet('mural_ground', 10.8, 8.5, x, 28.6, z, CENTRAL + Math.PI, c); }
   // North wall of the brick block past the tracks, painted dark red, with
   // its big soft-drink sign, and the next wall toward Central.
   const wall = (s0, s1, t, y0, y1, name, px, draw, glow = .1) => { const [x, z] = A((s0 + s1) / 2, t); sheet(name, Math.abs(s1 - s0), y1 - y0, x, (y0 + y1) / 2, z, CENTRAL + Math.PI, paintSign(px, Math.round(px * (y1 - y0) / Math.abs(s1 - s0)), '#5a2a2c', draw, glow)); };

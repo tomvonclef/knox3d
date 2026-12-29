@@ -28,8 +28,8 @@ function windowAt(g, r, x, w, y0 = 31.45, y1 = 33.6) {
   const rise = w * .16, z = -.16, on = r() < .2;
   trim(g, '#242629'); for (const k of [-1, 1]) g.box(x + k * (w / 2 - .04), (y0 + y1 - rise) / 2, z + .03, .08, y1 - y0 - rise, .08);
   g.box(x, (y0 + y1) / 2 + .02, z + .03, w, .06, .08).box(x, y0 + .05, z + .03, w, .1, .08).box(x, y1 - rise * .55, z + .01, w, rise * 1.1, .06);
-  glass(g, on ? '#6b5a41' : r() < .5 ? '#1c2327' : '#565c5c', on ? -.3 : 0).box(x, (y0 + y1) / 2 - .03, z, w - .14, y1 - y0 - .24, .012);
-  const n = 7, R = (w * w / 4 + rise * rise) / (2 * rise), c = y1 - R, t = Math.asin(w / 2 / R), p = (rad, a) => [x + rad * Math.sin(a), c + rad * Math.cos(a)];
+  glass(g, on ? '#2a2c2b' : r() < .5 ? '#1c2327' : '#474d4d').box(x, (y0 + y1) / 2 - .03, z, w - .14, y1 - y0 - .24, .012);
+  void on; const n = 7, R = (w * w / 4 + rise * rise) / (2 * rise), c = y1 - R, t = Math.asin(w / 2 / R), p = (rad, a) => [x + rad * Math.sin(a), c + rad * Math.cos(a)];
   const top = [], low = []; for (let i = 0; i <= n; i++) { const a = -t * 1.13 + 2.26 * t * i / n; top.push(p(R + .27, a)); low.push(p(R + .015, a)); }
   g.set(WHITE, .85, 0, 0, 15); solid(g, poly([...low, ...top.reverse()]), .0, .11); g.box(x, y1 + .24, .075, .19, .4, .15); g.box(x, y0 - .07, .07, w + .3, .14, .2);
 }
@@ -85,7 +85,7 @@ function depotFace(g, r, W) {
   wall.holes.push(hole(11.1, 25, 1.36, 5), hole(19.76, 25, .96, 5.1)); wallPaint(g); solid(g, wall, -.34, .34);
   for (const u of ups) windowAt(g, r, u, .98);
   for (const [a, b] of small) { const x = (a + b) / 2; trim(g, '#242629').box(x, 29.02, -.14, b - a, 2.15, .05); for (const [p, h] of [[28.42, 1.06], [29.6, .92]]) glass(g, '#171e22').box(x, p, -.105, b - a - .16, h, .012); g.set(WHITE, .85, 0, 0, 15).box(x, 27.88, .05, b - a + .2, .14, .18); }
-  shopfront(g, 13.87, 18.62, [13.93, 15.29, 16.88, 18.56], y(16)); shopfront(g, 20.86, 24.72, [20.86, 22.05, 23.4, 24.56], y(22.8)); room(g, r, 13.6, 19.1, y(16)); room(g, r, 20.4, 24.85, y(22.8));
+  shopfront(g, 13.87, 18.62, [13.93, 15.29, 16.88, 18.56], y(16)); shopfront(g, 20.86, 24.72, [20.86, 22.05, 23.4, 24.56], y(22.8)); room(g, r, 12.4, 24.95, y(18));
   // Two wire chairs by the narrow door.
   for (const [u, t] of [[19.35, .5], [20.35, -.35]]) { g.push(u, y(u) + .17, .62, 0, t); g.set('#17181a', .5, .5).tor(0, .45, 0, .19, .014, 5, 18); for (const a of [.6, 2.2, 3.9, 5.5]) g.bar([Math.cos(a) * .17, .45, Math.sin(a) * .17], [Math.cos(a) * .24, 0, Math.sin(a) * .24], .01, 5); for (let k = -3; k <= 3; k++) g.bar([k * .05, .45, 0], [k * .05, .455, .17], .006, 4).bar([k * .055, .47, -.18], [k * .06, .92 - k * k * .008, -.25], .006, 4); g.hose([[-.19, .45, -.12], [-.2, .84, -.24], [0, .95, -.26], [.2, .84, -.24], [.19, .45, -.12]], .011, 12, 5); g.pop(); }
   // 107: glazed door in a cedar-lined recess, side lights angled in.
@@ -169,7 +169,7 @@ function lettering(mesh) {
   // Tall thin capitals with one shared stroke, as on both windows.
   const mb = etched(288, 512, p => { p.strokeStyle = p.fillStyle = '#ece9e2'; p.lineWidth = 7; p.lineJoin = 'miter'; p.beginPath(); p.moveTo(66, 262); p.lineTo(84, 60); p.lineTo(132, 238); p.lineTo(176, 60); p.lineTo(194, 402); p.stroke();
     p.beginPath(); p.moveTo(150, 262); p.lineTo(150, 402); p.moveTo(150, 266); p.bezierCurveTo(206, 262, 206, 326, 150, 328); p.bezierCurveTo(218, 326, 218, 404, 150, 402); p.stroke(); p.font = '37px Optima, "Gill Sans", sans-serif'; p.fillText("MONKEY'S BAR", 144, 466, 262); });
-  plate('monkeys_bar_west_window', .92, 1.62, 16.08, 28.02, F - .14, 0, mb); plate('monkeys_bar_east_window', .84, 1.5, 22.73, 28, F - .14, 0, mb);
+  plate('monkeys_bar_west_window', .95, 1.27, 16.08, 28.16, F - .14, 0, mb); plate('monkeys_bar_east_window', .88, 1.18, 22.73, 28.14, F - .14, 0, mb);
   const seal = paintSign(300, 420, '#2a2620', p => { p.fillStyle = '#8b8262'; p.beginPath(); p.arc(150, 214, 104, 0, 7); p.fill(); p.strokeStyle = '#efeadd'; p.fillStyle = '#efeadd'; p.lineWidth = 4;
     p.beginPath(); p.moveTo(118, 278); p.bezierCurveTo(120, 246, 112, 232, 88, 228); p.bezierCurveTo(74, 222, 68, 204, 76, 190); p.bezierCurveTo(98, 186, 104, 164, 134, 160); p.bezierCurveTo(160, 156, 178, 166, 180, 190); p.bezierCurveTo(176, 214, 158, 226, 142, 222); p.bezierCurveTo(130, 206, 140, 180, 158, 172); p.moveTo(186, 212); p.bezierCurveTo(194, 232, 206, 242, 218, 250); p.stroke();
     p.font = '30px Optima, "Gill Sans", sans-serif'; [...'MONKEY’S'].forEach((c, i) => { p.save(); p.translate(150, 214); p.rotate(-1.02 + i * .235); p.fillText(c, 0, -126); p.restore(); }); [...'BAR'].forEach((c, i) => { p.save(); p.translate(150, 214); p.rotate(.95 - i * .24); p.fillText(c, 0, 128); p.restore(); }); }, .42);

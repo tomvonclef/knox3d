@@ -18,7 +18,7 @@ const TURN = 38.2 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [
 export { cornerPoint };
 export const SHOPS = { front: .45, party: 15.05, mill: 1.25, depot: -14.05, step: -6 };
 const { front: F, party: E, mill: M, depot: N, step: K } = SHOPS;
-const STUCCO = '#b5a890', QUOIN = '#4f332b', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#62403d';
+const STUCCO = '#b2a694', QUOIN = '#4f332b', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#62403d';
 const stucco = (g, k = 1) => g.set(shade(STUCCO, k), .93, 0, 0, 41);
 const block = (g, k = 1) => g.set(shade(BLOCK, k), .92, 0, 0, 40);
 const brick = (g, k = 1, c = QUOIN) => g.set(shade(c, k), .92, 0, 0, 16);
@@ -249,6 +249,6 @@ export function lilyCorner(W, add) {
   g.push(0, 0, N, 0, Math.PI); depotFront(g, r, W); g.recordWall(walls, -E, 0, -F, 0, 28.7, 29.95); g.pop();
   rooms(g, r); warehouse(g, r, W); headhouse(g); millGable(g, r);
   walls.push([15.3, -13.9, 38.5, -13.9, 32.8, 44.9], [15.2, -13.9, 15.2, .1, 34.5, 48.1], [38.5, -13.9, 38.5, .1, 27, 48.1]);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'white_lily_corner'; mesh.material = street({ mirror: mirrorGlass([148.6, 29, -988.6], 20, .32) }); mesh.userData.solidWalls = walls;
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'white_lily_corner'; mesh.material = street({ mirror: mirrorGlass([148.6, 29, -988.6], 20, .2) }); mesh.userData.solidWalls = walls;
   lettering(mesh, r);
 }

@@ -96,8 +96,8 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  }
  if(id>41.5 && id<42.5){
    // Thermoplastic dries into plates a hand wide, with asphalt in the gaps.
-   vec2 k=q*vec2(9.,9.)+.35*vec2(vn(q*5.),vn(q*5.+9.)), i=floor(k), f=fract(k); float a=9., b=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 o=vec2(float(x),float(y)), h=o+vec2(h21(i+o),h21(i+o+17.))-f; float d=dot(h,h); if(d<a){ b=a; a=d; } else b=min(b,d); }
-   float e=step(.00001,fw)*clamp(1.25-fw*30.,0.,1.), gap=1.-smoothstep(.015,.07,sqrt(b)-sqrt(a)); return mix(c*.93,mix(c*(.9+.14*vn(q*37.)),vec3(.09,.09,.088),gap*.8*step(.3,vn(q*1.9+3.))),e);
+   vec2 k=q*15.+.9*vec2(vn(q*11.),vn(q*11.+9.)), i=floor(k), f=fract(k); float a=9., b=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 o=vec2(float(x),float(y)), h=o+vec2(h21(i+o),h21(i+o+17.))-f; float d=dot(h,h); if(d<a){ b=a; a=d; } else b=min(b,d); }
+   float e=step(.00001,fw)*clamp(1.25-fw*30.,0.,1.), gap=1.-smoothstep(.02,.085,sqrt(b)-sqrt(a)), wear=smoothstep(.62,.86,vn(q*7.)+.35*vn(q*41.)); return mix(c*.9,mix(c*(.88+.16*vn(q*37.)),vec3(.15,.148,.143),max(gap*(.35+.5*vn(q*3.1)),wear*.32)),e);
  }
  if(id>40.5 && id<41.5) return c*(.9+.16*fbm(q*.8))*(.97+.06*vn(q*vec2(31.,37.)))*mix(1.,.86,smoothstep(.6,.9,fbm(q*vec2(1.7,.35)+7.)));
  if(id>36.5 && id<38.5 || id>39.5 && id<40.5){
@@ -108,7 +108,7 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
    vec2 i=vec2(floor(k.x),r), f=abs(fract(k)-.5); float e=step(.00001,fw)*clamp(1.35-fw*20.,0.,1.), a=h21(i+vec2(5.,11.)), b=h21(i+31.), g=vn(q*vec2(21.,55.)), patchy=fbm(q*.62), low=vn(q*.35+9.);
    vec3 m=c, t=m*(.82+.5*b); float dark=even?.05:limed?.24:.36;
    if(a<dark) t=mix(m*.42,vec3(.052,.043,.045),b); else if(even) t=m*(.86+.3*b); else if(a>.92) t=limed?vec3(.31,.265,.195):m*vec3(1.9,1.35,1.1); else if(a>.8) t=m*vec3(1.4,1.1,1.02);
-   t*=.72+.55*g; if(limed) t=mix(t,vec3(.46,.42,.36),smoothstep(.52,.86,patchy+.3*(vn(q*vec2(17.,34.))-.5))*(.35+.5*b));
+   t*=.72+.55*g; if(limed) t=mix(t,vec3(.4,.355,.3),smoothstep(.54,.9,patchy+.3*(vn(q*vec2(17.,34.))-.5))*(.25+.4*b));
    float j=max(smoothstep(.405,.465,f.y),smoothstep(.45,.482,f.x)); t=mix(t,limed?vec3(.3,.27,.225):vec3(.085,.078,.074),j);
    vec3 mean=(limed?mix(m*.86,vec3(.3,.265,.22),.22):m*.8)*(.8+.4*patchy); return mix(mean,t*(.84+.32*low),e);
  }
@@ -177,7 +177,7 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  if(id>18.5&&id<19.5){ vec2 t=normalize(vec2(-n.z,n.x)+1e-5); float u=dot(p.xz,t)/.52, k=fwidth(u), f=abs(fract(u)-.5), s=fbm(vec2(u*1.3,p.y*.35)), g=fbm(p.xz*.23); c*=(.78+.36*g)*(.92+.16*h21(vec2(floor(u),5.))); c=mix(c,c*vec3(.55,.42,.32),smoothstep(.6,.9,s)*.5); c=mix(c,vec3(dot(c,vec3(.33)))*1.25,smoothstep(.55,.8,vn(vec2(u*2.1,p.y*.8)))*.3); return c*(1.-.42*smoothstep(.43-k,.49,f)*clamp(1.3-k*2.2,.12,1.)); }
  if(id>19.5&&id<20.5&&a.y>.7){ vec2 u=vec2(dot(p.xz,vec2(.9067,-.4217)),dot(p.xz,vec2(.4217,.9067))), k=u/vec2(3.05,2.44), f=abs(fract(k)-.5), i=floor(k); float w=fwidth(u.x)+fwidth(u.y), s=fbm(u*vec2(.35,1.1)+i*.7), g=fbm(p.xz*.16), j=max(smoothstep(.488-w*.1,.496,f.x),smoothstep(.485-w*.12,.495,f.y))*clamp(1.15-w*2.5,.1,1.); c*=(.86+.24*g)*(.93+.12*h21(i+3.))*(.95+.1*vn(p.xz*9.)); c=mix(c,c*vec3(.62,.58,.52),smoothstep(.52,.85,s)*.6); return c*(1.-.5*j); }
  if(id>20.5&&id<21.5){ vec2 h=normalize(n.xz+vec2(1e-4,0.)); vec2 s=a.y>.15?vec2(dot(p.xz,vec2(-h.y,h.x)),dot(p.xz,h)/max(a.y,.2)):vec2(q.x,-p.y); return c*asphalt(s,max(fwidth(s.x),fwidth(s.y)))*(.74+.5*fbm(s*.2))*(.94+.12*vn(s*2.3)); }
- if(id>22.5&&id<23.5||id>42.5&&id<43.5){ vec2 k=q/(id>42.5?vec2(.203,.068):vec2(.24,.08)); float r=floor(k.y); k.x+=r*.5; vec2 f=abs(fract(k)-.5); float j=max(smoothstep(.36,.47,f.y),smoothstep(.42,.49,f.x))*clamp(1.3-fw*32.,0.,1.), s=fbm(vec2(q.x*1.7,q.y*.2)), g=fbm(q*.6); c*=(.84+.26*g)*(.96+.07*h21(vec2(floor(k.x),r))); c=mix(c,c*vec3(.68,.63,.56),smoothstep(.5,.85,s)*.55); return c*(1.-.22*j); }
+ if(id>22.5&&id<23.5||id>42.5&&id<43.5){ vec2 k=q/(id>42.5?vec2(.203,.068):vec2(.24,.08)); float r=floor(k.y); k.x+=r*.5; vec2 f=abs(fract(k)-.5); float j=max(smoothstep(.36,.47,f.y),smoothstep(.42,.49,f.x))*clamp(1.3-fw*32.,0.,1.), s=fbm(vec2(q.x*1.7,q.y*.2)), g=fbm(q*.6); c*=(.84+.26*g)*(.96+.07*h21(vec2(floor(k.x),r))); c=mix(c,c*vec3(.68,.63,.56),smoothstep(.5,.85,s)*.55); return c*(1.-(id>42.5?.13:.22)*j); }
  // Campus brickwork. Alumni Memorial alternates stretchers and headers.
  // Project along the wall so rotation into map coordinates by the baker
  // preserves the measured spacing.
