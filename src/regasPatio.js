@@ -153,7 +153,23 @@ function seating(g) {
 // Thin slats alternate direction across two-foot squares. Fade the individual
 // joints at distance and retain the larger checker pattern in the baked atlas.
 export function regasMaterial() {
-  return propMat({ side: DoubleSide, fade: true, color: `
+  return propMat({ side: DoubleSide, fade: true,
+    // A dark albedo alone leaves the open-sky environment reflected on
+    // the uphill drive. The ceiling blocks most of that hemisphere.
+    // Leave the actual lamps and their local pools of light intact.
+    tweak(shader) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', `
+        #include <aomap_fragment>
+        if(abs(gx)<3.28 && gd>0. && gd<19.6 && vOb.y<33.73) {
+          float roof = smoothstep(.4,6.32,gd);
+          // Vertical grille bars see more of the street than the ramp.
+          float blocked = mix(.63,.79,smoothstep(.25,.85,abs(vOn.y)));
+          float occlusion = 1.-roof*mix(blocked,.22,uNight);
+          reflectedLight.indirectSpecular *= occlusion;
+          reflectedLight.directSpecular *= occlusion;
+        }`);
+    },
+    color: `
     // Attenuate daylight deep under the Williams soffit. The side
     // slot above the parapet admits a narrow wash from the alley.
     vec2 garage = vOb.xz - vec2(-10.3,-901.4);
@@ -170,9 +186,9 @@ export function regasMaterial() {
         vec2 edge = (.5-abs(fract(unit)-.5))*pitch;
         vec2 mortar = clamp((.5*(.009+pixel)-edge)/pixel,0.,1.);
         mortar = mix(min(mortar,.009/pixel),.009/pitch,smoothstep(.28,.9,pixel/pitch));
-        float shade = .86+.24*h21(floor(unit)) + .11*vn(brickUV*2.);
+        float shade = .846+.32*h21(floor(unit)) + .12*vn(brickUV*2.);
         vec3 lime = vOb.y<34. ? vec3(.42,.39,.37) :
-          vOb.y<50.9 ? vec3(.136,.084,.088) : vec3(.24,.223,.219);
+          vOb.y<50.9 ? vec3(.149,.092,.097) : vec3(.34,.329,.314);
         diffuseColor.rgb = mix(vColor.rgb*shade, lime, mortar.x+mortar.y*(1.-mortar.x));
       }
       // Light caught by the roller shades varies through the height
@@ -182,6 +198,10 @@ export function regasMaterial() {
         float folds = vn(vec2(gx*11.,floor(vOb.y/3.6576)));
         diffuseColor.rgb*=.83+.3*rise+.092*folds;
         diffuseColor.rgb+=vec3(.024,.036,.051)*(1.-uNight)*rise;
+        if(gx> -1.71 && gd<-.28) {
+          float glow=vn(vec2(gx*.61+1.,vOb.y*.85));
+          diffuseColor.rgb*=vec3(.99,1.074,1.051)*(.883+.24*glow);
+        }
       }
       if(vOb.y>35.1 && gd<-.17 && gx> -1.85 && vM.x>.51 && vM.x<.58)
         diffuseColor.rgb*=vec3(.97,1.,1.04);
@@ -189,7 +209,7 @@ export function regasMaterial() {
         diffuseColor.rgb*=mix(.22,.81,smoothstep(-.71,.76,-gd));
     }
     if(gx> -6.91 && gx< -4.75 && gd>.1 && gd<3.6 && vOb.y<34.)
-      diffuseColor.rgb*=mix(.88,.085,smoothstep(.02,2.61,gd));
+      diffuseColor.rgb*=mix(.98,.175,smoothstep(.22,2.74,gd));
     if(gx> -2. && gx<4.6 && gd<.15 && gd>-.71 && vOb.y>54.84 && vM.w>15.5 && vM.w<16.5)
       diffuseColor.rgb*=vec3(.63,.76,1.02);
     // The inner faces use the shorter brick module on the jambs.
@@ -208,17 +228,22 @@ export function regasMaterial() {
       float rain=vn(pos*vec2(18.,1.3))-.5;
       float grit=vn(pos*vec2(92.,70.))-.5;
       float fleck=h21(floor(cell)+vec2(59.,11.))-.5;
-      float tint=.94+.19*fleck+fine*(.27*grit+.16*rain);
+      float tint=.93+.128*fleck+fine*(.19*grit+.105*rain);
       float mortar=cov.x+cov.y*(1.-cov.x);
-      float wash=gx< -3. ? 1.41 : (gx>3. && vOb.y<30.5 ? .67 : 1.3);
+      float wash=gx< -3. ? 1.16 : (gx>3. && vOb.y<30.5 ? .68 : 1.20);
       vec3 clay=vColor.rgb*tint;
       diffuseColor.rgb=mix(clay,vColor.rgb*wash,mortar);
       if(gx>3. && vOb.y<30.5) diffuseColor.rgb*=vec3(.94,.96,1.07);
-      if(gx< -3.) diffuseColor.rgb*=mix(.81,1.05,smoothstep(29.32,30.12,vOb.y));
+      if(gx< -3.) {
+        float streak=vn(pos*vec2(11.,1.6));
+        diffuseColor.rgb*=mix(.89,1.02,smoothstep(29.32,30.12,vOb.y));
+        diffuseColor.rgb*=1.-.22*smoothstep(.71,.97,streak);
+      }
+      if(gx>3. && vOb.y>30.53) diffuseColor.rgb*=vec3(.92,1.128,.897);
     }
     if(abs(gx)<3.28 && gd>6.41 && vOb.y<31.47 && gd<19.6) {
       gRo=.71;
-      diffuseColor.rgb*=mix(.38,1.,uNight);
+      diffuseColor.rgb*=mix(.163,1.,uNight);
     }
     if (abs(gx)<3.28 && vOb.y<33.73 && gd>-.95 && gd<19.6) {
       float shade=smoothstep(-.94,4.8,gd)*(1.-uNight);
@@ -227,6 +252,13 @@ export function regasMaterial() {
       if (vOb.y>29.36)
         diffuseColor.rgb*=mix(1.,.44,(1.-uNight)*smoothstep(.18,2.87,gd));
     }
+    // Shade the apron under the overhang as well as the sloping drive.
+    if(abs(gx)<3.36 && gd>-.95 && gd<6.4 && vOb.y<29.315 && abs(vOn.y)>.84)
+      diffuseColor.rgb*=mix(1.,.15,(1.-uNight)*smoothstep(-.95,3.3,gd));
+    if(abs(gx)<3.36 && gd>-.95 && gd<6.4 && vOb.y>33.49 && vOb.y<33.73 && vM.z>1.)
+      diffuseColor.rgb*=mix(.075,1.,uNight);
+    if(abs(gx)<3.36 && gd>6.18 && gd<6.64 && vOb.y>29.29 && vOb.y<33.51)
+      diffuseColor.rgb*=mix(.46,1.,uNight);
     if (vM.w > 31.5 && vM.w < 32.5) {
       vec2 p=vec2(gx,gd);
       float cloud=fbm(p*1.4)-.5, grain=vn(p*26.)-.5;
@@ -275,9 +307,9 @@ export function regasMaterial() {
         // Carry the soffit light down the wall without a horizontal cut at the cap.
         float left=1.-smoothstep(.04,.22,abs(x+3.24));
         float side=exp(-.12*pow(abs(depth-3.57),2.)-.59*pow(abs(y-30.64),2.));
-        float shade=1.-smoothstep(33.14,33.21,y+.34*max(0.,depth-1.86));
+        float shade=1.-smoothstep(32.646,32.703,y+.234*max(0.,depth-1.83));
         float pale=exp(-.024*pow(abs(depth-11.4),2.));
-        float wall=left*mix(.07+shade*(.21+.89*side),1.18*pale,inside);
+        float wall=left*mix(.076+shade*(.185+.827*side),1.26*pale,inside);
         float ceiling=smoothstep(33.52,33.57,y);
         float apron=1.-smoothstep(29.2,29.42,y);
         float slab=upward*(1.-smoothstep(30.64,30.7,y));
@@ -289,26 +321,29 @@ export function regasMaterial() {
         float broom=vn(floorUV*vec2(3.2,39.))-.5;
         float drag=vn(floorUV*vec2(9.,1.2))-.5;
         float tread=exp(-5.6*pow(abs(abs(x)-1.06),2.));
-        float mottling=vn(floorUV*4.)*.21+vn(floorUV*17.)*.32+pits*.39-.46;
+        float marbling=vn(floorUV*vec2(2.3,4.8))-.5;
+        float mottling=vn(floorUV*4.)*.21+vn(floorUV*17.)*.25+pits*.31-.385+.48*marbling;
+        mottling-=.34*smoothstep(.87,.98,pits);
         mottling+=.35*broom+.17*drag-.095*tread;
         float seam=1.-smoothstep(.0,.043,abs(depth-2.65));
         float lip=1.-smoothstep(.0,.083,abs(depth-6.39));
-        mottling+=.078*seam-.17*lip;
+        mottling+=.093*seam-.26*lip;
+        mottling+=.22*smoothstep(2.876,3.254,abs(x));
         float right=smoothstep(2.92,3.15,x)*(1.-inside);
         float low=1.-smoothstep(30.29,30.36,y);
         float insideEdge=1.-smoothstep(2.61,3.14,abs(x));
         float pool=exp(-.07*pow(abs(depth-4.8),2.));
         float alley=right*mix(.225+.131*pool,.511+.16*low,low);
         float streak=vn(vec2(depth*18.,x*5.));
-        float runway=exp(-1.76*abs(x+.13))*(.41+streak*1.89);
-        runway*=.24+.86*smoothstep(7.,13.7,depth);
+        float runway=exp(-1.77*abs(x+.13))*(.24+streak*2.13);
+        runway*=.29+.98*smoothstep(7.,13.7,depth);
         float rim=1.-smoothstep(.055,.20,abs(x+.13));
         float flare=rim*exp(-.17*pow(abs(depth-5.7),2.));
-        vec3 warm=vec3(1.,.875,.76), cold=vec3(.83,.91,.96);
-        vec3 wash=mix(warm*(.92+.22*bulb+.41*apron+mottling+.047*flare),cold*(.32+.22*insideEdge+1.27*runway+.19*mottling),inside);
+        vec3 warm=vec3(1.,.875,.76), cold=vec3(.87,.93,.965);
+        vec3 wash=mix(warm*(.995+.22*bulb+.39*apron+mottling+.29*flare),cold*(.203+.23*insideEdge+1.34*runway+.19*mottling),inside);
         totalEmissiveRadiance+=uNight*diffuseColor.rgb*(
           slab*wash+(1.-upward)*(mix(vec3(1.,.946,.896),cold,inside)*wall+warm*alley)
-          +ceiling*(vec3(.32,.298,.246)+vec3(.087,.081,.069)*bulb));
+          +ceiling*(vec3(.341,.313,.251)+vec3(.088,.081,.069)*bulb));
       }
       float light = 0.;
       if (vM.z<0.) {

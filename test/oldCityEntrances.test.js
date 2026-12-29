@@ -42,6 +42,15 @@ test('Jackson rear rails, folded canopy, Central doors and recessed stair follow
   jacksonCourt(g => (mesh = new T.Mesh(g.done(),new T.MeshBasicMaterial({side:T.DoubleSide}))));
   const hit = (origin,dir) => new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...dir))
     .intersectObject(mesh,false)[0]?.point;
+  // IMG_8405. Check the unobstructed stretch of each sightline, ending
+  // just before the socket so the bulb itself can occupy the last 9 cm.
+  const eye = new T.Vector3(-1.737208,24.965073,11.15);
+  for (const x of [-5.369,2.118]) {
+    const bulb = new T.Vector3(x,x<0 ? 28.232 : 28.159,5.62);
+    const direction = bulb.sub(eye);
+    const ray = new T.Raycaster(eye,direction.clone().normalize(),0,direction.length()-.09);
+    assert.equal(ray.intersectObject(mesh,false).length,0);
+  }
   const down = (x,z) => hit([x,24.03,z],[0,-1,0]).y;
   const gap = (x,z) => Math.min(...rails.map(r => distance(courtPoint(x,z),r)));
   for (const [x,z] of [[-5.33,9.45],[-5.21,8.59],[-5.06,7.12]]) {

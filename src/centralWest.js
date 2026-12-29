@@ -134,7 +134,8 @@ function entrance(g, a, b) {
   for (const k of [-1, 1]) {
     const u = x + (k * leaf) / 2;
     iron(g).box(u, foot + 1.06, -.214, leaf - .009, 2.12, .132);
-    g.set('#101926', .29, .06).box(u, foot + 1.436, -.137, leaf - .19, 1.055, .027);
+    g.set('#091622', .54, 0, -.108).box(u, foot + 1.436, -.137, leaf - .19, 1.055, .027);
+    g.set('#64696e',.47,.19).box(u,foot+1.063,-.115,leaf-.219,.197,.01);
     for (const dx of [-.168, .168]) iron(g,'#191e28').box(u+dx,foot+.461,-.135,.223,.363,.021);
     for (const h of [.351,1.122,1.88]) iron(g,'#716658').cyl(u+k*leaf*.488,foot+h,-.126,.012,.127,8);
     line(u, foot + 1.436, -.11, leaf - .229, 1.077);
@@ -157,7 +158,10 @@ function entrance(g, a, b) {
     g.cyl(light,26.925,.41,.137,.154,18,.69,0,0,k*.34);
     g.cyl(light, 26.858, .41, .14, .022, 18, 1, 0, 0, k * .34);
   }
-  g.set('#111923', .39, .1, -.04).box(x, 25.38, -.17, opening, .656, .078);
+  g.set('#101d2b', .5, 0, -.16).box(x, 25.38, -.17, opening, .656, .078);
+  for (const dx of [-.57,-.441,.39,.54]) {
+    iron(g,'#40505b').box(x+dx,25.406,-.118,.013,.339,.013,0,0,-.095);
+  }
   iron(g).box(x, 25.131, -.049, opening+.114, .102, .25);
   for (const h of [25.206,25.609]) g.box(x,h,-.081,opening,.05,.107);
   for (const u of [x-leaf,x,x+leaf]) g.box(u,25.395,-.081,.044,.412,.107);
@@ -206,25 +210,40 @@ function roof(g, A, B, C, D, E) {
   g.push(-20.284,28.298,12.316,0,-4.31);
   // The front beam sits higher than the parapet. Leave the gaps
   // between the white clerestory uprights open on both returns.
-  const apex = .852, pitch = .369, run = 1.397, rise = run * Math.tan(pitch);
+  // The far eave clears the coping in the close view. The lean of the
+  // roof is estimated from its two visible rails, uprights stay vertical.
+  const apex = .87, pitch = .386, run = 1.427, rise = run * Math.tan(pitch);
   const span = Math.hypot(run,rise)+.051, eave = apex-rise;
+  g.push(.063,.123,0,.076);
   for (const k of [-1,1]) {
-    iron(g,'#5c5b5c').box(k*run/2,apex-rise/2,-.43,span,.109,4.1,0,0,-k*pitch);
-    iron(g,'#a27a56').box(k*run/2,apex-rise/2-.049,1.647,span,.126,.101,0,0,-k*pitch);
-    for (const z of [-2.31,-.98,.19,1.36]) {
-      iron(g,'#e8e7dc').box(k*1.272,-.65,z,.149,1.987,.162);
-      iron(g,'#d3d3d2').box(k*1.272,.115,z,.174,.068,.191);
+    g.set('#6f747a',.84).box(k*run/2,apex-rise/2,-.876,span,.109,4.992,0,0,-k*pitch);
+    for (let j=1;j<=8;j++) {
+      const z = 1.593-j*.546;
+      iron(g,'#595e66').box(k*(run/2+.024),apex-rise/2+.05,z,span,.013,.025,0,0,-k*pitch);
     }
-    iron(g,'#84654c').box(k*1.274,.211,-.434,.207,.162,4.109);
-    g.box(0,.19,k===1?1.44:-2.37,2.714,.133,.172);
-    g.box(k*.525,-.711,1.414,.144,1.814,.154);
-    iron(g,'#edece1').box(k*.525,-.711,1.508,.156,1.814,.046);
-    const z=k===1?1.57:-2.44;
+    iron(g,'#a27a56').box(k*run/2,apex-rise/2-.049,1.647,span,.126,.101,0,0,-k*pitch);
+    iron(g,'#84654c').box(k*1.319,.198,-.876,.207,.157,4.992);
+    iron(g,'#70513b').box(k*1.417,.131,-.876,.039,.059,4.992);
+    g.box(0,.19,k===1?1.44:-3.24,2.714,.133,.172);
+    const z=k===1?1.57:-3.32;
     g.set('#74553d').tri([-k*run,eave-.064,z],[k*run,eave-.064,z],[0,apex-.064,z]);
   }
-  for (let i=-10;i<=10;i++) {
-    const h=apex-.316-Math.abs(i)*.13*Math.tan(pitch);
-    iron(g,i%2?'#967550':'#a17d59').box(i*.13,.243+h/2,1.596,.123,h,.044);
+  iron(g,'#55585c').box(0,apex+.045,-.876,.082,.042,4.992);
+  for (let i=-8;i<=8;i++) {
+    const h=apex-.316-Math.abs(i)*.158*Math.tan(pitch);
+    iron(g,i%2?'#886445':'#936f4e').box(i*.158,.243+h/2,1.596,.15,h,.044);
+  }
+  g.pop();
+  for (const k of [-1,1]) {
+    for (const z of [-3.18,-2.09,-.94,.21,1.36]) {
+      const top = .281 - .076*z, x = .063+k*1.272;
+      iron(g,'#e8e7dc').box(x,top-1,z,.149,2,.162);
+      iron(g,'#d3d3d2').box(x,top-.044,z,.174,.068,.191);
+    }
+    // Painted underside of the opposite eave seen through the openings.
+    iron(g,'#576267').box(.063+k*1.136,.177,-.876,.187,.184,4.898,.076);
+    iron(g,'#edece1').box(.063+k*.525,-.711,1.414,.152,1.814,.154);
+    iron(g,'#c8c9c4').box(.063+k*.525,-.711,1.508,.06,1.814,.046);
   }
   g.pop();
   // The back slopes to a lower drain near the alley. Keep it below the
@@ -651,7 +670,7 @@ function pubDetails(g, A, B, C, W) {
   floorBasket(B,A,2.478,.438,.618);
   for (let i=0;i<5;i++) g.set('#365031').cyl(2.478,23.327+i*.063,.438,.126-i*.022,.127,8,.51);
   // Wall wash, conduit, street cabinets and a hinged gate at the alley.
-  metalLamp(g,3.475,26.261);
+  metalLamp(g,3.525,26.261);
   for (let i = 0; i < 22; i++) iron(g).box(19.51 + i * .169, 23.82, .25, .041, 2.08, .044);
   for (const y of [23, 24.71]) iron(g).box(21.29, y, .25, 3.62, .064, .059);
   g.pop();
@@ -771,9 +790,11 @@ function pubDetails(g, A, B, C, W) {
   }
   g.pop().pop();
   function metalLamp(g, x, y) {
-    iron(g).bar([x, y + .18, .02], [x, y, .223], .031, 6);
-    iron(g).box(x,y+.056,.194,.118,.223,.14,-.33);
-    g.set('#fff2d5', .49, 0, -1.36).cyl(x,y-.052,.217,.042,.016,8);
+    iron(g).cyl(x,y+.124,.037,.059,.066,10,1,Math.PI/2);
+    g.bar([x,y+.132,.061],[x,y+.162,.184],.013,6);
+    g.bar([x,y+.162,.184],[x,y+.075,.226],.013,6);
+    g.cyl(x,y+.04,.226,.069,.09,14,.46);
+    g.set('#ffcf83', .49, 0, -1.62).sph(x,y-.012,.226,.048,10,6);
   }
 }
 
@@ -1180,13 +1201,13 @@ function windows(mesh, A, B, C, D) {
       p.save();
       p.translate(652, 740);
       // Frosted door transfers have a broad pale field and dark type.
-      dot(0,0,149,'#686860');
+      dot(0,0,149,'#41474a');
       for (const radius of [141,128,99,88]) {
-        p.strokeStyle = radius>100?'#3a3f41':'#545450';
+        p.strokeStyle = radius>100?'#777976':'#696e6c';
         p.lineWidth=5; p.beginPath(); p.arc(0,0,radius,0,2*Math.PI); p.stroke();
       }
       for (let i=0;i<52;i++) dot(112*Math.cos(i*.12083),112*Math.sin(i*.12083),3,'#343738');
-      p.strokeStyle='#20272c';
+      p.strokeStyle='#96968c';
       fascia(p,'BOYD’S',0,-54,116,25,1.4);
       fascia(p,'JIG & REEL',0,0,224,37,1.56);
       fascia(p,'A MUSICAL PUB',0,52,143,18,1.33);

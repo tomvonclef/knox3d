@@ -113,6 +113,13 @@ For the pub, the open A, curved M and hooked T made the generic serif visibly wr
 
 Look for parallax in window displays. The painted tree on Central belongs on the glass. The decorated tree on Jackson has depth behind it. Clear parts of the paint layer must let the geometry show through.
 
+## Check depth and light independently
+
+- At a corner where the background shows through, cast two rays a pixel or two apart. One should hit the intended edge at the expected depth. The other should clear it. This caught a high beam at the Williams garage even though the center of the soffit aligned. For a small lamp, end a test ray just short of the socket to detect a branch hiding it.
+- Compare planes at different distances. When a telephoto foreground fits but the backdrop shifts, identify the same bays in wider views and backproject each ray onto the known wall plane. If the inferred offsets disagree or triangulation puts the point behind a camera, check correspondences, focal length and relative camera positions before translating the wall. Save the residual in each view.
+- For night lighting, keep the registered frame. Smooth both grayscale copies at σ = 4 px on a 1,200 px long edge and compare mean absolute differences over each tile. Report brightness separately from oriented edge matches. Examine the lamp, the surface it illuminates and the surrounding shadow as separate samples. Note any sky or exposure change because it also affects the score.
+- Inspect the first hit and face normal where a reflection is missing. A two-sided horizontal slab can have a downward normal. Check the surface height and orientation together before using the absolute vertical normal. When a sheltered ramp stays pale after shading the concrete, inspect the reflected sky separately and attenuate it by depth under the roof. Verify that the local night lights still reach the slab.
+
 ## Repeat and verify
 
 Run the same commands in an archived baseline and the working checkout with separate output folders. These examples use the refined pub and garage views with the viewer’s default weather.

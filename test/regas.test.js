@@ -39,6 +39,21 @@ test('Regas Square stays on its lot and every face retains area at viewer precis
   }
 });
 
+test('the Williams soffit meets the pier and leaves the alley open in IMG_8419', () => {
+  const camera = new T.PerspectiveCamera(70.2670362, .75, .25, 100);
+  camera.position.set(-28.1640379,30.2140177,-930.5478717);
+  camera.lookAt(-35.1486783,32.6945573,-925.2103463);
+  camera.rotateZ(-.626393 * Math.PI/180);
+  camera.updateMatrixWorld();
+  const at = (x,y) => {
+    const ray = new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(x/450-1,1-y/600),camera);
+    return ray.intersectObject(mesh,false)[0];
+  };
+  assert.ok(Math.abs(at(745,566).point.y-33.42)<.04);
+  assert.equal(at(746,568),undefined);
+});
+
 test('floors, parapet and corner stand at the heights in the approved drawings', () => {
   const top = keep => points.reduce((high, p) => (keep(p) ? Math.max(high, p[2]) : high), 0), near = (a, b, what) => assert.ok(Math.abs(a - b) < .15, `${what}: ${a}, not ${b}`);
   near(top(([u, d]) => u > 64 && u < 93.5 && d < -3), height(PARAPET), 'Depot Avenue parapet');

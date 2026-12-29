@@ -71,9 +71,9 @@ function canopy(g) {
   g.set('#715a3f',.64,.21,-.061).lathe([[5.193,26.452],[5.193,26.493]],96);
   g.set('#b6a689',.51,.39,-.071);
   lip(5.199,26.49);
-  g.set('#d09957',.54,.05,-.283);
+  g.set('#ae8047',.54,.05,-.068);
   lip(5.201,26.469);
-  g.set('#ffc375',.46,.04,-1.17);
+  g.set('#ffc675',.46,.04,-.595);
   const count=960;
   for(let j=0;j<count;j++){
     const a=2*pi*j/count;
@@ -207,12 +207,12 @@ function entrance(g) {
         }
       }
       g.set(i % 3 ? '#4a4551' : '#7b736e', .29, .37, -.064).box(0, 2.27, .004, width - .094, .267, .024);
-      for (const k of [-1, 1]) g.set(door?'#726254':'#bcb29e', .46, .22, door?-.047:-.18).box(k*(half-.046),1.087,.082,.013,1.958,.012);
+      for (const k of [-1, 1]) g.set(door?'#726254':'#bcb29e', .46, .22, door?-.036:-.048).box(k*(half-.046),1.087,.082,.013,1.958,.012);
       metal(g).box(-half, 1.245, .025, .047, 2.49, .073);
       g.box(0, 2.096, .02, width, .068, .071);
       g.box(0, 2.45, .024, width, .065, .073);
       if (!door) {
-        g.set('#bcb29e', .41,.32,-.146);
+        g.set('#bcb29e', .41,.32,-.048);
         for(const y of [.115,2.051]) g.box(0,y,.083,width-.09,.017,.016);
         const u=i>0?.097:-.097;
         // Dark interior shelves and the reflected string on the glass.
@@ -267,10 +267,10 @@ function entrance(g) {
     g.set(j%3?'#614428':'#724c2f',.73,0,-.042).box(-5.647+j*.13,25.015,-1.904,.126,2.098,.03);
   for (const k of [-1,1]) metal(g).box(-5.192+.578*k,25.024,-1.881,.082,2.137,.117);
   metal(g).box(-5.192,26.089,-1.88,1.247,.068,.143);
-  g.box(-5.192,25.564,-1.871,.159,.48,.048);
+  g.box(-5.192,25.615,-1.871,.159,.48,.048);
   g.box(-5.192,25.168,-1.864,.142,.131,.038);
   g.set('#cfb276',.52,.33).box(-5.558,24.868,-1.846,.028,.244,.041);
-  for (const y of [25.456,25.697,25.774]) {
+  for (const y of [25.507,25.748,25.825]) {
     g.set('#bcb58b',.53,.28,-.192).cyl(-5.192,y,-1.842,.019,.013,7,1,pi/2);
   }
   g.set('#755233',.64,.18,-.061).box(-5.192,25.115,-1.837,.19,.025,.027);
@@ -294,15 +294,18 @@ function entrance(g) {
     metal(g)
       .bar(at(a), at(a + .0815), .009, 4, 1, true)
       .bar(at(a + .0815), at(a + .163), .009, 4, 1, true);
-    g.set('#ffcd88', .6, 0, -1.05).sph(...at(a + .0815), .022, 6, 4);
+    // Small socket ends are dark except at the far return.
+    const active=a>1.42 || a< -1.4;
+    g.set(active?'#ffcd88':'#716756',.6,0,active?-.87:-.026)
+      .sph(...at(a+.0815),.019,6,4);
   }
   g.push(.039, .115, 0, 0, -.5*pane);
   // Narrow purple and red tubes behind the center light.
   g.set('#130f21').box(0, 25.45, wall + .018, .275, .745, .018);
-  g.set('#675bfe', .4, 0, -3.6);
+  g.set('#263aff', .4, 0, -3.93);
   for (const k of [-1, 1])
     g.box(k * .108, 25.45, wall + .037, .019, .667, .024).box(0, 25.45 + k * .333, wall + .037, .234, .016, .024);
-  g.set('#fd113d', .51, 0, -1.45);
+  g.set('#fd0031', .51, 0, -1.78);
   const letters = [
     [
       [-1, 1],
@@ -474,9 +477,9 @@ const rails = [
 // The right-hand stack uses the two service tables in fixtures().
 // Keep the central arc and its three treads clear of loose furniture.
 const tableSites = [[-5.41, 3.92]];
-const chairRows = [[-4.331,7.61,10],[-4.511,4.18,7],[2.753,5.756,6]];
+const chairRows = [[-4.405,7.288,8],[-4.392,4.603,7],[2.557,5.268,6]];
 // Bases measured at yard level, not at the four corners of the top.
-const pedestalRows = [[-3.365, 5.567, 2], [2.032, 5.98, 1]];
+const pedestalRows = [[-3.452, 5.062, 3], [1.744, 5.493, 2]];
 const arc = a => polar(a, 4.51);
 
 // Use the street grade at the front of the pad. The ground rises
@@ -777,15 +780,35 @@ function courtyardWalls(g) {
     for (const k of [-1, 1]) {
       g.set('#493a35').box(x + k * (w / 2 + .047), y, .186, .102, h + .137, .177);
       stone().box(x + k * (w / 2 - .032), y, .196, .053, h, .07);
-      g.set(k < 0 ? '#77736b' : '#828e90', .2, .38, -.036).box(x, y + (k * h) / 4, .139, w, h / 2 - .017, .036);
+      g.set(k < 0 ? '#57585c' : '#6d828b', .21, .32, -.019).box(x, y + (k * h) / 4, .139, w, h / 2 - .017, .036);
     }
     stone()
       .box(x, y, .198, w, .068, .075)
       .box(x, y - h / 2, .216, w + .32, .097, .294);
-    masonry(g).box(x, y + h / 2 + .06, .18, w + .22, .128, .193);
+    g.set('#372f2c',.9).box(x,y+h/2-.041,.221,w+.069,.062,.071);
+    g.set('#34302d',.79).box(x,y-.038,.226,w,.032,.05);
+    for(const side of [-1,1])g.box(x+side*(w/2-.071),y,.207,.023,h-.109,.025);
+    for(let k=-5;k<=5;k++) {
+      const u=k*(w+.205)/11;
+      g.set(k%3?'#62443b':'#57362e',.94).box(x+u,y+h/2+.055+.031*(1-k*k/25),.173,(w+.205)/11-.006,.139,.152,0,0,-.022*k);
+    }
   };
   face(g, [-7.31, 10.83], [-6.325, -5.867], L => {
-    weather(L,23.26,36.236,'#48393a');
+    weather(L,23.26,36.327,'#493b3d');
+    // The weathered coping is interrupted by both flues and slopes
+    // into a darker course beneath the parapet.
+    for(let j=0;j<27;j++) {
+      const x=L*(j+.5)/27;
+      if(Math.abs(x-2.76)<.95 || Math.abs(x-10.74)<.95) continue;
+      g.set(j%3?'#716863':'#837b71',.91).box(x,36.341,.063,L/27-.012,.088,.278);
+    }
+    g.set('#322a2a',.94).box(L/2,36.219,.108,L,.066,.061);
+    // West pier and scars of the low roof on the warehouse party wall.
+    g.set('#553a33',.95,0,0,16).box(5.068,26.142,.179,.179,5.931,.175);
+    for(let i=0;i<37;i++) {
+      const x=2.16+i*.159, y=27.997+Math.min(.371,i*.017);
+      g.set(i%2?'#664138':'#714b40',.95,0,0,16).box(x,y,.138,.148,.077,.05);
+    }
     // The two broad flues are bonded into the wall. Only the coping
     // and a clay pot or rounded vent stand proud of their brick heads.
     for(const [x,w,h] of [[2.76,1.47,36.87],[10.74,1.555,36.616]]){
@@ -826,21 +849,48 @@ function courtyardWalls(g) {
     for (const x of [13.26, 15.47]) g.set('#ffdd8f', .6, 0, -.61).box(x, 26.63, 1.55, .49, .061, .14);
   });
   face(g, [-6.325, -5.867], [8.897, -5.932], L => {
-    weather(L, 23.58, 33.91, '#624339');
-    masonry(g).box(L / 2, 33.95, .106, L, .166, .38);
-    sash(6.22, 31.58, 1.01, 1.87);
-    g.set('#e1e2d8', .95, 0, -.042, 23).box(11.91, 30.51, .137, 4.24, 3.27, .046);
-    metal(g).box(L - .26, 28.93, .243, .135, 10.21, .154);
+    weather(L, 23.58, 33.895, '#72483b');
+    // Red flashing and a pale, rolled lip against the sky. The last
+    // section turns over the return pier above the painted panel.
+    g.set('#783933',.78,.18,-.021).box(L/2,33.953,.131,L,.239,.354);
+    g.set('#ad9e89',.47,.29,-.048).box(L/2,34.089,.136,L,.043,.374);
+    for(let j=1;j<=18;j++){
+      const u=L*j/19;
+      g.set('#60322d',.83).box(u,33.965,.315,.016,.226,.027);
+      g.set('#aa9b8a',.51,.26).box(u,34.096,.151,.024,.043,.392);
+    }
+    g.set('#573834',.96,0,0,16).box(L-.222,29.024,.198,.428,9.674,.206);
+    for(let j=0;j<15;j++) {
+      const y=24.34+.634*j;
+      g.set('#654435',.95,0,0,16).box(L-.534,y,.143,.212,.077,.068);
+    }
+    g.set('#392929',.88).box(L-.463,29.014,.145,.062,9.648,.072);
+    // The short coping continues around the exposed edge.
+    g.set('#773e36',.68,.18).box(L-.126,33.948,.551,.277,.246,.479);
+    g.set('#98897d',.66,.22).box(L-.126,34.085,.552,.315,.034,.493);
+    sash(6.116, 31.655, .965, 1.911);
+    g.set('#b0b2ac', .95, 0, -.015, 23).box(11.836, 30.421, .135, 4.346, 3.146, .048);
+    for(let j=0;j<67;j++){
+      const x=9.664+j*.0648, h=.03+rand()*.068;
+      g.set('#888883',.98).box(x,31.997-h*.5,.166,.061,h,.011);
+    }
+    metal(g).cyl(L-.319,28.921,.404,.071,9.906,10);
+    for(let j=0;j<7;j++)g.cyl(L-.319,24.451+1.44*j,.404,.083,.059,10);
+    g.push(.067,-.105,0);
     g.set('#263030', .3, .3, -.036).cyl(14.36,25.3,.173,.486,.101,32,1,pi/2);
     g.set('#bed98a',.35,.22,-.083).tor(14.36,25.3,.25,.404,.054,6,32,0);
     g.set('#82935e',.39,.2,-.09).cyl(14.36,25.17,.239,.225,.012,20,1,pi/2);
     stone().tor(14.36, 25.3, .241, .502, .071, 8, 40, 0);
+    g.set('#403637',.69).tor(14.36,25.3,.288,.423,.014,6,40,0);
+    g.pop();
     for (let j = 0; j < 4; j++) {
-      const x = 14.539 + j * .211;
+      const x = 14.559 + j * .221;
       metal(g).box(x,24.37,.42,.044,.771,.046).box(x,24.17,.46,.185,.29,.171);
       g.bar([x,24.61,.42],[x,24.61,.113],.025,6);
       g.bar([x,24.027,.42],[x,24.027,.115],.02,6);
       g.set('#989d90',.4,.3,-.09).cyl(x,24.18,.556,.079,.047,12,1,pi/2);
+      metal(g).tor(x,24.18,.586,.071,.009,4,12,0);
+      g.cyl(x,24.445,.433,.046,.076,8);
     }
   });
   // The pink shop immediately north of the terrace.
@@ -850,13 +900,27 @@ function courtyardWalls(g) {
     // above its pink fascia. Their heights are independent of the back wall.
     // The stepped pier projects beyond the old party wall. A separate
     // parapet block and iron rain leader finish its exposed south edge.
-    g.set('#703937',.96,0,0,17).box(-.206,28.351,.218,1.357,10.382,.46);
+    g.set('#593135',.96,0,0,17).box(-.206,28.351,.218,1.357,10.382,.46);
     g.box(1.82,30.209,.218,2.697,6.525,.231);
     g.box(.121,33.572,.216,1.347,.107,.453);
+    g.set('#694844',.96,0,0,16).box(-.893,28.635,.207,.042,9.814,.495);
+    g.set('#3b3030',.88).box(-.871,33.608,.219,.056,.119,.511);
+    for(let j=0;j<4;j++) {
+      // Remnants of white coating on the stretcher ends below the
+      // flaked corner. Shorter courses show through on the brick side.
+      const u=-.866+j*.101;
+      for(let k=0;k<91;k++){
+        const y=25.182+k*.084;
+        if(rand()>.858-j*.219)continue;
+        g.set(j<2?'#beaf99':'#9c897b',.98)
+          .box(u+rand()*.022,y,.456,.076+rand()*.037,.015+rand()*.021,.009);
+      }
+    }
     // The lower return projects to the line of the retaining wall.
     // A sloping weather cap takes it back to the narrower upper pier.
     const corner=(u,d)=>[u,d===1.893?26.967:27.383,d];
     const base=(u,d)=>[u,23.285,d];
+    g.set('#56332d',.97,0,0,17);
     g.quad(base(-.977,1.893),base(-.255,1.893),corner(-.255,1.893),corner(-.977,1.893));
     for(const u of [-.977,-.255])
       g.quad(base(u,1.893),base(u,.448),corner(u,.448),corner(u,1.893));
@@ -894,7 +958,7 @@ function courtyardWalls(g) {
         const v=y+h+.158-.00184*j*j;
         g.set(j%3?'#86493e':'#703f39',.92).box(x+j*.083,v,.486,.079,.165,.132,0,0,-j*.033);
       }
-      g.set(upper?'#545662':'#161820',.33,.29).box(x,y,.391,.985,2*h,.056);
+      g.set(upper?'#445161':'#101519',.27,.32).box(x,y,.391,.985,2*h,.056);
       stone().box(x,y-h-.034,.507,1.198,.063,.14);
       for(const offset of [-h,h])stone().box(x,y+offset,.49,1.041,.056,.083);
       g.set('#4c3931').box(x,y-.022,.496,1.01,.04,.061);
@@ -903,9 +967,15 @@ function courtyardWalls(g) {
         for(let j=-1;j<=1;j++)g.box(x+.28*j,y+.142,.446,.014,.222,.032);
       }else{
         g.set('#635044').box(x,y-.35,.479,1.034,.028,.035);
-        for(const k of [-1,1])g.set('#6a543e').tor(x+k*.178,y+.158,.464,.175,.011,5,14,0);
-        g.set('#685a40').box(x,y-.438,.453,.035,.785,.038);
-        for(let j=-2;j<3;j++)g.bar([x,y-.26,.457],[x+j*.18,y+.51,.456],.009,4);
+        // A wiry potted shrub is visible through the lower sash.
+        for(let j=-3;j<=3;j++){
+          const stem=t=>[x+j*.104*t+.054*Math.sin(8*t+j)*t,y-.623+t*(1.137+.21*Math.cos(j)),.469];
+          for(let k=0;k<9;k++) {
+            const p=stem(k/9), q=stem((k+1)/9);
+            g.set('#7c7051',.83).bar(p,q,.011,4,.69,true);
+            if(k>=3)g.set((j+k)%2?'#606442':'#838061',.84).sph(q[0]+.025*Math.cos(j+k),q[1],.475,.021,5,3,1.91,0,0,j+k);
+          }
+        }
         g.set('#986b57').cyl(x,y-.698,.455,.081,.14,9,1.3);
       }
     }
@@ -931,41 +1001,51 @@ function crown(g, x, z) {
       limb(
         end,
         a + k * (.16 + r() * .76),
-        l * (.56 + r() * .29),
+        l * (.59 + r() * .295),
         Math.max(-.14, slope * .67 + r() * .76 - .16),
-        rad * .59,
+        rad * .647,
         n - 1
       );
   }
   // Major forks observed from Jackson. Offset the upper branches in
   // depth before adding fine shoots, so the canopy has volume from Central.
   const arms = x < 0 ? [
-    [[-.24,25.51,.046],[-.46,26.5,.101],[-.558,27.42,.054],[-.984,28.81,.025]],
-    [[.258,25.43,.14],[.54,26.31,.063],[.723,28.97,.05]],
-    [[.537,25.35,.045],[1.112,26.36,.071],[1.404,27.442,.03],[1.778,28.28,-.15]],
+    [[-.237,25.51,.05],[-.46,26.5,.101],[-.558,27.42,.054],[-.984,28.81,.025]],
+    [[.094,25.47,.128],[.07,25.785,.093],[.43,26.67,-.032],[.723,28.97,.05]],
+    [[.331,25.07,.077],[.413,25.325,.057],[.555,25.576,.103],[.835,25.874,.067],
+      [1.112,26.36,.071],[1.404,27.442,.03],[1.778,28.28,-.15]],
     [[-1.185,25.923,.046],[-1.831,27.039,.05],[-2.473,28.005,.067],[-3.44,28.806,.042]],
-    [[.48,25.41,-.183],[1.879,26.853,-.201],[2.52,27.759,-.262],[3.64,28.452,-.517]]
+    [[.323,25.162,.059],[.481,25.534,.041],[1.023,25.81,-.062],
+      [1.879,26.853,-.201],[2.52,27.759,-.262],[3.64,28.452,-.517]]
   ] : [
-    [[-.442,25.319,.022],[-.707,27.232,.045],[-.704,28.925,.003],[-.435,30.213,-.19]],
+    [[-.442,25.319,.022],[-.619,26.682,.052],[-.707,27.232,.045],[-.609,28.761,-.266],[-.435,30.213,-.19]],
     [[-.056,25.769,.031],[-.136,27.029,.082],[.207,29.14,.334]],
     [[1.212,26.179,.052],[2.093,27.287,.077],[2.708,28.06,.142]],
-    [[-.194,25.54,-.481],[-.634,27.044,-.84],[-1.802,27.618,-1.15]],
+    [[-.194,25.54,-.481],[-.556,26.296,-.62],[-1.181,26.72,-.622],[-1.989,26.946,-.488]],
     [[.733,25.714,.185],[1.53,26.267,.17],[2.786,27.394,-.02]]
   ];
   for(const [i,arm] of arms.entries()){
     let prev=[x-.08,24.72,z+.09];
     for(const [j,[dx,y,dz]] of arm.entries()){
-      const next=[x+dx,y,z+dz], rad=(i===1?.136:i===0?.12:i===4?.064:.089)*.823**j;
+      // Keep the lower fork clear of the two runs of festoon lights.
+      // The extended bough is measured in both views. Secondary growth
+      // starts above the fork and bends into the canopy.
+      const next=[x+dx,y,z+dz];
+      const rad=(i===1?.107:i===0?.119:i===4?.064:.092)*.835**Math.max(0,(y-25.44)*1.3);
       g.set('#252223',.96,0,0,3).bar(prev,next,rad,8,.8,true);
       g.sph(...next,rad*.806,6,4);
-      if(j!==0) {
+      if(y<26.246) {
+        prev=next;
+        continue;
+      }
+      if(y>26.72) {
         const a=Math.atan2(dz,dx);
-        for (const k of [-1,1]) limb(next, a+k*(.46+r()*.86),.546+r()*.52,.51+r()*1.15,rad*.61,6);
+        for (const k of [-1,1]) limb(next,a+k*(.46+r()*.86),.51+r()*.446,.47+r()*1.04,rad*.518,6);
       }
       // Feed the fine sprays from both sides of each main bough.
       const side = (i+j)%2===0?1:-1;
       const start = next.map((v,k)=>v*.69+prev[k]*.31);
-      limb(start,Math.atan2(dz,dx)+side*1.154,.461+r()*.38,.12+r()*1.27,rad*.311,5);
+      limb(start,Math.atan2(dz,dx)+side*1.154,.415+r()*.31,.153+r()*1.21,rad*.314,5);
       // A second, irregular spray follows the corners between major
       // forks. Keep short lateral twigs near the trunk below the canopy.
       const v = Math.atan2(dz,dx);
@@ -983,8 +1063,8 @@ function crown(g, x, z) {
 function patioDetails(g) {
   const rand = rng(4401);
   // Grass clumps along the wall grow in the narrow soil seam.
-  for(let j=0;j<377;j++){
-    const v=3.72+rand()*4.99, u=-6.12-.05*v+rand()*.27;
+  for(let j=0;j<532;j++){
+    const v=3.72+rand()*5.41, u=-6.256-.05*v+rand()*.29;
     const a=rand()*pi*2, dx=.22*Math.cos(a), dz=.22*Math.sin(a);
     const h=yard+.093+.267*rand();
     g.set(['#574e2a','#6d6e37','#394424'][j%3],.97);
@@ -1006,24 +1086,34 @@ function patioDetails(g) {
       }
     }
   }
-  // Chairs nest along the wall. In the night view all near feet line
-  // up along x = -4.08 while their depth varies from 6.4 to 7.7 m.
+  // The inner chair feet along the wall project near x = -4.08.
+  // The stacks overlap in depth as seen from inside the Jackson rail.
   for (const [x,z,n] of chairRows) {
     for(let i=0;i<n;i++){
-      const d=z-i*.132, h=yard+i*.024;
-      g.push(x,h,d);
-      g.set('#725133',.62,.07,-.025);
+      const d=z-i*.132, h=yard+i*.021;
+      // The stacked chairs face into the dining area. Their back rails
+      // have rounded ends and a shallow crown, and the arms overlap.
+      g.push(x,h,d,0,x>0?-.513:.674);
+      g.set('#473125',.56,.117);
       g.box(0,.461,0,.484,.019,.482);
       for(let j=0;j<4;j++){
-        g.box(0,.647+j*.094,-.213-.022*j,.484,.088,.033,-.223);
+        const y=.641+j*.099, v=-.213-.022*j;
+        g.set(i===n-1?'#947253':'#664832',.46,.15);
+        g.box(0,y,v,j===3?.418:.453,.081,.031,-.223);
+        g.set('#b78a60',.39,.17).box(0,y+.039,v-.009,j===3?.418:.453,.006,.034,-.223);
+        for(const side of [-1,1]) g.sph(side*(j===3?.208:.222),y,v,.019,7,4,2.272);
       }
       for(const k of [-1,1]){
+        g.set('#4e392a',.54,.13);
         g.bar([k*.249,yard-h,.201],[k*.239,.667,.152],.024,6);
         g.bar([k*.254,yard-h,-.196],[k*.23,.958,-.285],.022,6);
-        g.bar([k*.239,.668,.17],[k*.239,.666,-.244],.029,7);
+        g.set('#826044',.44,.15).bar([k*.239,.668,.17],[k*.239,.666,-.244],.026,7);
+        g.set('#523725',.54,.13);
+        g.bar([k*.234,.629,-.244],[k*.204,.958,-.286],.024,7);
+        g.bar([k*.247,.446,.194],[k*.247,.447,-.213],.024,7);
         g.sph(k*.239,.667,.17,.029,7,4);
       }
-      if(i===0)g.set('#e2af30').box(.119,.46,.243,.152,.023,.008);
+      if(i===n-1)g.set('#e2af30').box(.124,.46,.243,.164,.028,.008);
       g.pop();
     }
   }
@@ -1069,7 +1159,6 @@ function patioDetails(g) {
       24.618 + 3.31 * t,
       -4.227 + k * (.322 + .335 * Math.sin(2.5 * t))
     ];
-    g.set('#d9e3e7',.9).quad(flag(j/18,0),flag(j/18,1),flag((j+1)/18,1),flag((j+1)/18,0));
     metal(g).bar(flag(j/18,0),flag((j+1)/18,0),.017,6,1,true);
     if(j===17)g.bar(flag(1,0),flag(1,1),.02,6);
   }
@@ -1202,6 +1291,17 @@ function patioMaterial() {
   return propMat({
     side: T.DoubleSide,
     fade: true,
+    // The court mesh uses a rigid transform. Return the view vector to
+    // its local axes for reflections off slabs, tables and the glazing.
+    vpars: 'varying vec3 vCourtEye;\n',
+    begin: 'vCourtEye=(cameraPosition-(modelMatrix*vec4(position,1.)).xyz)*mat3(modelMatrix);\n',
+    fpars: `
+  varying vec3 vCourtEye;
+  float courtGlint(vec3 source, float power) {
+    vec3 ray=reflect(-normalize(vCourtEye),vec3(0.,1.,0.));
+    return pow(max(0.,dot(ray,normalize(source-vOb))),power);
+  }
+ `,
     color: `
   float y=vOb.y;
   if(y<23.6 && vOb.z>7.45){
@@ -1217,7 +1317,8 @@ function patioMaterial() {
   // Filter the aggregate once, including at grazing angles. Two layers
   // of subpixel flecks made distant pavement sparkle in the day view.
   float aggregate=1.-smoothstep(.005,.035,length(fwidth(vOb.xz)));
-  if(y>23.53 && y<23.58 && vOn.y>.6){
+  // A strip winding can face down on the open, two-sided terrace.
+  if(y>23.53 && y<23.58 && abs(vOn.y)>.6 && vM.w>35.5){
     float chips=vn(vOb.xz*79.);
     float grit=vn(vOb.xz*27.);
     diffuseColor.rgb*=(.72+.43*grit+aggregate*.56*(chips-.5))*(1.-.48*uNight);
@@ -1242,6 +1343,13 @@ function patioMaterial() {
     diffuseColor.rgb*=.56+.44*smoothstep(23.51,23.75,y);
   }
   float radius=length(vOb.xz);
+  // Low risers and the service bay are screened from the sky.
+  if(y<24.02 && radius<4.54 && abs(vOn.y)<.5)
+    diffuseColor.rgb*=1.-.391*uNight;
+  if(y<26.55 && vOb.x< -3.32 && vOb.z<.8) {
+    float fleck=vn(vec2(vOb.x+vOb.z,y)*vec2(104.,14.));
+    diffuseColor.rgb*=mix(1.,.582+.51*fleck,uNight);
+  }
   if(vM.w>15.5 && vM.w<16.5 && (vOb.x < -5.9 || vOb.z < -5.35)){
     vec2 uv=vec2(vOb.x-vOb.z,y);
     float stain=fbm(uv*vec2(.67,.28))*.67+vn(uv*3.2)*.21+vn(uv*13.)*.12;
@@ -1271,9 +1379,15 @@ function patioMaterial() {
         diffuseColor.rgb+=vec3(.079,.073,.071)*pale*abrasion;
       }
       diffuseColor.rgb=mix(diffuseColor.rgb, vec3(.425,.382,.323),
-        chalk*(vOb.x < -5.9 ? .509 : .312));
+        chalk*(vOb.x < -5.9 ? .509 : .312)*(1.-.61*uNight));
+      // Warm reflected light stays local to the hanging sockets.
+      float fall=vOb.x< -5.9 ? .677 : .63-.29*smoothstep(30.,33.8,y);
+      diffuseColor.rgb*=mix(1.,fall,uNight);
+      if(vOb.z< -5.4) diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.94,1.18),uNight);
     }
   }
+  if(vOb.z< -5.4 && vOb.x>3. && y>28.6 && vM.w>22.5 && vM.w<23.5)
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.548,.829,.997),uNight);
   if(vM.w>16.5 && vM.w<17.5){
     float abrasion=vn(vOb.xy*93.);
     // Deep red, closely pointed brick with a weathered corner.
@@ -1309,9 +1423,9 @@ function patioMaterial() {
   if(y>26.49 && y<29.2 && radius<5.18)diffuseColor.rgb*=1.-.79*uNight;
   if(y>26.54 && y<27.4 && radius>3.45 && radius<5.19)
     diffuseColor.rgb*=.92+.065*cos(radius*77.)+.09*vn(vOb.xz*12.);
-  if(y<24.05 && vOn.y>.6){
+  if(y<24.05 && abs(vOn.y)>.6){
     float wet=fbm(vOb.xz*.78);
-    diffuseColor.rgb*=mix(.71,1.14,wet)*(1.-.64*uNight);
+    diffuseColor.rgb*=mix(.71,1.14,wet)*(1.-.54*uNight);
     gRo=mix(.45,.96,wet);
   }
  `,
@@ -1319,62 +1433,88 @@ function patioMaterial() {
   if(vM.z<0.)totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*8.);
   vec3 offset=vOb-vec3(-.312,25.575,3.3);
   float neon=exp(-1.9*length(offset*vec3(.81,.64,1.)));
-  float violet=exp(-1.14*length(offset.xz*vec2(.82,.52)));
+  float violet=exp(-1.39*length(offset*vec3(.76,.81,.64)));
   vec3 door=vOb-vec3(-5.292,26.463,-1.558);
-  vec3 port=vOb-vec3(7.96,25.3,-5.72);
-  float lamp=exp(-length(door)*1.38);
+  vec3 port=vOb-vec3(8.,24.42,-5.56);
+  float lamp=exp(-length(door*vec3(1.25,1.,1.))*1.49);
   float rimLight=exp(-length(port*vec3(.78,1.,1.21))*.72);
-  float pavers=exp(-length((vOb-vec3(-.12,23.62,6.4))*vec3(.421,2.,.379)));
+  float pavers=exp(-length((vOb-vec3(-.73,23.62,5.27))*vec3(.847,2.,.58)));
   float brick=exp(-length((vOb-vec3(-6.53,26.71,2.88))*vec3(1.,.57,.39)));
   float soffit=smoothstep(26.23,26.43,y)*(1.-smoothstep(26.47,26.5,y));
   float pool=exp(-.81*length(vOb-vec3(-5.3,25.12,3.75)));
-  float wallLight=exp(-.47*length((vOb-vec3(4.91,30.3,-5.56))*vec3(.69,1.,1.6)));
+  float wallLight=exp(-.53*length((vOb-vec3(4.91,30.3,-5.56))*vec3(.61,1.,1.6)));
   float lampL=dot(vOb-vec3(-5.369,28.232,5.62),vOb-vec3(-5.369,28.232,5.62));
-  float lampR=dot(vOb-vec3(2.118,28.186,5.62),vOb-vec3(2.118,28.186,5.62));
+  float lampR=dot(vOb-vec3(2.118,28.159,5.62),vOb-vec3(2.118,28.159,5.62));
   float sockets=1./(.08+lampL)+1./(.055+lampR);
   float hanging=1./(.19+dot(vOb-vec3(2.51,26.85,5.36),vOb-vec3(2.51,26.85,5.36)));
   float underRim=exp(-2.91*abs(radius-4.947)-2.86*abs(y-26.394));
-  vec3 warm=vec3(1.,.673,.31);
+  vec3 warm=vec3(1.,.735,.364);
+  if(y>26.55 && y<29.18 && radius<5.19) {
+    float folded=1.-smoothstep(.25,.66,abs(vOn.y));
+    totalEmissiveRadiance+=uNight*uNight*vec3(.017,.015,.011)*(.95-.56*folded);
+  }
+  if(y>26.36 && y<26.54 && radius>3.19 && radius<5.19) {
+    float side=exp(-2.64*length(vOb-vec3(4.509,26.395,2.216)));
+    totalEmissiveRadiance+=uNight*uNight*warm*side*(.213+diffuseColor.rgb*1.84);
+  }
   totalEmissiveRadiance+=uNight*uNight*warm*diffuseColor.rgb*
     (.189*(sockets+hanging)+underRim*.45);
   if(vM.w>2.5 && vM.w<3.5)
-    totalEmissiveRadiance+=warm*uNight*uNight*(sockets*.85+hanging*.321)*diffuseColor.rgb;
+    totalEmissiveRadiance+=warm*uNight*uNight*(sockets*4.05+hanging*.95)*diffuseColor.rgb;
   if(vOb.x< -5.8 || vOb.z< -5.4){
     float upper=exp(-length((vOb-vec3(-6.805,28.381,5.63))*vec3(1.,1.,.76)));
     float side=exp(-.85*length((vOb-vec3(-6.51,26.735,3.46))*vec3(1.,.74,.621)));
-    totalEmissiveRadiance+=uNight*uNight*diffuseColor.rgb*warm*(upper*1.04+side*.81);
+    totalEmissiveRadiance+=uNight*uNight*diffuseColor.rgb*warm*(upper*3.71+side*2.09);
   }
   if(vOb.x>4. && vOb.z<-.58 && y<26.3){
     float utility=exp(-.52*length((vOb-vec3(7.79,24.398,-4.584))*vec3(.79,.92,.59)));
-    totalEmissiveRadiance+=uNight*uNight*(vec3(.021,.026,.018)+vec3(.89,1.,.69)*diffuseColor.rgb)*utility*2.17;
+    totalEmissiveRadiance+=uNight*uNight*(vec3(.021,.026,.018)+vec3(.89,1.,.72)*diffuseColor.rgb)*utility*3.11;
   }
   if(vOb.x< -3.48 && y>24.03 && y<26.74){
     float threshold=exp(-.97*length((vOb-vec3(-4.676,25.69,-.801))*vec3(.81,.91,.63)));
-    totalEmissiveRadiance+=uNight*uNight*warm*(diffuseColor.rgb*1.81+.017)*threshold;
+    totalEmissiveRadiance+=uNight*uNight*warm*(diffuseColor.rgb*1.61+vec3(.034,.051,.073))*threshold;
   }
   totalEmissiveRadiance+=uNight*uNight*(
-    diffuseColor.rgb*vec3(1.,.72,.36)*(wallLight*1.69+pool*.68+lamp*4.01+brick*.991)
-    +vec3(.149,.025,.721)*soffit*exp(-1.01*abs(vOb.x))*smoothstep(3.,4.,vOb.z)*
-      (.15+max(.04,vM.y)+.62*pow(abs(cos(atan(vOb.x,vOb.z)*72.)),8.))
-    +vec3(.026,.017,.007)*brick + vec3(.026,.003,.038)*pavers
-    +vec3(.03,.045,.022)*rimLight+vec3(.46,.69,.47)*rimLight*diffuseColor.rgb*3.1
+    diffuseColor.rgb*vec3(1.,.77,.455)*(wallLight*2.37+pool*.58+lamp*6.18+brick*.991)
+    +vec3(.126,.018,.819)*soffit*exp(-1.31*abs(vOb.x+.23))*smoothstep(3.,4.,vOb.z)*
+      (.105+.36*max(.04,vM.y)+1.31*pow(abs(cos(atan(vOb.x,vOb.z)*72.)),11.))
+    +vec3(.017,.011,.005)*brick + vec3(.03,.005,.051)*pavers
+    +vec3(.024,.039,.022)*rimLight+vec3(.48,.61,.39)*rimLight*diffuseColor.rgb*2.4
     +vec3(.049,.018,.107)*exp(-1.24*length(vOb-vec3(-.26,24.,4.27))));
-  totalEmissiveRadiance+=uNight*uNight*(vec3(.075,.013,.823)*(neon*.34+violet*.041)+vec3(1.,.64,.28)*lamp*.094);
+  totalEmissiveRadiance+=uNight*uNight*(vec3(.043,.021,1.)*(neon*.58+violet*.071)+vec3(1.,.71,.31)*lamp*.12);
   if(vM.w>2.5 && vM.w<3.5)
     totalEmissiveRadiance+=diffuseColor.rgb*uNight*.31;
   if (y<25.1 && y>23.53 && vOb.z>2.) {
     float light=exp(-.85*length(vOb.xz-vec2(-3.68,5.65)));
     totalEmissiveRadiance+=diffuseColor.rgb*uNight*(vec3(.58,.46,.23)*light+vec3(.09,.02,.31)*pavers);
-    // Points of light from the strings reflected in the aggregate.
-    if(abs(y-23.55)<.023 && vOn.y>.8){
+    // Low reflected light picks out the horizontal edges of the three
+    // treads while the vertical faces stay in shadow.
+    if(radius>3.34 && radius<4.95 && abs(vOn.y)>.88 && y>23.59 && y<24.01){
+      float spill = .33+.51*smoothstep(-2.,3.,vOb.x);
+      totalEmissiveRadiance+=uNight*uNight*spill*(vec3(.032,.028,.019)+diffuseColor.rgb*.39);
+    }
+    if(abs(vOn.y)>.8 && y<24.02){
+      // A low, broken reflection of the tubes grazes the step noses.
+      // Under the tables the ground receives only the weaker bounce.
       float grain=h21(mod(floor(vOb.xz*151.),251.));
-      float flecks=smoothstep(.933,.999,grain);
-      float t=exp(-.21*length(vOb.xz-vec2(-.412,5.73)));
-      totalEmissiveRadiance+=uNight*uNight*(vec3(.065,.047,.081)*flecks+vec3(.007,.001,.012)*grain)*t;
+      float glint=courtGlint(vec3(-.29,25.56,3.32),26.);
+      float lampGlint=courtGlint(vec3(-5.29,26.46,-1.56),88.);
+      float shade=smoothstep(-3.59,-2.49,vOb.x)*(1.-smoothstep(.85,1.91,vOb.x));
+      float fleck=smoothstep(.936,.999,grain);
+      float sparkle=(.017+.073*pavers)*fleck;
+      totalEmissiveRadiance*=mix(1.,.4+.53*shade,uNight);
+      totalEmissiveRadiance+=uNight*uNight*(
+        vec3(.024,.005,.031)*glint*(.38+.84*grain)*(.31+.69*shade)
+        +warm*.008*lampGlint+vec3(.93,.72,.98)*sparkle*(.22+.78*shade));
+      // Indirect amber light fills the open court. The front table
+      // shields the darker strip along the west edge of the paving.
+      float bounce=smoothstep(-3.39,-2.48,vOb.x);
+      totalEmissiveRadiance+=uNight*uNight*vec3(.011,.0037,.0045)*(.12+.88*bounce);
     }
     if(y>24.295 && y<24.32 && abs(vOn.y)>.94){
-      float sheen = exp(-12.*abs(vOb.x+3.314-.046*vOb.z));
-      totalEmissiveRadiance+=uNight*uNight*warm*.19*sheen;
+      float sheen=courtGlint(vec3(-5.292,26.463,-1.558),121.);
+      float glint=courtGlint(vec3(-3.442,26.636,5.62),23.);
+      totalEmissiveRadiance+=uNight*uNight*warm*(1.454*sheen+.135*glint);
     }
   }
   if(abs(vOn.y)<.5 && y>26.14 && y<26.427 && radius<3.4)
@@ -1387,8 +1527,12 @@ function patioMaterial() {
       float grid=vn(floor(pane*vec2(3.8,14.)));
       float reflectionBand=smoothstep(.45,.78,reflection+.19*grid);
       float mirror=smoothstep(.33,.47,abs(fract(pane.x*1.7)-.5));
-      totalEmissiveRadiance+=uNight*vec3(.043,.061,.085)*reflectionBand*(.33+mirror*.71);
-      totalEmissiveRadiance+=uNight*vec3(.032,.044,.067)*smoothstep(2.27,3.,vOb.x);
+      totalEmissiveRadiance+=uNight*vec3(.058,.084,.127)*reflectionBand*(.39+mirror*.71);
+      float upright=smoothstep(.469,.499,abs(fract(1.7*pane.x+.12)-.5));
+      float crossbar=smoothstep(.447,.498,abs(fract(5.4*y)-.5));
+      float bars=max(upright,crossbar)*reflectionBand;
+      totalEmissiveRadiance+=uNight*vec3(.071,.103,.125)*bars;
+      totalEmissiveRadiance+=uNight*vec3(.077,.097,.127)*smoothstep(2.27,3.,vOb.x);
     }
   }
  `
@@ -1426,48 +1570,54 @@ function fixtures(g) {
   // IMG_8405 shows one deep festoon between the masonry hook and
   // the east tree, a second softer sag behind it and the rim cable.
   // Sockets hang plumb below paired wires, with loops of slack.
-  const festoon = (xs, path, slack) => {
-    for (const [i,u] of xs.entries()) {
-      const [x,y,z]=path(u);
-      metal(g).cyl(x,y-.034,z,.018,.066,6);
-      g.set('#ffe3a8',.4,0,-2.13).sph(x,y-.089,z,z<4?.022:.032,8,5,1.38);
+  // X and height of visible bulbs come from rays through the two wire
+  // planes. Depth and the hidden section behind the left fork are estimates.
+  const festoon = (run, slack) => {
+    for (let i=0;i<run.length;i++) {
+      const [x,y,z,active=true]=run[i];
+      g.set('#45392b',.54,.19,-.048).cyl(x,y+.055,z,.018,.066,6);
+      g.set(active?'#ffdd91':'#584c35',.39,0,active?-5.46:-.041)
+        .sph(x,y,z,z<4?.021:.035,8,5,1.38);
       if (i===0) continue;
       const at = (t,drop) => {
-        const a=path(xs[i-1]*(1-t)+u*t);
-        a[1]-=drop*Math.sin(t*pi);
+        const a=run[i-1].slice(0,3).map((v,k)=>v+(run[i][k]-v)*t);
+        a[1]+=.089-drop*Math.sin(t*pi);
         return a;
       };
-      metal(g).bar(at(0,0),at(1,0),.006,4,1,true);
+      g.set('#70604a',.54,.23,-.073).bar(at(0,0),at(1,0),.005,4,1,true);
+      g.set('#997f5c',.57,.19,-.152);
       for (let j=0;j<6;j++)
-        g.bar(at(j/6,slack),at((j+1)/6,slack),.005,4,1,true);
+        g.bar(at(j/6,slack),at((j+1)/6,slack),.004,4,1,true);
     }
   };
-  festoon([-6.451,-5.371,-4.915,-4.386,-3.965,-3.442,-3.101,-2.756,-2.449,-1.994,-1.716,-1.416,
-    -1.037,-.598,-.064,.548,1.286,2.118,2.508],
-    x=>[x,26.078+(x< -1.486?.151:.168)*(x+1.486)**2
-      +.102*Math.exp(-((x-.835)**2)/.89)-.035*Math.exp(-((x+5.37)**2)),5.62],.119);
-  festoon([-6.51,-5.62,-4.81,-4.11,-3.46,-2.92,-2.34,-1.782,-1.13,-.501,.07,.7],
-    x=>[x,26.411+.034*(x+2.155)**2,3.65],.043);
-  // The left side run turns around the masonry reveal.
-  festoon([-6.641,-5.172,-4.551,-3.95,-3.436],
-    x=>[x,26.285+.069*(x+3.436)**2,4.17],.113);
-  // The return run drops from the east tree to an eyelet under the
+  festoon([[-6.451,29.71],[-5.369,28.232],[-4.915,27.736,false],[-4.386,27.246],
+    [-3.965,26.912],[-3.442,26.636],[-3.08,26.409],[-2.749,26.248],
+    [-2.456,26.145],[-1.994,26.095],[-1.716,25.998],[-1.416,25.974],
+    [-1.037,26.001],[-.583,26.147],[-.072,26.391],[.548,26.798],
+    [1.278,27.37],[2.118,28.159]].map(([x,y,active])=>[x,y,5.62,active]),.124);
+  // The shallower strand behind the lamps is an unlit support wire.
+  const span=x=>[x,26.411+.034*(x+2.155)**2,3.65];
+  for(let j=0;j<18;j++) {
+    const x=-6.51+7.21*j/18;
+    g.set('#544634',.6,.17,-.112).bar(span(x),span(x+7.21/18),.005,4,1,true);
+  }
+  festoon([[-6.632,26.919],[-5.172,26.484],[-4.551,26.341],
+    [-3.95,26.26],[-3.436,26.187]].map(([x,y])=>[x,y,4.17]),.048);
+  // The return drops from the east tree to an eyelet under the
   // canopy. Use real depth along the catenary to clear the roof edge.
-  const drop=[[2.66,28.191,5.705],[2.536,27.653,5.431],[2.509,26.947,5.36],
-    [2.618,26.643,5.035],[2.889,26.485,4.648],[3.156,26.341,3.878],[3.377,26.142,3.592]];
-  festoon(drop.map((_,i)=>i),t=>{
-    const j=Math.min(Math.floor(t),drop.length-2);
-    return drop[j].map((u,k)=>u+(drop[j+1][k]-u)*(t-j));
-  },.036);
+  const drop=[[2.501,27.852,5.705],[2.53,27.217,5.431],[2.509,26.947,5.36],
+    [2.433,26.606,5.36],[2.889,26.485,4.648],[3.156,26.341,3.878],[3.377,26.142,3.592]];
+  festoon(drop.map(([x,y,z])=>[x,y-.089,z]),.036);
   metal(g).bar(drop.at(-1),[3.391,26.451,3.606],.006,4,1,true);
   // Anchor the lamp runs to brick, return framing and the tree fork.
   for (const [wire,hook] of [
     [[-6.451,29.799,5.62],[-6.92,30.44,5.62]],
-    [[2.508,28.758,5.62],[2.264,28.761,5.974]],
-    [[-6.51,27.056,3.65],[-6.82,27.19,3.65]],
-    [[.7,26.688,3.65],[.73,26.424,3.89]],
-    [[-6.641,26.994,4.17],[-6.829,27.17,4.17]],
-    [[-3.436,26.285,4.17],[-3.39,26.462,3.87]]
+    [[2.118,28.248,5.62],[2.264,28.761,5.974]],
+    [drop[0],[2.264,28.761,5.974]],
+    [span(-6.51),[-6.82,27.19,3.65]],
+    [span(.7),[.73,26.424,3.89]],
+    [[-6.632,27.008,4.17],[-6.829,27.17,4.17]],
+    [[-3.436,26.276,4.17],[-3.39,26.462,3.87]]
   ]) metal(g).bar(wire,hook,.008,4,1,true);
   // Receiver above the curved entrance and the hanging chain at the tables.
   g.set('#96897d',.64,0,-.052).box(-1.224,26.302,3.129,.346,.232,.116);
@@ -1480,7 +1630,7 @@ function fixtures(g) {
   g.set('#934f49',.42,.23,-.086).box(.022,26.399,3.263,.183,.102,.155);
   g.set('#bdb5a2',.47,.16,-.056).box(.108,26.399,3.288,.051,.081,.106);
   // Low storage trolley with tubular sides and a pair of casters.
-  g.push(.194,.032,.239);
+  g.push(.194,.028,.239);
   for (const x of [-4.601,-4.025]) {
     for (let j=0;j<3;j++) {
       const y=24.593+j*.331;
@@ -1527,7 +1677,7 @@ function fixtures(g) {
   for(const h of [24.764,24.856])
     metal(g).bar([6.074,h,-4.723],[8.426,h,-4.723],.022,6);
   // Square metal cover turned across the entrance slab.
-  g.set('#7d6b6b',.73,.18,-.074).box(-1.821, yard+.005, 7.45,.374,.009,.374,0,.403);
+  g.set('#776870',.63,.22,-.082).box(-1.825, yard+.005, 7.499,.386,.009,.386,0,.403);
   const spiral = t => [7.09 + .067 * Math.cos(t * 56.55), 23.46 + t * 4.04, 1.39 + .067 * Math.sin(t * 56.55)];
   for (let i = 0; i < 144; i++) g.set('#d8d4c9', .72, .22, -.041).bar(spiral(i / 144), spiral((i + 1) / 144), .009, 4, 1, true);
   for (const h of [2.85, 3.04]) {
@@ -1579,7 +1729,7 @@ function winterWindows(mesh) {
       oval(x+19,y-51,3,4,'#261e37');
       for(const k of [-1,1])oval(x+k*12,y+34,19,6,gold);
     }
-  },'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.154,.108,.398)*uNight;',.24);
+  },'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.058,.035,.237)*uNight+vec3(.009,.006,.075)*uNight;',.24);
   ink.alphaTest=.48;
   const geometry=new T.PlaneGeometry(.553,1.912);
   // Use three disconnected panes so each follows the true chord.
@@ -1696,9 +1846,18 @@ function shopDecor(mesh) {
   const ink = paintSign(
     192,
     1024,
-    '#f8efe7',
+    '#c8dce1',
     p => {
-      p.clearRect(0, 0, 192, 1024);
+      // One printed sheet follows the pole. An opaque backing here would
+      // mask the lettering from the night camera on the courtyard side.
+      p.strokeStyle='#edf4ed';
+      p.lineWidth=5;
+      for(let i=0;i<48;i++) {
+        p.beginPath();
+        p.moveTo(92,714);
+        p.lineTo(92+850*Math.cos(i*.131),714+850*Math.sin(i*.131));
+        p.stroke();
+      }
       p.font = 'bold 139px sans-serif';
       // The blade is printed on both faces. Central sees the reverse.
       p.translate(192,0);
@@ -1731,7 +1890,7 @@ function shopDecor(mesh) {
       k = .5 - pos.getX(i);
     pos.setXYZ(
       i,
-      8.197 - .171 * t + .042 * Math.sin(7 * t) + k * .18,
+      8.173 - .171 * t + .042 * Math.sin(7 * t) + k * .18,
       24.618 + 3.31 * t,
       -4.227 + k * (.322 + .335 * Math.sin(2.5 * t))
     );

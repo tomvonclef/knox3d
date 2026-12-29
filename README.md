@@ -4,7 +4,7 @@ Knox3D models downtown Knoxville, Tennessee, at real scale using open data from 
 
 Use it in Blender, Unreal Engine, Unity, three.js or a mapping program.
 
-The [Old City entrances](references/old-city.md#december-28-entrances) include the round courtyard at Jackson and North Central, the diagonal doors at Boyd’s Jig & Reel and the sloping Williams Street garage at Regas Square. The pub’s long signs use hand-drawn letterforms. Seven fixed cameras record the December views and the errors from the original fit.
+The [Old City entrances](references/old-city.md#december-28-entrances) include the round courtyard at Jackson and North Central, the diagonal doors at Boyd’s Jig & Reel and the sloping Williams Street garage at Regas Square. The pub’s long signs use hand-drawn letterforms painted into the brick. The courtyard lamps cast light onto the metal canopy, tables and steps. The Williams garage has a sloping outer soffit and a screened ramp behind the grille. Seven fixed cameras record the December views and the errors from the original fit.
 
 The [G10 decks, North Gay row at 517 and Convention Center roofs](references/roof-tiers.md) use the original LiDAR returns to separate ramps, shallow ridges, raised roof edges, service courts and lower canopies. See the [height comparison and Blender checks](checks/roof-tiers.md). The two buildings at the edge of the map are in the full model. The [export commands](checks/roof-tiers.md#blender) include both ends of each building.
 

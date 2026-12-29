@@ -306,3 +306,31 @@ With the Coliseum aerial update integrated, the following stock `tools/photo.mjs
 At 5b67a32 the five close views were identical with wall culling on and off. In 8376 three pixels varied by more than 35 channel levels at the left edge. The largest difference in 8377 was 11. After integration, compare the diagonal road seal at the bottom of 8376 for texture aliasing. Both runs of `pipeline/2g_walk.mjs` must agree, with the court and Coliseum decks and rails present. The merged city uses the latest aerial building records and the existing Old City cover list.
 
 The full-detail Central and intersection views still exceed both street targets after the merge. Keep the observed winter branches and foreground fixtures in the master. The five opaque landmark meshes shared no exact triangles in world coordinates at viewer precision. The pavement close-ups exposed two texture issues. Centering the asphalt noise on the local road removed diagonal bands, and filtering one layer of aggregate on the courtyard removed bright speckles. Recheck row C in 8379 and row D in 8376.
+
+### Old City lighting, upper floors and Williams entrance
+
+Compare with 55798ea in the same seven [December cameras](../references/old-city.md#december-28-entrances). The five opaque meshes below had no repeated positional triangles and no triangle dropped during packing. These counts exclude separate sign textures and their transparent meshes.
+
+| Mesh | Triangles | Packed bytes |
+| --- | ---: | ---: |
+| Boyd’s | 58,037 → 58,537 | 3,715,014 → 3,758,158 |
+| Cream corner and balcony | 4,465 → 11,629 | 444,870 → 1,042,590 |
+| Courtyard | 212,359 → 206,684 | 16,787,832 → 16,615,836 |
+| South warehouses | 28,535 → 29,233 | 2,798,458 → 2,834,574 |
+| Regas | 135,208 → 136,716 | 14,572,628 → 14,694,204 |
+
+Stock `tools/photo.mjs` with `Q=low` at 800 × 600 for the landscape group and 600 × 800 for Williams. No additional draw calls. The balcony rings, shutter slats and arch heads add geometry to the intersection view. The full-detail street views still exceed the app targets.
+
+| View | Calls | Triangles |
+| --- | ---: | ---: |
+| 8379 | 144 → 144 | 2,841,335 → 2,834,187 |
+| 8405 | 121 → 121 | 2,280,399 → 2,272,065 |
+| 8376 | 321 → 321 | 4,805,650 → 4,804,112 |
+| 8377 | 346 → 346 | 4,606,082 → 4,612,907 |
+| 8378 | 227 → 227 | 3,070,521 → 3,070,434 |
+| 8351 | 261 → 261 | 3,297,107 → 3,300,111 |
+| 8419 | 213 → 213 | 2,791,812 → 2,794,472 |
+
+Compare the high quality renders at a 1,200 px long edge with wall culling enabled and disabled. The five close views gave identical decoded images. The largest channel change in 8377 was 11. In 8376 only three pixels changed by over 35, at x = 10–19 on row 623, the same left-edge discrepancy as before. No new opening or shadow disappeared. The soffit and trim add no opaque culling spans. The printed flag is a single two-sided sheet.
+
+The Williams gate test casts rays at (745, 566) and (746, 568). The first hits the pier near y = 33.42 m and the second clears it. In daylight, compare the ramp patch at x = 503–617 and y = 904–937 in 8351. Mean grayscale after smoothing at σ = 4 px changed from 81.7 to 32.7 against 28.8 in the photo. The two night reports differ in sky settings as well as local illumination. Keep these private photo checks separate from the stock cost measurements.

@@ -2,14 +2,15 @@
 // storefronts run straight down the street but the lots bend across them.
 // Upper lights and the ironwork come from the 2015 view. The shop windows
 // beneath the balcony, obscured by traffic, are approximate.
-import { Geo, rng } from './common.js';
-import { face, lit } from './crossover.js';
+import * as T from 'three';
+import { Geo, rng, propMat } from './common.js';
+import { face } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { up, ring } from './church.js';
 
 const yaw = .67 - Math.PI / 2 - Math.atan(.421);
-const cream = '#cfbf99', pale = '#dfd3bb', green = '#444e3c', rust = '#894230';
+const cream = '#cfbf99', pale = '#dfd3bb', green = '#252c2b', rust = '#894230';
 const brick = (g, c) => g.set(c, .94, 0, 0, 16);
 const metal = (g, c = '#242526') => g.set(c, .54, .31);
 
@@ -31,7 +32,7 @@ function bay(g, r, wall, x, span, y, door, frame) {
 }
 
 function creamFront(g, r, w, count) {
-  const top = 30.95, half = w / 2, wall = rect(0, 20.8, w, top);
+  const top = 31.51, half = w / 2, wall = rect(0, 20.8, w, top);
   for (let i = 0; i < count; i++) {
     const span = w / count, x = span * (i + .5);
     bay(g, r, wall, x, span, 21.978, i === 0, pale);
@@ -40,22 +41,44 @@ function creamFront(g, r, w, count) {
     for (const a of [-1, 1]) {
       metal(g, green).box(x + a * (width / 2 + .134), 27.112, .065, .245, 2.478, .083);
     }
-    g.set(pale, .83).box(x, 28.271, -.049, width, .176, .136);
+    // Pale arch over the dark shutters. A slightly projecting keystone
+    // divides the two runs of radial headers on the clipped corner.
+    for (let j=-6;j<=6;j++) {
+      const a = j*.102, radius = width*.865+.065;
+      const key = j===0;
+      g.set(key ? '#e8deca' : j%2 ? '#ad9d83' : '#998e7d',.91)
+        .box(x+radius*Math.sin(a),28.561+.065+radius*(Math.cos(a)-1),
+          key?.132:.073,.097*radius,key?.218:.123,key?.188:.154,0,0,-a);
+    }
+    for (const side of [-1,1]) {
+      metal(g,'#292a2a').box(x+side*width*.463,27.08,-.018,.048,2.44,.077);
+      for (let j=0;j<17;j++)
+        metal(g,'#343232').box(x+side*(width/2+.134),26+j*.14,.112,.218,.034,.042,.24);
+    }
+    metal(g,'#302f2e').box(x,27.131,-.015,width,.059,.074);
+    g.set(pale, .83).box(x, 28.309, -.049, width, .114, .136);
   }
   // The recessed panel turns the clipped corner. The two vertical rows
   // of dark headers on its edges continue down to the balcony floor.
   const width = w - .588;
-  wall.holes.push(hole(half, 29.028, width, 1.132));
-  brick(g, '#b3a585').box(half, 29.597, -.204, width + .08, 1.196, .112);
+  wall.holes.push(hole(half, 29.23, width, 1.469));
+  brick(g, '#b3a585').box(half, 29.962, -.204, width + .08, 1.541, .112);
+  for (const y of [29.23,30.7]) {
+    brick(g, '#9c8b70').box(half,y,.023,width+.1,.052,.101);
+    for (let i=0; i<Math.round(width/.162);i++)
+      brick(g, i%2 ? '#796d5d' : '#a79678').box(.372+.162*i,y,.086,.101,.057,.048);
+  }
   brick(g, cream); solid(g, wall, -.26, .26);
   if (count === 1) {
     for (const x of [.086, w - .086]) {
-      for (let i = 0; i < 28; i++) brick(g, '#95856a').box(x, 26.023 + .159 * i, .024, .079, .061, .067);
+      for (let i = 0; i < 31; i++) brick(g, '#95856a').box(x, 26.023 + .159 * i, .024, .079, .061, .067);
     }
   }
   g.set(pale, .79).box(half, top - .183, .067, w + .074, .219, .281);
   g.box(half, top - .423, .052, w + .063, .063, .258);
-  metal(g, '#aea183').box(half, top - .027, .042, w + .108, .069, .494);
+  for (let i=0;i<w/.139-1;i++)
+    g.box(.104+.139*i,top-.341,.127,.076,.079,.091);
+  metal(g, '#665f55').box(half, top - .027, .042, w + .108, .069, .494);
 }
 
 // The balcony is just over a meter deep. Its slab is clearly resolved
@@ -74,6 +97,13 @@ function balcony(g, w) {
     g.bar([x, 29.209, .021], [x, 28.658, edge], .026, 6);
   }
   g.box(mid, 28.699, edge, w, .084, .049);
+  for (let j=0;j<12;j++) {
+    const x=(j+.5)*w/12;
+    for (const y of [26.079,26.623]) g.tor(x,y,edge+.019,.13,.013,4,12,0);
+    g.box(x,25.592,edge+.062,.063,.101,.083);
+    g.set('#ffdfaf',.49,0,-.78).sph(x,25.527,edge+.062,.027,6,4);
+    metal(g);
+  }
   for (const x of [.038, w - .038]) {
     g.box(x, 26.781, edge / 2, .046, .053, edge);
     for (let i = 1; i <= 6; i++) g.box(x, 26.306, edge * i / 7, .027, .999, .022);
@@ -134,9 +164,9 @@ export function centralCorner(W, add) {
     balcony(g, w);
   });
   face(g, d, c, w => southFront(g, r, w));
-  roof(g, a, c, corner(112, 0), corner(112, 4), 30.873, 30.239, 29.436, '#927c65');
+  roof(g, a, c, corner(112, 0), corner(112, 4), 31.433, 30.647, 29.436, '#927c65');
   roof(g, c, d, corner(107, 0), corner(107, 3), 29.844, 29.128, 28.286, '#925844');
-  g.set('#938d83', .86); up(g, vertex(a, 30.873), vertex(b, 30.873), vertex(c, 30.873));
+  g.set('#938d83', .86); up(g, vertex(a, 31.433), vertex(b, 31.433), vertex(c, 31.433));
   for (const [s, d, h, w, l] of [[51.605, 10.208, 32.232, .609, .883],
     [57.828, 12.239, 31.436, 1.209, 1.593], [68.653, 30.988, 30.287, 1.11, 1.831],
     [72.701, 32.301, 29.215, 1.434, 1.845]]) {
@@ -144,5 +174,16 @@ export function centralCorner(W, add) {
     metal(g, '#5c5d58').box(s, h, d, w + .102, .073, l + .096, 0, .499);
   }
   const mesh = add(g, 207.4, 0, -855.6, yaw);
-  mesh.name = 'central_alley_corner'; mesh.material = lit();
+  mesh.name = 'central_alley_corner';
+  mesh.material = propMat({
+    side: T.DoubleSide, fade: true,
+    color: `if(vM.w>15.5 && vM.w<16.5 && vOb.x<56.5) {
+      vec2 wall=vec2(vOb.x+vOb.z,vOb.y);
+      float patchiness=fbm(wall*.78)+.24*vn(wall*5.6);
+      float chipped=smoothstep(.658,.88,patchiness)*vn(wall*17.);
+      float streak=vn(wall*vec2(5.,.53));
+      diffuseColor.rgb*=(.89+.24*streak)*(1.-.75*chipped);
+    }`,
+    emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
+  });
 }

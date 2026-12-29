@@ -280,21 +280,45 @@ function eastWall(g, r, w) {
   const bays = [4.44, 8.63, 13.11, 17.24, 21.53, 25.91];
   for (const [i, offset] of bays.entries()) {
     const x = w - offset;
-    for (const y of [28.426 + .049*i, 32.141 + .048*i]) {
-      const h = 2.071, span = 1.783;
+    for (const upper of [false, true]) {
+      const y = upper ? 32.03 + .048*i : 28.426 + .049*i;
+      const h = upper ? 2.182 : 2.071, span = 1.783;
       wall.holes.push(hole(x, y, span, h));
-      const pane = i % 2 ? '#202027' : '#24282f';
-      g.set(pane,.275,.265).box(x, y + h/2, -.179, span, h, .044);
-      for (let j=1; j<5; j++) metal(g, '#484741')
-        .box(x + (j/5-.5)*span, y + h/2, -.127, .033, h, .053);
-      for (let j=1; j<4; j++) metal(g, '#43423f')
-        .box(x, y + h*j/4, -.104, span, .029, .052);
-      // Returning iron sash, central hopper pane and weathered stone sill.
+      // Steel lights. The last bay catches sky through the return, while
+      // the others have a shaded interior and a projecting hopper sash.
+      const glass = upper && i === 5 ? ['#657071','#757c71','#526264','#a5c8d3']
+        : ['#445559','#2b313b','#262931','#37444c'];
+      const open = upper && i === 3;
+      for (let j=0; j<4; j++) {
+        const u = x + span*(j/4-.5), v = u + span/4;
+        const d = open && j >= 2 ? .173 : -.149;
+        g.set(glass[j],.48,.018,-.094)
+          .quad([u,y,d],[v,y,d],[v,y+h/2,-.149],[u,y+h/2,-.149])
+          .quad([u,y+h/2,-.149],[v,y+h/2,-.149],[v,y+h,-.149],[u,y+h,-.149]);
+        if (j && !(open && j===2)) metal(g,'#49494c').bar([u,y,d],[u,y+h/2,-.149],.021,5)
+          .box(u,y+h*.75,-.127,.038,h/2,.048);
+      }
+      for (const j of [1,2,3]) {
+        metal(g,'#47474b');
+        if (open && j === 1) {
+          g.box(x-span/4,y+h/4,-.104,span/2,.046,.052);
+          g.box(x+span/4,y+h/4,.046,span/2,.046,.052);
+        } else g.box(x,y+h*j/4,-.104,span,.046,.052);
+      }
+      if (open) {
+        metal(g,'#49494c').box(x,y+h*.75,-.127,.038,h/2,.048);
+        for (const u of [x, x+span/2]) {
+          metal(g,'#3f4341').tri([u,y,-.149],[u,y,.173],[u,y+h/2,-.149]);
+          g.bar([u,y,.173],[u,y+h/2,-.149],.028,6);
+        }
+        metal(g,'#33373c').box(x+span/4,y+.02,.176,span/2,.046,.045);
+        g.set('#bd4e36').bar([x+.157,y+.02,.201],[x+.42,y+1.37,-.053],.013,5);
+      }
       for (const side of [-1, 1])
-        metal(g, '#34343a').box(x + side*.809, y + h/2, -.072, .071, h, .144);
-      for (const dh of [.514, 1.493])
-        metal(g, '#2e2d31').box(x, y + dh, -.055, span, .057, .081);
-      cut(g, '#70655e').box(x, y - .059, .049, 1.84, .117, .179);
+        metal(g, '#37373a').box(x + side*.809, y + h/2, -.072, .071, h, .144);
+      metal(g, '#5a5955').box(x-.518, y+h/2, -.077, .065,h,.097);
+      cut(g, '#978f85').box(x, y - .059, .049, 1.84, .117, .179);
+      cut(g, '#645951').box(x, y - .147, .025, 1.781, .059, .103);
       for (let j = -9; j <= 9; j++) {
         const top = h + .164 - .0012*j*j;
         brick(g, j%2 ? '#75392f' : '#8e4938')
@@ -324,7 +348,7 @@ function eastWall(g, r, w) {
       metal(g,'#888785').bar(sash(x,0),sash(x,1),.014,4);
     }
   }
-  g.set('#76362b', .96, 0, 0, 28);
+  g.set('#975541', .96, 0, 0, 28);
   solid(g, wall, -.249, .249);
   // The coping steps up after the first short return. Water tracks
   // and lime residue are most visible around the old arched heads.
@@ -415,6 +439,16 @@ export function jacksonSouth(W, add) {
       float streaks = vn(wall*vec2(2.3,.23));
       diffuseColor.rgb*=.73+.35*streaks;
       diffuseColor.rgb += vec3(.09,.065,.043)*lime;
+      if(abs(vOb.x+37.5)<.8) {
+        float bay = vOb.z-10.255;
+        float dx = abs(mod(bay-4.44+2.15,4.30)-2.15);
+        float drop = 32.03+.0112*(bay-4.44)-wall.y;
+        float runoff = vn(wall*vec2(12.,1.35));
+        float stain = (1.-smoothstep(.81,1.13,dx)) * step(.08,drop)
+                    * (1.-smoothstep(.18,1.26,drop+.43*runoff));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.022,.019,.023),stain*(.94-.43*runoff));
+        diffuseColor.rgb += vec3(.092,.077,.056)*smoothstep(.62,.91,wet+.24*wear);
+      }
     }`,
     emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
   });
