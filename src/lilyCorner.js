@@ -8,7 +8,8 @@
 import { cornerPoint } from './depotPlan.js';
 import * as T from 'three';
 import { Geo, rng } from './common.js';
-import { lamplit, shade } from './crossover.js';
+import { shade, street } from './crossover.js';
+import { mirrorGlass } from './reflections.js';
 import { hole, rect, solid } from './market.js';
 import { poly } from './church.js';
 import { paintSign } from './signs.js';
@@ -17,8 +18,9 @@ const TURN = 38.2 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [
 export { cornerPoint };
 export const SHOPS = { front: .45, party: 15.05, mill: 1.25, depot: -14.05, step: -6 };
 const { front: F, party: E, mill: M, depot: N, step: K } = SHOPS;
-const STUCCO = '#a89d86', QUOIN = '#4f332b', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#442122';
-const stucco = (g, k = 1) => g.set(shade(STUCCO, k), .93, 0, 0, 15);
+const STUCCO = '#b5a890', QUOIN = '#4f332b', TRIM = '#5c5853', BROWN = '#5a4a42', RED = '#7f1f25', BLOCK = '#62403d';
+const stucco = (g, k = 1) => g.set(shade(STUCCO, k), .93, 0, 0, 41);
+const block = (g, k = 1) => g.set(shade(BLOCK, k), .92, 0, 0, 40);
 const brick = (g, k = 1, c = QUOIN) => g.set(shade(c, k), .92, 0, 0, 16);
 const glass = (g, c = '#222b30', glow = 0) => g.set(c, .08, .55, glow);
 
@@ -176,18 +178,18 @@ function warehouse(g, r, W) {
   const wall = rect(-b, 25.4, -a, top), rib = [[16.1, 20.45, 4], [21.2, 27.3, 5], [28.1, 31.85, 3]];
   for (const [p, q] of rib) wall.holes.push(hole(-(p + q) / 2, 45.1, q - p, 1.38));
   wall.holes.push(hole(-30.85, 29.35, 3.1, 3.15), hole(-34.05, 25.5, 1.02, 2.95), hole(-31.2, 25.5, 1.24, 3.05));
-  brick(g, 1, BLOCK); solid(g, wall, -.34, .34);
+  g.set(BLOCK, .92, 0, 0, 40); solid(g, wall, -.34, .34);
   for (const [p, q, n] of rib) {
     g.set('#3a2c29', .9).box(-(p + q) / 2, 45.8, -.3, q - p, 1.38, .03); const w = (q - p) / n;
     for (let i = 0; i < n; i++) { g.set('#a7a394', .85).box(-q + (i + .5) * w, 45.75, -.25, w - .13, 1.24, .03).set('#8b877b', .85); for (let k = 1; k < 4; k++) g.box(-q + i * w + .065 + (w - .13) * k / 4, 45.75, -.225, .02, 1.24, .02); }
-    brick(g, .8, BLOCK).box(-(p + q) / 2, 45.05, .03, q - p + .1, .1, .1);
+    block(g, .8).box(-(p + q) / 2, 45.05, .03, q - p + .1, .1, .1);
   }
   g.set('#39424a', .7, .15).box(-30.85, 30.92, -.2, 3.1, 3.15, .05); for (const k of [-.52, .52]) g.set('#2c343b', .7).box(-30.85 + k, 30.92, -.17, .04, 3.15, .02);
   g.set('#2e2724', .8).box(-34.05, 26.97, -.22, 1.02, 2.95, .05).box(-31.2, 27.02, -.22, 1.24, 3.05, .05); g.set('#77736b', .9, 0, 0, 15).box(-31.2, y(31.2) + .06, .2, 1.4, .18, .6);
   for (const s of [31.17, 29.03]) g.set('#9c9b94', .7).box(-s, 38.24, .03, .24, .3, .06);
   for (let s = a; s < b - .1; s += 2.36) g.set('#6b655d', .9, 0, 0, 15).box(-(s + 1.18), y(s + 1.18) + .06, .025, 2.37, .36, .06);
   g.pop();
-  brick(g, .95, BLOCK).box(a + .17, 40.8, (c + d) / 2, .34, 15.1, d - c).box(b - .17, 36.9, (c + d) / 2, .34, 23, d - c).box((14.4 + b) / 2, 37, d - .17, b - 14.4, 22.6, .34);
+  block(g, .95).box(a + .17, 40.8, (c + d) / 2, .34, 15.1, d - c).box(b - .17, 36.9, (c + d) / 2, .34, 23, d - c).box((14.4 + b) / 2, 37, d - .17, b - 14.4, 22.6, .34);
   g.set('#6b665f', .75, .1); for (const [x, z, w, l] of [[(a + b) / 2, c + .2, b - a + .1, .5], [(a + b) / 2, d - .2, b - a + .1, .5]]) g.box(x, top + .04, z, w, .09, l); for (const x of [a + .2, b - .2]) g.box(x, top + .04, (c + d) / 2, .5, .09, d - c);
   g.set('#8d8a84', .93, 0, 0, 15).box((a + b) / 2, 47.66, (c + d) / 2, b - a - .6, .12, d - c - .6);
   g.set('#a29f98', .8).box(25.9, 48.05, -11.7, 3.6, .8, 3.2);
@@ -196,12 +198,12 @@ function warehouse(g, r, W) {
 // Corrugated bin room with the salvage yard's old sign, and the brick
 // elevator heads behind it.
 function headhouse(g) {
-  const x0 = 14.35, x1 = 25.4, z0 = .32, z1 = 5.4, y0 = 46.3, y1 = 52.75, yellow = '#b0a77c';
+  const x0 = 14.35, x1 = 25.4, z0 = .32, z1 = 5.4, y0 = 46.3, y1 = 52.75, yellow = '#a5a18c';
   g.set(yellow, .7, .15).box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0);
   for (let i = 0; i < 28; i++) g.set(shade(yellow, i % 2 ? .82 : 1.06), .7, .15).box(x0 + (i + .5) * (x1 - x0) / 28, (y0 + y1) / 2, z0 - .012, .13, y1 - y0, .05);
   for (let i = 0; i < 13; i++) g.set(shade(yellow, i % 2 ? .82 : 1.06), .7, .15).box(x0 - .012, (y0 + y1) / 2, z0 + (i + .5) * (z1 - z0) / 13, .05, y1 - y0, .13);
   g.set('#8f8b7c', .6, .2).box((x0 + x1) / 2, y1 + .06, (z0 + z1) / 2, x1 - x0 + .4, .16, z1 - z0 + .4);
-  brick(g, 1, BLOCK).box((x0 + 31) / 2, 49.6, 10.1, 31 - x0, 6.6, 8.6).box(17.4, 53.6, 7.95, 5.4, 3.3, 4.9);
+  block(g, 1).box((x0 + 31) / 2, 49.6, 10.1, 31 - x0, 6.6, 8.6).box(17.4, 53.6, 7.95, 5.4, 3.3, 4.9);
   g.set('#393635', .7, .1).box(17.4, 55.36, 7.95, 5.9, .26, 5.4).set('#5f5b55', .8).box((x0 + 31) / 2, 52.96, 10.1, 31 - x0 + .2, .12, 8.8);
   g.set('#2f3a42', .2, .4).box(x0 - .02, 50, 6.55, .05, 1.1, 1.2).set('#c8c5bc', .7).box(x0 - .04, 50, 5.92, .06, 1.2, .1);
   g.set('#6a6864', .5, .5).cyl(22, 55, 8.2, .025, 4.2, 5).cyl(22, 57.4, 8.2, .012, 1.4, 4);
@@ -247,6 +249,6 @@ export function lilyCorner(W, add) {
   g.push(0, 0, N, 0, Math.PI); depotFront(g, r, W); g.recordWall(walls, -E, 0, -F, 0, 28.7, 29.95); g.pop();
   rooms(g, r); warehouse(g, r, W); headhouse(g); millGable(g, r);
   walls.push([15.3, -13.9, 38.5, -13.9, 32.8, 44.9], [15.2, -13.9, 15.2, .1, 34.5, 48.1], [38.5, -13.9, 38.5, .1, 27, 48.1]);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'white_lily_corner'; mesh.material = lamplit(); mesh.userData.solidWalls = walls;
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'white_lily_corner'; mesh.material = street({ mirror: mirrorGlass([148.6, 29, -988.6], 20, .32) }); mesh.userData.solidWalls = walls;
   lettering(mesh, r);
 }

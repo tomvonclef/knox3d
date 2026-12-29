@@ -4,7 +4,7 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lamplit, shade } from './crossover.js';
 import { up } from './church.js';
-import { BAY, BEDS, CHALK, COVERS, CROSSBUCK, CROSSWALKS, ISLAND as WEDGE, LIFT, LINES, OAKS, PADS, PATCHES, RAILS, RAIL_LETTERS, ROADS, TRACK, WALKS, cornerPoint as A, hump, millPoint as M, railAt, railEase, slab, surface, toCorner, walkStrips } from './depotPlan.js';
+import { BAY, BEDS, CHALK, MARKS, COVERS, CROSSBUCK, CROSSWALKS, ISLAND as WEDGE, LIFT, LINES, OAKS, PADS, PATCHES, RAILS, RAIL_LETTERS, ROADS, TRACK, WALKS, cornerPoint as A, hump, millPoint as M, railAt, railEase, slab, surface, toCorner, walkStrips } from './depotPlan.js';
 
 const ASPHALT = '#48494b', CONCRETE = '#908f8b', JOINT = '#45443f', WHITE = '#c9cac5', YELLOW = '#c3942c', CENTRAL = 38.2 * Math.PI / 180;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -73,16 +73,24 @@ function joints(g, W) {
 }
 
 const colour = (g, c) => g.set(c === 'y' ? YELLOW : c === 'worn' ? '#9c8450' : WHITE, .82, 0, 0, 15);
+// Cracks and dark patches in the older asphalt along Depot.
+function wear(g, W) {
+  const r = rng(82), walk = (u, w, a, n, c, wide) => { g.set(c, .97, 0, 0, 0); for (let i = 0; i < n; i++) { const L = .5 + r() * .7, v = [u + Math.cos(a) * L, w + Math.sin(a) * L]; if (v[1] > -3.6 || v[1] < -10.8) return; strip(g, W, M(u, w), M(...v), wide * (.6 + r() * .8), .008); [u, w] = v; a += (r() - .5) * 1.1; } };
+  for (let i = 0; i < 46; i++) walk(-28 + r() * 150, -4 - r() * 6.4, r() < .5 ? r() * .6 : 1.5 + r() * .5, 5 + r() * 9 | 0, '#2c2d2e', .02); for (let i = 0; i < 26; i++) walk(24 + r() * 40, -3.9 - r() * 1.3, (r() - .5) * .6, 2 + r() * 3 | 0, i % 3 ? '#3a3a39' : '#2f2f2e', .3);
+  for (let i = 0; i < 9; i++) walk(26 + r() * 34, -4.2 - r() * 4, r() * 6.283, 3, '#8d8e8a', .025);
+}
 function paint(g, W) {
+  wear(g, W);
   const plain = (a, b, w, c) => { colour(g, c); strip(g, W, a, b, w); };
-  for (const { first, step, along, length, count, width } of CROSSWALKS) for (let i = 0; i < count; i++) { const s = first[0] + step[0] * i, t = first[1] + step[1] * i, e = [along[0] * length / 2, along[1] * length / 2]; plain(A(s - e[0], t - e[1]), A(s + e[0], t + e[1]), width); }
+  for (const { first, step, along, length, count, width } of CROSSWALKS) for (let i = 0; i < count; i++) { const s = first[0] + step[0] * i, t = first[1] + step[1] * i, e = [along[0] * length / 2, along[1] * length / 2]; g.set(WHITE, .82, 0, 0, 42); strip(g, W, A(s - e[0], t - e[1]), A(s + e[0], t + e[1]), width); }
   for (const l of LINES) plain(...l); for (const [a, b] of CROSSBUCK) { colour(g); strip(g, W, a, b, .36, .021); }
   // Two tall Rs, read by drivers heading for the tracks.
   const letter = (at, h, w, strokes, turn) => { const [s0, t0] = toCorner(...at), c = Math.cos(turn), q = Math.sin(turn); colour(g); for (const [a, b, p, r] of strokes) { const P = (u, v) => { const x = (u - .5) * w, y = (.5 - v) * h; return A(s0 + x * c - y * q, t0 + x * q + y * c); }; strip(g, W, P(a, b), P(p, r), .1, .022); } };
-  const R = [[0, 0, 0, 1], [0, 1, .8, 1], [.8, 1, 1, .86], [1, .86, 1, .62], [1, .62, .8, .5], [.8, .5, 0, .5], [.35, .5, 1, 0]]; for (const p of RAIL_LETTERS) letter(p, 1.75, .5, R, Math.PI);
+  const R = [[0, 0, 0, 1], [0, 1, .8, 1], [.8, 1, 1, .86], [1, .86, 1, .62], [1, .62, .8, .5], [.8, .5, 0, .5], [.35, .5, 1, 0]]; for (const p of RAIL_LETTERS) letter(p, 1.15, .5, R, Math.PI);
   const type = { N: [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]], O: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]], P: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, .5], [1, .5, 0, .5]], A: [[0, 0, 0, .8], [0, .8, .5, 1], [.5, 1, 1, .8], [1, .8, 1, 0], [0, .45, 1, .45]], R, K: [[0, 0, 0, 1], [0, .45, 1, 1], [.25, .6, 1, 0]], I: [[.5, 0, .5, 1]], G: [[1, .85, .8, 1], [.8, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, .45], [1, .45, .55, .45]] };
   for (const [u0, w0, h] of [[27.28, -4.49, .27], [42.1, -4.4, .27], [6.43, -3.78, .2]]) [...'NO PARKING'].forEach((ch, i) => { g.set('#b9bab6', .85); for (const [a, b, p, q] of type[ch] || []) { const P = (u, v) => M(u0 + i * .21 + u * .14, w0 + v * h); strip(g, W, P(a, b), P(p, q), .032, .022); } });
   // Survey chalk, tar patches, covers and the curb inlet.
+  g.set('#c4602c', .85); for (const [a, b] of MARKS) strip(g, W, a, b, .055, .016);
   g.set('#b4b5b2', .9); for (const l of CHALK) for (let i = 1; i < l.length; i++) strip(g, W, l[i - 1], l[i], .032, .019);
   for (const p of PATCHES) { const h = q => [q[0], W.groundAt(...q) + LIFT + .006, q[1]]; g.set('#37383a', .97, 0, 0, 35); top(g, ...p.map(h)); g.set('#222325', .97); p.forEach((q, i) => strip(g, W, q, p[(i + 1) % 4], .035, .009)); }
   for (const [p, r, c = '#3b3a38'] of COVERS) { const y = W.groundAt(...p) + (surface(...p) ?? LIFT); g.set('#2a2a29', .7, .3).cyl(p[0], y + .005, p[1], r + .05, .008, 24).set(c, .6, .4, 0, 5).cyl(p[0], y + .012, p[1], r, .008, 24); }
@@ -128,9 +136,10 @@ function crossing(g, W) {
   const { start, end, west, east } = TRACK, last = 69.2, y = (s, t) => { const p = A(s, t); return [p[0], W.groundAt(...p) + LIFT + hump(t), p[1]]; };
   // Asphalt panels stop at each rail. Along s the breaks follow the steel.
   const breaks = s => { const r = [0, 1, 2, 3].map(i => railAt(i, s)); return [[start, r[0] - .062], [r[0] + .108, r[1] - .108], [r[1] + .062, r[2] - .062], [r[2] + .108, r[3] - .108], [r[3] + .062, last]]; };
+  const pale = new T.Color('#7d766b'), worn = (c, x, z) => { asphalt(c, x, z); c.lerp(pale, Math.max(0, Math.min(1, (toCorner(x, z)[1] - 53) / 7)) * .9); };
   const n = 14; for (let k = 0; k < 5; k++) for (let j = 0; j < n; j++) { const m = k === 0 || k === 4 ? 5 : 2; for (let i = 0; i < m; i++) {
     const at = (u, v) => { let t = 60; for (let q = 0; q < 3; q++) { const s = west(t) + (east(t) - west(t)) * u, [a, b] = breaks(s)[k]; t = a + (b - a) * v; } return y(west(t) + (east(t) - west(t)) * u, t); };
-    g.set(ASPHALT, .96, 0, 0, 35); blend(g, asphalt, at(j / n, i / m), at((j + 1) / n, i / m), at((j + 1) / n, (i + 1) / m), at(j / n, (i + 1) / m)); } }
+    g.set(ASPHALT, .96, 0, 0, 35); blend(g, worn, at(j / n, i / m), at((j + 1) / n, i / m), at((j + 1) / n, (i + 1) / m), at(j / n, (i + 1) / m)); } }
   // Broken asphalt edge down to the ballast on the west side.
   const r = rng(611); for (let t = start; t < 68; t += .5) { const a = [west(t), t], b = [west(t + .5), t + .5], q = p => { const w = A(p[0] - .5 - r() * .35, p[1]); return [w[0], W.groundAt(...w) + .02, w[1]]; }; if (RAILS.some(v => Math.abs(t + .25 - v) < .3)) continue; g.set(shade(ASPHALT, .8 + r() * .3), .97, 0, 0, 35); top(g, y(...a), y(...b), q(b), q(a)); }
   // Rails: bright worn heads, dark grooves on the gauge side. Outside the
@@ -151,7 +160,7 @@ function signal(g, W) {
   for (const e of [-1, 1]) { g.push(0, 4.05, -.09, 0, 0, e * .82); g.set('#dcdcd6', .5).box(0, 0, 0, 1.25, .23, .02); g.pop(); g.push(0, 4.05, .09, 0, 0, e * .82); g.set('#dcdcd6', .5).box(0, 0, 0, 1.25, .23, .02); g.pop(); }
   metal().box(0, 3.02, 0, 1.4, .06, .06); for (const x of [-.42, .42]) for (const e of [-1, 1]) { g.set('#121314', .8).cyl(x, 2.9, e * .16, .3, .03, 20, 1, Math.PI / 2).cyl(x, 2.9, e * .26, .16, .22, 14, .85, Math.PI / 2, 0, 0, true); g.set('#4a0f0f', .25, .1, -.25).cyl(x, 2.9, e * .185, .135, .03, 16, 1, Math.PI / 2); }
   // The arm stands almost upright, red and white by turns.
-  g.push(.5, 1.9, .1, 0, 0, -.055); for (let i = 0; i < 14; i++) g.set(i % 2 ? '#dcdcd6' : '#a8262a', .55).box(0, .75 + i * .47, 0, .1, .47, .045); metal('#8a8e8e').box(0, .25, 0, .12, .7, .1).box(0, -.35, 0, .16, .7, .3); for (const h of [2.4, 4.6, 7]) g.set('#7a1a1a', .3, .1, -.4).cyl(.09, h, 0, .05, .1, 10); g.pop(); g.pop();
+  g.push(.5, 1.9, .1, 0, 0, -.015); for (let i = 0; i < 14; i++) g.set(i % 2 ? '#dcdcd6' : '#a8262a', .55).box(0, .75 + i * .47, 0, .1, .47, .045); metal('#8a8e8e').box(0, .25, 0, .12, .7, .1).box(0, -.35, 0, .16, .7, .3); for (const h of [2.4, 4.6, 7]) g.set('#7a1a1a', .3, .1, -.4).cyl(.09, h, 0, .05, .1, 10); g.pop(); g.pop();
   // Steel service pole with its transformers just behind.
   const q = A(-18.3, 50.6), z = W.groundAt(...q); g.push(q[0], z, q[1], 0, CENTRAL); g.set('#8f9493', .5, .4).cyl(0, 5.5, 0, .13, 11, 12, .72); g.set('#6b6055', .95, 0, 0, 3).box(0, 10.6, .1, 2.2, .1, .1); g.set('#9a9e9d', .5, .4); for (const [x, e] of [[-.4, .1], [.36, .2]]) g.cyl(x, 8.6, e, .17, .7, 14).cyl(x, 9, e, .035, .2, 6); g.pop();
   // Advance signal sign at the mill's corner, barrier blocks beside the ties.

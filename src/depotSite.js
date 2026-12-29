@@ -12,13 +12,13 @@ import { poly } from './church.js';
 import { paintSign } from './signs.js';
 import { HAUL, SITE, cornerPoint as A, inSite, millPoint as M, toCorner, toMill } from './depotPlan.js';
 
-const ORANGE = '#cc5524', RED = '#8e1f22', BLUE = '#1c2f63', YELLOW = '#c39320';
+const ORANGE = '#cc5524', RED = '#8e1f22', BLUE = '#1d3365', YELLOW = '#c39320';
 // Outer edge of the closure: along Depot, round the corner and down
 // Central to the gate, then on to the railroad.
 export const LINES = { depot: [M(5.1, -11.35), M(140.4, -11.7)], corner: [A(-26, -20.3), A(-14.35, -16.55)], central: [A(-14.5, -15.6), A(-14.95, 16)], tracks: [A(-14.95, 22.4), A(-15.4, 34.5)] };
 // Fence without barriers, from the last block to the railroad and along it.
 const RAIL = [A(-15.5, 35), A(-21.2, 49), A(-66, 47.6)];
-export const CRANES = [{ at: [125, -947.5], slew: 59.6, aim: [-.45, .895], jib: 36.5 }, { at: [65.6, -899.7], slew: 58.6, aim: [-.975, .225], jib: 38 }];
+export const CRANES = [{ at: [125, -947.5], slew: 59.1, aim: [-.438, .899], jib: 36.5, trolley: 33.5, drop: 18.4 }, { at: [65.6, -899.7], slew: 61.1, aim: [-.987, .162], jib: 35, trolley: 24.3, drop: 20.1 }];
 // Two openings in the barriers along Depot, closed by mesh gates, and the
 // stretches of the fence behind that carry a printed banner. All are u.
 export const GAPS = [[67.5, 70.8], [87.4, 95.2]];
@@ -79,7 +79,7 @@ function closure(g, W, faces) {
   for (const [a, b] of layout.leaves) { g.push(a[0], W.walkAt(...a), a[1], 0, facing(a, b)); panel(g, length(a, b), 2.4, true); g.pop(); }
 }
 
-function crane(g, W, { at: [x, z], slew, aim, jib }) {
+function crane(g, W, { at: [x, z], slew, aim, jib, trolley: t, drop }) {
   const y = W.groundAt(x, z), red = (k = 1) => g.set(shade(RED, k), .55, .15), turn = Math.atan2(-aim[1], aim[0]);
   g.set('#8b877e', .9, 0, 0, 15).box(x, y + .35, z, 6.2, .9, 6.2);
   red(); g.truss(y + .7, slew - 1.2, 1.55, 1.55, 4, Math.round((slew - y) / 2.95), .085, x, z, Math.PI / 4 + turn);
@@ -101,7 +101,7 @@ function crane(g, W, { at: [x, z], slew, aim, jib }) {
   red(.95).box(-11.7, .75, 0, 3.1, 2.9, 1.1); steel(g, '#6f7375').box(-6, 2.32, 0, 9, .06, 1.6); for (const e of [-.85, .85]) for (const h of [2.85, 3.35]) g.box(-6, h, e, 9, .04, .04);
   g.set('#3c4042', .6, .3).cyl(-4.4, 2.8, 0, .42, 1.1, 12, 1, Math.PI / 2);
   // Trolley, falls and hook block.
-  const t = jib * .93; red().box(t, 1.95, 0, 1.4, .3, 1.5); g.set('#26282a', .6); for (const e of [-.35, .35]) g.bar([t + e, 1.8, 0], [t + e, -13.2, 0], .018, 4); red().box(t, -13.6, 0, .95, .9, .35); g.set('#26282a', .6).tor(t, -14.3, 0, .16, .05, 5, 10, 0).bar([t, -14.4, 0], [t, -21.6, 0], .03, 4);
+  const low = 1.95 - drop; red().box(t, 1.95, 0, 1.4, .3, 1.5); g.set('#26282a', .6); for (const e of [-.35, .35]) g.bar([t + e, 1.8, 0], [t + e, low + .4, 0], .018, 4); red().box(t, low, 0, .95, .9, .35); g.set('#26282a', .6).tor(t, low - .7, 0, .16, .05, 5, 10, 0).bar([t, low - .8, 0], [t, low - 7.6, 0], .03, 4);
   g.pop();
   return { x, z, y: slew, turn };
 }
@@ -152,7 +152,7 @@ function plant(g, W) {
   { const [x, y, z] = at(118, 27.2); sheet3(g, x, y, z, D, 6.1, 2.5, 2.45, '#b3a988'); g.push(x, y, z, 0, D); g.set('#1d2a55', .6); for (const [a, h, w, t] of [[.5, 1.5, .1, -.28], [.86, 1.5, .1, .28], [.68, 1.35, .3, 0], [1.25, 1.5, .1, 0], [1.75, 1.5, .1, 0], [1.5, 1.5, .45, 0]]) g.box(a, h, 1.27, w, t || w === .1 ? 1.1 : .1, .015, 0, 0, t); g.pop(); }
   sheet3(g, 126, Y(126, -913.5), -913.5, ALONG + 1.2, 6, 2.5, 2.4, '#a69c86'); { const [x, y, z] = at(72.3, -18.6); sheet3(g, x, y, z, D, 6, 2.5, 2.4, '#27558a'); }
   { const [x, y, z] = at(100.4, -15); sheet3(g, x, y, z, D, 6, 2.5, 2.4, '#a89f7c'); g.push(x, y, z, 0, D); g.set('#17181a', .9).box(-3.005, 1.35, 0, .02, 2.3, 2.2); g.set('#a89f7c', .7, .2).box(-3.5, 1.35, 1.2, 1.05, 2.4, .05).box(-3.4, 1.35, -1.25, .9, 2.4, .05, 0, .5); g.set('#5f8f3f', .7).box(-2.98, .75, .3, .05, .5, .6); g.pop(); const [a, b, c] = at(94, -13.2); for (let i = 0; i < 9; i++) g.set(shade('#b9b7ae', .8 + r() * .3), .95).box(a + (r() - .5) * 1.6, b + .1 + (i > 5 ? .16 : 0), c + (r() - .5) * .8, .6, .17, .36, 0, r() * 3); }
-  { const x = 123, z = -957.6, y = Y(x, z); g.push(x, y, z, 0, .93); steel(g, '#8a877c'); for (const a of [-2.7, 2.7]) for (const b of [-1.2, 1.2]) g.box(a, 1.6, b, .2, 3.2, .2); g.set('#a9a285', .6, .15).box(0, 4.7, 0, 7.4, 1.7, 2.9); for (const e of [-1, 1]) g.quad([-3.7 * e, 3.85, 1.45 * e], [3.7 * e, 3.85, 1.45 * e], [2.2 * e, 2.6, .5 * e], [-2.2 * e, 2.6, .5 * e]).quad([-3.7 * e, 5.55, 1.45 * e], [3.7 * e, 5.55, 1.45 * e], [3 * e, 6, .7 * e], [-3 * e, 6, .7 * e]); g.box(0, 5.98, 0, 6, .05, 1.4).box(-1.4, 6.1, 0, .9, .2, .8).box(1.6, 6.1, 0, .9, .2, .8); for (const a of [-1.2, 1.2]) g.box(a, 4.2, 0, .22, 2.4, 3); g.pop(); }
+  { const x = 95.3, z = -951.6, y = Y(x, z); g.push(x, y, z, 0, .93, 0, .64); steel(g, '#8a877c'); for (const a of [-2.7, 2.7]) for (const b of [-1.2, 1.2]) g.box(a, 1.6, b, .2, 3.2, .2); g.set('#a9a285', .6, .15).box(0, 4.7, 0, 7.4, 1.7, 2.9); for (const e of [-1, 1]) g.quad([-3.7 * e, 3.85, 1.45 * e], [3.7 * e, 3.85, 1.45 * e], [2.2 * e, 2.6, .5 * e], [-2.2 * e, 2.6, .5 * e]).quad([-3.7 * e, 5.55, 1.45 * e], [3.7 * e, 5.55, 1.45 * e], [3 * e, 6, .7 * e], [-3 * e, 6, .7 * e]); g.box(0, 5.98, 0, 6, .05, 1.4).box(-1.4, 6.1, 0, .9, .2, .8).box(1.6, 6.1, 0, .9, .2, .8); for (const a of [-1.2, 1.2]) g.box(a, 4.2, 0, .22, 2.4, 3); g.pop(); }
   const cage = (u, w, L, turn, k) => { const [x, y, z] = at(u, w); g.push(x, y + .45 + k * .8, z, 0, turn); g.set(shade('#4a3328', .8 + r() * .4), .85, .3); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; g.bar([-L / 2, Math.sin(a) * .4, Math.cos(a) * .4], [L / 2, Math.sin(a) * .4, Math.cos(a) * .4], .016, 3, 1, true); } for (let i = 0; i <= L / .3; i++) g.tor(-L / 2 + i * .3, 0, 0, .4, .01, 3, 10, 0, Math.PI / 2, 0); g.pop(); };
   for (const [u, w, k] of [[76.5, -18.2, 0], [76.5, -19.1, 0], [76.5, -18.65, 1], [77, -20, 0]]) cage(u, w, 7, D, k); cage(110, -34, 6, D, 0); cage(110, -35, 6, D, 0);
   { const [x, y, z] = at(16.5, -23.4); g.push(x, y, z, 0, D); g.set('#c79a1d', .55, .1).box(0, .75, 0, 3, 1.3, 1.6); g.set('#8f7a4a', .9).box(-3, .55, .1, 1.9, 1.1, 1.3); g.pop(); } { const [x, y, z] = at(22, -24); g.push(x, y, z, 0, D); g.set('#a7834e', .9, 0, 0, 3).box(0, .5, 0, 6, 1, .12); g.pop(); } { const [x, y, z] = at(28.5, -26.5); g.push(x, y, z, 0, D); g.set('#2c5b45', .8).box(0, .7, 0, 2.6, 1.3, 1.6); g.pop(); }
@@ -192,8 +192,11 @@ export function depotSite(W, add) {
   const p = [], n = [], uv = [], q = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   for (let j = 0; j < faces.length; j++) {
     const [name, i, w0, line, inward, s, turn] = faces[j], two = faces[j + 1]?.[0] === name && faces[j + 1][1] === i + 1; if (two) j++;
-    const w = w0 * (two ? 2 : 1) - .02, out = turn + (name === 'yard' ? 0 : Math.PI), c = along(line, i * w0 + w / 2), y = W.walkAt(...c) + 1.38, normal = [Math.sin(out), 0, Math.cos(out)];
-    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { q.set((u - .5) * w, (v - .5) * 1.95, .035).applyAxisAngle(up, out); p.push(c[0] - inward[0] * s + q.x, y + q.y, c[1] - inward[1] * s + q.z); n.push(...normal); uv.push(two ? u : .23 + u * .5, v); }
+    const w = w0 * (two ? 2 : 1) - .02, out = turn + (name === 'yard' ? 0 : Math.PI), c = along(line, i * w0 + w / 2), y = W.walkAt(...c) + 1.38;
+    // The cloth hangs in folds between its ties and bellies out below.
+    const nu = two ? 26 : 13, nv = 6, fold = (u, v) => { const x = u * w, k = j * 1.7; return .035 + .035 * Math.sin(x * 2.1 + k + v * 2.4) * (.4 + v) + .022 * Math.sin(x * 5.3 + k * 2 - v * 5) + .06 * Math.sin(Math.PI * (1 - v)) * (.6 + .4 * Math.sin(x * .8 + k)); };
+    const at = (u, v) => { const d = fold(u, v), h = 1e-3, sag = (v > .99 ? -.05 : 0) * Math.abs(Math.sin(u * w * 1.03)); q.set((u - .5) * w, (v - .5) * 1.95 + sag, d).applyAxisAngle(up, out); p.push(c[0] - inward[0] * s + q.x, y + q.y, c[1] - inward[1] * s + q.z); q.set(-(fold(u + h, v) - d) / h / w, -(fold(u, v + h) - d) / h / 1.95, 1).normalize().applyAxisAngle(up, out); n.push(q.x, q.y, q.z); uv.push(two ? u : .23 + u * .5, v); };
+    for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) for (const [e, f] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) at((i + e) / nu, (k + f) / nv);
   }
   const sheet = new T.BufferGeometry(); for (const [k, d, m] of [['position', p, 3], ['normal', n, 3], ['uv', uv, 2]]) sheet.setAttribute(k, new T.Float32BufferAttribute(d, m));
   const banners = new T.Mesh(sheet, cloth); banners.name = 'depot_site_banners'; banners.receiveShadow = true; site.add(banners);

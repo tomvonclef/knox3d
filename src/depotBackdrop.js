@@ -6,7 +6,8 @@
 // the photograph, crossed with the mapped walls. The backs are estimates.
 // Local x runs along Depot toward Central, z points out into Depot.
 import { Geo, rng } from './common.js';
-import { lamplit, shade } from './crossover.js';
+import { shade, street } from './crossover.js';
+import { mirrorGlass } from './reflections.js';
 import { rect, solid } from './market.js';
 import { poly } from './church.js';
 
@@ -87,5 +88,5 @@ function stepped(g) {
 
 export function depotBackdrop(W, add) {
   const g = new Geo(); flats(g); shop(g); stepped(g);
-  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_backdrop'; mesh.material = lamplit();
+  const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'depot_backdrop'; mesh.material = street({ mirror: mirrorGlass([42.5, 32, -967.5], 45, .3) });
 }

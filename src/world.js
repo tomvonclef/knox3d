@@ -1,6 +1,6 @@
 import { gradeMossman, mossmanWalkHeight } from './mossmanPlaza.js';
 import { jacksonGrade, jacksonWalk } from './jacksonPaving.js';
-import { depotWalkHeight, inSite, depotPaved } from './depotPlan.js';
+import { depotWalkHeight, emptyCurb, inSite, depotPaved, siteGrade } from './depotPlan.js';
 import { volunteerLevels } from './volunteerCourt.js';
 import { taylorLevels } from './taylorPlan.js';
 import { cumberlandLevels } from './cumberlandPlan.js';
@@ -64,11 +64,12 @@ export async function loadWorld(read) {
   // elsewhere hold their direction and paint. The building site only takes
   // cars out afterwards: its own detections never gain a draw.
   W.parkingSeed = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
-  W.parkingArtifact = (x, z) => W.parkingSeed(x, z) || inSite(x, z);
+  W.parkingArtifact = (x, z) => W.parkingSeed(x, z) || inSite(x, z) || emptyCurb(x, z);
   W.ground = undelta(ground, 0, 513, 513);
   rampGround(W.ground, HALF);
   terminalGround(W.ground, HALF);
   jacksonGrade(W.ground, HALF);
+  siteGrade(W.ground, HALF);
   W.surf = undelta(surf, 0, 1024, 1024);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
   // Park-level returns under the Sunsphere are around 15.3 m. The 4 m

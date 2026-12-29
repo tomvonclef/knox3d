@@ -15,6 +15,10 @@ Update this guide whenever you discover a new technique or find a better way to 
 
 When returning to a view, copy its exact camera string, viewport, quality and time into every revision. If a new pose looks more convincing, keep the previous one and test the candidate separately. A camera change can move an error from the entrance to the background.
 
+## Match the light and the season first
+
+Under the wrong light, half of the differences between a photograph and a render aren’t in the model. Before listing any, set the season and the sky with the last fields of the camera string in `tools/photo.mjs`: `...@roll@overcast@exposure@season`. Most winter photographs here need `@1@1@winter`. Then bring the exposure to the photograph’s by comparing the average brightness of the ground and the walls, leaving out the sky. After that, average the same small patch in both images. The ratio of the two colors in linear light tells how far a material is off, and patches of the ground and of white paint show the white balance.
+
 ## Refine a camera from matched points
 
 Use [fit-camera.mjs](../tools/fit-camera.mjs) when you can recognize the same landmarks in a photograph and a nearby render. A pixel identifies a ray. To recover translation in meters, the script intersects the render ray with the model once and holds that 3D point fixed. A 2D warp can align one flat wall while leaving the eye in the wrong place.

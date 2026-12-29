@@ -1,7 +1,9 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
 import { siteCleared } from './depotSite.js';
-import { millPoint, oakTrunk } from './depotPlan.js';
+import { YOUNG, closeWinter, cornerPoint, millPoint, oakTrunk, toMill } from './depotPlan.js';
+import { bareMaterial, bareShapes, handGrown } from './bareTrees.js';
+import { LEAF_COLOR, LEAF_PARS, SEASON, inSeason } from './seasons.js';
 import { terminalPoint, depotGrade, depotPath, depotTrunks } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
@@ -128,10 +130,12 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   const VP = 'attribute vec2 aLeaf; varying vec2 vL; varying float vTop; varying vec2 vXZ;', BV = `{ vec3 o=instanceMatrix[3].xyz; float s=length(instanceMatrix[1].xyz), sd=fract(o.x*.137+o.z*.311)*6.283; float cr=smoothstep(.2,.5,position.y); if(aLeaf.x<.05) transformed.xz*=mix(min(1.,.82*s/length(instanceMatrix[0].xyz)),1.,smoothstep(.16,.45,position.y)); transformed.xz*=1.+cr*(.15*sin(position.y*8.+sd*2.)+.12*sin(atan(position.z,position.x)*2.+sd)); transformed.y+=cr*.05*sin(position.x*9.+sd*3.); transformed.xz+=vec2(cos(sd),sin(sd))*.07*position.y*position.y; float w=max(position.y-.15,0.); vec2 wd=vec2(sin(uTime*1.3+o.x*.06+position.y*3.),cos(uTime*1.05+o.z*.07+position.x*4.))*.022*w*uWind; transformed.xz+=wd; vec2 aw=o.xz-uHero.xz; float d=length(aw); float k=(1.-smoothstep(3.,11.,d))*step(uHero.y-6.,o.y+s); transformed.xz+=(d>.01?aw/d:vec2(1.,0.))*k*w*.75; transformed.y-=k*w*.35; vL=aLeaf; if(aLeaf.x<.05) vL.y=length(instanceMatrix[0].xyz); vTop=position.y; vXZ=o.xz; }`;
   // far mips of an alpha-tested spray thin out to nothing, so the cut-off follows the mip level
   const CUT = 'float lod=max(0.,log2(max(length(dFdx(vMapUv)*vec2(2.,1.)),length(dFdy(vMapUv)*vec2(2.,1.)))*512.)); lf.a*=1.+lod*.13;';
-  const tm = patch(new T.MeshStandardMaterial({ map, alphaTest: .42, side: T.DoubleSide, roughness: .95, envMapIntensity: .55 }), { uniforms: { uLamp: U.uLamp }, vpars: VP, v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying float vTop; varying vec2 vXZ; uniform sampler2D uLamp; vec2 bark=vec2(0.);', f: { clipping_planes_fragment: FADE, normal_fragment_begin: 'normal=normalize(vNormal); if(vL.x<.05){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), a=cross(sy,normal), b=cross(normal,sx); float bh=bark.x*.022, det=dot(sx,a); normal=normalize(abs(det)*normal-sign(det)*(dFdx(bh)*a+dFdy(bh)*b)); }', map_fragment: `vec4 lf=texture2D(map,vMapUv); if(vL.x>.05){ ${CUT} diffuseColor.a=lf.a; vec3 tn=mix(vec3(.76,1.,.8),vec3(1.1,1.04,.78),vL.y); diffuseColor.rgb*=vColor.rgb*tn*lf.rgb*1.75*vL.x*mix(.62,1.1,smoothstep(.3,.95,vTop)); } else { // furrowed bark: long plates split by dark cracks, each tree its own grey or brown, lichen here and there
+  // Two leaf materials: evergreen, and one that follows the seasons.
+  const HANG = 'if(vL.y>uLeaf) discard; ', leafy = turns => patch(new T.MeshStandardMaterial({ map, alphaTest: .42, side: T.DoubleSide, roughness: .95, envMapIntensity: .55 }), { uniforms: { uLamp: U.uLamp, ...SEASON }, vpars: VP, v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying float vTop; varying vec2 vXZ; uniform sampler2D uLamp; vec2 bark=vec2(0.);' + LEAF_PARS + LEAF_COLOR, f: { clipping_planes_fragment: FADE, normal_fragment_begin: 'normal=normalize(vNormal); if(vL.x<.05){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), a=cross(sy,normal), b=cross(normal,sx); float bh=bark.x*.022, det=dot(sx,a); normal=normalize(abs(det)*normal-sign(det)*(dFdx(bh)*a+dFdy(bh)*b)); }', map_fragment: `vec4 lf=texture2D(map,vMapUv); if(vL.x>.05){ ${turns ? HANG : ''}${CUT} diffuseColor.a=lf.a; vec3 tn=mix(vec3(.76,1.,.8),vec3(1.1,1.04,.78),vL.y); diffuseColor.rgb*=vColor.rgb*tn*lf.rgb*1.75*vL.x*mix(.62,1.1,smoothstep(.3,.95,vTop));${turns ? ' diffuseColor.rgb=seasonal(diffuseColor.rgb,h21(floor(vXZ*1.7)+3.));' : ''} } else { // furrowed bark: long plates split by dark cracks, each tree its own grey or brown, lichen here and there
       vec2 q=vec2(vMapUv.x*floor(clamp(vL.y*2.3,11.,46.))+sin(vTop*37.+vXZ.x)*.5,vTop*62.); q.x+=.8*vn(q*vec2(.9,.55)+vXZ); float fw=fwidth(q.x), f=abs(fract(q.x)-.5)*2., cr=smoothstep(.95,.42,f)*(.55+.45*smoothstep(.12,.4,abs(fract(q.y*.31+h21(vec2(floor(q.x),3.)))-.5)*2.)), g=vn(q*vec2(3.1,1.7)); bark.x=(cr*.8+g*.35)*min(1.,16./vL.y)*clamp(1.4-fw*2.2,0.,1.); float k=h21(floor(vXZ)); cr=mix(.62,cr,clamp(1.4-fw*2.2,0.,1.));
       diffuseColor.rgb=mix(vec3(.15,.118,.09),vec3(.205,.195,.18),k)*mix(.5,1.08,cr)*(.72+.55*g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.25,.19),smoothstep(.62,.85,fbm(vec2(vMapUv.x*3.,vTop*14.)+vXZ))*.45); diffuseColor.rgb*=mix(.55,1.,smoothstep(-.01,.035,vTop)); }`, emissivemap_fragment: '{ vec3 e=normalize((vec4(vHz,0.)*viewMatrix).xyz); float b=pow(max(dot(e,uSunDir),0.),3.); totalEmissiveRadiance+=step(.05,vL.x)*diffuseColor.rgb*uSunCol*(.05+.28*b); totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(vXZ+1024.)/2048.).rgb*uNight*1.1*(1.-vTop*.7); }' } });
-  const dmat = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .42, side: T.DoubleSide }), { fog: false, vpars: 'attribute vec2 aLeaf;varying vec2 vL;varying float vTop;varying vec2 vXZ;', v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying vec2 vXZ;', f: { map_fragment: `if(vL.x>.05){ vec4 lf=texture2D(map,vMapUv); ${CUT} diffuseColor.a=lf.a; vec2 hq=vMapUv*vec2(17.,8.5)+vXZ+vL.y*31.; if(vn(hq)*.7+vn(hq*2.3)*.3>.47) discard; /* gaps between the leaves: sun comes through in flecks */ } else diffuseColor.a=1.;` } });
+  const shade = turns => patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .42, side: T.DoubleSide }), { fog: false, uniforms: SEASON, vpars: 'attribute vec2 aLeaf;varying vec2 vL;varying float vTop;varying vec2 vXZ;', v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying vec2 vXZ;' + LEAF_PARS, f: { map_fragment: `if(vL.x>.05){ ${turns ? HANG : ''}vec4 lf=texture2D(map,vMapUv); ${CUT} diffuseColor.a=lf.a; vec2 hq=vMapUv*vec2(17.,8.5)+vXZ+vL.y*31.; if(vn(hq)*.7+vn(hq*2.3)*.3>.47) discard; /* gaps between the leaves: sun comes through in flecks */ } else diffuseColor.a=1.;` } });
+  const tm = leafy(false), fall = leafy(true), dmat = shade(false), fallDepth = shade(true);
   // how far each form's crown reaches for a tree a meter tall, so a tree can be given the crown width measured from above
   const reach = hi.map(G => { const p = G.attributes.position, l = G.attributes.aLeaf, d = []; for (let i = 0; i < p.count; i++) if (l.getX(i) > .05) d.push(Math.hypot(p.getX(i), p.getZ(i))); d.sort((a, b) => a - b); return d[Math.floor(d.length * .93)]; });
   const t = W.trees, by = new Map(), h1 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -147,7 +151,10 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     .map(t => [t.x, t.z, W.walkAt(t.x, t.z) + t.h, t.r]);
   marketCanopy.push([86.7, -271.1, 46.37, 5.57]);
   const broad = marketCanopy.slice(2);
-  const river = rng(318);
+  const river = rng(318), shapes = bareShapes(reach), [barkMat, barkDepth] = bareMaterial(), NONE = new T.Matrix4().makeScale(0, 0, 0);
+  // Near West Depot each tree gets a winter form of its own.
+  const grown = [], part = [new T.Vector3(), new T.Quaternion(), new T.Vector3()];
+  const strip = (m, kind) => { m.decompose(...part); const [p, , q] = part, [u, w] = toMill(p.x, p.z), big = q.y > 9; grown.push([p.x, p.y, p.z, q.y * .93, q.x * reach[kind] * .96, big && Math.abs(w + 16.6) < 1.5 && u > -20 && u < 65 ? 0 : Math.hypot(u - 40, w + 5) < 110 ? 1 : 2]); };
   for (const [k, ids] of by) {
     const [kx, kz, kind] = k.split(',').map(Number);
     tile(kx * 256 + 128, kz * 256 + 128, kind, ids);
@@ -256,7 +263,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   for (let i = 0; i < 4; i++) river();
   tile(190, -847, 7, [[186.60, -844.25, 29.86, 3.21]], true);
   tile(88, -301, 6, marketTrees, true);
-  tile(113, -248, 4, groveFoliage, true);
+  tile(113, -248, 4, groveFoliage, true, 'shoots');
   // In the view from the stage the lowest sprays of the first two
   // west trees sit about 80 cm higher, revealing the hanging baskets.
   tile(68, -315, 7, marketCanopy.slice(0, 2), true);
@@ -358,9 +365,14 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   const ogden = millPoint(103.6, -.55), cedar = millPoint(-2.6, -21.4);
   tile(94, -975, 1, [[...ogden, W.groundAt(...ogden) + 6.7, 2.35]], true);
   tile(19, -891, 3, [[...cedar, W.groundAt(...cedar) + 5.6, 1.7]], true);
-  function tile(cx, cz, kind, ids, measured = false) {
-    let count = ids.length;
-    const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
+  // Sweetgums on Central, whose winter form depotStreet.js draws by hand.
+  tile(166, -951, 5, YOUNG.map(([s, t, h]) => { const p = cornerPoint(s, t); return [...p, W.groundAt(...p) + h * .97, h * .235]; }), true, 'own');
+  scene.add(inSeason(handGrown(grown), 'winter'));
+  function tile(cx, cz, kind, ids, measured = false, winter = '') {
+    let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
+    const limbs = shapes[kind] && winter !== 'own' ? [shapes[kind].hi, shapes[kind].lo].map(G => { const m = new T.InstancedMesh(G, barkMat, ids.length); m.customDepthMaterial = barkDepth; m.receiveShadow = true; return m; }) : null;
+    const bare = (at, x, z) => { if (!limbs) return; const own = closeWinter(x, z); if (own) strip(M, kind); for (const m of limbs) m.setMatrixAt(at, own ? NONE : M); };
+    const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, leaf, ids.length); m.customDepthMaterial = leafDepth; m.receiveShadow = true; return m; });
     if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint], j) => {
       const w = radius / reach[kind], h = Math.max(kind === 4 ? .16 : 2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
@@ -375,6 +387,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       if (x === -582.24 && z === 601.16) col.setHSL(.164, .613, .182);
       if (x === -588.9 && z === 601.59) col.setHSL(.276, .292, .068);
       for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
+      bare(j, x, z);
     });
     else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);
       // Discard false bank shrubs after assigning color and size so
@@ -468,11 +481,13 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === 305.2 && z === 176.6 || x === 288.5 && z === 186.6 ||
           x === -242.4 && z === 807.5 || x === -252.7 && z === 807.6 || x === -236.9 && z === 812.7) { count--; return; }
       const at = j - (ids.length - count);
-      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } });
-    for (const m of mesh) m.count = count;
+      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } bare(at, x, z); });
+    for (const m of limbs ? [...mesh, ...limbs] : mesh) m.count = count;
     if (kind === 4 && !measured) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance
     for (const m of mesh) if (m.isMesh) { m.computeBoundingSphere(); m.boundingSphere.radius += 6; scene.add(m); } { // the light tree throws the near trees' shadows: it has instances only while the shadow map is drawn
-      const s = new T.InstancedMesh(lo[kind], tm, ids.length); s.instanceMatrix = mesh[0].instanceMatrix; s.instanceColor = mesh[0].instanceColor; s.customDepthMaterial = dmat; s.castShadow = true; s.boundingSphere = mesh[0].boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = count; }; s.onAfterShadow = () => { s.count = 0; }; mesh[0].add(s); }
-    out.trees.push({ x: cx, z: cz, kind, hi: mesh[0], lo: mesh[1] });
+      const cast = (near, G, mat, depth) => { const s = new T.InstancedMesh(G, mat, ids.length); s.instanceMatrix = near.instanceMatrix; s.instanceColor = near.instanceColor; s.customDepthMaterial = depth; s.castShadow = true; s.boundingSphere = near.boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = count; }; s.onAfterShadow = () => { s.count = 0; }; near.add(s); };
+      cast(mesh[0], lo[kind], leaf, leafDepth); if (limbs) { for (const m of limbs) { m.boundingSphere = mesh[0].boundingSphere.clone(); m.visible = false; scene.add(m); } cast(limbs[0], shapes[kind].lo, barkMat, barkDepth); } }
+    if (winter) for (const m of mesh) if (m.isMesh) { const G = new T.Object3D(); G.name = 'leaves_only'; scene.remove(m); G.add(m); scene.add(inSeason(G, 'spring', 'summer', 'autumn')); }
+    out.trees.push({ x: cx, z: cz, kind, hi: mesh[0], lo: mesh[1], bare: limbs && { hi: limbs[0], lo: limbs[1] } });
   }
 }

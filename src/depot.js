@@ -9,7 +9,8 @@ import { U, terminalPoint as at, terminalUV as uv, westDock, tables, depotPath, 
 // braces of the platform roof. Local frame: u runs east-northeast along the tracks, v across them away
 // from Depot Avenue, in meters.
 import { Geo, rng } from './common.js';
-import { shade, lit, plank, lamplit } from './crossover.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
+import { shade, lit, plank, street } from './crossover.js';
+import { mirrorGlass } from './reflections.js'; import { hole, solid, rect } from './market.js'; import { glazed } from './courtblock.js';
 import { side, up, belt, teeth, ring, disc, rubble, poly } from './church.js';
 const O = [0, -800], TURN = Math.atan2(-U[1], U[0]), Q = Math.PI / 2;
 const CREAM = '#968c83', BUFF = '#b6aaa1', COPE = '#b3aba0', ROCK = '#877b73', GREEN = '#16271f', SLATE = '#666563', PIPE = '#a59a8b', RED = '#693631', DOOR = '#4a2422', DARK = '#23282a';
@@ -33,9 +34,9 @@ function stepped(G, paint, c, top, w, dw, dh, n, bot, holes, t = .36) {
   for (let k = 0; k <= n; k++) for (const e of k ? [-1, 1] : [0]) { const a = k ? w + (k - 1) * dw : -w, b = w + k * dw; G.box(c + e * (a + b) / 2 + e * .03, top - k * dh + .05, -t / 2, b - a + .14, .15, t + .16); }
 }
 // sashes in an opening: a heavy bar with a light over it when `tr` is set, a stone sill
-function sash(G, r, [x, y, w, h, head], { tr = 0, sill = '#a39a8c', frame = '#1c2622', nx = 1, z = -.2, blind = .16 } = {}) {
+function sash(G, r, [x, y, w, h, head], { tr = 0, sill = '#a39a8c', frame = '#1c2622', nx = 1, z = -.2, blind = .16, out = .22 } = {}) {
   const b = tr ? h - tr : h; glazed(G, r, x, y + b / 2, w, b, nx, 2, { z, frame, blind, cloth: '#8f897c' }); if (tr) { G.set(frame, .5, .1).box(x, y + b, z + .05, w, .12, .12); glazed(G, r, x, y + b + tr / 2 + .03, w, tr - .06, nx, 1, { z, frame, blind: 0 }); }
-  if (head) { G.set(frame, .6).box(x, y + h - .04, z + .02, w, .1, .06); } if (sill) G.set(sill, .85, 0, 0, 15).box(x, y - .07, .03, w + .26, .14, .22);
+  if (head) { G.set(frame, .6).box(x, y + h - .04, z + .02, w, .1, .06); } if (sill) G.set(sill, .85, 0, 0, 15).box(x, y - .07, out / 2 - .08, w + .26, .14, out);
 }
 // a panelled door with glass in its upper half and a light over it
 function door(G, r, [x, y, w, h], { col = DOOR, z = -.22, leaves = w > 1.35 ? 2 : 1, light = .55 } = {}) {
@@ -554,14 +555,14 @@ function train(G, W, r) {
 // ---- the flour mill across Central Street, now flats: eleven bays of white panels between gray piers, and the grain silos behind
 const WALL = 241.55;
 function mill(G, W, r) {
-  const GREY = '#75757a', WHITE = '#bbb9b2', win = { frame: '#3c3d40', sill: '#8d8571', nx: 4, z: -.34, blind: .35 }, top = 44.72, PLINTH = 25.95;
+  const GREY = '#75757a', WHITE = '#bbb9b2', win = { frame: '#3c3d40', sill: '#a29a87', nx: 3, z: -.34, blind: .06, out: .13 }, top = 44.72, PLINTH = 25.95;
   // Bays, floors, piers, vents and the plinth are read off IMG_8365 and
   // IMG_8367. The first pier is wide: [end of wall, first bay, end, bays, pier].
   const N0 = -48.4, S0 = -2.25, blocks = [[N0, -47.87, -26.75, 4, .84], [-26.75, -26.75, S0, 7, .76]], FIVE = [40.95, 37.4, 33.7, 29.95, 26.55];
   side(G, 0, WALL, () => blocks.forEach(([a0, a, b, n, pier], A) => { const w = (b - a - pier) / n, H = [], face = rect(a0, FL, b, top);
     for (let i = 0; i < n; i++) { const x = a + pier / 2 + (i + .5) * w, last = A && i > 4, m = (w - pier) / 2, y0 = PLINTH, y1 = A ? 43.05 : 42.82, c = Math.min(.95, m * .62), p = poly([[x - m, y0], [x + m, y0], [x + m, y1 - c], [x + m - c, y1], [x - m + c, y1], [x - m, y1 - c]]); face.holes.push(p);
-      const big = k => A && !i && k < 2; for (const [k, y] of (last ? FIVE : [39.97, 35.3, 30.78, 26.55]).entries()) H.push([x, big(k) ? y - .75 : y, big(k) ? 1.6 : k === 3 && !last ? 1.25 : 1.1, last ? 1.75 : big(k) ? 2.85 : 2.1, 1]); }
-    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, A ? b - .5 : b, FL, top - .1, H); G.pop(); for (const h of H) { r(); sash(G, r, h, win); }
+      const big = k => A && !i && k < 2; for (const [k, y] of (last ? FIVE : [39.97, 35.3, 30.78, A ? 26.55 : 26.95]).entries()) H.push([x, big(k) ? y - .75 : y, big(k) ? 1.6 : k === 3 && !last ? 1.15 : 1.1, last ? 1.75 : big(k) ? 2.85 : k === 3 && !A ? 1.75 : 2.1, 1]); }
+    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, A ? b - .5 : b, FL, top - .1, H); G.pop(); for (const h of H) { r(); sash(G, r, h, A ? win : { ...win, blind: 0 }); } if (A) for (const [i, h] of H.entries()) { const last = h[0] > S0 - 7.2, amber = [16, 17, 20, 21, 24].includes(i); if (last && (i * 7) % 5 || amber) G.set(last ? '#78cdb0' : '#c9812b', .6, 0, last ? -.36 : -.3).box(h[0], h[1] + h[3] * .48, -.322, h[2] - .14, h[3] * .84, .004); }
     tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a0 + b) / 2, top + .04, -.05, b - a0, .16, .5); tint(G, GREY, 1.04); G.box((a0 + b) / 2, top - .22, .05, b - a0, .22, .12);
     // A plinth one brick proud, its top course lighter, and an arched vent
     // under every bay where a vault opens in the walk.
@@ -633,6 +634,8 @@ export function depotWalk() {
   }
   return [decks, fences];
 }
+// The station’s windows show the street in front of them.
+const stationGlass = () => street({ mirror: mirrorGlass([1.2, 29.6, -890.4], 26, .32) });
 export function depot(W, add) {
-  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [depotBank, 'southern_depot_walk'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = f === mill ? lamplit() : lit(); }
+  for (const [f, name] of [[station, 'southern_station'], [office, 'southern_freight_office'], [depotBank, 'southern_depot_walk'], [shed, 'jackson_terminal'], [platform, 'southern_station_platform'], [train, 'southern_station_coaches'], [mill, 'central_street_mill']]) { const G = new Geo(); G.push(O[0], 0, O[1], 0, TURN); f(G, W, rng(1903 + name.length)); G.pop(); const m = add(G, 0, 0, 0); m.name = name; m.material = f === mill ? street({ mirror: mirrorGlass([166.8, 32, -963.6], 24, .32) }) : f === station ? stationGlass() : lit(); }
 }

@@ -98,6 +98,8 @@ export const CROSSBUCK = [[A(-10.51, 20.1), A(-12.23, 15.46)], [A(-12.09, 20), A
 export const PADS = [[A(-.13, -18.3), 0, 1], [A(-4.52, -13.9), 1, 1], [A(-12.25, -14.05), 1, 1], [A(-16.35, -17.7), 0, 1], [A(-15.4, -28.3), 0, 1.15], [A(-12.8, -32), 1, 1], [M(90.72, -.2), 1, 1], [M(-1.25, 3.3), 1, 2.4], [M(-10.3, 3.4), 1, 2.2], [M(-12.75, -1.1), 0, 1.1], [M(-13.02, -11.8), 0, 1.6]];
 export const COVERS = [[A(-7.56, -25.5), .46], [A(-6.13, -19.5), .38], [M(88.6, -4.15), .16, '#3f6d9c'], [M(97.1, -7), .38], [M(24.6, -2.15), .075], [M(4.34, -5.5), .15], [M(-8.43, -3.75), .12], [M(-6.71, -3.63), .12]];
 export const PATCHES = [[A(-11.1, -19.5), A(-10.3, -19.55), A(-10.4, -18.55), A(-11.12, -18.45)], [A(-11.1, -18.1), A(-9.8, -18.15), A(-9.75, -17.05), A(-11, -17.1)], [A(-8.6, -19.1), A(-7.9, -19), A(-8, -18.15), A(-8.65, -18.2)], [A(-12.7, -21.6), A(-11.7, -21.65), A(-11.75, -20.9), A(-12.6, -20.9)], [M(10.35, -6.4), M(8.25, -6.5), M(8.2, -3.85), M(10.42, -3.76)], [M(96.3, -6.1), M(97.9, -6.2), M(98, -6.9), M(96.4, -6.8)]];
+// Survey marks in orange spray paint on the walks: from, to.
+export const MARKS = [[A(-27.65, -31.5), A(-27.15, -31.4)], [A(-25.05, -31.5), A(-24.5, -31.45)], [A(-1.8, 5.9), A(-1.8, 5.3)], [A(-1.88, 8.2), A(-1.82, 7.7)], [A(-1.8, 3.95), A(-1.78, 3.2)], [A(-1.9, 11.6), A(-1.88, 11.2)]];
 export const CHALK = [[A(-12.4, -15.6), A(-12.33, -18.6), A(-12.28, -20.3), A(-12.15, -22.9), A(-11.9, -26.7), A(-11.7, -31)], [A(-11.2, -7), A(-10.9, -12), A(-10.5, -16.1), A(-10.38, -18.6), A(-10.34, -20), A(-10.5, -22.8), A(-10.3, -26.5), A(-9.6, -33.5)], [A(-12.15, -23.1), A(-10.5, -22.9)], [A(-17.6, -29), A(-14.3, -25.6), A(-12.16, -23.2)], [A(-17, -30.4), A(-13.7, -26), A(-11.9, -24.5), A(-10.5, -23)], [A(-13.6, -24.2), A(-12.6, -23.25), A(-12.15, -22.9)]];
 
 // The planted island beside the mill, tip toward Depot.
@@ -170,6 +172,9 @@ export const OAKS = [[4.4, -885.5, -17.7, -16.6, 16.2, 6.8], [14.7, -892.8, -4.0
 // The street tree by the twin globes, in a strip of soil at the curb.
 export const CURB_TREE = [-13.3, -891.3, -22.2, -.55, 8.6, 3.5];
 export const oakTrunk = (x, z) => { const o = [...OAKS, CURB_TREE].find(([a, b]) => a === x && b === z); return o && [...M(o[2], o[3]), o[4], o[5]]; };
+// Within this circle the winter trees are grown one by one, to stand up to
+// the December photographs of the block.
+export const closeWinter = (x, z) => { const [u, w] = toMill(x, z); return Math.hypot(u - 20, w + 30) < 260; };
 // The vine-covered stump in the same row, between the second and third.
 export const STUMP = M(8.9, -18.1);
 
@@ -178,6 +183,14 @@ export const STUMP = M(8.9, -18.1);
 // from the back of Depot's walk to the old platform roof.
 export const SITE = { u0: 6.4, w0: -16.9, w1: -67.5, end: w => 150.64 - (w + 17) * .007, u2: 84, w2: -80.6 };
 export const inSite = (x, z) => { const [u, w] = toMill(x, z); return w < SITE.w0 - .1 && u < SITE.end(w) && (w > SITE.w1 && u > SITE.u0 || w > SITE.w2 && u > SITE.u2); };
+// No car stood on this stretch of Ogden, nor along the fence of the yard.
+export const emptyCurb = (x, z) => { const [u, w] = toMill(x, z); return u > 86 && u < 105 && w > -2 && w < 27; };
+// The dig: up to a meter below the 2016 ground, sloping up to every edge.
+export function siteGrade(grid, half) {
+  const stride = half / 2 + 1; for (let x = 0; x <= 172; x += 4) for (let z = -1000; z <= -820; z += 4) {
+    const [u, w] = toMill(x, z), d = Math.min(u - SITE.u0, SITE.end(w) - u, SITE.w0 - w, w - SITE.w1); if (d > 4) { const k = Math.min(1, (d - 4) / 9); grid[(z + half) / 4 * stride + (x + half) / 4] -= k * k * (3 - 2 * k); }
+  }
+}
 // Haul road from the gate on Central to the gate on Depot: [u, w, half width].
 export const HAUL = [[153, -51.4, 3.2], [147, -51.4, 2.8], [140, -52, 1.8], [128, -52.6, 1.6], [112, -53, 1.6], [92, -52, 1.6], [80, -45, 1.6], [73, -32, 1.6], [70.5, -17, 1.7]];
 
@@ -185,9 +198,9 @@ export const HAUL = [[153, -51.4, 3.2], [147, -51.4, 2.8], [140, -52, 1.8], [128
 // lamps and floodlights as they show in IMG_8408, IMG_8411, IMG_8415 and
 // IMG_8416. The corner poles are [foot, height, angle of the lamp arm].
 export const CORNER_POLES = [[A(-16.28, -29.95), 10.9, 4.26], [A(-15.05, -14.5), 12.4, 1.38]];
-const SODIUM = [1, .78, .46], WHITE = [1, .84, .62], WARM = [1, .66, .34];
+const SODIUM = [1, .78, .46], WHITE = [1, .84, .62], WARM = [1, .76, .5];
 export const STREET_LIGHT = [
-  ...[3.5, 25.9, 49, 74.6, 98.5].map(u => [...M(u, -11), 10, .85, WHITE]), [...A(-19.1, -28), 8, .75, SODIUM], [...A(-12.4, -16.8), 8, .8, SODIUM], [...A(-15.6, 49.6), 8, .9, SODIUM],
+  ...[3.5, 25.9, 49, 74.6, 98.5].map(u => [...M(u, -11), 10, .85, WHITE]), [...A(-19.1, -28), 8, .75, SODIUM], [...A(-12.4, -16.8), 8, .8, SODIUM], [...A(-15.6, 49.6), 8, 1.1, SODIUM], [...A(-7, 61), 8, 1, WHITE], [...A(-12, 82), 9, .8, WHITE], [...A(18, 53), 7, .8, WHITE],
   ...[6, 20, 34, 45].map(t => [...A(-1.6, t), 7, .5, SODIUM]), [...A(8, 48.6), 6, .6, SODIUM],
   ...[4, 12, 20, 28, 36].map(w => [...M(42.8, w), 3.4, .42, WARM]), [...M(63, 24), 10, .7, WHITE], [...M(72, 12), 9, .5, WHITE], ...[[21, -2], [27, -2], [36.5, -2]].map(([u, w]) => [...M(u, w), 3, .55, WARM]), ...[127.5, 142, 149].map(u => [...M(u, -3), 3, .5, WARM])
 ];

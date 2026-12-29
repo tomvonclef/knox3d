@@ -20,7 +20,7 @@ The [Cumberland campus roofs](references/university.md#taylor-hoskins-and-mossma
 
 The master model preserves the best detail supported by the source material. Games and other applications can derive lighter versions for their own rendering budgets. Keep those choices in the application or a separate export preset so the full model remains available.
 
-The [browser viewer](docs/architecture.md#geometry-buffers) shares identical vertices and skips off-camera sections of large meshes. The model builders remain available at full detail.
+The viewer can show the city in [spring, summer, autumn or winter](docs/architecture.md#seasons-overcast-light-and-window-reflections), by day, at dusk or at night. The [browser viewer](docs/architecture.md#geometry-buffers) shares identical vertices and skips off-camera sections of large meshes. The model builders remain available at full detail.
 
 ## What's here
 

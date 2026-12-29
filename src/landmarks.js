@@ -29,6 +29,8 @@ import { regasBlock } from './regasBlock.js';
 import { regas } from './regas.js';
 import { millMine } from './millMine.js';
 import { lilyCorner } from './lilyCorner.js';
+import { millYard } from './millYard.js';
+import { depotDetails } from './depotDetails.js';
 import { depotCorner } from './depotCorner.js';
 import { depotBackdrop } from './depotBackdrop.js';
 import { depotSite } from './depotSite.js';
@@ -132,6 +134,8 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   regas(W, add);
   millMine(W, add);
   lilyCorner(W, add);
+  millYard(W, add);
+  depotDetails(W, add);
   depotCorner(W, add);
   depotBackdrop(W, add);
   depotSite(W, add);

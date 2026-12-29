@@ -50,6 +50,8 @@ import { regasLights, regasParking } from './regasSite.js';
 import { regasPart } from './regasBlock.js';
 import { millPart } from './millMine.js';
 import { lilyPart } from './lilyCorner.js';
+import { yardPart } from './millYard.js';
+import { depotParked } from './depotDetails.js';
 import { depotCornerPart } from './depotCorner.js';
 import { backdropPart } from './depotBackdrop.js';
 import { STREET_LIGHT } from './depotPlan.js';
@@ -162,7 +164,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       continue;
     }
     const regas = regasPart(part);
-    if (regas === 'historic' || millPart(part) || lilyPart(part) || depotCornerPart(part) || backdropPart(part)) continue;
+    if (regas === 'historic' || millPart(part) || lilyPart(part) || yardPart(part) || depotCornerPart(part) || backdropPart(part)) continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part) || towerPart(part)) continue;
     const dabney = dabneyPart(part);
@@ -544,6 +546,10 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     // Decks and lots uncovered by the October 2025 aerial come last.
     out.cars.spots.push(...uncovered);
     deckCars(out.decks.filter(d => d[4]), rng(20251011), out.cars.spots);
+    // Cars at the curb in the December 2026 photographs of West Depot take
+    // the place of any detection there.
+    const parked = depotParked(); for (let i = out.cars.spots.length - 1; i >= 0; i--) { const [x, z] = out.cars.spots[i]; if (parked.some(p => Math.hypot(p[0] - x, p[1] - z) < 5.4)) out.cars.spots[i] = [...out.cars.spots[i].slice(0, 3), -60, ...out.cars.spots[i].slice(4)]; }
+    out.cars.spots.push(...parked);
   }
   return out;
 }

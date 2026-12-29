@@ -192,3 +192,10 @@ test('the mill’s door on the tracks is open down to its threshold', () => {
   for (const y of [25.36, 25.6, 25.9, 26, 26.4]) for (const s of [2, 2.4, 2.8]) assert.ok(reach(s, y) > 1.98, `masonry ${reach(s, y).toFixed(2)} m off at ${s}, ${y}`);
   for (const [s, y] of [[1.5, 25.6], [3.4, 25.6], [2.4, 25.1]]) near(reach(s, y), 1.74, .03, `plinth at ${s}, ${y}`);
 });
+
+test('window mirrors stand in the open, out in front of the glass', () => {
+  const spots = []; for (const m of made.list) m.traverse?.(o => { const g = o.material?.userData?.mirror; if (g) spots.push([o.name, g]); });
+  depot(W, (g, x, y, z) => { const m = new T.Mesh(g.done()); return Object.defineProperty(m, 'material', { set(v) { if (v.userData?.mirror) spots.push([m.name, v.userData.mirror]); }, get: () => undefined }); });
+  assert.ok(new Set(spots.map(s => s[0])).size >= 7, spots.map(s => s[0]).join());
+  for (const [name, { at: [x, y, z], uniforms }] of spots) { assert.ok(y > W.groundAt(x, z) + 1 && y < W.groundAt(x, z) + 8, `${name}: ${y} m`); assert.ok(W.surfAt(x, z) < y || W.surfAt(x, z) > W.groundAt(x, z) + 9 || name.startsWith('mill_and_mine'), `${name} mirror is inside something`); assert.equal(uniforms.uMirrorK.value.y, 0, 'dark until a cube is drawn'); }
+});
