@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knox3D · Block streaming</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<canvas aria-label="Knoxville aerial view"></canvas>
+<header>
+  <small>KNOX3D &nbsp; / &nbsp; BABYLON LITE</small>
+  <h1>Block streaming</h1>
+  <nav aria-label="Streaming engine">
+    <a id="glb" href="./">Lite · GLB</a>
+    <a id="infinity" href="?infinity">Infinity · LoD</a>
+  </nav>
+  <div id="stats">Starting WebGPU…</div>
+  <details id="city-map" open>
+    <summary></summary>
+    <div id="grid" role="group" aria-label="Jump to a block"></div>
+  </details>
+  <div id="location"></div>
+  <a id="mode" href="?repeat">Try repeating terrain →</a>
+</header>
+<div id="problem" role="alert" hidden><span></span><button>Retry</button></div>
+<footer>Drag to pan &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; WASD to travel</footer>
+<a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+<script type="module" src="./main.js"></script>
+</html>

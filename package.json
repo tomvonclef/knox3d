@@ -19,19 +19,25 @@
     "LICENSES"
   ],
   "scripts": {
+    "bench:stream": "node experiments/block-streaming/benchmark.mjs",
     "dev": "vite",
     "build": "vite build",
     "export": "node tools/export.mjs",
     "gis": "node tools/gis.mjs",
     "city": "node tools/city/build.mjs",
     "city:pack": "node tools/city/pack.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "prepare:city": "node experiments/block-streaming/prepare-city.mjs",
+    "prepare:infinity": "node experiments/block-streaming/prepare-infinity.mjs",
+    "dev:stream": "node experiments/block-streaming/prepare.mjs && vite --config experiments/block-streaming/vite.config.js --open /experiments/block-streaming/"
   },
   "peerDependencies": {
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@babylonjs/lite": "1.48.0",
     "@gltf-transform/core": "4.2.1",
+    "@gltf-transform/extensions": "4.2.1",
     "playwright": "1.63.0",
     "sharp": "0.34.3",
     "three": "^0.186.1",

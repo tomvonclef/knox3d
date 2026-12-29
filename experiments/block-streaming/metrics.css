@@ -1,0 +1,31 @@
+#metrics {
+  position: fixed; top: 20px; right: 20px; width: 224px; padding: 13px 16px;
+  max-height: calc(100dvh - 80px); overflow: auto;
+  border-radius: 12px; background: #10222bf2; color: #d3dfe4;
+  box-shadow: 0 3px 16px #0e293733; font-size: 12px;
+}
+#metrics button { width: 100%; margin-top: 9px; padding: 5px; color: #a1f0cc; font-size: 12px }
+#metrics summary { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none }
+#metrics summary::-webkit-details-marker { display: none }
+#metrics summary::after {
+  content: ''; width: 6px; height: 6px; border: solid #a1f0cc; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#metrics[open] summary::after { transform: translateY(2px) rotate(225deg) }
+#metrics summary b { margin-left: auto; color: white; font: 700 14px ui-monospace, monospace }
+#metrics .history { margin: 12px 0 10px; padding: 6px 10px; border-radius: 6px; background: #071820 }
+#metrics .history small { color: #a8c0c9; letter-spacing: .06em }
+#metrics svg { display: block; width: 100%; height: 40px }
+#metrics dl { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 4px }
+#metrics dd { margin: 0; text-align: right; font: 12px/1.5 ui-monospace, monospace; color: white }
+#metrics dt:nth-last-of-type(2), #metrics dd:nth-last-of-type(2) {
+  margin-top: 5px; padding-top: 9px; border-top: 1px solid #ffffff24;
+}
+@media (max-width: 620px), (max-height: 480px) {
+  #metrics { top: 10px; right: 10px; transform-origin: top right; transform: scale(.85) }
+  #metrics:not([open]) { width: auto }
+  #metrics:not([open]) small { display: none }
+}
+@media (max-width: 395px) and (min-height: 610px) {
+  #metrics[open] { top: auto; bottom: 46px; transform-origin: bottom right }
+}
