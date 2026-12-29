@@ -20,6 +20,7 @@ Business names and marks belong to their respective owners. CC0 credits for mode
 - Old Regas restaurant, arch and roof lettering, Magnolia storefront, service roofs, Depot and Williams crossings, parking and planting details by OpenAI Codex, CC0 1.0.
 - Southern Depot street entrance, lettering, sidewalk, fence and planting corrections by OpenAI Codex, CC0 1.0.
 - Southern Station gable and World’s Fair Park fountain mesh corrections by OpenAI Codex, CC0 1.0.
+- Krutch Park's banks, water, planting, fixtures, lettering and sculpture stand-ins by Claude Code, CC0 1.0. The sculptures themselves belong to their artists, who are named in [the references](references/market-square.md#krutch-park).
 
 ## Build tools and rendering
 
