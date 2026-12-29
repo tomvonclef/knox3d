@@ -8,6 +8,7 @@ On December 28 and 29, 2026 the roofs of the whole detailed map were compared wi
 - **Pulled down since they were mapped:** parts 354, 734, 895, 896, 897, 1037, 1112 and 1134.
 - **Parking decks drawn as buildings or roofed over:** the deck near (53, 298) and the courts inside the two riverfront apartment blocks near (373, 824) and (234, 904).
 - **Built or rebuilt since the survey:** the L-shaped block near (−190, −430), two flat blocks near (−578, 60) and (−554, 80), and three houses near (−960, 5). The heights here are estimated from shadows.
+- **Lanes and curb cuts under the L-shaped block:** it replaced a parking lot that the April 2023 frame still shows. Two of the lot's aisles ran through it in the road data, and two of their curb cuts sloped into its storefronts. Both aisles and their three curb cuts are gone. No car or curbside object moved.
 - **The Coliseum's ramps, footbridges, raised walk and stair tower:** see [the measurements](../references/east-side.md#coliseum-ramps-and-footbridges).
 
 ## Left alone
@@ -18,6 +19,8 @@ On December 28 and 29, 2026 the roofs of the whole detailed map were compared wi
 - The top decks of the two terraced Coliseum garages sit about 1.7 m above the returns.
 - Flat roofs higher than 6 m draw their membrane 1.1 m below the surveyed top, city-wide.
 - About 80 other parts where no simple roof shape fits clearly better than the present one.
+- A third aisle of that lot, near (−168, −414), stops 3 m short of the block on bare ground. It stays, with its curb cut.
+- The driveway near (764, 873) runs 6 m into the outline of part 1111, which is drawn larger than the house. The house is hard to see under the trees.
 - Trailers, planters and painted stalls on the newly cleared lots are not modeled.
 
 ## Cameras
