@@ -18,7 +18,7 @@ All are by w_lemay (Warren LeMay), 2022, [CC BY-SA 2.0](https://creativecommons.
 | North Gay | Pale concrete in large panels | [Regas Square](https://www.flickr.com/photos/warrenlemay/52490409829/) |
 | Market Street, Clinch to Main | New pale panels, with a strip of red brick behind a curb painted yellow in places | [Market](https://www.flickr.com/photos/warrenlemay/52464624296/), [General Building](https://www.flickr.com/photos/warrenlemay/52473942485/), [Custom House](https://www.flickr.com/photos/warrenlemay/52473761949/), [courthouse](https://www.flickr.com/photos/warrenlemay/52473479266/) |
 | Market Street, Union to Clinch | Tan concrete and a yellow curb | [Arnstein Building](https://www.flickr.com/photos/warrenlemay/52464806549/), [street](https://www.flickr.com/photos/warrenlemay/52464623121/) |
-| Krutch Park | Plain gray concrete with sawn joints, up to the brick by Gay | [Photographs of the park](market-square.md#krutch-park) |
+| Krutch Park | Plain gray concrete with sawn joints, up to the brick by Gay and the yellow curb on Market | [Photographs of the park](market-square.md#krutch-park) |
 | Union at Gay | Orange-red herringbone with pale joints and no bands. Yellow curb | [Conley Building](https://www.flickr.com/photos/warrenlemay/52474019223/) |
 | Union at Market Square | Concrete with the pebbles exposed | [Kern Building](https://www.flickr.com/photos/warrenlemay/52465166858/) |
 | Union at Walnut | Gray panels and a yellow curb | [Daylight Building](https://www.flickr.com/photos/warrenlemay/52490131681/) |

@@ -29,6 +29,10 @@ const crowns = [
 // mulch pits in the ground map: see fillKrutchPits in krutchGround.js.
 const mapped = new Set(['165.4,-200.1', '184.9,-177.5', '175.4,-173.4', '164.5,-169.4', '207.6,-212.2', '193.5,-197.2', '164.6,-157.6', '178.7,-157.5']);
 export const replacedInKrutch = (x, z) => mapped.has(x + ',' + z);
+// Two mapped trees whose crowns lean over the paths. trees.js draws them
+// with their roots in the beds along Market, at these map coordinates.
+const rooted = { '135.4,-209.8': [130.97, -207.87], '144.8,-181.6': [143.15, -180.16] };
+export const rootInKrutch = (x, z) => rooted[x + ',' + z];
 
 export const krutchCrowns = W => crowns.map(([u, v, top, r, tint]) => {
   const [x, , z] = world(u, 0, v);
@@ -51,7 +55,8 @@ const branches = ([u, v, top, r, low], k) => {
 export function krutchStems(W, g) {
   ornamentals.forEach((tree, k) => {
     const [u, v, top, r, low] = tree, y = footing(W, u, v) - .08;
-    g.set('#7d6a57', .86, 0, 0, 3);
+    // smooth bark, without the seams of a tiled pattern
+    g.set('#857565', .86, 0, 0, 5);
     for (const [a, h, b, angle] of branches(tree, k)) {
       const foot = [u + Math.cos(angle) * .13, y, v + Math.sin(angle) * .13];
       const knee = [u + (a - u) * .42, y + (h - y) * .56, v + (b - v) * .42];
@@ -65,7 +70,7 @@ export function krutchShrubs(W) {
   const rand = rng(77), out = [];
   const put = (u, v, h, r, tint, y = footing(W, u, v)) => { const [x, , z] = world(u, 0, v); out.push([x, z, y + h, r, y, tint]); };
   // Beds at Union and by the measured lamp, from the survey's low returns
-  for (const [x, z, top, r] of [[129.56, -206.01, 37.64, .86], [130.33, -205.66, 37.91, .89], [129.11, -208.34, 37.67, .81],
+  for (const [x, z, top, r] of [[129.11, -208.34, 37.67, .81],
     [130.2, -209.15, 37.42, .71], [132.17, -206.65, 37.39, .61], [132.07, -215.67, 37.82, .84], [132.44, -216.64, 37.56, .76],
     [132.66, -217.25, 37.62, .71], [134.45, -217.63, 37.48, .83], [144.34, -180.55, 37.06, .49], [144.32, -175.92, 36.99, .47]]) {
     const y = W.groundAt(x, z);
@@ -91,9 +96,15 @@ export function krutchShrubs(W) {
   for (const [u, v, h, r] of roses) put(u, v, h, r, [.25, .32, .085]);
   // Azaleas and liriope in the straw beside the water
   for (const [u, v, h, r, y] of [[28.4, 43.4, .95, .8], [29.75, 46.75, .6, .55], [30.3, 31.6, .8, .7], [31.3, 30.9, .7, .6], [33.6, 30.2, .9, .8],
-    [31.75, 51.2, .5, .36, 36.6], [30.95, 55, .5, .36, 36.68], [33.4, 72.6, .75, .75], [34.7, 72.4, .7, .7], [39.2, 71.3, .75, .8], [40.6, 70.9, .7, .7], [38.3, 72.4, .65, .7],
+    [31.75, 51.2, .5, .36, 36.6], [30.95, 55, .5, .36, 36.68], [34.7, 72.4, .7, .7], [39.2, 71.3, .75, .8], [40.6, 70.9, .7, .7], [38.3, 72.4, .65, .7],
     [48.9, 78.6, .7, .7], [49.6, 80.6, .75, .75], [48.9, 84.6, .7, .7], [49.7, 88.6, .75, .75], [53.6, 95.4, .8, .8], [51.8, 99.8, .75, .8], [50.2, 103.2, .8, .8],
-    [51.6, 74.2, .55, .6], [54.6, 73.6, .6, .6], [22, 35, 1.2, 1.1], [21.6, 36.5, 1, .9], [22, 47, 1.1, 1.1], [21.2, 48.4, .9, .8]])
+    [51.6, 77.1, .55, .6], [54.6, 72.8, .6, .6],
+    // Hydrangeas, grasses and low shrubs in the five beds along Market, from the September 2026 photographs
+    [20.6, 24.2, .9, .7], [20, 26.7, .8, .6], [23.4, 28.1, .8, .6], [24, 27, .7, .6], [23, 24.3, .8, .6], [24.2, 25.3, .7, .6],
+    [20.6, 36.4, 1.05, .7], [20.6, 40.2, 1.1, .7], [20.6, 41.8, .95, .7], [20.7, 33.9, .9, .7], [22.3, 33.6, .8, .7], [23.4, 34.9, .8, .7],
+    [20.6, 58.4, .95, .7], [20.6, 62, .95, .7], [20.6, 56.9, .8, .7], [21.7, 54.9, .8, .7], [23.3, 54.6, .7, .6],
+    [21.5, 73.6, .7, .7], [23.2, 73.8, .65, .65], [20.6, 70, .8, .7], [20.6, 75.6, .85, .7], [25, 76, .8, .7], [22.2, 77.8, .85, .7], [23.9, 78.6, .7, .65],
+    [20.6, 87.8, .8, .7], [20.6, 89.6, .85, .7], [25.6, 83.7, .75, .65], [21.8, 84.2, .75, .65]])
     put(u, v, h, r, undefined, y);
   // Daylilies and liriope along the dry creek
   for (let i = 0; i < 16; i++) {

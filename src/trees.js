@@ -10,7 +10,7 @@ import { ayresBeds, westAyresBeds } from './ayresHall.js';
 import { collegeBeds } from './southCollege.js';
 import { fortMyrtles, fortFoliage } from './fort.js';
 import { onClinchPromenade } from './clinch.js';
-import { krutchCrowns, krutchShrubs, replacedInKrutch } from './krutchTrees.js';
+import { krutchCrowns, krutchShrubs, replacedInKrutch, rootInKrutch } from './krutchTrees.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
 // left half: a spray of small leaves on twigs; right half: a needle bough, stem along u
@@ -393,8 +393,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       // The 2016 crowns reach 49.34 m and 51.77 m respectively.
       // Move the roots from the paths into the mapped planting beds,
       // after assigning the existing size, color and orientation.
-      if (x === 135.4 && z === -209.8) M.setPosition(130.97, W.groundAt(130.97, -207.87) - .1, -207.87);
-      if (x === 144.8 && z === -181.6) M.setPosition(143.15, W.groundAt(143.15, -180.16) - .1, -180.16);
+      const root = rootInKrutch(x, z);
+      if (root) M.setPosition(root[0], W.groundAt(...root) - .1, root[1]);
       if (atGroveCrown(x, z)) {
         const [u, , v] = groveTrunk;
         M.setPosition(u, W.groundAt(u, v) - .1, v);

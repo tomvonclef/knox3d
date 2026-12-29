@@ -4,9 +4,11 @@
 // filter lead past the island and under the downstream footbridge.
 import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
-import { A, X, Z, grade, world } from './krutchGround.js';
+import { A, JOINTS, X, Z, grade, world } from './krutchGround.js';
 import { FALL, bedEdges, footing, krutchBanks, northWall, pebble, toWall, westWall } from './krutchBanks.js';
 import { CABINET, FENCE, MONUMENT, PUMP, SCREEN, bins, columns, krutchFixtures, lampPosts } from './krutchFixtures.js';
+import { works } from './krutchArt.js';
+import { krutchLettering } from './krutchLettering.js';
 import { angleByte, byteAngle, pavings } from './sidewalks.js';
 import { krutchStems } from './krutchTrees.js';
 import { krutchWater } from './krutchWater.js';
@@ -17,7 +19,7 @@ const inside = (P, u, v) => P.reduce((hit, [a, b], i) => {
   const [c, d] = P.at(i - 1);
   return (b > v) !== (d > v) && u < a + (c - a) * (v - b) / (d - b) ? !hit : hit;
 }, false);
-const paving = g => g.set('#a9a49b', .89, 0, 0, 15);
+const paving = g => g.set('#9d9b92', .89, 0, 0, 35);
 
 // OSM 1308877353, 1308877355. Width and bearing from both outlines,
 // vertical profile from the returns on the spans and their approaches.
@@ -34,19 +36,18 @@ export const LANDING = [[30.2, 62], [30.2, 63.2], [30.6, 64.8], [31.4, 66], [32.
 // Saw cuts over one quad of raised paving, in line with the slabs that
 // the ground shader draws round it: every slab from the map's origin, at
 // the angle that the material map stores, which is a little off the park's.
-const SLAB = pavings.krutch.long, START = (() => {
-  const [u, v] = [29.5, 51.5], [x, , z] = world(u, 0, v), a = byteAngle(angleByte(-A)), c = Math.cos(a), s = Math.sin(a);
-  return [u + (c * x + s * z) % SLAB, v + (c * z - s * x) % SLAB];
-})();
+const SLAB = pavings.krutch.long, across = byteAngle(angleByte(JOINTS));
+const joint = [([u, , v]) => { const [x, , z] = world(u, 0, v); return Math.cos(across) * x + Math.sin(across) * z; },
+  ([u, , v]) => { const [x, , z] = world(u, 0, v); return Math.cos(across) * z - Math.sin(across) * x; }];
 function seams(g, a, b, c, d) {
   g.set('#5f5a53', .95);
   // One flat triangle at a time, so that no cut dips under the surface
-  for (const tri of [[a, b, c], [a, c, d]]) for (const axis of [0, 2]) {
-    const all = tri.map(p => p[axis]), start = START[axis / 2], hi = Math.max(...all);
-    for (let at = start + Math.ceil((Math.min(...all) - start) / SLAB) * SLAB; at < hi; at += SLAB) {
+  for (const tri of [[a, b, c], [a, c, d]]) for (const measure of joint) {
+    const all = tri.map(measure), hi = Math.max(...all);
+    for (let at = Math.ceil(Math.min(...all) / SLAB) * SLAB; at < hi; at += SLAB) {
       const cut = tri.flatMap((p, i) => {
-        const q = tri[(i + 1) % 3], f = (at - p[axis]) / (q[axis] - p[axis]);
-        return (p[axis] > at) !== (q[axis] > at) ? [p.map((n, k) => mix(n, q[k], f) + (k === 1 ? .002 : 0))] : [];
+        const n = (i + 1) % 3, f = (at - all[i]) / (all[n] - all[i]);
+        return (all[i] > at) !== (all[n] > at) ? [p.map((m, k) => mix(m, tri[n][k], f) + (k === 1 ? .002 : 0))] : [];
       });
       if (cut.length === 2 && Math.hypot(cut[0][0] - cut[1][0], cut[0][2] - cut[1][2]) > .02) g.bar(...cut, .008, 4, 1, true);
     }
@@ -194,6 +195,7 @@ function walks(W, g) {
   for (const [u, v] of lampPosts) post(u, v, .131, 4.99);
   for (const [u, v, top] of columns) post(u, v, .33, top - grade(W, u, v));
   for (const [u, v] of bins) post(u, v, .33, 1.3);
+  for (const [, u, v, , , , , half, height] of works) post(u, v, half, height);
   post(...CABINET, .6, 1.05);
   edge([FENCE[0], FENCE[1]], [FENCE[0], FENCE[2]], grade(W, FENCE[0], FENCE[1]), grade(W, FENCE[0], FENCE[2]), 1.1);
   const [mu, mv, turn, side] = MONUMENT, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
@@ -358,4 +360,5 @@ export function krutch(W, add) {
   mesh.name = 'krutch_park';
   mesh.material = lit();
   mesh.parent.add(krutchWater(W, A));
+  if (typeof document !== 'undefined') mesh.add(krutchLettering(W));
 }

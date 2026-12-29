@@ -43,7 +43,7 @@ export const pavings = {
   plain: style({ long: 1.5, across: 0, tone: '#afa99f', age: .5, yellow: .35, lot: 1.8 }),
 
   // The walks and plaza of Krutch Park, painted by krutchGround.js
-  krutch: style({ long: 2.4, across: 2.4, tone: '#b3aea3', age: .45 }),
+  krutch: style({ long: 2.4, across: 2.4, tone: '#b3aea3', age: .45, yellow: .6, lot: 2 }),
 
   // South and east of Market Square
   small: style({ long: 1.05, across: 1.05, tone: '#aca598', age: .55, lot: 2.1 }),

@@ -4,6 +4,7 @@
 // references/market-square.md.
 import { grade, world } from './krutchGround.js';
 import { boulder, footing, pebble, surface } from './krutchBanks.js';
+import { krutchArt } from './krutchArt.js';
 import { rng } from './common.js';
 
 // Lamp posts: the first globe was measured, the others stand at the
@@ -30,10 +31,10 @@ function lamp(W, g, p) {
 
 // The Rotary Centennial Sculpture stands on a limestone pedestal turned
 // to face the corner of Market and Clinch. A plain stand-in for the
-// bronze keeps its pose and outline. The inscriptions are not drawn.
-export const MONUMENT = [26.9, 95.79, 35.4 * Math.PI / 180, 1.4];
+// bronze keeps its pose and outline. krutchLettering.js has the inscriptions.
+export const MONUMENT = [26.9, 95.79, 35.4 * Math.PI / 180, 1.4], PEDESTAL = { side: 1.4, top: 37.17 };
 function monument(W, g) {
-  const [u, v, turn, w] = MONUMENT, foot = grade(W, u, v), top = 37.17;
+  const [u, v, turn, w] = MONUMENT, foot = grade(W, u, v), { top } = PEDESTAL;
   g.push(u, 0, v, 0, -turn);
   const low = Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => grade(W, u + a * .8, v + b * .8))) - .12;
   const stone = () => g.set('#cfc8b8', .86, 0, 0, 5);
@@ -107,10 +108,29 @@ function column(W, g, u, v, top, tall) {
   if (tall) {
     g.cyl(0, shaft + .02, 0, .236, .05, 18, 1.1).cyl(0, shaft + .085, 0, .24, .08, 18, 1.38);
     g.set('#a39e90', .92, 0, 0, 15).box(0, shaft + .15, 0, .69, .05, .69).box(0, top - .11, 0, .8, .22, .8);
+    if (u < 37) name(g, top);
   } else {
     g.cyl(0, shaft + .02, 0, .24, .05, 18, 1.22).set('#8f8b80', .85, 0, 0, 15).cyl(0, top - .035, 0, .33, .07, 18, .96);
   }
   g.pop();
+}
+
+// A barrel of iron lattice arches over the gate, from cap to cap.
+function arch(g) {
+  const [a, b, top] = columns[0], [c, d] = columns[1], L = Math.hypot(c - a, d - b), n = 20;
+  const at = (i, z) => { const t = i / n * Math.PI, x = L / 2 - Math.cos(t) * (L / 2 + .08), o = z * .34; return [a + (c - a) * x / L - (d - b) / L * o, top + Math.sin(t) * 1.86, b + (d - b) * x / L + (c - a) / L * o]; };
+  g.set('#1d1e20', .6, .4);
+  for (const z of [-1, -.5, 0, .5, 1]) for (let i = 0; i < n; i++) g.bar(at(i, z), at(i + 1, z), Math.abs(z) === 1 ? .034 : .018, 4, 1, true);
+  for (let i = 1; i < n; i++) g.bar(at(i, -1), at(i, 1), .016, 4, 1, true);
+}
+// The park's name, cut in a slanted hand into the cap to the left of the
+// gate as seen from Clinch. No lettering can be read on the other cap.
+const NAME = [[[.36, 1.6], [.16, .1], [-.04, -.36], [.36, -.56], [.8, -.42]], [[.78, .98], [.22, .5], [.82, 0]], [[1.05, .92], [.94, 0]], [[.98, .48], [1.2, .86], [1.46, .86]],
+  [[1.74, .92], [1.62, .22], [1.82, 0], [2.14, .3], [2.32, .92]], [[2.32, .92], [2.22, .14], [2.46, 0]], [[2.88, 1.4], [2.68, .22], [2.84, 0], [3.06, .16]], [[2.54, .94], [3.1, .98]],
+  [[3.84, .78], [3.58, .92], [3.26, .5], [3.36, .06], [3.62, 0], [3.88, .22]], [[4.34, 1.6], [4.06, 0]], [[4.12, .48], [4.46, .9], [4.66, .74], [4.56, .12], [4.84, 0]]];
+function name(g, top) {
+  g.set('#3a362f', .95);
+  for (const line of NAME) for (let i = 1; i < line.length; i++) g.bar(...[line[i - 1], line[i]].map(([x, y]) => [x * .112 - .2, top - .15 + y * .068, .4]), .011, 4, 1, true);
 }
 
 // Black steel benches on both walks, facing the lawn: [u, v, turn].
@@ -179,7 +199,7 @@ function dryCreek(W, g) {
 }
 
 // The park's dedication stone, a disc of pink granite set flush in the
-// paving near the south pylon. Its inscription is not drawn.
+// paving near the south pylon. krutchLettering.js has its lettering.
 export const STONE = [105.1, 85.5, .85];
 function dedication(W, g) {
   const [u, v, r] = STONE, at = (k, t, h) => { const a = u + k * Math.cos(t), b = v + k * Math.sin(t); return [a, grade(W, a, b) + h, b]; };
@@ -210,13 +230,6 @@ function screen(W, g) {
     g.set('#33373a', .5, .4).bar([p, h + 1.47, v], [u, y + 1.47, v], .02, 5, 1, true);
   }
 }
-
-// Concrete pads for the sculptures loaned each year. The works belong
-// to their artists, change every spring and are left out.
-export const pads = [[45.5, 80.3, 1.5, 1.5, .35], [32.5, 93.6, 1.8, 1.15, .1], [41.4, 94.2, 1.2, 1.2, .5],
-  [33.5, 78.8, 1.3, 1.3, .3], [56.2, 84.9, 1.5, 1.5, .1], [28.5, 45.5, 1.35, 1.7, .55]];
-export const padCorners = ([u, v, w, l, turn]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [
-  u + (Math.cos(turn) * a * w + Math.sin(turn) * b * l) / 2, v + (Math.cos(turn) * b * l - Math.sin(turn) * a * w) / 2]);
 
 // Large weathered boulders set by the paths. [u, v, long, high, wide, turn, ground]
 const boulders = [[31.3, 53.6, .6, .46, .45, .4, 36.62], [30.75, 48.35, .5, .36, .42, 1.2, 36.72], [27.1, 58.95, .72, .5, .52, -.42],
@@ -321,13 +334,8 @@ export function krutchFixtures(W, g) {
   for (const p of lampPosts) lamp(W, g, p);
   monument(W, g);
   for (const c of columns) column(W, g, ...c);
-  for (const [u, v, w, l, turn] of pads) {
-    // Level, clear of the ground at its highest corner and down into it
-    // at the lowest.
-    const ground = padCorners([u, v, w, l, turn]).concat([[u, v]]).map(p => footing(W, ...p));
-    const top = Math.max(...ground) + .06, low = Math.min(...ground) - .1;
-    g.set('#9f998c', .92, 0, 0, 15).box(u, (top + low) / 2, v, w, top - low, l, 0, turn);
-  }
+  arch(g);
+  krutchArt(W, g);
   const rand = rng(774);
   for (const [u, v, a, h, b, turn, y = footing(W, u, v)] of boulders)
     boulder(g, rand, u, y + h * .3, v, a, h, b, turn, rand() < .5 ? '#746a5e' : '#857a6b');

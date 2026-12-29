@@ -328,7 +328,7 @@ function cobbles(W, g) {
 }
 
 // The lip of the fall, and the way the water leaves it.
-export const FALL = { from: [31.5, 32.98], to: [32.33, 33.96], y: 37.36, water: WATER };
+export const FALL = { from: [31.4, 32.86], to: [32.43, 34.08], y: 37.36, water: WATER };
 function waterfall(g) {
   const rand = rng(1982), [a, b] = FALL.from, [c, d] = FALL.to, angle = Math.atan2(d - b, c - a);
   const nu = -Math.sin(angle), nv = Math.cos(angle); // out over the pond
@@ -349,7 +349,7 @@ function waterfall(g) {
     }
   }
   // The spillway, and the largest slabs lying across the top behind it.
-  slab(g, rand, mid[0] - nu * .3, FALL.y, mid[1] - nv * .3, .78, .4, .11, angle, 0, '#7a6f5d');
+  slab(g, rand, mid[0] - nu * .3, FALL.y, mid[1] - nv * .3, .92, .4, .11, angle, 0, '#7a6f5d');
   slab(g, rand, mid[0] - nu * 1.02, FALL.y + .22, mid[1] - nv * 1.02, 1.22, .68, .15, angle + .08, .02, '#8f846e');
   slab(g, rand, 31.35, FALL.y + .1, 31.95, .74, .46, .13, -.5, -.02, '#857a67');
   slab(g, rand, 33.05, 37.74, 34.6, .84, .5, .12, 1.5, -.03, '#8b7f69');

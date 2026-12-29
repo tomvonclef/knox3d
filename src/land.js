@@ -17,7 +17,7 @@ import * as T from 'three';
 import { U, patch, clamp } from './common.js';
 import { courtPaint } from './ballCourts.js';
 import { narrowed, sidewalkShader } from './curbs.js';
-import { A as KRUTCH, fillKrutchPits, paveKrutch } from './krutchGround.js';
+import { JOINTS, fillKrutchPits, paveKrutch } from './krutchGround.js';
 import { angleByte, paintSidewalks, pavingId, pavingShader } from './sidewalks.js';
 import { jacksonPaint } from './jacksonCrossing.js';
 import { HALF } from './world.js';
@@ -404,7 +404,7 @@ export async function loadLand(tex, aniso, roads = []) {
   const cells = brush.getImageData(0, 0, kind.width, kind.height).data;
   fillKrutchPits(cells, kind.width);
   paintSidewalks(cells, roads, kind.width);
-  paveKrutch(cells, kind.width, pavingId('krutch'), angleByte(-KRUTCH));
+  paveKrutch(cells, kind.width, pavingId('krutch'), angleByte(JOINTS));
   const kinds = new T.DataTexture(new Uint8Array(cells.buffer), kind.width, kind.height);
   kinds.colorSpace = T.NoColorSpace; kinds.minFilter = kinds.magFilter = T.LinearFilter; kinds.needsUpdate = true;
   kind.close?.(); tI.dispose();

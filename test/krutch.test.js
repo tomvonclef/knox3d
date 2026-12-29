@@ -4,11 +4,14 @@ import test from 'node:test';
 import { Color, Raycaster, Vector3 } from 'three';
 import { LANDING, krutch, krutchStreams, krutchWalk } from '../src/krutch.js';
 import { FALL, WALL, bedAt, bedEdges, footing, krutchBeds, northWall, westWall } from '../src/krutchBanks.js';
-import { BENCH, CABINET, CREEK, MONUMENT, STONE, benches, bins, columns, grates, jets, lampPosts, padCorners, pads } from '../src/krutchFixtures.js';
+import { BENCH, CABINET, CREEK, MONUMENT, PEDESTAL, STONE, benches, bins, columns, grates, jets, lampPosts } from '../src/krutchFixtures.js';
+import { padCorners, pads, works } from '../src/krutchArt.js';
 import { A, BED, PITS, X, Z, fillKrutchPits, grade, local, paveKrutch, world } from '../src/krutchGround.js';
-import { krutchCrowns, krutchShrubs, ornamentals, replacedInKrutch } from '../src/krutchTrees.js';
+import { letteringGeometry } from '../src/krutchLettering.js';
+import { krutchCrowns, krutchShrubs, ornamentals, replacedInKrutch, rootInKrutch } from '../src/krutchTrees.js';
 import { krutchDrops, krutchWater } from '../src/krutchWater.js';
 import { read } from '../src/read-node.js';
+import { pavings } from '../src/sidewalks.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { loadWorld } from '../src/world.js';
 import { lonlat } from '../tools/coordinates.js';
@@ -21,7 +24,7 @@ test('the park is one finite mesh without empty or repeated triangles', () => {
   const { g, at } = park;
   assert.deepEqual(at, [X, 0, Z, A]);
   assert.ok(g.p.every(Number.isFinite) && g.n.every(Number.isFinite));
-  assert.ok(g.p.length / 9 < 140000, `${g.p.length / 9} triangles`);
+  assert.ok(g.p.length / 9 < 155000, `${g.p.length / 9} triangles`);
   for (let i = 0; i < g.n.length; i += 3) assert.ok(Math.abs(Math.hypot(g.n[i], g.n[i + 1], g.n[i + 2]) - 1) < .01, `normal ${i / 3}`);
   const seen = new Set();
   for (let i = 0; i < g.p.length; i += 9) {
@@ -102,26 +105,30 @@ test('the soil south of the pump house is one patch, and stays under the grass',
 
 test('mulch pits of the replaced trees turn back into grass', () => {
   const size = 2048, cells = new Uint8Array(size * size * 4), at = (u, v) => { const [x, , z] = world(u, 0, v); return ((Math.floor(z) + size / 2) * size + Math.floor(x) + size / 2) * 4 + 1; };
-  for (let i = 1; i < cells.length; i += 4) cells[i] = 16 + 7;
-  fillKrutchPits(cells, size);
-  for (const [a, b, c, d, kind] of PITS) assert.equal(cells[at((a + c) / 2, (b + d) / 2)], kind * 16 + 7, 'the paving in the low bits stays');
+  const fill = kind => { for (let i = 1; i < cells.length; i += 4) cells[i] = kind * 16 + 7; fillKrutchPits(cells, size); };
+  const cell = (x, z) => cells[((z + size / 2) * size + x + size / 2) * 4 + 1];
+  fill(1);
+  for (const [a, b, , , kind] of PITS) assert.equal(cell(a, b), kind * 16 + 7, 'the paving in the low bits stays');
   assert.equal(cells[at(36, 80)], 16 + 7, 'the bed by the lower pond keeps its mulch');
+  fill(2);
+  assert.equal(cells[at(44, 78)], 16 + 7, 'no leaf litter between the beds');
+  assert.equal(cells[at(36, 73)], 32 + 7);
 });
 
 test('the walks are plain concrete as far as the curbs, and the bed by the hotel is mulch', () => {
   const size = 2048, cells = new Uint8Array(size * size * 4), at = (u, v) => { const [x, , z] = world(u, 0, v); return ((Math.floor(z) + size / 2) * size + Math.floor(x) + size / 2) * 4; };
   for (let i = 0; i < cells.length; i += 4) { cells[i + 1] = 1; cells[i + 3] = 5; }
-  for (const [u, v, k] of [[36, 46, 11], [50, 112, 11], [90, 74, 1], [12.8, 60, 10]]) cells[at(u, v) + 1] = k;
-  cells[at(40, 108) + 3] = cells[at(40, 15.5) + 3] = 0;
+  for (const [u, v, k] of [[36, 46, 11], [50, 112, 11], [90, 74, 1], [12.8, 60, 10], [17, 13.9, 0], [50, 13.9, 0]]) cells[at(u, v) + 1] = k;
   paveKrutch(cells, size, 42, 7);
-  for (const v of [15.5, 108]) assert.equal(cells[at(40, v) + 3], 42, `plaza sliver at ${v}`);
-  for (const v of [15.5, 108]) assert.equal(cells[at(50, v) + 3], 5, `street walk at ${v}`);
+  for (const v of [15.5, 108]) for (const u of [17, 40, 50]) assert.equal(cells[at(u, v) + 3], 42, `up to the curb at ${u}, ${v}`);
+  for (const [u, k] of [[17, 42], [50, 5]]) assert.equal(cells[at(u, 13.9) + 3], k, `street cells at ${u}`);
+  assert.ok(pavings.krutch.lot >= 2, 'no lot shows between the walk and the curb of Market');
   for (const [u, v] of [[27, 24], [27, 94], [37, 104], [60, 64], [99, 75], [104, 84]]) assert.deepEqual([...cells.slice(at(u, v) + 1, at(u, v) + 4)], [0, 7, 42], `${u}, ${v}`);
   for (const [u, v] of [[111, 75], [60, 112], [5, 60]]) assert.deepEqual([...cells.slice(at(u, v) + 1, at(u, v) + 4)], [1, 0, 5], `${u}, ${v}`);
   assert.equal(cells[at(36, 46) + 1], 0, 'no hole under the ponds');
   assert.equal(cells[at(50, 112) + 1], 11, 'water elsewhere stays');
   assert.equal(cells[at(12.8, 60) + 1], 10, 'so does the street');
-  assert.equal(cells[at((BED[0] + BED[2]) / 2, 55) + 1], 16);
+  for (const u of [64, 85, 109]) assert.equal(cells[at(u, 55) + 1] >> 4, 1, `mulch at ${u}`);
 });
 
 test('benches, bins and stones stand apart on open ground', () => {
@@ -246,18 +253,46 @@ test('trees stand on the drawn ground, clear of the lamps, bridges and wall', ()
   let found = 0;
   for (let i = 0; i < nTrees; i++) if (replacedInKrutch(trees.x[i] / 10, trees.z[i] / 10)) found++;
   assert.equal(found, 8, 'every replaced tree is still on the map');
+  const moved = Array.from({ length: nTrees }, (_, i) => rootInKrutch(trees.x[i] / 10, trees.z[i] / 10)).filter(Boolean);
+  assert.equal(moved.length, 2, 'so are the two that are drawn elsewhere');
 });
+
+// Every trunk where trees.js draws it: the park's own, and the mapped ones it keeps
+const trunks = [...krutchCrowns(W).map(([x, z]) => local(x, z)), ...ornamentals,
+  ...Array.from({ length: W.nTrees }, (_, i) => [W.trees.x[i] / 10, W.trees.z[i] / 10]).filter(([x, z]) => !replacedInKrutch(x, z)).map(([x, z]) => local(...rootInKrutch(x, z) || [x, z]))];
 
 test('nothing planted or built stands in a pond, and no trunk on a pad', () => {
   assert.equal(ponds.length, 3);
-  const trunks = [...krutchCrowns(W).map(([x, z]) => local(x, z)), ...ornamentals];
   const corners = pads.flatMap(padCorners);
   // The upper pond's outline runs on beneath the raised bank.
   for (const [u, v] of [...trunks, ...corners, ...lampPosts, ...columns])
     assert.ok(!ponds.some(([P, water]) => within(u, v, P) && footing(W, u, v) < water), `${u}, ${v} is in a pond`);
   // The raised edge of the west path would bury a pad.
   for (const [u, v] of corners) assert.ok(!(u > 26 && u < 32.2 && v > 47.4 && v < 56.6), `pad at ${u}, ${v} is in the west path`);
-  for (const [u, v, w, l] of pads) for (const [a, b] of trunks) assert.ok(Math.hypot(a - u, b - v) > Math.hypot(w, l) / 2 + .4, `trunk ${a}, ${b} on a pad`);
+  for (const [u, v, w, l, turn] of pads) for (const [a, b] of trunks) {
+    const c = Math.cos(turn), s = Math.sin(turn), across = Math.abs((a - u) * c - (b - v) * s) - w / 2, along = Math.abs((a - u) * s + (b - v) * c) - l / 2;
+    assert.ok(Math.max(across, along) > .4, `trunk ${a}, ${b} on a pad`);
+  }
+});
+
+test('the sculptures stand clear of each other, the trees and the lamps', () => {
+  works.forEach(([name, u, v, , , , , half], i) => {
+    for (const [other, a, b, , , , , size] of works.slice(i + 1)) assert.ok(Math.hypot(a - u, b - v) > half + size + .5, `${name} and ${other}`);
+    for (const [a, b] of trunks) assert.ok(Math.hypot(a - u, b - v) > half + .5, `${name} in the tree at ${a}, ${b}`);
+    for (const [a, b] of lampPosts) assert.ok(Math.hypot(a - u, b - v) > half + .3, `${name} in the lamp at ${a}, ${b}`);
+  });
+});
+
+test('the inscriptions lie on the pedestal and on the dedication stone', () => {
+  const g = letteringGeometry(W), p = g.attributes.position, uv = g.attributes.uv, [u, v, , side] = MONUMENT;
+  assert.ok(Array.from(uv.array).every(n => n >= 0 && n <= 1));
+  let stone = 0;
+  for (let i = 0; i < p.count; i++) {
+    const a = p.getX(i), b = p.getZ(i);
+    if (Math.hypot(a - STONE[0], b - STONE[1]) < STONE[2] + .01) { stone++; assert.ok(Math.abs(p.getY(i) - grade(W, a, b) - .024) < 1e-5); continue; }
+    assert.ok(Math.hypot(a - u, b - v) < side * .75 && p.getY(i) < PEDESTAL.top && p.getY(i) > grade(W, u, v) + .3, `${a}, ${b}`);
+  }
+  assert.equal(stone, p.count - 18);
 });
 
 test('nobody can walk in under the banks, even by wading the stream', () => {
@@ -313,7 +348,7 @@ test('walls, beds, columns and the monument stop a walker, and the paths stay op
   assert.ok(!crosses([37.2, 107.5], [37.4, 98]), 'gate');
   assert.ok(!crosses([26.5, 32], [25, 40]) && !crosses([25, 40], [26, 48]), 'west path');
   assert.ok(!crosses([47.5, 74.8], [59, 74.9]), 'walk to Gay Street');
-  assert.ok(northWall.length > 4 && bedEdges.length === 6 && pads.length === 6);
+  assert.ok(northWall.length > 4 && bedEdges.length === 6 && works.length === 15);
 });
 
 test('nothing solid stands in a lamp, a pad or the gate', () => {
