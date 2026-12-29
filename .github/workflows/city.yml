@@ -144,7 +144,7 @@ jobs:
           gh release create "$tag" out/city/release/* --target "$GITHUB_SHA" "$KIND" --title "Converted city, ${GITHUB_SHA:0:7}" --notes \
             "The city at $GITHUB_SHA, converted for Babylon Lite and other viewers that stream .mlod files. \`src/downloadCity.js\` fetches it.
 
-          Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL 1.0](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/LICENSE.md)."
+          Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL 1.0](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/LICENSE.md). The modeling is CC0, except the real murals, paintings, sculptures, logos and signs shown, which [belong to their artists and owners](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/LICENSE.md#artwork-logos-and-signs-not-ours-to-license)."
 
   promote:
     needs: prepare

@@ -1,12 +1,37 @@
 # License
 
-The code and the 3D modeling here are free for any use, with no conditions. The map data comes from OpenStreetMap and keeps its own license, so **credit OpenStreetMap** when you share something made with it.
+The code and the 3D modeling here are free for any use, with no conditions. The map data comes from OpenStreetMap and keeps its own license, so **credit OpenStreetMap** when you share something made with it. The [murals, sculptures, logos and signs](#artwork-logos-and-signs-not-ours-to-license) that the model shows belong to other people, and a few lines of [borrowed code](#borrowed-code) keep their own licenses.
 
 ## Code and 3D modeling: CC0 1.0
 
-To the extent possible under law, the makers of this repository have waived all copyright and related rights to the code, the documentation and the 3D modeling: [CC0 1.0 Universal](LICENSES/CC0-1.0.txt). You may copy, change and sell it without asking and without credit. A link back is welcome, not required.
+To the extent possible under law, the makers of this repository have waived all copyright and related rights to the code, the documentation and the 3D modeling: [CC0 1.0 Universal](LICENSES/CC0-1.0.txt). You may copy, change and sell it without asking and without credit. A link back is welcome, not required. This doesn't cover the artwork, logos and signs or the borrowed code described below.
 
 Much of this work was made with AI, so parts of it may never have had a copyright. CC0 works either way.
+
+## Artwork, logos and signs: not ours to license
+
+The model shows real murals, window paintings, sculptures, logos and signs. We drew them in code from photographs and keep them faithful to the real ones, but the designs belong to their artists and owners. We leave them out of CC0 wherever they appear: in the code that draws them, the exported models and the renders. This repository records no permission from their owners.
+
+Before you publish or sell something that shows them, get permission, replace them, leave them out, or make sure that the law where you are allows your use. [CREDITS.md](CREDITS.md#artwork-shown-in-the-model) names the artists we know of.
+
+| Artwork | Where it is drawn |
+|---|---|
+| Painted stairs at Jackson Terminal | `src/gayStair.js` |
+| Wall paintings at Boyd's Jig & Reel | `wallPaint` in `src/centralWest.js`, mesh `jackson_painted_panels` |
+| Window paintings at Boyd's Jig & Reel | `src/centralWest.js`, mesh `pub_window_paint` |
+| Holiday window paintings on Jackson and Central | `src/jacksonCourt.js`, meshes `jackson_winter_windows` and `central_holiday_window` |
+| Krutch Park sculptures, as plain stand-ins | `src/krutchArt.js`, and `src/krutchFixtures.js` for the Rotary Centennial Sculpture, both in mesh `krutch_park` |
+| Business names, logos and sign designs | the individually modeled landmarks throughout `src/` |
+
+Exported models carry a short form of this notice. The files in `scenes/` are older, and theirs says only "Modelling: CC0 1.0". The exception applies to them too.
+
+## Borrowed code
+
+These parts are under the licenses of the projects they come from. Keep their notices when you share them:
+
+- the ACES tone curve (`aces`) in `src/view.js`, from [BakingLab](https://github.com/TheRealMJP/BakingLab): [MIT License](LICENSES/BakingLab-MIT.txt)
+- the lines of [MegameshCLI](https://github.com/CedricGuillemet/MegameshCLI) that `tools/city/street-detail.patch` quotes and changes: [Apache License 2.0](LICENSES/Apache-2.0.txt)
+- the lines of [meshoptimizer](https://github.com/zeux/meshoptimizer) that the same patch quotes and changes: [MIT License](LICENSES/meshoptimizer-MIT.txt)
 
 ## Map data: ODbL 1.0
 
@@ -23,7 +48,7 @@ These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Op
 - the nave outline (`outline`) in `src/firstBaptist.js`
 - the two map coordinates at the start of each row of `crossings` in `src/jacksonCrossing.js`
 - the Circle Drive crossing and walkway coordinates in `src/land.js` and `src/street.js`, the hillside approaches in `src/ayresHall.js`, and map alignments for the walks in `src/southCollege.js` and `src/alumni.js`
-- the mapped water edges, approaches and bridge alignments in `src/krutch.js`, and the mapped lamps, rose beds, pump house and fountain outline in `src/krutchFixtures.js` and planting positions in `src/krutchTrees.js`
+- the mapped water edges, round landing, approaches and bridge alignments in `src/krutch.js`, and the mapped lamps, rose beds, pump house and fountain outline in `src/krutchFixtures.js` and planting positions in `src/krutchTrees.js`
 - the building and water outlines, roads and place names in exported blocks, including the files in `scenes/` and the converted city in the releases
 
 You may use it for anything, including commercial work, if you:
@@ -39,4 +64,4 @@ Elevation, LiDAR and aerial photography come from USGS and USDA and are in the p
 
 ## What no license here covers
 
-Real buildings, businesses and the Sunsphere may be protected by trademark or other rights of their owners. CC0 gives none of those.
+Real buildings, businesses and the Sunsphere may be protected by trademark or other rights of their owners. CC0 gives none of those. The same goes for the [artwork, logos and signs](#artwork-logos-and-signs-not-ours-to-license) above.
