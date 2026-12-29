@@ -62,7 +62,7 @@ function pitch(u,v,[x,a,b,w,,eave,peak,hip]) {
   return eave + (peak-eave) * (hip ? Math.min(rise,(v-a)/hip,(b-v)/hip) : rise);
 }
 
-function inside(r, x, z) {
+export function inside(r, x, z) {
   let hit = false;
   for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
     const b = r[i + 1], d = r[j + 1];

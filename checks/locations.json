@@ -933,5 +933,35 @@
     "reverse": "-908.57,33.37,395.63,-909.1,45.9,386.6@.2@75",
     "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
     "finding": "Continued the raised paving across the missing west end of the courtyard and preserved the route below it."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Hoskins Library",
+    "at": [-687, 413],
+    "eye": [-687, 413],
+    "camera": "-687,183.6,413,-687,46,412.99@.2@45",
+    "reverse": "-631,95,472,-687,45,413@.2@57",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
+    "finding": "Separated the west stack, connector terraces and east wing. Replaced the pitched tower cap with a recessed flat roof and raised southwest corner."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Taylor Law Center",
+    "at": [-835, 475],
+    "eye": [-835, 475],
+    "camera": "-835,200.9,475,-835,44,474.99@.2@45",
+    "reverse": "-753,105,526,-835,43,475@.2@59",
+    "source": "USDA NAIP, October 11, 2025 and USGS Eastern Tennessee, 2016. See references/university.md.",
+    "finding": "Rebuilt the two circular structures, diagonal skylights, setback and crossing east ridges."
+  },
+  {
+    "date": "2026-12-28",
+    "place": "Mossman Building",
+    "at": [-616, 378],
+    "eye": [-616, 378],
+    "camera": "-616,205.1,378,-616,53,377.99@.2@45",
+    "reverse": "-566,110,450,-616,51,378@.2@57",
+    "source": "USDA NAIP, October 11, 2025. See references/university.md.",
+    "finding": "Grouped the fans inside the central yard and restored the pitched perimeter and lower entrance wing. Heights estimated."
   }
 ]

@@ -1,6 +1,6 @@
 # University of Tennessee
 
-The Hill, Hesler, Hodges Library, Haslam Business Building, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
+The Hill, Hesler, Taylor Law Center, Hoskins Library, Mossman, Hodges Library, Haslam Business Building, Claxton Hall, Cumberland Avenue, the 11th Street pedestrian bridge, Volunteer Hall and the north stadium ramp. Neyland Stadium and Tickle Engineering are in [the riverfront notes](riverfront.md).
 
 ## Photographs
 
@@ -175,3 +175,13 @@ Use the axes in [campusPlan.js](../src/campusPlan.js). Local u runs east along t
 - **James A. Haslam II Business Building.** Origin (−760, 750), angle 0.4 radians. The west roof peaks near 46.9 and the glazed span near 48.3. The upper membrane is around 52.2. The broad ridge runs east–west at v = 3.55, peaking near 59.5. The two narrower returns reach roughly 57. Preserve the setback on the atrium side. The north equipment reaches about 56.6, with open roof still visible between groups.
 
 The original map parts remain available for GIS. The viewer and exports use the surveyed upper shapes. The two-metre surface grid follows the major steps and ridges and omits small details.
+
+## Taylor, Hoskins and Mossman
+
+Compare north-up crops of the [USDA aerial from October 11, 2025](roof-layouts.md) with the 2016 USGS Eastern Tennessee laser survey. Use squares of 130 m at Taylor, 114 m at Hoskins and 126 m at Mossman, centered on the origins below. Register to the roof edges allowing for a few metres of eastward displacement on tall roofs. Local u follows the street eastward and v runs toward the south. All y values are metres above the river.
+
+- **George C. Taylor Law Center** at (−835, 475), angle 0.394 radians. The west membrane at 43.6 carries the long ridge at 51.1, a circular plant screen with a rim near 49.15 and seven diagonal skylights leading to the rotunda. The north edge drops to 39.3 behind the screen, with a short return up to 45.95. Two drums at 45.5 and 47.37 support the pyramid near 49.1. The east ridges reach 44.4–44.75 above a 40.92 service roof. Find the small entrance gable near u = 36.2, rising to about 42. The valleys, parapets and glazing are estimates.
+- **James D. Hoskins Library** at (−687, 413), angle 0.417 radians. The west stack reaches 47 and its central room 51.28. The east wing runs north to south at about 47.35. The lower connectors range from about 42.55 to 45.93. The tower roof sits near 54, inside raised edges near 56. The highest returns cluster at the southwest corner near 57.7. The shape of the corner turret, buttress profiles and parapet spacing are estimates.
+- **Ken and Blaire Mossman Building** at (−616, 378), angle 0.4 radians. The building [opened in 2018](https://studentlife.utk.edu/2025/06/17/top-study-spots-on-campus-that-are-not-in-the-library/), after the laser survey. Use the aerial for the red perimeter pitches, U-shaped membrane, two fan rows in the inset yard and projecting entrance roof. Preserve the mapped 53.9 high point. The 49.6 eaves, 47.1 yard floor, 45.2 lower roof, 49.8 entrance ridge and all slopes are estimates.
+
+Equipment casing details, finish colors and narrow trim are approximate at all three sites. [Comparison cameras and checks](../checks/area-checks.md#cumberland-campus-roofs) include oblique views.

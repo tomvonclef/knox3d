@@ -72,3 +72,27 @@ Check the west returns at `-909,109,387,-909,46,386.99@.2@45`, the underside at 
 The two-metre surface grid changes at 1,171 cells at Dabney and 42 at Volunteer. Ground heights, routing costs and walking heights at cell centers are unchanged. Run `node --test test/dabney.test.js test/surveyProfiles.test.js test/volunteerCourt.test.js`.
 
 For the elevation check, compare the highest USGS return in each occupied metre square with the highest static mesh triangle over its center in the low quality viewer. Exclude point and line objects and instanced scenery. Sample at least 1.5 m inside part 82 at Dabney and use the west courtyard rectangle in the [Volunteer notes](../references/university.md#volunteer-hall). Differences over 2 m dropped from 1,844 to 426 of 4,646 cells at Dabney and from 124 to 7 of 124 at Volunteer. This is agreement with the fitting survey. A cell straddling a wall can sample two different roofs.
+
+## Cumberland campus roofs
+
+Compare the [three aerial crops](../references/university.md#taylor-hoskins-and-mossman) with the model before and after the changes to d3b4338. Run `node tools/photo.mjs out/cumberland_ 660x660` with these cameras. Counts include draw calls and triangles for the full view.
+
+| View | Camera | Before | After |
+|---|---|---:|---:|
+| Hoskins overhead | `-687,183.6,413,-687,46,412.99@.2@45` | 102 / 1,244,625 | 107 / 1,290,846 |
+| Taylor overhead | `-835,200.9,475,-835,44,474.99@.2@45` | 93 / 1,103,324 | 95 / 1,097,472 |
+| Mossman overhead | `-616,205.1,378,-616,53,377.99@.2@45` | 106 / 1,298,480 | 110 / 1,341,399 |
+| Hoskins southeast | `-631,95,472,-687,45,413@.2@57` | 139 / 1,597,657 | 142 / 1,639,398 |
+| Taylor southeast | `-753,105,526,-835,43,475@.2@59` | 100 / 1,299,687 | 103 / 1,295,779 |
+| Mossman southeast | `-566,110,450,-616,51,378@.2@57` | 156 / 1,827,636 | 160 / 1,872,811 |
+| Hoskins northwest | `-720,94,358,-687,46,413@.2@60` | 214 / 2,300,537 | 216 / 2,296,806 |
+| Taylor northwest | `-886,94,421,-835,46,475@.2@61` | 230 / 2,413,004 | 232 / 2,410,232 |
+| Mossman northwest | `-668,92,316,-616,47,378@.2@59` | 279 / 2,807,711 | 282 / 2,805,093 |
+
+Use the same height comparison as at Dabney, sampling 1.5 m or more inside each base footprint. At Hoskins (part 34) the median absolute difference fell from 0.78 to 0.07 m and the number above 2 m from 233 to 206 of 2,622 cells. At Taylor (part 45) the median fell from 0.74 to 0.05 m and the number above 2 m from 576 to 181 of 3,170 cells. The largest differences concentrate at step edges. This measures fit to the same survey used for modeling. Omit Mossman because it postdates the survey.
+
+The two-metre surface grid changes in 949 cells at Taylor and 1,758 across Hoskins and Mossman. All walking heights at cell centers, ground samples and routing costs are unchanged. Use `node --test test/campusRoofs.test.js test/cumberlandRoofs.test.js test/taylorRoofs.test.js` to check roof heights, separate equipment ranges and repeated or collapsed faces.
+
+In the low quality viewer, unique geometry buffers under the city and land roots dropped from 563,160,966 to 562,987,514 bytes. Vertex counts fell from 11,549,334 to 11,537,162. The equipment meshes remain separate so off-camera banks can be culled.
+
+Compare all nine 480 × 360 low quality views with and without wall culling. The largest channel difference was 1 in 255. The existing facade spans end at the revised wall heads. The stepped roofs, open well and drums add no occlusion spans.

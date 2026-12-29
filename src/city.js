@@ -5,6 +5,10 @@ import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
 import { campusPart, upperPlan } from './campusPlan.js';
+import { taylorPart } from './taylorPlan.js';
+import { taylorRoofs } from './taylorRoofs.js';
+import { cumberlandPart, labBase } from './cumberlandPlan.js';
+import { cumberlandRoofs } from './cumberlandRoofs.js';
 import { campusRoofs } from './campusRoofs.js';
 import { schoolPart } from './schoolRoofs.js';
 import { kaoDrum, kaoCorner } from './kaoDrum.js';
@@ -151,7 +155,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (roofTierAnchor(part)) continue;
     const dabney = dabneyPart(part);
     if (dabney === 'upper') continue;
-    const campus = campusPart(part);
+    const taylor = taylorPart(part);
+    if (taylor === 'upper') continue;
+    const campus = campusPart(part) || cumberlandPart(part);
     if (campus === 'skip') continue;
     const school = schoolPart(part);
     if (school === 'plant') continue;
@@ -184,7 +190,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (regas === 'roof') lk = { ...lk, bare: 1 };
     // Low return between the Hilton shaft and the service wing.
     if (seed === 435 && y1d === 379) lk = { ...lk, lid: 1, bare: 1 };
+    if (taylor === 'base') lk = { ...lk, lid: 1, bare: 1, y1: 39.8 };
     if (campus) lk = { ...lk, lid: 1, bare: 1, y1: campus };
+    if (campus === labBase) lk.roof = [198,200,200];
     if (school) lk = { ...lk, lid: 1, bare: 1, y1: school === 'upper' ? 71.63 : y1 };
     if (seed === 619 || seed === 566 ||
         seed === 625 || seed === 538 || (seed === 366 && y1d === 403) ||
@@ -235,6 +243,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         if (kd === 2 && sid < 2 && ri === 0 && !r.mk) { const [x, z, nx, nz] = r.at(.5), e = kit.partAt(x + nx * 1.2, z + nz * 1.2, part); kit.blanks.push({ x, z, nx, nz, L: r.L, h0: e ? e.y1 : base, h1: y1, seed }); }
         if (kd === 0 && r.L > 5 && !up && !(seed === 619 && y1d === 207)) { const [x, z, nx, nz] = r.at(.5); kit.fronts.push({ x, z, nx, nz, L: r.L, y: sb, H: Hs, g0, sid, seed, st: r.st, at: r.at, lk }); } });
     });
+    if (taylor === 'base') continue;
     if (dabney === 'base') P.push(wellRing());
     const yr = gar ? y1 : y1 - par; const tr = T.ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat(); const rc = albedo(roof);
     const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.at, ra0, gar.fill]);
@@ -291,6 +300,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }
   const pm = propMat(); out.pm = pm;
+  scene.add(taylorRoofs(yard, pm, W.city.parts), ...cumberlandRoofs(yard, pm));
   scene.add(...campusRoofs(yard, pm), dabneyPlant(pm));
   { const m = new T.Mesh(yard.done(), pm); m.castShadow = m.receiveShadow = true; scene.add(...chunk(m, 700), kaoEquipment(pm)); }
   if (drive.p.length) {
