@@ -4,7 +4,7 @@ import test from 'node:test';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { curbDraw, uncoveredCar } from '../src/aerialSeeds.js';
-import { groupParts } from '../tools/parts.js';
+import { groupParts, within } from '../tools/parts.js';
 
 const W = await loadWorld(read), parts = W.city.parts;
 const rows = JSON.parse(readFileSync(new URL('../pipeline/aerial_roofs.json', import.meta.url)));
@@ -38,4 +38,23 @@ test('spots opened by the corrections stay out of the seeded draws', () => {
   assert.equal(curbDraw(-697.2, 90, true), false);
   assert.equal(curbDraw(99.2, 362.3, false), true);
   assert.equal(curbDraw(0, 0, true), true);
+});
+
+test('a flat replacement roof covers its whole outline in the surface', () => {
+  let cells = 0;
+  for (const { part: id, pieces, gone } of rows) {
+    // Pitched and sloping pieces have their own heights, and holes are open.
+    const part = parts[id];
+    if (gone || part[0].length > 1 || part[6] || part[8] || pieces[0].plane || !pieces[0].ring) continue;
+    const [ring] = part[0], xs = ring.filter((v, i) => i % 2 === 0), zs = ring.filter((v, i) => i % 2);
+    for (let x = Math.ceil(Math.min(...xs) / 20) * 2 + 1; x < Math.max(...xs) / 10; x += 2) {
+      for (let z = Math.ceil(Math.min(...zs) / 20) * 2 + 1; z < Math.max(...zs) / 10; z += 2) {
+        if (Math.abs(x) > 1020 || Math.abs(z) > 1020 || !within(ring, x, z)) continue;
+        cells++;
+        assert.ok(W.surfAt(x, z) > part[2] / 10 - .06, `part ${id} at ${x}, ${z}: ${W.surfAt(x, z)}`);
+      }
+    }
+  }
+  assert.ok(cells > 500, `${cells} cells`);
+  assert.ok(Math.abs(W.surfAt(-569, 49) - 52.5) < .02);
 });

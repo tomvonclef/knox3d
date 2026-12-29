@@ -86,7 +86,7 @@ def correct_aerial_roofs(parts, surface, ground):
             raise ValueError(f"Part {row['part']} is not the one measured from the aerial")
     changed = {row['part'] for row in ROWS}
     others = [(polygon(p[0]).buffer(0), p) for i, p in enumerate(parts) if i not in changed]
-    late = []
+    late, stamps = [], []
     for row, old in rows:
         new = [piece(old, p) for p in row['pieces']]
         parts[row['part']] = new[0] if new else [[[]], old[1], old[1], *old[3:6], 0]
@@ -106,9 +106,12 @@ def correct_aerial_roofs(parts, surface, ground):
                 if part[2] > old[2] - 5:
                     clear &= ~over
         grid[clear] = ground_at(ground, X[clear], Z[clear])
-        for shape, part in zip(plans, new):
-            k = contains_xy(shape, X, Z) & (clear | ~inside)
-            grid[k] = np.maximum(grid[k], height(part, X[k], Z[k]))
+        stamps += [(area, contains_xy(shape, X, Z) & (clear | ~inside), part) for shape, part in zip(plans, new)]
+    # Stamp only once every old roof is gone, or clearing a neighbor's would
+    # take a new roof that now covers its ground.
+    for area, k, part in stamps:
+        grid, (Z, X) = surface[area], (np.mgrid[area] + .5)*2 - 1024
+        grid[k] = np.maximum(grid[k], height(part, X[k], Z[k]))
     parts += late
 
 

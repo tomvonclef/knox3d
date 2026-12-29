@@ -14,7 +14,7 @@ const OPENED = set([
 // Curb spots a new outline covers. They are drawn, then left out.
 const CLOSED = set([
   [-5895, 576], [992, 3623], [906, 3662], [-1788, -4080], [-1873, -4043], [974, 3635],
-  [-1724, -4112],
+  [-1724, -4112], [-5725, 501],
 ]);
 // Cars in the 2025 photograph that stood under an old roof. They are parked
 // after the shuffle.
