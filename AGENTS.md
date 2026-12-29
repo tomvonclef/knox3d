@@ -68,7 +68,7 @@ Both games are dormant as of December 27, 2026, until the repository owner reviv
 These hold rules, not background. Before you inspect, photograph or change something, read the guide that covers it, including the entry for each file or landmark you touch.
 
 - [Modeling workflow](docs/modeling-workflow.md): spot checks, matching a place to a photograph, and common modeling pitfalls.
-- [Photo comparison and correction](docs/photo-comparison.md) covers fixed camera comparisons, reading alignment errors, drawing lettering and testing changes from other angles.
+- Before every model update based on a photograph, read [Photo comparison and correction](docs/photo-comparison.md). It covers fixed camera comparisons, alignment errors, lettering and checks from other angles.
 - [Code architecture](docs/architecture.md): core modules, terrain, visibility culling, exporting, streaming and pipeline notes.
 - [Downtown and Old City landmarks](docs/landmarks-downtown.md): per-file rules for Gay Street, Market Square, Main Street, Locust and Walnut, Old City and Summit Hill.
 - [Park, campus and riverfront landmarks](docs/landmarks-park-and-campus.md): per-file rules for World's Fair Park, Convention Center, UT campus, Neyland Stadium, the riverfront and east side.

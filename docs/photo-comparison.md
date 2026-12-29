@@ -2,6 +2,10 @@
 
 These techniques helped most in the [Old City entrance study](../references/old-city.md#december-28-entrances). Use them alongside the [modeling workflow](modeling-workflow.md). The three most useful checks were holding the camera fixed, examining a second angle and enlarging the same small rectangle in both images.
 
+## Keep this guide current
+
+Update this guide whenever you discover a new technique or find a better way to do something. Add new techniques, revise or replace existing advice, and remove techniques that have become less effective. Explain when each technique helps and how to check the result.
+
 ## Establish the view before changing the building
 
 1. Start with the original orientation, aspect ratio, lens equivalent and GPS uncertainty. Keep the reported position separate from the fitted eye. A phone fix can land several meters away. Check the eye height against the actual walking surface.
