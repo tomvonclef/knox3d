@@ -77,6 +77,15 @@ test('river follows sloping terrain with wet, dry and exactly level corners', as
   assert.equal(glb.j.images.length + glb.j.materials.length + glb.j.nodes.length, 0);
 });
 
+test('a stream keeps its slope where a block cuts it', () => {
+  // Falls 1 m over 8 m to the east
+  const g = new PlaneGeometry(8, 2), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, -p.getX(i) / 8);
+  const part = waterGeometry(water(g, 'lake', 35), [0, -4, 2, 4]);
+  assert.equal(area(part), 4);
+  for (let i = 0; i < part.position.length; i += 3) assert.ok(Math.abs(part.position[i + 1] - (35 - (part.position[i] + 1) / 8)) < 1e-5);
+});
+
 test('water exports its tangent frame as a glTF four-component attribute', async () => {
   const lake = water(new PlaneGeometry(8, 8), 'lake', 13.82);
   const geometry = waterGeometry(lake, [-2, -2, 2, 2]);
