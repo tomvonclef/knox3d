@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import sharp from 'sharp';
 import { arrowRoads, arrows, arrowShape, parseArrows } from '../src/arrows.js';
 import { crossingPath, drawCrossing, LOOK, reach, unsignalizedWalk } from '../src/crossings.js';
 import { roadPaint } from '../src/land.js';
@@ -272,5 +273,41 @@ test('four stop lines surround the Sherrod island and stay on their approaches',
       const offset = ((Z - b) * dx - (X - a) * dz) / Math.hypot(dx, dz);
       assert.ok(Math.abs(offset) < 4.25 && (!sign || sign * offset > .2), 'outside approach at ' + [X, Z]);
     }
+  }
+});
+
+test('Hall of Fame has one bending zebra across both branches of the slip lane', async () => {
+  for (const [x, z] of [[5095, -6165], [5164, -6070]]) {
+    assert.ok(unsignalizedWalk(x, z));
+    assert.ok(W.inTraffic(x / 10, z / 10));
+  }
+  const faces = near(514, -614, 11, 1), seen = new Set();
+  // Seven of the twelve bars are long enough to be split in two.
+  // The other 26 faces cover the stop line, divider and entry marks.
+  assert.equal(faces.length, 2 * (12 + 7) + 26);
+  for (const t of faces) {
+    const [[x, z], [u, v], [a, b]] = t;
+    assert.ok(Math.abs((u - x) * (b - z) - (v - z) * (a - x)) > .1);
+    const key = t.map(p => p.join()).sort().join('/');
+    assert.ok(!seen.has(key));
+    seen.add(key);
+    for (const [x, z] of t) {
+      assert.equal(W.walkAt(x, z), W.groundAt(x, z));
+      assert.ok(W.cost0[W.cell(x, z)]);
+    }
+  }
+  // The crossing reaches both curb ramps. The old chevron is gone.
+  assert.equal(near(509.46, -615.66, .5, 1).length, 2);
+  assert.equal(near(518.42, -605.94, .5, 1).length, 2);
+  assert.equal(near(512, -607.8, 1.2, 1).length, 0);
+  // Sample the signed curb distance at the same half-metre texel
+  // centres used by the road shader, including the narrow south tip.
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 3056, top: 792, width: 64, height: 64 }).greyscale().raw().toBuffer();
+  for (const [x, z] of faces.flat()) {
+    const u = 2 * (x - 504) - .5, v = 2 * (z + 628) - .5;
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * 64 + i;
+    const d = (1 - b) * ((1 - a) * curb[k] + a * curb[k + 1]) + b * ((1 - a) * curb[k + 64] + a * curb[k + 65]);
+    assert.ok(d >= 128, `paint crosses the curb at ${x},${z}`);
   }
 });

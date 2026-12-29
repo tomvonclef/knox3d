@@ -30,7 +30,8 @@ const walks = [
   estabrook
 ];
 const hedge = (x, z) => x === -7744 && z === -1059;
-export const unsignalizedWalk = (x, z) => hedge(x, z) || walks.some(({ at }) => at[0] === x && at[1] === z);
+const hallSlip = (x, z) => x === 5095 && z === -6165 || x === 5164 && z === -6070;
+export const unsignalizedWalk = (x, z) => hedge(x, z) || hallSlip(x, z) || walks.some(({ at }) => at[0] === x && at[1] === z);
 
 // Correct the crossings before building the traffic index so parking and
 // road ribbons respect the same locations as the painted bars.
@@ -46,7 +47,38 @@ export function measuredCrossings(city) {
   }
 }
 
+// Both mapped crossings belong to a single bending zebra on the slip
+// lane west of Hall of Fame Drive. Centres and half-lengths in metres.
+// The bars stay parallel as the path turns. Shorten the ends at the curbs.
+const hallBars = [
+  [509.46, -615.66, .98], [510.04, -614.58, 1.30], [511.54, -614.06, 1.66],
+  [512.58, -613.16, 1.68], [514, -612.51, 1.77], [515, -611.65, 1.55],
+  [515.77, -610.71, 1.75], [516.41, -609.62, 1.70], [517.01, -608.53, 1.52],
+  // Ease the last three bars back from the modeled south curb.
+  [517.46, -607.57, 1.45], [517.94, -606.82, 1.36], [518.42, -605.94, 1.05]
+];
+
 export function measuredPaint(c, bar) {
+  if (hallSlip(c.x * 10, c.z * 10)) {
+    const north = c.x === 509.5;
+    for (const [x, z, h] of north ? hallBars.slice(0, 5) : hallBars.slice(5)) {
+      const u = .885 * h, v = .466 * h;
+      bar(x - u, z + v, x + u, z - v, .56, c.r, PAINT.white, c.s);
+    }
+    if (north) {
+      // Faint broken line across the entry and the two narrow side lines.
+      for (let i = 0; i < 4; i++) {
+        const x = 508.51 + .99 * i, z = -620.55 - .22 * i;
+        bar(x, z, x + .44, z - .1, .39, null);
+      }
+      bar(508.30, -620.18, 508.17, -615.63, .18, null);
+      bar(513.05, -620.14, 512.63, -615.55, .18, null);
+    } else {
+      bar(512.59, -622.04, 518.1, -611.75, .57, null);
+      bar(511.9, -611.85, 511.08, -609.22, .21, null);
+    }
+    return true;
+  }
   const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z);
   if (!row) return false;
   const { span: [dx, dz], bar: [u, v], count, stop } = row;

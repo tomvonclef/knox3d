@@ -14,6 +14,7 @@ import { drivewayFinder } from './driveways.js';
 // A key can narrow a name to one segment by its first or its last point (in
 // tenths), to a road class, or to the two-way, wide or narrow parts of a street.
 const markings = {
+  'Historic Preservation Drive': 'N2',
   'South Gay Street': 'Y2LR',
   'South Gay Street@5924,6884': 'Y4',
   'South Gay Street@3794,1133': 'Y4',
@@ -178,6 +179,38 @@ export function streetMarks(road) {
   // yellow line, and the back streets carry no paint at all.
   const lanes = one ? w > 8.9 ? 2 : 1 : 2;
   return [{ center: cl === 3 && !one ? DOUBLE : NONE, lanes, left: false, right: false, until: Infinity, split: 1 }];
+}
+
+// The white divider on Historic Preservation Drive sits south of the
+// mapped centre until it turns into a solid line beside the Coliseum.
+// Metres along the road and lateral offsets from the October 2025 NAIP.
+export function preservationPaint(r, at, bar, vert, groundAt) {
+  const point = (s, v) => {
+    const [x, z, dx, dz] = at(r, s);
+    return [x - dz * v, z + dx * v];
+  };
+  for (let i = 0; i < 17; i++) {
+    // One dash under the covered footbridge is interpolated.
+    const s = 13.7 + 11.87 * i, v = i < 2 ? -.95 : i < 10 ? -.83 : -1;
+    bar(...point(s - 1.5, v), ...point(s + 1.5, v), .15, null);
+  }
+  const solid = [[219, -1.05], [230, -.97], [237, -.72], [246.1, -.2],
+    [256, -.15], [265, 0], [276, .29], [281, .42]];
+  // Share each cross section at the bend. Independent rectangles
+  // would overlap along the inside edge and open up on the outside.
+  const edge = (s, v) => [-.075, .075].map(offset => {
+    const [x, z] = point(s, v + offset);
+    return [x, groundAt(x, z) + .055, z, [offset, 0, .075, -1], [0, 0, 0, 0]];
+  });
+  let prev = edge(...solid[0]);
+  for (let i = 1; i < solid.length; i++) {
+    const [a, v] = solid[i - 1], [b, w] = solid[i], n = Math.ceil((b - a) / 3);
+    for (let j = 1; j <= n; j++) {
+      const next = edge(a + (b - a) * j / n, v + (w - v) * j / n);
+      for (const p of [prev[0], prev[1], next[1], prev[0], next[1], next[0]]) vert(...p);
+      prev = next;
+    }
+  }
 }
 
 // How far right of the road's line the middle of a lane lies, counted from
@@ -352,6 +385,8 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         }
       }
       for (const [o, row] of seen) for (const way of [1, -1]) {
+        // Hall of Fame slip lane. A short divider meets the zebra here.
+        if (r.p[0][0] === 526.7 && r.p[0][1] === -612.2 && o.p[0][0] === 509.1 && o.p[0][1] === -634.7) continue;
         // walk away from each point where the two edge lines meet
         for (let k = 0; k < row.length; k++) {
           if (!row[k] || row[k].gap > .4 || !row[k + way] || row[k + way].gap <= .4) continue;

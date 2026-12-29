@@ -81,23 +81,31 @@ marion = json.loads((DATA.parents[1] / 'src/marionCurbs.json').read_text())
 approach = shapely.Polygon([(w, z) for z, w, e in marion] + [(e, z) for z, w, e in reversed(marion)])
 extra.append(approach)
 
+# The paved shoulder beside Council Place follows the bend on its own
+# alignment. Stop at the end of the surveyed section near the plant gate.
+council = shapely.Polygon(json.loads((DATA.parents[1] / 'src/councilPavement.json').read_text()))
+
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
 wide = unary_union([streets, *extra])
-near = wide.buffer(40)
+region = wide.union(council)
+extra.append(council)
+near = region.buffer(40)
 street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
 street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16)
 
 curb = np.array(Image.open(DATA / 'kerb.webp').convert('L'))
 reach = max(WIDTH.values()) / 2 + 8
-x0, z0, x1, z1 = wide.buffer(reach).bounds
+x0, z0, x1, z1 = region.buffer(reach).bounds
 cols = np.arange(max(0, int((x0 + HALF) * 2)), min(4096, int((x1 + HALF) * 2) + 1))
 rows = np.arange(max(0, int((z0 + HALF) * 2)), min(4096, int((z1 + HALF) * 2) + 1))
 x, z = np.meshgrid((cols + .5) / 2 - HALF, (rows + .5) / 2 - HALF)
 points = shapely.points(x, z)
 shapely.prepare(wide)
-close = shapely.dwithin(points, wide, reach)
+# Avoid moving the nearby drive opposite the plant. Only the rounded
+# corners and the distance field beside the new shoulder need rebaking.
+close = shapely.dwithin(points, wide, reach) | shapely.dwithin(points, council, FULL + 1.5)
 shapely.prepare(street)
 d = shapely.distance(points[close], street.boundary)
 d = np.where(shapely.contains(street, points[close]), d, -d)
@@ -129,8 +137,8 @@ fresh = stale.sum() > .1 * (cover > .99).sum()
 if fresh:
     part += (ROAD - part) * cover[..., None]
 else:
-    # The already baked map can be missing just this one approach.
-    stale &= shapely.contains_xy(approach, gx[1::4, 1::4], gz[1::4, 1::4])
+    # A baked map may already have the other widenings.
+    stale &= shapely.contains_xy(approach.union(council), gx[1::4, 1::4], gz[1::4, 1::4])
     part[stale] = ROAD
 if fresh or stale.any():
     paper[b:d + 1, a:c + 1] = np.rint(part).astype('u1')

@@ -1,3 +1,4 @@
+import { hedgeLevels } from './hedgeRow.js';
 import { gradeMossman, mossmanWalkHeight } from './mossmanPlaza.js';
 import { jacksonGrade, jacksonWalk } from './jacksonPaving.js';
 import { volunteerLevels } from './volunteerCourt.js';
@@ -9,6 +10,7 @@ import { coverFinder } from './covers.js';
 import { drivewayFinder } from './driveways.js';
 import { trafficLanes } from './stripes.js';
 import { onMarion } from './marion.js';
+import { onCouncil } from './councilPlace.js';
 import { westboundSurface } from './i40.js';
 import { blackstockHeight } from './blackstock.js';
 import { skywalkRoof } from './blountSkywalkPlan.js';
@@ -30,6 +32,8 @@ import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
 import { riverfrontGarages } from './riverfrontGarages.js';
+import { gradeRiverfrontParking } from './riverfrontParking.js';
+import { mimosaLevels } from './mimosaSheds.js';
 import { lowerColiseumGround } from './coliseumRamps.js';
 
 export const HALF = 1024, SIZE = 2048;
@@ -51,7 +55,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => onMarion(x, z) || traffic(x, z);
+  W.inTraffic = (x, z) => onMarion(x, z) || onCouncil(x, z) || traffic(x, z);
   W.driveway = drivewayFinder(W.city);
   W.cover = coverFinder(W.city);
   const text = b => JSON.parse(new TextDecoder().decode(b)); W.extra = text(extra); W.cars = text(cars); W.farBridges = text(farbr); { const a = new Int16Array(farb), n = a.length / 6; W.farB = Array.from({ length: n }, (_, i) => [a[i] / 4, a[n + i] / 4, a[2 * n + i] / 5000, a[3 * n + i] / 10, a[4 * n + i] / 10, a[5 * n + i] / 10]); }
@@ -163,6 +167,8 @@ export async function loadWorld(read) {
   gradeCourt(W);
   westboundSurface(W);
   riverfrontGarages(W);
+  gradeRiverfrontParking(W);
+  mimosaLevels(W);
   lowerNeylandGround(W);
   lowerColiseumGround(W);
   lowerDuncanGround(W);
@@ -172,6 +178,7 @@ export async function loadWorld(read) {
   eleventhLevels(W);
   hiltonLevels(W);
   campusLevels(W);
+  hedgeLevels(W);
   taylorLevels(W);
   cumberlandLevels(W);
   volunteerLevels(W);

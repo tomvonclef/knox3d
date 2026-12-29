@@ -1,3 +1,4 @@
+import { hedgeRow, drawHedgeRow } from './hedgeRow.js';
 import { krutchFallFoot, krutchStreams } from './krutch.js';
 import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
 import { garageWalls } from './hiltonGarage.js';
@@ -57,6 +58,7 @@ import { MIRROR, isHenley } from './bridge.js';
 import { countyBridge } from './portico.js';
 import { landingBridge, terraceBeds } from './civic.js';
 import { riverfrontDoors } from './riverfrontGarages.js';
+import { mimosaShed } from './mimosaSheds.js';
 import { deckShapes } from './decks.js';
 import { westboundShoulders, westboundBarriers, solidBarrier } from './i40.js';
 import { planHome, dress, brickCoat } from './houses.js'; import { garageLook, deckOf } from './garages.js';
@@ -147,6 +149,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // A building that has been pulled down keeps its number, not its outline.
     if (!rings[0].length) continue;
     if (seed === 887) riverfrontDoors(part, yard, beds);
+    if (mimosaShed(part, yard)) continue;
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
     const layout = roofLayout(part);
@@ -222,7 +225,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (layout?.draw === hilton) capc[0] = new T.Color('#c8c8bf').toArray();
     const capAt = (a, b, ia, ib, nx, nz, o) => { const lo = y1 - .12, hi = y1 + .05, A = [a.x + nx * o, a.y + nz * o], B = [b.x + nx * o, b.y + nz * o], C = [ia.x - nx * .05, ia.y - nz * .05], D = [ib.x - nx * .05, ib.y - nz * .05], f = (P4, n) => { for (const i of [0, 1, 2, 0, 2, 3]) v(...P4[i], ...n, capc[0], 0, 0, 1, 1, 23); };
       f([[A[0], hi, A[1]], [B[0], hi, B[1]], [D[0], hi, D[1]], [C[0], hi, C[1]]], [0, 1, 0]); f([[D[0], hi, D[1]], [D[0], lo, D[1]], [C[0], lo, C[1]], [C[0], hi, C[1]]], [-nx, 0, -nz]); if (o) f([[A[0], hi, A[1]], [A[0], lo, A[1]], [B[0], lo, B[1]], [B[0], hi, B[1]]], [nx, 0, nz]); };
-    if (open) canopy(P[0], y1, flat, seed); else if (!gar) P.forEach((ring, ri) => {   // garages.js builds the walls of garages
+    const stepped = hedgeRow(part);
+    if (open) canopy(P[0], y1, flat, seed); else if (!gar && !stepped) P.forEach((ring, ri) => {   // garages.js builds the walls of garages
       let A = 0; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; A += a.x * b.y - b.x * a.y; } if ((A > 0) !== (ri === 0)) ring.reverse(); // outer rings wind so that the normal below faces out
       const n = ring.length, seg = []; for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], L = a.distanceTo(b); if (L > .05) seg.push({ a, b, L, an: Math.atan2(b.y - a.y, b.x - a.x) }); }
       const inn = new Map(), ins = lk.man ? lk.man[1] : .27; if (par || lk.man) seg.forEach((e, i) => { const f = seg[(i + seg.length - 1) % seg.length], n1 = [(e.b.y - e.a.y) / e.L, -(e.b.x - e.a.x) / e.L], n0 = [(f.b.y - f.a.y) / f.L, -(f.b.x - f.a.x) / f.L], k = ins / Math.max(.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]), p = new T.Vector2(e.a.x - (n0[0] + n1[0]) * k, e.a.y - (n0[1] + n1[1]) * k); inn.set(e.a, p); inn.set(f.b, p); });
@@ -265,6 +269,11 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       const um = (u0 + u1) / 2, wm = (w0 + w1) / 2, hu = (u1 - u0) / 2, hw = (w1 - w0) / 2, gable = ty < 3, hr = gable ? hu : Math.max(0, hu - hw * .95), sl = form ? albedo(form.slice(3)) : rc, [sr, sg, sb] = form ? form.slice(3) : [1, 1, 1], cover = !form ? 0 : sg > sr * 1.045 && sg > 105 ? 2 : sr > sb * 1.24 && sr > 150 ? 3 : 1, rw = [cover, 0, 1, H], rcol = sl.map(q2 => q2 * (cover === 2 ? .85 : cover === 3 ? .85 : .8) + .01), O = .42, F = .2, n = ring.length, trim = lk.trim || [.5, .48, .44];
       const T3 = (a, b, c, col3, st3, w = [0, 0, 1, H], flip) => { const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let nn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const l = Math.hypot(...nn); if (l < 1e-5) return; nn = nn.map(q2 => q2 / l); const pts = [a, b, c]; if (flip(nn)) { pts.reverse(); nn = nn.map(q2 => -q2); } for (const q2 of pts) v(...q2, ...nn, col3, ...(typeof w === 'function' ? w(q2) : w), st3); };
       const upw = nn => nn[1] < 0, dn = nn => nn[1] > 0, Q4 = (a, b, c, d, ...r3) => { T3(a, b, c, ...r3); T3(a, c, d, ...r3); };
+      if (stepped) {
+        kd = 3;
+        drawHedgeRow(Q4, t.walls ??= [], y0, sid, col, rcol, trim);
+        continue;
+      }
       if (ty > 3) { // skirt
         const w = Math.min(form[2] / 10, hw * .8), ins = ring.map((p, i) => { const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], la = a.distanceTo(p) || 1, lb = p.distanceTo(b) || 1, n0 = [(p.y - a.y) / la, -(p.x - a.x) / la], n1 = [(b.y - p.y) / lb, -(b.x - p.x) / lb], k = 1 / Math.max(.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]); return [(n0[0] + n1[0]) * k, (n0[1] + n1[1]) * k]; }), ey = y1 - O * rh / w;
         for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], ia = ins[i], ib = ins[(i + 1) % n], at3 = (p, q2, o, y) => [p.x + q2[0] * o, y, p.y + q2[1] * o], A = at3(a, ia, O, ey), B = at3(b, ib, O, ey), out3 = nn => nn[0] * (ia[0] + ib[0]) + nn[2] * (ia[1] + ib[1]) < 0;

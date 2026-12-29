@@ -1,3 +1,4 @@
+import { henleyGores } from './henleyGores.js';
 import { regasPaint, regasStall } from './regasSite.js';
 import { depotLotPaint } from './depotLot.js';
 import { U as depotAxis, depotPath, depotParking, terminalPoint } from './terminalPlan.js';
@@ -10,9 +11,11 @@ import { crossingPath, drawCrossing, measuredPaint, junctionPavers, sherrodStops
 import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
 import { neylandStops } from './neylandCrossing.js';
 import { sherrodGrass } from './sherrodIsland.js';
+import { riverfrontApron, riverfrontParkingLines } from './riverfrontParking.js';
 import { fifthPaint } from './fifth.js';
 import { marionPaint } from './marion.js';
-import { laneLayout, laneMiddle, packMarks, sideLanes, streetMarks } from './stripes.js';
+import { councilPaint } from './councilPlace.js';
+import { laneLayout, laneMiddle, packMarks, preservationPaint, sideLanes, streetMarks } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
 // The aerial photo was only ever evidence for those maps: nothing here samples it.
@@ -160,6 +163,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    if(d>0.){ L=vec3(-3.,-3.,d); sk=4.; sX=-3.; kd=0.; }
  }
  ${sherrodGrass}
+ ${riverfrontApron}
  // The 2025 aerial shows a short slip lane at Willow with a small
  // triangular splitter. The earlier diagonal extended into the grass.
  if(w.x>541.&&w.x<618.&&w.y> -851.&&w.y< -785.){
@@ -532,8 +536,8 @@ export function roadPaint(W, u, lots, pip) {
       r.one && W.city.roads[r.i][3] === 'Circle Drive' && !W.city.roads[r.i][6]);
     // The two visible ends of Carmichael and the full length of
     // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
-    // Marion has its own surveyed centerline and turn lane below.
-    const unmarked = !r.br && r.cl === 4 &&
+    // Marion and Historic Preservation use measured dividers below.
+    const unmarked = r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
@@ -569,7 +573,7 @@ export function roadPaint(W, u, lots, pip) {
   // higher, which tells onDeck() in tools/deckPaint.js to paint the deck.
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0, extra = PLAIN) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, k > 5 ? L * (m > 1 ? t1 : t0) : 0, w / 2, rd?.br ? .25 - k : -k], [0, 0, 0, 0], extra); } } };
   // the striped wedge at each ramp, cut off where the pavement ends
-  for (const [ax, az, bx, bz, r] of wedges.bars) bar(ax, az, bx, bz, .45, r.br ? r : null, 1, near0(r, (ax + bx) / 2, (az + bz) / 2), [0, 0, r.br ? 0 : 1, 1]);
+  for (const [ax, az, bx, bz, r] of henleyGores(wedges, vert, W.groundAt)) bar(ax, az, bx, bz, .45, r.br ? r : null, 1, near0(r, (ax + bx) / 2, (az + bz) / 2), [0, 0, r.br ? 0 : 1, 1]);
   // Circle Drive. Keep the full width of the walkway where the
   // crossing below the north stairs runs diagonally across the drive.
   function hillCrossing(ax, az, bx, bz, width, count) {
@@ -616,7 +620,10 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
   if (W.city.roads.some(r => r[3] === 'Neyland Drive' && r[0][0] === -2641)) neylandStops(bar);
   if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
+  if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
+  for (const r of roads) if (r.name === 'Historic Preservation Drive') preservationPaint(r, at, bar, vert, W.groundAt);
+  if (roads.some(r => r.name === 'Council Place Southeast')) councilPaint(vert, W.groundAt);
   drawDriveways(W.city, vert, W.groundAt);
   medianPaint(bar, W.city);
   if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);

@@ -162,6 +162,30 @@ test('stripes on an elevated ramp are marked for the deck, and those on the grou
   for (const i of ground) assert.ok(!onDeck(paint.aA.getW(i)) && above(i) < .1);
 });
 
+test('Henley chevrons follow the two ramp noses and clear the through lanes', () => {
+  const { position: p, aA } = paint;
+  const triangles = new Set();
+  let west = 0, east = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    if (aA.getW(i) !== -1 || aA.getZ(i) < .18 || aA.getZ(i) > .23) continue;
+    const x = p.getX(i), z = p.getZ(i);
+    if (x < -240 || x > -174 || z < -150 || z > -85) continue;
+    assert.ok(z < -115, 'no chevrons south of the merge');
+    if (x < -210) west++;
+    else east++;
+    const [a,b,c] = [0,1,2].map(k => [p.getX(i+k), p.getZ(i+k)]);
+    const key = [a,b,c].sort().join();
+    assert.ok(!triangles.has(key));
+    triangles.add(key);
+    assert.ok((b[1]-z)*(c[0]-x) - (b[0]-x)*(c[1]-z) > .01);
+    const height = (p.getY(i) + p.getY(i+1) + p.getY(i+2)) / 3;
+    const surface = W.groundAt((x+b[0]+c[0])/3, (z+b[1]+c[1])/3);
+    assert.ok(height > surface && height < surface + .08);
+  }
+  assert.equal(west, 9 * 4);
+  assert.equal(east, 46); // six longer chevrons and one diagonal
+});
+
 test('adjacent parking stalls share one painted divider in either direction', () => {
   const line = [101.68, -462.96, 106.68, -462.96];
   const reverse = [line[2], line[3], line[0], line[1]];
@@ -175,4 +199,37 @@ test('adjacent parking stalls share one painted divider in either direction', ()
   assert.ok(once > 0);
   assert.equal(stripes([[line, line], [reverse]]), once);
   assert.ok(stripes([[line, line.map((x, i) => i % 2 ? x + 2.75 : x)]]) > once);
+});
+
+test('Historic Preservation has one measured divider between two moving lanes', () => {
+  const src = drives.find(r => r[3] === 'Historic Preservation Drive');
+  assert.equal(streetMarks(road(src))[0].lanes, 2);
+  const city = { roads: [src], covers: [], cross: [], lines: [], bays: [], drives: [] };
+  const { position: p, aA, aB, aC } = roadPaint({ ...W, city }, {}, [], () => false).geometry.attributes;
+  const triangles = new Set();
+  let approaches = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    if (p.getX(i) < 786 || p.getZ(i) > -104 || p.getZ(i) < -281) continue;
+    if (aA.getW(i) >= 0) {
+      assert.equal(unpack(aC.getZ(i)).lanes, 2);
+      assert.equal(aB.getY(i), -1, 'the measured divider replaces the automatic lane lines');
+      continue;
+    }
+    assert.equal(aA.getW(i), -1);
+    const v = [i, i + 1, i + 2].map(j => [p.getX(j), p.getZ(j)]);
+    const [[x, z], [u, w], [a, b]] = v;
+    assert.ok(Math.abs((u - x) * (b - z) - (a - x) * (w - z)) > .01);
+    const key = v.map(q => q.join()).sort().join('/');
+    assert.ok(!triangles.has(key));
+    triangles.add(key);
+    if (Math.hypot(x - 868.55, z + 158.25) < 15) {
+      const offset = .496 * (x - 868.55) + .868 * (z + 158.25);
+      assert.ok(offset > .78 && offset < 1.2);
+      assert.equal(W.walkAt(x, z), W.groundAt(x, z));
+      assert.ok(W.cost0[W.cell(x, z)]);
+      approaches++;
+    }
+  }
+  assert.ok(approaches > 4);
+  assert.ok(triangles.size > 70);
 });
