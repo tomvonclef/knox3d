@@ -5,7 +5,7 @@
 <title>Knox3D · Block streaming</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
-<canvas aria-label="Downtown Knoxville aerial view"></canvas>
+<canvas aria-label="Knoxville aerial view"></canvas>
 <header>
   <small>KNOX3D &nbsp; / &nbsp; BABYLON LITE</small>
   <h1>Block streaming</h1>
@@ -14,7 +14,10 @@
     <a id="infinity" href="?infinity">Infinity · LoD</a>
   </nav>
   <div id="stats">Starting WebGPU…</div>
-  <div id="grid" aria-label="Jump to a downtown block"></div>
+  <details id="city-map" open>
+    <summary></summary>
+    <div id="grid" role="group" aria-label="Jump to a block"></div>
+  </details>
   <div id="location"></div>
   <a id="mode" href="?repeat">Try repeating terrain →</a>
 </header>

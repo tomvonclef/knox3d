@@ -1,6 +1,9 @@
 import blocks from '../../tools/blocks.json';
+import { MiB } from './budget.js';
+import { cityIndex } from './city.js';
+import { createGrid } from './grid.js';
 import { createMetrics } from './metrics.js';
-import { blockWindow, column, downtown, footprint, NORTH, row, SIDE, SIZE, TARGET, TILT, WEST } from './window.js';
+import { blockWindow, column, downtown, footprint, forecast, NORTH, row, SIDE, SIZE, TARGET, TILT, WEST } from './window.js';
 
 const canvas = document.querySelector('canvas');
 const panel = document.querySelector('#problem');
@@ -11,7 +14,14 @@ const currentEngine = document.querySelector(infinity ? '#infinity' : '#glb');
 currentEngine.setAttribute('aria-current', 'page');
 currentEngine.href = location.href;
 const compare = document.querySelector(infinity ? '#glb' : '#infinity');
-const route = (lod, tiled) => location.pathname + (lod ? '?infinity' : '') + (tiled ? (lod ? '&repeat' : '?repeat') : '');
+function route(lod, tiled) {
+  const options = [];
+  if (lod) options.push('infinity');
+  if (tiled) options.push('repeat');
+  if (params.has('noPredict')) options.push('noPredict');
+  if (params.has('budget')) options.push('budget=' + encodeURIComponent(params.get('budget')));
+  return location.pathname + (options.length ? '?' + options.join('&') : '');
+}
 compare.href = route(!infinity, repeat);
 mode.href = route(infinity, !repeat);
 if (repeat) mode.textContent = 'Repeating grid · Return to city';
@@ -40,6 +50,7 @@ async function run() {
   } = lite;
   const engine = await createEngine(canvas, { msaaSamples: 1, maxDevicePixelRatio: 1.5 });
   const metrics = createMetrics(engine);
+  const bench = params.has('benchmark') ? {} : null;
   onEngineDeviceLost(engine, fail);
   onEngineGpuError(engine, fail);
   resizeEngine(engine);
@@ -57,7 +68,20 @@ async function run() {
   // Only the navigation coordinates grow. The camera and block roots move
   // together into a new local frame whenever we cross a block boundary.
   let x, z, originX, originZ, height = 160;
-  const lookup = downtown(blocks, repeat);
+  const city = infinity && await lite.cityLoader(engine, scene, session.signal);
+  if (session.signal.aborted) return;
+  const index = city && !repeat ? cityIndex(city.tiles) : null;
+  const downtownTiles = city ? blocks.map(block => {
+    const tile = city.tiles.find(t => t.id === block.id);
+    if (!tile) throw new Error('Missing downtown block ' + block.id);
+    return { ...block, ...tile };
+  }) : blocks;
+  const lookup = index || downtown(downtownTiles, repeat);
+  const [west, north, east, south] = index?.bounds || [WEST, NORTH, WEST + SIDE * SIZE, NORTH + SIDE * SIZE];
+  const budget = Number(params.get('budget') ?? 512);
+  if (infinity && (!Number.isSafeInteger(budget) || budget < 1 || budget > 8192)) {
+    throw new Error('Choose a streaming budget between 1 and 8192 MiB.');
+  }
   async function loadGlb(tile, signal) {
     const response = await fetch('/out/block-streaming/' + tile.name + '.glb', { signal });
     if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -79,41 +103,43 @@ async function run() {
       throw error;
     }
   }
-  const load = infinity ? await lite.cityLoader(engine, scene, session.signal) : loadGlb;
-  if (session.signal.aborted) return;
+  const load = city ? city.load : loadGlb;
   const stream = blockWindow(lookup, async (tile, signal) => {
     const start = performance.now();
     const asset = await load(tile, AbortSignal.any([signal, AbortSignal.timeout(60000)]));
     if (!signal.aborted) {
       asset.place(originX, originZ);
-      metrics.loaded(performance.now() - start);
+      const elapsed = performance.now() - start;
+      metrics.loaded(elapsed);
+      bench?.onLoad?.(elapsed);
     }
     return asset;
-  });
+  }, infinity ? budget * MiB : Infinity);
   session.signal.addEventListener('abort', stream.stop);
 
-  function move(east, south) {
-    const clamp = (value, start) => repeat ? value : Math.max(start, Math.min(start + SIDE * SIZE - .01, value));
-    x = clamp(east, WEST);
-    z = clamp(south, NORTH);
+  const predict = !params.has('noPredict');
+  let lastMove = -Infinity, predicting = false;
+  function move(nextX, nextZ, now) {
+    const clamp = (value, low, high) => repeat ? value : Math.max(low, Math.min(high - .01, value));
+    const u = clamp(nextX, west, east), v = clamp(nextZ, north, south);
+    // Keep velocity on the input clock. The delay between rAF and callback
+    // execution varies even when the camera is moving at a constant speed.
+    const lead = predict && forecast(u - x, v - z, now - lastMove);
+    predicting = !!lead;
+    lastMove = now ?? -Infinity;
+    x = u;
+    z = v;
     const shifted = originX !== WEST + column(x) * SIZE || originZ !== NORTH + row(z) * SIZE;
     originX = WEST + column(x) * SIZE;
     originZ = NORTH + row(z) * SIZE;
     const view = footprint(height, canvas.clientWidth / canvas.clientHeight);
     camera.fov = view.fov;
-    stream.move(x, z, view);
+    stream.move(x, z, view, lead);
     if (shifted) for (const { asset } of stream.active.values()) asset.place(originX, originZ);
   }
 
-  const buttons = new Map();
-  for (const { id, name, box } of blocks) {
-    const button = document.createElement('button');
-    button.title = name.slice(3).replaceAll('-', ' ');
-    button.textContent = id;
-    listen(button, 'click', () => id === 'b3' ? move(-246, 82) : move(box[0] + SIZE / 2, box[1] + SIZE / 2));
-    document.querySelector('#grid').append(button);
-    buttons.set(id, button);
-  }
+  const buttons = createGrid(index ? city.tiles : downtownTiles, index?.bounds,
+    (id, x, z) => id === 'b3' ? move(-246, 82) : move(x, z));
   const view = params.get('view')?.split(',').map(Number);
   if (view?.length === 3 && view.every(n => Number.isFinite(n) && Math.abs(n) <= 1e10)) {
     height = Math.max(65, Math.min(240, view[2]));
@@ -134,7 +160,7 @@ async function run() {
   listen(canvas, 'pointermove', e => {
     if (canvas.hasPointerCapture(e.pointerId)) {
       const scale = height / canvas.clientHeight;
-      move(x - e.movementX * scale, z - e.movementY * scale * 1.25);
+      move(x - e.movementX * scale, z - e.movementY * scale * 1.25, e.timeStamp);
     }
   });
   listen(canvas, 'wheel', e => {
@@ -145,17 +171,35 @@ async function run() {
 
   const stats = document.querySelector('#stats'), coords = document.querySelector('#location');
   const { active, pending, failed, stats: counts } = stream;
+  if (bench) {
+    bench.move = (east, south, zoom = height, now) => {
+      height = zoom;
+      move(east, south, now);
+    };
+    bench.sample = () => ({
+      x, z, pending: pending.size, resident: active.size, failed: failed.size,
+      bufferBytes: metrics.bytes(), textures: metrics.textures(),
+      missingVisible: stream.missingVisible, reservedBytes: infinity ? counts.reservedBytes : null,
+      budgetBytes: infinity ? counts.budgetBytes : null,
+    });
+    window.streamBench = bench;
+  }
   listen(panel.querySelector('button'), 'click', stream.retry);
   function display() {
     const states = new Map();
     for (const { tile } of active.values()) states.set(tile.id, 'ready');
     for (const { tile } of pending.values()) states.set(tile.id, 'loading');
-    const current = lookup(column(x), row(z));
+    const current = index ? index.at(x, z) : lookup(column(x), row(z));
     for (const [id, button] of buttons) {
-      button.dataset.state = states.get(id) || '';
-      button.setAttribute('aria-current', id === current.id);
+      const state = states.get(id) || '', selected = String(id === current?.id);
+      if (button.dataset.state !== state) button.dataset.state = state;
+      if (button.getAttribute('aria-current') !== selected) button.setAttribute('aria-current', selected);
     }
     stats.textContent = `${active.size} resident · ${pending.size} loading\n${counts.loaded} loaded · ${counts.released} released`;
+    if (infinity) {
+      metrics.budget(counts.reservedBytes, counts.budgetBytes);
+      if (counts.deferred) stats.textContent += '\nBudget excludes ' + counts.deferred + ' in view';
+    }
     let detail = `${scene.meshes.length} meshes`;
     if (infinity) {
       let parts = 0, pages = 0, triangles = 0;
@@ -166,7 +210,7 @@ async function run() {
       }
       detail = `${Math.round(triangles / 1000)}k triangles\n${parts} parts · ${pages} pages`;
     }
-    coords.textContent = `${detail} · ${current.id.toUpperCase()}\nX ${Math.round(x)} m   Z ${Math.round(z)} m`;
+    coords.textContent = `${detail} · ${current?.id.toUpperCase() || 'Survey gap'}\nX ${Math.round(x)} m   Z ${Math.round(z)} m`;
     panel.hidden = !failed.size;
     if (failed.size) panel.querySelector('span').textContent = failed.values().next().value;
   }
@@ -178,7 +222,8 @@ async function run() {
     const dt = Math.min(100, now - last);
     last = now;
     const dx = keys.has('d') - keys.has('a'), dz = keys.has('s') - keys.has('w');
-    if (dx || dz) move(x + dx * dt * .15, z + dz * dt * .15);
+    if (dx || dz) move(x + dx * dt * .15, z + dz * dt * .15, now);
+    else if (predicting && now - lastMove > 200) move(x, z);
     const u = x - originX, v = z - originZ;
     camera.position.set(u, TARGET + height, v + height * TILT);
     camera.target.set(u, TARGET, v);

@@ -1,7 +1,7 @@
 import {
   acquireTexture, createPbrMaterial, createTexture2DFromExternalImage, releaseTexture, updateTextureRegion,
 } from '@babylonjs/lite';
-import { formats, mipChain, sheetName } from '../../src/blockTextures.js';
+import { mipChain, sheetName } from '../../src/blockTextures.js';
 
 async function swatches(engine, response, signal) {
   const bitmap = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -50,13 +50,11 @@ async function sheet(engine, response, signal, format, [width, height]) {
   }
 }
 
-export async function loadPartMaterial(engine, part, baseURL, signal) {
-  const format = part.sheet && formats.find(f => engine._device.features.has(f.feature));
-  if (part.sheet && !format) throw new Error('City textures require ASTC or BC compression.');
-  const file = format ? sheetName(part.albedo, format) : part.albedo;
+export async function loadPartMaterial(engine, part, baseURL, signal, format) {
+  const file = part.sheet ? sheetName(part.albedo, format) : part.albedo;
   const response = await fetch(new URL(file, baseURL), { signal });
   if (!response.ok) throw new Error(`${file} returned HTTP ${response.status}`);
-  let texture = format ? await sheet(engine, response, signal, format, part.sheet) : await swatches(engine, response, signal);
+  let texture = part.sheet ? await sheet(engine, response, signal, format, part.sheet) : await swatches(engine, response, signal);
   function dispose() {
     if (texture) releaseTexture(texture);
     texture = null;

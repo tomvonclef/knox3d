@@ -94,18 +94,24 @@ try {
       ids: [...document.querySelectorAll('button[data-state=ready]')].map(b => b.textContent),
     }));
     console.log(name, sample);
-    assert.ok(sample.objects > 0 && sample.ids.length <= 9);
+    assert.ok(sample.objects > 0);
+    if (!infinity) assert.ok(sample.ids.length <= 9);
     await page.screenshot({ path: output + '/' + name + '.png' });
     return sample;
   }
   await visit('b3', 'park');
-  if (infinity) assert.ok(ranges > 0);
+  if (infinity) {
+    assert.ok(ranges > 0);
+    assert.equal(await page.locator('#grid button').count(), 61);
+    await visit('e0d', 'stadium');
+    await visit('c7b', 'river');
+  }
   await page.waitForFunction(() => /\d+ FPS/.test(document.querySelector('#metrics b').textContent) &&
     document.querySelector('#metrics polyline').points.length &&
     [...document.querySelectorAll('#metrics dd')].every(el => Number.isFinite(parseFloat(el.textContent))));
   const start = await visit('c2', 'start');
   for (let i = 0; i < 2; i++) {
-    const far = await visit('d1', 'away' + i);
+    const far = await visit(infinity ? 'x6' : 'd1', 'away' + i);
     assert.ok(!far.ids.includes('b2'));
     assert.ok(far.Buffer < start.Buffer && far.Texture < start.Texture && far.bufferBytes < start.bufferBytes);
     const back = await visit('c2', 'back' + i);
@@ -129,6 +135,7 @@ try {
     return match && Number(match[1]) < -600;
   });
   await page.keyboard.up('a');
+  await page.waitForTimeout(350); // Let the final velocity sample expire.
   await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('· 0 loading'));
   assert.equal(await page.locator('button[aria-current=true]').textContent(), 'd3');
   assert.equal(await page.locator('button[aria-current=true]').getAttribute('data-state'), 'ready');

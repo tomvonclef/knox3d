@@ -2,6 +2,8 @@ import {
   addMeshLoDToScene, createMeshLoDInstance, disposeMeshLoDAsset, loadMeshLoD,
   removeMeshLoDFromScene, setMeshoptBaseUrl, whenSceneBuildsComplete,
 } from '@babylonjs/lite';
+import { formats } from '../../src/blockTextures.js';
+import { blockBytes } from './budget.js';
 import { loadPartMaterial } from './material.js';
 
 export {
@@ -17,9 +19,13 @@ export async function cityLoader(engine, scene, signal) {
     throw new Error('City assets missing. Run npm run prepare:city and reload.');
   }
   const { tiles } = await response.json();
-  const parts = new Map(tiles.map(tile => [tile.id, tile.parts]));
-  return async (tile, request) => {
-    const rows = parts.get(tile.id);
+  const format = formats.find(f => engine._device.features.has(f.feature));
+  if (!format) throw new Error('City textures require ASTC or BC compression.');
+  for (const tile of tiles) tile.gpuBytes = blockBytes(tile, format);
+  return { tiles, load };
+
+  async function load(tile, request) {
+    const rows = tile.parts;
     if (!rows?.length) throw new Error('No city data for ' + tile.id);
     const loaded = [];
     function dispose() {
@@ -47,7 +53,7 @@ export async function cityLoader(engine, scene, signal) {
         });
         const item = { asset };
         loaded.push(item);
-        item.look = await loadPartMaterial(engine, part, base, request);
+        item.look = await loadPartMaterial(engine, part, base, request, format);
         item.instance = createMeshLoDInstance(asset, item.look.material, { name: part.file, visible: false });
       }
       request.throwIfAborted();
@@ -59,5 +65,5 @@ export async function cityLoader(engine, scene, signal) {
       dispose();
       throw error;
     }
-  };
+  }
 }

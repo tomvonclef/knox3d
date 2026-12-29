@@ -1,4 +1,5 @@
 import './metrics.css';
+import { MiB } from './budget.js';
 
 // Only count allocations made through this device after startup. Track
 // explicit destruction without keeping references to retired GPU objects.
@@ -55,6 +56,7 @@ export function createMetrics(engine) {
   document.body.append(panel);
   const fps = panel.querySelector('b'), line = panel.querySelector('polyline');
   const [p95, peak, load, memory, count] = panel.querySelectorAll('dd');
+  const reserved = document.createElement('dd');
   const times = new Float64Array(120);
   let previous, shown = 0, cursor = 0, samples = 0;
   document.addEventListener('visibilitychange', () => {
@@ -62,6 +64,16 @@ export function createMetrics(engine) {
     cursor = samples = 0;
   });
   return {
+    bytes, textures,
+    budget(used, limit) {
+      if (!reserved.isConnected) {
+        const label = document.createElement('dt');
+        label.textContent = 'Reserved';
+        label.title = 'Estimated GPU bytes for resident and loading city blocks';
+        count.after(label, reserved);
+      }
+      reserved.textContent = Math.ceil(used / MiB) + ' / ' + limit / MiB + ' MiB';
+    },
     loaded(ms) { load.textContent = Math.round(ms) + ' ms'; },
     frame(now) {
       const dt = now - previous;

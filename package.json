@@ -19,6 +19,7 @@
     "LICENSES"
   ],
   "scripts": {
+    "bench:stream": "node experiments/block-streaming/benchmark.mjs",
     "dev": "vite",
     "build": "vite build",
     "export": "node tools/export.mjs",

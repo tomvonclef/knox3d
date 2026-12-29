@@ -81,27 +81,45 @@ npm run dev:stream
 
 If you already have the built fork, pass its location to `prepare:infinity`. That step bundles the fork and the preview's MeshLoD loader separately from the npm version of Lite. Repeat it after changing either. The city step downloads the latest base release (about 505 MB) to `out/block-streaming-city/`. To pin a particular release, use `npm run prepare:city -- <full commit SHA>`.
 
-Choose **Infinity · LoD** or open `/experiments/block-streaming/?infinity` in a WebGPU browser with ASTC or BC texture compression. Switching between **Lite · GLB** and **Infinity · LoD** carries the camera target, zoom and repeat setting across. Both previews use the same 16 downtown addresses. Infinity uses the release's daytime textures and requests geometry pages by HTTP range. Differences in detail, vegetation and materials affect timing, so use the comparison to judge the whole experience.
+Choose **Infinity · LoD** or open `/experiments/block-streaming/?infinity` in a WebGPU browser with ASTC or BC texture compression. The collapsible map shows all 61 blocks at their actual sizes. Empty spaces are gaps in the release. **Lite · GLB** covers the 16 downtown blocks. Switching modes keeps the zoom, repeat setting and camera target within the shared area. Elsewhere the GLB view stops at its boundary. Infinity uses the release's daytime textures and requests geometry pages by HTTP range. Differences in detail, vegetation and materials affect timing, so use the comparison to judge the whole experience.
 
 ### Travel and measure
 
 Drag or use WASD to travel, scroll to zoom and click a block to jump there. Start by visiting **c2**, then **d1**, then **c2** again. The outline marks the block under the camera target. Amber blocks are loading, green ones are resident and dark ones are unloaded. Use **Retry** after a failed download.
 
-**Try repeating terrain** repeats the same square in every direction for long trips. Travel west from the Sunsphere to cross into a copy of d3. The opposite edges of the survey have unrelated elevations and streets, so expect gaps or overlaps at those joins. The camera and loaded roots share a local origin that moves one block at a time.
+**Try repeating terrain** repeats the same 16 downtown blocks in every direction in both modes for long trips. Travel west from the Sunsphere to cross into a copy of d3. The opposite edges of the survey have unrelated elevations and streets, so expect gaps or overlaps at those joins. The camera and loaded roots share a local origin that moves one block at a time.
 
-The [scheduler](../experiments/block-streaming/window.js) checks nine addresses on movement, zoom and resize. It loads blocks under 192 m from the target and any others within the projected ground view. To avoid repeated loads near a boundary, it keeps blocks for another 56 m. The camera narrows its field of view when necessary to fit a wide view within three columns.
+The [scheduler](../experiments/block-streaming/window.js) loads blocks within the projected ground view first, then blocks under 192 m from the target. It keeps warm blocks for another 56 m when space allows. The full city uses a [spatial index](../experiments/block-streaming/city.js) of 128 m cells to find nearby blocks. The camera narrows its field of view to keep the projected half-width within 256 m.
+
+While travelling, both modes look one second ahead, up to 256 m. The scheduler checks the path swept by the projected view and preloads up to three extra blocks in order of arrival. Only one speculative download runs at once. Turning back cancels obsolete work. Clicks and long jumps reset the estimate. Append `&noPredict` to the Infinity URL to switch this off.
 
 Two blocks can load at once. Downloads time out after 60 seconds and can be retried. A fatal renderer error stops navigation and cancels pending requests. Babylon Lite removes each GLB container from its only scene on eviction, including late arrivals. Revisits load fresh containers. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
 
-Infinity registers each block's parts together, then removes their instances and releases the assets and textures on eviction. Each part has its own page cache capped at the manifest's `total`. The panel shows rendered triangles, registered parts and resident geometry pages. There is no shared memory limit across blocks. Both previews omit navigation data, collisions and distant scenery. A fast jump or wide view can expose missing terrain while blocks load.
+Infinity registers each block's parts together, then removes their instances and releases the assets and textures on eviction. Each part has its own page cache capped at the manifest's `total`. The panel shows rendered triangles, registered parts and resident geometry pages. Both previews omit navigation data, collisions and distant scenery. A fast jump or wide view can expose missing terrain while blocks load.
+
+**Reserved** shows the shared Infinity streaming budget. Set it in MiB with `?infinity&budget=512` (the default). Each pending or resident block reserves its full GPU geometry cache and daytime texture bytes plus an [estimate](../experiments/block-streaming/budget.js) for draw and selection buffers. This covers one copy per address, including repeated blocks. Cancelled requests keep their reservation until cleanup completes. Driver overhead, render targets and resources awaiting GPU retirement can raise actual memory usage above the estimate. A tight budget can exclude blocks in view. The panel reports how many, and moving or raising the budget can bring them back.
 
 Expand **Performance** to see the last 120 frame intervals, their 95th percentile and the slowest frame. The graph guides mark 16.7 and 33.3 ms. **Last block load** measures the latest successful request from its start until the block is ready to display. Higher-detail pages can arrive later. The counters track live GPU buffer bytes and texture counts created through the device after engine startup, excluding texture bytes and driver overhead. A dash means no sample is available.
 
 ### Check the experiment
 
-Run `node --test test/blockWindow.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. Append `--infinity` to check the fork after preparing it. The GLB check compares plant meshes and transforms with the sources across all 16 blocks. The Infinity check confirms geometry range responses and rendered triangles.
+Run `node --test test/blockWindow.test.js test/cityIndex.test.js test/streamBudget.test.js test/streamPrediction.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. Append `--infinity` to check the fork after preparing it. The GLB check compares plant meshes and transforms with the sources across all 16 blocks. The Infinity check confirms geometry range responses, rendered triangles and visits to the smaller northern and southern blocks.
 
-Both checks save views in `out/block-check/`, exercise the performance counters, cross the western boundary in repeat mode and check two round trips for matching object and texture counts. They wait up to 15 seconds for previously submitted GPU work. GLB buffer counts and bytes must match exactly. Infinity allows up to 5% growth over the first visit because shared blocks can retain different pages depending on the approach.
+Both checks save views in `out/block-check/`, exercise the performance counters, cross the western boundary in repeat mode and check two round trips for matching object and texture counts. They wait up to 15 seconds for previously submitted GPU work. GLB buffer counts and bytes must match exactly. Infinity allows up to 5% growth over the first visit because page requests and buffer retirement can finish at different times.
+
+### Benchmark a repeatable route
+
+With the prepared preview running, use Vite’s origin. The first command runs the same 20-second lap three times per renderer on the repeating downtown grid. The others drive the full city with prediction enabled and disabled.
+
+```sh
+npm run bench:stream -- http://localhost:5173
+npm run bench:stream -- http://localhost:5173 --mode=city
+npm run bench:stream -- http://localhost:5173 --mode=city --no-predict
+```
+
+Choose `--mode=glb` or `--mode=infinity` to run one repeating renderer. Use `--seconds=1800` for a 30-minute run. The route starts at Market Square, heads to d1, passes the Sunsphere, crosses the western downtown boundary and returns. Keep other GPU workloads steady when comparing results.
+
+Each JSON report under `out/block-benchmark/` includes frame and successful load percentiles, frames over 50 ms with camera positions, a one-second memory timeline and settled before/after buffer totals. A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
 
 ## Stream the city in Babylon Lite
 

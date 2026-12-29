@@ -33,37 +33,86 @@ export function footprint(height, aspect) {
   };
 }
 
-// Preload by nearest edge, plus any ground in view. The wider retention
-// band prevents small movements near a loading threshold from churning assets.
-export function nearby(lookup, x, z, view) {
+// Look one second ahead, limited to a single block. A jump between addresses
+// or a pause is not a usable velocity sample.
+export function forecast(dx, dz, ms) {
+  const distance = Math.hypot(dx, dz);
+  if (!distance || distance > 64 || !(ms > 0 && ms <= 200)) return;
+  const scale = Math.min(1000 / ms, SIZE / distance);
+  return { dx: dx * scale, dz: dz * scale };
+}
+
+function candidates(lookup, x, z, view, lead) {
+  const u = x + (lead?.dx || 0), v = z + (lead?.dz || 0);
+  if (lookup.query) {
+    const across = Math.max(192, view?.across || 0) + 56;
+    const ahead = Math.max(192, view?.ahead || 0) + 56;
+    return lookup.query((x + u) / 2, (z + v) / 2, across + Math.abs(u - x) / 2, ahead + Math.abs(v - z) / 2);
+  }
   const tiles = [];
-  for (let j = row(z) - 1; j <= row(z) + 1; j++) {
-    for (let i = column(x) - 1; i <= column(x) + 1; i++) {
+  for (let j = row(Math.min(z, v)) - 1; j <= row(Math.max(z, v)) + 1; j++) {
+    for (let i = column(Math.min(x, u)) - 1; i <= column(Math.max(x, u)) + 1; i++) {
       const tile = lookup(i, j);
-      if (!tile) continue;
-      const dx = Math.max(tile.x - x, 0, x - tile.x - SIZE);
-      const dz = Math.max(tile.z - z, 0, z - tile.z - SIZE);
-      const distance = Math.hypot(dx, dz);
-      // Keep the same 56 m buffer around the view as around the preload circle.
-      const margin = view ? Math.max(dx - view.across, dz - view.ahead) : Infinity;
-      if (margin < 56 || distance < 248) tiles.push({ ...tile, distance, needed: margin <= 0 || distance < 192 });
+      if (tile) tiles.push(tile);
     }
   }
-  return tiles.sort((a, b) => a.distance - b.distance);
+  return tiles;
+}
+
+// Clip the motion segment against a block expanded by the view. On a
+// diagonal the corner of the view can cross a block and leave it within a
+// second, so testing only the endpoint misses some arrivals.
+function entryTime(x, z, lead, view, west, north, east, south) {
+  const { dx, dz } = lead;
+  const left = west - view.across - x, right = east + view.across - x;
+  const top = north - view.ahead - z, bottom = south + view.ahead - z;
+  if ((!dx && (left > 0 || right < 0)) || (!dz && (top > 0 || bottom < 0))) return Infinity;
+  const enter = Math.max(0, dx ? (dx > 0 ? left : right) / dx : 0, dz ? (dz > 0 ? top : bottom) / dz : 0);
+  const exit = Math.min(1, dx ? (dx > 0 ? right : left) / dx : 1, dz ? (dz > 0 ? bottom : top) / dz : 1);
+  return enter <= exit ? enter : Infinity;
+}
+
+// Current view first, then nearby blocks, predicted arrivals and finally
+// the 56 m retention band. Distances are to each block's nearest edge.
+export function nearby(lookup, x, z, view, lead) {
+  const tiles = [];
+  const u = x + (lead?.dx || 0), v = z + (lead?.dz || 0);
+  for (const tile of candidates(lookup, x, z, view, lead)) {
+    const [left, top, right, bottom] = tile.box;
+    const west = left + tile.dx, east = right + tile.dx;
+    const north = top + tile.dz, south = bottom + tile.dz;
+    const dx = Math.max(west - x, 0, x - east), dz = Math.max(north - z, 0, z - south);
+    const distance = Math.hypot(dx, dz);
+    const margin = view ? Math.max(dx - view.across, dz - view.ahead) : Infinity;
+    const fx = Math.max(west - u, 0, u - east), fz = Math.max(north - v, 0, v - south);
+    const future = Math.hypot(fx, fz);
+    const visible = margin <= 0;
+    const arrival = lead && view && !visible ? entryTime(x, z, lead, view, west, north, east, south) : Infinity;
+    const predicted = lead && (future < 192 || arrival <= 1);
+    const priority = visible ? 0 : distance < 192 ? 1 : predicted ? 2 : 3;
+    if (priority < 3 || margin < 56 || distance < 248) {
+      const score = priority === 2 ? Math.min(arrival, 2 + future) : priority === 1 ? future : distance;
+      tiles.push({ ...tile, distance, visible, priority, needed: priority < 3, score });
+    }
+  }
+  return tiles.sort((a, b) => a.priority - b.priority || a.score - b.score || a.distance - b.distance);
 }
 
 // A request occupies a slot until it settles, even after abort(). A decoder
 // already uploading to the GPU can finish late and must still release its work.
-export function blockWindow(lookup, load) {
+export function blockWindow(lookup, load, budgetBytes = Infinity) {
   const active = new Map(), pending = new Map(), failed = new Map();
   let wanted = [], retained = new Set();
-  const stats = { loaded: 0, released: 0 };
+  const stats = { loaded: 0, released: 0, budgetBytes, reservedBytes: 0, deferred: 0 };
+  let visible = [];
   function release(asset) {
     asset.dispose();
     stats.released++;
   }
   async function start(tile) {
     const { key } = tile, request = new AbortController();
+    const bytes = tile.gpuBytes ?? 0;
+    stats.reservedBytes += bytes;
     pending.set(key, { tile, request });
     try {
       const asset = await load(tile, request.signal);
@@ -73,6 +122,7 @@ export function blockWindow(lookup, load) {
     } catch (error) {
       if (!request.signal.aborted) failed.set(key, tile.id + ' · ' + error.message);
     } finally {
+      if (!active.has(key)) stats.reservedBytes -= bytes;
       pending.delete(key);
       pump();
     }
@@ -81,23 +131,46 @@ export function blockWindow(lookup, load) {
     for (const tile of wanted) {
       if (pending.size >= 2) break;
       const { key } = tile;
-      if (!active.has(key) && !pending.has(key) && !failed.has(key)) start(tile);
+      if (active.has(key) || pending.has(key) || failed.has(key)) continue;
+      // An aborted load still owns its reservation until its cleanup finishes.
+      if (stats.reservedBytes + (tile.gpuBytes ?? 0) > budgetBytes) break;
+      if (tile.priority === 2 && pending.size) break;
+      start(tile);
     }
   }
   return {
     active, pending, failed, stats,
+    get missingVisible() { return visible.filter(tile => !active.has(tile.key)).length; },
     retry() { failed.clear(); pump(); },
     stop() {
       wanted = [];
       for (const { request } of pending.values()) request.abort();
     },
-    move(x, z, view) {
-      const tiles = nearby(lookup, x, z, view);
-      retained = new Set(tiles.map(t => t.key));
-      wanted = tiles.filter(t => t.needed);
-      for (const [key, { asset }] of active) {
+    move(x, z, view, lead) {
+      const tiles = nearby(lookup, x, z, view, lead);
+      visible = tiles.filter(tile => tile.visible);
+      retained = new Set();
+      wanted = [];
+      stats.deferred = 0;
+      let remaining = budgetBytes, predictions = 0;
+      for (const tile of tiles) {
+        if (!tile.needed && !active.has(tile.key) && !pending.has(tile.key)) continue;
+        // At most one approaching row of three downtown blocks.
+        if (tile.priority === 2 && predictions >= 3) continue;
+        const bytes = tile.gpuBytes ?? 0;
+        if (bytes > remaining) {
+          if (tile.visible) stats.deferred++;
+          continue;
+        }
+        if (tile.priority === 2) predictions++;
+        remaining -= bytes;
+        retained.add(tile.key);
+        if (tile.needed) wanted.push(tile);
+      }
+      for (const [key, { asset, tile }] of active) {
         if (retained.has(key)) continue;
         active.delete(key);
+        stats.reservedBytes -= tile.gpuBytes ?? 0;
         release(asset);
       }
       for (const [key, { request }] of pending) if (!retained.has(key)) request.abort();
