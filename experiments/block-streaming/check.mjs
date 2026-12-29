@@ -139,7 +139,7 @@ try {
   await page.keyboard.up('a');
   await page.waitForTimeout(350); // Let the final velocity sample expire.
   await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('· 0 loading'));
-  assert.equal(await page.locator('button[aria-current=true]').textContent(), 'd3');
+  assert.equal(await page.locator('button[aria-current=true]').textContent(), 'a3');
   assert.equal(await page.locator('button[aria-current=true]').getAttribute('data-state'), 'ready');
   assert.ok(await page.locator('button[data-state=ready]').count() <= 9);
   await page.screenshot({ path: output + '/repeat-west.png' });

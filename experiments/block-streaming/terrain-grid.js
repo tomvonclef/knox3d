@@ -1,36 +1,27 @@
-import { NORTH, SIDE, SIZE, WEST } from './window.js';
+import { NORTH, repeatAxis, SIDE, SIZE, WEST } from './window.js';
 
-// The survey plus a 512 m apron. The repeating view uses the central 4 × 4
-// blocks only, split in halves so each patch has a unique nearest copy.
+// The survey plus a 512 m apron. A repeat period spans two copies.
 export const REACH = 1536, STEP = 8, ROW = 2 * REACH / STEP + 1;
-const PERIOD = SIZE * SIDE, PATCH = PERIOD / 2;
+export const PATCH = SIZE * SIDE / 2;
+const PERIOD = SIZE * SIDE * 2;
 const index = (x, z) => ((z + REACH) * ROW + x + REACH) / STEP;
 
-// Opposite edges of downtown have unrelated elevations. Join only the
-// fallback at the lower of the two, including all four corners.
-export function joinEdges(heights) {
-  function join(a, b) { heights[a] = heights[b] = Math.min(heights[a], heights[b]); }
-  for (let x = WEST; x <= WEST + PERIOD; x += STEP) {
-    join(index(x, NORTH), index(x, NORTH + PERIOD));
-  }
-  for (let z = NORTH; z <= NORTH + PERIOD; z += STEP) {
-    join(index(WEST, z), index(WEST + PERIOD, z));
-  }
-}
-
 export function* terrainPatches(repeat) {
-  const width = repeat ? PERIOD : REACH * 2;
-  for (let z = 0; z < width; z += PATCH) for (let x = 0; x < width; x += PATCH) {
-    yield [x + (repeat ? WEST : -REACH), z + (repeat ? NORTH : -REACH)];
+  const n = (repeat ? PERIOD : REACH * 2) / PATCH;
+  const west = repeat ? WEST : -REACH, north = repeat ? NORTH : -REACH;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const [u, sx] = repeat ? repeatAxis(i, 2) : [i, 1];
+    const [v, sz] = repeat ? repeatAxis(j, 2) : [j, 1];
+    yield [west + i * PATCH, north + j * PATCH, west + u * PATCH, north + v * PATCH, sx, sz];
   }
 }
 
 // Projected ground fits within one block of the target. Include that
 // margin on both sides of the block containing the target.
 export function patchPosition(start, origin, repeat) {
-  const distance = origin + SIZE / 2 - (start + PATCH / 2);
-  if (repeat) return start + PERIOD * Math.round(distance / PERIOD);
-  if (Math.abs(distance) <= PATCH / 2 + 1.5 * SIZE) return start;
+  const center = origin + SIZE / 2;
+  if (repeat) start += PERIOD * Math.round((center - start - PATCH / 2) / PERIOD);
+  if (Math.abs(center - start - PATCH / 2) <= PATCH / 2 + 1.5 * SIZE) return start;
 }
 
 export function terrainGeometry(heights, x, z) {

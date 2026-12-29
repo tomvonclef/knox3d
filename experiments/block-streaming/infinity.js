@@ -10,7 +10,7 @@ import { createVegetation } from './vegetation.js';
 
 export {
   addToScene, createDirectionalLight, createEngine, createFreeCamera, createHemisphericLight,
-  createSceneContext, onEngineDeviceLost, onEngineGpuError, registerScene, renderFrame, resizeEngine,
+  createSceneContext, enableMirroredMeshes, onEngineDeviceLost, onEngineGpuError, registerScene, renderFrame, resizeEngine,
 } from '@babylonjs/lite';
 
 export async function cityLoader(engine, scene, signal, repeat) {
@@ -42,11 +42,6 @@ export async function cityLoader(engine, scene, signal, repeat) {
       }
       loaded.length = 0;
     }
-    // Unhide the entire block together after registration succeeds.
-    function place() {
-      plants.place();
-      for (const { instance } of loaded) instance.visible = true;
-    }
     try {
       for (const part of rows) {
         request.throwIfAborted();
@@ -59,13 +54,14 @@ export async function cityLoader(engine, scene, signal, repeat) {
         item.look = await loadPartMaterial(engine, part, base, request, format);
         item.instance = createMeshLoDInstance(asset, item.look.material, { name: part.file, visible: false });
         item.instance.position.set(tile.dx, 0, tile.dz);
+        if (repeat) item.instance.scaling.set(tile.sx, 1, tile.sz);
       }
       plants = await vegetation.load(tile, request);
       request.throwIfAborted();
       for (const { instance } of loaded) addMeshLoDToScene(scene, instance);
       await whenSceneBuildsComplete(scene);
       request.throwIfAborted();
-      return { place, dispose, loaded, plants: plants.count };
+      return { place: plants.place, dispose, loaded, plants: plants.count };
     } catch (error) {
       dispose();
       throw error;

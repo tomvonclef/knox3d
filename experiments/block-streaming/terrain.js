@@ -1,5 +1,5 @@
 import { addToScene, createMeshFromData, createPbrMaterial, loadTexture2D, setMeshVisible } from '@babylonjs/lite';
-import { joinEdges, patchPosition, ROW, terrainGeometry, terrainPatches } from './terrain-grid.js';
+import { PATCH, patchPosition, ROW, terrainGeometry, terrainPatches } from './terrain-grid.js';
 
 export async function createTerrain(engine, scene, repeat, signal) {
   const base = '/out/block-streaming-infinity/terrain';
@@ -7,17 +7,16 @@ export async function createTerrain(engine, scene, repeat, signal) {
   if (!response.ok) throw new Error('Run prepare:infinity to build the fallback terrain.');
   const heights = new Int16Array(await response.arrayBuffer());
   if (heights.length !== ROW * ROW) throw new Error('Invalid terrain height grid.');
-  if (repeat) joinEdges(heights);
   const baseColorTexture = await loadTexture2D(engine, base + '.webp', { srgb: true, invertY: false });
   signal.throwIfAborted();
   const material = createPbrMaterial({ baseColorTexture, metallicFactor: 0, roughnessFactor: 1 });
   const patches = [];
-  for (const [x, z] of terrainPatches(repeat)) {
-    const mesh = createMeshFromData(engine, 'Distant ground', ...terrainGeometry(heights, x, z));
+  for (const [x, z, sourceX, sourceZ, sx, sz] of terrainPatches(repeat)) {
+    const mesh = createMeshFromData(engine, 'Distant ground', ...terrainGeometry(heights, sourceX, sourceZ));
     mesh.material = material;
-    mesh.position.set(x, 0, z);
+    mesh.scaling.set(sx, 1, sz);
     addToScene(scene, mesh);
-    patches.push({ x, z, mesh });
+    patches.push({ x, z, mesh, dx: sx < 0 ? PATCH : 0, dz: sz < 0 ? PATCH : 0 });
   }
   // Always run beneath the high-detail blocks, including during a jump,
   // a cancelled download, or a budget exclusion. No per-arrival work.
@@ -27,10 +26,11 @@ export async function createTerrain(engine, scene, repeat, signal) {
       if (lastX === originX && lastZ === originZ) return;
       lastX = originX;
       lastZ = originZ;
-      for (const { x, z, mesh } of patches) {
+      for (const { x, z, mesh, dx, dz } of patches) {
         const u = patchPosition(x, originX, repeat), v = patchPosition(z, originZ, repeat);
-        if (repeat) mesh.position.set(u, 0, v);
-        else setMeshVisible(mesh, u !== undefined && v !== undefined);
+        const visible = u !== undefined && v !== undefined;
+        if (visible) mesh.position.set(u + dx, 0, v + dz);
+        setMeshVisible(mesh, visible);
       }
     },
   };

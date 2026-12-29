@@ -3,7 +3,7 @@ import { MiB } from './budget.js';
 import { cityIndex } from './city.js';
 import { createGrid } from './grid.js';
 import { createMetrics } from './metrics.js';
-import { blockWindow, column, downtown, footprint, forecast, NORTH, row, SIDE, SIZE, TARGET, TILT, WEST } from './window.js';
+import { blockWindow, column, downtown, footprint, forecast, maySeePart, NORTH, row, SIDE, SIZE, TARGET, TILT, WEST } from './window.js';
 
 const canvas = document.querySelector('canvas');
 const panel = document.querySelector('#problem');
@@ -67,12 +67,13 @@ async function run() {
   addToScene(scene, createDirectionalLight([.55, -1, .35], 1.65));
   const city = infinity && await lite.cityLoader(engine, scene, session.signal, repeat);
   if (session.signal.aborted) return;
+  if (repeat) await lite.enableMirroredMeshes(scene);
   await registerScene(scene);
   if (session.signal.aborted) return;
 
   // Only GLB shifts its camera and roots by hand. Infinity keeps absolute
   // positions and subtracts the eye in double precision before GPU upload.
-  let x, z, originX = 0, originZ = 0, height = 160;
+  let x, z, originX = 0, originZ = 0, height = 160, projection;
   const index = city && !repeat ? cityIndex(city.tiles) : null;
   const downtownTiles = city ? blocks.map(block => {
     const tile = city.tiles.find(t => t.id === block.id);
@@ -91,6 +92,7 @@ async function run() {
     const bytes = await response.arrayBuffer();
     signal.throwIfAborted();
     const model = await loadGltf(engine, bytes);
+    model.entities[0].scaling.set(tile.sx, 1, tile.sz);
     const place = (ox, oz) => model.entities[0].position.set(tile.dx - ox, 0, tile.dz - oz);
     const dispose = () => removeFromScene(scene, model);
     try {
@@ -134,9 +136,9 @@ async function run() {
     x = u;
     z = v;
     const cellX = WEST + column(x) * SIZE, cellZ = NORTH + row(z) * SIZE;
-    const view = footprint(height, canvas.clientWidth / canvas.clientHeight);
-    camera.fov = view.fov;
-    stream.move(x, z, view, lead);
+    projection = footprint(height, canvas.clientWidth / canvas.clientHeight);
+    camera.fov = projection.fov;
+    stream.move(x, z, projection, lead);
     if (city) city.terrain.update(cellX, cellZ);
     else if (originX !== cellX || originZ !== cellZ) {
       originX = cellX;
@@ -195,7 +197,7 @@ async function run() {
   function display() {
     const states = new Map();
     for (const { tile } of active.values()) states.set(tile.id, 'ready');
-    for (const { tile } of pending.values()) states.set(tile.id, 'loading');
+    for (const { tile } of pending.values()) if (!states.has(tile.id)) states.set(tile.id, 'loading');
     const current = index ? index.at(x, z) : lookup(column(x), row(z));
     for (const [id, button] of buttons) {
       const state = states.get(id) || '', selected = String(id === current?.id);
@@ -237,6 +239,9 @@ async function run() {
     const u = x - originX, v = z - originZ;
     camera.position.set(u, TARGET + height, v + height * TILT);
     camera.target.set(u, TARGET, v);
+    if (city) for (const { tile, asset } of active.values()) {
+      for (const item of asset.loaded) item.instance.visible = maySeePart(item.asset.metadata, tile, projection, x, z);
+    }
     resizeEngine(engine);
     const start = bench && performance.now();
     try { renderFrame(engine, dt); } catch (error) { return fail(error); }

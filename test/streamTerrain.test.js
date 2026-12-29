@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { joinEdges, patchPosition, REACH, ROW, STEP, terrainGeometry, terrainPatches } from '../experiments/block-streaming/terrain-grid.js';
+import { PATCH, patchPosition, REACH, ROW, STEP, terrainGeometry, terrainPatches } from '../experiments/block-streaming/terrain-grid.js';
 import { underlay } from '../experiments/block-streaming/terrain-prepare.mjs';
 import { NORTH, SIDE, SIZE, WEST } from '../experiments/block-streaming/window.js';
 
@@ -24,7 +24,7 @@ test('the coarse triangles stay below the 4 m survey and inside the camera depth
 test('patches cover the projected window at city edges and at large positive and negative offsets', () => {
   for (const repeat of [false, true]) {
     const patches = [...terrainPatches(repeat)];
-    assert.equal(patches.length, repeat ? 4 : 36);
+    assert.equal(patches.length, repeat ? 16 : 36);
     for (const far of repeat ? [-1e10, 0, 1e10] : [0]) {
       for (const [axis, start] of [[0, WEST], [1, NORTH]]) {
         for (let i = -3; i <= 6; i++) {
@@ -41,14 +41,14 @@ test('patches cover the projected window at city edges and at large positive and
   }
 });
 
-test('repeated terrain meets at the lower edge, including corners', () => {
+test('reflected fallback shares edge heights and corners without lowering either side', () => {
   const heights = Int16Array.from({ length: ROW ** 2 }, (_, i) => i % 5000);
-  joinEdges(heights);
-  const seen = new Map(), period = SIDE * SIZE;
-  for (const [x, z] of terrainPatches(true)) {
-    const [positions] = terrainGeometry(heights, x, z);
+  const seen = new Map(), period = 2 * SIDE * SIZE;
+  for (const [x, z, u, v, sx, sz] of terrainPatches(true)) {
+    const [positions] = terrainGeometry(heights, u, v);
     for (let i = 0; i < positions.length; i += 3) {
-      const key = [(x - WEST + positions[i]) % period, (z - NORTH + positions[i + 2]) % period].join(',');
+      const key = [(x - WEST + (sx < 0 ? PATCH : 0) + sx * positions[i]) % period,
+        (z - NORTH + (sz < 0 ? PATCH : 0) + sz * positions[i + 2]) % period].join(',');
       if (seen.has(key)) assert.equal(positions[i + 1], seen.get(key));
       seen.set(key, positions[i + 1]);
     }

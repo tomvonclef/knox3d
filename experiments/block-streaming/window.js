@@ -1,7 +1,12 @@
 // The downtown GLBs form a regular 4 × 4 grid. In repeat mode the address
 // stays unique even when the same source file is used kilometres away.
 export const SIZE = 256, WEST = -512, NORTH = -640, SIDE = 4;
-const wrap = n => ((n % SIDE) + SIDE) % SIDE;
+// Reflect every other copy so each of its four edges meets the same
+// surveyed height profile, including west and north of the original.
+export function repeatAxis(i, side = SIDE) {
+  const copy = Math.floor(i / side), local = i - copy * side;
+  return copy % 2 ? [side - 1 - local, -1] : [local, 1];
+}
 const key = (i, j) => i + ',' + j;
 export const column = x => Math.floor((x - WEST) / SIZE);
 export const row = z => Math.floor((z - NORTH) / SIZE);
@@ -12,10 +17,14 @@ export function downtown(blocks, repeat) {
     return [key(column(x), row(z)), block];
   }));
   return (i, j) => {
-    const block = tiles.get(key(repeat ? wrap(i) : i, repeat ? wrap(j) : j));
+    const [u, sx] = repeat ? repeatAxis(i) : [i, 1];
+    const [v, sz] = repeat ? repeatAxis(j) : [j, 1];
+    const block = tiles.get(key(u, v));
     if (!block) return;
     const x = WEST + i * SIZE, z = NORTH + j * SIZE;
-    return { ...block, key: key(i, j), x, z, dx: x - block.box[0], dz: z - block.box[1] };
+    const [left, top, right, bottom] = block.box;
+    const dx = x - (sx > 0 ? left : -right), dz = z - (sz > 0 ? top : -bottom);
+    return { ...block, key: key(i, j), x, z, dx, dz, sx, sz };
   };
 }
 
@@ -30,7 +39,22 @@ export function footprint(height, aspect) {
     fov: 2 * Math.atan(t),
     across: width * t / (1 - TILT * t),
     ahead: drop * (TILT + t) / (1 - TILT * t) - height * TILT,
+    eyeY: height + TARGET, eyeZ: height * TILT,
+    top: (TILT + t) / (1 - TILT * t), bottom: (TILT - t) / (1 + TILT * t),
+    side: Math.hypot(1, TILT) * aspect * t / (1 - TILT * t),
   };
+}
+
+// Project the part's actual vertical range, including roofs and ground
+// below the survey. Keep a 24 m lead for page selection before entry.
+export function maySeePart({ boundsMin: lo, boundsMax: hi }, tile, view, x, z) {
+  const sx = tile.sx ?? 1, sz = tile.sz ?? 1;
+  const u = (x - tile.dx) * sx, v = z - tile.dz + view.eyeZ;
+  const far = Math.max(0, view.eyeY - lo[1]), near = Math.max(0, view.eyeY - hi[1]);
+  const across = far * view.side + 24;
+  const north = sz > 0 ? lo[2] : -hi[2], south = sz > 0 ? hi[2] : -lo[2];
+  return !(hi[0] < u - across || lo[0] > u + across ||
+    south < v - far * view.top - 24 || north > v - near * view.bottom + 24);
 }
 
 // Look one second ahead, limited to a single block. A jump between addresses
@@ -79,8 +103,8 @@ export function nearby(lookup, x, z, view, lead) {
   const u = x + (lead?.dx || 0), v = z + (lead?.dz || 0);
   for (const tile of candidates(lookup, x, z, view, lead)) {
     const [left, top, right, bottom] = tile.box;
-    const west = left + tile.dx, east = right + tile.dx;
-    const north = top + tile.dz, south = bottom + tile.dz;
+    const west = tile.x, east = west + (right - left);
+    const north = tile.z, south = north + (bottom - top);
     const dx = Math.max(west - x, 0, x - east), dz = Math.max(north - z, 0, z - south);
     const distance = Math.hypot(dx, dz);
     const margin = view ? Math.max(dx - view.across, dz - view.ahead) : Infinity;

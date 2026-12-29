@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import blocks from '../tools/blocks.json' with { type: 'json' };
-import { blockWindow, downtown, footprint, nearby, SIZE } from '../experiments/block-streaming/window.js';
+import { blockWindow, downtown, footprint, maySeePart, nearby, SIZE } from '../experiments/block-streaming/window.js';
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const grid = downtown(blocks, false);
@@ -35,8 +35,8 @@ test('stopping aborts downloads and releases late results without starting queue
 
 test('uses only local addresses, including negative and distant repeats', () => {
   assert.equal(grid(-1, 0), undefined);
-  assert.equal(repeating(-1, -1).id, 'd4');
-  assert.equal(repeating(4, 4).id, 'a1');
+  assert.equal(repeating(-1, -1).id, 'a1');
+  assert.equal(repeating(4, 4).id, 'd4');
   assert.equal(nearby(grid, -384, -512).length, 4);
   for (const shift of [-1024000000, 0, 1024000000]) {
     let probes = 0;
@@ -48,6 +48,40 @@ test('uses only local addresses, including negative and distant repeats', () => 
     assert.equal(tiles[0].dz, shift);
     assert.equal(tiles[0].distance, 0);
     assert.equal(new Set(tiles.map(t => t.key)).size, 9);
+  }
+});
+
+test('both sides of every repeat boundary use identical survey coordinates', () => {
+  // Adding zero normalizes -0 at the reflection axis for strict comparison.
+  const source = (tile, x, z) => [(x - tile.dx) * tile.sx + 0, (z - tile.dz) * tile.sz + 0];
+  for (const start of [-33554432, 0, 33554432]) {
+    for (let i = start - 5; i < start + 5; i++) for (let j = -5; j < 5; j++) {
+      const tile = repeating(i, j), east = repeating(i + 1, j), south = repeating(i, j + 1);
+      const { x, z, box } = tile;
+      assert.deepEqual(source(tile, x + SIZE / 2, z + SIZE / 2), [box[0] + SIZE / 2, box[1] + SIZE / 2]);
+      for (let d = 0; d <= SIZE; d += 4) {
+        assert.deepEqual(source(tile, x + SIZE, z + d), source(east, x + SIZE, z + d));
+        assert.deepEqual(source(tile, x + d, z + SIZE), source(south, x + d, z + SIZE));
+      }
+    }
+  }
+});
+
+test('part selection keeps tall, low and overhanging geometry in every reflection', () => {
+  for (const i of [-1, 0, 33554436]) for (const j of [-1, 0, 4]) {
+    const tile = repeating(i, j), x = tile.x + 80, z = tile.z + 220;
+    const view = footprint(160, 16 / 9);
+    function sees(dx, y, dz) {
+      const point = [(x - tile.dx + dx) * tile.sx, y, (z - tile.dz + dz) * tile.sz];
+      return maySeePart({ boundsMin: point, boundsMax: point }, tile, view, x, z);
+    }
+    assert.ok(sees(0, 0, 0));
+    assert.ok(sees(0, 175, 100));
+    assert.ok(sees(0, -40, -220));
+    assert.ok(sees(view.across + 25, -50, -180));
+    assert.ok(!sees(0, 0, 200));
+    assert.ok(!sees(0, 0, -300));
+    assert.ok(!sees(view.across + 50, 0, 0));
   }
 });
 

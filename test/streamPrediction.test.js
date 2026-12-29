@@ -18,10 +18,10 @@ test('predicts one second of motion up to one block and ignores pauses and jumps
   }
 });
 
-test('a westbound prediction loads the translated copy once and keeps it across the repeat seam', async () => {
+test('a westbound prediction loads the reflected copy once and keeps it across the repeat seam', async () => {
   const copies = [];
   const stream = blockWindow(repeat, async tile => {
-    if (tile.id === 'd3') copies.push(tile);
+    if (tile.id === 'a3' && tile.sx === -1) copies.push(tile);
     return { dispose() {} };
   });
   stream.move(-240, 0, view);
@@ -41,20 +41,20 @@ test('a westbound prediction loads the translated copy once and keeps it across 
 
 test('turning around cancels an obsolete prediction and disposes a late decode', async () => {
   const jobs = [], released = [];
-  const stream = blockWindow(repeat, async ({ id, priority }, signal) => {
-    if (priority === 2) await new Promise(finish => jobs.push({ id, signal, finish }));
-    return { dispose() { released.push(id); } };
+  const stream = blockWindow(repeat, async ({ key, priority }, signal) => {
+    if (priority === 2) await new Promise(finish => jobs.push({ key, signal, finish }));
+    return { dispose() { released.push(key); } };
   });
   stream.move(-240, 0, view, forecast(-16, 0, 100));
   await settle();
-  assert.deepEqual(jobs.map(j => j.id), ['d3']);
+  assert.deepEqual(jobs.map(j => j.key), ['-1,2']);
   assert.equal(stream.missingVisible, 0);
   stream.move(-238, 0, view, forecast(2, 0, 10));
   assert.ok(jobs[0].signal.aborted);
   jobs[0].finish();
   await settle();
-  assert.deepEqual(released, ['d3']);
-  assert.deepEqual(jobs.map(j => j.id), ['d3', 'c3']);
+  assert.deepEqual(released, ['-1,2']);
+  assert.deepEqual(jobs.map(j => j.key), ['-1,2', '2,2']);
   stream.move(2, 0, view);
   assert.equal(jobs[1].signal.aborted, false);
   jobs[1].finish();

@@ -82,7 +82,7 @@ npm run dev:stream
 
 If you already have the built fork, pass its location to `prepare:infinity`. That step bundles the fork and the preview's MeshLoD loader separately from the npm version of Lite. Repeat it after changing either. The city step downloads the latest base release (about 505 MB) to `out/block-streaming-city/`. To pin a particular release, use `npm run prepare:city -- <full commit SHA>`.
 
-Use Infinity [c205cca5](https://github.com/tomvonclef/babylon-lite-infinity/commit/c205cca5625ed5e5d14cae985a7e963dcd7f3dd5) or later on the branch above. Older builds reject floating-origin MeshLoD scenes. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
+Use Infinity [782f4f3f](https://github.com/tomvonclef/babylon-lite-infinity/commit/782f4f3fccc57388cb8df8df39d76b59307c46c1) or later on the branch above. This version supports floating-origin MeshLoD scenes and skips GPU selection for fully hidden batches. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
 
 The preparation step also runs the Knox3D viewer in headless Chromium to collect tree and shrub transforms and tints. It saves shared shapes, the leaf texture, per-block placements and a coarse terrain mesh's height and color maps under `out/block-streaming-infinity/`. These come from the local checkout. For the closest match, use the corresponding city release. A pinned older release can have different planting sites or ground heights.
 
@@ -92,7 +92,9 @@ Choose **Infinity · LoD** or open `/experiments/block-streaming/?infinity` in a
 
 Drag or use WASD to travel, scroll to zoom and click a block to jump there. Start by visiting **c2**, then **d1**, then **c2** again. The outline marks the block under the camera target. Amber blocks are loading, green ones are resident and dark ones are unloaded. Use **Retry** after a failed download.
 
-**Try repeating terrain** repeats the same 16 downtown blocks in every direction in both modes for long trips. Travel west from the Sunsphere to cross into a copy of d3. The opposite edges of the survey have unrelated elevations and streets, so expect steps or overlaps at those joins. The GLB preview moves its local origin one block at a time.
+**Try repeating terrain** repeats the same 16 downtown blocks in both modes. Travel west from the Sunsphere through a3 into a reflected copy of a3. Each crossing joins the same surveyed edge to itself, so elevations match even at corners. The pattern repeats every 2,048 m along each axis. Lettering can read backwards, streets can turn back on themselves and structures extending across the edge can overlap. The original city and exported assets stay unchanged. The GLB preview moves its local origin one block at a time.
+
+The map has one button per source block. If several copies share a button, it stays green while any copy is resident. The counters include every copy.
 
 Infinity uses `useHighPrecisionMatrix` and `useFloatingOrigin`. Navigation, the camera and mesh positions stay in absolute metres. The engine subtracts the eye before packing GPU translations. Try [the Sunsphere in a distant copy](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=8589934345.875,-8589934509.625,160) or set `view=x,z,height` yourself. The URL accepts coordinates up to ±10 billion metres.
 
@@ -104,15 +106,19 @@ Two blocks can load at once. Downloads time out after 60 seconds and can be retr
 
 Infinity registers each block's parts together, then removes their instances and releases the assets and textures on eviction. Each part has its own page cache capped at the manifest's `total`. The panel shows MeshLoD triangles, registered parts, resident geometry pages and the number of plants in loaded blocks. Trees use the viewer's distant crowns and shrubs use their detailed shapes. Shared instance buffers are repacked only when plants enter or leave. Both previews omit navigation and collisions.
 
-An 8 m terrain grid covers the city and extends 512 m past its edges. It sits beneath the detailed ground so a jump, a missing survey block or a tight budget still shows land. In repeat mode four patches follow the camera and meet at the lower of the opposite edge heights. Try `?infinity&budget=1` to see the fallback alone. Buildings and street detail still need their own blocks.
+Infinity projects each part's bounds through the tilted camera, including roofs and overhangs. GPU detail selection starts 24 m before the part enters view. Hidden parts stay loaded and keep their budget reservation until the block leaves the window.
+
+An 8 m terrain grid covers the city and extends 512 m past its edges. It sits beneath the detailed ground so a jump, a missing survey block or a tight budget still shows land. In repeat mode 16 patches of 512 m follow the same reflections as the detailed blocks. Only nearby patches draw. Try `?infinity&repeat&budget=1` to see the fallback alone. Buildings and street detail still need their own blocks.
 
 **Reserved** shows the shared Infinity streaming budget. Set it in MiB with `?infinity&budget=512` (the default). Each pending or resident block reserves its full GPU geometry cache and daytime texture bytes plus an [estimate](../experiments/block-streaming/budget.js) for draw and selection buffers. This covers one copy per address, including repeated blocks. Cancelled requests keep their reservation until cleanup completes. Driver overhead, render targets and resources awaiting GPU retirement can raise actual memory usage above the estimate. A tight budget can exclude blocks in view. The panel reports how many, and moving or raising the budget can bring them back.
 
-Plant instance reservations allow for buffer growth. Those buffers retain their peak capacity for reuse. The shared plant shapes, leaf texture and fallback terrain stay outside the per-block budget. The terrain takes about 11 MiB in the full city and 4 MiB in repeat mode.
+Plant instance reservations allow for buffer growth. Those buffers retain their peak capacity for reuse. The shared plant shapes, leaf texture and fallback terrain stay outside the per-block budget. The terrain takes about 11 MiB in the full city and 7 MiB in repeat mode.
 
 Expand **Performance** to see the last 120 frame intervals, their 95th percentile and the slowest frame. The graph guides mark 16.7 and 33.3 ms. **Last block load** measures the latest successful request from its start until the block is ready to display. Higher-detail pages can arrive later. The counters track live GPU buffer bytes and texture counts created through the device after engine startup, excluding texture bytes and driver overhead. A dash means no sample is available.
 
 ### Check the experiment
+
+The window and terrain tests compare source coordinates and fallback heights along reflected edges, including distant copies. They also check that tall roofs and overhangs stay in view.
 
 Run `node --test test/blockWindow.test.js test/cityIndex.test.js test/stream*.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. Append `--infinity` to check the fork after preparing it. The GLB check compares plant meshes and transforms with the sources across all 16 blocks. The Infinity check confirms geometry range responses, rendered triangles and visits to the smaller northern and southern blocks.
 
