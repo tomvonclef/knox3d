@@ -15,7 +15,7 @@ import { paintSign } from './signs.js';
 const TURN = 37.8 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [106.5, -987.3], Q = Math.PI / 2;
 export { depotCornerPoint };
 const F = 1.55, E = 27.55, CUT = [25.2, -.65], BACK = -41, STEP = -20.3, MID = 18;
-const GRAY = '#55534f', PAINT = '#747379', LIGHT = '#99969a', TRIM = '#27282d', OAK = '#5d3b23', WHITE = '#8b8987';
+const GRAY = '#55534f', PAINT = '#747379', LIGHT = '#99969a', TRIM = '#1a1b1f', OAK = '#5d3b23', WHITE = '#8b8987';
 const wallPaint = (g, k = 1, c = PAINT) => g.set(shade(c, k), .9, 0, 0, 43);
 const trim = (g, c = TRIM) => g.set(c, .55, .08);
 const glass = (g, c = '#20282d', glow = 0) => g.set(c, .07, .55, glow);
@@ -62,8 +62,8 @@ const PANES = [];
 // The bar behind the two shop windows: board floor, brick back wall with
 // pictures and shelves, high tables, and the lamps that light it at night.
 function room(g, r, a, b, y) {
-  const back = -5.2, x = (a + b) / 2, L = b - a, glow = -.5;
-  g.set('#4a3526', .8, 0, glow, 3).box(x, y + .02, back / 2 - .2, L, .06, -back); g.set('#1c1a19', .95, 0, 0).box(x, 30.2, back / 2 - .2, L, .05, -back); g.set('#6a3c2e', .9, 0, glow * 1.5, 40).box(x, (y + 30.2) / 2, back, L, 30.2 - y, .1); g.set('#2b2a2c', .9, 0, glow).box(a, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back).box(b, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back);
+  const back = -5.2, x = (a + b) / 2, L = b - a, glow = -.3;
+  g.set('#4a3526', .8, 0, glow, 3).box(x, y + .02, back / 2 - .2, L, .06, -back); g.set('#1c1a19', .95, 0, 0).box(x, 30.2, back / 2 - .2, L, .05, -back); g.set('#5a3a30', .9, 0, glow * 1.4, 40).box(x, (y + 30.2) / 2, back, L, 30.2 - y, .1); g.set('#2b2a2c', .9, 0, glow).box(a, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back).box(b, (y + 30.2) / 2, back / 2 - .2, .05, 30.2 - y, -back);
   for (let i = 0; i < L / .95; i++) { const p = a + .55 + i * .95, h = 1.7 + (i % 3) * .28, w = .42 + (i * 7 % 3) * .12; g.set('#17120e', .6).box(p, y + h, back + .08, w + .08, w * .8 + .08, .04); g.set(['#c9b48a', '#8c5a44', '#b9b4a4', '#5f6f63'][i % 4], .8, 0, -.8).box(p, y + h, back + .105, w, w * .8, .01); }
   g.set('#3c2a1d', .7, 0, glow, 3).box(x, y + 1.05, back + .75, L * .7, .08, .6).box(x, y + .52, back + .8, L * .7, 1, .45); for (let i = 0; i < L * 5; i++) g.set(['#5b3a1c', '#2f4a33', '#7a5a2a', '#8f8f86'][i % 4], .2, .2, -.5).cyl(a + L * .15 + (i + .5) * .14, y + 1.24 + (i % 5) * .02, back + .62, .035, .28 + (i % 3) * .04, 7);
   for (let i = 0; i < L / 1.5; i++) { const p = a + .8 + i * 1.5; g.set('#17120e', .6).cyl(p, 29.7, -2 - (i % 2) * 1.2, .008, 1, 4).cyl(p, 29.15, -2 - (i % 2) * 1.2, .12, .14, 12, .4); g.set('#ffdca2', .4, 0, -7).sph(p, 29.06, -2 - (i % 2) * 1.2, .07, 9, 6); }

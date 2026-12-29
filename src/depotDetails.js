@@ -18,7 +18,7 @@ const PLANTERS = [[-30.6, -17.3], [-36.2, -17.7], [-43.5, -18.1], [-46.6, -18.2]
 // Parked cars that show in the photographs: x, z, heading, height, colour
 // and body (cars.js), in the order they are met.
 const curb = (u, w, e, rgb, kind) => { const [x, z] = M(u, w); return [x, z, Math.PI / 2 + DEPOT + (e < 0 ? Math.PI : 0), undefined, rgb, { kind, parked: true }]; };
-export const depotParked = () => [curb(-6.2, -13, 1, [168, 171, 173], 2), curb(120.4, -4.35, -1, [150, 156, 160], 1), curb(126.6, -4.35, -1, [226, 228, 226], 1), curb(139.2, -4.4, -1, [214, 215, 212], 1), curb(145.4, -4.4, -1, [24, 26, 32], 2), (() => { const [x, z] = A(-3.95, 31.6); return [x, z, CENTRAL + Math.PI, undefined, [8, 9, 11], { kind: 3, parked: true }]; })()];
+export const depotParked = () => [curb(-6.2, -13, 1, [112, 115, 118], 2), curb(120.4, -4.35, -1, [150, 156, 160], 1), curb(126.6, -4.35, -1, [226, 228, 226], 1), curb(139.2, -4.4, -1, [214, 215, 212], 1), curb(145.4, -4.4, -1, [24, 26, 32], 2), (() => { const [x, z] = A(-3.95, 31.6); return [x, z, CENTRAL + Math.PI, undefined, [8, 9, 11], { kind: 3, parked: true }]; })()];
 
 function hoopFence(g, W, posts, w) {
   const at = u => { const [x, z] = M(u, w); return [x, W.walkAt(x, z), z]; }, iron = () => g.set(IRON, .55, .35);

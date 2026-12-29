@@ -450,7 +450,7 @@ export function millMine(W, add) {
   metal(g).cyl(lead, foot, F + .11, .085, .2, 12).cyl(lead + .1, foot - .02, F + .15, .075, .2, 12, 1, 0, 0, Q);
   yardWall(g, r, floor); sideBuilding(g, r, W, floor); roofs(g); patioRoof(g, W);
   canopy(g, W, floor); backRoom(g, floor);
-  const sign = blade(g), roofed = street({ roofs: [[E - 30, B + 2.4, PLAN.posts + .5, .5, 31.62, .07], [-.2, -40, P + 30, F - .1, 31.32, .14], [DOORS[0], -9, DOORS[1], F, 29.6, .45]], lamp: .7, mirror: mirrorGlass([...millPoint(52, 14).slice(0, 1), 29.4, millPoint(52, 14)[1]], 24, .3) });
+  const sign = blade(g), shelter = [[E - 30, B + 2.4, PLAN.posts + .5, .5, 31.62, .07], [-.2, -40, P + 30, F - .1, 31.32, .14], [DOORS[0], -9, DOORS[1], F, 29.6, .45]], roofed = street({ roofs: shelter, lamp: .42, mirror: mirrorGlass([...millPoint(52, 14).slice(0, 1), 29.4, millPoint(52, 14)[1]], 24, .3) });
   g.recordWall(walls, H, 0, E, 0, 31.1, 33); g.recordWall(walls, E, F, E, B, 30.5, 33.4); g.recordWall(walls, E, B, P, B, 27.5, 33.4);
   const mesh = add(g, O[0], 0, O[1], TURN); mesh.name = 'mill_and_mine'; mesh.material = roofed; mesh.userData.solidWalls = walls;
   lettering(mesh, sign);
@@ -461,7 +461,7 @@ export function millMine(W, add) {
   const y = new Geo(); yard(y, W, floor); ironFence(y, W, FENCE, F + .08);
   y.push(PLAN.posts, 0, 0, 0, Q); ironFence(y, { groundAt: () => floor }, [-.3, 2.87, 5.62], 0); y.pop();
   boardFence(y, W, [66.2, F - 1], [66.2, -13.5], 2.05); boardFence(y, W, [66.2, -13.5], [65.6, -22], 2.05, .75); boardFence(y, W, [65.6, -26.6], [47.8, -26.6], 2.1); boardFence(y, W, [65.6, -22], [65.6, -26.6], 1.95);
-  const lawn = add(y, O[0], 0, O[1], TURN); lawn.name = 'mill_and_mine_yard'; lawn.material = roofed;
+  const lawn = add(y, O[0], 0, O[1], TURN); lawn.name = 'mill_and_mine_yard'; lawn.material = street({ roofs: shelter, lamp: 1.15 });
 }
 
 // Flat slab and lawn, and what stops a walker.

@@ -43,23 +43,23 @@ See [how to use them](README.md#cameras).
 | Regas Square, west arcade (inspection) | — | 8:5 | `-91.485,30.9,-834.28,-94.72,30.9,-838.40@0@55` |
 | Regas Square, alley ramp (inspection) | — | 8:5 | `-39.82,30.9,-927.22,-38.71,30.9,-918.41@0@72` |
 | Regas Square, Williams Street opening (inspection) | — | 8:5 | `-30.71,30.6,-928.95,-40.3,30.5,-921.42@0@70` |
-| Mill shops at Depot and Central (IMG_8365) | — | 4:3 | `126.418,28.012,-998.901,145.427,33.019,-995.216@0.05@56.559@-1.227@1@0.92@winter` |
-| Sidewalk beside the mill (IMG_8367) | — | 3:4 | `159.721,27.310,-986.332,169.722,27.249,-969.012@0.05@72.969@0.068@1@0.93@winter` |
+| Mill shops at Depot and Central (IMG_8365) | — | 4:3 | `126.418,28.012,-998.901,145.427,33.019,-995.216@0.05@56.559@-1.227@1@0.87@winter` |
+| Sidewalk beside the mill (IMG_8367) | — | 3:4 | `159.721,27.310,-986.332,169.722,27.249,-969.012@0.05@72.969@0.068@1@0.92@winter` |
 | The mill from the tracks, night (IMG_8408) | — | 4:3 | `182.861,26.938,-919.411,182.132,29.765,-939.197@2.87@57.756@0.884@1@1.02@winter` |
-| Painted corner at Depot and Central, night (IMG_8411) | — | 4:3 | `143.802,27.426,-991.128,126.002,29.240,-1000.065@2.87@56.823@-0.648@1@1.60@winter` |
-| Painted corner, shop windows (IMG_8364) | — | 3:4 | `117.970,28.119,-992.146,127.066,26.093,-1009.843@0.05@71.168@2.663@1@1.83@winter` |
-| Ogden at Depot (IMG_8362) | — | 4:3 | `73.896,28.362,-958.437,86.888,28.625,-973.640@0.05@56.752@-0.574@1@1.39@winter` |
-| 227 West Depot, street front (IMG_8358) | — | 3:4 | `27.134,28.682,-919.326,38.522,31.845,-935.461@0.05@71.892@-2.080@1@0.97@winter` |
-| 227 West Depot, entrance (IMG_8357) | — | 4:3 | `26.360,28.718,-918.371,19.630,31.702,-936.967@0.05@56.721@-0.259@1@1.93@winter` |
-| 227 West Depot, blade sign (IMG_8359) | — | 3:4 | `26.414,28.698,-918.714,40.099,31.997,-932.920@0.05@15.803@-1.533@1@0.77@winter` |
-| 227 West Depot, corner at night (IMG_8416) | — | 3:4 | `44.179,28.703,-934.808,26.995,34.842,-926.622@2.87@70.962@1.033@1@0.89@winter` |
-| 227 West Depot, yard at night (IMG_8415) | — | 4:3 | `61.676,28.414,-948.793,42.339,31.508,-944.729@2.87@53.446@-1.091@1@2.04@winter` |
+| Painted corner at Depot and Central, night (IMG_8411) | — | 4:3 | `143.802,27.426,-991.128,126.002,29.240,-1000.065@2.87@56.823@-0.648@1@1.25@winter` |
+| Painted corner, shop windows (IMG_8364) | — | 3:4 | `117.970,28.119,-992.146,127.066,26.093,-1009.843@0.05@71.168@2.663@1@1.85@winter` |
+| Ogden at Depot (IMG_8362) | — | 4:3 | `73.896,28.362,-958.437,86.888,28.625,-973.640@0.05@56.752@-0.574@1@1.32@winter` |
+| 227 West Depot, street front (IMG_8358) | — | 3:4 | `27.134,28.682,-919.326,38.522,31.845,-935.461@0.05@71.892@-2.080@1@0.94@winter` |
+| 227 West Depot, entrance (IMG_8357) | — | 4:3 | `26.360,28.718,-918.371,19.630,31.702,-936.967@0.05@56.721@-0.259@1@1.98@winter` |
+| 227 West Depot, blade sign (IMG_8359) | — | 3:4 | `26.414,28.698,-918.714,40.099,31.997,-932.920@0.05@15.803@-1.533@1@0.80@winter` |
+| 227 West Depot, corner at night (IMG_8416) | — | 3:4 | `44.179,28.703,-934.808,26.995,34.842,-926.622@2.87@70.962@1.033@1@1.23@winter` |
+| 227 West Depot, yard at night (IMG_8415) | — | 4:3 | `61.676,28.414,-948.793,42.339,31.508,-944.729@2.87@53.446@-1.091@1@2.17@winter` |
 | 227 West Depot, lawn (IMG_8361) | — | 4:3 | `51.185,28.509,-941.532,41.150,30.601,-958.706@0.05@84.503@0.052@1@1.03@winter` |
-| Building site across Depot (IMG_8360) | — | 4:3 | `51.807,28.477,-942.029,70.672,34.826,-940.075@0.05@56.208@-0.131@1@0.61@winter` |
-| Building site, gate on Central (IMG_8368) | — | 4:3 | `168.170,26.616,-970.257,154.257,30.570,-956.444@0.05@56.954@-0.870@1@0.73@winter` |
-| Building site from Williams (IMG_8355) | — | 4:3 | `8.752,28.753,-909.112,27.828,33.785,-905.827@0.05@56.444@-3.013@1@0.67@winter` |
+| Building site across Depot (IMG_8360) | — | 4:3 | `51.807,28.477,-942.029,70.672,34.826,-940.075@0.05@56.208@-0.131@1@0.60@winter` |
+| Building site, gate on Central (IMG_8368) | — | 4:3 | `168.170,26.616,-970.257,154.257,30.570,-956.444@0.05@56.954@-0.870@1@0.67@winter` |
+| Building site from Williams (IMG_8355) | — | 4:3 | `8.752,28.753,-909.112,27.828,33.785,-905.827@0.05@56.444@-3.013@1@0.61@winter` |
 | Building site and station oaks (IMG_8356) | — | 4:3 | `8.581,28.769,-909.111,24.993,37.191,-901.383@0.05@87.237@-0.450@1@0.55@winter` |
-| Williams at Depot (IMG_8354) | — | 3:4 | `3.988,28.895,-913.428,0.266,29.053,-893.778@0.05@70.155@-3.424@1@1.17@winter` |
+| Williams at Depot (IMG_8354) | — | 3:4 | `3.988,28.895,-913.428,0.266,29.053,-893.778@0.05@70.155@-3.424@1@0.96@winter` |
 
 ## Notes
 
@@ -286,7 +286,7 @@ IMG_8365 and IMG_8411 were solved together on sixteen shared crosswalk bars. IMG
 - **Mill shops.** Window heads and sills agree within 10 cm on both streets. The full-size photograph reads CÓCTELES and THE JAGUAR ROOM on the red fascias. On the yellow bin room, SALVAGE and the end of the word before it can be read. RAIL is inferred.
 - **The mill.** Bays, five or four floors of windows, piers, tie plates, vents and the plinth are read off IMG_8365. The window rows had been 0.7 m too low and the front 0.5 m too far north.
 - **White wing and platform.** Four window columns and five floors in IMG_8408 give the wing its width of 11.7 m. The map has two brick blocks there. The platform, the elevator leg and the pipes stand on that one sight line, and their depth is an estimate.
-- **Past the roofs.** The AXLE sign and two lamps in IMG_8415, the signals and lamps up North Central in IMG_8411, and the red wall with its drink sign in IMG_8367 each show in one photograph only. Their bearing and size are measured for an assumed distance. The mural on the wall beside the red one is not drawn.
+- **Past the roofs.** The AXLE sign and two lamps in IMG_8415, the signals and lamps up North Central in IMG_8411, and the red wall with its drink sign in IMG_8367 each show in one photograph only. Their bearing and size are measured for an assumed distance. Of the mural on the wall beside the red one only the blue sky and the green ground are drawn.
 - **Painted corner.** All eight upper windows on Depot share one head height in the fit. IMG_8362 shows that the paint ends 19.85 m back from Depot, where a brick garage with three steel windows begins. The north wall and the yellow shed are partly inferred.
 - **Building site.** The cranes stand at (125, −947.5) and (65.6, −899.7), from crossed sight lines in IMG_8360, IMG_8368 and IMG_8410, with slewing rings at 59.1 and 61.1 m. Bearing, jib, trolley and hook of the northern crane are solved from IMG_8360 and 8368 (1 to 8 px), those of the southern one from IMG_8355 and 8356 (up to 28 px). The northern hook had come down between its two photographs, and the model keeps the later height. The evening view shows the southern crane turned. The drill rig is crossed from IMG_8360 and IMG_8368. Machines, stacks and spoil near the Central gate follow IMG_8368, and those toward Williams follow IMG_8355 roughly. The middle of the site has been dug about a meter deeper than the 2016 ground. `siteGrade` lowers the ground by that much, sloping up to the edges.
 - **Street.** Stop signs replace the generated signals at Depot and Central. Only the signs visible in the photographs are modeled. Two poles stand side by side at the corner of the site, 5.6 m apart, and another at the gate on Central. Their places come from crossed sight lines in IMG_8360, 8362, 8365 and 8368. The heights of the eight lines along Central are read off IMG_8368 at the middle of the span. Poles outside every photograph are estimates. Lamp heights and the strength of their light are estimates from IMG_8408, 8411, 8415 and 8416.

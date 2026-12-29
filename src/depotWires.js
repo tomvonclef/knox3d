@@ -66,7 +66,7 @@ export function depotWires(g, W) {
 // the distance is an estimate.
 export function farSignals(g, W) {
   const [x, z] = A(1.2, -128), y = W.groundAt(x, z); g.set('#8f9290', .45, .5).cyl(x, y + 3.4, z, .12, 6.8, 10, .8); g.push(x, y + 6.5, z, 0, S + Math.PI); g.bar([0, 0, 0], [9.6, .25, 0], .06, 6);
-  for (const u of [3.6, 6.2, 8.8]) for (const e of [1]) { g.set('#1d1f1e', .7).box(u, -.35, e * .1, .34, 1.02, .24); [['#3a1512', 0], ['#3a2a10', 0], ['#38e0a8', -5]].forEach(([c, k], i) => g.set(c, .4, 0, k).cyl(u, -.02 - i * .32, e * .23, .115, .02, 14, 1, Math.PI / 2)); }
+  for (const u of [3.6, 6.2, 8.8]) for (const e of [-1]) { g.set('#1d1f1e', .7).box(u, -.35, e * .1, .34, 1.02, .24); [['#3a1512', 0], ['#3a2a10', 0], ['#38e0a8', -5]].forEach(([c, k], i) => g.set(c, .4, 0, k).cyl(u, -.02 - i * .32, e * .23, .115, .02, 14, 1, Math.PI / 2)); }
   g.pop();
 }
 // Far lamps on North Central, as they show in IMG_8411: [foot, height, arm].

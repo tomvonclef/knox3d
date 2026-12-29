@@ -136,7 +136,7 @@ function crossing(g, W) {
   const { start, end, west, east } = TRACK, last = 69.2, y = (s, t) => { const p = A(s, t); return [p[0], W.groundAt(...p) + LIFT + hump(t), p[1]]; };
   // Asphalt panels stop at each rail. Along s the breaks follow the steel.
   const breaks = s => { const r = [0, 1, 2, 3].map(i => railAt(i, s)); return [[start, r[0] - .062], [r[0] + .108, r[1] - .108], [r[1] + .062, r[2] - .062], [r[2] + .108, r[3] - .108], [r[3] + .062, last]]; };
-  const pale = new T.Color('#7d766b'), worn = (c, x, z) => { asphalt(c, x, z); c.lerp(pale, Math.max(0, Math.min(1, (toCorner(x, z)[1] - 53) / 7)) * .9); };
+  const pale = new T.Color('#777572'), worn = (c, x, z) => { asphalt(c, x, z); c.lerp(pale, Math.max(0, Math.min(1, (toCorner(x, z)[1] - 53) / 7)) * .9); };
   const n = 14; for (let k = 0; k < 5; k++) for (let j = 0; j < n; j++) { const m = k === 0 || k === 4 ? 5 : 2; for (let i = 0; i < m; i++) {
     const at = (u, v) => { let t = 60; for (let q = 0; q < 3; q++) { const s = west(t) + (east(t) - west(t)) * u, [a, b] = breaks(s)[k]; t = a + (b - a) * v; } return y(west(t) + (east(t) - west(t)) * u, t); };
     g.set(ASPHALT, .96, 0, 0, 35); blend(g, worn, at(j / n, i / m), at((j + 1) / n, i / m), at((j + 1) / n, (i + 1) / m), at(j / n, (i + 1) / m)); } }
