@@ -166,7 +166,7 @@ The same camera then photographs the model, so photo and model can be laid side 
 
 | Part | License |
 |---|---|
-| The code and the 3D modeling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed |
+| The code and the 3D modeling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed. The mural by the tracks on Central [belongs to its artist](LICENSE.md#what-no-license-here-covers) |
 | `gis/`, `public/data/`, and the building and water outlines, roads and places in exported scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same license |
 | Heights and terrain | USGS 3D Elevation Program, public domain |
 | Colors measured from aerial photos | USDA NAIP, public domain |

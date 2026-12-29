@@ -3,6 +3,7 @@ import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
 import { JETS } from './market.js'; import { crossingSpans } from './depotPlan.js';
 import { heldSiding, lostTrack } from './depot.js';
+import { clearTrack } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { cruiser } from './flotilla.js';
@@ -86,7 +87,7 @@ export function buildScenery(W, spots, curbParking = []) {
         }
         last = row;
       }
-      if (yard && L > 70) { const road = q => { const [x, z] = at(Math.max(0, Math.min(L, q))), c = W.cell(x, z); return c >= 0 && W.cost0[c] && W.cost0[c] < 13; }; /* no car stands across a street */ let d = 12 + R() * 40; while (d < L - 20) { const run = 3 + (R() * 11 | 0), kind = (R() * 3) | 0; for (let k = 0; k < run && d < L - 14; k++, d += 16.6) { const a = at(d), b = at(d + 11); const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = W.cell(x, z); if (c < 0 || W.surfAt(x, z) - W.groundAt(x, z) > 2.5 || (W.cost0[c] && W.cost0[c] < 13) || [-3, 1, 9, 14].some(q => road(d + q)) || Math.hypot(x - 80, z + 322) < 260 || used.some(u => Math.hypot(u[0] - x, u[1] - z) < 4)) continue; used.push([x, z]); const held = heldSiding(x, z), y = W.groundAt(x, z), t = R() < .8 ? kind : (R() * 3) | 0;
+      if (yard && L > 70) { const road = q => { const [x, z] = at(Math.max(0, Math.min(L, q))), c = W.cell(x, z); return c >= 0 && W.cost0[c] && W.cost0[c] < 13; }; /* no car stands across a street */ let d = 12 + R() * 40; while (d < L - 20) { const run = 3 + (R() * 11 | 0), kind = (R() * 3) | 0; for (let k = 0; k < run && d < L - 14; k++, d += 16.6) { const a = at(d), b = at(d + 11); const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = W.cell(x, z); if (c < 0 || W.surfAt(x, z) - W.groundAt(x, z) > 2.5 || (W.cost0[c] && W.cost0[c] < 13) || [-3, 1, 9, 14].some(q => road(d + q)) || Math.hypot(x - 80, z + 322) < 260 || used.some(u => Math.hypot(u[0] - x, u[1] - z) < 4)) continue; used.push([x, z]); const held = heldSiding(x, z) || clearTrack(x, z), y = W.groundAt(x, z), t = R() < .8 ? kind : (R() * 3) | 0;
               // Draw the original tint even when replacing a car so the
               // rest of the yard and the marina retain their seeded layout.
               const tint = t === 2 ? ['#1d1e20', '#d9d6cc', '#2c2a28'][R() * 3 | 0] : t ? ['#8d8f8c', '#a39b8a', '#6d7173', '#b8b2a2'][R() * 4 | 0] : ['#54291f', '#613225', '#33473c', '#94703a', '#34435a', '#642d23'][R() * 6 | 0];

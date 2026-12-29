@@ -40,3 +40,5 @@ Elevation, LiDAR and aerial photography come from USGS and USDA and are in the p
 ## What no license here covers
 
 Real buildings, businesses and the Sunsphere may be protected by trademark or other rights of their owners. CC0 gives none of those.
+
+Curtis Glover's mural on the wall by the tracks at South Central Street belongs to the artist. CC0 does not cover it anywhere it appears: in `src/centralMural.js`, in the mesh `central_cyclist_mural` of the model and its exports, and in pictures of them. This repository records no permission from the artist. Before you publish or sell something that shows the mural, get permission, leave it out or replace it.

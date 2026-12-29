@@ -15,7 +15,7 @@ Business names and marks belong to their respective owners. CC0 credits for mode
 - Kendrick Place rowhouses by Claude Code, with geometry corrections by OpenAI Codex, CC0 1.0.
 - First Presbyterian Graveyard, the Medical Arts Building and Lawson McGhee Library by Claude Code, CC0 1.0.
 - Regas Square by Claude Code, with storefront and parking entrance corrections, Williams streetlamp, courtyard, balcony furniture, rooftop equipment and lighting by OpenAI Codex, CC0 1.0.
-- The Mill & Mine and the buildings behind its lawn, the mill shops and painted corner at Depot and Central, the streets between Williams and the tracks, and the 2026 building site by Claude Code, CC0 1.0.
+- The Mill & Mine and the buildings behind its lawn, the mill shops and painted corner at Depot and Central, the streets between Williams and the tracks, the 2026 building site, and the wall by the tracks on South Central that carries [Curtis Glover's mural](#artwork-shown-in-the-model) by Claude Code, CC0 1.0. The mural is not CC0.
 - Covenant Health Park, the Beauford Delaney Building and Yardley Flats by Claude Code, CC0 1.0.
 - Old Regas restaurant, arch and roof lettering, Magnolia storefront, service roofs, Depot and Williams crossings, parking and planting details by OpenAI Codex, CC0 1.0.
 - Southern Depot street entrance, lettering, sidewalk, fence and planting corrections by OpenAI Codex, CC0 1.0.
@@ -71,5 +71,7 @@ On Pexels: Betty Krachey, Giant Asparagus and William Finn.
 Photographs and articles from Inside of Knoxville (Knoxville Urban Guy and Leslie Bateman), McCarty Holsaple McCarty's Sunsphere Welcome Center gallery, Steven Bridges and the University of Tennessee College of Education, Health, and Human Sciences, UT News and University of Tennessee Athletics were also consulted. A winter view of the storefront is from the Clayton’s Furniture website. Two additional reference photographs show the pool and shower area at Embassy Suites. No open license is assumed for these reference images.
 
 ## Artwork shown in the model
+
+The mural of a cyclist, a woman, a girl and two dogs by the river, on the wall by the tracks at South Central Street, is by Curtis Glover, signed @CURTISGLOVERCREATIVE. Claude Code drew it by hand in code from photographs (`src/centralMural.js`). The artwork belongs to the artist and is not CC0.
 
 The painted stairs at Jackson Terminal are a simplified drawing of a Central Business Improvement District project: concept by Robin Easter Design, lead designer Erik Vass, lighting by Dollar and Ewers Architecture with Jack O’Hanlon. The design remains the work of its creators.

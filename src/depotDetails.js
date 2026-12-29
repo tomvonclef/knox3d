@@ -12,6 +12,7 @@ import { paintSign } from './signs.js';
 import { stationName } from './depot.js';
 import { axle as axleLogo, cokeSign, powerT, regasSquare } from './depotLogos.js';
 import { cornerPoint as A, millPoint as M } from './depotPlan.js';
+import { muralBarriers } from './muralWall.js';
 
 const DEPOT = 37.8 * Math.PI / 180, CENTRAL = 38.2 * Math.PI / 180, IRON = '#1a1b1d';
 // Posts of the fence on the station's bank, u along w = -18.95.
@@ -82,7 +83,7 @@ function skyline(g, W) {
 }
 
 export function depotDetails(W, add) {
-  const g = new Geo(), r = rng(8354); hoopFence(g, W, BANK, -18.95); lantern(g, W); for (const p of GLOBES) twinGlobe(g, W, ...p); for (const p of PLANTERS) planter(g, W, r, ...p); scooter(g, W, -19.4, -13.45, Math.PI + .1); scooter(g, W, -21.45, -13.6, Math.PI + .2); corral(g, W); van(g, W);
+  const g = new Geo(), r = rng(8354); hoopFence(g, W, BANK, -18.95); muralBarriers(g, W); lantern(g, W); for (const p of GLOBES) twinGlobe(g, W, ...p); for (const p of PLANTERS) planter(g, W, r, ...p); scooter(g, W, -19.4, -13.45, Math.PI + .1); scooter(g, W, -21.45, -13.6, Math.PI + .2); corral(g, W); van(g, W);
   const axle = skyline(g, W);
   // Low concrete wall that carries on where the iron fence stops.
   { const a = M(-29.05, -18.95), b = M(-41.4, -19.6), L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = 6; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; g.set('#867f7a', .93, 0, 0, 41).box(x, W.walkAt(x, z) + .75, z, L / n + .02, 1.95, .3, 0, Math.atan2(a[1] - b[1], b[0] - a[0])); } }
@@ -90,9 +91,6 @@ export function depotDetails(W, add) {
   const sheet = (name, w, h, x, y, z, turn, mat) => { const f = new T.Mesh(new T.PlaneGeometry(w, h), mat); f.name = name; f.position.set(x, y, z); f.rotation.y = turn; f.receiveShadow = true; mesh.add(f); };
   sheet('axle_sign', 6.2, 2, axle.x, axle.y, axle.z, axle.face, paintSign(930, 300, '#1f2224', p => { p.scale(1.5, 1.5); axleLogo(p); }, .9));
   { const [x, y, z, turn] = stationName(), paint = paintSign(1024, 104, '#000000', p => { p.clearRect(0, 0, 1024, 104); p.fillStyle = '#17191a'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.font = '800 92px "Arial Narrow", "Helvetica Neue", sans-serif'; p.fillText('SOUTHERN RAILWAY', 512, 56, 1010); }, 0); paint.alphaTest = .5; sheet('southern_station_name', 4.1, .416, x, y, z, turn, paint); }
-  // The wall by the tracks that carries a mural of a cyclist: only its blue
-  // sky and green ground are drawn.
-  { const [x, z] = A(-2.6, 77.4), c = paintSign(420, 330, '#2f69a8', p => { const n = rng(371); p.fillStyle = '#4b6a3a'; p.fillRect(0, 232, 420, 98); for (let i = 0; i < 500; i++) { p.fillStyle = i % 2 ? `rgba(${60 + n() * 70 | 0},${100 + n() * 70 | 0},${50 + n() * 40 | 0},.4)` : `rgba(${40 + n() * 50 | 0},${100 + n() * 50 | 0},${165 + n() * 60 | 0},.22)`; p.fillRect(n() * 420, i % 2 ? 226 + n() * 100 : n() * 226, 5 + n() * 26, i % 2 ? 3 + n() * 10 : 4 + n() * 9); } }, .1); sheet('mural_ground', 10.8, 8.5, x, 28.6, z, CENTRAL + Math.PI, c); }
   // North wall of the brick block past the tracks, painted dark red, with
   // its big soft-drink sign, and the next wall toward Central.
   const wall = (s0, s1, t, y0, y1, name, px, draw, glow = .1) => { const [x, z] = A((s0 + s1) / 2, t); sheet(name, Math.abs(s1 - s0), y1 - y0, x, (y0 + y1) / 2, z, CENTRAL + Math.PI, paintSign(px, Math.round(px * (y1 - y0) / Math.abs(s1 - s0)), '#5a2a2c', draw, glow)); };
