@@ -83,7 +83,7 @@ function glazing(g, r, x0, x1, y0, y1, z, cuts = [], rails = [], { bar = .05, gl
     const on = r() < glow ? -.3 : 0, pane = Math.floor(r() * GLASS.length);
     // Curtains and blinds break the light across adjacent panes, even
     // in the same room. Use the pane tint to keep the pattern stable.
-    g.set(tint || GLASS[pane], tint ? .27 : .12, tint ? .11 : .18, warm ? -[.56, .67, .43, .77][pane] : on);
+    g.set(tint || GLASS[pane], tint ? .085 : .105, tint ? .24 : .18, warm ? -[.56, .67, .43, .77][pane] : on);
     flat(g, X[i - 1], X[i], y0, y1, z);
   }
   g.set(frame, .5, .3);
@@ -1069,7 +1069,7 @@ export function courtGlass(g = new Geo()) {
     g.set('#b3c7cc', .13, .18);
     for (let i = 0; i < 20; i++) flat(g, L * i / 20 + .0085, L * (i + 1) / 20 - .0085, y + .72, y + 1.132, 0);
   });
-  const material = new T.MeshStandardMaterial({ side: T.DoubleSide, color: '#b3c7cc', transparent: true, opacity: .19, roughness: .13, metalness: .18, depthWrite: false });
+  const material = new T.MeshStandardMaterial({ side: T.DoubleSide, color: '#b3c7cc', transparent: true, opacity: .19, roughness: .075, metalness: .18, depthWrite: false });
   const mesh = new T.Mesh(g.done(), material);
   mesh.name = 'regas_courtyard_glass';
   mesh.userData.glassPanels = true;

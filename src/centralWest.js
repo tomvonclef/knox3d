@@ -2,6 +2,7 @@
 // diagonal storefront. Its neighbor steps down 70 cm behind a lower
 // parapet, though the two roofs share a continuous mapped outline.
 import * as T from 'three';
+import { glass, glassEye, streetGlass } from './oldCityGlass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Geo, propMat, rng } from './common.js';
 import { glazed } from './courtblock.js';
@@ -15,7 +16,7 @@ const toJackson = (s, d) => [s * Math.cos(central) + d * Math.sin(central), d * 
 const lower = 45.36, divide = 30.236, start = 13.09, setback = 6.15;
 const centralPaint = { center: -17.236, y: 26.683, width: 6.04, height: .572 };
 const jacksonPaint = { center: 3.21, y: 26.598, width: 5.503, height: .487 };
-const dark = '#232935', red = '#a93f4d';
+const dark = '#232935', red = '#bd505e';
 const brick = (g, color = red) => g.set(color, .877, 0, color === red ? -.088 : 0, color === red ? 23 : 16);
 const iron = (g, color = dark) => g.set(color, .52, .32);
 
@@ -41,12 +42,12 @@ function roofline(g, x, w, top, color) {
 
 function display(g, r, wall, x, width, floor, head, shape, color) {
   const door = shape === 0, sill = floor + (door ? .008 : .643), upper = head - .633;
-  const glass = (y, h, n) => {
+  const section = (y, h, n) => {
     wall.holes.push(hole(x, y, width, h));
     glazed(g, r, x, y + h / 2, width, h, n, 1, { frame: dark, blind: 0, on: .12 });
   };
-  glass(sill, upper - sill, Math.max(1, shape));
-  glass(upper + .085, head - upper - .085, Math.max(2, 2 * shape));
+  section(sill, upper - sill, Math.max(1, shape));
+  section(upper + .085, head - upper - .085, Math.max(2, 2 * shape));
   iron(g, color).box(x, upper + .047, .018, width + .092, .088, .192);
   for (const k of [-1, 1]) g.box(x + k * (width / 2 + .049), (floor + head) / 2, .036, .113, head - floor, .19);
   if (door) {
@@ -126,7 +127,7 @@ function entrance(g, a, b) {
   for (const k of [-1, 1]) {
     const u = x + (k * leaf) / 2;
     iron(g).box(u, foot + 1.06, -.214, leaf - .009, 2.12, .132);
-    g.set('#091622', .54, 0, -.108).box(u, foot + 1.436, -.137, leaf - .19, 1.055, .027);
+    glass(g, '#091622', -.108).box(u, foot + 1.436, -.137, leaf - .19, 1.055, .027);
     g.set('#64696e',.47,.19).box(u,foot+1.063,-.115,leaf-.219,.197,.01);
     for (const dx of [-.168, .168]) iron(g,'#191e28').box(u+dx,foot+.461,-.135,.223,.363,.021);
     for (const h of [.351,1.122,1.88]) iron(g,'#716658').cyl(u+k*leaf*.488,foot+h,-.126,.012,.127,8);
@@ -142,15 +143,20 @@ function entrance(g, a, b) {
       brick(g).box(corner,h,.044,.132,.073,.148);
       g.set('#722733').box(corner-k*.021,h-.062,.028,.053,.059,.058);
     }
-    iron(g).bar([w / 2 + k * .668, 27.168, .012], [w / 2 + k * .668, 27.153, .41], .021, 6);
-    const light = w / 2 + k * .668;
-    g.cyl(light,27.044,.41,.046,.212,12);
-    g.sph(light,26.996,.41,.078,12,8,1.13);
-    g.tor(light,27.066,.41,.057,.012,6,14);
-    g.cyl(light,26.925,.41,.137,.154,18,.69,0,0,k*.34);
-    g.cyl(light, 26.858, .41, .14, .022, 18, 1, 0, 0, k * .34);
+    // Aim both shades at the painted disk. The pivot stays on the
+    // bracket and the mouth swings inward, clear of the gold outline.
+    const light = w / 2 + k * .693 + .008;
+    const y = 27.079 + k * .027;
+    iron(g).bar([light,27.225,.012],[light,27.225,.392],.019,7);
+    g.cyl(light,(y+27.225)/2,.392,.024,27.225-y,10);
+    g.set('#454650',.48,.24,.16).sph(light,y,.392,.067,12,7,1.09);
+    g.push(light,y,.392,0,0,-k*.381);
+    g.lathe([[.045,-.018],[.066,-.053],[.113,-.091],[.138,-.158],
+      [.141,-.192],[.133,-.199],[.122,-.186],[.092,-.108],[.045,-.079]],18);
+    g.set('#4c4642',.37,.3,-.134).sph(0,-.113,0,.049,10,6,1.27);
+    g.pop();
   }
-  g.set('#101d2b', .5, 0, -.16).box(x, 25.38, -.17, opening, .656, .078);
+  glass(g, '#101d2b', -.16).box(x, 25.38, -.17, opening, .656, .078);
   for (const dx of [-.57,-.441,.39,.54]) {
     iron(g,'#40505b').box(x+dx,25.406,-.118,.013,.339,.013,0,0,-.095);
   }
@@ -184,7 +190,7 @@ function jackson(g, r, a, b) {
     g.push(x,y,0,Math.PI/2);
     iron(g,'#292731').lathe([[radius-.152,-.089],[radius-.157,.019],
       [radius-.108,.075],[radius-.056,.079],[radius,.028],[radius,-.01]],32);
-    g.set('#101b20', .22, .37).cyl(0,-.105,0,radius-.109,.059,32);
+    glass(g, '#101b20').cyl(0,-.105,0,radius-.109,.059,32);
     g.pop();
   }
   const door = 19.17;
@@ -694,7 +700,7 @@ function pubDetails(g, A, B, C, W) {
   iron(g).box(.928,23.706,.138,1.804,.049,.203);
   for (const [h,d,w] of [[23.669,.184,1.814],[23.626,.145,1.746],[23.245,.138,1.686],[23.191,.124,1.771]])
     iron(g,'#343841').box(.912,h,d,w,.037,.071);
-  g.set('#080f18',.67,.04).box(1.043,24.667,-.245,1.821,1.935,.076);
+  glass(g, '#080f18').box(1.043,24.667,-.245,1.821,1.935,.076);
   for (const u of [.207,1.876]) iron(g,'#171e29').box(u,24.667,-.123,.043,1.845,.317);
   for (const u of [.233,1.839]) iron(g,'#292c35').box(u,24.667,.046,.054,1.845,.044);
   for (const [w,h,d,color] of [[1.626,.354,.09,'#494148'],[1.54,.31,.102,dark],[1.458,.25,.117,'#8d3a41'],[1.414,.216,.127,'#1d222d']])
@@ -744,7 +750,7 @@ function pubDetails(g, A, B, C, W) {
   iron(g).box(-10.93,22.889,.067,2.94,.371,.094);
   for (const u of [-12.306,-9.545]) g.box(u,24.223,.093,.064,2.602,.072);
   for (const [u,w] of [[-1.255,2.446],[-7.037,1.142],[-10.93,2.963]]) {
-    g.set('#131924',.39,.12).box(u,24.634,.049,w,1.965,.018);
+    glass(g, '#131924').box(u,24.634,.049,w,1.965,.018);
     for (const k of [-1,1]) {
       iron(g).box(u+k*(w/2+.063),24.345,.069,.126,2.661,.121);
       g.box(u,24.634+k*1.01,.071,w+.254,.092,.115);
@@ -1098,6 +1104,8 @@ export function centralWest(W, add) {
   mesh.name = 'central_and_jackson_pub';
   mesh.material = propMat({
     side: T.DoubleSide, fade: true,
+    ...glassEye,
+    fpars: streetGlass,
     color: `
       // Worn paint on the brick reveals mortar and lighter repairs at grade.
       if (vM.w>22.5 && vM.w<23.5) {
@@ -1115,6 +1123,9 @@ export function centralWest(W, add) {
       }
     `,
     emis: `
+      // Include the adjoining storefronts made with glazed().
+      if(vM.x<.19 && vM.y>=.23 && abs(vOn.y)<.1)
+        totalEmissiveRadiance+=streetReflection(16., 30.);
       if(vM.z<0.) {
         float gain=vM.w>22.5 && vM.w<23.5 ? .5 : 9.;
         totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*gain);
