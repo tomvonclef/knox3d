@@ -47,6 +47,9 @@ import { buildStadium } from './stadium.js';
 import { rampBlocksParking } from './neylandRamp.js';
 import { regasLights, regasParking } from './regasSite.js';
 import { regasPart } from './regasBlock.js';
+import { millPart } from './millMine.js';
+import { lilyPart } from './lilyCorner.js';
+import { depotCornerPart } from './depotCorner.js';
 import { roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
@@ -155,7 +158,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       continue;
     }
     const regas = regasPart(part);
-    if (regas === 'historic') continue;
+    if (regas === 'historic' || millPart(part) || lilyPart(part) || depotCornerPart(part)) continue;
     if (calhounPart(part)) continue;
     if (roofTierAnchor(part) || towerPart(part)) continue;
     const dabney = dabneyPart(part);

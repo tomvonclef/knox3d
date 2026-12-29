@@ -43,6 +43,21 @@ See [how to use them](README.md#cameras).
 | Regas Square, west arcade (inspection) | — | 8:5 | `-91.485,30.9,-834.28,-94.72,30.9,-838.40@0@55` |
 | Regas Square, alley ramp (inspection) | — | 8:5 | `-39.82,30.9,-927.22,-38.71,30.9,-918.41@0@72` |
 | Regas Square, Williams Street opening (inspection) | — | 8:5 | `-30.71,30.6,-928.95,-40.3,30.5,-921.42@0@70` |
+| Mill shops at Depot and Central (IMG_8365) | — | 4:3 | `125.168,27.862,-998.883,144.215,32.827,-995.341@0.05@55.172@-1.039` |
+| Sidewalk beside the mill (IMG_8367) | — | 3:4 | `159.279,26.324,-986.869,169.124,25.866,-969.466@0.05@72.344@0.663` |
+| The mill from the tracks, night (IMG_8408) | — | 4:3 | `182.918,26.410,-918.048,182.032,29.376,-937.807@2.87@56.276@0.554` |
+| Painted corner at Depot and Central, night (IMG_8411) | — | 4:3 | `144.848,27.565,-990.448,127.152,29.066,-999.645@2.87@56.325@-1.056` |
+| Painted corner, shop windows (IMG_8364) | — | 3:4 | `117.672,28.162,-991.904,127.112,25.379,-1009.315@0.05@69.774@3.691` |
+| Ogden at Depot (IMG_8362) | — | 4:3 | `74.554,28.292,-958.031,87.484,28.436,-973.289@0.05@56.753@0.521` |
+| 227 West Depot, street front (IMG_8358) | — | 3:4 | `27.533,29.004,-919.252,38.730,31.674,-935.608@0.05@73.636@1.740` |
+| 227 West Depot, entrance (IMG_8357) | — | 4:3 | `26.851,28.670,-918.361,19.265,31.522,-936.645@0.05@56.940@1.342` |
+| 227 West Depot, blade sign (IMG_8359) | — | 3:4 | `28.038,28.658,-918.278,40.582,32.127,-933.463@0.05@16.470@-1.314` |
+| 227 West Depot, corner at night (IMG_8416) | — | 3:4 | `44.700,28.786,-935.100,27.101,34.309,-927.368@2.87@70.962@1.948` |
+| 227 West Depot, yard at night (IMG_8415) | — | 4:3 | `61.180,28.705,-948.655,41.812,31.643,-944.621@2.87@53.564@-0.571` |
+| 227 West Depot, lawn (IMG_8361) | — | 4:3 | `50.960,28.439,-941.598,40.991,30.558,-958.806@0.05@84.503@-0.337` |
+| Building site across Depot (IMG_8360) | — | 4:3 | `52.948,28.471,-940.858,71.785,34.943,-939.042@0.05@56.843@-0.027` |
+| Building site, gate on Central (IMG_8368) | — | 4:3 | `170.146,26.597,-971.613,156.323,30.090,-957.587@0.05@57.514@1.475` |
+| Building site from Williams (IMG_8355) | — | 4:3 | `7.255,28.885,-906.930,26.493,33.724,-904.383@0.05@55.143@-1.664` |
 
 ## Notes
 
@@ -252,9 +267,21 @@ To repeat these framings, use the following estimates with `camera.setViewOffset
 - **Yardley's heights** are scaled off its street elevation from the pavement on Florida Street, 22.5 feet above the grass at Jackson Avenue in the survey, and off its field elevation from the concourse. The two agree within half a foot on every roof.
 - **Estimated:** row depth and rise (16 rows between the two levels), chairs, tables, stairs and rails, the third-base canopy, the insides of the concourse, the bar's shape, the creek walls and planted steps, bullpen fittings, Yardley's bays and balconies, rooftop equipment and all exact shades. The model has 3,310 chairs, against 6,355 fixed seats in the park's published figures. The scoreboard shows a plain diamond.
 
+### West Depot and Central, December 28, 2026
+
+The owner supplied street photographs taken that afternoon and evening. The originals and the slider comparison stay outside the repository. Each camera starts from the file’s position, lens and orientation. The solver keeps the eye 1.6 m above the walk, the position within the reported error and the lens within about 1% of the file’s value, and minimizes a soft L1 distance to surveyed corners. The phone’s compass was wrong by up to 180° beside the steel and was not used. At 1,280 wide the median / worst fit distances in pixels are 8365: 6.8 / 10, 8367: 4.5 / 25, 8408: 4.7 / 6, 8411: 3.1 / 21, 8364: 6.6 / 15, 8362: 1.5 / 24, 8358: 4.2 / 14, 8357: 7.1 / 9, 8359: 9.7 / 26, 8416: 8.6 / 116, 8415: 4.1 / 9, 8361: 5.6 / 10, 8360: 1.3 / 14, 8368: 1.7 / 6, 8355: 8.4 / 43. IMG_8355 has four controls, all on the cranes, and is the least certain. The fits were made against measured walls. They do not test the finished trim independently.
+
+**Survey.** Walls and roofs come from the 2016 USGS LiDAR at 1 to 4 points per square metre. On Central the mill’s walls stand 1.2 m southeast and 0.4 m northeast of the mapped outline. The corner across Depot stands 1.5 m outside its outline. `src/lilyCorner.js` and `src/depotCorner.js` use the measured lines and leave the map parts for navigation.
+
+- **227 West Depot (the Mill & Mine).** The gable peaks at 33.95 m, 29.25 m along the front, and the side parapet has seven levels. Openings, brick panels and block pairs are read off the front in IMG_8358 and IMG_8357. Canopy columns are fixed from IMG_8358 and IMG_8415. The front between the patio and the gable, the patio’s Depot side, the back and the roof equipment are estimates. The turf measures about 13 by 23 m.
+- **Mill shops.** Window heads and sills agree within 10 cm on both streets. The two red signs are blank until a larger photograph confirms the words. On the yellow bin room, SALVAGE and the end of the word before it can be read. RAIL is inferred.
+- **Painted corner.** All eight upper windows on Depot share one head height in the fit. The west and north walls and the yellow shed are partly inferred.
+- **Building site.** The cranes stand at (125, −947.5) and (66.5, −900), from crossed sight lines in IMG_8360, IMG_8368 and IMG_8410, with slewing rings near 59.6 and 58.6 m. The jibs follow the afternoon views. The evening view shows the southern one turned. Plant inside the fence is approximate. The web address on the banners is left out because it can’t be read with confidence.
+- **Street.** Stop signs replace the generated signals at Depot and Central. Only the signs visible in the photographs are modeled.
+
 ### West Depot Avenue before construction
 
-USDA NAIP, 11 October 2025, [Southern Railway Station to North Central Street](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236623,3984585,236813,3984775/760x760.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), via Microsoft Planetary Computer. The two parking layouts, lawn and canopy positions are interpreted from this aerial. Tree heights and markings hidden by branches are estimates. [Inside of Knoxville](https://insideofknoxville.com/2026/12/months-long-central-street-closure-anticipated-for-100-depot-platform-old-city-development/) documents the former lot and proposed development. The model uses the earlier site condition at 100 West Depot.
+USDA NAIP, 11 October 2025, [Southern Railway Station to North Central Street](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236623,3984585,236813,3984775/760x760.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), via Microsoft Planetary Computer. The two parking layouts, lawn and canopy positions are interpreted from this aerial. Tree heights and markings hidden by branches are estimates. [Inside of Knoxville](https://insideofknoxville.com/2026/12/months-long-central-street-closure-anticipated-for-100-depot-platform-old-city-development/) documents the former lot and proposed development. The model showed that earlier condition at 100 West Depot until the building site replaced it. The aerial still describes the lot for restoring it.
 
 ### Cooper Street
 

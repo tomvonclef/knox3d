@@ -563,13 +563,30 @@ function mill(G, W, r) {
     // corbelled brick under the parapet at every pier
     for (let i = 0; i <= n; i++) { const x = a + pier / 2 + i * w, f = i === 0 || i === n ? .55 : 1; for (const [dy, q, d] of [[.42, 2.2, .16], [.66, 1.7, .14], [.9, 1.15, .12], [1.14, .6, .1]]) tint(G, GREY, 1.05).box(Math.min(b - .5, Math.max(a + .5, x)), top - dy, d / 2, q * f, .16, d); if (i && i < n) for (const y of [38.65, 34.1, 29.52]) G.set('#2b2523', .8).cyl(x, y, .03, .11, .05, 8, 1, Q); }
     G.set(PIPE, .7).box(b - .25, top / 2 + 12, .12, .13, top - 25, .13); }));
-  // the end that faces the tracks
-  side(G, 3, -2.6, () => { const H = []; for (const u of [244.4, 248.4, 252.4]) for (const y of [41.3, 37.8, 34.2, 30.6]) H.push([u, y - 1, 1.1, 2, 1]); tint(G, GREY); cut(G, WALL, 255.5, FL, top, [...H, [252.2, 25.3, 1.5, 2.6, 1]]); for (const h of H) sash(G, r, h, win); door(G, r, [252.2, 25.3, 1.5, 2.6], { col: '#5b524d' }); });
+  // The end that faces the tracks repeats the narrow bays: four white
+  // panels between gray piers, five rows of windows and a small door.
+  side(G, 3, -2.6, () => {
+    const a = WALL, b = 255.5, n = 4, pier = .76, w = (b - a - pier) / n, H = [], face = rect(a, FL, b, top), x = i => a + pier / 2 + (i + .5) * w;
+    for (let i = 0; i < n; i++) {
+      const m = (w - pier) / 2, c = Math.min(.95, m * .62), y0 = 25.6, y1 = 43.15;
+      face.holes.push(poly([[x(i) - m, y0], [x(i) + m, y0], [x(i) + m, y1 - c], [x(i) + m - c, y1], [x(i) - m + c, y1], [x(i) - m, y1 - c]]));
+      for (const [k, y] of [41.38, 37.86, 34.05, 30.32, 26.83].entries()) if (i || k < 4) H.push([x(i), y - 1.05, i === 1 && k < 4 ? 1.5 : 1.15, i === 1 && k < 4 ? 2.5 : 2.1, 1]);
+    }
+    const entry = [x(0) + .3, 25.3, 1.1, 2.35];
+    tint(G, WHITE); G.push(0, 0, -.16); cut(G, a, b, FL, top - .1, [...H, [...entry, 1]]); G.pop();
+    for (const h of H) sash(G, r, h, { ...win, frame: r() < .3 ? '#5a3a30' : '#3c3a38' });
+    door(G, r, entry, { col: '#5b524d', z: -.38 });
+    tint(G, GREY); solid(G, face, -.18, .18); G.set(shade(GREY, 1.12), .85, 0, 0, 15).box((a + b) / 2, top + .04, -.05, b - a, .16, .5);
+    // Downpipe, service conduits and one floodlight by the corner.
+    G.set(PIPE, .7).box(b - .3, top / 2 + 12, .24, .13, top - 25, .13).box(a + .2, top / 2 + 12, .24, .13, top - 25, .13);
+    G.set('#6f6b67', .5, .4); for (let k = 0; k < 5; k++) G.box(a + 2.5 + k * .13, 28.6, .24, .05, 6.4, .05).box(a + 1.35, 31.85 + k * .1, .24, 2.6 + k * .26, .05, .05);
+    G.set('#ffdca8', .4, 0, -1.7).box(a + 1.5, 29.3, .3, .24, .16, .1);
+  });
   side(G, 2, -49.1, () => { tint(G, GREY, .96); G.quad([-255.5, FL, 0], [-WALL, FL, 0], [-WALL, top, 0], [-255.5, top, 0]); });
   // At the north end the extra 1.6 m is a skylit roof set back behind a continuous parapet.
   G.set('#6d6c69', .95, 0, 0, 15).box(248.65, 44.2, -25.85, 13.7, .12, 46.32);
   G.set('#5f5753', .9, 0, 0, 15).box(249.35, 45.16, -38.45, 10.9, 2.06, 20.74);
-  G.set('#713e31', .85, 0, 0, 21);
+  G.set('#50332e', .85, 0, 0, 21);
   side(G, 3, -28.08, () => solid(G, poly([[242.56, 44.23], [243.9, 44.23], [243.9, 46.19]]), -20.74, 20.74));
   G.set('#96877d', .75).box(243.94, 46.2, -38.45, .24, .12, 20.85);
   for (const v of [-46.1, -40.92, -35.73, -30.55]) {
