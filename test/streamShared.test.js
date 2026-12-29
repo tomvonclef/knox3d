@@ -136,6 +136,7 @@ test('four corners share a source but keep separate placements and a bounded dra
     await settle();
     assert.equal(copies.size, count);
     assert.equal(world.stats.reservedBytes, bytes);
+    assert.equal(world.stats.retainedCopyBytes, count === 1 ? 9 : 0);
     assert.equal(world.missingVisible, 0);
     assert.equal(loads, 1);
   }

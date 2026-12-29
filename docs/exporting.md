@@ -120,7 +120,9 @@ An 8 m terrain grid covers the city and extends 512 m past its edges. It sits be
 
 Plant instance reservations allow for buffer growth. Those buffers retain their peak capacity for reuse. The shared plant shapes, leaf texture and fallback terrain stay outside the per-block budget. The terrain takes about 11 MiB in the full city and 7 MiB in repeat mode.
 
-Expand **Performance** to see the last 120 frame intervals, their 95th percentile and the slowest frame. The graph guides mark 16.7 and 33.3 ms. **Last block load** measures the latest successful request from its start until the block is ready to display. Higher-detail pages can arrive later. The counters track live GPU buffer bytes and texture counts created through the device after engine startup, excluding texture bytes and driver overhead. A dash means no sample is available.
+Expand **Performance** to see the last 120 frame intervals, their 95th percentile and the slowest frame. The graph guides mark 16.7 and 33.3 ms. **Last block load** measures the latest successful request from its start until the block is ready to display. Higher-detail pages can arrive later. The counters track explicit allocations and destruction through the GPU device after startup. Texture size estimates include mip levels, compression block padding, array layers and samples. Depth formats use nominal sizes. Missing instrumentation or an unknown live format gives a dash for unavailable bytes. Driver overhead, swap-chain images and pre-existing allocations are outside these totals.
+
+**Retirements** counts outstanding engine cleanup callbacks, including page holds. One callback may release several resources or none. Their allocations remain in the live totals until destruction. The benchmark and stall logs show draw and thin-instance buffers as subsets of buffer bytes. `retainedCopyBytes` estimates the share of the reservation held for unused peak placement capacity. Neither the subsets nor reservations should be added to the tracked total.
 
 **Save stalls** downloads `knox3d-stalls.json` with the session count and latest 120 foreground intervals over 33 ms. Each event records the camera, time spent moving and rendering on the CPU, callback delay, overlapping browser long tasks when available, completed loads, pending and missing blocks, pacing and tracked GPU memory changes. Timestamps are milliseconds since the page's time origin. A tab switch resets the interval clock.
 
@@ -161,6 +163,14 @@ Each JSON report under `out/block-benchmark/` includes frame and successful load
 A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
 
 `framesMissingTravel` counts ordinary travel misses. `travelMisses` locates the first 120 such episodes. `framesMissingJump` counts misses while waiting at a jump destination. `jumpRecoveryMs` measures time to the first ready frame and `incompleteJumps` counts jumps still waiting when the hold or test ended.
+
+### Compare travel with a stationary camera
+
+Run the same renderer and duration with and without `--stationary`, keeping other workloads steady. The control renders the initial view without moving the camera. Add `--host` to both runs to sample aggregate CPU usage about every two seconds. On macOS the runner also queries `vm_stat` for bytes compressed during each interval and `ioreg` for a snapshot of the busiest GPU. Unavailable counters are null. No process identities are collected.
+
+Each `host` interval ends at `elapsed` seconds and counts every frame over 50 ms ending in that interval, even after the detailed stall log fills. `slowFrames` lists their end times. Coincidence with heavy system activity cannot establish a cause. Reverse run order for a second comparison. Compare `peakTrackedBytes` (buffers plus texture estimates sampled together), peak pending callbacks and settled memory at the same camera across laps.
+
+For a short diagnostic run add `--profile` to save a Chromium renderer CPU profile beside the report. Open the `.cpuprofile` in DevTools and inspect page decoding, checksums and rendering. Profiling, tracing and CPU throttling can all change timing, so measure normal travel separately.
 
 ### Trace a long frame in Chromium
 

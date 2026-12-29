@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { drive, normalRoute, stressRoute } from './benchmark-route.js';
+import { hostIntervals, monitorHost } from './benchmark-host.mjs';
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -11,9 +12,11 @@ const { positionals, values } = parseArgs({
     stress: { type: 'boolean', default: false }, 'no-adapt': { type: 'boolean', default: false },
     'no-predict': { type: 'boolean', default: false }, cold: { type: 'boolean', default: false },
     trace: { type: 'boolean', default: false }, 'cpu-rate': { type: 'string', default: '1' },
+    stationary: { type: 'boolean', default: false }, host: { type: 'boolean' }, profile: { type: 'boolean' },
   },
 });
 const seconds = Number(values.seconds);
+if (values.stationary && values.stress) throw new Error('Choose a stationary or stress run');
 const cpuRate = Number(values['cpu-rate']);
 if (!Number.isFinite(cpuRate) || cpuRate < 1) throw new Error('Expected a CPU slowdown factor of at least 1');
 if (!Number.isSafeInteger(seconds) || seconds < 1) throw new Error('Expected a positive integer for --seconds');
@@ -76,7 +79,7 @@ try {
     url.search = '?benchmark&' + modes[mode] + '&view=128,-256,160' + (values['no-predict'] ? '&noPredict' : '');
     if (values['no-adapt']) url.search += '&noAdapt';
     const page = await browser.newPage({ viewport });
-    const session = (values.cold || cpuRate > 1) && await page.context().newCDPSession(page);
+    const session = (values.cold || cpuRate > 1 || values.profile) && await page.context().newCDPSession(page);
     if (values.cold) {
       await session.send('Network.enable');
       await session.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -89,23 +92,41 @@ try {
     const timeOriginMs = await page.evaluate(() => performance.timeOrigin);
     if (cpuRate > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
     const saveTrace = values.trace && await startTrace(browser, page);
-    const result = await page.evaluate(drive, { route, seconds, trace: values.trace });
+    if (values.profile) {
+      await session.send('Profiler.enable');
+      await session.send('Profiler.setSamplingInterval', { interval: 500 });
+      await session.send('Profiler.start');
+    }
+    const stop = values.host && await monitorHost();
+    let result, samples;
+    try {
+      result = await page.evaluate(drive, { route, seconds, trace: values.trace, stationary: values.stationary, host: values.host });
+    } finally {
+      if (stop) samples = await stop();
+    }
+    if (samples) result.host = hostIntervals(samples, timeOriginMs + result.routeStartMs, result.slowFrames);
     if (cpuRate > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     const base = `out/block-benchmark/${mode}-${Date.now()}`;
+    if (values.profile) {
+      result.profile = base + '.cpuprofile';
+      await writeFile(result.profile, JSON.stringify((await session.send('Profiler.stop')).profile));
+    }
     if (saveTrace) result.trace = await saveTrace(base + '.trace.json.gz');
     const after = await settle(page);
     await page.close();
     if (errors.length) throw new Error(errors.join('\n'));
     const bufferDeltaBytes = after.bufferBytes - before.bufferBytes;
+    const textureDeltaBytes = after.textureBytes == null || before.textureBytes == null ? null : after.textureBytes - before.textureBytes;
     const report = { mode, stress: values.stress, cold: values.cold, cpuRate, timeOriginMs, url: url.href, seconds, viewport,
-      route, chromium: browser.version(), before, after, bufferDeltaBytes, ...result };
+      stationary: values.stationary, route, chromium: browser.version(), before, after, bufferDeltaBytes, textureDeltaBytes, ...result };
     const file = base + '.json';
     await writeFile(file, JSON.stringify(report, null, 2) + '\n');
     console.log(mode, { stress: values.stress, cold: values.cold, cpuRate, trace: result.trace ?? false, fps: result.fps, frameMs: result.frameMs,
       stallsOver33ms: result.stallsOver33ms, stallsOver50ms: result.stallsOver50ms,
       framesMissingTravel: result.framesMissingTravel, framesMissingJump: result.framesMissingJump,
       jumpRecoveryMs: result.jumpRecoveryMs, incompleteJumps: result.incompleteJumps,
-      framesMissingVisible: result.framesMissingVisible, loadMs: result.loadMs, peakBufferBytes: result.peakBufferBytes, bufferDeltaBytes, file });
+      framesMissingVisible: result.framesMissingVisible, loadMs: result.loadMs, peakBufferBytes: result.peakBufferBytes,
+      peakTrackedBytes: result.peakTrackedBytes, bufferDeltaBytes, textureDeltaBytes, file });
   }
 } finally {
   await browser.close();

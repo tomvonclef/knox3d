@@ -1,40 +1,12 @@
 import './metrics.css';
 import { MiB } from './budget.js';
 import { createDiagnostics } from './diagnostics.js';
+import { trackMemory } from './gpu-memory.js';
 
-// Only count allocations made through this device after startup. Track
-// explicit destruction without keeping references to retired GPU objects.
-function track(device, method, size) {
-  let total = 0;
-  const create = device?.[method];
-  if (!create) return () => null;
-  try {
-    device[method] = function (desc) {
-      const resource = create.call(this, desc);
-      if (total === null) return resource;
-      const amount = size(resource), destroy = resource.destroy;
-      let live = true;
-      try {
-        resource.destroy = function () {
-          destroy.call(this);
-          if (live && total !== null) total -= amount;
-          live = false;
-        };
-        total += amount;
-      } catch {
-        total = null; // This browser disallows instrumentation.
-      }
-      return resource;
-    };
-  } catch {
-    total = null;
-  }
-  return () => total;
-}
+const mib = bytes => bytes == null ? '—' : (bytes / MiB).toFixed(1) + ' MiB';
 
 export function createMetrics(engine, sample) {
-  const bytes = track(engine._device, 'createBuffer', buffer => buffer.size);
-  const textures = track(engine._device, 'createTexture', () => 1);
+  const memory = trackMemory(engine);
   const log = createDiagnostics(engine._device?.queue, sample);
   if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask')) {
     new PerformanceObserver(list => list.getEntries().forEach(log.longTask)).observe({ type: 'longtask' });
@@ -56,6 +28,8 @@ export function createMetrics(engine, sample) {
       <dt>Slowest frame</dt><dd>—</dd>
       <dt>Last block load</dt><dd>—</dd>
       <dt title="Allocated GPU buffer bytes since startup, excluding textures and driver overhead">Tracked buffers</dt><dd>—</dd>
+      <dt title="Estimated live texture storage including mip levels, before driver overhead">Texture size</dt><dd>—</dd>
+      <dt title="Callbacks waiting for GPU work to finish. Resources still count until destroyed.">Retirements</dt><dd>—</dd>
       <dt title="Texture objects created since startup and not yet destroyed">Tracked textures</dt><dd>—</dd>
     </dl>
     <button title="Download the latest 120 intervals over 33 ms as JSON">Save stalls · 0</button>`;
@@ -69,7 +43,7 @@ export function createMetrics(engine, sample) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
   const fps = panel.querySelector('b'), line = panel.querySelector('polyline');
-  const [p95, peak, load, memory, count] = panel.querySelectorAll('dd');
+  const [p95, peak, load, buffers, size, pending, count] = panel.querySelectorAll('dd');
   const reserved = document.createElement('dd');
   const times = new Float64Array(120);
   let shown = 0, cursor = 0, samples = 0;
@@ -78,7 +52,7 @@ export function createMetrics(engine, sample) {
     cursor = samples = 0;
   });
   return {
-    bytes, textures, rendered: log.rendered, diagnostics: log.diagnostics,
+    memory, rendered: log.rendered, diagnostics: log.diagnostics,
     budget(used, limit) {
       if (!reserved.isConnected) {
         const label = document.createElement('dt');
@@ -94,7 +68,7 @@ export function createMetrics(engine, sample) {
     },
     frame(now) {
       if (document.hidden) return;
-      const dt = log.frame(now, bytes(), textures());
+      const dt = log.frame(now, memory.bufferBytes, memory.textures, memory.textureBytes);
       if (!(dt > 0)) return;
       times[cursor] = dt;
       cursor = (cursor + 1) % times.length;
@@ -114,8 +88,10 @@ export function createMetrics(engine, sample) {
       recent.sort();
       p95.textContent = recent[Math.ceil(.95 * samples) - 1].toFixed(1) + ' ms';
       peak.textContent = recent.at(-1).toFixed(1) + ' ms';
-      memory.textContent = bytes() === null ? '—' : (bytes() / 1048576).toFixed(1) + ' MiB';
-      count.textContent = textures() ?? '—';
+      buffers.textContent = mib(memory.bufferBytes);
+      size.textContent = mib(memory.textureBytes);
+      pending.textContent = memory.pendingRetirements;
+      count.textContent = memory.textures ?? '—';
     },
   };
 }

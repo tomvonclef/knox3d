@@ -214,7 +214,7 @@ async function run() {
     return {
       x, z, height, moveMs, pending: pending.size, resident: active.size, failed: failed.size,
       loaded: counts.loaded, released: counts.released, pacing: pacing?.stats ?? null,
-      bufferBytes: metrics.bytes(), textures: metrics.textures(),
+      ...metrics.memory, retainedCopyBytes: counts.retainedCopyBytes,
       missingVisible: stream.missingVisible, reservedBytes: infinity ? counts.reservedBytes : null,
       budgetBytes: infinity ? counts.budgetBytes : null,
     };

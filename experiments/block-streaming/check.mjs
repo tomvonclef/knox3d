@@ -257,5 +257,5 @@ async function checkWorld(page, url, output) {
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /Save stalls/ }).click();
   const log = JSON.parse(await readFile(await (await download).path(), 'utf8'));
-  assert.ok(log.events.some(event => event.ms > 50 && event.renderMs >= 0 && event.bufferBytes > 0));
+  assert.ok(log.events.some(event => event.ms > 50 && event.renderMs >= 0 && event.bufferBytes > 0 && event.textureBytes > 0 && event.unknownTextures === 0));
 }

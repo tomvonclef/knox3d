@@ -10,7 +10,7 @@ function append(items, item) {
 // browser scheduling delay, so it cannot measure GPU execution time.
 export function createDiagnostics(queue, sample) {
   const events = [], tasks = [];
-  let previous, bytes, textures, renderMs, loads;
+  let previous, bytes, textures, size, renderMs, loads;
   let total = 0, probing = false, lastProbe = -Infinity;
   async function probe(event) {
     if (!queue?.onSubmittedWorkDone || probing || event.now - lastProbe < 250) return;
@@ -32,13 +32,14 @@ export function createDiagnostics(queue, sample) {
     loaded(ms, id) { (loads ??= []).push({ id, ms }); },
     rendered(ms) { renderMs = ms; },
     longTask({ startTime, duration }) { append(tasks, { startTime, duration }); },
-    frame(now, bufferBytes, textureCount) {
+    frame(now, bufferBytes, textureCount, textureBytes) {
       const ms = now - previous;
       if (ms > thresholdMs) {
         const event = {
           now, ms, renderMs, callbackDelayMs: performance.now() - now, queueDrainMs: null,
           loads: loads ?? [], ...sample?.(), bufferBytes, textures: textureCount,
           bufferDeltaBytes: bytes == null || bufferBytes == null ? null : bufferBytes - bytes,
+          textureDeltaBytes: size == null || textureBytes == null ? null : textureBytes - size,
           textureDelta: textures == null || textureCount == null ? null : textureCount - textures,
         };
         total++;
@@ -48,6 +49,7 @@ export function createDiagnostics(queue, sample) {
       previous = now;
       bytes = bufferBytes;
       textures = textureCount;
+      size = textureBytes;
       loads = undefined;
       return ms;
     },

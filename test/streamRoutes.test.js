@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { hostIntervals } from '../experiments/block-streaming/benchmark-host.mjs';
 import { drive, normalRoute, stressRoute } from '../experiments/block-streaming/benchmark-route.js';
 
 // Supply the same frame clock and page hooks as Chromium, without waiting.
-async function run(route, seconds, step, missing = () => false, suspendAt, trace = false) {
+async function run(route, seconds, step, missing = () => false, suspendAt, trace = false, stationary = false) {
   let now = -step;
   const moves = [], stops = [];
   const document = Object.assign(new EventTarget(), { querySelector: () => ({ hidden: true }) });
-  const result = await drive({ route, seconds, trace }, {
+  const result = await drive({ route, seconds, trace, stationary, host: true }, {
     stopStreamTrace() { stops.push(now); },
     requestAnimationFrame(resolve) {
       now += step;
@@ -19,7 +20,7 @@ async function run(route, seconds, step, missing = () => false, suspendAt, trace
     },
     document,
     streamBench: {
-      sample: () => ({ ...moves.at(-1), moveMs: -1, bufferBytes: 1, missingVisible: Number(missing(now)) }),
+      sample: () => ({ ...moves.at(-1), moveMs: -1, bufferBytes: now === 100 ? 4 : 1, textureBytes: now === 100 ? 1 : 3, missingVisible: Number(missing(now)) }),
       move(x, z, height, time) { moves.push({ x, z, height, time }); },
       diagnostics: () => ({ total: now ? 2 : 1, events: now ? [{ now: 0 }, { now }] : [{ now }] }),
     },
@@ -82,4 +83,19 @@ test('opt-in tracing stops once on the first interval strictly over 50 ms', asyn
   assert.deepEqual(stops, [100]);
   assert.equal(result.stallsOver50ms, 10);
   performance.clearMarks('Knox3D first frame over 50 ms');
+});
+
+test('stationary control never moves and host samples include stalls beyond the detailed log', async () => {
+  const { moves, result } = await run(normalRoute, 15, 100, undefined, undefined, false, true);
+  assert.deepEqual(moves, []);
+  assert.equal(result.peakTrackedBytes, 5);
+  assert.equal(result.stalls.length, 120);
+  const intervals = hostIntervals([
+    { time: 100, idle: 0, total: 0, compressed: 4 },
+    { time: 2100, idle: 3, total: 4, compressed: 10, gpuPercent: 35 },
+    { time: 15100, idle: 3, total: 4, compressed: NaN, gpuPercent: null },
+  ], 100, result.slowFrames);
+  assert.deepEqual(intervals.map(i => i.stallsOver50ms), [20, 130]);
+  assert.deepEqual(intervals.map(i => i.cpuPercent), [25, null]);
+  assert.deepEqual(intervals.map(i => i.compressedBytes), [6, null]);
 });

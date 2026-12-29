@@ -127,7 +127,7 @@ export function nearby(lookup, x, z, view, lead) {
 export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
   const active = new Map(), pending = new Map(), failed = new Map();
   let wanted = [], retained = new Set(), replan, peakReleased = false;
-  const stats = { loaded: 0, released: 0, budgetBytes, reservedBytes: 0, deferred: 0 };
+  const stats = { loaded: 0, released: 0, budgetBytes, reservedBytes: 0, retainedCopyBytes: 0, deferred: 0 };
   // A shared MeshLoD batch grows its draw buffers to the peak number
   // of placements and keeps them until its final instance is removed.
   const batches = new Map(), planned = new Map();
@@ -142,11 +142,15 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     if (batch && --batch.count) {
       // Pending copies reserve space but only instantiated copies grow the batch.
       if (batch.count >= batch.capacity) stats.reservedBytes -= tile.copyBytes;
+      else stats.retainedCopyBytes += tile.copyBytes;
       return;
     }
     stats.reservedBytes -= cost(tile, 0);
     batches.delete(tile.id);
-    if (batch?.capacity > 1) peakReleased = true;
+    if (batch?.capacity > 1) {
+      stats.retainedCopyBytes -= (batch.capacity - 1) * tile.copyBytes;
+      peakReleased = true;
+    }
   }
   let visible = [];
   function release(asset) {
@@ -158,6 +162,7 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     let onInstantiate;
     if (tile.copyBytes !== undefined) {
       const batch = batches.get(tile.id) ?? { count: 0, capacity: 1 };
+      if (batch.count && batch.count < batch.capacity) stats.retainedCopyBytes -= tile.copyBytes;
       batch.count++;
       onInstantiate = count => { batch.capacity = Math.max(batch.capacity, count); };
       batches.set(tile.id, batch);
