@@ -1,16 +1,21 @@
 // The eastern tree beside the Jackson lot in December. Both Central
 // photographs resolve the lower fork, a broad fan of laterals and
 // patches of retained brown foliage in the upper third of the crown.
+// The limbs stand all year. The brown leaves show in winter only, and
+// trees.js hangs jacksonLeaves on the twigs for the other seasons. In autumn
+// they turn brown, like those that are left in December.
 import { rng } from './common.js';
+import { noGeo, sprays } from './sprays.js';
 
 export const jacksonTrunk = [194.67, -851.21];
 
-export function jacksonTree(g, W) {
-  const [x, z] = jacksonTrunk, random = rng(8377);
-  g.push(x, W.walkAt(x, z), z);
+// dry takes the brown leaves, and tips the end of each twig on the map.
+export function jacksonTree(g, W, dry = g, tips = []) {
+  const [x, z] = jacksonTrunk, random = rng(8377), ground = W.walkAt(x, z);
+  for (const to of new Set([g, dry])) to.push(x, ground, z);
   const jitter = () => random() - .5;
   const wood = ['#493e38', '#3c3330', '#50453e', '#443936'];
-  const dry = ['#744635', '#663e2a', '#88573e', '#583828', '#684632'];
+  const browns = ['#744635', '#663e2a', '#88573e', '#583828', '#684632'];
   function branch(a, b, r, end, sides = 5) {
     g.set(wood[Math.floor(random() * wood.length)], .98).bar(a, b, r, sides, end / r, true);
   }
@@ -18,6 +23,7 @@ export function jacksonTree(g, W) {
     const q = [p[0] + reach * Math.cos(angle), p[1] + rise, p[2] + reach * Math.sin(angle)];
     const r = [.005, .007, .012, .018, .03][level];
     branch(p, q, r, r * .64, level < 2 ? 3 : 5);
+    if (!level) tips.push([x + q[0], ground + q[1], z + q[2]]);
     if (level) {
       // An upright leader and divergent side shoots. Shorten the low
       // fan along its outside edge so the branches clear the street.
@@ -36,7 +42,7 @@ export function jacksonTree(g, W) {
         const t = random(), u = angle + j * 2.4, dx = .059 * Math.cos(u), dz = .059 * Math.sin(u);
         const a = p[0] + (q[0]-p[0])*t, b = p[1] + rise*t, c = p[2] + (q[2]-p[2])*t;
         const y = jitter() * .15;
-        g.set(dry[Math.floor(random() * dry.length)], .96)
+        dry.set(browns[Math.floor(random() * browns.length)], .96)
           .quad([a,b,c], [a+dx-dz*.63,b+y*.5+.02,c+dz+dx*.63],
             [a+dx*2.4,b+y,c+dz*2.4], [a+dx+dz*.63,b+y*.5-.017,c+dz-dx*.63]);
       }
@@ -61,5 +67,6 @@ export function jacksonTree(g, W) {
     const rise = .29 + t * (1.02 + .24 * Math.min(0, Math.sin(a)));
     spray(origin, a + jitter() * .46, reach * 1.27, rise, 4, i > 5 && i % 5 !== 0);
   }
-  g.pop();
+  for (const to of new Set([g, dry])) to.pop();
 }
+export const jacksonLeaves = W => { const tips = []; jacksonTree(noGeo, W, noGeo, tips); return sprays(tips, .85, 72); };
