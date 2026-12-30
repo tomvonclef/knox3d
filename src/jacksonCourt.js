@@ -7,7 +7,11 @@ import { paintSign } from './signs.js';
 import { Geo, rng, propMat } from './common.js';
 import { face } from './crossover.js';
 import { courtPoint, courtTurn as turn, toeHeight } from './jacksonPaving.js';
-export { courtPoint };
+import { noGeo, sprays } from './sprays.js';
+export { courtPoint, trees as courtTrees, crown as courtCrown, yard as courtYard };
+// Leaves for the two trees from spring to autumn, for trees.js. In December
+// they are bare. Their colors in autumn, yellow and orange, are a guess.
+export const courtLeaves = () => trees.flatMap(([x, z], i) => { const tips = [], at = ([u, y, v]) => { const [a, b] = courtPoint(u, v); return [a, y, b]; }; crown(noGeo, x, z, tips); return sprays(tips.map(at), i ? .6 : .3, 46); });
 const polar = (a, r) => [r * Math.sin(a), r * Math.cos(a)];
 const pi = Math.PI,
   // Intersecting the night photograph’s mullions with the glass
@@ -18,7 +22,12 @@ const pi = Math.PI,
   yard = 23.55;
 // Position and yaw shared by the blade, support and printed face.
 // A second line of sight down Central constrains the foreshortening.
-const heartSign = { x: -.066, y: 26.687, z: .964, yaw: 1.54, halfDepth: .032 };
+// The pink shop's front in this file's frame: its north end is on the wall
+// that meltingPot.js draws, .34 m out from this line. IMG_8371 to 8375 and
+// the 2016 laser survey set it.
+export const shopLine = [[9.234, -5.818], [12.295, -12.151]];
+const shopLift = .15, shopBack = .2;
+const heartSign = { x: -.036, y: 26.8, z: .944, yaw: 1.54, halfDepth: .032 };
 const trees = [
   [-2.895, 9.727],
   [2.873, 6.24]
@@ -954,63 +963,41 @@ function courtyardWalls(g) {
     }
   });
   // The pink shop immediately north of the terrace.
-  face(g, [8.9, -5.93], [16.35, -22.1], L => {
+  // meltingPot.js draws the brick wall itself, with its upper windows.
+  face(g, ...shopLine, () => {
     const paint = () => g.set('#ffa5d9', .58, 0, .34);
-    // The north shop has a broad red end pier and three pairs of recessed sashes
-    // above its pink fascia. Their heights are independent of the back wall.
-    // The stepped pier projects beyond the old party wall. A separate
-    // parapet block and iron rain leader finish its exposed south edge.
-    g.set('#593135',.96,0,0,17).box(-.206,28.351,.218,1.357,10.382,.46);
-    g.box(2.568,30.209,.218,4.193,6.525,.231);
-    g.box(.121,33.572,.216,1.347,.107,.453);
-    g.set('#694844',.96,0,0,16).box(-.893,28.635,.207,.042,9.814,.495);
-    g.set('#3b3030',.88).box(-.871,33.608,.219,.056,.119,.511);
-    for(let j=0;j<4;j++) {
-      // Remnants of white coating on the stretcher ends below the
-      // flaked corner. Shorter courses show through on the brick side.
-      const u=-.866+j*.101;
-      for(let k=0;k<91;k++){
-        const y=25.182+k*.084;
-        if(rand()>.858-j*.219)continue;
-        g.set(j<2?'#beaf99':'#9c897b',.98)
-          .box(u+rand()*.022,y,.456,.076+rand()*.037,.015+rand()*.021,.009);
-      }
-    }
     // The lower return projects to the line of the retaining wall.
     // A sloping weather cap takes it back to the narrower upper pier.
-    const corner=(u,d)=>[u,d===1.235?26.967:27.383,d];
+    const corner=(u,d)=>[u,d===1?26.93:27.35,d];
     const base=(u,d)=>[u,23.285,d];
     g.set('#56332d',.97,0,0,17);
-    g.quad(base(-.977,1.235),base(-.255,1.235),corner(-.255,1.235),corner(-.977,1.235));
-    for(const u of [-.977,-.255])
-      g.quad(base(u,1.235),base(u,.448),corner(u,.448),corner(u,1.235));
-    g.set('#5b3530',.94).quad(corner(-.977,1.235),corner(-.255,1.235),
-      corner(-.255,.448),corner(-.977,.448));
-    g.set('#452620',.97,0,0,17).box(-.113,23.602,.838,.284,.746,.802);
-    metal(g).cyl(-.917,28.39,.346,.045,9.75,9);
-    for(const y of [24.41,27.12,29.8,32.55])g.cyl(-.917,y,.346,.059,.062,10);
+    g.quad(base(-.78,1),base(-.12,1),corner(-.12,1),corner(-.78,1));
+    for(const u of [-.78,-.12])
+      g.quad(base(u,1),base(u,.33),corner(u,.33),corner(u,1));
+    g.set('#5b3530',.94).quad(corner(-.78,1),corner(-.12,1),
+      corner(-.12,.33),corner(-.78,.33));
+    metal(g).cyl(-1.17,28.39,.2,.045,9.75,9);
+    for(const y of [24.41,27.12,29.8,32.55])g.cyl(-1.17,y,.2,.059,.062,10);
     // Menu case below the dark, sloped fabric hood on the next bay.
-    g.set('#4f3029',.96,0,0,17).box(5.536,25.26,.209,2.174,4.233,.26);
-    g.set('#56352e',.94,0,0,17).box(6.146,30.25,.232,2.964,6.441,.271);
-    g.box(7.101,25.16,.209,.956,3.693,.26);
-    g.push(.174,-.283,0);
-    metal(g).box(5.44,25.043,.405,1.076,1.548,.155);
-    g.set('#f7f5ef',.9,0,-.15).box(5.44,25.043,.489,.921,1.393,.016);
+    g.push(.895,.27,-.02);
+    metal(g).box(5.44,25.043,.405,.98,1.21,.155);
+    g.set('#f7f5ef',.9,0,-.15).box(5.44,25.043,.489,.82,1.05,.016);
     // Only blocks of text can be resolved on the menu.
-    for(let j=0;j<35;j++)for(const k of [-1,1]){
+    for(let j=0;j<27;j++)for(const k of [-1,1]){
       if((j+(k+1))%9===0)continue;
       const w=.28+.067*Math.cos(j*8+k);
-      g.set(j%9===1?'#857770':'#b4aaa3').box(5.28+k*.212+w*.5,25.638-j*.035,.502,w,.01,.006);
+      g.set(j%9===1?'#857770':'#b4aaa3').box(5.28+k*.19+w*.5,25.5-j*.035,.502,w,.01,.006);
     }
-    metal(g).quad([4.615,25.91,.986],[6.265,25.91,.986],[6.265,26.752,.353],[4.615,26.752,.353]);
-    for(const x of [4.615,6.265])g.tri([x,25.91,.986],[x,26.752,.353],[x,25.91,.353]);
+    metal(g).quad([4.54,25.69,.79],[6.29,25.69,.79],[6.19,26.38,.36],[4.64,26.38,.36]);
+    for(const [x,e] of [[4.54,.1],[6.29,-.1]])g.tri([x,25.69,.79],[x+e,26.38,.36],[x,25.69,.36]);
     g.pop();
     // The second bent lamp stands on the curb strip in line with
     // the last pink window, with its own pair of parking placards.
-    g.push(4.585,23.485,3.305);
+    g.push(5.63,23.69,2.07);
     // The extended walk reaches y=23.577 here. Raise just the
     // flared foot, keeping the head and signs at the photo heights.
-    metal(g).lathe([[.151,.021],[.151,.143],[.135,.168],[.107,.18],[.061,.273],[.054,4.087]],14);
+    metal(g).lathe([[.151,-.1],[.151,.143],[.135,.168],[.107,.18],[.061,.273],[.054,4.087]],14);
+    g.push(0,0,0,0,pi/2);
     const crook=t=>[.253*(1-Math.cos(t)),4.087+.421*Math.sin(t),0];
     for(let j=0;j<24;j++)g.bar(crook(j*pi/24),crook((j+1)*pi/24),.031,6,1,true);
     const wrap=t=>{
@@ -1023,19 +1010,24 @@ function courtyardWalls(g) {
     g.set('#554737',.34,.25,-.068).sph(.506,3.595,0,.114,10,7,1.33);
     for(const h of [3.501,3.689,3.718])metal(g).tor(.506,h,0,.148,.011,4,16);
     for(const q of [-.14,.14])g.bar([.506+q,3.72,0],[.506+q*.54,3.447,0],.011,5);
+    g.pop();
     const cord=t=>[.062*Math.sin(72*t),.262+3.825*t,.062*Math.cos(72*t)];
     for(let j=0;j<180;j++)g.set('#dddcd5').bar(cord(j/180),cord((j+1)/180),.007,4,1,true);
-    g.set('#d9d8cb').box(.093,2.707,.082,.633,.606,.031).box(.045,2.119,.079,.297,.503,.03);
-    g.set('#a33b35').tor(.045,2.195,.101,.108,.016,4,22,0);
-    g.bar([-.029,2.28,.104],[.119,2.11,.104],.014,5);
+    // Both placards face drivers who come from the tracks.
+    g.push(0,0,0,0,.9);
+    g.set('#d9d8cb').box(-.03,2.91,.082,.76,.606,.031).box(.02,2.3,.079,.297,.503,.03);
+    g.set('#a33b35').tor(.02,2.376,.101,.108,.016,4,22,0);
+    g.bar([-.054,2.461,.104],[.094,2.291,.104],.014,5);
+    g.pop();
 
     g.pop();
     // IMG_8375 shows two narrower door leaves between two full displays.
     // Stiles continue through the shaded transoms. The door glass is undivided.
-    const edges=[.534,1.52,2.331,3.142,4.41];
+    const edges=[.46,1.63,2.76,3.63,5.05];
     const mid=(edges[0]+edges[4])/2;
-    paint().box(mid,27.007,.34,3.987,.238,.48);
-    masonry(g).box(mid,23.439,.461,3.987,.193,.263);
+    g.push(0,shopLift,-shopBack);
+    paint().box(mid,27.007,.34,4.7,.238,.48);
+    masonry(g).box(mid,23.379,.461,4.7,.313,.263);
     for(const x of edges)paint().box(x,25.191,.557,.112,3.556,.16);
     for(let j=0;j<4;j++){
       const x=(edges[j]+edges[j+1])/2, w=edges[j+1]-edges[j]-.108;
@@ -1052,9 +1044,10 @@ function courtyardWalls(g) {
         for(const k of [-1,1])g.box(x+k*(w/2-.04),23.76,.607,.036,.357,.036);
       }
     }
-    metal(g).box(1.925,23.795,.602,.31,.076,.032);
-    g.set('#ab9881',.34,.51).box(1.925,23.841,.619,.335,.018,.055);
-    g.sph(2.366,24.349,.682,.044,10,6);
+    metal(g).box(2.195,23.795,.602,.31,.076,.032);
+    g.set('#ab9881',.34,.51).box(2.195,23.841,.619,.335,.018,.055);
+    g.sph(2.86,24.349,.682,.044,10,6);
+    g.pop();
     // Pale green heart on a short bracket. The curved lobes and the
     // tapered lower point share a single profile on both sides.
     const {x,y,z,yaw,halfDepth}=heartSign;
@@ -1073,48 +1066,12 @@ function courtyardWalls(g) {
       g.set('#77973c',.56).quad([...a,-halfDepth],[...a,halfDepth],[...b,halfDepth],[...b,-halfDepth]);
     }
     g.pop();
-    // The sashes above follow a wider rhythm. Recess glass and set
-    // the segmental brick arch proud of a dark inner arch and reveal.
-    for(const x of [1.054,2.54,4.025])for(const [y,h] of [[28.108,.835],[30.644,1.043]]) {
-      const upper=y>29;
-      for(const k of [-1,1])stone().box(x+k*.516,y,.493,.058,h*2+.042,.075);
-      g.set('#d2b775',.92).box(x,y+h+.052,.433,1.085,.14,.146);
-      for(let j=-7;j<=7;j++){
-        const v=y+h+.158-.00184*j*j;
-        g.set(j%3?'#86493e':'#703f39',.92).box(x+j*.083,v,.486,.079,.165,.132,0,0,-j*.033);
-      }
-      for(const k of [-1,1]){
-        const pane=upper ? (k>0?'#677078':'#424753') : (k>0?'#242524':'#15151a');
-        glass(g,pane).box(x,y+k*h/2,.391,.985,h-.018,.056);
-      }
-      stone().box(x,y-h-.034,.507,1.198,.063,.14);
-      for(const offset of [-h,h])stone().box(x,y+offset,.49,1.041,.056,.083);
-      g.set('#4c3931').box(x,y-.022,.496,1.01,.04,.061);
-      if(upper){
-        for(const d of [-.663,.274])g.set('#85837d').box(x,y+d,.446,.967,.025,.032);
-        if(x<2)for(let j=-1;j<=1;j++)g.box(x+.28*j,y+.142,.446,.014,.222,.032);
-      }else{
-        g.set('#635044').box(x,y-.35,.479,1.034,.028,.035);
-        for(const k of [-1,1])g.box(x+k*.173,y,.455,.025,1.634,.026);
-        if(x>2)continue;
-        // A wiry potted shrub is visible through the lower sash.
-        for(let j=-3;j<=3;j++){
-          const stem=t=>[x+j*.104*t+.054*Math.sin(8*t+j)*t,y-.623+t*(1.137+.21*Math.cos(j)),.469];
-          for(let k=0;k<9;k++) {
-            const p=stem(k/9), q=stem((k+1)/9);
-            g.set('#7c7051',.83).bar(p,q,.011,4,.69,true);
-            if(k>=3)g.set((j+k)%2?'#606442':'#838061',.84).sph(q[0]+.025*Math.cos(j+k),q[1],.475,.021,5,3,1.91,0,0,j+k);
-          }
-        }
-        g.set('#986b57').cyl(x,y-.698,.455,.081,.14,9,1.3);
-      }
-    }
   });
 }
 
 // Fine winter branches are visible against both walls. Their placement
 // and forks follow the two trunks in the December views.
-function crown(g, x, z) {
+function crown(g, x, z, tips = []) {
   const r = rng(x < 0 ? 8379 : 8405);
   function limb(start, a, l, slope, rad, n) {
     const end = [start[0] + Math.cos(a) * l * 1.26, start[1] + slope * l, start[2] + Math.sin(a) * l * 1.24];
@@ -1126,7 +1083,7 @@ function crown(g, x, z) {
       g.bar(p,q,rad*.21,3,.48,true);
       g.bar(q,[q[0]+l*.18*Math.cos(a),q[1]+l*.37,q[2]+l*.13],rad*.101,3,.23,true);
     }
-    if (!n) return;
+    if (!n) { tips.push(end); return; }
     for (const k of [-1, 1])
       limb(
         end,
@@ -2179,18 +2136,18 @@ function shopDecor(mesh) {
     'totalEmissiveRadiance+=diffuseColor.rgb*(.31-.18*uNight);',.13
   );
   artwork.alphaTest = .47;
-  const angle = Math.atan2(16.17, 7.45);
+  const [[shopX, shopZ], [endX, endZ]] = shopLine, angle = Math.atan2(shopZ - endZ, endX - shopX);
   const frame=new T.Group();
-  frame.position.set(8.9,0,-5.93);
+  frame.position.set(shopX,0,shopZ);
   frame.rotation.y=angle;
   mesh.add(frame);
-  for(const [j,x] of [1.027,1.9255,2.7365,3.776].entries()){
-    const geo=new T.PlaneGeometry([.868,.687,.687,1.15][j],1.946);
+  for(const [j,x] of [1.045,2.195,3.195,4.34].entries()){
+    const geo=new T.PlaneGeometry([1.03,.98,.74,1.28][j],1.946);
     const uv=geo.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setX(i,(j+.002+.996*uv.getX(i))/4);
     const m=new T.Mesh(geo,artwork);
     m.name='central_holiday_window';
-    m.position.set(x,24.986,.505);
+    m.position.set(x,24.986+shopLift,.505-shopBack);
     frame.add(m);
   }
   const panels=paintSign(1024,2048,'#f4f6f3',p=>{
@@ -2217,9 +2174,8 @@ function shopDecor(mesh) {
     for(let j=0;j<4;j++)uv.setY(j,1-(lo+(1-uv.getY(j))*(hi-lo))/1024);
     boards.push(geom.rotateX(tilt).translate(x,y,z));
   };
-  plate(4.678,26.192,3.411,.624,.598,0,501);
-  plate(4.63,25.604,3.403,.294,.496,870,1022);
-  plate(5.614,26.058,.679,1.648,1.046,504,790,-.645);
+  for(const p of [[-.03,26.6,.106,.75,.598,0,501],[.02,25.99,.098,.294,.496,870,1022]]){plate(...p);boards.at(-1).rotateY(.9).translate(5.63,0,2.07);}
+  plate(6.31,26.305,.563,1.6,.8,504,790,-.56);
   const {x,y,z,yaw,halfDepth}=heartSign;
   plate(0,0,halfDepth+.002,.442,.142,797,863);
   boards.at(-1).rotateY(yaw).translate(x,y,z);

@@ -5,6 +5,7 @@ import { jacksonPaving, jacksonStrip } from './jacksonPaving.js';
 import * as T from 'three';
 import { Geo, propMat } from './common.js';
 import { jacksonTree } from './jacksonTree.js';
+import { inSeason } from './seasons.js';
 import { hydrant } from './fixtures.js';
 import { paintSign } from './signs.js';
 
@@ -158,7 +159,7 @@ function signs(W, g, faces) {
 
 // Two original poles identified by the ends of the wire catenaries.
 // Their upper crossarms carry three lines well above the two lower cables.
-const poles = [[-20.43, -5.16, 38.223], [16.46, -5.598, 36.042]];
+const poles = [[-20.663, -5.58, 37.9], [16.46, -5.598, 36.042]];
 function overhead(W, g) {
   for (const [x, z, top] of poles) {
     const [u, v] = fromCentral(x, z), foot = grade(W, u, v);
@@ -343,12 +344,12 @@ function curb(W, g) {
 }
 
 export function jacksonCrossing(W, add) {
-  const g = new Geo(), faces = [];
-  // Build the lot tree in world coordinates inside the street batch.
-  g.push(0, 0, 0, 0, -turn);
-  g.push(-207.4, 0, 855.6);
-  jacksonTree(g, W);
-  g.pop(); g.pop();
+  const g = new Geo(), dry = new Geo(), faces = [];
+  // Build the lot tree in world coordinates inside the street batch. The
+  // leaves it keeps in December are a mesh of their own, for winter only.
+  for (const to of [g, dry]) { to.push(0, 0, 0, 0, -turn); to.push(-207.4, 0, 855.6); }
+  jacksonTree(g, W, dry);
+  for (const to of [g, dry]) { to.pop(); to.pop(); }
   cornerLamp(g,W); signs(W, g, faces); overhead(W, g); jacksonWires(g, W); curb(W, g);
   // Dark mast visible from both Central and the corner. The line
   // of sight puts its base on the curb return, west of the hydrant.
@@ -394,4 +395,5 @@ export function jacksonCrossing(W, add) {
     }
   ` });
   for (const face of faces) mesh.add(face);
+  const leaves = new T.Mesh(dry.done(), mesh.material); leaves.name = 'jackson_dry_leaves'; leaves.castShadow = leaves.receiveShadow = true; mesh.add(inSeason(leaves, 'winter'));
 }

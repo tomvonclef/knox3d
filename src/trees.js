@@ -3,12 +3,14 @@ import * as T from 'three';
 import { siteCleared } from './depotSite.js';
 import { YOUNG, closeWinter, cornerPoint, millPoint, oakTrunk, toMill } from './depotPlan.js';
 import { bareMaterial, bareShapes, handGrown } from './bareTrees.js';
-import { LEAF_COLOR, LEAF_PARS, SEASON, inSeason } from './seasons.js';
+import { LEAF_COLOR, LEAF_PARS, SEASON, bareInWinter, inSeason } from './seasons.js';
 import { terminalPoint, depotGrade, depotPath, depotTrunks } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
 import { cathedralTrees, marketTrees, replacedOnWalnut, streetTrees } from './plants.js';
 import { regasTrees } from './regasSite.js';
+import { jacksonLeaves } from './jacksonTree.js';
+import { courtLeaves } from './jacksonCourt.js';
 import { peayBeds } from './austinPeay.js';
 import { ayresBeds, westAyresBeds } from './ayresHall.js';
 import { collegeBeds } from './southCollege.js';
@@ -126,17 +128,23 @@ export function treeShapes(leaves = 46) {
   return { hi, lo };
 }
 
+// No tree is drawn inside the stadium.
+export const inStadium = ({ city: { stadium: s }, stadM }) => (x, z) => { const i = (x - s.x) >> 1, j = (z - s.z) >> 1; return i >= 0 && j >= 0 && i < s.w && j < s.h && stadM[j * s.w + i]; };
+
+// Give out a list to learn where each tree stands: { x, z, y, h, crown } with
+// the foot, the height and the crown's width, and the id of a mapped tree.
 export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => false) {
   const map = leafSheet(), { hi, lo } = treeShapes(q.leaves);
   const VP = 'attribute vec2 aLeaf; varying vec2 vL; varying float vTop; varying vec2 vXZ;', BV = `{ vec3 o=instanceMatrix[3].xyz; float s=length(instanceMatrix[1].xyz), sd=fract(o.x*.137+o.z*.311)*6.283; float cr=smoothstep(.2,.5,position.y); if(aLeaf.x<.05) transformed.xz*=mix(min(1.,.82*s/length(instanceMatrix[0].xyz)),1.,smoothstep(.16,.45,position.y)); transformed.xz*=1.+cr*(.15*sin(position.y*8.+sd*2.)+.12*sin(atan(position.z,position.x)*2.+sd)); transformed.y+=cr*.05*sin(position.x*9.+sd*3.); transformed.xz+=vec2(cos(sd),sin(sd))*.07*position.y*position.y; float w=max(position.y-.15,0.); vec2 wd=vec2(sin(uTime*1.3+o.x*.06+position.y*3.),cos(uTime*1.05+o.z*.07+position.x*4.))*.022*w*uWind; transformed.xz+=wd; vec2 aw=o.xz-uHero.xz; float d=length(aw); float k=(1.-smoothstep(3.,11.,d))*step(uHero.y-6.,o.y+s); transformed.xz+=(d>.01?aw/d:vec2(1.,0.))*k*w*.75; transformed.y-=k*w*.35; vL=aLeaf; if(aLeaf.x<.05) vL.y=length(instanceMatrix[0].xyz); vTop=position.y; vXZ=o.xz; }`;
   // far mips of an alpha-tested spray thin out to nothing, so the cut-off follows the mip level
   const CUT = 'float lod=max(0.,log2(max(length(dFdx(vMapUv)*vec2(2.,1.)),length(dFdy(vMapUv)*vec2(2.,1.)))*512.)); lf.a*=1.+lod*.13;';
-  // Two leaf materials: evergreen, and one that follows the seasons.
-  const HANG = 'if(vL.y>uLeaf) discard; ', leafy = turns => patch(new T.MeshStandardMaterial({ map, alphaTest: .42, side: T.DoubleSide, roughness: .95, envMapIntensity: .55 }), { uniforms: { uLamp: U.uLamp, ...SEASON }, vpars: VP, v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying float vTop; varying vec2 vXZ; uniform sampler2D uLamp; vec2 bark=vec2(0.);' + LEAF_PARS + LEAF_COLOR, f: { clipping_planes_fragment: FADE, normal_fragment_begin: 'normal=normalize(vNormal); if(vL.x<.05){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), a=cross(sy,normal), b=cross(normal,sx); float bh=bark.x*.022, det=dot(sx,a); normal=normalize(abs(det)*normal-sign(det)*(dFdx(bh)*a+dFdy(bh)*b)); }', map_fragment: `vec4 lf=texture2D(map,vMapUv); if(vL.x>.05){ ${turns ? HANG : ''}${CUT} diffuseColor.a=lf.a; vec3 tn=mix(vec3(.76,1.,.8),vec3(1.1,1.04,.78),vL.y); diffuseColor.rgb*=vColor.rgb*tn*lf.rgb*1.75*vL.x*mix(.62,1.1,smoothstep(.3,.95,vTop));${turns ? ' diffuseColor.rgb=seasonal(diffuseColor.rgb,h21(floor(vXZ*1.7)+3.));' : ''} } else { // furrowed bark: long plates split by dark cracks, each tree its own grey or brown, lichen here and there
+  // Leaf materials: evergreen, one that follows the seasons, and the same with
+  // a color chosen for each tree.
+  const HANG = 'if(vL.y>uLeaf) discard; ', leafy = (turns, own) => patch(new T.MeshStandardMaterial({ map, alphaTest: .42, side: T.DoubleSide, roughness: .95, envMapIntensity: .55 }), { uniforms: { uLamp: U.uLamp, ...SEASON }, vpars: VP + (own ? 'attribute float aTurn; varying float vTurn;' : ''), v: { begin_vertex: own ? BV + ' vTurn=aTurn;' : BV }, fpars: (own ? 'varying float vTurn; ' : '') + 'varying vec2 vL; varying float vTop; varying vec2 vXZ; uniform sampler2D uLamp; vec2 bark=vec2(0.);' + LEAF_PARS + LEAF_COLOR, f: { clipping_planes_fragment: FADE, normal_fragment_begin: 'normal=normalize(vNormal); if(vL.x<.05){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), a=cross(sy,normal), b=cross(normal,sx); float bh=bark.x*.022, det=dot(sx,a); normal=normalize(abs(det)*normal-sign(det)*(dFdx(bh)*a+dFdy(bh)*b)); }', map_fragment: `vec4 lf=texture2D(map,vMapUv); if(vL.x>.05){ ${turns ? HANG : ''}${CUT} diffuseColor.a=lf.a; vec3 tn=mix(vec3(.76,1.,.8),vec3(1.1,1.04,.78),vL.y); diffuseColor.rgb*=vColor.rgb*tn*lf.rgb*1.75*vL.x*mix(.62,1.1,smoothstep(.3,.95,vTop));${turns ? ` diffuseColor.rgb=seasonal(diffuseColor.rgb,${own ? 'vTurn' : 'h21(floor(vXZ*1.7)+3.)'});` : ''} } else { // furrowed bark: long plates split by dark cracks, each tree its own grey or brown, lichen here and there
       vec2 q=vec2(vMapUv.x*floor(clamp(vL.y*2.3,11.,46.))+sin(vTop*37.+vXZ.x)*.5,vTop*62.); q.x+=.8*vn(q*vec2(.9,.55)+vXZ); float fw=fwidth(q.x), f=abs(fract(q.x)-.5)*2., cr=smoothstep(.95,.42,f)*(.55+.45*smoothstep(.12,.4,abs(fract(q.y*.31+h21(vec2(floor(q.x),3.)))-.5)*2.)), g=vn(q*vec2(3.1,1.7)); bark.x=(cr*.8+g*.35)*min(1.,16./vL.y)*clamp(1.4-fw*2.2,0.,1.); float k=h21(floor(vXZ)); cr=mix(.62,cr,clamp(1.4-fw*2.2,0.,1.));
       diffuseColor.rgb=mix(vec3(.15,.118,.09),vec3(.205,.195,.18),k)*mix(.5,1.08,cr)*(.72+.55*g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.25,.19),smoothstep(.62,.85,fbm(vec2(vMapUv.x*3.,vTop*14.)+vXZ))*.45); diffuseColor.rgb*=mix(.55,1.,smoothstep(-.01,.035,vTop)); }`, emissivemap_fragment: '{ vec3 e=normalize((vec4(vHz,0.)*viewMatrix).xyz); float b=pow(max(dot(e,uSunDir),0.),3.); totalEmissiveRadiance+=step(.05,vL.x)*diffuseColor.rgb*uSunCol*(.05+.28*b); totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(vXZ+1024.)/2048.).rgb*uNight*1.1*(1.-vTop*.7); }' } });
   const shade = turns => patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .42, side: T.DoubleSide }), { fog: false, uniforms: SEASON, vpars: 'attribute vec2 aLeaf;varying vec2 vL;varying float vTop;varying vec2 vXZ;', v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying vec2 vXZ;' + LEAF_PARS, f: { map_fragment: `if(vL.x>.05){ ${turns ? HANG : ''}vec4 lf=texture2D(map,vMapUv); ${CUT} diffuseColor.a=lf.a; vec2 hq=vMapUv*vec2(17.,8.5)+vXZ+vL.y*31.; if(vn(hq)*.7+vn(hq*2.3)*.3>.47) discard; /* gaps between the leaves: sun comes through in flecks */ } else diffuseColor.a=1.;` } });
-  const tm = leafy(false), fall = leafy(true), dmat = shade(false), fallDepth = shade(true);
+  const tm = leafy(false), fall = leafy(true), chosen = leafy(true, true), dmat = shade(false), fallDepth = shade(true);
   // how far each form's crown reaches for a tree a meter tall, so a tree can be given the crown width measured from above
   const reach = hi.map(G => { const p = G.attributes.position, l = G.attributes.aLeaf, d = []; for (let i = 0; i < p.count; i++) if (l.getX(i) > .05) d.push(Math.hypot(p.getX(i), p.getZ(i))); d.sort((a, b) => a - b); return d[Math.floor(d.length * .93)]; });
   const t = W.trees, by = new Map(), h1 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -198,7 +206,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // reaches 20.36 m above datum and spans just over 8 m in the 3DEP tile.
   tile(-279, 43, 2, Array.from({ length: 7 }, (_, i) => {
     const a = i * Math.PI / 3, r = i ? 1.48 : 0;
-    return [-278.94 + r * Math.cos(a), 42.98 + r * Math.sin(a), i ? 20.23 : 20.36, 2.42, 16.02];
+    // One tree in seven pieces: the list has the middle one, at full width.
+    return [-278.94 + r * Math.cos(a), 42.98 + r * Math.sin(a), i ? 20.23 : 20.36, 2.42, 16.02, undefined, { crown: i ? 0 : 7.8 }];
   }), true);
   // The two tree wells south of the Bijou sit farther out than the
   // marquee lamps. The higher returns reach 44.1 and 43.4 m.
@@ -368,13 +377,19 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(19, -891, 3, [[...cedar, W.groundAt(...cedar) + 6.6, 2.5, W.groundAt(...cedar), [.3, .22, .035]]], true);
   // Sweetgums on Central, whose winter form depotStreet.js draws by hand.
   tile(166, -951, 5, YOUNG.map(([s, t, h]) => { const p = cornerPoint(s, t); return [...p, W.groundAt(...p) + h * .97, h * .235]; }), true, 'own');
+  // Beside the Jackson lot and in the round court: leaves for limbs that are
+  // modeled one by one.
+  tile(195, -859, 4, [...jacksonLeaves(W), ...courtLeaves()], true, 'shoots');
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
-    let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
+    let count = ids.length; const green = kind === 3 || kind === 4 && !winter, turns = measured && ids[0]?.[6]?.turn && new T.InstancedBufferAttribute(new Float32Array(ids.map(p => p[6].turn)), 1), leaf = green ? tm : turns ? chosen : fall, leafDepth = green ? dmat : fallDepth;
     const limbs = shapes[kind] && winter !== 'own' ? [shapes[kind].hi, shapes[kind].lo].map(G => { const m = new T.InstancedMesh(G, barkMat, ids.length); m.customDepthMaterial = barkDepth; m.receiveShadow = true; return m; }) : null;
     const bare = (at, x, z) => { if (!limbs) return; const own = closeWinter(x, z); if (own) strip(M, kind); for (const m of limbs) m.setMatrixAt(at, own ? NONE : M); };
-    const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, leaf, ids.length); m.customDepthMaterial = leafDepth; m.receiveShadow = true; return m; });
-    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint], j) => {
+    // Clusters that hang on one tree share its color.
+    const mesh = [hi[kind], lo[kind]].map(G => { if (turns) { const own = new T.BufferGeometry(); own.setIndex(G.index); for (const k in G.attributes) own.setAttribute(k, G.attributes[k]); G = own.setAttribute('aTurn', turns); } const m = new T.InstancedMesh(G, leaf, ids.length); m.customDepthMaterial = leafDepth; m.receiveShadow = true; return m; });
+    // Foliage that falls goes after the rest, so that winter can leave it out.
+    const falling = measured ? ids.filter(p => p[6]?.falls).length : 0; let stay = 0, gone = ids.length - falling;
+    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint, { crown = 2 * radius, falls } = {}], j) => {
       const w = radius / reach[kind], h = Math.max(kind === 4 ? .16 : 2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
@@ -387,8 +402,10 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       if (x === -435.7 && z === 603.1 || x === -590 && z === 594.36) col.setHSL(.039, .466, .152);
       if (x === -582.24 && z === 601.16) col.setHSL(.164, .613, .182);
       if (x === -588.9 && z === 601.59) col.setHSL(.276, .292, .068);
-      for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
-      bare(j, x, z);
+      const at = falling ? falls ? gone++ : stay++ : j;
+      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); }
+      bare(at, x, z);
+      if (kind !== 4 && crown) out.list?.push({ x, z, y, h, crown });
     });
     else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);
       // Discard false bank shrubs after assigning color and size so
@@ -397,7 +414,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       const at = j - (ids.length - count);
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); }
     });
-    else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
+    else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12))); const made = M.clone().elements;
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2));
         // The photographs show summer. Most crowns that the October aerial
@@ -482,11 +499,15 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === 305.2 && z === 176.6 || x === 288.5 && z === 186.6 ||
           x === -242.4 && z === 807.5 || x === -252.7 && z === 807.6 || x === -236.9 && z === 812.7) { count--; return; }
       const at = j - (ids.length - count);
-      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } bare(at, x, z); });
+      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } bare(at, x, z);
+      // The survey's own size, unless one of the corrections above changed it.
+      if (out.list) { const e = M.elements, same = e[0] === made[0] && e[5] === made[5] && e[10] === made[10], X = e[12], Z = e[14];
+        out.list.push({ id, x: X, z: Z, y: t.on?.[id] || W.groundAt(X, Z), h: same ? t.h[id] / 7 : e[5], crown: same ? t.r[id] / 10 : reach[kind] * (Math.hypot(e[0], e[2]) + Math.hypot(e[8], e[10])) }); } });
     for (const m of limbs ? [...mesh, ...limbs] : mesh) m.count = count;
+    if (falling) for (const m of mesh) bareInWinter(m, count - falling);
     if (kind === 4 && !measured) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance
     for (const m of mesh) if (m.isMesh) { m.computeBoundingSphere(); m.boundingSphere.radius += 6; scene.add(m); } { // the light tree throws the near trees' shadows: it has instances only while the shadow map is drawn
-      const cast = (near, G, mat, depth) => { const s = new T.InstancedMesh(G, mat, ids.length); s.instanceMatrix = near.instanceMatrix; s.instanceColor = near.instanceColor; s.customDepthMaterial = depth; s.castShadow = true; s.boundingSphere = near.boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = count; }; s.onAfterShadow = () => { s.count = 0; }; near.add(s); };
+      const cast = (near, G, mat, depth) => { const s = new T.InstancedMesh(G, mat, ids.length); s.instanceMatrix = near.instanceMatrix; s.instanceColor = near.instanceColor; s.customDepthMaterial = depth; s.castShadow = true; s.boundingSphere = near.boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = near.count; }; s.onAfterShadow = () => { s.count = 0; }; near.add(s); };
       cast(mesh[0], lo[kind], leaf, leafDepth); if (limbs) { for (const m of limbs) { m.boundingSphere = mesh[0].boundingSphere.clone(); m.visible = false; scene.add(m); } cast(limbs[0], shapes[kind].lo, barkMat, barkDepth); } }
     if (winter) for (const m of mesh) if (m.isMesh) { const G = new T.Object3D(); G.name = 'leaves_only'; scene.remove(m); G.add(m); scene.add(inSeason(G, 'spring', 'summer', 'autumn')); }
     out.trees.push({ x: cx, z: cz, kind, hi: mesh[0], lo: mesh[1], bare: limbs && { hi: limbs[0], lo: limbs[1] } });

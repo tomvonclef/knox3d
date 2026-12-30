@@ -10,7 +10,7 @@ import { solid } from './market.js';
 import { poly } from './church.js';
 import { paintSign } from './signs.js';
 import { stationName } from './depot.js';
-import { axle as axleLogo, cokeSign, powerT, regasSquare } from './depotLogos.js';
+import { axle as axleLogo, regasSquare } from './depotLogos.js';
 import { cornerPoint as A, millPoint as M } from './depotPlan.js';
 import { muralBarriers } from './muralWall.js';
 
@@ -91,14 +91,5 @@ export function depotDetails(W, add) {
   const sheet = (name, w, h, x, y, z, turn, mat) => { const f = new T.Mesh(new T.PlaneGeometry(w, h), mat); f.name = name; f.position.set(x, y, z); f.rotation.y = turn; f.receiveShadow = true; mesh.add(f); };
   sheet('axle_sign', 6.2, 2, axle.x, axle.y, axle.z, axle.face, paintSign(930, 300, '#1f2224', p => { p.scale(1.5, 1.5); axleLogo(p); }, .9));
   { const [x, y, z, turn] = stationName(), paint = paintSign(1024, 104, '#000000', p => { p.clearRect(0, 0, 1024, 104); p.fillStyle = '#17191a'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.font = '800 92px "Arial Narrow", "Helvetica Neue", sans-serif'; p.fillText('SOUTHERN RAILWAY', 512, 56, 1010); }, 0); paint.alphaTest = .5; sheet('southern_station_name', 4.1, .416, x, y, z, turn, paint); }
-  // North wall of the brick block past the tracks, painted dark red, with
-  // its big soft-drink sign, and the next wall toward Central.
-  const wall = (s0, s1, t, y0, y1, name, px, draw, glow = .1) => { const [x, z] = A((s0 + s1) / 2, t); sheet(name, Math.abs(s1 - s0), y1 - y0, x, (y0 + y1) / 2, z, CENTRAL + Math.PI, paintSign(px, Math.round(px * (y1 - y0) / Math.abs(s1 - s0)), '#5a2a2c', draw, glow)); };
-  wall(-30.7, -8.3, 105.55, 22.6, 31.6, 'central_red_wall', 1344, p => {
-    const k = 60, X = s => (s + 30.7) * k, Y = y => (31.6 - y) * k; const noise = rng(7); for (let i = 0; i < 260; i++) { p.fillStyle = `rgba(${40 + noise() * 60 | 0},${20 + noise() * 20 | 0},${22 + noise() * 20 | 0},.16)`; p.fillRect(noise() * 1344, noise() * 540, 60 + noise() * 160, 5 + noise() * 10); }
-    p.fillStyle = '#3b4642'; p.fillRect(1344 - X(-22.5) - 185, Y(27.5) - 90, 370, 180); });
-  { const [x, z] = A(-22.5, 105.5); sheet('coca_cola_wall_sign', 5.75, 2.645, x, 27.5, z, CENTRAL + Math.PI, paintSign(1600, 736, '#7e2529', p => { p.scale(2, 2); cokeSign(p); }, .12)); }
-  // Flags on the fence in front of it: one sight line, so the distance is an estimate.
-  { const [x, z] = A(-23.9, 100), y = W.groundAt(x, z); sheet('power_t_flag', .95, 1.55, x, y + 1.05, z, CENTRAL + Math.PI, paintSign(240, 400, '#e5761f', p => { p.scale(2, 2); powerT(p); }, .1)); }
   { const [x, z] = M(-20.2, -1), y = W.walkAt(x, z) + 2.76, m = paintSign(400, 490, '#4d2b20', p => { p.scale(2, 2); regasSquare(p); }, .06); for (const e of [0, Math.PI]) { const t = DEPOT + Math.PI / 2 + e, c = [x + .115 * Math.sin(t), z + .115 * Math.cos(t)]; sheet('regas_square_sign' + (e ? '_b' : '_a'), .4, .49, c[0], y, c[1], t, m); } }
 }

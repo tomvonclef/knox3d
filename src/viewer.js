@@ -6,10 +6,15 @@ import { hideBehindWalls } from './visibility.js';
 import { flatSignViews } from './signs.js';
 import { loadWorld, HALF } from './world.js'; import { View } from './view.js'; import { buildCity } from './city.js'; import { buildLandmarks } from './landmarks.js'; import { Cars } from './cars.js'; import { U, look } from './common.js'; import { mirrors } from './reflections.js'; import { SEASONS, season, setSeason, showTrees } from './seasons.js';
 const P = new URLSearchParams(location.search), bar = document.getElementById('bar'), TIMES = [['Midday', .12], ['Late afternoon', 1.15], ['Dusk', 2.1], ['Night', 3], ['Sunrise', 4]], still = P.has('view');
+const progress = document.getElementById('progress'), credit = document.getElementById('credit');
+// The map credit is part of index.html, so it shows from the first paint. Keep it up for at least five seconds, even if the city loads sooner.
+// After that a link to the credits page is enough: https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
+// A tab opened in the background draws no frame, so its five seconds start when someone looks at it.
+const credited = new Promise(r => requestAnimationFrame(now => { const since = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? now; setTimeout(r, since + 5000 - now); }));
 const bytes = async p => { const r = await fetch(p); if (!r.ok) throw Error(`${p}: ${r.status}`); return r.arrayBuffer(); };
 const tex = async p => { const t = new T.Texture(await createImageBitmap(new Blob([await bytes(p)]), { colorSpaceConversion: 'none' })); t.needsUpdate = true; return t; };
 const v = new View(document.getElementById('gl'), P.get('q') || (still ? 'high' : 'medium')), W = await loadWorld(bytes);
-const city = await buildCity(W, tex, v.q, async what => { bar.textContent = what + '…'; await new Promise(r => setTimeout(r)); }), land = buildLandmarks(W); v.scene.add(city.scene, land.g); U.uCut.value = 0;
+const city = await buildCity(W, tex, v.q, async what => { progress.textContent = what + '…'; await new Promise(r => setTimeout(r)); }), land = buildLandmarks(W); v.scene.add(city.scene, land.g); U.uCut.value = 0;
 let cars = null; if (!still || P.has('cars')) { cars = new Cars(W, city.cars.spots, v.q.cars * .6 | 0); cars.load(v.scene); }
 packScene(v.scene);
 hideBehindWalls(v.scene, v.sun, city.scene, land.g);
@@ -31,9 +36,9 @@ if (still) {
     c.target.set(x, W.groundAt(x, z), z);
     v.cam.position.copy(c.target).add(new T.Vector3(14, 68, 47));
   }
-  bar.textContent = ''; const say = document.createElement('span'); say.textContent = 'Drag to move, right-drag to turn, scroll to zoom.'; bar.append(say); const B = TIMES.map(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => set(i); bar.append(b); return b; });
+  progress.textContent = 'Drag to move, right-drag to turn, scroll to zoom.'; const B = TIMES.map(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => set(i); bar.append(b); return b; });
   const Y = Object.keys(SEASONS).map(n => { const b = document.createElement('button'); b.textContent = n[0].toUpperCase() + n.slice(1); b.onclick = () => turn(n); bar.append(b); return b; }), turn = n => { setSeason(n); Y.forEach((b, k) => b.setAttribute('aria-pressed', Object.keys(SEASONS)[k] === n)); }; Y[0].style.marginLeft = '18px'; turn(season());
-  const osm = document.createElement('a'); osm.href = 'https://www.openstreetmap.org/copyright'; osm.textContent = '© OpenStreetMap contributors'; bar.append(osm);
+  const more = document.createElement('a'); more.href = 'credits.html'; more.textContent = 'Credits'; bar.append(credit); credited.then(() => credit.replaceWith(more));
   let tod = TIMES[0][1]; const set = i => { tod = TIMES[i][1]; B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }; set(0); v.time(tod, true); let last = performance.now();
   const frame = now => { const dt = Math.min(.1, (now - last) / 1000); last = now; c.target.x = Math.max(-HALF, Math.min(HALF, c.target.x)); c.target.z = Math.max(-HALF, Math.min(HALF, c.target.z)); c.target.y = Math.max(c.target.y, W.groundAt(c.target.x, c.target.z)); c.update(); const p = v.cam.position; p.y = Math.max(p.y, W.groundAt(p.x, p.z) + 1.7); U.uTime.value += dt; land.update(U.uTime.value); detail(c.target.x, c.target.z); v.time(tod); v.render(dt, near.set(c.target.x, 30, c.target.z), city.far); reflect([Math.round(tod * 10), season()].join()); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
 }

@@ -15,7 +15,7 @@ Business names, logos and marks belong to their respective owners, and murals, p
 - Kendrick Place rowhouses by Claude Code, with geometry corrections by OpenAI Codex, CC0 1.0.
 - First Presbyterian Graveyard, the Medical Arts Building and Lawson McGhee Library by Claude Code, CC0 1.0.
 - Regas Square by Claude Code, with storefront and parking entrance corrections, Williams streetlamp, courtyard, balcony furniture, rooftop equipment and lighting by OpenAI Codex, CC0 1.0.
-- The Mill & Mine and the buildings behind its lawn, the mill shops and painted corner at Depot and Central, the streets between Williams and the tracks, the 2026 building site, and the wall by the tracks on South Central that carries [Curtis Glover's mural](#artwork-shown-in-the-model) by Claude Code, CC0 1.0. The mural is not CC0.
+- The Mill & Mine and the buildings behind its lawn, the mill shops and painted corner at Depot and Central, the streets between Williams and the tracks, the 2026 building site, the wall by the tracks on South Central that carries [Curtis Glover's mural](#artwork-shown-in-the-model), and the Melting Pot and Coca-Cola buildings, the walled yard, railroad signal, poles and street furniture around the crossing by Claude Code, CC0 1.0. The mural is not CC0.
 - Covenant Health Park, the Beauford Delaney Building and Yardley Flats by Claude Code, CC0 1.0.
 - Old Regas restaurant, arch and roof lettering, Magnolia storefront, service roofs, Depot and Williams crossings, parking and planting details by OpenAI Codex, CC0 1.0.
 - Southern Depot street entrance, lettering, sidewalk, fence and planting corrections by OpenAI Codex, CC0 1.0.

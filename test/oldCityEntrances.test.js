@@ -308,7 +308,8 @@ test('the hanging heart turns away from the wall and its lettering sits on the b
   const panels=court.getObjectByName('central_shop_panels');
   const {position,normal}=panels.geometry.attributes;
   const n=new T.Vector3().fromBufferAttribute(normal,12);
-  const wall=new T.Vector3().fromBufferAttribute(normal,0);
+  // The shop's windows face straight out of the wall, unlike the placards.
+  const wall=new T.Vector3(0,0,1);
   assert.ok(Math.abs(n.dot(wall))<.2);
   assert.equal(panels.material.alphaTest,0, 'small letters retain filtered coverage');
   court.updateMatrixWorld();
