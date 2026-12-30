@@ -464,3 +464,56 @@ remaining error, 8.81 m, is a low return at the north edge of the
 stack, near (u, v) = (13.63, 8.46). The survey includes returns at
 multiple heights around the stack and trees at the north end.
 These are fit residuals against the survey used to place the roof.
+
+## Clinch Avenue west of 13th Street · part 878
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235952,3983477,235988,3983507/1080x900.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a dormer
+facing Clinch and a narrower gable toward the alley. In
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235952,3983477,235988,3983507/1080x900.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) the front is mostly in shadow.
+The previous survey correction gave the entire building a skirt with a
+flat center. It raised the porch and the little southwest addition.
+
+Use the northwest wall corner (−663.3, 255.8) with u along Clinch toward
+13th and v toward the alley, model yaw atan2(3.3, 7.4). The
+[2016 USGS lidar](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+gives a rise of 0.825 m per metre across the main pitches. The eaves
+are at 42.25 m and the short ridge at 45.84 m. The front dormer reaches
+45.22 m. The rear gable has a 2.56 m half-span and rises to 44.36 m.
+The porch follows 38.74 + 0.233v and the rear addition 38.53 + 0.32u.
+The 46.73 m stack position follows high returns near (6.42, 8.16).
+Its shape, the trim, finishes and hidden wall junctions are estimates.
+
+[clinchHouse.js](../src/clinchHouse.js) keeps the mapped footprint and
+uses the same profile when loading the older distributed data and the
+new hip in the aerial roof table. At the 200 class 6 returns inside that
+outline, median absolute error fell from 0.452 to 0.037 m and the 90th
+percentile from 3.387 to 0.114 m. These are residuals on the survey used
+for the fit. The roof covers the entire outline and leaves 0.22 m between
+its eaves and the nearest neighboring roof in plan.
+
+## Cooper Street and Daniels Avenue, part 971
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+and [2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236162,3984722,236210,3984770/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236162,3984722,236210,3984770/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP crops show a barrel roof with a
+raised feature at the Cooper end. The origin is (−437.25, −990.75),
+with u along the building at 0.587 radians and v across the arch.
+The fit to 1,740 interior returns gives y = 31.596 − 0.022(v − 0.9)².
+The arch meets the existing four wall corners. The southeast eave
+may project about 0.8 m past that footprint. Clearing the former gable
+overhang also exposed three roof-shadow detections along the north edge.
+Skip them before drawing parking candidates to preserve the seeded row.
+
+Sixteen returns near u = −13.84 span v = −1.87 to 3.52 and reach
+33.03–35.84 m. The narrow feature and its shadow are consistent with
+a raised screen. Its stepped outline, supports, finish and the coping
+are estimates. No lettering is resolved. The 2 m surface grid follows
+the arch and coping and omits the narrow raised screen.
+
+For 2,027 non-noise returns above 28.5 m inside the footprint, median
+distance to the nearest triangle fell from 16.1 to 1.5 cm, the 95th
+percentile from 66.5 to 6.2 cm and the maximum from 4.05 to 1.46 m.
+All 1,041 building-class returns are within 30 cm of a face. The median
+vertical difference to the highest face fell from 16.7 to 1.6 cm and
+the 95th percentile from 69.1 to 7.9 cm. The maximum rose from 4.10
+to 4.27 m at a return on the roof beneath the screen. These comparisons
+use the same survey that supplied the fit.

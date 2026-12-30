@@ -510,6 +510,25 @@ test('Broadway at Cooper keeps four crossings and all four stops inside the flar
     assert.ok(W.inTraffic(x,z));
 });
 
+test('Walnut at Main keeps the three photographed crossings clear of the curb', async () => {
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 2392, top: 2424, width: 56, height: 56 }).greyscale().raw().toBuffer();
+  const counts = [0,0,0];
+  for (const t of near(184.9,202,14,1)) {
+    const [[x,z],[u,v],[a,b]] = t;
+    const width = Math.min(Math.hypot(u-x,v-z), Math.hypot(a-u,b-v), Math.hypot(a-x,b-z));
+    if (width > .4) continue; // wider south walk and stop lines
+    const X = (x+u+a)/3, Z = (z+v+b)/3;
+    counts[X > 188 ? 1 : Z < 197 ? 0 : 2]++;
+    for (const [px,pz] of t) {
+      const i = Math.floor((px-172)*2), j = Math.floor((pz-188)*2);
+      assert.ok(curb[j*56+i] >= 128);
+    }
+  }
+  assert.deepEqual(counts,[26,22,26]);
+  assert.ok(cross.some(([x,z,sig]) => x === 1849 && z === 2020 && sig === 2));
+});
+
 test('Locust at Clinch has three closely striped walks clear of the modeled curbs', async () => {
   const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
     .extract({ left: 1944, top: 1944, width: 64, height: 64 }).greyscale().raw().toBuffer();

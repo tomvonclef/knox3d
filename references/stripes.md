@@ -778,3 +778,20 @@ Retain the side stops and the south crossing hidden under the skywalk.
 All 15,504 samples across the three changed walks and their stops sit
 at least 20 cm inside the curb and 4.4 to 8.1 cm above the ground.
 Median terrain error is 3.4 cm on 1,007 ground returns around the arrows.
+
+## Main and Walnut at the Baker courthouse
+
+Use the [April 2025 Walnut corner photograph](https://commons.wikimedia.org/wiki/File:Howard_H._Baker,_Jr._U.S._Courthouse_2025d.jpg)
+by Antony-22 (CC BY-SA 4.0), with the 2025d camera from
+[Main Street](main-street.md#baker-courthouse). Foliage and shadows
+obscure the walks in the [October aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236778,3983529,236838,3983589/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+(USDA NAIP). The 2016 USGS returns agree with the modeled road to
+within 3 cm at the median in the visible parts of the north and east walks.
+
+Project the road onto the photograph and compare each bar with parallel
+lines 31 cm to either side. Among bars with at least 90% of those samples
+in frame, 4 of 14 were brighter than their flanks before the correction
+and all 28 of 28 are brighter now. This measures the fit to the source
+photograph. Continue the west row at an estimated spacing past the frame.
+Keep the south walk, signals and hydrant. The three revised walks and
+west stop clear the curb by at least 35 cm on 16,800 samples.

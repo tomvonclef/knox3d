@@ -1,4 +1,5 @@
 import { estabrookPaint, estabrookPavement } from './estabrook.js';
+import { mimosaKerb, mimosaLines, mimosaPoint, mimosaWalk } from './mimosaRoad.js';
 import { cooperRibbon } from './cooper.js';
 import { circleParkPaint } from './circlePark.js';
 import { floridaPaint } from './floridaStreet.js';
@@ -78,6 +79,7 @@ vec3 lawn(vec2 w,vec2 q,float sk,vec3 S){ float f=fbm(w*.11), g=fbm(w*.9+3.); fl
 ${courtPaint}
 ${pavingShader}
 vec3 toneAt(vec2 w){ return texture2D(tT,(w+(vec2(vn(w*.9),vn(w*.9+31.))-.5)*1.3+1024.)/2048.).rgb*2.; } // how light this stretch of paving is, against the average for its kind
+${mimosaKerb}
 vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(vec3(texture2D(tK,uv).r,texture2D(tL,uv).gb)*255.-128.)*(3./127.); vec3 S=texture2D(tS,uv).rgb; vec3 I=texelFetch(tI,ivec2(clamp(uv+(vec2(vn(w*2.6),vn(w*2.6+31.))-.5)*.0011,0.,.9999)*2048.),0).rgb; float sX=(texture2D(tI,uv).r*255.-128.)*(6./127.);
  // loose ground meets in a ragged line; between pavings the edge is the one most of the four nearest cells agree on, which runs straight
  { vec2 tp=clamp(uv,.0005,.9995)*2048.-.5, f=fract(tp); ivec2 t0=ivec2(tp); vec3 a=texelFetch(tI,t0,0).rgb, b=texelFetch(tI,t0+ivec2(1,0),0).rgb, e=texelFetch(tI,t0+ivec2(0,1),0).rgb, d=texelFetch(tI,t0+ivec2(1,1),0).rgb; vec4 k=mod(floor(vec4(a.g,b.g,e.g,d.g)*255.+.5),16.), wt=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y), sc=vec4(dot(wt,vec4(equal(k,k.xxxx))),dot(wt,vec4(equal(k,k.yyyy))),dot(wt,vec4(equal(k,k.zzzz))),dot(wt,vec4(equal(k,k.wwww))));
@@ -218,6 +220,8 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  }
  ${estabrookPavement}
  ${summitRampPavement}
+ L.r=mimosaKerb(w,L.r);
+ ${mimosaWalk}
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
  // At Krutch Park the alley runs in under the edge of the bed beside it,
  // and the parking lot under the grass at the foot of the wall.
@@ -586,6 +590,7 @@ export function roadPaint(W, u, lots, pip) {
     const unmarked = coliseumLane(r) || southApproach(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
+    const mimosa = r.name === 'Mimosa Avenue Southeast' && r.p[0][0] === 381.3;
     const muroranMouth = r.name === 'Worlds Fair Park Drive' && r.p[0][0] === -284.6;
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
     // The North Gay deck owns the marked parking and stop bar at Jackson.
@@ -602,6 +607,7 @@ export function roadPaint(W, u, lots, pip) {
       const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...(median ? [medianStart,medianEnd] : []), ...bare.flatMap(s => [s - halfWalk, s + halfWalk]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
         let X = x - dz * v, Z = z + dx * v;
+        if (mimosa) [X,Z] = mimosaPoint(X,Z);
         if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
         o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
         // a ramp crosses this edge line where it joins
@@ -733,6 +739,7 @@ export function roadPaint(W, u, lots, pip) {
     neylandStops(bar);
     stadiumMedianPaint(bar);
   }
+  if (W.city.roads.some(r => r[3] === 'Mimosa Avenue Southeast' && r[0][0] === 3813)) mimosaLines(vert, W.groundAt);
   if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
   if (W.city.roads.some(r => r[3] === 'Sevier Avenue Southeast' && r[0][0] === 9224)) sevierPaint(bar, vert, W.groundAt);
   if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
@@ -961,7 +968,11 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
  // Keep the paint centered between the surveyed parapets (see clinch.js).
  bool clinch=noBays&&f>255.5;
  if(clinch) x-=(.0126*s-1.75)*smoothstep(0.,46.,s)*(1.-smoothstep(201.,220.,s));
- if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.);
+ if(f>255.5) f-=256.; else {
+   float margin=(texture2D(tK,(w+1024.)/2048.).r*255.-128.)*(3./127.);
+   if(mimosaKerb(w,margin)<(.494*255.-128.)*(3./127.)) return;
+ }
+ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.);
  float q=floor(vC.z+.5), center=mod(q,4.); q=floor(q/4.); float bl=mod(q,2.); q=floor(q/2.); float br=mod(q,2.); q=floor(q/2.); float eL=mod(q,4.); q=floor(q/4.); float eR=mod(q,4.); q=floor(q/4.); float nl=mod(q,16.); q=floor(q/16.); float split=mod(q,8.); q=floor(q/8.); float own=mod(q,8.), ownSolid=mod(floor(q/8.),2.), bare=floor(q/16.);
  // tx, tw: the moving lanes between the parking bays
  float bw=hw<4.3?1.95:hw<4.8?2.1:2.35, tx=x-(bl-br)*bw*.5, tw=hw-(bl+br)*bw*.5;

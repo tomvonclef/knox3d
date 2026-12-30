@@ -20,6 +20,7 @@ import { arthurGableLevels } from './arthurGables.js';
 import { arthurLevels } from './arthurRoof.js';
 import { clarkLevels } from './clarkRoof.js';
 import { clarkHouseLevels } from './clarkHouse.js';
+import { clinchHouseLevels } from './clinchHouse.js';
 import { laurelLevels } from './laurelHip.js';
 import { ageeLevels } from './ageeRoof.js';
 import { twelfthLevels } from './twelfthRoof.js';
@@ -34,6 +35,7 @@ import { blackstockLevels } from './blackstockRoof.js';
 import { marketCornerLevels } from './marketCornerRoof.js';
 import { walnutClinchLevels } from './walnutClinchRoof.js';
 import { fairDepotLevels } from './fairDepotRoof.js';
+import { cooperRoofLevels } from './cooperRoof.js';
 import { fairRailLevels } from './fairRailRoof.js';
 import { samHoustonLevels } from './samHouston.js';
 import { highlandLevels } from './highland.js';
@@ -81,6 +83,7 @@ import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
 import { riverfrontGarages } from './riverfrontGarages.js';
 import { gradeRiverfrontParking } from './riverfrontParking.js';
+import { mimosaStreet, onMimosa } from './mimosaRoad.js';
 import { mimosaLevels } from './mimosaSheds.js';
 import { lowerColiseumGround } from './coliseumRamps.js';
 
@@ -104,7 +107,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || traffic(x, z));
+  W.inTraffic = (x, z) => circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
   W.driveway = drivewayFinder(W.city);
   // West Depot and Central have ground of their own, with its own covers.
   if (W.city.covers) W.city.covers = W.city.covers.filter(([x, z]) => ![[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90]].some(([i, j]) => depotPaved((x + i) / 100, (z + j) / 100)));
@@ -258,6 +261,7 @@ export async function loadWorld(read) {
   mimosaRoofLevels(W);
   vanLevels(W);
   clarkHouseLevels(W);
+  clinchHouseLevels(W);
   laurelLevels(W);
   ageeLevels(W);
   twelfthLevels(W);
@@ -272,6 +276,7 @@ export async function loadWorld(read) {
   blackstockLevels(W);
   marketCornerLevels(W);
   walnutClinchLevels(W);
+  cooperRoofLevels(W);
   fairRailLevels(W);
   fairDepotLevels(W);
   rockLevels(W);
@@ -279,6 +284,7 @@ export async function loadWorld(read) {
   broadwayLevels(W);
   flagshipLevels(W);
   mimosaLevels(W);
+  mimosaStreet(W);
   lowerNeylandGround(W);
   lowerColiseumGround(W);
   lowerDuncanGround(W);
@@ -332,6 +338,9 @@ export async function loadWorld(read) {
       W.navH[k] = W.groundAt(x, z);
     }
   }
+  // The uphill edge of the new walk on Mimosa cuts four steep
+  // bank cells. Keep feet on grade instead of snapping to deck height.
+  for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
   W.walkAt = (x, z) => { const ramp = hall(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;

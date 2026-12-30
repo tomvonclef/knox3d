@@ -1,6 +1,7 @@
 import { onFlorida } from './floridaStreet.js';
 import { onMuroran } from './muroran.js';
 import { onNeylandApron } from './neylandMedian.js';
+import { mimosaPoint, onMimosa } from './mimosaRoad.js';
 import { onCooper } from './cooper.js';
 import { summitSpan } from './summitBridge.js';
 import { curbClosed, curbDraw } from './aerialSeeds.js';
@@ -574,6 +575,10 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
+    if (onMimosa(x,z)) {
+      [x,z] = mimosaPoint(x,z);
+      y = W.walkAt(x,z);
+    }
     if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
@@ -740,6 +745,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (r[3] === 'West Depot Avenue' && x > -100 && x < 6 || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) { last = null; continue; }
     // No pole or wire crosses the museum forecourt. Keep both random draws.
     if (gayJunction(x,z) || rampFixtureZone(x,z) || depotStreet(x, z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
+    // Offset after the seeded draws so nearby spans keep their posts.
+    if (onMimosa(x,z)) {
+      [x,z] = mimosaPoint(x,z);
+      y = W.walkAt(x,z)-.1;
+    }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
     [x, z] = besideDriveway(W.driveway, x, z);

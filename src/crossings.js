@@ -289,6 +289,34 @@ export function measuredPaint(c, bar) {
     }
     return true;
   }
+  // Main and Walnut, from the Baker courthouse corner photograph.
+  // Keep the custom signals and the south walk outside the frame.
+  if (c.x === 181.9 && c.z === 195.6) {
+    for (const x of [178.37,179.24,179.95,180.74,181.56,182.23,183.04,
+                     183.68,184.25,184.86,185.43,186.02,186.62]) {
+      const z = 195.68 - .112*(x - 178.37);
+      bar(x - .68, z - 1.26, x + .68, z + 1.26, .31, null);
+    }
+    return true;
+  }
+  if (c.x === 190.1 && c.z === 199.6) {
+    for (let i = 0; i < 11; i++) {
+      const x = 189.47 + .398*i, z = 195.96 + .54*i;
+      bar(x - 1.3, z + .54, x + 1.3, z - .54, .31, null);
+    }
+    return true;
+  }
+  if (c.x === 180.2 && c.z === 204) {
+    // A wider break after the first six stripes, then continue the
+    // visible spacing to the far side of the modeled lane.
+    for (let i = 0; i < 13; i++) {
+      const x = 178.29 + .302*i + (i >= 6 ? .12 : 0);
+      const z = 197.99 + .581*i + (i >= 6 ? .18 : 0);
+      bar(x - 1.26, z + .56, x + 1.26, z - .56, .31, null);
+    }
+    bar(175.92, 202.34, 178.55, 208.28, .5, null);
+    return true;
+  }
   // Locust and Clinch. Keep the original signal points. The skywalk
   // hides the south walk, so leave its mapped layout in place.
   if (c.x === -40.3 && c.z === -43.4) {

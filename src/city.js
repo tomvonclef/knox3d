@@ -11,6 +11,7 @@ import { arthurGables } from './arthurGables.js';
 import { arthurRoof } from './arthurRoof.js';
 import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
+import { clinchHouse } from './clinchHouse.js';
 import { laurelHip } from './laurelHip.js';
 import { ageeRoof } from './ageeRoof.js';
 import { twelfthRoof } from './twelfthRoof.js';
@@ -24,6 +25,7 @@ import { tulipWorks } from './tulipWorks.js';
 import { blackstockRoof } from './blackstockRoof.js';
 import { marketCornerRoof } from './marketCornerRoof.js';
 import { walnutClinchRoof } from './walnutClinchRoof.js';
+import { cooperRoof } from './cooperRoof.js';
 import { fairRailRoof } from './fairRailRoof.js';
 import { samHoustonPorch } from './samHouston.js';
 import { highlandRoof } from './highland.js';
@@ -274,7 +276,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const profile = fairRailRoof(part, yard, P[0]) ??
+    const profile = cooperRoof(part, yard) ?? fairRailRoof(part, yard, P[0]) ??
       walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
       middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
     if (profile === 'skip') continue;
@@ -286,6 +288,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const measuredBuilding = seed === 313 ? lowerDriveRoof : seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : seed === 632 ? arthurGables : seed === 890 ? clarkRoof :
       seed === 916 ? sherrodHillRoof :
       seed === 204 ? clarkHouse :
+      seed === 295 ? clinchHouse :
       seed === 636 ? laurelHip :
       seed === 789 ? ageeRoof :
       seed === 334 ? twelfthRoof :
@@ -525,6 +528,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Discard before drawing orientations or shuffling the game-day tents.
     // The old outline of Yardley Flats covered a third, on Florida Street.
     if ((x === -288.2 && z === 912.2) || (x === -279.2 && z === -991.2) || (x === 741.2 && z === -1017.8)) continue;
+    // Along Daniels the old Cooper gable covered three pieces of roof
+    // shadow. Keep these detections out of the seeded draws as well.
+    if ((x === -448.2 && z === -995.8) || (x === -443.2 && z === -998.8) || (x === -439.2 && z === -1001.2)) continue;
     if (uncoveredCar(x, z)) { uncovered.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (i % 12 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]); continue; }
     // The new wall at Tickle changes the ground clearance beneath a false
     // detection. Give it its original slot until the seeded draws are done.
