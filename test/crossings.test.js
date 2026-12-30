@@ -745,3 +745,28 @@ test('Dale at Western has five striped walks around a paved pedestrian island', 
   const centers = east.map(t => t.reduce((s, [x,z]) => s + (.452*x - .892*z)/3, 0)).sort((a,b) => a-b);
   for (let i = 2; i < centers.length; i += 2) assert.ok(Math.abs(centers[i] - centers[i-2] - .613) < .01);
 });
+
+test('Estabrook exits through a striped mouth with two stops and separate turn lanes', () => {
+  const access = near(-229,826,20,1);
+  const divider = near(-229,826,20,5);
+  const west = near(-252,828,3.5,1);
+  assert.deepEqual([access.length,divider.length,west.length], [76,18,4]);
+  const length = Math.hypot(41.8,68.9), c = 41.8/length, s = 68.9/length;
+  const bars = access.filter(t => t.every(([x,z]) => Math.abs(s*(x+214)+c*(z-827.1)-.58)<.9));
+  assert.equal(bars.length,32);
+  for (let i=0; i<16; i++) {
+    const points = bars.slice(2*i,2*i+2).flat();
+    const mid = points.reduce((sum,[x,z]) => sum+c*(x+214)-s*(z-827.1),0)/6;
+    assert.ok(Math.abs(mid+7.59-i*.92)<.01);
+    for (const p of points) assert.ok(W.inTraffic(...p));
+  }
+  for (const p of [[-231.2,822.8],[-244.2,836.2]]) assert.ok(W.inTraffic(...p));
+  const seen = new Set();
+  for (const t of [...access,...divider,...west]) {
+    const [[x,z],[u,v],[a,b]] = t;
+    assert.ok((u-x)*(b-z)-(v-z)*(a-x)<-.01);
+    const key = t.map(p => p.join()).sort().join('/');
+    assert.ok(!seen.has(key));
+    seen.add(key);
+  }
+});

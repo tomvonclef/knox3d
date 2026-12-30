@@ -6,6 +6,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- World’s Fair Park rail building roof, Oak Avenue ramp and piers, Town View Drive lawn tree and east Estabrook exit by OpenAI Codex, CC0 1.0.
 - Market and Cumberland, Mimosa Avenue, Walnut and Clinch and 12th at Laurel roofs, Dale and Western crossings, north Cooper Street curbs, the west walk on 12th at Laurel and Circle Park medians by OpenAI Codex, CC0 1.0.
 - East Blount Avenue skywalk, Neyland Stadium south rim letters and Neyland Drive rail crossing, street markings on Forest, Sherrod, Hedge and Marion, Clark Street driveway and Blackstock pedestrian refuge by OpenAI Codex, CC0 1.0.
 - Riverfront Way garages, Sherrod Road grass island, Estabrook Road markings and grade, I-40 westbound deck and barriers at Blackstock and the South Central Street roof layout by OpenAI Codex, CC0 1.0.

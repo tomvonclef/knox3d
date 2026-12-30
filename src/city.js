@@ -23,6 +23,7 @@ import { tulipWorks } from './tulipWorks.js';
 import { blackstockRoof } from './blackstockRoof.js';
 import { marketCornerRoof } from './marketCornerRoof.js';
 import { walnutClinchRoof } from './walnutClinchRoof.js';
+import { fairRailRoof } from './fairRailRoof.js';
 import { samHoustonPorch } from './samHouston.js';
 import { highlandRoof } from './highland.js';
 import { rockRoof } from './rockStreet.js';
@@ -105,7 +106,7 @@ import { riverfrontDoors } from './riverfrontGarages.js';
 import { mimosaShed } from './mimosaSheds.js';
 import { deckShapes } from './decks.js';
 import { westernSpans } from './westernBridge.js';
-import { westboundShoulders, westboundBarriers, solidBarrier } from './i40.js';
+import { westboundShoulders, westboundBarriers, solidBarrier, oakShoulders, oakBarrier, oakBarriers, oakPier } from './i40.js';
 import { planHome, dress, brickCoat } from './houses.js'; import { garageLook, deckOf } from './garages.js';
 const cvs = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
@@ -270,7 +271,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const profile = walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
+    const profile = fairRailRoof(part, yard, P[0]) ??
+      walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
       middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
     if (profile === 'skip') continue;
     const survey = profile ?? stadiumHillRoof(part, yard, P[0]) ?? rockRoof(part, yard) ?? highlandRoof(part, yard);
@@ -415,6 +417,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     fifthIsland(g, W);
     gayStair(g);
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
+    const oak = oakShoulders(shapes.D);
     const westbound = westboundShoulders(shapes.D), western = westernSpans(shapes.D);
     for (const dk of shapes.D) {
       if (summitSpan(dk.src)) {
@@ -431,8 +434,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       const viaduct = clinchDeck(dk);
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), onWestern = western.includes(dk), offset = .02 + nth++ % 6 * .008, lift = onWestern ? .028 : offset;      // a hair apart, so that two decks sharing a patch don't flicker
       if (name === 'North Gay Street') bridgeParking.push(...viaductParking(W, lift));
-      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = dk === westbound ? -4 : name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, dk === westbound || onWestern ? Math.abs(a) : w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
+      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = dk === westbound || dk === oak ? -4 : name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, dk === westbound || dk === oak || onWestern ? Math.abs(a) : w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
       if (dk === westbound) westboundBarriers(g, dk, lift);
+      if (dk === oak) oakBarriers(g, dk, lift);
       const fifth = name === 'West 5th Avenue';
       if (fifth) {
         fifthDeck(dk.src, g, top);
@@ -444,15 +448,19 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         for (const s of hen || fifth ? [] : [-1, 1]) { const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), e0 = at(i, s, 0), e1 = at(i + 1, s, 0), T5 = [0, .25, .5, .75, 1], off = T5.map(t => shapes.on(...mix(e0, e1, t), dk)), lev = T5.map(t => { const q = mix(e0, e1, t), k = 1 + 1.6 / w * Math.sign(s) * s, c = P[i]; return W.groundAt(c[0] + (q[0] - c[0]) * k, c[2] + (q[2] - c[2]) * k) > q[1] - .55; }), up = (q, h) => [q[0], q[1] + h, q[2]];
           if (off.every(v => v) || busFront(...mix(e0, e1, .5).filter((_, k) => k !== 1))) continue; const cuts = off.some(v => v) ? [0, 1, 2, 3].filter(k => !(off[k] && off[k + 1])).map(k => [k / 4, k / 4 + .25]) : [[0, 1]];       // no kerb or railing where another deck carries on
           for (const [f0, f1] of cuts) { const m0 = mix(e0, e1, f0), m1 = mix(e0, e1, f1), t0 = up(m0, .05), t1 = up(m1, .05), b0 = up(m0, -1.5), b1 = up(m1, -1.5); g.set(steel ? '#5d7f74' : '#b9b1a2', .8, 0, 0, 5); if (s > 0) g.quad(t0, t1, b1, b0); else g.quad(t1, t0, b0, b1); if (lev[f0 * 4] && lev[f1 * 4]) continue;      // no railing where the ground outside is as high as the deck
-            if (dk === westbound && solidBarrier(i, s)) continue;
+            if (dk === westbound && solidBarrier(i, s) || dk === oak && oakBarrier(i)) continue;
             if (name === 'North Gay Street') {
               gayParapet(g,m0,m1,s,i===1 && s>0,i===0);
               continue;
             }
             g.set(steel ? '#4f7369' : '#c7bfb0', .7, 0).bar(up(m0, 1), up(m1, 1), .16, 4, 1, true).bar(up(m0, .5), up(m1, .5), .08, 4, 1, true); g.bar(m0, up(m0, 1.05), .12, 4, 1, true); } }
         if (!fifth) g.set('#6d685f', .95).quad(at(i, -1, -1.5), at(i + 1, -1, -1.5), at(i + 1, 1, -1.5), at(i, 1, -1.5));
-        const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]); acc += L; const clear = v => below.edge(P[i][0] + side[i][0] * v, P[i][2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
-        if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = P[i], gy = Math.max(W.groundAt(x, z), -4), h = y - gy - 1.5; if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 ? i : null; } else arch = null; } } }
+        const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]); acc += L;
+        // The ramp's pier feet reach through the sloping bank. Seat
+        // their caps inside the soffit without arches across Oak.
+        const overOak = dk === oak && oakBarrier(i), pier = overOak ? oakPier(dk, i) : P[i];
+        const clear = v => below.edge(pier[0] + side[i][0] * v, pier[2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
+        if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = pier, gy = Math.max(W.groundAt(x, z), -4) - (overOak ? .55 : 0), h = y - gy - (overOak ? 1.43 : 1.5); if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 && !overOak ? i : null; } else arch = null; } } }
     busPaving((P, uv, tint) => P.forEach((q2, i) => { p.push(...q2); nn.push(0, 1, 0); dd.push(...uv[i], 40, tint); }));
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); G.setAttribute('aD', new T.Float32BufferAttribute(dd, 4)); const m = new T.Mesh(G, deckMat(img)); m.receiveShadow = m.castShadow = true; scene.add(m); const M = new T.Mesh(g.done(), propMat({ side: T.DoubleSide })); M.castShadow = M.receiveShadow = true; scene.add(...chunk(M, 1024)); }
   function archSpan(g, i0, i1, P, side, h, steel) { const n = 12, a = P[i0], b = P[i1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), rise = Math.min(h * .8, L * .32); for (const s of [-.72, .72]) { let prev = null; for (let k = 0; k <= n; k++) { const t = k / n, x = a[0] + (b[0] - a[0]) * t + side[i0][0] * s, z = a[2] + (b[2] - a[2]) * t + side[i0][1] * s, yd = a[1] + (b[1] - a[1]) * t - 1.6, y = yd - 1 - rise * Math.pow(Math.abs(t * 2 - 1), 2.1); g.set(steel ? '#5d7f74' : '#c2baaa', .85, steel ? .3 : 0, 0, 5); if (prev) g.bar(prev, [x, y, z], steel ? .5 : .95); if (k % (steel ? 1 : 2) === 0 && k && k < n) g.bar([x, y, z], [x, yd, z], steel ? .28 : .5); if (steel && prev && k > 1) g.bar(prev, [x, yd, z], .2); prev = [x, y, z]; } } }

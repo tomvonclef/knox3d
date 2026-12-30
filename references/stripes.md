@@ -557,3 +557,53 @@ above 186) rose from 52% to 81% in 2025 and from 56% to 84% in 2023.
 These are registration checks on the fitting images. On pavement at
 least 0.5 m inside the new curb, the median absolute terrain error
 against 7,529 ground returns from the 2016 USGS survey is 2 cm.
+
+## Freeway ramp over Oak Avenue at Blackstock
+
+The [2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236001,3984317,236048,3984379/846x1116.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236001,3984317,236048,3984379/846x1116.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show a single lane and two shoulders.
+The raised ramp appears farther east in the 2025 image. Use
+[USGS 2016 LiDAR](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+for the deck position. At (−599.8, −595.6) the outer edges are
+3.6 m west and 6.6 m east of the mapped axis. The former model had
+4 m on each side and open rails.
+
+Measure the edges at roughly 6 m intervals and fit a 10.2 m deck.
+In the area x −613 to −580 and z −625 to −562, select returns within
+8 m of the axis, 0.56–1.01 m above its elevation after allowing for
+a 5.2% cross slope down to the east. The median distance of these
+356 parapet returns to the deck outline falls from 1.28 to 0.33 m.
+The 90th percentile falls from 2.65 to 0.54 m.
+
+Use the concrete profile from the I-40 span. Keep the existing flat
+transverse sections, lane paint and longitudinal grade. The barrier
+profile, transitions to the remaining rails and pier details under the
+deck are estimates. Center the pier caps under the new span, seat the
+feet below the uneven ground and omit the generated arch that entered
+the street below. Check both branches of Oak on a half-meter grid
+out to 4 m from each axis. The minimum overhead clearance in the model
+increases from 0.60 to 7.99 m.
+
+## Estabrook Road at the Neyland Drive exit
+
+Follow the service road from (−258.2, 820.55) to the east. The
+[October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236361,3982902,236421,3982950/960x768.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a stop on the approach, paired turn arrows at the fork and
+a second stop just behind the crossing at (−214, 827.1). The
+[April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236361,3982902,236421,3982950/960x768.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+helps trace the worn line between the outbound lanes. The old
+service road lacked markings and narrowed under the crossing.
+
+Extend the asphalt across the three lanes of the exit. Keep the
+approach stop just inside the modeled curb and exclude the two
+cars caught turning through the fork from the parked cars.
+Arrow shapes, stripe widths and the divider under the moving car
+are estimates. The 16 crossing bars repeat every 0.92 m along
+Neyland. Mean brightness on their centerlines in the 2025 image
+is 211 out of 255, compared with 184 at a half-spacing offset.
+
+All 8,918 samples across the 98 new paint triangles fall inside
+the pavement. Keep the original grade. At the crossing, 114 ground
+returns from the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+give a median absolute terrain error of 0.055 m and a 95th
+percentile of 0.109 m.

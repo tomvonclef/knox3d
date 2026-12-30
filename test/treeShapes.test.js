@@ -19,17 +19,18 @@ test('treeShapes defaults to high foliage density and respects a lower setting',
   assert.ok(foliageVertices(treeShapes(QUALITY.low.leaves).hi[0]) < defaults[0]);
 });
 
-test('the four small Town View crowns follow the surveyed row on the east lawn', async () => {
+test('Town View has four small east lawn crowns and the surveyed mature tree west of the bend', async () => {
   const data = gunzipSync(await read('data/trees.dat')), n = data.length / 11;
-  const row = [], removed = [];
+  const row = [], removed = [], west = [];
   for (let i = 0; i < n; i++) {
     const x = data.readInt16LE(2 * i) / 10, z = data.readInt16LE(2 * (i + n)) / 10;
     const tree = townViewTree(x, z);
     if (tree === null) removed.push([x, z]);
-    else if (tree) row.push(tree);
+    else if (tree) (x > 900 ? west : row).push(tree);
   }
   assert.deepEqual(removed.sort(), [[740.7, -708.4], [751.2, -717.3], [755.5, -686.3]]);
   assert.equal(townViewTree(738.8, -696.3), undefined, 'retain the mature tree at the south end');
+  assert.deepEqual(west, [[974.6, -720.3, 14.2, 7]]);
   assert.equal(row.length, 4);
   row.sort((a, b) => a[1] - b[1]);
   for (const [i, [x, z, height, radius]] of row.entries()) {

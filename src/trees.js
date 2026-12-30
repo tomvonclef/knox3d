@@ -130,6 +130,9 @@ export function treeShapes(leaves = 46) {
 // [trunk x, trunk z, estimated 2025 height, radius]. Null marks a false
 // detection on the lawn or the access strip. Leave all other survey records unchanged.
 export function townViewTree(x, z) {
+  // West of the bend, a mapped sapling on bare turf corresponds to the
+  // missing mature crown southwest of it. See references/east-side.md.
+  if (x === 982.8 && z === -725.4) return [974.6, -720.3, 14.2, 7];
   if (x === 726.7 && z === -739.5) return [726.7, -734.9, 5.3, 1.6];
   if (x === 727.1 && z === -726.5) return [728.6, -723.1, 5.6, 2.2];
   if (x === 725.4 && z === -716.7) return [731, -711.5, 6.2, 2.6];

@@ -407,3 +407,32 @@ inside the façade. Ground profiles at 3 m intervals place the gutter low
 points near u 18.6. Use the visible concrete edge at u 18.1 and end
 before the crossing at Clinch. Keep parking on the east side only
 through this block. The exact corner radius and terminations are estimates.
+
+## West of the tracks at World’s Fair Park Drive · part 483
+
+At E6, [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236061,3984011,236129,3984079/884x884.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236061,3984011,236129,3984079/884x884.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show four small
+raised caps along the ridge and a taller feature where the south wing
+joins it. The old rectangular gable covered the side wings and extended
+well beyond the walls. In the [2016 Eastern Tennessee survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+use (−548.1, −308.9) as the origin, u = (0.87727, −0.48) toward
+the tracks and v = (0.48, 0.87727) along the building.
+
+[fairRailRoof.js](../src/fairRailRoof.js) follows the 15 mapped wall
+edges to within 9 cm. The main roof rises 0.48 m per meter from a
+26.38 m eave to the 29.52 m ridge. The small caps reach about 30.6 m.
+Two returns at (7.13, 47.67) and (6.97, 47.70) reach 36.04 and
+36.05 m. The three lower roofs along the tracks step down toward
+the south wing. The west equipment, spire profile, trims and colors
+are approximations. Eaves end at the wall lines.
+
+The 68 m comparison square is centered on (−528, −290). Inside the
+original footprint, both meshes cover all 4,457 non-noise returns above
+y=23.2 m. Median absolute error fell from 75 to 6.6 cm and the 95th
+percentile from 2.18 to 1.27 m. Errors above 30 cm fell from 3,726
+to 678. The maximum rose from 7.04 to 8.10 m near (19.33, 0.70),
+where the photos show tree cover. The survey has 55 unclassified
+returns above 28 m in 17 < u < 22 and 0 < v < 3 there. For the
+1,994 building-class returns inside the footprint, median error fell
+from 69 to 6.3 cm, the 95th percentile from 1.76 to 0.66 m and the
+maximum from 3.26 to 2.50 m. These are fit residuals for the survey
+used to model the roof.

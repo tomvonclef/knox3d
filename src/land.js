@@ -1,3 +1,4 @@
+import { estabrookPaint, estabrookPavement } from './estabrook.js';
 import { cooperRibbon } from './cooper.js';
 import { circleParkPaint } from './circlePark.js';
 import { floridaPaint } from './floridaStreet.js';
@@ -213,6 +214,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    vec2 p=mat2(.912681,.408683,-.408683,.912681)*d;
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
+ ${estabrookPavement}
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
  // At Krutch Park the alley runs in under the edge of the bed beside it,
  // and the parking lot under the grass at the foot of the wall.
@@ -731,6 +733,7 @@ export function roadPaint(W, u, lots, pip) {
   if (roads.some(r => r.name === 'Florida Street')) floridaPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Council Place Southeast')) councilPaint(vert, W.groundAt);
   drawDriveways(W.city, vert, W.groundAt);
+  if (W.city.roads.some(r => r[3] === 'Estabrook Road' && r[0][0] === -2421)) estabrookPaint(bar, vert, W.groundAt);
   medianPaint(bar, W.city);
   if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);
   const taken = [];

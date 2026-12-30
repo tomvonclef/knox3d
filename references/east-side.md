@@ -116,3 +116,26 @@ The first 12 m of deck now carry pedestrians above the falling bank.
 Of 288 returns at heights 35.67–36.18 m in the first 11 m and offsets
 0.2–7.2 m, 197 missed the original deck. All lie on the repaired deck
 in plan, with a median absolute height difference of 9 cm.
+
+### Town View Drive at the east edge of the model (P3)
+
+On the lawn **west** of the road, the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237569,3984452,237633,3984516/896x896.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a broad tree southwest of the old 6 m sapling. The
+[April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237569,3984452,237633,3984516/896x896.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) also shows its shadow across the lawn. Check
+the 64 m square centered on (978, −729). The two frames show no
+separate crown at the old location (982.8, −725.4).
+
+In the 2016 USGS survey, all 29 samples within 2 m of the old trunk
+are below 25 cm above the modeled terrain. In the rectangle
+965 < x < 983, −731 < z < −711 there are 381 returns at least 1.8 m
+above the lawn. They reach 14.3 m. The middle 94% of the high returns
+(above 10 m) span about 11 × 9.5 m. Fit a crown centered on
+(974.6, −720.3), 14.2 m tall and 14 m across. The trunk location
+and species are estimates. Keep the original random rotation and tint.
+
+In a vertical projection of the near foliage and branches, 327 of the
+381 elevated points fall under model faces, up from zero. This checks
+the mesh footprint before leaf transparency. Of those, 113 are within
+1 m of the upper surface. Branches inside the canopy also produce
+returns. Both detail levels share the new trunk transform. The 160 other
+instances in the two checked tiles retain their transforms and colors.
