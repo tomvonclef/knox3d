@@ -257,3 +257,26 @@ The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/it
 In `src/mimosaRoad.js`, u runs uphill from (607.57, 912.28), along the mapped 146 m east, 65.3 m north vector. The October center is 2.58 + 0.0115u metres to the south side of that axis. The white lines sit 3.43 m toward the garage and 3.22 m toward the tracks from the yellow. The 1.62 m walk follows the north gutter. The edges under trees, strip widths and tapers back to the original alignment are estimates. Both ends blend out before the existing driveways. The garage and gables north of the bend are unchanged.
 
 I sampled the October image at one-metre intervals along the exposed section. At 51 clear sections the median absolute transverse difference from the yellow center fell from 2.05 m to 0.07 m. The white lines match the 59 and 34 clear sections to 0.05 and 0.04 m respectively. Those are registration checks on 30 cm pixels. The [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) predates the new walk. The median absolute difference from terrain is 2.1 cm at 1,443 ground returns in the lanes and 3.5 cm at 415 on the added south side. I kept the terrain and used the same alignment for the paint, pavement, parking exclusion and navigation. Four steep cells at the back of the walk follow grade continuously.
+
+### Carmichael Street east of Millers (O16)
+
+Use the [April 2023 photograph](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237454,3982819,237526,3982859/1080x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the [April 2021 photograph](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237454,3982819,237526,3982859/1080x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+for gaps in the trees. The [October 2025 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237454,3982819,237526,3982859/1080x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows very little pavement through the canopy. Measure east along Carmichael
+from (837.3, 908.6), with positive offsets to the right.
+
+The road runs on a narrow shelf. Around station 22 m the original 8.5 m
+width placed the left edge well down the bank. Take the [2016 USGS ground returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+within 4 m along the road, correcting for longitudinal grade with the
+central 2 m strip. Median elevations at the center, near the old north edge
+(−4.5 to −3.6 m) and near the revised edge (−2 to −1.35 m) are 37.18,
+35.85 and 36.99 m. At station 26 m they are 37.26, 35.93 and 37.06 m.
+
+The paired offsets in `pipeline/2h_widths.py` narrow the asphalt from
+station 8 through 60 m. The old map line, surface heights and unmarked
+road treatment remain. The exact edges under trees and the material of
+the exposed shoulder are estimates. Each of 571 sections from 6 to 63 m
+crosses exactly two asphalt edges. The narrowest is 4.78 m across. Both
+wooden poles and all five nearby mapped tree trunks clear the pavement
+by at least 1.6 m.

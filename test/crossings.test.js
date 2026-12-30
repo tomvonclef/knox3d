@@ -536,7 +536,7 @@ test('Locust at Clinch has three closely striped walks clear of the modeled curb
   const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
     .extract({ left: 1944, top: 1944, width: 64, height: 64 }).greyscale().raw().toBuffer();
   const counts = [0,0,0];
-  for (const triangle of near(-37, -36, 17, 1)) {
+  for (const triangle of near(-37, -36, 13, 1)) {
     const [[x,z],[u,v],[a,b]] = triangle;
     const area = Math.abs((u-x)*(b-z) - (v-z)*(a-x))/2;
     // Each triangle spans a whole bar width. The side stops have
@@ -885,6 +885,41 @@ test('Estabrook exits through a striped mouth with two stops and separate turn l
   }
 });
 
+test('the stadium walk on Fulmer interrupts both halves of the double yellow', async () => {
+  assert.ok(unsignalizedWalk(-5883, 8161) && W.inTraffic(-588.3, 816.1));
+  assert.equal(cross.filter(([x, z]) => Math.hypot(x + 5890, z - 8152) < 40).length, 1);
+  const { position: p, aA, aB } = paint;
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 848, top: 3656, width: 48, height: 48 }).greyscale().raw().toBuffer();
+  const stripes = new Set();
+  let before = false, after = false, count = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    const x = p.getX(i), z = p.getZ(i), kind = aA.getW(i);
+    if (Math.hypot(x + 589, z - 815.2) > 6) continue;
+    if (kind > 0) {
+      // Distance along Fulmer resets at this crossing, 118.53 m from its north end.
+      if (aA.getY(i) > 100) {
+        assert.ok(Math.abs(aB.getY(i) - 117.21) < .02);
+        before = true;
+      } else {
+        assert.ok(Math.abs(aB.getX(i) - 2.92) < .02);
+        after = true;
+      }
+    }
+    if (kind !== -1) continue;
+    const t = [i, i+1, i+2].map(j => [p.getX(j), p.getZ(j)]);
+    checkPaint(kerb, 48, -600, 804, t);
+    const X = (x+t[1][0]+t[2][0])/3, Z = (z+t[1][1]+t[2][1])/3;
+    const lift = (p.getY(i)+p.getY(i+1)+p.getY(i+2))/3 - W.groundAt(X, Z);
+    assert.ok(lift > .01 && lift < .09);
+    stripes.add(Math.round((.832*(X+589) - .555*(Z-815.2) + 3.93)/.609));
+    count++;
+  }
+  assert.ok(before && after);
+  assert.equal(stripes.size, 14);
+  assert.equal(count, 56);
+});
+
 test('Fulmer and Peyton Manning Pass fit the narrow stripes and eight by four checkerboard', async () => {
   const { position: p, aA, aC } = paint;
   const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
@@ -1027,4 +1062,27 @@ test('State at Union keeps the south zebra on grade and the parking lines behind
   assert.ok(approach>0);
   assert.equal(stop,6);
   assert.deepEqual(counts,Array.from({length:16},(_,i) => i<3 ? 4 : 2));
+});
+
+test('Locust north of Church carries the skew zebra, stop line and striped shoulder', async () => {
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({left:1948,top:1948,width:140,height:240}).greyscale().raw().toBuffer();
+  const {position,aA} = paint;
+  let bars=0, stop=0, shoulder=0;
+  for (let i=0; i<position.count; i+=3) {
+    if (aA.getW(i)!==-1) continue;
+    const t=[i,i+1,i+2].map(j=>[position.getX(j),position.getZ(j)]);
+    const x=t.reduce((s,p)=>s+p[0],0)/3-1.6, z=t.reduce((s,p)=>s+p[1],0)/3-52.6;
+    const u=.917*x-.399*z, north=-.399*x-.917*z;
+    if (north<2.5 || north>86 || u< -5.25 || u>6.6) continue;
+    checkPaint(kerb,140,-50,-50,t);
+    const half=aA.getZ(i);
+    if (Math.abs(half-.15)<.001) bars++;
+    if (Math.abs(half-.295)<.001) stop++;
+    if (Math.abs(half-.11)<.001) shoulder++;
+  }
+  assert.equal(bars,38);
+  assert.equal(stop,6);
+  assert.ok(shoulder>=50);
+  assert.ok(W.inTraffic(.917*5-.399*15+1.6,52.6-.399*5-.917*15));
 });

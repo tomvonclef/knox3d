@@ -18,6 +18,7 @@ import { nelsonRefuge } from './nelsonRefuge.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
 import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
+import { onLocustApproach } from './locustApproach.js';
 import { onMarion } from './marion.js';
 import { onCouncil } from './councilPlace.js';
 import { centralBulbs } from './centralRow.js';
@@ -522,6 +523,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (jacksonCorner(x, z) || depotStreet(x, z)) continue;
     if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
     let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.mappedEdge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]);
+      // Stand behind the wider northeast curb at Locust and Church.
+      if (X === 94 && Z === 493 && pz < z) [px,pz] = [6.4,41.96];
       // Set the West 5th and Blackstock signals behind the flared curbs.
       if (X === -7543 && Z === -9477)
         [px, pz] = pz > z ? [-752.1, -934.4] : [-750.4, -959.9];
@@ -581,7 +584,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       [x,z] = mimosaPoint(x,z);
       y = W.walkAt(x,z);
     }
-    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
+    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
     const depot = depotFixture(x, z);
@@ -696,7 +699,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
       if (!inGarden && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45 && !curbClosed(x, z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
+  } else if (k < .45 && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
@@ -744,7 +747,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); let y = W.walkAt(x, z) - .1; const a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // Both Regas views show a clear run between Williams and Gay.
     // End the wire here, after sampling height and lean for this post.
-    if (r[3] === 'West Depot Avenue' && x > -100 && x < 6 || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) { last = null; continue; }
+    if (r[3] === 'West Depot Avenue' && x > -100 && x < 6 || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) { last = null; continue; }
     // No pole or wire crosses the museum forecourt. Keep both random draws.
     if (gayJunction(x,z) || rampFixtureZone(x,z) || depotStreet(x, z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // Offset after the seeded draws so nearby spans keep their posts.

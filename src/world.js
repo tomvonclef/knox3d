@@ -23,6 +23,7 @@ import { arthurLevels } from './arthurRoof.js';
 import { clarkLevels } from './clarkRoof.js';
 import { clarkHouseLevels } from './clarkHouse.js';
 import { hillBroadwayLevels } from './hillBroadwayRoof.js';
+import { ageeGableLevels } from './ageeGables.js';
 import { clinchHouseLevels } from './clinchHouse.js';
 import { laurelLevels } from './laurelHip.js';
 import { ageeLevels } from './ageeRoof.js';
@@ -58,6 +59,7 @@ import { hiltonLevels } from './hiltonPlan.js';
 import { coverFinder } from './covers.js';
 import { drivewayFinder } from './driveways.js';
 import { trafficLanes } from './stripes.js';
+import { onLocustApproach } from './locustApproach.js';
 import { onMarion } from './marion.js';
 import { onCouncil } from './councilPlace.js';
 import { westboundSurface, oakSurface } from './i40.js';
@@ -112,7 +114,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
+  W.inTraffic = (x, z) => circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onLocustApproach(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
   W.driveway = drivewayFinder(W.city);
   // West Depot and Central have ground of their own, with its own covers.
   if (W.city.covers) W.city.covers = W.city.covers.filter(([x, z]) => ![[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90]].some(([i, j]) => depotPaved((x + i) / 100, (z + j) / 100)));
@@ -268,6 +270,7 @@ export async function loadWorld(read) {
   mimosaRoofLevels(W);
   vanLevels(W);
   clarkHouseLevels(W);
+  ageeGableLevels(W);
   clinchHouseLevels(W);
   hillBroadwayLevels(W);
   laurelLevels(W);

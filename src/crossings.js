@@ -1,3 +1,4 @@
+import { locustApproach } from './locustApproach.js';
 import daleOutline from './dalePavement.json' with { type: 'json' };
 import hallSlipOutline from './hallSlip.json' with { type: 'json' };
 import { inside } from './campusPlan.js';
@@ -53,6 +54,8 @@ const twelfthNorth = { at: [-5101, 2721], span: [3.3, -1.54], bar: [.497, 1.065]
   look: LOOK.ladder, mapped: [-5095, 2710], stop: [-514.16, 270.58, -511.65, 269.3] };
 const walks = [
   peytonCheck, fulmer,
+  // Stadium crossing where the two mapped lengths of Fulmer meet.
+  { at: [-5883, 8161], mapped: [-5890, 8152], span: [3.27, -2.23], bar: [.92, 1.29], count: 14 },
   twelfthNorth,
   { at: [-5061, 2831], span: [3.07, -1.34], bar: [.49, 1.14], count: 12, mapped: [-5058, 2824],
     stop: [-504.55, 285.55, -501.5, 284.2] },
@@ -257,6 +260,10 @@ export function hallBridgePaint(deck, bar) {
 }
 
 export function measuredPaint(c, bar) {
+  if (c.x === -1.5 && c.z === 45.3) {
+    locustApproach(bar);
+    return true;
+  }
   // State south of Union. Preserve the mapped signal locations.
   // Split the west bars at the crown to keep them on the pavement.
   if (c.x === 302.9 && c.z === -318.5) {

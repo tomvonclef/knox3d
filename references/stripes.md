@@ -836,3 +836,47 @@ the original signal anchors. Leave Union's centerline intact. It is
 clearer in the 2023 image east of the junction. The [2016 USGS ground
 returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
 there agree with the model within 3.5 cm at the median of 485 samples.
+
+### Phillip Fulmer Way west of Neyland Stadium (D15)
+
+The [mapped zebra](https://www.openstreetmap.org/way/1313509589)
+crosses the street where two road segments meet. The generic double
+yellow ran straight through seven broad bars. The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236019,3982926,236049,3982952/960x832.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a break in the yellow pair and a band of narrow bars centered
+near (−588.3, 816.1), about 1.1 m south along Fulmer from the split.
+The coarser [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236019,3982926,236049,3982952/960x832.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+also shows the break.
+
+Brightness across the band repeats every 0.60–0.61 m in three separate
+slices. Estimate 14 bars, 0.30 m wide and 3.17 m long, from the visible
+span. Mean brightness on the projected bars relative to the gaps rose
+from +1.0 to +9.1 on an 8-bit scale. End the yellow 1.32 m before the
+split and resume it 2.92 m beyond, clear of the angled ends.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+agrees with the road grade to 4.5 cm at the median of 161 ground
+returns. In 18,200 samples across the new bars the paint sits 4.1–7.6 cm
+above the modeled road and stays at least 0.38 m inside the curb.
+
+### Locust Street north of Church Avenue (H9)
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236551,3983680,236647,3983810/1152x1560.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a striped shoulder on the west
+and a broken white line on the east. The through lane count in
+[OpenStreetMap](https://www.openstreetmap.org/way/830637676)
+alone left only 5.6 m of pavement. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236595,3983673,236655,3983733/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+also shows the wider crossing and the stop set behind it.
+Keep the one-way street and the three other walks at Church.
+The measured approach tapers back to the previous outline just
+before Clinch. The section under the skywalk is approximate.
+
+Stations in `src/locustApproach.json` run north from Church with
+west and east offsets from the mapped axis. Use the same edges for
+traffic, fixtures, the curb field and the printed map. The stop
+line is 6.64 m long. The 19 bars repeat at 61 cm along a skew.
+In the 2025 image the average brightness difference between
+paint and adjacent gaps rose from −0.8 to +10.4 on a scale of
+0–255. The older aerial does not resolve the individual bars.
+
+On 46,200 samples the new paint sits 3.9–7.7 cm above the road and
+at least 17 cm from the curb. Move the northeast signal behind the
+rounded corner to clear the new pavement by 1.27 m.

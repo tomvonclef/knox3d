@@ -565,3 +565,28 @@ the median absolute vertical error fell from 18.4 to 2.0 cm, and the
 95th percentile from 67 to 40 cm. The maximum rose from 4.02 to 4.62 m
 at nine unclassified high returns near (43, −16) in local coordinates.
 Neither later flight shows a clear structure or shadow there.
+
+## James Agee Street south of Highland
+
+Part 574 is on the east side of the street. The
+[October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235754,3983618,235778,3983642/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows two valleys converging on the main ridge. Trees obscure most of
+the street side in the
+[April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235754,3983618,235778,3983642/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+
+Measure u east and slightly north from (−863.8, 122.5), parallel to
+the south wall, and v along the street toward Laurel. Opposing slopes
+in the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+meet at u 5.75, y 56.80 on the main roof and v 5.05, y 56.82 on the
+street gable. The lower roofs at both ends fall to about y 49.7.
+[ageeGables.js](../src/ageeGables.js) keeps the existing ground outline,
+splits the side walls at the lower roofs and uses a common pitch of 0.96
+above the second floor. The aerial bake records the main gable. The mesh
+supplies the other pitches and heights on the 2 m surface grid.
+
+For the 141 classified building returns inside the footprint, median
+absolute height error fell from 1.03 m to 0.032 m and the 90th percentile
+from 2.21 m to 0.086 m. The exact overhangs remain estimates. Five
+returns on the lower south roof project beneath the upper eave, within
+0.34 m of the edge. The taller returns there support carrying the upper
+ridge to v 9.34. The aerial does not resolve the trim or chimney details.
