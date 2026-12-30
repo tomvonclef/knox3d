@@ -6,6 +6,7 @@ import { circleParkPaint } from './circlePark.js';
 import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
+import { parkwayPaint } from './parkwayBend.js';
 import { parkwayShoulder } from './parkwayWall.js';
 import { summitRampPaint, summitRampPavement } from './summitRamp.js';
 import { summitBridgePaint, summitSpan } from './summitBridge.js';
@@ -630,6 +631,8 @@ export function roadPaint(W, u, lots, pip) {
   const extra = sideLanes(W.city), mouths = openings(W.city);
   const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
   const wedges = layout.gores();
+  const southBend = roads.find(r => r.name === 'James White Parkway' && r.p[0][0] === 575.8);
+  const northBend = roads.find(r => r.name === 'James White Parkway' && r.p.at(-1)[0] === 585);
   for (const r of roads) {
     if (r.br && summitSpan(W.city.roads[r.i])) continue;
     // The Fifth Avenue deck carries its own wheel tracks and paint.
@@ -654,6 +657,11 @@ export function roadPaint(W, u, lots, pip) {
     const median = neylandEast(r);
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
+      // Both sides of the parkway use the measured median below.
+      if (southBend && northBend) {
+        if (r === southBend) la = Math.max(la, 190);
+        if (r === northBend) lb = Math.min(lb, 342.16);
+      }
       // Keep the double yellow behind the stop on Fulmer and clear of
       // the checkerboard on the first block of Peyton Manning Pass.
       if (r.name === 'Phillip Fulmer Way') {
@@ -826,6 +834,7 @@ export function roadPaint(W, u, lots, pip) {
   if (hall?.dk) hallBridgePaint({ br: true, height: (x, z) => along(hall.dk, x, z)[1] + .075 }, bar);
   const muroran = W.city.roads.some(r => r[3] === 'Muroran Drive');
   if (muroran) muroranPaint(bar, vert, W.groundAt);
+  if (southBend && northBend) parkwayPaint(vert, W.groundAt);
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
   for (const r of roads) if (r.name === 'Historic Preservation Drive') preservationPaint(r, at, bar, vert, W.groundAt);

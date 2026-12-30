@@ -220,7 +220,12 @@ export function lampPlan(W, idx) {
     const jackson = k === 4 && Math.hypot(x-195.86,z+854.59)<.1;
     // Keep four old mast draws in the sequence for other streets.
     const fifth = k === 2 && x > -644 && x < -507 && Math.abs(z + 1021.3 + .601 * (x + 507.2)) < 10;
-    if (rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+    // Four automatic masts would rise through or against the barrier
+    // below the Coliseum. Keep the draws, as for the Fifth Avenue span.
+    const parkway = k === 2 && x > 600 && x < 696 && z > -180 && z < -92 &&
+      [[602.38,-178.11], [625.25,-142.24], [655.95,-112.56], [694.43,-93.18]]
+        .some(([a,b]) => Math.hypot(x-a, z-b) < .1);
+    if (parkway || rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped += k === 1 || k === 4 ? 2 : 3;
       continue;
     }

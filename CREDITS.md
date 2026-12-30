@@ -6,6 +6,12 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- Riverboat landing, K&A Line bridge channel span, Jones Street tanks and James White Parkway bend by OpenAI Codex, CC0 1.0.
+- Volunteer Landing Lane roof and pool, Henley south pier and bank, marina canopy and south bank slips by OpenAI Codex, CC0 1.0.
+- South bank lookout and slopes, Volunteer Landing dock, 303 Flats roof and pool by OpenAI Codex, CC0 1.0.
+- Carmichael Street pavement and trees, Melrose, Highland and Middle curbs, Wall Avenue and 11th Street roofs by OpenAI Codex, CC0 1.0.
+- Broadway roof wing, Highland and Melrose crossings, Locust curbs, stadium walk and Agee gables by OpenAI Codex, CC0 1.0.
+- Willow clearance, Fair Park roof, State and Dawson markings, Broadway lane change, West Hill rooftops and Blackstock access by OpenAI Codex, CC0 1.0.
 - Promenade Garage deck, Hall of Fame median, Cumberland Avenue markings near 16th and East Summit Hill pedestrian refuge by OpenAI Codex, CC0 1.0.
 - Cooper Street barrel roof, house on Clinch Avenue, Mimosa Avenue roadway and Walnut at Main crossings by OpenAI Codex, CC0 1.0.
 - Clinch at Locust and 12th at White crossings, Summit Hill ramp markings and parking near East Summit Hill by OpenAI Codex, CC0 1.0.

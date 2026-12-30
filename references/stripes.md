@@ -974,3 +974,28 @@ of Circle is unchanged. Measured along the diagonal, the first and last
 stripe centers are 1.46 m and 0.75 m from their respective curbs. All
 paint samples clear the curb by at least 28 cm. Both mapped road axes
 keep at least 1.45 m of pavement to either side through the correction.
+
+### James White Parkway below the Coliseum, M7
+
+The [October 2025 NAIP flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237172,3983807,237392,3983987/1320x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237172,3983807,237392,3983987/1320x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show two yellow edges at the raised divider and seven diagonal white bars
+on the outer shoulder of the single lane. The two white shoulder lines
+are about 6 and 9.45 m from the divider. Retain the mapped roadway axes,
+extend the asphalt around the curve and fit the paint to the divider.
+The line widths and joins below the spans are estimates. In the 120 × 96 m
+view centered at (624, −144), average 2023 brightness under the white
+markings within 9.75 m of the median rises from 151 to 166 on a 0–255 scale.
+
+The [USGS 2016 point cloud](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+locates a 185 m median and a second wall about 13.4 m to its northeast.
+Fit the median crest relative to the road. Use the absolute heights of
+the upper ramp parapet as it climbs toward the flyover. In 2 m steps
+along each wall, compare the cap with the highest return within 1.2 m
+along and 0.42 m across. Median absolute vertical differences are 3.3 cm
+at 93 stations on the median and 4.4 cm at 94 stations on the ramp wall.
+These are fitting checks against the same survey. The wall sections and
+colors are estimates. The 4 m terrain grid still slopes up through the
+outside shoulder, concealing some of the retaining face below the parapet.
+Omit four procedural masts at the median while keeping the random draws
+for the other fixtures.

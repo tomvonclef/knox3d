@@ -597,3 +597,62 @@ samples meet a surface within 2 cm in height.
 [i16inner2025]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236689,3982767,236761,3982847/1080x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
 [i16wide2025]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236615,3982731,236783,3982859/1680x1280.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
 [i16west2025]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236533,3982645,236685,3982809/1216x1312.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+
+## Railroad bridge over the channel (I14)
+
+In [NS K&A Line Bridge 2025c](https://commons.wikimedia.org/wiki/File:NS_K%26A_Line_Bridge_2025c.jpg)
+and [2025d](https://commons.wikimedia.org/wiki/File:NS_K%26A_Line_Bridge_2025d.jpg)
+(Antony-22, 1 April 2025, CC BY-SA 4.0), the opening between stations
+217.4 and 265.3 m has red boards at each end, a green board near the
+middle and a ladder above the northern masonry pier. The full-length
+side railing previously crossed this opening. Leave the truss clear
+except for the short access frames visible next to the green board.
+Keep the rail alignment, the original six panels and both pier stations.
+
+For photograph 2025c, use 17 joints on the upper and lower chords,
+with the waterline as a height check. The fitted camera is at
+(−119.30, 2.19, 783.52) with focal length 4,199 pixels in the original
+6,240 × 4,160 image. The three board centers are near (1572,1699),
+(2459,1783) and (3191,1854). See [the projection test](../test/railbridge.test.js)
+for the camera axes. The marks were placed from this same photograph.
+Check above the track at 0.5 m intervals along the span. The upper
+braces clear all 276 vertical probes through 5.4 m above the rails.
+
+At station 217.4 the visible shaft broadens by about 8% from the upper
+masonry to the base. The old model widened it by 25%, nearly hiding
+the ledge at the top of the flared concrete collar. In the
+[2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json),
+28 points between y 3.1 and 7.8 span about 4 m along the track.
+The 108 points from y 1.25 to 2.6 span about 6.7 m after removing
+the outer percentiles. Use a 3.83–4.14 m shaft on a collar 6.48 m
+across at the top. Ribbed steel continues into the water below the
+collar. Board sizes, pile spacing, ladder rungs and the finer steel
+members in [railbridge.js](../src/railbridge.js) are estimates.
+
+## Storage tanks north of Jones Street (P12)
+
+The [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237568,3983340,237648,3983420/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237568,3983340,237648,3983420/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP frames show shallow
+steel cones with a raised walkway on the northern pair and parallel pipes
+leading southwest to the little ribbed canopy. The October view looks
+obliquely across the tanks. Its roof centers lie about 4.5 m east of their
+bases. Keep the shell axes from the
+[2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The easternmost tank crosses the map boundary.
+
+For [the five tanks](../src/jonesTanks.js), fit circles to returns between
+y 7 and 19.8 near the mapped rims, downweighting radial residuals over
+6 cm. Fit a straight fall from peak to eave inside 93% of each radius.
+Radii range from 9.29 to 13.93 m, and the fall from 0.48 to 0.96 m.
+Every fifth point was held out of both fits. For the 1,387 roof checks
+(y 19.7–21.9, inside the same radius cut), median absolute error against
+the top triangles fell from 0.636 to 0.022 m and the 90th percentile
+from 0.873 to 0.058 m. The largest residual rose from 1.24 to 1.54 m
+where the upper steelwork stands above the cone.
+
+Three outer runs rise around the shells. The stairs seat against the
+wall and end at the leading edge of each landing. The long rack reaches
+y 9.9. The transverse runs crest near 10.8 and 10.4, then drop to about
+8 just before the shells. Of 143 held-out high returns over the main
+rack, 112 project onto steel and 31 fall through gaps. Pipe count,
+individual fittings, stair details, supports and finishes are estimates.
+The overhead structures leave the walking grid on the ground.

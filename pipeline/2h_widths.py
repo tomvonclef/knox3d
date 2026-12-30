@@ -135,7 +135,15 @@ melrose = shapely.Polygon(json.loads((DATA.parents[1] / 'src/melroseApron.json')
 middle = json.loads((DATA.parents[1] / 'src/middleCurbs.json').read_text())
 middle_walk, splitter = [shapely.Polygon(r) for r in middle]
 walks = middle_walk.union(splitter)
-aprons = unary_union([walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+# James White Parkway at the Coliseum. The two mapped axes omit the
+# central barrier and the hatched shoulder. Widen only between the spans.
+bend = np.array(json.loads((DATA.parents[1] / 'src/parkwayBend.json').read_text()))[:, :2]
+dx, dz = np.gradient(bend, axis=0).T
+normal = np.column_stack([dz, -dx]) / np.hypot(dx, dz)[:, None]
+ease = np.minimum(1, np.minimum(np.arange(len(bend)), np.arange(len(bend))[::-1]) / 2)[:, None]
+parkway = shapely.Polygon(np.concatenate([bend - normal * (9.6 + 2.5 * ease),
+                                           (bend + normal * (6.5 + 6.8 * ease))[::-1]]))
+aprons = unary_union([parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 
 # Highland at 14th. Replace both mapped edges, including the sidewalk
 # inside the old road at the narrow crossing. The profiles end at full
@@ -160,7 +168,7 @@ junction = old_highland.buffer(FULL + .5)
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH and r[3] != 'Carmichael Street'])
 wide = unary_union([streets, *extra])
 region = wide.union(aprons).union(corridor).union(verge).union(junction)
-extra.extend([locust, circle_park, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+extra.extend([parkway, locust, circle_park, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 near = region.buffer(40)
 street = unary_union([path(r).buffer(WIDTH.get(r[3], r[1] / 10) / 2, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)

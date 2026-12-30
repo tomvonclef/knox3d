@@ -4,6 +4,7 @@ import { sherrodHillRoof } from './sherrodHill.js';
 import { lowerDriveRoof } from './lowerDrive.js';
 import { grandDormer } from './grandGable.js';
 import { marinaCanopy } from './marinaRoof.js';
+import { riverboatLanding, riverboatPart } from './riverboatLanding.js';
 import { broadwayRoof } from './broadwayRoof.js';
 import { flagshipRoof } from './flagship.js';
 import { summitDeck, summitSpan } from './summitBridge.js';
@@ -35,6 +36,7 @@ import { walnutClinchRoof } from './walnutClinchRoof.js';
 import { broadwayWingRoof } from './broadwayWing.js';
 import { fairBendRoof } from './fairBend.js';
 import { cooperRoof } from './cooperRoof.js';
+import { jonesTank } from './jonesTanks.js';
 import { fairRailRoof } from './fairRailRoof.js';
 import { samHoustonPorch } from './samHouston.js';
 import { highlandRoof } from './highland.js';
@@ -52,6 +54,7 @@ import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
 import { garageWalls } from './hiltonGarage.js';
 import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
+import { parkwayBarrier } from './parkwayBend.js';
 import { cutParkway, parkwayWall } from './parkwayWall.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
@@ -195,10 +198,6 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const yard = new Geo(); function canopy(ring, y, flat, seed) { const n = ring.length, w = seed % 3 === 0; yard.set(w ? '#6b5a47' : '#9a9d9a', w ? .9 : .5, w ? 0 : .5, 0, 5); let cx = 0, cz = 0; for (const p of ring) { cx += p.x / n; cz += p.y / n; } const sh = ring.map(p => { const l = Math.hypot(p.x - cx, p.y - cz) || 1, k = Math.max(0, l - .5) / l; return [cx + (p.x - cx) * k, cz + (p.y - cz) * k]; });
     for (let i = 0; i < n; i++) { const a = sh[i], b = sh[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / 6.5)); if (L < .6) continue; for (let k = 0; k < m; k++) { const x = a[0] + (b[0] - a[0]) * k / m, z = a[1] + (b[1] - a[1]) * k / m, g = Math.max(W.groundAt(x, z), -2.5); if (y - g > 1) for (const [px, pz] of stand(x, z, a, b, k ? null : sh[(i + n - 1) % n], cx, cz)) yard.box(px, (y + g) / 2, pz, .24, y - g, .24); } yard.bar([a[0], y - .22, a[1]], [b[0], y - .22, b[1]], .22); }
     if (flat) { const tri = T.ShapeUtils.triangulateShape(ring, []); yard.set('#8d8f8c', .8); for (const [a, b, c] of tri) { const A = ring[a], B = ring[b], C = ring[c], up = (B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y) < 0; yard.tri(...(up ? [A, C, B] : [A, B, C]).map(p => [p.x, y - .45, p.y])); } yard.set(w ? '#7c6a55' : '#d9dbd8', .6, .1, 0, 5); for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], q2 = [[a.x, y - .45, a.y], [b.x, y - .45, b.y], [b.x, y + .06, b.y], [a.x, y + .06, a.y]]; yard.quad(...q2).quad(...q2.reverse()); } } }
-  // steel storage tanks: a shallow cone roof, plate seams, a rail and a stair that winds up the side
-  function tank(ring, x, z, y1, seed) { let r = 0; for (const p of ring) r += Math.hypot(p.x - x, p.y - z) / ring.length; const g = Math.min(...[0, 1, 2, 3].map(i => W.groundAt(x + Math.cos(i * 1.57) * r, z + Math.sin(i * 1.57) * r))), h = y1 - g, N = 40, G = yard; G.set('#d3d4cf', .55, .15, 0, 5).push(x, 0, z, 0, seed % 6).cyl(0, g + h / 2 - .3, 0, r, h + .6, N).set('#dcddd8', .6, .1, 0, 5).lathe([[r + .12, y1], [r * .5, y1 + r * .075], [.05, y1 + r * .11]], N);
-    for (let y = g + 2.4; y < y1 - 1; y += 2.4) G.set('#a9aaa4', .7, .1).cyl(0, y, 0, r + .02, .05, N); G.set('#b9bab4', .5, .4).cyl(0, y1 - .1, 0, r + .14, .3, N).set('#c9b23c', .5, .3); for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P3 = (t, y, q2 = r) => [Math.cos(t) * q2, y, Math.sin(t) * q2]; G.bar(P3(a, y1 + .1), P3(a, y1 + 1.1), .03).bar(P3(a, y1 + 1.1), P3(b, y1 + 1.1), .03); }
-    const st2 = Math.ceil(h / .28); for (let i = 0; i < st2; i++) { const a = i * .85 / r; G.set('#8e908b', .6, .5).push(0, g + .3 + i * .28, 0, 0, -a).box(r + .45, 0, 0, .85, .05, .3).pop(); if (i % 4 === 0) G.set('#c9b23c', .5, .3).bar([Math.cos(a) * (r + .85), g + .3 + i * .28, Math.sin(a) * (r + .85)], [Math.cos(a) * (r + .85), g + 1.35 + i * .28, Math.sin(a) * (r + .85)], .03); } G.pop(); }
   const _c = new T.Color(); const inStad = inStadium(W);
   const kit = facadeKit(W, pip); const beds = []; kit.fronts.push(...crossoverFronts(W), ...blockFronts(W), ...parkFronts(W)); out.fronts = kit.fronts; out.blanks = kit.blanks;
   northRamp(yard, W.groundAt);
@@ -209,6 +208,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   kaoGrounds(yard, W);
   scene.add(kaoSign());
   parkwayWall(W,yard);
+  parkwayBarrier(W,yard);
+  function tank(ring, x, z, y1, seed) { let r = 0; for (const p of ring) r += Math.hypot(p.x - x, p.y - z) / ring.length; const g = Math.min(...[0, 1, 2, 3].map(i => W.groundAt(x + Math.cos(i * 1.57) * r, z + Math.sin(i * 1.57) * r))), h = y1 - g, N = 40, G = yard; G.set('#d3d4cf', .55, .15, 0, 5).push(x, 0, z, 0, seed % 6).cyl(0, g + h / 2 - .3, 0, r, h + .6, N).set('#dcddd8', .6, .1, 0, 5).lathe([[r + .12, y1], [r * .5, y1 + r * .075], [.05, y1 + r * .11]], N);
+    for (let y = g + 2.4; y < y1 - 1; y += 2.4) G.set('#a9aaa4', .7, .1).cyl(0, y, 0, r + .02, .05, N); G.set('#b9bab4', .5, .4).cyl(0, y1 - .1, 0, r + .14, .3, N).set('#c9b23c', .5, .3); for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P3 = (t, y, q2 = r) => [Math.cos(t) * q2, y, Math.sin(t) * q2]; G.bar(P3(a, y1 + .1), P3(a, y1 + 1.1), .03).bar(P3(a, y1 + 1.1), P3(b, y1 + 1.1), .03); }
+    const st2 = Math.ceil(h / .28); for (let i = 0; i < st2; i++) { const a = i * .85 / r; G.set('#8e908b', .6, .5).push(0, g + .3 + i * .28, 0, 0, -a).box(r + .45, 0, 0, .85, .05, .3).pop(); if (i % 4 === 0) G.set('#c9b23c', .5, .3).bar([Math.cos(a) * (r + .85), g + .3 + i * .28, Math.sin(a) * (r + .85)], [Math.cos(a) * (r + .85), g + 1.35 + i * .28, Math.sin(a) * (r + .85)], .03); } G.pop(); }
   const drive = new Geo(), driveSpans = [];
   let hasHiltonGarage = false;
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
@@ -245,12 +248,13 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (seed === 538 && y1d === 160) continue;
     if (kaoCorner(part) || kaoWing(part)) continue;
     if (stagePart(part)) { stage(yard); continue; }
+    if (riverboatPart(part)) { riverboatLanding(yard); continue; }
     if (seed === 17 && y1d === 317 && rings[0][0] === 4548) { podium(yard); continue; }
     if (seed === 453 && [9233, 9348, 10150].includes(rings[0][0])) {
       if (y1d === 500) vision(yard);
       continue;
     }
-    let y1 = y1d / 10; const y0 = y0d / 10 - 1.5, P = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 10, r[i + 1] / 10)); return o; }); let cx = 0, cz = 0; for (const v of P[0]) { cx += v.x; cz += v.y; } cx /= P[0].length; cz /= P[0].length; if (sid0 === 10) continue; if (sid0 === 9) { tank(P[0], cx, cz, y1, seed); continue; } const open = sid0 === 8, t = tile(cx, cz); _c.set(hex); let lk = kit.recipe(cx, cz, open ? 5 : sid0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); if (lk.skip) continue; lk = marketLook(lk, P[0]); const home = gab0 && !open && !lk.kn && sid0 < 5 && sid0 !== 3 ? planHome(W, kit, P, y0 + 1.5, y1, seed, pip) : null; if (home) { if (lk.st === 4) lk.col = home.col; else if (lk.st) { _c.set(brickCoat(seed)); lk = kit.recipe(cx, cz, 0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); } } const sid = lk.st, col = lk.col; if (lk.poly) { P.length = 1; P[0] = lk.poly.map(p => new T.Vector2(...p)); } if (lk.omit) {
+    let y1 = y1d / 10; const y0 = y0d / 10 - 1.5, P = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 10, r[i + 1] / 10)); return o; }); let cx = 0, cz = 0; for (const v of P[0]) { cx += v.x; cz += v.y; } cx /= P[0].length; cz /= P[0].length; if (sid0 === 10) continue; if (sid0 === 9) { if (!jonesTank(yard, W, part)) tank(P[0], cx, cz, y1, seed); continue; } const open = sid0 === 8, t = tile(cx, cz); _c.set(hex); let lk = kit.recipe(cx, cz, open ? 5 : sid0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); if (lk.skip) continue; lk = marketLook(lk, P[0]); const home = gab0 && !open && !lk.kn && sid0 < 5 && sid0 !== 3 ? planHome(W, kit, P, y0 + 1.5, y1, seed, pip) : null; if (home) { if (lk.st === 4) lk.col = home.col; else if (lk.st) { _c.set(brickCoat(seed)); lk = kit.recipe(cx, cz, 0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); } } const sid = lk.st, col = lk.col; if (lk.poly) { P.length = 1; P[0] = lk.poly.map(p => new T.Vector2(...p)); } if (lk.omit) {
       // Inclusive ranges, last vertices first so earlier indices stay put.
       for (let k = 0; k < lk.omit.length; k += 2) P[0].splice(lk.omit[k], lk.omit[k + 1] - lk.omit[k] + 1);
     }
@@ -553,6 +557,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Discard before drawing orientations or shuffling the game-day tents.
     // The old outline of Yardley Flats covered a third, on Florida Street.
     if ((x === -288.2 && z === 912.2) || (x === -279.2 && z === -991.2) || (x === 741.2 && z === -1017.8)) continue;
+    // Two false detections under the old Jones tank rims had no RNG slot.
+    if ((x === 989.8 && z === 360.2) || (x === 1004.2 && z === 334.8)) continue;
     // Along Daniels the old Cooper gable covered three pieces of roof
     // shadow. Keep these detections out of the seeded draws as well.
     if ((x === -448.2 && z === -995.8) || (x === -443.2 && z === -998.8) || (x === -439.2 && z === -1001.2)) continue;
