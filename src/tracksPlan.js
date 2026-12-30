@@ -49,4 +49,5 @@ export function surveyWalls(parts) {
 
 // Feet of the gray pole and the steel one, both with transformers.
 export const POLES = { gray: [-16.65, 78.9], steel: [-24.15, 97.8] };
-export const LAMPS = [[-27.38, 79.34], [-31.36, 89.31], [-25.4, 99.95], [-29.2, 110.25]], HYDRANT = [-29.04, 83.56], POSTS = [[-24.45, 93.5], [-26.4, 97.1], [-31.97, 112.3]], FENCE = { t: 70.2, from: -32.7, step: 2.3, count: 27 };
+// The white post nearer to Jackson is in jacksonCourt.js.
+export const LAMPS = [[-27.38, 79.34], [-31.36, 89.31], [-25.4, 99.95], [-29.2, 110.25]], HYDRANT = [-29.04, 83.56], POSTS = [[-24.45, 93.5], [-26.4, 97.1]], FENCE = { t: 70.2, from: -32.7, step: 2.3, count: 27 };

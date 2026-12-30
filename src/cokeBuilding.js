@@ -79,7 +79,9 @@ function behind(g) {
   const e = cokeWall(N), step = A(-14.5, 110.4), back = A(-8.1, 110.8), x0 = A(-8.1, 117.5); g.set(PLUM, .93, 0, 0, 43);
   face(g, step, e, len => { g.box(len / 2, 27.05, -.15, len, 8.5, .3); }); face(g, back, step, len => { g.box(len / 2, 27.05, -.15, len, 8.5, .3); g.set('#8d8b84', .6, .2).box(len / 2, 30.8, .1, len, .14, .16); });
   const y = 31.05, P = q => [q[0], y, q[1]], a = cokeFront(.3), b = cokeFront(F); g.set('#5a595a', .95, 0, 0, 15); up(g, P(a), P(b), P(A(-14.5, 117.5)), P(cokeWall(N, -.3))); up(g, P(step), P(A(-14.5, 117.5)), P(x0), P(back));
-  // Brown boards on the roof hide its units from the tracks.
+  // Three units with fans, where the aerial shows them. Brown boards hide
+  // them from the tracks.
+  for (const t of [109.28, 111.78, 115.23]) g.roofUnit(() => { const [x, z] = A(-22.8, t); g.push(x, 0, z, 0, TURN); g.set('#8f8879', .5, .4).box(0, 31.49, 0, 1.16, .89, 1.27).set('#403e3a', .5, .4).cyl(0, 31.95, 0, .471, .062, 12); g.pop(); });
   { const q0 = A(-14.6, 106.1), q1 = A(-24.1, 106.15); face(g, q0, q1, len => { const X = s => (s + 14.6) / -9.5 * len; g.set('#4c3f35', .92, 0, 0, 0); solid(g, poly([[0, 31], [X(-24.1), 31], [X(-24.1), 33.02], [X(-18.73), 33.08], [X(-18.7), 32.8], [0, 32.72]]), -.05, .05); g.set('#352b25', .95); for (const y of [31.55, 31.98, 32.4]) g.box(len / 2, y, .002, len - .1, .018, .01, 0, 0, .004); g.set('#3f352d', .8).box(X(-21.4), 33.07, -.03, X(-24.1) - X(-18.7), .04, .12); }); }
   // The saloon’s party wall behind it steps down to the east, with two stacks.
   const p = A(-8.1, 117.35), q = A(-30.7, 117.25); face(g, p, q, len => {
@@ -171,7 +173,7 @@ export function cokeBuilding(W, add) {
 
 // What stops a walker, for pipeline/2g_walk.mjs. The gate is shut.
 export function cokeWalk() {
-  const line = (a, b, h, y = 23.2) => [...A(...a), ...A(...b), y, h], wall = (a, b) => [...a, ...b, 22.8, 9], { t, east, west } = YARD_WALL, mid = i => STUBS[i][1] - .4, out = [wall(cokeFront(0), cokeFront(F)), wall(cokeWall(N), cokeWall(0)), wall(cokeWall(N), A(-14.5, 110.4)), wall(A(-14.5, 110.4), A(-8.1, 110.8)), line([east, t], [west, t], 4.2), line([west, t], [west, 82.5], 3.5), line([west, 82.5], [STUBS[0][2], 82.5], 3.5), line([PLAQUE.s, PLAQUE.north], [PLAQUE.s, 105.95], 3.3), line([PLAQUE.east, PLAQUE.north], [PLAQUE.s, PLAQUE.north], 3.3), line([-23.1, 100.12], [-23.1, 103.55], 3)];
+  const line = (a, b, h, y = 23.2) => [...A(...a), ...A(...b), y, h], wall = (a, b) => [...a, ...b, 22.8, 9], { t, east, west } = YARD_WALL, mid = i => STUBS[i][1] - .4, back = STUBS[0][0] + .3, out = [wall(cokeFront(0), cokeFront(F)), wall(cokeWall(N), cokeWall(0)), wall(cokeWall(N), A(-14.5, 110.4)), wall(A(-14.5, 110.4), A(-8.1, 110.8)), line([east + .4, t], [west, t], 4.2), line([west, t], [west, back], 3.5), line([west, back], [STUBS[0][2], back], 3.5), line([PLAQUE.s, PLAQUE.north], [PLAQUE.s, 105.95], 3.3), line([PLAQUE.east, PLAQUE.north], [PLAQUE.s, PLAQUE.north], 3.3), line([-23.1, 99.65], [-23.1, 103.55], 3)];
   for (const i of [1, 2]) out.push(line([mid(i - 1), STUBS[i - 1][0] + .3], [mid(i - 1), STUBS[i][0] + .3], 3.2), line([mid(i - 1), STUBS[i][0] + .3], [STUBS[i][2], STUBS[i][0] + .3], 3.2));
   out.push(line([-19.35, 90.7], [-19.35, 94.95], 3.2), line([-19.35, 94.95], [STUBS[3][2], 94.95], 3.2), line([mid(3), 94.95], [mid(3), 99.65], 3), line([mid(3), 99.65], [STUBS[4][2], 99.65], 3)); return [[], out];
 }

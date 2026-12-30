@@ -17,7 +17,7 @@ const fade = p => { let k = 1; for (const [a, b] of ENDS) { const dx = b[0] - a[
 const _c = new T.Color(), OLD = new T.Color('#6e6a62'), NEW = new T.Color(ASPHALT);
 const blend = (g, tone, ...p) => { const n = g.c.length; up(g, ...p); for (let i = n, k = g.p.length - (g.c.length - n); i < g.c.length; i += 3, k += 3) { tone(_c, g.p[k], g.p[k + 2]); g.c[i] = _c.r; g.c[i + 1] = _c.g; g.c[i + 2] = _c.b; } };
 // From the seam before the tracks southward the asphalt is old and pale.
-const PALE = new T.Color('#838280'), WORN = new T.Color('#6d6c6b'), asphalt = (c, x, z) => { c.copy(OLD).lerp(NEW, fade([x, z])); if (z < -900 && x > 150) c.lerp(PALE, Math.max(0, Math.min(1, (toCorner(x, z)[1] - 53) / .5)) * .95).lerp(WORN, Math.max(0, Math.min(1, (toCorner(x, z)[1] - 76) / 3))); };
+const PALE = new T.Color('#838280'), WORN = new T.Color('#6d6c6b'), asphalt = (c, x, z) => { c.copy(OLD).lerp(NEW, fade([x, z])); const [s, t] = toCorner(x, z); if (t > 53 && s > -70 && s < 20) c.lerp(PALE, Math.min(1, (t - 53) / .5) * .95).lerp(WORN, Math.max(0, Math.min(1, (t - 76) / 3))); };
 
 function sheets(g, W) {
   const at = (p, h) => [p[0], W.groundAt(...p) + h, p[1]]; g.set(ASPHALT, .96, 0, 0, 46);
@@ -33,11 +33,11 @@ function walks(g, W) {
     for (const { i, p, q } of walkStrips(rows)) {
       const ramp = Math.max(p.h, q.h) < LIFT + .03;
       const old = name === 'lot' && i < 14, south = name === 'east' || name === 'west', yellow = name === 'lot' && (i > 9 && i < 14 || i === 15 || i > 18 && i < 23) || name === 'east' && (toCorner(...p.o)[1] < 99.5 || toCorner(...p.o)[1] > 110.6) || name === 'regas' && (i > 5 && i < 10 || i > 13);
-      g.set(old ? '#8d897d' : south ? '#7d7a74' : CONCRETE, .93, 0, 0, 46); top(g, at(p.k2, p.h), at(q.k2, q.h), at(q.m, q.h), at(p.m, p.h)); top(g, at(p.m, p.h), at(q.m, q.h), at(q.e, q.h), at(p.e, p.h));
+      g.set(old ? '#8d897d' : south ? '#7d7a74' : CONCRETE, .93, 0, 0, 46); top(g, at(p.k2, p.h), at(q.k2, q.h), at(q.m, q.hm), at(p.m, p.hm)); top(g, at(p.m, p.hm), at(q.m, q.hm), at(q.e, q.he), at(p.e, p.he));
       // The curb is cast on its own, with an open joint behind it.
       const paint = yellow && !ramp; if (!(south && paint)) { g.set(south ? '#73706a' : '#8b8a83', .94, 0, 0, 46); top(g, at(p.o, p.h), at(q.o, q.h), at(q.k, q.h), at(p.k, p.h)); } if (paint) { const e = (o, k) => mix(o, k, south ? 1 : .42); g.set(south ? shade('#a48d50', .9 + .16 * Math.sin(p.o[0] * 9)) : '#b08f3c', .9, 0, 0, 46); top(g, at(p.o, p.h + .003), at(q.o, q.h + .003), at(e(q.o, q.k), q.h + .003), at(e(p.o, p.k), p.h + .003)); g.set('#8b8a83', .94, 0, 0, 46); } g.quad(at(p.o, LIFT - .06), at(q.o, LIFT - .06), at(q.o, q.h), at(p.o, p.h));
       g.set(JOINT, .97); top(g, at(p.k, p.h - .004), at(q.k, q.h - .004), at(q.k2, q.h - .004), at(p.k2, p.h - .004));
-      g.set('#83817a', .95, 0, 0, 46).quad(at(p.e, -.05), at(q.e, -.05), at(q.e, q.h), at(p.e, p.h));
+      g.set('#83817a', .95, 0, 0, 46).quad(at(p.e, -.05), at(q.e, -.05), at(q.e, q.he), at(p.e, p.he));
     }
   }
 }

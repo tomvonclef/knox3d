@@ -35,7 +35,7 @@ export const ROADS = [
   [[M(90.4, -2.7), M(101.4, -2.7)], [M(90.4, 24), M(101.2, 24)]],
   // South of the tracks, with the worn apron in front of the walled yard.
   [[A(-27, 69.2), A(-13.35, 69.2)], [A(-28.6, 70.6), A(-13.4, 70.6)], [A(-29, 72.4), A(-13.5, 72.4)], [A(-28.2, 74.6), A(-15.6, 74.6)], ...SOUTH.map(t => [A(WEST_CURB(t) - .3, t), A(EAST_CURB(t) + .3, t)])],
-  [[A(-13.55, 72.4), A(-12.9, 72.9)], [A(-15.62, 74.6), A(-8.7, 76.3)], [A(-16.35, 75.6), A(-8.65, 77.6)], [A(-15.2, 80.1), A(-8.65, 80.1)]]
+  [[A(-13.55, 72.4), A(-12.9, 72.9)], [A(-15.62, 74.6), A(-8.7, 76.3)], [A(-16.35, 75.6), A(-8.65, 77.6)], [A(-17.3, 77), A(-8.65, 78.4)], [A(-15.2, 80.1), A(-8.65, 80.1)]]
 ];
 
 // Tracks: rail centres in t at s = 0, from the dark returns in the LiDAR.
@@ -61,7 +61,8 @@ export const clearTrack = (x, z) => { const [s, t] = toCorner(x, z); return t > 
 export const hump = t => { const q = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }; return (TRACK.top - LIFT) * q((t - 53.4) / 3.6) * (1 - q((t - 64) / 4.2)); };
 
 // Sidewalks: [curb point, height above the road, inner point]. A height of
-// 1.5 cm is a ramp. Rows with a third point end at a wall or a lot.
+// 1.5 cm is a ramp. Rows with a third point end at a wall or a lot. A last
+// number is the height at the inner point, where the walk falls that way.
 export const WALKS = {
   mill: [[A(34, -18.6), .13, A(34, -14.2)], [A(8.5, -18.55), .13, A(8.5, -14.2)], [A(3, -18.65), .13, A(3, -14.2)], [A(1.05, -18.72), .1, A(1.3, -14.2)], [A(.5, -18.78), .015, A(.9, -14.2)], [A(-.8, -18.9), .015, A(.42, -14.2)], [A(-1.5, -18.98), .11, A(.3, -14.2)], [A(-2.8, -18.82), .15, A(.27, -14.12)], [A(-3.8, -18.4), .16, A(.25, -13.95)], [A(-4.5, -17.6), .16, A(.25, -13.7)], [A(-4.85, -16.5), .15, A(.25, -13.4)], [A(-5, -15.2), .11, A(.25, -13)], [A(-5.05, -14.55), .015, A(.25, -12.7)], [A(-5, -13.25), .015, A(.25, -12.1)], [A(-4.8, -12.6), .1, A(.25, -11.6)], [A(-4.3, -11.8), .14, A(.25, -11)], [A(-4.25, -8), .14, A(.25, -8)], [A(-4.2, -3.5), .14, A(.25, -3.5)], [A(-3.4, 1), .14, A(.25, 1)], [A(-2.6, 4.5), .14, A(.25, 4.5)], [A(-2.5, 10), .14, A(.25, 10)], [A(-2.38, 17), .14, A(.25, 17)], [A(-2.36, 30), .14, A(.25, 30)], [A(-2.5, 46), .12, A(.25, 46)], [A(-2.62, 49.4), .02, A(.6, 49.4)]],
   site: [[M(-32, -15.5), .13, M(-32, -18.9)], [M(-15, -15.2), .13, M(-15, -18.8)], [M(-6, -14.1), .13, M(-6, -18.7)], [M(4.4, -13.5), .13, M(4.4, -18.6)], [M(6.2, -13.6), .13, M(6.2, -16.9)], [M(118, -14), .13, M(118, -17.1)], [A(-26, -18.7), .13, A(-26, -15.9)], [A(-18.2, -17.75), .12, A(-18.4, -14.6)], [A(-17.3, -17.6), .015, A(-17.8, -14.5)], [A(-15.6, -17.3), .015, A(-17.2, -14.4)], [A(-15, -17.1), .11, A(-17, -14.3)], [A(-14.4, -16.78), .15, A(-16.8, -14.1)], [A(-13.98, -16.62), .15, A(-16.7, -14)], [A(-13.1, -16.12), .15, A(-16.6, -13.9)], [A(-12.35, -15.25), .12, A(-15.9, -13.6)], [A(-12, -14.75), .015, A(-15.4, -13.2)], [A(-11.75, -13.35), .015, A(-15.2, -12.6)], [A(-11.65, -12.6), .1, A(-15.15, -12)], [A(-11.6, -10), .13, A(-15.1, -10)], [A(-11.85, -4), .13, A(-15.05, -4)], [A(-12.05, 8), .13, A(-14.95, 8)], [A(-12.2, 17), .13, A(-14.6, 17)], [A(-12.25, 18.8), .05, A(-14.1, 18.8)], [A(-12.35, 25.4), .05, A(-14.1, 25.4)], [A(-12.42, 27), .13, A(-14.5, 27)], [A(-12.5, 36), .13, A(-14.6, 36)], [A(-12.7, 44), .1, A(-14.9, 44)], [A(-13.4, 48), .02, A(-15.4, 48)]],
@@ -74,15 +75,15 @@ regas: [[M(-9.95, 14), .13, M(-13.2, 14)], [M(-10.4, 6), .13, M(-13.2, 6)], [M(-
 };
 // The two walks of Central south of the tracks.
 const FACE = t => -27.55 - .4076 * (t - 75.75);
-WALKS.east = [[A(-17.2, 76.8), .03, A(-15.1, 77)], [A(-17.55, 78), .1, A(-15.1, 78)], [A(EAST_CURB(80.2), 80.2), .13, A(-15.14, 80.2)], [A(EAST_CURB(82.4), 82.4), .13, A(-15.7, 82.4)], ...[82.9, 86, 90.9].map(t => [A(EAST_CURB(t), t), .13, A(-18.11 - .385 * (t - 84.86), t)]), [A(EAST_CURB(91), 91), .13, A(-19.3, 91)], [A(EAST_CURB(94.9), 94.9), .13, A(-19.3, 94.9)], ...[95.35, 99, 103.6].map(t => [A(EAST_CURB(t), t), .13, A(-18.11 - .385 * (t - 84.86), t)]), [A(EAST_CURB(103.9), 103.9), .13, A(-24.9, 103.9)], [A(EAST_CURB(105.9), 105.9), .13, A(-25.9, 105.9)], [A(EAST_CURB(113), 113), .13, A(-28.8, 113)]];
-WALKS.west = [[A(-25.75, 75.95), .012, A(-27.5, 75.8)], [A(-26.05, 77.4), .05, A(FACE(77.4) + .05, 77.4)], [A(WEST_CURB(79), 79), .12, A(FACE(79) + .05, 79)], ...[82, 90, 98, 102, 105.5].map(t => [A(WEST_CURB(t), t), .14, A(FACE(t) + .05, t)]), [A(-37.19, 106.95), .138, A(-39.75, 105.89)]];
+WALKS.east = [[A(-17.2, 76.8), .03, A(-15.1, 77)], [A(-17.55, 78), .1, A(-15.1, 78)], [A(EAST_CURB(80.2), 80.2), .13, A(-15.14, 80.2)], [A(EAST_CURB(82.4), 82.4), .13, A(-15.7, 82.4)], ...[82.9, 86, 90.9].map(t => [A(EAST_CURB(t), t), .13, A(-18.11 - .385 * (t - 84.86), t)]), [A(EAST_CURB(91), 91), .13, A(-19.3, 91)], [A(EAST_CURB(94.9), 94.9), .13, A(-19.3, 94.9)], ...[95.35, 99, 103.6].map(t => [A(EAST_CURB(t), t), .13, A(-18.11 - .385 * (t - 84.86), t)]), [A(EAST_CURB(103.9), 103.9), .13, A(-24.9, 103.9)], [A(EAST_CURB(105.9), 105.9), .13, A(-25.9, 105.9)], [A(EAST_CURB(111.4), 111.4), .13, A(-28.15, 111.4)], [A(EAST_CURB(113), 113), .012, A(-28.8, 113)]];
+WALKS.west = [[A(-25.75, 75.95), .012, A(-27.5, 75.8)], [A(-26.05, 77.4), .05, A(FACE(77.4) + .05, 77.4)], [A(WEST_CURB(79), 79), .12, A(FACE(79) + .05, 79)], ...[82, 90, 98, 102].map(t => [A(WEST_CURB(t), t), .14, A(FACE(t) + .05, t)]), [A(WEST_CURB(105.5), 105.5), .14, A(FACE(105.5) + .05, 105.5), .01], [A(-37.19, 106.95), .138, A(-39.75, 105.89), -.009]];
 export const CURB = .2;
 // The walks as they are cast: rows across, up to 1.7 m apart, each with its
-// curb edge o, joint k to k2, middle m, far edge e and height h. Both the
-// mesh and the height under a walker's feet come from these.
+// curb edge o, joint k to k2, middle m, far edge e and height h, hm at m and
+// he at e. Both the mesh and the height under a walker's feet come from these.
 const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-export const walkStrips = rows => rows.slice(1).flatMap(([c, h1, d], i) => {
-  const [a, h0, b] = rows[i], n = Math.max(1, Math.ceil(gap(a, c) / 1.7)), row = t => { const o = mid(a, c, t), e = mid(b, d, t), L = gap(o, e); return { o, e, k: mid(o, e, CURB / L), k2: mid(o, e, (CURB + .018) / L), m: mid(o, e, .55), h: LIFT + h0 + (h1 - h0) * t }; };
+export const walkStrips = rows => rows.slice(1).flatMap(([c, h1, d, f1 = h1], i) => {
+  const [a, h0, b, f0 = h0] = rows[i], n = Math.max(1, Math.ceil(gap(a, c) / 1.7)), row = t => { const o = mid(a, c, t), e = mid(b, d, t), L = gap(o, e), h = LIFT + h0 + (h1 - h0) * t, he = LIFT + f0 + (f1 - f0) * t; return { o, e, k: mid(o, e, CURB / L), k2: mid(o, e, (CURB + .018) / L), m: mid(o, e, .55), h, hm: h + (he - h) * .55, he }; };
   return Array.from({ length: n }, (_, j) => ({ i: i + 1, p: row(j / n), q: row((j + 1) / n) }));
 });
 
@@ -178,7 +179,7 @@ export function outsideZone(tri) {
 // same diagonal, found through a 4 m grid.
 const CELL = 4, faces = new Map();
 for (const rows of Object.values(WALKS)) for (const { p, q } of walkStrips(rows)) for (const [i, j] of [['o', 'k'], ['k', 'k2'], ['k2', 'm'], ['m', 'e']]) {
-  const c = [[p[i], p.h], [q[i], q.h], [q[j], q.h], [p[j], p.h]]; if (cross(c[0][0], c[1][0], ...c[2][0]) > 0) c.reverse();
+  const y = (v, k) => k === 'e' ? v.he : k === 'm' ? v.hm : v.h, c = [[p[i], y(p, i)], [q[i], y(q, i)], [q[j], y(q, j)], [p[j], y(p, j)]]; if (cross(c[0][0], c[1][0], ...c[2][0]) > 0) c.reverse();
   for (const t of [[c[0], c[1], c[2]], [c[0], c[2], c[3]]]) {
     const span = k => [Math.floor(Math.min(...t.map(v => v[0][k])) / CELL), Math.floor(Math.max(...t.map(v => v[0][k])) / CELL)], [x0, x1] = span(0), [z0, z1] = span(1), face = { p: t.map(v => v[0]), h: t.map(v => v[1]) };
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const key = x * 4096 + z; if (!faces.has(key)) faces.set(key, []); faces.get(key).push(face); }

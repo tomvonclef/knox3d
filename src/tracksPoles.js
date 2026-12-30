@@ -47,7 +47,7 @@ export function tracksPoles(g, W) {
   g.set('#191a1c', .7, .1);
   // Over the tracks from the pole by the mill: three on the crossarms and a
   // pair below them, then on to the steel pole.
-  for (const [o, y] of [[1.1, 38.2], [0, 38.75], [-1.1, 38.2]]) { cable(g, rail(o, 38.25), P(gs + o, gt - .2, y - .02), .55, .013, 14); cable(g, P(gs + o, gt - .2, y - .02), P(ss + o, st - .16, 38.27), .35, .013, 8); }
+  for (const [o, y, y0] of [[1.1, 38.2, 38.94], [0, 38.75, 39.04], [-1.1, 38.2, 38.94]]) { cable(g, rail(o, y0), P(gs + o, gt - .2, y - .02), .55, .013, 14); cable(g, P(gs + o, gt - .2, y - .02), P(ss + o, st - .16, 38.27), .35, .013, 8); }
   cable(g, rail(.1, 35.15), P(gs - .2, gt, 33.82), .35, .013, 14); cable(g, rail(.12, 35.05), P(gs - .2, gt, 33.7), .4, .021, 14); cable(g, P(gs, gt, 32.35), k([ss, st], .1, 31.45), .55, .042, 10); cable(g, P(gs + .15, gt, 32.2), k([ss, st], -.12, 31.2), .5, .02, 10); for (const [o, y0, y1] of [[.35, 34, 34.9], [-.35, 33.9, 34.9], [.2, 33.1, 33.3]]) cable(g, k([gs, gt], o, y0), k([ss, st], o, y1), .4, .013, 8);
   // Five heavy service cables to the weatherheads of the Melting Pot.
   const head = (u, o, y) => { const [x, z] = front(u, o); return [x, y, z]; }; for (const [i, [y0, y1, sag, r]] of [[33.55, 31.35, .75, .022], [33.45, 31.2, .78, .022], [33.3, 31.05, .72, .022], [33.1, 31.1, .95, .026], [32.95, 30.95, .92, .026]].entries()) { const a = P(gs - .22, gt - .05 + i * .04, y0), b = head(.35 + i * .05, .35 + i * .06, y1); cable(g, a, b, sag, r, 14); }

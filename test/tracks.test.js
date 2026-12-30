@@ -4,14 +4,16 @@ import test from 'node:test';
 import * as T from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
-import { cornerPoint as A, EAST_CURB, southRoad, toCorner, WEST_CURB } from '../src/depotPlan.js';
+import { cornerPoint as A, EAST_CURB, southRoad, surface, toCorner, WEST_CURB } from '../src/depotPlan.js';
+import { KINDS } from '../src/carbody.js';
+import { depotGround } from '../src/depotGround.js';
 import { cokeFront, cokeWall, COKE_FRONT, drive, FENCE, front, FRONT_LENGTH, HYDRANT, LAMPS, PLAQUE, POLES, POSTS, SIDE_LENGTH, STUBS, tracksPart, WALK_EDGE, YARD_WALL } from '../src/tracksPlan.js';
 import { FENCES } from '../src/walk.js';
 
 const drawn = new Set(); let depth = 0;
 const context = () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : k === 'measureText' ? () => ({ width: 100 }) : k === 'save' ? () => { depth++; } : k === 'restore' ? () => { depth--; } : k === 'fillText' ? t => { drawn.add(t); } : (...a) => { assert.ok(a.every(v => typeof v !== 'number' || Number.isFinite(v)), k); }, set: (o, k, v) => { o[k] = v; return true; } });
 globalThis.document ??= { createElement: () => ({ getContext: context }) };
-const { meltingPot, meltingPotSigns, PINK } = await import('../src/meltingPot.js'), { cokeBuilding, cokeSigns } = await import('../src/cokeBuilding.js'), { crossingSignal, GATE, MAST } = await import('../src/crossingSignal.js'), { streetSigns, tracksStreet } = await import('../src/tracksStreet.js'), { ART, Boards } = await import('../src/tracksSigns.js');
+const { meltingPot, meltingPotSigns, PINK } = await import('../src/meltingPot.js'), { cokeBuilding, cokeSigns } = await import('../src/cokeBuilding.js'), { crossingSignal, GATE, MAST } = await import('../src/crossingSignal.js'), { streetSigns, tracksParked, tracksStreet } = await import('../src/tracksStreet.js'), { ART, Boards } = await import('../src/tracksSigns.js');
 const W = await loadWorld(read), made = [], add = (g, x, y, z, turn = 0) => { const m = new T.Mesh(g.done(), new T.MeshBasicMaterial({ side: T.DoubleSide })); m.position.set(x, y, z); m.rotation.y = turn; m.updateMatrixWorld(true); made.push(m); return m; };
 for (const f of [meltingPot, cokeBuilding, crossingSignal, tracksStreet]) f(W, add);
 for (const m of made) { m.material = new T.MeshBasicMaterial({ side: T.DoubleSide }); m.children.forEach(c => { c.material = m.material; }); m.updateMatrixWorld(true); }
@@ -41,11 +43,12 @@ test('three map outlines move back to the survey and no other does', () => {
 test('the yard is closed by its stepped wall, and every stub clears the walk', () => {
   STUBS.forEach(([t, east, west], i) => { assert.ok(west < east && west > WALK_EDGE(t) - .02, `stub ${i} on the walk`); if (i) assert.ok(east < STUBS[i - 1][1] && t > STUBS[i - 1][0]); });
   assert.ok(YARD_WALL.west > STUBS[0][1] && PLAQUE.s < STUBS.at(-1)[2]);
-  // A walker inside cannot leave: rays from the middle of the yard toward the
-  // street and the tracks all cross a fence.
-  const cross = (p, q, [a, b, c, d]) => { const o = (x, y, u, v, m, n) => Math.sign((u - x) * (n - y) - (v - y) * (m - x)); return o(...p, ...q, a, b) !== o(...p, ...q, c, d) && o(a, b, c, d, ...p) !== o(a, b, c, d, ...q); }, near = FENCES.filter(f => { const [s, t] = toCorner(f[0], f[1]); return s > -32 && s < 2 && t > 74 && t < 112; });
-  for (const t of [84, 88, 92, 97, 101]) assert.ok(near.some(f => cross(A(-13, t), A(-29, t), f)), `open toward Central at ${t}`);
-  for (const s of [-9.5, -12, -14.5]) assert.ok(near.some(f => cross(A(s, 88), A(s, 74), f)), `open toward the tracks at ${s}`);
+  // A walker inside cannot leave: spread out from two places in the yard on a
+  // 5 cm grid, shoulders 8 cm wide, and see whether the street is reached.
+  const near = FENCES.map(f => [toCorner(f[0], f[1]), toCorner(f[2], f[3])]).filter(([[s, t]]) => s > -32 && s < 2 && t > 74 && t < 112); near.push([[-8.24, 78], [-8.24, 111]]);
+  const H = .05, S0 = -31, T0 = 70, N = 520, M = 840, shut = new Uint8Array(N * M), R = .04;
+  for (const [a, b] of near) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9; for (let i = Math.floor((Math.min(a[0], b[0]) - R - S0) / H); i <= (Math.max(a[0], b[0]) + R - S0) / H + 1; i++) for (let j = Math.floor((Math.min(a[1], b[1]) - R - T0) / H); j <= (Math.max(a[1], b[1]) + R - T0) / H + 1; j++) { if (i < 0 || j < 0 || i >= N || j >= M) continue; const s = S0 + i * H, t = T0 + j * H, k = Math.max(0, Math.min(1, ((s - a[0]) * (b[0] - a[0]) + (t - a[1]) * (b[1] - a[1])) / L / L)); if (Math.hypot(s - a[0] - k * (b[0] - a[0]), t - a[1] - k * (b[1] - a[1])) <= R) shut[i * M + j] = 1; } }
+  for (const [s, t] of [[-13, 90], [-18, 101.5]]) { const seen = Uint8Array.from(shut), q = [Math.round((s - S0) / H) * M + Math.round((t - T0) / H)]; seen[q[0]] = 1; while (q.length) { const c = q.pop(), i = c / M | 0, j = c % M, u = S0 + i * H, v = T0 + j * H; assert.ok(u > EAST_CURB(v) && v > 76, `out of the yard at ${u.toFixed(2)}, ${v.toFixed(2)}`); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const e = (i + x) * M + j + y; if (i + x >= 0 && i + x < N && j + y >= 0 && j + y < M && !seen[e]) { seen[e] = 1; q.push(e); } } } }
 });
 
 test('the street keeps its width, and nothing stands in it', () => {
@@ -75,4 +78,31 @@ test('the brick walls reach the ground', () => {
     const u = length * i / 20; if (wall === front && u > PINK[0] - .1 && u < PINK[1] + .1) continue;
     const from = wall(u, .8), [d] = look(from, wall(u, -1), W.walkAt(...from) + .12, mesh); assert.ok(d < 2.6, `${name}: gap at the foot, ${u.toFixed(1)} m along: ${d}`);
   }
+});
+
+test('the asphalt keeps one tone between the stop bars and Jackson', () => {
+  const start = made.length; depotGround(W, add); const road = made.splice(start).find(m => m.name === 'depot_central_paving'); road.updateMatrixWorld(true);
+  const colour = road.geometry.attributes.color, tone = (s, t) => { const [x, z] = A(s, t), h = new T.Raycaster(new T.Vector3(x, 40, z), new T.Vector3(0, -1, 0)).intersectObject(road, false).at(-1); return colour.getX(h.face.a); };
+  for (const k of [.2, .5, .8]) { const L = []; for (let t = 82; t < 112; t += 1.5) L.push(tone(WEST_CURB(t) + (EAST_CURB(t) - WEST_CURB(t)) * k, t)); assert.ok(Math.max(...L) - Math.min(...L) < .02, `${k}: ${L.map(v => v.toFixed(3))}`); }
+  // The apron runs under the start of the east walk.
+  assert.ok(surface(...A(-16.9, 76.5)) !== undefined, 'the mapped sidewalk shows');
+});
+
+test('the walks join what they meet without a ledge', () => {
+  for (const [name, at] of [['west', t => WEST_CURB(t) - .6], ['west, by the wall', t => WEST_CURB(t) - 2.3], ['east', t => EAST_CURB(t) + 1], ['east, by the wall', t => EAST_CURB(t) + 2]]) for (let t = 100; t < 116; t += .25) { const [a, b] = [t, t + .25].map(v => W.walkAt(...A(at(v), v))); assert.ok(Math.abs(a - b) < .09, `${name} at ${t}: ${a.toFixed(2)} to ${b.toFixed(2)}`); }
+});
+
+test('parked cars stand clear of the walls, and nothing grows into them', () => {
+  const v = new T.Vector3(), q = [new T.Vector3(), new T.Vector3(), new T.Vector3()];
+  for (const [x, z, turn, , , { kind }] of tracksParked()) { const K = KINDS[kind], y = W.walkAt(x, z), s = Math.sin(turn), c = Math.cos(turn), roof = Math.max(...K.top.map(p => p[1])); for (const m of made) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) {
+    q.forEach((n, k) => n.fromBufferAttribute(p, i + k)); if (Math.hypot(q[0].x - x, q[0].z - z) > 7) continue; const n = Math.min(30, Math.ceil(Math.max(q[0].distanceTo(q[1]), q[1].distanceTo(q[2]), q[2].distanceTo(q[0])) / .1)) || 1;
+    for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) { v.set(0, 0, 0).addScaledVector(q[0], 1 - (u + w) / n).addScaledVector(q[1], u / n).addScaledVector(q[2], w / n); const h = v.y - y, dx = v.x - x, dz = v.z - z; if (h < .2 || h > roof || Math.abs(dx * s + dz * c) > K.L / 2 - .05) continue; const half = h < 1.05 ? K.W : K.W - (K.W - K.rw) * (h - 1.05) / (roof - 1.05); assert.ok(Math.abs(dx * c - dz * s) > half - .02, `${m.name} in the ${K.n} at ${toCorner(x, z).map(e => e.toFixed(1))}`); }
+  } } }
+});
+
+test('the wires over the tracks hang from the crossarm, and the roof keeps its units', () => {
+  const start = made.length; depotGround(W, add); const p = made.splice(start).find(m => m.name === 'central_grade_crossing').geometry.attributes.position, street = named('central_tracks_street').geometry.attributes.position, v = new T.Vector3(), arm = [], ends = [];
+  const [px, pz] = A(-15.7, 42); for (const [g, out] of [[p, arm], [street, ends]]) for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i); if (v.y > 36.5 && Math.hypot(v.x - px, v.z - pz) < 1.4) out.push(v.clone()); }
+  assert.ok(ends.length > 8 && arm.length); for (const e of ends) assert.ok(arm.some(a => a.distanceTo(e) < .35), `a wire starts in the air at ${toCorner(e.x, e.z).map(k => k.toFixed(2))}, ${e.y.toFixed(2)}`);
+  assert.equal(coke.geometry.userData.roofUnits?.length, 3);
 });
