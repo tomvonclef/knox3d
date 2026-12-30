@@ -323,3 +323,27 @@ test('trees over the Henley cove lean out from dry ground at both distances', ()
     assert.ok(t.y>.15 && Math.abs(t.y-W.groundAt(t.x,t.z))<.001);
   }
 });
+
+test('South Bell retains the wooded slope beside the bare parking verge', () => {
+  assert.equal(W.trees.x[3793], 9656);
+  assert.equal(W.trees.z[3793], -10032);
+  assert.ok(!list.some(t => Math.hypot(t.x - 965.6, t.z + 1003.2) < 2));
+  for (const id of [1016, 1028, 1352]) assert.ok(list.some(t => t.id === id));
+});
+
+test('the theatre entrance paths separate four trees and two evergreen rows', () => {
+  const near = list.filter(t=>Math.hypot(t.x+904.22,t.z-987.1)<14);
+  assert.equal(near.length,4);
+  assert.ok(near.every(t=>t.h>6 && t.h<8 && t.crown<5 && t.x < -904));
+  const counts=[];
+  for (const {hi} of tiles.filter(t=>t.x===-910&&t.z===993 || t.x===-899&&t.z===982)) {
+    counts.push(hi.count);
+    for (let j=0;j<hi.count;j++) {
+      const e=hi.instanceMatrix.array, k=j*16, x=e[k+12], z=e[k+14];
+      const r=Math.hypot(x+904.22,z-987.1);
+      assert.ok(r>10.4 && r<13);
+      assert.ok(Math.abs(e[k+13]+.15-W.groundAt(x,z))<.001);
+    }
+  }
+  assert.deepEqual(counts,[4,12]);
+});

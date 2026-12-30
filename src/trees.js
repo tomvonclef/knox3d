@@ -542,6 +542,20 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     [184.7, 862.1, 3.6, 2.9], [187.3, 860, 3.1, 2.8], [186.5, 856.3, 3.8, 3.1],
     [191.9, 855.5, 3.9, 3.8], [191.3, 849.4, 3.8, 3.1]
   ].map(bankPlant), true);
+  // Four deciduous crowns along the theatre path. The two tighter
+  // rows behind the fountain stay green in the April aerial.
+  tile(-910,993,1,[
+    [-915.35,985.35,49,2.32], [-914.1,991.35,49.5,2.35],
+    [-909.8,996.55,49.65,2.4], [-904.95,998.3,48.8,2.23]
+  ],true);
+  tile(-899,982,4,[
+    [-910.5,977.1,46.7,1.77], [-908.2,976.2,46.9,1.81],
+    [-905.7,975.65,47.05,1.88], [-903.1,975.6,47.4,1.9],
+    [-900.5,976.05,47.1,1.86], [-898.2,977.2,47,1.74],
+    [-893.9,982.2,46.95,1.7], [-892.95,984.6,46.8,1.76],
+    [-892.62,987.1,46.6,1.81], [-892.92,989.55,46.4,1.69],
+    [-893.8,992.05,46.5,1.8], [-895.1,994.23,46.6,1.76]
+  ],true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
@@ -592,6 +606,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
         // draws so that no other tree changes.
         const turned = warm && h1(id, 11) < .1; col.getHSL(hsl); if (!turned) col.setHSL(.225 + h1(id, 13) * .055, .36 + h1(id, 17) * .14, warm ? .105 + h1(id, 19) * .05 : clamp(hsl.l * .95, .085, .165)); }
       // Preserve the random draws and the existing tile at both distances.
+      // Bare verge beside the west parking row at South Bell.
+      if (x === 965.6 && z === -1003.2) { count--; return; }
       const town = townViewTree(x, z);
       if (town === null) { count--; return; }
       if (town) {
@@ -664,6 +680,9 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === 969.4 && z === -352.8 || x === 960.8 && z === -346.3 ||
           x === 933.7 && z === -318.8 || x === 930.8 && z === -329.7 ||
           x === 924.2 && z === -313.2 || x === 1005.7 && z === -345.1 ||
+          // Three detections merge the rows at the theatre fountain.
+          x === -900.7 && z === 975.7 || x === -909.3 && z === 996.7 ||
+          x === -913.9 && z === 991.8 ||
           // The six parkway detections include a roadside sign, turf
           // and an oversized crown over two smaller plantings.
           x === 646.4 && z === -64.4 || x === 658.5 && z === -73.8 ||

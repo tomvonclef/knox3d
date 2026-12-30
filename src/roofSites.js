@@ -51,3 +51,18 @@ export function underPortico(x, z, y) {
   const u = (x - cx) * c - (z - cz) * s, v = (x - cx) * s + (z - cz) * c;
   return porches.some(([w, e, n, b, top]) => u >= w && u <= e - .48 && v >= n && v <= b && y < top - .36);
 }
+
+// The older surface raster has a transverse cabinet here. Apply the
+// measured fittings to existing packs as well as new city builds.
+export function conventionFittingLevels(W) {
+  for (const [u, v, width, depth, top] of sites.convention.westFittings) {
+    const x = cx + u*c + v*s, z = cz - u*s + v*c;
+    const r = Math.hypot(width, depth)/2;
+    for (let a = 2*Math.ceil((x-r-1)/2)+1; a <= x+r; a += 2) {
+      for (let b = 2*Math.ceil((z-r-1)/2)+1; b <= z+r; b += 2) {
+        if (Math.abs((a-x)*c - (b-z)*s) <= width/2 && Math.abs((a-x)*s + (b-z)*c) <= depth/2)
+          W.surf[(b+1023)/2*1024 + (a+1023)/2] = top;
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- Convention Center west solar panels and skylight, South Bell Street roof and parking, L&N office roof fittings and Alpha Delta Pi fountain by OpenAI Codex, CC0 1.0.
 - Coliseum trees, Blackstock approach deck and truss, Volunteer Landing parking, and the south bank between Henley and the railway by OpenAI Codex, CC0 1.0.
 - Tickle Engineering roof and equipment, Hall of Fame Drive roof planes and entrance recesses, and the Neyland Drive junction at Walnut Street by OpenAI Codex, CC0 1.0.
 - East Hill Avenue parking and trees, Nelson Avenue woodland, Jones Street industrial roof and Grand Avenue parking by OpenAI Codex, CC0 1.0.

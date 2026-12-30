@@ -12,6 +12,8 @@ At the [Basler Boathouse](references/basler.md), the shore path passes under the
 
 North of Nelson Avenue, [woodland](references/east-side.md#wooded-hollow-north-of-nelson-avenue-o1) fills the hollow beside the drive. The [parking rows southwest of Vision](references/parking.md#east-hill-avenue-parking-southwest-of-vision-p8) on East Hill Avenue have raised planting islands. The rows [north of Grand Avenue](references/parking.md#d6--north-of-grand-avenue-beside-the-railroad) curve beside the railroad.
 
+The [Convention Center solar panels](references/roof-tiers.md#west-collector-rows-on-the-convention-center-g10) step around the rooftop equipment. The [Alpha Delta Pi fountain](references/university.md#alpha-delta-pi-fountain-clarence-brown-theatre-a16) stands outside the Clarence Brown Theatre.
+
 At the Civic Coliseum, [two tree rows](references/east-side.md#garage-c-at-the-civic-coliseum-p6) shade the field beside Garage C. At Volunteer Landing, [parking rows](references/parking.md#volunteer-landing-beside-neyland-drive-n10) curve along Neyland Drive. Across the river, [trees lean over the bank](references/riverfront.md#j15--south-bank-between-henley-and-the-railroad-bridge) between Henley and the railway.
 
 The [junction at Walnut Street](references/stripes.md#neyland-drive-at-walnut-and-volunteer-landing-k12) has a raised median and a separate turn island. Across town, the [Hall of Fame Drive courtyard](references/east-side.md#hall-of-fame-drive-courtyard-m4) steps back at two north entrances. The [Tickle Engineering roof](references/roof-layouts.md#tickle-engineering-above-neyland-drive) follows the measured deck and equipment heights.

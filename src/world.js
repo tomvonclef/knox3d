@@ -48,6 +48,7 @@ import { blackstockLevels } from './blackstockRoof.js';
 import { marketCornerLevels } from './marketCornerRoof.js';
 import { walnutClinchLevels } from './walnutClinchRoof.js';
 import { tickleLevels } from './ticklePlant.js';
+import { conventionFittingLevels } from './roofSites.js';
 import { wallAvenueLevels } from './wallAvenueRoof.js';
 import { fairDepotLevels } from './fairDepotRoof.js';
 import { broadwayWingLevels } from './broadwayWing.js';
@@ -107,6 +108,7 @@ import { willowGrade } from './willowGrade.js';
 import { barrierCap } from './parkwayBend.js';
 import { gradeParkwayRamp } from './parkwayRamp.js';
 import { gradeParkway, parkwayHeight, parkwaySurface } from './parkwayWall.js';
+import { theatreGrade, theatreHeight } from './theatreFountain.js';
 import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
@@ -246,7 +248,7 @@ export async function loadWorld(read) {
   const q = v => v / 20 - 400; W.farNear = Float32Array.from(new Uint16Array(far.slice(0, 129 * 129 * 2)), q); W.farR = new Float32Array(far.slice(129 * 129 * 2, 129 * 129 * 2 + 34 * 4)); W.farH = Float32Array.from(new Uint16Array(far.slice(129 * 129 * 2 + 34 * 4)), q);
   // bare ground, bilinear over the same 4 m grid the terrain mesh draws
   W.groundAt = (x, z) => {
-    const h = courtHeight(x,z) ?? parkwayHeight(W,x,z);
+    const h = theatreHeight(x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z);
     if (h !== undefined) return h;
     const u = Math.min(Math.max((x + HALF) / 4, 0), 511.999), v = Math.min(Math.max((z + HALF) / 4, 0), 511.999), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * 513 + i, g = W.ground;
     return a + b < 1 ? g[k] + (g[k + 1] - g[k]) * a + (g[k + 513] - g[k]) * b : g[k + 514] + (g[k + 513] - g[k + 514]) * (1 - a) + (g[k + 1] - g[k + 514]) * (1 - b);
@@ -260,7 +262,7 @@ export async function loadWorld(read) {
   const inGrid = (x, z) => x >= -HALF && x < HALF && z >= -HALF && z < HALF;
   // top surface (roofs, decks, ground), 2 m cells
   W.surfAt = (x, z) => {
-    const ramp = visionHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
+    const ramp = theatreHeight(x,z) ?? visionHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
     const top = W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
@@ -337,6 +339,7 @@ export async function loadWorld(read) {
   fairRailLevels(W);
   jonesLevels(W);
   tickleLevels(W);
+  conventionFittingLevels(W);
   wallAvenueLevels(W);
   fairDepotLevels(W);
   rockLevels(W);
@@ -392,6 +395,7 @@ export async function loadWorld(read) {
   // steep grade around them even a cell's center can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.
   const lawnCells = new Set();
+  theatreGrade(W);
   gradeRiverBanks(W, HALF, lawnCells, tri);
   pavilionBank(W, HALF, lawnCells, tri);
   baslerLevels(W);

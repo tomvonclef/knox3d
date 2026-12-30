@@ -754,3 +754,26 @@ percentile drops from 1.56 m to 9 cm. These include the fitting data.
 The 2 m surface grid follows the surveyed field and fittings at 399
 cell centers. Edge cells beneath the existing coping and stair roof
 keep their original heights.
+
+## South Bell Street apartments (P1)
+
+[USDA NAIP, 11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237581,3984702,237653,3984774/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows two rows of six groups on the L-shaped building at part 952.
+The west-to-east pitch is about 5.5 m and the other row follows
+the long wing at about 5.85 m. Place 94 small condenser models at
+the recurring dark marks. The north and west groups have abbreviated
+rows. Two weak marks at those ends could be shadows. The exact
+equipment types and heights are estimates. Leave the two faint lines
+crossing the membrane unresolved.
+
+There was no building in the [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237581,3984702,237653,3984774/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+or in the 2016 survey. The 2025 roof edges are 6.25–7.75 m east of
+the footprint. Part 770, another roughly 20 m building nearby,
+shows a similar shift of 5.33–7.00 m on [the same flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237381,3984572,237455,3984622/888x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+Its [2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237381,3984572,237455,3984622/888x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) places those
+edges within 1.33 m of the footprint. This is consistent with roof
+displacement in the aerial. Keep the mapped walls and existing
+roof height. Compare the equipment in [a crop 7 m east](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237588,3984702,237660,3984774/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+of the model view. Allowing for that displacement and the short
+shadows gives a median plan error around 12 cm against the dark
+centers. The absolute position remains uncertain.

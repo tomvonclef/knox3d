@@ -48,6 +48,7 @@ import { rockRoof } from './rockStreet.js';
 import { jacksonRoof } from './jacksonRoof.js';
 import { depotParking } from './depotParking.js';
 import { nelsonParking } from './nelsonParking.js';
+import { bellParking } from './bellParking.js';
 import { visionCars, visionIslands, visionParking } from './visionParking.js';
 import { dawsonParking } from './dawsonParking.js';
 import { fairParking } from './fairParking.js';
@@ -66,6 +67,7 @@ import { interstateSign } from './interstateSign.js';
 import { parkwaySign } from './parkwaySign.js';
 import { parkwayBarrier } from './parkwayBend.js';
 import { cutParkway, parkwayWall } from './parkwayWall.js';
+import { cutTheatre } from './theatreFountain.js';
 import { cutCourt } from './sterchiCourt.js';
 import { calhounPart } from './calhouns.js';
 import { campusPart, upperPlan } from './campusPlan.js';
@@ -173,6 +175,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   const g0 = W.ground, hAt = (i, j) => i < 0 || j < 0 || i > 512 || j > 512 ? W.outAt(i * 4 - HALF, j * 4 - HALF) : g0[j * 513 + i];
   for (let cj = 0; cj < 8; cj++) for (let ci = 0; ci < 8; ci++) { const p = new Float32Array(65 * 65 * 3), n = new Float32Array(65 * 65 * 3); let k = 0; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const I = ci * N + i, J = cj * N + j; p[k] = I * 4 - HALF; p[k + 1] = hAt(I, J); p[k + 2] = J * 4 - HALF; const nx = hAt(I - 1, J) - hAt(I + 1, J), nz = hAt(I, J - 1) - hAt(I, J + 1), l = Math.hypot(nx, 8, nz); n[k] = nx / l; n[k + 1] = 8 / l; n[k + 2] = nz / l; k += 3; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx);
+    if (ci === 0 && cj === 7) cutTheatre(g);
     if (ci === 4 && cj === 1) cutCourt(g);
     if (ci === 7 && cj === 3) cutParkway(g,W);
     const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
@@ -632,6 +635,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     for (let v = -D, row = 0; v < D; v += row++ % 2 ? 6.2 : 11.5) for (let u = -D; u < D; u += 2.75) { const x = c.x + ux * u - uz * v, z = c.y + uz * u + ux * v; if (!(ok(x, z) && ok(x + uz * 2.4, z - ux * 2.4) && ok(x - uz * 2.4, z + ux * 2.4))) continue; for (const s of [-1.375, 1.375]) if (s < 0 || R() < .5) L.push([x + ux * s + uz * 2.5, z + uz * s - ux * 2.5, x + ux * s - uz * 2.5, z + uz * s + ux * 2.5]); } stalls.push(L); }
   // This paved lot is missing from both the detected rows and lot polygons.
   if (W.city.roads.some(r => r[3] === 'Dawson Street')) stalls.push(dawsonParking());
+  if (W.city.parts.some(p => p[4] === 151 && p[0][0][0] === 10223)) stalls.push(bellParking());
   if (atVision) stalls.push(visionParking());
   scene.add(...chunk(roadPaint(W, img, stalls, pip), 700));
   await tick('Painting the lanes', .66);

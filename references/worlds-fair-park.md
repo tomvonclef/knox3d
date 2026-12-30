@@ -73,3 +73,24 @@ The 2016 public USGS survey supports the roof levels and changes in footprint. U
 Street views by Warren LeMay via Wikimedia Commons, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
 
 - World’s Fair Exhibition Hall, 11 September 2022. [Door detail](https://commons.wikimedia.org/wiki/File:World%27s_Fair_Exhibition_Hall,_World%E2%80%99s_Fair_Park_Drive,_Knoxville,_TN_-_52472988387.jpg), [brick and metal canopy](https://commons.wikimedia.org/wiki/File:World%27s_Fair_Exhibition_Hall,_World%E2%80%99s_Fair_Park_Drive,_Knoxville,_TN_-_52473486876.jpg), [tall entrance piers](https://commons.wikimedia.org/wiki/File:World%27s_Fair_Exhibition_Hall,_World%E2%80%99s_Fair_Park_Drive,_Knoxville,_TN_-_52473767074.jpg) and [entrance and adjoining tower](https://commons.wikimedia.org/wiki/File:World%27s_Fair_Exhibition_Hall,_World%E2%80%99s_Fair_Park_Drive,_Knoxville,_TN.jpg). These show a glazed transom, round columns, standing seams and a pale upper entrance wall. The number and spacing of repeated elements are estimates.
+
+### L&N office roof equipment
+
+Compare [October 2025 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236234.222,3983921.056,236302.222,3983979.056/1224x1044.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236227.111,3983921.389,236295.111,3983979.389/1224x1044.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+with the [2016 USGS Eastern Tennessee point cloud](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The overhead view spans 68 × 58 m around (−357, −195). The two flights lean
+in opposite directions at roof level. Registering bright spots to 187 elevated
+returns shifts the photo centers 2.22 m east and 0.06 m north in 2025, and
+4.89 m west and 0.39 m north in 2023. Use those offsets only for the roofs.
+
+The two existing pitches match the median survey height within 4 cm across
+964 western and 1,077 eastern samples. Seven evenly spaced boxes left gaps
+up to 12 cm above those slabs. Both flights show a close row of five along
+the hip and three separate clusters on the long eastern roof. The revised
+mesh has 17 west and 22 east fittings including the three small low covers
+on the eastern wing. Each skirt enters its own slab by 25 mm at all four
+corners. Widths and the division of adjoining equipment are estimates from
+the two images. A few caps have only a single high return, so their exact
+heights and functions remain uncertain. No change to the station walls,
+roofs, veranda or sign.

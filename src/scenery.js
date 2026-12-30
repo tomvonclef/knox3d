@@ -1,6 +1,7 @@
 // Things the aerial photo showed lying on the ground, built: railway tracks and freight cars, the marina, piers, pools, fountains, playgrounds, picnic tables, game-day tents.
 import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
+import { theatreFountain } from './theatreFountain.js';
 import { JETS } from './market.js';
 import { heldSiding, lostTrack } from './depot.js';
 import { clearTrack, crossingSpans } from './depotPlan.js';
@@ -190,6 +191,7 @@ export function buildScenery(W, spots, curbParking = []) {
 
   // ---- pools and fountains
   { const g = new Geo(), pools = [], basins = [], jets = []; for (const r of X.pools) { const P = ring(r), [cx, cz] = mid(P), y = Math.max(W.groundAt(cx, cz), W.surfAt(cx, cz) < 100 ? W.surfAt(cx, cz) : 0) + .08; pools.push(flat(P, y)); g.set('#d9d2c3', .8, 0, 0, 5); wall(g, P, y - .1, () => y + .1, .6); for (let i = 0; i < 9; i++) { const a = R() * 6.28, d = 7 + R() * 5, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.abs(W.surfAt(x, z) + .08 - y) > .8) continue; g.push(x, y, z, 0, R() * 6.28, 0).set(R() < .4 ? '#ff7a1f' : '#f1ede2', .8).box(0, .32, 0, .6, .07, 1.7).box(0, .6, -.75, .6, .07, .7, .8).pop(); } }
+    theatreFountain(g);
     for (const r of X.fountains) { const P = ring(r), [cx, cz] = mid(P), y = W.groundAt(cx, cz) + .25, rad = Math.max(...P.map(p => Math.hypot(p[0] - cx, p[1] - cz))), is = (x, z) => Math.hypot(cx - x, cz - z) < 9;
       if (is(-269, 236)) { jets.push([cx, y - .1, cz, 0, [2.2, 4.2, 2.2]]); for (let i = 0; i < 5; i++) jets.push([cx + Math.cos(i * 1.26) * .7, y - .1, cz + Math.sin(i * 1.26) * .7, i, [1.3, 2.6, 1.3]]); continue; } // a plume out in the pond
       if (is(-308, 65)) { basins.push(flat(P, y - .2)); continue; } // the pond's rounded end, not a fountain

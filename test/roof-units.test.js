@@ -218,6 +218,20 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       }
       assert.ok(hit, `part ${index} overhang at ${x},${z}`);
     }
+    if (index === 952) {
+      // The six groups on each wing stay entirely inside the membrane.
+      const counts = Array(12).fill(0);
+      for (const [i, [kind, x, , z, a, scale]] of stamps.entries()) {
+        const c = Math.cos(a), s = Math.sin(a), r = .525 * scale;
+        assert.equal(kind, 'cond');
+        for (const u of [-r, r]) for (const v of [-r, r]) inside(x + u*c + v*s, z - u*s + v*c);
+        for (const [, X,, Z] of stamps.slice(0, i)) assert.ok(Math.hypot(x - X, z - Z) > 1.1);
+        const bank = z > -970 ? (x - 976.4) / 5.49 : 6 + (z + 1002.2) / 5.85;
+        assert.ok(Math.abs(bank - Math.round(bank)) < .39);
+        counts[Math.round(bank)]++;
+      }
+      assert.deepEqual(counts, [7,8,8,8,8,7,8,9,8,9,8,6]);
+    }
     const vertices = new Float32Array(g.p);
     for (let j = 0; j < vertices.length; j += 9) {
       const [a, b, c] = [0, 3, 6].map(k => new Vector3().fromArray(vertices, j + k));
@@ -235,7 +249,7 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       } else assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 141, 162, 167, 225, 236, 243, 271, 296, 328, 343, 372, 402, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 162, 167, 225, 236, 243, 271, 296, 328, 343, 372, 402, 412, 414, 543, 695, 700, 713, 718, 743, 952, 1016]);
   assert.deepEqual(replaced, [55, 96, 97, 98, 163, 168, 237, 238, 413]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });

@@ -306,3 +306,28 @@ length. The southernmost end of the river-side row is ambiguous where
 the apron meets the walk. Stop at the last clear group of stalls.
 This alignment covers the aisle nearest Neyland Drive. The separate
 aisle east of the trees retains its previous layout.
+
+## South Bell Street service court (P1)
+
+[USDA NAIP, October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237553,3984707,237613,3984779/960x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows parking along the service drive west of part 952. The
+[April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237553,3984707,237613,3984779/960x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+precedes construction. Extend the asphalt beneath the outer row
+and short turnaround, then follow the bend with 22 visible dividers.
+Taper the northeast end to the verge and retain the rounded grass
+island between the two groups of angled stalls at (971, −1003).
+The usual pitch is 2.7 m. Keep both sides of the entrance clear
+and stop the two short eastward dividers before the west facade.
+The shadowed center and the accessible symbols are not resolved
+well enough to reproduce. The ground and traffic surfaces stay
+unchanged. Across 3,960 samples the paint sits 2.2–7.1 cm above
+the walk surface.
+
+Omit a 5.3 m detected tree at (965.6, −1003.2) on the bare bank
+beside the west stalls. The [October RGB](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237543,3984659,237663,3984779/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows no crown. The [near infrared and red bands](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237543,3984659,237663,3984779/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+give a median NDVI of 0.029 over a 4 m square. The older
+[USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+has 64 returns within 3 m. The 10th and 90th percentiles are
+23.94 m and 24.39 m above the city datum. Keep the larger crowns
+along the wooded slope.

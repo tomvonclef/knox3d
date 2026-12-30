@@ -280,6 +280,19 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    float west=min(min(u+27.6,-19.-u),min(v+4.,36.7-v));
    if(max(edge,west)>0.){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
  }
+ // West parking stalls at South Bell. The generic paving mask
+ // clips the head of the angled row and the short turnaround.
+ if(w.x>941.9&&w.x<992.&&w.y> -1018.&&w.y< -961.){
+   vec2 p=w-vec2(953.43,-982.87);
+   float u=dot(p,vec2(.785,.619)), v=dot(p,vec2(.619,-.785));
+   float edge=u+.47+.10*max(0.,v-28.)-.4*max(0.,v-39.);
+   bool stalls=edge>0.&&u<18.5&&v> -2.2&&v<44.;
+   bool west=w.x<955.&&w.y> -975.8&&w.y< -969.6;
+   if(stalls||west){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
+   // The outer row breaks at a planted island with a rounded nose.
+   float bed=1.25-length(vec2(max(0.,u-4.05),v-26.13));
+   if(u>-.55&&bed>-.24){ L.gb=vec2(-bed-.18,bed); sk=4.; sX=-3.; kd=0.; }
+ }
  // The western rows north of Grand Avenue continue under the ramp.
  // Keep the grass beyond the tip of the lot at the north end.
  if(w.x> -666.6 && w.x< -655. && w.y> -422. && w.y< -337.){

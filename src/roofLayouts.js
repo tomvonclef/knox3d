@@ -9,6 +9,7 @@ import { hilton, hiltonGarage, hiltonPodium } from './hilton.js';
 // Roof frames and survey levels in metres. See references/roof-layouts.md.
 // Match the seed, parapet elevation and location together. Some seeds repeat.
 const sites = {
+  151: [1000, -980, -.04, 420, bell],
   509: [...tickleFrame, 281, ticklePlant],
   819: [...towerFrame, 743, towerPlant, 793],
   427: [-1003.2, 718.6, .375, 565, massey],
@@ -291,4 +292,41 @@ function southCentral(G, put) {
   put('stack', -.44, -.22, 0, 1, 1.5);
   put('rtuS', -3.17, 2.19, Math.PI, .94, .54);
   put('stack', -2.58, 4.27, 0, 1, .9);
+}
+
+// South Bell Street. Condensers repeat at 5.5 m on the south wing
+// and 5.85 m on the east wing, with shorter groups at the ends.
+function bell(G, put) {
+  const place = (u, v) => put('cond', u, v, 0, .83, .87);
+  for (let i = 0; i < 6; i++) {
+    const u = -23 + 5.5*i, v = 14.62 + .14*i;
+    for (const s of [-1, 1]) {
+      place(u + s*.61, v + 1.61);
+      if (i === 0 && s === -1) place(u - 1.61, v - .24);
+      else {
+        place(u + s*1.61, v - .69);
+        place(u + s*1.61, v + .47);
+      }
+    }
+    place(u, v - .3);
+    if (i < 5) place(u + (i === 1 ? .72 : .29), v - 1.52);
+  }
+  for (const [u, v, count] of [
+    [10.91,-22.56,8], [10.71,-16.75,9], [10.57,-10.87,8],
+    [10.31,-5.04,9], [10.04,.79,8], [9.9,6.61,6]
+  ]) {
+    place(u, v);
+    for (const s of [-1, 1]) {
+      place(u + .59*s, v + 1.69);
+      place(u + 1.61, v + .57*s);
+    }
+    if (v < -20) {
+      for (const offset of [-.78,.58,2]) place(u + offset, v - 1.62);
+    } else if (count === 6) place(u, v - 1.56);
+    else {
+      for (const s of [-1, 1]) place(u + .6*s, v - 1.61);
+      if (count === 8) place(u - 1.72, v);
+      else for (const s of [-1, 1]) place(u - 1.72, v + .6*s);
+    }
+  }
 }

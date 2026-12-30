@@ -298,3 +298,34 @@ both meshes. Median absolute error fell from 1.11 to 0.014 m and the
 90th percentile from 2.46 to 0.122 m. These are residuals on the same
 survey used to fit the roof. All 225 two-metre grid samples agree with
 the final mesh to within 1 mm.
+
+## Alpha Delta Pi fountain, Clarence Brown Theatre (A16)
+
+[UT Libraries](https://volopedia.lib.utk.edu/entries/fountain-in-front-of-clarence-brown-theatre-alpha-delta-pi/)
+places the fountain in front of the theatre and records the start of
+construction in winter 1974. Both the
+[11 April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235698,3982748,235740,3982788/1050x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235698,3982748,235740,3982788/1050x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+USDA flights show a round pale basin on the paved forecourt. The
+fountain, pond and pool layers all missed it. A coarse dip in the terrain
+had blurred the basin and the plaza together.
+
+A radial fit to the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+places the center near (−904.22, 987.10). Elevations in model metres rise
+from 42.13 at the center to 43.06 near radius 2.5 m, then drop past the
+flared lip to 41.65 in the catch basin. The outer coping rises to 42.47,
+11 cm above the surrounding paving. The underside, drain, surface finish
+and paving edge are estimates. No spray or separate water level is assumed.
+The terrain cut sits entirely under the new paving and coping. A closed
+walking barrier follows the crest of the rim.
+
+Three merged vegetation detections left the eastern edge bare. Four
+deciduous crowns occupy the southwest arc. High returns and dark foliage
+in both flights follow two shorter rows around the north and east. The
+model uses six overlapping clusters per row. Individual stems and the
+amount of growth since the survey are uncertain.
+
+Vertical rays at all 199 survey points within 5.4 m of the center hit
+both versions. Median absolute height error fell from 38.4 cm to 1.0 cm
+and the 90th percentile from 100.9 cm to 3.6 cm. This measures agreement
+with the same survey used to fit the model.
