@@ -144,3 +144,27 @@ test('the south slope at L14 has brush and taller crowns clear of the lookout an
     }
   }
 });
+
+test('the low groups on both sides of Henley follow dry terrain at each detail level', () => {
+  const bank = tiles.filter(t => t.x === 252 && t.z === 808);
+  assert.equal(bank.length, 1);
+  const [{ kind, hi, lo }] = bank;
+  assert.equal(kind, 4);
+  assert.equal(hi.count, 50);
+  assert.equal(lo.count, hi.count);
+  assert.deepEqual(lo.instanceMatrix.array, hi.instanceMatrix.array);
+  let east = 0, west = 0;
+  for (let i = 0; i < hi.count; i++) {
+    const [x, y, z] = hi.instanceMatrix.array.subarray(i * 16 + 12, i * 16 + 15);
+    const h = hi.instanceMatrix.array[i * 16 + 5];
+    assert.ok(y > 1 && Math.abs(y + .15 - W.groundAt(x, z)) < .01);
+    assert.ok(h >= 1.7 && h < 5);
+    if (x < 230) west++;
+    if (x > 270) east++;
+    const top = W.surfAt(x, z);
+    if (top > 24) assert.ok(y + h < top - 6);
+    assert.ok(!list.some(t => Math.hypot(t.x - x, t.z - z) < .01));
+  }
+  assert.equal(west, 20);
+  assert.equal(east, 16);
+});

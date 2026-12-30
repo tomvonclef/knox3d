@@ -11,6 +11,7 @@ import { onCooper } from './cooper.js';
 import { lowerDriveLevels } from './lowerDrive.js';
 import { stairCoverLevels } from './hillStairs.js';
 import { grandGableLevels } from './grandGable.js';
+import { marinaRoofLevels } from './marinaRoof.js';
 import { broadwayLevels } from './broadwayRoof.js';
 import { flagshipLevels } from './flagship.js';
 import { towerLevels } from './summitTowers.js';
@@ -23,6 +24,7 @@ import { arthurLevels } from './arthurRoof.js';
 import { clarkLevels } from './clarkRoof.js';
 import { clarkHouseLevels } from './clarkHouse.js';
 import { eleventhGableLevels } from './eleventhGables.js';
+import { landingWalk, landingResidenceLevels } from './landingResidence.js';
 import { hillBroadwayLevels } from './hillBroadwayRoof.js';
 import { ageeGableLevels } from './ageeGables.js';
 import { clinchHouseLevels } from './clinchHouse.js';
@@ -286,6 +288,7 @@ export async function loadWorld(read) {
   clinchHouseLevels(W);
   eleventhGableLevels(W);
   hillBroadwayLevels(W);
+  landingResidenceLevels(W);
   laurelLevels(W);
   ageeLevels(W);
   twelfthLevels(W);
@@ -325,6 +328,7 @@ export async function loadWorld(read) {
   campusLevels(W);
   hedgeLevels(W);
   grandGableLevels(W);
+  marinaRoofLevels(W);
   taylorLevels(W);
   cumberlandLevels(W);
   volunteerLevels(W);
@@ -357,7 +361,7 @@ export async function loadWorld(read) {
   // steep grade around them even a cell's center can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.
   const lawnCells = new Set();
-  gradeRiverBanks(W, HALF, lawnCells);
+  gradeRiverBanks(W, HALF, lawnCells, tri);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
     const k = W.cell(x, z);
     if (!W.cost0[k]) continue;
@@ -373,7 +377,7 @@ export async function loadWorld(read) {
   for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = blountWalk(x,z) ?? hall(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

@@ -128,6 +128,35 @@ near end, with a line of posts along the river side. The post count,
 spacing and height along the distant part are estimates. Keep the walking
 strip and the foot of the gangway clear.
 
+## Covered marina slips (N11)
+
+The sample at (736,304) lies over water. Compare the largest nearby
+canopy, part 781, in the USDA NAIP views of [2016](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237341,3983459,237411,3983519/1120x960.png?collection=naip&item=tn_m_3508301_ne_17_1_20160418&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237341,3983459,237411,3983519/1120x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917),
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237341,3983459,237411,3983519/1120x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237341,3983459,237411,3983519/1120x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), all covering x 718–788
+and z 236–296. The two slopes are clearest in April 2023. The smaller
+roof east of the canopy has a hip. Boat positions change between flights.
+
+Use the [2016 USGS returns](school-terrace.md) around (743,270.1).
+Rotate about that point with yaw atan2(10.6,23), with u along the
+short dimension toward the northeast. Within |u| ≤ 12.65 and |v| < 16.86,
+2,477 returns fall between y 3.5 and 5.5. On the west half the fit
+rises 8.97 cm/m. East of u 2 it falls 8.82 cm/m. The two fits put
+the high line near u 1.2, y 5.3. Keep the mapped footprint and center
+the gable over its posts. The flights differ slightly in registration,
+so the precise horizontal placement is approximate.
+
+The eaves at y 4.2 preserve the 60 cm section of the former flat canopy.
+The ordinary gable has a rise of 1.1 m and extends 42 cm beyond the
+footprint. Close its underside above the slips. On those same returns,
+median absolute height error falls from 47 cm to 11 cm and the 90th
+percentile from 90 cm to 16 cm. The surface grid follows both slopes.
+Leave the adjoining pier, boats and east roof unchanged.
+
+The cloud has a strip of low points along the rear of the canopy, but
+the eastern half has gaps and inconsistent elevations. The photographs
+do not resolve a walkway or individual slips hidden under the roof, so
+the model omits their layout.
+
 ## Neyland Drive grade crossing at G10
 
 The [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236269,3982706,236449,3982886/600x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236268,3982706,236448,3982886/600x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) USDA NAIP frames show two white stop bars across opposing approaches. Read the endpoints in the 2025 image at 0.30 m per pixel from (−355, 869). The bars run from about (−266.1, 949.05) to (−258.95, 950.8) and (−266.3, 978.45) to (−259.7, 980.15). Keep the northern bar just short of the modeled median. The road at the southern bar runs about 1.5 m farther west in the curb map. Register the southern bar to that approach to keep it off the verge. The rails pass diagonally through the paving. Retain the mapped alignment, omit exposed sleepers across the paving and follow grade with the railheads. The flangeway sections and the transition to raised track off the road are estimates.
@@ -476,3 +505,95 @@ excluding samples farther than 2.5 m from the nearest one. The scan
 predates the latest plant growth. The four tree heights of 5.3–7.2 m,
 trunk locations, species and 39 low clumps in [trees.js](../src/trees.js)
 are estimates. Each clump represents a patch of cover.
+
+### K14 · Henley Street Bridge, last pier in the river
+
+In [Henley Street Bridge 2025a](https://commons.wikimedia.org/wiki/File:Henley_Street_Bridge_2025a.jpg)
+and [2025b](https://commons.wikimedia.org/wiki/File:Henley_Street_Bridge_2025b.jpg)
+(Antony-22, 1 April 2025, CC BY-SA 4.0), water reaches the foot of
+the pier 433.45 m along the deck. In the model a spur of earth rose
+through the footing and into the adjacent arch. The USDA NAIP views of
+11 April 2023 and 11 October 2025 on tile 3508301 NE show the bank
+on either side. The deck and its shadow hide much of the gap.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+includes high returns near deck level among the points classified as
+ground and water. In project metres use class 9 at −1.25 ≤ y ≤ 0.6
+and class 2 at −0.9 < y < 18. Trace the first dry returns alongside
+the last low water returns. Between x 220 and 312, fit the triangles
+of the 4 m ground grid to the lower slope. Interpolate the obscured
+part between the exposed flanks. The −5 m values in
+[riverBanks.js](../src/riverBanks.js) continue the existing submerged
+grid to clip the water mesh. They do not measure the depth of the river.
+
+Of 148 low water returns in the check area, 24 were on dry land and
+all now lie over submerged terrain. On 297 of 1,503 ground returns
+held out of the slope fit, median absolute height error went from
+0.42 to 0.36 m, the 90th percentile from 2.35 to 1.26 m and the
+maximum from 9.57 to 3.33 m. The exact waterline varies with river
+stage. Between x 212–332 and z 744–840 the clipped river gains
+995 m², with a closed boundary and no inverted triangles.
+
+The bridge surface is unchanged on 25,553 probes across the length
+of the deck, including both approaches. The ground mask drops 55
+formerly passable cells now in the water beneath or beside it.
+The shrub sampler uses the previous grades to preserve all 1,906
+seeded positions and sizes. Plant roots follow the new grade.
+
+Two details of the same view are easier to see with the false bank
+removed. Use the camera listed above for 2025a. For the 6240 × 4160
+original take the rectangle from (480, 1770) through (1700, 2520).
+For local registration around the pier, multiply the projected model
+pixel coordinates by 1.067 about (1130, 1900) and put that anchor at
+(608, 126) within the comparison.
+
+* The lower transverse tie north of this pier was at station 426.125 m,
+  row 421 of the comparison. Both photos show an opening there. The tie
+  is one bay farther north at station 420.9 m, projecting to rows
+  327–330. Its visible center is around row 335 in 2025a. The next tie,
+  at station 415.675 m, projects to rows 262–267 and stays in place.
+  The deck and rib profiles in [bridge.js](../src/bridge.js) are unchanged.
+* The open rock face under the south arch has patches of brush, and
+  shrubs screen the ground below the trunks to the west. Project the
+  visible groups onto the corrected grade. East of the bridge the
+  aerials and 2016 unclassified returns locate a strip of vegetation
+  on the lower bank. The 50 clumps in [trees.js](../src/trees.js)
+  represent these patches. Counts, heights and individual centers
+  are estimates, particularly in the survey gap under the deck.
+  Sampling the bridge triangles at 25 cm spacing over the plant
+  footprints leaves at least 8 m above their nominal tops. The lowest
+  root center is on ground at y 1.42 m.
+
+## Floating slips west of the railroad bridge (I16)
+
+The sample at (112,944) lies beside the inner float. Compare the USDA
+NAIP [April 2023 view][i16inner2023] with the [same area in October
+2025][i16inner2025]. The newer flight shows two remaining fingers on
+the 53.7 m inner float. Use that date throughout. Along the
+[outer dock][i16wide2025] the rows have six and thirteen fingers.
+The [west arm][i16west2025] has twelve short and thirteen long ones.
+The old mapped outline left out the inner walkway and the berths.
+
+In [southSlips.js](../src/southSlips.js) measure from (112.5,929.4)
+along the inner walkway toward the southwest, with unit vector
+(−0.56,0.8285). The perpendicular points inland along the gangways.
+Measure the outside rows from each change of direction on the river
+side of the dock. Spacing is about 4.44 m along the bend. The tips
+of these thirteen fingers reach approximately 13–13.5 m from that
+edge, including the 2.95 m wide walkway. Boats obscure several tips.
+The western end continues about 60 m beyond the terrain grid.
+
+The [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+put the outer deck near y 0.06, about 60 cm above the river at the
+time. The east ramp climbs roughly 2.5 m over 26 m. Keep the deck
+60 cm above the model water surface and extend the ramps 2–4 m
+inland so both meet the 4 m ground grid within 16 cm. The rail
+profiles, widths and ramp ends are estimates. Regenerate the walking
+strips with `node pipeline/2g_walk.mjs`. Check the center and both
+sides against the rendered triangles at 20 cm intervals. All 13,752
+samples meet a surface within 2 cm in height.
+
+[i16inner2023]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236689,3982767,236761,3982847/1080x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[i16inner2025]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236689,3982767,236761,3982847/1080x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[i16wide2025]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236615,3982731,236783,3982859/1680x1280.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[i16west2025]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236533,3982645,236685,3982809/1216x1312.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917

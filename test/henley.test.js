@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { Geo } from '../src/common.js';
-import { deckProfile, henleyPanels, henleyParapet, HENLEY_LAMPS, isHenley } from '../src/bridge.js';
+import { deckProfile, henley, henleyPanels, henleyParapet, HENLEY_LAMPS, isHenley } from '../src/bridge.js';
 import { landingFence, landingLamps } from '../src/civic.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
@@ -45,6 +45,18 @@ test('the first full panel south of the main north pier has ten clear openings o
     assert.ok(solid(a + step / 2, 1.07));
     assert.ok(solid(a + step / 2, .24));
   }
+});
+
+test('the two ties immediately north of the south river pier clear the bottom of the arch', () => {
+  let mesh;
+  henley(W, g => mesh = new T.Mesh(g.done(), new T.MeshBasicMaterial({ side: T.DoubleSide })));
+  const beam = (s, y) => {
+    const start = new T.Vector3(...V(s, 0, y + 1));
+    return new T.Raycaster(start, new T.Vector3(0, -1, 0), 0, 2).intersectObject(mesh).length > 0;
+  };
+  assert.ok(beam(415.675, 21.38));
+  assert.ok(beam(420.9, 17.36));
+  assert.ok(!beam(426.125, 11.44));
 });
 
 test('surveyed west walkway lamps stand inside the regenerated railing', () => {

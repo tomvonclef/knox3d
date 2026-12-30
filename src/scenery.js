@@ -8,6 +8,7 @@ import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { neylandSignals, neylandTrack } from './neylandCrossing.js';
 import { riverLookout } from './riverLookout.js';
+import { southPier, southSlips } from './southSlips.js';
 import { landingDock, landingPier } from './landingDock.js';
 import { cruiser } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
@@ -155,6 +156,7 @@ export function buildScenery(W, spots, curbParking = []) {
     for (const r of X.piers) {
       const P = ring(r);
       if (P.length < 3) continue;
+      if (southPier(r)) { southSlips(g, P, flat); continue; }
       if (landingPier(r)) { landingDock(g, P, flat); continue; }
       const [cx, cz] = mid(P), y = W.groundAt(cx, cz) > 2.5 ? W.groundAt(cx, cz) + .15 : 1.05, f = flat(P, y); g.set('#8f7a5f', .85, 0, 0, 3).add(f.toNonIndexed()); g.set('#5d4b3a', .9); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); g.quad([a[0], y, a[1]], [a[0], y - .5, a[1]], [b[0], y - .5, b[1]], [b[0], y, b[1]]); for (let d = 1.5; d < l; d += 5) { const t = d / l; g.cyl(a[0] + (b[0] - a[0]) * t, y - .4, a[1] + (b[1] - a[1]) * t, .16, 3, 7); } } } add(g, two); }
 

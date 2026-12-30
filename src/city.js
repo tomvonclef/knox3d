@@ -3,6 +3,7 @@ import { mainGarageParking } from './mainGarage.js';
 import { sherrodHillRoof } from './sherrodHill.js';
 import { lowerDriveRoof } from './lowerDrive.js';
 import { grandDormer } from './grandGable.js';
+import { marinaCanopy } from './marinaRoof.js';
 import { broadwayRoof } from './broadwayRoof.js';
 import { flagshipRoof } from './flagship.js';
 import { summitDeck, summitSpan } from './summitBridge.js';
@@ -14,6 +15,7 @@ import { arthurRoof } from './arthurRoof.js';
 import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
 import { eleventhGables } from './eleventhGables.js';
+import { landingResidence } from './landingResidence.js';
 import { hillBroadwayRoof } from './hillBroadwayRoof.js';
 import { ageeGables } from './ageeGables.js';
 import { clinchHouse } from './clinchHouse.js';
@@ -286,7 +288,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const profile = broadwayWingRoof(part, yard) ?? fairBendRoof(part, yard) ??
+    const profile = landingResidence(part, yard, out.roofs.measured) ??
+      broadwayWingRoof(part, yard) ?? fairBendRoof(part, yard) ??
       cooperRoof(part, yard) ?? fairRailRoof(part, yard, P[0]) ??
       walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
       middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
@@ -387,6 +390,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       } else {
         const pt = (u, w, y) => [u * bd[0] - w * bd[1], y, u * bd[1] + w * bd[0]], UW = p => [p.x * bd[0] + p.y * bd[1], -p.x * bd[1] + p.y * bd[0]], ey = y1 - O * rh / hw, U = hu + O, V2 = hw + O, y2 = y1 + rh, R0 = hr + (gable ? O : 0);
         for (const s2 of [-1, 1]) { const a = pt(um - U, wm + s2 * V2, ey), b = pt(um + U, wm + s2 * V2, ey), c = pt(um + R0, wm, y2), d = pt(um - R0, wm, y2), lo = q2 => [q2[0], q2[1] - F, q2[2]], sd = nn => (nn[0] * -bd[1] + nn[2] * bd[0]) * s2 < 0; Q4(a, b, c, d, rcol, 21, rw, upw); Q4(a, b, lo(b), lo(a), trim, 23, undefined, sd); Q4(lo(a), lo(b), pt(um + U, wm + s2 * (hw - .1), ey - F), pt(um - U, wm + s2 * (hw - .1), ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn);
+          // The open slips expose both pitches from below.
+          if (marinaCanopy(part)) Q4(lo(a),lo(b),lo(c),lo(d),trim,23,undefined,dn);
           for (const e of [-1, 1]) { const A = pt(um + e * U, wm + s2 * V2, ey), T2 = pt(um + e * R0, wm, y2), ends = nn => (nn[0] * bd[0] + nn[2] * bd[1]) * e < 0; if (gable) { Q4(A, T2, lo(T2), lo(A), trim, 23, undefined, ends); Q4(lo(A), lo(T2), pt(um + e * (hu - .1), wm, y2 - F), pt(um + e * (hu - .1), wm + s2 * V2, ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn); } else if (s2 > 0) { const A2 = pt(um + e * U, wm - V2, ey); T3(A, A2, T2, rcol, 21, rw, upw); Q4(A, A2, lo(A2), lo(A), trim, 23, undefined, ends); Q4(lo(A), lo(A2), pt(um + e * (hu - .1), wm - V2, ey - F), pt(um + e * (hu - .1), wm + V2, ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn); } } }
         // walls run up to the underside of the slope, which closes the gable ends
         const yr2 = (u, w) => y1 + rh * clamp(gable ? 1 - Math.abs(w - wm) / hw : Math.min(1 - Math.abs(w - wm) / hw, (hu - Math.abs(u - um)) / Math.max(hu - hr, .1)), 0, 1) - .03;

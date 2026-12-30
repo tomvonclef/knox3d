@@ -712,3 +712,18 @@ Limit the high ground to y = 21.18 under the new terrace, an estimated
 24 × 19 m at y = 21.22 with the southern corner clipped back about
 3 m to clear the curving path. The western end of the paved area
 and the shaded side beyond the chairs remain approximate.
+
+## Volunteer Landing Lane (O10)
+
+Compare the [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) with the [October 2025 roof][o10roof25] and [April 2023 roof][o10roof23]. The shelf and its two lines of light objects give the roof registration. Move the photo window from (786,147) by (+3.64,+1.14) m for 2025 and (−3.59,+0.41) m for 2023. Use the original coordinates at the pool, visible in [2025][o10pool25] and [2023][o10pool23].
+
+The main span and the north projection (parts 744 and 1312) had two ordinary gables. In [landingResidence.js](../src/landingResidence.js) measure u from (765.3,139.1) along the northeast axis of the long wall and v toward the river. The steep slope reaches 44.02 m above river datum and steps down to a shelf at 41.40. Fit the crossing ridge at u 22.85 and height 45.27. The pool side falls to 38.65 with three lower peaks near 42.0 at u 6.91, 22.87 and 38.77. Both photos show two groups on the shelf, modeled as eight and nine condensers. Their housings reach about 42.30, consistent with the higher survey returns there. The count, casings and spacing are estimates. The two end ridges rise to 43.97 at u −5.06 and 50.82. Each has a hipped return centered at v 6.02 pointing toward the outer wall. On the north side the raised slopes stop at v −5.08 above a ledge at 38.8. The mapped footprints extend beyond the surveyed pitches, especially at the west end. Retain those wall alignments and close the remaining strips with flat flashing.
+
+Across 2,982 returns on all six roof volumes the median absolute vertical difference from the top of the rendered mesh falls from 0.79 to 0.04 m. The 90th percentile falls from 2.42 to 0.13 m. This is a check on the survey used for the fit. Some returns at the northern edge lie several meters below the nearby gable. The model simplifies that overhang.
+
+The former grass rectangle south of the main wall has a 20.2 × 10.38 m deck. Survey points cluster near 21.93, with lines near 23.1 along its exposed sides. Set the walk at 22.035 to clear the existing terrain, with the pool at 21.98. The deck and water follow the visible outline, including the inward bend on the building side. The railing is decorative and the water is a static walkable surface. Keep the original building footprints and routing costs.
+
+[o10roof25]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237364.64,3983573.86,237460.64,3983639.86/1152x792.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[o10roof23]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237357.41,3983574.59,237453.41,3983640.59/1152x792.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[o10pool25]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237392,3983587,237424,3983611/1024x768.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[o10pool23]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237392,3983587,237424,3983611/1024x768.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917

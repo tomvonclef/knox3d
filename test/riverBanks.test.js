@@ -4,6 +4,7 @@ import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { shrubs } from '../src/park.js';
 import { roadIndex } from '../src/street.js';
+import { deckProfile, isHenley } from '../src/bridge.js';
 
 const W = await loadWorld(read);
 
@@ -19,8 +20,25 @@ test('south bank comes up to the surveyed shore on both sides of the bend', () =
   }
 });
 
+test('the last wet Henley pier stands clear of the bank below the unchanged deck', () => {
+  // Low class 9 returns from the 2016 flight on either side of the span.
+  for (const [x,z] of [[254.93,769.54], [247.64,797.83], [254.13,770.34], [312.44,762.89]]) {
+    assert.ok(W.groundAt(x,z) < .15, [x,z].join());
+  }
+  for (const [x,z,y] of [[236,812,5.5], [240,808,5.1], [248,800,.8], [252,800,2.4],
+    [268,788,4.7], [272,784,3.9], [296,772,4.6], [300,768,1], [308,768,5.6]]) {
+    assert.ok(Math.abs(W.groundAt(x,z) - y) < .8, [x,z].join());
+  }
+  const {V, at} = deckProfile(W, W.city.decks.find(isHenley));
+  for (let s = 421; s <= 473; s += .5) for (const offset of [-11, 0, 11]) {
+    const [x,y,z] = V(s, offset, at(s)[1]);
+    assert.ok(Math.abs(W.surfAt(x,z) - y) < .2, [s,offset].join());
+    if (s === 433.5) assert.ok(W.groundAt(x,z) < .15);
+  }
+});
+
 test('the river meets each slope once without isolated patches of water', () => {
-  for (const [west, east, north, south] of [[328, 464, 684, 764], [700, 740, 464, 520]]) {
+  for (const [west, east, north, south] of [[216, 328, 744, 840], [328, 464, 684, 764], [700, 740, 464, 520]]) {
     for (let x = west; x <= east; x += .25) {
       assert.ok(W.groundAt(x, north) < .15);
       let dry = false;
@@ -34,7 +52,8 @@ test('the river meets each slope once without isolated patches of water', () => 
 });
 
 test('no false deck or submerged walking cell at the bank', () => {
-  for (const [x, z] of [[350, 750], [362, 750], [386, 734], [390, 730], [394, 730],
+  for (const [x, z] of [[246, 770], [250, 774], [258, 770], [262, 770], [298, 770],
+    [350, 750], [362, 750], [386, 734], [390, 730], [394, 730],
     [410, 722], [422, 722], [462, 698], [706, 506], [710, 502], [718, 498], [730, 490]]) {
     const k = W.cell(x, z);
     assert.ok(Math.abs(W.navH[k] - W.groundAt(x, z)) < .001);
@@ -46,8 +65,13 @@ test('no false deck or submerged walking cell at the bank', () => {
   }
 });
 
-test('changing the bank leaves the four Summit Hill planters in place', () => {
-  const plaza = shrubs(W, roadIndex(W).edge, true).slice(-20);
+test('changing the bank keeps its shrubs on dry land and the Summit Hill planters in place', () => {
+  const all = shrubs(W, roadIndex(W).edge, true), plaza = all.slice(-20);
+  for (const [x, z] of [[272.72727, 782.89258], [271.07664, 784.78831],
+    [295.14998, 771.45791], [220.99905, 827.99889]]) {
+    assert.ok(all.some(([a, b]) => Math.hypot(x - a, z - b) < .001));
+    assert.ok(W.groundAt(x, z) > .15);
+  }
   assert.ok(Math.hypot(plaza[1][0] - 25.52844, plaza[1][1] + 423.94565) < .001);
   assert.ok(Math.hypot(plaza[4][0] - 27.08234, plaza[4][1] + 425.40319) < .001);
 });

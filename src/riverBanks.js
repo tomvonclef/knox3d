@@ -50,7 +50,8 @@ const banks = [
   [740, 476, -2.22, 1.67],
 ];
 
-export function gradeRiverBanks(W, half, groundCells) {
+export function gradeRiverBanks(W, half, groundCells, tri) {
+  gradeHenleyBank(W, half, groundCells, tri);
   // These stretches have no bridge decks. Preserve the walking mask
   // and keep the walking surface on the slope beside the water.
   const cells = new Set();
@@ -68,6 +69,74 @@ export function gradeRiverBanks(W, half, groundCells) {
     for (const a of [x - 1, x + 1]) for (const b of [z - 1, z + 1]) {
       const index = ((b + half) >> 1) * 1024 + ((a + half) >> 1);
       W.surf[index] = Math.max(W.surf[index], W.groundAt(a,b));
+    }
+  }
+}
+
+// South shore at Henley's last river pier. Deck returns labeled ground
+// or water had filled the gap under the arch. See references/riverfront.md.
+const henleyBank = [
+  [220, 812, -5, -5, -3.06, 0.55, 6.22, 8.35],
+  [224, 808, -5, -5, -3.4, 1.45, 4.47, 8.35],
+  [228, 804, -5, -5, -3.38, 2.14, 4.11, 8.35],
+  [232, 804, -5, -3.43, 3.24, 6.01, 8.35],
+  [236, 800, -5, -4.51, 1.33, 5.97, 7.2],
+  [240, 772, -5, -5, -5, -5, -5, -5, -5, -4.85, 0.05, 5.04, 6.75],
+  [244, 768, -5, -5, -5, -5, -5, -5, -5, -5, -2.02, 2.76, 7.05],
+  [248, 768, -5, -5, -5, -5, -5, -5, -5, -4.06, 0.5, 4.75, 7.91],
+  [252, 764, -5, -5, -5, -5, -5, -5, -5, -4.85, -2.04, 2.28, 6.47],
+  [256, 764, -5, -5, -5, -5, -5, -5, -5, -2.3, 2.3, 6.9],
+  [260, 764, -5, -5, -5, -5, -5, -5, -2.71, 1.84, 6.44],
+  [264, 768, -5, -5, -5, -5, -3.51, 0.27, 5.37, 10.35],
+  [268, 768, -5, -5, -5, -3.91, 1.63, 4.87, 8.59],
+  [272, 772, -5, -4.6, -0.63, 3.72, 8.2],
+  [276, 772, -4.85, -1.84, 3.26, 7.2],
+  [280, 772, -4.14, 1.04, 7.3],
+  [284, 768, -4.85, -2.26, 2.06],
+  [288, 768, -4.07, -0.11, 6.05],
+  [292, 768, -1.69, 3.28],
+  [296, 764, -4.59, 0.15, 4.24],
+  [300, 764, -2.14, 1.7, 7.05],
+  [304, 760, -4.85, -1.84, 5.38],
+  [308, 760, -4.72, -0.35, 6.06],
+  [312, 760, -4.85, 1.35],
+];
+
+function gradeHenleyBank(W, half, groundCells, tri) {
+  // Preserve the river shrub selection and its downstream random sequence.
+  // Only placement decisions use this small copy of the old slope. Roots
+  // still follow the corrected terrain.
+  const heights = new Float32Array(26 * 26), oldSurface = new Map();
+  for (let j = 0; j < 26; j++) for (let i = 0; i < 26; i++) {
+    heights[26 * j + i] = W.groundAt(216 + 4 * i, 748 + 4 * j);
+  }
+  W.bankSeedGround = (x,z) => x > 216 && x < 316 && z > 748 && z < 848
+    ? tri(heights, 26, (x - 216) / 4, (z - 748) / 4) : W.groundAt(x,z);
+  const index = (x,z) => ((z + half) >> 1) * 1024 + ((x + half) >> 1);
+  W.bankSeedSurface = (x,z) => oldSurface.get(index(x,z)) ?? W.surfAt(x,z);
+
+  const cells = new Set();
+  for (const [x, start, ...levels] of henleyBank) {
+    for (let i = 0; i < levels.length; i++) {
+      const z = start + 4 * i;
+      W.ground[(z + half) / 4 * 513 + (x + half) / 4] = levels[i];
+      for (const a of [x - 2, x + 2]) for (const b of [z - 2, z + 2]) cells.add(W.cell(a,b));
+    }
+  }
+  // The deck is above 27 m here. Only the underwater land and lower
+  // slope change. Keep the deck's own surface and any elevated walk.
+  for (const k of cells) {
+    const x = (k % 512) * 4 - half + 2, z = Math.floor(k / 512) * 4 - half + 2;
+    if (W.navH[k] < 24) {
+      W.navH[k] = W.groundAt(x,z);
+      if (W.navH[k] <= .15) W.cost0[k] = 0;
+      groundCells.add(k);
+    }
+    for (const a of [x - 1, x + 1]) for (const b of [z - 1, z + 1]) {
+      const i = index(a,b);
+      if (W.surf[i] >= 24) continue;
+      oldSurface.set(i, W.surf[i]);
+      W.surf[i] = W.groundAt(a,b);
     }
   }
 }
