@@ -99,3 +99,48 @@ test('the Carmichael crowns reach the hillside without trunks on the road', () =
     assert.ok(distance > street[1]/20 + .3048);
   }
 });
+
+test('the south-bank truck yard has six distinct crowns on the lip above the water', () => {
+  const tile = tiles.find(t => t.x === 719 && t.z === 501);
+  assert.ok(tile);
+  const row = list.filter(t => t.x > 700 && t.x < 735 && t.z > 488 && t.z < 515).sort((a,b) => a.x-b.x);
+  assert.equal(row.length,6);
+  for (const [i,t] of row.entries()) {
+    assert.ok(t.h > 5 && t.h < 6.5 && t.crown > 4 && t.crown < 5);
+    assert.ok(t.y > 2.9 && t.y < 3.4 && Math.abs(t.y-W.groundAt(t.x,t.z)) < .01);
+    if (i) {
+      const prev = row[i-1], distance = Math.hypot(t.x-prev.x,t.z-prev.z);
+      assert.ok(distance > (prev.crown+t.crown)/2 && distance < 7);
+    }
+    for (const mesh of [tile.hi, tile.lo, tile.bare.hi, tile.bare.lo]) {
+      assert.equal(mesh.count,6);
+      const [x,y,z] = mesh.instanceMatrix.array.subarray(i*16+12,i*16+15);
+      assert.ok(Math.hypot(x-t.x,z-t.z) < .01 && Math.abs(y+.15-t.y) < .01);
+    }
+  }
+});
+
+test('the south slope at L14 has brush and taller crowns clear of the lookout and drain', () => {
+  const bank = tiles.filter(t => t.x === 400 && t.z === 734);
+  assert.deepEqual(bank.map(t => [t.kind, t.hi.count]), [[1, 4], [4, 39]]);
+  for (const { hi, lo, bare, kind } of bank) {
+    for (const m of kind === 4 ? [lo] : [lo, bare.hi, bare.lo]) {
+      assert.equal(m.count, hi.count);
+      assert.deepEqual(m.instanceMatrix.array, hi.instanceMatrix.array);
+    }
+    for (let i = 0; i < hi.count; i++) {
+      const [x, y, z] = hi.instanceMatrix.array.subarray(i * 16 + 12, i * 16 + 15);
+      const h = hi.instanceMatrix.array[i * 16 + 5];
+      assert.ok(y > .9 && Math.abs(y + .15 - W.groundAt(x, z)) < .01);
+      assert.ok(Math.hypot(x - 379, z - 755) > 5 && Math.hypot(x - 406, z - 750) > 8);
+      const trees = list.filter(t => Math.hypot(x - t.x, z - t.z) < .01);
+      if (kind === 4) {
+        assert.equal(trees.length, 0);
+        assert.ok(h > 1.5 && h <= 4);
+      } else {
+        assert.equal(trees.length, 1);
+        assert.ok(h > 5 && h < 7.5 && Math.abs(h - trees[0].h) < .01);
+      }
+    }
+  }
+});

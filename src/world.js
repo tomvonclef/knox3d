@@ -91,8 +91,10 @@ import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
+import { gradeRiverBanks } from './riverBanks.js';
 import { riverfrontGarages } from './riverfrontGarages.js';
 import { gradeRiverfrontParking } from './riverfrontParking.js';
+import { blountLevels, blountWalk } from './blountCourt.js';
 import { mimosaStreet, onMimosa } from './mimosaRoad.js';
 import { mimosaLevels } from './mimosaSheds.js';
 import { lowerColiseumGround } from './coliseumRamps.js';
@@ -200,15 +202,22 @@ export async function loadWorld(read) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
+  // Keep the bed below the two surveyed benches at the dock. The
+  // 4 m triangles otherwise emerge through both on the eastern side.
+  for (const [x,z,h] of [[376,420,.5], [380,420,-2], [380,424,-2.55]]) {
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.min(W.ground[k], h);
+  }
   // Calhoun's. The gridded bank bridges the gap beneath the cantilever.
-  // Class 9 returns begin at the lip. Leave the approach and both ends
-  // intact and tuck the waterline behind the visible row of piers.
-  for (let z = 400; z <= 432; z += 4) for (let x = 400; x <= 440; x += 4) {
+  // Class 9 returns begin at the lip. At the west patio the water
+  // wraps around the corner, leaving both sides of the pier line open.
+  for (let z = 400; z <= 432; z += 4) for (let x = 384; x <= 440; x += 4) {
     const dx = x-392.9, dz = z-396.1;
     const u = dx*Math.cos(.417)-dz*Math.sin(.417), v = dx*Math.sin(.417)+dz*Math.cos(.417);
-    if (u < .5 || u > 34.5 || v < 25 || v > 35) continue;
+    const corner = u < -16;
+    if (u < -23 || u > 34.5 || v < (corner ? 18 : u < .5 ? 24 : 25) || v > 35) continue;
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
-    W.ground[k] = Math.min(W.ground[k], -.55);
+    W.ground[k] = Math.min(W.ground[k], corner ? -1.2 : -.55);
   }
   const nh = new Uint16Array(nav.slice(512 * 512)); W.navH = Float32Array.from(nh, v => v / 100 - 20);
   const n = trees.byteLength / 11; W.nTrees = n;
@@ -303,6 +312,7 @@ export async function loadWorld(read) {
   flagshipLevels(W);
   mimosaLevels(W);
   mimosaStreet(W);
+  blountLevels(W);
   lowerNeylandGround(W);
   lowerColiseumGround(W);
   lowerDuncanGround(W);
@@ -347,6 +357,7 @@ export async function loadWorld(read) {
   // steep grade around them even a cell's center can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.
   const lawnCells = new Set();
+  gradeRiverBanks(W, HALF, lawnCells);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
     const k = W.cell(x, z);
     if (!W.cost0[k]) continue;
@@ -362,7 +373,7 @@ export async function loadWorld(read) {
   for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = hall(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = blountWalk(x,z) ?? hall(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

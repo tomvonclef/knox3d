@@ -1,3 +1,4 @@
+import { blountFrame, blountCorner } from './blountCourt.js';
 import { towerFrame, towerPlant } from './summitTowers.js';
 import { wallFrame, wallAvenueRoof } from './wallAvenueRoof.js';
 import { depotFrame, fairDepot } from './fairDepotRoof.js';
@@ -28,6 +29,7 @@ const sites = {
   869: [527, 2, .405, 189, southCentral],
   26: [...wallFrame, 500, wallAvenueRoof, 550],
   594: [...depotFrame, 266, fairDepot],
+  335: [...blountFrame, 350, blountFlats],
   555: [-797.1, -285.1, -.419, 319, shed],
 };
 
@@ -56,6 +58,53 @@ export function drawLayout(G, { x, z, angle, draw }, base) {
   draw(G, put, base);
   G.pop();
   return stamps;
+}
+
+// 303 Flats. The garage and apartments share a seed. Only the upper
+// membrane carries these rows. Each entry gives the first center, step
+// along the row and count in a frame parallel to the riverfront wall.
+export function blountFlats(G, put) {
+  blountCorner(G);
+  const rows = [
+    // River side
+    [6, 7.33, 1.36, -0.02, 6],
+    [17.52, 7.14, 1.28, 0.01, 6],
+    [30.95, 6.8, 1.31, -0.07, 6],
+    [39.2, 5.24, 1.32, -0.04, 5],
+    [45.54, 6.48, 1.29, -0.01, 5],
+    [68.53, 5.73, 1.3, -0.07, 5],
+    [78.46, 5.9, 1.41, -0.04, 5],
+    [86.05, 5.33, 1.35, 0, 5],
+    // West end by the railroad
+    [8.55, 12.86, 0, 1.36, 5],
+    [7.35, 25.98, 0, 1.27, 7],
+    [8.68, 43.05, 0, 1.31, 6],
+    // South of the parking deck
+    [7.73, 56.72, 1.33, 0, 5],
+    [13.45, 53.18, 1.32, -0.06, 4],
+    [18.04, 55.66, 1.4, -0.1, 5],
+    [34.25, 52.08, 1.37, 0, 10],
+    // East of the garage
+    [75.28, 7.77, 0, 1.4, 5],
+    [76.84, 7.7, 0, 1.39, 5],
+    [73.58, 33.22, 0.01, 1.43, 5],
+    [73.51, 46.31, 0.06, 1.23, 10],
+    [65.64, 49.86, 0, 1.32, 4],
+    [67.36, 49.78, 0, 1.31, 4],
+    [71.14, 64.55, 0, 1.42, 5],
+    // Wing facing West Blount Avenue
+    [66.36, 79.72, 0.07, 1.29, 5],
+    [70.03, 79.45, 0.09, 1.33, 6],
+    [71.26, 77.23, 0.12, 1.4, 4],
+    [40.93, 82.44, 1.39, 0.01, 4],
+    [42.66, 87.18, 1.39, 0.02, 5],
+    [53.03, 85.11, 1.4, -0.11, 5],
+    [54.85, 90.47, 1.4, -0.1, 4],
+    [66.4, 93.76, 1.25, 0, 4]
+  ];
+  for (const [u, v, du, dv, count] of rows) {
+    for (let i = 0; i < count; i++) put('cond', u + du * i, v + dv * i, 0, .92, .86);
+  }
 }
 
 const metal = '#898b86', pale = '#babbb4', dark = '#575852', quarter = Math.PI / 2;

@@ -77,9 +77,56 @@ The foreground of [Brian Stansberry’s 17 April 2010 view](https://commons.wiki
 
 - The old pair of generic parts 175 and 176 gave the restaurant masonry arches and a continuous upper box. Use both original footprints for collision. The named replacement belongs to d5. The rear roof rises from y 11.9 at v 0.35 to about 15 at v 10. The river ridge at u 17.7 runs to v about 31. Across the slopes the scan reads about 12.05 at u 4 and 31, 13.54 at 11 and 24, and 14.87 near 17. Use the cloud for heights and the aerial for the projecting outline, allowing for image lean.
 - The front skirt falls to about 7.3 at v 32. The balcony floor around 8.5 is inferred from the rail and skirt. Keep it separate from the lower walk. The west floor returns cluster near 3.7 with a guard near 4.7. The open patio in the photo and through 2021 has a pale roof by April 2023, still present in October 2025. Two rows of three dark rectangles are interpreted as roof lights. Its eaves at 7.15, ridge at 8.8, open sides and post spacing are estimates. The 2016 scan cannot give the newer roof height.
-- Between u 2 and 33 and v 30 and 34, 180 low returns are class 9 water. The 4 m interpolated bank instead rose through the girder. Lower only grid nodes in u 0.5–34.5, v 25–35 to at most −0.55. This hides the estimated bank edge behind the piers. It is not a measured bed depth. Keep the original ground at the landward approach. The floating dock remains separate.
+- Between u 2 and 33 and v 30 and 34, 180 low returns are class 9 water. The 4 m interpolated bank instead rose through the girder. The original correction lowers grid nodes in u 0.5–34.5, v 25–35 to at most −0.55. The floating dock remains separate.
+- The K13 check extends the water around the west patio. Both recent aerials show a continuous water gap outside u −19.5 and beyond v 29.8. In u −23 to −19.5 and v 20–30, 56 class 9 points have median height 0.07 m. Under the patio, high class 9 points trace the deck itself. Keep the approach at u −10 to −2 and recess the bank beneath the patio using 13 more nodes. In the strip west of u −16 start at v 18 with a cap of −1.2 m. From u −16 to 0.5 start at v 24 with the same −0.55 m cap as the main pier line. The submerged heights are estimates.
 
 For a river comparison use `446.11,8.5,474.25,419,7.8,412@0@33`, west approach `381.15,10,455.99,412,7,413`, roof `455,77,461,412,5,406` and street `397.1,5.1,363.61,411,7.5,394`. The longer view `590.192,25.101,665.13,418,8,411@0@9@-.696` uses the camera position fitted to the courthouse background. Check proportions only at the restaurant.
+
+## Volunteer Landing floating dock (K13)
+
+The draw at (368,528) lies in the Tennessee River. In the [USGS Eastern
+Tennessee 2016 survey](school-terrace.md), all five returns within 60 m
+are class 9 water, median y −0.54. Keep the model water at +0.15.
+At the nearest dock, the gridded bank left about 3.5 m of open water
+before the mapped gangway began at (373.9,424.45).
+
+Use the USDA NAIP crops of [2016](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236977,3983299,237023,3983341/1012x924.png?collection=naip&item=tn_m_3508301_ne_17_1_20160418&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236977,3983299,237023,3983341/1012x924.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917),
+[2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236977,3983299,237023,3983341/1012x924.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236977,3983299,237023,3983341/1012x924.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) at x 354–400, z 414–456.
+The gangway moved west between the first two frames. Keep the later
+mapped outline and extend the ramp to the paved upper walk. The 2023
+view shows the outline without the boats tied up in October 2025.
+The existing crowns west of the gangway leave this opening clear.
+
+Use (373.9,424.45) as the origin. Positive u runs along the dock to
+the northeast at yaw atan2(43,95) and v runs out over the water.
+At u −17 to −10 the center of the dock is around v 17.4 in 2021 and
+v 18.0 in 2023. Boats obscure much of it in 2025 but the section at
+u −17 reads v 17.7. The mapped center is near v 16.6. Move the floating
+outline 1.2 m toward the river and 0.7 m eastward along the dock. The
+2023 and 2025 ramp centers at v 8 read u 0.46 and 0.94 respectively.
+Hold the bank fixed and put the ramp at u 0.7. The ramp foot at v 13.5
+is approximate. The two nearby boat hulls still clear the floating deck.
+
+Within |u| < 7.75 m the 2016 median elevations of the three ledges
+are 3.33, 1.81 and 0.52 m, sampled at v −7.7 to −4.8, −4 to −1.9 and
+−1.4 to 0.45 m respectively. The guard at v −4.4 reaches about 4.3 m.
+Hold down only the three 4 m terrain vertices where the interpolated bank
+emerged through these ledges. Those bed heights are construction values.
+
+At v 15.55 to 17.55 and u −10 to 85, 444 returns have median y −0.14,
+including 377 classified as water. Their narrow strip follows the older
+floating dock. Use the approximate 0.4 m freeboard above the river at
+the model level. The newer floating height, toe position, handrail
+spacing, colors and materials are estimates. The generated walking
+data follows the upper apron, sloping gangway and dock. The two lower
+ledges beneath the gangway are outside that route.
+
+[Gay Street Bridge Knoxville 2025g](https://commons.wikimedia.org/wiki/File:Gay_Street_Bridge_Knoxville_2025g.jpg)
+by Antony-22, 1 April 2025, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+shows the floating dock at left. Two slender metal posts flank its
+near end, with a line of posts along the river side. The post count,
+spacing and height along the distant part are estimates. Keep the walking
+strip and the foot of the gangway clear.
 
 ## Neyland Drive grade crossing at G10
 
@@ -291,3 +338,141 @@ bands in 2021, 2023 and 2025 support vegetation at all four sites.
 The added crowns represent the canopy. Their trunk positions, number of
 individual trees and species are estimates. The northern gap near (882, 900)
 has high returns but weak vegetation contrast in October 2025, so leave it open.
+
+### South bank lookout above the bend (L14)
+
+Compare the tan paving, guard and two groups of three dark seats in
+[April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236989,3982983,237057,3983023/1360x800.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236989,3982983,237057,3983023/1360x800.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236989,3982983,237057,3983023/1360x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). These USDA NAIP frames cover
+x 366–434, z 732–772. The [2016 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236989,3982983,237057,3983023/1360x800.png?collection=naip&item=tn_m_3508301_ne_17_1_20160418&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+predates the current paving. The two pale strips at x 377–384, z 754–761
+are clearest in spring 2023 and largely hidden by shade in 2025.
+Represent the visible drainage apron as pale edges around a darker strip,
+clipped to each terrain triangle. The images do not establish a pipe,
+an outlet shape or a continuous channel down to the water.
+
+Rotate about (406,750) with yaw 0.485, u along the river toward the
+northeast and v uphill. In the [2016 USGS cloud](school-terrace.md)
+look for the break near v −2. A narrow row around y 22.48 traces the
+top of the guard. It turns inland at u 10 and reaches v 4.5 around
+u 21.5. The paved level at v 1 falls from about y 21.8 at u −14 to
+21.2 near u 2 and 21 near u 9. The 4 m terrain rounds the lip into the
+slope and falls below y 18 at the east bend. Carry the deck back to the
+existing walk, with a retaining face down to the terrain. The model
+allows a few centimeters over the surveyed paving to clear the mesh
+and connect to the walk. Guard members, seat design, retaining face,
+materials and the drainage function are interpretations. The generated
+walking data covers the deck and includes the river guard and seats.
+The terrace and drainage apron leave the bank heights unchanged.
+
+Three plantings break up the inland walk near (396.6,760.1),
+(407.4,754.5) and (420.1,750.3). In the near-infrared frames linked
+below, their peak (near-infrared − red) / (near-infrared + red + 1)
+values are 0.15–0.17 in spring 2023 and 0.07–0.14 in autumn 2025.
+The dark patches beside them change direction between the flights
+and appear to be shadows. The small beds, foliage height and narrow
+curbs are estimates. Check their positions against the three barriers
+in the walking data.
+
+### South bank beside the truck yard (N12)
+
+The overhead check at (704, 432) faces clear water. The nearest bank
+runs past the truck yard. In the [April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237303,3983233,237375,3983281/1080x720.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917),
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237303,3983233,237375,3983281/1080x720.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237303,3983233,237375,3983281/1080x720.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+aerials, six small tree crowns stand between the slope and the trailers.
+The comparison frame is 72 by 48 m, centered at (716, 498).
+Keep the six crowns separate. Widths of 4.3–4.7 m approximate the
+green patches in both 2023 and 2025. Trunk positions, species and
+heights of 5.5–6 m are estimates. The older laser scan predates the
+current crowns. The truck positions change between flights.
+
+The river mask cut through surveyed land. At (712, 500), for example,
+the old terrain stood at y −4.17 m and nearby ground returns were
+around +1.75 m. Fit 29 existing 4 m grid vertices in
+[riverBanks.js](../src/riverBanks.js) to the [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+Use the same triangular interpolation as the terrain. Reserve every fourth
+return before fitting and constrain the slope to keep the water samples
+below the fixed y +0.15 m surface. At 435 held-out ground points in the
+changed strip, median absolute height error fell from 1.86 to 0.10 m
+and the 90th percentile fell from 4.76 to 0.31 m. All 71 affected
+water returns remain submerged. Of the changed ground samples at least
+2 m above the datum, 129 fell below the model waterline before and none
+do now. The submerged heights are estimates. The scan does not measure depth.
+
+Seasonal water levels and tree shadows limit photo registration.
+[TVA](https://www.tva.com/energy/our-power-system/hydroelectric/fort-loudoun-reservoir)
+lists a winter minimum elevation of 807 feet and typical summer elevations
+of 812–813 feet at Fort Loudoun Reservoir. Those operating levels do not
+establish the river height in Knoxville on the flight dates.
+As a check, take the first north-to-south drop below 0.2 in
+(green − near-infrared) / (green + near-infrared + 1), smoothed with
+a 0.225 m Gaussian, across x 700–740. Median distance from the model
+shore to that edge fell from 4.22 to 1.47 m in the clear
+[2023 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237299,3983227,237479,3983362/1200x900.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C4%2C2%2C1&coord_crs=EPSG:26917&dst_crs=EPSG:26917). It rose from 0.93 to 1.48 m in
+[2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237299,3983227,237479,3983362/1200x900.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C4%2C2%2C1&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and from 0.75 to 1.28 m in
+[2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237299,3983227,237479,3983362/1200x900.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C2%2C1&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Retain the surveyed slope. The comparison
+cannot establish a single wet edge for all three dates.
+
+At (720, 505) and (743, 498) the model showed turf or an isolated
+piece of sidewalk. Trailers occupy different parts of the yard in each
+flight. Median vegetation indices in roughly 1 m boxes at the two
+points are −0.22 and 0.00 in 2021, 0.00 and −0.02 in 2023, and −0.09
+and −0.07 in 2025. In 2025 a box on the tree row at (712, 507.1)
+gives +0.27. Use the difference between infrared and red divided by
+their sum plus one. Extend the light, worn apron to the verge, leaving
+a broader strip of scrub to the northeast. Its material and the edge
+under parked trucks are approximate.
+
+### The south bank below the lookout (L14)
+
+The sample at (400, 672) is open water. The old river mask submerged
+much of the near bank. Use the [2016 USGS ground and water returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+in EPSG:26917, with x = easting − 236623, z = 3983755 − northing and
+y = elevation − 247.72 m. Fit the lower slope on the existing 4 m
+triangles. Extending the fit to x 328–464 removes two square ledges and
+a notch at the ends. The 109 revised heights interpolate the surveyed
+bank. Heights under water constrain the shoreline only.
+
+On 378 of the 1,962 ground samples along the central slope (x 354–446)
+reserved from the initial fit, the final median absolute error is 0.18 m,
+down from 2.71 m. The 90th percentile fell from 6.64 to 0.49 m. Manual
+edits followed that first fit, so these are repeat checks. Four dry
+returns still fall below the model waterline, down from 682. All 144
+water samples across the wider reach stay submerged. Across 119
+north–south sections at 1 m spacing from x 341 to 459, median distance
+from the modeled shore to the first bright edge in the
+[April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236963,3982975,237083,3983095/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+fell from 6.33 to 2.35 m. The edge uses the first 1 m wide median
+brightness above 111/255. The [October 2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236963,3982975,237083,3983095/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+has deep shadows from the buildings. Water levels vary between flights.
+
+The walking mask is unchanged. Walking heights follow the ground
+on the slope and the upper surface stays above it. The export clip
+at x 324–468, z 680–768 contains 960 water triangles, all facing up,
+with closed boundary loops. It covers 621 m² less ground than before.
+
+### Vegetation on the slope below the south-bank lookout (L14)
+
+Between x 340 and 460, four additional deciduous crowns rise above
+patches of brush. Preserve the existing trees and small procedural
+shrubs. Leave gaps around the drain west of the lookout, the terrace
+and the more sparsely vegetated center of the slope.
+
+Compare the near-infrared, red and green bands in the USDA aerials from
+[3 April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236963,3982975,237083,3983095/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917),
+[11 April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236963,3982975,237083,3983095/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236963,3982975,237083,3983095/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+Building shadows obscure much of the bank in October. As a placement
+check, smooth (near-infrared − red) / (near-infrared + red + 1) with a
+0.5 m Gaussian. At the 43 added centers the larger spring value ranges
+from 0.13 to 0.54. The aerials show where to place foliage but cannot
+establish its height.
+
+At x 350.1, 370.1, 410.4 and 430.2 the highest unclassified
+[2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+within each proposed crown stand 6.5, 4.0, 4.1 and 6.7 m above the
+local surface. Use the median of the nearest 12 ground or water returns,
+excluding samples farther than 2.5 m from the nearest one. The scan
+predates the latest plant growth. The four tree heights of 5.3–7.2 m,
+trunk locations, species and 39 low clumps in [trees.js](../src/trees.js)
+are estimates. Each clump represents a patch of cover.

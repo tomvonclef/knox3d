@@ -394,6 +394,39 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     [898.6, 916.1, 60.8, 6.1], [884.4, 926.9, 64.9, 7.2],
     [895.8, 931.4, 59.2, 5.9], [867.3, 937.5, 76.8, 7]
   ], true);
+  // Six separated crowns between the truck yard and the water. The
+  // April and October aerials resolve the row better than the old scan.
+  tile(719, 501, 1, [
+    [707.4, 510.1, 5.9, 2.27], [711.9, 505.6, 5.5, 2.15],
+    [717.2, 502.4, 5.7, 2.22], [721.9, 498.8, 6, 2.37],
+    [727.4, 495.4, 5.6, 2.15], [731.8, 491.8, 5.8, 2.26]
+  ].map(([x,z,h,r]) => [x, z, W.groundAt(x,z) + h, r]), true);
+  // L14. Four taller clumps and the brush on both sides of the drain.
+  // The uppermost laser returns and spring infrared bands locate the
+  // groups. Their roots follow the steep bank, including at low detail.
+  const bankPlant = ([x, z, h, r]) => {
+    const y = W.groundAt(x, z);
+    return [x, z, y + h, r, y];
+  };
+  tile(400, 734, 1, [
+    [350.1, 761.7, 6.1, 3.3], [370.1, 750.4, 5.3, 3.3], [410.4, 724.6, 6.1, 3.5],
+    [430.2, 730.9, 7.2, 4.3]
+  ].map(bankPlant), true);
+  tile(400, 734, 4, [
+    [341.7, 764.6, 2.8, 2.9], [345.9, 762.6, 2.7, 2.4], [347.4, 753.2, 3.4, 3.1],
+    [354.6, 760, 2.5, 2.7], [355.4, 756.1, 2.5, 2.8], [360.4, 757.9, 2.1, 2.5],
+    [360.6, 753.1, 3.3, 3.4], [364.6, 757.8, 2.3, 2.7], [364.9, 751.1, 3.4, 3],
+    [368.3, 754.5, 1.8, 2.5], [370.3, 747.2, 3.1, 3.2], [372.7, 753.1, 2.5, 2],
+    [384.7, 743, 3.5, 3.3], [386.7, 748.3, 3.8, 2.5], [392.3, 736.4, 3.5, 3.7],
+    [394.8, 742.4, 2.5, 2.7], [399.9, 733.1, 3.5, 3.4], [400.8, 740.2, 2.1, 2.4],
+    [404.1, 730.3, 3.3, 2.6], [406, 725.8, 3, 2.7], [413, 739.5, 3.5, 2.4],
+    [416.1, 723.8, 3.9, 3.2], [416.8, 734.7, 3.4, 3], [420.4, 738.5, 2.5, 2],
+    [424.2, 723.6, 2.2, 2.3], [425.2, 735.7, 2.8, 2.3], [426.3, 731.5, 3.4, 3],
+    [434.4, 718.4, 2.7, 2.6], [435, 727.4, 3.8, 3], [438.1, 717.3, 2, 2.1],
+    [439.5, 724.3, 3.4, 2.7], [442.1, 714.5, 2.3, 2.1], [442.6, 722.2, 2.7, 2.3],
+    [448.7, 720.3, 3.6, 3.2], [450.5, 706.7, 4, 3.3], [452.8, 712.2, 3.2, 3],
+    [455.8, 717.3, 3, 2.7], [456.3, 708, 3.3, 3.2], [458.4, 703.5, 3.5, 2.7]
+  ].map(bankPlant), true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
@@ -501,6 +534,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.
           x === 755.8 && z === -6.1 ||
+          // Replace the two merged south-bank detections with the row above.
+          x === 703.6 && z === 511.4 || x === 726.7 && z === 493.8 ||
           // Sherrod at Mimosa. Open turf beneath the overhead lines.
           x === 726.8 && z === 879.7 ||
           // Lawn outside James White’s Fort, clear in the survey and 2025 aerial.

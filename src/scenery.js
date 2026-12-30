@@ -7,6 +7,8 @@ import { clearTrack, crossingSpans } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { neylandSignals, neylandTrack } from './neylandCrossing.js';
+import { riverLookout } from './riverLookout.js';
+import { landingDock, landingPier } from './landingDock.js';
 import { cruiser } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
@@ -148,7 +150,13 @@ export function buildScenery(W, spots, curbParking = []) {
     }
     inst(cruiser(0, false), L[0], two);
     inst(pt, L[1], two);
-    const g = new Geo(); for (const r of X.piers) { const P = ring(r); if (P.length < 3) continue; const [cx, cz] = mid(P), y = W.groundAt(cx, cz) > 2.5 ? W.groundAt(cx, cz) + .15 : 1.05, f = flat(P, y); g.set('#8f7a5f', .85, 0, 0, 3).add(f.toNonIndexed()); g.set('#5d4b3a', .9); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); g.quad([a[0], y, a[1]], [a[0], y - .5, a[1]], [b[0], y - .5, b[1]], [b[0], y, b[1]]); for (let d = 1.5; d < l; d += 5) { const t = d / l; g.cyl(a[0] + (b[0] - a[0]) * t, y - .4, a[1] + (b[1] - a[1]) * t, .16, 3, 7); } } } add(g, two); }
+    const g = new Geo();
+    riverLookout(g,W);
+    for (const r of X.piers) {
+      const P = ring(r);
+      if (P.length < 3) continue;
+      if (landingPier(r)) { landingDock(g, P, flat); continue; }
+      const [cx, cz] = mid(P), y = W.groundAt(cx, cz) > 2.5 ? W.groundAt(cx, cz) + .15 : 1.05, f = flat(P, y); g.set('#8f7a5f', .85, 0, 0, 3).add(f.toNonIndexed()); g.set('#5d4b3a', .9); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); g.quad([a[0], y, a[1]], [a[0], y - .5, a[1]], [b[0], y - .5, b[1]], [b[0], y, b[1]]); for (let d = 1.5; d < l; d += 5) { const t = d / l; g.cyl(a[0] + (b[0] - a[0]) * t, y - .4, a[1] + (b[1] - a[1]) * t, .16, 3, 7); } } } add(g, two); }
 
   // ---- pools and fountains
   { const g = new Geo(), pools = [], basins = [], jets = []; for (const r of X.pools) { const P = ring(r), [cx, cz] = mid(P), y = Math.max(W.groundAt(cx, cz), W.surfAt(cx, cz) < 100 ? W.surfAt(cx, cz) : 0) + .08; pools.push(flat(P, y)); g.set('#d9d2c3', .8, 0, 0, 5); wall(g, P, y - .1, () => y + .1, .6); for (let i = 0; i < 9; i++) { const a = R() * 6.28, d = 7 + R() * 5, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.abs(W.surfAt(x, z) + .08 - y) > .8) continue; g.push(x, y, z, 0, R() * 6.28, 0).set(R() < .4 ? '#ff7a1f' : '#f1ede2', .8).box(0, .32, 0, .6, .07, 1.7).box(0, .6, -.75, .6, .07, .7, .8).pop(); } }

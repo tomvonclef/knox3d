@@ -126,6 +126,9 @@ export function shrubs(W, edge, banks) {
   const n0 = out.length; for (let i = 0; banks && i < 26000 && out.length - n0 < 2400; i++) { const x = -620 + r() * 560, z = -260 + r() * 640; if (Math.hypot(x - SITE[0], z - SITE[1]) < 26) continue; const s = Math.hypot(y(x + 2, z) - y(x - 2, z), y(x, z + 2) - y(x, z - 2)) / 4; if (s < .24 || s > 1.3) continue; const cl = Math.sin(x * .11 + Math.sin(z * .07) * 2) + Math.sin(z * .13 + x * .05); if (cl < -.1 || y(x, z) < 12.2 || W.surfAt(x, z) - y(x, z) > .8 || edge(x, z) < 2.2) continue; out.push([x, z, .8 + r() * r() * 1.5, null]); }
   // scrub above the rocks along the river
   const n1 = out.length; for (let i = 0; banks && i < 90000 && out.length - n1 < 1100; i++) { const x = -620 + r() * 1620, z = 200 + r() * 800, h = y(x, z); if (h < 1.5 || h > 5.2) continue; const s = Math.hypot(y(x + 2, z) - y(x - 2, z), y(x, z + 2) - y(x, z - 2)) / 4; if (s < .2 || W.surfAt(x, z) - h > .8 || edge(x, z) < 2.2 || Math.hypot(x - 313, z - 438) < 42 || Math.sin(x * .09 + z * .05) + Math.sin(z * .17 - x * .06) < -.5) continue; out.push([x, z, .7 + r() * r() * 1.6, null]); }
-  for (const [x, z, q] of SUMMIT) for (let k = 0; k < 5; k++) { const a = k * 1.4 + r(), d = k ? q * .55 : 0; out.push([x + Math.cos(a) * d, z + Math.sin(a) * d, (k ? .55 : 1.1) + r() * .35, y(x, z) + .5]); }
+  // The number of riverside shrubs depends on the shoreline. Resume
+  // the plaza's own sequence so a new bank cannot move its plantings.
+  const plaza = banks ? rng(1889610237) : r;
+  for (const [x, z, q] of SUMMIT) for (let k = 0; k < 5; k++) { const a = k * 1.4 + plaza(), d = k ? q * .55 : 0; out.push([x + Math.cos(a) * d, z + Math.sin(a) * d, (k ? .55 : 1.1) + plaza() * .35, y(x, z) + .5]); }
   return out;
 }

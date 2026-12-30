@@ -107,7 +107,8 @@ import { tracksPart } from './tracksPlan.js';
 import { tracksParked } from './tracksStreet.js';
 import { southRoad } from './depotPlan.js';
 import { STREET_LIGHT } from './depotPlan.js';
-import { roofLayout, drawLayout } from './roofLayouts.js';
+import { blountTerrace } from './blountCourt.js';
+import { blountFlats, roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
 import { crossoverFronts } from './crossover.js'; import { blockFronts } from './courtblock.js'; import { parkFront, parkFronts } from './gaystreet.js';
@@ -315,7 +316,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       kd = 3;
       quad({x,y:z}, {x:u,y:w}, bottom, top, (w-z)/L, (x-u)/L, col, 0, L, L, sid);
     })) continue;
-    const [ro, rt] = seed === 566 ? [albedo(roof),0] :
+    if (layout?.draw === blountFlats) blountTerrace(yard);
+    const [ro, rt] = layout?.draw === blountFlats ? [albedo([252,252,250]),0] :
+      seed === 566 ? [albedo(roof),0] :
       seed === 619 && y1d === 274 ? [albedo([105,122,136]),0] :
       courtyard ? [albedo([200,153,133]), 0] : gar ? [gar.deck, 5] : roofKind(roof, sid, seed), capc = capOf(sid, seed, col, ro);
     if (layout?.draw === hilton) capc[0] = new T.Color('#c8c8bf').toArray();

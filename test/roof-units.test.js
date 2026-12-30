@@ -140,6 +140,52 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       assert.equal(stamps.length, 9);
       assert.equal(stamps.filter(([kind]) => kind === 'cond' || kind === 'rtuS').length, 6);
     }
+    if (index === 402) {
+      // 303 Flats wraps around an open garage. Even the corners of the
+      // condenser bases must stay on the apartment roof.
+      const { inside } = await import('../src/campusPlan.js');
+      const [outer, garage] = part[0];
+      assert.equal(roofLayout(parts[1299]), undefined);
+      const corner = new Mesh(g.done());
+      const top = (mesh, x, z) => new Raycaster(new Vector3(x, 62, z), new Vector3(0, -1, 0))
+        .intersectObject(mesh)[0]?.point.y;
+      for (const [x, z] of [[203,911], [205,911], [205,913], [207,913]]) {
+        assert.ok(Math.abs(top(corner, x, z) - 35.1) < .001);
+        assert.ok(Math.abs(W.surfAt(x, z) - 35.1) < .001);
+      }
+      assert.equal(top(corner, 207, 909), undefined);
+      assert.equal(W.surfAt(207, 909), 33);
+      const { blountTerrace } = await import('../src/blountCourt.js');
+      const slab = new Geo();
+      blountTerrace(slab);
+      const court = new Mesh(slab.done());
+      assert.equal(top(court, 267, 945), undefined, 'the south path stays clear');
+      assert.equal(W.walkAt(267,945), W.groundAt(267,945));
+      const pool = W.extra.pools.find(r => r[0] === 2628 && r[1] === 9386);
+      for (let i = 0; i < pool.length; i += 2) {
+        const x = pool[i]/10, z = pool[i+1]/10;
+        assert.ok(Math.abs(top(court, x, z) - 21.22) < .001);
+        assert.ok(Math.abs(W.surfAt(x,z) - 21.22) < .001);
+      }
+      for (let z = 914; z < 948; z += .5) for (let x = 251; x < 285; x += .5) {
+        const h = top(court,x,z);
+        if (h === undefined) continue;
+        assert.ok(h > W.groundAt(x,z) + .03, 'terrace clears the old slope');
+        assert.ok(Math.abs(W.walkAt(x,z) - h) < .001);
+      }
+      assert.equal(stamps.length, 160);
+      for (const [i, [kind, x, , z, a, scale]] of stamps.entries()) {
+        assert.equal(kind, 'cond');
+        const d = .525 * scale, c = Math.cos(a), s = Math.sin(a);
+        for (const u of [-d, d]) for (const v of [-d, d]) {
+          const X = x + u*c + v*s, Z = z - u*s + v*c;
+          assert.ok(inside(outer, X, Z) && !inside(garage, X, Z));
+        }
+        for (let j = 0; j < i; j++) {
+          assert.ok(Math.hypot(x - stamps[j][1], z - stamps[j][3]) > 1.2);
+        }
+      }
+    }
     roofs.measured.push(...stamps);
     const ring = part[0][0];
     function inside(x, z) {
@@ -167,7 +213,7 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       } else assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 141, 162, 167, 225, 236, 271, 296, 328, 343, 372, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 162, 167, 225, 236, 271, 296, 328, 343, 372, 402, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
   assert.deepEqual(replaced, [55, 96, 97, 98, 163, 168, 237, 238, 413]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });

@@ -673,3 +673,42 @@ error fell from 69.6 cm to 6.7 cm and the 90th percentile fell from
 2.60 m to 0.27 m. The model covers both footprints and clears the next
 one to the south by 54 cm. The comparison covers a 32 by 28 m rectangle
 centered at (−510, 28).
+
+## 303 Flats on West Blount Avenue
+
+The [October 2025 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236802.25,3982778.875,236946.25,3982922.875/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows repeated rows of small units on the white roof surrounding the
+parking deck. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236795.25,3982777.875,236939.25,3982921.875/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+confirms the rows but resolves fewer of the individual tops. For the
+[west corner](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236810.25,3982824.875,236844.25,3982858.875/884x884.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+the old layout put a stair room and a dish where the two banks meet.
+To register the roof outline, shift the 2025 crop east 5.25 m and
+south 0.125 m, the 2023 crop west 1.75 m and south 1.125 m. The garage
+outline still differs locally by several metres.
+
+In [roofLayouts.js](../src/roofLayouts.js), use the west corner of part
+402 as the origin and follow the long wall toward the northeast.
+Estimate 160 condensers in 30 rows from the 2025 spacing and row lengths.
+Some tops merge with their shadows. Centers are at least 1.23 m apart.
+The nearest pad corner is 85 cm from a roof edge. Leave part 1299, the
+lower garage sharing the same seed, unchanged.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+predates this roof. In the strip from u = 3 to 90 and v = 3 to 8 m,
+1,437 of 1,550 returns were ground and none exceeded y = 22.08.
+Keep the existing membrane at y = 33.90 and parapet at y = 35.00.
+The estimated 99 cm high units fit below that parapet.
+
+Both flights show a white membrane and a short return at the inner
+west corner. [blountCourt.js](../src/blountCourt.js) extends that corner
+about 2.6 m into the garage for 6 m, estimating its cap at y = 35.10.
+The parking stripes are procedural. The photographed center divider
+and hatched bays differ from the modeled aisles and parked vehicles.
+
+Use the [courtyard at ground level](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236870.0,3982805.0,236910.0,3982845.0/896x896.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+without the roof correction. The water outline matches the existing
+pool. The old slope rose to y = 21.62 through water at y = 21.30.
+Limit the high ground to y = 21.18 under the new terrace, an estimated
+24 × 19 m at y = 21.22 with the southern corner clipped back about
+3 m to clear the curving path. The western end of the paved area
+and the shaded side beyond the chairs remain approximate.

@@ -255,6 +255,18 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    float u=dot(d,vec2(.982936,-.183947)), v=dot(d,vec2(.183947,.982936));
    if(abs(u-16.8)<20.&&abs(v-5.36)<7.66){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
  }
+ // Truck yard on the south bank. The pale apron follows the tree
+ // row, with a wider strip of scrub at its northeast end.
+ if(w.x>690. && w.x<761. && w.y>476. && w.y<539.){
+   float along=w.x-721.;
+   float inland=w.y-500.+.79*along;
+   float verge=3.+smoothstep(1.,14.,along)+4.*smoothstep(12.,22.,along);
+   float yard=min(min(w.x-690.,761.-w.x),min(inland-verge,537.-w.y));
+   if(yard>-.3){
+     L.g=max(L.g,yard); L.b=min(L.b,-yard); sX=min(sX,-yard);
+     Tn=mix(Tn,vec3(1.21,1.19,1.16),.86*smoothstep(-.3,1.,yard));
+   }
+ }
  // Asphalt continues beneath the stadium ramp. Its shadow and deck
  // obscured this part of the lot in the October 2025 aerial.
  if(w.y>944.&&w.x<-345.&&w.x>-430.){
