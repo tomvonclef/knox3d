@@ -5,7 +5,7 @@ import {
   createBlockStream, updateBlockStream, confirmBlockFrame, retryBlockLoads, disposeBlockStream,
 } from '@babylonjs/lite';
 import { column, row, SIZE } from './window.js';
-import { buildAllowance, buildSlots, deadline, inTurn, rangePool, whenIdle } from './stream-limits.js';
+import { buildAllowance, buildSlots, deadline, inTurn, nextTask, rangePool } from './stream-limits.js';
 
 function queryTiles(lookup, { min, max }, emit) {
   // The engine stages a placement with the candidate that admitted it.
@@ -45,14 +45,14 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
       loading.set(tile.id, { tile });
       try {
         const source = await city.prepare(tile, signal, {
-          deadline, builds, jobs: 8, schedule: inTurn(async (...args) => { await whenIdle(); return upload(...args); }),
+          deadline, builds, jobs: 4, schedule: inTurn(async (...args) => { await nextTask(); return upload(...args); }),
           ranges(part) {
             let read = bootstrap;
             // Only fully pinned files can use the larger range without reading fine pages.
             const initialRangeBytes = part.exact || part.pages === 1 ? 2 * 1024 * 1024 : 128 * 1024;
             return { initialRangeBytes, fetch: async (url, init) => {
               const response = await read(url, init);
-              await whenIdle();
+              await nextTask();
               return response;
             }, ready() { read = refine; } };
           },

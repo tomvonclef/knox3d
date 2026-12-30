@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAllowance, buildSlots, inTurn, loadAll, rangePool, whenIdle } from '../experiments/block-streaming/stream-limits.js';
+import { buildAllowance, buildSlots, inTurn, loadAll, nextTask, rangePool } from '../experiments/block-streaming/stream-limits.js';
 
 test('only admitted visible demand boosts the healthy frame build allowance', () => {
   const counts = { limited: false, missingVisible: 0, deferredVisible: 0 };
@@ -122,28 +122,25 @@ test('detail reads tell the browser to serve missing blocks first', async () => 
   assert.deepEqual(seen, ['auto', 'low']);
 });
 
-test('downloads are handed over one at a time as the page falls idle, or after a timeout', async t => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  const tasks = [], priorities = [], order = [];
-  globalThis.scheduler = { postTask(run, { priority }) { tasks.push(run); priorities.push(priority); } };
+test('downloads are handed over one per task, with or without a browser scheduler', async t => {
+  const tasks = [], order = [], turn = () => new Promise(resolve => setImmediate(resolve));
+  globalThis.scheduler = { postTask: (run, options) => new Promise(resolve => {
+    // Background tasks can wait forever behind a game loop.
+    assert.notEqual(options?.priority, 'background');
+    tasks.push(() => resolve(run()));
+  }) };
   t.after(() => { delete globalThis.scheduler; });
-  const turn = () => new Promise(resolve => setImmediate(resolve));
-  const all = ['a', 'b', 'c'].map(name => whenIdle().then(() => order.push(name)));
-  await turn();
-  assert.equal(tasks.length, 1);
-  tasks[0]();
-  await turn();
-  assert.deepEqual(order, ['a']);
-  assert.equal(tasks.length, 2);
-  // A page that never falls idle still makes progress, and the late task does no harm.
-  t.mock.timers.tick(100);
-  await turn();
-  assert.deepEqual(order, ['a', 'b']);
-  tasks[1]();
-  tasks[2]();
+  const all = ['a', 'b', 'c'].map(name => nextTask().then(() => order.push(name)));
+  for (let i = 0; i < 3; i++) {
+    await turn();
+    assert.equal(tasks.length, i + 1);
+    assert.equal(order.length, i);
+    tasks[i]();
+  }
   await Promise.all(all);
   assert.deepEqual(order, ['a', 'b', 'c']);
-  assert.deepEqual(priorities, ['background', 'background', 'background']);
+  delete globalThis.scheduler;
+  await nextTask();
 });
 
 test('batch slots span placements, and cancellation needs no new frame', async () => {

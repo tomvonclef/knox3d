@@ -86,14 +86,10 @@ export function inTurn(run) {
 }
 
 // Parsing, decoding and uploading share the main thread with rendering. Hand over
-// one download at a time, after frames and earlier work. The timer keeps loads
-// moving if the page never falls idle.
-export const whenIdle = inTurn(() => new Promise(resolve => {
-  const timer = setTimeout(resolve, 100);
-  const run = () => { clearTimeout(timer); resolve(); };
-  if (globalThis.scheduler?.postTask) scheduler.postTask(run, { priority: 'background' });
-  else setTimeout(run);
-}));
+// one download per task so that frames can run in between. Don't wait for the page
+// to fall idle: while a game loop is running, Firefox then drops frames or stalls.
+export const nextTask = inTurn(() => globalThis.scheduler?.postTask ? scheduler.postTask(() => {}) :
+  new Promise(resolve => setTimeout(resolve)));
 
 // The local Vite server sends identity-encoded 206 responses. Hold slots
 // through the body, including when an evicted asset is still draining.
