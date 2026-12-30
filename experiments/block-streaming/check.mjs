@@ -194,8 +194,27 @@ async function checkSharing(page, url, output) {
   for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b[i]);
   assert.ok(diff / a.length < .5, 'The corner changed after restoring its reflected copies');
   await move(0, -128);
+  // Slow the shared download. Copies that waited for it must all report the wait.
+  const delay = 200, geometry = '**/a1-*.mlod';
+  if (scheduled) {
+    await page.route(geometry, async route => {
+      await new Promise(resolve => setTimeout(resolve, delay));
+      await route.continue();
+    });
+    await page.evaluate(() => {
+      window.loads = [];
+      streamBench.onLoad = ms => loads.push(ms);
+    });
+  }
   await move(-512, -640);
   assert.equal(requests, 2);
+  if (scheduled) {
+    const loads = await page.evaluate(() => window.loads);
+    console.log('Shared loads', loads);
+    assert.equal(loads.length, 4);
+    assert.ok(Math.min(...loads) >= delay, 'A copy left out its wait for the shared download');
+    await page.unroute(geometry);
+  }
   page.off('request', count);
 }
 

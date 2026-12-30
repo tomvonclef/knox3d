@@ -8,10 +8,12 @@ import { column, row, SIZE } from './window.js';
 import { buildAllowance, buildSlots, deadline, loadPair, rangePool } from './stream-limits.js';
 
 function queryTiles(lookup, { min, max }, emit) {
+  // The engine stages a placement with the candidate that admitted it.
+  const asked = performance.now();
   function candidate(tile) {
     const { x, z, box, key, id, gpuBytes, copyBytes = 0 } = tile;
     const bounds = { min: [x, 0, z], max: [x + (box[2] - box[0]), 0, z + (box[3] - box[1])] };
-    return emit({ key, source: id, bounds, sourceBytes: gpuBytes - copyBytes, placementBytes: copyBytes, data: tile });
+    return emit({ key, source: id, bounds, sourceBytes: gpuBytes - copyBytes, placementBytes: copyBytes, data: { tile, asked } });
   }
   if (lookup.query) {
     const tiles = lookup.query((min[0] + max[0]) / 2, (min[2] + max[2]) / 2, (max[0] - min[0]) / 2, (max[2] - min[2]) / 2);
@@ -38,7 +40,7 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
     warmDistance: 16, retainDistance: 56, maxPredictions: predict ? 5 : 0,
     leadSeconds: 1, maxLeadDistance: SIZE,
     query: ({ search }, emit) => queryTiles(lookup, search, emit),
-    async prepare({ data: tile }, signal, upload) {
+    async prepare({ data: { tile } }, signal, upload) {
       const start = performance.now();
       loading.set(tile.id, { tile });
       try {
@@ -54,9 +56,9 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
         return { source, start };
       } finally { loading.delete(tile.id); }
     },
-    async stage({ data: tile }, prepared, signal) {
-      const start = prepared.start ?? performance.now();
-      prepared.start = null;
+    async stage({ data: { tile, asked } }, prepared, signal) {
+      // Time a copy from when it joined the download, or from when that began if later.
+      const start = Math.max(asked, prepared.start);
       loading.set(tile.key, { tile });
       try {
         const asset = await prepared.source.instantiate(tile, signal);

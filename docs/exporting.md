@@ -122,11 +122,10 @@ Run `npm run bench:stream -- --mode=infinity --stress --seconds=60` and repeat w
 | Slowest jump | 200 ms | 167 ms |
 | Frames missing detail during jumps | 58 | 52 |
 | Median source preparation | 64.4 ms | 67.3 ms |
-| Median placement load | 40.6 ms | 66.7 ms |
 | 99th percentile frame interval | 16.8 ms | 16.8 ms |
 | Peak tracked memory | 348.91 MiB | 329.18 MiB |
 
-Both maintained 60 FPS with no intervals over 33 ms, no travel misses and no incomplete jumps. Earlier six-minute runs measured 41 and 116 ms per placement. That metric mixes first placements with reused copies. The scheduler also waits for frame boundaries to stage and show placements. Profiling identified additional waits for texture uploads and serial geometry and material reads. Use `sourceMs` to compare preparation once per successful shared source and jump recovery to compare time to visible detail.
+Both maintained 60 FPS with no intervals over 33 ms, no travel misses and no incomplete jumps. Don't compare the windows by `loadMs`. The original window starts timing a placement when it gets a loading slot, so copies that waited for one can report almost nothing. The scheduler includes a copy's wait for a shared download. The scheduler also waits for frame boundaries to stage and show placements. Profiling identified additional waits for texture uploads and serial geometry and material reads. Use `sourceMs` to compare preparation once per successful shared source and jump recovery to compare time to visible detail.
 
 | Stress condition | Original window | Infinity scheduler |
 | --- | ---: | ---: |
@@ -198,7 +197,7 @@ The 20-second `--stress` lap reverses at 288 m/s, zooms between 65 and 240 m, ju
 
 Each JSON report under `out/block-benchmark/` includes frame and successful load percentiles, a one-second memory timeline and settled before/after buffer totals. The report counts all intervals over 33 and 50 ms. `stalls` records the first 120 over 33 ms with CPU render times on both sides. `diagnostics` includes the last 120 during the drive. Subtract `routeStartMs` from an event's `now` and divide by 1,000 to align it with the timeline in seconds.
 
-`loadMs` measures successful placements including repeats. For Infinity, `sourceMs` measures successful preparation through geometry, material and plant loading, before instantiation. `framesDeferred` counts frames with at least one visible placement deferred by admission limits, even if only fallback terrain fits.
+`loadMs` measures successful placements including repeats. With `scheduler`, a copy is timed from when it joined the shared download, or from when that download began if later. For Infinity, `sourceMs` measures successful preparation through geometry, material and plant loading, before instantiation. `framesDeferred` counts frames with at least one visible placement deferred by admission limits, even if only fallback terrain fits.
 
 A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
 
