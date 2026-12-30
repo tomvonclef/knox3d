@@ -16,7 +16,9 @@ from shapely.geometry import LineString
 from shapely.ops import unary_union
 
 DATA = Path(__file__).resolve().parent.parent / 'public/data'
-WIDTH = {'Town View Drive': 14.0}      # curb to curb, meters, October 2025 and April 2023
+# Town View from the aerials. TDOT 470C927001 gives Carmichael 16 feet
+# of pavement along both mapped ways. Shoulders are separate features.
+WIDTH = {'Town View Drive': 14.0, 'Carmichael Street': 16 * .3048}
 # Lanes beside the mapped roadway, October 2025. Each road is found by its name
 # and its first point in tenths of a meter. Side is -1 for the left. Then the width of the lane
 # by meters along the road, and the line that parts it from the road by stretch.
@@ -114,23 +116,11 @@ dale_ramp, dale_mouth, dale_island = [shapely.Polygon(r) for r in json.loads((DA
 circle, *beds = json.loads((DATA.parents[1] / 'src/circlePark.json').read_text())
 circle_park = shapely.Polygon(circle)
 medians = unary_union([shapely.Polygon(r) for r in beds])
-# The wooded stretch of Carmichael occupies a narrow bench above
-# the north bank. Measure distances along the first straight from
-# Millers, with left and right offsets from the mapped line.
-hill_road = next(path(r) for r in city['roads']
-                 if r[3] == 'Carmichael Street' and r[0][:2] == [8373, 9086])
-origin, end = np.array(hill_road.coords[:2])
-along = (end - origin) / np.linalg.norm(end - origin)
-across = np.array([-along[1], along[0]])
-section = np.array([[5, -4.25, 4.25], [8, -4.25, 4.25], [13, -1.8, 4.1],
-                    [17, -1.35, 3.7], [22, -1.7, 3.1], [29, -1.65, 3.25],
-                    [36, -2.25, 3.15], [46, -2.35, 3.05], [52, -2.3, 2.6],
-                    [60, -4.25, 4.25], [63, -4.25, 4.25]])
-axis = origin + section[:, :1] * along
-carmichael = shapely.Polygon(np.concatenate([axis + section[:, 1:2] * across,
-                                            (axis + section[:, 2:3] * across)[::-1]]))
-bench = LineString(axis[[1, -2]]).buffer(8, cap_style='flat')
-corridor = corridor.union(bench)
+# Restore the mapped centerline through the trees. A narrower road
+# needs to replace the previous width on both sides of the line.
+carmichael = unary_union([path(r) for r in city['roads'] if r[3] == 'Carmichael Street'])
+previous = carmichael.buffer(8.5 / 2)
+verge = previous.buffer(FULL)
 # Locust from Church toward Clinch. The mapped width leaves out
 # the second lane and the hatched space at the west curb.
 stations = np.array(json.loads((DATA.parents[1] / 'src/locustApproach.json').read_text()))
@@ -140,15 +130,15 @@ locust = shapely.Polygon(np.concatenate([axis + stations[:, 1:2] * [.917, -.399]
 aprons = unary_union([locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 
 # As in 2f_ground.py: the street's outline with rounded inside corners
-streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
+streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH and r[3] != 'Carmichael Street'])
 wide = unary_union([streets, *extra])
-region = wide.union(aprons).union(corridor)
+region = wide.union(aprons).union(corridor).union(verge)
 extra.extend([locust, circle_park, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 near = region.buffer(40)
-street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
+street = unary_union([path(r).buffer(WIDTH.get(r[3], r[1] / 10) / 2, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
 street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16).difference(shapely.Polygon(refuge)).difference(island)
-street = street.difference(corridor).union(cooper_north).union(carmichael).difference(medians).difference(dale_island)
+street = street.difference(corridor).union(cooper_north).difference(medians).difference(dale_island)
 
 curb = np.array(Image.open(DATA / 'kerb.webp').convert('L'))
 reach = max(WIDTH.values()) / 2 + 8
@@ -159,7 +149,7 @@ x, z = (cols + .5) / 2 - HALF, (rows + .5) / 2 - HALF
 # The approaches now span nearly the entire map. Limit each distance
 # query to a padded rectangle around one connected piece of road.
 close = np.zeros((len(z), len(x)), dtype=bool)
-for shape, pad in [(wide, reach), (aprons, FULL + 1.5), (corridor, 0)]:
+for shape, pad in [(wide, reach), (aprons, FULL + 1.5), (corridor, 0), (verge, 0)]:
     for piece in shapely.get_parts(shape):
         left, top, right, bottom = piece.bounds
         i = slice(x.searchsorted(left - pad), x.searchsorted(right + pad, side='right'))
@@ -182,6 +172,7 @@ before = part.copy()
 # Replace the old asphalt across the island and its curb. Elsewhere
 # retain the wider of the existing and measured road outlines.
 rim = shapely.dwithin(points, island, FULL) | shapely.contains(corridor, points)
+rim |= shapely.contains(verge, points)
 rim |= shapely.dwithin(points, medians, FULL) | shapely.dwithin(points, dale_island, FULL)
 part[close] = np.where(rim, new, np.maximum(part[close], new)).astype('u1')
 print('texels changed', int((part != before).sum()))
@@ -191,11 +182,11 @@ if (part != before).any():
 
 # The printed map, 2 m to the pixel, in the paper color 2b_land.py gives a road
 ROAD = np.array([255, 252, 243.])
-added = unary_union([path(r).buffer(r[1] / 20, cap_style='flat') for r in city['roads'] if r[3] in WIDTH] + extra)
+added = unary_union([path(r).buffer(WIDTH[r[3]] / 2, cap_style='flat') for r in city['roads'] if r[3] in WIDTH] + extra)
 shapely.prepare(added)
 fine = (np.arange(4096) + .5) / 2 - HALF
 # The south bed on Volunteer continues past the last added lane.
-a, b, c, d = (int((v + HALF) // 2) for v in shapely.total_bounds([added, medians, bench]))
+a, b, c, d = (int((v + HALF) // 2) for v in shapely.total_bounds([added, medians, previous]))
 a, b, c, d = max(a, 0), max(b, 0), min(c, 1023), min(d, 1023)
 gx, gz = np.meshgrid(fine[a * 4:c * 4 + 4], fine[b * 4:d * 4 + 4])
 cover = shapely.contains_xy(added, gx, gz).reshape(d - b + 1, 4, c - a + 1, 4).mean((1, 3))
@@ -218,9 +209,9 @@ old = next(path(r).buffer(r[1] / 20) for r in city['roads'] if r[3] == 'Cooper S
 px, pz = gx[1::4, 1::4] + .25, gz[1::4, 1::4] + .25
 patch = shapely.contains_xy(corridor.intersection(old.union(cooper_north)), px, pz) & (pz < -856)
 part[patch] = np.where(shapely.contains_xy(cooper_north, px[patch], pz[patch])[:, None], ROAD, [232, 223, 200])
-# Return the old pavement margins on Carmichael to the canopy color.
-bank = shapely.contains_xy(bench.intersection(hill_road.buffer(4.25)).difference(carmichael), px, pz)
-part[bank] = [150, 170, 116]
+# Repaint the old residential width, including the two intersections.
+bank = shapely.contains_xy(previous, px, pz)
+part[bank] = np.where(shapely.contains_xy(street, px[bank], pz[bank])[:, None], ROAD, [150, 170, 116])
 patch |= bank
 # The triangular island between Dale and its slip lane is paved.
 refuge_pixels = shapely.contains_xy(dale_island, px, pz)

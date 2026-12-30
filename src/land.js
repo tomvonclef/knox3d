@@ -313,6 +313,17 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L.g=-3.; sk=1.; kd=0.; sX=-3.;
    }
  }
+ // Carmichael has one-foot shoulders. The land mask still has the
+ // original residential width, leaving pale slabs beside the asphalt.
+ float carmichael=0.;
+ if(w.x>795. && w.y>831. && w.y<938. && L.g<0. && pave==0 && sX<0.){
+   vec2 a=vec2(801.4,836.9), b=vec2(837.3,908.6), c=vec2(943.,931.7);
+   float d=min(sgD(w,a,b),min(sgD(w,b,c),sgD(w,c,vec2(1022.5,896.6))));
+   // Follow the rounded join with Millers until its own curb takes over.
+   d=min(d,length(w-b)-3.6);
+   carmichael=1.-smoothstep(4.3,5.1,d);
+   L.b=max(L.b,min(-L.r-.3048,4.9-d));
+ }
  // Hall of Fame Drive. The flared approach surrounds a grass island.
  // Its edge follows the curb distance field, leaving a narrow rim.
  if(w.x>636. && w.x<645. && w.y> -382. && w.y< -370.){
@@ -351,7 +362,8 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    bool hall=abs(hc.x)<44. && hc.y>12. && hc.y<65.;
    vec2 joints=hall ? hc+vec2(1.46,0.) : q;
    vec3 slabTone=hall ? vec3(.555,.548,.514) : vec3(.47,.445,.4)*Tn;
-   if(hall||pave==0) LAY(slabs(w,joints,hall ? 2.92 : 1.52,slabTone),1.)
+   if(carmichael>.5) LAY(mt(8.,w,2.,.7)*vec3(.24,.204,.162),1.)
+   else if(hall||pave==0) LAY(slabs(w,joints,hall ? 2.92 : 1.52,slabTone),1.)
    else {
     LAY(paving(pave,w,pq,walkO)*mix(vec3(1.),Tn,.6),1.)
    } }
@@ -380,10 +392,10 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   // curb: a lit nose, a joint behind it
   float o=-L.r; vec4 cs4=PV_C[pave]; float kb=(1.-smoothstep(cs4.w,cs4.w+aa*2.,o))*(1.-smoothstep(-.3,.1,L.g))*clamp(.4/gW,0.,1.); vec3 stone=cs4.rgb*(.7+.5*vn(w*1.3))*mix(1.,.55,smoothstep(.6,.8,vn(w*.37))*mix(.4,1.,PV_A[pave].w));
   if(pave>0){ stone*=1.-.5*seam(pq.x/3.05,.004)*gD; float run=vn(vec2(floor(pq.x/9.15)*3.7,float(pave))), no=PV_D[pave].x; if(run<no) stone=mix(stone,vec3(.62,.36,.035)*(.8+.3*vn(w*2.)),(1.-smoothstep(.2,.24,o))*smoothstep(.72,.45,fbm(w*3.1)+.18*vn(w*17.))*.85); }
-  c=mix(c,stone,kb); c*=1.-.45*(1.-smoothstep(.02,.05+aa,abs(o-cs4.w-.03)))*gD*hard; c*=mix(1.,.86+.14*smoothstep(.2,1.6,o),hard); }
+  c=mix(c,stone,kb*(1.-carmichael)); c*=1.-.45*(1.-carmichael)*(1.-smoothstep(.02,.05+aa,abs(o-cs4.w-.03)))*gD*hard; c*=mix(1.,.86+.14*smoothstep(.2,1.6,o),hard); }
  if(kRoad>.001){ vec3 g; gN=vec2(0.); if(mu.x>-66.&&mu.x<-28.&&abs(mu.y)<34.){ vec2 s=vec2(mu.y/4.4,(mu.x+4.)/3.4), i=floor(s); g=mt(2.,w,3.2,.6)*vec3(.44,.405,.345)*(.86+.2*cell(i,4.))*(.86+.28*fbm(w*.16)); g=mix(g,g*vec3(.74,.71,.68),smoothstep(.5,.8,fbm(vec2(mu.y*.12,mu.x*.9)))*.6); g*=1.-.5*max(seam(s.x,.005),seam(s.y,.005)); g=mix(g,vec3(.09,.085,.08),(1.-smoothstep(.004,.02+gW,abs(fbm(w*.31+3.)-.52)))*.4*gD); gR=.9; } // the street behind the stage: worn tan concrete
   else if(kd>9.5){ vec2 s=q/vec2(4.6,3.7); vec2 i=floor(s); g=mt(2.,w,3.4,.7)*vec3(.4,.385,.355)*(.8+.3*cell(i,4.))*(.7+.5*fbm(w*.1))*mix(vec3(1.),mt(0.,q,29.,0.),.6); g*=1.-.6*max(seam(s.x,.006),seam(s.y,.006)); gR=.88; } else g=tar(w,q,vec3(.262,.254,.24)); g*=kd>9.5?mix(vec3(1.),Tn,.5)*.9:Tn;
-  float e=L.r, gut=(1.-smoothstep(.42,.42+aa*2.,e))*(1.-smoothstep(-.3,.1,L.g))*clamp(.6/gW,0.,1.); g=mix(g,mt(2.,w,3.,.4)*vec3(.38,.365,.335)*(.6+.55*vn(w*.8)),gut*.85); g*=1.-.5*(1.-smoothstep(.0,.03+aa,abs(e-.45)))*gD; g*=mix(.5,1.,smoothstep(-.02,.3,e)); float lit=smoothstep(.55,.8,fbm(w*.8)+S.g*.35)*(1.-smoothstep(.1,1.,e+vn(w*2.)*.4)); g=mix(g,mt(6.,w,2.2,1.)*vec3(.15,.09,.04),lit*.8);
+  float e=L.r, gut=(1.-smoothstep(.42,.42+aa*2.,e))*(1.-smoothstep(-.3,.1,L.g))*clamp(.6/gW,0.,1.); g=mix(g,mt(2.,w,3.,.4)*vec3(.38,.365,.335)*(.6+.55*vn(w*.8)),gut*.85*(1.-carmichael)); g*=1.-.5*(1.-carmichael)*(1.-smoothstep(.0,.03+aa,abs(e-.45)))*gD; g*=mix(.5,1.,smoothstep(-.02,.3,e)); float lit=smoothstep(.55,.8,fbm(w*.8)+S.g*.35)*(1.-smoothstep(.1,1.,e+vn(w*2.)*.4)); g=mix(g,mt(6.,w,2.2,1.)*vec3(.15,.09,.04),lit*.8);
   // The protected lane is wider than the mapped road-paint ribbon.
   // Lay out its three short diagonals on the asphalt under the posts.
   if(w.x>190.&&w.x<211.&&w.y> -892.&&w.y< -858.){
