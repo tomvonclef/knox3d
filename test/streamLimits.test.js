@@ -139,8 +139,16 @@ test('downloads are handed over one per task, with or without a browser schedule
   }
   await Promise.all(all);
   assert.deepEqual(order, ['a', 'b', 'c']);
+  // Safari has no scheduler and slows chained timers. Hand over in a real task, not
+  // a microtask, without setting a timer.
   delete globalThis.scheduler;
-  await nextTask();
+  const timer = t.mock.method(globalThis, 'setTimeout');
+  let microtasks = 0, arrived = false;
+  const handover = nextTask().then(() => { arrived = true; });
+  while (microtasks < 50) { await null; microtasks++; }
+  assert.equal(arrived, false);
+  await handover;
+  assert.equal(timer.mock.callCount(), 0);
 });
 
 test('batch slots span placements, and cancellation needs no new frame', async () => {

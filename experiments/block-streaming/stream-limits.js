@@ -88,8 +88,13 @@ export function inTurn(run) {
 // Parsing, decoding and uploading share the main thread with rendering. Hand over
 // one download per task so that frames can run in between. Don't wait for the page
 // to fall idle: while a game loop is running, Firefox then drops frames or stalls.
+// Safari has no postTask and delays chained timers by several milliseconds each.
 export const nextTask = inTurn(() => globalThis.scheduler?.postTask ? scheduler.postTask(() => {}) :
-  new Promise(resolve => setTimeout(resolve)));
+  new Promise(resolve => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => { port1.close(); resolve(); };
+    port2.postMessage(null);
+  }));
 
 // The local Vite server sends identity-encoded 206 responses. Hold slots
 // through the body, including when an evicted asset is still draining.
