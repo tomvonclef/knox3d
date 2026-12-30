@@ -34,6 +34,11 @@ export function henleyGores(wedges, vertex, groundAt) {
     // The southbound lanes are already together here.
     else if (Math.hypot(x + 202, z + 93) > 8) keep.push(arm);
   }
+  paintChevrons(seen, vertex, groundAt);
+  return keep;
+}
+
+export function paintChevrons(seen, vertex, groundAt) {
   // Offset both arms to their shared miter. Separate rectangular strips
   // would double the paint at each point, especially at the sharp end.
   const normal = (dx, dz) => [-dz / Math.hypot(dx, dz), dx / Math.hypot(dx, dz)];
@@ -61,5 +66,4 @@ export function henleyGores(wedges, vertex, groundAt) {
     const n = normal(4.9, .6);
     arm(-198.3, -132.2, -193.4, -131.6, n, n);
   }
-  return keep;
 }

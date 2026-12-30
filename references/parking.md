@@ -314,8 +314,9 @@ shows parking along the service drive west of part 952. The
 [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237553,3984707,237613,3984779/960x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
 precedes construction. Extend the asphalt beneath the outer row
 and short turnaround, then follow the bend with 22 visible dividers.
-Taper the northeast end to the verge and retain the rounded grass
-island between the two groups of angled stalls at (971, −1003).
+Keep the west grass verge straight down to the last stall. Taper
+the northeast end and retain the rounded grass island between the
+two groups of angled stalls at (971, −1003).
 The usual pitch is 2.7 m. Keep both sides of the entrance clear
 and stop the two short eastward dividers before the west facade.
 The shadowed center and the accessible symbols are not resolved

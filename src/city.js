@@ -63,6 +63,7 @@ import { garageWalls } from './hiltonGarage.js';
 import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
 import { parkwayRamp, rampJoint } from './parkwayRamp.js';
+import { tulipLighting, tulipMast } from './tulipMast.js';
 import { interstateSign } from './interstateSign.js';
 import { parkwaySign } from './parkwaySign.js';
 import { parkwayBarrier } from './parkwayBend.js';
@@ -163,6 +164,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
       tall ? .42 : .72, k === 2 ? [1, .8, .57] : [1, .72, .45], raised);
   }
   for (const [x, z, r] of [[80, -322, 9], [70, -350, 8], [92, -285, 8], [-254, 101, 12], [-310, 175, 10], [262, -150, 8]]) pool(x, z, r, .16, [1, .76, .5]);
+  tulipLighting(W,pool);
   for (const [x, z, k] of spill) pool(x, z, 2.7, k, [1, .66, .36]);
   for (const [x, z, h, k, c] of STREET_LIGHT) pool(x, z, h, k, c);
   for (const [x, z] of regasLights) pool(x, z, 3.65, .69, [1, .55, .19]);
@@ -227,6 +229,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   parkwayBarrier(W,yard);
   parkwaySign(W,yard);
   interstateSign(W,yard);
+  tulipMast(W,yard);
   function tank(ring, x, z, y1, seed) { let r = 0; for (const p of ring) r += Math.hypot(p.x - x, p.y - z) / ring.length; const g = Math.min(...[0, 1, 2, 3].map(i => W.groundAt(x + Math.cos(i * 1.57) * r, z + Math.sin(i * 1.57) * r))), h = y1 - g, N = 40, G = yard; G.set('#d3d4cf', .55, .15, 0, 5).push(x, 0, z, 0, seed % 6).cyl(0, g + h / 2 - .3, 0, r, h + .6, N).set('#dcddd8', .6, .1, 0, 5).lathe([[r + .12, y1], [r * .5, y1 + r * .075], [.05, y1 + r * .11]], N);
     for (let y = g + 2.4; y < y1 - 1; y += 2.4) G.set('#a9aaa4', .7, .1).cyl(0, y, 0, r + .02, .05, N); G.set('#b9bab4', .5, .4).cyl(0, y1 - .1, 0, r + .14, .3, N).set('#c9b23c', .5, .3); for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P3 = (t, y, q2 = r) => [Math.cos(t) * q2, y, Math.sin(t) * q2]; G.bar(P3(a, y1 + .1), P3(a, y1 + 1.1), .03).bar(P3(a, y1 + 1.1), P3(b, y1 + 1.1), .03); }
     const st2 = Math.ceil(h / .28); for (let i = 0; i < st2; i++) { const a = i * .85 / r; G.set('#8e908b', .6, .5).push(0, g + .3 + i * .28, 0, 0, -a).box(r + .45, 0, 0, .85, .05, .3).pop(); if (i % 4 === 0) G.set('#c9b23c', .5, .3).bar([Math.cos(a) * (r + .85), g + .3 + i * .28, Math.sin(a) * (r + .85)], [Math.cos(a) * (r + .85), g + 1.35 + i * .28, Math.sin(a) * (r + .85)], .03); } G.pop(); }

@@ -99,3 +99,38 @@ Run `node --test test/marinaRoof.test.js`. Check the gables from
 (942,14,246) toward (897,3,188), and the link from (916,3.3,213)
 toward (896,3,180). The surfaces in `src/walk.js` include both
 walkable strips and the four supports beside the connector.
+
+## Bank west of the riverboat (M12)
+
+The draw at (592,400) is in open water. The nearest shore is under
+the crowns west of the landing. Compare the
+[April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237157,3983372,237247,3983448/1080x912.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917),
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237157,3983372,237247,3983448/1080x912.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237157,3983372,237247,3983448/1080x912.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP flights.
+The two rows beside the parking aisle are clearest in spring. Check
+the branches over water separately from the ground beneath them.
+
+Use [USGS 3DEP Eastern Tennessee, 2016](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+in EPSG 26917. From (579,340), u runs 0.412 radians north of east
+and v points toward the river. In −42 < u < 23 and −8.8 < v < 3 m,
+fit the existing triangular terrain to 431 class 2 returns between
+−0.65 and 2.4 m with 65 class 9 points bounding the wet side.
+Favor dry ground at returns above the model waterline of 0.15 m.
+Use a robust loss with 12 cm scale and a weak penalty on vertex
+motion. The submerged surface is only an estimate. Leave the landing
+from x = 604 onward in place.
+
+Withhold 119 ground returns by point index before fitting. Their
+median absolute vertical error falls from 14.2 to 9.2 cm and the
+90th percentile from 72.2 to 25.2 cm. All 65 water samples now fall
+on the wet side, compared with 58 before. Of the measured dry points,
+one still falls below the waterline at (544.05,350.34), down from
+16. The 4 m grid approximates the lip of the bank here.
+
+Nine more trees follow the two rows on pavement. Six trees and nine
+clumps of lower growth follow the bank. The large crown near (594,339)
+rises to 15.9 m above the local datum. Replace the upright detection
+with an instance rooted at (589.8,330.7) and leaning over the river.
+The broad west crown reaches toward the promenade. Trunk locations,
+inclinations and individual crown widths are estimates from the high
+returns and the photographs. Keep the existing trees at the landing.

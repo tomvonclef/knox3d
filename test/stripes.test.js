@@ -300,3 +300,35 @@ test('Neyland at Walnut has two raised islands and three stop bars clear of grad
     assert.ok(bars.some(([x,z]) => Math.hypot(x-u,z-v)<.3));
   }
 });
+
+test('Neyland by Gay has seven merge chevrons, six exit chevrons, then ten diagonals', () => {
+  const { position: p, aA } = paint;
+  const groups = [];
+  for (let i = 0; i < p.count; i += 3) {
+    if (aA.getW(i) !== -1 || aA.getZ(i) < .18) continue;
+    const x = p.getX(i), z = p.getZ(i);
+    if (x < 404 || x > 547 || z < 248 || z > 345) continue;
+    const points = [i,i+1,i+2].map(j => [p.getX(j), p.getY(j), p.getZ(j)]);
+    const [a,b,c] = points;
+    assert.ok((b[2]-z)*(c[0]-x) - (b[0]-x)*(c[2]-z) > .01);
+    const y = (a[1]+b[1]+c[1])/3;
+    const h = W.groundAt((x+b[0]+c[0])/3, (z+b[2]+c[2])/3);
+    assert.ok(y > h+.02 && y < h+.09);
+    // Count connected runs of wide paint, regardless of how the drape
+    // subdivides the arms. Each chevron shares its two miter vertices.
+    const group = new Set(points.map(q => q.join()));
+    for (let j = groups.length - 1; j >= 0; j--) {
+      if (![...groups[j]].some(key => group.has(key))) continue;
+      for (const key of groups.splice(j, 1)[0]) group.add(key);
+    }
+    groups.push(group);
+  }
+  const runs = groups.map(group => {
+    const points = [...group].map(key => key.split(',').map(Number));
+    return Math.min(...points.map(p => p[0]));
+  }).sort((a,b) => a-b);
+  assert.equal(runs.length, 23);
+  assert.ok(runs[0] > 414 && runs[5] < 445);
+  assert.ok(runs[6] > 449 && runs[15] < 502);
+  assert.ok(runs[16] > 512 && runs[22] > 540);
+});

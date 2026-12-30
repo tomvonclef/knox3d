@@ -125,3 +125,35 @@ test('the south bank between Henley and the railway recedes under its overhangin
   for (const [x,z] of low) if (x>144 && x<200 && z>832 && z<904)
     assert.ok(W.groundAt(x,z)>.15,[x,z].join());
 });
+
+test('the bank west of the riverboat crosses the waterline once below the promenade', () => {
+  // Class 9 water points and class 2 ground samples on the two shoulders.
+  for (const [x,z] of [[594.96,332.33],[595.39,331.26],[594.83,331.83],
+    [593.81,331.73],[591.49,332.87],[595.06,331.82],[595.70,330.84]]) {
+    assert.ok(W.groundAt(x,z)<.15, [x,z].join());
+  }
+  for (const [x,z,y] of [[546.57,349.01,.27],[545.4,348.93,.74],
+    [547.54,348.54,.42],[545.49,349.22,.4],[544.3,349.14,.75],[573.62,337.5,.99]]) {
+    assert.ok(Math.abs(W.groundAt(x,z)-y)<.25, [x,z].join());
+  }
+  const c = Math.cos(.412), s = Math.sin(.412);
+  for (let u=-41; u<24; u+=.5) {
+    let wet = false;
+    for (let i=-200; i<=100; i++) {
+      const x=579+c*u+s*i/20, z=340-s*u+c*i/20;
+      const water=W.groundAt(x,z)<.15;
+      assert.ok(!wet || water, [x,z].join());
+      wet=water;
+    }
+    assert.ok(wet);
+  }
+  for (const [x,z] of [[542,350],[546,350],[554,346],[562,342],
+    [574,338],[582,334],[590,330],[594,334],[598,330]]) {
+    const i=W.cell(x,z);
+    assert.ok(Math.abs(W.navH[i]-W.groundAt(x,z))<.001);
+    if (W.navH[i]<=.15) assert.equal(W.cost0[i],0);
+  }
+  for (const [x,z] of shrubs(W,roadIndex(W).edge,true)) {
+    if (x>534 && x<620 && z>310 && z<360) assert.ok(W.groundAt(x,z)>.15,[x,z].join());
+  }
+});

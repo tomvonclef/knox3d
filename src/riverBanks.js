@@ -148,7 +148,21 @@ export function gradeRiverBanks(W, half, groundCells, tri) {
   // its diagonal rail near the narrow end, then turns downstream.
   preservePlanting(W, tri, -196, 700, 160);
   gradeSlopes(W, half, groundCells, basler);
+  preservePlanting(W, tri, 532, 308, 76);
+  gradeSlopes(W, half, groundCells, quayBank);
 }
+
+// North bank downstream of the riverboat. Stop one grid column
+// before the previously fitted lower walkway and gangways.
+const quayBank = [
+  [540, 352, .36], [544, 348, 2, -1.69], [548, 348, .9, -4.17],
+  [552, 344, 1.94, -.4], [556, 344, 1.14, -2.06],
+  [560, 340, 2.05, -.19], [564, 340, .91, -1.56], [568, 340, .53],
+  [572, 336, 2.02, -.4], [576, 336, 1.44, -4.22],
+  [580, 332, 2.05, -.74], [584, 332, 1.5, -2.12],
+  [588, 328, 1.93, .45, -2.8], [592, 328, 1.86, -.3],
+  [596, 328, 1.62, -.78], [600, 324, 2.18, .2]
+];
 
 const basler = [
   // Water returns around the race dock give an upper bound on the bed.
@@ -180,11 +194,11 @@ function gradeSlopes(W, half, groundCells, rows) {
     const x = (k % 512) * 4 - half + 2, z = Math.floor(k / 512) * 4 - half + 2;
     groundCells.add(k);
     W.navH[k] = W.groundAt(x,z);
-    if ((rows === shelf || rows === basler || rows === henleyCove) && W.navH[k] <= .15) W.cost0[k] = 0;
+    if ((rows === shelf || rows === basler || rows === henleyCove || rows === quayBank) && W.navH[k] <= .15) W.cost0[k] = 0;
     for (const a of [x - 1, x + 1]) for (const b of [z - 1, z + 1]) {
       const index = ((b + half) >> 1) * 1024 + ((a + half) >> 1);
       const y=W.groundAt(a,b);
-      W.surf[index] = rows === henleyCove || (rows===basler && W.surf[index]<4) ? y : Math.max(W.surf[index], y);
+      W.surf[index] = rows === henleyCove || ((rows === basler || rows === quayBank) && W.surf[index] < 4) ? y : Math.max(W.surf[index], y);
     }
   }
 }

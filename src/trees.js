@@ -556,6 +556,37 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     [-892.62,987.1,46.6,1.81], [-892.92,989.55,46.4,1.69],
     [-893.8,992.05,46.5,1.8], [-895.1,994.23,46.6,1.76]
   ],true);
+  // The larger crown west of the riverboat projects over water.
+  // Keep the base at the bank and follow the high laser returns.
+  tile(575, 337, 1, [
+    [589.8, 330.7, 15.9, 5.8, 4.3, 7.9],
+    [544, 348.4, 15.8, 4.3, -1.8, -5.8],
+    [559.7, 342, 8.4, 3.4, .7, 1.4],
+    [574.4, 335.2, 9.1, 3.5, 1.7, 2.4],
+    [584.3, 332.7, 8.9, 3.4, 1.2, 2.8],
+    [602.2, 323.8, 7.2, 3.2, .7, 1.4]
+  ].map(([x,z,h,r,dx,dz]) => [x,z,h,r,W.groundAt(x,z),null,{lean:[dx,dz]}]), true);
+  tile(575, 337, 4, [
+    [540.1,351.1,2.4,1.8], [549.1,346.2,2.3,2.1],
+    [552.8,345.1,2,2.1], [566.4,339.6,1.6,1.7], [569.5,338.5,1.9,1.7],
+    [581.2,333.9,2.5,2.1], [586.6,331.4,3.3,2.5],
+    [596.5,328.7,2.6,2.1], [599.4,326.8,2.2,1.8]
+  ].map(bankPlant), true);
+  // Two rows between the river walk and the upper drive. The existing
+  // crowns at (566,315) and (607,312) remain in the mapped set.
+  tile(562, 326, 1, [
+    [536.5,329.8,11.5,4.1], [544.3,326,11.2,3.6], [559,319.5,10.9,3.2],
+    [572.3,313.9,10,3.5], [580.8,310.1,10.2,3.5],
+    [550,338.5,11.2,3.5], [556.6,336,9.9,3.4],
+    [571.3,329,10.1,3.1], [585.5,322,10.1,3.9]
+  ], true);
+  // Four young trees around the south apron of the Performance Lawn.
+  // Both NAIP flights resolve the crowns and the shadows cast onto
+  // the paving. At their centers the older scan sees bare ground.
+  tile(-355, 294, 1, [
+    [-377.2, 310.8, 22.45, 3.42], [-369.1, 311.8, 22.65, 3.54],
+    [-389.75, 284, 21.75, 2.65], [-321.45, 274.45, 22.15, 2.52]
+  ], true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
@@ -674,12 +705,20 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.
           x === 755.8 && z === -6.1 ||
+          // The upright detection is replaced by the leaning tree above.
+          x === 589.8 && z === 330.7 ||
           // Six false detections on turf north of Garage C. The west
           // tree shifts to the row and the east crown gets narrower.
           x === 954.1 && z === -338.8 || x === 985.8 && z === -357.3 ||
           x === 969.4 && z === -352.8 || x === 960.8 && z === -346.3 ||
           x === 933.7 && z === -318.8 || x === 930.8 && z === -329.7 ||
           x === 924.2 && z === -313.2 || x === 1005.7 && z === -345.1 ||
+          // The Tulip mast, grass slope and ramp shoulders in both flights.
+          x === -895.8 && z === -518.5 || x === -900.1 && z === -511.6 ||
+          x === -894.4 && z === -499.2 || x === -870.1 && z === -542.2 ||
+          x === -877.4 && z === -539.9 || x === -890.5 && z === -528.6 ||
+          x === -879.9 && z === -517.3 || x === -874.3 && z === -527.8 ||
+          x === -911.2 && z === -549.6 ||
           // Three detections merge the rows at the theatre fountain.
           x === -900.7 && z === 975.7 || x === -909.3 && z === 996.7 ||
           x === -913.9 && z === 991.8 ||

@@ -347,3 +347,45 @@ test('the theatre entrance paths separate four trees and two evergreen rows', ()
   }
   assert.deepEqual(counts,[4,12]);
 });
+
+test('the I-40 high mast and flanking road shoulders at Tulip have no tree crowns', () => {
+  const near=(x,z)=>x> -919 && x< -863 && z> -551 && z< -495;
+  assert.equal(list.filter(t=>near(t.x,t.z)).length,0);
+  assert.equal([...W.trees.x].filter((n,i)=>near(n/10,W.trees.z[i]/10)).length,9);
+});
+
+test('the four young trees by the Performance Lawn stand clear of the paved apron', () => {
+  for (const [x, z] of [[-377.2, 310.8], [-369.1, 311.8], [-389.75, 284], [-321.45, 274.45]]) {
+    const near = list.filter(t => Math.hypot(x - t.x, z - t.z) < 3);
+    assert.equal(near.length, 1);
+    const [tree] = near;
+    assert.ok(Math.hypot(x - tree.x, z - tree.z) < .3);
+    assert.ok(Math.abs(tree.y - W.groundAt(tree.x, tree.z)) < .05);
+    assert.ok(tree.h > 6 && tree.h < 9.5 && tree.crown > 4.6 && tree.crown < 7.6);
+    if (z > 300) assert.ok(Math.hypot(tree.x + 346.75, tree.z - 297.98) > 23.5 + 2.5);
+  }
+});
+
+test('trees west of the riverboat stand on the dry bank and in the two parking rows', () => {
+  const group = tiles.filter(t=>t.x===575 && t.z===337 || t.x===562 && t.z===326);
+  assert.deepEqual(group.map(t=>[t.kind,t.hi.count]), [[1,6],[4,9],[1,9]]);
+  for (const {hi,lo,kind,bare} of group) {
+    for (const mesh of kind===4 ? [lo] : [lo,bare.hi,bare.lo]) {
+      assert.deepEqual(hi.instanceMatrix.array,mesh.instanceMatrix.array);
+    }
+    for (let i=0; i<hi.count; i++) {
+      const e = hi.instanceMatrix.array.subarray(i*16,i*16+16);
+      const x=e[12], z=e[14], y=W.groundAt(x,z);
+      assert.ok(y>.15 && Math.abs(y-e[13]-.15)<.01, [x,z,y,e[13]].join());
+      assert.ok(!W.inTraffic(x,z));
+      if (kind===4) continue;
+      const trees = list.filter(t=>Math.hypot(t.x-x,t.z-z)<2.2);
+      assert.equal(trees.length,1,[x,z].join());
+      if (Math.abs(x-589.8)<.01) {
+        assert.ok(Math.abs(y+trees[0].h-15.9)<.1);
+        assert.ok(Math.hypot(x+e[4]-594,z+e[6]-338.6)<.2);
+        assert.ok(W.groundAt(x+e[4],z+e[6])<.15);
+      }
+    }
+  }
+});

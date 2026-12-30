@@ -1174,3 +1174,49 @@ from 1,275. The median plan distance from 210 parapet samples to the
 nearest edge drops from 2.85 m to 0.30 m. The modeled overhead signs
 clear both lanes by at least 6.29 m. A 25 cm grid over the paved
 crossing below gives at least 5.87 m of clearance.
+
+## I-40 high mast at the Tulip Avenue ramp, B4
+
+Compare [11 April 2023](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235710,3984255,235774,3984327/1024x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>)
+with [11 October 2025](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235710,3984255,235774,3984327/1024x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>).
+Both flights show the long shadow across the grassy slope. In the
+[October detail](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235718,3984264,235742,3984288/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>)
+the light ring appears about 3.35 m east and 1.04 m south of the
+surveyed hub because of image lean. Sampling brightness on the annulus
+from 1.13 to 1.68 m gives ten peaks around the circle. The model spaces
+ten heads 36 degrees apart on a 1.49 m radius.
+
+The [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+place the hub near (−892.85, −520.93). Its 37 high returns range from
+61.05 to 62.09 m above model datum. The ground below is at 24.48 m,
+giving a total height of 37.61 m. The taper, head enclosures, bracing,
+footing and lighting strength are estimates. An octagonal walking
+barrier encloses the base. The terrain and roadway heights are unchanged.
+
+Nine generated trees occupied this open ground, including a crown
+9.8 m across beside the hub. Seven of the old crown footprints have
+no 2016 return more than 26 cm over the modeled ground. Two include
+older low growth, but neither aerial shows trees there. Skip those
+instances after their seeded color and rotation draws.
+
+## Neyland Drive under the Gay Street Bridge (L11)
+
+The [October 2025 orthophoto](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237021,3983408,237179,3983528/1264x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows seven chevrons on the westbound merge. The original five
+began about 26 m too far west. Follow the curved edge stripes to
+the narrow point near (491, 283). The first chevron sits over 20 m
+east of that point. On the eastbound exit there are six chevrons,
+then single diagonal bars on both sides of the bridge. The
+[April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237021,3983408,237179,3983528/1264x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+exposes more of the hatching near the eastern edge of the span.
+Interpolate the hidden part at roughly 5.6 m spacing in x for
+ten diagonals in all. Join the last stripes back to the existing
+bay and keep the through lanes and upper deck unchanged.
+
+For a grade check, take [2016 USGS class 2 returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+within 3.5 m in z of each stripe group's center, inside the survey
+crop (432 < x < 528). Of the 1,429 exit returns, 72 fall over
+15 m above datum on the upper bridge. The 1,357 lower returns
+have a median absolute difference of 2.3 cm from the modeled
+terrain. For the 814 merge returns it is 1.7 cm. Keep the paint
+on that terrain, including beneath the bridge.
