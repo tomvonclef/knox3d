@@ -1,7 +1,7 @@
 // The Henley Street Crossover and what stands around it: the enclosed footbridge, its stair hall and lift tower, the glass canopies that lead
 // to it, the conference center, and the hotel with the tower beside it, at either end. Every size is from the LiDAR and the map; the look is from photographs.
 import * as T from 'three';
-import { Geo, propMat, rng, clamp } from './common.js';
+import { Geo, U, propMat, rng, clamp } from './common.js';
 // the bridge's own axes: s runs east along Clinch from the stair, v to the south, y is height
 const BX = -164.816, BZ = 40.823, BR = .6031, STEEL = '#2c3743', PALE = '#cdd5d0', BRICK = '#7d4434', STONE = '#a99f90', INOX = '#c3c6c6';
 const line = pts => s => { let i = 0; while (i + 2 < pts.length && s > pts[i + 1][0]) i++; const [a, b] = [pts[i], pts[i + 1]]; return a[1] + (b[1] - a[1]) * clamp((s - a[0]) / (b[0] - a[0]), 0, 1); };
@@ -151,6 +151,28 @@ export function crossoverWalk(W) {
 }
 // one material for all of it: a pane with a negative glow is lit from inside after dark
 let LIT; export const lit = () => LIT ||= propMat({ side: T.DoubleSide, fade: true, emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);' });
+// The same, but the baked pools of street light also fall on it, on the
+// ground in full and up the walls less and less.
+let STREET; const NIGHT = { side: T.DoubleSide, fade: true, uniforms: { uLamp: U.uLamp }, fpars: 'uniform sampler2D uLamp;', emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.); if(uNight>.01){ vec3 wp=(vec4(vHz,0.)*viewMatrix).xyz+cameraPosition; totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(wp.xz+1024.)/2048.).rgb*uNight*uNight*2.2*exp(-max(wp.y-30.,0.)*.075); }' };
+export const lamplit = () => STREET ||= propMat(NIGHT);
+// The same with two extras. roofs: open roofs over parts of the mesh, each
+// [x0, z0, x1, z1, underside, light left] in its frame. Sky light fades with
+// the distance in from an open edge, so run a box far past any side that a
+// wall closes. mirror: from mirrorGlass(), what the window glass reflects.
+// lamp: how much of the street light on the ground reaches the walls.
+// pale: how much of it light paint and concrete keep. Below 1 it holds them
+// back next to dark asphalt, as a camera does at night.
+export function street({ roofs = [], mirror, lamp = 1, pale = 1, color } = {}) {
+  const n = roofs.length, uniforms = { ...NIGHT.uniforms, ...(mirror?.uniforms || {}) }; let pars = NIGHT.fpars + (mirror?.pars || ''), lit = '';
+  if (n) { uniforms.uRoof = { value: roofs.map(r => new T.Vector4(...r)) }; uniforms.uUnder = { value: roofs.map(r => new T.Vector2(r[4], r[5])) }; pars += ` uniform vec4 uRoof[${n}]; uniform vec2 uUnder[${n}];`;
+    lit = `{ float s=1.; for(int i=0;i<${n};i++){ vec4 b=uRoof[i]; vec2 a=min(vOb.xz-b.xy,b.zw-vOb.xz); float d=min(a.x,a.y), h=uUnder[i].x-vOb.y; if(d>0.&&h>-.02) s*=mix(1.,uUnder[i].y,smoothstep(0.,1.,d/(h*.8+1.))); } reflectedLight.indirectDiffuse*=s; reflectedLight.indirectSpecular*=s; }`; }
+  const m = propMat({ ...NIGHT, emis: NIGHT.emis.replace('*2.2*', `*${(2.2 * lamp).toFixed(2)}*${pale < 1 ? `mix(1.,vM.w>41.5&&vM.w<42.5?1.:${pale.toFixed(2)},smoothstep(.1,.42,dot(diffuseColor.rgb,vec3(.33))))*` : ''}`), uniforms, fpars: pars, color, f: { aomap_fragment: lit + (mirror?.lit || '') } }); if (mirror) m.userData.mirror = mirror; return m;
+}
+// One shared material for paving, fences and signs along a lamplit street.
+// Concrete also darkens by half after dark and asphalt a little, as they do
+// in the owner's night photographs. Road paint (pattern 42) stays bright.
+const DUSK = 'if(uNight>.01 && !(vM.w>41.5 && vM.w<42.5 || vM.w>44.5 && vM.w<45.5)) diffuseColor.rgb*=mix(1.,mix(.8,.36,smoothstep(.12,.3,dot(diffuseColor.rgb,vec3(.33)))),uNight*uNight);';
+let PAVED; export const lamplitPaving = () => PAVED ||= street({ pale: .22, color: DUSK });
 export function crossover(W, add) {
   const G = new Geo(), F = new Geo(); bridge(G, F, W); gallery(G, F, W); conference(G, W); hotel(G, W); tower(G, W);
   run(G, F, W, [-214.9, 29.6], [-208.2, 60.2], 5, 28.45, [[.8, -1], [.8, 1], [21.8, -1], [21.8, 1], [30.6, -1], [30.6, 1]]); // over Clinch, from the hotel's door

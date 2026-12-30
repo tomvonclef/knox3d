@@ -55,13 +55,14 @@ Both games are dormant as of December 27, 2026, until the repository owner reviv
 
 ## Working practices
 
-- Update the docs with every commit: check that `README.md`, `CREDITS.md`, `references/`, `docs/` and this file still match what the commit changes, and put the fixes in the same commit.
+- **Update the documentation with every change.** Include the relevant documentation in the same commit. Check `README.md` every time and update it whenever setup, commands, features, limitations or examples change. Keep `CREDITS.md`, `references/`, `docs/` and this file consistent with the change.
 - After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it ([Checks](docs/checks.md)).
 - When a model change affects walls, openings or transparency, review [occlusion culling](docs/architecture.md#visibility-and-occlusion-culling). Update or remove `solidWalls` or `facadeWalls` spans as needed so they cover only continuous, opaque surfaces. Compare the same views with wall culling on and off to catch missing objects or shadows.
 - Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modeling from them.
-- The code and modeling are CC0, and the map data is ODbL ([LICENSE.md](LICENSE.md)). Add only work that is your own, CC0 or public domain, and credit it in `CREDITS.md`. That file is only for attribution: who made what, and under which license. Links to reference photographs, cameras, measurements and estimates go in [`references/`](references/README.md), in the file for that part of the city. If a new file holds data from OpenStreetMap, list it in `LICENSE.md`.
+- The code and modeling are CC0, and the map data is ODbL ([LICENSE.md](LICENSE.md)). Add only work that is your own, CC0 or public domain, and credit it in `CREDITS.md`. If you must borrow code, take it only under a permissive license such as MIT or Apache 2.0, put its license in `LICENSES/` and list it under Borrowed code in `LICENSE.md`. Murals, paintings, sculptures and logos drawn from photographs still belong to their artists and owners. Keep the faithful versions, but leave them out of CC0: name the artist in `CREDITS.md`, add the file and mesh to the artwork table in `LICENSE.md`, and don't call the copy original or CC0. `CREDITS.md` is only for attribution: who made what, and under which license. Links to reference photographs, cameras, measurements and estimates go in [`references/`](references/README.md), in the file for that part of the city. If a new file holds data from OpenStreetMap, list it in `LICENSE.md`.
 - Generic storefronts stay blank for the caller's signs. On individually modeled landmarks, preserve business lettering, signs and logos at the highest fidelity supported by dated photographs. Draw the lettering and artwork in code, including distinctive glyphs, spacing, symbols and borders. Document uncertain details. Keep any parody or substitute artwork in the consuming application, such as Explorer, so the master retains the observed identity. Keep the photographs and downloaded artwork out of the model.
 - After moving a footbridge, stair, fence or patio, run `node pipeline/2g_walk.mjs`, which rewrites `src/walk.js`.
+- After moving, adding or removing a tree, or changing the ground under one, run `node tools/gis.mjs`. `test/gisTrees.test.js` fails until `gis/trees.geojson` matches the scene.
 
 ## Detailed guides
 
@@ -69,6 +70,7 @@ These hold rules, not background. Before you inspect, photograph or change somet
 
 - [Modeling workflow](docs/modeling-workflow.md): spot checks, matching a place to a photograph, and common modeling pitfalls.
 - Before every model update based on a photograph, read [Photo comparison and correction](docs/photo-comparison.md). It covers fixed camera comparisons, alignment errors, lettering and checks from other angles.
+- [Modeling tips](docs/modeling-tips.md): the best lessons so far on finding evidence, spotting mistakes and building. Claude Code maintains this file and adds, rewords or deletes tips as it learns.
 - [Code architecture](docs/architecture.md): core modules, terrain, visibility culling, exporting, streaming and pipeline notes.
 - [Downtown and Old City landmarks](docs/landmarks-downtown.md): per-file rules for Gay Street, Market Square, Main Street, Locust and Walnut, Old City and Summit Hill.
 - [Park, campus and riverfront landmarks](docs/landmarks-park-and-campus.md): per-file rules for World's Fair Park, Convention Center, UT campus, Neyland Stadium, the riverfront and east side.

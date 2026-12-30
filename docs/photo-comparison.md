@@ -15,6 +15,27 @@ Update this guide whenever you discover a new technique or find a better way to 
 
 When returning to a view, copy its exact camera string, viewport, quality and time into every revision. If a new pose looks more convincing, keep the previous one and test the candidate separately. A camera change can move an error from the entrance to the background.
 
+### Check against the phone's sensors
+
+An iPhone photograph records its GPS position, compass heading and gravity. They are independent of every building, so they catch a camera that settled in the wrong place. None is fine enough to refine one: at 1,024 pixels wide, 1° of tilt with the 24 mm lens moves the picture by 12 pixels.
+
+The final cameras of 28 photographs from December 28, 2026 differ from the sensors by this much:
+
+| Sensor | Median difference | Worst | When to distrust it |
+|---|---|---|---|
+| GPS position | 2.7 m | 15 m | Use the stated error. It covered the difference in 23 of 28 |
+| Compass heading | 3°, after removing quarter turns | 11° | 11 of 28 headings were a quarter turn off, so test the fit at 90° either way |
+| Gravity, phone held still: pitch, roll | 0.4°, 0.4° | 1.8°, 1.6° | The vector should be within 1% of 1 g long, as in 13 of the 28 |
+| Gravity, phone moving: pitch, roll | 1.1°, 1.8° | 6.3°, 5.0° | Always, once the length is over 2% off, as in 9 of the 28 |
+
+Gravity is worth one look per photograph. Here it exposed one bad solution: the roll of IMG_8361 was 1.4° off, and came within 0.2° once the yard was solved again. It also disagreed by 3 to 6° with six other cameras, and in all six the vector was 1 to 12% away from 1 g. Those cameras stand on their matched points.
+
+The vector is tag 8 of the Apple maker note, three signed fractions *x*, *y* and *z*. Pitch is `asin(z / length)`. In the sign of the roll field in `tools/photo.mjs`, roll is `atan2(y, -x)` for a photograph held sideways with orientation 1, and `atan2(-x, -y)` for an upright one. Copies that lost their metadata lose this too, so read the original file.
+
+## Match the light and the season first
+
+Under the wrong light, half of the differences between a photograph and a render aren’t in the model. Before listing any, set the season and the sky with the last fields of the camera string in `tools/photo.mjs`: `...@roll@overcast@exposure@season`. Most winter photographs here need `@1@1@winter`. Then bring the exposure to the photograph’s by comparing the average brightness of the ground and the walls, leaving out the sky. After that, average the same small patch in both images. The ratio of the two colors in linear light tells how far a material is off, and patches of the ground and of white paint show the white balance.
+
 ## Refine a camera from matched points
 
 Use [fit-camera.mjs](../tools/fit-camera.mjs) when you can recognize the same landmarks in a photograph and a nearby render. A pixel identifies a ray. To recover translation in meters, the script intersects the render ray with the model once and holds that 3D point fixed. A 2D warp can align one flat wall while leaving the eye in the wrong place.

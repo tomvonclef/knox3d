@@ -74,6 +74,7 @@ const pub = [
   [-17.89,41.8,.14, -25.21,44.13], [-19.22,44.92,.087, -26.52,47.25],
   [-20.56,48.04,.012, -27.83,50.37]
 ];
+// North of here the walk continues in depotPlan.js.
 const lot = [
   [-15,-3.96,.012, -15,-7.04], [-12,-3.79,.092, -12,-7.21],
   [-9,-4.87,.147, -9,-7.4], [-7.08,-5.12,.177, -7.44,-7.47],
@@ -96,16 +97,7 @@ const lot = [
   [5.504,-21.821,.178, 2.943,-22.89],
   [6.002,-23.013,.178, 3.441,-24.082],
   [6.5,-24.205,.178, 3.939,-25.274],
-  [6.997,-25.397,.178, 4.437,-26.466],
-  [7.495,-26.589,.141, 4.935,-27.658],
-  [7.993,-27.781,.141, 5.433,-28.85],
-  [8.491,-28.973,.141, 5.93,-30.042],
-  [8.989,-30.165,.145, 6.428,-31.234],
-  [9.487,-31.357,.148, 6.926,-32.426],
-  [10.483,-33.741,.149, 7.922,-34.81],
-  [11.479,-36.125,.124, 8.918,-37.194],
-  [12.475,-38.509,.048, 9.914,-39.578],
-  [13.471,-40.893,.012, 10.91,-41.962]
+  [6.997,-25.397,.178, 4.437,-26.466]
 ];
 // The east returns keep the two crooks and the bicycle docks on the
 // sidewalk. The southeast curve runs from East Jackson around to the
@@ -249,14 +241,13 @@ export function jacksonPaving(g,W) {
     }
   };
   // Central slab cuts do not coincide with the stone curb joints.
-  // Across the pink store the seams converge slightly toward the sill.
-  for (const station of [21.1,22.07,22.94,23.96,24.88,25.73,26.58]) {
+  for (const station of [21.1,22.07,22.94,23.96,24.88]) {
     const i=Math.floor(station);
     const edge=(s,t)=>{
       const [u,v,,x,z]=mix(lot[i],lot[i+1],s-i);
       return mix([u,v],[x,z],t);
     };
-    cut(edge(station,.06),edge(station+(station>26?.052:0),.98));
+    cut(edge(station,.06),edge(station,.98));
   }
   const joints=[[-12.84,6.57],[-10.306,5.025],[-9.178,6.342],[-8.173,8.712],[-9.039,11.138],[-10.35,13.48]];
   for(let i=1;i<joints.length;i++) cut(joints[i-1],joints[i]);

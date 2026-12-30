@@ -25,7 +25,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const W0 = window.W, { parts: P0, bySeed } = groupParts(W0.city), cells = new Map(); for (const q of P0) for (let i = Math.floor(q.a[0] / 16); i <= Math.floor(q.a[2] / 16); i++) for (let j = Math.floor(q.a[1] / 16); j <= Math.floor(q.a[3] / 16); j++) { const k = i * 4096 + j; cells.has(k) ? cells.get(k).push(q) : cells.set(k, [q]); }
   const homeOf = (x, y, z, seed) => { if (seed !== undefined) { const G = bySeed.get(seed); if (!G) return null; let b = null, bd = 1e9; for (const g of G) for (const q of g.parts) { const d = Math.hypot(Math.max(q.a[0] - x, 0, x - q.a[2]), Math.max(q.a[1] - z, 0, z - q.a[3])); if (d < bd) { bd = d; b = g; } } return b; } if (y < W0.groundAt(x, z) + 2.6) return null; for (const q of cells.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)) || []) if (y > q.p[1] / 10 + 1 && within(q.ring, x, z)) return q.home; return null; };
   const mine = (x, y, z, seed) => { const h = homeOf(x, y, z, seed); return h ? inBox(...h.at) : inBox(x, z); };
-  for (const t of window.city.trees) { t.hi.visible = true; t.lo.visible = false; } // the full trees everywhere, not the simple far forms the viewer shows
+  for (const t of window.city.trees) { t.hi.visible = true; t.lo.visible = false; if (t.bare) t.bare.hi.visible = t.bare.lo.visible = false; } // the full trees everywhere, not the simple far forms the viewer shows
   const byMat = new Map(), trees = [], v = new T.Vector3(), M4 = new T.Matrix4(), N3 = new T.Matrix3(); window.V.scene.updateMatrixWorld(true);
   const whole = m => {
     const b = new T.Box3().setFromObject(m);
@@ -133,7 +133,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       R.setRenderTarget(null); A.dispose(); D.forEach(d => d.dispose()); for (const m of meshes) { flat.remove(m); m.geometry.dispose(); }
     }
   };
-  const base = [[.4, .4, .4], [1, .9, 0], [.5, .5, 1], [0, 0, 0]], glb = new Glb({ copyright: 'Modelling: CC0 1.0. Map data: (c) OpenStreetMap contributors, ODbL 1.0. Elevation and imagery: USGS and USDA, public domain' });
+  const base = [[.4, .4, .4], [1, .9, 0], [.5, .5, 1], [0, 0, 0]], glb = new Glb({ copyright: 'Modelling: CC0 1.0, except the real murals, paintings, sculptures, logos and signs shown, which belong to their artists and owners. Map data: (c) OpenStreetMap contributors, ODbL 1.0. Elevation and imagery: USGS and USDA, public domain' });
   const addMat = (nm, [c, o, n, e], x = {}) => { const m = { name: nm, pbrMetallicRoughness: { baseColorTexture: { index: glb.texture(c, 'image/jpeg', nm + '_color') }, metallicRoughnessTexture: { index: glb.texture(o, 'image/jpeg', nm + '_orm') } }, normalTexture: { index: glb.texture(n, 'image/jpeg', nm + '_normal') }, ...x }; if (e) { m.emissiveTexture = { index: glb.texture(e, 'image/jpeg', nm + '_night') }; m.emissiveFactor = [0, 0, 0]; m.extras = { nightEmissiveFactor: [1, 1, 1], nightEmissiveStrength: GLOW }; } return glb.material(m); };
   const root = glb.node({ name, translation: [cx, 0, cz], extras: { units: 'metres', up: '+Y', east: '+X', south: '+Z', ...origin } }), rel = P => P.map((q, i) => i % 3 === 0 ? q - cx : i % 3 === 2 ? q - cz : q); let total = 0;
   // Lines and crossings as shapes of their own, in plain worn colors

@@ -469,14 +469,6 @@ test('Five Broadway approaches keep four zebras and the green cycle dashes on pa
   assert.deepEqual(counts, { zebra: 70, deckGreen: 6, groundGreen: 18 });
 });
 
-test('Depot at North Central fits four skewed zebras inside the curb openings', async () => {
-  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
-    .extract({ left: 2280, top: 4, width: 96, height: 88 }).greyscale().raw().toBuffer();
-  const bars = near(140, -1000, 17, 1);
-  assert.equal(bars.length, 4 * (9 * 2 + 4)); // nine bars plus a stop line on each approach
-  for (const triangle of bars) checkPaint(kerb,96,116,-1022,triangle);
-});
-
 test('James Agee at Clinch has four narrow-bar crossings and four stop lines', () => {
   const walks = cross.filter(([x,z]) => Math.hypot(x+8020,z-3040) < 100);
   assert.equal(walks.length,4);

@@ -88,14 +88,6 @@ const walks = [
   { at: [-10031, 3077], span: [1.2, 2.97], bar: [1.37, -.55], count: 8, width: .45, mapped: [-10035, 3070] },
   estabrook
 ];
-// North Central at Depot. The map points locate the approaches and
-// their posts. Offset the stripes to follow the four ramp openings.
-const depotWalks = [
-  { at: [1346, -10083], mapped: [1338, -10093], span: [2.22, -2.44], bar: [.85, 1.15], stop: [128.67, -1010.21, 131.19, -1012.17] },
-  { at: [1337, -9968], mapped: [1333, -9963], span: [1.92, 3], bar: [1.15, -.85], stop: [130.88, -994.16, 132.91, -991.38] },
-  { at: [1466, -9926], mapped: [1463, -9932], span: [2.56, -2.01], bar: [.85, 1.15], stop: [148.59, -990.61, 151.16, -992.52] },
-  { at: [1473, -10070], mapped: [1477, -10072], span: [2.16, 2.7], bar: [1.15, -.85], stop: [147.95, -1012.17, 150.09, -1009.46] }
-].map(row => ({ ...row, width: .6, count: 9 }));
 const hedge = (x, z) => x === -7744 && z === -1059;
 const hallSlip = (x, z) => x === 5095 && z === -6165 || x === 5164 && z === -6070;
 export const unsignalizedWalk = (x, z) => hedge(x, z) || hallSlip(x, z) || walks.some(({ at }) => at[0] === x && at[1] === z);
@@ -288,8 +280,7 @@ export function measuredPaint(c, bar) {
     }
     return true;
   }
-  const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z) ??
-    depotWalks.find(({ mapped }) => mapped[0] / 10 === c.x && mapped[1] / 10 === c.z);
+  const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z);
   if (!row) return false;
   const { span: [dx, dz], bar: [u, v], count, width = .3, stop } = row;
   for (let i = 0; i < count; i++) {

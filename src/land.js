@@ -6,7 +6,6 @@ import { summitBridgePaint, summitSpan } from './summitBridge.js';
 import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
 import { henleyGores } from './henleyGores.js';
 import { regasPaint, regasStall } from './regasSite.js';
-import { depotLotPaint } from './depotLot.js';
 import { U as depotAxis, depotPath, depotParking, terminalPoint } from './terminalPlan.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
 import { summitPaint } from './eastSummit.js';
@@ -31,8 +30,10 @@ import * as T from 'three';
 import { U, patch, clamp } from './common.js';
 import { courtPaint } from './ballCourts.js';
 import { narrowed, sidewalkShader } from './curbs.js';
-import { paintSidewalks, pavingShader } from './sidewalks.js';
+import { JOINTS, fillKrutchPits, paveKrutch } from './krutchGround.js';
+import { angleByte, paintSidewalks, pavingId, pavingShader } from './sidewalks.js';
 import { jacksonPaint } from './jacksonCrossing.js';
+import { outsideZone } from './depotPlan.js';
 import { HALF } from './world.js';
 const NL = 11, PX = 512;    // layers: 0 worn asphalt from above, 1 cracked asphalt, 2 fine concrete, 3 brick, 4 grass, 5 dry grass, 6 leaf litter, 7 stones, 8 gravel, 9 shingles, 10 bark
 
@@ -77,13 +78,13 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  { vec2 tp=clamp(uv,.0005,.9995)*2048.-.5, f=fract(tp); ivec2 t0=ivec2(tp); vec3 a=texelFetch(tI,t0,0).rgb, b=texelFetch(tI,t0+ivec2(1,0),0).rgb, e=texelFetch(tI,t0+ivec2(0,1),0).rgb, d=texelFetch(tI,t0+ivec2(1,1),0).rgb; vec4 k=mod(floor(vec4(a.g,b.g,e.g,d.g)*255.+.5),16.), wt=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y), sc=vec4(dot(wt,vec4(equal(k,k.xxxx))),dot(wt,vec4(equal(k,k.yyyy))),dot(wt,vec4(equal(k,k.zzzz))),dot(wt,vec4(equal(k,k.wwww))));
   float bs=max(max(sc.x,sc.y),max(sc.z,sc.w)); vec4 q4=vec4(a,k.x); if(sc.y>=bs) q4=vec4(b,k.y); if(sc.z>=bs) q4=vec4(e,k.z); if(sc.w>=bs) q4=vec4(d,k.w); float jk=mod(floor(I.g*255.+.5),16.); bool pa=q4.w>.5&&q4.w<2.5||q4.w>4.5&&q4.w<5.5||q4.w>7.5&&q4.w<8.5, pb=jk>.5&&jk<2.5||jk>4.5&&jk<5.5||jk>7.5&&jk<8.5; if(pa||pb) I=q4.xyz; }
  float id=floor(I.g*255.+.5), kd=mod(id,16.), sk=floor(id/16.), an=I.b*3.2044; float cs=cos(an), sn=sin(an); vec2 q=vec2(cs*w.x+sn*w.y,-sn*w.x+cs*w.y);
- // Depot Avenue before construction. Remove the baked roof shadow
- // from the two asphalt lots and leave the lawn by the central drive.
+ // The former lots on Depot Avenue, now a building site. Even out the
+ // baked roof shadow round the ground that depotSite.js draws.
  if(w.x>15. && w.x<175. && w.y< -848.){
    vec2 d=w-vec2(95.,-925.);
    vec2 lot=vec2(dot(d,vec2(.79016,-.61291)),dot(d,vec2(.61291,.79016)));
    if(abs(lot.x+2.75)<74.5 && abs(lot.y-4.)<27.4){
-     L.g=3.; L.b=min(9.5-abs(lot.x-18.75),8.5-abs(lot.y));
+     L.g=3.; L.b=-9.;
      kd=0.; sX=-3.; S=vec3(.96,.0,.55);
    }
  }
@@ -211,6 +212,17 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
+ // At Krutch Park the alley runs in under the edge of the bed beside it,
+ // and the parking lot under the grass at the foot of the wall.
+ // Otherwise chips of the pale walk show in the gaps.
+ if(w.x>143. && w.x<200. && w.y> -226. && w.y< -149.) {
+   vec2 p=mat2(.911862,.410497,-.410497,.911862)*(w-vec2(100.,-223.));
+   if(p.x>56.8 && p.x<60. && p.y>77.6 && p.y<105.5) L.g=max(L.g,.5);
+   if(p.x>38. && p.x<59. && p.y>55. && p.y<61.6) L.g=max(L.g,.5);
+   if(p.x>57. && p.x<59. && p.y>61. && p.y<67.8) L.g=max(L.g,.5);
+   if(p.x>37.5 && p.x<41. && p.y>24. && p.y<56.) L.g=max(L.g,.5);
+   if(p.x>40. && p.x<45.5 && p.y>18. && p.y<25.5) L.g=max(L.g,.5);
+ }
  // The raised Jackson sidewalks replace the raster curb. Carry the
  // asphalt a little way beneath them, including under the east return.
  if(w.x>192. && w.x<230. && w.y> -876. && w.y< -826.) {
@@ -422,7 +434,9 @@ export async function loadLand(tex, aniso, roads = []) {
   const brush = paint.getContext('2d', { willReadFrequently: true });
   brush.drawImage(kind, 0, 0);
   const cells = brush.getImageData(0, 0, kind.width, kind.height).data;
+  fillKrutchPits(cells, kind.width);
   paintSidewalks(cells, roads, kind.width);
+  paveKrutch(cells, kind.width, pavingId('krutch'), angleByte(JOINTS));
   const kinds = new T.DataTexture(new Uint8Array(cells.buffer), kind.width, kind.height);
   kinds.colorSpace = T.NoColorSpace; kinds.minFilter = kinds.magFilter = T.LinearFilter; kinds.needsUpdate = true;
   kind.close?.(); tI.dispose();
@@ -674,7 +688,6 @@ export function roadPaint(W, u, lots, pip) {
   }
   if (W.city.roads.some(r => r[3] === 'West Jackson Avenue')) jacksonLotPaint(bar);
   if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
-    depotLotPaint(bar);
     const { first, spaces, pitch, width } = depotParking;
     const line = depotPath.curb - width, start = first - pitch / 2;
     bar(...terminalPoint(start, line), ...terminalPoint(start + spaces * pitch, line), .1, null, 2);
@@ -811,6 +824,15 @@ export function roadPaint(W, u, lots, pip) {
     bar(ax, az, bx, bz, .1, false, 2);
   }
   drawCovers(W.city, vert, W.groundAt);   // last, so that no paving covers them
+  // The measured streets at Depot and Central carry their own markings.
+  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
+    const p = [], a = [], b = [], c = []; const put = v => { p.push(v[0], v[1], v[2]); a.push(...v.slice(3, 7)); b.push(...v.slice(7, 11)); c.push(...v.slice(11, 15)); };
+    for (let i = 0; i < P.length / 3; i += 3) {
+      const tri = [i, i + 1, i + 2].map(k => [...P.slice(k * 3, k * 3 + 3), ...A.slice(k * 4, k * 4 + 4), ...B.slice(k * 4, k * 4 + 4), ...C.slice(k * 4, k * 4 + 4)]);
+      if (tri.every(v => v[0] < -24 || v[0] > 225 || v[2] > -870)) tri.forEach(put); else outsideZone(tri).flat().forEach(put);
+    }
+    for (const [to, from] of [[P, p], [A, a], [B, b], [C, c]]) { to.length = 0; for (const v of from) to.push(v); }
+  }
   // paint that runs off a deck's edge would hang down to the river: leave out whatever is steeper than any street
   { let o = 0; const cp = (a, n, i) => { for (let k = 0; k < n * 3; k++) a[o * n * 3 + k] = a[i * n * 3 + k]; }; for (let i = 0; i * 9 < P.length; i++) { const j = i * 9, y0 = Math.min(P[j + 1], P[j + 4], P[j + 7]), y1 = Math.max(P[j + 1], P[j + 4], P[j + 7]), l = Math.max(Math.hypot(P[j] - P[j + 3], P[j + 2] - P[j + 5]), Math.hypot(P[j] - P[j + 6], P[j + 2] - P[j + 8])); if (y1 - y0 > .6 + l * .3) continue; cp(P, 3, i); cp(A, 4, i); cp(B, 4, i); cp(C, 4, i); o++; } P.length = o * 9; A.length = B.length = C.length = o * 12; }
   const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(P, 3)); const nn = new Float32Array(P.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('aA', F(A, 4)); g.setAttribute('aB', F(B, 4)); g.setAttribute('aC', F(C, 4)); void X; void pip;

@@ -29,8 +29,7 @@ import { besideCover } from './covers.js';
 import { besideDriveway } from './driveways.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { DAYLIGHT_LAMPS } from './daylight.js';
-import { bin as krutchBin, krutchLamps, krutchSeats } from './krutchFixtures.js';
-import { world as krutchWorld } from './krutchGround.js';
+import { krutchLamps } from './krutchFixtures.js';
 import { ST_JOHNS_LAMPS } from './stJohns.js';
 import { WALNUT_LAMPS } from './walnut.js';
 import { campusLights } from './campusLamps.js';
@@ -48,6 +47,7 @@ import { Geo, propMat, patch, rng, U, DECL, clamp } from './common.js';
 import { deckProfile, isHenley, isGayBridge, HENLEY_LAMPS, GAY_LAMPS, GAY_LAMP_OFFSET } from './bridge.js';
 import { COURT_LAMP, landingLamps } from './civic.js';
 import { jacksonCorner } from './jacksonCrossing.js';
+import { depotStreet } from './depotStreet.js';
 import { cityCountyCrossing } from './land.js';
 import { streetTrees, marketTrees, trunkNear, PITS, cathedralTrees, replacedOnWalnut } from './plants.js'; import { busFront, onStation } from './busstation.js';
 const HALF = 1024, TS = 256, BK = '#191c1b';
@@ -217,7 +217,7 @@ export function lampPlan(W, idx) {
     const jackson = k === 4 && Math.hypot(x-195.86,z+854.59)<.1;
     // Keep four old mast draws in the sequence for other streets.
     const fifth = k === 2 && x > -644 && x < -507 && Math.abs(z + 1021.3 + .601 * (x + 507.2)) < 10;
-    if (rampFixtureZone(x,z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+    if (rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped += k === 1 || k === 4 ? 2 : 3;
       continue;
     }
@@ -516,7 +516,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // The three brick crossings at Willow are unsignalized. A generic
     // mast here would intersect the lamp beside the corner balcony.
     if (Math.hypot(x - 240, z + 756) < 13) continue;
-    if (jacksonCorner(x, z)) continue;
+    if (jacksonCorner(x, z) || depotStreet(x, z)) continue;
     if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
     let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.mappedEdge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]);
       // Set the West 5th and Blackstock signals behind the flared curbs.
@@ -616,6 +616,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
         Math.hypot(x + 547.59, z - 701.59) < .1 || Math.hypot(x + 539.05, z - 702.52) < .1 ||
         Math.hypot(x + 463.35, z - 703.73) < .1)) return;
     // Avoid the Daylight Building entrance, trash bin and construction fence.
+    if (depotStreet(x, z)) return;
     if (kind === 'meter' && (Math.hypot(x + 2.37, z + 209.95) < .1 ||
         Math.hypot(x + 5.02, z + 215.78) < .1) ||
         kind === 'box' && (Math.hypot(x - 8.4, z + 184.48) < .1 || Math.hypot(x - .7, z + 201.41) < .1) ||
@@ -691,8 +692,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   } else if (k < .45 && !curbClosed(x, z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
-  for (const [x, z, a] of [...seats, ...krutchSeats]) S.put('bench', x, W.walkAt(x, z), z, a, 1);
-  { const [x, , z] = krutchWorld(krutchBin[0], 0, krutchBin[1]); S.put('bin', x, W.walkAt(x, z), z, 0, 1); }
+  for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
   // awnings, fascia lettering and hanging signs on the shops; faded paint on blank walls
   const sp = [], su = [], sc = [], sn = []; const decal = (c, ux, uy, uz, vx, vy, vz, w, h, uv, col, n) => { const P = (a, b) => [c[0] + ux * a * w / 2 + vx * b * h / 2, c[1] + uy * a * w / 2 + vy * b * h / 2, c[2] + uz * a * w / 2 + vz * b * h / 2]; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { sp.push(...P(a, b)); su.push(uv[0] + (a + 1) / 2 * uv[2], uv[1] + (1 - (b + 1) / 2) * uv[3]); sc.push(...col); sn.push(...n); } };
   const AW = [['#7e2318'], ['#1f3c34'], ['#22262a'], ['#b8b09c'], ['#7d2a1e', '#dcd4c2'], ['#2a4a40', '#e2dcc8'], ['#26375c', '#e9e4d6'], ['#5a4632'], ['#96502f', '#d8ceb8']];
@@ -739,7 +739,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     // End the wire here, after sampling height and lean for this post.
     if (r[3] === 'West Depot Avenue' && x > -100 && x < 6 || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) { last = null; continue; }
     // No pole or wire crosses the museum forecourt. Keep both random draws.
-    if (gayJunction(x,z) || rampFixtureZone(x,z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
+    if (gayJunction(x,z) || rampFixtureZone(x,z) || depotStreet(x, z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
     [x, z] = besideDriveway(W.driveway, x, z);

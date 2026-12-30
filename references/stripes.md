@@ -198,16 +198,6 @@ I checked cross sections at 22 stations against [USGS Eastern Tennessee 2016 LiD
 
 At the 16 unobstructed interior stations the median absolute difference between the modeled edges and those 32 rail measurements fell from 2.99 m to 0.04 m. This measures the fit to the survey, not the absolute position accuracy. The 42 deck triangles and 1,194 structural triangles have no collapsed or duplicate faces. The 926 top-surface cell centers under the deck follow its triangles, allowing for the 2.8 cm render offset. The walking grid below the bridge is unchanged. This correction leaves lane markings and the existing railing style in place.
 
-### North Central Street at Depot Avenue
-
-The [2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236739,3984733,236787,3984777/960x880.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows four closely striped crossings angled toward
-the curb ramps. The [2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236739,3984733,236787,3984777/960x880.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) also shows the crossing alignments
-where the road is clear of building shadows. Two of the previous crossings
-placed paint on the modeled sidewalks. Offset the stripes from the mapped
-approach points to follow the ramps and retain all four stop bars. Nine
-bars per crossing and their 60 cm width are estimates fitted to the
-modeled pavement. The mapped post locations are unchanged.
-
 ### James Agee Street and Clinch Avenue, B11
 
 The [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235808,3983438,235834,3983464/260x260.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)

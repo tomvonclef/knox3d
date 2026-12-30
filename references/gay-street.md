@@ -147,6 +147,10 @@ These comparison cameras are estimates. The first two correspond to the supplied
 | Radius shower and coping | — | 384:215 | `205.99,94.04,-242.232,202.15,94.13,-229.296@3.42@21.7` |
 | Radius from above | — | 384:215 | `210.773,102.67,-247.225,202.841,92.57,-235.217@0.29@61` |
 
+### Sterchi’s sign over the tracks
+
+IMG_8368, taken by the owner from Central on December 28, 2026, shows a dark board on the east half of the north wall: STERCHI’S over THE SOUTH’S FINEST LOFT APARTMENTS. From 290 m away, its corners against the corners of the wall give about 17.7 by 5.7 m, with the top 0.6 m under the parapet. The size is good to about 10%.
+
 ### Court north of Sterchi Lofts
 
 [Warren LeMay’s street view of Sterchi](https://www.flickr.com/photos/warrenlemay/52489645687/), October 30, 2022, CC BY-SA 2.0, shows the south end of the open brick frontage, stepped cornice, pale lintel and horizontal rails. It does not resolve the entire north end or the retaining wall below. The [October 2025 USDA aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236623,3984355,236723,3984455/800x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a shadowed court between the buildings, with the gallery along the north side. The clear parking rows lie beyond the court.

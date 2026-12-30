@@ -76,9 +76,9 @@ ends and the sections under trees are estimates. The two ends of the
 aisle follow the map where the imagery is unclear. The mapped curb
 remains in place.
 
-The lot polygon in  extends the surface under
+The lot polygon in `pipeline/traced.json` extends the surface under
 the eastern bays. The local bake uses the lot and grass channels of
-the ground overlay in . All 198 earlier tiles
+the ground overlay in `public/data/land-overlay.webp`. All 198 earlier tiles
 remain identical. Twenty-eight new tiles carry the correction. On the
 old mesh 748 of 13,464 samples fell off the pavement. The corrected
 72,468 samples clear it by at least 14 cm and sit 2.0–7.8 cm above

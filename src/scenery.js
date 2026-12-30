@@ -1,7 +1,9 @@
 // Things the aerial photo showed lying on the ground, built: railway tracks and freight cars, the marina, piers, pools, fountains, playgrounds, picnic tables, game-day tents.
 import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
-import { JETS } from './market.js'; import { heldSiding, lostTrack } from './depot.js';
+import { JETS } from './market.js';
+import { heldSiding, lostTrack } from './depot.js';
+import { clearTrack, crossingSpans } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { neylandSignals, neylandTrack } from './neylandCrossing.js';
@@ -73,19 +75,21 @@ export function buildScenery(W, spots, curbParking = []) {
         row.h = o => W.groundAt(x - dz * o, z + dx * o);
         if (south && i === n) row.h = () => 3.05;
         else if (i === 0 || i >= n) meetCreekBridge(row);
-        if (last && !lostTrack(x, z) && !(south && neylandTrack(g, last, row, W.groundAt))) {
+        // The paved crossing on Central draws its own rails between two cuts.
+        const cut = k => { if (k <= 0) return last; if (k >= 1) return row; const e = last[4] + (d - last[4]) * k, [a, b, c, f] = at(e), r = [a, b, c, f, e]; r.h = o => W.groundAt(a - f * o, b + c * o); return r; };
+        if (last && !lostTrack(x, z) && !(south && neylandTrack(g, last, row, W.groundAt))) for (const [from, to] of crossingSpans(last, row).map(k => k.map(cut))) {
           const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); };
-          v(last, -1.4); v(last, 1.4); v(row, 1.4); v(last, -1.4); v(row, 1.4); v(row, -1.4);
+          v(from, -1.4); v(from, 1.4); v(to, 1.4); v(from, -1.4); v(to, 1.4); v(to, -1.4);
           g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85);
           for (const o of [-.75, .75]) {
-            const a = [last[0] - last[3] * o, last.h(o) + .26, last[1] + last[2] * o], b = [row[0] - row[3] * o, row.h(o) + .26, row[1] + row[2] * o];
+            const a = [from[0] - from[3] * o, from.h(o) + .26, from[1] + from[2] * o], b = [to[0] - to[3] * o, to.h(o) + .26, to[1] + to[2] * o];
             g.bar(a, b, .065);
           }
-          if (last.joint || row.joint) fillBallast(last, row);
+          if (from.joint || to.joint) fillBallast(from, to);
         }
         last = row;
       }
-      if (yard && L > 70) { const road = q => { const [x, z] = at(Math.max(0, Math.min(L, q))), c = W.cell(x, z); return c >= 0 && W.cost0[c] && W.cost0[c] < 13; }; /* no car stands across a street */ let d = 12 + R() * 40; while (d < L - 20) { const run = 3 + (R() * 11 | 0), kind = (R() * 3) | 0; for (let k = 0; k < run && d < L - 14; k++, d += 16.6) { const a = at(d), b = at(d + 11); const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = W.cell(x, z); if (c < 0 || W.surfAt(x, z) - W.groundAt(x, z) > 2.5 || (W.cost0[c] && W.cost0[c] < 13) || [-3, 1, 9, 14].some(q => road(d + q)) || Math.hypot(x - 80, z + 322) < 260 || used.some(u => Math.hypot(u[0] - x, u[1] - z) < 4)) continue; used.push([x, z]); const held = heldSiding(x, z), y = W.groundAt(x, z), t = R() < .8 ? kind : (R() * 3) | 0;
+      if (yard && L > 70) { const road = q => { const [x, z] = at(Math.max(0, Math.min(L, q))), c = W.cell(x, z); return c >= 0 && W.cost0[c] && W.cost0[c] < 13; }; /* no car stands across a street */ let d = 12 + R() * 40; while (d < L - 20) { const run = 3 + (R() * 11 | 0), kind = (R() * 3) | 0; for (let k = 0; k < run && d < L - 14; k++, d += 16.6) { const a = at(d), b = at(d + 11); const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, c = W.cell(x, z); if (c < 0 || W.surfAt(x, z) - W.groundAt(x, z) > 2.5 || (W.cost0[c] && W.cost0[c] < 13) || [-3, 1, 9, 14].some(q => road(d + q)) || Math.hypot(x - 80, z + 322) < 260 || used.some(u => Math.hypot(u[0] - x, u[1] - z) < 4)) continue; used.push([x, z]); const held = heldSiding(x, z) || clearTrack(x, z), y = W.groundAt(x, z), t = R() < .8 ? kind : (R() * 3) | 0;
               // Draw the original tint even when replacing a car so the
               // rest of the yard and the marina retain their seeded layout.
               const tint = t === 2 ? ['#1d1e20', '#d9d6cc', '#2c2a28'][R() * 3 | 0] : t ? ['#8d8f8c', '#a39b8a', '#6d7173', '#b8b2a2'][R() * 4 | 0] : ['#54291f', '#613225', '#33473c', '#94703a', '#34435a', '#642d23'][R() * 6 | 0];

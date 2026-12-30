@@ -54,6 +54,13 @@ export function paintSign(w, h, background, draw, glow, night = typeof glow === 
   return material;
 }
 
+// White vinyl on clear glass: only the letters show.
+export function vinylSign(w, h, draw, glow = .35) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const p = c.getContext('2d'); p.textAlign = 'center'; p.textBaseline = 'middle'; draw(p);
+  const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  const m = patch(new T.MeshStandardMaterial({ map, transparent: true, roughness: .8 }), { f: { emissivemap_fragment: `totalEmissiveRadiance+=diffuseColor.rgb*uNight*${glow.toFixed(2)};` } }); m.depthWrite = false; return m;
+}
+
 // Both directions share the same lettering on a blade. Skip the draw call
 // for the back face of each flat sign. Curved signs, e.g. Truist, need both
 // ends considered. Layers keep these camera choices out of the GLB export.

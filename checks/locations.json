@@ -1027,6 +1027,42 @@
   },
   {
     "date": "2026-12-29",
+    "place": "Depot and Central, mill shops",
+    "at": [160, -992],
+    "eye": [126.418, -998.901],
+    "camera": "126.418,28.012,-998.901,145.427,33.019,-995.216@0.05@56.559@-1.227",
+    "source": "Owner’s photograph IMG_8365, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
+    "finding": "Replaced generic shops and a red block with the measured stucco corner, warehouse, roof rooms and lettered red signs. Raised the mill’s window rows by 0.7 m."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "227 West Depot",
+    "at": [25, -922],
+    "eye": [27.134, -919.326],
+    "camera": "27.134,28.682,-919.326,38.522,31.845,-935.461@0.05@71.892@-2.080",
+    "source": "Owner’s photograph IMG_8358, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
+    "finding": "Replaced generic shopfronts with the surveyed gable, entrance, garage, blade sign, canopy and lawn."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Painted corner at Depot and Central",
+    "at": [118, -1002],
+    "eye": [143.802, -991.128],
+    "camera": "143.802,27.426,-991.128,126.002,29.240,-1000.065@2.87@56.823@-0.648",
+    "source": "Owner’s photograph IMG_8411, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
+    "finding": "Built the cut corner, cornice and shopfronts on the surveyed walls, 1.5 m outside the map outline."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Building site at 100 West Depot",
+    "at": [125, -947],
+    "eye": [51.807, -942.029],
+    "camera": "51.807,28.477,-942.029,70.672,34.826,-940.075@0.05@56.208@-0.131",
+    "source": "Owner’s photograph IMG_8360, December 28, 2026, and USGS LiDAR, 2016. See references/old-city.md.",
+    "finding": "Replaced the old parking lots with the building site: both cranes from crossed sight lines, the haul road, fences and machines. Smaller plant is approximate."
+  },
+  {
+    "date": "2026-12-29",
     "place": "Krutch Park waterfall and upper pond",
     "at": [142.77, -204.97],
     "eye": [143.48, -197.06],
@@ -1108,5 +1144,32 @@
     "reverse": "-775,29.76,-979.95,-778.3,30.36,-1003.72@0@58",
     "source": "USDA NAIP October 2025. The 2016 USGS survey predates the road. See references/stripes.md.",
     "finding": "Widened the approach, added the turn lane, hatching and crossing. The stripe count and transition are estimated. All 12,505 revised triangles in the inspection radius are finite and noncollapsed. All five before and after culling comparisons had zero significant differences."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park wall corner, west path and pump house",
+    "at": [160.41, -183.08],
+    "eye": [161.57, -187.33],
+    "camera": "161.57,37.60,-187.33,160.41,36.90,-183.08@0@50",
+    "source": "clembore, August 31, 2019. See references/market-square.md. Heights from USGS Eastern Tennessee, 2016.",
+    "finding": "Soil and a stone came through the wall into the parking lot, the ground sagged beside the waterfall, a sculpture pad was half buried and two mulch pits had no tree. Corrected them. The width of the bed beside the waterfall is approximate."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park island and lower pond",
+    "at": [155.22, -176.58],
+    "eye": [157.38, -172.28],
+    "camera": "157.38,38.40,-172.28,155.22,36.40,-176.58@0@60",
+    "source": "clembore, August 31, 2019. See references/market-square.md. Heights from USGS Eastern Tennessee, 2016.",
+    "finding": "Ground came up through the water in four places, the island sank below the stream, and bare paving showed by the lower pond. Corrected them. The island's surface is estimated."
+  },
+  {
+    "date": "2026-12-29",
+    "place": "Krutch Park extension",
+    "at": [226.17, -197.55],
+    "eye": [222.02, -185.81],
+    "camera": "222.02,37.5,-185.81,226.17,36.1,-197.55@0.42@45",
+    "source": "Owner-supplied photographs, 2022, 2024 and 2026, and clembore, August 31, 2019. See references/market-square.md.",
+    "finding": "The walks had brick strips that no photograph shows, the jets stood in one row, the benches were wooden and the bed by the hotel was lawn. Corrected them, and added the bins, the alley fence, the dry creek and the dedication stone. Bench spacing and the stone's position are approximate."
   }
 ]

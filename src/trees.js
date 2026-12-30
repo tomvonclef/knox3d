@@ -1,5 +1,9 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
+import { siteCleared } from './depotSite.js';
+import { YOUNG, closeWinter, cornerPoint, millPoint, oakTrunk, toMill } from './depotPlan.js';
+import { bareMaterial, bareShapes, handGrown } from './bareTrees.js';
+import { LEAF_COLOR, LEAF_PARS, SEASON, bareInWinter, inSeason } from './seasons.js';
 import { terminalPoint, depotGrade, depotPath, depotTrunks } from './terminalPlan.js';
 import { atGroveCrown, groveTrunk, groveFoliage } from './marketOak.js';
 import { KAO_TREES, kaoShrubs, kaoTree } from './kaoGrounds.js';
@@ -10,7 +14,7 @@ import { ayresBeds, westAyresBeds } from './ayresHall.js';
 import { collegeBeds } from './southCollege.js';
 import { fortMyrtles, fortFoliage } from './fort.js';
 import { onClinchPromenade } from './clinch.js';
-import { krutchCrowns, krutchShrubs, replacedInKrutch } from './krutchTrees.js';
+import { krutchCrowns, krutchShrubs, replacedInKrutch, rootInKrutch } from './krutchTrees.js';
 import { U, patch, rng, clamp, FADE } from './common.js';
 
 // left half: a spray of small leaves on twigs; right half: a needle bough, stem along u
@@ -25,7 +29,8 @@ export function leafSheet() {
 // one tree, a meter tall. kind 0 vase, 1 oval, 2 spreading, 3 pine, 4 shrub, 5 narrow oval; aLeaf = (0 bark or light reaching the leaf, random per spray)
 export function grow(kind, cards, size, wood) {
   const g = { p: [], n: [], u: [], l: [], i: [] }, r = rng(77 + kind * 31), V = (...a) => new T.Vector3(...a); let k = 0;
-  const limb = (a, b, ra, rb, seg = 4) => { const d = V(...b).sub(V(...a)).normalize(), s = d.clone().cross(Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), t = s.clone().cross(d); for (let j = 0; j <= seg; j++) { const q = j / seg * 6.283, n = s.clone().multiplyScalar(Math.cos(q)).addScaledVector(t, Math.sin(q)); for (const [e, w, v] of [[a, ra, 0], [b, rb, 1]]) { g.p.push(e[0] + n.x * w, e[1] + n.y * w, e[2] + n.z * w); g.n.push(n.x, n.y, n.z); g.u.push(j / seg, v); g.l.push(0, .5); } if (j < seg) g.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); k += 2; } };
+  // The pieces of a trunk end in level rings, so that they meet all round.
+  const limb = (a, b, ra, rb, seg = 4, level) => { const d = level ? V(0, 1, 0) : V(...b).sub(V(...a)).normalize(), s = d.clone().cross(Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), t = s.clone().cross(d); for (let j = 0; j <= seg; j++) { const q = j / seg * 6.283, n = s.clone().multiplyScalar(Math.cos(q)).addScaledVector(t, Math.sin(q)); for (const [e, w, v] of [[a, ra, 0], [b, rb, 1]]) { g.p.push(e[0] + n.x * w, e[1] + n.y * w, e[2] + n.z * w); g.n.push(n.x, n.y, n.z); g.u.push(j / seg, v); g.l.push(0, .5); } if (j < seg) g.i.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); k += 2; } };
   const card = (c, t1, t2, S, nor, sh, pine) => { const w = r(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const P = V(...c).addScaledVector(t1, a * S).addScaledVector(t2, b * S * (pine ? .8 : 1)); g.p.push(P.x, P.y, P.z); g.n.push(nor.x, nor.y, nor.z); g.u.push((pine ? .505 : .005) + (a * .5 + .5) * .49, b * .5 + .5); g.l.push(sh, w); } g.i.push(k, k + 1, k + 2, k, k + 2, k + 3); k += 4; };
   // The far form needs a trunk too, or its crown floats above the ground.
   if (!wood && kind !== 4) limb([0, -.03, 0], [0, kind === 3 || kind === 5 ? .3 : .5, 0], .03, .014);
@@ -35,7 +40,7 @@ export function grow(kind, cards, size, wood) {
     const radius = f => .24 * Math.sin(Math.PI * f) ** .55 * (1.13 - .32 * f);
     if (wood) {
       limb([0, -.03, 0], [0, .06, 0], .021, .014, 8);
-      limb([0, .06, 0], [0, .93, 0], .014, .002, 7);
+      limb([0, .06, 0], [0, .93, 0], .014, .002, 8);
       for (let i = 0; i < 36; i++) {
         const f = (i + .5) / 36, a = i * 2.4, x = Math.cos(a) * radius(f), z = Math.sin(a) * radius(f);
         const y = .04 + f * .64, joint = [x * .59, y + .035 + f * .09, z * .59];
@@ -54,13 +59,13 @@ export function grow(kind, cards, size, wood) {
     }
   }
   else if (kind === 3) {
-    if (wood) limb([0, -.03, 0], [0, .06, 0], .024, .017, 8), limb([0, .06, 0], [0, .5, 0], .017, .01, 7), limb([0, .5, 0], [.004, .97, 0], .01, .002, 4);
+    if (wood) limb([0, -.03, 0], [0, .06, 0], .024, .017, 8), limb([0, .06, 0], [0, .5, 0], .017, .01, 8), limb([0, .5, 0], [.004, .97, 0], .01, .002, 8, true);
     for (let i = 0; i < cards; i++) { const f = (i + .5) / cards, tier = Math.floor(f * 15) / 15, y = .1 + .87 * (tier * .75 + f * .25) ** .92, a = i * 2.39996 + r() * .9, R = (.235 * (1 - f) ** .8 + .022) * (.62 + r() * .45), S = clamp(R * .55, .03, size * 1.05), d = V(Math.cos(a), .2 - .55 * (1 - f) + (r() - .5) * .4, Math.sin(a)).normalize(), t2 = d.clone().cross(V(0, 1, 0)).normalize().applyAxisAngle(d, r() * 3.14), o = Math.max(0, (i % 3 ? R : R * .5) - S), c = [d.x * o, y + d.y * o, d.z * o]; card(c, d, t2, S, V(d.x, .75, d.z).normalize(), clamp(.42 + R * 2.4 + r() * .25, .3, 1), true); }
   } else {
     const lb = []; if (kind === 0) { for (let i = 0; i < 6; i++) { const a = i * 1.047 + r() * .5; lb.push([Math.cos(a) * .25, .6 + r() * .08, Math.sin(a) * .25, .135 + r() * .03]); } for (let i = 0; i < 4; i++) { const a = i * 1.571 + r(); lb.push([Math.cos(a) * .125, .78 + r() * .05, Math.sin(a) * .125, .14]); } lb.push([0, .89, 0, .1], [0, .64, 0, .17]); }
     else if (kind === 1) { for (const [y, R, n, s] of [[.4, .15, 4, .125], [.56, .18, 5, .14], [.72, .13, 4, .135], [.86, .05, 2, .11]]) for (let i = 0; i < n; i++) { const a = (i + r() * .5) / n * 6.283 + y * 9; lb.push([Math.cos(a) * R, y + (r() - .5) * .06, Math.sin(a) * R, s * (.85 + r() * .3)]); } }
     else for (let i = 0; i < 12; i++) { const a = i * 2.39996 + r() * .5, y = .42 + .44 * ((i * .618) % 1), R = (.3 - Math.abs(y - .55) * .55) * (.6 + r() * .5); lb.push([Math.cos(a) * R, y, Math.sin(a) * R, .11 + r() * .055]); }
-    const th = [.2, .33, .25][kind], tp = [0, th, 0]; if (wood) { const t1 = [.0015, .022, .001], t2 = [-.0015, .07, .002], t3 = [.0035, th * .62, -.002]; limb([0, -.03, 0], t1, .043, .027, 10); limb(t1, t2, .027, .0205, 10); limb(t2, t3, .0205, .0175, 9); limb(t3, tp, .0175, .0155, 8); lb.forEach((b, i) => { if (i % 2 && kind !== 0 || i > 7) return; const m = kind === 1 ? [b[0] * .3, th + (b[1] - th) * .55, b[2] * .3] : [b[0] * .42, th + (b[1] - th) * .5, b[2] * .42]; limb([tp[0], tp[1] - .012, tp[2]], m, .012, .0078, 5); limb(m, [b[0] * .95, b[1] + b[3] * .3, b[2] * .95], .0075, .003, 3); }); }
+    const th = [.2, .33, .25][kind], tp = [0, th, 0]; if (wood) { const t1 = [.0015, .022, .001], t2 = [-.0015, .07, .002], t3 = [.0035, th * .62, -.002]; limb([0, -.03, 0], t1, .043, .027, 10, true); limb(t1, t2, .027, .0205, 10, true); limb(t2, t3, .0205, .0175, 10, true); limb(t3, tp, .0175, .0155, 10, true); lb.forEach((b, i) => { if (i % 2 && kind !== 0 || i > 7) return; const m = kind === 1 ? [b[0] * .3, th + (b[1] - th) * .55, b[2] * .3] : [b[0] * .42, th + (b[1] - th) * .5, b[2] * .42]; limb([tp[0], tp[1] - .012, tp[2]], m, .012, .0078, 5); limb(m, [b[0] * .95, b[1] + b[3] * .3, b[2] * .95], .0075, .003, 3); }); }
     const cy = kind === 1 ? .6 : .58; for (let i = 0; i < cards; i++) { const b = lb[i % lb.length], j = Math.floor(i / lb.length), m = Math.ceil(cards / lb.length), y = 1 - 2 * (j + .5) / m + (r() - .5) * .3, a = i * 2.39996 + r(), q = Math.sqrt(Math.max(0, 1 - y * y)), inner = i % 4 === 3, rad = inner ? .1 + r() * .35 : .66 + .34 * r(), d = V(Math.cos(a) * q, y, Math.sin(a) * q), c = [b[0] + d.x * b[3] * rad, b[1] + d.y * b[3] * rad, b[2] + d.z * b[3] * rad];
       // light left after the rest of the crown
       let dep = 0; for (const e of lb) dep = Math.max(dep, 1 - Math.hypot(c[0] - e[0], c[1] - e[1], c[2] - e[2]) / e[3]); const sh = clamp(1.05 - dep * 1.05 - Math.max(0, .5 - c[1]) * .9, .3, 1) * (inner ? .74 : 1);
@@ -132,15 +137,22 @@ export function townViewTree(x, z) {
   if (x === 740.7 && z === -708.4 || x === 751.2 && z === -717.3 || x === 755.5 && z === -686.3) return null;
 }
 
+// No tree is drawn inside the stadium.
+export const inStadium = ({ city: { stadium: s }, stadM }) => (x, z) => { const i = (x - s.x) >> 1, j = (z - s.z) >> 1; return i >= 0 && j >= 0 && i < s.w && j < s.h && stadM[j * s.w + i]; };
+
+// Give out a list to learn where each tree stands: { x, z, y, h, crown } with
+// the foot, the height and the crown's width, and the id of a mapped tree.
 export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => false) {
   const map = leafSheet(), { hi, lo } = treeShapes(q.leaves);
   const VP = 'attribute vec2 aLeaf; varying vec2 vL; varying float vTop; varying vec2 vXZ;', BV = `{ vec3 o=instanceMatrix[3].xyz; float s=length(instanceMatrix[1].xyz), sd=fract(o.x*.137+o.z*.311)*6.283; float cr=smoothstep(.2,.5,position.y); if(aLeaf.x<.05) transformed.xz*=mix(min(1.,.82*s/length(instanceMatrix[0].xyz)),1.,smoothstep(.16,.45,position.y)); transformed.xz*=1.+cr*(.15*sin(position.y*8.+sd*2.)+.12*sin(atan(position.z,position.x)*2.+sd)); transformed.y+=cr*.05*sin(position.x*9.+sd*3.); transformed.xz+=vec2(cos(sd),sin(sd))*.07*position.y*position.y; float w=max(position.y-.15,0.); vec2 wd=vec2(sin(uTime*1.3+o.x*.06+position.y*3.),cos(uTime*1.05+o.z*.07+position.x*4.))*.022*w*uWind; transformed.xz+=wd; vec2 aw=o.xz-uHero.xz; float d=length(aw); float k=(1.-smoothstep(3.,11.,d))*step(uHero.y-6.,o.y+s); transformed.xz+=(d>.01?aw/d:vec2(1.,0.))*k*w*.75; transformed.y-=k*w*.35; vL=aLeaf; if(aLeaf.x<.05) vL.y=length(instanceMatrix[0].xyz); vTop=position.y; vXZ=o.xz; }`;
   // far mips of an alpha-tested spray thin out to nothing, so the cut-off follows the mip level
   const CUT = 'float lod=max(0.,log2(max(length(dFdx(vMapUv)*vec2(2.,1.)),length(dFdy(vMapUv)*vec2(2.,1.)))*512.)); lf.a*=1.+lod*.13;';
-  const tm = patch(new T.MeshStandardMaterial({ map, alphaTest: .42, side: T.DoubleSide, roughness: .95, envMapIntensity: .55 }), { uniforms: { uLamp: U.uLamp }, vpars: VP, v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying float vTop; varying vec2 vXZ; uniform sampler2D uLamp; vec2 bark=vec2(0.);', f: { clipping_planes_fragment: FADE, normal_fragment_begin: 'normal=normalize(vNormal); if(vL.x<.05){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), a=cross(sy,normal), b=cross(normal,sx); float bh=bark.x*.022, det=dot(sx,a); normal=normalize(abs(det)*normal-sign(det)*(dFdx(bh)*a+dFdy(bh)*b)); }', map_fragment: `vec4 lf=texture2D(map,vMapUv); if(vL.x>.05){ ${CUT} diffuseColor.a=lf.a; vec3 tn=mix(vec3(.76,1.,.8),vec3(1.1,1.04,.78),vL.y); diffuseColor.rgb*=vColor.rgb*tn*lf.rgb*1.75*vL.x*mix(.62,1.1,smoothstep(.3,.95,vTop)); } else { // furrowed bark: long plates split by dark cracks, each tree its own grey or brown, lichen here and there
+  // Two leaf materials: evergreen, and one that follows the seasons.
+  const HANG = 'if(vL.y>uLeaf) discard; ', leafy = turns => patch(new T.MeshStandardMaterial({ map, alphaTest: .42, side: T.DoubleSide, roughness: .95, envMapIntensity: .55 }), { uniforms: { uLamp: U.uLamp, ...SEASON }, vpars: VP, v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying float vTop; varying vec2 vXZ; uniform sampler2D uLamp; vec2 bark=vec2(0.);' + LEAF_PARS + LEAF_COLOR, f: { clipping_planes_fragment: FADE, normal_fragment_begin: 'normal=normalize(vNormal); if(vL.x<.05){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), a=cross(sy,normal), b=cross(normal,sx); float bh=bark.x*.022, det=dot(sx,a); normal=normalize(abs(det)*normal-sign(det)*(dFdx(bh)*a+dFdy(bh)*b)); }', map_fragment: `vec4 lf=texture2D(map,vMapUv); if(vL.x>.05){ ${turns ? HANG : ''}${CUT} diffuseColor.a=lf.a; vec3 tn=mix(vec3(.76,1.,.8),vec3(1.1,1.04,.78),vL.y); diffuseColor.rgb*=vColor.rgb*tn*lf.rgb*1.75*vL.x*mix(.62,1.1,smoothstep(.3,.95,vTop));${turns ? ' diffuseColor.rgb=seasonal(diffuseColor.rgb,h21(floor(vXZ*1.7)+3.));' : ''} } else { // furrowed bark: long plates split by dark cracks, each tree its own grey or brown, lichen here and there
       vec2 q=vec2(vMapUv.x*floor(clamp(vL.y*2.3,11.,46.))+sin(vTop*37.+vXZ.x)*.5,vTop*62.); q.x+=.8*vn(q*vec2(.9,.55)+vXZ); float fw=fwidth(q.x), f=abs(fract(q.x)-.5)*2., cr=smoothstep(.95,.42,f)*(.55+.45*smoothstep(.12,.4,abs(fract(q.y*.31+h21(vec2(floor(q.x),3.)))-.5)*2.)), g=vn(q*vec2(3.1,1.7)); bark.x=(cr*.8+g*.35)*min(1.,16./vL.y)*clamp(1.4-fw*2.2,0.,1.); float k=h21(floor(vXZ)); cr=mix(.62,cr,clamp(1.4-fw*2.2,0.,1.));
       diffuseColor.rgb=mix(vec3(.15,.118,.09),vec3(.205,.195,.18),k)*mix(.5,1.08,cr)*(.72+.55*g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.25,.19),smoothstep(.62,.85,fbm(vec2(vMapUv.x*3.,vTop*14.)+vXZ))*.45); diffuseColor.rgb*=mix(.55,1.,smoothstep(-.01,.035,vTop)); }`, emissivemap_fragment: '{ vec3 e=normalize((vec4(vHz,0.)*viewMatrix).xyz); float b=pow(max(dot(e,uSunDir),0.),3.); totalEmissiveRadiance+=step(.05,vL.x)*diffuseColor.rgb*uSunCol*(.05+.28*b); totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(vXZ+1024.)/2048.).rgb*uNight*1.1*(1.-vTop*.7); }' } });
-  const dmat = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .42, side: T.DoubleSide }), { fog: false, vpars: 'attribute vec2 aLeaf;varying vec2 vL;varying float vTop;varying vec2 vXZ;', v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying vec2 vXZ;', f: { map_fragment: `if(vL.x>.05){ vec4 lf=texture2D(map,vMapUv); ${CUT} diffuseColor.a=lf.a; vec2 hq=vMapUv*vec2(17.,8.5)+vXZ+vL.y*31.; if(vn(hq)*.7+vn(hq*2.3)*.3>.47) discard; /* gaps between the leaves: sun comes through in flecks */ } else diffuseColor.a=1.;` } });
+  const shade = turns => patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map, alphaTest: .42, side: T.DoubleSide }), { fog: false, uniforms: SEASON, vpars: 'attribute vec2 aLeaf;varying vec2 vL;varying float vTop;varying vec2 vXZ;', v: { begin_vertex: BV }, fpars: 'varying vec2 vL; varying vec2 vXZ;' + LEAF_PARS, f: { map_fragment: `if(vL.x>.05){ ${turns ? HANG : ''}vec4 lf=texture2D(map,vMapUv); ${CUT} diffuseColor.a=lf.a; vec2 hq=vMapUv*vec2(17.,8.5)+vXZ+vL.y*31.; if(vn(hq)*.7+vn(hq*2.3)*.3>.47) discard; /* gaps between the leaves: sun comes through in flecks */ } else diffuseColor.a=1.;` } });
+  const tm = leafy(false), fall = leafy(true), dmat = shade(false), fallDepth = shade(true);
   // how far each form's crown reaches for a tree a meter tall, so a tree can be given the crown width measured from above
   const reach = hi.map(G => { const p = G.attributes.position, l = G.attributes.aLeaf, d = []; for (let i = 0; i < p.count; i++) if (l.getX(i) > .05) d.push(Math.hypot(p.getX(i), p.getZ(i))); d.sort((a, b) => a - b); return d[Math.floor(d.length * .93)]; });
   const t = W.trees, by = new Map(), h1 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -156,7 +168,10 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     .map(t => [t.x, t.z, W.walkAt(t.x, t.z) + t.h, t.r]);
   marketCanopy.push([86.7, -271.1, 46.37, 5.57]);
   const broad = marketCanopy.slice(2);
-  const river = rng(318);
+  const river = rng(318), shapes = bareShapes(reach), [barkMat, barkDepth] = bareMaterial(), NONE = new T.Matrix4().makeScale(0, 0, 0);
+  // Near West Depot each tree gets a winter form of its own.
+  const grown = [], part = [new T.Vector3(), new T.Quaternion(), new T.Vector3()];
+  const strip = (m, kind) => { m.decompose(...part); const [p, , q] = part, [u, w] = toMill(p.x, p.z), big = q.y > 9; grown.push([p.x, p.y, p.z, q.y, q.x * reach[kind] * 1.06, big && Math.abs(w + 16.6) < 1.5 && u > -20 && u < 65 ? 0 : Math.hypot(u - 40, w + 5) < 110 ? 1 : 2]); };
   for (const [k, ids] of by) {
     const [kx, kz, kind] = k.split(',').map(Number);
     tile(kx * 256 + 128, kz * 256 + 128, kind, ids);
@@ -199,7 +214,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // reaches 20.36 m above datum and spans just over 8 m in the 3DEP tile.
   tile(-279, 43, 2, Array.from({ length: 7 }, (_, i) => {
     const a = i * Math.PI / 3, r = i ? 1.48 : 0;
-    return [-278.94 + r * Math.cos(a), 42.98 + r * Math.sin(a), i ? 20.23 : 20.36, 2.42, 16.02];
+    // One tree in seven pieces: the list has the middle one, at full width.
+    return [-278.94 + r * Math.cos(a), 42.98 + r * Math.sin(a), i ? 20.23 : 20.36, 2.42, 16.02, undefined, { crown: i ? 0 : 7.8 }];
   }), true);
   // The two tree wells south of the Bijou sit farther out than the
   // marquee lamps. The higher returns reach 44.1 and 43.4 m.
@@ -265,7 +281,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   for (let i = 0; i < 4; i++) river();
   tile(190, -847, 7, [[186.60, -844.25, 29.86, 3.21]], true);
   tile(88, -301, 6, marketTrees, true);
-  tile(113, -248, 4, groveFoliage, true);
+  tile(113, -248, 4, groveFoliage, true, 'shoots');
   // In the view from the stage the lowest sprays of the first two
   // west trees sit about 80 cm higher, revealing the hanging baskets.
   tile(68, -315, 7, marketCanopy.slice(0, 2), true);
@@ -350,6 +366,8 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(-400, 425, 1, KAO_TREES, true);
   tile(-400, 425, 4, kaoShrubs(W), true);
   tile(-78, -857, 1, regasTrees(W), true);
+  // Nine trees that the photographs disprove used four draws each.
+  for (let i = 0; i < 36; i++) river();
   // The hedge grows below the iron fence, with its tips just below
   // the loops. Add it last to keep the other plantings deterministic.
   const hedge = [];
@@ -360,10 +378,22 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(-53, -838, 4, hedge, true);
   tile(158, -192, 6, krutchCrowns(W), true);
   tile(146, -182, 4, krutchShrubs(W), true);
-  function tile(cx, cz, kind, ids, measured = false) {
-    let count = ids.length;
-    const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, tm, ids.length); m.customDepthMaterial = dmat; m.receiveShadow = true; return m; });
-    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint], j) => {
+  // December 2026: a bushy tree beside Ogden's sidewalk, and a cedar inside
+  // the station's iron fence.
+  const ogden = millPoint(103.6, -.55), cedar = millPoint(-2.6, -21.4);
+  tile(94, -975, 1, [[...ogden, W.groundAt(...ogden) + 6.7, 2.35]], true);
+  tile(19, -891, 3, [[...cedar, W.groundAt(...cedar) + 6.6, 2.5, W.groundAt(...cedar), [.3, .22, .035]]], true);
+  // Sweetgums on Central, whose winter form depotStreet.js draws by hand.
+  tile(166, -951, 5, YOUNG.map(([s, t, h]) => { const p = cornerPoint(s, t); return [...p, W.groundAt(...p) + h * .97, h * .235]; }), true, 'own');
+  scene.add(inSeason(handGrown(grown), 'winter'));
+  function tile(cx, cz, kind, ids, measured = false, winter = '') {
+    let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
+    const limbs = shapes[kind] && winter !== 'own' ? [shapes[kind].hi, shapes[kind].lo].map(G => { const m = new T.InstancedMesh(G, barkMat, ids.length); m.customDepthMaterial = barkDepth; m.receiveShadow = true; return m; }) : null;
+    const bare = (at, x, z) => { if (!limbs) return; const own = closeWinter(x, z); if (own) strip(M, kind); for (const m of limbs) m.setMatrixAt(at, own ? NONE : M); };
+    const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, leaf, ids.length); m.customDepthMaterial = leafDepth; m.receiveShadow = true; return m; });
+    // Foliage that falls goes after the rest, so that winter can leave it out.
+    const falling = measured ? ids.filter(p => p[6]?.falls).length : 0; let stay = 0, gone = ids.length - falling;
+    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint, { crown = 2 * radius, falls } = {}], j) => {
       const w = radius / reach[kind], h = Math.max(kind === 4 ? .16 : 2, top - y);
       M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
@@ -376,7 +406,10 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       if (x === -435.7 && z === 603.1 || x === -590 && z === 594.36) col.setHSL(.039, .466, .152);
       if (x === -582.24 && z === 601.16) col.setHSL(.164, .613, .182);
       if (x === -588.9 && z === 601.59) col.setHSL(.276, .292, .068);
-      for (const m of mesh) { m.setMatrixAt(j, M); m.setColorAt(j, col); }
+      const at = falling ? falls ? gone++ : stay++ : j;
+      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); }
+      bare(at, x, z);
+      if (kind !== 4 && crown) out.list?.push({ x, z, y, h, crown });
     });
     else if (kind === 4) ids.forEach((id, j) => { const [x, z, h, y, ever] = low[id], w = h * (1.05 + r() * .55); M.compose(new T.Vector3(x, (y ?? W.groundAt(x, z)) - .12, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w, h, w * (.85 + r() * .3))); const f = r(); col.setHSL(f < .8 ? .22 + r() * .09 : f < .93 ? .03 + r() * .05 : .12, f < .8 ? .3 + r() * .2 : .5, f < .8 ? .07 + r() * .055 : .13); if (ever > 1) col.setHSL(.13 + r() * .07, .3 + r() * .2, .2 + r() * .14); else if (ever) col.setHSL(.255 + r() * .05, .42 + r() * .16, .085 + r() * .05);
       // Discard false bank shrubs after assigning color and size so
@@ -385,7 +418,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       const at = j - (ids.length - count);
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); }
     });
-    else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12)));
+    else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12))); const made = M.clone().elements;
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2));
         // The photographs show summer. Most crowns that the October aerial
@@ -407,11 +440,18 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
         const w = radius / reach[kind];
         M.compose(new T.Vector3(a, W.groundAt(a, b) - .1, b), Q, new T.Vector3(w, h, w));
       }
+      // The same row toward Central. The December 2026 photographs fix
+      // the trunks, the crown widths and the heights.
+      const oak = oakTrunk(x, z);
+      if (oak) {
+        const [a, b, height, radius] = oak, w = radius / reach[kind];
+        M.compose(new T.Vector3(a, W.groundAt(a, b) + .05, b), Q, new T.Vector3(w, height, w));
+      }
       // The 2016 crowns reach 49.34 m and 51.77 m respectively.
       // Move the roots from the paths into the mapped planting beds,
       // after assigning the existing size, color and orientation.
-      if (x === 135.4 && z === -209.8) M.setPosition(130.97, W.groundAt(130.97, -207.87) - .1, -207.87);
-      if (x === 144.8 && z === -181.6) M.setPosition(143.15, W.groundAt(143.15, -180.16) - .1, -180.16);
+      const root = rootInKrutch(x, z);
+      if (root) M.setPosition(root[0], W.groundAt(...root) - .1, root[1]);
       if (atGroveCrown(x, z)) {
         const [u, , v] = groveTrunk;
         M.setPosition(u, W.groundAt(u, v) - .1, v);
@@ -444,7 +484,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       // random samples, so all other trees keep their colors and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
+      if (siteCleared(x, z) || x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
           x === -487.6 && z === 581.2 || x === -474.8 && z === 578.3) { count--; return; }
       if (x === 197.7 && z === -861.8 || marketCanopy.some(([a, b]) => x === a && z === b) ||
           replacedOnWalnut(x, z) || replacedInKrutch(x, z) || kaoTree(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
@@ -472,11 +512,17 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === 305.2 && z === 176.6 || x === 288.5 && z === 186.6 ||
           x === -242.4 && z === 807.5 || x === -252.7 && z === 807.6 || x === -236.9 && z === 812.7) { count--; return; }
       const at = j - (ids.length - count);
-      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } });
-    for (const m of mesh) m.count = count;
+      for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } bare(at, x, z);
+      // The survey's own size, unless one of the corrections above changed it.
+      if (out.list) { const e = M.elements, same = e[0] === made[0] && e[5] === made[5] && e[10] === made[10], X = e[12], Z = e[14];
+        out.list.push({ id, x: X, z: Z, y: t.on?.[id] || W.groundAt(X, Z), h: same ? t.h[id] / 7 : e[5], crown: same ? t.r[id] / 10 : reach[kind] * (Math.hypot(e[0], e[2]) + Math.hypot(e[8], e[10])) }); } });
+    for (const m of limbs ? [...mesh, ...limbs] : mesh) m.count = count;
+    if (falling) for (const m of mesh) bareInWinter(m, count - falling);
     if (kind === 4 && !measured) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance
     for (const m of mesh) if (m.isMesh) { m.computeBoundingSphere(); m.boundingSphere.radius += 6; scene.add(m); } { // the light tree throws the near trees' shadows: it has instances only while the shadow map is drawn
-      const s = new T.InstancedMesh(lo[kind], tm, ids.length); s.instanceMatrix = mesh[0].instanceMatrix; s.instanceColor = mesh[0].instanceColor; s.customDepthMaterial = dmat; s.castShadow = true; s.boundingSphere = mesh[0].boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = count; }; s.onAfterShadow = () => { s.count = 0; }; mesh[0].add(s); }
-    out.trees.push({ x: cx, z: cz, kind, hi: mesh[0], lo: mesh[1] });
+      const cast = (near, G, mat, depth) => { const s = new T.InstancedMesh(G, mat, ids.length); s.instanceMatrix = near.instanceMatrix; s.instanceColor = near.instanceColor; s.customDepthMaterial = depth; s.castShadow = true; s.boundingSphere = near.boundingSphere.clone(); s.count = 0; s.onBeforeShadow = () => { s.count = near.count; }; s.onAfterShadow = () => { s.count = 0; }; near.add(s); };
+      cast(mesh[0], lo[kind], leaf, leafDepth); if (limbs) { for (const m of limbs) { m.boundingSphere = mesh[0].boundingSphere.clone(); m.visible = false; scene.add(m); } cast(limbs[0], shapes[kind].lo, barkMat, barkDepth); } }
+    if (winter) for (const m of mesh) if (m.isMesh) { const G = new T.Object3D(); G.name = 'leaves_only'; scene.remove(m); G.add(m); scene.add(inSeason(G, 'spring', 'summer', 'autumn')); }
+    out.trees.push({ x: cx, z: cz, kind, hi: mesh[0], lo: mesh[1], bare: limbs && { hi: limbs[0], lo: limbs[1] } });
   }
 }

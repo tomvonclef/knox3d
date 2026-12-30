@@ -20,7 +20,7 @@ The [Cumberland campus roofs](references/university.md#taylor-hoskins-and-mossma
 
 The master model preserves the best detail supported by the source material. Games and other applications can derive lighter versions for their own rendering budgets. Keep those choices in the application or a separate export preset so the full model remains available.
 
-The [browser viewer](docs/architecture.md#geometry-buffers) shares identical vertices and skips off-camera sections of large meshes. The model builders remain available at full detail.
+The viewer can show the city in [spring, summer, autumn or winter](docs/architecture.md#seasons-overcast-light-and-window-reflections), by day, at dusk or at night. The [browser viewer](docs/architecture.md#geometry-buffers) shares identical vertices and skips off-camera sections of large meshes. The model builders remain available at full detail.
 
 ## What's here
 
@@ -114,6 +114,27 @@ See [Exporting and streaming](docs/exporting.md) for:
 - Converting `.glb` scenes to `.blend` or OpenUSD (`tools/convert.py`)
 - Downloading or building 61 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
 
+### Try the streaming preview
+
+This is a test application under [experiments/block-streaming](experiments/block-streaming/), separate from Knox3D’s model and exports. [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity) extends the MeshLoD support in Babylon Lite 1.48.0. It can build a new asset/material batch after scene startup, retire empty batches, use a floating origin for MeshLoD and yield between pinned pages. It also offers opt-in selection reuse and direct draws for settled views. The preview uses the default per-frame selection. It supplies its own block window, cache, budget and measurements.
+
+Follow the [setup guide](docs/exporting.md#try-the-moving-block-window), then run `npm run dev:stream`. Choose **Lite · GLB** for the 16 downtown blocks or **Infinity · LoD** for 61 blocks with progressively finer geometry. Both modes load and release blocks as you travel. **Try repeating terrain** mirrors downtown at its edges so the ground meets at the same elevation.
+
+In repeat mode, copies of the same block share geometry and textures until the last copy leaves. Each keeps its own transform and visibility. When two copies share a download, Infinity keeps the other slot for visible blocks. Copies cancelled before the renderer starts building them give back their reservation when cleanup finishes. Try the [four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=-512,-640,160) and check **Performance** for tracked buffers and textures. Sharing preserves the existing geometry, texture resolution and detail settings.
+
+Infinity spreads large geometry loads across browser tasks and adjusts loading and texture uploads when frames slow down. Open **Performance → Save stalls** to download the latest 120 frame intervals over 33 ms. A late block can appear even when frame timing is smooth, so the benchmark reports both.
+
+With the preview running on port 5173, run a [stress test](docs/exporting.md#benchmark-a-repeatable-route) or [capture a Chromium trace](docs/exporting.md#trace-a-long-frame-in-chromium).
+
+```sh
+npm run bench:stream -- --mode=city --seconds=360 --host --stationary
+npm run bench:stream -- --mode=city --seconds=360 --host
+npm run bench:stream -- --mode=city --stress --cold
+npm run bench:stream -- --mode=city --seconds=1200 --trace
+```
+
+The stationary control holds the first camera still. Compare it with travel at the same duration using the host samples, missing blocks and tracked buffer and texture bytes. Add `--profile` on a short run to inspect CPU work. Reports and traces go to `out/block-benchmark/`. Use `--cpu-rate=6` to test a slower renderer separately from normal travel.
+
 ## Use it in a three.js project
 
 ```bash
@@ -142,7 +163,7 @@ One unit is one meter. `x` is east, `y` is up, `z` is south, and the origin is a
 
 Generated buildings use their GIS ID in the scene. For example, `b0412` in `gis/buildings.geojson` becomes `building_b0412`. Detailed landmarks have their own mesh names, including `sterchi_lofts`, `first_presbyterian_church` and `andrew_johnson_building`. The GeoJSON `walls` field describes a generated facade style. Churches and several other buildings share the stone masonry style.
 
-The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points under the covered amphitheater seats and four under the Hall of Fame steps so the 4 m terrain stays below those surfaces. One tree below the terrace changes ground elevation by 0.1 m in `gis/trees.geojson`. The original `ground.dat` grid and `nav.dat` stay unchanged. The additional walkable surfaces and barriers are in `src/walk.js`.
+The terrain exports in `gis/` follow `loadWorld()`. It lowers 39 grid points under the covered amphitheater seats and four under the Hall of Fame steps so the 4 m terrain stays below those surfaces. It also lowers 29 in Krutch Park, under the water and behind the wall above the parking lot. In the building site on West Depot it lowers 370, by up to a meter. `gis/trees.geojson` has the 4,419 trees that the scene draws, where it draws them. `height_m` and `crown_m` keep the survey's size unless the model corrects it. `ground_m` is the foot of the tree, which stands above the terrain on a raised bank and on the bus station's bridge. The original `ground.dat` grid and `nav.dat` stay unchanged. The additional walkable surfaces and barriers are in `src/walk.js`.
 
 ## How a photograph is measured
 
@@ -166,13 +187,14 @@ The same camera then photographs the model, so photo and model can be laid side 
 
 | Part | License |
 |---|---|
-| The code and the 3D modeling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed |
+| The code and the 3D modeling | [CC0 1.0](LICENSES/CC0-1.0.txt): use them for anything, no credit needed. A few [borrowed lines](LICENSE.md#borrowed-code) are MIT or Apache 2.0 |
+| Murals, paintings, sculptures, logos and signs shown in the model | belong to their artists and owners, [not CC0](LICENSE.md#artwork-logos-and-signs-not-ours-to-license) |
 | `gis/`, `public/data/`, and the building and water outlines, roads and places in exported scenes | from OpenStreetMap, © OpenStreetMap contributors, [ODbL 1.0](LICENSES/ODbL-1.0.txt). Credit them, and share changed versions of the data under the same license |
 | Heights and terrain | USGS 3D Elevation Program, public domain |
 | Colors measured from aerial photos | USDA NAIP, public domain |
 | Ground and roof textures | the CC0 materials listed in [CREDITS.md](CREDITS.md) |
 
-In short: credit OpenStreetMap, share changes to its data under the same license, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
+In short: credit OpenStreetMap, share changes to its data under the same license, check the artwork and logos before you publish them, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
 

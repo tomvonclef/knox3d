@@ -3,7 +3,7 @@ import * as T from 'three';
 export const V3 = T.Vector3, C = (h) => new T.Color(h);
 const v3 = (x = 0, y = 0, z = 0) => ({ value: new V3(x, y, z) }), f1 = (v = 0) => ({ value: v });
 export const U = {
-  uTime: f1(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uGlow: v3(), uCloud: v3(), uFog: f1(1), uNight: f1(), uHero: v3(), uEye: v3(), uCut: f1(1), uLamp: { value: null }, uCloudAmt: f1(.5), uStars: f1(), uWind: f1(1), uFlash: v3(), uFlashP: { value: new T.Vector4() },
+  uTime: f1(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uGlow: v3(), uCloud: v3(), uFog: f1(1), uNight: f1(), uGray: f1(), uHero: v3(), uEye: v3(), uCut: f1(1), uLamp: { value: null }, uCloudAmt: f1(.5), uStars: f1(), uWind: f1(1), uFlash: v3(), uFlashP: { value: new T.Vector4() },
 };
 // ---- time of day. sun = [azimuth, elevation] in degrees; at night it is the moon.
 const LOOK = [
@@ -14,15 +14,23 @@ const LOOK = [
   { sun: [98, 9], sc: [6.9, 4.2, 2.3], zen: [.12, .26, .5], hor: [.62, .6, .56], glow: [1.8, .85, .32], cloud: [1.5, 1.02, .78], amb: 1, fog: .72, night: .1, exp: 1.04, stars: 0, ca: .5 },
 ];
 const lerp = (a, b, k) => a + (b - a) * k;
-export const look = { amb: 1, exp: 1, tod: 0 };
+// overcast runs from 0, the clear sky of LOOK, to 1, a closed gray deck by
+// day and city glow on low cloud by night. Photographs are rarely sunny.
+export const look = { amb: 1, exp: 1, tod: 0, overcast: 0 };
+const GRAY = { day: { zen: [.6, .68, .82], hor: [1, 1.05, 1.15], glow: [1, 1.03, 1.09], cloud: [.4, .44, .52], sc: [.14, .14, .14], amb: 1.8, exp: 1.02, ca: .8, fog: .3 }, night: { zen: [.02, .022, .028], hor: [.066, .058, .05], glow: [.07, .06, .05], cloud: [.075, .068, .064], sc: [.3, .3, .32], amb: .8, exp: 1.85, ca: .75, fog: .8 } };
+function closeSky(o) {
+  const n = Math.min(1, Math.max(0, (U.uNight.value - .3) / .5)), g = k => Array.isArray(GRAY.day[k]) ? GRAY.day[k].map((v, i) => lerp(v, GRAY.night[k][i], n)) : lerp(GRAY.day[k], GRAY.night[k], n);
+  for (const [u, k] of [['uZen', 'zen'], ['uHor', 'hor'], ['uGlow', 'glow'], ['uCloud', 'cloud'], ['uSunCol', 'sc']]) { const c = g(k), v = U[u].value; v.set(lerp(v.x, c[0], o), lerp(v.y, c[1], o), lerp(v.z, c[2], o)); }
+  U.uCloudAmt.value = lerp(U.uCloudAmt.value, g('ca'), o); U.uStars.value *= 1 - o; U.uFog.value = lerp(U.uFog.value, g('fog'), o); look.amb = lerp(look.amb, g('amb'), o); look.exp = lerp(look.exp, g('exp'), o);
+}
 export function setTime(t) {
   const i = Math.min(LOOK.length - 2, Math.max(0, Math.floor(t))), k = Math.min(1, Math.max(0, t - i)), A = LOOK[i], B = LOOK[i + 1], m = n => lerp(A[n], B[n], k), m3 = n => A[n].map((v, j) => lerp(v, B[n][j], k));
   // the sun sets and the moon rises: fade the light out and swap direction half way
   let az = lerp(A.sun[0], B.sun[0], k), el = lerp(A.sun[1], B.sun[1], k), dim = 1; if (Math.abs(A.sun[0] - B.sun[0]) > 60) { const s = k < .5 ? A : B; az = s.sun[0]; el = s.sun[1]; if (s === A) el -= k * 14; else if (i === 3) el -= (1 - k) * 14; dim = Math.min(1, Math.abs(k - .5) * 2.6 + .02); }
   az *= Math.PI / 180; el *= Math.PI / 180; U.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
-  U.uSunCol.value.fromArray(m3('sc')).multiplyScalar(dim); U.uZen.value.fromArray(m3('zen')); U.uHor.value.fromArray(m3('hor')); U.uGlow.value.fromArray(m3('glow')); U.uCloud.value.fromArray(m3('cloud')); U.uFog.value = m('fog'); U.uNight.value = m('night'); U.uStars.value = m('stars'); U.uCloudAmt.value = m('ca'); look.amb = m('amb'); look.exp = m('exp'); look.tod = t;
+  U.uSunCol.value.fromArray(m3('sc')).multiplyScalar(dim); U.uZen.value.fromArray(m3('zen')); U.uHor.value.fromArray(m3('hor')); U.uGlow.value.fromArray(m3('glow')); U.uCloud.value.fromArray(m3('cloud')); U.uFog.value = m('fog'); U.uNight.value = m('night'); U.uStars.value = m('stars'); U.uCloudAmt.value = m('ca'); look.amb = m('amb'); look.exp = m('exp'); look.tod = t; U.uGray.value = look.overcast; if (look.overcast) closeSky(look.overcast);
 }
-export const DECL = `uniform float uTime,uFog,uNight,uCut,uCloudAmt,uStars,uWind; uniform vec3 uSunDir,uSunCol,uZen,uHor,uGlow,uCloud,uHero,uEye,uFlash; uniform vec4 uFlashP;\n`;
+export const DECL = `uniform float uTime,uFog,uNight,uGray,uCut,uCloudAmt,uStars,uWind; uniform vec3 uSunDir,uSunCol,uZen,uHor,uGlow,uCloud,uHero,uEye,uFlash; uniform vec4 uFlashP;\n`;
 export const SKY = `
 vec3 skyBase(vec3 d){ float h=max(d.y,0.), s=clamp(dot(d,uSunDir),-1.,1.), a=s*.5+.5; vec3 c=mix(uHor,uZen,1.-exp(-h*2.9)); float hz=exp(-h*4.2); c=mix(c,uGlow,hz*pow(a,3.5)*.85); c+=uGlow*pow(max(s,0.),6.)*.22+uSunCol*(pow(max(s,0.),48.)*.07+pow(max(s,0.),400.)*.35); return c; }
 float h21(vec2 p){ p=fract(p*vec2(234.34,435.345)); p+=dot(p,p+34.23); return fract(p.x*p.y); }
@@ -49,7 +57,14 @@ T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 //   21 asphalt shingles, 23 painted brick, 24 basket weave, 26 Flemish bond,
 //   27 Austin Peay brick, 28 South College brick, 29 Sunsphere glazing,
 //   30 Sunsphere cap, 31 Jackson Avenue pavers, 32 worn sign paint,
-//   33–34 reserved by regasPatio.js, 35 weathered sidewalk, 36 tree well soil.
+//   33–34 reserved by regasPatio.js, 35 weathered sidewalk, 36 tree well soil,
+//   37 old brick of mixed firings, 38 the same with lime and soot left on it,
+//   39 pavers laid in herringbone, square to the mesh, 40 hard-fired brick
+//   of one even maroon, 41 painted stucco, 42 crazed road paint,
+//   43 thickly painted brick in 6.8 cm courses, 44 old brick under a thin haze
+//   of lime, 45 crushed stone, 46 weathered
+//   paving with faint gray stains, 47 churned earth, 48 paint
+//   that flakes off rusty steel.
 export const FIRED = `
 // Derive a brick's true albedo from its hex color: real red brick reflects about a fifth
 // of incident light (twice what a shaded photo suggests) and leans orange rather than maroon.
@@ -64,7 +79,7 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  if(id<.5) return c;
  // Weathered sidewalk and soil. Fade fine details when too small
  // to resolve or baked as a flat swatch.
- if(id>34.5 && id<36.5){
+ if(id>34.5 && id<36.5 || id>45.5 && id<46.5){
    // Keep the hash inputs small enough to resolve millimeter grains
    // even at the edge of the map. Mirror the noise across tile edges.
    vec2 tile=abs(mod(q,16.)-8.);
@@ -72,7 +87,7 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
    float grain=h21(mod(floor(q*186.),251.));
    float fine=step(.00001,fw)*(1.-smoothstep(.003,.016,fw));
    float detail=step(.00001,fw)*(1.-smoothstep(.035,.16,fw));
-   if(id>35.5){
+   if(id>35.5 && id<37.){
      float soil=.5*wash+.6*grit+.9*fbm(tile*9.);
      float flecks=1.25*(grain-.5)+.9*smoothstep(.88,.99,grain);
      return c*mix(1.,max(.12,soil+fine*flecks),detail);
@@ -80,7 +95,34 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
    float stain=smoothstep(.51,.89,wash+.32*(grit-.5));
    float pits=.34*(grain-.5)-.73*smoothstep(.94,.99,grain);
    vec3 stone=c*(.82+.36*wash+.25*(grit-.5)+fine*pits);
-   return mix(c,stone*mix(vec3(1.),vec3(.67,.59,.51),stain),detail);
+   return mix(c,stone*mix(vec3(1.),id>40.?vec3(.83,.81,.78):vec3(.67,.59,.51),stain),detail);
+ }
+ if(id>41.5 && id<42.5){
+   // Thermoplastic dries into plates a hand wide, with asphalt in the gaps.
+   vec2 k=q*15.+.9*vec2(vn(q*11.),vn(q*11.+9.)), i=floor(k), f=fract(k); float a=9., b=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 o=vec2(float(x),float(y)), h=o+vec2(h21(i+o),h21(i+o+17.))-f; float d=dot(h,h); if(d<a){ b=a; a=d; } else b=min(b,d); }
+   float e=step(.00001,fw)*clamp(1.25-fw*30.,0.,1.), gap=1.-smoothstep(.02,.085,sqrt(b)-sqrt(a)), wear=smoothstep(.62,.86,vn(q*7.)+.35*vn(q*41.)); return mix(c*.9,mix(c*(.88+.16*vn(q*37.)),vec3(.15,.148,.143),max(gap*(.35+.5*vn(q*3.1)),wear*.32)),e);
+ }
+ if(id>40.5 && id<41.5) return c*(.9+.16*fbm(q*.8))*(.97+.06*vn(q*vec2(31.,37.)))*mix(1.,.86,smoothstep(.6,.9,fbm(q*vec2(1.7,.35)+7.)));
+ if(id>36.5 && id<38.5 || id>39.5 && id<40.5 || id>43.5 && id<44.5){
+   bool even=id>39.5&&id<41., hazed=id>43.5;   // Salvaged and common brick, 21.5 by 7.25 cm with its joint: most of them
+   // red, some burnt nearly black, a few orange or buff. Far off, and in
+   // flat swatches, it settles to the average.
+   bool limed=id>37.5&&!even&&!hazed; vec2 k=q/vec2(.215,.0725); float r=floor(k.y); k.x+=mod(r,2.)*.5+(h21(vec2(r,3.))-.5)*.1;
+   vec2 i=vec2(floor(k.x),r), f=abs(fract(k)-.5); float e=step(.00001,fw)*clamp(1.35-fw*20.,0.,1.), a=h21(i+vec2(5.,11.)), b=h21(i+31.), g=vn(q*vec2(21.,55.)), patchy=fbm(q*.62), low=vn(q*.35+9.);
+   vec3 m=c, t=m*(.82+.5*b); float dark=even?.05:limed?.13:.34;
+   if(a<dark) t=mix(m*.42,vec3(.052,.043,.045),b); else if(even) t=m*(.86+.3*b); else if(a>.93) t=limed?mix(m,vec3(.29,.25,.19),.55):m*vec3(1.55,1.22,1.02); else if(a>.8) t=m*vec3(1.24,1.06,1.);
+   t*=.72+.55*g; if(limed) t=mix(t,vec3(.4,.355,.3),smoothstep(.5,.86,patchy+.3*(vn(q*vec2(17.,34.))-.5))*(.3+.4*b)); if(hazed) t=mix(t,vec3(.33,.295,.275),smoothstep(.44,.84,patchy+.35*(vn(q*vec2(13.,41.))-.5))*(.16+.34*b));
+   float j=max(smoothstep(.405,.465,f.y),smoothstep(.45,.482,f.x)); t=mix(t,limed?vec3(.215,.19,.155):hazed?vec3(.1,.088,.08):vec3(.07,.062,.058),j);
+   vec3 mean=(limed?mix(m*.9,vec3(.3,.265,.22),.2):hazed?mix(m*.84,vec3(.33,.295,.275),.12):m*.78)*(.8+.4*patchy)*(1.+step(.00001,fw)*clamp(1.4-fw*5.,0.,1.)*.16*(vn(q*vec2(2.6,7.))-.5)); return mix(mean,t*(.84+.32*low),e);
+ }
+ if(id>38.5 && id<39.5){
+   // Two cells to a 20 by 10 cm paver. Diagonal bands of cells take turns
+   // lying along x and along z.
+   vec2 k=q/.1, i=floor(k), f=fract(k); float d=mod(i.x-i.y,4.), e=step(.00001,fw)*clamp(1.3-fw*16.,0.,1.); vec2 o=d<1.5?vec2(d,0.):vec2(0.,d-3.);
+   vec2 id2=i-o; float w=.045; bvec4 edge=bvec4(d<1.5?d<.5:true,d<1.5?d>.5:true,d<1.5?true:d>2.5,d<1.5?true:d<2.5);
+   float j=0.; if(edge.x) j=max(j,1.-smoothstep(w,w+.05,f.x)); if(edge.y) j=max(j,smoothstep(1.-w-.05,1.-w,f.x)); if(edge.z) j=max(j,1.-smoothstep(w,w+.05,f.y)); if(edge.w) j=max(j,smoothstep(1.-w-.05,1.-w,f.y));
+   float b=h21(id2+vec2(3.,19.)), worn=smoothstep(.55,.8,fbm(q*.33+4.)); vec3 t=c*(.62+.6*b)*(.8+.4*vn(q*43.)); t=mix(t,vec3(.38,.36,.33),worn*step(.5,h21(id2+7.))*.75);
+   return mix(c*(.86+.3*worn),mix(t,c*.22,j*.9),e);
  }
  // Worn sign paint. The broad chips are in the mesh. Only show fine
  // grain when it spans pixels, keeping flat swatches stable in exports.
@@ -138,6 +180,17 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  if(id>18.5&&id<19.5){ vec2 t=normalize(vec2(-n.z,n.x)+1e-5); float u=dot(p.xz,t)/.52, k=fwidth(u), f=abs(fract(u)-.5), s=fbm(vec2(u*1.3,p.y*.35)), g=fbm(p.xz*.23); c*=(.78+.36*g)*(.92+.16*h21(vec2(floor(u),5.))); c=mix(c,c*vec3(.55,.42,.32),smoothstep(.6,.9,s)*.5); c=mix(c,vec3(dot(c,vec3(.33)))*1.25,smoothstep(.55,.8,vn(vec2(u*2.1,p.y*.8)))*.3); return c*(1.-.42*smoothstep(.43-k,.49,f)*clamp(1.3-k*2.2,.12,1.)); }
  if(id>19.5&&id<20.5&&a.y>.7){ vec2 u=vec2(dot(p.xz,vec2(.9067,-.4217)),dot(p.xz,vec2(.4217,.9067))), k=u/vec2(3.05,2.44), f=abs(fract(k)-.5), i=floor(k); float w=fwidth(u.x)+fwidth(u.y), s=fbm(u*vec2(.35,1.1)+i*.7), g=fbm(p.xz*.16), j=max(smoothstep(.488-w*.1,.496,f.x),smoothstep(.485-w*.12,.495,f.y))*clamp(1.15-w*2.5,.1,1.); c*=(.86+.24*g)*(.93+.12*h21(i+3.))*(.95+.1*vn(p.xz*9.)); c=mix(c,c*vec3(.62,.58,.52),smoothstep(.52,.85,s)*.6); return c*(1.-.5*j); }
  if(id>20.5&&id<21.5){ vec2 h=normalize(n.xz+vec2(1e-4,0.)); vec2 s=a.y>.15?vec2(dot(p.xz,vec2(-h.y,h.x)),dot(p.xz,h)/max(a.y,.2)):vec2(q.x,-p.y); return c*asphalt(s,max(fwidth(s.x),fwidth(s.y)))*(.74+.5*fbm(s*.2))*(.94+.12*vn(s*2.3)); }
+ // Thick paint over brick. A groove shows as a dark line with a lit lip under
+ // it, and fills up here and there.
+ if(id>42.5&&id<43.5){ vec2 k=q/vec2(.203,.068); float r=floor(k.y+(vn(q*vec2(11.,3.))-.5)*.14); k.x+=r*.5; float y=fract(k.y+(vn(q*vec2(11.,3.))-.5)*.14), x=abs(fract(k.x)-.5), fu=fwidth(q.x), fv=fwidth(q.y), e=clamp(1.35-fv*42.,0.,1.), eu=clamp(1.35-fu*16.,0.,1.), open=smoothstep(.2,.55,vn(q*vec2(8.,15.)));
+   float dark=max(1.-smoothstep(.02,.1,min(y,1.-y)),.6*eu*smoothstep(.465,.49,x)), lip=smoothstep(.8,.87,y)*(1.-smoothstep(.9,.95,y)); c*=(.88+.2*fbm(q*.6))*(.975+.05*h21(vec2(floor(k.x),r)));
+   float s=fbm(vec2(q.x*1.7,q.y*.2)); c=mix(c,c*vec3(.74,.7,.65),smoothstep(.55,.9,s)*.4); return c*mix(.96,(.95+.1*vn(q*47.))*(1.-.42*dark*open)*(1.+.2*lip*open),e); }
+ // Old white or blue paint that flakes off rusting steel, in long uneven runs.
+ if(id>47.5&&id<48.5){ float e=step(.00001,fw), a=fbm(q*vec2(1.1,.42)+3.), b=vn(q*vec2(9.,3.)), d=vn(q*31.), m=smoothstep(.5,.6,a+.16*(b-.5)+.1*(d-.5)); vec3 ru=vec3(.13,.052,.03)*(.55+.9*b)*(.75+.5*d); ro=mix(ro,.95,m*e); return mix(c*mix(1.,.86+.26*vn(q*vec2(3.,.7)),e),ru,m*e); }
+ // Churned earth: clods and ruts that still show from across the site.
+ if(id>46.5&&id<47.5){ float e=step(.00001,fw), a=fbm(p.xz*.8), b=vn(p.xz*5.), d=vn(p.xz*23.); return c*mix(1.,(.62+.75*a)*(1.+.55*(b-.5)*clamp(1.5-fw*4.,0.,1.))*(1.+.6*(d-.5)*clamp(1.3-fw*18.,0.,1.)),e); }
+ // Crushed stone in two sizes, each lump lit from its own side.
+ if(id>44.5&&id<45.5){ float e=step(.00001,fw)*clamp(1.3-fw*14.,0.,1.); vec3 t=c*.42; if(e>0.) for(int l=0;l<2;l++){ vec2 k=p.xz/(l<1?.105:.05)+float(l)*7.3, i0=floor(k), f0=fract(k); float d=9.; vec2 b=vec2(0.), o=vec2(0.); for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){ vec2 g=vec2(x,y), h=i0+g, w=g+.15+.7*vec2(h21(h),h21(h+17.))-f0; float v=dot(w,w); if(v<d){ d=v; b=h; o=w; } } float r=h21(b+3.), m=smoothstep(.34,.2,sqrt(d))*(l<1?step(.45,r):1.); vec3 s=c*(.62+.85*h21(b+41.))*(1.+.55*dot(o,vec2(.7,-.7))); t=mix(t,s,l<1?m:m*(1.-step(.95,length(t)/max(length(c),.001)))); } return mix(c*.8*(1.+.7*(vn(p.xz*7.)-.5)*clamp(1.5-fw*4.,0.,1.)+.5*(vn(p.xz*2.1)-.5)),t*(.85+.3*fbm(p.xz*.5)),e); }
  if(id>22.5&&id<23.5){ vec2 k=q/vec2(.24,.08); float r=floor(k.y); k.x+=r*.5; vec2 f=abs(fract(k)-.5); float j=max(smoothstep(.36,.47,f.y),smoothstep(.42,.49,f.x))*clamp(1.3-fw*32.,0.,1.), s=fbm(vec2(q.x*1.7,q.y*.2)), g=fbm(q*.6); c*=(.84+.26*g)*(.96+.07*h21(vec2(floor(k.x),r))); c=mix(c,c*vec3(.68,.63,.56),smoothstep(.5,.85,s)*.55); return c*(1.-.22*j); }
  // Campus brickwork. Alumni Memorial alternates stretchers and headers.
  // Project along the wall so rotation into map coordinates by the baker
@@ -208,7 +261,7 @@ export function propMat(o = {}) {
     f: {
       color_fragment: `diffuseColor.rgb*=vColor.rgb; gRo=vM.x; diffuseColor.rgb=paint(diffuseColor.rgb,vM.w,vOb,vOn,gRo);\n` + (o.color || ''),
       roughnessmap_fragment: 'float roughnessFactor=gRo;', metalnessmap_fragment: 'float metalnessFactor=vM.y;',
-      emissivemap_fragment: `totalEmissiveRadiance+=diffuseColor.rgb*vM.z;\n` + (o.emis || ''), clipping_planes_fragment: o.fade ? FADE : '',
+      emissivemap_fragment: `totalEmissiveRadiance+=diffuseColor.rgb*vM.z;\n` + (o.emis || ''), clipping_planes_fragment: o.fade ? FADE : '', ...(o.f || {}),
     }
   });
 }
