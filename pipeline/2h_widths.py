@@ -143,7 +143,10 @@ normal = np.column_stack([dz, -dx]) / np.hypot(dx, dz)[:, None]
 ease = np.minimum(1, np.minimum(np.arange(len(bend)), np.arange(len(bend))[::-1]) / 2)[:, None]
 parkway = shapely.Polygon(np.concatenate([bend - normal * (9.6 + 2.5 * ease),
                                            (bend + normal * (6.5 + 6.8 * ease))[::-1]]))
-aprons = unary_union([parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+fork = json.loads((DATA.parents[1] / 'src/forkPavement.json').read_text())
+ramp = shapely.Polygon(fork['ramp'])
+divider = shapely.Polygon(fork['verge'])
+aprons = unary_union([ramp, divider, parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 
 # Highland at 14th. Replace both mapped edges, including the sidewalk
 # inside the old road at the narrow crossing. The profiles end at full
@@ -179,6 +182,10 @@ street = street.difference(corridor).union(cooper_north).difference(medians).dif
 # above would widen the cut into the adjoining stalls.
 street = street.union(melrose)
 extra.append(melrose)
+# The 4.5 m rounding also joins two separate interstate ramps.
+# Cut the narrow grass strip back out and retain the wider fork.
+street = street.difference(divider).union(ramp)
+extra.append(ramp)
 
 middle_patch = street.intersection(walks)
 street = street.difference(walks)
@@ -219,7 +226,7 @@ before = part.copy()
 rim = shapely.dwithin(points, island, FULL) | shapely.contains(corridor, points)
 rim |= shapely.contains(verge, points) | shapely.contains(junction, points)
 rim |= shapely.dwithin(points, medians, FULL) | shapely.dwithin(points, dale_island, FULL)
-rim |= shapely.dwithin(points, walks, FULL)
+rim |= shapely.dwithin(points, walks, FULL) | shapely.dwithin(points, divider, FULL)
 part[close] = np.where(rim, new, np.maximum(part[close], new)).astype('u1')
 print('texels changed', int((part != before).sum()))
 if (part != before).any():
@@ -259,6 +266,9 @@ part[patch] = np.where(shapely.contains_xy(cooper_north, px[patch], pz[patch])[:
 bank = shapely.contains_xy(previous, px, pz)
 part[bank] = np.where(shapely.contains_xy(street, px[bank], pz[bank])[:, None], ROAD, [150, 170, 116])
 patch |= bank
+split = shapely.contains_xy(divider.difference(ramp), px, pz)
+part[split] = [150, 170, 116]
+patch |= split
 # Use the same two colors as the Cooper Street patch.
 corners = shapely.contains_xy(old_highland.buffer(4.5).buffer(-4.5).union(highland), px, pz)
 part[corners] = np.where(shapely.contains_xy(highland, px[corners], pz[corners])[:, None], ROAD, [232, 223, 200])

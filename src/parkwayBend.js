@@ -80,7 +80,7 @@ export function barrierCap(W, x, z, top) {
 
 // The outside stripe crosses a sharp grade break. Cut each strip along
 // all three sides of the terrain triangles so it stays flush even there.
-export function parkwayPaint(vert, groundAt) {
+export function terrainLine(vert, groundAt) {
   function strip(poly, half, kind) {
     for (const coord of [(x, z) => x, (x, z) => z, (x, z) => x + z]) {
       const values = poly.map(p => coord(...p));
@@ -106,7 +106,7 @@ export function parkwayPaint(vert, groundAt) {
         vert(x, groundAt(x, z) + .055, z, [u, 0, half, -kind], [0, 0, 0, 0]);
   }
 
-  function line(points, width, kind = 1) {
+  return function line(points, width, kind = 1) {
     let prev;
     for (let i = 0; i < points.length; i++) {
       const [a, b] = points[Math.max(0, i - 1)], [x, z] = points[i];
@@ -116,8 +116,11 @@ export function parkwayPaint(vert, groundAt) {
       if (prev) strip([prev[0], prev[1], pair[1], pair[0]], width / 2, kind);
       prev = pair;
     }
-  }
+  };
+}
 
+export function parkwayPaint(vert, groundAt) {
+  const line = terrainLine(vert, groundAt);
   // Match the standard edge lines under both bridges.
   const stations = v => bend.slice(1, -1).map((_, i) => at((i + 1) * 5, v));
   line([[572.96,-208.51], ...stations(-9.25), [706.94,-80.27]], .15);

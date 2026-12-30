@@ -67,3 +67,48 @@ Their roots still meet the corrected terrain. The walking data in
 `pipeline/2g_walk.mjs` follows the pier, its approach and rails. Run
 `node --test test/jonesPier.test.js test/jonesTanks.test.js test/riverBanks.test.js`
 to check the moorings, walk, drive clearance and both bank seams.
+
+## Quay downstream of the pier (O11)
+
+The random point (880,368) is open water. Both
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237463,3983335,237519,3983405/896x1120.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237463,3983335,237519,3983405/896x1120.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show a third fixed mooring at (864.8,367.64), one span southwest of
+the pier's western mooring. The 2016 survey linked above has three
+high points here at +3.87, +3.95 and +7.08 m. The modeled brace and
+cap follow these heights. The leg arrangement is estimated from the
+adjacent pair. The 2025 image places the cap about a meter farther
+east than the survey.
+
+[The 2023 quay](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237473,3983339,237509,3983371/1008x896.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [the 2025 quay](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237473,3983339,237509,3983371/1008x896.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show the same stepped roof against a paved apron. The former model
+had a diagonal cottage with a chimney and one pitched roof. Keep
+part 1152 and replace its outline, roof levels, surface cells and
+navigation in `src/jonesQuay.js`. The angle is 0.425 radians north of
+east. Measure upstream (u) and inland (v) from (863,402). The long
+room, the landward room and the small upstream room have recessed
+roofs at +7.59, +6.41 and +6.12 m, with parapets to +8.11, +6.90
+and +6.57 m. The dark square east of the upper room changes size
+and direction between flights. The survey puts it on the apron
+at about +3.2 m. The model lets the upper wall cast this shadow.
+
+Check vertical rays through survey points with −6.5 < u < 8.6,
+−5.7 < v < 4.4 and height above +5.9 m. Of 253 returns, 214 met
+the old roof, 252 meet the new roofs. The remaining one lies
+1.3 cm past the landward edge. Median absolute height error on hits
+drops from 57 to 2 cm. The new 90th percentile is 8.5 cm. A few
+points at the step between tiers differ by up to 1.71 m.
+
+The apron rises to meet the coarse yard terrain. One hundred forty
+returns on the upstream slab give an 11 cm median height error, and
+123 on the yard give 9 cm. The 35 cm strip behind the small room is
+paved too. The survey gives three points at +3.38 to +3.39 m there.
+High points on the river edge locate a curb near +3.47 m and a barrier
+near +5.02 m. The opacity of the barrier, supports, wall finishes
+and doors cannot be read reliably. Use an open rail and plain walls.
+The walking strips end at the rail.
+
+Run `node --test test/jonesQuay.test.js`. Inspect the roof steps from
+the yard (902,18,439) toward (866,3,399) and the retaining wall from
+the river (803,23,343) toward (866,3,398). The old cottage contributed
+four facade occluders. No spans from it remain. Five camera positions
+with 240 visibility probes each agree with wall culling on and off.

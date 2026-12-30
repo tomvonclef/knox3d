@@ -67,7 +67,7 @@ function parapets(g, deck, lift, include, last) {
       const [x, y, z] = deck.P[i], [dx, dz] = deck.side[i];
       const at = (inset, h) => {
         const d = (s < 0 ? deck.lo[i] : deck.hi[i]) - s * inset;
-        return [x + d * dx, y + h, z + d * dz];
+        return [x + d * dx, y + h + (deck.roll?.[i] ?? 0) * d, z + d * dz];
       };
       const row = [at(0, .05), at(0, .84), at(.26, .84), at(.36, .33), at(.62, .11), at(.62, lift)];
       if (prev) {
@@ -109,4 +109,44 @@ export function oakSurface(W) {
     }
   });
   sampleDeck(oakShoulders(decks), 0, (k, h) => { W.surf[k] = Math.max(W.surf[k], h); });
+}
+
+// Last 60 m of the approach to the split west of Blackstock. Cross
+// sections through the 2016 returns show the deck falling to the right.
+// Ease back to the standard flat section over the first two stations.
+const forkApproach = ([p,w,cl]) => cl === 0 && w === 91 && p.length === 252 &&
+  p[0] === -4545 && p[1] === -3619 && p.at(-3) === -7857 && p.at(-2) === -7330;
+const edges = [
+  [-5.3,7.2], [-4.85,9.3], [-5.25,9.05], [-5.4,8.8], [-5.3,8.8],
+  [-5.15,8.9], [-4.95,9.1], [-4.65,9.45], [-4.35,9.85], [-4.15,10.2], [-4.05,10.3]
+];
+
+export function forkShoulders(decks) {
+  const d = decks.find(deck => forkApproach(deck.src));
+  if (!d) return;
+  d.roll = [];
+  edges.forEach(([lo,hi], j) => {
+    const i = d.P.length - edges.length + j;
+    d.lo[i] = lo;
+    d.hi[i] = hi;
+    d.roll[i] = j ? -.046 : -.023;
+  });
+  return d;
+}
+
+export const forkBarrier = (deck, i) => i >= deck.P.length - edges.length && i < deck.P.length - 2;
+
+export function forkBarriers(g, deck, lift) {
+  parapets(g, deck, lift, i => i >= deck.P.length - edges.length, deck.P.length - 2);
+}
+
+export function forkSurface(W) {
+  const src = W.city.decks?.find(forkApproach);
+  if (!src) return;
+  const decks = deckShapes([src]).D, old = decks[0], first = old.P.length - edges.length - 1;
+  sampleDeck(old, first, (k, h) => {
+    if (Math.abs(W.surf[k] - h) < .35)
+      W.surf[k] = W.groundAt((k % 1024) * 2 - 1023, (k >> 10) * 2 - 1023);
+  });
+  sampleDeck(forkShoulders(decks), first, (k, h) => { W.surf[k] = Math.max(W.surf[k], h); });
 }

@@ -6,6 +6,7 @@ import { circleParkPaint } from './circlePark.js';
 import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
+import { forkPaint, forkRibbon } from './blackstockFork.js';
 import { parkwayPaint } from './parkwayBend.js';
 import { parkwayShoulder } from './parkwayWall.js';
 import { summitRampPaint, summitRampPavement } from './summitRamp.js';
@@ -343,6 +344,14 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  if(w.x>636. && w.x<645. && w.y> -382. && w.y< -370.){
    L.b=-L.r-.21; sk=0.; kd=0.; sX=-3.;
  }
+ // The interstate ramps have grass shoulders and a narrow divider.
+ if(w.x> -815. && w.x< -732. && w.y> -830. && w.y< -704. && L.r<0.){
+   float verge=min(min(w.x+815.,-732.-w.x),min(w.y+830.,-704.-w.y));
+   float blend=smoothstep(0.,4.,verge);
+   L.b=mix(L.b,-L.r-.18,blend);
+   L.g=mix(L.g,-3.,blend);
+   if(blend>.5){ sk=0.; kd=0.; sX=-3.; }
+ }
  // Blackstock. Continue the field entrance behind the concrete
  // apron, widening the outside of the turn into the parking aisle.
  if(w.x> -953. && w.x< -920. && w.y> -243. && w.y< -222.){
@@ -653,6 +662,7 @@ export function roadPaint(W, u, lots, pip) {
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const mimosa = r.name === 'Mimosa Avenue Southeast' && r.p[0][0] === 381.3;
+    const fork = r.br && r.p[0][0] === -454.5 && r.p.at(-1)[0] === -785.7 && r.p.at(-1)[1] === -733;
     const muroranMouth = r.name === 'Worlds Fair Park Drive' && r.p[0][0] === -284.6;
     const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
     // The North Gay deck owns the marked parking and stop bar at Jackson.
@@ -686,7 +696,9 @@ export function roadPaint(W, u, lots, pip) {
         let X = x - dz * across, Z = z + dx * across;
         if (mimosa) [X,Z] = mimosaPoint(X,Z);
         if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
-        o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
+        let Y = yAt(r, X, Z, s);
+        if (fork) [X,Y,Z] = forkRibbon(X, Y, Z, r.L - s, v);
+        o.push([X, Y, Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
         // a ramp crosses this edge line where it joins
         o.joined = [lo + .75, hi - .75].map(v => r.cl < 3 && layout.joined(r, s, x - dz * v, z + dx * v)); return o; });
       // Keep the measured part separate from the rest of each long
@@ -758,6 +770,9 @@ export function roadPaint(W, u, lots, pip) {
         if (r.p[0][0] === -147.2 && r.p[0][1] === 754.1) lb = -1;
         if (r.br && r.p[0][0] === -164 && r.p[0][1] === 778.6) lb = r.L-3.6;
       }
+      // Two branches and a short ground link beyond the viaduct.
+      if (r.p[0][0] === -786.7 && r.p[0][1] === -735.6) la = Math.max(la, 96);
+      if (r.p[0][0] === -785.7 && r.p[0][1] === -733) lb = -1;
       // Keep lane dividers south of the angled Blackstock stop line.
       if (r.name === 'Blackstock Avenue Southwest' && r.p[0][0] === -773.2) la = Math.max(la, 17.8);
       if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
@@ -839,6 +854,7 @@ export function roadPaint(W, u, lots, pip) {
   if (hall?.dk) hallBridgePaint({ br: true, height: (x, z) => along(hall.dk, x, z)[1] + .075 }, bar);
   const muroran = W.city.roads.some(r => r[3] === 'Muroran Drive');
   if (muroran) muroranPaint(bar, vert, W.groundAt);
+  if (roads.some(r => r.p[0][0] === -786.7 && r.p[0][1] === -735.6)) forkPaint(vert, W.groundAt);
   if (southBend && northBend) parkwayPaint(vert, W.groundAt);
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);

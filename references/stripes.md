@@ -999,3 +999,28 @@ colors are estimates. The 4 m terrain grid still slopes up through the
 outside shoulder, concealing some of the retaining face below the parapet.
 Omit four procedural masts at the median while keeping the random draws
 for the other fixtures.
+
+## Interstate fork west of Blackstock
+
+Compare [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235797,3984473,235881,3984573/1008x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) with [11 April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235797,3984473,235881,3984573/1008x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+Both NAIP flights show three white chevrons with their tips at
+(−790.75, −771.17), (−790.17, −765.75) and (−789.33, −760.17).
+The generated tips were 7–8 m too far south. Follow the two branches
+from the abutment to station 96 m, keeping the grass divider beside
+the western ramp open through the rounded junction in the curb bake.
+The last few metres at both northern ends taper to mapped widths.
+Five generic masts would have occupied the shifted lanes and parapets.
+
+The [2016 USGS point cloud](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+shows the ramp deck descending to the right. At the abutment, median
+elevations across the section at offsets −2, 0, 2, 4, 6 and 8 m are
+34.09, 33.98, 33.88, 33.81, 33.71 and 33.65 m above model datum.
+The deck uses 4.6% crossfall over the last full sections, with a short
+transition from flat. The outer edges follow sections about 6 m apart.
+The top grid follows the sloped faces, leaving the lower walking surface intact.
+
+The overhead beam runs from about (−796.1, −732.9) to (−771.4, −739.8).
+High returns at 42.26 m trace both chords in plan. Two groups at
+43.18 and 43.32 m establish the sign tops. The panels clear the
+approach by over 6 m. Their lower edges, colors, truss pattern and footings
+are estimates. Neither aerial supplies legible lettering.

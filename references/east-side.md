@@ -237,3 +237,40 @@ All three cover the triangle between the south ramp and the carriageway.
   1.646 m to 0.147 m. This measures fit to the same survey. The
   deck texture, upper surface and 24 walking barriers use the same
   sections. The elevated spans keep their lower foot routes.
+
+### South Central at Cumberland Avenue (M8)
+
+The two buildings immediately north of the crossing are separate from
+part 713 in [the roof layouts](roof-layouts.md). Compare the USDA
+[April 11, 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237150.81,3983774.19,237202.81,3983836.19/1040x1240.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237152.85,3983773.92,237204.85,3983835.92/1040x1240.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) flights with the
+[USGS 2016 returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The photograph crops allow for roof lean. Relative to (554, −50),
+the 2025 frame center is 1.85 m east and 0.08 m south, and the 2023
+center 0.19 m west and 0.19 m north. These offsets average the northern
+roof edge registration and the center of the bright equipment group.
+
+The model had flat roofs at 15.6 and 12.4 m with generic equipment on
+both. The two new profiles retain the mapped walls.
+
+* At part 711, use local coordinates from (539.1, −65.1), with u along
+  (17.3, −7.4) normalized and v toward the lawn. Fitting 392 northern
+  and 403 southern returns gives pitches of 0.249 and −0.251. The peak
+  runs from y = 17.58 to 17.55. The southern eave continues past the
+  mapped wall to v = 14.55 − 0.018u. Foliage obscures the north edge,
+  so the short overhang there is estimated.
+* At part 712, u follows (9.1, −3.5) from (546.2, −46.2). The membrane
+  falls about 22 mm per metre toward the east. High returns support
+  coping on three sides, and the paired equipment at 14.16 and 14.50 m.
+  Casing details are approximate. The pale line running east from the
+  units in 2025 has no raised trace in the survey.
+
+For a mesh check, cast down over the common interiors, excluding 0.6 m
+at the four edges. Median absolute vertical differences on 722 returns
+between 15 and 18 m on the north building fell from 1.27 to 0.020 m.
+On 511 returns between 13 and 15 m over the south building the median
+fell from 0.96 to 0.020 m. These bands exclude trees and lower wall
+returns. They measure agreement with the same survey used for fitting.
+The highest drawn faces agree with the revised upper grid at all 114
+cell centers inside the roofs. Remove the old lid heights on 14 adjacent
+cells that fall outside the new roof edges.

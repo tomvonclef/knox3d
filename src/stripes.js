@@ -414,6 +414,8 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         }
       }
       for (const [o, row] of seen) for (const way of [1, -1]) {
+        // The Blackstock fork has its own traced chevrons.
+        if (r.p[0][0] === -786.7 && r.p[0][1] === -735.6 && o.p[0][0] === -786.7 && o.p[0][1] === -735.6) continue;
         // Hall of Fame slip lane. A short divider meets the zebra here.
         if (r.p[0][0] === 526.7 && r.p[0][1] === -612.2 && o.p[0][0] === 509.1 && o.p[0][1] === -634.7) continue;
         // walk away from each point where the two edge lines meet

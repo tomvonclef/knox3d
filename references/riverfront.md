@@ -721,3 +721,39 @@ Boat types, covers and direction in each slip are approximate.
 [h16boat]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236514,3982864,236546,3982900/960x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
 [h16slips]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236597,3982730,236685,3982794/1232x896.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
 [h16old]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236597,3982730,236685,3982794/1232x896.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+
+### Pavilion below Neyland Drive (I13)
+
+The [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236621,3983119,236660,3983157/1092x1064.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows both gangways without the boats that surround the pavilion in
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236621,3983119,236660,3983157/1092x1064.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+The docks had no connection to the bank. Keep their mapped outlines
+and clear the entrance piles under the two metal aprons. The boats
+are transient. The number of steps, the seats of the gangways, lamp
+details, rails and underwater supports are estimates.
+
+In `src/neylandLanding.js` use coordinates u along the shore, 0.624
+radians north of east from (15,612), and v toward the river. Heights
+use the same 247.72 m datum as the model. Compare vertical rays through
+the mesh with the
+[2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+These checks use the returns that guided the fit.
+
+- The hip roof is centered at (−1.31,0.10) in the local frame, rotated
+  a further 0.036 radians. Fit the peak at 8.57 m with 0.813 m of fall
+  per metre along the steepest slope. Of 89 returns above 5.6 m within
+  3.9 m along and 3.8 m across of (−1.2,0), all hit the new roof.
+  Median absolute difference is 4.7 cm, 90th percentile 11.2 cm.
+- The terrace is 2.91 m above datum. On the west the nearly level path
+  breaks into steps over 3.3 m. On the east a longer ramp descends
+  parallel to the shore and turns back past the pavilion. The lower
+  transverse walk runs at 0.85 m. The median difference on 247 terrace
+  returns is 3 cm, on 63 ramp points 3 cm and on 73 lower points 1 cm.
+- The 2016 water level was about −0.54 m. The model uses +0.15 m
+  year-round. Keep the fixed lower walk at its surveyed height and
+  pitch each adjustable gangway up to the existing 1.05 m float.
+  The former shore ran under the side walks. Clip the bank beneath
+  the fixed approach and blend back to the existing 4 m grid beyond
+  the exposed sides. One small tree follows the lower ground.
+  Run `node --test test/neylandLanding.test.js test/gisTrees.test.js`
+  to check the approaches, roof and exported planting.
