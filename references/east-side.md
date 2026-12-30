@@ -274,3 +274,37 @@ returns. They measure agreement with the same survey used for fitting.
 The highest drawn faces agree with the revised upper grid at all 114
 cell centers inside the roofs. Remove the old lid heights on 14 adjacent
 cells that fall outside the new roof edges.
+
+### Wooded hollow north of Nelson Avenue (O1)
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237425,3984650,237517,3984730/1104x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237425,3984650,237517,3984730/1104x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+both show overlapping crowns north of the concrete drive. The
+[2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237425,3984650,237517,3984730/1104x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237425,3984650,237517,3984730/1104x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237425,3984650,237517,3984730/1104x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917) infrared bands
+help distinguish shadow from bare ground. Center the 92 × 80 m frame
+on (848, −935), with x increasing east and z increasing south.
+
+Use the [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+For each return, approximate the ground by the median of the five
+closest class 2 heights. Of the 13,642 class 1 returns more than 3 m
+above ground in the frame, 7,839 fell under existing mapped crowns.
+With 37 added crowns that rises to 12,186. This plan check uses the
+circles in the tree export and includes returns used to fit the trees.
+It measures coverage, not the accuracy of individual trunk positions.
+
+Group the high returns near gaps in the old crowns. Estimate tops
+from the upper few percent of each group. At (841.6, −950.8) the dark
+patch in the fall frame has 100 class 1 returns over 2 m high within
+3.2 m of the center. The 97th percentile reaches 37.3 m in model
+coordinates. The median vegetation index in a 4 m square, computed as
+(near infrared − red) / (near infrared + red + 1), was 0.49, 0.21 and
+0.19 in the three flights. Keep a smaller crown in that shadow. At
+(869, −951) the high cover breaks and the opening stays clear.
+
+Eleven clumps of lower vegetation follow the infrared signal along
+both edges, including the southwest corner where the older ground
+returns show much less cover. Trunk count, root positions, crown
+radii, low foliage height and species are estimates. Keep the older
+tree placements fixed. Check both detail levels in
+`test/gisTrees.test.js` and regenerate the tree export.

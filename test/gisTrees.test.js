@@ -219,3 +219,50 @@ test('the brush west of Gay Street Bridge follows the newly exposed shelf at bot
     assert.ok(Math.abs(y - W.groundAt(x, z)) < .01);
   }
 });
+
+test('Nelson Avenue has overlapping high crowns above the hollow and a clear eastern opening', () => {
+  const tile = tiles.find(t => t.x===848 && t.z===-935);
+  const brush = tiles.find(t => t.x===846 && t.z===-935);
+  assert.equal(tile.hi.count,37);
+  assert.equal(tile.lo.count,37);
+  assert.equal(brush.hi.count,11);
+  assert.equal(brush.lo.count,11);
+  const positions = new Set();
+  for (const t of [tile,brush]) for (let i=0;i<t.hi.count;i++) {
+    const offset = i*16;
+    const read = m => Array.from(m.instanceMatrix.array.slice(offset,offset+16));
+    const a = read(t.hi);
+    assert.deepEqual(a,read(t.lo));
+    const [x,y,z] = a.slice(12,15);
+    const distance = Math.hypot(x-869,z+951);
+    assert.ok(distance > 6,[x,z]);
+    assert.ok(Math.abs(y+.15-W.groundAt(x,z))<.01,[x,y,z]);
+    assert.ok(!W.inTraffic(x,z));
+    if (t===brush) continue;
+    const near = list.filter(p=>Math.hypot(p.x-x,p.z-z)<.1);
+    assert.equal(near.length,1);
+    const [p] = near;
+    assert.ok(p.h>4 && p.h<25 && p.crown>6,[x,z,p.h,p.crown]);
+    positions.add(p);
+  }
+  assert.equal(positions.size,37);
+  for (const [x,z,top] of [[841.6,-950.8,37.3],[854,-944,39.6],[849,-918.4,50.8],[867.5,-899.7,54.1]]) {
+    const p=[...positions].find(t=>t.x===x && t.z===z);
+    assert.ok(p && Math.abs(p.y+p.h-top)<.01);
+  }
+});
+
+test('the east Vision median carries one low crown separate from the five new trees', () => {
+  const [bed] = tiles.filter(tile => tile.kind === 4 && tile.x === 906 && tile.z === -113);
+  assert.equal(bed.hi.count,1);
+  const m = bed.hi.instanceMatrix.array;
+  assert.ok(Math.abs(m[5]-1.22) < .01);
+  assert.ok(Math.hypot(m[12]-906.37,m[14]+113.04) < .01);
+  assert.ok(Math.abs(m[13]+.15-W.walkAt(m[12],m[14])) < .01);
+  assert.ok(!W.inTraffic(m[12],m[14]));
+  for (const [x,z] of [[887.49,-102.44],[892.53,-105.18],[905.24,-82.34],[901.52,-75.91],[913.49,-91.45]]) {
+    const trees = list.filter(t => Math.hypot(t.x-x,t.z-z)<.1);
+    assert.equal(trees.length,1);
+    assert.equal(trees[0].y,W.walkAt(x,z));
+  }
+});

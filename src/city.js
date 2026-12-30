@@ -11,6 +11,7 @@ import { flagshipRoof } from './flagship.js';
 import { summitDeck, summitSpan } from './summitBridge.js';
 import { textilesRoof } from './textiles.js';
 import { stadiumHillRoof } from './stadiumHill.js';
+import { jonesHallRoof } from './jonesHall.js';
 import { southCentralRoof } from './southCentralRoof.js';
 import { middleRoof } from './middleRoof.js';
 import { arthurGables } from './arthurGables.js';
@@ -46,8 +47,10 @@ import { rockRoof } from './rockStreet.js';
 import { jacksonRoof } from './jacksonRoof.js';
 import { depotParking } from './depotParking.js';
 import { nelsonParking } from './nelsonParking.js';
+import { visionCars, visionIslands, visionParking } from './visionParking.js';
 import { dawsonParking } from './dawsonParking.js';
 import { fairParking } from './fairParking.js';
+import { grandParking } from './grandParking.js';
 import { vineParking } from './vineParking.js';
 import { hillParking } from './hillParking.js';
 import { hedgeRow, drawHedgeRow } from './hedgeRow.js';
@@ -310,7 +313,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
       southCentralRoof(part, yard) ?? middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
     if (profile === 'skip') continue;
-    const survey = profile ?? textilesRoof(part, yard) ?? stadiumHillRoof(part, yard, P[0]) ?? rockRoof(part, yard) ?? highlandRoof(part, yard);
+    const hallRoof = jonesHallRoof(part, yard);
+    const survey = profile ?? hallRoof ?? textilesRoof(part, yard) ?? stadiumHillRoof(part, yard, P[0]) ?? rockRoof(part, yard) ?? highlandRoof(part, yard);
     if (survey) lk = { ...lk, ...survey };
     const gar = sid === 6 ? garageLook(part) : null; if (gar?.skip) continue; const gab = lk.lid ? 0 : lk.gab || gab0, roof = lk.roof || roof0; if (lk.y1) y1 = lk.y1;  if (!gab && !westJackson) { let g = -99; const b = new T.Box2().setFromPoints(P[0]); for (let x = b.min.x + 2; x < b.max.x; x += 6) for (let z = b.min.y + 2; z < b.max.y; z += 6) if (pip(x, z, P)) g = Math.max(g, W.groundAt(x, z)); const lid = y1 - (sid !== 4 && y1 - y0 > 6 ? sid === 3 ? .5 : 1.1 : 0); if (g > lid - .1 && g < lid + 2.5) y1 += g + .12 - lid; } const flat = !(gab > 0), par = flat && !open && !lk.man && !lk.lid && sid !== 4 && y1 - y0 > 6 ? (layout?.parapet ?? (sid === 3 ? .5 : 1.1)) : 0, H = y1 - (y0 + 1.5);
     let o = t; const v = (x, y, z, nx, ny, nz, c, w0, w1, w2, w3, s) => { o.p.push(x, y, z); o.n.push(nx, ny, nz); o.c.push(c[0], c[1], c[2]); o.w.push(w0, w1, w2, w3); o.s.push(s, seed, kd, lk.code); }; let kd = 0, lift = 0;
@@ -375,7 +379,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         if (kd === 2 && sid < 2 && ri === 0 && !r.mk) { const [x, z, nx, nz] = r.at(.5), e = kit.partAt(x + nx * 1.2, z + nz * 1.2, part); kit.blanks.push({ x, z, nx, nz, L: r.L, h0: e ? e.y1 : base, h1: y1, seed }); }
         if (kd === 0 && r.L > 5 && !up && !(seed === 619 && y1d === 207)) { const [x, z, nx, nz] = r.at(.5); kit.fronts.push({ x, z, nx, nz, L: r.L, y: sb, H: Hs, g0, sid, seed, st: r.st, at: r.at, lk }); } });
     });
-    if (westJackson || taylor === 'base') continue;
+    if (westJackson || hallRoof || taylor === 'base') continue;
     if (dabney === 'base') P.push(wellRing());
     const yr = gar ? y1 : y1 - par; const tr = T.ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat(); const rc = albedo(roof);
     const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.seedAt || deck.at, ra0, gar.fill, gar.late]);
@@ -444,6 +448,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }
   const pm = propMat(); out.pm = pm;
+  const atVision = W.city.roads.some(r => r[0][0] === 8939 && r[0][1] === -1153);
+  if (atVision) visionIslands(W, yard);
   scene.add(mossmanBuilding(pm, W));
   scene.add(taylorRoofs(yard, pm, W.city.parts), ...cumberlandRoofs(yard, pm));
   scene.add(...campusRoofs(yard, pm), dabneyPlant(pm));
@@ -575,11 +581,15 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       mids.push([x, z]);
       continue;
     }
+    // Replace seven crossing rows with the five curved banks at Grand.
+    // Keep all old midpoints for the fallback lot check below.
+    const grand = grandParking(X,Z);
+    if (grand) stripes.push(...grand);
     for (let k = 0; k <= n; k++) {
       const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c;
       // False stalls at Atchley and the Heins yard. Keep the midpoints
       // to suppress the fallback lot stripes, but omit the false paint.
-      if (!abutmentClearance(x1,z1) && !(X === 9920 && Z === 8719 || X === -8852 && Z === -3741 || X === -8352 && Z === -3225)) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
+      if (!grand && !abutmentClearance(x1,z1) && !(X === 9920 && Z === 8719 || X === -8852 && Z === -3741 || X === -8352 && Z === -3225)) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
       mids.push([x1, z1]);
     }
   }
@@ -610,6 +620,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     for (let v = -D, row = 0; v < D; v += row++ % 2 ? 6.2 : 11.5) for (let u = -D; u < D; u += 2.75) { const x = c.x + ux * u - uz * v, z = c.y + uz * u + ux * v; if (!(ok(x, z) && ok(x + uz * 2.4, z - ux * 2.4) && ok(x - uz * 2.4, z + ux * 2.4))) continue; for (const s of [-1.375, 1.375]) if (s < 0 || R() < .5) L.push([x + ux * s + uz * 2.5, z + uz * s - ux * 2.5, x + ux * s - uz * 2.5, z + uz * s + ux * 2.5]); } stalls.push(L); }
   // This paved lot is missing from both the detected rows and lot polygons.
   if (W.city.roads.some(r => r[3] === 'Dawson Street')) stalls.push(dawsonParking());
+  if (atVision) stalls.push(visionParking());
   scene.add(...chunk(roadPaint(W, img, stalls, pip), 700));
   await tick('Painting the lanes', .66);
 
@@ -762,6 +773,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     const parked = [...depotParked(), ...tracksParked()]; for (let i = out.cars.spots.length - 1; i >= 0; i--) { const [x, z] = out.cars.spots[i]; if (southRoad(x, z) || parked.some(p => Math.hypot(p[0] - x, p[1] - z) < 5.4)) out.cars.spots[i] = [...out.cars.spots[i].slice(0, 3), -60, ...out.cars.spots[i].slice(4)]; }
     out.cars.spots.push(...parked);
     promenadeParking(out.cars.spots);
+    if (atVision) visionCars(out.cars.spots);
     mainGarageParking(W.city.parts,out.cars.spots);
   }
   return out;

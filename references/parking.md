@@ -208,3 +208,69 @@ driveways. Include only the visible east end of the row under the tree.
 The line ends and widths are estimates. The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
 supports the existing slope. At 1,629 ground returns in the central lot
 the median absolute difference from modeled grade is 1.8 cm.
+
+## D6 · North of Grand Avenue beside the railroad
+
+The [11 October 2025 USDA NAIP view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235949,3984082,236033,3984190/1008x1296.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows three gently curving double rows and two shorter edge rows.
+The [11 April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235949,3984082,236033,3984190/1008x1296.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+confirms the aisles. Paint is faint or hidden by ramp shadows in that
+flight. Seven automatically detected rows crossed the drives, the
+east lot edge and several parked cars.
+
+Follow the bright spines northeast, turning the dividers as the rows
+bend. A typical divider spans about 5.3 m and the pitch is 2.8 m.
+Use the visible bays to either side of the temporary canopy to estimate
+the covered section. Where vehicles hide paint, split the space between
+their centers. Preserve all detections and the original occupancy check
+that suppresses fallback rows in this lot. In a check with 4.2 × 1.8 m
+rectangles around the 37 retained vehicle centers, 13 touched the old
+lines. Three still project over a spine by up to 0.65 m. None touch a
+side divider. Actual vehicle sizes and bumper overhangs vary.
+
+The [2016 USGS laser survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+supports the existing pavement grade. In the middle of the lot, 2,568
+ground returns within 0.65 m of the revised lines differ from the
+model sampled on a half-meter grid by a median 1 cm, with 95 percent
+within 3.1 cm. No change to the surface or the elevated ramps.
+
+In the isolated ground view a brown strip cut through nine pieces of
+paint along the west edge. In October 2025 white lines extend across
+the strip up to the elevated ramp. The April flight shows pavement in
+its shadow. Continue the asphalt through this gap only and retain the
+grass north of z = −422. The precise edge beneath the deck is uncertain.
+
+## East Hill Avenue, parking southwest of Vision (P8)
+
+The [October 2025 NAIP frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237495,3983763,237595,3983883/1000x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows two angled double rows that neither the detected stalls nor
+the fallback polygons picked up. The [April 2023 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237495,3983763,237595,3983883/1000x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+also shows the rounded ends and the staggered breaks in the rows.
+The dividers are bright enough in October to fit a pitch of 3.39–3.42 m
+along most of the rows and 3.52 m down the longer southeast group.
+The two sets of hatch strokes are approximate. The small blue symbols,
+loose vehicles and signs are too indistinct to reconstruct precisely.
+
+In `src/visionParking.js`, v runs southeast from (929, −60). After
+allowing for a drift of 0.011 m per metre along the rows, the median
+centres lie at u = −12.16 and 6.88 m. The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+puts the middle half of the aisle pavement close to the modeled grade.
+For 1,268 ground returns within 5 m of u = 0 and −52 < v < 32, the median
+absolute height error is 2 cm. The median strips stand about 15–20 cm
+proud. Their modeled lips and planting beds follow the slope 17 cm up.
+The thin green divider between the west approaches also appears in
+[infrared](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237495,3983763,237595,3983883/1000x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+Only its footprint and curb are modeled. A line of higher returns near its
+south end could be a fence or wall. The images do not establish its form.
+
+Five groups of elevated returns above the planting beds give crown heights
+of about 2.6–4.9 m over grade. Retain the existing 7 m crown in the
+long bed and add the five smaller trees. A sixth patch in both flights
+and the infrared frame sits at the head of the east median. Twelve
+returns over 1.1 m within 3 m of (906.6, −113.5) top out at 1.38 m
+over grade, consistent with a low shrub. Crown shapes and radii are
+estimates. Filter two apparent vehicle detections northwest of the tree
+and the last white car as shadows. Align five cars with occupied spaces
+after the parking draw. The scene keeps its original vehicle types and
+color sequence. The tests check both approaches, planted surfaces, car
+clearances and all 103 lines including hatch strokes.

@@ -473,6 +473,44 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(-138,774,4,[
     [-135.9,770.6,2.3,1.56],[-138.4,773.9,1.98,1.47],[-139,775.8,1.67,1.25]
   ].map(bankPlant),true);
+  // Five small crowns in the planted islands southwest of Vision.
+  tile(901, -94, 1, [
+    [887.49, -102.44, 4.7, 1.75], [892.53, -105.18, 2.8, 1.58],
+    [905.24, -82.34, 2.5, 1.67], [901.52, -75.91, 3.2, 1.76],
+    [913.49, -91.45, 3.6, 1.9]
+  ].map(([x, z, h, r]) => {
+    const y = W.walkAt(x, z);
+    return [x, z, y + h, r, y];
+  }), true);
+  // The wooded hollow north of Nelson Avenue. These clusters of tall
+  // returns continue between the mapped crowns. Preserve the clearing
+  // on the east and the opening above the concrete drive.
+  tile(848,-935,1,[
+    [809,-966,30.9,5.2], [817,-968,27.6,4.4], [825,-967,31.8,4.1],
+    [834,-967,34.1,5.3], [840,-968,26.7,3.9], [844,-968,25.2,3.4],
+    [852.8,-968.9,31.5,4.2], [867,-963,37.2,4],
+    [819,-952,35.1,4.8], [827.6,-943.9,39,5.6], [841.6,-950.8,37.3,4.3],
+    [847.7,-945.3,40.5,6.2], [804,-942,36.4,5.4], [813.3,-935.3,43.5,5.5],
+    [870.3,-938.1,40.6,6.2], [878.9,-939.1,42.8,6.8], [883.3,-929.7,45.2,6.7],
+    [806,-931,40.4,4.9], [820,-924,39.3,4.3], [820,-916,40.3,4.4],
+    [827,-912,41.5,4.1], [844.3,-920.8,49.9,6.4], [849,-918.4,50.8,7.2],
+    [853,-926.4,46.9,6.8], [870,-920,44.7,6.8], [881,-919.7,45.4,6.4],
+    [874.1,-913.4,48.7,5.9], [865.8,-906.5,55.2,7], [850.5,-904.3,53.2,6.2],
+    [838,-907,46.1,4.9], [845,-907,52.6,5.9],
+    [854,-944,39.6,5.6], [831,-950,36.5,4.7], [812,-952,35.6,5.2],
+    [824,-919,40.6,3.6], [893,-944,36.5,5.2], [867.5,-899.7,54.1,6.1]
+  ],true);
+  // Short growth is visible along the two margins, including the
+  // southern verge that was bare in the older laser survey.
+  tile(846,-935,4,[
+    [814,-911,1.8,2.3], [817.2,-909.8,2,2.4], [820,-910,3.5,2.9],
+    [824,-909,3.7,3.3], [827.8,-907.7,4,3.5], [831,-906,4.3,3.6],
+    [833,-902,3,2.9], [855,-958,2.8,3.1], [857,-955,2.7,2.9],
+    [859.8,-954.1,2.5,2.8], [855.8,-946.9,3.4,3.2]
+  ].map(bankPlant),true);
+  // The crown at the head of the east Vision median is shrub height.
+  const bedY = W.walkAt(906.37, -113.04);
+  tile(906, -113, 4, [[906.37, -113.04, bedY + 1.22, 1.99, bedY]], true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;

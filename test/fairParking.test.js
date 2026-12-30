@@ -7,6 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { read } from '../src/read-node.js';
 import { nelsonParking } from '../src/nelsonParking.js';
 import { fairParking } from '../src/fairParking.js';
+import { grandParking } from '../src/grandParking.js';
 import { hillParking } from '../src/hillParking.js';
 
 const data = async name => JSON.parse(gunzipSync(await read('data/' + name + '.dat')));
@@ -173,4 +174,29 @@ test('the Nelson lot leaves the central aisle, grass and parked cars clear', asy
   assert.equal(starts.filter(v => Math.abs(v - 13.35) < .001).length, 23);
   assert.equal(stripes.filter(([, z, , b]) => z - b > 4).length, 11);
   assert.equal(stripes.filter(([, z, , b]) => b - z > 4).length, 18);
+});
+
+test('Grand Avenue’s curved rows keep the aisles open between parked vehicles', () => {
+  const paint = [], omitted = new Set(omit.map(p => p.join()));
+  let replaced = 0, occupied = 0;
+  for (let i=0; i<rows.length; i+=4) {
+    const selected = grandParking(rows[i],rows[i+1]);
+    if (!selected) continue;
+    replaced += rows[i+3]+1;
+    paint.push(...selected);
+  }
+  assert.equal(replaced,139);
+  assert.equal(paint.length,189);
+  const lot = lots.find(r => inside(-626.8,-368.5,r));
+  for (const [x,z,u,v] of paint) {
+    for (let k=0; k<=40; k++) assert.ok(inside(x+(u-x)*k/40,z+(v-z)*k/40,lot));
+  }
+  for (let i=0; i<cars.length; i+=6) {
+    const x = cars[i]/10, z = cars[i+1]/10;
+    if (x < -674 || x > -595 || z < -435 || z > -340) continue;
+    if (omitted.has([cars[i],cars[i+1]].join())) continue;
+    assert.ok(nearest(x,z,paint)>1,[x,z]);
+    occupied++;
+  }
+  assert.equal(occupied,37);
 });

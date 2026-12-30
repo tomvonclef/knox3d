@@ -271,6 +271,19 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      Tn=mix(Tn,vec3(1.21,1.19,1.16),.86*smoothstep(-.3,1.,yard));
    }
  }
+ // The Vision parking lot continues through both gaps in the lot mask.
+ if(w.x>878.&&w.x<962.&&w.y> -123.&&w.y< -12.){
+   vec2 p=w-vec2(929.,-60.);
+   float v=dot(p,vec2(.493757,.8696)), u=dot(p,vec2(.8696,-.493757))-.011*v;
+   float edge=min(min(u+19.7,14.6-u),min(v+63.4,36.7-v));
+   float west=min(min(u+27.6,-19.-u),min(v+4.,36.7-v));
+   if(max(edge,west)>0.){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
+ }
+ // The western rows north of Grand Avenue continue under the ramp.
+ // Keep the grass beyond the tip of the lot at the north end.
+ if(w.x> -666.6 && w.x< -655. && w.y> -422. && w.y< -337.){
+   L.gb=vec2(3.,-3.); sX=-3.; kd=0.;
+ }
  // Asphalt continues beneath the stadium ramp. Its shadow and deck
  // obscured this part of the lot in the October 2025 aerial.
  if(w.y>944.&&w.x<-345.&&w.x>-430.){

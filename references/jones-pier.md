@@ -112,3 +112,34 @@ the yard (902,18,439) toward (866,3,399) and the retaining wall from
 the river (803,23,343) toward (866,3,398). The old cottage contributed
 four facade occluders. No spans from it remain. Five camera positions
 with 240 visibility probes each agree with wall culling on and off.
+
+## Industrial roof inland from the quay (O12)
+
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237470,3983246,237520,3983300/1000x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237470,3983246,237520,3983300/1000x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show a dark sheet roof with five parallel light seams. The original
+generic roof included a parapet, four large units, ducting, vents
+and a taller southeast box. Neither flight shows that equipment.
+For the [roof comparison](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237471.5,3983246.45,237521.5,3983300.45/1000x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917),
+shift the 2025 crop 1.5 m east and 0.45 m north using the roof corners
+and seam positions. This adjustment applies to the roof alone.
+Seams are about 2.9 m apart. The widths, colors and fascia are estimates.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+sets the location and heights. In local meters from (870.9, 482.75),
+rotate the u axis 0.4036 radians north of east. A least-squares fit
+to 1,079 returns above 10 m within |u| < 8.8 and |v| < 14.6 gives
+11.247 + 0.00630u + 0.00165v. The outer west edge is about 0.10 m
+lower than that continuation. On the same 1,079 points, mean absolute
+height differences to the top triangles dropped from 1.205 to 0.013 m.
+This is a fit to the survey samples. It does not measure absolute
+survey accuracy. The light patch near (876.75, 478.20) has seven returns
+within a meter, none over 5 cm above the fit. Leave it flat.
+
+The wall ring moves about a meter to match the roof edges. Preserve
+the facade treatment and keep a small overhang. The exact wall setback
+is inferred. Update the top surface and the two walking cells that
+crossed the north wall. The quay buildings, shoreline plantings and
+industrial vehicles are outside this correction.
+
+Run `node --test test/jonesHall.test.js test/jonesQuay.test.js`.
