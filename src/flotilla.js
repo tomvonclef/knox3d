@@ -174,3 +174,30 @@ export function midriverCruiser() {
   }
   return g;
 }
+
+// The small open boat west of the railway (G16). Both ends stay broad
+// in the October 2025 frame. The light aft bench spans the darker well.
+export function openRiverBoat() {
+  const g=new Geo(), white='#f2efe7', rim='#c4c8c5';
+  g.set('#9f9384',.8).box(0,.45,.17,2.57,.2,6.08);
+  g.set('#a88d70',.91).box(0,.56,.23,1.53,.045,5.75);
+  for (const side of [-1,1]) {
+    const x=side*.93;
+    // Two rounded ends stand proud of the deck at the bow and stern.
+    g.set(rim,.43,.32).cyl(x,.07,-.05,.385,6.44,12,1,Math.PI/2);
+    g.cyl(x,.15,3.34,.38,.63,12,.38,Math.PI/2+.28);
+    g.set(white,.61).box(1.22*side,.83,.17,.13,.71,5.85);
+    g.set(rim,.41,.36).box(1.22*side,1.2,.17,.16,.055,5.94);
+    for (const [z,len] of [[-1.01,1.44],[1.96,2.0]]) {
+      g.set(white,.73).box(.88*side,.78,z,.6,.46,len);
+      g.set('#ddd7c9',.78).box(1.11*side,1.09,z,.14,.25,len);
+    }
+    g.set(white,.64).box(.84*side,.68,3.13,.88,.23,.47);
+    g.set('#c7c4bb',.62).box(.91*side,.55,-3.17,.72,.15,.52);
+  }
+  g.set(white,.68).box(0,.83,-1.94,2.35,.55,.73).box(0,1.16,-2.25,2.35,.32,.17);
+  g.set('#c7bdad',.71).box(-.59,.82,.48,.86,.48,.63);
+  g.set(white,.61).box(-.59,1.09,.48,.89,.09,.66);
+  g.set('#647a7c',.31,.38).box(-.59,1.22,.73,.71,.22,.06,-.21);
+  return g;
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DoubleSide, Matrix4, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { buildScenery } from '../src/scenery.js';
 import { southSlipBoats, southSlips, southPier } from '../src/southSlips.js';
-import { midriverCruiser } from '../src/flotilla.js';
+import { midriverCruiser, openRiverBoat } from '../src/flotilla.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 
@@ -16,7 +16,7 @@ scene.traverse(o => {
     const m = new Matrix4();
     o.getMatrixAt(i,m);
     const [x,,z] = m.elements.slice(12,15);
-    if (x > -110 && x < 45 && z > 850) hulls.push([x,z,m]);
+    if (x > -170 && x < 45 && z > 850) hulls.push([x,z,m]);
   }
 });
 
@@ -65,4 +65,30 @@ test('all twelve occupied slips leave water between each hull and the floating d
       }
     }
   }
+});
+
+test('the small boat off Neyland Drive has two broad ends and an open center', () => {
+  const boats = hulls.filter(([x,z]) => Math.hypot(x+161,z-943)<8);
+  assert.equal(boats.length,1);
+  const [x,z,m] = boats[0];
+  assert.ok(Math.hypot(x+160.84,z-943.1)<.01);
+  assert.ok(Math.abs(m.elements[10]+.832)<.001 && Math.abs(m.elements[8]-.555)<.001);
+  const g=openRiverBoat();
+  assert.ok(g.p.every(Number.isFinite));
+  const mesh = new Mesh(g.done(),new MeshBasicMaterial({side:DoubleSide}));
+  mesh.applyMatrix4(m);
+  mesh.updateMatrixWorld();
+  function height(u,v) {
+    const p=new Vector3(u,4,v).applyMatrix4(m);
+    assert.ok(W.groundAt(p.x,p.z)<0);
+    return new Raycaster(p,new Vector3(0,-1,0)).intersectObject(mesh)[0]?.point.y;
+  }
+  for (const side of [-.91,.91]) {
+    for (const end of [-3.19,3.19]) assert.ok(height(side,end)>.4);
+    assert.ok(height(side,1.7)>1);
+  }
+  assert.equal(height(0,-3.19),undefined);
+  assert.equal(height(0,3.34),undefined);
+  assert.ok(height(0,-1.9)>1);
+  assert.ok(Math.abs(height(0,1.62)-.5825)<.01);
 });

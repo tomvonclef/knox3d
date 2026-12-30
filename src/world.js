@@ -74,10 +74,13 @@ import { trafficLanes } from './stripes.js';
 import { onLocustApproach } from './locustApproach.js';
 import { onMarion } from './marion.js';
 import { onCouncil } from './councilPlace.js';
+import { gradeBlackstock } from './blackstockSpans.js';
 import { callawaySurface, onCallaway } from './callawayRamp.js';
+import { interstateCap, onInterstate } from './interstateSign.js';
 import { forkTraffic } from './blackstockFork.js';
 import { westboundSurface, oakSurface, forkSurface } from './i40.js';
 import { westernLevels } from './westernBridge.js';
+import { alignHenley } from './henleyAlignment.js';
 import { hallLanding } from './hallLanding.js';
 import { hannahHeight } from './hannahIsland.js';
 import { blackstockHeight } from './blackstock.js';
@@ -132,7 +135,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => forkTraffic(x,z) ?? circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onCallaway(x,z) || onLocustApproach(x, z) || onMelrose(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
+  W.inTraffic = (x, z) => forkTraffic(x,z) ?? circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onInterstate(x,z) || onCallaway(x,z) || onLocustApproach(x, z) || onMelrose(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
   W.driveway = drivewayFinder(W.city);
   // West Depot and Central have ground of their own, with its own covers.
   if (W.city.covers) W.city.covers = W.city.covers.filter(([x, z]) => ![[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90]].some(([i, j]) => depotPaved((x + i) / 100, (z + j) / 100)));
@@ -258,6 +261,7 @@ export async function loadWorld(read) {
     if (!inGrid(x, z)) return 400;
     const top = W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
     if (x > 615 && x < 690 && z > -80 && z < -11) return parkwayDeck(x,z,true) ?? top;
+    if (x < -922 && z > -535 && z < -423) return interstateCap(x,z,top);
     if (x > 581 && x < 731 && z > -216 && z < -88) return barrierCap(W,x,z,top);
     if (top < 32 && x > 940 && z < -188 && z > -252) return parkwaySurface(W,x,z) ?? top;
     return Math.max(top, skywalkRoof(x, z) ?? top);
@@ -284,6 +288,7 @@ export async function loadWorld(read) {
   oakSurface(W);
   forkSurface(W);
   callawaySurface(W);
+  gradeBlackstock(W);
   westernLevels(W);
   const hall = hallLanding(W);
   summitLevels(W);
@@ -383,6 +388,7 @@ export async function loadWorld(read) {
   gradeRiverBanks(W, HALF, lawnCells, tri);
   pavilionBank(W, HALF, lawnCells, tri);
   baslerLevels(W);
+  alignHenley(W);
   jonesPierLevels(W);
   jonesQuayLevels(W);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {

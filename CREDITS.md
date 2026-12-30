@@ -6,6 +6,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- I-40 median and sign, Blackstock ramp crossings, Henley Street Bridge alignment and small boat off Neyland Drive by OpenAI Codex, CC0 1.0.
 - Basler Boathouse decks, ramp, paths and bank, Riverfront Way marina roofs, Callaway ramps and south bank shelf and brush by OpenAI Codex, CC0 1.0.
 - Blackstock interstate fork, Neyland pavilion and gangways, Jones Street quay and two South Central roofs by OpenAI Codex, CC0 1.0.
 - Jones Street pier and bank, southern railroad spans, cruiser and south marina boats, and James White Parkway trees, sign and ramp by OpenAI Codex, CC0 1.0.

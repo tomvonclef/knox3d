@@ -147,7 +147,8 @@ fork = json.loads((DATA.parents[1] / 'src/forkPavement.json').read_text())
 ramp = shapely.Polygon(fork['ramp'])
 divider = shapely.Polygon(fork['verge'])
 callaway = shapely.Polygon(json.loads((DATA.parents[1] / 'src/callawayApron.json').read_text()))
-aprons = unary_union([callaway, ramp, divider, parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+interstate = shapely.Polygon(json.loads((DATA.parents[1] / 'src/interstateApron.json').read_text()))
+aprons = unary_union([interstate, callaway, ramp, divider, parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 
 # Highland at 14th. Replace both mapped edges, including the sidewalk
 # inside the old road at the narrow crossing. The profiles end at full
@@ -187,8 +188,8 @@ extra.append(melrose)
 # Cut the narrow grass strip back out and retain the wider fork.
 street = street.difference(divider).union(ramp)
 extra.append(ramp)
-street = street.union(callaway)
-extra.append(callaway)
+street = street.union(interstate).union(callaway)
+extra.extend([callaway, interstate])
 
 middle_patch = street.intersection(walks)
 street = street.difference(walks)

@@ -414,6 +414,8 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         }
       }
       for (const [o, row] of seen) for (const way of [1, -1]) {
+        // Measured lane split under the I-40 gantry.
+        if (r.p[0][0] === -955.3 && o.p[0][0] === -1054 && o.p[0][1] === -382.3) continue;
         // The Blackstock fork has its own traced chevrons.
         if (r.p[0][0] === -786.7 && r.p[0][1] === -735.6 && o.p[0][0] === -786.7 && o.p[0][1] === -735.6) continue;
         // Hall of Fame slip lane. A short divider meets the zebra here.

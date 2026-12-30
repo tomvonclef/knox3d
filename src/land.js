@@ -8,6 +8,7 @@ import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
 import { callawayPaint, hasCallaway } from './callawayRamp.js';
 import { forkPaint, forkRibbon } from './blackstockFork.js';
+import { interstatePaint } from './interstateSign.js';
 import { parkwayPaint } from './parkwayBend.js';
 import { parkwayShoulder } from './parkwayWall.js';
 import { summitRampPaint, summitRampPavement } from './summitRamp.js';
@@ -647,6 +648,9 @@ export function roadPaint(W, u, lots, pip) {
   const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
   const wedges = layout.gores();
   const callaway = hasCallaway(W.city.decks) && roads.some(r => r.p[0][0] === -878.7 && r.p[0][1] === -827);
+  const west = roads.find(r => r.p[0][0] === -980.2 && r.p[0][1] === -486.7);
+  const east = roads.find(r => r.p[0][0] === -1054 && r.p[0][1] === -382.3);
+  const interstate = west && east;
   const southBend = roads.find(r => r.name === 'James White Parkway' && r.p[0][0] === 575.8);
   const northBend = roads.find(r => r.name === 'James White Parkway' && r.p.at(-1)[0] === 585);
   for (const r of roads) {
@@ -663,6 +667,7 @@ export function roadPaint(W, u, lots, pip) {
     const unmarked = broadway.includes(r) || coliseumLane(r) || southApproach(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
+    const henley = r.br && r.name === 'Henley Street' && r.p[0][0] === 36;
     const mimosa = r.name === 'Mimosa Avenue Southeast' && r.p[0][0] === 381.3;
     const fork = r.br && r.p[0][0] === -454.5 && r.p.at(-1)[0] === -785.7 && r.p.at(-1)[1] === -733;
     const muroranMouth = r.name === 'Worlds Fair Park Drive' && r.p[0][0] === -284.6;
@@ -674,6 +679,15 @@ export function roadPaint(W, u, lots, pip) {
     const median = neylandEast(r);
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
+      // The westbound lanes and eastbound exit run through the gantry.
+      if (interstate) {
+        const [x,z] = r.p[0];
+        if (r === west) lb = -1;
+        if (r === east) la = Math.max(la,208.7);
+        if (x === -955.3 && z === -487.3) la = Math.max(la,65.5);
+        if (x === -865.4 && z === -940.2) lb = Math.min(lb,409.21);
+        if (x === -648.3 && z === -739.4) lb = Math.min(lb,343.29);
+      }
       // Both sides of the parkway use the measured median below.
       if (southBend && northBend) {
         if (r === southBend) la = Math.max(la, 190);
@@ -694,7 +708,10 @@ export function roadPaint(W, u, lots, pip) {
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s), section = highlandFrame(profile, s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
         // Scale the moving lanes and both parking strips together
         // where the measured curb tapers. Keep the stationing for driveways.
-        const across = section ? section.center + section.half * v / hw : v;
+        // Between the two banks Henley has 18.8 m between the edge
+        // stripes. Ease the paint back into each approach (J14).
+        const inset = henley ? .8 * Math.max(0, Math.min(1, (s-144)/36, (496-s)/36)) : 0;
+        const across = section ? section.center + section.half * v / hw : inset ? v * (1 - inset / (hw-.75)) : v;
         let X = x - dz * across, Z = z + dx * across;
         if (mimosa) [X,Z] = mimosaPoint(X,Z);
         if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
@@ -866,6 +883,7 @@ export function roadPaint(W, u, lots, pip) {
   if (muroran) muroranPaint(bar, vert, W.groundAt);
   if (callaway) callawayPaint(vert,W);
   if (roads.some(r => r.p[0][0] === -786.7 && r.p[0][1] === -735.6)) forkPaint(vert, W.groundAt);
+  if (interstate) interstatePaint(vert, W.groundAt);
   if (southBend && northBend) parkwayPaint(vert, W.groundAt);
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
   if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
@@ -958,7 +976,7 @@ export function roadPaint(W, u, lots, pip) {
   // the outer line of each turn or merge lane
   for (const r of roads) {
     const bay = extra.bays.get(r.i);
-    if (!bay) continue;
+    if (!bay || interstate && r === east) continue;
     const point = s => { const [x, z, dx, dz] = at(r, s), v = bay.side * (r.w / 2 - .75 + bay.width(s)); return [x - dz * v, z + dx * v]; };
     // The northbound Henley turn lane ends before the Western zebra.
     const setback = r.name === 'Henley Street' && r.p[0][0] === -163.2 ? 2.2 : 0;

@@ -1053,3 +1053,63 @@ Between 23.8 and 27 m the median is 14.33 m below. Close the gap
 between the ramps up to that expansion joint. Panel bases, colors,
 truss pattern, supports and cushion segments are approximations.
 Neither flight resolves the sign lettering.
+
+## I-40 gantry at the west edge of the map, A5
+
+The [October 2025](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235613,3984201,235693,3984281/1120x1120.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>) and
+[April 2023](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235613,3984201,235693,3984281/1120x1120.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>) NAIP frames show the overhead
+sign, continuous median and five westbound lanes through the mapped
+merge. The stripe from the westbound fork used to jump sideways at
+the truss. Follow the two lane groups here, returning to the mapped
+stripes 80 m northeast of the truss. On the opposite side the three
+through lanes have a dotted exit on the right. Extend the asphalt to
+the visible shoulder edges and omit seven automatic lights inside it.
+The mapped road axes stay in place.
+
+In the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json),
+fit the truss through (−972.253, −481.44), with u positive southeast
+along (0.74822, 0.66345) and v southwest along the roadway. The
+chords sit at model heights 33.84 and 32.72 m plus 0.0023 u. Within
+1.1 m of the axis and 0.16 m of each nominal level, between u −27 and
+26 m, 201 upper and 35 lower returns give 90th percentile height
+residuals of 7 and 10 cm respectively. Sparse returns below them
+support legs near u −30.35, 0.65 and 27.45 m. The northwest pair
+partly overlaps tree cover in both photographs. The median cap follows
+the narrow raised strip from v −70 to the map edge. The last section
+uses the high returns at 26.3–26.4 m, clear of the rising asphalt.
+
+The panels and small tabs follow the elevated clusters on opposite
+faces of the truss. Exact panel divisions, brackets, steel sections,
+colors and the outlines of the painted symbols are estimates. Neither
+flight resolves sign lettering.
+
+## Three ramp crossings above Blackstock, C3
+
+The [2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235765,3984337,235945,3984517/600x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235765,3984337,235945,3984517/600x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show two flyovers passing above two other ramps. On the west side the
+lower ramp formerly climbed from 33.6 to 42.9 m, cutting through both
+upper slabs. On the east side the lower ramp peaked at 38.8 m and ran
+into a support arch.
+
+Use the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+to follow the middle pavement between the roads below and the
+flyovers at 41–43 m. Heights here use the model datum. At each
+roughly 6 m station, sample within 1 m of the centerline and 2.5 m
+along it. On the west ramp at (−816.2, −678.9), 18 pavement returns
+give a median of 33.75 m. The next three stations give 33.77, 33.80
+and 33.84 m. On the east ramp use the medians of 33.75 m at
+(−749.2, −656.4) and 33.59 m at (−758.5, −672.0) to interpolate
+across two hidden stations. Retain the existing widths and crossfall.
+Elevations are stored in tenths of a meter.
+
+At the west ramp's north abutment the same blending raised the
+shoulder. Near (−820, −720) the ground was at 34.58 m, against a
+median return of 33.4 m. Lower three samples along the shoulder
+and close the open rails at the joint. Seat the nearby pier feet
+0.55 m deeper on the slope, omit decorative arches across the
+lanes and shift one pair of columns about 6 m along the upper span
+to clear the lower deck. The exact positions and shapes of supports
+under the flyovers are estimates. A thin row of returns near 30.5 m
+follows the lower west edge, well below the pavement, and was not
+used to set the road height.

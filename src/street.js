@@ -10,6 +10,7 @@ import { depotFixture } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
+import { onInterstate } from './interstateSign.js';
 import { raisedMedians } from './medians.js';
 import { hannahIsland } from './hannahIsland.js';
 import { blackstockIsland } from './blackstock.js';
@@ -235,7 +236,7 @@ export function lampPlan(W, idx) {
       [[-783.97,-756.77],[-776.10,-794.75],[-798.96,-797.32],[-767.37,-678.28],[-772.89,-715.20],
        [-896.11,-895.32],[-888.98,-853.86],[-868.58,-808.21]]
         .some(([a,b]) => Math.hypot(x-a, z-b) < .1);
-    if (fork || parkway || rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+    if (fork || parkway || k === 2 && onInterstate(x,z) || rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped += k === 1 || k === 4 ? 2 : 3;
       continue;
     }

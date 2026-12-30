@@ -793,3 +793,70 @@ At x 513.7, 519.3 and 519.5 the highest unclassified returns within
 are much lower to the west. The clump shapes and current heights are
 estimates. The existing tree centers stay fixed and two roots follow
 the revised slope. Keep the old grade for the procedural shrub selection.
+
+### Small boat off Neyland Drive (G16)
+
+The [October 2025 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236454,3982803,236470,3982821/960x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+covers 16 × 18 m centered at (−161, 943). The 30 cm pixels show a
+small white boat with broad ends in the river north of the draw at
+(−160, 976). It is absent in [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236454,3982803,236470,3982821/960x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+This is a snapshot. Keep the original boat detection and random
+draws. Replace only the cabin cruiser at (−161.1, 943.1).
+
+The bright outline runs northeast to southwest. Its two ends show
+separate highlights. A bright strip across the southwest end fills
+most of the width. Use a low open boat with two parallel floats,
+a transverse seat there and a darker well in the middle. Center the
+deck at (−160.84, 943.10) along (0.555, −0.832). Bow direction,
+height, seating and underwater geometry are interpretations.
+
+For a repeat check, project the hull above the river in plan over
+the same frame. In the 960 × 1080 crop select pixels with mean RGB
+above 140. Compare to the boat silhouette in the model, excluding
+cast shadows on the river. The intersection divided by the union
+increased from 0.62 to 0.77. At thresholds from 129 to 160 the
+score ranges from 0.61–0.63 before and 0.73–0.79 after. This checks
+the fit against the original frame, with no independent evidence
+for the details inside the hull.
+
+### J14 · Henley Street Bridge, center span and footways
+
+In the [USGS 2016 point cloud](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+measure station *s* along the chord from (36,391.4) to (305.4,876)
+and offset west across it. Select the two parapet rows 0.86–1.37 m
+above deck height between stations 7 and 544. Their least-squares
+fits on alternating samples give offsets −12.807 + .001354 s and
+13.177 + .001323 s. Use 13 m either side of .185 + .00134 s and
+ease to the original joins over 23 m north and 30 m south. Keep
+all deck elevations, rib spacing and pier stations.
+
+On 1,436 withheld returns the median absolute distance to the
+nearest parapet falls from 2.78 to 0.17 m and the 95th percentile
+from 4.35 to 0.41 m. Independent checks on the four tapered river
+pier faces between elevations 3.2 and 16 m give median distances
+of 0.07–0.13 m. The 44 parapet lamps follow the same frame.
+Four overlapping narrow map traces formerly put paths at different
+levels, two descending to the water. Replace them with one 1.68 m
+path on each side, centered 11.86 m out. The road and bank below
+retain their ground elevations.
+
+In USDA NAIP tile 3508301 NE (EPSG:26917, bounds
+236772,3983028–236867,3983136), the elevated span leans west in
+April 2023 and east in October 2025. Use the survey for position.
+Across the middle 82 m the visible widths including the parapet
+faces are 26.9 and 27.05 m respectively. The modeled rails are
+26 m apart at their centers. The 2023 shadow obscures the west
+line. In 2025 the two continuous bright stripes measure 18.8 m
+apart. Seven successive 40 m sections from station 180 to 460 give
+18.7–18.9 m. Narrow the six-lane paint there and ease back to the
+mapped approaches over 36 m at either end. The curb spacing remains
+21.9 m. Brighter marks superimposed at about 10 m intervals are too
+small to identify.
+
+[2025a](https://commons.wikimedia.org/wiki/File:Henley_Street_Bridge_2025a.jpg)
+and [2025b](https://commons.wikimedia.org/wiki/File:Henley_Street_Bridge_2025b.jpg)
+(Antony-22, 1 April 2025, CC BY-SA 4.0) show paired low fixtures
+and short ladders on the north faces of the two southern river
+piers. The modeled sill is at 7.9 m. Fixture dimensions, tilt,
+ladder offsets and rung counts are estimates from the two views.
+The red channel markers remain on the two northern river piers.

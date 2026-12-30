@@ -13,7 +13,7 @@ import { neylandLanding, pavilionPier } from './neylandLanding.js';
 import { riverLookout } from './riverLookout.js';
 import { southPier, southSlips, southSlipBoats } from './southSlips.js';
 import { landingDock, landingPier } from './landingDock.js';
-import { cruiser, midriverCruiser } from './flotilla.js';
+import { cruiser, midriverCruiser, openRiverBoat } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
   let y = -99; for (let i = 0; i < 16; i++) y = Math.max(y, W.walkAt(cx + Math.cos(i * .3927) * R0, cz + Math.sin(i * .3927) * R0)); y += .05;
@@ -147,7 +147,7 @@ export function buildScenery(W, spots, curbParking = []) {
       '-1456,8141', '-1553,8288', '-1673,8417', // boathouse & dock
       '9515,3233', '432,9639', '-143,10217', // south bank pier and slips
     ]);
-    const underway = [], slips = X.piers.some(southPier);
+    const underway = [], open = [], slips = X.piers.some(southPier);
     for (const [x, z, a, l, w] of X.boats) {
       const len = clamp(l / 10, 5.5, 17), wd = clamp(w / 10, 1.9, 5.2), t = len < 8.5 && R() < .55 ? 1 : 0;
       if (w > 70) continue;
@@ -157,6 +157,10 @@ export function buildScenery(W, spots, curbParking = []) {
       if (fixedStructures.has(x + ',' + z)) continue;
       // One detection runs across a finger. Place it in the measured berth below.
       if (slips && x === -66 && z === 10230) continue;
+      if (x === -1611 && z === 9431) {
+        open.push([-160.84,0,943.10,Math.PI-.588,1]);
+        continue;
+      }
       if (x === -936 && z === 8733) {
         underway.push([-93.37,0,872.03,Math.PI-.245,1,'#ffffff']);
         continue;
@@ -171,6 +175,7 @@ export function buildScenery(W, spots, curbParking = []) {
     inst(cruiser(0, false), L[0], two);
     inst(pontoon('#405a65'), L[1], two);
     if (underway.length) inst(midriverCruiser(), underway, two);
+    if (open.length) inst(openRiverBoat(), open, two);
     const g = new Geo();
     riverLookout(g,W);
     jonesPier(g,W);
