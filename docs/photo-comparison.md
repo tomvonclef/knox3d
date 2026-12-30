@@ -19,16 +19,16 @@ When returning to a view, copy its exact camera string, viewport, quality and ti
 
 An iPhone photograph records its GPS position, compass heading and gravity. They are independent of every building, so they catch a camera that settled in the wrong place. None is fine enough to refine one: at 1,024 pixels wide, 1° of tilt with the 24 mm lens moves the picture by 12 pixels.
 
-The final cameras of 21 photographs from December 28, 2026 differ from the sensors by this much:
+The final cameras of 28 photographs from December 28, 2026 differ from the sensors by this much:
 
 | Sensor | Median difference | Worst | When to distrust it |
 |---|---|---|---|
-| GPS position | 3.4 m | 15 m | Use the stated error. It covered the difference in 19 of 21 |
-| Compass heading | 3°, after removing quarter turns | 11° | 10 of 21 headings were a quarter turn off, so test the fit at 90° either way |
-| Gravity, phone held still: pitch, roll | 0.3°, 0.4° | 1.2°, 1.6° | The vector should be within 1% of 1 g long, as in 9 of the 21 |
-| Gravity, phone moving: pitch, roll | 1.1°, 1.8° | 2.5°, 3.9° | Always, once the length is over 2% off, as in 7 of the 21 |
+| GPS position | 2.7 m | 15 m | Use the stated error. It covered the difference in 23 of 28 |
+| Compass heading | 3°, after removing quarter turns | 11° | 11 of 28 headings were a quarter turn off, so test the fit at 90° either way |
+| Gravity, phone held still: pitch, roll | 0.4°, 0.4° | 1.8°, 1.6° | The vector should be within 1% of 1 g long, as in 13 of the 28 |
+| Gravity, phone moving: pitch, roll | 1.1°, 1.8° | 6.3°, 5.0° | Always, once the length is over 2% off, as in 9 of the 28 |
 
-Gravity is worth one look per photograph. Here it exposed one bad solution: the roll of IMG_8361 was 1.4° off, and came within 0.2° once the yard was solved again. It also disagreed by 3 to 4° with three other cameras, and in all three the vector was 2 to 12% away from 1 g. Those cameras stand on their matched points.
+Gravity is worth one look per photograph. Here it exposed one bad solution: the roll of IMG_8361 was 1.4° off, and came within 0.2° once the yard was solved again. It also disagreed by 3 to 6° with six other cameras, and in all six the vector was 1 to 12% away from 1 g. Those cameras stand on their matched points.
 
 The vector is tag 8 of the Apple maker note, three signed fractions *x*, *y* and *z*. Pitch is `asin(z / length)`. In the sign of the roll field in `tools/photo.mjs`, roll is `atan2(y, -x)` for a photograph held sideways with orientation 1, and `atan2(-x, -y)` for an upright one. Copies that lost their metadata lose this too, so read the original file.
 
