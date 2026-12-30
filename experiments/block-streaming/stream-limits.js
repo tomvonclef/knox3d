@@ -52,24 +52,55 @@ export function buildSlots() {
 
 export const deadline = signal => signal ? AbortSignal.any([signal, AbortSignal.timeout(60000)]) : AbortSignal.timeout(60000);
 
-// Pair one geometry request with one material. A failing read must cancel
-// an upload waiting for a frame before we drain the two operations.
-export async function loadPair(signal, geometry, material) {
+// Start jobs in order, up to the limit at once. A failing read must cancel an
+// upload waiting for a frame. Settle only after every started job has stopped.
+export async function loadAll(signal, limit, jobs) {
   const group = new AbortController();
   const request = AbortSignal.any([signal, group.signal]);
-  const jobs = [geometry(request), material(request)];
+  const queued = jobs.values();
+  async function work() {
+    for (const job of queued) {
+      request.throwIfAborted();
+      await job(request);
+    }
+  }
+  const running = Array.from({ length: Math.min(limit, jobs.length) }, work);
   try {
-    await Promise.all(jobs);
+    await Promise.all(running);
   } catch (error) {
     group.abort(error);
-    await Promise.allSettled(jobs);
+    await Promise.allSettled(running);
     throw error;
   }
 }
 
+// The engine accepts one pending upload per source. Hold the others here. When
+// a load is cancelled each one still runs and rejects, without needing a frame.
+export function inTurn(run) {
+  let last = Promise.resolve();
+  return (...args) => {
+    const next = last.then(() => run(...args));
+    last = next.catch(() => {});
+    return next;
+  };
+}
+
+// Parsing, decoding and uploading share the main thread with rendering. Hand over
+// one download per task so that frames can run in between. Don't wait for the page
+// to fall idle: while a game loop is running, Firefox then drops frames or stalls.
+// Safari has no postTask and delays chained timers by several milliseconds each.
+export const nextTask = inTurn(() => globalThis.scheduler?.postTask ? scheduler.postTask(() => {}) :
+  new Promise(resolve => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => { port1.close(); resolve(); };
+    port2.postMessage(null);
+  }));
+
 // The local Vite server sends identity-encoded 206 responses. Hold slots
 // through the body, including when an evicted asset is still draining.
-export function rangePool(slots, read = fetch) {
+// Browsers open at most six connections to an HTTP/1.1 server. The priority
+// decides which request takes the next free one.
+export function rangePool(slots, read = fetch, priority = 'auto') {
   const requests = queue();
   return async (url, init) => {
     const { signal } = init;
@@ -79,7 +110,7 @@ export function rangePool(slots, read = fetch) {
     const timeout = deadline(signal);
     try {
       signal?.throwIfAborted();
-      const response = await read(url, { ...init, signal: timeout });
+      const response = await read(url, { ...init, priority, signal: timeout });
       if (!response.ok) {
         // MeshLoD uses the status to decide whether a retry can help.
         await response.body?.cancel();

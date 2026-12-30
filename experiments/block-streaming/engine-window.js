@@ -5,7 +5,7 @@ import {
   createBlockStream, updateBlockStream, confirmBlockFrame, retryBlockLoads, disposeBlockStream,
 } from '@babylonjs/lite';
 import { column, row, SIZE } from './window.js';
-import { buildAllowance, buildSlots, deadline, loadPair, rangePool } from './stream-limits.js';
+import { buildAllowance, buildSlots, deadline, inTurn, nextTask, rangePool } from './stream-limits.js';
 
 function queryTiles(lookup, { min, max }, emit) {
   // The engine stages a placement with the candidate that admitted it.
@@ -32,7 +32,7 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
   const active = new Map(), loading = new Map();
   const stats = { loaded: 0, released: 0, budgetBytes, retainedCopyBytes: 0, reservedBytes: 0, deferred: 0 };
   const pacing = { limitedFrames: 0, queuedUploads: 0 };
-  const builds = buildSlots(), bootstrap = rangePool(2), refine = rangePool(6);
+  const builds = buildSlots(), bootstrap = rangePool(6), refine = rangePool(6, fetch, 'low');
   let view;
   const stream = createBlockStream(engine, {
     budgetBytes, maxViews: 1, maxCandidates: 96, maxPlacements: 24,
@@ -45,12 +45,16 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
       loading.set(tile.id, { tile });
       try {
         const source = await city.prepare(tile, signal, {
-          deadline, builds, loadPair, schedule: upload,
+          deadline, builds, jobs: 4, schedule: inTurn(async (...args) => { await nextTask(); return upload(...args); }),
           ranges(part) {
             let read = bootstrap;
             // Only fully pinned files can use the larger range without reading fine pages.
             const initialRangeBytes = part.exact || part.pages === 1 ? 2 * 1024 * 1024 : 128 * 1024;
-            return { initialRangeBytes, fetch: (url, init) => read(url, init), ready() { read = refine; } };
+            return { initialRangeBytes, fetch: async (url, init) => {
+              const response = await read(url, init);
+              await nextTask();
+              return response;
+            }, ready() { read = refine; } };
           },
         });
         return { source, start };
