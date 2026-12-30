@@ -13,6 +13,7 @@ import { arthurGables } from './arthurGables.js';
 import { arthurRoof } from './arthurRoof.js';
 import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
+import { eleventhGables } from './eleventhGables.js';
 import { hillBroadwayRoof } from './hillBroadwayRoof.js';
 import { ageeGables } from './ageeGables.js';
 import { clinchHouse } from './clinchHouse.js';
@@ -362,7 +363,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       const ring = P[0], ty = form ? form[0] : 3, rh = gab / 10; let bl = 0, bd = [1, 0]; if (form && ty < 4) bd = [Math.cos(form[1] / 57.2958), Math.sin(form[1] / 57.2958)]; else for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], L = a.distanceTo(b); if (L > bl) { bl = L; bd = [(b.x - a.x) / L, (b.y - a.y) / L]; } }
       let u0 = 1e9, u1 = -1e9, w0 = 1e9, w1 = -1e9; for (const p of ring) { const u = p.x * bd[0] + p.y * bd[1], w = -p.x * bd[1] + p.y * bd[0]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); w0 = Math.min(w0, w); w1 = Math.max(w1, w); }
       const um = (u0 + u1) / 2, wm = (w0 + w1) / 2, hu = (u1 - u0) / 2, hw = (w1 - w0) / 2, gable = ty < 3, hr = gable ? hu : Math.max(0, hu - hw * .95), sl = form ? albedo(form.slice(3)) : rc, [sr, sg, sb] = form ? form.slice(3) : [1, 1, 1], cover = !form ? 0 : sg > sr * 1.045 && sg > 105 ? 2 : sr > sb * 1.24 && sr > 150 ? 3 : 1, rw = [cover, 0, 1, H], rcol = sl.map(q2 => q2 * (cover === 2 ? .85 : cover === 3 ? .85 : .8) + .01), O = .42, F = .2, n = ring.length, trim = lk.trim || [.5, .48, .44];
-      if (seed === 386 && hillBroadwayRoof(part, yard)) {
+      if (seed === 386 && hillBroadwayRoof(part, yard) ||
+          (seed === 932 || seed === 875) && eleventhGables(part, yard)) {
         if (home) dress(home, W, t, sid, col, { ring, y1, rh:0, bd, col:rcol, w:rw, flatWing:true }, q.leaves > 30, beds);
         continue;
       }

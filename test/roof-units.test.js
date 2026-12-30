@@ -77,6 +77,48 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
     bases.push(index);
     const g = new Geo(), y = part[2] / 10 - (layout.parapet ?? (index === 328 ? .5 : 1.1));
     const stamps = drawLayout(g, layout, y);
+    if (index === 162) {
+      const mesh = new Mesh(g.done());
+      const top = (x, z) => new Raycaster(new Vector3(x, 62, z), new Vector3(0, -1, 0))
+        .intersectObject(mesh)[0]?.point.y;
+      assert.equal(stamps.length, 0);
+      assert.equal(y, 49.5);
+      // Wall Avenue. The tall room encloses the lower equipment on
+      // three sides. The two strips of the lower deck stay clear.
+      const c = Math.cos(layout.angle), s = Math.sin(layout.angle);
+      for (const [u, v, expected] of [
+        [3, 9, 54.87], [3, 18, 56.55], [14.62, 18.1, 56.06],
+        [22, 18, 54.87], [27, 18, 52.39], [30.1, 18, 54.87],
+        [15, 26, 52.53], [15, 32, 51.23], [14, 8, y], [32, 19, y]
+      ]) {
+        const x = layout.x + u * c - v * s, z = layout.z - u * s - v * c;
+        assert.ok(Math.abs((top(x, z) ?? y) - expected) < .01, [u, v, top(x, z)].join());
+      }
+      // The panel joins read darker in the aerial but keep the surveyed
+      // height. Each sample must hit only one face at the top of the unit.
+      const finish = (u, v, h) => {
+        const x = layout.x + u * c - v * s, z = layout.z - u * s - v * c;
+        const hits = new Raycaster(new Vector3(x, 62, z), new Vector3(0, -1, 0))
+          .intersectObject(mesh).filter(hit => Math.abs(hit.point.y - h) < .01);
+        assert.equal(hits.length, 1);
+        return mesh.geometry.attributes.color.getY(hits[0].face.a);
+      };
+      const join = finish(15, 31.85, 51.23);
+      for (const v of [30.8, 32.9]) assert.ok(finish(15, v, 51.23) > join);
+      for (const u of [26.36, 27.53]) {
+        const gap = finish(u, 19.6, 52.39);
+        assert.ok(finish(u - .55, 19.6, 52.39) > gap);
+        assert.ok(finish(u + .55, 19.6, 52.39) > gap);
+      }
+      let cells = 0;
+      for (let x = 91; x <= 139; x += 2) for (let z = -435; z <= -387; z += 2) {
+        const h = top(x, z);
+        if (h === undefined) continue;
+        assert.ok(Math.abs(h - W.surfAt(x, z)) < .01, [x, z, h, W.surfAt(x, z)].join());
+        cells++;
+      }
+      assert.equal(cells, 96);
+    }
     if (index === 271) {
       const mesh = new Mesh(g.done());
       const top = (x, z) => new Raycaster(new Vector3(x, 50, z), new Vector3(0, -1, 0))
@@ -125,8 +167,8 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       } else assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 271, 296, 328, 343, 372, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
-  assert.deepEqual(replaced, [55, 96, 97, 98, 168, 237, 238, 413]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 162, 167, 225, 236, 271, 296, 328, 343, 372, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
+  assert.deepEqual(replaced, [55, 96, 97, 98, 163, 168, 237, 238, 413]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });
   const scene = new Group();

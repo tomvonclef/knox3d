@@ -127,18 +127,55 @@ stations = np.array(json.loads((DATA.parents[1] / 'src/locustApproach.json').rea
 axis = [1.6, 52.6] + stations[:, :1] * [-.399, -.917]
 locust = shapely.Polygon(np.concatenate([axis + stations[:, 1:2] * [.917, -.399],
                                         (axis + stations[:, 2:3] * [.917, -.399])[::-1]]))
-aprons = unary_union([locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+# Melrose Avenue. The crossing spans the gap in the diagonal parking
+# and the paved apron opposite the row.
+melrose = shapely.Polygon(json.loads((DATA.parents[1] / 'src/melroseApron.json').read_text()))
+# Middle Drive by the Ayres Hall stairs. The nominal widths run
+# over the north walk and the divider between the two one-way lanes.
+middle = json.loads((DATA.parents[1] / 'src/middleCurbs.json').read_text())
+middle_walk, splitter = [shapely.Polygon(r) for r in middle]
+walks = middle_walk.union(splitter)
+aprons = unary_union([walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+
+# Highland at 14th. Replace both mapped edges, including the sidewalk
+# inside the old road at the narrow crossing. The profiles end at full
+# width and meet at tighter radii than the generic 4.5 m junction.
+profiles = json.loads((DATA.parents[1] / 'src/highlandCurbs.json').read_text())
+highland, original, strips = [], [], []
+for name, rows in profiles.items():
+    r, = [r for r in city['roads'] if r[3] == name and r[0][-2] in (-10540, -8035)]
+    line = path(r)
+    axis = np.array([line.interpolate(s).coords[0] for s, _, _ in rows])
+    dx, dz = axis[-1] - axis[0]
+    normal = np.array([-dz, dx]) / math.hypot(dx, dz)
+    left, right = (axis + normal * np.array(rows)[:, i:i+1] for i in (1, 2))
+    highland.append(shapely.Polygon(np.concatenate([left, right[::-1]])))
+    strips.append(LineString(axis).buffer(8, cap_style='flat'))
+    original.append(LineString(axis).buffer(r[1] / 20, cap_style='flat'))
+highland = unary_union(highland).buffer(1.35).buffer(-1.35)
+old_highland = unary_union(original)
+junction = old_highland.buffer(FULL + .5)
 
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH and r[3] != 'Carmichael Street'])
 wide = unary_union([streets, *extra])
-region = wide.union(aprons).union(corridor).union(verge)
+region = wide.union(aprons).union(corridor).union(verge).union(junction)
 extra.extend([locust, circle_park, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 near = region.buffer(40)
 street = unary_union([path(r).buffer(WIDTH.get(r[3], r[1] / 10) / 2, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
 street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16).difference(shapely.Polygon(refuge)).difference(island)
 street = street.difference(corridor).union(cooper_north).difference(medians).difference(dale_island)
+
+# Preserve the narrow cut between the cars. The junction rounding
+# above would widen the cut into the adjoining stalls.
+street = street.union(melrose)
+extra.append(melrose)
+
+middle_patch = street.intersection(walks)
+street = street.difference(walks)
+
+street = street.difference(unary_union(strips).buffer(-.1)).union(highland)
 
 curb = np.array(Image.open(DATA / 'kerb.webp').convert('L'))
 reach = max(WIDTH.values()) / 2 + 8
@@ -149,7 +186,7 @@ x, z = (cols + .5) / 2 - HALF, (rows + .5) / 2 - HALF
 # The approaches now span nearly the entire map. Limit each distance
 # query to a padded rectangle around one connected piece of road.
 close = np.zeros((len(z), len(x)), dtype=bool)
-for shape, pad in [(wide, reach), (aprons, FULL + 1.5), (corridor, 0), (verge, 0)]:
+for shape, pad in [(wide, reach), (aprons, FULL + 1.5), (corridor, 0), (verge, 0), (junction, 0)]:
     for piece in shapely.get_parts(shape):
         left, top, right, bottom = piece.bounds
         i = slice(x.searchsorted(left - pad), x.searchsorted(right + pad, side='right'))
@@ -172,8 +209,9 @@ before = part.copy()
 # Replace the old asphalt across the island and its curb. Elsewhere
 # retain the wider of the existing and measured road outlines.
 rim = shapely.dwithin(points, island, FULL) | shapely.contains(corridor, points)
-rim |= shapely.contains(verge, points)
+rim |= shapely.contains(verge, points) | shapely.contains(junction, points)
 rim |= shapely.dwithin(points, medians, FULL) | shapely.dwithin(points, dale_island, FULL)
+rim |= shapely.dwithin(points, walks, FULL)
 part[close] = np.where(rim, new, np.maximum(part[close], new)).astype('u1')
 print('texels changed', int((part != before).sum()))
 if (part != before).any():
@@ -213,6 +251,14 @@ part[patch] = np.where(shapely.contains_xy(cooper_north, px[patch], pz[patch])[:
 bank = shapely.contains_xy(previous, px, pz)
 part[bank] = np.where(shapely.contains_xy(street, px[bank], pz[bank])[:, None], ROAD, [150, 170, 116])
 patch |= bank
+# Use the same two colors as the Cooper Street patch.
+corners = shapely.contains_xy(old_highland.buffer(4.5).buffer(-4.5).union(highland), px, pz)
+part[corners] = np.where(shapely.contains_xy(highland, px[corners], pz[corners])[:, None], ROAD, [232, 223, 200])
+patch |= corners
+# The crossing lands on a concrete walk at the nose of the divider.
+landing = shapely.contains_xy(middle_patch, px, pz)
+part[landing] = [232, 223, 200]
+patch |= landing
 # The triangular island between Dale and its slip lane is paved.
 refuge_pixels = shapely.contains_xy(dale_island, px, pz)
 part[refuge_pixels] = [232, 223, 200]

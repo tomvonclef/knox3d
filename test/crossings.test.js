@@ -885,23 +885,62 @@ test('Estabrook exits through a striped mouth with two stops and separate turn l
   }
 });
 
-test('one-way Melrose Avenue has four short dashes between the modeled curbs', async () => {
-  assert.ok(unsignalizedWalk(-9483, 8381) && W.inTraffic(-948.3, 838.1));
+test('one-way Melrose Avenue has eleven short dashes across the parking cut and apron', async () => {
+  assert.ok(unsignalizedWalk(-9480, 8384) && W.inTraffic(-948, 838.4));
   assert.equal(cross.filter(([x, z]) => Math.hypot(x + 9485, z - 8380) < 40).length, 1);
   const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
     .extract({ left: 128, top: 3704, width: 40, height: 40 }).greyscale().raw().toBuffer();
-  const dashes = near(-948.3, 838.1, 4, 1);
-  assert.equal(dashes.length, 8);
+  const dashes = near(-948, 838.4, 6, 1);
+  assert.equal(dashes.length, 22);
   const centers = new Set();
   for (const t of dashes) {
     checkPaint(kerb, 40, -960, 828, t);
-    const across = t.map(([x, z]) => .674*(x+948.3) + .739*(z-838.1));
-    const along = t.map(([x, z]) => .739*(x+948.3) - .674*(z-838.1));
+    for (const [x, z] of t) assert.ok(W.inTraffic(x, z));
+    const across = t.map(([x, z]) => .674*(x+948) + .739*(z-838.4));
+    const along = t.map(([x, z]) => .739*(x+948) - .674*(z-838.4));
     assert.ok(Math.abs(Math.max(...across) - Math.min(...across) - .44) < .01);
     assert.ok(Math.abs(Math.max(...along) - Math.min(...along) - 1.10) < .01);
     centers.add(Math.round(50*(Math.max(...across) + Math.min(...across))));
   }
-  assert.deepEqual([...centers].sort((a,b) => a-b), [-138, -46, 46, 138]);
+  assert.deepEqual([...centers].sort((a,b) => a-b), [-460, -368, -276, -184, -92, 0, 92, 184, 276, 368, 460]);
+});
+
+test('Middle Drive below Ayres Hall has one skew zebra clear of the crown', async () => {
+  const walks = cross.filter(([x, z]) => Math.hypot(x + 5330, z - 4579) < 90);
+  assert.equal(walks.filter(c => c[3] === LOOK.none).length, 2);
+  assert.equal(walks.filter(c => c[3] === LOOK.zebra).length, 1);
+  assert.ok(unsignalizedWalk(-5330, 4579) && W.inTraffic(-533, 457.9));
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 952, top: 2944, width: 56, height: 48 }).greyscale().raw().toBuffer();
+  const at = (x, z) => kerb[Math.floor((z - 448)*2)*56 + Math.floor((x + 548)*2)];
+  // The diagonal joins the north walk to the nose of the divider.
+  // Both one-way streets must continue past that landing.
+  for (const [x, z] of [[-537.5,453.7], [-529,459.7], [-526,458.5], [-522,459.3]]) {
+    assert.ok(at(x, z) < 128);
+    assert.ok(!W.inTraffic(x, z));
+  }
+  for (const [x, z] of [[-528.5,454.9], [-529.7,461.9], [-522,453.9], [-522,465]]) {
+    assert.ok(at(x, z) > 170, 'less than a metre of roadway at ' + [x, z]);
+  }
+  const { position: p, aA } = paint;
+  const stripes = new Set();
+  let count = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    if (aA.getW(i) !== -1 || Math.hypot(p.getX(i)+533, p.getZ(i)-457.9) > 9) continue;
+    const t = [i, i+1, i+2].map(j => [p.getX(j), p.getZ(j)]);
+    checkPaint(kerb, 56, -548, 448, t);
+    assert.ok(Math.abs(aA.getZ(i) - .15) < .001);
+    const [[x,z], [u,v], [a,b]] = t;
+    stripes.add(Math.round((.8*(x+533) + .6*(z-457.9))/.612));
+    for (let j = 0; j <= 8; j++) for (let k = 0; k+j <= 8; k++) {
+      const y = ((8-j-k)*p.getY(i) + j*p.getY(i+1) + k*p.getY(i+2))/8;
+      const h = y - W.groundAt(x+(u-x)*j/8+(a-x)*k/8, z+(v-z)*j/8+(b-z)*k/8);
+      assert.ok(h > .01 && h < .08);
+    }
+    count++;
+  }
+  assert.equal(count, 22);
+  assert.equal(stripes.size, 11);
 });
 
 test('the stadium walk on Fulmer interrupts both halves of the double yellow', async () => {
@@ -1113,6 +1152,15 @@ test('14th at Highland has a narrow zebra and only the northbound lane stops', a
   assert.ok(unsignalizedWalk(-7993,901));
   const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
     .extract({ left:402, top:2198, width:80, height:80 }).greyscale().raw().toBuffer();
+  // Signed kerb distances at the outer stripe centers. The mapped
+  // width alone left 2.5 m of asphalt beyond the western stripe.
+  for (const [x,z] of [[-802.47,92.04],[-796.13,88.16]]) {
+    const p = (x+823)*2-.5, q = (z-75)*2-.5, u = Math.floor(p), v = Math.floor(q);
+    const row = j => kerb[j*80+u]*(1-p+u) + kerb[j*80+u+1]*(p-u);
+    const margin = ((1-q+v)*row(v)+(q-v)*row(v+1)-128)*3/127;
+    assert.ok(margin>.3 && margin<.7);
+    assert.ok(W.inTraffic(x,z));
+  }
   const counts = Array(13).fill(0);
   let stop = 0, approach = 0;
   for (let i=0; i<position.count; i+=3) {
@@ -1145,4 +1193,34 @@ test('14th at Highland has a narrow zebra and only the northbound lane stops', a
   assert.ok(approach>0);
   assert.equal(stop,4);
   assert.deepEqual(counts,Array(13).fill(4));
+});
+
+test('Highland centerline ends at the two photographed breaks and parking clears all three drives', () => {
+  const { position, aA, aB, aC } = paint;
+  assert.ok(W.inTraffic(-794.8,91.8), 'the vehicle nose would cover the crossing');
+  assert.ok(!W.inTraffic(-790.2,101.2), 'the next complete bay remains usable');
+  const gaps = [0,0,0], ends = [0,0];
+  for (let i=0; i<position.count; i+=3) {
+    if (Math.hypot(position.getX(i)+803.5,position.getZ(i)-82.7)>25 || aA.getW(i)<=0 || !(aC.getZ(i)&1)) continue;
+    const s = [i,i+1,i+2].map(j=>aA.getY(j)), a = Math.min(...s), b = Math.max(...s);
+    for (const [k,t,flag] of [[0,203.9,1024],[1,179.1,2048],[2,179.3,1024]]) if (a<=t && t<b) {
+      assert.ok(aA.getW(i)&flag);
+      gaps[k]++;
+    }
+    for (const [k,t,x,z] of [[0,199.79,-808.17,85.33],[1,186.35,-795.5,80.83]]) {
+      if (!(a<=t && t<b)) continue;
+      assert.ok(Math.abs((k ? aB.getY(i) : aB.getX(i))-t)<.01);
+      // Reconstruct the center of the paint strip at the break.
+      for (let j=i; j<i+3; j++) {
+        const h = j===i+2 ? i : j+1;
+        if (Math.abs(aC.getX(j))>.001 || Math.abs(aC.getX(h))>.001 || aA.getY(j)===aA.getY(h)) continue;
+        const u = (t-aA.getY(j))/(aA.getY(h)-aA.getY(j));
+        const X = position.getX(j)*(1-u)+position.getX(h)*u;
+        const Z = position.getZ(j)*(1-u)+position.getZ(h)*u;
+        assert.ok(Math.hypot(X-x,Z-z)<.2);
+        ends[k]++;
+      }
+    }
+  }
+  assert.ok(gaps.every(Boolean) && ends.every(Boolean));
 });

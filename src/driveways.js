@@ -24,6 +24,12 @@ export function readDriveways(city) {
     d.tone = linear(walk.pattern ? '#b1aba2' : walk.tone);
     d.age = walk.age;
     d.depth = kind === KIND.apron ? Math.min(1.8, Math.max(1.2, walk.lot * .75 || 1.5)) : kind === KIND.end ? 2.5 : 3;
+    // Follow the shifted Highland curb on both sides of 14th.
+    if (x10 === -8108 && z10 === 900 || x10 === -7878 && z10 === 813 || x10 === -7908 && z10 === 728) {
+      const shift = x10 === -8108 ? 1.77 : x10 === -7878 ? 1.99 : -.50;
+      d.x += shift * d.nx;
+      d.z += shift * d.nz;
+    }
     // The new field entrance on Blackstock has an 8 m asphalt drive
     // behind a much wider concrete apron spanning the sidewalk.
     if (x10 === -9483 && z10 === -2410) {

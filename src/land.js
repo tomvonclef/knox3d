@@ -1,4 +1,5 @@
 import { estabrookPaint, estabrookPavement } from './estabrook.js';
+import { highlandClear, highlandFrame, highlandProfile } from './highlandCurbs.js';
 import { mimosaKerb, mimosaLines, mimosaPoint, mimosaWalk } from './mimosaRoad.js';
 import { cooperRibbon } from './cooper.js';
 import { circleParkPaint } from './circlePark.js';
@@ -637,7 +638,7 @@ export function roadPaint(W, u, lots, pip) {
     // The North Gay deck owns the marked parking and stop bar at Jackson.
     const northGay = r.br && W.city.roads[r.i][3] === 'North Gay Street';
     const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
-    const frame = layout.frame(r);
+    const frame = layout.frame(r), profile = highlandProfile(r);
     const median = neylandEast(r);
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
@@ -652,9 +653,12 @@ export function roadPaint(W, u, lots, pip) {
         }
       }
       const halfWalk = r.name === 'Peyton Manning Pass' && r.p[0][0] === -542.9 ? 1.95 : 1.6;
-      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...(median ? [medianStart,medianEnd] : []), ...bare.flatMap(s => [s - halfWalk, s + halfWalk]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
-      const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
-        let X = x - dz * v, Z = z + dx * v;
+      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...(profile ?? []).map(p => p[0]), ...(median ? [medianStart,medianEnd] : []), ...bare.flatMap(s => [s - halfWalk, s + halfWalk]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
+      const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s), section = highlandFrame(profile, s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
+        // Scale the moving lanes and both parking strips together
+        // where the measured curb tapers. Keep the stationing for driveways.
+        const across = section ? section.center + section.half * v / hw : v;
+        let X = x - dz * across, Z = z + dx * across;
         if (mimosa) [X,Z] = mimosaPoint(X,Z);
         if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
         o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
@@ -696,6 +700,11 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
       // The northbound State Street stalls end behind the Union stop.
       if (r.name === 'State Street' && r.p[0][0] === 392.6 && Math.abs(b[0]-227.6) < .5) lb = Math.min(lb, 215);
+      // The Highland yellow gap extends farther east of 14th than west.
+      if (profile && r.name === 'Highland Avenue') {
+        if (Math.abs(a[0]-194.49)<.1) la = 199.79;
+        if (Math.abs(b[0]-194.49)<.1) lb = 186.35;
+      }
       // End the 14th Street parking lines behind the Highland stop.
       if (r.name === '14th Street' && r.p.at(-1)[0] === -803.5) lb = Math.min(lb, r.L - 11.9);
       // The two carriageways beside the Nelson refuge have measured
@@ -739,7 +748,8 @@ export function roadPaint(W, u, lots, pip) {
           return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
         }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), median && mid>medianStart && mid<medianEnd || muroranMouth && mid > 108 && mid < 137 || bare.some(q => Math.abs(q - mid) < halfWalk));
         // no parking where a driveway leaves the street
-        const open = [-1, 1].map(side => gaps.some(g => g.side === side && mid > g.from && mid < g.to)), flags = fl[1] + 1024 * open[0] + 2048 * open[1];
+        const open = [-1, 1].map(side => gaps.some(g => g.side === side && mid > g.from && mid < g.to) ||
+          r.name === 'Highland Avenue' && highlandClear(profile, mid)), flags = fl[1] + 1024 * open[0] + 2048 * open[1];
         for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], fl[0], flags], lim, [v[5], v[6], code, v[7]]); }
       } } }
   const near0 = (r, x, z) => { let best = [1e9, 0]; for (let k = 0; k + 1 < r.p.length; k++) { const [ax, az] = r.p[k], ex = r.p[k + 1][0] - ax, ez = r.p[k + 1][1] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < best[0]) best = [d, r.s[k] + t * (r.s[k + 1] - r.s[k])]; } return best[1]; };

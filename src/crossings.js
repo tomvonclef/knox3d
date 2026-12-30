@@ -1,6 +1,7 @@
 import { locustApproach } from './locustApproach.js';
 import daleOutline from './dalePavement.json' with { type: 'json' };
 import hallSlipOutline from './hallSlip.json' with { type: 'json' };
+import melrose from './melroseApron.json' with { type: 'json' };
 import { inside } from './campusPlan.js';
 import { cooperCrossing } from './cooper.js';
 import { henleyCrossing } from './henleyCrossing.js';
@@ -8,6 +9,13 @@ import { henleyCrossing } from './henleyCrossing.js';
 // reads the look and the walking direction from the open map and from the
 // aerials, and writes them into the crossings of city.dat.
 // references/stripes.md says what was read and what is estimated.
+
+// Keep cars and street furniture clear of the crossing through the
+// parking cut on Melrose Avenue.
+const melroseCut = melrose.flat().map(v => Math.round(v * 10));
+export function onMelrose(x, z) {
+  return x > -963 && x < -934 && z > 824 && z < 848 && inside(melroseCut, x, z);
+}
 
 // Override the mapped turn lanes where their old edges cover the island.
 const [apron, island] = hallSlipOutline.map(p => p.flat().map(x => Math.round(x * 10)));
@@ -120,7 +128,9 @@ const walks = [
     stop: [-1021.29, 312.04, -1018.92, 317.93] },
   { at: [-10031, 3077], span: [1.2, 2.97], bar: [1.37, -.55], count: 8, width: .45, mapped: [-10035, 3070] },
   // Short dashes from the parking row on one-way Melrose Avenue.
-  { at: [-9483, 8381], mapped: [-9485, 8380], span: [.93, 1.02], bar: [.41, -.37], width: .44, count: 4 },
+  { at: [-9480, 8384], mapped: [-9485, 8380], span: [3.1, 3.4], bar: [.41, -.37], width: .44, count: 11 },
+  // Middle Drive beside the stairs below Ayres Hall.
+  { at: [-5330, 4579], mapped: [-5335, 4568], span: [2.45, 1.83], bar: [-.69, .77], count: 11 },
   estabrook
 ];
 const hedge = (x, z) => x === -7744 && z === -1059;

@@ -890,8 +890,19 @@ The white peaks repeat at 0.616 m across the walk. Use 13 bars, estimated
 30 cm wide, and a 3.62 m stop. The lower resolution
 [April 2023 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235800,3983640,235840,3983680/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
 shows the same short stop and crossing but cannot resolve the individual bars.
-The modeled street is wider than the photographed crossing. Keep the
-photographed span and end both parking lines behind the stop.
+Both frames put the walk between the western apron and eastern curb.
+The 11 m mapped width left 2.51 m and 1.29 m beyond the outer stripe
+centers. The [measured profile](../src/highlandCurbs.json) narrows
+14th to about 8.4 m at the walk. These gaps are now 0.44 m and 0.57 m.
+Keep both parking lines behind the stop.
+
+The two yellow ends on Highland are about 5.3 m west and 8.1 m east
+of the junction and 1.1–1.3 m south of the mapped axis. The gutter
+lows in the 2016 returns are about 10 m apart. Allowing for the curbs,
+estimate 10.5 m between them, with 1.35 m corner radii. Move the three
+driveway aprons with the curbs and omit the short parking fragments
+beside the eastern entrances. Cars obscure part of the northern parking
+line. Its end and the transitions back to mapped widths are estimates.
 
 The 2016 USGS ground returns fall about 36 cm across the walk. Median
 absolute terrain error for 73 ground returns there is 3.6 cm. Split each
@@ -908,13 +919,58 @@ shows a narrow row of dashes skewed across the street. The [April 2023 view](htt
 shows the same narrow band, too coarse to resolve the spacing.
 
 Five brightness profiles along the row give a repeat distance of
-0.92–0.93 m. Fit four dashes to that interval on the modeled 4 m
-carriageway. Estimate 1.10 × 0.44 m for each mark. End the marks at the curbs.
-The aerial shows dashes continuing toward the parking and construction
-edge. Within the crossing, the mean 2025 brightness under the projected
-marks relative to the gaps rose from −0.7 to +14.1 on an 8-bit scale.
+0.92–0.93 m. Eleven successive marks are brighter than their gaps by
+10–21 on an 8-bit scale. They extend from (−951.1, 835.0) between the
+parked cars to (−944.9, 841.8) by the construction barrier. Over the
+whole row, the mean brightness beneath the projected paint relative
+to the gaps rose from −0.7 to +13.7. Estimate 1.10 × 0.44 m per mark.
+
+The mapped 4 m lane omits the paved area at both ends. Trace the
+[parking cut and apron](../src/melroseApron.json) from the parked
+cars and the visible pavement edges in both years. The precise edge
+by the barrier and transitions back to the mapped width are estimates.
+Keep the cut clear of junction rounding so it fits between the stalls.
 
 The [USGS ground returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
-agree with the existing grade to 3.5 cm at the median of 126 samples.
-All 2,600 samples across the dashes stay at least 20 cm inside the curb
-and 5.4–5.5 cm above the surface.
+agree with the existing grade to 3.4 cm at the median of 769 samples.
+All 7,150 samples across the dashes stay at least 20 cm inside the curb
+and 5.4–5.7 cm above the surface.
+
+### Middle Drive below Ayres Hall (D12)
+
+[Way 1354199816](https://www.openstreetmap.org/way/1354199816)
+marks the short diagonal crossing where Middle meets Circle Drive.
+The [walk to the stairs](https://www.openstreetmap.org/way/1354382253)
+across both streets is unmarked. The [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236062,3983279,236110,3983315/1056x792.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+gives the extent of the bright band. The [October 2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236062,3983279,236110,3983315/1056x792.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+resolves the narrow stripes in the tree shadow. Neither image supports
+the generated stop line 6 m to the east, and the mapped crossing is
+uncontrolled.
+
+Brightness profiles in the central 3.75 m give a repeat distance near
+0.61 m along the walk. Estimate eleven 0.30 × 2.07 m stripes from the
+visible span, including the east end partly hidden by foliage. In the
+central area, the mean brightness of 2025 pixels under projected paint
+relative to the gaps rose from −1.8 to +6.6 on an 8-bit scale.
+
+The [2016 USGS data](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+give an 8 cm median absolute terrain difference for 111 ground returns.
+The old northwest stripe crossed the modeled curb and dipped 1.2 cm
+below the surface. In 7,150 samples, the new paint stays on pavement
+and 2.8–5.8 cm above it.
+
+The two nominal 8 m roads covered the north walk and the divider between
+[Middle](https://www.openstreetmap.org/way/135678403) and
+[Circle](https://www.openstreetmap.org/way/19543664). The April photograph
+shows the north edge. Under the tree canopy the ground returns resolve
+both edges of the divider by intensity and height. Near x = −524 the
+median height rises from 28.38 m on Middle (six returns near z = 456)
+to 29.23 m on the divider (ten near z = 458), then levels out toward
+Circle. The location of the tip is an estimate to about half a metre.
+
+`src/middleCurbs.json` cuts the walk and divider out of the roadway
+and tapers back to the mapped widths beyond the junction. The south edge
+of Circle is unchanged. Measured along the diagonal, the first and last
+stripe centers are 1.46 m and 0.75 m from their respective curbs. All
+paint samples clear the curb by at least 28 cm. Both mapped road axes
+keep at least 1.45 m of pavement to either side through the correction.

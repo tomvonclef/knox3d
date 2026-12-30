@@ -613,3 +613,63 @@ to the survey, including the returns used to estimate the slopes.
 Twenty-three returns differ by more than 0.3 m. The largest error of
 2.05 m is at the step where lower roof returns extend about a metre
 east of the mapped corner. The wall location follows the aerials.
+
+## Wall Avenue at Strong Street
+
+The north side of Wall Avenue between the TVA tower and Gay Street
+has a broad clear lower roof facing the street. Compare the
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236709.32,3984134.66,236773.32,3984198.66/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236702.94,3984134.13,236766.94,3984198.13/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+NAIP crops aligned to the roof. The later image shows the equipment
+in shadow on the earlier flight. Both show the long upper room, round
+cap and recessed east end. The street views below the parapet do not
+resolve the equipment.
+
+Parts 162 and 163 share seed 26. The model placed a stair and scattered
+units on a lower roof at y 48.9 and filled the upper room to y 53.9.
+[wallAvenueRoof.js](../src/wallAvenueRoof.js) keeps the lower building
+and replaces the upper room and units. Measure east and north along
+the walls from (106.5, −386.2). The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+puts the lower roof at y 49.50 and the upper roof at y 54.87. The
+raised cover on the west reaches 56.55. At the opposite end, between
+25 and 30 m east, the equipment sits below the coping at 52.39 and
+50.67. Cap diameters, trim and equipment outlines remain approximate.
+
+The October image shows two pale bands across the north unit with
+a dark join about 31.9 m north of the corner. In the well, three pale
+panels run lengthwise at the north end of the higher unit. The survey
+returns continue across the joins at roughly y 51.23 and 52.39, so
+the panels share the existing top surfaces. Their widths and finishes
+are estimates. The April flight leaves the north unit in shadow.
+
+Of 2,996 returns between y 47 and 59 within the footprint, 2,613 have
+the building classification. For those, median absolute height error
+fell from 0.63 to 0.03 m and the 95th percentile from 2.67 to 0.09 m.
+Across all 2,996 returns the corresponding changes were 0.64 to 0.04 m
+and 3.67 to 2.78 m. These figures measure fit to the same survey used
+for the levels. At the walls, several heights occur at nearly the same
+plan position. The largest remaining difference is 5.60 m at the west
+edge. The lower building retains its existing parapet height.
+
+## 11th Street above World’s Fair Park Drive
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236097,3983713,236129,3983741/960x840.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows two parallel ridges and three light chimney caps beside the
+playground. The [April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236097,3983713,236129,3983741/960x840.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows the same pair of roofs with more shadow. The earlier model gave
+part 452 a flat central section and part 453 a hip.
+
+In [eleventhGables.js](../src/eleventhGables.js) measure u along the
+ridges, 0.4065 radians north of east from (−519.7, 26.3), and v toward
+Clinch. The [2016 USGS point cloud](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+gives slopes near 1.2 on both main gables and 0.68 on the cross gables.
+The main ridges reach y 43.53 and 43.39. The chimney caps reach 44.84,
+44.65 and 44.55. Eave positions, details of the small projecting bays
+and chimney widths are estimates. Leave 14 cm between the overhangs.
+The two mapped footprints, porches and steps stay in place.
+
+For 282 classified building returns inside both outlines, median absolute
+error fell from 69.6 cm to 6.7 cm and the 90th percentile fell from
+2.60 m to 0.27 m. The model covers both footprints and clears the next
+one to the south by 54 cm. The comparison covers a 32 by 28 m rectangle
+centered at (−510, 28).

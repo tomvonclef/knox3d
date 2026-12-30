@@ -1,4 +1,5 @@
 import { towerFrame, towerPlant } from './summitTowers.js';
+import { wallFrame, wallAvenueRoof } from './wallAvenueRoof.js';
 import { depotFrame, fairDepot } from './fairDepotRoof.js';
 import { frame } from './hiltonPlan.js';
 import { hilton, hiltonGarage, hiltonPodium } from './hilton.js';
@@ -25,6 +26,7 @@ const sites = {
   253: [300.4, -169.1, .425, 461, state],
   670: [195.5, -12.7, .41, 466, vents],
   869: [527, 2, .405, 189, southCentral],
+  26: [...wallFrame, 500, wallAvenueRoof, 550],
   594: [...depotFrame, 266, fairDepot],
   555: [-797.1, -285.1, -.419, 319, shed],
 };
@@ -38,7 +40,7 @@ export function roofLayout(part) {
   if (upper && part[2] === upper) return { skip: true };
   if (part[2] === top) {
     // At South Central the recorded top is only 5 cm above the membrane.
-    const parapet = draw === southCentral ? .05 : draw === towerPlant ? .38 : undefined;
+    const parapet = draw === southCentral ? .05 : draw === towerPlant ? .38 : draw === wallAvenueRoof ? .5 : undefined;
     return { x, z, angle, draw, parapet };
   }
 }

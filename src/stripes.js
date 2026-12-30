@@ -2,6 +2,7 @@
 // references/stripes.md lists the aerials behind this table and says which
 // entries are estimates. roadPaint() in land.js draws the result.
 
+import { highlandClear, highlandFrame, highlandProfile } from './highlandCurbs.js';
 import { hallSection } from './hallMedian.js';
 import { sidewalk } from './curbs.js';
 import { drivewayFinder } from './driveways.js';
@@ -147,7 +148,7 @@ export function trafficLanes(city) {
     for (let k = 1; k < p.length; k++) {
       const [ax, az] = p[k - 1], [bx, bz] = p[k], l = Math.hypot(bx - ax, bz - az);
       if (l < .01) continue;
-      const seg = { ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, l, s, w, marks, strict, over, road };
+      const seg = { profile: highlandProfile(road), ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, l, s, w, marks, strict, over, road };
       for (let u = Math.floor((Math.min(ax, bx) - reach) / CELL); u <= Math.floor((Math.max(ax, bx) + reach) / CELL); u++) {
         for (let v = Math.floor((Math.min(az, bz) - reach) / CELL); v <= Math.floor((Math.max(az, bz) + reach) / CELL); v++) {
           const key = `${u},${v}`;
@@ -164,7 +165,17 @@ export function trafficLanes(city) {
     let found = false;
     for (const q of grid.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []) {
       const t = (x - q.ax) * q.dx + (z - q.az) * q.dz, v = (x - q.ax) * -q.dz + (z - q.az) * q.dx;
-      if (t < 0 || t > q.l || Math.abs(v) > q.w / 2 + q.over + beside(q.road, q.s + t, Math.sign(v))) continue;
+      if (t < 0 || t > q.l) continue;
+      const section = highlandFrame(q.profile, q.s+t);
+      if (section) {
+        const lateral = Math.abs(v-section.center), inner = section.half * (1-2*parkingWidth(q.w/2)/q.w);
+        if (lateral > section.half + q.over) continue;
+        // Leave room for the body of a car on both sides of its center.
+        if (highlandClear(q.profile, q.s+t) || lateral < inner + .8 || lateral > section.half - .8) found = true;
+        else return false;
+        continue;
+      }
+      if (Math.abs(v) > q.w / 2 + q.over + beside(q.road, q.s + t, Math.sign(v))) continue;
       const m = q.marks.find(m => q.s + t < m.until) ?? q.marks.at(-1);
       const half = q.w / 2;
       const inBay = (v < 0 ? m.left : m.right) && Math.abs(v) >= half - parkingWidth(half) && Math.abs(v) < half;
