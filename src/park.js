@@ -127,6 +127,17 @@ export function shrubs(W, edge, banks) {
   // scrub above the rocks along the river
   const above = W.bankSeedSurface ?? W.surfAt, grade = W.bankSeedGround ?? y;
   const n1 = out.length; for (let i = 0; banks && i < 90000 && out.length - n1 < 1100; i++) { const x = -620 + r() * 1620, z = 200 + r() * 800, h = grade(x, z); if (h < 1.5 || h > 5.2) continue; const s = Math.hypot(grade(x + 2, z) - grade(x - 2, z), grade(x, z + 2) - grade(x, z - 2)) / 4; if (s < .2 || above(x, z) - h > .8 || edge(x, z) < 2.2 || Math.hypot(x - 313, z - 438) < 42 || Math.sin(x * .09 + z * .05) + Math.sin(z * .17 - x * .06) < -.5) continue; out.push([x, z, .7 + r() * r() * 1.6, null]); }
+  // The inset shore below Henley leaves three candidates in water.
+  // Move only those roots inland after the seeded pass.
+  for (let i=n1; i<out.length; i++) {
+    const [x,z] = out[i];
+    if (x>161 && x<168 && z>884 && z<888 && y(x,z)<=.15) {
+      for (let d=.5; d<=8; d+=.5) if (y(x,z+d)>.4) {
+        out[i][1] = z+d;
+        break;
+      }
+    }
+  }
   // The number of riverside shrubs depends on the shoreline. Resume
   // the plaza's own sequence so a new bank cannot move its plantings.
   const plaza = banks ? rng(1889610237) : r;

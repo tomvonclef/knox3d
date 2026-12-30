@@ -98,6 +98,24 @@ const shelf = [
   [516, 656, -0.28, 0.86, 1.14],
 ];
 
+// Between the railroad bridge and Henley the crowns project far
+// beyond the ground. Use the wet and dry returns under the canopy.
+const henleyCove = [
+  [148, 892, -0.62, -0.13, 0.65],
+  [152, 892, -0.64, -0.14],
+  [156, 888, -0.17, -0.39, 1.36],
+  [160, 884, -0.15, -0.51, 0.31],
+  [164, 880, -0.31, -0.55, -0.18, 1.64],
+  [168, 868, -0.41, -0.12, -0.33, -0.45, -0.22, 1.3],
+  [172, 864, -0.35, -0.61, -0.58, -0.56, -0.2, 0.85],
+  [176, 848, -0.62, -0.62, -0.52, -0.5, -0.6, -0.46, -0.19, 0.37],
+  [180, 844, -0.62, -0.62, -0.34, -0.64, -0.44, -0.38, -0.05, 0.72],
+  [184, 844, -0.61, -0.59, -0.46, -0.21, 1.11, 2.12],
+  [188, 840, -0.61, -0.63, 0.39, 0.69],
+  [192, 836, -0.62, -0.54, -0.24, 1.07],
+  [196, 840, 0.1],
+];
+
 // The procedural scrub is seeded in a single pass along the river.
 // Sample the old slope for placement and the new one for root heights.
 function preservePlanting(W, tri, x0, z0, size) {
@@ -118,6 +136,8 @@ function preservePlanting(W, tri, x0, z0, size) {
 
 export function gradeRiverBanks(W, half, groundCells, tri) {
   gradeHenleyBank(W, half, groundCells, tri);
+  preservePlanting(W, tri, 140, 828, 80);
+  gradeSlopes(W, half, groundCells, henleyCove);
   // Jones Street loading pier and pipes.
   preservePlanting(W, tri, 896, 276, 128);
   gradeSlopes(W, half, groundCells, banks);
@@ -160,11 +180,11 @@ function gradeSlopes(W, half, groundCells, rows) {
     const x = (k % 512) * 4 - half + 2, z = Math.floor(k / 512) * 4 - half + 2;
     groundCells.add(k);
     W.navH[k] = W.groundAt(x,z);
-    if ((rows === shelf || rows === basler) && W.navH[k] <= .15) W.cost0[k] = 0;
+    if ((rows === shelf || rows === basler || rows === henleyCove) && W.navH[k] <= .15) W.cost0[k] = 0;
     for (const a of [x - 1, x + 1]) for (const b of [z - 1, z + 1]) {
       const index = ((b + half) >> 1) * 1024 + ((a + half) >> 1);
       const y=W.groundAt(a,b);
-      W.surf[index] = rows===basler && W.surf[index]<4 ? y : Math.max(W.surf[index], y);
+      W.surf[index] = rows === henleyCove || (rows===basler && W.surf[index]<4) ? y : Math.max(W.surf[index], y);
     }
   }
 }

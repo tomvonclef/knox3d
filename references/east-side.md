@@ -342,3 +342,28 @@ median absolute height difference falls from 0.80 m to 0.03 m. The
 95th percentile remains about 3 m. That comparison includes returns
 from vertical surfaces below the eaves. Fascia, finishes and façade
 details are approximate.
+
+### Garage C at the Civic Coliseum (P6)
+
+The [2023 spring view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237553,3984027,237667,3984115/1140x880.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) separates the two rows beside the
+garage. The [October 2025 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237553,3984027,237667,3984115/1140x880.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the joined canopy
+and open field. Both keep the driveway clear. Trailers on the upper
+deck in October are absent in spring.
+
+Use the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+to check height above the median of the five nearest ground returns.
+Six field detections contained 513 ground returns and no unclassified
+points above 3 m. Shift the western tree to the measured row, narrow
+the tall crown near the driveway, and fill the gaps along both rows.
+The 19 new or refitted crowns include one by the east end of the
+garage at (1000, −327). Keep the nearby opening at (1019, −335).
+Returns within 2 m there are at grade.
+
+For a plan check, take (970, −320) as the origin with the first axis
+30° north of east and the second perpendicular toward the garage.
+Between −46 and 48 m along the first and −11 and 11.5 m along the
+second, 6,191 class 1 points stand more than 4 m above grade.
+Circular crown footprints contain 6,149 of them, up from 4,217.
+This is coverage on the fitting data. The survey cannot distinguish
+all the trunks under connected foliage. Their positions and the
+division between neighboring crowns are approximate.

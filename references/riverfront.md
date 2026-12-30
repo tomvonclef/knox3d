@@ -860,3 +860,41 @@ and short ladders on the north faces of the two southern river
 piers. The modeled sill is at 7.9 m. Fixture dimensions, tilt,
 ladder offsets and rung counts are estimates from the two views.
 The red channel markers remain on the two northern river piers.
+
+### J15 · South bank between Henley and the railroad bridge
+
+Compare [3 April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236751,3982848,236831,3982920/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917),
+[11 April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236751,3982848,236831,3982920/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236751,3982848,236831,3982920/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+USDA NAIP. The 80 × 72 m frame centered on (168, 871) covers the bend.
+The outermost branches project well past the waterline. In places
+the previous bank followed those branches. The long pale line that
+crosses the shallows shifts between flights. Its origin is unclear.
+
+In the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+take sections northeast from (160, 888) on a 45° bearing.
+Compare class 2 ground returns up to 6 m inland and class 9 water
+returns within 10 m offshore in the central strip, between x 153 and
+194 and stations −10 to +52 m. The water returns have median height
+−0.54 m. The model uses a fixed +0.15 m pool. The
+[TVA seasonal operating range](https://www.tva.com/energy/our-power-system/hydroelectric/fort-loudoun-reservoir)
+does not give local water levels on the flight dates.
+
+Fit 58 vertices of the existing 4 m grid in `src/riverBanks.js`.
+Reserve every fifth return from the least-squares fit. On 127 reserved
+ground returns the median absolute error falls from 0.54 to 0.16 m.
+The old terrain projected through the water surface at 392 of the
+679 water returns, including 86 of the 142 reserved. All now lie in open
+water. Submerged terrain constrains the shoreline only. The scan gives
+no river depth. The same triangles supply the walking elevations and
+the surface grid. Close the 39 newly submerged pathfinding cells.
+
+The outer crown near (178, 845) reaches about 16.5 m above datum.
+The smaller one near (187, 839) reaches about 12 m. The aerials also
+show an overhang just east of the railway and a break in the crowns
+toward the middle of the bend. Seven trees extend the existing groups.
+Estimate root positions on dry land and angle the trunks toward the
+upper returns. Keep the same placement in winter and at both levels
+of detail. The 17 clumps of brush below the high crowns approximate
+the lower vegetation. Three existing shrubs move upslope without
+changing the placement sequence elsewhere. See `test/riverBanks.test.js`
+and `test/gisTrees.test.js`.

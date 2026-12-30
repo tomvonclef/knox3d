@@ -274,3 +274,35 @@ and the last white car as shadows. Align five cars with occupied spaces
 after the parking draw. The scene keeps its original vehicle types and
 color sequence. The tests check both approaches, planted surfaces, car
 clearances and all 103 lines including hatch strokes.
+
+## Volunteer Landing beside Neyland Drive (N10)
+
+On the [October 2025 USDA NAIP frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237212,3983492,237328,3983658/1044x1494.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) a planted
+gap interrupts the two rows as they bend toward the bridge. The
+[April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237212,3983492,237328,3983658/1044x1494.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows cars on both sides of
+the southern aisle. The detected row at (654.5, 182.8) put 59 dividers
+in one straight line through the aisle. Its last three lines continued
+onto the grass, reaching up to 2.2 m beyond the modeled parking surface.
+
+Trace the [southern row](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237218,3983499,237296,3983587/1092x1232.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) from its southwest end
+at (613, 244.29). The painted lines rotate from about 45° to 20° south
+of east, at roughly 2.8 m intervals. Across the gap the [2023 northern
+crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237254,3983576,237308,3983658/756x1148.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the east row more clearly. In all, use
+87 dividers in four runs. Spacing under vehicles and shadows and the
+limits of each row beneath the trees are estimates. Center eight existing
+cars between the southern dividers after the seeded shuffle.
+
+Split each stripe at the edges of the 4 m terrain triangles so it follows
+the slope. In the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+1,105 ground returns near the southwest row have a median 3 cm below
+the modeled grade. Near the northwest bank 902 returns have a median
+9 cm above grade and the 90th percentile reaches 64 cm. The terrain
+still rounds off the steep edge by the road. Keep the existing heights,
+canopy and roadway intact.
+
+The asphalt and grass layers overlap near the northwest tree. End
+the paint before the grass, up to 1.43 m short of the full divider
+length. The southernmost end of the river-side row is ambiguous where
+the apron meets the walk. Stop at the last clear group of stalls.
+This alignment covers the aisle nearest Neyland Drive. The separate
+aisle east of the trees retains its previous layout.

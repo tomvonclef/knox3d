@@ -7,6 +7,7 @@ import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
 import { callawayPaint, hasCallaway } from './callawayRamp.js';
+import { gantryRibbon } from './i40.js';
 import { forkPaint, forkRibbon } from './blackstockFork.js';
 import { interstatePaint } from './interstateSign.js';
 import { parkwayPaint } from './parkwayBend.js';
@@ -729,7 +730,10 @@ export function roadPaint(W, u, lots, pip) {
         if (mimosa) [X,Z] = mimosaPoint(X,Z);
         if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
         let Y = yAt(r, X, Z, s);
-        if (fork) [X,Y,Z] = forkRibbon(X, Y, Z, r.L - s, v);
+        if (fork) {
+          [X,Y,Z] = forkRibbon(X, Y, Z, r.L - s, v);
+          [X,Y,Z] = gantryRibbon(X, Y, Z, r.L - s, v, dx, dz);
+        }
         o.push([X, Y, Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
         // a ramp crosses this edge line where it joins
         o.joined = [lo + .75, hi - .75].map(v => r.cl < 3 && layout.joined(r, s, x - dz * v, z + dx * v)); return o; });

@@ -51,6 +51,7 @@ import { nelsonParking } from './nelsonParking.js';
 import { visionCars, visionIslands, visionParking } from './visionParking.js';
 import { dawsonParking } from './dawsonParking.js';
 import { fairParking } from './fairParking.js';
+import { landingLot, landingPaint, landingCars } from './landingLot.js';
 import { grandParking } from './grandParking.js';
 import { vineParking } from './vineParking.js';
 import { hillParking } from './hillParking.js';
@@ -137,8 +138,8 @@ import { hallMedian } from './hallMedian.js';
 import { westernSpans, westernViaduct, westernPiers } from './westernBridge.js';
 import { callawaySpans, callawayGantry, callawayJoint, callawayRails } from './callawayRamp.js';
 import { middleSpan, blackstockPier, westTerminal } from './blackstockSpans.js';
-import { forkGantry } from './blackstockFork.js';
-import { forkShoulders, forkBarrier, forkBarriers, westboundShoulders, westboundBarriers, solidBarrier, oakShoulders, oakBarrier, oakBarriers, oakPier } from './i40.js';
+import { approachGantry, forkGantry } from './blackstockFork.js';
+import { gantryRails, forkShoulders, forkBarrier, forkBarriers, westboundShoulders, westboundBarriers, solidBarrier, oakShoulders, oakBarrier, oakBarriers, oakPier } from './i40.js';
 import { planHome, dress, brickCoat } from './houses.js'; import { garageLook, deckOf } from './garages.js';
 const cvs = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
@@ -498,7 +499,11 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       if (westernViaduct(dk)) westernPiers(g, dk, W.groundAt);
       if (dk === westbound) westboundBarriers(g, dk, lift);
       if (dk === oak) oakBarriers(g, dk, lift);
-      if (dk === fork) forkBarriers(g, dk, lift);
+      if (dk === fork) {
+        forkBarriers(g, dk, lift);
+        gantryRails(g, dk, lift);
+        approachGantry(W,g);
+      }
       // Use one render offset on the shared slab. Return to the
       // per-span offset on the first unchanged cross section.
       const rise = i => approach && dk.roll[i] !== undefined ? .028 : lift;
@@ -549,6 +554,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const shade = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -60 && u < -30 && v > -18 && v < 21; }; // behind the stage the photo's dark shapes are purple-leaved trees and their shadows, not cars
   const stalls = [], spots = [], uncovered = [], { cars, rows } = W.cars, mids = [];
   const stripes = [];
+  let landingLines;
   for (let i = 0; i < rows.length; i += 4) {
     const [X, Z, a, n] = rows.slice(i, i + 4);
     const x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958);
@@ -585,13 +591,17 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     }
     // Replace seven crossing rows with the five curved banks at Grand.
     // Keep all old midpoints for the fallback lot check below.
-    const grand = grandParking(X,Z);
-    if (grand) stripes.push(...grand);
+    // One straight detected row at Volunteer Landing crosses the
+    // aisle and the grass. The markings bend with the parking lot.
+    const landing = X === 6545 && Z === 1828;
+    if (landing) landingLines = landingLot();
+    const measured = landing ? landingPaint(landingLines) : grandParking(X,Z);
+    if (measured) stripes.push(...measured);
     for (let k = 0; k <= n; k++) {
       const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c;
       // False stalls at Atchley and the Heins yard. Keep the midpoints
       // to suppress the fallback lot stripes, but omit the false paint.
-      if (!grand && !abutmentClearance(x1,z1) && !(X === 9920 && Z === 8719 || X === -8852 && Z === -3741 || X === -8352 && Z === -3225)) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
+      if (!measured && !abutmentClearance(x1,z1) && !(X === 9920 && Z === 8719 || X === -8852 && Z === -3741 || X === -8352 && Z === -3225)) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
       mids.push([x1, z1]);
     }
   }
@@ -776,6 +786,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     out.cars.spots.push(...parked);
     promenadeParking(out.cars.spots);
     if (atVision) visionCars(out.cars.spots);
+    if (landingLines) landingCars(out.cars.spots, landingLines);
     mainGarageParking(W.city.parts,out.cars.spots);
   }
   return out;

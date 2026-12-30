@@ -232,8 +232,9 @@ export function lampPlan(W, idx) {
         .some(([a,b]) => Math.hypot(x-a, z-b) < .1));
     // Remove procedural masts from the measured Blackstock lanes
     // and the Callaway shoulders and deck, retaining their draws.
-    const fork = k === 2 && x < -766 && z < -676 &&
-      [[-783.97,-756.77],[-776.10,-794.75],[-798.96,-797.32],[-767.37,-678.28],[-772.89,-715.20],
+    const fork = k === 2 && x < -648 && z < -542 &&
+      [[-648.51,-542.63],[-680.15,-562.42],[-697.38,-595.43],[-727.36,-617.37],[-681.02,-578.73],
+       [-783.97,-756.77],[-776.10,-794.75],[-798.96,-797.32],[-767.37,-678.28],[-772.89,-715.20],
        [-896.11,-895.32],[-888.98,-853.86],[-868.58,-808.21]]
         .some(([a,b]) => Math.hypot(x-a, z-b) < .1);
     // At Walnut two generated poles sit in the eastbound turn

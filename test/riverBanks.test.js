@@ -89,3 +89,39 @@ test('shallow water west of Gay Street Bridge stays open to the river', () => {
   assert.ok(W.bankSeedGround(484,692) < -1);
   assert.ok(W.groundAt(484,692) > .15);
 });
+
+test('the south bank between Henley and the railway recedes under its overhanging trees', () => {
+  // Class 9 returns under the crowns and medians of class 2 within
+  // 95 cm along each axis, on land and across the shallow shelf.
+  for (const [x,z] of [[161.24,887.85],[166.47,882.45],[171.28,875.82],
+    [176.56,868.11],[178.88,862.72],[180.06,855.42],[184.70,849.32]]) {
+    assert.ok(W.groundAt(x,z)<.15, [x,z].join());
+  }
+  for (const [x,z,y] of [[156,896,1.55],[172,880,-.21],[176,872,-.2],
+    [176,876,.21],[184,856,-.25],[184,860,1.2],[184,864,2.23],
+    [188,848,.5],[188,852,.64],[192,848,1.04]]) {
+    assert.ok(Math.abs(W.groundAt(x,z)-y)<.25, [x,z].join());
+  }
+  for (let x=146; x<=198; x+=.5) {
+    let dry = false;
+    for (let z=824; z<=906; z+=.25) {
+      const land = W.groundAt(x,z)>.15;
+      assert.ok(!dry || land, [x,z].join());
+      dry = land;
+    }
+    assert.ok(dry);
+  }
+  for (const [x,z] of [[154,894],[162,886],[166,882],[174,874],
+    [178,862],[182,850],[186,854],[190,850]]) {
+    const i = W.cell(x,z);
+    assert.ok(Math.abs(W.navH[i]-W.groundAt(x,z))<.001);
+    if (W.navH[i]<=.15) assert.equal(W.cost0[i],0);
+    for (const a of [x-1,x+1]) for (const b of [z-1,z+1]) {
+      assert.equal(W.walkAt(a,b),W.groundAt(a,b));
+      assert.ok(Math.abs(W.surfAt(a,b)-W.groundAt(a,b))<.001);
+    }
+  }
+  const low = shrubs(W,roadIndex(W).edge,true);
+  for (const [x,z] of low) if (x>144 && x<200 && z>832 && z<904)
+    assert.ok(W.groundAt(x,z)>.15,[x,z].join());
+});

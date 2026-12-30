@@ -55,11 +55,18 @@ export function forkGantry(W,g) {
   signFrame(W,g,-783.75,-736.36,.274,12.8,24,42.22,[[-2.14,43.18,3.91],[1.91,43.32,4.0]]);
 }
 
-export function signFrame(W,g,x,z,yaw,half,bays,beam,panels,baseWidth) {
+// The nearer truss is mounted on the parapets, above the approach
+// deck at station 56 plus 2.46 m. The two panels face southeast.
+export function approachGantry(W,g) {
+  signFrame(W,g,-701.02,-597.52,.733,6.69,13,42.47,
+    [[-1.89,43.40,3.93],[2.11,43.50,3.85]],.4,u=>34.94-.027*u);
+}
+
+export function signFrame(W,g,x,z,yaw,half,bays,beam,panels,baseWidth,seat) {
   g.push(x,0,z,0,yaw);
   const steel = '#a9afac';
   for (const u of [-half,half]) {
-    const h = W.groundAt(x+u*Math.cos(yaw),z-u*Math.sin(yaw));
+    const h = seat ? seat(u) : W.groundAt(x+u*Math.cos(yaw),z-u*Math.sin(yaw));
     g.set('#bebbb0',.85);
     if (baseWidth) g.box(u,h-.08,0,baseWidth,.75,1.32);
     else g.cyl(u,h-.08,0,.69,.75,10);

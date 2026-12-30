@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Scene } from 'three';
+import { Matrix4, Quaternion, Scene, Vector3 } from 'three';
 import { Geo } from '../src/common.js';
 import { courtTrees, jacksonCourt } from '../src/jacksonCourt.js';
 import { ornamentals } from '../src/krutchTrees.js';
@@ -264,5 +264,62 @@ test('the east Vision median carries one low crown separate from the five new tr
     const trees = list.filter(t => Math.hypot(t.x-x,t.z-z)<.1);
     assert.equal(trees.length,1);
     assert.equal(trees[0].y,W.walkAt(x,z));
+  }
+});
+
+test('Garage C has two rows of trees and the field stays open', () => {
+  const row = tiles.find(t => t.x === 970 && t.z === -320 && t.kind === 1);
+  assert.equal(row.hi.count, 19);
+  assert.equal(row.lo.count, row.hi.count);
+  for (let i = 0; i < row.hi.count; i++) {
+    const matrix = m => m.instanceMatrix.array.slice(i * 16, i * 16 + 16);
+    assert.deepEqual(matrix(row.hi), matrix(row.lo));
+    const [x, y, z] = matrix(row.hi).slice(12,15);
+    assert.ok(Math.abs(y + .15 - W.groundAt(x,z)) < .01, [x,y,z]);
+    assert.ok(!W.inTraffic(x,z), [x,z]);
+    const near = list.filter(p => Math.hypot(x-p.x, z-p.z) < 1);
+    assert.equal(near.length, 1, [x,z]);
+    assert.ok(near[0].h > 5 && near[0].h < 19, [x,z,near[0].h]);
+    // The back of the garage runs between these two mapped corners.
+    assert.ok(z < -275.4 - (x - 915.8) * 56.7/99.3 - 1, [x,z]);
+  }
+  for (const [x,z] of [[954.1,-338.8],[985.8,-357.3],[969.4,-352.8],
+    [960.8,-346.3],[933.7,-318.8],[930.8,-329.7],[924.2,-313.2]]) {
+    assert.ok(!list.some(p => Math.hypot(p.x-x,p.z-z) < p.crown/2), [x,z]);
+  }
+  for (const [x,z,top] of [[949,-302.4,40.1],[1006.7,-350.4,48.1],[1000,-327,41.9]]) {
+    const p = list.find(t => t.x === x && t.z === z);
+    assert.ok(p && Math.abs(p.y+p.h-top) < .01);
+  }
+});
+
+test('trees over the Henley cove lean out from dry ground at both distances', () => {
+  const group = tiles.filter(t=>t.x===174 && t.z===870);
+  assert.deepEqual(group.map(t=>[t.kind,t.hi.count]),[[1,7],[4,17]]);
+  for (const {hi,lo,kind,bare} of group) {
+    for (const mesh of kind===4 ? [lo] : [lo,bare.hi,bare.lo]) {
+      assert.deepEqual(hi.instanceMatrix.array,mesh.instanceMatrix.array);
+    }
+    for (let i=0; i<hi.count; i++) {
+      const e = hi.instanceMatrix.array.subarray(i*16,i*16+16);
+      const pos=new Vector3(), rot=new Quaternion(), size=new Vector3();
+      new Matrix4().fromArray(e).decompose(pos,rot,size);
+      const back=new Matrix4().compose(pos,rot,size);
+      assert.ok(back.elements.every((v,j)=>Math.abs(v-e[j])<.00001));
+      const x=e[12], z=e[14], y=W.groundAt(x,z);
+      assert.ok(y>.15 && Math.abs(y-e[13]-.15)<.001,[x,z].join());
+      if (kind===4) continue;
+      const tree = list.find(t=>Math.hypot(t.x-x,t.z-z)<.01);
+      assert.ok(tree && Math.abs(tree.h-e[5])<.01);
+      // The western lobe in the 2016 cloud rises above the water to 16.5 m.
+      if (Math.abs(x-187.9)<.01) {
+        assert.ok(Math.hypot(x+e[4]-178,z+e[6]-845)<1.5);
+        assert.ok(Math.abs(y+tree.h-16.5)<.3);
+      }
+    }
+  }
+  for (const id of [196,264,331,653]) {
+    const t = list.find(p=>p.id===id);
+    assert.ok(t.y>.15 && Math.abs(t.y-W.groundAt(t.x,t.z))<.001);
   }
 });

@@ -1148,3 +1148,29 @@ It replaces two internal driveway cuts and moves the remaining opening
 to the continuation of the service road. Keep the footbridge and
 greenway intact. The north approach corner radii and the concrete
 separator east of the intersection remain approximate.
+
+## Elevated approach to the Blackstock fork (C4)
+
+USDA NAIP [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235875,3984307,235972,3984398/1067x1001.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235875,3984307,235972,3984398/1067x1001.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) both show a
+sign bridge across the two lanes near (−701.02, −597.52). The
+[2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+gives 42 high returns across the span, including rows near +42.47 m
+and +43.45 m. Place the posts 13.38 m apart on the two parapets.
+The two blank panels follow the sign shadow. Their exact split and
+lower edges, the steelwork and the pier seats are estimates. No
+lettering could be verified.
+
+The existing alignment passes left of the lane divider. Measure the
+two deck edges and crossfall relative to that line, widening to
+13.95 m under the gantry. The 2025 paint has about 7.4 m between
+the edge lines and the divider shifts up to 3.32 m to the right.
+Taper back to the old section at deck stations 43 and 64. Adjust
+the three pier seats and omit five generated masts conflicting with
+the bridge. Keep the road and walk levels below it unchanged.
+
+At stations 48–60 the deck covers 1,808 of 1,808 road samples, up
+from 1,275. The median plan distance from 210 parapet samples to the
+nearest edge drops from 2.85 m to 0.30 m. The modeled overhead signs
+clear both lanes by at least 6.29 m. A 25 cm grid over the paved
+crossing below gives at least 5.87 m of clearance.

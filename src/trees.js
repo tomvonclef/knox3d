@@ -511,6 +511,37 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // The crown at the head of the east Vision median is shrub height.
   const bedY = W.walkAt(906.37, -113.04);
   tile(906, -113, 4, [[906.37, -113.04, bedY + 1.22, 1.99, bedY]], true);
+  // Staggered rows behind Coliseum Garage C. Preserve the narrow
+  // break in the upper row near the entrance at the east end.
+  tile(970,-320,1,[
+    [930.4,-304.6,36.5,4.6], [943.3,-310.3,35.4,4.7], [951.5,-316.0,39.4,5.6],
+    [961.1,-321.4,39.2,6], [969.0,-325.8,42.1,5.6], [992.6,-338.8,40.6,5.3],
+    [1005.7,-345.1,47.1,5.9], [1006.7,-350.4,48.1,5.4],
+    [934.3,-295.9,38.6,5.9], [941.4,-299.6,39.1,5.8], [949.0,-302.4,40.1,6.2],
+    [960.9,-309.7,40.7,6.1], [966.9,-313.4,41.5,6.2], [971.4,-317.7,41.3,4.8],
+    [980.7,-321.5,41.5,5.9], [985.6,-325.1,44.8,6.6], [997.4,-332.6,42.5,5.1],
+    [1000.0,-327.0,41.9,4.8], [1004.4,-336.4,42.8,6.5],
+  ],true);
+  // Below Henley, near the railroad bridge. Laser returns put the
+  // outer crowns above open water. Place their feet on the bank and
+  // lean the trunks toward those returns, including the bare branches.
+  tile(174, 870, 1, [
+    [151.5, 898.1, 16.6, 4.8, -2.8, -4.4],
+    [176.8, 876.8, 16.1, 4.2, -7.7, -12.1],
+    [184.2, 859.2, 14.4, 4.2, -10, -1.2],
+    [187.9, 849.7, 16.4, 5.1, -11.1, -5],
+    [190.8, 849.2, 15.9, 4.8, -4, -4.2],
+    [196.4, 842.6, 11.8, 4.6, -10.4, -4.2],
+    [191.3, 862.5, 28.1, 5.3, -3.2, 0.9]
+  ].map(([x,z,h,r,dx,dz]) => [x,z,h,r,W.groundAt(x,z),null,{lean:[dx,dz]}]), true);
+  tile(174, 870, 4, [
+    [149.2, 900.3, 3.3, 3.1], [153.6, 897.6, 3, 2.7], [155.5, 901.3, 3.2, 3.5],
+    [158.8, 894.7, 2.6, 2.7], [162.1, 892.7, 3.2, 3.1], [165.2, 889.4, 3, 2.5],
+    [173.9, 882.7, 2.4, 2.4], [177.1, 879.9, 3.2, 3.2], [178.2, 875.3, 2.9, 2.6],
+    [181.7, 871.1, 2.4, 2.7], [184, 868.1, 3.6, 3], [182.8, 864.4, 3.1, 2.6],
+    [184.7, 862.1, 3.6, 2.9], [187.3, 860, 3.1, 2.8], [186.5, 856.3, 3.8, 3.1],
+    [191.9, 855.5, 3.9, 3.8], [191.3, 849.4, 3.8, 3.1]
+  ].map(bankPlant), true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
@@ -519,9 +550,18 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     const mesh = [hi[kind], lo[kind]].map(G => { const m = new T.InstancedMesh(G, leaf, ids.length); m.customDepthMaterial = leafDepth; m.receiveShadow = true; return m; });
     // Foliage that falls goes after the rest, so that winter can leave it out.
     const falling = measured ? ids.filter(p => p[6]?.falls).length : 0; let stay = 0, gone = ids.length - falling;
-    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint, { crown = 2 * radius, falls } = {}], j) => {
+    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint, { crown = 2 * radius, falls, lean } = {}], j) => {
       const w = radius / reach[kind], h = Math.max(kind === 4 ? .16 : 2, top - y);
-      M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
+      Q.setFromAxisAngle(up, river() * 6.28);
+      const scale = new T.Vector3(w,h,w);
+      if (lean) {
+        // Rotate the whole tree around its root. Use a longer trunk
+        // for the same rise so the GLB's rotation and scale match.
+        const axis = new T.Vector3(lean[0],h,lean[1]);
+        scale.y = axis.length();
+        Q.premultiply(new T.Quaternion().setFromUnitVectors(up,axis.normalize()));
+      }
+      M.compose(new T.Vector3(x, y - .15, z), Q, scale);
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
       if (kind === 7) col.multiplyScalar(.64);
       if (tint) { const f = .9 + .2 * h1(j, 23); col.setHSL(tint[0], tint[1] * f, tint[2] * f); }
@@ -618,6 +658,12 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.
           x === 755.8 && z === -6.1 ||
+          // Six false detections on turf north of Garage C. The west
+          // tree shifts to the row and the east crown gets narrower.
+          x === 954.1 && z === -338.8 || x === 985.8 && z === -357.3 ||
+          x === 969.4 && z === -352.8 || x === 960.8 && z === -346.3 ||
+          x === 933.7 && z === -318.8 || x === 930.8 && z === -329.7 ||
+          x === 924.2 && z === -313.2 || x === 1005.7 && z === -345.1 ||
           // The six parkway detections include a roadside sign, turf
           // and an oversized crown over two smaller plantings.
           x === 646.4 && z === -64.4 || x === 658.5 && z === -73.8 ||
