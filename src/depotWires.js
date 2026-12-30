@@ -3,6 +3,7 @@
 // (December 28, 2026). Lines that leave every photograph end at an
 // estimated pole outside them.
 import { CORNER_POLES, cornerPoint as A } from './depotPlan.js';
+import { POLES } from './tracksPlan.js';
 
 const S = 38.2 * Math.PI / 180, TIMBER = '#5f5a54', ARM = '#5b554e', STEEL = '#9a9d9c';
 // name: [foot, height, top arms, options]. An arm is [below the top, length,
@@ -18,7 +19,8 @@ export const UTILITY = {
   last: { at: A(-1.2, -118), h: 11.5, arms: [[.5, 2.4, 's']] },
   // The service pole by the crossing is drawn with the signal.
   rail: { at: A(-15.7, 42), h: 14.7, arms: [], drawn: true },
-  south: { at: A(-21, 97), h: 12, arms: [[.5, 2.4, 's']] }, east: { at: A(4, 98), h: 12, arms: [[.5, 2.4, 't']] }
+  // Those south of the tracks, with their cables, are in tracksPoles.js.
+  gray: { at: A(...POLES.gray), h: 14.1, arms: [], drawn: true }, steel: { at: A(...POLES.steel), h: 14.7, arms: [], drawn: true }
 };
 // [from, to, lines]; a line is [offset at from, drop from its top, offset at
 // to, drop from that top, sag, radius]. Offsets run across Central, or along
@@ -34,9 +36,7 @@ const RUNS = [
   ['gate', 'rail', [...three(.3, .35, .3), [.15, 3.8, .15, 4.3, .1, .011], [.15, 3.7, .15, 3.6, 1.5, .016], [.15, 4.8, .15, 4.4, 1.15, .01], [.15, 5.5, .15, 5.6, .75, .011], [.15, 5.95, .15, 5.7, .8, .034]]],
   ['corner', 'bar', [[-.1, 4.7, 0, .15, .5, .012], [.05, 4.8, 0, .3, .6, .012], [.1, 5.95, 0, .8, .7, .026]]],
   ['north', 'far', three(.42, .3, .7)],
-  ['far', 'last', [...three(.3, .3, .7), [.12, 3.3, .1, 3.1, .8, .014], [.12, 4.1, .1, 3.9, .9, .03], [.12, 4.4, .1, 4.3, 1, .012]]],
-  ['rail', 'south', [...three(.15, .3, .7), [.1, 2, .1, 3, .8, .014], [.1, 4, .1, 4.4, .9, .03]]],
-  ['rail', 'east', [[-1, .2, -1, .3, .7, .012], [0, .1, 0, .2, .7, .012], [1, .2, 1, .3, .7, .012]]]
+  ['far', 'last', [...three(.3, .3, .7), [.12, 3.3, .1, 3.1, .8, .014], [.12, 4.1, .1, 3.9, .9, .03], [.12, 4.4, .1, 4.3, 1, .012]]]
 ];
 
 const cable = (g, a, b, sag, r, n = 9) => { const p = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; for (let i = 0; i < n; i++) g.bar(p(i / n), p((i + 1) / n), r, 3, 1, true); };

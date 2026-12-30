@@ -15,6 +15,11 @@ import { depot } from '../src/depot.js';
 import { depotDetails } from '../src/depotDetails.js';
 import { millYard } from '../src/millYard.js';
 import { muralWall } from '../src/muralWall.js';
+import { meltingPot } from '../src/meltingPot.js';
+import { cokeBuilding } from '../src/cokeBuilding.js';
+import { crossingSignal } from '../src/crossingSignal.js';
+import { tracksStreet } from '../src/tracksStreet.js';
+import { tracksBackdrop } from '../src/tracksBackdrop.js';
 import { overlaps } from './overlap.js';
 
 globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 100 }) : () => {}, set: (o, k, v) => { o[k] = v; return true; } }) }) };
@@ -27,7 +32,7 @@ test('the check sees two walls that cross in one plane, and not a joint', () => 
   assert.equal(overlaps(pair(box(0, 2, .3), box(2, 2, .6)), { reach: 60 }).length, 0);
 });
 
-for (const [f, name] of [[millMine, 'mill_and_mine'], [lilyCorner, 'white_lily_corner'], [depotCorner, 'depot_central_corner'], [depotFurniture, 'depot_street_fixtures'], [depotSite, 'depot_building_site'], [muralWall, 'central_mural_wall'], [depotBackdrop, 'depot_backdrop'], [depotGround, 'depot_central_paving'], [depotGround, 'depot_central_markings'], [depotGround, 'central_grade_crossing'], [depot, 'central_street_mill'], [millYard, 'mill_white_wing'], [depotDetails, 'depot_details']]) test(`${name} has no visible overlapping faces`, () => {
+for (const [f, name] of [[millMine, 'mill_and_mine'], [lilyCorner, 'white_lily_corner'], [depotCorner, 'depot_central_corner'], [depotFurniture, 'depot_street_fixtures'], [depotSite, 'depot_building_site'], [muralWall, 'central_mural_wall'], [depotBackdrop, 'depot_backdrop'], [depotGround, 'depot_central_paving'], [depotGround, 'depot_central_markings'], [depotGround, 'central_grade_crossing'], [depot, 'central_street_mill'], [millYard, 'mill_white_wing'], [depotDetails, 'depot_details'], [meltingPot, 'melting_pot_building'], [cokeBuilding, 'coca_cola_building'], [crossingSignal, 'central_crossing_signal'], [tracksStreet, 'central_tracks_street'], [tracksStreet, 'central_tracks_ground'], [tracksBackdrop, 'central_tracks_backdrop']]) test(`${name} has no visible overlapping faces`, () => {
   const made = []; f(W, (g, x, y, z, turn = 0) => { const m = new T.Mesh(g.done(), new T.MeshBasicMaterial({ side: T.DoubleSide })); m.position.set(x, y, z); m.rotation.y = turn; made.push(m); return m; });
   const mesh = made.find(m => m.name === name), at = new T.Vector3();
   // Faces buried in the ground can share a plane unseen.

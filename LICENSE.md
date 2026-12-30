@@ -21,6 +21,7 @@ Before you publish or sell something that shows them, get permission, replace th
 | Wall paintings at Boyd's Jig & Reel | `wallPaint` in `src/centralWest.js`, mesh `jackson_painted_panels` |
 | Window paintings at Boyd's Jig & Reel | `src/centralWest.js`, mesh `pub_window_paint` |
 | Holiday window paintings on Jackson and Central | `src/jacksonCourt.js`, meshes `jackson_winter_windows` and `central_holiday_window` |
+| Melting Pot, Fitness Studio One, FROZEN COCKTAILS, Coca-Cola and the flags at Central and the tracks | `src/tracksSigns.js`, mesh `central_track_signs`, and `cokeSign` in `src/depotLogos.js`, mesh `coca_cola_wall_sign` |
 | Krutch Park sculptures, as plain stand-ins | `src/krutchArt.js`, and `src/krutchFixtures.js` for the Rotary Centennial Sculpture, both in mesh `krutch_park` |
 | Business names, logos and sign designs | the individually modeled landmarks throughout `src/` |
 
