@@ -84,3 +84,18 @@ test('the small trees in Krutch Park lose their leaves in winter, and the shrubs
   const cast = tile.hi.children[0]; cast.onBeforeShadow(); assert.equal(cast.count, tile.hi.count); cast.onAfterShadow();
   for (const name of ['spring', 'autumn', 'summer']) { setSeason(name); for (const m of [tile.hi, tile.lo]) assert.equal(m.count, all); }
 });
+
+test('the Carmichael crowns reach the hillside without trunks on the road', () => {
+  const street = W.city.roads.find(r => r[3] === 'Carmichael Street' && r[0][0] === 8373);
+  const [x,z,u,v] = street[0].map(n => n / 10), length = Math.hypot(u-x,v-z);
+  for (const [a,b,top] of [[898.6,916.1,60.8], [884.4,926.9,64.9],
+    [895.8,931.4,59.2], [867.3,937.5,76.8]]) {
+    const tree = list.filter(t => Math.hypot(t.x-a,t.z-b) < .1);
+    assert.equal(tree.length, 1);
+    const [{ y,h,crown }] = tree;
+    assert.ok(Math.abs(y-W.groundAt(a,b)) < .01);
+    assert.ok(Math.abs(y+h-top) < .01 && crown > 11);
+    const distance = Math.abs((a-x)*(v-z)-(b-z)*(u-x)) / length;
+    assert.ok(distance > street[1]/20 + .3048);
+  }
+});

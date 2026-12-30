@@ -281,3 +281,13 @@ and summing the two lanes gives 21.74 and 24.81 feet respectively.
 Use 4.8768 m for the pavement and 0.3048 m for each shoulder. The road
 table rounds the pavement to 49 decimeters. Retain the rounded junctions
 at Millers and Sam Houston. The shoulder finish and vegetation are estimates.
+
+The tree comparison uses the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237454,3982819,237526,3982859/1080x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the [2016 Eastern Tennessee laser survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+Near (898.6, 916.1), 377 returns inside a 6.1 m radius stand at least
+10 m above grade. At (884.4, 926.9), (895.8, 931.4) and (867.3, 937.5)
+the corresponding counts are 330, 157 and 663. The red and near-infrared
+bands in 2021, 2023 and 2025 support vegetation at all four sites.
+The added crowns represent the canopy. Their trunk positions, number of
+individual trees and species are estimates. The northern gap near (882, 900)
+has high returns but weak vegetation contrast in October 2025, so leave it open.

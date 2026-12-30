@@ -388,6 +388,12 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(19, -891, 3, [[...cedar, W.groundAt(...cedar) + 6.6, 2.5, W.groundAt(...cedar), [.3, .22, .035]]], true);
   // Sweetgums on Central, whose winter form depotStreet.js draws by hand.
   tile(166, -951, 5, YOUNG.map(([s, t, h]) => { const p = cornerPoint(s, t); return [...p, W.groundAt(...p) + h * .97, h * .235]; }), true, 'own');
+  // Carmichael. The aerials and high returns agree on overlapping
+  // crowns across the east bank. Trunk centers are estimates.
+  tile(889, 923, 1, [
+    [898.6, 916.1, 60.8, 6.1], [884.4, 926.9, 64.9, 7.2],
+    [895.8, 931.4, 59.2, 5.9], [867.3, 937.5, 76.8, 7]
+  ], true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
