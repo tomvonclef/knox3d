@@ -436,3 +436,31 @@ returns above 28 m in 17 < u < 22 and 0 < v < 3 there. For the
 from 69 to 6.3 cm, the 95th percentile from 1.76 to 0.66 m and the
 maximum from 3.26 to 2.50 m. These are fit residuals for the survey
 used to model the roof.
+
+## L&N depot on World’s Fair Park Drive, part 271
+
+Compare the [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236164,3983881,236230,3983947/990x990.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236164,3983881,236230,3983947/990x990.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP crops with
+[the 2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+in a 66 m square centered at (−426, −159). Allow for roof displacement
+in the photos. The wall outline, facade details and neighboring passenger
+station remain as before.
+
+In [the depot frame](../src/fairDepotRoof.js) the roof falls westward
+at 5.34%. Fitting 1,548 returns gives y ≈ 25.74 + 0.0534 u. Thirteen
+separate groups at y = 27.28–27.68 m match the pale housings. Sixty-one
+returns along the narrow strip near u = 10.2 reach 26.46–26.68 m.
+The dark panel group has two long columns and a shorter east column.
+Panel divisions, fans and intake hoods are approximate. The stack has
+15 high returns at 35.09–35.35 m. Its southeast corner is clipped to
+the existing parapet. The 2 m height grid follows the main surfaces
+including the intake hoods and omits individual fan rims.
+
+For 1,137 building-class returns above 25.3 m inside the footprint,
+median absolute vertical error fell from 63 to 2.6 cm. The 95th
+percentile fell from 1.43 to 0.48 m and the maximum from 9.85 to 1.60 m.
+For all 2,721 non-noise returns there, the median fell from 70 to
+3.3 cm and the 95th percentile from 2.01 to 1.29 m. The largest
+remaining error, 8.81 m, is a low return at the north edge of the
+stack, near (u, v) = (13.63, 8.46). The survey includes returns at
+multiple heights around the stack and trees at the north end.
+These are fit residuals against the survey used to place the roof.

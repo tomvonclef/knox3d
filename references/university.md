@@ -268,3 +268,27 @@ remain outside the new edge. On the same 157 hits, median absolute height
 error fell from 23.4 to 1.6 cm and the 95th percentile from 31.8 to 4.8 cm.
 These are fit residuals on survey controls. The underside is unsurveyed
 and modeled clearance is unsuitable for vehicle routing.
+
+### Textiles and Non-Wovens Development Center, C11
+
+The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235929,3983413,235986,3983461/1026x864.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235929,3983413,235986,3983461/1026x864.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP images show a green ridge
+along 14th Street, four gables at its south end and a long dark panel
+on the pale roof. The generic flat roof placed the membrane at 43.60 m
+and scattered equipment over its south side.
+
+Use the northwest corner (−687.3, 313) of seed 739 and model yaw
+atan2(13.8, 31.8). In these axes the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+gives a membrane at 44.86 − 0.0101u + 0.0006v metres and two 1:1 pitches
+meeting at u = 3.74 and y = 47.69 m. The tower ridges meet at
+(3.84, 23.32) and y = 48.80 m. On all four sides, returns rise about
+0.54 m above the interior planes in the outer 0.75 m. The south eave
+extends to v = 26.76 while the GIS wall stays near v = 25.6. Fourteen
+housings follow the larger groups of elevated returns. Their lids,
+trim, panel divisions and colors are estimates.
+
+Vertical rays at the 1,581 class 6 returns inside the GIS outline hit
+both meshes. Median absolute error fell from 1.11 to 0.014 m and the
+90th percentile from 2.46 to 0.122 m. These are residuals on the same
+survey used to fit the roof. All 225 two-metre grid samples agree with
+the final mesh to within 1 mm.

@@ -67,7 +67,7 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
   const { read } = await import('../src/read-node.js');
   const { loadWorld } = await import('../src/world.js');
   const { roofLayout, drawLayout } = await import('../src/roofLayouts.js');
-  const { parts } = (await loadWorld(read)).city;
+  const W = await loadWorld(read), { parts } = W.city;
   const bases = [], replaced = [], roofs = new Roofs(h => new Color(h).toArray());
   const triangles = new Set();
   for (const [index, part] of parts.entries()) {
@@ -77,6 +77,22 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
     bases.push(index);
     const g = new Geo(), y = part[2] / 10 - (layout.parapet ?? (index === 328 ? .5 : 1.1));
     const stamps = drawLayout(g, layout, y);
+    if (index === 271) {
+      const mesh = new Mesh(g.done());
+      const top = (x, z) => new Raycaster(new Vector3(x, 50, z), new Vector3(0, -1, 0))
+        .intersectObject(mesh)[0]?.point.y;
+      assert.equal(stamps.length, 13);
+      assert.ok(Math.abs(W.surfAt(-429, -169) - 27.12) < .01);
+      assert.ok(Math.abs(W.surfAt(-427, -163) - 27.01) < .01);
+      for (const [kind, x, y, z] of stamps) {
+        assert.equal(kind, 'rtuM');
+        assert.ok(Math.abs(top(x, z) - y) < .001);
+      }
+      for (const [x, z, y] of [[-425, -179, 35.32], [-433, -167, 25.88], [-425, -169, 26.32]]) {
+        assert.ok(Math.abs(top(x, z) - y) < .03, `depot roof at ${x},${z} is ${top(x, z)}`);
+        assert.ok(Math.abs(top(x, z) - W.surfAt(x, z)) < .001);
+      }
+    }
     if (index === 713) {
       assert.ok(Math.abs(y - 18.85) < .001);
       assert.equal(stamps.length, 9);
@@ -103,10 +119,13 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
     }
     for (const [, x, bottom, z] of stamps) {
       inside(x, z);
-      assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
+      if (index === 271) {
+        const u = (x + 441.1) * Math.cos(.334) - (z + 182.4) * Math.sin(.334);
+        assert.ok(Math.abs(bottom - (25.81 + .0534 * u)) < .001);
+      } else assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 296, 328, 343, 372, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 167, 225, 236, 271, 296, 328, 343, 372, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
   assert.deepEqual(replaced, [55, 96, 97, 98, 168, 237, 238, 413]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });

@@ -278,6 +278,17 @@ export function measuredPaint(c, bar) {
     }
     return true;
   }
+  // From Cradle of Country Music Park toward the Summit Hill median.
+  // The modeled island reaches farther north than the photographed one.
+  if (c.x === 109.5 && c.z === -520.8) {
+    for (let i = 0; i < 9; i++) {
+      const x = 107.12 + .602*i - (i === 8 ? .14 : 0);
+      const z = -522.42 + .663*i - (i === 8 ? .15 : 0);
+      bar(x - 1.33, z + .72, x + 1.33, z - .72, .31, null);
+    }
+    bar(109.82, -524.07, 113.92, -518.72, .57, null);
+    return true;
+  }
   // West Summit Hill turn lane. The narrow stripes follow the skew
   // between the ramps. Shorten the first at the modeled west curb.
   if (c.x === -249.2 && c.z === -221.8) {

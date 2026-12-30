@@ -680,3 +680,57 @@ from July 3, 2026. Keep all 11 bars and raise them to the higher
 of the bridge extension and the ground. Previously 2,461 of 2,992
 samples fell below the slab. All now clear the visible surface by
 46–75 mm. The bridge structure and the crossing endpoints are unchanged.
+
+## Western Avenue over the bend in World’s Fair Park Drive
+
+The longer viaduct west of 11th Street has a separate deck from
+the eastern crossing of Grand. Compare the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235647,3983923,235995,3984055/1392x528.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235647,3983923,235995,3984055/1392x528.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+The [detail at Grand](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235827,3983923,235921,3983981/1128x696.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows the railway coming out into the open on the south side.
+
+Measure both parapets from the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+Within 3.05 m along the deck of each mapped station, take the median
+offset of returns 9.5–13.5 m from the axis and 0.7–1.6 m above the
+local grade. Near (−730.3, −198.8) the offsets are 11.30 m north
+and 11.54 m south. At (−803, −208.1) they are 12.34 m and 11.01 m.
+The earlier deck was 10.45 m each side throughout. Keep the landing
+widths and interpolate between controls on the span. Across the 47
+interior sections from point 2 to 48, the median absolute distance
+from the two edges to these measurements falls from 1.11 m to 0.07 m.
+The top surface follows all 1,774 deck cells. Walking heights and
+costs are unchanged.
+
+The deck hides the supports in both photographs and the laser survey.
+Keep the five existing pier stations. The old single column at Grand
+stood in the road. Center it beneath the cap, 6.27 m toward the north.
+At the next station move the southern column 2.77 m north, between
+the mapped tracks. Both placements are estimates based on clearance.
+Seat all nine feet at least 15 cm into the sloping ground.
+
+Check the underside on a 0.25 m grid along the five lower street
+segments to within 0.30 m of the pavement edges. The first column
+previously obstructed 31 samples. The minimum headroom now measures
+5.61 m across the roads. Above the tracks, check 1.6 m to each side
+at 0.2 m intervals. The second column previously obstructed 34
+samples. All 7,708 samples beneath the new deck clear the rail tops
+by at least 7.70 m.
+
+## West Summit Hill at Cradle of Country Music Park
+
+The [August 2026 crossing photograph](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_02.jpg)
+by TomasVial (CC BY-SA 4.0) shows eight full bars and part of the next.
+Use the camera in [Gay Street](gay-street.md#cradle-of-country-music-park).
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236721,3984264,236745,3984288/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236721,3984264,236745,3984288/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+are USDA NAIP via Microsoft Planetary Computer. The 2025 brightness peaks
+are about 90 cm apart, compared with 1.2 m for the seven generated bars.
+
+Back-projecting each visible end onto the road gives bars about 3 m long.
+For the eight full bars, the median distance to the closest projected pair
+of model ends fell from 44 to 6 pixels at 1360 wide, averaging the two
+end errors per pair. This is a fit to that photograph. The modeled median
+extends farther north, so stop after nine bars, pull the last back 21 cm
+and shorten the stop line at the island. All 8,820 samples of the resulting
+paint are on pavement and at least 25 cm inside the curb. The park,
+signals, pavers and the walk across the other carriageway are unchanged.

@@ -510,6 +510,36 @@ test('Broadway at Cooper keeps four crossings and all four stops inside the flar
     assert.ok(W.inTraffic(x,z));
 });
 
+test('the park crossing at Gay and Summit Hill follows the narrow bars up to the median', async () => {
+  const triangles = near(109.5, -520.8, 6, 1);
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 2256, top: 992, width: 24, height: 24 }).greyscale().raw().toBuffer();
+  const bars = [], stop = [];
+  for (const t of triangles) {
+    for (const [x,z] of t) {
+      const i = Math.floor((x-104)*2), j = Math.floor((z+528)*2);
+      assert.ok(curb[j*24+i] >= 128);
+    }
+    const [[x,z],[u,v],[a,b]] = t;
+    const area = Math.abs((u-x)*(b-z) - (v-z)*(a-x)) / 2;
+    (area < .3 ? bars : stop).push(t);
+  }
+  assert.equal(bars.length, 9*4);
+  assert.equal(stop.length, 6);
+  const row = [];
+  for (let i = 0; i < bars.length; i += 4) {
+    const points = bars.slice(i,i+4).flat();
+    const center = [0,1].map(j => points.reduce((n,p) => n+p[j],0)/points.length);
+    row.push(center);
+  }
+  assert.ok(Math.hypot(row[0][0]-107.05,row[0][1]+522.36)<.2);
+  assert.ok(Math.hypot(row[7][0]-111.31,row[7][1]+517.82)<.3);
+  for (let i = 1; i < row.length; i++) {
+    const pitch = Math.hypot(row[i][0]-row[i-1][0],row[i][1]-row[i-1][1]);
+    assert.ok(pitch > (i === 8 ? .65 : .86) && pitch < .94);
+  }
+});
+
 test('the West Summit Hill turn lane has ten narrow bars and no stop line', async () => {
   const bars = near(-249.2, -221.8, 8, 1);
   assert.equal(bars.length, 20);

@@ -6,6 +6,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- Textiles center roof, L&N freight depot roof, Western Avenue viaduct over Grand and Summit Hill crossing at Cradle of Country Music Park by OpenAI Codex, CC0 1.0.
 - West Depot parking dividers, West Hill at Henley walk, Phillip Fulmer and Peyton Manning crossings, and South Gay approach markings by OpenAI Codex, CC0 1.0.
 - World’s Fair Park rail building roof, Oak Avenue ramp and piers, Town View Drive lawn tree and east Estabrook exit by OpenAI Codex, CC0 1.0.
 - Market and Cumberland, Mimosa Avenue, Walnut and Clinch and 12th at Laurel roofs, Dale and Western crossings, north Cooper Street curbs, the west walk on 12th at Laurel and Circle Park medians by OpenAI Codex, CC0 1.0.
