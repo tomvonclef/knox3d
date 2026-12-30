@@ -68,7 +68,7 @@ export function krutchStems(W, g) {
 
 export function krutchShrubs(W) {
   const rand = rng(77), out = [];
-  const put = (u, v, h, r, tint, y = footing(W, u, v)) => { const [x, , z] = world(u, 0, v); out.push([x, z, y + h, r, y, tint]); };
+  const put = (u, v, h, r, tint, y = footing(W, u, v), more) => { const [x, , z] = world(u, 0, v); out.push([x, z, y + h, r, y, tint, more]); };
   // Beds at Union and by the measured lamp, from the survey's low returns
   for (const [x, z, top, r] of [[129.11, -208.34, 37.67, .81],
     [130.2, -209.15, 37.42, .71], [132.17, -206.65, 37.39, .61], [132.07, -215.67, 37.82, .84], [132.44, -216.64, 37.56, .76],
@@ -76,11 +76,12 @@ export function krutchShrubs(W) {
     const y = W.groundAt(x, z);
     out.push([x, z, top, r, y]);
   }
-  // foliage of the small trees
+  // Foliage of the small trees. All of them are bare in winter.
+  const falls = { falls: true };
   ornamentals.forEach((tree, k) => {
     const [u, v, top, r, low, tint] = tree;
-    put(u, v, top - low - .7, r * .74, tint, low + .7);
-    for (const [a, h, b] of branches(tree, k)) put(a, b, (top - low) * (.62 + rand() * .16), r * .62, tint, Math.max(low, h - 1.05));
+    put(u, v, top - low - .7, r * .74, tint, low + .7, falls);
+    for (const [a, h, b] of branches(tree, k)) put(a, b, (top - low) * (.62 + rand() * .16), r * .62, tint, Math.max(low, h - 1.05), falls);
   });
   // Clipped hedges between the alley and the lawn, flat at 37.72
   for (const [a, b, c, d] of [[63.7, 47.6, 65.3, 61.4], [63.7, 87.5, 65.2, 92.9]])
@@ -111,5 +112,5 @@ export function krutchShrubs(W) {
     const t = i / 15 * (CREEK.length - 1), k = Math.min(CREEK.length - 2, Math.floor(t)), [a, b] = CREEK[k], [c, d] = CREEK[k + 1], s = i % 2 ? 1 : -1, L = Math.hypot(c - a, d - b), o = s * (.8 + rand() * .35);
     put(a + (c - a) * (t - k) - (d - b) / L * o, b + (d - b) * (t - k) + (c - a) / L * o, .34 + rand() * .16, .28 + rand() * .1, [.24, .42, .1]);
   }
-  return out.map(p => p[5] ? p : p.slice(0, 5));
+  return out;
 }
