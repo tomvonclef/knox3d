@@ -105,3 +105,12 @@ test('range errors and oversized responses return the slot', async () => {
   await assert.rejects(read('large', {}), /bounded/);
   assert.equal(await (await read('valid', {})).text(), 'ok');
 });
+
+test('an HTTP error keeps its status and returns the slot', async () => {
+  let cancelled = 0;
+  const read = rangePool(1, async url => new Response(new ReadableStream({ cancel() { cancelled++; } }), { status: Number(url) }));
+  for (const status of [404, 503]) assert.equal((await read(String(status), {})).status, status);
+  assert.equal(cancelled, 2);
+  // A server that ignores the range could send the whole file.
+  await assert.rejects(read('200', {}), /bounded/);
+});

@@ -88,7 +88,8 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
     get pacing() { return { ...pacing }; },
     get missingVisible() { return counts.missingVisible; },
     move(x, z, { across, ahead }, jump) {
-      view = { id: 'camera', focus: [x, 0, z], jump,
+      // A click and a held key can both move the camera before the next update.
+      view = { id: 'camera', focus: [x, 0, z], jump: jump || view?.jump,
         bounds: { min: [x - across, 0, z - ahead], max: [x + across, 0, z + ahead] } };
     },
     update(nowMs, intervalMs, renderMs) {

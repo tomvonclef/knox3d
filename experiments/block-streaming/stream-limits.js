@@ -80,6 +80,11 @@ export function rangePool(slots, read = fetch) {
     try {
       signal?.throwIfAborted();
       const response = await read(url, { ...init, signal: timeout });
+      if (!response.ok) {
+        // MeshLoD uses the status to decide whether a retry can help.
+        await response.body?.cancel();
+        return new Response(null, { status: response.status });
+      }
       const length = Number(response.headers.get('content-length'));
       if (response.status !== 206 || !Number.isSafeInteger(length) || length <= 0 || length > 4 * 1024 * 1024 ||
           !['identity', null].includes(response.headers.get('content-encoding'))) {
