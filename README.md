@@ -101,6 +101,8 @@ npm run dev
 
 Open the address it prints. Drag to move, right-drag to turn, scroll to zoom. Append `?focus=534.03,-487.4` to open above the basketball courts. Any X,Z point in the detailed area works.
 
+The bar shows the OpenStreetMap credit while the city loads, for at least five seconds. After that, its **Credits** link opens the [credits page](credits.html), which lists the data sources and licenses. `npm run build` puts both pages in `dist`.
+
 The viewer skips static objects when opaque building fronts cover their full projected bounds. A gap between buildings keeps the object visible. Objects that can still cast a visible shadow stay in the scene. This changes rendering only. Exported meshes retain their detail.
 
 After `npm run build`, run `node tools/spot.mjs --map --viewer > dist/history.html` to add an [inspection map](docs/checks.md#random-inspections) with links to the interactive model. Serve `dist` over HTTP and open `/history.html`.
@@ -194,7 +196,7 @@ The same camera then photographs the model, so photo and model can be laid side 
 | Colors measured from aerial photos | USDA NAIP, public domain |
 | Ground and roof textures | the CC0 materials listed in [CREDITS.md](CREDITS.md) |
 
-In short: credit OpenStreetMap, share changes to its data under the same license, check the artwork and logos before you publish them, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
+In short: credit OpenStreetMap, share changes to its data under the same license, check the artwork and logos before you publish them, and do what you like with the rest. In a viewer or a game, [the credit can go on the startup screen and a credits page](LICENSE.md#map-data-odbl-10). [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
 
