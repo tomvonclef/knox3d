@@ -1,3 +1,5 @@
+import { cooperRibbon } from './cooper.js';
+import { circleParkPaint } from './circlePark.js';
 import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
@@ -287,6 +289,17 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      sX=mix(sX,-3.,blend);
    }
  }
+ // The medians on Volunteer have planted beds, with a concrete
+ // path between each pair of crossings at Circle Park Drive.
+ if(w.x> -719. && w.x< -675. && w.y>920. && L.r<0.){
+   float axis=w.y<950. ? -716.5+.81*(w.y-921.) : w.y<965. ? -693.+.56*(w.y-950.) :
+              w.y<988. ? -684.59+.24*(w.y-965.) : -680.55-.3*(w.y-1009.);
+   if((w.y<989. || w.y>1006.) && abs(w.x-axis)<4.8){
+     float path=w.y<989. ? 981.15-.245*(w.x+683.32) : 1010.3+.265*(w.x+683.57);
+     L.b=min(-L.r-.24,abs(w.y-path)-1.45);
+     L.g=-3.; sk=1.; kd=0.; sX=-3.;
+   }
+ }
  // Hall of Fame Drive. The flared approach surrounds a grass island.
  // Its edge follows the curb distance field, leaving a narrow rim.
  if(w.x>636. && w.x<645. && w.y> -382. && w.y< -370.){
@@ -528,7 +541,7 @@ export const cityCountyCrossing = (x, z) => x === 285.5 && z === 156.1;
 
 // ---- everything on the roads: ribbons that carry wear, patches, tar and lane paint, plus crosswalk bars, stop lines and parking stalls
 export function roadPaint(W, u, lots, pip) {
-  const P = [], A = [], B = [], C = [], X = [], roads = W.city.roads.map((r, i) => { const [pt, w10, cl, name, br, one, lanes] = r, p = [], s = [0]; for (let k = 0; k < pt.length; k += 2) { p.push([pt[k] / 10, pt[k + 1] / 10]); if (k) s.push(s[s.length - 1] + Math.hypot(p[p.length - 1][0] - p[p.length - 2][0], p[p.length - 1][1] - p[p.length - 2][1])); } return { i, name, p, s, L: s[s.length - 1], w: w10 / 10, cl, br: !!br, one: !!one, nl: Math.max(one ? 1 : 2, lanes || Math.round(w10 / 34)), J: [], C: [] }; }).filter(r => r.cl <= 4 && r.L > 2);
+  const P = [], A = [], B = [], C = [], X = [], roads = W.city.roads.map((r, i) => { const [pt, w10, cl, name, br, one, lanes] = cooperRibbon(r), p = [], s = [0]; for (let k = 0; k < pt.length; k += 2) { p.push([pt[k] / 10, pt[k + 1] / 10]); if (k) s.push(s[s.length - 1] + Math.hypot(p[p.length - 1][0] - p[p.length - 2][0], p[p.length - 1][1] - p[p.length - 2][1])); } return { i, name, p, s, L: s[s.length - 1], w: w10 / 10, cl, br: !!br, one: !!one, nl: Math.max(one ? 1 : 2, lanes || Math.round(w10 / 34)), J: [], C: [] }; }).filter(r => r.cl <= 4 && r.L > 2);
   // where roads meet: an end that lies on another road, or two that cross
   const grid = new Map(), key = (x, z) => (x >> 5) * 4096 + (z >> 5); for (const r of roads) for (let k = 0; k + 1 < r.p.length; k++) { const [a, b] = [r.p[k], r.p[k + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 16) + 1, seen = new Set(); for (let t = 0; t <= n; t++) { const q = key(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); if (!seen.has(q)) { seen.add(q); if (!grid.has(q)) grid.set(q, []); grid.get(q).push([r, k]); } } }
   const near = (x, z, R, f) => { const seen = new Set(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const h of grid.get(key(x + i * 32, z + j * 32)) || []) { const id = h[0].i * 4096 + h[1]; if (seen.has(id)) continue; seen.add(id); const [r, k] = h, a = r.p[k], b = r.p[k + 1], ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez || 1, t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / l2, 0, 1), d = Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z); if (d < R) f(r, r.s[k] + Math.sqrt(l2) * t, d, ex / Math.sqrt(l2), ez / Math.sqrt(l2)); } };
@@ -616,6 +629,7 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Main Street West' && r.p[0][0] === -7.7) la = Math.max(la,12.8);
       if (r.name === 'West Hill Avenue' && r.p[0][0] === 532.9) lb = Math.min(lb, r.L-15.6);
       if (r.name === 'South Gay Street' && r.p[0][0] === 379.4) lb = Math.min(lb, r.L-14.6);
+      if (r.name === 'Western Avenue' && r.p[0][0] === -945.1) lb = Math.min(lb, 43.5); // Dale stop
       // Keep the Commerce parking line and centerline behind the stop.
       if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
       // Stop the generic lines at the measured Gay and Sevier walks.
@@ -758,6 +772,7 @@ export function roadPaint(W, u, lots, pip) {
       bar(-133.46,720.4,-128.79,724.25,.55,null);
       continue;
     }
+    if (circleParkPaint(c, bar)) continue;
     if (measuredPaint(c, bar)) continue;
     if (campusCrossing(x, z)) continue;
     if (x === -650.8 && z === -928.6) continue;

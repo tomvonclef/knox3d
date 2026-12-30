@@ -310,3 +310,100 @@ the fit. Eight common hits still differ by over 30 cm. Three high returns
 near (7.8, 2) lack a clear counterpart in either aerial, so no replacement
 plant is inferred there. Roof finishes, link edges and facade details are
 estimates.
+
+## Market Street at Cumberland · part 692
+
+The northwest corner of the junction has two parallel gables, seven
+small hips and a recessed equipment well. Compare [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236825,3983691,236861,3983727/720x720.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) with
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236825,3983691,236861,3983727/720x720.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) for the outline. The well appears white in the
+later flight. Position the ridges in the [2016 Eastern Tennessee survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+to avoid differences in roof lean. Include returns on both sides of
+the 290 m split in the point cloud. Use (208.5, 40.5) as the origin and
+local axes u = (0.90752, −0.42), v = (0.42, 0.90752).
+
+The main pitch is close to 1 in 1 on both sides. The high ridge at
+u=11.38 reaches y=46.8 m. The rear gable reaches 43.96 m and the
+membrane 43.54 m. Wall returns near v=1.33 and 23.10 put the building
+roughly 1.2 m south of the old footprint along Market. [marketCornerRoof.js](../src/marketCornerRoof.js)
+keeps the street-facing facades and replaces the 43.3 m flat surface,
+parapet and automatic rooftop equipment. The hip profiles, trim, colors
+and sizes of individual housings are estimates.
+
+K9 uses a 36 m square centered on (220, 46). In 0 < u < 16.8 and
+1 < v < 23.3 there are 1,399 non-noise laser returns above y=41.5.
+Roof coverage rose from 1,299 to 1,364. At 1,291 common hits median
+absolute height error fell from 69 to 6.9 cm and the 95th percentile
+from 3.15 m to 37 cm. Of those, 95 still differ by more than 30 cm,
+with a maximum of 3.66 m near the north wall. These are fit residuals
+on the survey used to model the roof.
+
+## Walnut Street at Clinch · part 960
+
+On the west side of Walnut, [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236632,3983819,236680,3983867/864x864.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236632,3983819,236680,3983867/864x864.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show four roof sections within one L-shaped outline. The two western
+sections appear much lighter in the later flight. Use the
+[2016 Eastern Tennessee survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+on both sides of the 290 m split for the heights. From (11.5, −97.8)
+measure u along Clinch (0.91028, −0.414) and v toward Clinch
+(0.414, 0.91028).
+
+[walnutClinchRoof.js](../src/walnutClinchRoof.js) replaces the single
+40.7 m deck. The western strip reaches y=42.07 m, with lower channels
+on either side. The next section drains toward a low point at 42.21 m.
+The narrow gray bay falls from 39.82 to 39.24 m while the dark Walnut
+roof rises from 43.36 to 44.15 m inside a 44.82 m parapet. The model
+retains the mapped outline and six wall spans. Some elevated returns
+extend beyond that outline near both streets. Cap widths, colors,
+drainage folds and dimensions of the six housings are estimates.
+A rear 4 m navigation cell at (46, −102) straddles the wall. Ground
+returns near y=32.5 m under the roof edge support keeping it passable.
+
+I8 uses a 48 m square centered on (33, −88). Within the outline
+0 < u < 33.6, 0 < v < 28.9 and either u < 10.6 or v > 9.77, the old
+and new meshes both cover all 1,468 non-noise returns above y=39 m.
+Median absolute height error fell from 1.38 m to 5.8 cm and the 95th
+percentile from 3.44 m to 89 cm. Of these returns, 216 still differ by
+over 30 cm. The maximum rose from 5.16 to 6.75 m. The new maximum is
+at a housing near (u=24.63, v=20.63). One pulse on flight line 1044
+(GPS time 138812640.10857034) returned 45.78, 39.06, 35.75 and 30.37 m
+in that order. The second return gives the large error. The first
+agrees with the 45.81 m top within 3 cm, and two nearby first returns
+reach 45.81 and 45.86 m. Both flights show a narrow structure at the
+break between roofs. The 2016 points also suggest a recess along its
+west edge near u=23.4–24.9, v=18.9–23.3. The roof does not yet include
+that recess. Returns of 30.2–31.9 m there extend below the 31.5–32.2 m
+ground mesh, and shadow obscures the lower edges in the photos.
+
+For the 1,453 first returns above 39 m the median absolute error fell
+from 1.39 m to 5.7 cm and the 95th percentile from 3.44 m to 85 cm.
+The maximum rose from 5.16 to 5.42 m at a parapet edge. These
+comparisons measure fit to the survey used for modeling.
+
+## 12th Street at Laurel
+
+The house southwest of the intersection (part 907) has a short hip ridge,
+a recessed entrance, and two tall stacks in the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236025,3983593,236059,3983627/680x680.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+The [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236025,3983593,236059,3983627/680x680.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+confirms the entrance recess. Preserve the mapped walls. The procedural
+porch had shifted the roof away from the 12th Street side.
+
+In [laurelHip.js](../src/laurelHip.js), u points toward 12th and v runs
+downhill from Laurel, starting at (−592.6, 138.3). Fit the pitches to
+[2016 USGS elevations](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The ridge reaches y 49.0 between v 12.12 and 13.8. The wings facing Laurel
+share a shallow slope, with a lower canopy over the recess. The exact
+extent of the canopy and the stack caps is estimated. A small high patch
+on the south slope in 2016 is indistinct in both later flights and omitted.
+
+A vertical projection onto the rendered faces at 597 building-class
+returns above y 42 and at least 10 cm inside the mapped footprint gives
+a median absolute error of 0.07 m, down from 0.63 m. The 90th percentile
+fell from 3.25 m to 0.19 m. Five edge returns at the canopy and stacks
+still differ by over half a meter. The four long wall spans meet grade.
+
+Check the [full block](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235964,3983525,236144,3983705/600x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+for the bright walk on the west side. The mapped asphalt reached 40 cm
+inside the façade. Ground profiles at 3 m intervals place the gutter low
+points near u 18.6. Use the visible concrete edge at u 18.1 and end
+before the crossing at Clinch. Keep parking on the east side only
+through this block. The exact corner radius and terminations are estimates.

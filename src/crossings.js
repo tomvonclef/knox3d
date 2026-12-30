@@ -1,3 +1,4 @@
+import daleOutline from './dalePavement.json' with { type: 'json' };
 import hallSlipOutline from './hallSlip.json' with { type: 'json' };
 import { inside } from './campusPlan.js';
 import { cooperCrossing } from './cooper.js';
@@ -11,6 +12,14 @@ import { henleyCrossing } from './henleyCrossing.js';
 const [apron, island] = hallSlipOutline.map(p => p.flat().map(x => Math.round(x * 10)));
 export function hallSlipTraffic(x, z) {
   if (x > 617 && x < 648 && z > -388 && z < -359 && inside(apron, x, z)) return !inside(island, x, z);
+}
+
+// Measured mouths of the ramp and Dale Avenue at Western.
+const [daleRamp, daleMouth, daleIsland] = daleOutline.map(p => p.flat().map(x => Math.round(x * 10)));
+export function daleTraffic(x, z) {
+  if (x <= -1018 || x >= -986 || z <= -353 || z >= -279) return;
+  if (inside(daleIsland, x, z)) return false;
+  if (inside(daleRamp, x, z) || inside(daleMouth, x, z)) return true;
 }
 
 export const LOOK = { none: 0, zebra: 1, lines: 2, brick: 3, ladder: 4, rose: 6, pale: 7, check: 8, stop: 9, slab: 10 };
@@ -134,7 +143,19 @@ const western = [
   { keys: [[-310, -231.8], [-290.4, -228.2]], start: [-315.7, -231.6], end: [-283.1, -227.1],
     half: [.2, -1.35], count: 28, width: .6 },
   { keys: [[-358.3, -282.4]], start: [-359.45, -283], end: [-356.6, -280.7],
-    half: [.9, -1], count: 4, width: .6 }
+    half: [.9, -1], count: 4, width: .6 },
+  // At Dale Avenue the closer-spaced bars form five distinct walks.
+  // End the north run before its corners meet the east and west bars.
+  { keys: [[-1005, -321.9]], start: [-1010.07, -323.01], end: [-996.84, -316.87],
+    half: [.68, -1.28], count: 25, width: .31 },
+  { keys: [[-1014.5, -319.3], [-1018.8, -308.7]], start: [-1012.32, -323.31], end: [-1019.16, -305.1],
+    half: [1.3, .47], count: 32, width: .31 },
+  { keys: [[-999.5, -309.4], [-1004.4, -300.8]], start: [-995.83, -314.61], end: [-1005.24, -296.03],
+    half: [1.24, .66], count: 35, width: .31, stop: [-984.42, -294.1, -980, -300.509, -978.02, -303.38] },
+  { keys: [[-1014.2, -299.5]], start: [-1017.51, -301.4], end: [-1007.68, -295.17],
+    half: [.7, -1.23], count: 20, width: .31 },
+  { keys: [[-1003.4, -280.8]], start: [-1003.67, -282.59], end: [-1002.1, -277.99],
+    half: [1.24, -.42], count: 9, width: .31 }
 ];
 
 function westernCrossing(c, bar) {
@@ -142,7 +163,10 @@ function westernCrossing(c, bar) {
     const arm = keys.findIndex(([x, z]) => c.x === x && c.z === z);
     if (arm < 0) continue;
     const [u, v] = half;
-    for (let i = arm * count / keys.length; i < (arm + 1) * count / keys.length; i++) {
+    // An odd number of bars gives the second carriageway one more.
+    const first = Math.floor(arm * count / keys.length);
+    const limit = Math.floor((arm + 1) * count / keys.length);
+    for (let i = first; i < limit; i++) {
       const t = i / (count - 1);
       const [x, z] = start.map((a, k) => a + t * (end[k] - a));
       // The first east bar crosses a break in grade at z = −256.
@@ -152,7 +176,9 @@ function westernCrossing(c, bar) {
         bar(mid, split, x + u, z + v, width, null);
       } else bar(x - u, z - v, x + u, z + v, width, null);
     }
-    if (!arm && stop) bar(...stop, .59, null);
+    // The long stop at Dale follows two grades meeting at x = −980.
+    if (!arm && stop) for (let i = 0; i + 3 < stop.length; i += 2)
+      bar(stop[i], stop[i + 1], stop[i + 2], stop[i + 3], .59, null);
     return true;
   }
   return false;

@@ -591,6 +591,9 @@ test('the Hall of Fame bridge carries the north crossing above the ramp', () => 
 });
 
 test('Muroran has a centerline, three crossings and a stop on the two-way pavement', async () => {
+  // The former driveway now sits inside the measured approach.
+  assert.ok(W.inTraffic(-342.2, -95.8));
+  assert.equal(W.driveway(-342.2, -95.8), null);
   const west = near(-359.8, -156.6, 4, 1);
   const south = near(-340, -100, 6, 1);
   const park = near(-332.5, -86, 5, 1);
@@ -721,4 +724,24 @@ test('Hall of Fame slip road has twelve bars and a separate traffic island', asy
     assert.equal(W.inTraffic(x,z),road);
     assert.equal(kerb[(z+393)*2*72+(x-612)*2] > 128,road);
   }
+});
+
+test('Dale at Western has five striped walks around a paved pedestrian island', async () => {
+  const marks = near(-996, -304, 30, 1);
+  // Five continuous runs and a stop line in five pieces following the grade.
+  assert.equal(marks.length, 2 * (25 + 32 + 35 + 20 + 9 + 5));
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({left:0, top:1360, width:112, height:160}).greyscale().raw().toBuffer();
+  for (const triangle of marks) checkPaint(kerb, 112, -1024, -344, triangle);
+  // Ramp flare, south approach and two points in the refuge.
+  for (const [x, z, road] of [[-999,-323,true], [-1009,-294,true], [-1006,-291,false], [-998,-287,false]]) {
+    assert.equal(W.inTraffic(x, z), road);
+    assert.equal(kerb[(z + 344) * 2 * 112 + (x + 1024) * 2] > 128, road);
+  }
+  // Check for missing or doubled stripes where the two carriageways meet.
+  const east = marks.filter(t => t.every(([x,z]) =>
+    Math.abs(.892*(x+1000.535) + .452*(z+305.32)) < 1.5 && z > -316 && z < -295));
+  assert.equal(east.length, 70);
+  const centers = east.map(t => t.reduce((s, [x,z]) => s + (.452*x - .892*z)/3, 0)).sort((a,b) => a-b);
+  for (let i = 2; i < centers.length; i += 2) assert.ok(Math.abs(centers[i] - centers[i-2] - .613) < .01);
 });

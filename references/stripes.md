@@ -371,7 +371,9 @@ difference to the terrain is 2.2 cm for 311 ground returns. The 95th
 percentile is 7.7 cm. Share the measured outline in
 [muroranPavement.json](../src/muroranPavement.json) between the curb
 bake, printed map and runtime traffic and fixture tests. The outline ends at
-the loading court and the west drive.
+the loading court and the west drive. The old 8 m driveway mouth at
+(−342.2, −95.8) now lies inside the measured approach. Remove that entry
+from the 2j driveway table so the pavement carries through to the crossing.
 
 Across the west fork, fit five broad bars to the bright peaks. At the
 park entrance, use ten stripes on Muroran and eight across World’s Fair
@@ -479,3 +481,79 @@ For H11, compare the 64 m square centered on (−16, 287). The
 has 745 ground returns within −30 < x < −5, 278 < z < 296. Against
 the terrain, median absolute height error was 2.1 cm and the 95th
 percentile 5.3 cm. No terrain or curb bake was needed.
+
+### Cooper Street north of I-40
+
+At (−397.4, −876.2), the mapped road covered the sidewalk beside the two
+parking lot entrances. The grass edge and concrete walk in the
+[October 2025 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236184,3984598,236268,3984664/840x660.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236184,3984598,236268,3984664/840x660.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+place the center of the straight stretch about 2.7 m southwest. The
+[longer view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236106,3984601,236264,3984779/1106x1246.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a double yellow line to the north. Its continuation past the drives
+is faded. The transition under I-40 is an estimate.
+
+Each row in `src/cooperNorth.json` pairs the west and east curb points,
+from south to north. Use the midpoint for paint and keep street fixtures
+off the new asphalt. The first and last two rows overlap the mapped width.
+Run 2h before 2j so the driveway cuts follow the moved curb. In the 40 m
+stretch from 36 m northwest to 4 m southeast of the check point, the mean
+width is 7.29 m, down from 8.50 m.
+
+Check the east gutter against the [2016 USGS ground returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+Use eighteen 3 m sections centered from 46 m northwest to 5 m southeast
+of the check point. Within 3 m of the former centerline, take the median
+offset of the lowest 12% of ground returns per section. The median distance
+from these low points to the modeled curb fell from 3.91 m to 0.69 m.
+The gutter bottom lies inside the street. Both driveway centers now lie
+within 6 cm of the curb in the half-meter distance field.
+
+### Volunteer Boulevard at Circle Park Drive
+
+The [October 2025 USDA aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235919,3982733,235971,3982791/936x1044.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235919,3982733,235971,3982791/936x1044.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) both show the boulevard split around
+two planted medians. The former curb map filled those beds with asphalt.
+Follow the [north approach](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235861,3982795,235951,3982885/900x900.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) from the rounded end at z 921.1
+to z 988.25. The second bed begins at z 1006.55 and runs off the map to
+the south. Use the same outlines for the curb map, mini map and traffic
+checks. The [wider view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235901,3982723,235981,3982835/800x1120.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the flare on the east arm.
+Curves under trees and vehicles are estimates.
+
+Keep the five pale paved crossings, 3.8–4 m wide, with a clear path across
+each median. Follow the white borders and end each panel just inside
+the modeled curb. The east panel is shortened to fit the turn. Align the
+three 58 cm stop bars on incoming lanes only, keeping the one on Circle
+Park clear of the double yellow. Retain the mapped signals and road axes.
+
+For verification, sample each paint triangle on a 12-division barycentric
+grid and interpolate the curb map and terrain. All 4,186 samples on the
+new panels and stops lie on asphalt, 16–78 mm above grade. Check the
+last three map pixels at x −685 m too. The southern median continues
+beyond the added turn lane, so it needs its own extent on the printed map.
+
+### Dale Avenue at Western Avenue
+
+The ramp widens north of the intersection in the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235599,3984019,235655,3984099/840x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235599,3984019,235655,3984099/840x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Both show a continuous crossing where
+the four generated stripes ended short. Fit the five runs to the bright
+bands in the 56 × 80 m frame centered on (−996, −304). The visible repeat
+in the 2025 flight is about 61 cm. Use 25 bars on the ramp, 32 west,
+35 east, 20 south and nine across the slip lane. The 31 cm widths and
+counts beneath vehicles are estimates. Equally spaced bars across each
+pair of carriageways prevent a half-step at the seam.
+
+Keep the tip of the paved pedestrian island clear of the east and south
+walks. Subtract the outline after rounding the junction. Rounding the
+corners of the island itself paved over the refuge at (−1006, −291).
+Share its boundary between the curb bake, map and traffic checks. Only
+the east stop line is clear enough to place. The break at x = −980
+keeps it above the grade change. The south approach is partly obscured.
+
+The old white markings overlapped in three triangle pairs. The revised
+252 triangles have no area overlap. All 22,932 samples are at least
+16 cm inside the curb and 3.5–7.3 cm above grade. Within the image
+crop the share of paint samples on bright pixels (8-bit luminance
+above 186) rose from 52% to 81% in 2025 and from 56% to 84% in 2023.
+These are registration checks on the fitting images. On pavement at
+least 0.5 m inside the new curb, the median absolute terrain error
+against 7,529 ground returns from the 2016 USGS survey is 2 cm.

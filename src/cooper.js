@@ -2,14 +2,24 @@
 // the turning lanes. Share the aerial curb with the pavement bake.
 import pavement from './cooperPavement.json' with { type: 'json' };
 
+import north from './cooperNorth.json' with { type: 'json' };
+import { inside } from './ballparkPlan.js';
+
+// Paired curbs north of I-40, in order along the street. Use their
+// midpoint for the paint, leaving the map's seed points in place for
+// the spacing of street furniture. Keep fixtures off both approaches.
+const outline = [...north.map(r => r.slice(0,2)), ...north.map(r => r.slice(2)).reverse()];
+const center = north.flatMap(([a,b,c,d]) => [Math.round((a+c)*5), Math.round((b+d)*5)]);
+
+export function cooperRibbon(road) {
+  const p = road[0];
+  if (road[3] !== 'Cooper Street' || p[0] !== -3724 || p[1] !== -8298) return road;
+  return [[...p.slice(0,2), ...center, ...p.slice(6)], ...road.slice(1)];
+}
+
 export function onCooper(x,z) {
-  if (x < -332 || x > -282 || z < -782 || z > -738) return false;
-  let inRoad = false;
-  for (let i = 0, j = pavement.length-1; i < pavement.length; j = i++) {
-    const [a,b] = pavement[i], [c,d] = pavement[j];
-    if ((b>z) !== (d>z) && x < a + (c-a)*(z-b)/(d-b)) inRoad = !inRoad;
-  }
-  return inRoad;
+  if (x > -451 && x < -372 && z > -957 && z < -834) return inside(outline,x,z);
+  return x >= -332 && x <= -282 && z >= -782 && z <= -738 && inside(pavement,x,z);
 }
 
 // October 2025. Centers of the first and last stripes, half stripe,

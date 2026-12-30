@@ -87,6 +87,13 @@ council = shapely.Polygon(json.loads((DATA.parents[1] / 'src/councilPavement.jso
 
 # Cooper Street at Broadway. The turn lanes widen on all four corners.
 cooper = shapely.Polygon(json.loads((DATA.parents[1] / 'src/cooperPavement.json').read_text()))
+# North of I-40 the mapped centerline passes through the east sidewalk.
+# Pair the two curbs and keep a short overlap at each end of the old road
+# so its signed distance field stays continuous where the alignments meet.
+stations = np.array(json.loads((DATA.parents[1] / 'src/cooperNorth.json').read_text()))
+west, east = stations[:, :2], stations[:, 2:]
+cooper_north = shapely.Polygon(np.concatenate([west, east[::-1]]))
+corridor = shapely.Polygon(np.concatenate([(2 * west - east)[1:-1], (2 * east - west)[-2:0:-1]]))
 # The striped median taper and river-side shoulder east of Henley.
 neyland = shapely.Polygon(json.loads((DATA.parents[1] / 'src/neylandPavement.json').read_text()))
 # The Muroran service road has two lanes and flares into World's Fair Park Drive.
@@ -99,32 +106,51 @@ slip, grass = json.loads((DATA.parents[1] / 'src/hallSlip.json').read_text())
 hall, island = shapely.Polygon(slip), shapely.Polygon(grass)
 # Florida Street ends in a painted turning circle beside Yardley Flats.
 florida = shapely.Polygon(json.loads((DATA.parents[1] / 'src/floridaPavement.json').read_text()))
-aprons = unary_union([florida, hall, council, cooper, neyland, muroran, north])
+# Dale at Western. The freeway ramp flares into the junction and the
+# south curb cuts back at the tip of the triangular refuge.
+dale_ramp, dale_mouth, dale_island = [shapely.Polygon(r) for r in json.loads((DATA.parents[1] / 'src/dalePavement.json').read_text())]
+# Circle Park Drive flares at Volunteer. Remove both planted medians
+# after rounding the junction so the rounded corners cannot fill them.
+circle, *beds = json.loads((DATA.parents[1] / 'src/circlePark.json').read_text())
+circle_park = shapely.Polygon(circle)
+medians = unary_union([shapely.Polygon(r) for r in beds])
+aprons = unary_union([circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 
 # As in 2f_ground.py: the street's outline with rounded inside corners
 streets = unary_union([path(r) for r in city['roads'] if r[3] in WIDTH])
 wide = unary_union([streets, *extra])
-region = wide.union(aprons)
-extra.extend([florida, hall, council, cooper, neyland, muroran, north])
+region = wide.union(aprons).union(corridor)
+extra.extend([circle_park, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 near = region.buffer(40)
 street = unary_union([path(r).buffer(r[1] / 20, quad_segs=16) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
 street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16).difference(shapely.Polygon(refuge)).difference(island)
+street = street.difference(corridor).union(cooper_north).difference(medians).difference(dale_island)
 
 curb = np.array(Image.open(DATA / 'kerb.webp').convert('L'))
 reach = max(WIDTH.values()) / 2 + 8
 x0, z0, x1, z1 = region.buffer(reach).bounds
 cols = np.arange(max(0, int((x0 + HALF) * 2)), min(4096, int((x1 + HALF) * 2) + 1))
 rows = np.arange(max(0, int((z0 + HALF) * 2)), min(4096, int((z1 + HALF) * 2) + 1))
-x, z = np.meshgrid((cols + .5) / 2 - HALF, (rows + .5) / 2 - HALF)
-points = shapely.points(x, z)
-shapely.prepare(wide)
-# Avoid moving the nearby drive opposite the plant. Only the rounded
-# corners and the distance field beside the new shoulder need rebaking.
-close = shapely.dwithin(points, wide, reach) | shapely.dwithin(points, aprons, FULL + 1.5)
+x, z = (cols + .5) / 2 - HALF, (rows + .5) / 2 - HALF
+# The approaches now span nearly the entire map. Limit each distance
+# query to a padded rectangle around one connected piece of road.
+close = np.zeros((len(z), len(x)), dtype=bool)
+for shape, pad in [(wide, reach), (aprons, FULL + 1.5), (corridor, 0)]:
+    for piece in shapely.get_parts(shape):
+        left, top, right, bottom = piece.bounds
+        i = slice(x.searchsorted(left - pad), x.searchsorted(right + pad, side='right'))
+        j = slice(z.searchsorted(top - pad), z.searchsorted(bottom + pad, side='right'))
+        u, v = np.meshgrid(x[i], z[j])
+        if pad:
+            close[j, i] |= shapely.dwithin(shapely.points(u, v), piece, pad)
+        else:
+            close[j, i] |= shapely.contains_xy(piece, u, v)
+j, i = np.nonzero(close)
+points = shapely.points(x[i], z[j])
 shapely.prepare(street)
-d = shapely.distance(points[close], street.boundary)
-d = np.where(shapely.contains(street, points[close]), d, -d)
+d = shapely.distance(points, street.boundary)
+d = np.where(shapely.contains(street, points), d, -d)
 new = np.rint(np.clip(np.clip(d, -FULL, FULL) * 127 / FULL + 128, 0, 255))
 new[new < 4], new[new > 251] = 0, 255
 
@@ -132,7 +158,8 @@ part = curb[np.ix_(rows, cols)]
 before = part.copy()
 # Replace the old asphalt across the island and its curb. Elsewhere
 # retain the wider of the existing and measured road outlines.
-rim = shapely.dwithin(points[close], island, FULL)
+rim = shapely.dwithin(points, island, FULL) | shapely.contains(corridor, points)
+rim |= shapely.dwithin(points, medians, FULL) | shapely.dwithin(points, dale_island, FULL)
 part[close] = np.where(rim, new, np.maximum(part[close], new)).astype('u1')
 print('texels changed', int((part != before).sum()))
 if (part != before).any():
@@ -144,13 +171,15 @@ ROAD = np.array([255, 252, 243.])
 added = unary_union([path(r).buffer(r[1] / 20, cap_style='flat') for r in city['roads'] if r[3] in WIDTH] + extra)
 shapely.prepare(added)
 fine = (np.arange(4096) + .5) / 2 - HALF
-a, b, c, d = (int((v + HALF) // 2) for v in added.bounds)
+# The south bed on Volunteer continues past the last added lane.
+a, b, c, d = (int((v + HALF) // 2) for v in shapely.total_bounds([added, medians]))
 a, b, c, d = max(a, 0), max(b, 0), min(c, 1023), min(d, 1023)
 gx, gz = np.meshgrid(fine[a * 4:c * 4 + 4], fine[b * 4:d * 4 + 4])
 cover = shapely.contains_xy(added, gx, gz).reshape(d - b + 1, 4, c - a + 1, 4).mean((1, 3))
 paper = np.array(Image.open(DATA / 'mini.webp').convert('RGB'))
 part = paper[b:d + 1, a:c + 1].astype(float)
 island_pixels = shapely.contains_xy(island, gx[1::4, 1::4], gz[1::4, 1::4])
+island_pixels |= shapely.contains_xy(medians, gx[1::4, 1::4] + .25, gz[1::4, 1::4] + .25)
 stale = (cover > .99) & (np.abs(part - ROAD).max(-1) > 30) & ~island_pixels
 print('map pixels to repaint', int(stale.sum()))
 fresh = stale.sum() > .1 * (cover > .99).sum()
@@ -160,9 +189,19 @@ else:
     # A baked map may already have the other widenings.
     stale &= shapely.contains_xy(approach.union(aprons), gx[1::4, 1::4], gz[1::4, 1::4])
     part[stale] = ROAD
+# Repaint the old and new footprint of Cooper in 2b_land.py's street
+# and sidewalk colors. Stop at the interstate on the printed map.
+old = next(path(r).buffer(r[1] / 20) for r in city['roads'] if r[3] == 'Cooper Street' and r[0][:2] == [-3724, -8298])
+px, pz = gx[1::4, 1::4] + .25, gz[1::4, 1::4] + .25
+patch = shapely.contains_xy(corridor.intersection(old.union(cooper_north)), px, pz) & (pz < -856)
+part[patch] = np.where(shapely.contains_xy(cooper_north, px[patch], pz[patch])[:, None], ROAD, [232, 223, 200])
+# The triangular island between Dale and its slip lane is paved.
+refuge_pixels = shapely.contains_xy(dale_island, px, pz)
+part[refuge_pixels] = [232, 223, 200]
+patch |= refuge_pixels
 # Use the grass color from 2b_land.py at the island, including pixels
 # formerly painted as pavement by the mapped turn lanes.
-if fresh or stale.any() or np.any(part[island_pixels] != [176, 190, 140]):
+if fresh or stale.any() or np.any(part[island_pixels] != [176, 190, 140]) or np.any(part[patch] != paper[b:d + 1, a:c + 1][patch]):
     part[island_pixels] = [176, 190, 140]
     paper[b:d + 1, a:c + 1] = np.rint(part).astype('u1')
     Image.fromarray(paper).save(DATA / 'mini.webp', lossless=True, quality=80, method=5)

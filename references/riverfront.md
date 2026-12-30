@@ -227,3 +227,25 @@ line lies about 3 m onto the bridge, where its deck is higher than the
 ground. Use the bridge's own height and mark this line as deck paint.
 Clipping against the end section of the modeled deck preserved all six
 triangles. All 3,696 samples of the remaining paint fell on the road.
+
+## Three gables north of Mimosa Avenue Southeast (N15)
+
+At the bend east of Sherrod, part 1035 had a flat roof with preset
+equipment. The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237337,3982890,237375,3982928/912x912.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237337,3982890,237375,3982928/912x912.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show three bands
+of light roofing, paler panels toward the east and a short red bay
+projecting into the parking area at the rear. Compare a 38 m square
+centered at (733, 846), north up.
+
+The [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+resolves the three main ridges at 43.84, 44.40 and 45.12 m near the
+center of the building. In `src/mimosaRoof.js` the ridges run 20.65°
+north of east from a frame centered at (732.6, 847.1). The red bay
+has no clear building returns in this survey. Its height and pitch,
+the colors and the wall positions under the eaves are estimates.
+
+On 603 class 6 returns, including the points used to fit the planes,
+the median absolute elevation difference dropped from 1.416 m to
+0.023 m. The 90th percentile fell from 2.10 m to 0.055 m. The top
+surface grid follows the slopes, and the rear extension and the
+shorter front wall are reflected in the walking grid.

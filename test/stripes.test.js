@@ -244,3 +244,37 @@ test('Historic Preservation has one measured divider between two moving lanes', 
   assert.ok(approaches > 4);
   assert.ok(triangles.size > 70);
 });
+
+test('Cooper north of the interstate follows both surveyed curbs past the lot driveways', async () => {
+  const { default: sharp } = await import('sharp');
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 1198, top: 228, width: 100, height: 122 }).greyscale().raw().toBuffer();
+  const distance = (x, z) => {
+    const u = (x + 425) * 2 - .5, v = (z + 910) * 2 - .5;
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+    const value = k => (1 - a) * curb[k * 100 + i] + a * curb[k * 100 + i + 1];
+    return ((1 - b) * value(j) + b * value(j + 1) - 128) * 3 / 127;
+  };
+  // Offsets measured across the street at the survey strip between the drives.
+  const h = Math.hypot(19.6, 33.2), c = 19.6 / h, s = 33.2 / h;
+  const point = (u, v) => [-397.4 + c*v + s*u, -876.2 + s*v - c*u];
+  for (const v of [-32, -22, -12, -2, 4]) {
+    assert.ok(Math.abs(distance(...point(-6.4,v))) < .2);
+    assert.ok(Math.abs(distance(...point(.9,v))) < .2);
+    assert.ok(W.inTraffic(...point(-6,v)));
+    assert.ok(distance(...point(2.5,v)) < -1);
+  }
+  const opening = W.city.drives.filter(d => W.city.roads[d[6]][3] === 'Cooper Street' && d[1] < -8400);
+  assert.equal(opening.length, 2);
+  for (const [x,z,nx,nz] of opening) {
+    assert.ok(Math.abs(distance(x/10,z/10)) < .1);
+    assert.ok(distance(x/10 + nx/100,z/10 + nz/100) < -.85);
+  }
+  const lane = near(-397.4,-876.2,15).filter(p => !p.bridge && p.center === 1);
+  assert.ok(lane.length > 40);
+  for (const p of lane) {
+    const u = (p.x + 397.4)*s - (p.z + 876.2)*c;
+    assert.ok(Math.abs(u - p.px + 2.8) < .4);
+    assert.equal(p.lanes, 2);
+  }
+});

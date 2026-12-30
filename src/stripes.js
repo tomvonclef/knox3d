@@ -32,7 +32,7 @@ const markings = {
 
   // Fort Sanders
   '11th Street': 'Y2', '11th Street@-6240,-2054': 'Y3/2', '11th Street@-6068,-1576': 'T3',
-  '12th Street': 'N1LR', '12th Street@two-way': 'N2R',
+  '12th Street@to -6050,571': 'N1R:75 N1LR', '12th Street': 'N1LR', '12th Street@two-way': 'N2R',
   '13th Street': 'N1LR', '13th Street@two-way': 'Y2LR',
   '14th Street': 'N1LR',
   '16th Street': 'Y2LR', '16th Street@-9449,4677': 'Y3/1',
@@ -269,7 +269,7 @@ const MEDIAN = .7;                // bare strip between two opposite roadways
 // one paints. near() and at() come from roadPaint(), height(r, s) is the
 // road surface at the middle of the road.
 // dividers come from medians.js: measured strips between two roadways.
-// narrowed(r) comes from curbs.js: { from, to, right } where a measured curb
+// narrowed(r) comes from curbs.js: { from, to, left or right } where a measured curb
 // stands inside the mapped road.
 export function laneLayout(roads, { near, at, height, dividers = [], beside = () => 0, narrowed = () => null }) {
   const rank = (a, b) => a.cl - b.cl || b.nl - a.nl || !a.name - !b.name || b.L - a.L || a.i - b.i;
@@ -331,7 +331,10 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         if (v < 0) a = Math.max(a, -own); else b = Math.min(b, own);
       }
       const q = narrowed(r);
-      if (q && s > q.from && s < q.to) b = Math.min(b, q.right);
+      if (q && (!q.oneWay || r.one) && s > q.from && s < q.to) {
+        if (q.left != null) a = Math.max(a, -q.left);
+        if (q.right != null) b = Math.min(b, q.right);
+      }
       lo.push(a); hi.push(b);
     }
     // reach the narrow width before the other roadway starts, then ease

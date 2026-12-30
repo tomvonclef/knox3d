@@ -10,15 +10,19 @@ import { arthurGables } from './arthurGables.js';
 import { arthurRoof } from './arthurRoof.js';
 import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
+import { laurelHip } from './laurelHip.js';
 import { ageeRoof } from './ageeRoof.js';
 import { twelfthRoof } from './twelfthRoof.js';
 import { ramseyRoof } from './ramseyRoof.js';
 import { oakShed } from './oakShed.js';
+import { mimosaRoof } from './mimosaRoof.js';
 import { vanRoof } from './vanStreet.js';
 import { sherrodRoof } from './sherrodRoofs.js';
 import { dawsonRoof } from './dawsonRoofs.js';
 import { tulipWorks } from './tulipWorks.js';
 import { blackstockRoof } from './blackstockRoof.js';
+import { marketCornerRoof } from './marketCornerRoof.js';
+import { walnutClinchRoof } from './walnutClinchRoof.js';
 import { samHoustonPorch } from './samHouston.js';
 import { highlandRoof } from './highland.js';
 import { rockRoof } from './rockStreet.js';
@@ -266,7 +270,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const profile = middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
+    const profile = walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
+      middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
     if (profile === 'skip') continue;
     const survey = profile ?? stadiumHillRoof(part, yard, P[0]) ?? rockRoof(part, yard) ?? highlandRoof(part, yard);
     if (survey) lk = { ...lk, ...survey };
@@ -276,10 +281,12 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const measuredBuilding = seed === 313 ? lowerDriveRoof : seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : seed === 632 ? arthurGables : seed === 890 ? clarkRoof :
       seed === 916 ? sherrodHillRoof :
       seed === 204 ? clarkHouse :
+      seed === 636 ? laurelHip :
       seed === 789 ? ageeRoof :
       seed === 334 ? twelfthRoof :
       seed === 612 ? ramseyRoof :
       seed === 748 ? oakShed :
+      seed === 691 ? mimosaRoof :
       seed === 928 ? vanRoof :
       seed === 757 ? blackstockRoof :
       seed === 461 || seed === 175 ? sherrodRoof :
