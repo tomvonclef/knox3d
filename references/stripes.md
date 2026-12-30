@@ -880,3 +880,41 @@ paint and adjacent gaps rose from −0.8 to +10.4 on a scale of
 On 46,200 samples the new paint sits 3.9–7.7 cm above the road and
 at least 17 cm from the curb. Move the northeast signal behind the
 rounded corner to clear the new pavement by 1.27 m.
+
+### 14th Street at Highland Avenue
+
+The north end of 14th Street has a diagonal crossing and a single
+northbound stop line in the
+[October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235800,3983640,235840,3983680/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+The white peaks repeat at 0.616 m across the walk. Use 13 bars, estimated
+30 cm wide, and a 3.62 m stop. The lower resolution
+[April 2023 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235800,3983640,235840,3983680/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows the same short stop and crossing but cannot resolve the individual bars.
+The modeled street is wider than the photographed crossing. Keep the
+photographed span and end both parking lines behind the stop.
+
+The 2016 USGS ground returns fall about 36 cm across the walk. Median
+absolute terrain error for 73 ground returns there is 3.6 cm. Split each
+bar in half to follow the grade. All 5,096 paint samples are on pavement
+and 4.7–7.1 cm above terrain. Mean brightness beneath the zebra in the
+2025 image rose from 188.6 to 211.1 and under the stop from 180.9 to 229.9.
+
+### One-way Melrose Avenue west of Hodges Library (A15)
+
+The [December 2025 map point](https://www.openstreetmap.org/node/12522906405)
+marks an unsignalized crossing beside the diagonal parking. The
+[October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235651,3982898,235697,3982936/1104x912.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a narrow row of dashes skewed across the street. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235651,3982898,235697,3982936/1104x912.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows the same narrow band, too coarse to resolve the spacing.
+
+Five brightness profiles along the row give a repeat distance of
+0.92–0.93 m. Fit four dashes to that interval on the modeled 4 m
+carriageway. Estimate 1.10 × 0.44 m for each mark. End the marks at the curbs.
+The aerial shows dashes continuing toward the parking and construction
+edge. Within the crossing, the mean 2025 brightness under the projected
+marks relative to the gaps rose from −0.7 to +14.1 on an 8-bit scale.
+
+The [USGS ground returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+agree with the existing grade to 3.5 cm at the median of 126 samples.
+All 2,600 samples across the dashes stay at least 20 cm inside the curb
+and 5.4–5.5 cm above the surface.

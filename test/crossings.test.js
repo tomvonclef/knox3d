@@ -885,6 +885,25 @@ test('Estabrook exits through a striped mouth with two stops and separate turn l
   }
 });
 
+test('one-way Melrose Avenue has four short dashes between the modeled curbs', async () => {
+  assert.ok(unsignalizedWalk(-9483, 8381) && W.inTraffic(-948.3, 838.1));
+  assert.equal(cross.filter(([x, z]) => Math.hypot(x + 9485, z - 8380) < 40).length, 1);
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 128, top: 3704, width: 40, height: 40 }).greyscale().raw().toBuffer();
+  const dashes = near(-948.3, 838.1, 4, 1);
+  assert.equal(dashes.length, 8);
+  const centers = new Set();
+  for (const t of dashes) {
+    checkPaint(kerb, 40, -960, 828, t);
+    const across = t.map(([x, z]) => .674*(x+948.3) + .739*(z-838.1));
+    const along = t.map(([x, z]) => .739*(x+948.3) - .674*(z-838.1));
+    assert.ok(Math.abs(Math.max(...across) - Math.min(...across) - .44) < .01);
+    assert.ok(Math.abs(Math.max(...along) - Math.min(...along) - 1.10) < .01);
+    centers.add(Math.round(50*(Math.max(...across) + Math.min(...across))));
+  }
+  assert.deepEqual([...centers].sort((a,b) => a-b), [-138, -46, 46, 138]);
+});
+
 test('the stadium walk on Fulmer interrupts both halves of the double yellow', async () => {
   assert.ok(unsignalizedWalk(-5883, 8161) && W.inTraffic(-588.3, 816.1));
   assert.equal(cross.filter(([x, z]) => Math.hypot(x + 5890, z - 8152) < 40).length, 1);
@@ -1085,4 +1104,45 @@ test('Locust north of Church carries the skew zebra, stop line and striped shoul
   assert.equal(stop,6);
   assert.ok(shoulder>=50);
   assert.ok(W.inTraffic(.917*5-.399*15+1.6,52.6-.399*5-.917*15));
+});
+
+test('14th at Highland has a narrow zebra and only the northbound lane stops', async () => {
+  const { position, aA, aB } = paint;
+  assert.ok(cross.some(([x,z]) => x===-7993 && z===901));
+  assert.ok(!cross.some(([x,z]) => x===-8003 && z===896));
+  assert.ok(unsignalizedWalk(-7993,901));
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left:402, top:2198, width:80, height:80 }).greyscale().raw().toBuffer();
+  const counts = Array(13).fill(0);
+  let stop = 0, approach = 0;
+  for (let i=0; i<position.count; i+=3) {
+    if (Math.hypot(position.getX(i)+799.3,position.getZ(i)-90.1)>7) continue;
+    if (aA.getW(i)>0 && aA.getY(i)>280 && aA.getY(i)<297) {
+      assert.ok(Math.abs(aB.getY(i)-285.29)<.01);
+      approach++;
+    }
+    if (aA.getW(i)!==-1) continue;
+    const xyz = [i,i+1,i+2].map(j => [position.getX(j),position.getZ(j),position.getY(j)]);
+    checkPaint(kerb,80,-823,75,xyz);
+    const [[x,z,y],[u,v,h],[a,b,c]]=xyz;
+    for (let m=0; m<=12; m++) for (let n=0; m+n<=12; n++) {
+      const ground=W.groundAt(x+(u-x)*m/12+(a-x)*n/12,z+(v-z)*m/12+(b-z)*n/12);
+      const gap=y+(h-y)*m/12+(c-y)*n/12-ground;
+      assert.ok(gap>.03 && gap<.08);
+    }
+    const dx = (x+u+a)/3+799.3, dz = (z+v+b)/3-90.1;
+    const e = .895*dx-.446*dz, s = .446*dx+.895*dz;
+    if (s>2) {
+      assert.ok(e> -1.3 && e<2.5 && Math.abs(s-2.78)<.15);
+      stop++;
+    } else {
+      assert.ok(Math.abs(aA.getZ(i)-.15)<.001);
+      const index = Math.round(e/.617+6);
+      assert.ok(index>=0 && index<13);
+      counts[index]++;
+    }
+  }
+  assert.ok(approach>0);
+  assert.equal(stop,4);
+  assert.deepEqual(counts,Array(13).fill(4));
 });

@@ -52,7 +52,11 @@ const fulmer = { at: [-5268, 9029], span: [3.16, -2.38], bar: [.9, 1.2], count: 
 // Shorten the stop on east White to leave the modeled double yellow clear.
 const twelfthNorth = { at: [-5101, 2721], span: [3.3, -1.54], bar: [.497, 1.065], count: 13,
   look: LOOK.ladder, mapped: [-5095, 2710], stop: [-514.16, 270.58, -511.65, 269.3] };
+// 14th Street ends at Highland. Only the incoming lane has a stop.
+const fourteenth = { at: [-7993, 901], span: [3.17, -1.94], bar: [.63, 1.34], count: 13,
+  mapped: [-8003, 896], stop: [-799.15, 93.14, -795.91, 91.52] };
 const walks = [
+  fourteenth,
   peytonCheck, fulmer,
   // Stadium crossing where the two mapped lengths of Fulmer meet.
   { at: [-5883, 8161], mapped: [-5890, 8152], span: [3.27, -2.23], bar: [.92, 1.29], count: 14 },
@@ -115,6 +119,8 @@ const walks = [
   { at: [-10175, 3137], span: [1.2, 2.97], bar: [1.37, -.55], count: 8, width: .45, mapped: [-10186, 3128],
     stop: [-1021.29, 312.04, -1018.92, 317.93] },
   { at: [-10031, 3077], span: [1.2, 2.97], bar: [1.37, -.55], count: 8, width: .45, mapped: [-10035, 3070] },
+  // Short dashes from the parking row on one-way Melrose Avenue.
+  { at: [-9483, 8381], mapped: [-9485, 8380], span: [.93, 1.02], bar: [.41, -.37], width: .44, count: 4 },
   estabrook
 ];
 const hedge = (x, z) => x === -7744 && z === -1059;
@@ -420,7 +426,7 @@ export function measuredPaint(c, bar) {
     const t = 2 * i / (count - 1) - 1, x = row.at[0] / 10 + t * dx, z = row.at[1] / 10 + t * dz;
     // The two eastern bars on Estabrook change grade at a diagonal
     // terrain edge (x + z = 332) and then at the z = 600 grid line.
-    const cuts = row === fulmer ? [-1, 0, 1] : row === estabrook && i >= count - 2 ?
+    const cuts = row === fulmer || row === fourteenth ? [-1, 0, 1] : row === estabrook && i >= count - 2 ?
       [-1, (332 - x - z) / (u + v), (600 - z) / v, 1] : [-1, 1];
     for (let j = 1; j < cuts.length; j++) {
       const a = cuts[j - 1], b = cuts[j];

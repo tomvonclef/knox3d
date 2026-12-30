@@ -29,6 +29,7 @@ import { tulipWorks } from './tulipWorks.js';
 import { blackstockRoof } from './blackstockRoof.js';
 import { marketCornerRoof } from './marketCornerRoof.js';
 import { walnutClinchRoof } from './walnutClinchRoof.js';
+import { broadwayWingRoof } from './broadwayWing.js';
 import { fairBendRoof } from './fairBend.js';
 import { cooperRoof } from './cooperRoof.js';
 import { fairRailRoof } from './fairRailRoof.js';
@@ -283,7 +284,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const profile = fairBendRoof(part, yard) ?? cooperRoof(part, yard) ?? fairRailRoof(part, yard, P[0]) ??
+    const profile = broadwayWingRoof(part, yard) ?? fairBendRoof(part, yard) ??
+      cooperRoof(part, yard) ?? fairRailRoof(part, yard, P[0]) ??
       walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
       middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
     if (profile === 'skip') continue;

@@ -590,3 +590,26 @@ from 2.21 m to 0.086 m. The exact overhangs remain estimates. Five
 returns on the lower south roof project beneath the upper eave, within
 0.34 m of the edge. The taller returns there support carrying the upper
 ridge to v 9.34. The aerial does not resolve the trim or chimney details.
+
+## North Broadway just north of I-40
+
+The red building between Cooper and Broadway (part 966, seed 350) has
+a lower west wing in both the [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236260.25,3984639.24,236306.25,3984685.24/920x920.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236258.07,3984639.13,236304.07,3984685.13/920x920.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+NAIP images. The rectangular model roof bridged the northwest recess.
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+shows one continuous south slope and two north slopes. Measured normal
+to the south wall from (−358.3, −898.1), their intersections are
+6.45 m north at y 33.48 for the wing and 10.49 m north at y 34.49
+for the main roof. [broadwayWing.js](../src/broadwayWing.js) uses
+a common pitch of 0.248 on the six mapped walls. The north returns
+end roughly 0.8 m short of the wall line, so the exact eaves remain
+uncertain. The source crops are aligned to the roof outline.
+
+For 2,402 returns inside the footprint with y between 31.3 and 35 m,
+the median absolute height error fell from 0.211 to 0.019 m and the
+95th percentile from 1.579 to 0.060 m. These residuals measure fit
+to the survey, including the returns used to estimate the slopes.
+Twenty-three returns differ by more than 0.3 m. The largest error of
+2.05 m is at the step where lower roof returns extend about a metre
+east of the mapped corner. The wall location follows the aerials.

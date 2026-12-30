@@ -684,6 +684,8 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
       // The northbound State Street stalls end behind the Union stop.
       if (r.name === 'State Street' && r.p[0][0] === 392.6 && Math.abs(b[0]-227.6) < .5) lb = Math.min(lb, 215);
+      // End the 14th Street parking lines behind the Highland stop.
+      if (r.name === '14th Street' && r.p.at(-1)[0] === -803.5) lb = Math.min(lb, r.L - 11.9);
       // The two carriageways beside the Nelson refuge have measured
       // markings. The automatic four-lane lines cross the island.
       if (r.name === 'East Summit Hill Drive' &&

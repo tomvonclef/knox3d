@@ -39,6 +39,7 @@ import { blackstockLevels } from './blackstockRoof.js';
 import { marketCornerLevels } from './marketCornerRoof.js';
 import { walnutClinchLevels } from './walnutClinchRoof.js';
 import { fairDepotLevels } from './fairDepotRoof.js';
+import { broadwayWingLevels } from './broadwayWing.js';
 import { fairBendLevels } from './fairBend.js';
 import { cooperRoofLevels } from './cooperRoof.js';
 import { fairRailLevels } from './fairRailRoof.js';
@@ -287,6 +288,7 @@ export async function loadWorld(read) {
   blackstockLevels(W);
   marketCornerLevels(W);
   walnutClinchLevels(W);
+  broadwayWingLevels(W);
   fairBendLevels(W);
   cooperRoofLevels(W);
   fairRailLevels(W);
