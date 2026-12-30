@@ -14,7 +14,7 @@ function paintedWall(g) {
     g.set('#4d362f', .95, 0, 0, 40).box(len / 2, 30, 0, len, 16, .3); g.set('#3b2b27', .95, 0, 0, 40).box(len / 2, 36.3, .152, len, 3, .012); g.set('#7a756c', .85, 0, 0, 15).box(len / 2, 38.04, 0, len, .1, .5);
     // Whitewash that has worn off the edges of the bricks, over a plaster foot.
     g.set('#a89c8f', .93, 0, 0, 38).box(X(118.9) / 2, 27.65, .157, X(118.9), 5.5, .014); g.set('#96918a', .95, 0, 0, 15).box(X(118.9) / 2, 24.75, .18, X(118.9), .45, .08); g.set('#7d776a', .95, 0, 0, 15).box(X(119) / 2, 23.7, .22, X(119), 1.7, .14);
-    for (let i = 0; i < 1500; i++) { const y = 25.1 + r() * 5.2, x = r() * X(118.7), row = Math.floor(y / .0725), w = .12 + r() * .5; g.set(shade(r() < .62 ? '#d3c8bb' : '#4a352e', .8 + r() * .3), .95).box(x, (row + .5) * .0725, .166, w, r() < .5 ? .05 : .03, .006); }
+    for (let i = 0; i < 1500; i++) { const y = 25.1 + r() * 5.2, x = r() * X(118.7), row = Math.floor(y / .0725), w = .12 + r() * .5; g.set(shade(r() < .62 ? '#d3c8bb' : '#4a352e', .8 + r() * .3), .95).box(x, (row + .5) * .0725, .166 + i % 11 * .0017, w, r() < .5 ? .05 : .03, .006); }
     // Yellow and white blocks at the corner, a pale patch and a red tag.
     g.set('#bfa765', .93, 0, 0, 40).box(X(120.9), 26.65, .157, 2.1, 2.6, .014); g.set('#a9a7a1', .93, 0, 0, 40).box(X(120.6), 24.55, .157, 1.4, 1.25, .014); g.set('#857f79', .94, 0, 0, 40).box(X(116.5), 32.55, .157, 2.5, 3.7, .012); g.set('#a5402f', .8).box(X(116.75), 25.95, .172, .6, .75, .006);
     // Railing on the roof and the frame of a shelter.
