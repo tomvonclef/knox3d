@@ -195,9 +195,9 @@ async function checkSharing(page, url, output) {
   assert.ok(diff / a.length < .5, 'The corner changed after restoring its reflected copies');
   await move(0, -128);
   // Slow the shared download. Copies that waited for it must all report the wait.
-  const delay = 200, geometry = '**/a1-*.mlod';
+  const delay = 200;
   if (scheduled) {
-    await page.route(geometry, async route => {
+    await page.route('**/a1-*.mlod', async route => {
       await new Promise(resolve => setTimeout(resolve, delay));
       await route.continue();
     });
@@ -213,7 +213,8 @@ async function checkSharing(page, url, output) {
     console.log('Shared loads', loads);
     assert.equal(loads.length, 4);
     assert.ok(Math.min(...loads) >= delay, 'A copy left out its wait for the shared download');
-    await page.unroute(geometry);
+    // Detail pages can still be waiting. Let them through before the delay goes.
+    await page.unrouteAll({ behavior: 'wait' });
   }
   page.off('request', count);
 }
