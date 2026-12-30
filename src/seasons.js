@@ -11,10 +11,15 @@ let now = 'summer'; const only = [];
 export const season = () => now;
 // A mesh that belongs to some seasons only, such as trees built for winter.
 export const inSeason = (mesh, ...names) => { only.push([mesh, names]); mesh.visible = names.includes(now); return mesh; };
+// Small trees whose foliage is drawn with the evergreen shrubs: winter draws
+// only the first instances of the mesh, the shrubs.
+const thinned = [], thin = ([mesh, all, green]) => { mesh.count = now === 'winter' ? green : all; };
+export const bareInWinter = (mesh, green) => { thinned.push([mesh, mesh.count, green]); thin(thinned.at(-1)); };
 export function setSeason(name = 'summer') {
   const s = SEASONS[name]; if (!s) throw Error(`No season called ${name}: ${Object.keys(SEASONS).join(', ')}`); now = name;
   SEASON.uLeaf.value = s.leaf; SEASON.uAutumn.value = s.autumn || 0; SEASON.uSpring.value = s.spring || 0; SEASON.uBare.value = s.bare || 0;
-  for (const [mesh, names] of only) mesh.visible = names.includes(name); return name;
+  for (const [mesh, names] of only) mesh.visible = names.includes(name);
+  thinned.forEach(thin); return name;
 }
 // One block of trees from buildTrees(), near or far, in the present season.
 export function showTrees(t, near) { const bare = now === 'winter' && !!t.bare; t.hi.visible = near && !bare; t.lo.visible = !near && !bare; if (t.bare) { t.bare.hi.visible = near && bare; t.bare.lo.visible = !near && bare; } }

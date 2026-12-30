@@ -7,7 +7,7 @@ import { paintSign } from './signs.js';
 import { Geo, rng, propMat } from './common.js';
 import { face } from './crossover.js';
 import { courtPoint, courtTurn as turn, toeHeight } from './jacksonPaving.js';
-export { courtPoint };
+export { courtPoint, trees as courtTrees, crown as courtCrown, yard as courtYard };
 const polar = (a, r) => [r * Math.sin(a), r * Math.cos(a)];
 const pi = Math.PI,
   // Intersecting the night photograph’s mullions with the glass
