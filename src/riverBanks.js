@@ -80,27 +80,78 @@ const banks = [
   [1024, 296, 2.87],
 ];
 
+// The shallow shelf west of Gay Street Bridge. Water returns bound the
+// dry slope at this bend, where a deep cut in the mask hid the rocks.
+const shelf = [
+  [468, 692, -0.65, 0.24, 2.99],
+  [472, 692, -0.65, 1.23, 3.73],
+  [476, 688, -0.65, -0.63, 2.76],
+  [480, 688, -0.55, -0.08, 3.78],
+  [484, 688, -0.65, 0.5, 3.95],
+  [488, 688, -0.64, 1.19],
+  [492, 684, -0.43, -0.28, 3.08],
+  [496, 680, -0.61, -0.6, 1.07],
+  [500, 680, -0.51, 0.24, 3.54],
+  [504, 668, -0.56, -0.56, -0.62, -0.35, 1.83],
+  [508, 664, -0.5, -0.22, -0.16, -0.05],
+  [512, 660, -0.49, 0.55, 0.67],
+  [516, 656, -0.28, 0.86, 1.14],
+];
+
+// The procedural scrub is seeded in a single pass along the river.
+// Sample the old slope for placement and the new one for root heights.
+function preservePlanting(W, tri, x0, z0, size) {
+  const grade = W.bankSeedGround, top = W.bankSeedSurface;
+  const stride = size / 4 + 1, cols = size / 2;
+  const heights = new Float32Array(stride * stride);
+  const roofs = new Float32Array(cols * cols);
+  for (let j = 0; j < stride; j++) for (let i = 0; i < stride; i++)
+    heights[stride * j + i] = W.groundAt(x0 + i * 4, z0 + j * 4);
+  for (let j = 0; j < cols; j++) for (let i = 0; i < cols; i++)
+    roofs[cols * j + i] = W.surfAt(x0 + 1 + i * 2, z0 + 1 + j * 2);
+  const inside = (x,z) => x >= x0 && x < x0 + size && z >= z0 && z < z0 + size;
+  W.bankSeedGround = (x,z) => inside(x,z)
+    ? tri(heights, stride, (x - x0) / 4, (z - z0) / 4) : grade(x,z);
+  W.bankSeedSurface = (x,z) => inside(x,z)
+    ? roofs[((z - z0) >> 1) * cols + ((x - x0) >> 1)] : top(x,z);
+}
+
 export function gradeRiverBanks(W, half, groundCells, tri) {
   gradeHenleyBank(W, half, groundCells, tri);
-  // Keep Jones Street's new ground and overhead pipes out of the
-  // river shrub selection, as on the Henley bank.
-  const grade = W.bankSeedGround, top = W.bankSeedSurface;
-  const heights = new Float32Array(33*33), roofs = new Float32Array(64*64);
-  for (let j=0;j<33;j++) for (let i=0;i<33;i++)
-    heights[33*j+i] = W.groundAt(896+i*4,276+j*4);
-  for (let j=0;j<64;j++) for (let i=0;i<64;i++)
-    roofs[64*j+i] = W.surfAt(897+i*2,277+j*2);
-  W.bankSeedGround = (x,z) => x>=896 && x<1024 && z>=276 && z<404
-    ? tri(heights,33,(x-896)/4,(z-276)/4) : grade(x,z);
-  W.bankSeedSurface = (x,z) => x>=896 && x<1024 && z>=276 && z<404
-    ? roofs[((z-276)>>1)*64+((x-896)>>1)] : top(x,z);
-  // These stretches have no bridge decks. Preserve the walking mask
-  // and keep the walking surface on the slope beside the water.
+  // Jones Street loading pier and pipes.
+  preservePlanting(W, tri, 896, 276, 128);
+  gradeSlopes(W, half, groundCells, banks);
+  // Take this snapshot after grading the shared edge at x = 464.
+  preservePlanting(W, tri, 464, 652, 56);
+  gradeSlopes(W, half, groundCells, shelf);
+  // The Basler apron stands above the bank. The waterline runs under
+  // its diagonal rail near the narrow end, then turns downstream.
+  preservePlanting(W, tri, -196, 700, 160);
+  gradeSlopes(W, half, groundCells, basler);
+}
+
+const basler = [
+  // Water returns around the race dock give an upper bound on the bed.
+  [-104,744,-.55], [-100,740,-.55,-.55], [-96,736,-.55,-.55,-.55],
+  [-92,732,-.55,-.55,-.55], [-88,728,-.55,-.55,-.55],
+  [-84,724,-.55,-.55,-.55], [-80,720,-.55,-.55,-.55], [-76,716,-.55,-.55],
+  // The narrow channel continues inland of the float under the brace.
+  [-104,740,.08], [-100,736,-.24], [-96,732,-.41], [-92,728,-.30],
+  // Lower path across the mouth of Second Creek and its shore seat.
+  [-148,776,-.37,.33], [-144,776,-.35,.34,.48], [-140,780,.48],
+  [-180,836,3.56,2.98,.84,-.40],
+  [-176,832,3.43,3.45,1.3,-.68],
+  [-172,840,-.57]
+];
+
+function gradeSlopes(W, half, groundCells, rows) {
+  // These stretches have no bridge decks. Keep the walking surface on the slope beside the water.
   const cells = new Set();
-  for (const [x, start, ...levels] of banks) {
+  for (const [x, start, ...levels] of rows) {
     for (let n = 0; n < levels.length; n++) {
       const z = start + n * 4;
-      W.ground[(z + half) / 4 * 513 + (x + half) / 4] = levels[n];
+      const index=(z + half) / 4 * 513 + (x + half) / 4;
+      W.ground[index]=rows===basler && z<750 ? Math.min(W.ground[index],levels[n]) : levels[n];
       for (const a of [x - 2, x + 2]) for (const b of [z - 2, z + 2]) cells.add(W.cell(a,b));
     }
   }
@@ -109,9 +160,11 @@ export function gradeRiverBanks(W, half, groundCells, tri) {
     const x = (k % 512) * 4 - half + 2, z = Math.floor(k / 512) * 4 - half + 2;
     groundCells.add(k);
     W.navH[k] = W.groundAt(x,z);
+    if ((rows === shelf || rows === basler) && W.navH[k] <= .15) W.cost0[k] = 0;
     for (const a of [x - 1, x + 1]) for (const b of [z - 1, z + 1]) {
       const index = ((b + half) >> 1) * 1024 + ((a + half) >> 1);
-      W.surf[index] = Math.max(W.surf[index], W.groundAt(a,b));
+      const y=W.groundAt(a,b);
+      W.surf[index] = rows===basler && W.surf[index]<4 ? y : Math.max(W.surf[index], y);
     }
   }
 }

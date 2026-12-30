@@ -456,6 +456,23 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     [646.5, -80.5, 6.25, 3.12], [658.8, -70.5, 5.9, 2.56],
     [642.8, -65.8, 6, 2.84], [650.1, -60.8, 5.2, 2.31]
   ].map(bankPlant), true);
+  // Low brush on the rocky shelf west of Gay Street Bridge. Leave
+  // the pale gully in the center and keep the existing taller trees.
+  tile(495, 685, 4, [
+    [469.7, 702, 2.3, 2], [471.1, 696.1, 2.9, 2.1], [475.3, 695.6, 2, 2.1],
+    [479.6, 693.5, 1.9, 1.9], [478.7, 700, 2.2, 2.1], [482.1, 692.5, 2.8, 1.6],
+    [483, 697.8, 2.7, 2.3], [487.1, 692.1, 1.7, 1.6], [490.2, 698, 1.5, 1.6],
+    [492.6, 691.1, 2, 2], [494.8, 690.1, 1.4, 1.4],
+    [502.9, 686.2, 1.9, 1.8], [505.4, 683.9, 2.4, 2.2], [506.9, 680.2, 2.2, 1.5],
+    [511.2, 680.2, 3, 2.4], [512.2, 675.1, 3.1, 2.1], [511, 671.2, 2.6, 1.6],
+    [513.7, 665.6, 4.3, 2.8], [519.3, 668.8, 3.7, 2.2], [519.5, 663.9, 4.7, 2.5],
+    [521.1, 667.2, 3, 1.8], [524.5, 665.2, 2.8, 2.2]
+  ].map(bankPlant), true);
+  // October infrared picks out a second lobe on the Second Creek bank,
+  // south of the small tree beside the upper landing.
+  tile(-138,774,4,[
+    [-135.9,770.6,2.3,1.56],[-138.4,773.9,1.98,1.47],[-139,775.8,1.67,1.25]
+  ].map(bankPlant),true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;

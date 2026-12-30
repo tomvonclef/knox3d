@@ -58,7 +58,7 @@ export function oakBarriers(g, deck, lift) {
   parapets(g, deck, lift, i => i >= 1, lastOak);
 }
 
-function parapets(g, deck, lift, include, last) {
+export function parapets(g, deck, lift, include, last) {
   for (const s of [-1, 1]) {
     let prev;
     g.set('#b6b1a6', .9, 0, 0, 5);

@@ -71,6 +71,9 @@ export function flotilla(W, out, mat) {
   const r = rng(98), berths = [[], [], []], used = W.extra.boats.map(([x, z, , l]) => [x / 10, z / 10, l / 20 + 1]);
   // Raft in small groups beside the stadium, downstream of the railway.
   // Leave the navigation channel and the bridge openings clear.
+  // Keep the old sampling surface for the seeded draw. Moving a single
+  // obstructed boat must not change every subsequent group.
+  const surface = (x,z) => x>-196 && x<-36 && z>700 && z<860 ? W.bankSeedSurface(x,z) : W.surfAt(x,z);
   let count = 0;
   for (let row = 0; row < 3 && count < 26; row++) for (let z = 765; z < 1004 && count < 26; z += 16) {
     let shore = -260;
@@ -78,11 +81,16 @@ export function flotilla(W, out, mat) {
     const x = shore + 10 + row * 14 + r() * 2, k = r() * 3 | 0, scale = (.92 + r() * .25) * [1, .79, 1.15][k];
     const radius = 5.6 * scale + .64;
     // The boathouse projects over deep water beyond the shoreline.
-    if ([0, 1, 2, 3, 4, 5, 6, 7].some(i => W.surfAt(x + radius * Math.cos(i * Math.PI / 4), z + radius * Math.sin(i * Math.PI / 4)) > 1)) continue;
+    if ([0, 1, 2, 3, 4, 5, 6, 7].some(i => surface(x + radius * Math.cos(i * Math.PI / 4), z + radius * Math.sin(i * Math.PI / 4)) > 1)) continue;
     if (used.some(([xx, zz, h]) => Math.hypot(x - xx, z - zz) < h + radius)) continue;
     const a = (z < 805 ? -.79 : z < 910 ? -.46 : -.29) + (r() < .5 ? Math.PI : 0);
     used.push([x, z, radius]);
-    berths[k].push([x, z, a, scale, r() * 6.28]);
+    const phase = r() * 6.28;
+    // The first small craft sat across the landing beside the boathouse.
+    // Use the berth between the end of the lower walk and the cruiser.
+    if (k===1 && z===781 && Math.abs(x+120)<.5)
+      berths[k].push([-132.1,804.65,-.57594,scale,phase]);
+    else berths[k].push([x,z,a,scale,phase]);
     count++;
   }
   for (const [k, boats] of berths.entries()) {

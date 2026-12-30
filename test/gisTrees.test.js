@@ -202,3 +202,20 @@ test('the James White Parkway green has six young trees and a roadside panel', (
   assert.ok(Math.abs(Math.max(...along) - Math.min(...along) - 5.6) < .01);
   assert.ok(Math.abs(Math.min(...levels) - 16.55) < .01 && Math.abs(Math.max(...levels) - 18.77) < .01);
 });
+
+test('the brush west of Gay Street Bridge follows the newly exposed shelf at both distances', () => {
+  const { kind, hi, lo } = tiles.find(t => t.x === 495 && t.z === 685);
+  assert.equal(kind, 4);
+  assert.equal(hi.count, 22);
+  assert.equal(lo.count, hi.count);
+  assert.deepEqual(lo.instanceMatrix.array, hi.instanceMatrix.array);
+  for (let i = 0; i < hi.count; i++) {
+    const [x, y, z] = hi.instanceMatrix.array.subarray(i * 16 + 12, i * 16 + 15);
+    assert.ok(y > .15 && Math.abs(y + .15 - W.groundAt(x, z)) < .01);
+    assert.ok(!list.some(t => Math.hypot(t.x - x, t.z - z) < .01));
+  }
+  for (const id of [2015, 3423]) {
+    const { x, y, z } = list.find(t => t.id === id);
+    assert.ok(Math.abs(y - W.groundAt(x, z)) < .01);
+  }
+});

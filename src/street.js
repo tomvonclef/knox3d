@@ -229,10 +229,11 @@ export function lampPlan(W, idx) {
       [[602.38,-178.11], [625.25,-142.24], [655.95,-112.56], [694.43,-93.18],
        [661.53,-65.11], [629.80,-36.05]]
         .some(([a,b]) => Math.hypot(x-a, z-b) < .1));
-    // The Blackstock widening puts three automatic posts in traffic,
-    // plus two on the bridge. Keep all five sets of random draws.
+    // Remove procedural masts from the measured Blackstock lanes
+    // and the Callaway shoulders and deck, retaining their draws.
     const fork = k === 2 && x < -766 && z < -676 &&
-      [[-783.97,-756.77],[-776.10,-794.75],[-798.96,-797.32],[-767.37,-678.28],[-772.89,-715.20]]
+      [[-783.97,-756.77],[-776.10,-794.75],[-798.96,-797.32],[-767.37,-678.28],[-772.89,-715.20],
+       [-896.11,-895.32],[-888.98,-853.86],[-868.58,-808.21]]
         .some(([a,b]) => Math.hypot(x-a, z-b) < .1);
     if (fork || parkway || rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped += k === 1 || k === 4 ? 2 : 3;

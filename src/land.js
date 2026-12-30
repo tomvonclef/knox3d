@@ -6,6 +6,7 @@ import { circleParkPaint } from './circlePark.js';
 import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
+import { callawayPaint, hasCallaway } from './callawayRamp.js';
 import { forkPaint, forkRibbon } from './blackstockFork.js';
 import { parkwayPaint } from './parkwayBend.js';
 import { parkwayShoulder } from './parkwayWall.js';
@@ -645,6 +646,7 @@ export function roadPaint(W, u, lots, pip) {
   const extra = sideLanes(W.city), mouths = openings(W.city);
   const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
   const wedges = layout.gores();
+  const callaway = hasCallaway(W.city.decks) && roads.some(r => r.p[0][0] === -878.7 && r.p[0][1] === -827);
   const southBend = roads.find(r => r.name === 'James White Parkway' && r.p[0][0] === 575.8);
   const northBend = roads.find(r => r.name === 'James White Parkway' && r.p.at(-1)[0] === 585);
   for (const r of roads) {
@@ -770,6 +772,14 @@ export function roadPaint(W, u, lots, pip) {
         if (r.p[0][0] === -147.2 && r.p[0][1] === 754.1) lb = -1;
         if (r.br && r.p[0][0] === -164 && r.p[0][1] === 778.6) lb = r.L-3.6;
       }
+      // At Callaway the two mapped approaches share one slab and
+      // the lanes split only after crossing the carriageway below.
+      if (callaway) {
+        if (r.p[0][0] === -900.6 && r.p[0][1] === -958.4) lb = Math.min(lb, r.L - 75);
+        if (r.p[0][0] === -878.7 && r.p[0][1] === -827) lb = -1;
+        if (r.br && (r.p[0][0] === -873.2 && r.p[0][1] === -794.2 ||
+                     r.p[0][0] === -868.4 && r.p[0][1] === -795.4)) la = Math.max(la,86);
+      }
       // Two branches and a short ground link beyond the viaduct.
       if (r.p[0][0] === -786.7 && r.p[0][1] === -735.6) la = Math.max(la, 96);
       if (r.p[0][0] === -785.7 && r.p[0][1] === -733) lb = -1;
@@ -854,6 +864,7 @@ export function roadPaint(W, u, lots, pip) {
   if (hall?.dk) hallBridgePaint({ br: true, height: (x, z) => along(hall.dk, x, z)[1] + .075 }, bar);
   const muroran = W.city.roads.some(r => r[3] === 'Muroran Drive');
   if (muroran) muroranPaint(bar, vert, W.groundAt);
+  if (callaway) callawayPaint(vert,W);
   if (roads.some(r => r.p[0][0] === -786.7 && r.p[0][1] === -735.6)) forkPaint(vert, W.groundAt);
   if (southBend && northBend) parkwayPaint(vert, W.groundAt);
   if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);

@@ -757,3 +757,39 @@ These checks use the returns that guided the fit.
   the exposed sides. One small tree follows the lower ground.
   Run `node --test test/neylandLanding.test.js test/gisTrees.test.js`
   to check the approaches, roof and exported planting.
+
+### The rocky shelf west of Gay Street Bridge (L13)
+
+The draw at (480, 592) is in open water. On the south side, the old
+water mask cut into the slope east of the L14 fit. The
+[April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237079,3983042,237155,3983106/1216x1024.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a strip of pale rocks with a bend near (508, 672). Building
+shadows obscure much of the same shore in
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237079,3983042,237155,3983106/1216x1024.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). The wet edge changes with the pool level.
+
+Fit 41 vertices of the 4 m grid from x 468 to 516 to the
+[2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+in the L14 coordinate system. Use the terrain triangles and downweight
+large residuals. Check the bend against both ground and water returns
+and keep one continuous shoreline. The median elevation of the 86
+nearshore water returns is −0.46 m. All stay below the model's +0.15 m
+surface. Submerged heights only constrain the shape of the bank.
+
+Of 1,309 ground returns in the low strip between x 466 and 519,
+1,006 are above +0.15 m. The model submerges 10 of those, down from 165.
+On 290 returns set aside before the initial fit, median absolute
+height error fell from 0.41 to 0.12 m and the 90th percentile fell
+from 2.57 to 0.37 m. These are repeat checks after local adjustments.
+The water export over x 456–532, z 648–716 has 343 upward triangles,
+closed edges and 83 m² less water. Keep walking heights on the slope
+and close the submerged cell at (506, 678).
+
+Use the [spring](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237087,3983037,237199,3983145/1120x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [fall](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237087,3983037,237199,3983145/1120x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917) near-infrared bands
+to place 22 patches of low brush, leaving the pale gully open.
+Median spring NDVI in 1 m boxes at their centers ranges from 0.14
+to 0.41, calculated as (near infrared − red) / (near infrared + red + 1).
+At x 513.7, 519.3 and 519.5 the highest unclassified returns within
+2.3 m stand 2.8, 2.6 and 4.2 m above the slope. Those older returns
+are much lower to the west. The clump shapes and current heights are
+estimates. The existing tree centers stay fixed and two roots follow
+the revised slope. Keep the old grade for the procedural shrub selection.

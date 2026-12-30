@@ -7,6 +7,7 @@ import { clearTrack, crossingSpans } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { neylandSignals, neylandTrack } from './neylandCrossing.js';
+import { baslerDecks } from './baslerDecks.js';
 import { jonesPier } from './jonesPier.js';
 import { neylandLanding, pavilionPier } from './neylandLanding.js';
 import { riverLookout } from './riverLookout.js';
@@ -174,6 +175,7 @@ export function buildScenery(W, spots, curbParking = []) {
     riverLookout(g,W);
     jonesPier(g,W);
     neylandLanding(g);
+    baslerDecks(g);
     for (const r of X.piers) {
       const P = ring(r);
       if (P.length < 3) continue;

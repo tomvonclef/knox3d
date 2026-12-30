@@ -52,37 +52,41 @@ export function forkPaint(vert, groundAt) {
 // East of the Blackstock ramps. Positions in the steelwork's own frame
 // use the same slope as the two rows of high laser returns. See stripes.md.
 export function forkGantry(W,g) {
-  const x = -783.75, z = -736.36, yaw = .274;
+  signFrame(W,g,-783.75,-736.36,.274,12.8,24,42.22,[[-2.14,43.18,3.91],[1.91,43.32,4.0]]);
+}
+
+export function signFrame(W,g,x,z,yaw,half,bays,beam,panels,baseWidth) {
   g.push(x,0,z,0,yaw);
   const steel = '#a9afac';
-  for (const u of [-12.8,12.8]) {
+  for (const u of [-half,half]) {
     const h = W.groundAt(x+u*Math.cos(yaw),z-u*Math.sin(yaw));
-    g.set('#bebbb0',.85).cyl(u,h-.08,0,.69,.75,10);
+    g.set('#bebbb0',.85);
+    if (baseWidth) g.box(u,h-.08,0,baseWidth,.75,1.32);
+    else g.cyl(u,h-.08,0,.69,.75,10);
     for (const v of [-.42,.42]) {
-      g.set(steel,.6,.53).cyl(u,(h+42.35)/2,v,.155,42.35-h,10);
+      g.set(steel,.6,.53).cyl(u,(h+beam+.13)/2,v,.155,beam+.13-h,10);
     }
-    for (let y=42.18; y>h+.4; y-=1.42) g.bar([u,y,-.42],[u,y,.42],.08,6,1,true);
+    for (let y=beam-.04; y>h+.4; y-=1.42) g.bar([u,y,-.42],[u,y,.42],.08,6,1,true);
   }
-  const ends = [-12.8,12.8];
+  const ends = [-half,half];
   for (const v of [-.45,.45]) {
-    for (const y of [41.46,42.22]) g.bar([ends[0],y,v],[ends[1],y,v],.068,8,1,true);
-    for (let i=0; i<24; i++) {
-      const u = 25.6*i/24 - 12.8, d = 25.6/24;
-      const [a,b] = i%2 ? [42.22,41.46] : [41.46,42.22];
+    for (const y of [beam-.76,beam]) g.bar([ends[0],y,v],[ends[1],y,v],.068,8,1,true);
+    for (let i=0; i<bays; i++) {
+      const u = half*2*i/bays - half, d = half*2/bays;
+      const [a,b] = i%2 ? [beam,beam-.76] : [beam-.76,beam];
       g.bar([u,a,v],[u+d,b,v],.042,6,1,true);
       if (i%2===0 && v>0) g.bar([u,b,-.45],[u,b,.45],.045,6,1,true);
     }
   }
-  // Both panels face back down the south approach. No lettering can
-  // be read in either overhead frame.
-  for (const [u,top,width] of [[-2.14,43.18,3.91],[1.91,43.32,4.0]]) {
-    const h = top-40.56;
+  // The panels face the approaching traffic. Lettering is unreadable.
+  for (const [u,top,width] of panels) {
+    const h = top-(beam-1.66);
     g.set(steel,.55,.43).box(u,top-h/2,.66,width,h,.12);
     g.set('#225b4b',.72).box(u,top-h/2,.73,width-.14,h-.14,.04);
     g.set('#878e8a',.64,.4);
     for (const dx of [-1.3,0,1.3]) g.box(u+dx,top-h/2,.54,.083,h,.15);
-    g.box(u,40.45,1.08,width,.09,.75);
-    for (const dx of [-1.22,1.22]) g.bar([u+dx,40.41,1.46],[u+dx,40.66,.6],.049,5);
+    g.box(u,beam-1.77,1.08,width,.09,.75);
+    for (const dx of [-1.22,1.22]) g.bar([u+dx,beam-1.81,1.46],[u+dx,beam-1.56,.6],.049,5);
   }
   g.pop();
 }

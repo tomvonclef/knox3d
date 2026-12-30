@@ -50,6 +50,7 @@ import { broadwayWingLevels } from './broadwayWing.js';
 import { fairBendLevels } from './fairBend.js';
 import { cooperRoofLevels } from './cooperRoof.js';
 import { jonesPierLevels } from './jonesPier.js';
+import { baslerHeight, baslerLevels } from './baslerDecks.js';
 import { pavilionBank, pavilionHeight } from './neylandLanding.js';
 import { jonesLevels } from './jonesTanks.js';
 import { fairRailLevels } from './fairRailRoof.js';
@@ -73,6 +74,7 @@ import { trafficLanes } from './stripes.js';
 import { onLocustApproach } from './locustApproach.js';
 import { onMarion } from './marion.js';
 import { onCouncil } from './councilPlace.js';
+import { callawaySurface, onCallaway } from './callawayRamp.js';
 import { forkTraffic } from './blackstockFork.js';
 import { westboundSurface, oakSurface, forkSurface } from './i40.js';
 import { westernLevels } from './westernBridge.js';
@@ -130,7 +132,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => forkTraffic(x,z) ?? circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onLocustApproach(x, z) || onMelrose(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
+  W.inTraffic = (x, z) => forkTraffic(x,z) ?? circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onCallaway(x,z) || onLocustApproach(x, z) || onMelrose(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
   W.driveway = drivewayFinder(W.city);
   // West Depot and Central have ground of their own, with its own covers.
   if (W.city.covers) W.city.covers = W.city.covers.filter(([x, z]) => ![[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90]].some(([i, j]) => depotPaved((x + i) / 100, (z + j) / 100)));
@@ -281,6 +283,7 @@ export async function loadWorld(read) {
   westboundSurface(W);
   oakSurface(W);
   forkSurface(W);
+  callawaySurface(W);
   westernLevels(W);
   const hall = hallLanding(W);
   summitLevels(W);
@@ -379,6 +382,7 @@ export async function loadWorld(read) {
   const lawnCells = new Set();
   gradeRiverBanks(W, HALF, lawnCells, tri);
   pavilionBank(W, HALF, lawnCells, tri);
+  baslerLevels(W);
   jonesPierLevels(W);
   jonesQuayLevels(W);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
@@ -396,7 +400,7 @@ export async function loadWorld(read) {
   for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const quay = quayWalkAt(x,z); if (quay!==undefined) return Math.max(quay,W.groundAt(x,z)); const ramp = pavilionHeight(x,z) ?? blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const quay = quayWalkAt(x,z); if (quay!==undefined) return Math.max(quay,W.groundAt(x,z)); const ramp = baslerHeight(x,z) ?? pavilionHeight(x,z) ?? blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

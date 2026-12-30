@@ -1024,3 +1024,32 @@ High returns at 42.26 m trace both chords in plan. Two groups at
 43.18 and 43.32 m establish the sign tops. The panels clear the
 approach by over 6 m. Their lower edges, colors, truss pattern and footings
 are estimates. Neither aerial supplies legible lettering.
+
+## Interstate ramps at Callaway, B2
+
+The [2025 approach](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235715,3984538,235775,3984638/720x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [2023 approach](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235715,3984538,235775,3984638/720x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show the same gantry across two lanes. The [2025 split](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235724,3984463,235806,3984567/820x1040.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [2023 split](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235724,3984463,235806,3984567/820x1040.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show six white chevrons on a continuous
+slab. The two mapped ramps used to begin separately. Their heads
+stood 1.51 m above and 0.31 m below the ground at the centerlines.
+Carry a shared slab back to (−874.93, −811.43). Match the ground lines
+to the deck there and taper the ramps back into their mapped widths
+after the expansion joint. Remove three procedural masts along the
+widened approach and against the deck.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+places the gantry top chord at 48.25 m, the panel tops at 49.2 m
+and the roadway near 39.8 m. The ramp rises from 40.12 to 42.70 m
+at the center of the measured sections, with 4.6% crossfall to the
+east. Preserve the road and walking surface under the bridge.
+
+At the end of the six chevrons, follow the axis (0.398, 0.918) from
+(−851.10, −746.80). Median returns above the deck plane place the
+crash cushion at 0.71 m and the member across its back at 1.00 m.
+A narrow row about 3.69 m high suggests a small sign there.
+Between 11 and 22 m along this axis, all 162 returns in a 2.8 m strip
+centered 0.5 m east of the axis lie within 10 cm of the deck.
+Between 23.8 and 27 m the median is 14.33 m below. Close the gap
+between the ramps up to that expansion joint. Panel bases, colors,
+truss pattern, supports and cushion segments are approximations.
+Neither flight resolves the sign lettering.
