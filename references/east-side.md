@@ -308,3 +308,37 @@ returns show much less cover. Trunk count, root positions, crown
 radii, low foliage height and species are estimates. Keep the older
 tree placements fixed. Check both detail levels in
 `test/gisTrees.test.js` and regenerate the tree export.
+
+## Hall of Fame Drive courtyard (M4)
+
+The two attached parts around (592, −654) stand north of the white-roofed
+flats. Compare [April 11, 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237186.25,3984385.85,237240.25,3984431.85/1080x920.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237189.1,3984385.6,237243.1,3984431.6/1080x920.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) USDA NAIP images with
+[2016 USGS laser returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+For the roof comparison, use a 54 × 46 m frame centered at (591, −654).
+The image centers move 0.75 m west and 0.15 m south in April, 2.1 m east
+and 0.4 m south in October, to align the high roof edges. Ground features
+and lower eaves retain some parallax.
+
+The historical split of parts 757 and 1314 in `pipeline/aerial_roofs.json`
+stays in place. In `src/hallCourt.js` the two wings share a continuous set
+of stepped shed roofs. The survey shows slopes near 1 in 3 and short,
+lower roofs across both southern ends. The low cross wing steps down
+from the west wing before reaching the tall eastern ridge. Both photographs
+show two recesses along the north edge. Laser returns around 36 m in
+model coordinates give way to roofs above 43 m about 4.3 m into the
+northwest notch and 2.3 m into the middle one. Set back the outer walls
+there. The smaller light patches within the courtyard remain ambiguous.
+
+The revised mesh matches all 117 roof samples on the 2 m surface grid.
+Seven former roof samples return to terrain. Only the 4 m navigation
+center (578, −662) clears the new walls by at least 0.55 m. Keep
+(586, −662) closed because its clearance is about 0.4 m. See
+`test/hallCourt.test.js` for laser samples, face and wall checks, the
+original split and the complete navigation comparison.
+
+Across 2,074 returns above 41 m inside the revised roof outline, the
+median absolute height difference falls from 0.80 m to 0.03 m. The
+95th percentile remains about 3 m. That comparison includes returns
+from vertical surfaces below the eaves. Fascia, finishes and façade
+details are approximate.

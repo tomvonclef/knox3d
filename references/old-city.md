@@ -372,3 +372,24 @@ are fitted to the image. The stripe widths and the southwest curb near
 the building are estimates. The narrower drive and markings partly
 hidden by the roof are outside this correction. The ground elevations
 remain estimates because construction postdates the 2016 survey.
+
+### Southern Railway platform beside the coaches (I2)
+
+Retain the existing station model at (48, −848). The
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236637,3984571,236705,3984635/1020x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236637,3984571,236705,3984635/1020x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+aerials show the long platform roof beside the track. Some coach roofs
+look much lighter and the visible joints are in different positions.
+The photographs do not establish the identity or placement of each car
+on a particular day. The railway view from 2018 looks down the tracks
+from the other end of the platform.
+
+For a repeat check use the [USGS Eastern Tennessee survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+in the `terminalUV` frame. Between u 28 and 108, within 2.8 m of the
+ridge v = −11.05 and above 26 m, compare the 823 class 1 returns
+to the sloping roof planes in `src/depot.js`. For the 68 × 64 m
+photo center use (48, −848). The survey clip covers x 0–96 and
+z −910 to −786. The model sits 18 cm above the measurements at the
+median. The 90th percentile absolute difference is 34 cm. The ridge
+and two sides follow the surveyed profile. This check leaves the
+existing roof, platform posts, tracks and coaches in place.

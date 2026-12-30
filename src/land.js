@@ -792,6 +792,12 @@ export function roadPaint(W, u, lots, pip) {
       if (!r.name && r.p[0][0] === 656.3 && r.p[0][1] === 711.2) lb = Math.min(lb, 18);
       if (r.name === 'East Blount Avenue' && r.p[0][0] === 616.2) la = Math.max(la, 15);
       if (!r.name && r.p.at(-1)[0] === 622.5 && r.p.at(-1)[1] === 754.6) lb = Math.min(lb, r.L - 17);
+      // Leave the intersection at Walnut clear between the two bars.
+      if (median) lb = Math.min(lb,361.54);
+      if (r.name === 'Neyland Drive' && r.p[0][0] === 270.1) la = Math.max(la,14.4);
+      if (!r.name && r.p[0][0] === 217.1 && r.p[0][1] === 436) lb = -1;
+      if (r.name === 'Walnut Street' && r.p[0][0] === 279.9) lb = -1;
+      if (r.name === 'Neyland Drive' && r.p[0][0] === 465 && b[0] === r.L) lb = 201.86;
       // Keep the lane lines behind the two measured stops at Second Creek.
       if (r.name === 'Neyland Drive') {
         if (r.p[0][0] === -135 && r.p[0][1] === 732.2) {
@@ -820,6 +826,8 @@ export function roadPaint(W, u, lots, pip) {
         const mid = (S2[k] + S2[k + 1]) / 2, marks = frame.marks(mid), edged = r.cl < 3 && !marks.left && !marks.right;
         const [left, right] = [0, 1].map(e => {
           if (!edged) return 0;
+          // No yellow edge across the westbound turn arrows at Walnut.
+          if (!e && r.name === 'Neyland Drive' && r.p[0][0] === 465 && mid > 132) return 0;
           // White diagonal stripes replace the inside edge at Atchley.
           if (!e && r.name === 'Sevier Avenue Southeast' && r.p[0][0] === 622.5 && mid > 283 && mid < 310) return 0;
           // a bay's own line parts it from the road: none where it tapers
@@ -907,6 +915,16 @@ export function roadPaint(W, u, lots, pip) {
   if (W.city.roads.some(r => r[3] === 'Estabrook Road' && r[0][0] === -2421)) estabrookPaint(bar, vert, W.groundAt);
   if (roads.some(southApproach)) southApproachPaint(bar, vert, W.groundAt);
   medianPaint(bar, W.city);
+  // Neyland Drive at Walnut. The westbound bar ends at the modeled
+  // curb, inside the northern flare visible in the aerial.
+  if (roads.some(neylandEast)) {
+    bar(263.4,399.62,269.04,411.02,.58,null);
+    bar(277.79,375.13,282.91,385.48,.58,null);
+    // The southern approach is a two-way service drive with a
+    // short bar against the rounded corner under the footbridge.
+    bar(284.58,406.23,288.98,403.87,.54,null);
+    bar(269.49,410.71,276.55,407.49,.15,null);
+  }
   if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);
   const taken = [];
   for (const c of painted) {
@@ -990,12 +1008,18 @@ export function roadPaint(W, u, lots, pip) {
   for (const r of roads) {
     const bay = extra.bays.get(r.i);
     if (!bay || interstate && r === east) continue;
-    const point = s => { const [x, z, dx, dz] = at(r, s), v = bay.side * (r.w / 2 - .75 + bay.width(s)); return [x - dz * v, z + dx * v]; };
+    const point = s => {
+      const [x, z, dx, dz] = at(r, s);
+      // The inside yellow bends toward the raised median at Walnut.
+      const flare = neylandEast(r) ? 1.45 * clamp((s-304)/21,0,1) : 0;
+      const v = bay.side * (r.w / 2 - .75 + bay.width(s) + flare);
+      return [x - dz * v, z + dx * v];
+    };
     // The northbound Henley turn lane ends before the Western zebra.
     const setback = r.name === 'Henley Street' && r.p[0][0] === -163.2 ? 2.2 : 0;
     const first = neylandEast(r) ? medianEnd : bay.from;
     if (neylandEast(r)) neylandMedianPaint(bar,vert,W.groundAt);
-    const end = Math.min(bay.to, r.L), n = Math.ceil((end - first) / 4);
+    const end = Math.min(neylandEast(r) ? 362.39 : bay.to, r.L), n = Math.ceil((end - first) / 4);
     for (let k = 0; k < n; k++) {
       const [a, b] = [k, k + 1].map(q => point(first + (end - first) * q / n - (q === n ? setback : 0)));
       bar(...a, ...b, .12, null, bay.side < 0 ? 5 : 1);

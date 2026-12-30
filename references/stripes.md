@@ -1113,3 +1113,38 @@ to clear the lower deck. The exact positions and shapes of supports
 under the flyovers are estimates. A thin row of returns near 30.5 m
 follows the lower west edge, well below the pavement, and was not
 used to set the road height.
+
+## Neyland Drive at Walnut and Volunteer Landing (K12)
+
+The USDA NAIP [2025 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236815,3983310,236957,3983420/1420x1100.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236815,3983310,236957,3983420/1420x1100.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show a planted center strip west of Walnut and a shorter raised
+splitter beside the one-way lane to Volunteer Landing. Use their edges
+to set the curb profiles in `medians.js`. The center strip extends
+from 12.35 to 91.5 m along the westbound road from (270.1, 384.4).
+The splitter runs from 350.8 to 372.25 m along the eastbound road from
+(−31.3, 611.7). The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+has 393 ground returns on the center strip 18–55 m along the first
+alignment and 5–8 m to its left. Their median is 16 cm above the
+modeled road. Both islands use the standard raised curb and estimated
+low ground cover.
+
+The two main stop bars run 12.72 and 11.55 m. Clip the westbound bar
+at the existing northern curb. Its flare is obscured by vehicles and
+the footbridge, and the model ends the bar about 3 m short of its
+apparent full length. The third bar is 5 m long across the outbound
+half of the service drive. End the yellow edges before the intersection
+and keep the westbound left-turn arrows clear. The short
+[Walnut link](https://www.openstreetmap.org/way/608319438) is tagged
+`lane_markings=no`. Omit two generated lamp poles within the turn
+lanes. Neither aerial shows a pole at these positions and the survey
+has no return more than 2 m above the road within either 6 × 4 m box.
+
+The [2025 entrance](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236888,3983330,236930,3983368/1092x988.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [2023 entrance](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236888,3983330,236930,3983368/1092x988.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show continuous pavement between the [service lane](https://www.openstreetmap.org/way/1064477408),
+the [driveway](https://www.openstreetmap.org/way/49830918) and
+the [one-way approach](https://www.openstreetmap.org/way/49830917).
+Trace this opening around the planted corner in `walnutMouth.json`.
+It replaces two internal driveway cuts and moves the remaining opening
+to the continuation of the service road. Keep the footbridge and
+greenway intact. The north approach corner radii and the concrete
+separator east of the intersection remain approximate.

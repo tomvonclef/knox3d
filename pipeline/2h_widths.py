@@ -148,7 +148,10 @@ ramp = shapely.Polygon(fork['ramp'])
 divider = shapely.Polygon(fork['verge'])
 callaway = shapely.Polygon(json.loads((DATA.parents[1] / 'src/callawayApron.json').read_text()))
 interstate = shapely.Polygon(json.loads((DATA.parents[1] / 'src/interstateApron.json').read_text()))
-aprons = unary_union([interstate, callaway, ramp, divider, parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+# Volunteer Landing. The service lane opens into a wider two-way
+# mouth at Walnut, around the planted edge beside the footbridge.
+walnut = shapely.Polygon(json.loads((DATA.parents[1] / 'src/walnutMouth.json').read_text()))
+aprons = unary_union([walnut, interstate, callaway, ramp, divider, parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 
 # Highland at 14th. Replace both mapped edges, including the sidewalk
 # inside the old road at the narrow crossing. The profiles end at full
@@ -182,8 +185,8 @@ street = street.difference(corridor).union(cooper_north).difference(medians).dif
 
 # Preserve the narrow cut between the cars. The junction rounding
 # above would widen the cut into the adjoining stalls.
-street = street.union(melrose)
-extra.append(melrose)
+street = street.union(melrose).union(walnut)
+extra.extend([melrose, walnut])
 # The 4.5 m rounding also joins two separate interstate ramps.
 # Cut the narrow grass strip back out and retain the wider fork.
 street = street.difference(divider).union(ramp)

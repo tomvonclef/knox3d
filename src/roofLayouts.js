@@ -1,4 +1,5 @@
 import { blountFrame, blountCorner } from './blountCourt.js';
+import { tickleFrame, tickleParapet, ticklePlant } from './ticklePlant.js';
 import { towerFrame, towerPlant } from './summitTowers.js';
 import { wallFrame, wallAvenueRoof } from './wallAvenueRoof.js';
 import { depotFrame, fairDepot } from './fairDepotRoof.js';
@@ -8,6 +9,7 @@ import { hilton, hiltonGarage, hiltonPodium } from './hilton.js';
 // Roof frames and survey levels in metres. See references/roof-layouts.md.
 // Match the seed, parapet elevation and location together. Some seeds repeat.
 const sites = {
+  509: [...tickleFrame, 281, ticklePlant],
   819: [...towerFrame, 743, towerPlant, 793],
   427: [-1003.2, 718.6, .375, 565, massey],
   968: [-792.8, 933.7, .696, 834, mcClung, 894],
@@ -42,7 +44,8 @@ export function roofLayout(part) {
   if (upper && part[2] === upper) return { skip: true };
   if (part[2] === top) {
     // At South Central the recorded top is only 5 cm above the membrane.
-    const parapet = draw === southCentral ? .05 : draw === towerPlant ? .38 : draw === wallAvenueRoof ? .5 : undefined;
+    const parapet = draw === southCentral ? .05 : draw === towerPlant ? .38 : draw === wallAvenueRoof ? .5 :
+      draw === ticklePlant ? tickleParapet : undefined;
     return { x, z, angle, draw, parapet };
   }
 }

@@ -278,3 +278,25 @@ test('Cooper north of the interstate follows both surveyed curbs past the lot dr
     assert.equal(p.lanes, 2);
   }
 });
+
+test('Neyland at Walnut has two raised islands and three stop bars clear of grade', () => {
+  const islands = raisedMedians(W).filter(([,x,z]) => x>192 && x<311 && z>360 && z<460);
+  assert.equal(islands.length, 2);
+  for (const [{ p }] of islands) for (let i = 0; i < p.length; i += 9) {
+    const [x,y,z,u,v,w,a,b,c] = p.slice(i, i+9);
+    const twiceArea = Math.hypot((v-y)*(c-z)-(w-z)*(b-y), (w-z)*(a-x)-(u-x)*(c-z), (u-x)*(b-y)-(v-y)*(a-x));
+    assert.ok(twiceArea > .0001, 'no repeated section at the last station');
+  }
+  const { position, aA } = paint, bars = [];
+  for (let i = 0; i < position.count; i++) {
+    if (aA.getW(i) !== -1 || aA.getZ(i) < .26 || aA.getZ(i) > .3) continue;
+    const x = position.getX(i), z = position.getZ(i);
+    if (x < 262 || x > 290 || z < 374 || z > 412) continue;
+    assert.ok(Math.abs(position.getY(i) - W.groundAt(x,z) - .055) < .001);
+    bars.push([x,z]);
+  }
+  assert.equal(bars.length, 6 * (5 + 4 + 2));
+  for (const [u,v] of [[263.4,399.62],[269.04,411.02],[277.79,375.13],[282.91,385.48],[284.58,406.23],[288.98,403.87]]) {
+    assert.ok(bars.some(([x,z]) => Math.hypot(x-u,z-v)<.3));
+  }
+});

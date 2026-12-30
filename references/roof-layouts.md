@@ -727,3 +727,30 @@ The former grass rectangle south of the main wall has a 20.2 × 10.38 m deck. Su
 [o10roof23]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237357.41,3983574.59,237453.41,3983640.59/1152x792.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
 [o10pool25]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237392,3983587,237424,3983611/1024x768.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
 [o10pool23]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237392,3983587,237424,3983611/1024x768.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+
+## Tickle Engineering above Neyland Drive
+
+Compare [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236368,3982959,236440,3983031/1008x1008.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236368,3982959,236440,3983031/1008x1008.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) with
+[USGS Eastern Tennessee 2016](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+Both flights show four dark housings in a staggered pattern where part
+243 generated nine large white units in two straight rows. The four
+centers appear roughly 3.3 m east in 2025 and 4 m west in 2023. Use the
+survey for their positions and the original wall frame from tickle.js.
+
+The hand-built facade still tops out at 28.87 m. The exposed membrane
+is at 28.22 m and the four caps at 30.30–30.33 m. The north housing
+rises to 31.04 m with a 29.76 m west extension. The gap between it
+and the stair tower has returns at the ordinary membrane height.
+Keep the adjoining stair roof and perimeter walls. The two bright
+rectangles at the south end show no substantial change in height.
+The southern service cluster has mixed returns at roof level and
+near 31.05 m. Its enclosure, small pipes, clearances, cap dimensions
+and finishes are approximations.
+
+Within the main roof field (local u from −37 to −1 and v from −45 to
+−11 m), 4,467 returns between 27 and 32 m give a median absolute height
+error of 4 cm against the triangles, down from 46 cm. The 90th
+percentile drops from 1.56 m to 9 cm. These include the fitting data.
+The 2 m surface grid follows the surveyed field and fittings at 399
+cell centers. Edge cells beneath the existing coping and stair roof
+keep their original heights.

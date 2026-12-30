@@ -14,7 +14,10 @@ const linear = hex => [1, 3, 5].map(i => Math.pow(parseInt(hex.slice(i, i + 2), 
 // The driveways of a city in meters. x, z is on the curb and nx, nz points away
 // from the street. width is between the flared sides, depth from the curb back.
 export function readDriveways(city) {
-  return (city.drives ?? []).map(([x10, z10, nx, nz, w, kind, road]) => {
+  // The rebuilt opening into Volunteer Landing covers the two old
+  // driveway cuts. Keep the continuation of the service road below.
+  const active = (city.drives ?? []).filter(([x,z]) => !(x === 2834 && z === 4043 || x === 2870 && z === 4111));
+  return active.map(([x10, z10, nx, nz, w, kind, road]) => {
     const l = Math.hypot(nx, nz), r = city.roads[road];
     const d = { x: x10 / 10, z: z10 / 10, nx: nx / l, nz: nz / l, width: w / 10, kind, road };
     // where curbs.js moves the curb into the street, follow it
@@ -39,6 +42,11 @@ export function readDriveways(city) {
       d.depth = 2.87;
       d.age = .05;
       d.tone = linear('#cecac3');
+    }
+    if (x10 === 2885 && z10 === 4123 && kind === KIND.end) {
+      d.x = 296.8;
+      d.z = 407.5;
+      d.width = 3.15;
     }
     return d;
   });

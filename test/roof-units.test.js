@@ -75,7 +75,8 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
     if (!layout) continue;
     if (layout.skip) { replaced.push(index); continue; }
     bases.push(index);
-    const g = new Geo(), y = part[2] / 10 - (layout.parapet ?? (index === 328 ? .5 : 1.1));
+    // Tickle uses the existing facade height override in facade.js.
+    const g = new Geo(), y = (index === 243 ? 28.87 : part[2] / 10) - (layout.parapet ?? (index === 328 ? .5 : 1.1));
     const stamps = drawLayout(g, layout, y);
     if (index === 162) {
       const mesh = new Mesh(g.done());
@@ -118,6 +119,27 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
         cells++;
       }
       assert.equal(cells, 96);
+    }
+    if (index === 243) {
+      assert.equal(roofLayout(parts[244]), undefined);
+      assert.equal(stamps.length, 0);
+      assert.equal(y, 28.22);
+      const mesh = new Mesh(g.done());
+      assert.equal(mesh.geometry.userData.roofUnits.length, 4);
+      const top = (x, z) => new Raycaster(new Vector3(x, 50, z), new Vector3(0, -1, 0))
+        .intersectObject(mesh)[0]?.point.y ?? y;
+      for (const [x, z, expected] of [
+        [-219, 757, 30.33], [-215, 763, 30.32], [-217, 771, 30.30], [-225, 775, 30.30],
+        [-223, 749, 31.04], [-227, 781, 31.05], [-227, 759, 28.22], [-211, 763, 28.22]
+      ]) {
+        assert.ok(Math.abs(top(x, z) - expected) < .001, [x, z, top(x, z)].join());
+        assert.ok(Math.abs(W.surfAt(x, z) - expected) < .001);
+      }
+      for (const { start, count } of mesh.geometry.userData.roofUnits) {
+        const box = new Box3().setFromArray(g.p.slice(start * 3, (start + count) * 3));
+        assert.ok(Math.abs(box.min.y - y) < .001);
+        assert.ok(box.max.y > 30.29 && box.max.y < 30.34);
+      }
     }
     if (index === 271) {
       const mesh = new Mesh(g.done());
@@ -213,7 +235,7 @@ test('surveyed layouts replace only their own roof levels and keep fittings supp
       } else assert.ok(bottom === y || (index === 95 && bottom === 65.52) || (index === 1016 && bottom === 43.45));
     }
   }
-  assert.deepEqual(bases, [39, 54, 95, 141, 162, 167, 225, 236, 271, 296, 328, 343, 372, 402, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
+  assert.deepEqual(bases, [39, 54, 95, 141, 162, 167, 225, 236, 243, 271, 296, 328, 343, 372, 402, 412, 414, 543, 695, 700, 713, 718, 743, 1016]);
   assert.deepEqual(replaced, [55, 96, 97, 98, 163, 168, 237, 238, 413]);
   assert.deepEqual(roofs.measured.filter(([kind]) => kind === 'tower').map(([, , y]) => Math.round(y * 10)), [792, 792, 778]);
   const big = roofs.build(new Tiles(), null, { shadow: 1024 });

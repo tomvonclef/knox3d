@@ -1,12 +1,15 @@
 // Eastbound Neyland at the end of the grassy median by Henley.
 // The turning lane begins beyond the last diagonal. See references/stripes.md.
 import pavement from './neylandPavement.json' with { type: 'json' };
+import walnut from './walnutMouth.json' with { type: 'json' };
 
 export function onNeylandApron(x,z) {
-  if (x<115 || x>201 || z<445 || z>511) return false;
+  const polygon = x>=276 && x<=298 && z>=397 && z<=415 ? walnut :
+    x>=115 && x<=201 && z>=445 && z<=511 ? pavement : null;
+  if (!polygon) return false;
   let hit = false;
-  for (let i = 0, j = pavement.length-1; i < pavement.length; j = i++) {
-    const [a,b] = pavement[i], [c,d] = pavement[j];
+  for (let i = 0, j = polygon.length-1; i < polygon.length; j = i++) {
+    const [a,b] = polygon[i], [c,d] = polygon[j];
     if ((b>z)!==(d>z) && x<a+(c-a)*(z-b)/(d-b)) hit = !hit;
   }
   return hit;

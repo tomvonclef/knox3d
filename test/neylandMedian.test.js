@@ -36,6 +36,13 @@ test('the baked shoulder contains both edge stripes and the full hatch widths', 
     const sample = t => curb[t]*(1-u)+curb[t+1]*u;
     assert.ok((1-v)*sample(j*4096+i)+v*sample((j+1)*4096+i)>128);
   };
+  // Both long edges of the short bar at the Volunteer Landing opening.
+  for (let i = 0; i <= 20; i++) for (const side of [-1,1]) {
+    const x = 284.58 + i*4.4/20 + side*.128, z = 406.23 - i*2.36/20 + side*.238;
+    assert.ok(onNeylandApron(x,z));
+    inside(x,z);
+  }
+  assert.ok(!onNeylandApron(292,403), 'the planted corner remains outside the new pavement');
   for (const [x,z] of lines) inside(x,z);
   for (const {x,z,u,v,w} of bars) for (const [a,b] of [[x,z],[u,v]]) {
     const s = w/2/Math.hypot(u-x,v-z);

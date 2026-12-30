@@ -20,6 +20,7 @@ import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
 import { eleventhGables } from './eleventhGables.js';
 import { landingResidence } from './landingResidence.js';
+import { hallCourt } from './hallCourt.js';
 import { hillBroadwayRoof } from './hillBroadwayRoof.js';
 import { ageeGables } from './ageeGables.js';
 import { clinchHouse } from './clinchHouse.js';
@@ -322,6 +323,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     const measuredBuilding = seed === 313 ? lowerDriveRoof : seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : seed === 632 ? arthurGables : seed === 890 ? clarkRoof :
       seed === 916 ? sherrodHillRoof :
       seed === 204 ? clarkHouse :
+      seed === 754 ? hallCourt.bind(null, W) :
       seed === 616 ? ageeGables :
       seed === 295 ? clinchHouse :
       seed === 636 ? laurelHip :

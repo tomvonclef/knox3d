@@ -414,6 +414,8 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         }
       }
       for (const [o, row] of seen) for (const way of [1, -1]) {
+        // Volunteer Landing has a low splitter, not painted chevrons.
+        if (r.p[0][0] === 217.1 && r.p[0][1] === 436 && o.p[0][0] === -31.3) continue;
         // Measured lane split under the I-40 gantry.
         if (r.p[0][0] === -955.3 && o.p[0][0] === -1054 && o.p[0][1] === -382.3) continue;
         // The Blackstock fork has its own traced chevrons.
