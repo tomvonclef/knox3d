@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as T from 'three';
 import { Geo } from '../src/common.js';
-import { fresh, landmarkMeshes, level, pairOf } from '../tools/level.js';
+import { fresh, landmarkMeshes, level, pairOf, trimmed } from '../tools/level.js';
 
 // Two boxes far from the middle of the map, half a meter high, on the ground.
 const pair = (...boxes) => { const g = new Geo(); for (const [color, ...box] of boxes) g.set(color).box(...box); const m = new T.Mesh(g.done(), new T.MeshBasicMaterial()); m.name = 'pair'; m.position.set(700, 0, -880); m.rotation.y = .67; return level([m], { below: () => -.45 }); };
@@ -19,6 +19,20 @@ test('the check sees faces that are level, and only where they can flicker', () 
   assert.equal(pair([RED, 0, 0, 0, 2, 1, 1], [DARK, 0, 0, .3, 1, 1, 1], ['#ffffff', 0, 0, 0, 9, 9, 9]).length, 0, 'inside something solid');
   // Under the head of a window, where looking straight down shows nothing.
   assert.equal(pair([RED, 0, 0, 0, 2, 1, 1], [DARK, 0, 0, .3, 1, 1, 1], ['#ffffff', 0, 2.2, 0, 3, 1, 3]).length, 1, 'below a lintel');
+});
+
+test('a color between two others hides neither', () => {
+  // The three grays are too close to the first to flicker with it. The last two
+  // are not too close to each other.
+  const gray = v => '#' + Math.round(v * 255).toString(16).padStart(2, '0').repeat(3), apart = [gray(.46), 0, 0, 0, 2, 1, 1], over = [gray(.54), 0, 0, .3, 1, 1, 1];
+  assert.equal(pair(apart, over).length, 1); assert.equal(pair([gray(.5), 5, 0, 0, 1, 1, 1], apart, over).length, 1, 'with a third gray elsewhere in the plane');
+});
+
+test('trimming the list drops fixed spots and takes in no new one', () => {
+  const at = (...p) => ({ at: p, a: 'hall', b: 'hall' }), known = { hall: [10, 20, 30, 400, 20, 30], shed: [1, 2, 3] };
+  // The first is still there, the second and the shed are fixed, and one is new.
+  assert.deepEqual(trimmed([at(1, 2, 3), at(90, 2, 3)], known), { hall: [10, 20, 30] });
+  assert.deepEqual(fresh([at(1, 2, 3), at(90, 2, 3)], known).map(s => s.at[0]), [90]);
 });
 
 test('no landmark gains faces that are level with each other', async () => {

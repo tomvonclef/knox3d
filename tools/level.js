@@ -42,7 +42,8 @@ export function level(meshes, { gap = .0015, least = .02, tone = .08, below = ()
       for (const x of near(a)) for (const y of near(b)) for (const z of near(c)) for (const s of [o, o + 1]) { const k = ((x + 200) * 512 + y + 200) * 512 + z + 200 + (s + 1e6) * 2 ** 28; const l = planes.get(k); if (l) l.push(i); else planes.set(k, [i]); }
     }
     for (const l of planes.values()) {
-      if (l.length < 2) continue; let any = false; for (let j = 1; j < l.length && !any; j++) any = differ(l[0], l[j]); if (!any) continue;
+      // Colors all within half the threshold of one are within it of each other.
+      if (l.length < 2 || l.every(i => apart(l[0], i) <= tone / 2)) continue;
       const i0 = l[0] * 3, A = new T.Vector3(N[i0], N[i0 + 1], N[i0 + 2]), U = new T.Vector3(Math.abs(A.y) > .9 ? 1 : 0, Math.abs(A.y) > .9 ? 0 : 1, 0).cross(A).normalize(), V = A.clone().cross(U);
       const flat = l.map(i => { const q = []; for (let j = 0; j < 3; j++) { const o = i * 9 + j * 3; q.push([X[o] * U.x + X[o + 1] * U.y + X[o + 2] * U.z, X[o] * V.x + X[o + 1] * V.y + X[o + 2] * V.z]); } return { i, q, u0: Math.min(q[0][0], q[1][0], q[2][0]), u1: Math.max(q[0][0], q[1][0], q[2][0]), v0: Math.min(q[0][1], q[1][1], q[2][1]), v1: Math.max(q[0][1], q[1][1], q[2][1]) }; }).sort((a, b) => a.u0 - b.u0);
       let open = []; for (const f of flat) { open = open.filter(e => e.u1 > f.u0 + 1e-3); for (const e of open) if (e.v1 > f.v0 + 1e-3 && e.v0 < f.v1 - 1e-3 && differ(e.i, f.i)) { const id = Math.min(e.i, f.i) * n + Math.max(e.i, f.i); if (done.has(id)) continue; done.add(id); const [area, m] = shared(e.q, f.q); if (area < .002) continue; const h = A.x * X[f.i * 9] + A.y * X[f.i * 9 + 1] + A.z * X[f.i * 9 + 2], at = [0, 1, 2].map(k => m[0] * U.getComponent(k) + m[1] * V.getComponent(k) + h * A.getComponent(k)); if (Math.abs(off(e.i, at) - off(f.i, at)) < gap) pairs.push({ area, at, n: A, i: e.i, j: f.i }); } open.push(f); }
@@ -50,7 +51,8 @@ export function level(meshes, { gap = .0015, least = .02, tone = .08, below = ()
   }
   // How far a point is in front of the plane of face i.
   function off(i, p) { return [0, 1, 2].reduce((s, k) => s + N[i * 3 + k] * (p[k] - X[i * 9 + k]), 0); }
-  function differ(i, j) { const a = i * 3, b = j * 3; return Math.hypot(L[a] - L[b], L[a + 1] - L[b + 1], L[a + 2] - L[b + 2]) > tone; }
+  function apart(i, j) { const a = i * 3, b = j * 3; return Math.hypot(L[a] - L[b], L[a + 1] - L[b + 1], L[a + 2] - L[b + 2]); }
+  function differ(i, j) { return apart(i, j) > tone; }
   // Small pieces of one spot count together.
   const spots = []; for (const p of pairs.sort((a, b) => b.area - a.area)) { const s = spots.find(s => s.a === owner[p.i] && s.b === owner[p.j] || s.b === owner[p.i] && s.a === owner[p.j] ? s.n.dot(p.n) > .999 && Math.hypot(...s.at.map((v, k) => v - p.at[k])) < 1.2 : false); if (s) { s.area += p.area; if (s.points.length < 6) s.points.push(p); } else spots.push({ area: p.area, at: p.at, n: p.n, a: owner[p.i], b: owner[p.j], points: [p] }); }
   const wide = spots.filter(s => s.area >= least);
@@ -94,6 +96,8 @@ export async function landmarkMeshes() {
   } finally { for (const [k, v] of [['document', before[0]], ['Path2D', before[1]]]) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
 }
 // Spots by building, as in test/level.json: x, y, z in decimeters, one after
-// the other. fresh() returns those that the file doesn't have.
+// the other. fresh() returns those that the file doesn't have, and trimmed()
+// the file without the spots that are gone. It never takes in a new one.
 export const pairOf = s => s.a === s.b ? s.a : [s.a, s.b].sort().join(' and ');
 export const fresh = (spots, known) => spots.filter(s => { const l = known[pairOf(s)] ?? []; for (let i = 0; i < l.length; i += 3) if (Math.hypot(...s.at.map((v, k) => v - l[i + k] / 10)) < .7) return false; return true; });
+export const trimmed = (spots, known) => { const next = {}, added = new Set(fresh(spots, known)); for (const s of spots) if (!added.has(s)) (next[pairOf(s)] ??= []).push(...s.at.map(v => Math.round(v * 10))); return next; };
