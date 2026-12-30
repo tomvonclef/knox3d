@@ -72,3 +72,38 @@ Move it to (−132.1, 804.65), keeping the other 25 transforms. Bounding
 rectangles expanded for drift, rotation and fittings leave 1.79 m to
 the nearest deck and 3.01 m to the adjacent boat. Check the paths,
 guards and movement with `node --test test/basler*.test.js`.
+
+## Four boats at the upstream landing (H15b)
+
+The second draw at (−32, 816) is open river. Within 20 m the
+[2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+has 1,962 returns, including 1,705 classed as water, with a median
+level of −0.56 m. Keep the model's +0.15 m water plane.
+
+Four white cruisers lie side by side at the upstream landing in the
+[11 October 2025 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236495,3982946,236543,3983010/864x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+They are absent from the
+[April 2023 photograph](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236495,3982946,236543,3983010/864x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+Use the October positions as a game-day snapshot. Starting next to
+the walk, the projected lengths including swim steps are 33.5, 28.9,
+23.7 and 17.0 m. Retain the dark bands across the cabins and the
+pale panels aft. Heights, rail profiles and panel types are estimates.
+Only 12 survey returns fall inside the four projected hulls. All
+are classed as water and none measures the boats.
+
+On the 864 × 1152 October crop, compare mean RGB ≥160 in the image
+to ≥142 in the isolated plan with the river at +0.15 m. Use pixels
+x > 90, 149 < y < 952 and x + 0.722 y > 610 to exclude the landing,
+then fill enclosed holes. The intersection over union of these masks
+increases from 6.6% to 77.3%. At photo thresholds of 145 and 175 the
+new overlap is 79% and 77%. The same image guided the fit.
+
+The convex projected meshes leave at least 0.35 m between hulls and
+0.37 m to the fixed walk. Remove the two generated craft at
+(−97.6, 765) and (−106.1, 781) after their random draws. The runabout
+at (−106.6, 797) intersected the outermost swim step. It now moves
+at (−116, 803) with at least 1.7 m to its nearest moving neighbor
+after expanding hull rectangles for drift. The other 23 animated
+placements, including the one moved off the boathouse landing,
+stay in place. These small moving boats are game-day scenery.
+Check clearance with `node --test test/basler*.test.js test/southBoats.test.js`.

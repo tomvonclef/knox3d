@@ -80,32 +80,31 @@ export function barrierCap(W, x, z, top) {
 
 // The outside stripe crosses a sharp grade break. Cut each strip along
 // all three sides of the terrain triangles so it stays flush even there.
-export function terrainLine(vert, groundAt) {
-  function strip(poly, half, kind) {
-    for (const coord of [(x, z) => x, (x, z) => z, (x, z) => x + z]) {
-      const values = poly.map(p => coord(...p));
-      const cut = 4 * Math.ceil((Math.min(...values) + .00001) / 4);
-      if (cut >= Math.max(...values) - .00001) continue;
-      const lower = [], upper = [];
-      for (let i = 0; i < poly.length; i++) {
-        const j = (i + 1) % poly.length, a = values[i] - cut, b = values[j] - cut;
-        if (a <= 0) lower.push(poly[i]);
-        if (a >= 0) upper.push(poly[i]);
-        if (a*b < 0) {
-          const q = poly[i].map((u, k) => u + a / (a - b) * (poly[j][k] - u));
-          lower.push(q);
-          upper.push(q);
-        }
+export function terrainTriangles(poly, emit) {
+  for (const coord of [(x, z) => x, (x, z) => z, (x, z) => x + z]) {
+    const values = poly.map(p => coord(...p));
+    const cut = 4 * Math.ceil((Math.min(...values) + .00001) / 4);
+    if (cut >= Math.max(...values) - .00001) continue;
+    const lower = [], upper = [];
+    for (let i = 0; i < poly.length; i++) {
+      const j = (i + 1) % poly.length, a = values[i] - cut, b = values[j] - cut;
+      if (a <= 0) lower.push(poly[i]);
+      if (a >= 0) upper.push(poly[i]);
+      if (a*b < 0) {
+        const q = poly[i].map((u, k) => u + a / (a - b) * (poly[j][k] - u));
+        lower.push(q);
+        upper.push(q);
       }
-      strip(lower, half, kind);
-      strip(upper, half, kind);
-      return;
     }
-    for (let i = 1; i + 1 < poly.length; i++)
-      for (const [x, z, u] of [poly[0], poly[i], poly[i + 1]])
-        vert(x, groundAt(x, z) + .055, z, [u, 0, half, -kind], [0, 0, 0, 0]);
+    terrainTriangles(lower,emit);
+    terrainTriangles(upper,emit);
+    return;
   }
+  for (let i = 1; i + 1 < poly.length; i++)
+    for (const p of [poly[0], poly[i], poly[i + 1]]) emit(p);
+}
 
+export function terrainLine(vert, groundAt) {
   return function line(points, width, kind = 1) {
     let prev;
     for (let i = 0; i < points.length; i++) {
@@ -113,7 +112,8 @@ export function terrainLine(vert, groundAt) {
       const [c, d] = points[Math.min(i + 1, points.length - 1)];
       const length = Math.hypot(c - a, d - b);
       const pair = [-width / 2, width / 2].map(u => [x - u*(d - b)/length, z + u*(c - a)/length, u]);
-      if (prev) strip([prev[0], prev[1], pair[1], pair[0]], width / 2, kind);
+      if (prev) terrainTriangles([prev[0], prev[1], pair[1], pair[0]], ([x,z,u]) =>
+        vert(x,groundAt(x,z)+.055,z,[u,0,width/2,-kind],[0,0,0,0]));
       prev = pair;
     }
   };

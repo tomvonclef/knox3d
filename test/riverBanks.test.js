@@ -157,3 +157,27 @@ test('the bank west of the riverboat crosses the waterline once below the promen
     if (x>534 && x<620 && z>310 && z<360) assert.ok(W.groundAt(x,z)>.15,[x,z].join());
   }
 });
+
+test('the trailer yard has a narrow dry bank east of Gay Street Bridge', () => {
+  // Medians of the ground returns up to 85 cm from each axis.
+  for (const [x,z,y] of [[580,608,1.53],[588,600,.29],[596,596,.91],
+    [608,588,1.15],[628,572,1.59],[636,564,1],[640,560,.91],
+    [648,552,.88],[656,544,-.39],[660,544,.97],[664,544,2.33]]) {
+    assert.ok(Math.abs(W.groundAt(x,z)-y)<.21,[x,z]);
+  }
+  for (let x=580; x<=664; x+=.25) {
+    let dry=false;
+    for (let z=526; z<=616; z+=.25) {
+      const land = W.groundAt(x,z)>.15;
+      assert.ok(!dry || land,[x,z]);
+      dry=land;
+    }
+    assert.ok(dry);
+  }
+  for (const [x,z] of [[606,590],[614,582],[622,578],[634,566],[646,554],[662,542]]) {
+    const k = W.cell(x,z);
+    assert.ok(Math.abs(W.navH[k]-W.groundAt(x,z))<.001);
+    for (const a of [x-1,x+1]) for (const b of [z-1,z+1])
+      assert.ok(W.surfAt(a,b)>=W.groundAt(a,b)-.001);
+  }
+});

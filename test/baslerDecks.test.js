@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DoubleSide, Group, Matrix4, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { Geo } from '../src/common.js';
 import { baslerDecks, baslerHeight, baslerWalk } from '../src/baslerDecks.js';
+import { baslerFleet } from '../src/baslerFleet.js';
 import { flotilla } from '../src/flotilla.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
@@ -43,10 +44,18 @@ test('Basler guards and walk match the export and clear the terrain',()=>{
 test('moving boats stay off the new landings throughout their drift',()=>{
   const out={g:new Group(),anim:[]}, m=new Matrix4();
   flotilla(W,out,new MeshBasicMaterial());
-  assert.equal(out.g.children.reduce((n,b)=>n+b.count,0),26);
+  // Two seeded placements now belong to the stationary four-boat raft.
+  assert.equal(out.g.children.reduce((n,b)=>n+b.count,0),24);
   const boats=out.g.children.find(b=>b.name==='runabouts');
+  const raftNeighbor=Array.from({length:boats.count},(_,i)=>i).find(i=>{
+    boats.getMatrixAt(i,m);
+    return m.elements[14]===803;
+  });
+  assert.ok(raftNeighbor!==undefined);
   for (let t=0;t<=45;t+=.5) {
     for (const move of out.anim) move(t);
+    boats.getMatrixAt(raftNeighbor,m);
+    assert.ok(Math.abs(m.elements[12]+116)<.18);
     boats.getMatrixAt(0,m);
     const p=m.elements;
     assert.ok(Math.abs(p[12]+132.1)<.18 && Math.abs(p[14]-804.65)<.01);
@@ -56,6 +65,43 @@ test('moving boats stay off the new landings throughout their drift',()=>{
       const clear=(i,j,half)=>Math.abs(i*(p[12]-(a+x)/2)+j*(p[14]-(b+z)/2))
         -1.85*Math.abs(i*p[0]+j*p[2])-5.65*Math.abs(i*p[8]+j*p[10])-half;
       assert.ok(Math.max(clear(dx/len,dz/len,len/2),clear(dz/len,-dx/len,w/2))>1.5);
+    }
+  }
+});
+
+test('the four October berths are separate and clear of the Basler walkway',()=>{
+  const fleet=baslerFleet(), p=fleet.p;
+  const mesh=new Mesh(fleet.done(),new MeshBasicMaterial({side:DoubleSide}));
+  const hit=(x,z)=>new Raycaster(new Vector3(x,10,z),new Vector3(0,-1,0)).intersectObject(mesh)[0];
+  // A roof on each of the four centerlines in the 2025 aerial.
+  for (const [x,z] of [[-108,770],[-104,777],[-101,783],[-99,789]]) {
+    assert.ok(hit(x,z)?.point.y>1.7);
+  }
+  // Water gaps, sampled across the three narrowest passages. Keep
+  // each entire triangle on one side of the corresponding line.
+  const gaps=[[.7554,.6553,427.03],[.7258,.6879,462.16],[.6722,.7404,515.12]];
+  const out={g:new Group(),anim:[]},m=new Matrix4();
+  flotilla(W,out,new MeshBasicMaterial());
+  const other=[];
+  for (const b of out.g.children) for (let i=0;i<b.count;i++) {
+    b.getMatrixAt(i,m);
+    // Include fittings and a full swing of the animated drift.
+    other.push([m.elements[12],m.elements[14],6*m.getMaxScaleOnAxis()+.36]);
+  }
+  for (let i=0;i<p.length;i+=9) {
+    for (const [a,b,d] of gaps) {
+      const side=[0,3,6].map(j=>p[i+j]*a+p[i+j+2]*b-d);
+      assert.ok(Math.min(...side)>.1||Math.max(...side)<-.1);
+    }
+    for (const j of [i,i+3,i+6]) {
+      const x=p[j],z=p[j+2];
+      assert.ok(W.groundAt(x,z)<Math.min(.15,p[j+1]));
+      for (const [a,b,r] of other) assert.ok(Math.hypot(x-a,z-b)>r);
+      for (const [a,,b,c,,d,w] of decks) {
+        const u=c-a,v=d-b,l=Math.hypot(u,v);
+        const dx=x-(a+c)/2,dz=z-(b+d)/2;
+        assert.ok(Math.abs(u*dx+v*dz)/l>l/2+.2||Math.abs(v*dx-u*dz)/l>w/2+.2);
+      }
     }
   }
 });

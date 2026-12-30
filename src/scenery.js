@@ -8,6 +8,7 @@ import { clearTrack, crossingSpans } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { neylandSignals, neylandTrack } from './neylandCrossing.js';
+import { baslerFleet } from './baslerFleet.js';
 import { baslerDecks } from './baslerDecks.js';
 import { jonesPier } from './jonesPier.js';
 import { neylandLanding, pavilionPier } from './neylandLanding.js';
@@ -173,6 +174,7 @@ export function buildScenery(W, spots, curbParking = []) {
       L[0].push(...cabins);
       inst(pontoon('#bac1c0'), pontoons, two);
     }
+    add(baslerFleet(),two);
     inst(cruiser(0, false), L[0], two);
     inst(pontoon('#405a65'), L[1], two);
     if (underway.length) inst(midriverCruiser(), underway, two);

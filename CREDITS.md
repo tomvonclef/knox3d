@@ -6,6 +6,9 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- Rock Street roof and planting, Baker courthouse east roofs, Cinderella Avenue mast and sign, and Commerce Street roofs by OpenAI Codex, CC0 1.0.
+- Cooper Street loading roof, south bank below Gay Street, Neyland Stadium field markings and Basler landing boats by OpenAI Codex, CC0 1.0.
+- James White Parkway trees, Henley lawn and promenade, Grand Avenue ramp decks, hill flats planting and South Bell parking pockets by OpenAI Codex, CC0 1.0.
 - Volunteer Landing bank and trees, Neyland Drive ramp markings, Performance Lawn apron and planting, and Tulip Avenue high mast by OpenAI Codex, CC0 1.0.
 - Convention Center west solar panels and skylight, South Bell Street roof and parking, L&N office roof fittings and Alpha Delta Pi fountain by OpenAI Codex, CC0 1.0.
 - Coliseum trees, Blackstock approach deck and truss, Volunteer Landing parking, and the south bank between Henley and the railway by OpenAI Codex, CC0 1.0.

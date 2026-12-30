@@ -367,3 +367,67 @@ Circular crown footprints contain 6,149 of them, up from 4,217.
 This is coverage on the fitting data. The survey cannot distinguish
 all the trunks under connected foliage. Their positions and the
 division between neighboring crowns are approximate.
+
+### James White Parkway trees at the curve (L4)
+
+The [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236997,3984261,237121,3984361/1240x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236997,3984261,237121,3984361/1240x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP photographs show the two rows
+east of the parkway, including three separate trees around (466,−569).
+The spring shadows point east and the autumn shadows northwest.
+Use both dates to separate the canopy from the shadow, then compare
+with the [2016 Eastern Tennessee USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+Coordinates use EPSG 26917 at (236623 + x, 3983755 − z).
+
+At (485.5,−582.1), 105 points within 3 m reach no more than 0.4 m
+above grade. The images show open grass there and at (472.7,−590.3)
+along the curved track. Farther south the survey includes 26, 57,
+32 and 54 returns over 1.5 m above grade within 3 m of (479.1,−545.5),
+(476.6,−532.2), (472.8,−523.5) and (475.8,−511.2). Anchor that row
+near the centers of the elevated points. The trees have grown since
+the survey. Heights and crown widths are estimates from the two
+later flights. Keep the roadway, embankments and the existing trees
+outside the local corrections.
+
+The pale strip follows the same bend across three dates. The near
+infrared channel separates it from the grass, with typical widths of
+2.5–3.1 m on the long side. The centerline passes (450.2,−583),
+(456.5,−560) and (466.6,−530) and stops in the grass at (480.2,−494.9).
+Show a 2.48 m strip of light aggregate on the existing slope. Material
+and purpose are uncertain. The site has no observed connection to
+the ramp. The high returns west of the bend place a small crown near
+(400.9,−548.7). The later flights broaden the crown at (457.8,−545.7),
+where it projects across the edge of the strip.
+
+The dark strip at the fork starts just past the last chevron, near
+(433.5,−558.2). Its edges in October run from (433.1,−557) and
+(434.5,−557) to (436.4,−533) and (442.6,−533). The surveyed surface
+at the narrow end stays within 1 cm of the adjacent lanes in the
+median, then drops about 20 cm near (439,−537.5). April 2023 red and
+near infrared give a vegetation index of 0.01 at the upper end and
+0.35 about 30 m down the strip. Show a worn shoulder fading to turf.
+The surface material is uncertain. Keep the existing road geometry,
+hatching and elevations.
+
+### South lawn of the hill flats (N5)
+
+Use the six small crowns between the flats and the parking walk in
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237298,3984209,237358,3984257/1080x864.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). The [near-infrared band](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237298,3984209,237358,3984257/1080x864.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+helps distinguish foliage from the darker shadows extending northwest.
+The [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237298,3984209,237358,3984257/1080x864.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a broad opening in the
+middle of the lawn and several shadows in a different direction.
+It resolves the smallest planting less clearly. The model estimates
+heights of 3.1–4.9 m and crown diameters of 2.1–3.8 m from their
+sizes and shadow lengths. Keep the walk clear and omit the extra
+tree on the bare west verge at (678.3, −480.6). The [closer view of
+the west wall](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237289,3984230,237315,3984256/676x676.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a row of low shrubs at (679.3, −493.2),
+where one tree stood 7.1 m tall in the model. Represent them with
+four groups of foliage, about 0.9–1.35 m high.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+predates this planting pattern. Within 2.2 m of (699.1, −486.5)
+the old canopy reached 10.49 m above the modeled ground. Both later
+photos show turf at that position. At three of the newer crowns,
+(696.3, −479), (703, −473.1) and (707.2, −481.1), all 188 survey
+returns in the same radius fall within 35 cm of the ground. Keep
+the older terrain and replace only the affected tree instances
+after their seeded rotations and colors have been assigned.

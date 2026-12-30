@@ -1220,3 +1220,74 @@ crop (432 < x < 528). Of the 1,429 exit returns, 72 fall over
 have a median absolute difference of 2.3 cm from the modeled
 terrain. For the 814 merge returns it is 1.7 cm. Keep the paint
 on that terrain, including beneath the bridge.
+
+## Eastbound ramps above the Grand Avenue rail yard (D5)
+
+The [October 2025 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235996.8,3984115.16,236112.8,3984215.16/1160x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235993,3984115.6,236109,3984215.6/1160x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show single lanes with wide concrete shoulders. The photographs lean
+in different directions. For the slabs only, shift the aerial windows
+east 1.8 m and north 0.16 m in October, west 2 m and north 0.6 m in
+April. Use the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+for the positions and grades. On sections 6 m long fit the pavement
+plane between offsets −5 and +2.2 m from each mapped axis. The two
+bands of returns over 0.53 m above that plane locate the parapets.
+
+At (−567.5, −399.0) and (−557.1, −413.0) the old 8 m slabs each
+had a 10 cm step. The measured axes stand at 33.11 and 32.69 m
+above model datum. Their widths including both parapets are 10.29
+and 10.19 m. Share the cross section, paint and barrier across each
+break. Keep the other end of the long ramp at Callaway unchanged.
+
+The [2025 merge](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236082.8,3984080.16,236186.8,3984160.16/1248x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [2023 merge](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236079,3984080.6,236183,3984160.6/1248x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+place six white chevrons beyond the end of the paired barriers
+near (−516.5, −378.2). Continuous high pavement returns cross the
+gap from here to the abutment, some 55 m farther on. Join the two
+surfaces there, ending the inner rails and fascias. The four
+automatically generated chevrons beyond the abutment are absent
+in both flights. Bring the two edge lines together at the pavement
+joint, then ease the ribbons back to the mapped roads over 31 m.
+
+Of 6,582 class 17 returns on the corrected sections, 924 fell outside
+the old outline. Median absolute vertical error on the old coverage
+was 5.5 cm. It is 1.2 cm across the new coverage, with 90% within
+5.1 cm. Those are fits to the survey used to place the sections.
+The rail cross section and the pier caps are approximations. The
+two small apparent lamp positions on the shoulders lack a resolved
+mast profile. Keep the existing vegetation. The tallest crown to
+the north reaches over the shoulder, clear of the painted lane.
+
+## I-40 below the Cinderella Avenue ramps, B3b
+
+The [October 2025 view](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235735,3984344,235817,3984468/820x1240.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>) and
+[April 2023 view](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235735,3984344,235817,3984468/820x1240.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>) show a pale strip descending from beside
+the mast and meeting a narrower strip across the slope. Follow the
+exposed lining at about 1.27 and 0.93 m wide. The mesh follows the
+terrain triangles, with 25 mm of clearance. The lower channel is up to
+about 35 cm below the coarse terrain at the measured sections. Keep the
+existing grades and stop at the shadow of the ramp.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+places the high mast near (−844.96, −683.39). Its 57 high returns span
+65.90 to 67.03 m above model datum, with ground at 27.09 m.
+The [October detail](<https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235766,3984426,235790,3984450/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917>) shows the head about 3.58 m east
+and 0.44 m south of the survey center due to image lean. The strongest
+brightness variation in the 1.13 to 1.68 m annulus repeats ten times,
+starting at about 8.5 degrees. Reuse the Tulip ramp lamp ring and raise
+the top to 67.03 m. The median distance from the survey points to
+the mesh is 10 cm. Pole taper, light output and brackets are estimates.
+
+A separate group of 37 returns at (−856.37, −648.47) spans about
+5.63 m horizontally. The highest readings cluster near 30.55 m.
+[The westbound view](https://panoramax.openstreetmap.fr/images/f9/12/ca/c2/bc2d-4fc9-927e-3b99a28c5a89.jpg)
+by slinky309 on Panoramax, 16 November 2025
+([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)),
+confirms two posts, stacked green panels and the hospital and university
+exit numbers. The model uses its own lettering. The post spacing and
+lower edge are estimates. Both posts and the mast have walking barriers.
+
+Remove two generated crowns at (−823.5, −699.1) and (−841.1, −612.6).
+Both aerials show open grass. The 266 and 199 laser samples within
+3.5 m respectively show only low ground relief. Keep the two western
+trees by the ramp.

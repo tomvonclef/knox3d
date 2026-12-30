@@ -777,3 +777,59 @@ roof height. Compare the equipment in [a crop 7 m east](https://planetarycompute
 of the model view. Allowing for that displacement and the short
 shadows gives a median plan error around 12 cm against the dark
 centers. The absolute position remains uncertain.
+
+## Cooper Street siding warehouse (E3)
+
+The dark western roof runs about 140 m along the siding. Compare
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236186.5,3984284.55,236262.5,3984448.55/760x1640.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236182.65,3984284.55,236258.65,3984448.55/760x1640.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) USDA NAIP. To align the white roof corners
+with the model, the crops move 1.5 m east for 2025 and 2.35 m west for
+2023, both 0.45 m south. The different viewing angles still leave some
+displacement. The [2016 USGS laser survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+shows a continuous low roof near 28.34 m. The 14 m rectangle at the
+north end missed most of that roof and left a gap beside the warehouse.
+
+Keep the existing 28.4 m top and meet the warehouse wall at both ends.
+The roof is about 8 m wide for the northern 118 m and narrows to about
+5 m at the south end. Ground returns reach beneath the outer edge along
+the siding. The wall setback of about 2.2 m is an estimate that leaves
+room for the freight cars. The surface and walking grids follow the
+enclosed space. The projecting eave leaves the track open.
+
+The [north roof](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236205.5,3984387.55,236249.5,3984441.55/1012x1242.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) has a large unit also visible in
+[2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236201.65,3984387.55,236245.65,3984441.55/1012x1242.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Sixty returns place its top near 32.9 m.
+The two darker end panels are approximate. Another 52 elevated returns
+follow the narrow transverse wall across the white roof at a median
+31.55 m. Keep the 30.8 m rim and raise the membrane from 29.7 m to
+30.64 m. The two adjoining lower roof levels stay as mapped.
+
+At a 30 cm tolerance the rendered triangles match 3,598 of 3,619 low
+roof returns, up from 298. The northern white roof field matches 8,430
+of 8,477, the unit 55 of 60 and the divider 49 of 52. All three were
+below those survey samples before the change. The remaining differences
+cluster at edges and changes in height. The ground view under the
+eave and the loading arrangements remain unverified.
+
+### Commerce and State • J5b
+
+The adjacent dark and white roofs on seed 698 (parts 716 and 717) share
+the existing perimeter and facade treatment. Both NAIP flights show clear
+membrane over most of the white span and two narrow dividers on the dark
+span. Neither supports the generic array of rooftop equipment. Use the
+2016 [USGS Eastern Tennessee laser survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+for the pitches and raised sections. The local frame in
+`src/commerceRoof.js` starts at (200.4, −528), with the long axis pointing
+south-southeast. The white roof drops 7.18 cm/m along that axis. The dark
+roof uses a single plane over the shallower bays. The tan cover, dark
+upstands, tall section of the divider and pale southern projection are
+simplified envelopes. Their functions and the smaller bright spots remain
+uncertain.
+
+For photo comparison at roof height the 66 × 68 m plan centered on
+(191, −500) uses an apparent offset of 5.9 m east and 0.5 m north in
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236786.9,3984221.5,236852.9,3984289.5/1188x1224.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), and 3.5 m west and 0.5 m south in
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236777.5,3984220.5,236843.5,3984288.5/1188x1224.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). The two heights lean slightly differently.
+A vertical ray check against the fitting survey in the two roof interiors
+found 4,067 of 4,241 white and 3,325 of 3,505 dark returns within 30 cm
+(previously 638 and 1,036). Mixed returns at edges, parapets and narrow
+covers account for some of the remaining differences.

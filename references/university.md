@@ -329,3 +329,28 @@ Vertical rays at all 199 survey points within 5.4 m of the center hit
 both versions. Median absolute height error fell from 38.4 cm to 1.0 cm
 and the 90th percentile from 100.9 cm to 3.6 cm. This measures agreement
 with the same survey used to fit the model.
+
+## Neyland Stadium playing field (E15)
+
+Compare the [October 2025 field](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236129,3982848,236255,3982976/1386x1408.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[south end zone](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236182,3982840,236258,3982902/1216x992.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) from USDA NAIP. The seasonal markings
+follow that flight. The spring flight does not resolve the autumn
+sponsors. Keep the field mesh and stadium origin. For the overhead
+comparison, register the 4.572 m lines and both sidelines at a field
+center 0.59 m east and 0.55 m south of the model center and a long
+axis angle of 0.96142 radians east toward south.
+
+Both end zones show four rows of 30 checks with green margins. Locate
+the centers at |x| = 50.292 + 1.524 (i − 1.5) for i from 0 to 3 and
+z = 1.524 (j − 14.5) for j from 0 to 29 in local field coordinates.
+Classifying orange by red minus blue above 48 on an 8-bit scale agrees
+at 120 of 240 locations before the change and all 240 after it. This
+compares color at the centers only. The render has stronger contrast.
+
+Draw nine yard numbers facing each sideline, arrowheads toward the
+goal except at midfield, an outline on the T, and the two pairs of
+marks at the 25s. The conference and sponsor lettering are simplified.
+The team areas meet the white border and have an inset white line.
+The four darker pads are approximated as flush rectangles. Two pale
+patches on the west sideline may be equipment. Leave them out. The
+markings share the existing 76 triangles and the top-down export UVs.

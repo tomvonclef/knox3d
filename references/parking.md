@@ -332,3 +332,13 @@ give a median NDVI of 0.029 over a 4 m square. The older
 has 64 returns within 3 m. The 10th and 90th percentiles are
 23.94 m and 24.39 m above the city datum. Keep the larger crowns
 along the wooded slope.
+
+The [south end of the court](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237569,3984707,237593,3984734/864x972.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+has a square turnaround, a triangular west verge and a planting bed
+beside the curved east walk. The same flight's [infrared and red bands](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237569,3984707,237593,3984734/864x972.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+give median NDVI +0.056 on the west triangle and +0.041 inside the
+east walk, compared with −0.219 on asphalt. The southeast planting
+strip returns +0.19 to +0.21 along its north edge. Leave a pale
+paved corner inside that strip. Limit the east bed to the visible
+patch south of z −974 m because the building shadow obscures its
+continuation. The two images use the same 30 cm source pixels.

@@ -215,7 +215,7 @@ With u along the roadway and v uphill, 396 low [USGS 2016 returns](https://usgs-
 
 Compare the [October 11, 2025 USDA NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236550,3983188,236670,3983268/400x267.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), 120 × 80 m centered at (−13,527), with the [April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236519,3983148,236699,3983328/600x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Local shadows reach across much of Rock Street. The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) resolves three distinct profiles in place of the repeated flat membranes and generated roof equipment.
 
-The uphill roof has two slopes of 0.33 m per meter, with a ridge at y 30.866 about 1 m toward the parking lot from the center of the walls. The downhill roof at (−19.45,547.75) has a pale sloping border reaching y 24.1 around a recessed dark center at 22.7. The longer eastern roof stays close to y 21.1. Keep the existing building footprints, correct the 2 m surface samples and shorten the twelve affected wall visibility spans to fit the updated wall heights. The fascia, wall finishes and exact extent of overhangs are estimates.
+The uphill roof has two slopes of 0.33 m per meter, with a ridge at y 30.866 about 1 m toward the parking lot from the center of the walls. The downhill roof at (−19.45,547.75) has a pale sloping border reaching y 24.1 around a recessed dark center at 22.7. The longer eastern roof stays close to y 21.1. The initial pass kept the building footprints, corrected the 2 m surface samples and shortened the twelve affected wall visibility spans to fit the updated wall heights. See the [eastern footprint revision](#rock-street-above-neyland-drive) below. The fascia, wall finishes and exact extent of overhangs are estimates.
 
 Compare from above at `-8,66,561,-17,24,527@0@55`. Within the wall footprints, 346 gable returns, 466 returns on the bordered roof and 566 on the eastern membrane gave median absolute height differences of 1.30, 0.91 and 1.00 m against the original building triangles. The revised meshes give 0.02, 0.03 and 0.02 m. The 90th percentiles are 0.05, 0.22 and 0.05 m. Differences reach 1.34 m along the narrow drop inside the pale border.
 
@@ -898,3 +898,66 @@ of detail. The 17 clumps of brush below the high crowns approximate
 the lower vegetation. Three existing shrubs move upslope without
 changing the placement sequence elsewhere. See `test/riverBanks.test.js`
 and `test/gisTrees.test.js`.
+
+### K15 · Terraced lawn east of Henley Street Bridge
+
+In USDA NAIP [3 April 2021](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236907,3982912,236963,3982964/1120x1040.png?collection=naip&item=tn_m_3508301_ne_17_060_20210403&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [11 April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236907,3982912,236963,3982964/1120x1040.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236907,3982912,236963,3982964/1120x1040.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), three pale curves cross the grass at
+the south end of the bridge. The old land map shows the surrounding walk
+but leaves grass on all 87 samples along these three centerlines.
+Take the 56 × 52 m view centered at (312, 817), with the bridge and
+apartments hidden to avoid their apparent displacement between flights.
+
+Measure east along the river walk from (304.3, 809.3) on the axis
+(.890, −.456) and inland on (.456, .890). The three strips center on
+arcs of radius 7.14, 9.38 and 12.31 m with straight tangent ends.
+In [henleyLawn.js](../src/henleyLawn.js) their width is about 0.62 m.
+Check brightness profiles across each strip at half-meter intervals
+along the river axis, excluding the ends that merge into the walk.
+Median displacements from the fitted lines are 0.03–0.05 m per curve
+in October 2025 and 0.12–0.13 m in April 2023. These quantify alignment
+within the images. Absolute accuracy is limited by 30 and 60 cm pixels.
+
+The [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+agrees with the existing grade under the grass to a median 0.022 m
+on 1,072 class 2 returns. It predates the plantings. Keep that grade
+and the bridge deck and collision heights. Model the pale strips flush
+because the aerials do not establish a step height. The tan paving along
+the river turns east by the third planting. Three small crowns there
+are distinct in April and cast shadows toward the river in October.
+The [April infrared](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236907,3982912,236963,3982964/1120x1040.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+also shows the planted strip at the fork. Tree heights and widths,
+the four clumps at the fork, paving materials and pit sizes are estimates.
+
+### South bank east of Gay Street Bridge (M13)
+
+The [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237179,3983111,237301,3983217/1098x954.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows pale stone between the river and the truck yard. The [October 2025 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237179,3983111,237301,3983217/1098x954.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+puts most of that strip in shadow. Neither view supports fixed moorings
+in the channel. The existing Gay Street Bridge deck agrees with 5,498
+near-deck returns to a median 9 cm along this reach.
+
+The [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+places the bank well above the modeled riverbed. Fit the four-metre
+grid between x 580 and 664 to class 2 ground and class 9 water returns.
+Of 2,384 ground returns, 471 were held back from the fit. Their median
+absolute vertical error fell from 76 to 8 cm. All 74 water returns
+in the strip remain submerged and 1,967 of 1,968 dry returns stand
+above the model water plane, up from 1,380. The scanned water level
+in the open reach was about 68 cm below that plane. The model edge
+can sit farther up the slope than April's exposed stone.
+
+Five large generated crowns obscured a lower row and a break beside
+a patch of exposed stone. The [spring](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237179,3983111,237301,3983217/1098x954.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [autumn infrared bands](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237179,3983111,237301,3983217/1098x954.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show the vegetation continuing on either side of the break. The 36
+modeled clumps describe that cover. Their size and spacing are estimates
+from the older scan, crown shapes and recent shadow lengths. The
+bridge casts a deep shadow across part of the row in spring. The
+parked trailers change between flights and are omitted from this fit.
+
+## Rock Street above Neyland Drive
+
+Compare the [October 2025 NAIP roof crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236617,3983211,236665,3983259/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) with [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236617,3983211,236665,3983259/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). The eastern roof above Neyland Drive stays at y 21.1 but widens from 8.0 m at the northeast end to 15.1 m at the southwest. A rectangle cut through the latter end and projected into open space along the opposite side. [USGS 2016 laser returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) place the corners of part 667 near (9,533.4), (3.3,519.4), (29.5,507.7) and (31.6,515.4). Fit the boundary to 574 returns with a 7 cm margin, then round to decimeters. Of 155 reserved returns, 125 intersected the old mesh and all 155 hit the revision. Coverage of all measured membrane points rose from 590 to 731 of 731. The walls follow the roof outline as an estimate. The correction updates 33 surface samples and seven navigation cells, leaving the terrain unchanged.
+
+The [2023 canopy](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236613,3983179,236719,3983263/1060x840.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), [2025 canopy](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236613,3983179,236719,3983263/1060x840.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [infrared bands](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236602,3983173,236728,3983267/1134x846.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917) distinguish five median trees from an open gap at (46.3,536.4). None of 152 returns within 4.5 m of that gap rose more than 19 cm above the model ground. Two tall detections on the bank east of the roof likewise had no points reaching 1 m above grade within 3 m of either center. Five low clumps approximate the brush there. Two taller crowns southwest of the roof reach y 28.1 and 32.25 over the smaller existing tree. Their overlapping outlines and trunk positions are estimates from the survey and April foliage. October shadow obscures that patch.

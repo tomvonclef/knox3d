@@ -134,6 +134,33 @@ function preservePlanting(W, tri, x0, z0, size) {
     ? roofs[((z - z0) >> 1) * cols + ((x - x0) >> 1)] : top(x,z);
 }
 
+// Slope east of Gay Street Bridge, below the row of trailers. The
+// shaded shore had been mapped as part of the river.
+const trailerBank = [
+  [580, 604, -0.4, 1.37, 2.38],
+  [584, 600, -0.65, 1.34, 2.33],
+  [588, 596, -0.65, 0.36, 2.22],
+  [592, 592, -0.62, -0.52, 1.41, 2.2],
+  [596, 592, -0.65, 0.85, 1.9],
+  [600, 588, -0.65, 0.84, 2.16],
+  [604, 584, -0.65, -0.32, 1.77, 2.27],
+  [608, 584, -0.65, 1.23, 2.07],
+  [612, 580, -0.65, 0.41, 2.2],
+  [616, 576, -0.6, -0.27, 1.86],
+  [620, 572, -0.59, -0.38, 1.65],
+  [624, 572, -0.37, 1.4, 2.18],
+  [628, 564, -0.56, -0.47, 1.77, 2.16],
+  [632, 560, -0.65, -0.64, 1.26, 2.33],
+  [636, 560, -0.65, 1.13, 2.32],
+  [640, 556, -0.65, 0.94, 2.26],
+  [644, 552, -0.65, 0.79, 2.12],
+  [648, 548, -0.65, 0.95, 1.85],
+  [652, 544, -0.65, 0.74, 2.19],
+  [656, 540, -0.63, -0.35, 2.23, 2.47],
+  [660, 540, -0.65, 0.89, 2.69],
+  [664, 536, -0.62, 0.05, 2.46],
+];
+
 export function gradeRiverBanks(W, half, groundCells, tri) {
   gradeHenleyBank(W, half, groundCells, tri);
   preservePlanting(W, tri, 140, 828, 80);
@@ -150,6 +177,8 @@ export function gradeRiverBanks(W, half, groundCells, tri) {
   gradeSlopes(W, half, groundCells, basler);
   preservePlanting(W, tri, 532, 308, 76);
   gradeSlopes(W, half, groundCells, quayBank);
+  preservePlanting(W, tri, 576, 532, 96);
+  gradeSlopes(W, half, groundCells, trailerBank);
 }
 
 // North bank downstream of the riverboat. Stop one grid column
@@ -194,7 +223,7 @@ function gradeSlopes(W, half, groundCells, rows) {
     const x = (k % 512) * 4 - half + 2, z = Math.floor(k / 512) * 4 - half + 2;
     groundCells.add(k);
     W.navH[k] = W.groundAt(x,z);
-    if ((rows === shelf || rows === basler || rows === henleyCove || rows === quayBank) && W.navH[k] <= .15) W.cost0[k] = 0;
+    if ((rows === shelf || rows === basler || rows === henleyCove || rows === quayBank || rows === trailerBank) && W.navH[k] <= .15) W.cost0[k] = 0;
     for (const a of [x - 1, x + 1]) for (const b of [z - 1, z + 1]) {
       const index = ((b + half) >> 1) * 1024 + ((a + half) >> 1);
       const y=W.groundAt(a,b);

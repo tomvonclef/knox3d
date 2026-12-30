@@ -389,3 +389,118 @@ test('trees west of the riverboat stand on the dry bank and in the two parking r
     }
   }
 });
+
+test('young trees along the promenade east of Henley Street Bridge follow the grade and clear the lawn', () => {
+  const planted = tiles.filter(t=>t.x===312 && t.z===808 || t.x===323 && t.z===810);
+  assert.deepEqual(planted.map(t=>[t.kind,t.hi.count]), [[1,3],[4,4]]);
+  for (const {hi,lo,kind,bare} of planted) {
+    for (const mesh of kind===4 ? [lo] : [lo,bare.hi,bare.lo]) {
+      assert.deepEqual(hi.instanceMatrix.array,mesh.instanceMatrix.array);
+    }
+    for (let i=0; i<hi.count; i++) {
+      const e=hi.instanceMatrix.array.subarray(i*16,i*16+16);
+      const x=e[12], z=e[14], y=W.groundAt(x,z);
+      assert.ok(Math.abs(y-e[13]-.15)<.01, [x,z,y,e[13]].join());
+      assert.ok(!W.inTraffic(x,z));
+      if (kind===4) continue;
+      const [a,b]=[[301.3,806.3],[311.8,800.7],[321.5,799.2]][i];
+      assert.ok(Math.hypot(x-a,z-b)<.15);
+      const crowns=list.filter(t=>Math.hypot(t.x-x,t.z-z)<3);
+      assert.equal(crowns.length,1);
+      assert.ok(crowns[0].crown>2.8 && crowns[0].crown<3.6 && crowns[0].h>4 && crowns[0].h<5.5);
+      // The tree nearest the bend clears the northeast corner too.
+      const u=.89*(x-304.3)-.456*(z-809.3), v=.456*(x-304.3)+.89*(z-809.3);
+      assert.ok(Math.hypot(Math.max(0,u-10),Math.min(0,v))>crowns[0].crown/2);
+    }
+  }
+});
+
+test('small crowns along the James White Parkway curve stay clear of traffic', () => {
+  const group = tiles.filter(t=>t.x===459 && t.z===-552);
+  assert.equal(group.length,1);
+  const [{hi,lo,bare}]=group;
+  assert.equal(hi.count,13);
+  for (const m of [lo,bare.hi,bare.lo]) assert.deepEqual(m.instanceMatrix.array,hi.instanceMatrix.array);
+  for (let i=0; i<hi.count; i++) {
+    const e=hi.instanceMatrix.array.subarray(i*16,i*16+16);
+    const x=e[12],z=e[14],y=W.groundAt(x,z);
+    assert.ok(Math.abs(y-e[13]-.15)<.01,[x,z,y,e[13]].join());
+    assert.ok(!W.inTraffic(x,z),[x,z].join());
+    const near=list.filter(t=>Math.hypot(t.x-x,t.z-z)<2.5);
+    assert.equal(near.length,1,[x,z].join());
+    assert.ok(near[0].crown<=(Math.abs(x-457.8)<.01?8:6.3) && near[0].h>5 && near[0].h<9,[x,z,near[0].h].join());
+  }
+  for (const [x,z] of [[485.5,-582.1],[472.7,-590.3]]) {
+    assert.ok(!list.some(t=>Math.hypot(x-t.x,z-t.z)<4));
+  }
+  assert.equal(list.filter(t=>Math.hypot(t.x-465.9,t.z+568.7)<6).length,3);
+});
+
+test('the south hill flats lawn has six young trees clear of the parking walk', () => {
+  const lawn = list.filter(t => t.x > 685 && t.x < 721 && t.z > -495 && t.z < -461);
+  assert.equal(lawn.length,6);
+  for (const [x,z] of [[690.1,-489.3],[696.3,-479],[703,-473.1],[707.2,-481.1],[718,-482.4],[694.8,-463.2]]) {
+    const tree = lawn.find(t => Math.hypot(t.x-x,t.z-z) < .1);
+    assert.ok(tree && tree.h >= 3 && tree.h < 5 && tree.crown >= 2 && tree.crown < 4);
+    assert.ok(Math.abs(tree.y-W.groundAt(x,z)) < .01);
+    // The walk turns northeast at (702, -467).
+    const distance = x < 702 ? Math.abs(z+467) : Math.abs((x-702)*.50+(z+467)*.866);
+    assert.ok(distance > tree.crown/2 + .8);
+  }
+  assert.ok(!list.some(t => Math.hypot(t.x-678.3,t.z+480.6) < 2 || Math.hypot(t.x-679.3,t.z+493.2) < 2));
+  const row = tiles.find(t => t.x === 679 && t.z === -494 && t.kind === 4);
+  assert.equal(row.hi.count,4);
+  for (let i = 0; i < 4; i++) {
+    const a = new Matrix4(), b = new Matrix4();
+    row.hi.getMatrixAt(i,a);
+    row.lo.getMatrixAt(i,b);
+    assert.ok(a.equals(b));
+    const { x, y, z } = new Vector3().setFromMatrixPosition(a);
+    assert.ok(Math.abs(y+.15-W.groundAt(x,z)) < .001);
+    assert.ok(a.elements[5] > .8 && a.elements[5] < 1.5);
+  }
+});
+
+test('low brush east of Gay Street Bridge leaves the open apron clear', () => {
+  const {kind,hi,lo}=tiles.find(t=>t.x===622 && t.z===576);
+  assert.equal(kind,4);
+  assert.equal(hi.count,36);
+  assert.equal(lo.count,hi.count);
+  assert.deepEqual(lo.instanceMatrix.array,hi.instanceMatrix.array);
+  for (let i=0;i<hi.count;i++) {
+    const [x,y,z]=hi.instanceMatrix.array.subarray(i*16+12,i*16+15);
+    assert.ok(y>.15 && Math.abs(y+.15-W.groundAt(x,z))<.01);
+    assert.ok(x<638 || x>644);
+    assert.ok(hi.instanceMatrix.array[i*16+5]<5);
+  }
+  for (const id of [2801,2863,2975,3347,3601]) assert.ok(!list.some(t=>t.id===id));
+});
+
+test('Neyland has five median crowns by Rock Street and low brush on the slope', () => {
+  for (const id of [2565,2658,3996]) assert.ok(!list.some(t=>t.id===id));
+  for (const id of [2375,1917,1934,2073,1665]) assert.ok(list.some(t=>t.id===id));
+  assert.ok(list.some(t=>t.id===3489));
+  for (const [x,z,top] of [[8.1,538.8,28.1],[13.25,543.7,32.25]]) {
+    const crown = list.find(t=>t.x===x && t.z===z);
+    assert.ok(Math.abs(crown.y-W.groundAt(x,z))<.001);
+    assert.ok(Math.abs(crown.h+crown.y-top)<.001);
+    assert.ok(!W.inTraffic(x,z));
+  }
+  const {kind,hi,lo}=tiles.find(t=>t.x===22 && t.z===530);
+  assert.equal(kind,4);
+  assert.equal(hi.count,5);
+  assert.deepEqual(lo.instanceMatrix.array,hi.instanceMatrix.array);
+  for (let i=0; i<hi.count; i++) {
+    const [x,y,z] = hi.instanceMatrix.array.subarray(i*16+12,i*16+15);
+    assert.ok(Math.abs(y+.15-W.groundAt(x,z))<.001);
+    assert.ok(hi.instanceMatrix.array[i*16+5]<1.5);
+    assert.ok(!W.inTraffic(x,z));
+  }
+});
+
+test('Cinderella ramp has two open verges and retains the western tree line', () => {
+  for (const [x,z] of [[-823.5,-699.1],[-841.1,-612.6]])
+    assert.ok(!list.some(t=>Math.hypot(t.x-x,t.z-z)<3.5));
+  for (const [x,z] of [[-882.4,-694.6],[-876.2,-706.4]])
+    assert.ok(list.some(t=>Math.hypot(t.x-x,t.z-z)<.1));
+});

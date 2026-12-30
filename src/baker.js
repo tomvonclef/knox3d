@@ -75,13 +75,13 @@ function gable(G, hw, y, h, depth) {
       .box(x / 2, y + h / 2 + .32, .31, l + .22, .19, .65, 0, 0, tilt);
   }
 }
-function hip(G, l, r, n, s, y, h, inset, ends = true) {
+function hip(G, l, r, n, s, y, h, inset, ends = true, surface = MEMBRANE) {
   const d = ends ? inset : 0;
   const a = [l, y, n], b = [r, y, n], c = [r, y, s], e = [l, y, s];
   const i = [l + d, h, n + inset], j = [r - d, h, n + inset];
   const k = [r - d, h, s - inset], m = [l + d, h, s - inset];
   G.set(TILE, .69, .08).quad(b, a, i, j).quad(e, c, k, m).quad(a, e, m, i).quad(c, b, j, k);
-  G.set(MEMBRANE, .9).quad(i, m, k, j);
+  G.set(surface, .9).quad(i, m, k, j);
 }
 
 // Both high corners have a small raised lantern and finial, distinct
@@ -373,10 +373,68 @@ function westCourt(G) {
     G.set(SILL).tri([-72.5, 37.24, 31.07], at(a, 37.24), at(b, 37.24));
   }
 }
+// The upper white membrane wraps around an open well. The lower
+// roof along Gay has a separate, raised rectangular platform.
+export function eastCourtRoofs(G) {
+  const white = '#d6d4ca', edge = '#9e988a';
+  const slab = (l, r, n, s) => {
+    box(brick(G), l, r, n, s, 44.61, 47.73);
+    box(G.set(white, .9), l, r, n, s, 47.72, 47.81);
+  };
+  slab(28.62, 59.38, SOUTH, 49.34);
+  slab(59.38, 68.28, SOUTH, 24.94);
+  slab(59.38, 68.28, 34.07, 49.34);
+  slab(68.28, 71.23, SOUTH, 49.34);
+  box(G.set('#827c71', .95), 59.38, 68.28, 24.94, 34.07, 44.6, 44.64);
+  // Turn the membrane up along the perimeter and around the well.
+  for (const u of [59.38, 68.28]) G.set(edge).box(u, 48.14, 29.5, .15, .7, 9.27);
+  for (const v of [24.94, 34.07]) G.set(edge).box(63.83, 48.14, v, 8.83, .7, .15);
+  G.set(edge).box(71.23, 47.94, 30.92, .18, .28, 36.82);
+  const head = (l, r, n, s, h) => {
+    box(G.set('#b8b0a0'), l, r, n, s, 47.8, h - .12);
+    box(G.set('#dedbd0'), l - .08, r + .08, n - .08, s + .08, h - .12, h);
+  };
+  head(61.74, 68.69, 14.95, 18.35, 49.13);
+  head(60.87, 65.1, 34.15, 36.99, 49.07);
+  head(63.1, 65.36, 42.38, 43.36, 48.9);
+  // The units have separate collars above the deeper bases.
+  for (const u of [62.48, 65.14]) for (const v of [28.53, 31.66]) {
+    G.roofUnit(() => {
+      G.set('#777269').box(u, 45.16, v, 2.09, 1.12, 2.36);
+      G.set('#c8c4bb').box(u, 47.24, v, 2.32, 3.08, 2.67);
+      G.set('#e4e1d7').cyl(u, 48.91, v, 1.05, .32, 16);
+      G.set('#55524c', .64).cyl(u, 49.08, v, .84, .07, 16);
+      G.set('#aaa599').cyl(u, 49.16, v, .24, .12, 8);
+    });
+  }
+  box(G.set('#aba69a'), 77.49, 85.25, 31, 37.8, 45.91, 47.42);
+  box(G.set('#8d887d'), 72.87, 74.62, 37.89, 44.87, 45.91, 48.59);
+  box(G.set('#8d887d'), 74.62, 81.66, 37.89, 38.97, 45.91, 48.59);
+  // The northern housing is clear in October 2025. The scan predates
+  // it, so show a low casing with two smaller vents on either side.
+  G.roofUnit(() => {
+    G.set('#635f57').box(80.78, 46.02, 10.55, 6.38, .26, 3.92);
+    G.set('#dcd9d1').box(80.78, 46.72, 10.55, 5.65, 1.19, 3.32);
+    G.set('#b0ada6').box(80.78, 47.33, 10.55, 3.36, .08, 1.56);
+  });
+  for (const u of [76.39, 85.06]) {
+    G.roofUnit(() => {
+      G.set('#888983').box(u, 46.36, 10.53, 1.38, .93, 3.27);
+      G.set('#575954').box(u, 46.87, 10.53, 1.09, .13, 2.73);
+    });
+  }
+  for (const [u, n, h, w] of [[80.17, 33.52, 48.9, 2.2], [83.44, 34.13, 49.33, 1.85]]) {
+    G.roofUnit(() => {
+      box(G.set('#bcb6ab'), u - w / 2, u + w / 2, n, 37.64, 47.41, h);
+      G.set('#dad8d0').box(u, h, (n + 37.64) / 2, w + .12, .09, 37.75 - n);
+    });
+  }
+}
+
 function eastWing(G) {
-  box(brick(G), 27.35, 67.95, SOUTH, 49.34, 29.54, 45.95);
-  box(brick(G), 28.62, 67.95, SOUTH, 49.34, 45.92, 47.73);
-  box(G.set(MEMBRANE), 28.62, 68.07, SOUTH, 49.33, 47.72, 47.81);
+  box(brick(G), 27.35, 67.95, SOUTH, 49.34, 29.54, 44.62);
+  box(brick(G), 27.35, 28.62, SOUTH, 49.34, 44.62, 45.95);
+  eastCourtRoofs(G);
   G.set(TILE).quad([26.91, 46, SOUTH], [26.91, 46, 49.34],
     [28.71, 47.99, 49.34], [28.71, 47.99, SOUTH]);
   elevation(G, [27.35, SOUTH], [27.35, 24.45], 4, 'court', true);
@@ -384,7 +442,7 @@ function eastWing(G) {
   box(brick(G), 22.37, 27.35, 49.05, 49.34, 29.54, 44.03);
   elevation(G, [27.35, 49.05], [22.37, 49.05], 1, 'low', true);
   box(brick(G), 67.95, EAST + HALF, 8.06, CENTER - HALF, 29.86, 44.29);
-  hip(G, 67.95, EAST + HALF + .43, 7.74, CENTER - HALF, 44.32, 45.94, 1.87);
+  hip(G, 69.08, EAST + HALF + .43, 7.74, CENTER - HALF, 44.32, 45.94, 1.87, true, '#d5d4d0');
   elevation(G, [EAST + HALF, CENTER - HALF], [EAST + HALF, 8.06], 11, 'low');
   elevation(G, [EAST + HALF, 8.06], [74.85, 8.06], 5, 'low');
   lowRoof(G, [EAST + HALF, CENTER - HALF], [EAST + HALF, 8.06], 7);
@@ -392,8 +450,8 @@ function eastWing(G) {
   G.set(IRON, .58, .36);
   for (const h of [48.14, 48.79]) G.box(x0, h, 30.92, .057, .058, 36.77);
   for (let i = 0; i <= 18; i++) G.box(x0, 48.12, SOUTH + i * 2.042, .065, 1.57, .063);
-  for (const [x, z] of [[65.1, 27.8], [82.42, 32.71], [-27, 59]]) {
-    const h = x > 0 && x < 67 ? 47.82 : 45.97;
+  {
+    const x = -27, z = 59, h = 45.97;
     G.set('#807971', .7).box(x, h + .16, z, 7.94, .39, 6.34);
     for (const s of [-1, 1]) for (const d of [-1, 1]) {
       const u = x + s * 1.79, v = z + d * 1.42;

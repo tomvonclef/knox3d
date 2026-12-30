@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { patch, propMat, Geo } from './common.js';
 import { neylandBoards, volsSigns } from './neyland.js';
+import { fieldLabels, fieldPaint } from './neylandField.js';
 import { neylandRamp } from './neylandRamp.js';
 const D = 62, BRICK = '#8a4a36', CON = '#b9b3a4', DIM = '#8f897c', GLASS = '#1b2730';
 // the plan at distance d behind the front row: a rounded rectangle that gets rounder as it grows
@@ -43,17 +44,7 @@ export function buildStadium(W, scene) {
   { const s = new T.Shape(); for (let k = 0; k <= K; k++) { const [x, z] = at(k, .3); k ? s.lineTo(x, -z) : s.moveTo(x, -z); } const G = new T.ShapeGeometry(s); G.rotateX(-Math.PI / 2); G.translate(0, .02, 0);
     // ShapeGeometry's UVs preserve the local (x, -z) in meters even
     // after the exporter moves the vertices to their map coordinates.
-    surface('neyland_field', G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4 }), { vpars: 'varying vec2 vQ;', v: { begin_vertex: 'vQ=vec2(uv.x,-uv.y);' }, fpars: 'varying vec2 vQ;', f: { color_fragment: `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth(q.y))+.02; vec3 c=vec3(.075,.16,.035)*(.92+.2*step(4.572,mod(q.x+2.286,9.144)))*(.78+.4*vn(q*.35))*(.85+.3*vn(q*6.));
-      float in_=step(f.y,24.4)*step(f.x,54.9); if(f.x>45.72&&in_>.5) c=mix(c,mix(vec3(.74,.73,.68),vec3(.85,.2,.01),mod(floor(q.x/1.83)+floor(q.y/1.83),2.)),.86)*(.88+.24*vn(q*3.));
-      float yl=abs(mod(q.x+2.286,4.572)-2.286), ln=(1.-smoothstep(.06,.06+e,yl))*step(f.x,45.9)*step(f.y,24.4); ln=max(ln,(1.-smoothstep(.06,.06+e,abs(mod(q.x+.4572,.9144)-.4572)))*max(step(abs(f.y-6.1),.35),step(abs(f.y-23.9),.35))*step(f.x,45.)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.y-25.3)))*step(f.x,56.7)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.x-55.8)))*step(f.y,26.2)); c=mix(c,vec3(.75,.75,.71),ln*.92);
-      // Orange T at midfield, facing the west sideline.
-      float crossbar=max(f.x-3.55,abs(q.y+2.73)-.72);
-      float stem=max(f.x-.92,abs(q.y-.19)-2.54);
-      float foot=max(f.x-1.83,abs(q.y-2.96)-.49);
-      float tips=max(abs(f.x-3.12)-.43,abs(q.y+2.)-.78);
-      float mark=min(min(crossbar,stem),min(foot,tips));
-      c=mix(c,vec3(.88,.19,.012)*(.85+.28*vn(q*3.)),1.-smoothstep(-e*.5,e*.5,mark));
-      float side=step(27.6,f.y)*step(f.y,32.)*step(f.x,30.); c=mix(c,vec3(.8,.19,.015)*(.85+.2*vn(q*2.)),side); float ap=smoothstep(33.4,33.5+e,f.y)+smoothstep(58.2,58.3+e,f.x); c=mix(c,vec3(.2,.2,.2)*(.8+.35*vn(q*1.3)),min(ap,1.)); diffuseColor.rgb=c; }`, emissivemap_fragment: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*uNight*1.6;' } }), false); }
+    surface('neyland_field', G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4 }), { vpars: 'varying vec2 vQ;', v: { begin_vertex: 'vQ=vec2(uv.x,-uv.y);' }, fpars: 'varying vec2 vQ;\n' + fieldLabels, f: { color_fragment: fieldPaint, emissivemap_fragment: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*uNight*1.6;' } }), false); }
 
   // ---- concrete, brick and steel around the ring
   const G = new Geo(), S = new Geo(), q4 = (M, a, b, c, d) => M.quad(a, b, c, d), P = (k, d, h) => { const [x, z] = at(k, d); return [x, h, z]; };

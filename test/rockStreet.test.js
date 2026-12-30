@@ -41,3 +41,27 @@ test('Rock Street ridge, eaves and raised rim match measured sections and surfac
   }
   assert.ok(hits > 70);
 });
+
+test('the long eastern roof widens to the southwest over its measured wall footprint', async () => {
+  const { loadWorld } = await import('../src/world.js');
+  const W = await loadWorld(read), part = W.city.parts[667];
+  assert.equal(part[4],927);
+  assert.equal(part[2],211);
+  assert.deepEqual(part[0][0],[90,5334,33,5194,295,5077,316,5154]);
+  assert.equal(rockRoof(part,new Geo()).y1,21.1);
+  assert.equal(rockRoof([[[65,5276,0,0,0,60]],108,212,null,927],new Geo()),undefined);
+  // Return clusters on the added lip. The old roof occupied the
+  // second set of grid cells even though they face open ground.
+  for (const [x,z] of [[9,533],[11,531],[13,529],[15,527],[17,525],[29,509]]) {
+    assert.ok(Math.abs(W.surfAt(x,z)-21.1)<.001, [x,z]);
+  }
+  for (const [x,z] of [[5,517],[13,515],[17,513],[29,519],[31,517]]) {
+    assert.ok(Math.abs(W.surfAt(x,z)-W.groundAt(x,z))<.001,[x,z]);
+  }
+  for (const [x,z] of [[6,518],[30,510],[14,526],[18,526],[10,530],[14,530]])
+    assert.equal(W.cost0[W.cell(x,z)],0);
+  for (const [x,z] of [[14,514],[30,518]]) {
+    assert.equal(W.cost0[W.cell(x,z)],13);
+    assert.ok(Math.abs(W.walkAt(x,z)-W.groundAt(x,z))<.001);
+  }
+});

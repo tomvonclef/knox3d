@@ -86,10 +86,20 @@ export function flotilla(W, out, mat) {
     const a = (z < 805 ? -.79 : z < 910 ? -.46 : -.29) + (r() < .5 ? Math.PI : 0);
     used.push([x, z, radius]);
     const phase = r() * 6.28;
+    // Keep both seeded reservations and all their random draws.
+    // Four photographed hulls in scenery.js occupy these berths.
+    if ((z===765 && Math.abs(x+97.6)<.5) || (z===781 && Math.abs(x+106.1)<.5)) {
+      count++;
+      continue;
+    }
     // The first small craft sat across the landing beside the boathouse.
     // Use the berth between the end of the lower walk and the cruiser.
     if (k===1 && z===781 && Math.abs(x+120)<.5)
       berths[k].push([-132.1,804.65,-.57594,scale,phase]);
+    // One more runabout crossed the outboard transom. Give it
+    // room between the moving boats downstream of the raft.
+    else if (k===1 && z===797 && Math.abs(x+106.6)<.5)
+      berths[k].push([-116,803,Math.PI-.57594,scale,phase]);
     else berths[k].push([x,z,a,scale,phase]);
     count++;
   }
