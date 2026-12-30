@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAllowance, buildSlots, loadPair, rangePool } from '../experiments/block-streaming/stream-limits.js';
+import { buildAllowance, buildSlots, inTurn, loadAll, rangePool, whenIdle } from '../experiments/block-streaming/stream-limits.js';
 
 test('only admitted visible demand boosts the healthy frame build allowance', () => {
   const counts = { limited: false, missingVisible: 0, deferredVisible: 0 };
@@ -28,7 +28,7 @@ test('a redundant batch slot goes directly to a waiting placement', async () => 
   await next;
 });
 
-test('a final download failure cancels and drains its paired upload even without a frame', async () => {
+test('a final download failure cancels and drains a waiting upload even without a frame', async () => {
   const controller = new AbortController();
   const failure = new DOMException('network timeout', 'TimeoutError');
   let drained = false;
@@ -38,22 +38,112 @@ test('a final download failure cancels and drains its paired upload even without
     drained = true;
     signal.throwIfAborted();
   };
-  await assert.rejects(loadPair(controller.signal, async () => { throw failure; }, upload), e => e === failure);
+  await assert.rejects(loadAll(controller.signal, 2, [async () => { throw failure; }, upload]), e => e === failure);
   assert.equal(controller.signal.aborted, false);
   assert.equal(drained, true);
 });
 
-test('parent cancellation reaches both operations without starting another part', async () => {
+test('parent cancellation reaches every running job without starting another', async () => {
   const parent = new AbortController(), seen = [];
   const observe = async signal => {
     await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
     seen.push(signal.reason);
     signal.throwIfAborted();
   };
-  const settled = loadPair(parent.signal, observe, observe);
+  const settled = loadAll(parent.signal, 2, [observe, observe, async () => { seen.push('started'); }]);
   parent.abort();
   await assert.rejects(settled, { name: 'AbortError' });
   assert.deepEqual(seen, [parent.signal.reason, parent.signal.reason]);
+});
+
+test('jobs start in order, stay within the limit and stop after a failure', async () => {
+  const { signal } = new AbortController(), started = [], finish = [];
+  const job = i => () => new Promise((resolve, reject) => { started.push(i); finish[i] = { resolve, reject }; });
+  const turn = () => new Promise(resolve => setImmediate(resolve));
+  const settled = loadAll(signal, 2, [0, 1, 2, 3, 4].map(job));
+  assert.deepEqual(started, [0, 1]);
+  finish[1].resolve();
+  await turn();
+  assert.deepEqual(started, [0, 1, 2]);
+  const failure = new Error('corrupt page');
+  finish[0].reject(failure);
+  await turn();
+  // Hold the result until the last running job has stopped using its part.
+  const early = await Promise.race([settled.then(() => 'settled', () => 'settled'), turn().then(() => 'draining')]);
+  assert.equal(early, 'draining');
+  finish[2].resolve();
+  await assert.rejects(settled, e => e === failure);
+  assert.deepEqual(started, [0, 1, 2]);
+  await loadAll(signal, 8, []);
+});
+
+test('a source never has two uploads pending, and cancellation empties the line', async () => {
+  let pending = 0;
+  const sent = [], frames = [];
+  // Like the engine, reject a second pending upload and settle on abort without a frame.
+  const upload = inTurn((name, signal) => new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    assert.equal(++pending, 1);
+    const abort = () => { pending--; reject(signal.reason); };
+    signal.addEventListener('abort', abort, { once: true });
+    frames.push(() => {
+      signal.removeEventListener('abort', abort);
+      pending--;
+      sent.push(name);
+      resolve();
+    });
+  }));
+  const group = new AbortController();
+  const [a, b, c] = ['a', 'b', 'c'].map(name => upload(name, group.signal));
+  await new Promise(resolve => setImmediate(resolve));
+  frames.shift()();
+  await a;
+  await new Promise(resolve => setImmediate(resolve));
+  const reason = new Error('sibling failed');
+  group.abort(reason);
+  await assert.rejects(b, e => e === reason);
+  await assert.rejects(c, e => e === reason);
+  assert.deepEqual(sent, ['a']);
+  const later = upload('d', new AbortController().signal);
+  await new Promise(resolve => setImmediate(resolve));
+  frames.at(-1)();
+  await later;
+  assert.deepEqual(sent, ['a', 'd']);
+});
+
+test('detail reads tell the browser to serve missing blocks first', async () => {
+  const seen = [];
+  const read = async (url, { priority }) => {
+    seen.push(priority);
+    return new Response('ok', { status: 206, headers: { 'content-length': '2' } });
+  };
+  await rangePool(1, read)('coarse', {});
+  await rangePool(1, read, 'low')('detail', {});
+  assert.deepEqual(seen, ['auto', 'low']);
+});
+
+test('downloads are handed over one at a time as the page falls idle, or after a timeout', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const tasks = [], priorities = [], order = [];
+  globalThis.scheduler = { postTask(run, { priority }) { tasks.push(run); priorities.push(priority); } };
+  t.after(() => { delete globalThis.scheduler; });
+  const turn = () => new Promise(resolve => setImmediate(resolve));
+  const all = ['a', 'b', 'c'].map(name => whenIdle().then(() => order.push(name)));
+  await turn();
+  assert.equal(tasks.length, 1);
+  tasks[0]();
+  await turn();
+  assert.deepEqual(order, ['a']);
+  assert.equal(tasks.length, 2);
+  // A page that never falls idle still makes progress, and the late task does no harm.
+  t.mock.timers.tick(100);
+  await turn();
+  assert.deepEqual(order, ['a', 'b']);
+  tasks[1]();
+  tasks[2]();
+  await Promise.all(all);
+  assert.deepEqual(order, ['a', 'b', 'c']);
+  assert.deepEqual(priorities, ['background', 'background', 'background']);
 });
 
 test('batch slots span placements, and cancellation needs no new frame', async () => {

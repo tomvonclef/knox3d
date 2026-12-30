@@ -5,6 +5,7 @@ import {
 import { formats } from '../../src/blockTextures.js';
 import { blockCost } from './budget.js';
 import { loadPartMaterial } from './material.js';
+import { loadAll } from './stream-limits.js';
 import { createTerrain } from './terrain.js';
 import { createVegetation } from './vegetation.js';
 
@@ -36,7 +37,8 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
   async function prepare(tile, request, scheduler) {
     const rows = tile.parts;
     if (!rows?.length) throw new Error('No city data for ' + tile.id);
-    const parts = [];
+    const parts = rows.map(part => ({ name: part.file, users: 0 }));
+    let plants;
     function dispose() {
       for (const { asset, look } of parts) {
         if (asset) disposeMeshLoDAsset(asset);
@@ -44,28 +46,21 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
       }
     }
     try {
-      for (const part of rows) {
-        request.throwIfAborted();
-        const item = { name: part.file, users: 0 };
-        parts.push(item);
-        async function geometry(signal) {
-          const ranges = scheduler?.ranges(part);
-          item.asset = await loadMeshLoD(engine, new URL(part.file, base).href, {
-            request: ranges, signal, cacheCapacityBytes: part.total, cacheBudgetBytes: part.total,
-            cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3, yieldAfterMs: 4,
-          });
-          ranges?.ready();
-        }
-        async function material(signal) {
-          item.look = await loadPartMaterial(engine, part, base, signal, format, scheduler ?? pacing);
-        }
-        if (scheduler) await scheduler.loadPair(request, geometry, material);
-        else {
-          await geometry(request);
-          await material(request);
-        }
-      }
-      const plants = await vegetation.load(tile, scheduler?.deadline(request) ?? request);
+      const jobs = rows.flatMap((part, i) => [async signal => {
+        const ranges = scheduler?.ranges(part);
+        parts[i].asset = await loadMeshLoD(engine, new URL(part.file, base).href, {
+          request: ranges, signal, cacheCapacityBytes: part.total, cacheBudgetBytes: part.total,
+          cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3, yieldAfterMs: 4,
+        });
+        ranges?.ready();
+      }, async signal => {
+        parts[i].look = await loadPartMaterial(engine, part, base, signal, format, scheduler ?? pacing);
+      }]);
+      jobs.push(async signal => {
+        plants = await vegetation.load(tile, scheduler?.deadline(signal) ?? signal);
+      });
+      // The default window still loads one file at a time.
+      await loadAll(request, scheduler?.jobs ?? 1, jobs);
       return { dispose, instantiate: (copy, signal) => instantiate(parts, plants(copy), copy, signal, scheduler) };
     } catch (error) {
       dispose();

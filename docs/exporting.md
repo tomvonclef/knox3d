@@ -106,7 +106,9 @@ Build the fork at [ebba80a2](https://github.com/tomvonclef/babylon-lite-infinity
 
 The [adapter](../experiments/block-streaming/engine-window.js) sends the projected ground bounds to Infinity once per frame. It limits reservations to 24 placements, prepares up to three sources and stages up to six hidden placements at a time. The engine favors visible blocks, then a 16 m warm band and up to five predicted arrivals. Staged and resident blocks can stay up to 56 m beyond the view and don't count toward those five. After submitting the scene the preview confirms the frame. Use `&noPredict` to disable prediction. The loading count includes reservations waiting for an available slot.
 
-The [request limits](../experiments/block-streaming/stream-limits.js) allow two simultaneous startup geometry reads and six for detail refinement across the session. This pilot requires uncompressed HTTP 206 ranges with a known length up to 4 MiB each. HTTP errors keep their status, so MeshLoD retries only the ones that can recover. A 60 second network deadline starts at dispatch. The scheduler requests 128 KiB initially, or up to 2 MiB for fully pinned exact or single-page parts. For the 343 parts in this release, a scan of file headers predicts 431 startup range requests instead of 686 if each part loads once, with no extra geometry bytes. Each part loads geometry and material together. If either fails, the adapter cancels its partner and waits for both to settle before freeing partial results.
+The [request limits](../experiments/block-streaming/stream-limits.js) allow six simultaneous startup geometry reads and six for detail refinement across the session. Refinement reads ask the browser for low priority, because browsers open at most six connections to an HTTP/1.1 server and blocks still missing should get the next free one. This pilot requires uncompressed HTTP 206 ranges with a known length up to 4 MiB each. HTTP errors keep their status, so MeshLoD retries only the ones that can recover. A 60 second network deadline starts at dispatch. The scheduler requests 128 KiB initially, or up to 2 MiB for fully pinned exact or single-page parts. For the 343 parts in this release, a scan of file headers predicts 431 startup range requests instead of 686 if each part loads once, with no extra geometry bytes. Up to eight files of a block load at once: the geometry and material of each part, then the plants. If one fails, the adapter cancels the others and waits for them to settle before freeing partial results. The default window still loads one file at a time.
+
+Downloads overlap, but their work on the main thread takes turns. The adapter hands over each finished geometry read or texture in a [background task](https://developer.mozilla.org/en-US/docs/Web/API/Prioritized_Task_Scheduling_API), after frames and earlier work, or after 100 ms if the page never falls idle. Without this step, eight files at once caused [far more slow frames](#loading-a-blocks-files-together) under CPU pressure. A block also uploads its textures one at a time, because the engine accepts one pending upload per source.
 
 The preview starts up to five new MeshLoD batches per healthy frame, eight if admitted visible blocks are still missing and one during slow-frame recovery. Copies sharing a batch return duplicate build slots. Texture uploads get 8 MiB per frame, or 2 MiB during recovery, with an oversized first texture allowed. With `useSpareUploadBudget`, up to eight texture writes can use remaining bytes after a healthy frame is confirmed. Queued work takes precedence. Background writes can use spare capacity once visible placements are ready. Here `&noAdapt` keeps the normal limits. Geometry pages use the renderer's own upload path.
 
@@ -134,6 +136,24 @@ Both maintained 60 FPS with no intervals over 33 ms, no travel misses and no inc
 | 256 MiB reservation limit, 20 s | 344 deferred frames, 344 travel misses | 344 deferred frames, 350 travel misses |
 
 Travel misses count frames with any missing detailed block. All jumps completed. Under CPU throttling the original averaged 59.28 FPS and the scheduler averaged 59.10 FPS. Both stayed within the 256 MiB reservation limit, peaking at 255.70 MiB reserved. At 1 MiB the stationary scheduler showed fallback terrain alone. Keep the scheduler opt-in while slow frames under CPU pressure remain a concern. These short comparisons exclude game startup, collision and shadows. Use `--seconds=360` for 18 laps and 36 jumps per window.
+
+### Loading a block's files together
+
+These runs compare the scheduler before and after it loaded up to eight files of a block at once. Both used Infinity [3254a022](https://github.com/tomvonclef/babylon-lite-infinity/commit/3254a022) on an Apple M3 in Chromium 153 at 1280 × 720. Runs alternated in both orders. Mean host CPU stayed below 23%. Values are means unless a cell lists each run.
+
+| `--mode=scheduler --stress` | One part at a time | Up to eight files |
+| --- | ---: | ---: |
+| `--cold --latency-ms=25`, three 40 s runs: median jump recovery | 550 ms | 339 ms |
+| Slowest jump | 722 ms | 372 ms |
+| Median source preparation | 333 ms | 163 ms |
+| Normal speed, two 60 s runs: median jump recovery | 158 ms | 142 ms |
+| Median source preparation | 64 ms | 50 ms |
+| `--cpu-rate=6`, two 180 s runs: median jump recovery | 400 ms | 367 ms |
+| Travel frames missing a block | 63 | 1 |
+| Frames over 33 ms, each run | 0, 0 | 2, 3 |
+| Peak tracked memory across all runs | 329–349 MiB | 329–349 MiB |
+
+Network delay matters most, because each file loaded in turn adds its own round trips. A local server hides that cost. The remaining price is two or three dropped frames in three minutes at 6× CPU slowdown. Handing downloads over while the page was busy instead caused 43 and 44. Every jump loaded the same number of geometry ranges, and full detail arrived no later.
 
 ### Default window and shared rendering behavior
 
