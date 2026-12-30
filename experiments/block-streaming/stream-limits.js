@@ -28,7 +28,7 @@ function queue() {
 // the limit while there is admitted visible work, and yield on slow frames.
 export function buildAllowance({ limited, missingVisible, deferredVisible }) {
   if (limited) return 1;
-  return missingVisible > deferredVisible ? 8 : 2;
+  return missingVisible > deferredVisible ? 8 : 5;
 }
 
 export function buildSlots() {
@@ -44,10 +44,28 @@ export function buildSlots() {
       if (!remaining) return builds.wait(signal);
       remaining--;
     },
+    refund() {
+      if (!builds.next()) remaining++;
+    },
   };
 }
 
 export const deadline = signal => signal ? AbortSignal.any([signal, AbortSignal.timeout(60000)]) : AbortSignal.timeout(60000);
+
+// Pair one geometry request with one material. A failing read must cancel
+// an upload waiting for a frame before we drain the two operations.
+export async function loadPair(signal, geometry, material) {
+  const group = new AbortController();
+  const request = AbortSignal.any([signal, group.signal]);
+  const jobs = [geometry(request), material(request)];
+  try {
+    await Promise.all(jobs);
+  } catch (error) {
+    group.abort(error);
+    await Promise.allSettled(jobs);
+    throw error;
+  }
+}
 
 // The local Vite server sends identity-encoded 206 responses. Hold slots
 // through the body, including when an evicted asset is still draining.

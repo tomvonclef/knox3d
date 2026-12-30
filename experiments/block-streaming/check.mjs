@@ -55,6 +55,7 @@ try {
     // Count explicit GPU allocations and destruction without retaining resources.
     window.live = { Buffer: 0, Texture: 0 };
     window.live.bufferBytes = 0;
+    window.lastDrawChange = 0;
     // Lite retires removed meshes after submission, independently of frame rate.
     const done = GPUQueue.prototype.onSubmittedWorkDone;
     window.submitted = window.completed = 0;
@@ -66,9 +67,12 @@ try {
       const method = 'create' + kind, create = GPUDevice.prototype[method];
       GPUDevice.prototype[method] = function (...args) {
         const resource = create.apply(this, args), destroy = resource.destroy;
+        const draw = resource.label === 'mesh-lod-draw-vertices';
+        if (draw) window.lastDrawChange = performance.now();
         window.live[kind]++;
         if (kind === 'Buffer') window.live.bufferBytes += resource.size;
         resource.destroy = function () {
+          if (draw) window.lastDrawChange = performance.now();
           window.live[kind]--;
           if (kind === 'Buffer') window.live.bufferBytes -= resource.size;
           delete resource.destroy;
@@ -88,7 +92,9 @@ try {
     assert.equal(await page.locator('#problem').isVisible(), false, await page.locator('#problem').innerText());
     if (infinity) await page.waitForFunction(() =>
       /^[1-9]\d*k triangles\n\d+ parts · [1-9]\d* pages/.test(document.querySelector('#location').textContent));
-    // MeshLoD submits work every frame. Wait for work already queued at arrival.
+    // Refinement can temporarily retain both draw buffers during replacement.
+    // Compare stable allocations, including retirement after the last resize.
+    if (infinity) await page.waitForFunction(() => performance.now() - window.lastDrawChange >= 200);
     const submitted = await page.evaluate(() => window.submitted);
     await page.waitForFunction(mark => window.completed >= mark, submitted, { timeout: 15000 });
     const sample = await page.evaluate(() => ({
@@ -209,7 +215,7 @@ async function checkWorld(page, url, output) {
   }
   // Exclude every detailed block, including the one under the camera.
   await start('budget=1&view=-246,82,160');
-  await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Budget excludes'));
+  await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Deferred in view'));
   assert.equal(await page.evaluate(() => streamBench.sample().resident), 0);
   const terrain = await capture('terrain');
   const colors = new Set();
@@ -222,7 +228,7 @@ async function checkWorld(page, url, output) {
     await page.evaluate(([x, z]) => streamBench.move(x, z), [x, z]);
     await page.waitForFunction(() => {
       const s = streamBench.sample();
-      return !document.querySelector('#problem').hidden || (s.resident && !s.pending && !s.missingVisible);
+      return !document.querySelector('#problem').hidden || (!streamBench.input && s.resident && !s.pending && !s.missingVisible);
     }, null, { timeout: 60000 });
     assert.equal(await page.locator('#problem').isVisible(), false, await page.locator('#problem').innerText());
     await page.waitForTimeout(1000); // Allow streaming refinements to settle.

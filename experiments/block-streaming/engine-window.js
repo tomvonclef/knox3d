@@ -5,7 +5,7 @@ import {
   createBlockStream, updateBlockStream, confirmBlockFrame, retryBlockLoads, disposeBlockStream,
 } from '@babylonjs/lite';
 import { column, row, SIZE } from './window.js';
-import { buildAllowance, buildSlots, deadline, rangePool } from './stream-limits.js';
+import { buildAllowance, buildSlots, deadline, loadPair, rangePool } from './stream-limits.js';
 
 function queryTiles(lookup, { min, max }, emit) {
   function candidate(tile) {
@@ -27,14 +27,14 @@ function queryTiles(lookup, { min, max }, emit) {
 }
 
 export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptive, onLoad) {
-  const active = new Map(), loading = new Map(), failed = new Map();
+  const active = new Map(), loading = new Map();
   const stats = { loaded: 0, released: 0, budgetBytes, retainedCopyBytes: 0, reservedBytes: 0, deferred: 0 };
   const pacing = { limitedFrames: 0, queuedUploads: 0 };
   const builds = buildSlots(), bootstrap = rangePool(2), refine = rangePool(6);
   let view;
   const stream = createBlockStream(engine, {
     budgetBytes, maxViews: 1, maxCandidates: 96, maxPlacements: 24,
-    maxSourcesLoading: 3, maxPlacementsLoading: 3, useSpareUploadBudget: true,
+    maxSourcesLoading: 3, maxPlacementsLoading: 6, useSpareUploadBudget: true,
     warmDistance: 16, retainDistance: 56, maxPredictions: predict ? 5 : 0,
     leadSeconds: 1, maxLeadDistance: SIZE,
     query: ({ search }, emit) => queryTiles(lookup, search, emit),
@@ -43,10 +43,12 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
       loading.set(tile.id, { tile });
       try {
         const source = await city.prepare(tile, signal, {
-          deadline, build: builds.take, schedule: upload,
-          ranges() {
+          deadline, builds, loadPair, schedule: upload,
+          ranges(part) {
             let read = bootstrap;
-            return { fetch: (url, init) => read(url, init), ready() { read = refine; } };
+            // Only fully pinned files can use the larger range without reading fine pages.
+            const initialRangeBytes = part.exact || part.pages === 1 ? 2 * 1024 * 1024 : 128 * 1024;
+            return { initialRangeBytes, fetch: (url, init) => read(url, init), ready() { read = refine; } };
           },
         });
         return { source, start };
@@ -74,10 +76,12 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
     },
     release: ({ source }) => source.dispose(),
     onError(error, { source }) {
-      failed.set(source, source + ': ' + (error?.message ?? String(error)));
+      console.warn('Block load failed', source, error);
     },
   });
   const counts = stream.stats;
+  // The engine retires failed sources and individual copies independently.
+  const failed = { get size() { return counts.failed; } };
   const pending = { get size() { return counts.loading; }, values: () => loading.values() };
   return {
     stats, active, failed, pending,
@@ -96,7 +100,6 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
       builds.frame(buildAllowance(counts));
       if (counts.limited) pacing.limitedFrames++;
       pacing.queuedUploads = counts.queuedUploads;
-      if (!counts.failed) failed.clear();
       if (counts.truncated) throw new Error('City query exceeded its candidate limit');
     },
     confirm() {
@@ -105,7 +108,7 @@ export function engineWindow(engine, city, lookup, budgetBytes, predict, adaptiv
       stats.retainedCopyBytes = counts.retainedCopyBytes;
       stats.deferred = counts.deferredVisible;
     },
-    retry() { failed.clear(); retryBlockLoads(stream); },
+    retry() { retryBlockLoads(stream); },
     stop() { disposeBlockStream(stream).catch(console.error); },
   };
 }

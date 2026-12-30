@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAllowance, buildSlots, rangePool } from '../experiments/block-streaming/stream-limits.js';
+import { buildAllowance, buildSlots, loadPair, rangePool } from '../experiments/block-streaming/stream-limits.js';
 
 test('only admitted visible demand boosts the healthy frame build allowance', () => {
   const counts = { limited: false, missingVisible: 0, deferredVisible: 0 };
-  assert.equal(buildAllowance(counts), 2);
+  assert.equal(buildAllowance(counts), 5);
   counts.missingVisible = 5;
   counts.deferredVisible = 4;
   assert.equal(buildAllowance(counts), 8);
@@ -12,7 +12,48 @@ test('only admitted visible demand boosts the healthy frame build allowance', ()
   assert.equal(buildAllowance(counts), 1);
   counts.limited = false;
   counts.deferredVisible = 5;
-  assert.equal(buildAllowance(counts), 2);
+  assert.equal(buildAllowance(counts), 5);
+});
+
+test('a redundant batch slot goes directly to a waiting placement', async () => {
+  const builds = buildSlots(), { signal } = new AbortController();
+  builds.frame(1);
+  builds.take(signal);
+  const waiting = builds.take(signal);
+  builds.refund();
+  await waiting;
+  const next = builds.take(signal);
+  assert.ok(next instanceof Promise);
+  builds.frame(1);
+  await next;
+});
+
+test('a final download failure cancels and drains its paired upload even without a frame', async () => {
+  const controller = new AbortController();
+  const failure = new DOMException('network timeout', 'TimeoutError');
+  let drained = false;
+  const upload = async signal => {
+    await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
+    await new Promise(resolve => setImmediate(resolve));
+    drained = true;
+    signal.throwIfAborted();
+  };
+  await assert.rejects(loadPair(controller.signal, async () => { throw failure; }, upload), e => e === failure);
+  assert.equal(controller.signal.aborted, false);
+  assert.equal(drained, true);
+});
+
+test('parent cancellation reaches both operations without starting another part', async () => {
+  const parent = new AbortController(), seen = [];
+  const observe = async signal => {
+    await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
+    seen.push(signal.reason);
+    signal.throwIfAborted();
+  };
+  const settled = loadPair(parent.signal, observe, observe);
+  parent.abort();
+  await assert.rejects(settled, { name: 'AbortError' });
+  assert.deepEqual(seen, [parent.signal.reason, parent.signal.reason]);
 });
 
 test('batch slots span placements, and cancellation needs no new frame', async () => {

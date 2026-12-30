@@ -157,6 +157,14 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
     asset.dispose();
     stats.released++;
   }
+  function evictUnwanted() {
+    for (const [key, { asset, tile }] of active) {
+      if (retained.has(key)) continue;
+      active.delete(key);
+      unreserve(tile);
+      release(asset);
+    }
+  }
   async function start(tile, bytes) {
     const { key } = tile, request = new AbortController();
     let onInstantiate;
@@ -221,7 +229,13 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
       if (pacing) pacing.onRecovery = undefined;
       replan = undefined;
       wanted = [];
+      visible = [];
+      failed.clear();
+      retained.clear();
+      planned.clear();
+      stats.deferred = 0;
       for (const { request } of pending.values()) request.abort();
+      evictUnwanted();
     },
     move: function move(x, z, view, lead) {
       const tiles = nearby(lookup, x, z, view, lead);
@@ -250,12 +264,7 @@ export function blockWindow(lookup, load, budgetBytes = Infinity, pacing) {
         if (tile.needed) wanted.push(tile);
       }
       replan = stats.deferred ? () => move(x, z, view, lead) : undefined;
-      for (const [key, { asset, tile }] of active) {
-        if (retained.has(key)) continue;
-        active.delete(key);
-        unreserve(tile);
-        release(asset);
-      }
+      evictUnwanted();
       for (const [key, { request }] of pending) if (!retained.has(key)) request.abort();
       for (const key of failed.keys()) if (!retained.has(key)) failed.delete(key);
       pump();

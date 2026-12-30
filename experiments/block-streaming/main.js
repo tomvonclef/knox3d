@@ -139,6 +139,15 @@ async function run() {
     bench?.onLoad?.(elapsed);
   }
   if (scheduled && !lite.engineWindow) throw new Error('Rebuild the preview with the Infinity block scheduler first.');
+  if (bench && city) {
+    const prepare = city.prepare;
+    city.prepare = async (...args) => {
+      const start = performance.now();
+      const source = await prepare(...args);
+      bench.onPrepare?.(performance.now() - start);
+      return source;
+    };
+  }
   const load = !scheduled && sharedBlocks(city ? city.prepare : prepareGlb);
   async function loadPlacement(tile, signal, onInstantiate) {
     const start = performance.now();
@@ -222,15 +231,13 @@ async function run() {
       x, z, height, moveMs, pending: pending.size, resident: active.size, failed: failed.size,
       loaded: counts.loaded, released: counts.released, pacing: pacing?.stats ?? stream.pacing ?? null,
       ...metrics.memory, retainedCopyBytes: counts.retainedCopyBytes,
-      missingVisible: stream.missingVisible, reservedBytes: infinity ? counts.reservedBytes : null,
+      missingVisible: stream.missingVisible, deferredVisible: counts.deferred, reservedBytes: infinity ? counts.reservedBytes : null,
       budgetBytes: infinity ? counts.budgetBytes : null,
     };
   }
   if (bench) {
-    bench.move = (east, south, zoom = height, now) => {
-      height = zoom;
-      move(east, south, now);
-    };
+    // Give both loaders the new view at the same point in the next host frame.
+    bench.move = (east, south, zoom = height, now) => { bench.input = { east, south, zoom, now }; };
     bench.sample = sample;
     bench.diagnostics = metrics.diagnostics;
     window.streamBench = bench;
@@ -249,7 +256,7 @@ async function run() {
     stats.textContent = `${active.size} resident · ${pending.size} loading\n${counts.loaded} loaded · ${counts.released} released`;
     if (infinity) {
       metrics.budget(counts.reservedBytes, counts.budgetBytes);
-      if (counts.deferred) stats.textContent += '\nBudget excludes ' + counts.deferred + ' in view';
+      if (counts.deferred) stats.textContent += '\nDeferred in view: ' + counts.deferred;
     }
     let detail = `${scene.meshes.length} meshes`;
     if (infinity) {
@@ -270,7 +277,9 @@ async function run() {
     }
     coords.textContent = `${detail} · ${current?.id.toUpperCase() || 'Survey gap'}\nX ${Math.round(x)} m   Z ${Math.round(z)} m`;
     panel.hidden = !failed.size;
-    if (failed.size) panel.querySelector('span').textContent = failed.values().next().value;
+    if (failed.size) panel.querySelector('span').textContent = scheduled
+      ? 'Block placements that failed to load: ' + failed.size
+      : failed.values().next().value;
   }
 
   let last = performance.now(), shown = -Infinity, previousRender = null;
@@ -286,7 +295,12 @@ async function run() {
     const interval = Math.max(0, now - last), dt = Math.min(100, interval);
     last = now;
     const dx = keys.has('d') - keys.has('a'), dz = keys.has('s') - keys.has('w');
-    if (dx || dz) move(x + dx * dt * .15, z + dz * dt * .15, now);
+    if (bench?.input) {
+      const input = bench.input;
+      bench.input = null;
+      height = input.zoom;
+      move(input.east, input.south, input.now);
+    } else if (dx || dz) move(x + dx * dt * .15, z + dz * dt * .15, now);
     else if (predicting && now - lastMove > 200) move(x, z);
     const u = x - originX, v = z - originZ;
     camera.position.set(u, TARGET + height, v + height * TILT);
