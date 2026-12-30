@@ -33,6 +33,7 @@ const markings = {
   // Fort Sanders
   '11th Street': 'Y2', '11th Street@-6240,-2054': 'Y3/2', '11th Street@-6068,-1576': 'T3',
   '12th Street@to -6050,571': 'N1R:75 N1LR', '12th Street': 'N1LR', '12th Street@two-way': 'N2R',
+  '12th Street@to -5077,2771': 'N2R:66 N2',
   '13th Street': 'N1LR', '13th Street@two-way': 'Y2LR',
   '14th Street': 'N1LR',
   '16th Street': 'Y2LR', '16th Street@-9449,4677': 'Y3/1',

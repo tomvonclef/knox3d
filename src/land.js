@@ -5,6 +5,7 @@ import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
 import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
 import { parkwayShoulder } from './parkwayWall.js';
+import { summitRampPaint, summitRampPavement } from './summitRamp.js';
 import { summitBridgePaint, summitSpan } from './summitBridge.js';
 import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
 import { henleyGores } from './henleyGores.js';
@@ -216,6 +217,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
  ${estabrookPavement}
+ ${summitRampPavement}
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
  // At Krutch Park the alley runs in under the edge of the bed beside it,
  // and the parking lot under the grass at the foot of the wall.
@@ -639,6 +641,12 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Western Avenue' && r.p[0][0] === -945.1) lb = Math.min(lb, 43.5); // Dale stop
       // Keep the Commerce parking line and centerline behind the stop.
       if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
+      // The Summit Hill exit flares into three staggered stops.
+      if (!r.name && !r.br && r.p[0][0] === 350 && r.p[0][1] === -750.1) lb = Math.min(lb, 9);
+      // The two ground links between the Summit Hill spans are an
+      // unpainted junction. The northern edge line would cross the zebra.
+      if (!r.br && (r.name === 'East Summit Hill Drive' && r.p[0][0] === 352.9 ||
+                    r.name === 'West Summit Hill Drive' && r.p[0][0] === 335.8)) lb = -1;
       // Stop the generic lines at the measured Gay and Sevier walks.
       if (r.name === 'Council Place Southeast' && r.p[0][0] === 922.4) lb = Math.min(lb, r.L - 38);
       if (!r.name && r.p[0][0] === 656.3 && r.p[0][1] === 711.2) lb = Math.min(lb, 18);
@@ -769,6 +777,10 @@ export function roadPaint(W, u, lots, pip) {
         drawCrossing({ ...c, r: { ...r, height } }, bar, taken);
         continue;
       }
+    }
+    if (x === 344.9 && z === -717) {
+      summitRampPaint(bar);
+      continue;
     }
     if (gayWalk(x, z)) {
       if (x === 611.5) sevierJunction(bar, vert, W.groundAt);

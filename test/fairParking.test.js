@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { read } from '../src/read-node.js';
+import { nelsonParking } from '../src/nelsonParking.js';
 import { fairParking } from '../src/fairParking.js';
 import { hillParking } from '../src/hillParking.js';
 
@@ -140,4 +141,36 @@ test('West Depot preserves the eastern row and keeps the measured bays clear of 
     assert.ok(nearest(x,z,lines) < .18);
   for (const [x,z] of [[-243.2,-736.8],[-240.8,-736.2],[-206.2,-734.8],[-242.8,-723.8],[-242.8,-715.2]])
     assert.ok(nearest(x,z,lines) > 1);
+});
+
+test('the Nelson lot leaves the central aisle, grass and parked cars clear', async () => {
+  for (const [a, b] of [[8721, -8432], [8657, -8553]])
+    assert.ok(rows.some((x, i) => i % 4 === 0 && x === a && rows[i + 1] === b));
+  const stripes = nelsonParking();
+  const grass = await sharp(Buffer.from(await read('data/land.webp')))
+    .extract({ left: 3710, top: 268, width: 200, height: 128 }).extractChannel(2).raw().toBuffer();
+  const bays = [];
+  for (let i = 0; i < cars.length; i += 6) {
+    const x = cars[i] / 10, z = cars[i + 1] / 10, a = cars[i + 2] * Math.PI / 180;
+    if (x > 835 && x < 930 && z > -870 && z < -839) bays.push([x, z, Math.cos(a), Math.sin(a)]);
+  }
+  assert.equal(bays.length, 11);
+  const starts = [];
+  for (const [a, b, u, v] of stripes) {
+    for (let i = 0; i <= 40; i++) {
+      const x = a + (u - a) * i / 40, z = b + (v - b) * i / 40;
+      const offset = (z + 858 + .052 * (x - 850)) / (1 + .052 ** 2);
+      if (!i) starts.push(offset);
+      assert.ok(offset < 6.1 || offset > 13.3, 'paint in central aisle');
+      assert.ok(grass[Math.floor((z + 890) * 2) * 200 + Math.floor((x - 831) * 2)] < 128);
+      for (const [cx, cz, c, s] of bays) {
+        const dx = x - cx, dz = z - cz;
+        assert.ok(Math.abs(dx * c + dz * s) > 2.5 || Math.abs(dx * s - dz * c) > 1.05,
+          'divider crosses a 5 by 2 m car');
+      }
+    }
+  }
+  assert.equal(starts.filter(v => Math.abs(v - 13.35) < .001).length, 23);
+  assert.equal(stripes.filter(([, z, , b]) => z - b > 4).length, 11);
+  assert.equal(stripes.filter(([, z, , b]) => b - z > 4).length, 18);
 });

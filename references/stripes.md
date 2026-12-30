@@ -734,3 +734,47 @@ extends farther north, so stop after nine bars, pull the last back 21 cm
 and shorten the stop line at the island. All 8,820 samples of the resulting
 paint are on pavement and at least 25 cm inside the curb. The park,
 signals, pavers and the walk across the other carriageway are unchanged.
+
+### 12th Street at White Avenue, E11
+
+The [October 2025 NAIP view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236095,3983460,236135,3983496/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) resolves
+close stripes on the four walks and two continuous borders on the north
+walk. Brightness profiles along the north, east and west walks repeat at
+about 0.60 m. The generic bars repeated at 1.20 m. Use 13 rungs on the
+north, 13 bars east, 12 south and 14 west. Widths, faded bars and the
+count under the tree are estimates. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236095,3983460,236135,3983496/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+has vehicles and shadows across most of the paint.
+
+The north stop line moves 1.78 m south to (−512.90, 269.94). The west
+stop crosses only the travel lane, with the southern end in shadow.
+The east stop ends about a metre short of its photographed tip to clear
+the modeled double yellow. The [wider view up 12th](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236063,3983416,236145,3983566/656x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows parking on the west ending near z = 251.5. End those bays 66 m
+south of Clinch and leave the north stop clear.
+
+At the 306 class 2 [USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+returns under the four walks the median absolute difference from modeled
+ground is 1–3 cm per approach. The paint follows the existing slope.
+All 128 white triangles stay on pavement at the sampled points.
+
+## Locust Street at Clinch Avenue
+
+[Knoxville YMCA Building 2025a](https://commons.wikimedia.org/wiki/File:Knoxville_YMCA_Building_2025a.jpg)
+by Antony-22 (CC BY-SA 4.0, April 1, 2025) shows narrow bars on the
+north walk and the stop across both approaching lanes. Use the newer
+[October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236558,3983763,236614,3983819/1120x1120.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+for spacing. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236558,3983763,236614,3983819/1120x1120.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows the earlier layout at lower resolution. Both are USDA NAIP via
+Microsoft Planetary Computer. OpenStreetMap nodes 8010226741 through
+8010226744 describe four zebras around signal 202857540.
+
+Averaging brightness along the north bars resolves 20 peaks spaced
+about 63 cm apart in x. Median distance in x to the nearest modeled
+center fell from 35 to 2.5 cm on these same peaks. The bar angle and
+width are estimates. The west and east rows repeat about every 61 cm,
+including in the skywalk shadow. End both rows at the modeled curbs.
+The west row in particular starts about 3 m short of the photo.
+Retain the side stops and the south crossing hidden under the skywalk.
+All 15,504 samples across the three changed walks and their stops sit
+at least 20 cm inside the curb and 4.4 to 8.1 cm above the ground.
+Median terrain error is 3.4 cm on 1,007 ground returns around the arrows.

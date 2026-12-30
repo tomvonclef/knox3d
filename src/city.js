@@ -30,6 +30,7 @@ import { highlandRoof } from './highland.js';
 import { rockRoof } from './rockStreet.js';
 import { jacksonRoof } from './jacksonRoof.js';
 import { depotParking } from './depotParking.js';
+import { nelsonParking } from './nelsonParking.js';
 import { fairParking } from './fairParking.js';
 import { vineParking } from './vineParking.js';
 import { hillParking } from './hillParking.js';
@@ -496,6 +497,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Only the short row at the east end was detected. Keep it and
     // its midpoints so the lot filler and parked cars stay seeded.
     if (X === -1732 && Z === -7233) stripes.push(...depotParking());
+    if ((X === 8721 && Z === -8432) || (X === 8657 && Z === -8553)) {
+      if (X === 8721) stripes.push(...nelsonParking());
+      continue;
+    }
     if (X === -5459 && Z === -769) {
       // This detected row crosses the aisle. Keep its lot occupied
       // for the fallback below and use the two surveyed rows instead.

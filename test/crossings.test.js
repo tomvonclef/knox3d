@@ -510,6 +510,30 @@ test('Broadway at Cooper keeps four crossings and all four stops inside the flar
     assert.ok(W.inTraffic(x,z));
 });
 
+test('Locust at Clinch has three closely striped walks clear of the modeled curbs', async () => {
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 1944, top: 1944, width: 64, height: 64 }).greyscale().raw().toBuffer();
+  const counts = [0,0,0];
+  for (const triangle of near(-37, -36, 17, 1)) {
+    const [[x,z],[u,v],[a,b]] = triangle;
+    const area = Math.abs((u-x)*(b-z) - (v-z)*(a-x))/2;
+    // Each triangle spans a whole bar width. The side stops have
+    // similar triangle areas because they are split lengthwise.
+    const width = Math.min(Math.hypot(u-x,v-z), Math.hypot(a-u,b-v), Math.hypot(a-x,b-z));
+    if (width > .4) continue;
+    assert.ok(Math.abs(width - .31) < .001);
+    assert.ok(area > .42 && area < .5);
+    const X = (x+u+a)/3, Z = (z+v+b)/3;
+    counts[X > -32.5 ? 1 : Z > -39 ? 2 : 0]++;
+    for (const [px,pz] of triangle) {
+      const i = Math.floor((px+52)*2), j = Math.floor((pz+52)*2);
+      assert.ok(curb[j*64+i] >= 128);
+    }
+  }
+  assert.deepEqual(counts, [40,28,30]);
+  assert.ok(cross.some(([x,z,sig]) => x === -370 && z === -361 && sig === 2));
+});
+
 test('the park crossing at Gay and Summit Hill follows the narrow bars up to the median', async () => {
   const triangles = near(109.5, -520.8, 6, 1);
   const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
@@ -880,4 +904,40 @@ test('Fulmer and Peyton Manning Pass fit the narrow stripes and eight by four ch
   assert.equal(stripes.size,14);
   assert.ok(Math.max(...gap) - Math.min(...gap) > 3.85);
   assert.equal(seen.size,164);
+});
+
+test('12th and White have four close-spaced walks and a clear approach from Clinch', async () => {
+  const walks = cross.filter(([x,z]) => Math.hypot(x + 5077, z - 2771) < 110);
+  assert.equal(walks.length,4);
+  for (const [x,z,,look] of walks) {
+    assert.ok(unsignalizedWalk(x,z) && W.inTraffic(x/10,z/10));
+    assert.equal(look,x === -5101 ? LOOK.ladder : LOOK.zebra);
+  }
+  const north = roads.find(([p,,,name]) => name === '12th Street' && p.at(-2) === -5077);
+  const [upper,lower] = streetMarks(readRoad(north));
+  assert.ok(upper.right && upper.until === 66 && !lower.right);
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 992, top: 2566, width: 80, height: 72 }).greyscale().raw().toBuffer();
+  const bars = near(-507.7,277.1,12,1);
+  // Four walks, two long edges in three sections, four stops in six.
+  assert.equal(bars.length,2*(13+12+13+14+6+6));
+  const stops = [[-512.9,269.94],[-503,284.88],[-501.08,272.04],[-516.23,280.34]];
+  const hits = [0,0,0,0];
+  for (const t of bars) {
+    checkPaint(kerb,80,-528,259,t);
+    const [[x,z],[u,v],[a,b]] = t, h = W.groundAt(x,z);
+    const du = W.groundAt(u,v)-h, da = W.groundAt(a,b)-h;
+    for (let m=0; m<=12; m++) for (let n=0; m+n<=12; n++) {
+      const y = W.groundAt(x+(u-x)*m/12+(a-x)*n/12,z+(v-z)*m/12+(b-z)*n/12);
+      const gap = h + du*m/12 + da*n/12 + .055 - y;
+      assert.ok(gap > .005 && gap < .095);
+    }
+    const width = Math.min(Math.hypot(u-x,v-z),Math.hypot(a-x,b-z),Math.hypot(a-u,b-v));
+    if (width > .4) {
+      const i = stops.findIndex(([X,Z]) => Math.hypot(X-(x+u+a)/3,Z-(z+v+b)/3)<1.5);
+      assert.ok(i>=0 && Math.abs(width-.5)<.001);
+      hits[i]++;
+    } else assert.ok(Math.abs(width-.3)<.001);
+  }
+  assert.deepEqual(hits,[2,4,2,4]);
 });

@@ -47,8 +47,19 @@ const townView = { at: [7988, -5748], span: [.6, 6], bar: [1.16, -.116], count: 
 const peytonCheck = { at: [-5490, 9291], span: [2.21, 2.73], look: LOOK.check };
 const fulmer = { at: [-5268, 9029], span: [3.16, -2.38], bar: [.9, 1.2], count: 14,
   mapped: [-5275, 9020], stop: [-534.78, 898.72, -531.8, 896.66] };
+// 12th at White. The north walk has continuous edges around its rungs.
+// Shorten the stop on east White to leave the modeled double yellow clear.
+const twelfthNorth = { at: [-5101, 2721], span: [3.3, -1.54], bar: [.497, 1.065], count: 13,
+  look: LOOK.ladder, mapped: [-5095, 2710], stop: [-514.16, 270.58, -511.65, 269.3] };
 const walks = [
   peytonCheck, fulmer,
+  twelfthNorth,
+  { at: [-5061, 2831], span: [3.07, -1.34], bar: [.49, 1.14], count: 12, mapped: [-5058, 2824],
+    stop: [-504.55, 285.55, -501.5, 284.2] },
+  { at: [-5034, 2744], span: [1.42, 3.36], bar: [1.27, -.54], count: 13, mapped: [-5031, 2749],
+    stop: [-501.72, 270.72, -500.45, 273.36] },
+  { at: [-5127, 2799], span: [1.63, 3.61], bar: [1.32, -.6], count: 14, mapped: [-5127, 2792],
+    stop: [-517, 278.53, -515.46, 282.16] },
   // Hall of Fame Drive. Twelve stripes across the flared slip road.
   { at: [6311, -3702], span: [2.71, 6.2], bar: [1.36, -.6], count: 12, width: .60, mapped: [6304, -3707] },
   // 13th at Highland. The northern crossing runs diagonally between
@@ -278,6 +289,27 @@ export function measuredPaint(c, bar) {
     }
     return true;
   }
+  // Locust and Clinch. Keep the original signal points. The skywalk
+  // hides the south walk, so leave its mapped layout in place.
+  if (c.x === -40.3 && c.z === -43.4) {
+    for (let i = 0; i < 20; i++) {
+      const x = -45.61 + .631*i, z = -41.47 - .077*i;
+      bar(x - .594, z - 1.35, x + .594, z + 1.35, .31, null);
+    }
+    bar(-46, -45.75, -36.78, -49.9, .56, null);
+    return true;
+  }
+  if (c.x === -44 && c.z === -33.2 || c.x === -29.9 && c.z === -39.3) {
+    const west = c.x === -44;
+    for (let i = 0; i < (west ? 15 : 14); i++) {
+      const x = west ? -45.64 + .292*i : -31.51 + .272*i;
+      const z = west ? -37.32 + .533*i : -42.81 + .548*i;
+      bar(x - 1.35, z + .58, x + 1.35, z - .58, .31, null);
+    }
+    if (west) bar(-47.24, -31.5, -45.77, -28.05, .5, null);
+    else bar(-27.05, -40.94, -28.62, -44.35, .5, null);
+    return true;
+  }
   // From Cradle of Country Music Park toward the Summit Hill median.
   // The modeled island reaches farther north than the photographed one.
   if (c.x === 109.5 && c.z === -520.8) {
@@ -345,6 +377,13 @@ export function measuredPaint(c, bar) {
     for (let j = 1; j < cuts.length; j++) {
       const a = cuts[j - 1], b = cuts[j];
       bar(x + a * u, z + a * v, x + b * u, z + b * v, width, c.r, PAINT.white, c.s);
+    }
+  }
+  if (row === twelfthNorth) {
+    const k = width / (2 * Math.hypot(dx, dz));
+    for (const side of [-1, 1]) {
+      const x = c.x + (u - dz*k) * side, z = c.z + (v + dx*k) * side;
+      bar(x - dx*(1+k), z - dz*(1+k), x + dx*(1+k), z + dz*(1+k), width, null);
     }
   }
   if (row === southCentral) {

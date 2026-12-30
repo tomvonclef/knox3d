@@ -87,3 +87,48 @@ test('the walking strips and both railings match the raised deck', () => {
   assert.ok(Math.abs(W.surfAt(...p) - y) < .15);
   assert.ok(Math.abs(W.walkAt(...p) - y) < .15);
 });
+
+test('the ground-level exit has three staggered stops and one full-width zebra clear of the deck', () => {
+  const roads = W.city.roads.filter(([p]) => p[0] === 3500 && p[1] === -7501 ||
+    p[0] === 3529 && p[1] === -7129 || p[0] === 3358 && p[1] === -6927);
+  const cross = W.city.cross.filter(([x,z]) => x === 3449 && z === -7170);
+  assert.equal(roads.length, 3);
+  assert.equal(cross.length, 1);
+  const city = { roads, cross, decks: W.city.decks, covers: [], lines: [], bays: [], drives: [] };
+  const { position, aA, aB } = roadPaint({ ...W, city }, {}, [], () => false).geometry.attributes;
+  const bars = [], stops = [];
+  const limits = new Map();
+  let nearest = -Infinity, edge = Infinity;
+  for (let i=0; i<position.count; i+=3) {
+    const x = position.getX(i), z = position.getZ(i);
+    if (x<325 || x>360 || z< -752 || z> -683) continue;
+    if (aA.getW(i) >= 0) {
+      const width = Math.round(aA.getZ(i)*20);
+      limits.set(width, Math.max(limits.get(width) ?? -Infinity, aB.getY(i)));
+      continue;
+    }
+    const width = Math.round(aA.getZ(i)*200);
+    const points = [i,i+1,i+2].map(j => [position.getX(j),position.getY(j),position.getZ(j)]);
+    for (const [x,y,z] of [...points, points[0].map((_,k) => points.reduce((v,p) => v+p[k]/3,0))]) {
+      const lift = y-W.groundAt(x,z);
+      assert.ok(lift > .03 && lift < .07, 'exit paint lift ' + lift);
+      assert.equal(hits(g.p,x,z).length,0);
+      assert.equal(hits(road,x,z).length,0);
+      const v = (37.6*(x-343.11)+86.6*(z+716))/length;
+      if (width === 59) {
+        bars.push((86.6*(x-343.11)-37.6*(z+716))/length);
+        edge = Math.min(edge,v);
+      } else {
+        assert.ok(width === 56 || width === 14);
+        if (width === 56) stops.push(z);
+        nearest = Math.max(nearest,v);
+      }
+    }
+  }
+  assert.deepEqual(limits,new Map([[116,9],[130,-1],[91,-1]]));
+  assert.equal(bars.length,20*2*4);
+  assert.equal(stops.length,3*4*4);
+  assert.ok(Math.min(...bars)< -12.2 && Math.max(...bars)>11.4);
+  assert.ok(Math.max(...stops)-Math.min(...stops)>4);
+  assert.ok(edge-nearest>1.8);
+});

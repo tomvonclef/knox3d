@@ -115,3 +115,30 @@ either side averaged 155 and 142 respectively. Of the 55 line positions,
 flights were also used for the fit. In the rectangle −278 < x < −194,
 −742 < z < −700, the median absolute terrain error is 1.9 cm against
 11,402 ground returns in the 2016 USGS survey.
+
+## Between Nelson Avenue and East Summit Hill Drive
+
+Use a 100 × 40 m plan centered at (881, −850). The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237454,3984585,237554,3984625/1200x480.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237454,3984585,237554,3984625/1200x480.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP flights show the double row, a lamp base
+and a shorter row next to the curved entrance. The two detected rows
+continued into the western drive and the bank. The new
+[dividers](../src/nelsonParking.js) follow a roughly 2.74 m pitch.
+The north bank has 11 lines facing one way and 18 facing the other.
+The southern bank has 23 dividers with a break for a tree. Endpoints
+and paint hidden beneath cars are estimates. The center stripe breaks
+short of two parked cars. Four more dividers appear in the photos
+east of the second tree, where the current grass mask covers the tips.
+They are left out. The measured median and lane paint remain intact.
+
+Check the local frame in `nelsonParking.js`. In 841.2 < u < 921.1 and
+−4.2 < v < 18.35, 772 ground returns from the
+[2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+mostly sample the southern bank and the aisle. Median absolute terrain
+error is 1 cm in the aisle and 3 cm along the southern row, reaching
+39 cm near the grass. Ground elevations were retained.
+
+Across 30,756 samples on the 466 paint triangles, clearance over
+the terrain is 5.0–7.8 cm, compared with −2.2 to 27.3 cm before.
+All samples stay outside the road and grass masks and clear of
+5 × 2 m boxes at the 11 local vehicle detections. The other 9,256
+segments from detected rows retain their previous coordinates.
