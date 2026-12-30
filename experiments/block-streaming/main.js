@@ -12,6 +12,7 @@ const panel = document.querySelector('#problem');
 const mode = document.querySelector('#mode');
 const params = new URLSearchParams(location.search);
 const repeat = params.has('repeat'), infinity = params.has('infinity');
+const scheduled = infinity && params.has('scheduler');
 const currentEngine = document.querySelector(infinity ? '#infinity' : '#glb');
 currentEngine.setAttribute('aria-current', 'page');
 currentEngine.href = location.href;
@@ -19,6 +20,7 @@ const compare = document.querySelector(infinity ? '#glb' : '#infinity');
 function route(lod, tiled) {
   const options = [];
   if (lod) options.push('infinity');
+  if (lod && params.has('scheduler')) options.push('scheduler');
   if (tiled) options.push('repeat');
   if (params.has('noPredict')) options.push('noPredict');
   if (params.has('noAdapt')) options.push('noAdapt');
@@ -56,7 +58,7 @@ async function run() {
     useHighPrecisionMatrix: infinity, useFloatingOrigin: infinity,
   });
   const metrics = createMetrics(engine, sample);
-  const pacing = params.has('noAdapt') ? null : createPacing();
+  const pacing = scheduled || params.has('noAdapt') ? null : createPacing();
   const bench = params.has('benchmark') ? {} : null;
   onEngineDeviceLost(engine, fail);
   onEngineGpuError(engine, fail);
@@ -131,22 +133,36 @@ async function run() {
       };
     }
   }
-  const load = sharedBlocks(city ? city.prepare : prepareGlb);
-  const stream = blockWindow(lookup, async (tile, signal, onInstantiate) => {
+  const predict = !params.has('noPredict');
+  function loaded(elapsed, id) {
+    metrics.loaded(elapsed, id);
+    bench?.onLoad?.(elapsed);
+  }
+  if (scheduled && !lite.engineWindow) throw new Error('Rebuild the preview with the Infinity block scheduler first.');
+  if (bench && city) {
+    const prepare = city.prepare;
+    city.prepare = async (...args) => {
+      const start = performance.now();
+      const source = await prepare(...args);
+      bench.onPrepare?.(performance.now() - start);
+      return source;
+    };
+  }
+  const load = !scheduled && sharedBlocks(city ? city.prepare : prepareGlb);
+  async function loadPlacement(tile, signal, onInstantiate) {
     const start = performance.now();
     const asset = await load(tile, AbortSignal.any([signal, AbortSignal.timeout(60000)]), onInstantiate);
     if (!signal.aborted) {
       try { asset.place(originX, originZ); }
       catch (error) { asset.dispose(); throw error; }
-      const elapsed = performance.now() - start;
-      metrics.loaded(elapsed, tile.id);
-      bench?.onLoad?.(elapsed);
+      loaded(performance.now() - start, tile.id);
     }
     return asset;
-  }, infinity ? budget * MiB : Infinity, pacing);
+  }
+  const stream = scheduled ? lite.engineWindow(engine, city, lookup, budget * MiB, predict, !params.has('noAdapt'), loaded)
+    : blockWindow(lookup, loadPlacement, infinity ? budget * MiB : Infinity, pacing);
   session.signal.addEventListener('abort', stream.stop);
 
-  const predict = !params.has('noPredict');
   // Reading layout after the HUD changes forces a synchronous reflow.
   let aspect = canvas.clientWidth / canvas.clientHeight;
   let lastMove = -Infinity, predicting = false, moveMs = 0;
@@ -156,7 +172,7 @@ async function run() {
     const u = clamp(nextX, west, east), v = clamp(nextZ, north, south);
     // Keep velocity on the input clock. The delay between rAF and callback
     // execution varies even when the camera is moving at a constant speed.
-    const lead = predict && forecast(u - x, v - z, now - lastMove);
+    const lead = !scheduled && predict && forecast(u - x, v - z, now - lastMove);
     predicting = !!lead;
     lastMove = now ?? -Infinity;
     x = u;
@@ -164,7 +180,7 @@ async function run() {
     const cellX = WEST + column(x) * SIZE, cellZ = NORTH + row(z) * SIZE;
     projection = footprint(height, aspect);
     camera.fov = projection.fov;
-    stream.move(x, z, projection, lead);
+    stream.move(x, z, projection, scheduled ? now === undefined : lead);
     if (city) city.terrain.update(cellX, cellZ);
     else if (originX !== cellX || originZ !== cellZ) {
       originX = cellX;
@@ -213,17 +229,15 @@ async function run() {
   function sample() {
     return {
       x, z, height, moveMs, pending: pending.size, resident: active.size, failed: failed.size,
-      loaded: counts.loaded, released: counts.released, pacing: pacing?.stats ?? null,
+      loaded: counts.loaded, released: counts.released, pacing: pacing?.stats ?? stream.pacing ?? null,
       ...metrics.memory, retainedCopyBytes: counts.retainedCopyBytes,
-      missingVisible: stream.missingVisible, reservedBytes: infinity ? counts.reservedBytes : null,
+      missingVisible: stream.missingVisible, deferredVisible: counts.deferred, reservedBytes: infinity ? counts.reservedBytes : null,
       budgetBytes: infinity ? counts.budgetBytes : null,
     };
   }
   if (bench) {
-    bench.move = (east, south, zoom = height, now) => {
-      height = zoom;
-      move(east, south, now);
-    };
+    // Give both loaders the new view at the same point in the next host frame.
+    bench.move = (east, south, zoom = height, now) => { bench.input = { east, south, zoom, now }; };
     bench.sample = sample;
     bench.diagnostics = metrics.diagnostics;
     window.streamBench = bench;
@@ -242,7 +256,7 @@ async function run() {
     stats.textContent = `${active.size} resident · ${pending.size} loading\n${counts.loaded} loaded · ${counts.released} released`;
     if (infinity) {
       metrics.budget(counts.reservedBytes, counts.budgetBytes);
-      if (counts.deferred) stats.textContent += '\nBudget excludes ' + counts.deferred + ' in view';
+      if (counts.deferred) stats.textContent += '\nDeferred in view: ' + counts.deferred;
     }
     let detail = `${scene.meshes.length} meshes`;
     if (infinity) {
@@ -263,10 +277,12 @@ async function run() {
     }
     coords.textContent = `${detail} · ${current?.id.toUpperCase() || 'Survey gap'}\nX ${Math.round(x)} m   Z ${Math.round(z)} m`;
     panel.hidden = !failed.size;
-    if (failed.size) panel.querySelector('span').textContent = failed.values().next().value;
+    if (failed.size) panel.querySelector('span').textContent = scheduled
+      ? 'Block placements that failed to load: ' + failed.size
+      : failed.values().next().value;
   }
 
-  let last = performance.now(), shown = -Infinity;
+  let last = performance.now(), shown = -Infinity, previousRender = null;
   listen(document, 'visibilitychange', () => {
     last = performance.now();
     // A background tab may not get another frame before the request timeout.
@@ -276,14 +292,24 @@ async function run() {
     if (session.signal.aborted) return;
     metrics.frame(now);
     moveMs = 0;
-    const dt = Math.max(0, Math.min(100, now - last));
+    const interval = Math.max(0, now - last), dt = Math.min(100, interval);
     last = now;
     const dx = keys.has('d') - keys.has('a'), dz = keys.has('s') - keys.has('w');
-    if (dx || dz) move(x + dx * dt * .15, z + dz * dt * .15, now);
+    if (bench?.input) {
+      const input = bench.input;
+      bench.input = null;
+      height = input.zoom;
+      move(input.east, input.south, input.now);
+    } else if (dx || dz) move(x + dx * dt * .15, z + dz * dt * .15, now);
     else if (predicting && now - lastMove > 200) move(x, z);
     const u = x - originX, v = z - originZ;
     camera.position.set(u, TARGET + height, v + height * TILT);
     camera.target.set(u, TARGET, v);
+    if (scheduled) {
+      const start = performance.now();
+      try { stream.update(now, interval, previousRender); } catch (error) { return fail(error); }
+      moveMs += performance.now() - start;
+    }
     if (city) for (const { tile, asset } of active.values()) {
       for (const item of asset.loaded) item.instance.visible = maySeePart(item.asset.metadata, tile, projection, x, z);
     }
@@ -291,6 +317,8 @@ async function run() {
     const start = performance.now();
     try { renderFrame(engine, dt); } catch (error) { return fail(error); }
     const renderMs = performance.now() - start;
+    previousRender = renderMs;
+    stream.confirm?.();
     metrics.rendered(renderMs);
     if (!document.hidden) pacing?.frame(dt, renderMs);
     if (bench) bench.renderMs = renderMs;

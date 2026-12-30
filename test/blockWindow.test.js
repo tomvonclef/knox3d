@@ -33,6 +33,22 @@ test('stopping aborts downloads and releases late results without starting queue
   assert.equal(world.active.size, 0);
 });
 
+test('stopping releases all resident copies and reservations exactly once', async () => {
+  const tiles = downtown(blocks.map(block => ({ ...block, gpuBytes: 10, copyBytes: 2 })), true);
+  let freed = 0;
+  const world = blockWindow(tiles, async () => ({ dispose() { freed++; } }), 100);
+  world.move(-512, -640, footprint(160, 1));
+  await settle();
+  const resident = world.active.size;
+  assert.ok(resident >= 4 && world.stats.reservedBytes > 0);
+  world.stop();
+  world.stop();
+  assert.equal(freed, resident);
+  assert.equal(world.active.size, 0);
+  assert.equal(world.stats.reservedBytes, 0);
+  assert.equal(world.missingVisible, 0);
+});
+
 test('uses only local addresses, including negative and distant repeats', () => {
   assert.equal(grid(-1, 0), undefined);
   assert.equal(repeating(-1, -1).id, 'a1');

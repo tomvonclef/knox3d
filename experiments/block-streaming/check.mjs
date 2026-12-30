@@ -31,15 +31,17 @@ async function vegetation(file, preview = false) {
   }
   return plants.sort();
 }
-const infinity = process.argv.includes('--infinity');
+const scheduled = process.argv.includes('--scheduler');
+const infinity = scheduled || process.argv.includes('--infinity');
+const mode = scheduled ? 'infinity&scheduler&' : infinity ? 'infinity&' : '';
 if (!infinity) for (const { name } of blocks) {
   assert.deepEqual(await vegetation(`out/block-streaming/${name}.glb`, true), await vegetation(`scenes/${name}.glb`), name);
 }
 
-const origin = process.argv.slice(2).find(arg => arg !== '--infinity');
+const origin = process.argv.slice(2).find(arg => !arg.startsWith('--'));
 const url = new URL('/experiments/block-streaming/', origin || 'http://localhost:5173');
-if (infinity) url.search = '?infinity';
-const output = infinity ? 'out/block-check/infinity' : 'out/block-check';
+if (infinity) url.search = '?' + mode.slice(0, -1);
+const output = scheduled ? 'out/block-check/scheduler' : infinity ? 'out/block-check/infinity' : 'out/block-check';
 const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-unsafe-webgpu'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1024, height: 720 } });
@@ -53,6 +55,7 @@ try {
     // Count explicit GPU allocations and destruction without retaining resources.
     window.live = { Buffer: 0, Texture: 0 };
     window.live.bufferBytes = 0;
+    window.lastDrawChange = 0;
     // Lite retires removed meshes after submission, independently of frame rate.
     const done = GPUQueue.prototype.onSubmittedWorkDone;
     window.submitted = window.completed = 0;
@@ -64,9 +67,12 @@ try {
       const method = 'create' + kind, create = GPUDevice.prototype[method];
       GPUDevice.prototype[method] = function (...args) {
         const resource = create.apply(this, args), destroy = resource.destroy;
+        const draw = resource.label === 'mesh-lod-draw-vertices';
+        if (draw) window.lastDrawChange = performance.now();
         window.live[kind]++;
         if (kind === 'Buffer') window.live.bufferBytes += resource.size;
         resource.destroy = function () {
+          if (draw) window.lastDrawChange = performance.now();
           window.live[kind]--;
           if (kind === 'Buffer') window.live.bufferBytes -= resource.size;
           delete resource.destroy;
@@ -86,7 +92,9 @@ try {
     assert.equal(await page.locator('#problem').isVisible(), false, await page.locator('#problem').innerText());
     if (infinity) await page.waitForFunction(() =>
       /^[1-9]\d*k triangles\n\d+ parts · [1-9]\d* pages/.test(document.querySelector('#location').textContent));
-    // MeshLoD submits work every frame. Wait for work already queued at arrival.
+    // Refinement can temporarily retain both draw buffers during replacement.
+    // Compare stable allocations, including retirement after the last resize.
+    if (infinity) await page.waitForFunction(() => performance.now() - window.lastDrawChange >= 200);
     const submitted = await page.evaluate(() => window.submitted);
     await page.waitForFunction(mark => window.completed >= mark, submitted, { timeout: 15000 });
     const sample = await page.evaluate(() => ({
@@ -129,7 +137,7 @@ try {
     assert.equal(back.Texture, start.Texture);
   }
   await page.locator('#mode').click();
-  await page.waitForURL(infinity ? '**/?infinity&repeat' : '**/?repeat');
+  await page.waitForURL('**/?' + mode + 'repeat');
   await visit('b3', 'repeat');
   await page.keyboard.down('a');
   await page.waitForFunction(() => {
@@ -156,12 +164,15 @@ async function checkSharing(page, url, output) {
   let requests = 0;
   const count = request => { if (file.test(request.url())) requests++; };
   page.on('request', count);
-  url.search = '?' + (infinity ? 'infinity&' : '') + 'benchmark&repeat&view=-512,-640,160';
+  url.search = '?' + mode + 'benchmark&repeat&view=-512,-640,160';
   await page.goto(url.href);
   await page.addStyleTag({ content: 'body > :not(canvas) { visibility: hidden }' });
   await page.waitForFunction(() => window.streamBench);
   async function move(x, z) {
-    await page.evaluate(([x, z]) => streamBench.move(x, z), [x, z]);
+    await page.evaluate(([x, z]) => {
+      streamBench.move(x, z);
+      return new Promise(requestAnimationFrame);
+    }, [x, z]);
     await page.waitForFunction(() => !streamBench.sample().pending);
     const sample = await page.evaluate(() => streamBench.sample());
     assert.equal(sample.missingVisible, 0);
@@ -183,8 +194,27 @@ async function checkSharing(page, url, output) {
   for (let i = 0; i < a.length; i++) diff += Math.abs(a[i] - b[i]);
   assert.ok(diff / a.length < .5, 'The corner changed after restoring its reflected copies');
   await move(0, -128);
+  // Slow the shared download. Copies that waited for it must all report the wait.
+  const delay = 200, geometry = '**/a1-*.mlod';
+  if (scheduled) {
+    await page.route(geometry, async route => {
+      await new Promise(resolve => setTimeout(resolve, delay));
+      await route.continue();
+    });
+    await page.evaluate(() => {
+      window.loads = [];
+      streamBench.onLoad = ms => loads.push(ms);
+    });
+  }
   await move(-512, -640);
   assert.equal(requests, 2);
+  if (scheduled) {
+    const loads = await page.evaluate(() => window.loads);
+    console.log('Shared loads', loads);
+    assert.equal(loads.length, 4);
+    assert.ok(Math.min(...loads) >= delay, 'A copy left out its wait for the shared download');
+    await page.unroute(geometry);
+  }
   page.off('request', count);
 }
 
@@ -192,7 +222,7 @@ async function checkSharing(page, url, output) {
 // must still move pixels even where adjacent float32 values are 1024 m apart.
 async function checkWorld(page, url, output) {
   async function start(search) {
-    url.search = '?infinity&benchmark&' + search;
+    url.search = '?' + mode + 'benchmark&' + search;
     await page.goto(url.href);
     await page.addStyleTag({ content: 'header, footer, .credit, #metrics { visibility: hidden }' });
     await page.waitForFunction(() => window.streamBench || !document.querySelector('#problem').hidden);
@@ -204,7 +234,7 @@ async function checkWorld(page, url, output) {
   }
   // Exclude every detailed block, including the one under the camera.
   await start('budget=1&view=-246,82,160');
-  await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Budget excludes'));
+  await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Deferred in view'));
   assert.equal(await page.evaluate(() => streamBench.sample().resident), 0);
   const terrain = await capture('terrain');
   const colors = new Set();
@@ -217,7 +247,7 @@ async function checkWorld(page, url, output) {
     await page.evaluate(([x, z]) => streamBench.move(x, z), [x, z]);
     await page.waitForFunction(() => {
       const s = streamBench.sample();
-      return !document.querySelector('#problem').hidden || (s.resident && !s.pending && !s.missingVisible);
+      return !document.querySelector('#problem').hidden || (!streamBench.input && s.resident && !s.pending && !s.missingVisible);
     }, null, { timeout: 60000 });
     assert.equal(await page.locator('#problem').isVisible(), false, await page.locator('#problem').innerText());
     await page.waitForTimeout(1000); // Allow streaming refinements to settle.

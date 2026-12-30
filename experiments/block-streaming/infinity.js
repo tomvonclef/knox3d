@@ -33,47 +33,69 @@ export async function cityLoader(engine, scene, signal, repeat, pacing) {
   }
   return { tiles, terrain, prepare };
 
-  async function prepare(tile, request) {
+  async function prepare(tile, request, scheduler) {
     const rows = tile.parts;
     if (!rows?.length) throw new Error('No city data for ' + tile.id);
     const parts = [];
     function dispose() {
       for (const { asset, look } of parts) {
-        disposeMeshLoDAsset(asset);
+        if (asset) disposeMeshLoDAsset(asset);
         look?.dispose();
       }
     }
     try {
       for (const part of rows) {
         request.throwIfAborted();
-        const asset = await loadMeshLoD(engine, new URL(part.file, base).href, {
-          signal: request, cacheCapacityBytes: part.total, cacheBudgetBytes: part.total,
-          cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3, yieldAfterMs: 4,
-        });
-        const item = { asset, name: part.file };
+        const item = { name: part.file, users: 0 };
         parts.push(item);
-        item.look = await loadPartMaterial(engine, part, base, request, format, pacing);
+        async function geometry(signal) {
+          const ranges = scheduler?.ranges(part);
+          item.asset = await loadMeshLoD(engine, new URL(part.file, base).href, {
+            request: ranges, signal, cacheCapacityBytes: part.total, cacheBudgetBytes: part.total,
+            cpuPageCacheBytes: 1024 * 1024, maxConcurrentRequests: 3, yieldAfterMs: 4,
+          });
+          ranges?.ready();
+        }
+        async function material(signal) {
+          item.look = await loadPartMaterial(engine, part, base, signal, format, scheduler ?? pacing);
+        }
+        if (scheduler) await scheduler.loadPair(request, geometry, material);
+        else {
+          await geometry(request);
+          await material(request);
+        }
       }
-      const plants = await vegetation.load(tile, request);
-      return { dispose, instantiate: copy => instantiate(parts, plants(copy), copy) };
+      const plants = await vegetation.load(tile, scheduler?.deadline(request) ?? request);
+      return { dispose, instantiate: (copy, signal) => instantiate(parts, plants(copy), copy, signal, scheduler) };
     } catch (error) {
       dispose();
       throw error;
     }
   }
 
-  async function instantiate(parts, plants, tile) {
+  async function instantiate(parts, plants, tile, signal, scheduler) {
     const loaded = [];
     function dispose() {
       plants.dispose();
-      for (const { instance } of loaded) removeMeshLoDFromScene(scene, instance);
+      for (const { instance, part } of loaded) {
+        removeMeshLoDFromScene(scene, instance);
+        part.users--;
+      }
     }
     try {
-      for (const { asset, look, name } of parts) {
+      for (const part of parts) {
+        if (scheduler && !part.users) {
+          await scheduler.builds.take(signal);
+          // A reflected copy may have started the same batch while we waited.
+          if (part.users || signal.aborted) scheduler.builds.refund();
+          signal.throwIfAborted();
+        }
+        const { asset, look, name } = part;
         const instance = createMeshLoDInstance(asset, look.material, { name, visible: false });
         instance.position.set(tile.dx, 0, tile.dz);
         if (repeat) instance.scaling.set(tile.sx, 1, tile.sz);
-        loaded.push({ asset, instance });
+        loaded.push({ asset, instance, part });
+        part.users++;
         addMeshLoDToScene(scene, instance);
       }
       await whenSceneBuildsComplete(scene);

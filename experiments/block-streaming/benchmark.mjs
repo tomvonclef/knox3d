@@ -12,16 +12,21 @@ const { positionals, values } = parseArgs({
     stress: { type: 'boolean', default: false }, 'no-adapt': { type: 'boolean', default: false },
     'no-predict': { type: 'boolean', default: false }, cold: { type: 'boolean', default: false },
     trace: { type: 'boolean', default: false }, 'cpu-rate': { type: 'string', default: '1' },
+    'latency-ms': { type: 'string', default: '0' }, budget: { type: 'string' },
     stationary: { type: 'boolean', default: false }, host: { type: 'boolean' }, profile: { type: 'boolean' },
   },
 });
 const seconds = Number(values.seconds);
 if (values.stationary && values.stress) throw new Error('Choose a stationary or stress run');
 const cpuRate = Number(values['cpu-rate']);
+const latency = Number(values['latency-ms']);
+const budget = Number(values.budget ?? 512);
+if (!Number.isFinite(latency) || latency < 0) throw new Error('Expected non-negative latency in milliseconds');
+if (!Number.isSafeInteger(budget) || budget < 1 || budget > 8192) throw new Error('Expected a budget of 1 to 8192 MiB');
 if (!Number.isFinite(cpuRate) || cpuRate < 1) throw new Error('Expected a CPU slowdown factor of at least 1');
 if (!Number.isSafeInteger(seconds) || seconds < 1) throw new Error('Expected a positive integer for --seconds');
-const modes = { glb: 'repeat', infinity: 'infinity&repeat', city: 'infinity' };
-if (values.mode !== 'both' && !Object.hasOwn(modes, values.mode)) throw new Error('Choose both, glb, infinity or city');
+const modes = { glb: 'repeat', infinity: 'infinity&repeat', scheduler: 'infinity&scheduler&repeat', city: 'infinity' };
+if (values.mode !== 'both' && !Object.hasOwn(modes, values.mode)) throw new Error('Choose both, glb, infinity, scheduler or city');
 const viewport = { width: 1280, height: 720 };
 const route = values.stress ? stressRoute : normalRoute;
 
@@ -60,7 +65,8 @@ async function startTrace(browser, page) {
 async function settle(page) {
   await page.waitForFunction(() => {
     const state = window.streamBench?.sample();
-    return !document.querySelector('#problem').hidden || (state?.resident && !state.pending);
+    return !document.querySelector('#problem').hidden ||
+      (state && !window.streamBench.input && !state.pending && (state.resident || state.deferredVisible));
   }, null, { timeout: 60000 });
   // Allow GPU retirement and finer geometry pages to catch up at the starting camera.
   await page.waitForTimeout(1000);
@@ -78,17 +84,19 @@ try {
     const url = new URL('/experiments/block-streaming/', positionals[0] || 'http://localhost:5173');
     url.search = '?benchmark&' + modes[mode] + '&view=128,-256,160' + (values['no-predict'] ? '&noPredict' : '');
     if (values['no-adapt']) url.search += '&noAdapt';
+    if (mode !== 'glb') url.search += '&budget=' + budget;
     const page = await browser.newPage({ viewport });
-    const session = (values.cold || cpuRate > 1 || values.profile) && await page.context().newCDPSession(page);
-    if (values.cold) {
-      await session.send('Network.enable');
-      await session.send('Network.setCacheDisabled', { cacheDisabled: true });
-    }
+    const session = (values.cold || latency || cpuRate > 1 || values.profile) && await page.context().newCDPSession(page);
+    if (values.cold || latency) await session.send('Network.enable');
+    if (values.cold) await session.send('Network.setCacheDisabled', { cacheDisabled: true });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(url.href);
     const before = await settle(page);
+    if (latency) await session.send('Network.emulateNetworkConditions', {
+      offline: false, latency, downloadThroughput: -1, uploadThroughput: -1,
+    });
     const timeOriginMs = await page.evaluate(() => performance.timeOrigin);
     if (cpuRate > 1) await session.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
     const saveTrace = values.trace && await startTrace(browser, page);
@@ -117,7 +125,7 @@ try {
     if (errors.length) throw new Error(errors.join('\n'));
     const bufferDeltaBytes = after.bufferBytes - before.bufferBytes;
     const textureDeltaBytes = after.textureBytes == null || before.textureBytes == null ? null : after.textureBytes - before.textureBytes;
-    const report = { mode, stress: values.stress, cold: values.cold, cpuRate, timeOriginMs, url: url.href, seconds, viewport,
+    const report = { mode, stress: values.stress, cold: values.cold, cpuRate, latency, timeOriginMs, url: url.href, seconds, viewport,
       stationary: values.stationary, route, chromium: browser.version(), before, after, bufferDeltaBytes, textureDeltaBytes, ...result };
     const file = base + '.json';
     await writeFile(file, JSON.stringify(report, null, 2) + '\n');
@@ -125,7 +133,7 @@ try {
       stallsOver33ms: result.stallsOver33ms, stallsOver50ms: result.stallsOver50ms,
       framesMissingTravel: result.framesMissingTravel, framesMissingJump: result.framesMissingJump,
       jumpRecoveryMs: result.jumpRecoveryMs, incompleteJumps: result.incompleteJumps,
-      framesMissingVisible: result.framesMissingVisible, loadMs: result.loadMs, peakBufferBytes: result.peakBufferBytes,
+      framesMissingVisible: result.framesMissingVisible, framesDeferred: result.framesDeferred, sourceMs: result.sourceMs, loadMs: result.loadMs, peakBufferBytes: result.peakBufferBytes,
       peakTrackedBytes: result.peakTrackedBytes, bufferDeltaBytes, textureDeltaBytes, file });
   }
 } finally {

@@ -20,7 +20,7 @@ async function run(route, seconds, step, missing = () => false, suspendAt, trace
     },
     document,
     streamBench: {
-      sample: () => ({ ...moves.at(-1), moveMs: -1, bufferBytes: now === 100 ? 4 : 1, textureBytes: now === 100 ? 1 : 3, missingVisible: Number(missing(now)) }),
+      sample: () => ({ ...moves.at(-1), moveMs: 2, deferredVisible: now === 100 ? 1 : 0, bufferBytes: now === 100 ? 4 : 1, textureBytes: now === 100 ? 1 : 3, missingVisible: Number(missing(now)) }),
       move(x, z, height, time) { moves.push({ x, z, height, time }); },
       diagnostics: () => ({ total: now ? 2 : 1, events: now ? [{ now: 0 }, { now }] : [{ now }] }),
     },
@@ -36,6 +36,8 @@ test('regular benchmark keeps its original route and excludes startup diagnostic
   assert.equal(result.stallsOver33ms, 400);
   assert.equal(result.stallsOver50ms, 0);
   assert.equal(result.stalls.length, 120);
+  assert.equal(result.framesDeferred, 1);
+  assert.equal(result.timeline[1].moveMs, 2);
   assert.equal(result.routeStartMs, 0);
   assert.equal(result.timeline[1].moveMs, result.stalls.find(s => s.elapsed === 1).lastMoveMs);
   assert.deepEqual(result.diagnostics, { total: 1, events: [{ now: 20000 }] });

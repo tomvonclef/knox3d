@@ -82,7 +82,7 @@ npm run dev:stream
 
 If you already have the built fork, pass its location to `prepare:infinity`. That step bundles the fork and the preview's MeshLoD loader separately from the npm version of Lite. Repeat it after changing either. The city step downloads the latest base release (about 505 MB) to `out/block-streaming-city/`. To pin a particular release, use `npm run prepare:city -- <full commit SHA>`.
 
-Use Infinity [12a6ec3b](https://github.com/tomvonclef/babylon-lite-infinity/commit/12a6ec3be28ba9f1235e5c19b37b5efaf9ce1673) or later, on its `master` branch. This version supports floating-origin MeshLoD scenes, skips GPU selection for fully hidden batches and can yield between pinned pages. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
+For the default comparison use Infinity [12a6ec3b](https://github.com/tomvonclef/babylon-lite-infinity/commit/12a6ec3be28ba9f1235e5c19b37b5efaf9ce1673) or later. This version supports floating-origin MeshLoD scenes, skips GPU selection for fully hidden batches and can yield between pinned pages. After updating an older checkout, rerun `pnpm build:lib` in the fork and `npm run prepare:infinity -- ../babylon-lite-infinity` in Knox3D.
 
 The preparation step also runs the Knox3D viewer in headless Chromium to collect tree and shrub transforms and tints. It saves shared shapes, the leaf texture, per-block placements and a coarse terrain mesh's height and color maps under `out/block-streaming-infinity/`. These come from the local checkout. For the closest match, use the corresponding city release. A pinned older release can have different planting sites or ground heights.
 
@@ -100,11 +100,48 @@ Each scene [shares a source](../experiments/block-streaming/shared.js) by block 
 
 Infinity uses `useHighPrecisionMatrix` and `useFloatingOrigin`. Navigation, the camera and mesh positions stay in absolute metres. The engine subtracts the eye before packing GPU translations. Try [the Sunsphere in a distant copy](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=8589934345.875,-8589934509.625,160) or set `view=x,z,height` yourself. The URL accepts coordinates up to ±10 billion metres.
 
-The [scheduler](../experiments/block-streaming/window.js) loads blocks within the projected ground view first, then blocks under 192 m from the target. It keeps warm blocks for another 56 m when space allows. The full city uses a [spatial index](../experiments/block-streaming/city.js) of 128 m cells to find nearby blocks. The camera narrows its field of view to keep the projected half-width within 256 m.
+### Compare the Infinity block scheduler
+
+Build the fork at [ebba80a2](https://github.com/tomvonclef/babylon-lite-infinity/commit/ebba80a2a78bc48cec45567ecc965ab25c3c094e) or a revision containing that change. It keeps predicted downloads going when input arrives less often than frames, such as 60 Hz input on a 120 Hz display. Run the preparation steps above. Open [the city](http://localhost:5173/experiments/block-streaming/?infinity&scheduler) or [the four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&scheduler&repeat&view=-512,-640,160). Remove `&scheduler` for the default window in a fresh session. Both use the same geometry, texture resolution, visibility tests and terrain.
+
+The [adapter](../experiments/block-streaming/engine-window.js) sends the projected ground bounds to Infinity once per frame. It limits reservations to 24 placements, prepares up to three sources and stages up to six hidden placements at a time. The engine favors visible blocks, then a 16 m warm band and up to five predicted arrivals. Staged and resident blocks can stay up to 56 m beyond the view and don't count toward those five. After submitting the scene the preview confirms the frame. Use `&noPredict` to disable prediction. The loading count includes reservations waiting for an available slot.
+
+The [request limits](../experiments/block-streaming/stream-limits.js) allow two simultaneous startup geometry reads and six for detail refinement across the session. This pilot requires uncompressed HTTP 206 ranges with a known length up to 4 MiB each. HTTP errors keep their status, so MeshLoD retries only the ones that can recover. A 60 second network deadline starts at dispatch. The scheduler requests 128 KiB initially, or up to 2 MiB for fully pinned exact or single-page parts. For the 343 parts in this release, a scan of file headers predicts 431 startup range requests instead of 686 if each part loads once, with no extra geometry bytes. Each part loads geometry and material together. If either fails, the adapter cancels its partner and waits for both to settle before freeing partial results.
+
+The preview starts up to five new MeshLoD batches per healthy frame, eight if admitted visible blocks are still missing and one during slow-frame recovery. Copies sharing a batch return duplicate build slots. Texture uploads get 8 MiB per frame, or 2 MiB during recovery, with an oversized first texture allowed. With `useSpareUploadBudget`, up to eight texture writes can use remaining bytes after a healthy frame is confirmed. Queued work takes precedence. Background writes can use spare capacity once visible placements are ready. Here `&noAdapt` keeps the normal limits. Geometry pages use the renderer's own upload path.
+
+**Deferred in view** counts visible placements waiting for admission, including those blocked by reservations still draining. The failure panel counts failed placements still tracked by the engine. Look in the browser console for the source and error. Retry clears failures and lets the scheduler reconsider those placements.
+
+### Jump recovery measurements
+
+Run `npm run bench:stream -- --mode=infinity --stress --seconds=60` and repeat with `--mode=scheduler`. Each lap includes two jumps. The following paired runs used local assets in Chromium 153 at 1280 × 720. The runs predate Infinity ebba80a2. The benchmark now delivers both windows' camera changes at the same point in the host frame. Previously the original window could start a frame earlier.
+
+| One-minute stress run | Original window | Infinity scheduler |
+| --- | ---: | ---: |
+| Median jump recovery, six jumps | 167 ms | 167 ms |
+| Slowest jump | 200 ms | 167 ms |
+| Frames missing detail during jumps | 58 | 52 |
+| Median source preparation | 64.4 ms | 67.3 ms |
+| 99th percentile frame interval | 16.8 ms | 16.8 ms |
+| Peak tracked memory | 348.91 MiB | 329.18 MiB |
+
+Both maintained 60 FPS with no intervals over 33 ms, no travel misses and no incomplete jumps. Don't compare the windows by `loadMs`. The original window starts timing a placement when it gets a loading slot, so copies that waited for one can report almost nothing. The scheduler includes a copy's wait for a shared download. The scheduler also waits for frame boundaries to stage and show placements. Profiling identified additional waits for texture uploads and serial geometry and material reads. Use `sourceMs` to compare preparation once per successful shared source and jump recovery to compare time to visible detail.
+
+| Stress condition | Original window | Infinity scheduler |
+| --- | ---: | ---: |
+| 25 ms latency, cache disabled, 20 s | 1,600 ms worst jump, 149 travel misses | 733 ms worst jump, 2 travel misses |
+| 6× CPU slowdown, 40 s | 850 ms worst jump, 22 frames over 33 ms | 483 ms worst jump, 28 frames over 33 ms |
+| 256 MiB reservation limit, 20 s | 344 deferred frames, 344 travel misses | 344 deferred frames, 350 travel misses |
+
+Travel misses count frames with any missing detailed block. All jumps completed. Under CPU throttling the original averaged 59.28 FPS and the scheduler averaged 59.10 FPS. Both stayed within the 256 MiB reservation limit, peaking at 255.70 MiB reserved. At 1 MiB the stationary scheduler showed fallback terrain alone. Keep the scheduler opt-in while slow frames under CPU pressure remain a concern. These short comparisons exclude game startup, collision and shadows. Use `--seconds=360` for 18 laps and 36 jumps per window.
+
+### Default window and shared rendering behavior
+
+The [default scheduler](../experiments/block-streaming/window.js) loads blocks within the projected ground view first, then blocks under 192 m from the target. It keeps warm blocks for another 56 m when space allows. The full city uses a [spatial index](../experiments/block-streaming/city.js) of 128 m cells to find nearby blocks. The camera narrows its field of view to keep the projected half-width within 256 m.
 
 While travelling, both modes look one second ahead, up to 256 m. The scheduler checks the path swept by the projected view and preloads up to three extra blocks in order of arrival. Adaptive scheduling allows up to five along a diagonal where a new row and column can enter together. One speculative download runs at a time unless a second block will enter during the first quarter of the sweep and frames are healthy. Turning back cancels obsolete work. Clicks and long jumps reset the estimate. Append `&noPredict` to switch prediction off.
 
-Up to two distinct source blocks can load at once. When two placements share a download, a third placement can use the other slot for a different source. Infinity reserves this extra slot for blocks in view so an offscreen preload cannot expand a batch at their expense. The loading counter counts placements, including cancelled work until it settles. Downloads time out after 60 seconds and can be retried. A fatal renderer error stops navigation and cancels pending requests. Lite uses the original GLB hierarchy for one placement and clones its nodes for others, sharing GPU geometry and materials. The original stays hidden and available for reuse if its placement leaves first. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
+Up to two distinct source blocks can load at once. When two placements share a download, a third placement can use the other slot for a different source. Infinity reserves this extra slot for blocks in view so an offscreen preload cannot expand a batch at their expense. The loading counter counts placements, including cancelled work until it settles. Downloads time out after 60 seconds and can be retried. A fatal renderer error stops navigation, cancels pending requests and releases resident placements. Lite uses the original GLB hierarchy for one placement and clones its nodes for others, sharing GPU geometry and materials. The original stays hidden and available for reuse if its placement leaves first. This bounds block count, while actual bytes depend on local complexity and GPU retirement timing.
 
 Both previews [pace new requests](../experiments/block-streaming/pacing.js) for a 60 Hz display. A frame interval above 22 ms or a CPU render call above 12 ms reduces concurrency to one until eight consecutive healthy frames pass. Work already in flight continues. A visible block can still use the second slot when the first request is offscreen. In this recovery period Infinity also spreads new block texture uploads across frames with a 2 MiB allowance. A single larger texture can go first to ensure progress. MeshLoD still manages its own geometry pages. Append `&noAdapt` to compare with fixed concurrency and unrestricted texture uploads. The memory limit applies in either case.
 
@@ -134,11 +171,11 @@ The window and terrain tests compare source coordinates and fallback heights alo
 
 The [diagnostics test](../test/streamDiagnostics.test.js) uses whole-millisecond timestamps to verify that an interval of exactly 33 ms is excluded from the stall report and a 67 ms interval is recorded.
 
-Run `node --test test/blockWindow.test.js test/cityIndex.test.js test/stream*.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. Append `--infinity` to check the fork after preparing it. The GLB check compares plant meshes and transforms with the sources across all 16 blocks. The Infinity check confirms geometry range responses, rendered triangles and visits to the smaller northern and southern blocks.
+Run `node --test test/blockWindow.test.js test/cityIndex.test.js test/stream*.test.js`. With the preview running, install Chromium once with `npx playwright install chromium`, then run `node experiments/block-streaming/check.mjs http://localhost:5173` using Vite's actual origin. Append `--infinity` to check the fork after preparing it or `--scheduler` for the pilot. The GLB check compares plant meshes and transforms with the sources across all 16 blocks. The Infinity check confirms geometry range responses, rendered triangles and visits to the smaller northern and southern blocks.
 
 At the northwest corner, both checks confirm four placements use one GLB or one copy of the first texture sheet. They compare the image after leaving one placement in view and returning, then verify a fresh request after full eviction.
 
-Both checks save views in `out/block-check/`, exercise the performance counters, cross the western boundary in repeat mode and check two round trips for matching object and texture counts. They wait up to 15 seconds for previously submitted GPU work. GLB buffer counts and bytes must match exactly. Infinity allows up to 5% growth over the first visit because page requests and buffer retirement can finish at different times.
+Both checks save views in `out/block-check/`, exercise the performance counters, cross the western boundary in repeat mode and check two round trips for matching object and texture counts. They wait up to 15 seconds for previously submitted GPU work. GLB buffer counts and bytes must match exactly. Infinity waits for 200 ms without draw vertex buffer changes before the GPU wait so a resize can retire the old allocation. It allows up to 5% growth over the first visit because page requests and buffer retirement can finish at different times.
 
 The Infinity check also verifies plants at the park and textured terrain with no detailed blocks. It compares the same quarter-metre camera move locally and at offsets of ±2³³ m on both axes. The image difference between copies must stay below one tenth of the difference caused by the move. It then deliberately stalls the main thread to check throttling and the downloaded diagnostic report.
 
@@ -154,11 +191,13 @@ npm run bench:stream -- --mode=city --stress --cold --seconds=40
 npm run bench:stream -- --mode=city --stress --cold --seconds=40 --no-adapt
 ```
 
-Choose `--mode=glb` or `--mode=infinity` to run one repeating renderer. Use `--seconds=3600` for an hour of continuous travel. The regular route starts at Market Square, heads to d1, passes the Sunsphere, crosses the western downtown boundary and returns. Keep other GPU workloads steady when comparing results.
+Choose `--mode=glb`, `--mode=infinity` or `--mode=scheduler` to run one repeating renderer. Use `--seconds=3600` for an hour of continuous travel. The regular route starts at Market Square, heads to d1, passes the Sunsphere, crosses the western downtown boundary and returns. Keep other GPU workloads steady when comparing results.
 
-The 20-second `--stress` lap reverses at 288 m/s, zooms between 65 and 240 m, jumps twice with two-second holds and travels 1,536 m across downtown. `--cold` disables Chromium's HTTP cache for the entire run. The initial view settles before timing begins. The test uses the local server and does not simulate network latency. `--no-adapt` disables adaptive scheduling.
+The 20-second `--stress` lap reverses at 288 m/s, zooms between 65 and 240 m, jumps twice with two-second holds and travels 1,536 m across downtown. `--cold` disables Chromium's HTTP cache for the entire run. The initial view settles before timing begins. Use `--latency-ms=25` to apply Chromium network latency after the initial view settles. Throughput remains unrestricted. Use `--cpu-rate=6` separately to slow the renderer CPU. For Infinity, `--budget=256` sets the block reservation limit in MiB (1–8192, default 512). This leaves hardware and browser memory limits unchanged. `--no-adapt` disables adaptive scheduling.
 
 Each JSON report under `out/block-benchmark/` includes frame and successful load percentiles, a one-second memory timeline and settled before/after buffer totals. The report counts all intervals over 33 and 50 ms. `stalls` records the first 120 over 33 ms with CPU render times on both sides. `diagnostics` includes the last 120 during the drive. Subtract `routeStartMs` from an event's `now` and divide by 1,000 to align it with the timeline in seconds.
+
+`loadMs` measures successful placements including repeats. With `scheduler`, a copy is timed from when it joined the shared download, or from when that download began if later. For Infinity, `sourceMs` measures successful preparation through geometry, material and plant loading, before instantiation. `framesDeferred` counts frames with at least one visible placement deferred by admission limits, even if only fallback terrain fits.
 
 A frame counts toward `framesMissingVisible` if any released block in the projected ground rectangle is unready. This conservative measure includes corners outside the actual camera frustum. It excludes gaps in the source survey. The same resident blocks can hold different geometry pages after travel, so check the trend across laps as well as the final difference.
 
