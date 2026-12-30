@@ -83,9 +83,12 @@ function kerbs(W, step, off, pick, f) {
 //   0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole,
 //   4 Old City shepherd's crook, 5 riverfront caged globe, 6 Henley parapet mast,
 //   7 Gay Street Bridge lanterns, 8 South Gay Street, 9 measured bulb on a landmark.
+// The old 2 m surface grid missed the underside clash at the east
+// abutment. Reserve its place in the lamp sequence before omitting it.
+const underRamp = (x, z) => Math.hypot(x - 685.03, z + 69.82) < .1;
 export function lampPlan(W, idx) {
   const out = [...landingLamps], near = new Map(), ok = (x, z, d) => { const i = x / 12 | 0, j = z / 12 | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of near.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < d) return false; const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); return true; };
-  const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
+  const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && (FREE(W, x, z) || k === 2 && underRamp(x,z)) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
   // bridges carry theirs on the rail, whatever the ground is doing underneath
   for (const d of W.city.decks) {
     if (summitSpan(d)) continue; // the mapped inside edges are traffic lanes
@@ -220,11 +223,12 @@ export function lampPlan(W, idx) {
     const jackson = k === 4 && Math.hypot(x-195.86,z+854.59)<.1;
     // Keep four old mast draws in the sequence for other streets.
     const fifth = k === 2 && x > -644 && x < -507 && Math.abs(z + 1021.3 + .601 * (x + 507.2)) < 10;
-    // Four automatic masts would rise through or against the barrier
-    // below the Coliseum. Keep the draws, as for the Fifth Avenue span.
-    const parkway = k === 2 && x > 600 && x < 696 && z > -180 && z < -92 &&
-      [[602.38,-178.11], [625.25,-142.24], [655.95,-112.56], [694.43,-93.18]]
-        .some(([a,b]) => Math.hypot(x-a, z-b) < .1);
+    // Keep automatic masts off the Coliseum barrier and the shoulder
+    // of the connecting ramp. Retain the draws for later lamps.
+    const parkway = k === 2 && x > 600 && x < 696 && z > -180 && z < -35 && (underRamp(x,z) ||
+      [[602.38,-178.11], [625.25,-142.24], [655.95,-112.56], [694.43,-93.18],
+       [661.53,-65.11], [629.80,-36.05]]
+        .some(([a,b]) => Math.hypot(x-a, z-b) < .1));
     if (parkway || rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped += k === 1 || k === 4 ? 2 : 3;
       continue;

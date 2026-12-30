@@ -56,6 +56,113 @@ function channelDetails(g, at, V, turn, a, b, w, low, high) {
   }
 }
 
+// Four southern deck spans seen from downstream. Below the track, pale
+// stringer plates alternate with dark full-width girders at panel joints.
+// See references/riverfront.md (I15).
+function southDeck(g, at, V, turn, steel, a, b, depth) {
+  const short = a === 0, pratt = a === 75.5, low = -depth;
+  const high = pratt ? .15 : -.47, w = short ? 2.26 : 2.5;
+  const stations = short ? [0,2.5,7.5,12.5,17.5,22.5,b] :
+    Array.from({length:pratt ? 8 : 7}, (_,i) => a+(b-a)*i/(pratt ? 7 : 6));
+  // Keep the original eight girder colors on the short span and the
+  // six-panel palette on the others. The extra center panel shares its
+  // neighbor's finish, preserving every later bridge's seeded steel.
+  const member = i => short || (pratt && i===3) ? g : steel();
+  const last = stations.length-1;
+  for (const side of [-w,w]) {
+    for (let i=0; i<last; i++) {
+      const s = stations[i], e = stations[i+1];
+      if (short && i<4) steel();
+      member(i).bar(V(s,side,low),V(e,side,low),short ? .15 : .19);
+      member(i).bar(V(s,side,high),V(e,side,high),.22);
+      member(i).bar(V(s,side,low),V(s,side,high),.125);
+      if (i===last-1) member(i).bar(V(e,side,low),V(e,side,high),.125);
+      const up = pratt ? i>=3 : i%2===0;
+      const diag = rises => g.bar(V(s,side,rises ? low : high),V(e,side,rises ? high : low),pratt ? .13 : .18);
+      member(i);
+      diag(up);
+      if (pratt && i===3) diag(false);
+    }
+  }
+  for (let i=0; i<=last; i++) {
+    const s = stations[i];
+    member(i).bar(V(s,-w,-.47),V(s,w,-.47),.13).bar(V(s,-w,low),V(s,w,low),.13);
+    if (i===last) break;
+    const e = stations[i+1];
+    member(i).bar(V(s,-w,-.47),V(e,w,-.47),.07).bar(V(s,w,low),V(e,-w,low),.07);
+  }
+  for (const [i,s] of stations.entries()) {
+    const [x,y,z] = at(s);
+    g.push(x,y,z,0,turn(s)).set('#423d39',.82,.35,0,5)
+      .box(0,-1.26,0,.19,1.74,2*w).box(0,-2.13,0,.4,.1,2*w).pop();
+    for (const side of [-w,w]) {
+      const [x,y,z] = V(s,side,low);
+      g.push(x,y,z,0,turn(s)).set('#584337',.82,.35,0,5)
+        .box(0,0,0,.44,.32,.36).pop();
+    }
+    if (i===last) break;
+    const len = stations[i+1]-s, m = s+len/2;
+    const [u,h,v] = at(m);
+    g.push(u,h,v,0,turn(m));
+    for (const sign of [-1,1]) {
+      g.set(pratt ? '#5d584f' : '#aaa598',.74,.25,0,5).box(0,-.78,sign*1.32,len,.96,.11);
+      g.set('#4d4841',.78,.3,0,5).box(0,-1.26,sign*1.32,len,.1,.28);
+      const n = Math.ceil(len/1.5);
+      for (let k=0; k<n; k++) g.box(len*((k+.5)/n-.5),-.82,sign*1.39,.075,.88,.08);
+    }
+    g.pop();
+  }
+}
+
+// Pier height profiles. Width along the track, downstream and upstream
+// extents, and small along-track shift relative to the deck station.
+const approach = new Map([
+  [28,   [2.79,-4.12,4.85,-.4]],
+  [75,   [2.69,-3.93,4.52,-.23]],
+  [122,  [2.41,-3.46,3.8, .10]],
+  [169.5,[2.47,-3.48,4.61,-.2]]
+]);
+function southPier(g,s,bottom,top,rise,side) {
+  const [width,z0,z1,x] = approach.get(s), stone = s>75;
+  const base = stone ? .45 : 1.38, cap = stone ? 1 : .62;
+  const scale = y => 1+(stone ? .16 : .065)*(top-cap-y)/(top-cap-base);
+  function layer(lo,hi,f,k,color,close=false) {
+    const ring = (y,r) => [[-width/2,z0],[width/2,z0],[width/2,z1-1.16],[0,z1],[-width/2,z1-1.16]]
+      .map(([u,v]) => [x+u*r,y,v*r]);
+    const A = ring(lo,f), B = ring(hi,k);
+    g.set(color,.95,0,0,stone ? 13 : 15);
+    for (let i=0; i<5; i++) {
+      const j = (i+1)%5;
+      g.quad(A[i],B[i],B[j],A[j]);
+    }
+    if (close) {
+      g.quad(B[0],B[4],B[2],B[1]).tri(B[4],B[3],B[2])
+        .quad(A[0],A[1],A[2],A[4]).tri(A[2],A[3],A[4]);
+    }
+  }
+  if (stone) layer(bottom,base,1.18,1.18,'#594f43',true);
+  else {
+    layer(bottom,.88,1.11,1.11,'#716857');
+    layer(.88,base,1.24,1.24,STONE,true);
+  }
+  const n = stone ? 15 : 1;
+  for (let i=0; i<n; i++) {
+    const h = (top-cap-base)/n, y = base+i*h;
+    layer(y,y+h,scale(y),scale(y+h),stone ? (i%2 ? '#8b806d' : '#938773') : DIM);
+  }
+  layer(top-cap,top,1.04,1.04,'#aaa08d',true);
+  if (s === 28) {
+    // The short truss sits on a projecting concrete ledge. A narrower
+    // upright bears the ledge, set back from its exposed end.
+    g.set(DIM,.95,0,0,15).box(-.89,top+(rise-.42)/2,0,1.22,rise-.42,6.6)
+      .set(STONE,.95).box(-.89,top+rise-.29,0,1.76,.26,7.18)
+      .set(STEEL,.8,.35).box(-.89,top+rise-.08,0,1.51,.16,6.72);
+  } else if (rise > .1) {
+    g.set(DIM,.95,0,0,15).box(side*.78,top+rise/2,0,1.44,rise,6.25);
+    g.set(STEEL,.8,.35).box(side*.78,top+rise-.04,0,1.44,.14,6.2);
+  }
+}
+
 export function railBridges(W, add) {
   const R = rng(71);
   for (const B of W.extra.railbridges || []) {
@@ -64,6 +171,7 @@ export function railBridges(W, add) {
     const at = s => { let i = 0; while (i < P.length - 2 && P[i + 1][3] < s) i++; const a = P[i], b = P[i + 1], l = b[3] - a[3], t = (s - a[3]) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, (b[0] - a[0]) / l, (b[2] - a[2]) / l]; };
     const V = (s, o, y) => { const p = at(s); return [p[0] - p[4] * o, p[1] + y, p[2] + p[3] * o]; }, turn = s => { const p = at(s); return Math.atan2(-p[4], p[3]); }, gnd = s => { const p = at(s); return W.groundAt(p[0], p[2]); };
     const river = L > 300, G = new Geo(), piers = river ? RIVER.piers : [], ends = [0, ...piers, L], deep = clamp(L * .055, 1.1, 2.2), steel = () => G.set(R() < .3 ? RUST : STEEL, .82, .35, 0, 5);
+    const south = river && B[0][0] === 1487 && B[0][1] === 9368;
     // track: sleepers, two rails, guard timbers, a walkway with a rope rail
     for (let s = .4; s < L; s += .74) { const p = at(s); G.push(p[0], p[1], p[2], 0, turn(s), 0).set(['#3b3029', '#463a30', '#332a24', '#54473a'][R() * 4 | 0], .95, 0, 0, 3).box(0, -.2, (R() - .5) * .14, .26, .22, 3.1).pop(); }
     const n = Math.max(2, Math.ceil(L / 12));
@@ -85,11 +193,15 @@ export function railBridges(W, add) {
     const spans = ends.slice(0, -1).map((s, k) => {
       const a = s + (k ? .5 : 0), b = ends[k + 1] - (k + 2 < ends.length ? .5 : 0), l = b - a;
       const thru = river && s === RIVER.through[0], lattice = river && l > 34 && !thru;
-      const depth = lattice ? (s === RIVER.through[1] ? 6.65 : s === 75 ? 7.85 : 7.65) : thru ? 1.22 : .32 + (river ? clamp(l * .06, 1.4, 2.4) : deep);
+      const depth = south && s === 0 ? 4.88 : lattice ? (s === RIVER.through[1] ? 6.65 : s === 75 ? 7.85 : 7.65) : thru ? 1.22 : .32 + (river ? clamp(l * .06, 1.4, 2.4) : deep);
       return { a, b, l, thru, lattice, depth };
     });
     for (const { a, b, l, thru, lattice, depth } of spans) {
       if (l < 2) continue;
+      if (south && a<169.5) {
+        southDeck(G, at, V, turn, steel, a, b, depth);
+        continue;
+      }
       if (lattice || thru) {
         if (lattice) for (const o of [-1.15, 1.15]) G.set(STEEL, .82, .35, 0, 5).bar(V(a, o, -.43), V(b, o, -.43), .17);
         // Six panels between piers on both the through truss and the deck trusses.
@@ -117,6 +229,12 @@ export function railBridges(W, add) {
       const left = spans[k].depth, right = spans[k + 1].depth;
       const top = p[1] - Math.max(left, right) - .1, h = top - g;
       if (h < 2) continue;
+      if (south && approach.has(s)) {
+        G.push(p[0],0,p[2],0,turn(s),0);
+        southPier(G,s,g,top,Math.abs(right-left),Math.sign(left-right));
+        G.pop();
+        continue;
+      }
       const big = s === RIVER.through[0], w = big ? 4.5 : 3.3, z0 = big ? -4.5 : -4, z1 = big ? 6.2 : 5.7;
       // Positive local z points upstream on this south-to-north crossing.
       const ring = (y, f) => [[-w / 2, z0], [w / 2, z0], [w / 2, z1 - 2], [0, z1], [-w / 2, z1 - 2]].map(([x, z]) => [x * f, y, z * f + (big ? .46 : 0)]);

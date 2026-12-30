@@ -56,3 +56,55 @@ test('the south masonry shaft tapers slightly above a much wider collar', () => 
   assert.ok(foot/head > 1.06 && foot/head < 1.10);
   assert.ok(collar/foot > 1.5 && collar/foot < 1.7);
 });
+
+function trackPoint(s,y,v=0) {
+  const path = spans[0];
+  for (let i=1; i<path.length; i++) {
+    const [a,b] = path[i-1], [x,z] = path[i];
+    const len = Math.hypot(x-a,z-b);
+    if (s<=len/10) return new Vector3(
+      a/10+((x-a)*s-(z-b)*v)/len, y, b/10+((z-b)*s+(x-a)*v)/len);
+    s -= len/10;
+  }
+  throw new Error('station outside span');
+}
+
+test('the southern trusses clear the track and match all four lower chord elevations', () => {
+  const up = new Vector3(0,1,0);
+  for (const [s,v,h] of [[20,2.26,11.72],[56,2.5,8.91],[93,2.5,8.65],[151,2.5,8.85]]) {
+    for (const side of [-v,v]) {
+      const [low] = new Raycaster(trackPoint(s,1,side),up).intersectObject(mesh);
+      assert.ok(Math.abs(low.point.y-h)<.24,[s,low.point.y].join());
+    }
+  }
+  const ray = new Raycaster(new Vector3(), up, 0, 5.4);
+  for (let s=1; s<170; s+=2) for (const v of [-1.55,0,1.55]) {
+    ray.ray.origin.copy(trackPoint(s,16.75,v));
+    assert.equal(ray.intersectObject(mesh).length,0,[s,v].join());
+  }
+});
+
+test('the two south ledges stand proud, and the masonry tapers below the coping', () => {
+  const width = (s,y) => {
+    const a = trackPoint(s-4,y), b = trackPoint(s+4,y);
+    const axis = b.clone().sub(a).normalize();
+    const [left] = new Raycaster(a,axis).intersectObject(mesh);
+    const [right] = new Raycaster(b,axis.negate()).intersectObject(mesh);
+    return left.point.distanceTo(right.point);
+  };
+  for (const s of [28,75,122,169.5]) {
+    const low = width(s,1.7), high = width(s,7.3);
+    assert.ok(low>high && high>2.3 && high<2.9, [s,low,high].join());
+    assert.ok(width(s,8.48)>high);
+    if (s<100) assert.ok(width(s,1.2)>low+.25);
+  }
+});
+
+test('the short open span bears directly on the raised seat', () => {
+  for (const side of [-2.26,2.26]) {
+    const ray = new Raycaster(trackPoint(27.5,11,side),new Vector3(0,1,0),0,.9);
+    const heights = ray.intersectObject(mesh).map(h => h.point.y);
+    assert.ok(heights.some(y => Math.abs(y-11.56)<.01), 'underside of gusset');
+    assert.ok(heights.some(y => y>=11.56 && y<11.66), 'top of bearing');
+  }
+});

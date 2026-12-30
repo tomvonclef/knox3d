@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Scene } from 'three';
+import { Geo } from '../src/common.js';
 import { courtTrees, jacksonCourt } from '../src/jacksonCourt.js';
 import { ornamentals } from '../src/krutchTrees.js';
+import { parkwaySign } from '../src/parkwaySign.js';
 import { read } from '../src/read-node.js';
 import { setSeason } from '../src/seasons.js';
 import { inStadium, treeShapes } from '../src/trees.js';
@@ -167,4 +169,36 @@ test('the low groups on both sides of Henley follow dry terrain at each detail l
   }
   assert.equal(west, 20);
   assert.equal(east, 16);
+});
+
+test('the James White Parkway green has six young trees and a roadside panel', () => {
+  const green = list.filter(t => t.x > 624 && t.x < 675 && t.z > -112 && t.z < -57);
+  assert.equal(green.length, 6);
+  const { hi, lo, bare } = tiles.find(t => t.x === 648 && t.z === -78);
+  for (const mesh of [hi, lo, bare.hi, bare.lo]) {
+    assert.equal(mesh.count, 6);
+    assert.deepEqual(mesh.instanceMatrix.array, hi.instanceMatrix.array);
+  }
+  for (const [i, t] of green.entries()) {
+    const [x, y, z] = hi.instanceMatrix.array.subarray(i * 16 + 12, i * 16 + 15);
+    assert.ok(Math.hypot(t.x - x, t.z - z) < .01);
+    assert.ok(Math.abs(y + .15 - W.groundAt(x, z)) < .01 && !W.inTraffic(x, z));
+    assert.ok(t.h > 5 && t.h < 7 && t.crown > 2.8 && t.crown < 6.4);
+    assert.ok(Math.hypot(x - 671.2, z + 83.08) > 10);
+  }
+  assert.equal(green.filter(t => t.z > -68).length, 2);
+  const g = new Geo(), along = [], levels = [], feet = new Set();
+  parkwaySign(W, g);
+  for (let i = 0; i < g.p.length; i += 3) {
+    const [x, y, z] = g.p.slice(i, i + 3);
+    assert.ok(!W.inTraffic(x, z));
+    const dx = x - 671.2, dz = z + 83.08;
+    along.push(.5734 * dx - .8193 * dz);
+    assert.ok(Math.abs(.8193 * dx + .5734 * dz) < .25);
+    if (y < W.groundAt(x, z)) feet.add(Math.sign(dx));
+    if (Math.abs(dx) > 1.5) levels.push(y);
+  }
+  assert.deepEqual(feet, new Set([-1, 1]));
+  assert.ok(Math.abs(Math.max(...along) - Math.min(...along) - 5.6) < .01);
+  assert.ok(Math.abs(Math.min(...levels) - 16.55) < .01 && Math.abs(Math.max(...levels) - 18.77) < .01);
 });

@@ -202,3 +202,38 @@ under the bridge is interpolated. There are no low survey returns
 between x = 351 and 363 m. Across 39,762 samples beneath
 the ramp, minimum clearance to the modeled soffit improved
 from 0.018 to 5.52 m. These are model estimates.
+
+
+### James White Parkway ramp and green beside the Coliseum (N8)
+
+Compare the [April 11, 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237229,3983790,237329,3983880/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237229,3983790,237329,3983880/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) USDA flights with the
+[2016 USGS point cloud](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+All three cover the triangle between the south ramp and the carriageway.
+
+* Six small crowns are distinct in October. Four are also clear in April.
+  Five of these have distinct 2016 returns, including two near the inner
+  bend where a single generic crown spanned 14 m. The new heights of
+  5.2–6.6 m and spreads of 2.9–6.24 m estimate the October foliage from
+  color, near infrared and shadows. Both older trees beyond the ramp
+  remain. Two false detections stood over open turf and a sign.
+* At (671.2, −83.08), 28 laser returns describe a panel. Its edges run
+  5.51 m along the fitted axis (0.573, −0.819), near levels 16.55 and
+  18.77 m. Its straight shadow appears on both flights. The model uses
+  a 5.6 m panel. Supports and color are estimates. No legend was legible.
+* The 75 m connector had only 4.6 m of paved width between two decks,
+  with its shoulders rolling into the bank. Paired high returns trace
+  the parapets about 9.7 m apart. The fitted concrete surface follows
+  their midline and tapers to the existing 8 m deck ends. The first
+  two levels of the west span rise to 19.6 and 19.4 m to meet the grade.
+  The retaining wall toes run into the sloping terrain. The exact buried
+  profile, rail sections and transitions to the existing elevated
+  railings are simplified. Two automatic masts in the shoulders have
+  no high returns or corresponding shadows. A third projected into
+  the east bridge from underneath.
+* On 1,768 returns inside the new surface within 3 m of the mapped
+  road axis, including two high outliers, median absolute height error
+  falls from 0.405 m to 0.048 m. The 95th percentile falls from
+  1.646 m to 0.147 m. This measures fit to the same survey. The
+  deck texture, upper surface and 24 walking barriers use the same
+  sections. The elevated spans keep their lower foot routes.

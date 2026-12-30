@@ -449,6 +449,13 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     [298.5, 769.7, 2.1, 2.3], [301.2, 767.9, 3.3, 2.8], [304.6, 769.2, 2.6, 2.4],
     [308.3, 765.9, 3.4, 3.6], [311, 766.2, 2.3, 2.2]
   ].map(bankPlant), true);
+  // Young crowns between the parkway and the flyover. The 2025
+  // aerial resolves the pair by the ramp and a new tree farther west.
+  tile(648, -78, 1, [
+    [628, -108.9, 6.6, 1.98], [641.2, -86.7, 5.6, 1.45],
+    [646.5, -80.5, 6.25, 3.12], [658.8, -70.5, 5.9, 2.56],
+    [642.8, -65.8, 6, 2.84], [650.1, -60.8, 5.2, 2.31]
+  ].map(bankPlant), true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, leaf = green ? tm : fall, leafDepth = green ? dmat : fallDepth;
@@ -556,6 +563,11 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.
           x === 755.8 && z === -6.1 ||
+          // The six parkway detections include a roadside sign, turf
+          // and an oversized crown over two smaller plantings.
+          x === 646.4 && z === -64.4 || x === 658.5 && z === -73.8 ||
+          x === 647.4 && z === -81.4 || x === 644.2 && z === -88.6 ||
+          x === 670.8 && z === -84.2 || x === 667.9 && z === -76.5 ||
           // Replace the two merged south-bank detections with the row above.
           x === 703.6 && z === 511.4 || x === 726.7 && z === 493.8 ||
           // Sherrod at Mimosa. Open turf beneath the overhead lines.

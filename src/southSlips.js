@@ -68,12 +68,29 @@ export function southSlips(g,P,flat) {
   }
   edge.push(at(53.7,center(53.7)-1.025),at(53.7,center(53.7)+1.025),
     at(-.98,center(-.98)+1.025),at(-.98,-12.3),at(-3.08,-12.3),at(-3.08,-20.5));
-  g.set('#c8b397',.86,0,0,3).add(flat(edge,deck).toNonIndexed());
+  g.set('#d2bd9d',.86,0,0,3).add(flat(edge,deck).toNonIndexed());
   g.set('#584c42',.9);
   edge.forEach(([x,z],i)=>{
     const [a,b]=edge[(i+1)%edge.length];
     g.quad([x,deck,z],[x,.08,z],[a,.08,b],[a,deck,b]);
   });
+  // The October view shows an orange square with a shadow on the
+  // western float. Model a temporary shade clear of the walking strip.
+  const shade = (u,v,h) => xyz(west.point(95.7+u,3.48+v),deck+h);
+  const corners = [[-1.55,-1.55],[-1.55,1.55],[1.55,1.55],[1.55,-1.55]];
+  for (const [i,[u,v]] of corners.entries()) {
+    const [a,b] = corners[(i+1)%4];
+    g.set('#c5c1b9',.63,.35).bar(shade(u,v,0),shade(u,v,2.24),.033);
+    g.set(i%2 ? '#e99850' : '#f2a766',.89)
+      .tri(shade(u,v,2.24),shade(a,b,2.24),shade(0,0,3))
+      .quad(shade(u,v,2.24),shade(u,v,2.08),shade(a,b,2.08),shade(a,b,2.24));
+  }
+  // The pale transoms break up the three dark covers.
+  for (const [x,,z,angle,scale,tint] of southSlipBoats()[0]) {
+    if (tint !== '#687786') continue;
+    g.push(x,0,z,0,angle,0).set('#d7d4cc',.68)
+      .box(0,.54,-5.03*scale[2],1.95,.16,.54).pop();
+  }
   for (const [u,a,b,h,w] of ramps) {
     const side = k=>[xyz(at(u+k*w/2,a)),xyz(at(u+k*w/2,b),h)];
     const [[x,y,z],[X,Y,Z]] = side(-1), [l,r] = side(1);
@@ -88,4 +105,31 @@ export function southSlips(g,P,flat) {
       for(let i=0;i<=count;i++)g.bar(p(i/count,0),p(i/count,1.04),.039,5,1,true);
     }
   }
+}
+
+// Moored hulls in the October 2025 frame. Use the same axes as the
+// walkways so every boat stays between adjacent fingers. The station
+// is the center of the berth. The second coordinate is reach inland.
+export function southSlipBoats() {
+  const boats = [[],[]];
+  function berth(arm, station, reach, length, tint, pontoon = false) {
+    const [x,z] = arm.point(station,reach), [a,b] = arm.point(station,reach-1);
+    const scale = length / (pontoon ? 7.2 : 10.4);
+    boats[+pontoon].push([x,0,z,Math.atan2(a-x,b-z),
+      [pontoon ? .95 : .8, pontoon ? .9 : .85, scale], tint]);
+  }
+  const pale = '#fffdf1', blue = '#687786';
+  berth(west,94.93,10.23,7.6,'#d8d3bb');
+  berth(west,103.83,10.17,7.5,blue);
+  berth(west,108.28,9.5,7.1,pale);
+  berth(west,112.73,8.57,7.7,'#aeabb2');
+  berth(bend,2.1,8.81,7.05,pale,true);
+  berth(bend,11.17,8.91,8.8,blue);
+  berth(bend,15.61,9.41,9.08,pale);
+  berth(bend,20.05,8.58,5.9,'#f0e8d4',true);
+  berth(bend,24.49,8.91,8.25,'#c0c1c0',true);
+  berth(bend,28.93,8.43,7.48,'#fff1cc');
+  berth(bend,33.37,8.94,7.55,blue);
+  berth(bend,37.81,8.73,6.55,pale);
+  return boats;
 }

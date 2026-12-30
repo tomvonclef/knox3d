@@ -54,6 +54,8 @@ import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
 import { garageWalls } from './hiltonGarage.js';
 import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
+import { parkwayRamp, rampJoint } from './parkwayRamp.js';
+import { parkwaySign } from './parkwaySign.js';
 import { parkwayBarrier } from './parkwayBend.js';
 import { cutParkway, parkwayWall } from './parkwayWall.js';
 import { cutCourt } from './sterchiCourt.js';
@@ -209,6 +211,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   scene.add(kaoSign());
   parkwayWall(W,yard);
   parkwayBarrier(W,yard);
+  parkwaySign(W,yard);
   function tank(ring, x, z, y1, seed) { let r = 0; for (const p of ring) r += Math.hypot(p.x - x, p.y - z) / ring.length; const g = Math.min(...[0, 1, 2, 3].map(i => W.groundAt(x + Math.cos(i * 1.57) * r, z + Math.sin(i * 1.57) * r))), h = y1 - g, N = 40, G = yard; G.set('#d3d4cf', .55, .15, 0, 5).push(x, 0, z, 0, seed % 6).cyl(0, g + h / 2 - .3, 0, r, h + .6, N).set('#dcddd8', .6, .1, 0, 5).lathe([[r + .12, y1], [r * .5, y1 + r * .075], [.05, y1 + r * .11]], N);
     for (let y = g + 2.4; y < y1 - 1; y += 2.4) G.set('#a9aaa4', .7, .1).cyl(0, y, 0, r + .02, .05, N); G.set('#b9bab4', .5, .4).cyl(0, y1 - .1, 0, r + .14, .3, N).set('#c9b23c', .5, .3); for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P3 = (t, y, q2 = r) => [Math.cos(t) * q2, y, Math.sin(t) * q2]; G.bar(P3(a, y1 + .1), P3(a, y1 + 1.1), .03).bar(P3(a, y1 + 1.1), P3(b, y1 + 1.1), .03); }
     const st2 = Math.ceil(h / .28); for (let i = 0; i < st2; i++) { const a = i * .85 / r; G.set('#8e908b', .6, .5).push(0, g + .3 + i * .28, 0, 0, -a).box(r + .45, 0, 0, .85, .05, .3).pop(); if (i % 4 === 0) G.set('#c9b23c', .5, .3).bar([Math.cos(a) * (r + .85), g + .3 + i * .28, Math.sin(a) * (r + .85)], [Math.cos(a) * (r + .85), g + 1.35 + i * .28, Math.sin(a) * (r + .85)], .03); } G.pop(); }
@@ -467,7 +470,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       if (campusFootbridge(dk.src)) { drawCampusFootbridge(g); nth++; continue; }
       if (countyBridge(dk.src) || heslerBridge(dk.src) || eleventhBridge(dk.src) || coliseumBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
-      const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), onWestern = western.includes(dk), offset = .02 + nth++ % 6 * .008, lift = onWestern ? .028 : offset;      // a hair apart, so that two decks sharing a patch don't flicker
+      const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), onWestern = western.includes(dk), offset = .02 + nth++ % 6 * .008, lift = onWestern || rampJoint(dk.src) ? .028 : offset;      // a hair apart, so that two decks sharing a patch don't flicker
       if (name === 'North Gay Street') bridgeParking.push(...viaductParking(W, lift));
       const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = dk === westbound || dk === oak ? -4 : name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, dk === westbound || dk === oak || onWestern ? Math.abs(a) : w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !westernViaduct(dk) && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
       if (westernViaduct(dk)) westernPiers(g, dk, W.groundAt);
@@ -497,6 +500,9 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         const overOak = dk === oak && oakBarrier(i), pier = overOak ? oakPier(dk, i) : P[i];
         const clear = v => below.edge(pier[0] + side[i][0] * v, pier[2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
         if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = pier, gy = Math.max(W.groundAt(x, z), -4) - (overOak ? .55 : 0), h = y - gy - (overOak ? 1.43 : 1.5); if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 && !overOak ? i : null; } else arch = null; } } }
+    parkwayRamp(W, g, (...verts) => {
+      for (const [q, v, s] of verts) { p.push(...q); nn.push(0, 1, 0); dd.push(v, s, Math.abs(v), -4); }
+    });
     busPaving((P, uv, tint) => P.forEach((q2, i) => { p.push(...q2); nn.push(0, 1, 0); dd.push(...uv[i], 40, tint); }));
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); G.setAttribute('aD', new T.Float32BufferAttribute(dd, 4)); const m = new T.Mesh(G, deckMat(img)); m.receiveShadow = m.castShadow = true; scene.add(m); const M = new T.Mesh(g.done(), propMat({ side: T.DoubleSide })); M.castShadow = M.receiveShadow = true; scene.add(...chunk(M, 1024)); }
   function archSpan(g, i0, i1, P, side, h, steel) { const n = 12, a = P[i0], b = P[i1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), rise = Math.min(h * .8, L * .32); for (const s of [-.72, .72]) { let prev = null; for (let k = 0; k <= n; k++) { const t = k / n, x = a[0] + (b[0] - a[0]) * t + side[i0][0] * s, z = a[2] + (b[2] - a[2]) * t + side[i0][1] * s, yd = a[1] + (b[1] - a[1]) * t - 1.6, y = yd - 1 - rise * Math.pow(Math.abs(t * 2 - 1), 2.1); g.set(steel ? '#5d7f74' : '#c2baaa', .85, steel ? .3 : 0, 0, 5); if (prev) g.bar(prev, [x, y, z], steel ? .5 : .95); if (k % (steel ? 1 : 2) === 0 && k && k < n) g.bar([x, y, z], [x, yd, z], steel ? .28 : .5); if (steel && prev && k > 1) g.bar(prev, [x, yd, z], .2); prev = [x, y, z]; } } }

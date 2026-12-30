@@ -626,6 +626,11 @@ export function roadPaint(W, u, lots, pip) {
       return y + .075;
     };
   }
+  // The short ground link now sits on the retaining walls between decks.
+  for (const r of roads) if (W.parkwayRamp && r.p[0][0] === 681.7 && r.p[0][1] === -72.5) {
+    r.br = true; // paint into the deck texture, clear of the ground below
+    r.height = (x,z) => W.surfAt(x,z) + .045;
+  }
   const yAt = (r, x, z, s) => r.height ? r.height(x, z) : !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
   for (const c of cross) { const [x, z] = at(c.r, c.s); c.v = (c.x - x) * -c.dz + (c.z - z) * c.dx; }
   const extra = sideLanes(W.city), mouths = openings(W.city);

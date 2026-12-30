@@ -656,3 +656,68 @@ y 9.9. The transverse runs crest near 10.8 and 10.4, then drop to about
 rack, 112 project onto steel and 31 fall through gaps. Pipe count,
 individual fittings, stair details, supports and finishes are estimates.
 The overhead structures leave the walking grid on the ground.
+
+## South approach to the railroad bridge (I15)
+
+The right end of [Antony-22's downstream view](https://commons.wikimedia.org/wiki/File:NS_K%26A_Line_Bridge_2025c.jpg)
+(1 April 2025, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
+shows a low open truss at the bank. Moving out over the river there
+are six triangular panels, then a taller seven-panel span with diagonals
+leaning toward its center, then six more triangles. The two nearer
+shore piers have ledges just above the water. The next two have
+stone courses and deeper caps.
+
+Use the same camera as I14. For the 1940 × 730 window starting at
+(3830,1750) in the original image, the four shafts at row 550 span
+about 232, 190, 195 and 175 pixels from left to right. The old bridge
+rendered at 287, 261, 236 and 219 pixels. The adjusted profiles give
+235, 194, 194 and 187. The projected waterline differs by 10–20 pixels.
+The change keeps the track alignment and water level fixed.
+
+The [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+confirm the change in depth. Within 5 m of the track center and 28 cm
+of the estimated lower chords, the median heights are 11.84, 8.92,
+8.65 and 8.89 m above datum, going north from the south bank
+(71, 135, 92 and 103 returns). The first span previously used a solid
+girder ending near y 14.6. Its shallow truss now lands on a raised
+seat at station 28. Returns near the top of this seat extend across
+about 6.9 m. Its underside, the short end panel, bearing plates,
+web thicknesses and stone joints are estimates.
+
+The [bridge mesh](../src/railbridge.js) keeps the same sequence of
+steel colors on the other spans. The channel truss, both of its
+supports and the other railway crossings are unchanged.
+
+## Boats across from the stadium (H16)
+
+The sample at (−32,896) is in open water. Use the USDA NAIP flight of
+11 October 2025 for both the [cruiser][h16boat] to the west and the
+[occupied slips][h16slips] to the southeast. The [April 2023 view][h16old]
+shows a different arrangement. These are static placements for the
+October flight. The wake is transient.
+
+The white cruiser points 14° east of north. Model the hull at
+(−93.37,872.03), 16.55 m long and 5.2 m across the widest part.
+Use the brighter outline including the boarding step. In the 960 × 1080
+crop at 30 pixels/m, threshold the mean RGB value above 160, select the
+largest connected patch and fill its holes. Area of intersection divided
+by area of union with the projected hull and step changes from 68% to
+80%. The improvement persists for thresholds 145 and 175. The image
+also guided the fit. Foam at the stern makes the length uncertain.
+The three dark patches are modeled as a hatch and two roof lights.
+The height, glass, rails and seating in [flotilla.js](../src/flotilla.js)
+are estimates.
+
+On the [south bank float](../src/southSlips.js), twelve berths
+appear occupied in the crop. One previous hull ran across a finger.
+Keep its berth and realign the boat. Eleven more fill the other
+occupied berths. Oriented rectangles enclosing each hull and boarding
+step stay at least 10 cm from the deck polygon. The closest pair of
+rectangles have a gap of 1.8 m. The orange square near (−10,1017)
+with a northwest shadow is interpreted as a temporary shade. Its
+supports are 3.1 m apart, with 2.08 m of headroom at the skirt.
+Boat types, covers and direction in each slip are approximate.
+
+[h16boat]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236514,3982864,236546,3982900/960x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[h16slips]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236597,3982730,236685,3982794/1232x896.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917
+[h16old]: https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236597,3982730,236685,3982794/1232x896.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917

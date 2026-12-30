@@ -47,6 +47,7 @@ import { fairDepotLevels } from './fairDepotRoof.js';
 import { broadwayWingLevels } from './broadwayWing.js';
 import { fairBendLevels } from './fairBend.js';
 import { cooperRoofLevels } from './cooperRoof.js';
+import { jonesPierLevels } from './jonesPier.js';
 import { jonesLevels } from './jonesTanks.js';
 import { fairRailLevels } from './fairRailRoof.js';
 import { samHoustonLevels } from './samHouston.js';
@@ -91,6 +92,7 @@ import { lowerKrutchGround } from './krutchGround.js';
 import { lowerAlumniGround } from './alumniGround.js';
 import { willowGrade } from './willowGrade.js';
 import { barrierCap } from './parkwayBend.js';
+import { gradeParkwayRamp } from './parkwayRamp.js';
 import { gradeParkway, parkwayHeight, parkwaySurface } from './parkwayWall.js';
 import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
@@ -249,6 +251,7 @@ export async function loadWorld(read) {
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
     const top = W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
+    if (x > 615 && x < 690 && z > -80 && z < -11) return parkwayDeck(x,z,true) ?? top;
     if (x > 581 && x < 731 && z > -216 && z < -88) return barrierCap(W,x,z,top);
     if (top < 32 && x > 940 && z < -188 && z > -252) return parkwaySurface(W,x,z) ?? top;
     return Math.max(top, skywalkRoof(x, z) ?? top);
@@ -268,6 +271,7 @@ export async function loadWorld(read) {
     if (cap !== undefined) W.surf[(z + 1023)/2 * 1024 + (x + 1023)/2] = cap;
   }
   gradeCourt(W);
+  const parkwayDeck = gradeParkwayRamp(W);
   gradeParkway(W);
   hillGrade(W);
   westboundSurface(W);
@@ -368,6 +372,7 @@ export async function loadWorld(read) {
   // its downhill corner. Keep that slope out of the bridge interpolation.
   const lawnCells = new Set();
   gradeRiverBanks(W, HALF, lawnCells, tri);
+  jonesPierLevels(W);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
     const k = W.cell(x, z);
     if (!W.cost0[k]) continue;
@@ -383,7 +388,7 @@ export async function loadWorld(read) {
   for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const ramp = blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

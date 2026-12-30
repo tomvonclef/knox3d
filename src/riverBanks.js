@@ -1,4 +1,4 @@
-// The photo water mask pushed the bed up the bank in two places.
+// The photo water mask pushed the bed up the bank in several places.
 // Heights at the 4 m grid vertices come from the 2016 ground returns.
 // Each row follows one x coordinate, then heights every 4 m to the south.
 const banks = [
@@ -48,10 +48,52 @@ const banks = [
   [732, 484, -0.88, 2.72],
   [736, 480, -0.69, 1.75],
   [740, 476, -2.22, 1.67],
+  // Jones Street loading pier and the slope below the riverside pipes.
+  [912, 356, -0.5, -0.39, 1.5, 3.16],
+  [916, 352, -0.5, -0.73, 1.23, 2.81],
+  [920, 348, -0.5, -0.53, -0.1, 2.08, 3.52],
+  [924, 348, -0.5, -0.44, 1.45, 3.15],
+  [928, 344, -0.5, -0.8, 0.87, 2.83, 3.44],
+  [932, 340, -0.5, -0.67, 0.16, 2.29, 3.38],
+  [936, 340, -0.5, -0.3, 1.66, 3.23],
+  [940, 336, -0.5, -0.64, 1.21, 2.88, 3.36],
+  [944, 332, -0.5, -0.8, 0.7, 2.47, 3.29],
+  [948, 332, -0.5, 0.01, 1.94, 3.19, 3.33],
+  [952, 328, -0.5, -0.36, 1.39, 2.98, 3.3],
+  [956, 328, -0.8, 0.44, 2.53, 3.26],
+  [960, 324, -0.58, -0.05, 1.87, 3.11, 3.35],
+  [964, 320, -0.5, -0.56, 1.32, 2.78, 3.1],
+  [968, 320, -0.8, 0.56, 2.38, 2.94],
+  [972, 316, -0.53, -0.3, 1.78, 2.71, 3.02],
+  [976, 312, -0.5, -0.8, 1.04, 2.54, 2.76],
+  [980, 312, -0.73, 0.1, 2.04, 2.72],
+  [984, 308, -0.5, -0.45, 1.18, 2.55, 2.84],
+  [988, 304, -0.5, -0.78, 0.23, 2.0, 2.7],
+  [992, 304, -0.5, -0.53, 1.3, 2.53, 2.93],
+  [996, 300, -0.5, -0.61, 0.46, 2.17, 2.76],
+  [1000, 300, -0.5, -0.48, 1.51, 2.67],
+  [1004, 296, -0.5, -0.62, 0.56, 2.39, 2.96],
+  [1008, 292, -0.5, -0.5, 0.09, 1.83, 2.96],
+  [1012, 292, -0.5, -0.3, 1.42, 2.93],
+  [1016, 296, 0.88, 2.59, 3.13],
+  [1020, 296, 2.01],
+  [1024, 296, 2.87],
 ];
 
 export function gradeRiverBanks(W, half, groundCells, tri) {
   gradeHenleyBank(W, half, groundCells, tri);
+  // Keep Jones Street's new ground and overhead pipes out of the
+  // river shrub selection, as on the Henley bank.
+  const grade = W.bankSeedGround, top = W.bankSeedSurface;
+  const heights = new Float32Array(33*33), roofs = new Float32Array(64*64);
+  for (let j=0;j<33;j++) for (let i=0;i<33;i++)
+    heights[33*j+i] = W.groundAt(896+i*4,276+j*4);
+  for (let j=0;j<64;j++) for (let i=0;i<64;i++)
+    roofs[64*j+i] = W.surfAt(897+i*2,277+j*2);
+  W.bankSeedGround = (x,z) => x>=896 && x<1024 && z>=276 && z<404
+    ? tri(heights,33,(x-896)/4,(z-276)/4) : grade(x,z);
+  W.bankSeedSurface = (x,z) => x>=896 && x<1024 && z>=276 && z<404
+    ? roofs[((z-276)>>1)*64+((x-896)>>1)] : top(x,z);
   // These stretches have no bridge decks. Preserve the walking mask
   // and keep the walking surface on the slope beside the water.
   const cells = new Set();
@@ -63,6 +105,7 @@ export function gradeRiverBanks(W, half, groundCells, tri) {
     }
   }
   for (const k of cells) {
+    if (k<0) continue; // The last Jones Street vertex lies on the grid boundary.
     const x = (k % 512) * 4 - half + 2, z = Math.floor(k / 512) * 4 - half + 2;
     groundCells.add(k);
     W.navH[k] = W.groundAt(x,z);

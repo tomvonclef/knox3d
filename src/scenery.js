@@ -7,10 +7,11 @@ import { clearTrack, crossingSpans } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { neylandSignals, neylandTrack } from './neylandCrossing.js';
+import { jonesPier } from './jonesPier.js';
 import { riverLookout } from './riverLookout.js';
-import { southPier, southSlips } from './southSlips.js';
+import { southPier, southSlips, southSlipBoats } from './southSlips.js';
 import { landingDock, landingPier } from './landingDock.js';
-import { cruiser } from './flotilla.js';
+import { cruiser, midriverCruiser } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
   let y = -99; for (let i = 0; i < 16; i++) y = Math.max(y, W.walkAt(cx + Math.cos(i * .3927) * R0, cz + Math.sin(i * .3927) * R0)); y += .05;
@@ -115,18 +116,22 @@ export function buildScenery(W, spots, curbParking = []) {
 
   // ---- marina: the white hulls the photo caught, and the piers they lie at
   {
-    const pt = new Geo(), L = [[], []];
-    for (const x of [-.95, .95]) {
-      pt.set('#aeb4b8', .3, .85).cyl(x, .03, 0, .38, 6.55, 10, 1, Math.PI / 2)
-        .cyl(x, .12, 3.48, .38, .61, 10, .22, Math.PI / 2 + .32);
-    }
-    pt.set('#d8d3c6', .8).box(0, .48, 0, 2.6, .18, 7.2);
-    for (const d of [-1, 1]) {
-      pt.set('#6b8188', .55, .3).box(d * 1.24, .94, 0, .08, .74, 6.4);
-      pt.set('#c9ccd0', .35, .8).box(d * 1.24, 1.31, 0, .12, .08, 6.45);
-      for (const z of [-1.65, 1.93]) pt.box(d * .79, .84, z, .81, .55, 2.07);
-      for (const z of [-1, 1]) pt.bar([d * 1.21, 1.29, z * 1.76 - .5], [d * 1.14, 2.61, z * 1.23 - .5], .066);
-      pt.set('#405a65', .8).quad([0, 2.82, -2.46], [0, 2.82, 1.46], [d * 1.34, 2.57, 1.46], [d * 1.34, 2.57, -2.46]);
+    const L = [[], []];
+    function pontoon(cover) {
+      const pt = new Geo();
+      for (const x of [-.95, .95]) {
+        pt.set('#aeb4b8', .3, .85).cyl(x, .03, 0, .38, 6.55, 10, 1, Math.PI / 2)
+          .cyl(x, .12, 3.48, .38, .61, 10, .22, Math.PI / 2 + .32);
+      }
+      pt.set('#d8d3c6', .8).box(0, .48, 0, 2.6, .18, 7.2);
+      for (const d of [-1, 1]) {
+        pt.set('#6b8188', .55, .3).box(d * 1.24, .94, 0, .08, .74, 6.4);
+        pt.set('#c9ccd0', .35, .8).box(d * 1.24, 1.31, 0, .12, .08, 6.45);
+        for (const z of [-1.65, 1.93]) pt.box(d * .79, .84, z, .81, .55, 2.07);
+        for (const z of [-1, 1]) pt.bar([d * 1.21, 1.29, z * 1.76 - .5], [d * 1.14, 2.61, z * 1.23 - .5], .066);
+        pt.set(cover, .8).quad([0, 2.82, -2.46], [0, 2.82, 1.46], [d * 1.34, 2.57, 1.46], [d * 1.34, 2.57, -2.46]);
+      }
+      return pt;
     }
     // Bright patches checked against the 2025-10-11 NAIP image. Key by the baked
     // decimeter centers so a boat tied up next to a pier can still be drawn.
@@ -140,6 +145,7 @@ export function buildScenery(W, spots, curbParking = []) {
       '-1456,8141', '-1553,8288', '-1673,8417', // boathouse & dock
       '9515,3233', '432,9639', '-143,10217', // south bank pier and slips
     ]);
+    const underway = [], slips = X.piers.some(southPier);
     for (const [x, z, a, l, w] of X.boats) {
       const len = clamp(l / 10, 5.5, 17), wd = clamp(w / 10, 1.9, 5.2), t = len < 8.5 && R() < .55 ? 1 : 0;
       if (w > 70) continue;
@@ -147,12 +153,25 @@ export function buildScenery(W, spots, curbParking = []) {
       const tint = ['#ffe6cf', '#ffffff', '#ffffff', '#b8c8d6', '#f2e6d9', '#e9e4d6'][R() * 6 | 0];
       // Filter after the random draws to keep the rest of the scenery stable.
       if (fixedStructures.has(x + ',' + z)) continue;
+      // One detection runs across a finger. Place it in the measured berth below.
+      if (slips && x === -66 && z === 10230) continue;
+      if (x === -936 && z === 8733) {
+        underway.push([-93.37,0,872.03,Math.PI-.245,1,'#ffffff']);
+        continue;
+      }
       L[t].push([x / 10, 0, z / 10, an, [clamp(wd / (t ? 2.6 : 3.3), .74, 1.35), t ? 1 : clamp(k, .8, 1.35), k], tint]);
     }
+    if (slips) {
+      const [cabins, pontoons] = southSlipBoats();
+      L[0].push(...cabins);
+      inst(pontoon('#bac1c0'), pontoons, two);
+    }
     inst(cruiser(0, false), L[0], two);
-    inst(pt, L[1], two);
+    inst(pontoon('#405a65'), L[1], two);
+    if (underway.length) inst(midriverCruiser(), underway, two);
     const g = new Geo();
     riverLookout(g,W);
+    jonesPier(g,W);
     for (const r of X.piers) {
       const P = ring(r);
       if (P.length < 3) continue;
