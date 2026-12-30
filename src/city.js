@@ -1,3 +1,4 @@
+import { promenadeParking } from './promenade.js';
 import { sherrodHillRoof } from './sherrodHill.js';
 import { lowerDriveRoof } from './lowerDrive.js';
 import { grandDormer } from './grandGable.js';
@@ -110,6 +111,7 @@ import { landingBridge, terraceBeds } from './civic.js';
 import { riverfrontDoors } from './riverfrontGarages.js';
 import { mimosaShed } from './mimosaSheds.js';
 import { deckShapes } from './decks.js';
+import { hallMedian } from './hallMedian.js';
 import { westernSpans, westernViaduct, westernPiers } from './westernBridge.js';
 import { westboundShoulders, westboundBarriers, solidBarrier, oakShoulders, oakBarrier, oakBarriers, oakPier } from './i40.js';
 import { planHome, dress, brickCoat } from './houses.js'; import { garageLook, deckOf } from './garages.js';
@@ -345,7 +347,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     if (westJackson || taylor === 'base') continue;
     if (dabney === 'base') P.push(wellRing());
     const yr = gar ? y1 : y1 - par; const tr = T.ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat(); const rc = albedo(roof);
-    const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.at, ra0, gar.fill, gar.late]);
+    const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.seedAt || deck.at, ra0, gar.fill, gar.late]);
     if (deck && deck.split) for (const [rs, h, a, b, c] of deck.split) { const F = rs.map(r => r.map(p => new T.Vector2(...p))), f = F.flat(), l = Math.hypot(b, 1, c); for (const q2 of T.ShapeUtils.triangulateShape(F[0], F.slice(1))) { const [A, B, D] = q2.map(i => f[i]); for (const p of (B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y) > 0 ? [A, D, B] : [A, B, D]) v(p.x, h(p.x, p.y), p.y, -b / l, 1 / l, -c / l, ro, -ra0, rt, 1, H, 20); } }
     else if (flat) for (const [a, b, c] of tr) { const A = all[a], B = all[b], D = all[c], w = (B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y); for (const p of w > 0 ? [A, D, B] : [A, B, D]) open ? v(p.x, yr, p.y, 0, 1, 0, rc.map(q2 => q2 * .9), 2, 0, 1, H, 21) : v(p.x, yr, p.y, 0, 1, 0, ro, -ra0, rt, 1, H, 20); }
     else { // pitched: gable, gable across, hip, or a sloped skirt round a flat middle, with eaves, fascia and soffit
@@ -422,6 +424,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   { const p = [], nn = [], dd = [], g = new Geo(), wide = W.city.decks.filter(d => d[1] > 90), near = d => { let hit = 0, n = 0; for (let i = 0; i < d.length; i += 9) { n++; for (const w of wide) { let ok = false; for (let j = 0; j < w[0].length; j += 3) if (Math.hypot(d[i] - w[0][j], d[i + 1] - w[0][j + 1]) < w[1] / 2 + 35) { ok = true; break; } if (ok) { hit++; break; } } } return hit > n * .6; };
     fifthIsland(g, W);
     gayStair(g);
+    hallMedian(g);
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
     const oak = oakShoulders(shapes.D);
     const westbound = westboundShoulders(shapes.D), western = westernSpans(shapes.D);
@@ -693,6 +696,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     // the place of any detection there.
     const parked = [...depotParked(), ...tracksParked()]; for (let i = out.cars.spots.length - 1; i >= 0; i--) { const [x, z] = out.cars.spots[i]; if (southRoad(x, z) || parked.some(p => Math.hypot(p[0] - x, p[1] - z) < 5.4)) out.cars.spots[i] = [...out.cars.spots[i].slice(0, 3), -60, ...out.cars.spots[i].slice(4)]; }
     out.cars.spots.push(...parked);
+    promenadeParking(out.cars.spots);
   }
   return out;
 }

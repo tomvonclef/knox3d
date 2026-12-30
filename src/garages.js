@@ -1,3 +1,4 @@
+import { promenadeDeck } from './promenade.js';
 // Parking garages: open decks behind parapets, each built to its own measurements.
 // Floor heights, sloping sides, blank panels and stair towers come from LiDAR wall returns;
 // roofs and towers come from aerial photography. State Street's added floors and the brick
@@ -53,7 +54,8 @@ const HUE = [CREAM, GREY, WARM, PALE, '#95897a', '#a59c8b'];
 export function deckOf(part) {
   const y1 = part[2] / 10, pts = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; }; if (!part[8]) return { at: () => y1 };
   const split = part[8].flatMap(([polys, a, b, c]) => polys.map(q => [q.map(pts), (x, z) => a + b * x + c * z, a, b, c])), inside = (r, x, z) => { let k = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) k = !k; return k; };
-  return { split, at: (x, z) => { for (const [rs, h] of split) if (inside(rs[0], x, z) && !rs.slice(1).some(q => inside(q, x, z))) return h(x, z); return y1; } };
+  const at = (x, z) => { for (const [rs, h] of split) if (inside(rs[0], x, z) && !rs.slice(1).some(q => inside(q, x, z))) return h(x, z); return y1; };
+  return promenadeDeck(part, at) || { split, at };
 }
 // what one garage is like: its row above, or a mix of the same parts picked by its place on the map
 export function garageLook(part) {
@@ -125,7 +127,7 @@ function build(G, W, q, P, r, part) {
     // another story below the first one, so track floors lit on this wall.
     let litFloors = 0;
     const H = [[0, .5], [.4, .2], [1, .05]]; for (let bi = 0; bi + 1 < bend.length; bi++) for (let k = 0; k < 14; k++) { const u0 = bend[bi] / L, u1 = bend[bi + 1] / L, pt = (f, y0, y1) => { const a = x0 * f, b = L + (x1 - L) * f; return [[a + (b - a) * u0, y0, -IN * f], [a + (b - a) * u1, y1, -IN * f]]; }, fa = tk(bend[bi] + .01, k) - up, fb = tk(bend[bi + 1] - .01, k) - up; if (Math.max(fa, fb) < lo) break; for (let h = 0; h < 2; h++) { const [f0, k0] = H[h], [f1, k1] = H[h + 1], s = Math.max(f0, .03);
-        for (const [dy, j, c] of k ? [[0, 1, '#8b8881'], [-.32, .72, '#a7a398']] : [[-.32, .72, '#a7a398']]) { const [A0, B0] = pt(s, fa + dy, fb + dy), [A1, B1] = pt(f1, fa + dy, fb + dy); G.set(c, .95, 0, 0, 15); dy ? fade(G, [A1, B1, B0, A0], [k1 * j, k1 * j, k0 * j, k0 * j]) : fade(G, [A0, B0, B1, A1], [k0 * j, k0 * j, k1 * j, k1 * j]); } }
+        for (const [dy, j, c] of k ? [[0, 1, '#8b8881'], [-.32, .72, '#a7a398']] : deck.soffit ? [] : [[-.32, .72, '#a7a398']]) { const [A0, B0] = pt(s, fa + dy, fb + dy), [A1, B1] = pt(f1, fa + dy, fb + dy); G.set(c, .95, 0, 0, 15); dy ? fade(G, [A1, B1, B0, A0], [k1 * j, k1 * j, k0 * j, k0 * j]) : fade(G, [A0, B0, B1, A1], [k0 * j, k0 * j, k1 * j, k1 * j]); } }
       if (L > 14 && k >= litFloors) {
         litFloors = k + 1;
         for (let c = 5; c < L - 4; c += 9.5) G.set('#e8dcc0', .7, 0, -.35).box(c, tk(c, k) - up - .42, -3.6, 1.2, .07, .14);
@@ -134,8 +136,22 @@ function build(G, W, q, P, r, part) {
     G.set(col, .95); if (x1 - x0 > .1) { const t = Math.min(...bend.map(x => tk(x, 0))) - up - .3; fade(G, [[x0, lo - 1, -IN], [x1, lo - 1, -IN], [x1, t, -IN], [x0, t, -IN]], [.045, .045, .06, .06]); }
     if (L > 14) { const m = Math.round(L / 8.5); G.set(shade(col, .16), .95); for (let i = 1; i < m; i++) { const X = L * i / m; if (X > x0 && X < x1) { const t = deck.at(...at(X, -IN + .6)) - .4; G.box(X, (lo + t) / 2, -IN + .6, .55, t - lo, .55); } } }
   });
+  // At a transverse turn the ceiling projected in from the perimeter
+  // can poke through a lower aisle. Follow the slab all the way across.
+  if (deck.soffit) for (const [[ring], height] of deck.split) {
+    const pts = ring.map(([x,z]) => new T.Vector2(x,z));
+    G.set('#585754', .95, 0, 0, 15);
+    for (const tri of T.ShapeUtils.triangulateShape(pts, [])) {
+      G.tri(...tri.map(i => { const [x,z] = ring[i]; return [x,height(x,z)-.32,z]; }));
+    }
+  }
   // where a ramp runs down below the deck beside it: the deck's edge, and a low wall along it
   for (const [rs, h] of deck.split || []) for (const R of rs) R.forEach((a, i) => { const b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .5) return; const m = Math.ceil(L / 4), d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], side = [-1, 1].find(s => { const x = (a[0] + b[0]) / 2 - d[1] * s * .3, z = (a[1] + b[1]) / 2 + d[0] * s * .3; return Math.abs(deck.at(x, z) - h(x, z)) > 1e-3; }); if (!side) return;
+    // A change of grade on a continuous slab has no exposed edge.
+    if (deck.soffit) {
+      const level = t => deck.at((a[0]+b[0])/2 - d[1]*t, (a[1]+b[1])/2 + d[0]*t);
+      if (Math.abs(level(.01)-level(-.01)) < .02) return;
+    }
     for (let j = 0; j < m; j++) { const at2 = (t, o) => [a[0] + d[0] * t - d[1] * side * o, a[1] + d[1] * t + d[0] * side * o], t0 = L * j / m, t1 = L * (j + 1) / m, y0 = h(...at2(t0, 0)), y2 = h(...at2(t1, 0)), n0 = deck.at(...at2(t0 + .05, .3)), n1 = deck.at(...at2(t1 - .05, .3)); if (n0 + n1 - y0 - y2 < .04 || Math.min(...E.map(e => Math.abs((at2((t0 + t1) / 2, .3)[0] - e.a[0]) * e.N[0] + (at2((t0 + t1) / 2, .3)[1] - e.a[1]) * e.N[1]))) < .5) continue;
       const w = n0 + n1 - y0 - y2 > .7 ? .95 : 0, v = (p, y) => [p[0], y, p[1]], A = at2(t0, 0), B = at2(t1, 0), C = at2(t1, .2), D2 = at2(t0, .2); con(); for (const q3 of [[v(A, Math.min(y0, n0) - .1), v(B, Math.min(y2, n1) - .1), v(B, n1 + w), v(A, n0 + w)], [v(C, n1 - .05), v(D2, n0 - .05), v(D2, n0 + w), v(C, n1 + w)], [v(A, n0 + w), v(B, n1 + w), v(C, n1 + w), v(D2, n0 + w)]].slice(0, w ? 3 : 1)) G.quad(...(side < 0 ? q3 : q3.slice().reverse())); } });
   // towers, set out in the garage's own frame

@@ -2,6 +2,7 @@
 // references/stripes.md lists the aerials behind this table and says which
 // entries are estimates. roadPaint() in land.js draws the result.
 
+import { hallSection } from './hallMedian.js';
 import { sidewalk } from './curbs.js';
 import { drivewayFinder } from './driveways.js';
 
@@ -330,6 +331,16 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         if (gap > (r.w + h.o.w) / 2 + MEDIAN) continue;
         const own = Math.max(0, gap * r.w / (r.w + h.o.w) - MEDIAN / 2);
         if (v < 0) a = Math.max(a, -own); else b = Math.min(b, own);
+      }
+      // Keep the bridge paint out of the surveyed median, including
+      // where its western edge tapers to open up the turn pocket.
+      if (r.name === 'Hall of Fame Drive' && (r.br || r.bridge) && z < -800) {
+        const section = hallSection(z);
+        if (section) {
+          const edge = dz > 0 ? section[0] : section[1];
+          a = Math.max(a, (x-edge)/dz + .15);
+          divided++;
+        }
       }
       const q = narrowed(r);
       if (q && (!q.oneWay || r.one) && s > q.from && s < q.to) {

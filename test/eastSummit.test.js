@@ -107,3 +107,37 @@ test('the Town View brick strip widens into a grass crown and tapers at the east
     }
   }
 });
+
+test('Nelson refuge widens past the turn lane and has a low central passage', async () => {
+  const { nelsonPaint, nelsonRefuge } = await import('../src/nelsonRefuge.js');
+  const geo = new Geo();
+  nelsonRefuge(geo,W);
+  const island = new T.Mesh(geo.done(), new T.MeshBasicMaterial());
+  const at = (x,z) => {
+    const ray = new T.Raycaster(new T.Vector3(x,60,z),new T.Vector3(0,-1,0));
+    const [hit] = ray.intersectObject(island);
+    if (hit) return hit.point.y-W.groundAt(x,z);
+  };
+  for (const [x,z] of [[973,-825.7],[991,-824.2],[998,-823.3],[1008,-823.4]]) {
+    const h = at(x,z);
+    assert.ok(h>.13 && h<.24);
+  }
+  assert.equal(at(979,-823.8),undefined);
+  assert.equal(at(1016,-823),undefined);
+  for(let x=999.3;x<1002.7;x+=.25) for(let z=-826.1;z< -821.2;z+=.25) {
+    const h = at(x,z);
+    assert.ok(h>.025 && h<.08);
+    assert.ok(Math.abs(W.walkAt(x,z)-W.groundAt(x,z))<.08);
+  }
+  let stripes = 0;
+  nelsonPaint((a,b,c,d,width) => {
+    if (width === .59) stripes++;
+    const length = Math.hypot(c-a,d-b);
+    for (const side of [-1,0,1]) for (let i=0;i<=20;i++) {
+      const x = a+(c-a)*i/20-(d-b)*side*width/(2*length);
+      const z = b+(d-b)*i/20+(c-a)*side*width/(2*length);
+      assert.equal(at(x,z),undefined);
+    }
+  });
+  assert.equal(stripes,10);
+});

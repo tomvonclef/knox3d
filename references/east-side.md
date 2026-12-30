@@ -139,3 +139,46 @@ the mesh footprint before leaf transparency. Of those, 113 are within
 1 m of the upper surface. Branches inside the canopy also produce
 returns. Both detail levels share the new trunk transform. The 160 other
 instances in the two checked tiles retain their transforms and colors.
+
+### Hall of Fame Drive median beside Patton Street (L1)
+
+The [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237042,3984663,237080,3984701/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237042,3984663,237080,3984701/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP views show a darker
+divider between two lighter carriageways. The [whole bridge](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236940,3984549,237182,3984791/1162x1162.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[south end](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237028,3984514,237134,3984620/870x870.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show the taper toward the stop line. The high deck
+shifts sideways between flights. Use the [2016 laser survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+for its position. At z = −927 the median is about 4.3 m wide and
+21 cm higher than the pavement 3–5 m from the median axis. It narrows
+to 1.3 m by the landing. The nose shape, finish and curb bevel are
+estimates. The bridge lane marks follow the higher of the overlapping
+decks and stay outside the median. Lane counts follow the available
+width. The aerials do not resolve the exact stripe pattern.
+
+The southbound deck was high through the bend. Fifteen heights
+between z = −894.8 and −810.5 now follow the falling grade while
+leaving the northbound landing unchanged. Each span still has a level
+cross section. Keep the divider above the higher slab even where the
+surveyed road tilts across the bend.
+
+For 2,853 non-noise returns between 35.55 and 37.45 m at least
+10 cm inside the median, median absolute vertical error against the top
+triangles fell from 14.2 to 2.1 cm. The 95th percentile fell from 20.0
+to 9.4 cm and the maximum from 33.4 to 21.6 cm. Within 0.5–9 m of
+each edge on the bend (−890 ≤ z < −804), the median error fell from
+10.5 to 4.6 cm on the west side (2,697 returns) and from 13.4 to
+12.4 cm on the east (2,726 returns). These measure the fit to the same
+survey used for the profile. The remaining east-side error reflects
+the simplified crossfall.
+
+### East Summit Hill east of Nelson Avenue (P2)
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237563,3984554,237647,3984608/1344x864.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237563,3984554,237647,3984608/1344x864.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+show a tapered island about 46 m long with a pedestrian cut near
+x = 1000. Outer edges rise about 17–24 cm in the 2016 USGS 3DEP
+survey. Follow the local road grade for the island in
+`src/nelsonRefuge.js`. The warning strip color and surface materials
+are estimates. The 3.72 m passage separates two sets of five bars.
+
+The earlier markings would cover 6.72 m² of the raised surface.
+The revised stop lines, dashes and crossing bars clear it completely.
+Across 13,440 samples the markings stay 4.0–6.5 cm above pavement.

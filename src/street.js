@@ -14,6 +14,7 @@ import { raisedMedians } from './medians.js';
 import { hannahIsland } from './hannahIsland.js';
 import { blackstockIsland } from './blackstock.js';
 import { unsignalizedWalk } from './crossings.js';
+import { nelsonRefuge } from './nelsonRefuge.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
 import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
@@ -476,6 +477,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   const medians = new Geo();
   const garden = new Geo();
   summitMedians(medians, W, garden);
+  nelsonRefuge(garden, W);
   S.geo(garden, 855, -816);
   willowSplitter(medians, W);
   S.geo(medians, 620, -785);

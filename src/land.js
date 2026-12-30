@@ -13,6 +13,7 @@ import { henleyGores } from './henleyGores.js';
 import { regasPaint, regasStall } from './regasSite.js';
 import { U as depotAxis, depotPath, depotParking, terminalPoint } from './terminalPlan.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
+import { nelsonPaint } from './nelsonRefuge.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { drawDriveways, drivewayShader, openings } from './driveways.js';
@@ -203,12 +204,14 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  }
  // The campus side of Cumberland widens at both turn pockets.
  // Measurements share the James Agee origin used for the line work.
- if(w.x > -842. && w.x < -606. && w.y > 434. && w.y < 558.){
+ if(w.x > -861. && w.x < -606. && w.y > 434. && w.y < 567.){
    vec2 d=w-vec2(-745.1,502.5);
    vec2 p=mat2(.933788,.357827,-.357827,.933788)*d;
    float z=p.x<0.?12.45-.021*p.x:11.45-.025*p.x;
-   float road=min(min(z-p.y,p.y+6.02+.023*p.x), min(p.x+100.,140.-p.x));
-   float blend=smoothstep(-100.,-84.,p.x)*(1.-smoothstep(132.,140.,p.x));
+   // The south curb widens earlier opposite the turn lane at 16th.
+   float start=-100.-23.*smoothstep(6.,10.,p.y);
+   float road=min(min(z-p.y,p.y+6.02+.023*p.x), min(p.x-start,140.-p.x));
+   float blend=smoothstep(start,-84.,p.x)*(1.-smoothstep(132.,140.,p.x));
    L.r=mix(L.r,max(L.r,min(road,2.9)),blend);
  }
  // Henley at Main. The measured raised island in methodist.js
@@ -571,6 +574,19 @@ export function roadPaint(W, u, lots, pip) {
   const along = (d, x, z) => { let best = [1e9, 0]; for (let i = 0; i + 5 < d.length; i += 3) { const ax = d[i] / 10, az = d[i + 1] / 10, ex = d[i + 3] / 10 - ax, ez = d[i + 4] / 10 - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), q = Math.hypot(ax + ex * t - x, az + ez * t - z); if (q < best[0]) best = [q, (d[i + 2] + (d[i + 5] - d[i + 2]) * t) / 10]; } return best; };
   for (const r of roads) if (r.br) { let best = 3; for (const [d] of W.city.decks) { let e = 0; for (const f of [0, .5, 1]) { const [x, z] = at(r, r.L * f); e = Math.max(e, along(d, x, z)[0]); if (e >= best) break; } if (e < best) { best = e; r.dk = d; } } r.H = new Map(); }
   const deckY = (r, s) => { if (!r.H.has(s)) { const [x, z] = at(r, clamp(s, 0, r.L)); r.H.set(s, along(r.dk, x, z)[1]); } return r.H.get(s); };
+  // The two Hall of Fame slabs overlap. At the median either one
+  // can be on top, so read the higher face under the ribbon vertex.
+  const hallDecks = (W.city.decks ?? []).filter(([p,,,name]) => name === 'Hall of Fame Drive' && p[1] < -8000);
+  for (const r of roads) if (r.br && hallDecks.some(([p]) => p === r.dk)) {
+    r.height = (x,z) => {
+      let y = 0;
+      for (const [p,w] of hallDecks) {
+        const [d,h] = along(p,x,z);
+        if (p === r.dk || d <= w/20 + 1.2) y = Math.max(y,h);
+      }
+      return y + .075;
+    };
+  }
   const yAt = (r, x, z, s) => r.height ? r.height(x, z) : !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
   for (const c of cross) { const [x, z] = at(c.r, c.s); c.v = (c.x - x) * -c.dz + (c.z - z) * c.dx; }
   const extra = sideLanes(W.city), mouths = openings(W.city);
@@ -614,7 +630,7 @@ export function roadPaint(W, u, lots, pip) {
         o.joined = [lo + .75, hi - .75].map(v => r.cl < 3 && layout.joined(r, s, x - dz * v, z + dx * v)); return o; });
       // Keep the measured part separate from the rest of each long
       // road ribbon. Retain the surface wear through the intersections.
-            if (campus && r.p[0][0] === -745.1) la = Math.max(la, 100.13);
+      if (campus && r.p[0][0] === -745.1) lb = -1; // Agee to 16th
       // The Oak and Broadway deck ends have stop bars ahead of the
       // mapped junction. End their centerlines before the crossings.
       if (r.name === 'Oak Avenue' && r.p[0][0] === -349) la = Math.max(la, 7.65);
@@ -647,6 +663,11 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'Western Avenue' && r.p[0][0] === -945.1) lb = Math.min(lb, 43.5); // Dale stop
       // Keep the Commerce parking line and centerline behind the stop.
       if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
+      // The two carriageways beside the Nelson refuge have measured
+      // markings. The automatic four-lane lines cross the island.
+      if (r.name === 'East Summit Hill Drive' &&
+          (r.p[0][0] === 1027 && r.p[0][1] === -828.5 ||
+           r.p[0][0] === 959.2 && r.p[0][1] === -817.3)) lb = -1;
       // The Summit Hill exit flares into three staggered stops.
       if (!r.name && !r.br && r.p[0][0] === 350 && r.p[0][1] === -750.1) lb = Math.min(lb, 9);
       // The two ground links between the Summit Hill spans are an
@@ -785,6 +806,11 @@ export function roadPaint(W, u, lots, pip) {
         continue;
       }
     }
+    if (x === 999.8 && z === -817.1) {
+      nelsonPaint(bar);
+      continue;
+    }
+    if (x === 1000.3 && z === -829.5) continue;
     if (x === 344.9 && z === -717) {
       summitRampPaint(bar);
       continue;
@@ -828,6 +854,7 @@ export function roadPaint(W, u, lots, pip) {
       continue;
     }
     drawCrossing(c, bar, taken);
+    if (x === -891.5 && z === 566.8) continue; // campusPaint spans the turn lane at 16th
     let j = null; for (const q of r.J) if (Math.abs(q[0] - c.s) < 26 && (!j || Math.abs(q[0] - c.s) < Math.abs(j[0] - c.s))) j = q; if (!j) continue; const d = j[0] > c.s ? 1 : -1; if (r.one && d < 0) continue; const back = 3.1 + reach(c), X = x - dx * d * back, Z = z - dz * d * back, o0 = r.one ? -hw + .5 : .3, o1 = hw - .5; bar(X - dz * d * o0, Z + dx * d * o0, X - dz * d * o1, Z + dx * d * o1, .5, r, 1, c.s - d * back); }
   // the outer line of each turn or merge lane
   for (const r of roads) {

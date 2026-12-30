@@ -1,3 +1,4 @@
+import { promenadeLevels } from './promenade.js';
 import { circleParkTraffic } from './circlePark.js';
 import { onFlorida } from './floridaStreet.js';
 import { hillGrade, onHillApproach } from './hillApproach.js';
@@ -146,6 +147,7 @@ export async function loadWorld(read) {
   siteGrade(W.ground, HALF);
   W.surf = undelta(surf, 0, 1024, 1024);
   jacksonRoofLevels(W);
+  promenadeLevels(W);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
   // Park-level returns under the Sunsphere are around 15.3 m. The 4 m
   // grid mixed the east footing with the bank beneath the high approach.

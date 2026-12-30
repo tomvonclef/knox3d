@@ -6,6 +6,7 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- Promenade Garage deck, Hall of Fame median, Cumberland Avenue markings near 16th and East Summit Hill pedestrian refuge by OpenAI Codex, CC0 1.0.
 - Cooper Street barrel roof, house on Clinch Avenue, Mimosa Avenue roadway and Walnut at Main crossings by OpenAI Codex, CC0 1.0.
 - Clinch at Locust and 12th at White crossings, Summit Hill ramp markings and parking near East Summit Hill by OpenAI Codex, CC0 1.0.
 - Textiles center roof, L&N freight depot roof, Western Avenue viaduct over Grand and Summit Hill crossing at Cradle of Country Music Park by OpenAI Codex, CC0 1.0.

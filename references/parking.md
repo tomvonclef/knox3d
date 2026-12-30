@@ -142,3 +142,28 @@ the terrain is 5.0–7.8 cm, compared with −2.2 to 27.3 cm before.
 All samples stay outside the road and grass masks and clear of
 5 × 2 m boxes at the 11 local vehicle detections. The other 9,256
 segments from detected rows retain their previous coordinates.
+
+### State Street and Promenade Garage (K5)
+
+The [2025 NAIP](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236796,3984071,236976,3984251/600x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows the curved tire tracks joining the two aisles at the south end.
+The [2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236796,3984071,236976,3984251/600x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+confirms the deck outline. The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+resolves both ends and the step between the main aisles. The garage axes
+run east and south in the downtown grid from (239.4, −400.8). At e = −8 and
++8 m, median deck elevations are about 33.56 and 31.95 m. At s = −62 and
++64 m the deck slopes continuously across the divide.
+
+The old divider cut through both turns. In `src/promenade.js`, the divider
+runs from s = −56.7 to +61.5 m. Two fitted planes span the turns, with
+the ceiling directly beneath the slabs. The ramps simplify the camber,
+especially at the north wall. The original part 145 supplies the footprint
+and the car placement seed. The turn areas stay clear of generated cars.
+The heights describe the upper deck only. Stall orientation, occupancy and
+structure below the slab remain approximate.
+
+At 16,247 survey returns within 14 m of the axis and 67 m of the midpoint,
+median absolute distance in height to the rendered deck dropped from
+50 cm to 2 cm. The old mesh missed 44 projections along the join. The
+new mesh covered all of them. The sample includes returns from parked
+cars, so larger residuals remain.
