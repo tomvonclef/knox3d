@@ -499,7 +499,10 @@ test('Broadway at Cooper keeps four crossings and all four stops inside the flar
   const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
     .extract({ left: 1388, top: 498, width: 88, height: 80 }).greyscale().raw().toBuffer();
   const paint = near(-308,-755,16,1);
-  assert.equal(paint.length, 2*(13+12+9+10+3+3+2+3));
+  // The three white lane boundaries now extend to this approach.
+  const lines = paint.filter(t => t.every(([,z]) => z > -742.5));
+  assert.equal(lines.length, 6);
+  assert.equal(paint.length-lines.length, 2*(13+12+9+10+3+3+2+3));
   for (const [x,z] of paint.flat()) {
     const u = (x+330)*2-.5, v = (z+775)*2-.5;
     const i = Math.floor(u), j = Math.floor(v), a = u-i, b = v-j;
@@ -959,4 +962,28 @@ test('12th and White have four close-spaced walks and a clear approach from Clin
     } else assert.ok(Math.abs(width-.3)<.001);
   }
   assert.deepEqual(hits,[2,4,2,4]);
+});
+
+test('Broadway Viaduct has three lanes and a hatched transition before Cooper', () => {
+  const span = roads.find(r => r[3] === 'Broadway Viaduct' && r[4]);
+  const m = streetMarks(readRoad(span));
+  assert.deepEqual(m.map(q => [q.lanes,q.split]), [[3,2],[3,1]]);
+  const {position,aA,aB} = paint;
+  let hatch = 0, sections = 0;
+  const mid = [];
+  for (let i=0; i<position.count; i+=3) {
+    const x = position.getX(i), z = position.getZ(i);
+    if (x < -342 || x > -298 || z < -728 || z > -483) continue;
+    if (aA.getW(i) > 0 && (aA.getW(i) & 256)) {
+      assert.equal(aB.getY(i),-1);
+      sections++;
+    }
+    if (aA.getW(i) !== -4.75) continue;
+    if (Math.abs(aA.getZ(i)-.14)<.001) hatch++;
+    // At midspan the yellow pair lies east of center.
+    if (Math.abs(z+587)<4) mid.push(x-(-327.8-(z+558.2)*17.2/170.8));
+  }
+  assert.ok(sections > 500 && mid.length > 0);
+  assert.ok(mid.every(v => v > 1.4 && v < 2));
+  assert.equal(hatch,36); // 14 diagonals, four split into two quads
 });

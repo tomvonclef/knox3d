@@ -795,3 +795,22 @@ and all 28 of 28 are brighter now. This measures the fit to the source
 photograph. Continue the west row at an estimated spacing past the frame.
 Keep the south walk, signals and hydrant. The three revised walks and
 west stop clear the curb by at least 35 cm on 16,800 samples.
+
+### Broadway Viaduct over the tracks (F4)
+
+The [October 2025 span](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236273,3984275,236323,3984415/700x1960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [north approach](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236286,3984380,236341,3984515/770x1890.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show
+two southbound lanes and one northbound lane between solid white
+bike lane lines. The [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236286,3984380,236341,3984515/770x1890.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+also shows the yellow hatching where the extra southbound lane
+gives way to the northbound left turn. Keep the bridge in place.
+Its apparent position shifts between flights with the height above
+the tracks. Use the midpoint between the white lines as the datum.
+
+Across 430 sections at 30 cm spacing, the 2025 median white line
+separation was 10.43 m. The yellow pair sat 1.68 m east of their
+midpoint. The model uses 10.36 and 1.72 m, with a median offset
+error of 10 cm. The 14 diagonals and dash phase are estimates.
+End each marking on its own side of the skew north deck edge.
+At 75,621 sample points the revised deck paint clears the surface
+by 4.0–6.4 cm. The 4,550 approach samples clear it by 5.0–6.1 cm.

@@ -517,3 +517,24 @@ vertical difference to the highest face fell from 16.7 to 1.6 cm and
 the 95th percentile from 69.1 to 7.9 cm. The maximum rose from 4.10
 to 4.27 m at a return on the roof beneath the screen. These comparisons
 use the same survey that supplied the fit.
+
+### West Hill Avenue at South Broadway (H12)
+
+The house on the southwest corner, part 658, has low white roofs at
+both ends and a raised gray roof in the middle. See the
+[October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236556,3983294,236586,3983321/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236556,3983294,236586,3983321/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917).
+The [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+put the low roofs near 40 m, the two raised bays near 41.5 m and 42.8 m,
+and the middle crest near 43 m. The profiles in `hillBroadwayRoof.js`
+start at (−48.7, 435.5). The first coordinate runs down the east wall,
+the last toward Maplehurst. The measured surfaces replace the full-length
+hip and generated wing gable. Preserve the wing walls, porch and steps.
+The folds between the measured sections and the eave projection are
+estimates.
+
+Ray tests against the 423 class 6 returns in the footprint put median
+absolute height error at 0.058 m, down from 0.777 m. The 90th percentile
+fell from 4.05 m to 0.32 m. The mesh has four unchanged facade spans
+and the same 1,007 triangles below 38.75 m. All four walls reach the
+soffit and the roof forms a closed shell.

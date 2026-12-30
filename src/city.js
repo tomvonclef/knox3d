@@ -1,4 +1,5 @@
 import { promenadeParking } from './promenade.js';
+import { mainGarageParking } from './mainGarage.js';
 import { sherrodHillRoof } from './sherrodHill.js';
 import { lowerDriveRoof } from './lowerDrive.js';
 import { grandDormer } from './grandGable.js';
@@ -12,6 +13,7 @@ import { arthurGables } from './arthurGables.js';
 import { arthurRoof } from './arthurRoof.js';
 import { clarkRoof } from './clarkRoof.js';
 import { clarkHouse } from './clarkHouse.js';
+import { hillBroadwayRoof } from './hillBroadwayRoof.js';
 import { clinchHouse } from './clinchHouse.js';
 import { laurelHip } from './laurelHip.js';
 import { ageeRoof } from './ageeRoof.js';
@@ -354,6 +356,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       const ring = P[0], ty = form ? form[0] : 3, rh = gab / 10; let bl = 0, bd = [1, 0]; if (form && ty < 4) bd = [Math.cos(form[1] / 57.2958), Math.sin(form[1] / 57.2958)]; else for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], L = a.distanceTo(b); if (L > bl) { bl = L; bd = [(b.x - a.x) / L, (b.y - a.y) / L]; } }
       let u0 = 1e9, u1 = -1e9, w0 = 1e9, w1 = -1e9; for (const p of ring) { const u = p.x * bd[0] + p.y * bd[1], w = -p.x * bd[1] + p.y * bd[0]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); w0 = Math.min(w0, w); w1 = Math.max(w1, w); }
       const um = (u0 + u1) / 2, wm = (w0 + w1) / 2, hu = (u1 - u0) / 2, hw = (w1 - w0) / 2, gable = ty < 3, hr = gable ? hu : Math.max(0, hu - hw * .95), sl = form ? albedo(form.slice(3)) : rc, [sr, sg, sb] = form ? form.slice(3) : [1, 1, 1], cover = !form ? 0 : sg > sr * 1.045 && sg > 105 ? 2 : sr > sb * 1.24 && sr > 150 ? 3 : 1, rw = [cover, 0, 1, H], rcol = sl.map(q2 => q2 * (cover === 2 ? .85 : cover === 3 ? .85 : .8) + .01), O = .42, F = .2, n = ring.length, trim = lk.trim || [.5, .48, .44];
+      if (seed === 386 && hillBroadwayRoof(part, yard)) {
+        if (home) dress(home, W, t, sid, col, { ring, y1, rh:0, bd, col:rcol, w:rw, flatWing:true }, q.leaves > 30, beds);
+        continue;
+      }
       const T3 = (a, b, c, col3, st3, w = [0, 0, 1, H], flip) => { const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let nn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const l = Math.hypot(...nn); if (l < 1e-5) return; nn = nn.map(q2 => q2 / l); const pts = [a, b, c]; if (flip(nn)) { pts.reverse(); nn = nn.map(q2 => -q2); } for (const q2 of pts) v(...q2, ...nn, col3, ...(typeof w === 'function' ? w(q2) : w), st3); };
       const upw = nn => nn[1] < 0, dn = nn => nn[1] > 0, Q4 = (a, b, c, d, ...r3) => { T3(a, b, c, ...r3); T3(a, c, d, ...r3); };
       if (stepped) {
@@ -668,7 +674,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
 
   // ---- parked cars you can step on
   out.cars = { list: [], mesh: [] };
-  { const sp = spots, curbParking = [], deckCars = (decks, R, sp) => { for (const [P, yAt, a0, fill] of decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs(W.surfAt(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y]); } } } };
+  { const sp = spots, curbParking = [], deckCars = (decks, R, sp) => { for (const [P, yAt, a0, fill] of decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs((W.deckSeedAt || W.surfAt)(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y]); } } } };
     deckCars(out.decks.filter(d => !d[4]), R, sp);
     { const sg = buildScenery(W, sp, curbParking); for (const m of [...sg.children]) if (m.isInstancedMesh && m.count > 60) { sg.remove(m); sg.add(...chunkInst(m)); } scene.add(sg); }
     for (let i = sp.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0;[sp[i], sp[j]] = [sp[j], sp[i]]; } out.cars.spots = q.cars < 400 ? sp.filter((c, i) => i % 5 < 3 || Math.hypot(c[0] - 80, c[1] + 322) < 350) : sp;
@@ -697,6 +703,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     const parked = [...depotParked(), ...tracksParked()]; for (let i = out.cars.spots.length - 1; i >= 0; i--) { const [x, z] = out.cars.spots[i]; if (southRoad(x, z) || parked.some(p => Math.hypot(p[0] - x, p[1] - z) < 5.4)) out.cars.spots[i] = [...out.cars.spots[i].slice(0, 3), -60, ...out.cars.spots[i].slice(4)]; }
     out.cars.spots.push(...parked);
     promenadeParking(out.cars.spots);
+    mainGarageParking(W.city.parts,out.cars.spots);
   }
   return out;
 }

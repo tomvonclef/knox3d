@@ -13,6 +13,7 @@ import { henleyGores } from './henleyGores.js';
 import { regasPaint, regasStall } from './regasSite.js';
 import { U as depotAxis, depotPath, depotParking, terminalPoint } from './terminalPlan.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
+import { broadwayLanes } from './broadwayLanes.js';
 import { nelsonPaint } from './nelsonRefuge.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
@@ -317,6 +318,16 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  if(w.x>636. && w.x<645. && w.y> -382. && w.y< -370.){
    L.b=-L.r-.21; sk=0.; kd=0.; sX=-3.;
  }
+ // Blackstock. Continue the field entrance behind the concrete
+ // apron, widening the outside of the turn into the parking aisle.
+ if(w.x> -953. && w.x< -920. && w.y> -243. && w.y< -222.){
+   vec2 p=mat2(.932541,.361063,-.361063,.932541)*(w-vec2(-950.85,-245.85));
+   float a=clamp((p.y-8.)/8.,0.,1.), b=clamp((p.y-9.4)/13.4,0.,1.);
+   float west=-2.35+3.7*a*a+1.55*max(p.y-16.,0.);
+   float east=5.48+13.52*b*(1.4+b*(.2-.6*b))-.27*max(p.y-23.,0.);
+   float drive=min(min(p.x-west,east-p.x),min(p.y-7.34,27.-p.y));
+   L.g=max(L.g,drive); L.b=min(L.b,-drive); sX=min(sX,-drive);
+ }
  // The Gay Street sidewalk ends at the Sterchi retaining wall.
  if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
    vec2 court=mat2(.819648,.572867,-.572867,.819648)*(w-vec2(64.,-644.));
@@ -574,6 +585,8 @@ export function roadPaint(W, u, lots, pip) {
   const along = (d, x, z) => { let best = [1e9, 0]; for (let i = 0; i + 5 < d.length; i += 3) { const ax = d[i] / 10, az = d[i + 1] / 10, ex = d[i + 3] / 10 - ax, ez = d[i + 4] / 10 - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), q = Math.hypot(ax + ex * t - x, az + ez * t - z); if (q < best[0]) best = [q, (d[i + 2] + (d[i + 5] - d[i + 2]) * t) / 10]; } return best; };
   for (const r of roads) if (r.br) { let best = 3; for (const [d] of W.city.decks) { let e = 0; for (const f of [0, .5, 1]) { const [x, z] = at(r, r.L * f); e = Math.max(e, along(d, x, z)[0]); if (e >= best) break; } if (e < best) { best = e; r.dk = d; } } r.H = new Map(); }
   const deckY = (r, s) => { if (!r.H.has(s)) { const [x, z] = at(r, clamp(s, 0, r.L)); r.H.set(s, along(r.dk, x, z)[1]); } return r.H.get(s); };
+  const span = roads.find(r => r.br && r.name === 'Broadway Viaduct' && r.p[0][0] === -339.6);
+  const broadway = span?.dk ? [span,...roads.filter(r => !r.br && r.name === 'Broadway Viaduct' && r.p[0][0] === -310.6)] : [];
   // The two Hall of Fame slabs overlap. At the median either one
   // can be on top, so read the higher face under the ribbon vertex.
   const hallDecks = (W.city.decks ?? []).filter(([p,,,name]) => name === 'Hall of Fame Drive' && p[1] < -8000);
@@ -603,7 +616,7 @@ export function roadPaint(W, u, lots, pip) {
     // The two visible ends of Carmichael and the full length of
     // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
     // Marion and Historic Preservation use measured dividers below.
-    const unmarked = coliseumLane(r) || southApproach(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
+    const unmarked = broadway.includes(r) || coliseumLane(r) || southApproach(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const mimosa = r.name === 'Mimosa Avenue Southeast' && r.p[0][0] === 381.3;
@@ -640,7 +653,6 @@ export function roadPaint(W, u, lots, pip) {
       if (r.name === 'North Broadway' && r.p[0][0] === -308.2) la = Math.max(la, 11.55);
       if (r.name === 'Cooper Street' && r.p[0][0] === -308.2) la = Math.max(la, 12.8);
       if (r.name === 'West Depot Avenue' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.65);
-      if (!r.br && r.name === 'Broadway Viaduct' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.15);
       // Clear the walk over the south end of the Hall of Fame bridge
       // and stop the ramp markings short of the west crosswalk.
       if (r.br && r.name === 'Hall of Fame Drive' && r.p[0][0] === 813.3) la = Math.max(la, 6.8);
@@ -711,6 +723,7 @@ export function roadPaint(W, u, lots, pip) {
   // Kinds are negative whole numbers. On a bridge they are a quarter
   // higher, which tells onDeck() in tools/deckPaint.js to paint the deck.
   const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0, extra = PLAIN) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, k > 5 ? L * (m > 1 ? t1 : t0) : 0, w / 2, rd?.br ? .25 - k : -k], [0, 0, 0, 0], extra); } } };
+  for (const r of broadway) broadwayLanes(r,at,along,bar,span.dk);
   // the striped wedge at each ramp, cut off where the pavement ends
   for (const [ax, az, bx, bz, r] of henleyGores(wedges, vert, W.groundAt)) bar(ax, az, bx, bz, .45, r.br ? r : null, 1, near0(r, (ax + bx) / 2, (az + bz) / 2), [0, 0, r.br ? 0 : 1, 1]);
   // Circle Drive. Keep the full width of the walkway where the

@@ -1,4 +1,5 @@
 import { promenadeLevels } from './promenade.js';
+import { mainGarageLevels } from './mainGarage.js';
 import { circleParkTraffic } from './circlePark.js';
 import { onFlorida } from './floridaStreet.js';
 import { hillGrade, onHillApproach } from './hillApproach.js';
@@ -21,6 +22,7 @@ import { arthurGableLevels } from './arthurGables.js';
 import { arthurLevels } from './arthurRoof.js';
 import { clarkLevels } from './clarkRoof.js';
 import { clarkHouseLevels } from './clarkHouse.js';
+import { hillBroadwayLevels } from './hillBroadwayRoof.js';
 import { clinchHouseLevels } from './clinchHouse.js';
 import { laurelLevels } from './laurelHip.js';
 import { ageeLevels } from './ageeRoof.js';
@@ -148,6 +150,7 @@ export async function loadWorld(read) {
   W.surf = undelta(surf, 0, 1024, 1024);
   jacksonRoofLevels(W);
   promenadeLevels(W);
+  mainGarageLevels(W);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
   // Park-level returns under the Sunsphere are around 15.3 m. The 4 m
   // grid mixed the east footing with the bank beneath the high approach.
@@ -264,6 +267,7 @@ export async function loadWorld(read) {
   vanLevels(W);
   clarkHouseLevels(W);
   clinchHouseLevels(W);
+  hillBroadwayLevels(W);
   laurelLevels(W);
   ageeLevels(W);
   twelfthLevels(W);

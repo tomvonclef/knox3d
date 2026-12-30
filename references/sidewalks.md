@@ -121,3 +121,23 @@ Neither the aerial nor the laser returns substantiate automatic traffic signals 
 The [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235856,3984098,235892,3984128/720x600.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235856,3984098,235892,3984128/720x600.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show a low island between the slip lane and Blackstock. Compare the 36 × 30 m crop centered on (−749, −358). The western nose is broad and rounded. The strip of contrasting material at the narrow end is estimated. The two mapped paths have no painted bars in either flight.
 
 Use the same 16 cross sections in `src/hannahIsland.js` for the curb and walking surface. The top is 5.3–10.0 cm above the interpolated ground. Its elevations allow the road overlay to pass underneath. The 68 ground-classified 2016 USGS returns inside the outline put the median absolute difference at 3.3 cm, down from 3.9 cm on the old flat road. The 95th percentile increased from 8.9 to 10.5 cm. Some samples straddle the rounded curb. The 2025 image establishes the plan. Curb heights remain estimates.
+
+## Blackstock by the playing field
+
+Compare the [October 2025 USDA NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235644,3983968,235708,3984014/1024x736.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) with the
+[April 2023 flight](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235644,3983968,235708,3984014/1024x736.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) centered at (−947, −236). The field
+entrance is new. The 8 m width in the driveway data fits the asphalt
+behind the walk. In the newer image pale concrete spans about 16 m
+along Blackstock, covering the full walk. The apron is modeled as
+15.6 m at the back with a 0.9 m flare on each side, 2.87 m deep.
+The asphalt turns east and then south toward the parking aisle.
+Its curves, the apron flare and concrete color are estimates.
+
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+predates construction but shows the sidewalk step. Use the [wider
+aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235600,3983962,235704,3984016/1248x648.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and measure along the road toward the bridge from
+(−950.85, −245.85), with positive offsets toward the field.
+On sections 4 m apart, the 6–12 cm step lies about 4.4–4.7 m from
+the axis. The original asphalt extended to 5.5 m. Follow that step
+and taper back to the old curb at the ends. The street and the
+Western Avenue deck retain their existing grades.

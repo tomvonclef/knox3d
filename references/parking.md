@@ -167,3 +167,28 @@ median absolute distance in height to the rendered deck dropped from
 50 cm to 2 cm. The old mesh missed 44 projections along the join. The
 new mesh covered all of them. The sample includes returns from parked
 cars, so larger residuals remain.
+
+### Main Street Garage, West Hill Avenue (J11)
+
+The dark band along the southwest turn in the [2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236746,3983423,236800,3983477/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+matches a step in the [2016 USGS lidar](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The [2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236746,3983423,236800,3983477/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+also shows the two aisles and a rectangular enclosure at the southeast corner.
+The nearby ground photographs do not resolve the enclosure's use or finish.
+
+The axes in `src/mainGarage.js` run east and south in the downtown grid
+from (147.6, 299.9). The west aisle falls 5.06% southward and 4.07% eastward.
+The east aisle rises 4.87% southward. A high return crosses the west aisle
+at s = 10.83 m. Four planes approximate its camber. The enclosure rises
+to 47.71 m, the median of 209 local high returns. The outline, bay sizes
+and original placement seed come from part 507 and its existing garage
+description. Parked cars follow the two grades and avoid the step and walls.
+Interior floors below the visible deck and parking occupancy are approximate.
+
+For 8,102 survey returns inside the outline between 40 and 48 m, the median
+absolute vertical distance to the highest mesh triangle fell from 41 cm
+to 2.5 cm. The 95th percentile fell from 2.34 to 1.02 m. This sample includes
+the parapets and lower levels seen through openings. The largest difference
+increased from 4.97 to 5.55 m where a 40.05 m return at the west edge falls
+under the raised return. The 95th percentile inside each aisle is under
+6 cm, and on the high return between s = 12 and 17 m it is 7 cm.

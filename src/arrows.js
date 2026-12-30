@@ -8,7 +8,7 @@
 // paints that lane.
 const L = 'L', R = 'R', T = 'T';        // left, right, through
 export const arrows = [
-  ['Broadway Viaduct', '-3396,-4534', '275 2 L'],
+  ['Broadway Viaduct', '-3396,-4534', '275 1 L'],
   ['North Broadway', '-3082,-7551', '28 1 -L, 220 1 L, 228 1 -L'],
   ['South Broadway', '-3406,-4467', '34 0 -R, 34 1 -L, 87 0 -R'],
   ['Hall of Fame Drive', '5267,-6122 to 4745,-7531', '71 0 L, 93 0 L'],

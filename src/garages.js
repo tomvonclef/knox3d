@@ -1,4 +1,5 @@
 import { promenadeDeck } from './promenade.js';
+import { mainDeck, mainCap } from './mainGarage.js';
 // Parking garages: open decks behind parapets, each built to its own measurements.
 // Floor heights, sloping sides, blank panels and stair towers come from LiDAR wall returns;
 // roofs and towers come from aerial photography. State Street's added floors and the brick
@@ -37,7 +38,7 @@ const LIST = [
   { name: 'promenade_garage', at: [239.4, -400.8], pitch: 3.1, sp: 1.35, bay: 8.2, pw: .5, po: .04, col: WARM, deck: [.4, .41, .41], fill: .8 },
   { name: 'eleventh_street_garage', at: [-443.4, 285], pitch: 3.33, sp: 1.6, bay: 10.6, pw: .8, po: .08, col: TAN, deck: [.44, .43, .4], fill: .3, box: [[-46, -35.5, 57.5, 69, 48], [5.4, 13.3, -22.9, -15.8, 43.3, 3.4]], solar: [[-23.6, -3.6, -2, 6], [-23.6, -3.6, 21, 29], [-23.6, -3.6, 44, 52]] },
   { name: 'marble_alley_garage', at: [276.7, -483.9], pitch: 3.05, sp: 1.5, bay: 8.2, pw: .5, po: -.1, col: '#9a958a', deck: [.4, .4, .39], fill: .5 },
-  { name: 'main_street_garage', at: [147.6, 299.9], pitch: 3.05, sp: 1.7, bay: 6.4, pw: .9, po: .14, col: '#9d9482', deck: [.4, .39, .37], fill: .2 },
+  { name: 'main_street_garage', at: [147.6, 299.9], box: [mainCap], pitch: 3.05, sp: 1.7, bay: 6.4, pw: .9, po: .14, col: '#9d9482', deck: [.4, .39, .37], fill: .2 },
   { name: 'hotel_garage', at: [19.1, -519.1], pitch: 3, sp: 1.55, bay: 8.4, pw: .6, po: .05, col: '#a1967f', deck: [.4, .39, .37], fill: .3 },
   { name: 'clinic_garage', at: [-40.9, -479.8], pitch: 3, sp: 1.3, bay: 6.8, pw: .45, po: -.08, col: '#85817a', deck: [.38, .38, .37], fill: .4 },
   // Parking decks tucked against other buildings, which stand in for the walls on those sides.
@@ -55,7 +56,7 @@ export function deckOf(part) {
   const y1 = part[2] / 10, pts = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; }; if (!part[8]) return { at: () => y1 };
   const split = part[8].flatMap(([polys, a, b, c]) => polys.map(q => [q.map(pts), (x, z) => a + b * x + c * z, a, b, c])), inside = (r, x, z) => { let k = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) k = !k; return k; };
   const at = (x, z) => { for (const [rs, h] of split) if (inside(rs[0], x, z) && !rs.slice(1).some(q => inside(q, x, z))) return h(x, z); return y1; };
-  return promenadeDeck(part, at) || { split, at };
+  return promenadeDeck(part, at) || mainDeck(part, at) || { split, at };
 }
 // what one garage is like: its row above, or a mix of the same parts picked by its place on the map
 export function garageLook(part) {
@@ -126,7 +127,13 @@ function build(G, W, q, P, r, part) {
     // The lights span the whole wall. A later ramp segment can expose
     // another story below the first one, so track floors lit on this wall.
     let litFloors = 0;
-    const H = [[0, .5], [.4, .2], [1, .05]]; for (let bi = 0; bi + 1 < bend.length; bi++) for (let k = 0; k < 14; k++) { const u0 = bend[bi] / L, u1 = bend[bi + 1] / L, pt = (f, y0, y1) => { const a = x0 * f, b = L + (x1 - L) * f; return [[a + (b - a) * u0, y0, -IN * f], [a + (b - a) * u1, y1, -IN * f]]; }, fa = tk(bend[bi] + .01, k) - up, fb = tk(bend[bi + 1] - .01, k) - up; if (Math.max(fa, fb) < lo) break; for (let h = 0; h < 2; h++) { const [f0, k0] = H[h], [f1, k1] = H[h + 1], s = Math.max(f0, .03);
+    const H = [[0, .5], [.4, .2], [1, .05]]; for (let bi = 0; bi + 1 < bend.length; bi++) for (let k = 0; k < 14; k++) { const u0 = bend[bi] / L, u1 = bend[bi + 1] / L, pt = (f, y0, y1) => { const a = x0 * f, b = L + (x1 - L) * f; const pair = [[a + (b - a) * u0, y0, -IN * f], [a + (b - a) * u1, y1, -IN * f]];
+        // At Main's high turn even the next floor down can cross the
+        // exposed ramp when projected inward from the wall.
+        if (k === 1 && q.name === 'main_street_garage') {
+          for (const p of pair) p[1] = Math.min(p[1], deck.at(...at(p[0],p[2])) - .4);
+        }
+        return pair; }, fa = tk(bend[bi] + .01, k) - up, fb = tk(bend[bi + 1] - .01, k) - up; if (Math.max(fa, fb) < lo) break; for (let h = 0; h < 2; h++) { const [f0, k0] = H[h], [f1, k1] = H[h + 1], s = Math.max(f0, .03);
         for (const [dy, j, c] of k ? [[0, 1, '#8b8881'], [-.32, .72, '#a7a398']] : deck.soffit ? [] : [[-.32, .72, '#a7a398']]) { const [A0, B0] = pt(s, fa + dy, fb + dy), [A1, B1] = pt(f1, fa + dy, fb + dy); G.set(c, .95, 0, 0, 15); dy ? fade(G, [A1, B1, B0, A0], [k1 * j, k1 * j, k0 * j, k0 * j]) : fade(G, [A0, B0, B1, A1], [k0 * j, k0 * j, k1 * j, k1 * j]); } }
       if (L > 14 && k >= litFloors) {
         litFloors = k + 1;

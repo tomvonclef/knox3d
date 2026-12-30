@@ -13,6 +13,10 @@ function area(x, z, angle, rectangles) {
 }
 
 const areas = [
+  // Blackstock beside the playing field. The south curb runs about
+  // a meter inside the mapped road. Round back into it at both ends.
+  area(-950.85, -245.85, .3734, [[-28, 13.6, 4.48, 7.4, 'lb', 3.8]]),
+  area(-950.85, -245.85, .3734 + Math.PI/2, [[-7.4, -4.48, -56, -24, 'lb', 4]]),
   // West walk on 12th from Laurel to the Clinch crossing. The gutter
   // bottom in the 2016 survey runs about 45 cm east of this edge.
   area(-592.6, 138.3, 23.8*Math.PI/180, [[14.8, 18.1, -1.65, 58.45, 'l', 2.65]]),
