@@ -23,6 +23,14 @@
 </header>
 <div id="problem" role="alert" hidden><span></span><button>Retry</button></div>
 <footer>Drag to pan &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; WASD to travel</footer>
-<a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+<a class="credit" href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap contributors</a>
+<script>
+  // The map credit shows for the first five seconds. Then the link leads to the credits page.
+  requestAnimationFrame(() => setTimeout(() => {
+    const link = document.querySelector('.credit');
+    link.href = '../../credits.html';
+    link.textContent = 'Credits';
+  }, 5000));
+</script>
 <script type="module" src="./main.js"></script>
 </html>
