@@ -538,3 +538,30 @@ absolute height error at 0.058 m, down from 0.777 m. The 90th percentile
 fell from 4.05 m to 0.32 m. The mesh has four unchanged facade spans
 and the same 1,007 triangles below 38.75 m. All four walls reach the
 soffit and the roof forms a closed shell.
+
+### World’s Fair Park Drive at the rail yard (E5)
+
+The building on the north side of the curve has a 58 m street wall and two
+angled ends. The [2016 USGS lidar](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+shows an arch cresting at about 41.5 m. In `src/fairBend.js` the x axis runs
+35° north of east from (−405.1, −411.6). A quadratic fit to the central
+roof describes both its curvature and the slight skew of the crest.
+Separate fits at either end turn down to the original footprint. The
+northeast coping stands at 41.12 m. The generated walls now meet a lower
+fascia at 39.25 m, clear of the lowest part of the arch. The surface grid
+also clears 22 cells at 40.44 m just beyond those walls.
+
+For the photo comparison use a north-up 60 m square at (−385, −433).
+To register the four wall corners, the [2025 crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236210.25,3984157.22,236270.25,3984217.22/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+moves 2.25 m east and 0.78 m south and the [2023 crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236204.40,3984156.90,236264.40,3984216.90/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+moves 3.6 m west and 1.1 m south. Both flights show rooftop equipment on
+the southwest half of the arch. The enclosure by the rear edge has 75
+survey returns above 41.7 m to constrain its slope. The arrays beside it
+appear only in the later photographs. Their individual sizes, heights
+and counts are approximate. The nearby ground photos do not resolve them.
+
+Across 2,996 survey points inside part 723 between elevations 39 and 45 m,
+the median absolute vertical error fell from 18.4 to 2.0 cm, and the
+95th percentile from 67 to 40 cm. The maximum rose from 4.02 to 4.62 m
+at nine unclassified high returns near (43, −16) in local coordinates.
+Neither later flight shows a clear structure or shadow there.

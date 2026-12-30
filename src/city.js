@@ -28,6 +28,7 @@ import { tulipWorks } from './tulipWorks.js';
 import { blackstockRoof } from './blackstockRoof.js';
 import { marketCornerRoof } from './marketCornerRoof.js';
 import { walnutClinchRoof } from './walnutClinchRoof.js';
+import { fairBendRoof } from './fairBend.js';
 import { cooperRoof } from './cooperRoof.js';
 import { fairRailRoof } from './fairRailRoof.js';
 import { samHoustonPorch } from './samHouston.js';
@@ -36,6 +37,7 @@ import { rockRoof } from './rockStreet.js';
 import { jacksonRoof } from './jacksonRoof.js';
 import { depotParking } from './depotParking.js';
 import { nelsonParking } from './nelsonParking.js';
+import { dawsonParking } from './dawsonParking.js';
 import { fairParking } from './fairParking.js';
 import { vineParking } from './vineParking.js';
 import { hillParking } from './hillParking.js';
@@ -280,7 +282,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const profile = cooperRoof(part, yard) ?? fairRailRoof(part, yard, P[0]) ??
+    const profile = fairBendRoof(part, yard) ?? cooperRoof(part, yard) ?? fairRailRoof(part, yard, P[0]) ??
       walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
       middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
     if (profile === 'skip') continue;
@@ -551,6 +553,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   for (let i = spots.length - 1; i >= 0; i--) if (onStation(...spots[i]) || underRamp(...spots[i])) spots.splice(i, 1);
   for (const l of W.city.lots) { const P = [[]]; for (let i = 0; i < l.length; i += 2) P[0].push(new T.Vector2(l[i] / 10, l[i + 1] / 10)); if (mids.some(([x, z]) => pip(x, z, P))) continue; const bb = new T.Box2().setFromPoints(P[0]), a = -seg0(P[0]), ux = Math.cos(a), uz = Math.sin(a), c = bb.getCenter(new T.Vector2()), D = bb.min.distanceTo(bb.max) / 2, L = []; const ok = (x, z) => pip(x, z, P) && W.surfAt(x, z) - W.groundAt(x, z) < 1.6;
     for (let v = -D, row = 0; v < D; v += row++ % 2 ? 6.2 : 11.5) for (let u = -D; u < D; u += 2.75) { const x = c.x + ux * u - uz * v, z = c.y + uz * u + ux * v; if (!(ok(x, z) && ok(x + uz * 2.4, z - ux * 2.4) && ok(x - uz * 2.4, z + ux * 2.4))) continue; for (const s of [-1.375, 1.375]) if (s < 0 || R() < .5) L.push([x + ux * s + uz * 2.5, z + uz * s - ux * 2.5, x + ux * s - uz * 2.5, z + uz * s + ux * 2.5]); } stalls.push(L); }
+  // This paved lot is missing from both the detected rows and lot polygons.
+  if (W.city.roads.some(r => r[3] === 'Dawson Street')) stalls.push(dawsonParking());
   scene.add(...chunk(roadPaint(W, img, stalls, pip), 700));
   await tick('Painting the lanes', .66);
 

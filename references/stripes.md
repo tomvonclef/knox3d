@@ -814,3 +814,25 @@ error of 10 cm. The 14 diagonals and dash phase are estimates.
 End each marking on its own side of the skew north deck edge.
 At 75,621 sample points the revised deck paint clears the surface
 by 4.0–6.4 cm. The 4,550 approach samples clear it by 5.0–6.1 cm.
+
+### State Street south of Union Avenue (K6)
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236903,3984063,236943,3984099/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236903,3984063,236943,3984099/1200x1080.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+place the crossing and stop about 9.0 and 12.2 m south of (299.7, −325.7)
+along State. The generated centers were 7.9 and 11.0 m. The western
+end of the stop is faint. Use the visible extent across the travel lanes.
+
+The 2025 image gives a repeat distance close to 0.61 m on both halves
+of the crossing. The estimated 16 bars use that spacing across the
+visible span. The coarser 2023 image confirms the extent only. The 2025
+mean brightness of samples on the projected bars relative to the gaps
+rose from −1.8 to +18.8 on an 8-bit scale. For the stop it rose from
+−13.9 to +41.7.
+
+The three west bars follow the break in grade. In 4,004 samples on the
+crossing and stop, the paint sits 2.8–7.6 cm above the pavement. Keep
+the original signal anchors. Leave Union's centerline intact. It is
+clearer in the 2023 image east of the junction. The [2016 USGS ground
+returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+there agree with the model within 3.5 cm at the median of 485 samples.

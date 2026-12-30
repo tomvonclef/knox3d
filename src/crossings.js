@@ -257,6 +257,19 @@ export function hallBridgePaint(deck, bar) {
 }
 
 export function measuredPaint(c, bar) {
+  // State south of Union. Preserve the mapped signal locations.
+  // Split the west bars at the crown to keep them on the pavement.
+  if (c.x === 302.9 && c.z === -318.5) {
+    for (let i = 0; i < 16; i++) {
+      const t = i/7.5 - 1, x = 303.3 + 4.19*t, z = -317.6 - 1.88*t;
+      if (i < 3) {
+        bar(x-.64, z-1.35, x, z, .3, null);
+        bar(x, z, x+.64, z+1.35, .3, null);
+      } else bar(x-.64, z-1.35, x+.64, z+1.35, .3, null);
+    }
+    bar(302.78, -313.68, 308.81, -316.43, .5, null);
+    return true;
+  }
   // At Poplar the diagonal west walk is in tree and vehicle shadow
   // in the 2025 flight. Use the 2023 frame for its south landing.
   if (c.x === -220.9 && c.z === 340.9) {

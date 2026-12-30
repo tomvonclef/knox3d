@@ -987,3 +987,44 @@ test('Broadway Viaduct has three lanes and a hatched transition before Cooper', 
   assert.ok(mid.every(v => v > 1.4 && v < 2));
   assert.equal(hatch,36); // 14 diagonals, four split into two quads
 });
+
+test('State at Union keeps the south zebra on grade and the parking lines behind the stop', async () => {
+  const { position, aA, aB } = paint;
+  assert.ok(cross.some(([x,z]) => x===3029 && z===-3185));
+  assert.ok(!unsignalizedWalk(3029,-3185));
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left:2608, top:1360, width:80, height:72 }).greyscale().raw().toBuffer();
+  const counts = Array(16).fill(0);
+  let stop = 0, approach = 0;
+  for (let i=0; i<position.count; i+=3) {
+    if (Math.hypot(position.getX(i)-303,position.getZ(i)+317)>12) continue;
+    const xyz = [i,i+1,i+2].map(j => [position.getX(j),position.getZ(j),position.getY(j)]);
+    const mid = k => xyz.reduce((a,p) => a+p[k]/3,0);
+    const dx = mid(0)-299.7, dz = mid(1)+325.7;
+    const e = .9125*dx-.409*dz, s = .409*dx+.9125*dz;
+    if (Math.abs(e)>5.1 || s<7 || s>13) continue;
+    if (aA.getW(i)>0 && aA.getY(i)>208 && aA.getY(i)<224) {
+      assert.equal(aB.getY(i),215);
+      approach++;
+    }
+    if (aA.getW(i)!==-1) continue;
+    checkPaint(kerb,80,280,-344,xyz);
+    const [[x,z,y],[u,v,h],[a,b,c]]=xyz;
+    for (let m=0; m<=12; m++) for (let n=0; m+n<=12; n++) {
+      const ground=W.groundAt(x+(u-x)*m/12+(a-x)*n/12,z+(v-z)*m/12+(b-z)*n/12);
+      const gap=y+(h-y)*m/12+(c-y)*n/12-ground;
+      assert.ok(gap>.02 && gap<.08);
+    }
+    if (s>11) {
+      assert.ok(Math.abs(s-12.2)<.15);
+      stop++;
+    } else {
+      const index = Math.round((e+.028)/.612+7.5);
+      assert.ok(index>=0 && index<16);
+      counts[index]++;
+    }
+  }
+  assert.ok(approach>0);
+  assert.equal(stop,6);
+  assert.deepEqual(counts,Array.from({length:16},(_,i) => i<3 ? 4 : 2));
+});

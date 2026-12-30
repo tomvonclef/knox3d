@@ -38,6 +38,7 @@ import { blackstockLevels } from './blackstockRoof.js';
 import { marketCornerLevels } from './marketCornerRoof.js';
 import { walnutClinchLevels } from './walnutClinchRoof.js';
 import { fairDepotLevels } from './fairDepotRoof.js';
+import { fairBendLevels } from './fairBend.js';
 import { cooperRoofLevels } from './cooperRoof.js';
 import { fairRailLevels } from './fairRailRoof.js';
 import { samHoustonLevels } from './samHouston.js';
@@ -79,6 +80,7 @@ import { atchleySurface } from './atchleyPlan.js';
 import { lowerCourtGround } from './courtGround.js';
 import { lowerKrutchGround } from './krutchGround.js';
 import { lowerAlumniGround } from './alumniGround.js';
+import { willowGrade } from './willowGrade.js';
 import { gradeParkway, parkwayHeight, parkwaySurface } from './parkwayWall.js';
 import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
@@ -282,6 +284,7 @@ export async function loadWorld(read) {
   blackstockLevels(W);
   marketCornerLevels(W);
   walnutClinchLevels(W);
+  fairBendLevels(W);
   cooperRoofLevels(W);
   fairRailLevels(W);
   fairDepotLevels(W);
@@ -315,6 +318,7 @@ export async function loadWorld(read) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
+  willowGrade(W,HALF);
   // Under James White Parkway at the north edge the survey's ground had been
   // drawn up toward the decks. The LiDAR beside them is flat: run straight
   // from its west side to its east.

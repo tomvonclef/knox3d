@@ -192,3 +192,19 @@ the parapets and lower levels seen through openings. The largest difference
 increased from 4.97 to 5.55 m where a 40.05 m return at the west edge falls
 under the raised return. The 95th percentile inside each aisle is under
 6 cm, and on the high return between s = 12 and 17 m it is 7 cm.
+
+## Dawson Street east lot at Sevier Avenue
+
+The [October 2025 USDA NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237418,3982994,237486,3983070/952x1064.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows fresh white lines
+in the asphalt lot on Dawson. The [April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237418,3982994,237486,3983070/952x1064.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows the same paved area with much fainter markings. The car rows
+and the fallback lot polygons both missed it.
+
+Use the junction at (799.6, 702.2) as the origin, with v heading
+uphill along Dawson and u perpendicular toward the buildings. The
+double rows share lines 26.7 and 44.6 m uphill, with dividers about
+2.7 m apart. At the street edge the dividers stop before the model’s
+driveways. Include only the visible east end of the row under the tree.
+The line ends and widths are estimates. The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+supports the existing slope. At 1,629 ground returns in the central lot
+the median absolute difference from modeled grade is 1.8 cm.

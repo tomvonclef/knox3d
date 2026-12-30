@@ -182,3 +182,23 @@ are estimates. The 3.72 m passage separates two sets of five bars.
 The earlier markings would cover 6.72 m² of the raised surface.
 The revised stop lines, dashes and crossing bars clear it completely.
 Across 13,440 samples the markings stay 4.0–6.5 cm above pavement.
+
+### Willow beneath the Summit Hill exit (K2)
+
+[Willow Avenue](https://www.openstreetmap.org/way/19540487) continues
+beneath the [elevated exit](https://www.openstreetmap.org/way/49829512).
+The [October 2025 photograph](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236951,3984534,237011,3984570/1200x720.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows Willow on both sides. The 2016 USGS 3DEP ground class includes
+returns from the ramp here, around 27.4 m, a full seven metres above the
+approach pavement. In the old terrain the ground reached 26.18 m and
+came within 2 cm of the underside of the ramp.
+
+Fit the lower road between the two visible approaches, keeping the
+exit, buildings and painted lines in place. The plane in
+`src/willowGrade.js` uses 405 inliers from 431 ground returns below
+22 m within 3 m of Willow's centerline, x = 335–380 m. The median
+absolute error on all 431 returns fell from 10.7 to 3.0 cm. The pavement
+under the bridge is interpolated. There are no low survey returns
+between x = 351 and 363 m. Across 39,762 samples beneath
+the ramp, minimum clearance to the modeled soffit improved
+from 0.018 to 5.52 m. These are model estimates.
