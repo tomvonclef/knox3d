@@ -6,7 +6,7 @@ import { loadWorld } from '../src/world.js';
 import { LAWN, millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS, YARD_DOORS } from '../src/millMine.js';
 import { lilyCorner, lilyPart, cornerPoint, SHOPS } from '../src/lilyCorner.js';
 import { depotCorner, depotCornerPart, depotCornerPoint } from '../src/depotCorner.js';
-import { CRANES, depotSite, depotSiteWalk, siteCleared } from '../src/depotSite.js';
+import { CRANES, depotSite, depotSiteWalk, HEAPS, siteCleared } from '../src/depotSite.js';
 import { BLOCK, GAPS, GATE, ROWS } from '../src/depotClosure.js';
 import { depotGround } from '../src/depotGround.js';
 import { backdropPart, depotBackdrop } from '../src/depotBackdrop.js';
@@ -15,7 +15,7 @@ import { depot } from '../src/depot.js';
 import { buildScenery } from '../src/scenery.js';
 import { regasTrees } from '../src/regasSite.js';
 import { depotFurniture, depotStreet } from '../src/depotStreet.js';
-import { FENCES } from '../src/walk.js';
+import { DECKS, FENCES } from '../src/walk.js';
 
 // Signs paint on a canvas in the browser. The geometry needs none of it.
 globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 100 }) : () => {}, set: (o, k, v) => { o[k] = v; return true; } }) }) };
@@ -101,6 +101,22 @@ test('the haul gate on Central stays open and felled trees stay out', () => {
   const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [ox, oz] = cornerPoint(-4, 19); const hit = ray([ox, W.groundAt(ox, oz) + 1, oz], [m[0] - ox, 0, m[1] - oz], named('depot_building_site'));
   assert.ok(!hit || hit.distance > Math.hypot(m[0] - ox, m[1] - oz) + 3, 'something blocks the gate');
   const t = W.trees; let cut = 0; for (let i = 0; i < W.nTrees; i++) cut += siteCleared(t.x[i] / 10, t.z[i] / 10); assert.ok(cut > 0 && cut < 40, `${cut} trees`);
+});
+
+test('a walker climbs over each dirt pile instead of passing through it', () => {
+  const site = named('depot_building_site'), row = q => q.map(v => Math.round(v * 100) / 100).join(), written = new Set(DECKS.map(row));
+  const strips = depotSiteWalk(W)[0]; assert.ok(strips.length > 100 && strips.length < 400, `${strips.length} strips`);
+  for (const s of strips) assert.ok(written.has(row(s)), 'src/walk.js is out of date: run node pipeline/2g_walk.mjs');
+  const rounded = strips.map(s => row(s).split(',').map(Number));
+  // The highest strip underfoot, as Explorer looks for it.
+  const floor = (x, z) => { let y = W.groundAt(x, z); for (const [ax, ay, az, bx, by, bz, w] of rounded) { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, u = (x - ax) * ux + (z - az) * uz; if (u < -.35 || u > L + .35 || Math.abs((x - ax) * uz - (z - az) * ux) > w / 2) continue; y = Math.max(y, ay + (by - ay) * Math.min(1, Math.max(0, u / L))); } return y; };
+  for (const [[u, w], rx, rz, h] of HEAPS) for (const [a, b] of [[1, 0], [0, 1], [.7, .7], [.7, -.7]]) {
+    let last, peak = 0;
+    for (let k = -1.5; k <= 1.5; k += .02) { const [x, z] = millPoint(u + a * k * rx, w + b * k * rz), y = floor(x, z), up = y - W.groundAt(x, z), seen = ray([x, 60, z], [0, -1, 0], site).point.y;
+      if (last !== undefined) assert.ok(Math.abs(y - last) < .8, `a step of ${(y - last).toFixed(2)} m at ${k.toFixed(2)}`); last = y; peak = Math.max(peak, up);
+      if (Math.abs(k) < .7) near(y, seen, .45, `pile at ${u}, ${k.toFixed(2)} out`); }
+    assert.ok(peak > h * .8, `${peak.toFixed(2)} m up a pile of ${h} m`);
+  }
 });
 
 test('nothing of the old parking lots is left inside the building site', () => {
