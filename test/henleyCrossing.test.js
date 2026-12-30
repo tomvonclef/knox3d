@@ -20,3 +20,22 @@ test('Henley at Main has six separate walks and three guide paths', () => {
     [-36.28,276.83],[-21.33,303.39],[1.92,292.65]]) assert.ok(covers(x,z));
   for (const [x,z] of [[-21,271.5],[-9.5,299.5]]) assert.ok(!covers(x,z));
 });
+
+test('West Hill at Henley aligns nine bars with the west ramps and clears the parking stripe', () => {
+  const bars = [];
+  assert.ok(henleyCrossing({x:20.5,z:389.2},(...args) => bars.push(args)));
+  assert.equal(bars.length,10);
+  for (const [i,[x,z,u,v,w]] of bars.slice(0,-1).entries()) {
+    assert.equal(w,.58);
+    assert.ok(Math.abs(Math.hypot(x-u,z-v)-3) < .03);
+    assert.ok(Math.abs((x+u)/2-(19.82+i*3.08/8)) < .001);
+    assert.ok(Math.abs((z+v)/2-(384.78+i*8.99/8)) < .001);
+  }
+  const [x,z,u,v,w] = bars.at(-1);
+  assert.equal(w,.59);
+  assert.deepEqual([x,z,u,v],[18.07,390.83,19.71,395.03]);
+  // The modeled parking stripe used to intersect the stop near (17.8,393.5).
+  const distance = Math.abs((u-x)*(393.5-z)-(v-z)*(17.8-x))/Math.hypot(u-x,v-z);
+  assert.ok(distance > w/2+.9);
+  assert.equal(henleyCrossing({x:44.8,z:379.1},()=>assert.fail()),false);
+});

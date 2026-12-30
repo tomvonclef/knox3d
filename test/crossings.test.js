@@ -525,8 +525,46 @@ test('the West Summit Hill turn lane has ten narrow bars and no stop line', asyn
   }
 });
 
+// Station zero is the start of the measured yellow south of the abutment.
+const gayStation = ([x,z]) => .35036*(x-597.96)+.93662*(z-694.10);
+
+test('Riverwalk zebra clears the Gay bridge slab and the terrain at the west curb', () => {
+  assert.equal(cross.find(([x,z]) => x===5941 && z===6927)[3], LOOK.zebra);
+  const { position, aA } = paint;
+  let count = 0;
+  for (let i=0; i<position.count; i++) {
+    if (aA.getW(i) !== -1) continue;
+    const x = position.getX(i), z = position.getZ(i);
+    const s = ((x-592.4)*2.2+(z-688.4)*5.7)/Math.hypot(2.2,5.7);
+    if (s<0 || s>7 || Math.abs(x-594.1)>7) continue;
+    const h = position.getY(i) - Math.max(25.625, W.groundAt(x,z));
+    assert.ok(h>.054 && h<.056);
+    count++;
+  }
+  assert.equal(count, 11*6);
+});
+
+test('South Gay has three lanes between the bridge runout and the Sevier stop', () => {
+  const approach = roads.find(r => r[3] === 'South Gay Street' && r[0][0] === 5924);
+  const [marks] = streetMarks(readRoad(approach));
+  assert.deepEqual([marks.center, marks.lanes, marks.split], [1,3,1]);
+  const white = near(604,712,19,1).filter(t => t.every(p => gayStation(p) >= -.01 && gayStation(p)<37.1));
+  const yellow = near(604,712,19,5);
+  assert.equal(yellow.length, 52);
+  assert.equal(white.length, 26 + arrowShape('R').length + 2*arrowShape('T').length);
+  const across = ([x,z]) => .35036*(z-694.10)-.93662*(x-597.96);
+  for (const p of yellow.flat()) assert.ok(Math.abs(Math.abs(across(p))-.14)<.061);
+  for (const [x,z] of [...white,...yellow].flat()) {
+    assert.ok((x-592.4)*2.2+(z-688.4)*5.7 > 7*Math.hypot(2.2,5.7));
+    assert.ok(gayStation([x,z]) < 37.1);
+  }
+  assert.equal(white.filter(t => t.every(p => Math.abs(across(p)-2.84)<.07)).length, 26);
+});
+
 test('South Gay at Sevier has four crossings, two stops and a green bike lane', async () => {
-  const white = near(617,743,21,1), cycle = near(637,728,13,9);
+  // Exclude the lane divider that ends just behind the stop bar.
+  const white = near(617,743,21,1).filter(t => t.some(p => gayStation(p)>37.1));
+  const cycle = near(637,728,13,9);
   assert.equal(white.length, 2*(23+23+19+14+2+4));
   assert.equal(cycle.length, 50);
   const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
@@ -769,4 +807,47 @@ test('Estabrook exits through a striped mouth with two stops and separate turn l
     assert.ok(!seen.has(key));
     seen.add(key);
   }
+});
+
+test('Fulmer and Peyton Manning Pass fit the narrow stripes and eight by four checkerboard', async () => {
+  const { position: p, aA, aC } = paint;
+  const kerb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 924, top: 3824, width: 104, height: 112 }).greyscale().raw().toBuffer();
+  const cells = new Map(), stripes = new Set(), gap = [], seen = new Set();
+  for (let i = 0; i < p.count; i += 3) {
+    const x = p.getX(i), z = p.getZ(i), kind = aA.getW(i);
+    if (x < -560 || x > -512 || z < 890 || z > 943) continue;
+    if (kind > 0 && (aC.getZ(i) & 524288) && Math.hypot(x + 549, z - 929.1) < 6) {
+      for (let j = i; j < i + 3; j++) gap.push(aA.getY(j));
+    }
+    if (kind !== -1 && kind !== -9) continue;
+    const t = [i,i+1,i+2].map(j => [p.getX(j),p.getZ(j)]);
+    const key = t.map(a => a.join()).sort().join('/');
+    assert.ok(!seen.has(key));
+    seen.add(key);
+    checkPaint(kerb, 104, -562, 888, t);
+    const [, [u,v], [a,b]] = t;
+    for (let m = 0; m <= 12; m++) for (let n = 0; n+m <= 12; n++) {
+      const y = p.getY(i) + (p.getY(i+1)-p.getY(i))*m/12 + (p.getY(i+2)-p.getY(i))*n/12;
+      const h = y - W.groundAt(x+(u-x)*m/12+(a-x)*n/12, z+(v-z)*m/12+(b-z)*n/12);
+      assert.ok(h > .005 && h < .095);
+    }
+    if (kind === -9) {
+      const X = (x+u+a)/3 + 549, Z = (z+v+b)/3 - 929.1;
+      const col = Math.floor(4 + (.629*X+.777*Z)/.88);
+      const row = Math.floor(2 + (.629*Z-.777*X)/.91);
+      assert.ok(col >= 0 && col < 8 && row >= 0 && row < 4);
+      assert.equal(aC.getY(i) < .5, (col + row) % 2 === 1);
+      const k = row * 8 + col;
+      cells.set(k, (cells.get(k) || 0) + 1);
+    } else if (z < 908 && Math.abs(aA.getZ(i) - .15) < .001) {
+      // Each Fulmer bar has two halves to follow the changing grade.
+      stripes.add(Math.round(.8*(x+526.8)/.61 - .6*(z-902.9)/.61));
+    }
+  }
+  assert.equal(cells.size,32);
+  for (const n of cells.values()) assert.equal(n,2);
+  assert.equal(stripes.size,14);
+  assert.ok(Math.max(...gap) - Math.min(...gap) > 3.85);
+  assert.equal(seen.size,164);
 });

@@ -1,3 +1,5 @@
+import sharp from 'sharp';
+import { depotParking } from '../src/depotParking.js';
 import { vineParking } from '../src/vineParking.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -111,4 +113,31 @@ test('West Vine leaves both parked rows and the aisle clear', () => {
     count++;
   }
   assert.equal(count,6);
+});
+
+test('West Depot preserves the eastern row and keeps the measured bays clear of the drives', async () => {
+  const lot = lots.find(r => inside(-235, -725, r)), lines = depotParking();
+  assert.ok(lot && inside(-173.2, -723.3, lot));
+  assert.equal(rows.filter((x, i) => i % 4 === 0 && x === -1732 && rows[i + 1] === -7233).length, 1);
+  assert.equal(lines.length, 55);
+  assert.equal(new Set(lines.map(q => q.join())).size, lines.length);
+  // On the rail side the mapped ring stops short of the visible
+  // parking surface. Check the same lot channel the shader samples.
+  const pavement = await sharp(Buffer.from(await read('data/land.webp')))
+    .extract({ left: 1488, top: 536, width: 180, height: 120 }).extractChannel(1).raw().toBuffer();
+  const [axis, width] = roads.find(([p]) => p[0] === -2321 && p[1] === -7485);
+  const aisle = [axis.map(v => v/10)];
+  for (const [a, b, u, v] of lines) {
+    assert.ok(Math.hypot(u-a, v-b) < 4.6);
+    for (let i = 0; i <= 20; i++) {
+      const x = a + (u-a)*i/20, z = b + (v-b)*i/20;
+      assert.ok(pavement[Math.floor((z+756)*2)*180 + Math.floor((x+280)*2)] > 128, [x,z].join());
+      assert.ok(nearest(x,z,aisle) > width/20 + 1);
+    }
+  }
+  // Stripe centers in the October flight and cars in the retained rows.
+  for (const [x,z] of [[-262,-738.5],[-224.4,-735.4],[-263,-726.3],[-261,-714.8],[-214,-706.1]])
+    assert.ok(nearest(x,z,lines) < .18);
+  for (const [x,z] of [[-243.2,-736.8],[-240.8,-736.2],[-206.2,-734.8],[-242.8,-723.8],[-242.8,-715.2]])
+    assert.ok(nearest(x,z,lines) > 1);
 });

@@ -607,3 +607,76 @@ the pavement. Keep the original grade. At the crossing, 114 ground
 returns from the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
 give a median absolute terrain error of 0.055 m and a 95th
 percentile of 0.109 m.
+
+### West Hill Avenue at Henley Street
+
+The stop on the west arm is visible in [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236627,3983350,236659,3983382/960x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+The [October 2025 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236627,3983350,236659,3983382/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows nine white bars. Use a 32 m square
+centered on (20, 389), with north up. The bars are about 3 m long
+and 0.58 m wide. The northernmost one is partly shadowed. Follow the
+line from (19.82, 384.78) toward (22.98, 394.01), stopping the last
+center at (22.90, 393.77) to keep its corners on the modeled pavement.
+The stop line runs from (18.07, 390.83) to (19.71, 395.03). Its old
+position overlapped a generated parking stripe near (17.8, 393.5).
+Leave the partly hidden walk east of Henley as mapped.
+
+The root mean square distance from the nine centers to the 2025
+paint centers fell from 1.03 to 0.18 m. Estimate those centers from
+the bright stripe pixels, accounting for the obscured northern end.
+The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+has 141 ground returns in 17.8 < x < 24.8 and 384 < z < 395. Their
+median absolute difference from the model surface is 1.7 cm.
+
+## Phillip Fulmer Way at Peyton Manning Pass
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236061,3982811,236113,3982867/936x1008.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows two different patterns.
+The [April 2023 photograph](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236061,3982811,236113,3982867/936x1008.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the crossing sites but
+does not resolve the paint as well. Leave the stadium geometry and the
+other checkerboard at Circle Park Drive intact.
+
+On the [north approach](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236063,3982823,236115,3982867/1040x880.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), sample the light and dark bands
+along the line between the curb ramps, about 37 degrees north of east.
+They repeat every 0.61 m. Fourteen bars fit between the modeled curbs.
+Shorten the stop line at the west edge and end the yellow stripes just
+before it. The south and west approaches are in shadow. Retain their
+layout, drawing the two uphill bars in halves to follow the grade and
+bringing the last west bar 18 cm clear of the old position on the curb.
+
+The [checkerboard](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236061,3982814,236087,3982836/1040x880.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) farther down Peyton Manning Pass runs
+about 51 degrees south of east. The color pattern repeats after two
+squares, about 1.83 m, on both axes. Fit eight columns and four rows
+at (−549, 929.1). The modeled crossing is slightly shorter and offset
+about half a meter from the photograph to fit the curb. The centerline
+has a 3.9 m gap for the checks.
+
+Sample the new paint triangles on a 12-division barycentric grid. All
+14,924 samples are inside the asphalt and 39–88 mm above grade. Before
+the correction 14 samples touched the curb or sidewalk, and 66 lay more
+than 95 mm above the ground.
+
+## South Gay from the Riverwalk to Sevier
+
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237205,3983015,237247,3983071/714x952.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows one lane toward the bridge and two southbound lanes. The
+[April 2023 image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237205,3983015,237247,3983071/714x952.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917)
+also shows paired arrows near the bridge. Replace the four-lane
+pattern with the double yellow, solid white divider and three visible
+arrows. End the stripes just before the existing stop bar. Widths,
+arrow shapes and the white line behind the roof are estimates.
+
+Measure the yellow line in 190 cross sections at 10 cm intervals,
+starting 8 m south of the mapped deck. Search for the brightest
+point 1.5–3.5 m east of the approach axis. The median distance from
+the modeled center of the double line falls from 2.46 m to 0.09 m
+on the fitting image. The 95 new triangles stay on pavement, clear
+of the 7 m bridge extension and the Sevier paint. The existing grade
+agrees with 928 ground returns from the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+to 3 cm at the median and 10 cm at the 95th percentile.
+
+The photographs predate the Riverwalk zebra records, [OpenStreetMap
+way 1459140429](https://www.openstreetmap.org/way/1459140429/history/1)
+from December 16, 2025 and [node 11658556792](https://www.openstreetmap.org/node/11658556792/history/3)
+from July 3, 2026. Keep all 11 bars and raise them to the higher
+of the bridge extension and the ground. Previously 2,461 of 2,992
+samples fell below the slab. All now clear the visible surface by
+46–75 mm. The bridge structure and the crossing endpoints are unchanged.

@@ -24,7 +24,8 @@ import { fifthPaint } from './fifth.js';
 import { marionPaint, blackstockCrossing } from './marion.js';
 import { councilPaint } from './councilPlace.js';
 import { muroranPaint } from './muroran.js';
-import { gayWalk, sevierJunction } from './sevierJunction.js';
+import { isGayBridge } from './bridge.js';
+import { gayWalk, sevierJunction, southApproach, southApproachPaint } from './sevierJunction.js';
 import { laneLayout, laneMiddle, packMarks, preservationPaint, sideLanes, streetMarks } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
@@ -580,7 +581,7 @@ export function roadPaint(W, u, lots, pip) {
     // The two visible ends of Carmichael and the full length of
     // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
     // Marion and Historic Preservation use measured dividers below.
-    const unmarked = coliseumLane(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
+    const unmarked = coliseumLane(r) || southApproach(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
       ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
     const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
     const muroranMouth = r.name === 'Worlds Fair Park Drive' && r.p[0][0] === -284.6;
@@ -592,7 +593,11 @@ export function roadPaint(W, u, lots, pip) {
     const median = neylandEast(r);
     const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
     const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
-      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...(median ? [medianStart,medianEnd] : []), ...bare.flatMap(s => [s - 1.6, s + 1.6]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
+      // Keep the double yellow behind the Fulmer stop and out of the
+      // four rows of checks on the first block of Peyton Manning Pass.
+      if (r.name === 'Phillip Fulmer Way' && r.p[0][0] === -589) lb = Math.min(lb, r.L - 14.4);
+      const halfWalk = r.name === 'Peyton Manning Pass' && r.p[0][0] === -542.9 ? 1.95 : 1.6;
+      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...(median ? [medianStart,medianEnd] : []), ...bare.flatMap(s => [s - halfWalk, s + halfWalk]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
       const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
         let X = x - dz * v, Z = z + dx * v;
         if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
@@ -662,7 +667,7 @@ export function roadPaint(W, u, lots, pip) {
           const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
           if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
           return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
-        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), median && mid>medianStart && mid<medianEnd || muroranMouth && mid > 108 && mid < 137 || bare.some(q => Math.abs(q - mid) < 1.6));
+        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), median && mid>medianStart && mid<medianEnd || muroranMouth && mid > 108 && mid < 137 || bare.some(q => Math.abs(q - mid) < halfWalk));
         // no parking where a driveway leaves the street
         const open = [-1, 1].map(side => gaps.some(g => g.side === side && mid > g.from && mid < g.to)), flags = fl[1] + 1024 * open[0] + 2048 * open[1];
         for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], fl[0], flags], lim, [v[5], v[6], code, v[7]]); }
@@ -734,6 +739,7 @@ export function roadPaint(W, u, lots, pip) {
   if (roads.some(r => r.name === 'Council Place Southeast')) councilPaint(vert, W.groundAt);
   drawDriveways(W.city, vert, W.groundAt);
   if (W.city.roads.some(r => r[3] === 'Estabrook Road' && r[0][0] === -2421)) estabrookPaint(bar, vert, W.groundAt);
+  if (roads.some(southApproach)) southApproachPaint(bar, vert, W.groundAt);
   medianPaint(bar, W.city);
   if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);
   const taken = [];
@@ -752,6 +758,18 @@ export function roadPaint(W, u, lots, pip) {
     }
     if (x === 431.9 && z === 204.6 || x === 436.9 && z === 216 ||
         x === 417.7 && z === 200.9 || x === 424.7 && z === 217.3 || x === 420.9 && z === 208.1) continue;
+    // The Riverwalk zebra sits on the 7 m runout. The top of the slab
+    // in bridge.js is 25 mm above the last deck station. At the west
+    // curb, exposed terrain rises slightly above the slab.
+    if (x === 594.1 && z === 692.7) {
+      const deck = W.city.decks.find(isGayBridge);
+      if (deck) {
+        const top = deck[0].at(-1)/10 + .025;
+        const height = (a,b) => Math.max(top, W.groundAt(a,b)) + .05;
+        drawCrossing({ ...c, r: { ...r, height } }, bar, taken);
+        continue;
+      }
+    }
     if (gayWalk(x, z)) {
       if (x === 611.5) sevierJunction(bar, vert, W.groundAt);
       continue;

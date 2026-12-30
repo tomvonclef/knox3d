@@ -16,7 +16,7 @@ import { drivewayFinder } from './driveways.js';
 const markings = {
   'Historic Preservation Drive': 'N2',
   'South Gay Street': 'Y2LR',
-  'South Gay Street@5924,6884': 'Y4',
+  'South Gay Street@5924,6884': 'Y3/1',
   'South Gay Street@3794,1133': 'Y4',
   'South Gay Street@3366,175': 'Y3/2L:52 Y3/1L',
   'North Gay Street': 'Y2',

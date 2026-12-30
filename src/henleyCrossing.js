@@ -1,5 +1,5 @@
-// Henley at Main and Cumberland. Map key, first and last painted centers, half
-// stripe vector, count and width. The two medians interrupt the walks.
+// Henley at Main, Cumberland and West Hill. Map key, first and last
+// painted centers, half stripe vector, count and width.
 // The source measurements and curb limits are in references/stripes.md.
 const mainWalks = [
   // Main Street. The modeled curbs pinch both approaches, especially
@@ -19,6 +19,10 @@ const cumberland = [
   [[-40.6,190.8],[-42.38,187.80],[-39.71,193.99],[1.29,-.56],12,.31,[-40.15,187.88,-37.75,193.08]],
   [[-79,207.3],[-78.86,207],[-77.14,210.93],[1.09,-.49],8,.31]
 ];
+
+// The south landing on West Hill meets the modeled curb just before
+// the last measured center. Keep the eastern walk under the trees as mapped.
+const westHill = [[20.5,389.2],[19.82,384.78],[22.9,393.77],[1.43,-.43],9,.58,[18.07,390.83,19.71,395.03]];
 
 // At Cumberland two turns share one mark. At both junctions each
 // dash follows the line between the neighboring measured centers.
@@ -56,7 +60,8 @@ function guides(bar, main) {
 
 export function henleyCrossing(c,bar) {
   const main = c.z > 240, rows = main ? mainWalks : cumberland;
-  const walk = rows.find(([[x,z]]) => c.x === x && c.z === z);
+  const matches = ([[x,z]]) => c.x === x && c.z === z;
+  const walk = matches(westHill) ? westHill : rows.find(matches);
   if (!walk) return false;
   const [, [a,b], [p,q], [u,v], n, width, stop] = walk;
   for (let i = 0; i < n; i++) {

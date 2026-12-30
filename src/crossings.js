@@ -42,7 +42,13 @@ const southCentral = { at: [3029, -5715], span: [3.44, -1.26], bar: [.37, 1.01],
 // Town View ladder. The east and west stripes flank short rungs every
 // 60 cm. Continue that spacing beneath the trees on the south side.
 const townView = { at: [7988, -5748], span: [.6, 6], bar: [1.16, -.116], count: 21, look: LOOK.ladder, mapped: [7980, -5753] };
+// Beside Neyland Stadium. See the two measured patterns and the
+// shorter checkerboard on Peyton Manning Pass in references/stripes.md.
+const peytonCheck = { at: [-5490, 9291], span: [2.21, 2.73], look: LOOK.check };
+const fulmer = { at: [-5268, 9029], span: [3.16, -2.38], bar: [.9, 1.2], count: 14,
+  mapped: [-5275, 9020], stop: [-534.78, 898.72, -531.8, 896.66] };
 const walks = [
+  peytonCheck, fulmer,
   // Hall of Fame Drive. Twelve stripes across the flared slip road.
   { at: [6311, -3702], span: [2.71, 6.2], bar: [1.36, -.6], count: 12, width: .60, mapped: [6304, -3707] },
   // 13th at Highland. The northern crossing runs diagonally between
@@ -308,12 +314,22 @@ export function measuredPaint(c, bar) {
   }
   const row = walks.find(({ at }) => at[0] / 10 === c.x && at[1] / 10 === c.z);
   if (!row) return false;
+  if (row === peytonCheck) {
+    // Keep each square on the local grade. The ends are shortened
+    // slightly to leave the modeled curbs clear.
+    const [dx, dz] = row.span, white = [.76, .74, .69, 1], orange = [.72, .23, .03, 1];
+    const at = (i, j) => [c.x + dx * (i - 4) / 4 - .707 * j, c.z + dz * (i - 4) / 4 + .573 * j];
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 8; i++) {
+      bar(...at(i, j - 1.5), ...at(i + 1, j - 1.5), .91, null, PAINT.plain, 0, (i+j)%2 ? orange : white);
+    }
+    return true;
+  }
   const { span: [dx, dz], bar: [u, v], count, width = .3, stop } = row;
   for (let i = 0; i < count; i++) {
     const t = 2 * i / (count - 1) - 1, x = row.at[0] / 10 + t * dx, z = row.at[1] / 10 + t * dz;
     // The two eastern bars on Estabrook change grade at a diagonal
     // terrain edge (x + z = 332) and then at the z = 600 grid line.
-    const cuts = row === estabrook && i >= count - 2 ?
+    const cuts = row === fulmer ? [-1, 0, 1] : row === estabrook && i >= count - 2 ?
       [-1, (332 - x - z) / (u + v), (600 - z) / v, 1] : [-1, 1];
     for (let j = 1; j < cuts.length; j++) {
       const a = cuts[j - 1], b = cuts[j];
@@ -392,10 +408,16 @@ export function drawCrossing(c, bar, taken = []) {
   const strip = (width, kind, extra, a = -hw + .1, b = hw - .1) => bar(...at(a), ...at(b), width, r, kind, c.s, extra);
   if (look === LOOK.zebra || look === LOOK.ladder) {
     for (let o = -hw + .55; o < hw - .2; o += 1.2) {
-      const [X, Z] = at(o);
+      // The last bar on Peyton Manning Pass met the raised curb.
+      const end = x === -530.8 && z === 914.5 && o > 3.5;
+      const [X, Z] = at(end ? o - .18 : o);
       if (taken.some(([u, v]) => Math.hypot(u - X, v - Z) < .95)) continue;
       taken.push([X, Z]);
-      bar(X - dx * 1.45, Z - dz * 1.45, X + dx * 1.45, Z + dz * 1.45, .58, r, 1, c.s);
+      // The east landing on Fulmer changes grade within the bars.
+      if (x === -520 && z === 913.5 && o < -2) {
+        bar(X - dx * 1.45, Z - dz * 1.45, X, Z, .58, r, 1, c.s);
+        bar(X, Z, X + dx * 1.45, Z + dz * 1.45, .58, r, 1, c.s);
+      } else bar(X - dx * 1.45, Z - dz * 1.45, X + dx * 1.45, Z + dz * 1.45, .58, r, 1, c.s);
     }
   }
   if (look === LOOK.lines || look === LOOK.ladder) {

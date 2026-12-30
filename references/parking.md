@@ -87,3 +87,31 @@ from a stripe. Keep the original row centers for the automatic lot
 check on the west side.
 
 Compare north up over a 160 × 110 m rectangle centered on (−60, −520).
+
+## Rail-side parking south of West Depot Avenue
+
+At G3 the short row on the east end of the lot suppressed the automatic
+filler across the rest of the site. In a 90 × 60 m frame at (−235, −726),
+the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236343,3984451,236433,3984511/1350x900.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023 view](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236343,3984451,236433,3984511/1350x900.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) both show
+several banks of white dividers. Measure the repeating peaks along
+each bank. The pitch ranges from 2.72 to 2.77 m. Keep the detected east
+row intact and add 55 dividers in [depotParking.js](../src/depotParking.js).
+Leave a gap where a tree shadow crosses the row, and omit the uncertain
+ends under parked vehicles. The line lengths, worn edges and corners
+under the trees are estimates. The islands themselves remain simplified.
+
+Use the parking channel of the drawn surface on the rail side. It follows
+the diagonal bank visible in both photos. The simpler map polygon stops
+up to 1.71 m short along the dividers. All 20,020 samples on the new
+triangles lie at least 82 cm inside the parking surface and 2.8–7.0 cm
+above the ground. No triangles overlap. Each line is at least 3.92 m
+from the axis of the central aisle. All 11,030 existing stall segments
+and the local parked-car candidates were unchanged.
+
+At the 20,020 samples the average brightness on a scale of 0 to 255
+was 175 in 2025 and 155 in 2023. The same points shifted 1.12 m to
+either side averaged 155 and 142 respectively. Of the 55 line positions,
+53 are brighter than their surroundings in 2025 and 48 in 2023. These
+flights were also used for the fit. In the rectangle −278 < x < −194,
+−742 < z < −700, the median absolute terrain error is 1.9 cm against
+11,402 ground returns in the 2016 USGS survey.

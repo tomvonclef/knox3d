@@ -1,8 +1,28 @@
+import { arrowShape } from './arrows.js';
 import { PAINT } from './crossings.js';
 
 // The two original points on Gay describe one diagonal walk, not two
 // perpendicular ones. Keep both records for the junction and paint once.
 export const gayWalk = (x, z) => (x === 611.5 && z === 731.5) || (x === 615.3 && z === 727.8);
+
+// The painted lanes south of the abutment run straighter than the
+// mapped axis. Leave the deck, its 7 m runout and the stop line clear.
+export const southApproach = r => r.name === 'South Gay Street' && r.p[0][0] === 592.4 && !r.br;
+
+export function southApproachPaint(bar, vert, height) {
+  const point = (u, v) => [597.96 + .35036*u - .93662*v, 694.10 + .93662*u + .35036*v];
+  for (const v of [-.14, .14]) bar(...point(0,v), ...point(36.78,v), .12, null, PAINT.yellow);
+  bar(...point(0,2.84), ...point(37.09,2.84), .13, null);
+
+  // Two arrows near the bridge and the visible through arrow closer
+  // to Sevier. The roof hides the rest of the right lane in the aerial.
+  for (const [u, v, shape] of [[1.54,4.18,'R'], [1.55,1.43,'T'], [24.1,1.43,'T']]) {
+    for (const tri of arrowShape(shape)) for (const [a, b] of tri) {
+      const [x, z] = point(u + a, v + b);
+      vert(x, height(x,z) + .055, z, [0,0,.5,-1], [0,0,0,0]);
+    }
+  }
+}
 
 // First and last bar centers, stripe count and width. The Council
 // crossing ends at the modeled curb. See references/stripes.md.
