@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Scene } from 'three';
+import { courtTrees, jacksonCourt } from '../src/jacksonCourt.js';
 import { ornamentals } from '../src/krutchTrees.js';
 import { read } from '../src/read-node.js';
 import { setSeason } from '../src/seasons.js';
-import { inStadium } from '../src/trees.js';
+import { inStadium, treeShapes } from '../src/trees.js';
+import { QUALITY } from '../src/view.js';
 import { loadWorld } from '../src/world.js';
 import { ORIGIN, lonlat } from '../tools/coordinates.js';
 import { drawnTrees, handBuilt } from '../tools/drawnTrees.js';
@@ -43,6 +45,31 @@ test('every tree drawn is on the list once, and nothing else is', () => {
     if (planted[i].id === undefined) assert.ok(Math.abs(planted[i].h - h) < .01, `the tree at ${x}, ${z} is ${h} m tall`);
   }
   assert.equal(used.size, planted.length);
+});
+
+test('a crown that the model resizes is as wide as the viewer draws it', () => {
+  // The tree north of West Hill has its two widths set by hand
+  const tree = list.find(t => t.x === 316.8 && t.z === 242.6), wide = [];
+  for (const { kind, hi } of tiles) for (let i = 0; i < hi.count; i++) { const e = hi.instanceMatrix.array.subarray(i * 16, i * 16 + 16); if (kind !== 4 && Math.hypot(e[12] - tree.x, e[14] - tree.z) < .01) wide.push([kind, Math.hypot(e[0], e[2]) + Math.hypot(e[8], e[10])]); }
+  assert.equal(wide.length, 1);
+  for (const { leaves } of Object.values(QUALITY)) {
+    // Nearly all of the leaves, without the few stray sprays
+    const G = treeShapes(leaves).hi[wide[0][0]], p = G.attributes.position, leaf = G.attributes.aLeaf, d = [];
+    for (let i = 0; i < p.count; i++) if (leaf.getX(i) > .05) d.push(Math.hypot(p.getX(i), p.getZ(i)));
+    const crown = d.sort((a, b) => a - b)[Math.floor(d.length * .93)] * wide[0][1];
+    assert.ok(Math.abs(tree.crown - crown) < .1, `${tree.crown} m on the list, ${crown} m with ${leaves} leaves`);
+  }
+});
+
+test('the trees of the round court stand on their raised beds', () => {
+  let court; jacksonCourt(g => { court = g; return {}; });
+  for (const [k, t] of list.slice(-courtTrees.length).entries()) {
+    // The ring at the foot of the trunk, in the court's own frame
+    const [x, z] = courtTrees[k], foot = [];
+    for (let i = 0; i < court.p.length; i += 3) { const r = Math.hypot(court.p[i] - x, court.p[i + 2] - z); if (r > .17 && r < .215 && court.p[i + 1] > 23 && court.p[i + 1] < 23.7) foot.push(court.p[i + 1]); }
+    assert.ok(foot.length >= 12, 'no trunk');
+    assert.ok(Math.abs(t.y - Math.min(...foot)) < .03, `foot at ${t.y}, drawn at ${Math.min(...foot)}`);
+  }
 });
 
 test('the small trees in Krutch Park lose their leaves in winter, and the shrubs do not', () => {
