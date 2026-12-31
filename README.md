@@ -117,6 +117,8 @@ npm run dev
 
 Open the address it prints. Drag to move, right-drag to turn, scroll to zoom. Append `?focus=534.03,-487.4` to open above the basketball courts. Any X,Z point in the detailed area works.
 
+The bar shows the OpenStreetMap credit while the city loads, for at least five seconds. After that, its **Credits** link opens the [credits page](credits.html), which lists the data sources and licenses. `npm run build` puts both pages in `dist`.
+
 The viewer skips static objects when opaque building fronts cover their full projected bounds. A gap between buildings keeps the object visible. Objects that can still cast a visible shadow stay in the scene. This changes rendering only. Exported meshes retain their detail.
 
 After `npm run build`, run `node tools/spot.mjs --map --viewer > dist/history.html` to add an [inspection map](docs/checks.md#random-inspections) with links to the interactive model. Serve `dist` over HTTP and open `/history.html`.
@@ -132,7 +134,9 @@ See [Exporting and streaming](docs/exporting.md) for:
 
 ### Try the streaming preview
 
-This is a test application under [experiments/block-streaming](experiments/block-streaming/), separate from Knox3D’s model and exports. [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity) extends the MeshLoD support in Babylon Lite 1.48.0. It can build a new asset/material batch after scene startup, retire empty batches, use a floating origin for MeshLoD and yield between pinned pages. It also offers opt-in selection reuse and direct draws for settled views. The preview uses the default per-frame selection. It supplies its own block window, cache, budget and measurements.
+This is a test application under [experiments/block-streaming](experiments/block-streaming/), separate from Knox3D’s model and exports. [Babylon-Lite-Infinity](https://github.com/tomvonclef/babylon-lite-infinity) extends the MeshLoD support in Babylon Lite 1.48.0. It can build a new asset/material batch after scene startup, retire empty batches, use a floating origin for MeshLoD and yield between pinned pages. It also offers opt-in selection reuse and direct draws for settled views. The preview uses the default per-frame selection.
+
+Try the [Infinity block scheduler](http://localhost:5173/experiments/block-streaming/?infinity&scheduler&repeat) with a [compatible build](docs/exporting.md#compare-the-infinity-block-scheduler). It moves window selection, prediction, shared loading, byte reservations and upload pacing into the engine. The preview still supplies the city index, textures, plants, terrain and measurements. The pilot loads up to four files of a block at once, hands them over one task at a time and gives visible work priority. With 25 ms of network latency this cut median jump recovery [by about a third in Chromium and Firefox and a quarter in Safari](docs/exporting.md#loading-a-blocks-files-together). In a [one-minute stress comparison](docs/exporting.md#jump-recovery-measurements), both windows held 60 FPS and recovered from the median jump in 167 ms. The pilot recovered faster with added network latency but had more slow frames under CPU throttling. Remove `&scheduler` to compare the original window on the same assets.
 
 Follow the [setup guide](docs/exporting.md#try-the-moving-block-window), then run `npm run dev:stream`. Choose **Lite · GLB** for the 16 downtown blocks or **Infinity · LoD** for 61 blocks with progressively finer geometry. Both modes load and release blocks as you travel. **Try repeating terrain** mirrors downtown at its edges so the ground meets at the same elevation.
 
@@ -210,7 +214,7 @@ The same camera then photographs the model, so photo and model can be laid side 
 | Colors measured from aerial photos | USDA NAIP, public domain |
 | Ground and roof textures | the CC0 materials listed in [CREDITS.md](CREDITS.md) |
 
-In short: credit OpenStreetMap, share changes to its data under the same license, check the artwork and logos before you publish them, and do what you like with the rest. [LICENSE.md](LICENSE.md) has the details.
+In short: credit OpenStreetMap, share changes to its data under the same license, check the artwork and logos before you publish them, and do what you like with the rest. In a viewer or a game, [the credit can go on the startup screen and a credits page](LICENSE.md#map-data-odbl-10). [LICENSE.md](LICENSE.md) has the details.
 
 ## Checks
 

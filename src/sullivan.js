@@ -59,7 +59,9 @@ function shop(g, r, wall, x, w, door) {
     for (const side of [-1, 1]) metal(g, '#aa8956').box(x + side * .11, 24.55, .045, .045, .49, .095);
   } else {
     sash(g, r, wall, x, 23.87, w, 2.59, frame, 1, 1);
-    metal(g, frame).box(x, 23.58, -.03, w, .58, .16);
+    // The panel stands 2 cm above the brick sill behind it. Level with it, the
+    // two flicker.
+    metal(g, frame).box(x, 23.59, -.03, w, .6, .16);
     metal(g, '#51463f').box(x, 23.58, .079, w - .16, .28, .07);
     metal(g, frame).box(x, 23.58, .117, w - .34, .13, .04);
   }
@@ -252,8 +254,8 @@ function jackson(g, r) {
   }
   brick(g); solid(g, wall, -.322, .322);
   for (const y of [32.98, 34.71]) {
-    metal(g, '#887d6c').box(east / 2, y, .071, east, .199, .353);
-    metal(g, '#b2a495').box(east / 2, y + .118, .126, east, .071, .361);
+    metal(g, '#887d6c').box(east / 2, y, .071, east + .03, .199, .353);
+    metal(g, '#b2a495').box(east / 2, y + .118, .126, east + .05, .071, .361);
   }
   for (const x of [3.12, 5.28, 9.99, 14.78, 19.45]) {
     const h = x < 4 ? 37.13 : 35.56;
@@ -281,7 +283,7 @@ function shells(g) {
     g.quad([a[0], 22.4, a[1]], [b[0], 22.4, b[1]], [b[0], topB, b[1]], [a[0], topA, a[1]]);
   };
   brick(g, '#69372f');
-  wall([end, z0 + radius], [end, z], 34.82, 32.69);
+  wall([end, z0 + radius - .32], [end, z], 34.74, 32.69);
   wall([end, z], [x, z], 32.69, 34.85);
   const [l, t] = at(central, 0, radius - .27);
   const [m, n] = at(central, seam, radius - .27);

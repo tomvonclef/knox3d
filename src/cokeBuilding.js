@@ -59,7 +59,7 @@ function inside(g) {
 }
 function streetFront(g) {
   const s = poly([[0, FLOOR], [F, FLOOR], [F, 32.2], [0, 32.2]]); for (const [a, b] of UPPER) s.holes.push(rect(a, 28, b, 29.77)); for (const [a, b] of SHOPS) s.holes.push(rect(a, 23.3, b, 27.05));
-  g.set(BRICK, .93, 0, 0, 40); solid(g, s, -.36, .36); g.set('#6b6962', .8, 0, 0, 15).box(F / 2, 32.25, -.17, F, .1, .5);
+  g.set(BRICK, .93, 0, 0, 40); solid(g, s, -.36, .36); g.set('#6b6962', .8, 0, 0, 15).box(F / 2, 32.244, -.17, F, .1, .5);
   // Brick teeth at the corner, where a neighbor was torn off or never built.
   g.set('#543831', .94); for (let y = 23.6; y < 32; y += .29) g.box(.05, y, .03, .12, .15, .08);
   for (const [a, b] of UPPER) {
@@ -162,7 +162,7 @@ function yard(g, W) {
 // The low wall with a plaque beside the storefront, and the brick step.
 function plaque(g, W) {
   const { s, north, top } = PLAQUE; face(g, A(s, north), A(s, 105.97), len => { g.set(YARD, .93, 0, 0, 40).box(len / 2, (22.9 + top - .13) / 2, -.15, len, top - .13 - 22.9, .3); g.set(CAP, .85, 0, 0, 15).box(len / 2 - .03, top - .065, -.13, len + .06, .13, .44); g.set('#22242a', .5, .4).box(1.38, 25.07, .02, .55, .46, .03); g.set('#8b8a83', .5, .5); for (let i = 0; i < 9; i++) g.box(1.38, 25.17 - i * .04, .037, .42 - (i % 3) * .05, .012, .004); g.box(1.38, 25.23, .037, .2, .03, .004); });
-  const [a, b] = [A(-24.9, 103.95), A(-24.9, 105.95)]; face(g, a, b, len => { g.set('#8a857b', .93, 0, 0, 46).box(len / 2, 23.5, .45, len, .5, .9); for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) g.set(shade('#9a8f84', .8 + ((i * 5 + j * 3) % 6) * .06), .92).box(len * (i + .5) / 8, 23.755, .1 + j * .2, len / 8 - .015, .02, .185); g.set('#a19d94', .9, 0, 0, 15).box(.35, 23.52, .92, .65, .46, .12).box(len - .35, 23.52, .92, .65, .46, .12); });
+  const [a, b] = [A(-24.9, 103.95), A(-24.9, 105.95)]; face(g, a, b, len => { g.set('#8a857b', .93, 0, 0, 46).box(len / 2, 23.5, .45, len, .5, .9); for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) g.set(shade('#9a8f84', .8 + ((i * 5 + j * 3) % 6) * .06), .92).box(len * (i + .5) / 8, 23.755, .1 + j * .2, len / 8 - .015, .02, .185); g.set('#a19d94', .9, 0, 0, 15).box(.35, 23.512, .92, .65, .46, .12).box(len - .35, 23.512, .92, .65, .46, .12); });
 }
 
 export function cokeBuilding(W, add) {

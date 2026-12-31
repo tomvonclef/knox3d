@@ -7,7 +7,11 @@ import { paintSign } from './signs.js';
 import { Geo, rng, propMat } from './common.js';
 import { face } from './crossover.js';
 import { courtPoint, courtTurn as turn, toeHeight } from './jacksonPaving.js';
+import { noGeo, sprays } from './sprays.js';
 export { courtPoint, trees as courtTrees, crown as courtCrown, yard as courtYard };
+// Leaves for the two trees from spring to autumn, for trees.js. In December
+// they are bare. Their colors in autumn, yellow and orange, are a guess.
+export const courtLeaves = () => trees.flatMap(([x, z], i) => { const tips = [], at = ([u, y, v]) => { const [a, b] = courtPoint(u, v); return [a, y, b]; }; crown(noGeo, x, z, tips); return sprays(tips.map(at), i ? .6 : .3, 46); });
 const polar = (a, r) => [r * Math.sin(a), r * Math.cos(a)];
 const pi = Math.PI,
   // Intersecting the night photograph’s mullions with the glass
@@ -1067,7 +1071,7 @@ function courtyardWalls(g) {
 
 // Fine winter branches are visible against both walls. Their placement
 // and forks follow the two trunks in the December views.
-function crown(g, x, z) {
+function crown(g, x, z, tips = []) {
   const r = rng(x < 0 ? 8379 : 8405);
   function limb(start, a, l, slope, rad, n) {
     const end = [start[0] + Math.cos(a) * l * 1.26, start[1] + slope * l, start[2] + Math.sin(a) * l * 1.24];
@@ -1079,7 +1083,7 @@ function crown(g, x, z) {
       g.bar(p,q,rad*.21,3,.48,true);
       g.bar(q,[q[0]+l*.18*Math.cos(a),q[1]+l*.37,q[2]+l*.13],rad*.101,3,.23,true);
     }
-    if (!n) return;
+    if (!n) { tips.push(end); return; }
     for (const k of [-1, 1])
       limb(
         end,

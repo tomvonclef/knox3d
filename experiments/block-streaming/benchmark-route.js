@@ -15,7 +15,7 @@ export const stressRoute = [
 // Keep the camera clock in the browser so automation round trips cannot affect pacing.
 export async function drive({ route, seconds, trace, stationary, host }, browser = window) {
   const bench = browser.streamBench, panel = browser.document.querySelector('#problem');
-  const frames = [], loads = [], stalls = [], timeline = [], recoveries = [], travelMisses = [];
+  const frames = [], loads = [], preparations = [], stalls = [], timeline = [], recoveries = [], travelMisses = [];
   const slowFrames = host ? [] : undefined;
   const nextFrame = () => new Promise(resolve => browser.requestAnimationFrame(resolve));
   // A hidden tab can suspend rAF until after it is visible again.
@@ -28,13 +28,15 @@ export async function drive({ route, seconds, trace, stationary, host }, browser
   let peakTextureBytes = 0, peakTrackedBytes = 0, peakRetainedCopyBytes = 0, peakPendingRetirements = 0;
   let framesMissingTravel = 0, framesMissingJump = 0, stalled33 = 0, stalled50 = 0;
   let segment = 0, jumpedAt, jumps = 0, miss;
-  let lastRenderMs = bench.renderMs, lastMoveMs = 0;
+  let lastRenderMs = bench.renderMs, framesDeferred = 0;
   bench.onLoad = ms => loads.push(ms);
+  bench.onPrepare = ms => preparations.push(ms);
   while (elapsed < seconds) {
     const now = await nextFrame(), ms = Math.round((now - last) * 1000) / 1000;
     elapsed = (now - start) / 1000;
     last = now;
     const state = bench.sample();
+    if (state.deferredVisible) framesDeferred++;
     if (!panel.hidden || state.failed) throw new Error(panel.innerText || 'Block load failed');
     if (interrupted || browser.document.hidden || state.bufferBytes == null) throw new Error('Lost visibility or GPU buffer tracking');
     if (state.reservedBytes > state.budgetBytes) throw new Error('Exceeded streaming budget');
@@ -76,10 +78,10 @@ export async function drive({ route, seconds, trace, stationary, host }, browser
     }
     if (ms > 33 && ++stalled33 <= 120) stalls.push({
       elapsed, ms, x: state.x, z: state.z, pending: state.pending, missingVisible: state.missingVisible, pacing: state.pacing,
-      lastRenderMs, lastMoveMs, renderMs: bench.renderMs,
+      lastRenderMs, lastMoveMs: state.moveMs, renderMs: bench.renderMs,
     });
     lastRenderMs = bench.renderMs;
-    if (elapsed >= timeline.length) timeline.push({ elapsed, ...state, moveMs: lastMoveMs });
+    if (elapsed >= timeline.length) timeline.push({ elapsed, ...state });
     if (elapsed >= seconds) break;
     if (stationary) continue;
     const t = elapsed % route.at(-1)[0];
@@ -90,12 +92,11 @@ export async function drive({ route, seconds, trace, stationary, host }, browser
     if (jump) jumps++;
     segment = i;
     const u = (t - a) / (b - a);
-    const moving = performance.now();
     bench.move(ax + (bx - ax) * u, az + (bz - az) * u, ah + (bh - ah) * u, jump ? undefined : now);
-    lastMoveMs = performance.now() - moving;
   }
   browser.document.removeEventListener('visibilitychange', interrupt);
   bench.onLoad = undefined;
+  bench.onPrepare = undefined;
   const diagnostics = bench.diagnostics();
   diagnostics.total -= initialStalls;
   diagnostics.events = diagnostics.events.filter(event => event.now > start);
@@ -106,7 +107,7 @@ export async function drive({ route, seconds, trace, stationary, host }, browser
     return { count: samples.length, p50: percentile(.5), p95: percentile(.95), p99: percentile(.99), worst: percentile(1) };
   }
   return { routeStartMs: start, fps: frames.length / elapsed, frameMs: summarize(frames), loadMs: summarize(loads),
-    jumpRecoveryMs: summarize(recoveries), incompleteJumps: jumps - recoveries.length,
+    sourceMs: summarize(preparations), framesDeferred, jumpRecoveryMs: summarize(recoveries), incompleteJumps: jumps - recoveries.length,
     travelMisses, framesMissingTravel, framesMissingJump, framesMissingVisible: framesMissingTravel + framesMissingJump,
     stallsOver33ms: stalled33, stallsOver50ms: stalled50, diagnostics,
     peakBufferBytes, peakTextureBytes, peakTrackedBytes, peakRetainedCopyBytes, peakPendingRetirements,

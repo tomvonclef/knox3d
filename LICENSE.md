@@ -63,6 +63,8 @@ You may use it for anything, including commercial work, if you:
 - credit it, for example with "© OpenStreetMap contributors" and a link to <https://www.openstreetmap.org/copyright>
 - share any changed version of the data that you make public under the same license
 
+A viewer or a game doesn't need the credit on every screen. Show it at startup, long enough to read, and keep it with its link on a credits page that is easy to find. The OpenStreetMap Foundation's [Attribution Guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) let an interactive map hide it after five seconds. Knox3D's own [viewer](index.html) and [credits page](credits.html) work this way.
+
 When sharing a README render from `images/`, include the same OpenStreetMap credit.
 
 ## Public domain and CC0 sources
