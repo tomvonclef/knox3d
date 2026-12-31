@@ -130,7 +130,7 @@ import { tracksParked } from './tracksStreet.js';
 import { southRoad } from './depotPlan.js';
 import { STREET_LIGHT } from './depotPlan.js';
 import { blountTerrace } from './blountCourt.js';
-import { albedo, pitchedTone, roofTone } from './roofColor.js';
+import { aerialColor, albedo, pitchedTone, roofTone } from './roofColor.js';
 import { blountFlats, roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
@@ -454,7 +454,7 @@ ${WALL}${FACADES}`;
   // [cap, inner face] of a parapet: glazed tile, stone or folded metal on top; roofing turned up behind, or bare wall
   function capOf(sid, seed, col, ro) { const f = seed * .7548 % 1, g = seed * .3247 % 1, L = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }; const cap = sid === 0 ? L(['#8a4b34', '#9d9484', '#6d706e', '#b9b4a6', '#54402f'][f * 5 | 0]) : sid === 1 ? L(['#b8ad98', '#9a9284', '#7b7d79'][f * 3 | 0]) : L(['#8f928f', '#b6b4ab', '#5f6361', '#a59f92'][f * 4 | 0]); return [cap, g < .62 ? ro.map(q2 => q2 * .82) : g < .84 ? L('#2f2d2b') : col.map(q2 => q2 * .8)]; }
   // the photo is stretched bright, and the air in it adds blue: take both out before calling the color paint
-  function roofKind(roof, sid, seed) { return roofTone(roof, .92 + .14 * (seed * .618 % 1)); }
+  function roofKind(roof, sid, seed) { return roofTone(aerialColor(roof, seed), .92 + .14 * (seed * .618 % 1)); }
   function pip(x, z, P) { let c = false; for (const r of P) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.y > z) !== (b.y > z) && x < (b.x - a.x) * (z - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }

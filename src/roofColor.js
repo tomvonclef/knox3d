@@ -25,6 +25,14 @@ export function pitchedTone(q, fitted = false) {
   return [painted ? green(q) : albedo(q).map(v => v * (cover > 1 ? .85 : .8) + .01), cover];
 }
 
+// Samples in `city.dat` that mix a roof with the shade and equipment on it, by
+// seed. These are the roof alone, read from the same aerial.
+const alone = {
+  // The pale strip behind (131, -378). The band beside it holds the units.
+  753: [239, 243, 239]
+};
+export const aerialColor = (sample, seed) => alone[seed] || sample;
+
 // [linear color, covering]: 0 white membrane, 1 gravel, 2 black membrane and
 // 3 brown gravel. Bluish dark roofs are black membrane under a blue sky, not
 // blue metal. `shade` varies light roofs a little from one to the next.

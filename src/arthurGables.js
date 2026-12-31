@@ -1,6 +1,9 @@
 // First building on the west side of Arthur south of West 5th.
 // The main 1:2 pitch continues into three steeper cross gables.
 // Survey coordinates and estimates in references/roof-layouts.md.
+import { Color } from 'three';
+import { pitchedTone } from './roofColor.js';
+
 const theta = Math.atan2(1, 3), c = Math.cos(theta), s = Math.sin(theta);
 const world = ([u, v]) => [-979.9 + c * u - s * v, -968.8 + s * u + c * v];
 const local = (x, z) => [c * (x + 979.9) + s * (z + 968.8), -s * (x + 979.9) + c * (z + 968.8)];
@@ -43,7 +46,7 @@ export function arthurGables(part, g, spans, facade) {
     facade(world(a), world(b), bottom, base);
     g.recordWall(spans, ...a, ...b, bottom, base);
   }
-  const shingles = () => g.set('#7a8892', .89);
+  const shingles = () => g.set(new Color(...pitchedTone(part[5])[0]), .89);
   const trim = () => g.set('#d8d4c8', .83);
   const endWall = (a, b, tip) => {
     const foot = p => [p[0], base, p[2]];

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { read } from '../src/read-node.js';
-import { greenMetal, pitchedTone, roofColor, roofTone } from '../src/roofColor.js';
+import { aerialColor, greenMetal, pitchedTone, roofColor, roofTone } from '../src/roofColor.js';
 import { loadWorld } from '../src/world.js';
 import { landmarkMeshes } from '../tools/level.js';
 import { flatRoofs, offTone } from '../tools/roofs.js';
@@ -51,4 +51,12 @@ test('roofColor finds a part by seed and by the start of its outline', async () 
   const W = await loadWorld(read);
   assert.notDeepEqual(roofColor(W, 483).toArray(), roofColor(W, 483, 2184).toArray());
   assert.throws(() => roofColor(W, 483, 1), /No part with seed 483 starting at 1/);
+});
+
+test('a roof read by hand replaces a mixed sample', async () => {
+  const { city } = await loadWorld(read), light = q => roofTone(q)[0].reduce((a, b) => a + b);
+  const at = city.parts.filter(p => p[4] === 753);
+  assert.equal(at.length, 1, 'the seed belongs to one part');
+  assert.ok(light(aerialColor(at[0][5], 753)) > light(at[0][5]) * 1.5);
+  assert.deepEqual(aerialColor([1, 2, 3], 1), [1, 2, 3]);
 });
