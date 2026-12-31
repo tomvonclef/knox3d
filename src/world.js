@@ -245,7 +245,7 @@ export async function loadWorld(read) {
     W.ground[k] = Math.min(W.ground[k], corner ? -1.2 : -.55);
   }
   const nh = new Uint16Array(nav.slice(512 * 512)); W.navH = Float32Array.from(nh, v => v / 100 - 20);
-  const n = trees.byteLength / 11; W.nTrees = n;
+  const n = trees.byteLength / 11; W.nTrees = n; W.nMapped = 4131;     // pipeline/2m_tree_fill.py appended the trees after these. A height of 0 is a false detection, kept so that the rest keep their numbers
   W.trees = { x: new Int16Array(trees.slice(0, 2 * n)), z: new Int16Array(trees.slice(2 * n, 4 * n)), y: new Uint16Array(trees.slice(4 * n, 6 * n)), h: new Uint8Array(trees.slice(6 * n, 7 * n)), r: new Uint8Array(trees.slice(7 * n, 8 * n)), c: new Uint8Array(trees.slice(8 * n)) };   // r: crown radius x 20
   const st = W.city.stadium, sn = st.w * st.h; W.stadH = Float32Array.from(new Uint16Array(stad.slice(0, sn * 2)), v => v / 100 - 20); W.stadM = new Uint8Array(stad.slice(sn * 2));
   const q = v => v / 20 - 400; W.farNear = Float32Array.from(new Uint16Array(far.slice(0, 129 * 129 * 2)), q); W.farR = new Float32Array(far.slice(129 * 129 * 2, 129 * 129 * 2 + 34 * 4)); W.farH = Float32Array.from(new Uint16Array(far.slice(129 * 129 * 2 + 34 * 4)), q);

@@ -37,12 +37,14 @@ const clearances = streetTrees.filter(t => t.pit).concat([
 const near = (x, z, d) => clearances.some(t => Math.abs(t.x - x) < d && Math.hypot(t.x - x, t.z - z) < d);
 const grove = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -6 && u < 32 && v > -20 && v < 5 || u > 57 && u < 106 && v > -22 && v < 4 && !(u < 62 && v < -14); };
 export const trunkNear = near;
-// W as buildTrees reads it, with these trees in and any sapling trees.dat holds in the same spot out
+// W as buildTrees reads it, with these trees in and any sapling trees.dat holds in the same spot out.
+// The trees that fill the woods go last, from nFill on, so that all others keep their number and with it their look.
 export function planted(W) {
   const all_ = streetTrees.concat(busTrees.map(([x, z, h, r, y]) => ({ form: -1, x, z, h, r, y, c: [122, 140, 78] }))); // the last ones stand on the bus station's bridge, at the height y
   const t = W.trees, keep = []; for (let i = 0; i < W.nTrees; i++) if (!near(t.x[i] / 10, t.z[i] / 10, 3.6) && !grove(t.x[i] / 10, t.z[i] / 10)) keep.push(i);
-  const n = keep.length + all_.length, all = (A, k, f) => { const o = new A.constructor(n * k); keep.forEach((id, i) => { for (let j = 0; j < k; j++) o[i * k + j] = A[id * k + j]; }); all_.forEach((s, i) => { for (let j = 0; j < k; j++) o[(keep.length + i) * k + j] = f(s, j); }); return o; };
-  return Object.assign(Object.create(W), { nTrees: n, trees: { x: all(t.x, 1, s => s.x * 10), z: all(t.z, 1, s => s.z * 10), y: all(t.y, 1, () => 0), h: all(t.h, 1, s => s.h * 7), r: all(t.r, 1, s => s.r * 20), c: all(t.c, 3, (s, j) => s.c[j]), f: Int8Array.from({ length: n }, (_, i) => i < keep.length ? -1 : all_[i - keep.length].form), on: Float32Array.from({ length: n }, (_, i) => all_[i - keep.length]?.y ?? NaN) } });
+  const own = keep.findIndex(i => i >= W.nMapped), fill = own < 0 ? [] : keep.splice(own), at = keep.length + all_.length;
+  const n = at + fill.length, all = (A, k, f) => { const o = new A.constructor(n * k); keep.forEach((id, i) => { for (let j = 0; j < k; j++) o[i * k + j] = A[id * k + j]; }); all_.forEach((s, i) => { for (let j = 0; j < k; j++) o[(keep.length + i) * k + j] = f(s, j); }); fill.forEach((id, i) => { for (let j = 0; j < k; j++) o[(at + i) * k + j] = A[id * k + j]; }); return o; };
+  return Object.assign(Object.create(W), { nTrees: n, nFill: at, trees: { x: all(t.x, 1, s => s.x * 10), z: all(t.z, 1, s => s.z * 10), y: all(t.y, 1, () => 0), h: all(t.h, 1, s => s.h * 7), r: all(t.r, 1, s => s.r * 20), c: all(t.c, 3, (s, j) => s.c[j]), f: Int8Array.from({ length: n }, (_, i) => all_[i - keep.length]?.form ?? -1), on: Float32Array.from({ length: n }, (_, i) => all_[i - keep.length]?.y ?? NaN) } });
 }
 // what each stands in: a kerbed bed where it stands out among the parked cars, an iron grate on the sidewalk, a ring of mulch in grass
 export const PITS = {

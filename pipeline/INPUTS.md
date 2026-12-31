@@ -37,7 +37,7 @@ This handles `ground.dat`, `surf.dat` and `nav.dat`. It writes nothing unless th
 
 If the shipped map differs from `<before>` in more than 3% of its cells, `<before>` is the wrong build, and no review gets past that. All corrections so far cover less than 1%.
 
-`city.dat` and `trees.dat` are lists, so patch them entry by entry. Then run `2k_covers.mjs` and `2g_walk.mjs` with Node, and `node tools/gis.mjs`.
+`city.dat` and `trees.dat` are lists, so patch them entry by entry. For trees, `python3 pipeline/2m_tree_fill.py <workdir> <audit folder>` does this: it fixes heights and fills bare woods, and it leaves every hand-corrected place alone. Then run `2k_covers.mjs` and `2g_walk.mjs` with Node, and `node tools/gis.mjs`.
 
 ## Find what has changed since the survey
 
