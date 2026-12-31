@@ -54,7 +54,7 @@ At the Knoxville Museum of Art, the April 2019 entrance view fits the survey in 
 
 ### Water and screens
 
-The ripple map and the pattern of holes in the Henley Street Crossover screens are procedural. The lake and pond outlines come from the existing OpenStreetMap data. River edges follow the model’s terrain. The reflection colors and the shape of the hill pattern in the screens are estimates. Compare the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view.
+The ripple map and the pattern of holes in the Henley Street Crossover screens are procedural. The lake and pond outlines come from the existing OpenStreetMap data. They match the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) (USDA NAIP, public domain) to within about 2 m. It shows a rocky cascade between the footbridge and the round pond, which the model draws as level water behind a plain wall. River edges follow the model’s terrain. The reflection colors and the shape of the hill pattern in the screens are estimates. Compare the Tennessee Amphitheater photographs and Warren LeMay’s 2022 Clinch Avenue reflecting pool view.
 
 ### Candy Factory
 

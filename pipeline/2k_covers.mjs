@@ -77,7 +77,9 @@ if (overlay.w > 1) {
     if (!overlay.px[i + 3]) continue;
     for (let r = 0; r < tile; r++) {
       const from = ((y + 1 + r) * overlay.w + x) * 4;
-      overlay.px.copy(ground.px, ((tile * overlay.px[i + 1] + r) * ground.w + tile * overlay.px[i]) * 4, from, from + tile * 4);
+      const to = ((tile * overlay.px[i + 1] + r) * ground.w + tile * overlay.px[i]) * 4;
+      // a clear pixel is one that 2f_ground.py left as it was
+      for (let c = 0; c < tile * 4; c += 4) if (overlay.px[from + c + 3]) overlay.px.copy(ground.px, to + c, from + c, from + c + 4);
     }
   }
 }
@@ -118,10 +120,14 @@ const segment = (x, z, [ax, az, bx, bz]) => {
 };
 const toWall = (x, z) => Math.min(9, ...(walls.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).map(s => segment(x, z, s)));
 
+// ground() in land.js plants the medians on Volunteer, which the maps have as paving
+const planting = (x, z) => x > -719 && x < -675 && z > 920 &&
+  Math.abs(x - (z < 950 ? -716.5 + .81 * (z - 921) : z < 965 ? -693 + .56 * (z - 950) : z < 988 ? -684.59 + .24 * (z - 965) : -680.55 - .3 * (z - 1009))) < 4.8;
+
 // The walk at x, z: { name of its paving, o: meters behind the curb }, or null
 // on a road, a lot, a lawn, a stair or a roof
 function walkAt(x, z) {
-  if (Math.abs(x) > 1015 || Math.abs(z) > 1015) return null;
+  if (Math.abs(x) > 1015 || Math.abs(z) > 1015 || planting(x, z)) return null;
   const o = Math.max(-sample(curb, 0, x, z), sidewalk(x, z));
   if (o < .04 || sample(ground, 2, x, z) > -.05) return null;
   // the height maps are too coarse to use right beside a wall
@@ -143,8 +149,9 @@ for (let i = 0, c = W.cars.cars; i < c.length; i += 6) {
   if (!W.parkingArtifact(x, z) && !W.inTraffic(x, z)) cars.push({ x, z, s: Math.sin(a), c: Math.cos(a) });
 }
 const underCar = (x, z) => cars.some(q => Math.abs((x - q.x) * q.c + (z - q.z) * q.s) < 2.3 && Math.abs((z - q.z) * q.c - (x - q.x) * q.s) < .95);
+const near = roadIndex(W);
 const placed = [], trees = [], crossings = (city.cross ?? []).map(c => [c[0] / 10, c[1] / 10]);
-const lamps = lampPlan(W, roadIndex(W)).map(l => [l[0], l[2]]);
+const lamps = lampPlan(W, near).map(l => [l[0], l[2]]);
 const corners = (x, z, ux, uz, a, b) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]].map(([i, j]) => [x + ux * a * i - uz * b * j, z + uz * a * i + ux * b * j]);
 
 // Whether a cover of this size lies on the walk, clear of everything else
@@ -152,7 +159,10 @@ function fits(x, z, ux, uz, along, across, { wall = .2, trunk = .5, lamp = .35, 
   const a = along / 2, b = across / 2, reach = Math.hypot(a, b);
   const local = (px, pz) => [Math.abs((px - x) * ux + (pz - z) * uz) - a, Math.abs((pz - z) * ux - (px - x) * uz) - b];
   const clear = (px, pz, d) => Math.max(...local(px, pz)) > d;
-  return corners(x, z, ux, uz, a + edge, b + edge).every(([px, pz]) => walkAt(px, pz) && toWall(px, pz) > wall && !W.driveway(px, pz, 1) && (parked || !underCar(px, pz))) &&
+  // The curb map is wrong here and there, such as at Magnolia, so ask the road as well. A curb
+  // extension reaches up to a meter into the width the map gives a road.
+  return near.edge(x, z) > -1.2 &&
+    corners(x, z, ux, uz, a + edge, b + edge).every(([px, pz]) => walkAt(px, pz) && toWall(px, pz) > wall && !W.driveway(px, pz, 1) && (parked || !underCar(px, pz))) &&
     crossings.every(([px, pz]) => Math.hypot(px - x, pz - z) > crossing) &&
     lamps.every(([px, pz]) => clear(px, pz, lamp)) && trees.every(([px, pz]) => clear(px, pz, trunk)) &&
     bedded.every(([px, pz]) => clear(px, pz, 1.6)) &&
@@ -202,7 +212,6 @@ function toCurb(q) {
 // 1. The trees, because nothing else may lie on one
 const P = planted(W);
 for (let i = 0; i < P.nTrees; i++) if (!(P.trees.on[i] > -99)) trees.push([P.trees.x[i] / 10, P.trees.z[i] / 10]);
-const near = roadIndex(W);
 const pits = [];
 for (const [x, z] of trees) {
   const here = walkAt(x, z), i = (Math.floor(z + 1024) * 2048 + Math.floor(x + 1024)) * 4;

@@ -37,7 +37,6 @@ export const RULES = [
   ['FACADES', 'fwidth(u)', 'gU.x'],
   ['FACADES', 'setW(q);', 'setW(q); gX=vec2(dot(gPx.xz,vec2(-h.y,h.x)),dot(gPx.xz,h)/max(vN.y,.2)); gY=vec2(dot(gPy.xz,vec2(-h.y,h.x)),dot(gPy.xz,h)/max(vN.y,.2)); gW=max(length(gX),length(gY)); gD=1.-smoothstep(.05,.4,gW);'],
   ['LAND', 'gX=dFdx(w); gY=dFdy(w);', 'gX=gPx.xz; gY=gPy.xz;'],
-  ['LAND', 'discard;', 'gHole=1.;'],
   ['GROUND', 'setW(qa);', 'setW(qa); gX=vec2(gPx.z,gPx.y*1.15); gY=vec2(gPy.z,gPy.y*1.15); gW=max(length(gX),length(gY)); gD=1.-smoothstep(.05,.4,gW);'],
   ['GROUND', 'setW(qb);', 'setW(qb); gX=vec2(gPx.x,gPx.y*1.15); gY=vec2(gPy.x,gPy.y*1.15); gW=max(length(gX),length(gY)); gD=1.-smoothstep(.05,.4,gW);'],
   ['ROADS', 'discard;', 'return;'],
@@ -61,7 +60,7 @@ precision highp float;
 layout(set=0,binding=0) uniform sampler smp;
 ${TEXTURES.map((name, i) => `layout(set=0,binding=${i + 1}) uniform texture2D ${name};`).join('\n')}
 ${ARRAYS.map((name, i) => `layout(set=0,binding=${i + 6}) uniform texture2DArray ${name};`).join('\n')}
-float uNight,uTime,uFog,gHole; vec4 vA,vB,vC; vec2 vXZ; vec3 uSunDir,uSunCol,uZen,uHor,uGlow,cameraPosition; vec4 vW,vS; vec3 vP,vN; float gRo,gMe,gF; vec3 gEm; vec4 inColor;
+float uNight,uTime,uFog; vec4 vA,vB,vC; vec2 vXZ; vec3 uSunDir,uSunCol,uZen,uHor,uGlow,cameraPosition; vec4 vW,vS; vec3 vP,vN; float gRo,gMe,gF; vec3 gEm; vec4 inColor;
 layout(location=0) out vec4 outColor;
 ${STEPS}`;
 
@@ -79,7 +78,7 @@ function sampled(glsl) {
       from = end + 1;
     }
   };
-  return levelled(glsl.replace(/uniform sampler2D[^\n]*\n/, '')).replace(/texelFetch\((\w+),/g, 'texelFetch(sampler2D($1,smp),').replace(/textureGrad\((\w+),/g, 'textureGrad(sampler2DArray($1,smp),');
+  return levelled(glsl.replace(/uniform sampler2D[^\n]*\n/, '')).replace(/(texelFetch|textureLod)\((\w+),/g, '$1(sampler2D($2,smp),').replace(/textureGrad\((\w+),/g, 'textureGrad(sampler2DArray($1,smp),');
 }
 
 export function sources() {
@@ -145,7 +144,7 @@ export function tidy(wgsl, roots) {
   };
   rooted.forEach(visit);
   // The plugin sets these, whether or not a shader still reads them
-  for (const name of ['uNight', 'uSunDir', 'cameraPosition', 'vW', 'vS', 'vP', 'vN', 'gRo', 'gMe', 'gEm', 'gPx', 'gPy', 'gU', 'gR', 'gN', 'gF', 'gK', 'gHole', 'gO', 'vA', 'vB', 'vC', 'vXZ', 'vOb', 'vOn', 'vColor', 'vM']) if (all.has(name)) kept.add(name);
+  for (const name of ['uNight', 'uSunDir', 'cameraPosition', 'vW', 'vS', 'vP', 'vN', 'gRo', 'gMe', 'gEm', 'gPx', 'gPy', 'gU', 'gR', 'gN', 'gF', 'gK', 'gO', 'vA', 'vB', 'vC', 'vXZ', 'vOb', 'vOn', 'vColor', 'vM']) if (all.has(name)) kept.add(name);
   const renamed = name => NAMES[name] ?? 'knox_' + (rooted.includes(name) ? roots[rooted.indexOf(name)] : name);
   return [...all].filter(([name, text]) => kept.has(name) && !(name in NAMES)).map(([, text]) => {
     // Derivatives in a branch: the few left are measures of blur, where a wrong pixel can't be seen
