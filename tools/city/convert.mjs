@@ -9,7 +9,8 @@ import { gzip } from 'node:zlib';
 import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
-import { formats, sheetName, swatchSurface } from '../../src/blockTextures.js';
+import { brickMap, formats, sheetName, swatchSurface } from '../../src/blockTextures.js';
+import { COURSES, SCALE } from '../../src/brick.js';
 import { inspectMlod, ktx2Blocks, mixedColors } from './check.mjs';
 import { packSigns } from './signs.mjs';
 
@@ -133,6 +134,15 @@ function nightOf(material) {
 // Red is occlusion, green roughness and blue metalness, in the exporter's sheet that matches the colors.
 const surfaceOf = material => material?.getMetallicRoughnessTexture()?.getImage() ?? null;
 
+// The map of the sheet's brick, which no material uses, and what its slots stand for (src/brick.js)
+function brickOf(material, sheet, root) {
+  const kinds = material?.getExtras().brickKinds;
+  if (!kinds) return null;
+  const map = root.listTextures().find(texture => texture.getName() === sheet.getName().replace(/_color$/, '_brick'));
+  if (!map?.getImage()) throw new Error('A sheet of brick without its map');
+  return { image: map.getImage(), kinds };
+}
+
 function vertexColor(primitive) {
   const colors = primitive.getAttribute('COLOR_0');
   const factor = new Color().fromArray(primitive.getMaterial()?.getBaseColorFactor() ?? [1, 1, 1]);
@@ -153,7 +163,7 @@ function vertexColor(primitive) {
 // One MeshLoD arena per sheet, including its single- and double-sided surfaces.
 // Weld vertices only where position, normal and UV or color all match. The same
 // point can have several of each.
-function combine({ entries, image, night, surface, ground, exact, landmark, roofUnits, water }, sheens) {
+function combine({ entries, image, night, surface, brick, ground, exact, landmark, roofUnits, water }, sheens) {
   const position = [], normal = [], uv = [], indices = [], palette = new Map();
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   const p = [a, b, c], n = [new Vector3(), new Vector3(), new Vector3()], face = new Vector3();
@@ -220,6 +230,7 @@ function combine({ entries, image, night, surface, ground, exact, landmark, roof
     roofUnits,
     water,
     night,
+    brick,
     surface: image ? surface : colors.some(color => color >= SHINY) ? colors.map(color => sheenOf(color, sheens)) : undefined,
     colors,
   };
@@ -276,7 +287,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
         sheets.set(sheet, null);
       }
-      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), surface: surfaceOf(mat), areas,
+      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), surface: surfaceOf(mat), brick: sheet && brickOf(mat, sheet, root), areas,
         landmark: node.getName() === LANDMARK, roofUnits: node.getName() === ROOF_UNITS });
     }
   });
@@ -287,7 +298,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
-  for (const { primitive, matrix, index, sheet, night, surface, areas, landmark, roofUnits } of jobs) {
+  for (const { primitive, matrix, index, sheet, night, surface, brick, areas, landmark, roofUnits } of jobs) {
     if (!sheet && /_water$/.test(primitive.getMaterial()?.getName())) {
       add('water', { exact: true, water: true }, { primitive, matrix, index });
       continue;
@@ -319,7 +330,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     const painted = pick(false),
       flat = pick(true);
     // In b1, simplifying the textured triangles folds Crowne Plaza's window bands. The much larger plain part can still stream.
-    if (painted.length) add(sheet, { image, night, surface, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
+    if (painted.length) add(sheet, { image, night, surface, brick, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
     if (flat.length) {
       const entry = { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) };
       const [plain, detail] = areas.length ? splitDetails(entry, areas) : [entry];
@@ -400,14 +411,22 @@ async function writeSurface(image, stem, temp, ktx) {
   return { surface: await compress(input, `${stem}-surface`, temp, ktx, 1, true) };
 }
 
+export async function writeBrick({ image, kinds }, stem, sheet) {
+  const { data, info: { width, height } } = await sharp(image).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
+  if (width * SCALE !== sheet.width || height * SCALE !== sheet.height) throw new Error('A map of brick must match its sheet');
+  if (kinds.some(([pattern]) => !COURSES[pattern]) || data.some(spot => spot >> 4 > kinds.length)) throw new Error('A map of brick names a kind that is not there');
+  await writeFile(brickMap(stem), await pack(data, { level: 9 }));
+  return { brick: { size: [width, height], kinds } };
+}
+
 // Returns the sizes that the manifest gives for the sheet
-async function writeSheets({ image, night, surface, landmark }, stem, temp, ktx) {
+async function writeSheets({ image, night, surface, brick, landmark }, stem, temp, ktx) {
   const input = () => sharp(image).removeAlpha(), { width, height } = await sharp(image).metadata();
   const large = Math.max(width, height) > SIDE, smaller = input();
   if (large) smaller.resize(within(SIDE)).sharpen({ sigma: .6, m1: .4, m2: 1 });
   const sizes = {
     sheet: await compress(smaller, stem, temp, ktx, 1), ...(night && await writeNight(night, stem, temp, ktx)),
-    ...(surface && await writeSurface(surface, stem, temp, ktx)),
+    ...(surface && await writeSurface(surface, stem, temp, ktx)), ...(brick && await writeBrick(brick, stem, { width, height })),
   };
   if (landmark || !large) return sizes;
   return { ...sizes, full: await compress(input(), `${stem}-full`, temp, ktx, 0) };

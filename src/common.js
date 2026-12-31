@@ -3,7 +3,7 @@ import * as T from 'three';
 export const V3 = T.Vector3, C = (h) => new T.Color(h);
 const v3 = (x = 0, y = 0, z = 0) => ({ value: new V3(x, y, z) }), f1 = (v = 0) => ({ value: v });
 export const U = {
-  uTime: f1(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uGlow: v3(), uCloud: v3(), uFog: f1(1), uNight: f1(), uGray: f1(), uHero: v3(), uEye: v3(), uCut: f1(1), uLamp: { value: null }, uCloudAmt: f1(.5), uStars: f1(), uWind: f1(1), uFlash: v3(), uFlashP: { value: new T.Vector4() },
+  uTime: f1(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uGlow: v3(), uCloud: v3(), uFog: f1(1), uNight: f1(), uGray: f1(), uHero: v3(), uEye: v3(), uCut: f1(1), uLamp: { value: null }, uCloudAmt: f1(.5), uStars: f1(), uWind: f1(1), uFlash: v3(), uFlashP: { value: new T.Vector4() }, uDimBrick: f1(),
 };
 // ---- time of day. sun = [azimuth, elevation] in degrees; at night it is the moon.
 const LOOK = [
@@ -30,7 +30,7 @@ export function setTime(t) {
   az *= Math.PI / 180; el *= Math.PI / 180; U.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
   U.uSunCol.value.fromArray(m3('sc')).multiplyScalar(dim); U.uZen.value.fromArray(m3('zen')); U.uHor.value.fromArray(m3('hor')); U.uGlow.value.fromArray(m3('glow')); U.uCloud.value.fromArray(m3('cloud')); U.uFog.value = m('fog'); U.uNight.value = m('night'); U.uStars.value = m('stars'); U.uCloudAmt.value = m('ca'); look.amb = m('amb'); look.exp = m('exp'); look.tod = t; U.uGray.value = look.overcast; if (look.overcast) closeSky(look.overcast);
 }
-export const DECL = `uniform float uTime,uFog,uNight,uGray,uCut,uCloudAmt,uStars,uWind; uniform vec3 uSunDir,uSunCol,uZen,uHor,uGlow,uCloud,uHero,uEye,uFlash; uniform vec4 uFlashP;\n`;
+export const DECL = `uniform float uTime,uFog,uNight,uGray,uCut,uCloudAmt,uStars,uWind,uDimBrick; uniform vec3 uSunDir,uSunCol,uZen,uHor,uGlow,uCloud,uHero,uEye,uFlash; uniform vec4 uFlashP;\n`;
 export const SKY = `
 vec3 skyBase(vec3 d){ float h=max(d.y,0.), s=clamp(dot(d,uSunDir),-1.,1.), a=s*.5+.5; vec3 c=mix(uHor,uZen,1.-exp(-h*2.9)); float hz=exp(-h*4.2); c=mix(c,uGlow,hz*pow(a,3.5)*.85); c+=uGlow*pow(max(s,0.),6.)*.22+uSunCol*(pow(max(s,0.),48.)*.07+pow(max(s,0.),400.)*.35); return c; }
 float h21(vec2 p){ p=fract(p*vec2(234.34,435.345)); p+=dot(p,p+34.23); return fract(p.x*p.y); }

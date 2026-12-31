@@ -37,9 +37,10 @@ async function installPrograms() {
   return { mesh: join(PROGRAMS, 'convert'), ktx: join(PROGRAMS, 'ktx/bin/ktx') };
 }
 
-// density and ground are left to the exporter where a block doesn't set them. Road paint becomes shapes, which stay sharp up close.
+// density and ground are left to the exporter where a block doesn't set them. Road paint becomes shapes, which stay sharp up close,
+// and brick gets maps, so that games can draw it.
 export const exportArguments = ({ name, box, density, ground }) => [
-  name, box.join(), ...Object.entries({ density, ground }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])), '--marks',
+  name, box.join(), ...Object.entries({ density, ground }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])), '--marks', '--bricks',
 ];
 
 async function build(block, tools, source) {

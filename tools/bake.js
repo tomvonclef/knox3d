@@ -10,12 +10,17 @@ import { drape, fill, outlines, simplify, soften } from './roadMarks.js';
 import { addWater } from './water.js';
 import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
+import { pixelsPerMeter } from './density.js';
+import { brickShare, COURSES, FACADE, kindList, markPiece, SCALE } from '../src/brick.js';
 
 const GLOW = 4; // night-light textures hold a quarter of the real brightness; the material's emissive strength puts it back
 const COL = 'vec3 bkS(vec3 c){ c=clamp(c,0.,1.); return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); }\n';
 const jpg = async (px, w, h, q) => { const c = new OffscreenCanvas(w, h), d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) d.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 3; i < d.length; i += 4) d[i] = 255; c.getContext('2d').putImageData(new ImageData(d, w, h), 0, 0); return new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: q })).arrayBuffer()); };
 
-export async function bakeTile({ name, box, density = 24, sheet = 4096, ground = 4096, cars = false, marks = false, origin, inspect }) {
+// A map as a picture, its bottom row last, like the sheets
+const grayPng = async ({ data, width, height }) => { const c = new OffscreenCanvas(width, height), d = new Uint8ClampedArray(width * height * 4); for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const o = (y * width + x) * 4; d[o] = d[o + 1] = d[o + 2] = data[(height - 1 - y) * width + x]; d[o + 3] = 255; } c.getContext('2d').putImageData(new ImageData(d, width, height), 0, 0); return new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); };
+
+export async function bakeTile({ name, box, density = 24, sheet = 4096, ground = 4096, cars = false, marks = false, bricks = false, origin, inspect }) {
   const R = window.V.r, U = window.U, [x0, z0, x1, z1] = box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, inBox = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1, rep = { name, box, skipped: {} }, skip = (k, n) => { rep.skipped[k] = (rep.skipped[k] || 0) + n; };
   const dark = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); dark.needsUpdate = true; const keepU = { lamp: U.uLamp.value, night: U.uNight.value, cut: U.uCut.value }; U.uLamp.value = dark; U.uNight.value = 1; U.uCut.value = 0; // street lamps are left to whoever lights the scene
   const matOf = new Map();
@@ -60,8 +65,8 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       if (one ? inBox(...one) : reach ? mine(X, Y, Z, sd ? Math.round(sd.getY(g.index ? g.index.getX(i) : i)) : undefined) : inBox(X, Z)) t.push(i); } if (t.length) hits.push([W, k, t]); }); if (!hits.length) return;
     const tris = hits.reduce((s, h) => s + (h[2] ? h[2].length : n / 3), 0); if (!mat.isMeshStandardMaterial) return skip('effects drawn only in the browser', tris); if (mat.transparent && kind !== 'paint') return skip('other transparent effects', tris);
     const collect = (hits, own) => {
-    const bk = mat.uuid + own; if (!byMat.has(bk)) byMat.set(bk, { mat, kind, own, size: new Map(), a: new Map(), pos: [], nor: [], n: 0 }); const S = byMat.get(bk), all = Object.entries(g.attributes).filter(([k]) => k !== 'uv1' && k !== 'tangent'); for (const [k, A] of all) if (!S.a.has(k)) { S.a.set(k, []); S.size.set(k, A.itemSize); } if (m.instanceColor && !S.a.has('color')) { S.a.set('color', []); S.size.set('color', 3); }
-    for (const [W, k, list] of hits) { N3.getNormalMatrix(W); const ct = list ? list.length : n / 3; for (let q = 0; q < ct; q++) { const i = list ? list[q] : q * 3; for (let j = 0; j < 3; j++) { const id = g.index ? g.index.getX(i + j) : i + j; for (const [an, A] of all) { const o = S.a.get(an); if (an === 'position') { v.fromBufferAttribute(A, id).applyMatrix4(W); o.push(v.x, v.y, v.z); } else if (an === 'normal') { v.fromBufferAttribute(A, id).applyMatrix3(N3).normalize(); o.push(v.x, v.y, v.z); } else for (let c = 0; c < A.itemSize; c++) o.push(A.getComponent(id, c) * (an === 'color' && m.instanceColor ? m.instanceColor.array[k * 3 + c] : 1)); } if (m.instanceColor && !g.attributes.color) S.a.get('color').push(...m.instanceColor.array.slice(k * 3, k * 3 + 3)); } S.n++; } }
+    const bk = mat.uuid + own; if (!byMat.has(bk)) byMat.set(bk, { mat, kind, own, size: new Map(), a: new Map(), pos: [], nor: [], turn: [], n: 0 }); const S = byMat.get(bk), all = Object.entries(g.attributes).filter(([k]) => k !== 'uv1' && k !== 'tangent'); for (const [k, A] of all) if (!S.a.has(k)) { S.a.set(k, []); S.size.set(k, A.itemSize); } if (m.instanceColor && !S.a.has('color')) { S.a.set('color', []); S.size.set('color', 3); }
+    for (const [W, k, list] of hits) { N3.getNormalMatrix(W); const ct = list ? list.length : n / 3, turn = Math.atan2(-W.elements[2], W.elements[0]); for (let q = 0; q < ct; q++) { S.turn.push(turn); const i = list ? list[q] : q * 3; for (let j = 0; j < 3; j++) { const id = g.index ? g.index.getX(i + j) : i + j; for (const [an, A] of all) { const o = S.a.get(an); if (an === 'position') { v.fromBufferAttribute(A, id).applyMatrix4(W); o.push(v.x, v.y, v.z); } else if (an === 'normal') { v.fromBufferAttribute(A, id).applyMatrix3(N3).normalize(); o.push(v.x, v.y, v.z); } else for (let c = 0; c < A.itemSize; c++) o.push(A.getComponent(id, c) * (an === 'color' && m.instanceColor ? m.instanceColor.array[k * 3 + c] : 1)); } if (m.instanceColor && !g.attributes.color) S.a.get('color').push(...m.instanceColor.array.slice(k * 3, k * 3 + 3)); } S.n++; } }
     };
     const own = kind === 'prop' ? m.name : '', units = g.userData.roofUnits;
     if (!units) return collect(hits, own);
@@ -96,16 +101,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
     const st = c.S.kind === 'building' ? Math.floor(c.kd / 4096) : -1;
     const W = S.a.get('aS'), slot = c.ts[0] * 12;
     const side = W ? Math.round(W[slot + 2]) : 0;
-    const k = st >= 0 ? st > 19 ? .42 : side === 2 ? .36 : side ? .75 : 1 : S.kind === 'deck' ? .6 : .8;
-    let d = density * k;
-    // Two 12 cm center stripes need more than one texel each.
-    if (S.kind === 'deck') d = Math.max(d, Math.min(16, density * 2));
-    // The old courthouse uses the paired arches in facade.js (st 0,
-    // gt 1) even on the returns. Keep the thin cream surrounds sharp
-    // without increasing the resolution of the rest of the block.
-    if (st === 0 && side !== 2 && (Math.round(W[slot + 3]) >> 11 & 3) === 1) {
-      d = Math.max(d, Math.min(24, density * 3));
-    }
+    let d = pixelsPerMeter(S.kind, density, st >= 0 ? { style: st, side, glass: Math.round(W[slot + 3]) >> 11 & 3 } : {});
     const big = Math.max(u1 - u0, v1 - v0); if (big * d > sheet - 16) d = (sheet - 16) / big; Object.assign(c, { ax: ax.toArray(), ay: ay.toArray(), u0, v0, d, w: Math.max(2, Math.ceil((u1 - u0) * d)) + PAD * 2, h: Math.max(2, Math.ceil((v1 - v0) * d)) + PAD * 2 }); }
   const lum = c => c.sw ? c.c[0] * .3 + c.c[1] * .59 + c.c[2] * .11 : 0, order = [...charts].sort((a, b) => b.h - a.h || lum(a) - lum(b)); let pg = 0, X = 0, Y = 0, sh = 0; for (const c of order) { if (X + c.w > sheet) { X = 0; Y += sh; sh = 0; } if (Y + c.h > sheet) { pg++; X = Y = sh = 0; } c.pg = pg; c.x = X; c.y = Y; X += c.w; sh = Math.max(sh, c.h); } const pages = pg + 1, lastH = Y + sh;
   { const by = {}; for (const c of charts) { const k = c.sw ? 'swatch' : c.S.kind + (c.S.a.has('aC') ? ' aC' : c.S.a.has('aM') ? ' aM' + c.S.mat.id : '') + ' p' + (c.S.kind === 'building' ? Math.floor(c.kd / 4096) + 'k' + Math.round(c.S.a.get('aS')[c.ts[0] * 12 + 2]) : c.pat); const o = by[k] ||= [0, 0, 0]; o[0]++; o[1] += c.w * c.h; o[2] += c.ts?.length || 1; } rep.space = Object.entries(by).sort((a, b) => b[1][1] - a[1][1]).slice(0, 24).map(([k, o]) => `${k}: ${o[0]} pieces, ${(o[1] / 1e6).toFixed(2)} Mpx, ${o[2]} tris`); }
@@ -122,12 +118,15 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
  gl_FragColor=vec4(bkS(diffuseColor.rgb+totalEmissiveRadiance*(1.-uNight)),bA); bk1=vec4(1.,clamp(roughnessFactor,0.,1.),clamp(metalnessFactor,0.,1.),bA); bk2=vec4(vec3(dot(normal,bT),dot(normal,bB),dot(normal,bN))*.5+.5,bA); vec3 bE=totalEmissiveRadiance; float bM=max(bE.r,max(bE.g,bE.b)); if(bM>0.&&bE.r==bM&&bE.g<bM*.74&&bE.b<bE.g) bE=mix(bE,bM*vec3(1.,.9,.5),.85); /* the game's camera pales lamplight; elsewhere it would look orange */ bk3=vec4(bkS(bE/${GLOW}.),bA); return; }\n#include <lights_physical_fragment>`); }; return b; };
   const mk = (S, tris, uvs, tans, face, extra, MARKS = 0) => { const g = new T.BufferGeometry(); for (const [k, src] of S.a) { const s = S.size.get(k), o = new Float32Array((tris.length + extra.length * 2) * 3 * s); let w = 0; for (const t of tris) for (let i = t * 3 * s; i < (t + 1) * 3 * s; i++) o[w++] = src[i]; for (const e of extra) for (const q of [0, 1, 2, 0, 2, 3]) { if (k === 'position') for (let c = 0; c < 3; c++) o[w++] = e.p[c] + (e.ax[c] * [-1, 1, 1, -1][q] + e.ay[c] * [-1, -1, 1, 1][q]) * .15; else if (k === 'normal') for (let c = 0; c < 3; c++) o[w++] = e.n[c]; else for (let c = 0; c < s; c++) o[w++] = k === e.cn && c < 3 ? e.c[c] : src[e.t * 3 * s + c]; } g.setAttribute(k, new T.BufferAttribute(o, s)); }
     g.setAttribute('aBU', new T.BufferAttribute(uvs, 2)); g.setAttribute('aBT', new T.BufferAttribute(tans, 3)); g.setAttribute('aBF', new T.BufferAttribute(face, 3)); const mats = matOf.get(S.mat) ?? {}; matOf.set(S.mat, mats); const b = mats[MARKS] ??= bakeMat(S.mat, S.kind === 'paint', MARKS); if (S.a.has('color') && !S.mat.vertexColors) b.vertexColors = true; const m = new T.Mesh(g, b); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = S.kind === 'paint' ? 1 : 0; return m; };
-  const run = async (meshes, w, h, base) => {
+  // seen(pixels, dimmed): handed the colors as they are, and with the brick of facade.js at half its brightness, bottom row first
+  const run = async (meshes, w, h, base, seen) => {
     const o = { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false }, A = new T.WebGLRenderTarget(w, h, { ...o, count: 4 }), D = [0, 1].map(() => new T.WebGLRenderTarget(w, h, o)), out = [];
     try {
       for (const m of meshes) flat.add(m);
       quad.material.uniforms.px.value.set(1 / w, 1 / h); const read = async p => { let from = A.textures[p], k = 0; for (let i = 0; i < 3; i++) { quad.material.uniforms.t.value = from; R.setRenderTarget(D[k]); R.render(qs, cam); from = D[k].texture; k ^= 1; } const px = new Uint8Array(w * h * 4); R.readRenderTargetPixels(D[k ^ 1], 0, 0, w, h, px); let max = 0; const [r, g, b] = base[p].map(q => q * 255); for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 128) { px[i] = r; px[i + 1] = g; px[i + 2] = b; } else { const m = Math.max(px[i], px[i + 1], px[i + 2]); if (m > max) max = m; } } out[p] = p === 3 && max < 6 ? null : await jpg(px, w, h, p === 0 ? .9 : p === 2 ? .88 : .84); };
-      const draw = night => { U.uNight.value = night; R.setRenderTarget(A); R.setClearColor(0, 0); R.clear(); R.render(flat, cam); }; draw(0); for (const p of [0, 1, 2]) await read(p); draw(1); await read(3);
+      const draw = night => { U.uNight.value = night; R.setRenderTarget(A); R.setClearColor(0, 0); R.clear(); R.render(flat, cam); }; draw(0); for (const p of [0, 1, 2]) await read(p);
+      if (seen) { const colors = () => { const px = new Uint8Array(w * h * 4); R.readRenderTargetPixels(A, 0, 0, w, h, px); return px; }; draw(0); const pixels = colors(); U.uDimBrick.value = 1; draw(0); seen(pixels, colors()); U.uDimBrick.value = 0; }
+      draw(1); await read(3);
       return out;
     } finally {
       R.setRenderTarget(null); A.dispose(); D.forEach(d => d.dispose()); for (const m of meshes) { flat.remove(m); m.geometry.dispose(); }
@@ -200,7 +199,18 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       L.push(mk(layer, Array.from({ length: layer.n }, (_, i) => i), new Float32Array(layer.uv),
         new Float32Array(layer.tangent), new Float32Array(layer.face), []));
     }
-    const im = await run(L, sheet, pageH(p), base); pageMat[p] = [addMat(`${name}_sheet${p}`, im)]; const m1 = JSON.parse(JSON.stringify(glb.j.materials[pageMat[p][0]])); m1.name += '_two_sided'; m1.doubleSided = true; pageMat[p][1] = glb.material(m1); }
+    const kinds = bricks && kindList(), map = bricks && { width: sheet / SCALE, height: pageH(p) / SCALE, data: new Uint8Array(sheet * pageH(p) / SCALE ** 2) };
+    const im = await run(L, sheet, pageH(p), base, bricks && ((pixels, dimmed) => {
+      const drawn = (x, y) => pixels[(y * sheet + x) * 4 + 3] > 127;
+      for (const c of charts) {
+        if (c.sw || c.pg !== p) continue;
+        const wall = c.S.kind === 'building'; if (!wall && !(c.S.kind === 'prop' && COURSES[c.pat])) continue;
+        const turn = Math.abs(c.n3.y) > .7 ? c.S.turn[c.ts[0]] : 0;
+        markPiece(map, c, (x, y) => !drawn(x, y) ? -1 : wall ? brickShare(pixels, dimmed, (y * sheet + x) * 4) : 1, () => kinds.slot(wall ? FACADE : c.pat, turn));
+      }
+    }));
+    const extras = kinds?.kinds.length ? { brickKinds: kinds.kinds } : null; if (extras) { glb.texture(await grayPng(map), 'image/png', `${name}_sheet${p}_brick`); rep.brickSheets = (rep.brickSheets || 0) + 1; }
+    pageMat[p] = [addMat(`${name}_sheet${p}`, im)]; if (extras) Object.assign(glb.j.materials[pageMat[p][0]].extras ||= {}, extras); const m1 = JSON.parse(JSON.stringify(glb.j.materials[pageMat[p][0]])); m1.name += '_two_sided'; m1.doubleSided = true; pageMat[p][1] = glb.material(m1); }
   const groups = new Map(); for (const o of parts.values()) { if (!groups.has(o.nm)) groups.set(o.nm, []); groups.get(o.nm).push(o); } for (const [nm, L] of groups) { const pr = L.map(o => { const w = weldBaked({ position: rel(o.position), normal: o.normal, uv: o.uv }, o.axes); total += w.index.length / 3; return { ...w, material: pageMat[o.p][o.side === T.DoubleSide ? 1 : 0] }; }); const id = nm.startsWith('building_') ? nm.slice(9) : null, home = id && P0.find(q => q.home.id === id)?.home; glb.node({ name: nm, mesh: glb.mesh(nm, pr), ...(home ? { extras: { building: id, ...(home.name ? { name: home.name } : {}) } } : {}) }, root); }
   if (pics.length) { const sg = glb.node({ name: 'signs' }, root), made = new Map(); for (const m of pics) { const im = m.material.map.image, G = m.geometry, n = G.index ? G.index.count : G.attributes.position.count, o = { position: [], normal: [], uv: [] }; N3.getNormalMatrix(m.matrixWorld);
       for (let i = 0; i < n; i++) { const q = G.index ? G.index.getX(i) : i; v.fromBufferAttribute(G.attributes.position, q).applyMatrix4(m.matrixWorld); o.position.push(v.x, v.y, v.z); v.fromBufferAttribute(G.attributes.normal, q).applyMatrix3(N3).normalize(); o.normal.push(v.x, v.y, v.z); o.uv.push(G.attributes.uv.getX(q), m.material.map.flipY ? 1 - G.attributes.uv.getY(q) : G.attributes.uv.getY(q)); }
