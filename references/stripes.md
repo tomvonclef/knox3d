@@ -899,8 +899,8 @@ Keep both parking lines behind the stop.
 The two yellow ends on Highland are about 5.3 m west and 8.1 m east
 of the junction and 1.1–1.3 m south of the mapped axis. The gutter
 lows in the 2016 returns are about 10 m apart. Allowing for the curbs,
-estimate 10.5 m between them, with 1.35 m corner radii. Move the three
-driveway aprons with the curbs and omit the short parking fragments
+estimate 10.5 m between them, with 1.35 m corner radii.
+`pipeline/2j_driveways.py` finds the three driveway aprons on the moved curbs. Omit the short parking fragments
 beside the eastern entrances. Cars obscure part of the northern parking
 line. Its end and the transitions back to mapped widths are estimates.
 
@@ -1144,8 +1144,8 @@ show continuous pavement between the [service lane](https://www.openstreetmap.or
 the [driveway](https://www.openstreetmap.org/way/49830918) and
 the [one-way approach](https://www.openstreetmap.org/way/49830917).
 Trace this opening around the planted corner in `walnutMouth.json`.
-It replaces two internal driveway cuts and moves the remaining opening
-to the continuation of the service road. Keep the footbridge and
+It replaces two internal driveway cuts. `pipeline/2j_driveways.py` puts
+the remaining opening on the continuation of the service road. Keep the footbridge and
 greenway intact. The north approach corner radii and the concrete
 separator east of the intersection remain approximate.
 
