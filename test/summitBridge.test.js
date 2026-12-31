@@ -182,11 +182,12 @@ test('only the two surveyed masts light the bridge', () => {
   assert.deepEqual(lamps, summitBulbs(W));
   const mast = new Geo();
   summitMasts(W, mast);
-  for (const [u, x, z, rise] of [[21.3, 365, -720.9, 13.1], [75.8, 414.9, -742.8, 12.9]]) {
+  for (const [x, z, top] of [[365, -720.9, 42.33], [414.9, -742.8, 45.6]]) {
     const bulb = lamps.find(l => Math.hypot(l[0] - x, l[2] - z) < .3);
-    const deck = Math.max(...hits(road, ...point(u, -14)));
-    assert.ok(bulb && Math.abs(bulb[1] - deck - rise) < .2);
+    // The survey's returns are on top of the fixture, .18 m above the bulb.
+    assert.ok(bulb && Math.abs(bulb[1] + .18 - top) < .1, `${bulb?.[1]}`);
     // The base stands on the parapet, not on the sidewalk or in a lane.
+    const u = .91726 * (x - 351.1) - .39826 * (z + 699.5);
     const foot = Math.min(...hits(mast.p, ...point(u, -16.8)));
     const cap = Math.max(...hits(g.p, ...point(u, -16.8)));
     assert.ok(Math.abs(foot - cap) < .06, 'base ' + (foot - cap));

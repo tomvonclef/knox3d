@@ -198,7 +198,7 @@ I checked cross sections at 22 stations against [USGS Eastern Tennessee 2016 LiD
 
 At the 16 unobstructed interior stations the median absolute difference between the modeled edges and those 32 rail measurements fell from 2.99 m to 0.04 m. This measures the fit to the survey, not the absolute position accuracy. The 42 deck triangles and 1,194 structural triangles have no collapsed or duplicate faces. The 926 top-surface cell centers under the deck follow its triangles, allowing for the 2.8 cm render offset. The walking grid below the bridge is unchanged. This correction leaves lane markings and the existing railing style in place.
 
-The lamps on both Western Avenue bridges stand on brackets outside the parapets, mostly in facing pairs 40 to 60 m apart. Fifteen of the 16 positions come from vertical runs of returns in the same survey, up to about 9.5 m above the deck. The one near (−919.7, −241.5) comes from the October 2025 aerial, where its shadow crosses the deck. Lamps generated along the mapped width stood in the outer lanes once the decks were widened, so none are placed there. The bracket, arm and fixture shapes are estimates.
+The lamps on both Western Avenue bridges stand on brackets outside the parapets, mostly in facing pairs 40 to 60 m apart. Fifteen of the 16 positions come from the same survey. At most of them it has only one or two returns, about 9.4 m above the deck, which fits a lamp head over the road. The poles stand at the parapet beside each one, up to 3 m away. The one near (−919.7, −241.5) comes from the October 2025 aerial, where its shadow crosses the deck. Lamps generated along the mapped width stood in the outer lanes once the decks were widened, so none are placed there. The bracket, arm and fixture shapes are estimates.
 
 ### James Agee Street and Clinch Avenue, B11
 
@@ -1301,20 +1301,35 @@ trees by the ramp.
 Street lamps, signals, meters and other small furniture are generated
 along the mapped width of each street. Where measured pavement is wider,
 some ended up in a lane. `node tools/lanes.mjs` checks every one, and the
-surveyed trees, against the curb map, the mapped lanes and the bridge
-decks. [streetClear.js](../src/streetClear.js) leaves out 45 and moves
-five. The filter runs after each random draw, so everything else keeps
-its place.
+trees where they are drawn, against the curb map and the mapped lanes. On
+a bridge, a post counts when it stands more than 2.8 m inside the outer
+edge of all the decks at its height, which leaves room for a sidewalk. On
+freeways, parkways and Western Avenue the margin is 1.2 m. Posts on a
+separate footway deck are left alone.
+[streetClear.js](../src/streetClear.js) leaves out 100 posts and moves 11.
+The filter runs after each random draw, so everything else keeps its place.
 
-The five follow the October 2025 aerial. Three are signals, at West Hill
-Avenue and at the ramp to Blackstock Avenue. Two are lamps along the
-guardrail on Neyland Drive. The other 45 have
-no measured position, so they are left out.
+The 11 have a measured place. Three signals, at West Hill Avenue and at the
+ramp to Blackstock Avenue, and two lamps along the guardrail on Neyland
+Drive follow the October 2025 aerial. Four signals and two masts moved to a
+pole in the 2016 survey, up to 4.9 m away: signals near (−948, 478),
+(−642, 242), (−145, 1) and (266, −689), and masts at (338.9, 381.2) and
+(−299.8, −745.1).
+
+The other 100 stood in a lane or a crosswalk without a measured place
+nearby. The aerial shows traffic lanes where 11 stood on the Summit Hill
+Drive viaduct, and lanes or an empty median where ten masts stood on the
+Hall of Fame Drive, James White Parkway and I-40 bridges. The survey has no
+pole at any of those ten. The masts along the edges of those bridges stay,
+though their places are generated too.
 
 `test/lanes.json` lists those that stay, by reason. The largest group is
 between the two halves of West Summit Hill Drive. The [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236648,3984210,236718,3984280/700x700.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
 shows a median with grass and a row of trees. Buildings shade it in the
 2025 one. The model paves that median, so the posts look as if they stand
-in the road. Modeling the median would settle them. The
-rest are up to 1.1 m from the curb in the generated layout, on a paved
-shoulder, or between opposite directions of a divided road.
+in the road. Modeling the median would settle them. The rest were compared
+with the October 2025 aerial and the survey one by one. Most stand behind the
+curb, on a median, or are real trees in beds that the model paves. Twelve are
+hidden from above. The list names 24 as known faults: eight up to 1 m outside
+the curb, and 16 masts on a paved shoulder or painted gore, where neither
+source shows the real pole.

@@ -48,26 +48,28 @@ export function laneFinder(W, kerb) {
   // Lamps are fixed to the parapet, and footways have decks of their own,
   // but most streets also carry a sidewalk of up to 2.6 m inside the edge.
   // Freeways, parkways and Western Avenue, which is measured, don't.
+  // Overlapping decks can differ in height by more than a meter.
   // The Summit Hill slab has its own curbs: see below.
   const { D } = deckShapes(W.city.decks);
   const spans = D.filter(d => !summitSpan(d.src) && d.src[2] < 5), walks = D.filter(d => d.src[2] >= 5);
   const measured = new Set(westernSpans(D));
   // Where a point lies on a deck: the unit vector across it, or nothing.
-  const across = (d, x, y, z) => {
+  const across = (d, x, y, z, tall = 1) => {
     const { P, lo, hi, side, box } = d;
     if (x < box[0] - 4 || x > box[1] + 4 || z < box[2] - 4 || z > box[3] + 4) return;
     for (let i = 1; i < P.length; i++) {
       const a = P[i - 1], b = P[i], ex = b[0] - a[0], ez = b[2] - a[2], l = Math.hypot(ex, ez);
       const t = ((x - a[0]) * ex + (z - a[2]) * ez) / (l * l);
-      if (!(t >= 0 && t <= 1) || Math.abs(a[1] + t * (b[1] - a[1]) - y) > 1) continue;
+      if (!(t >= 0 && t <= 1) || Math.abs(a[1] + t * (b[1] - a[1]) - y) > tall) continue;
       const v = ((x - a[0]) * -ez + (z - a[2]) * ex) / l * Math.sign(-ez * side[i][0] + ex * side[i][1]);
       if (v > lo[i - 1] + t * (lo[i] - lo[i - 1]) && v < hi[i - 1] + t * (hi[i] - hi[i - 1])) return [-ez / l, ex / l];
     }
   };
-  const onDeck = (x, y, z) => !walks.some(d => across(d, x, y, z)) && spans.some(d => {
+  const onDeck = (x, y, z) => spans.some(d => {
     const n = across(d, x, y, z), edge = measured.has(d) || d.src[2] < 2 ? 1.2 : 2.8;
-    if (!n) return false;
-    for (let v = -edge; v <= edge + .01; v += .2) if (!spans.some(o => across(o, x + n[0] * v, y, z + n[1] * v))) return false;
+    // Western's widened deck covers the mapped footways beside it.
+    if (!n || !measured.has(d) && walks.some(o => across(o, x, y, z))) return false;
+    for (let v = -edge; v <= edge + .01; v += .2) if (!spans.some(o => across(o, x + n[0] * v, y, z + n[1] * v, 1.6))) return false;
     return true;
   });
   // Between the curbs of the Summit Hill slab and its two approaches, in

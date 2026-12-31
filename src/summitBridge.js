@@ -132,8 +132,9 @@ export function summitDeck(W, g, top) {
 }
 
 // Both masts stand in the north parapet, 54.5 m apart. The survey found
-// each lamp over the curb: distance along the bridge and height above it.
-const masts = [[21.3, 13.1], [75.8, 12.9]];
+// the top of each lamp over the curb: distance along the bridge and height
+// of the fixture's center above it.
+const masts = [[21.3, 12.6], [75.8, 12.5]];
 const mastHead = (W, u, rise) => {
   const [x, z] = point(u, north);
   return [x, grade(W, u, north) + rise, z];
