@@ -53,6 +53,27 @@ test('the drawn terrain matches the walk on each side of the wall', async () => 
   }
 });
 
+test('the sidewalk runs level along the buildings beside the court, with no gap', async () => {
+  const T = await import('three');
+  const { cutCourt } = await import('../src/sterchiCourt.js');
+  const g = new T.PlaneGeometry(64, 80, 16, 20).rotateX(-Math.PI/2).translate(44, 0, -648);
+  const p = g.attributes.position;
+  for (let i=0; i<p.count; i++) p.setY(i, W.ground[(p.getZ(i)+1024)/4*513+(p.getX(i)+1024)/4]);
+  cutCourt(g);
+  const mesh = new T.Mesh(g);
+  let last;
+  for (let v=-36; v<11; v+=.2) for (const offset of [-3,-1.5,-.3]) {
+    const [x,z] = at(edge+offset,v), y = W.walkAt(x,z);
+    // The cut once stopped at the wall, and the walk in front of the lofts
+    // fell 7 m toward the basement beside an open wedge.
+    assert.ok(y > 30.1 && y < 31.6, `${y} at ${x}, ${z}`);
+    if (offset === -.3) { assert.ok(last === undefined || Math.abs(y-last) < .03); last = y; }
+    const [hit] = new T.Raycaster(new T.Vector3(x,40,z), new T.Vector3(0,-1,0)).intersectObject(mesh);
+    assert.ok(hit && Math.abs(hit.point.y-y) < .01, `at ${x}, ${z}`);
+    if (v > -10) assert.ok(W.surfAt(x,z) > y-.3, `surface at ${x}, ${z}`);
+  }
+});
+
 test('the closed gate and all five gallery posts block their full height', () => {
   function barrier(from, to, bottom, top) {
     const [x, z] = at(...from), [X, Z] = at(...to);
