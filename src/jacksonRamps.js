@@ -205,7 +205,9 @@ export function drawRamps(G) {
       span(a,b,-4.25,6.4,-.68,-.08);
       span(a,b,-4.25,-2.8,-.08,.14);
       span(a,b,3.6,6.4,-.08,.14);
-      G.set('#804c41',.91,0,0,31);
+      // A deep, dirty maroon on both ramps. The owner knows the brick: red or
+      // maroon, but darker and grimier than a clean one.
+      G.set('#583a39',.93,0,0,31);
       span(a,b,-2.8,3.6,-.08,0);
       concrete();
       span(a,b,-4.24,-3.88,.14,.35);
