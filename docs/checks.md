@@ -51,7 +51,7 @@ Neither check sees a hole that opens only from the air, ground that is closed bu
 
 ## Mounds and pits in streets
 
-`test/steepStreets.test.js` fails when a street on the ground climbs or drops more than 28% over 8 m at a new place. The survey counts parts of bridge decks as ground, so a street can run into a mound under a bridge. The test lists the places that may be steep.
+`test/steepStreets.test.js` fails when a street on the ground climbs or drops more than 28% over 8 m at a new place. The survey counts parts of bridge decks as ground, so a street can run into a mound under a bridge. The test lists the places that may be steep. It also checks two ways up to a bridge that the survey counts as deck: digging those out leaves a dip before the bridge.
 
 ## Posts in traffic lanes
 

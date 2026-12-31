@@ -43,3 +43,10 @@ test("First Creek's mouth is open water under both bridges", async () => {
     assert.equal(W.cost0[W.cell(x, z)], 0);
   }
 });
+
+test('the ground still carries the ways up to bridges', async () => {
+  const W = await loadWorld(read);
+  // The survey counts these as deck too, but the bridge that is drawn starts farther on.
+  for (const [x, z, height, what] of [[-856, -536, 32.4, 'ramp south of West 5th Avenue'], [-604, -320, 22.2, 'railway by Grand Avenue']])
+    assert.ok(Math.abs(W.groundAt(x, z) - height) < .5, `${what}: ground at ${W.groundAt(x, z).toFixed(1)}, not ${height}`);
+});

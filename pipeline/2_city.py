@@ -150,7 +150,7 @@ for q in TRACE['slabs']:
     SLAB.append((xz(q['p']), xz(q['p']).intersection(box_(a, b)), xz(q['p']).buffer(6).intersection(box_(b, 999)), xz(q['hole']) if 'hole' in q else None, (q['at'], c_, s_, *zip(*q['y'])), xz(q['dig']) if 'dig' in q else None)); under_.append(SLAB[-1][1])
 keep = np.zeros((N, N), bool)                          # abutments and the banks behind them
 if SLAB: keep |= rast([q[2] for q in SLAB]) > 0
-deck17 = ndi.binary_dilation(ndi.binary_closing(br > -50, iterations=2), iterations=3); lab, k = ndi.label(deck17, np.ones((3, 3))); hit = np.unique(lab[rast(under_) > 0]); deck17 = np.isin(lab, hit[hit > 0])          # the deck as the survey saw it, where it belongs to a mapped bridge
+deck17 = ndi.binary_dilation(ndi.binary_closing(br > -50, iterations=2), iterations=3); lab, k = ndi.label(deck17, np.ones((3, 3))); hit = np.unique(lab[rast([clear(r) for r in roads + footbr if r['b']]) > 0]); deck17 = np.isin(lab, hit[hit > 0])          # the deck as the survey saw it, on bridges with abutments held below. A railway's approach would go with its deck
 for q, z in held: m = rast([q]) > 0; keep |= m & (dtm > z - 1.2) & ~(deck17 & (dtm > z + 2.5))       # a deck far above the abutment belongs to another bridge
 RIM = np.load(f'{W}/rim.npz')                             # on the square's last row there is nothing further out to run the ground to: take it from outside
 rbm = ((rast(under_) > 0) | deck17) & ~keep; e_ = np.zeros((N, N), bool); e_[[0, -1]] = e_[:, [0, -1]] = True; jj, ii = np.where(e_ & ~keep & ndi.binary_dilation(rbm, iterations=9)); rg = ndi.map_coordinates(RIM['ground'], [(v + .5 - H + RIM['at'])/RIM['cell'] - .5 for v in (jj, ii)], order=1); hi = dtm[jj, ii] > rg + 1; dtm[jj[hi], ii[hi]] = rg[hi]
@@ -165,9 +165,9 @@ def relax(z, m):
 lo = relax(dtm.astype(float), rbm)
 for _ in range(2):                                                       # decks are wider than their mapped lanes: take in the shoulders and barriers at the same level
     d_, (nj, ni) = ndi.distance_transform_edt(~rbm, return_indices=True); rbm |= (d_ < 6) & (np.abs(dtm0 - dtm0[nj, ni]) < 1.1) & (lo[nj, ni] < dtm0[nj, ni] - 1.5); rbm = shut(rbm) & ~keep; rbm[[0, -1]] = False; rbm[:, [0, -1]] = False; lo = relax(dtm0.astype(float), rbm)
-dtm = np.where(rbm & (lo < dtm - .3), lo, dtm); rbu = unary_union(under_)
+dtm = np.where(rbm & (lo < dtm - .3), lo, dtm)
 for r in roads:
-    if r['b'] or r['c'] > 5 or not r['l'].intersects(rbu): continue
+    if r['b'] or r['c'] > 5: continue
     L_ = r['l']; n = max(4, int(L_.length/2)); q = [L_.interpolate(k/n, normalized=True) for k in range(n+1)]; ij = [(min(max(int(a.y+H), 0), N-1), min(max(int(a.x+H), 0), N-1)) for a in q]; z = np.array([dtm0[k] for k in ij]); un = np.array([rbm[k] for k in ij])
     if un.all() or not un.any(): continue
     ok = np.flatnonzero(~un); t = np.arange(n+1); a = ok[np.clip(np.searchsorted(ok, t, 'right') - 1, 0, None)]; b = ok[np.clip(np.searchsorted(ok, t), None, len(ok) - 1)]
