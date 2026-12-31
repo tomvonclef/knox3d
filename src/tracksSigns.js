@@ -80,9 +80,12 @@ export class Boards {
   // A panel seen from its front: corners top left, top right, bottom right,
   // bottom left. Two sides print the art the right way round on both.
   panel(id, tl, tr, br, bl, both) { this.cloth(id, (u, v) => [0, 1, 2].map(i => (tl[i] * (1 - u) + tr[i] * u) * (1 - v) + (bl[i] * (1 - u) + br[i] * u) * v), 1, 1); if (both) this.panel(id, tr, tl, bl, br); return this; }
-  cloth(id, at, nu, nv) {
+  // Every face shows from its front only, here and in the converted city, so
+  // that no lettering reads backwards. A flag has a back: the same dye seen through.
+  flag(id, at, nu, nv) { return this.cloth(id, at, nu, nv).cloth(id, at, nu, nv, true); }
+  cloth(id, at, nu, nv, back) {
     const [x, y, w, h] = ART[id], U = u => (x + 1 + (w - 2) * u) / SHEET[0], V = v => 1 - (y + 1 + (h - 2) * v) / SHEET[1];
-    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].map(([a, b]) => [a / nu, b / nv]); for (const k of [0, 1, 2, 0, 2, 3]) { this.p.push(...at(...q[k])); this.uv.push(U(q[k][0]), V(q[k][1])); } }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].map(([a, b]) => [a / nu, b / nv]); for (const k of back ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { this.p.push(...at(...q[k])); this.uv.push(U(q[k][0]), V(q[k][1])); } }
     return this;
   }
   mesh() {
@@ -90,6 +93,6 @@ export class Boards {
     const mat = paintSign(...SHEET, 'rgba(0,0,0,0)', p => { p.clearRect(0, 0, ...SHEET); for (const [x, y, w, h, draw] of Object.values(ART)) { p.save(); p.beginPath(); p.rect(x, y, w, h); p.clip(); p.translate(x, y); p.textAlign = 'center'; p.textBaseline = 'middle'; draw(p); p.restore(); } },
       // Lit after dark: the box sign over the Melting Pot’s door and the shop.
       'totalEmissiveRadiance += diffuseColor.rgb * (uNight * (vMapUv.x < .25 && vMapUv.y > .5 ? 1.5 : vMapUv.x > .719 && vMapUv.y < .375 ? .8 : .06));', .2);
-    mat.alphaTest = .5; mat.side = T.DoubleSide; mat.userData.bakeNight = true; const m = new T.Mesh(g, mat); m.name = 'central_track_signs'; m.receiveShadow = true; return m;
+    mat.alphaTest = .5; mat.userData.bakeNight = true; const m = new T.Mesh(g, mat); m.name = 'central_track_signs'; m.receiveShadow = true; return m;
   }
 }
