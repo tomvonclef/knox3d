@@ -1,0 +1,12 @@
+--- a/pipeline/1_lidar.py
++++ b/pipeline/1_lidar.py
+@@ -40,6 +40,9 @@
+     def fill(a, bad):
+         idx = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); return a[tuple(idx)]
+     dtm = np.where(gn > 0, gs / np.maximum(gn, 1), 0).astype(np.float32)
++    # A few returns come from below the street (a drain, or an echo). Alone, they dig a pit as wide as the blur below.
++    z_ = np.where(gn > 0, dtm, np.nan); s_ = z_[::3, ::3]; jj, ii = ndi.distance_transform_edt(~np.isfinite(s_), return_indices=True)[1]; med = np.kron(ndi.median_filter(s_[jj, ii], 11), np.ones((3, 3), np.float32))[:N, :N]
++    low = (gn > 0) & (dtm < med - 4); lab, k = ndi.label(low, np.ones((3, 3))); small = np.r_[False, np.bincount(lab.ravel())[1:] <= 12]; stray = small[lab]; gn = np.where(stray, 0, gn); dtm = np.where(stray, 0, dtm); print('stray low ground cells', int(stray.sum()))
+     # inverse-distance-ish fill: nearest, then blur only the filled cells
+     f = fill(dtm, gn == 0); 
+     for s in (12, 6, 3): f = np.where(gn > 0, dtm, ndi.gaussian_filter(f, s))

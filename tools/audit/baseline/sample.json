@@ -1,0 +1,384 @@
+{
+ "seed": 20261230,
+ "drawn": "before any comparison was viewed",
+ "sample": [
+  {
+   "id": "S01",
+   "stratum": "ordinary building",
+   "x": -787.8,
+   "z": -337.7,
+   "lat": 35.965525,
+   "lon": -83.929334,
+   "what": "building part 1024, 850 m2"
+  },
+  {
+   "id": "S02",
+   "stratum": "ordinary building",
+   "x": 981.3,
+   "z": 770.1,
+   "lat": 35.956028,
+   "lon": -83.909373,
+   "what": "building part 1116, 252 m2"
+  },
+  {
+   "id": "S03",
+   "stratum": "ordinary building",
+   "x": 44.2,
+   "z": -575.4,
+   "lat": 35.96789,
+   "lon": -83.920198,
+   "what": "building part 334, 210 m2"
+  },
+  {
+   "id": "S04",
+   "stratum": "ordinary building",
+   "x": -998.0,
+   "z": -636.5,
+   "lat": 35.968159,
+   "lon": -83.931762,
+   "what": "building part 1113, 273 m2"
+  },
+  {
+   "id": "S05",
+   "stratum": "ordinary building",
+   "x": -801.2,
+   "z": 977.8,
+   "lat": 35.953677,
+   "lon": -83.929046,
+   "what": "building part 976, 165 m2"
+  },
+  {
+   "id": "S06",
+   "stratum": "ordinary building",
+   "x": 773.7,
+   "z": 886.4,
+   "lat": 35.954925,
+   "lon": -83.911634,
+   "what": "building part 1111, 463 m2"
+  },
+  {
+   "id": "S07",
+   "stratum": "ordinary building",
+   "x": -935.3,
+   "z": -849.2,
+   "lat": 35.970091,
+   "lon": -83.931138,
+   "what": "building part 1015, 2130 m2"
+  },
+  {
+   "id": "S08",
+   "stratum": "ordinary building",
+   "x": 312.7,
+   "z": -894.8,
+   "lat": 35.970839,
+   "lon": -83.917329,
+   "what": "building part 181, 794 m2"
+  },
+  {
+   "id": "S09",
+   "stratum": "landmark",
+   "x": 212.4,
+   "z": -121.1,
+   "lat": 35.963845,
+   "lon": -83.918184,
+   "what": "east_tennessee_history_center"
+  },
+  {
+   "id": "S10",
+   "stratum": "landmark",
+   "x": 215.9,
+   "z": -68.5,
+   "lat": 35.963373,
+   "lon": -83.918128,
+   "what": "market_and_church"
+  },
+  {
+   "id": "S11",
+   "stratum": "landmark",
+   "x": -78.5,
+   "z": -933.8,
+   "lat": 35.971084,
+   "lon": -83.921676,
+   "what": "regas_service_roofs"
+  },
+  {
+   "id": "S12",
+   "stratum": "landmark",
+   "x": 532.5,
+   "z": 839.5,
+   "lat": 35.955282,
+   "lon": -83.914321,
+   "what": "garage_537_835"
+  },
+  {
+   "id": "S13",
+   "stratum": "landmark",
+   "x": 220.1,
+   "z": -165.5,
+   "lat": 35.964247,
+   "lon": -83.918113,
+   "what": "holston"
+  },
+  {
+   "id": "S14",
+   "stratum": "landmark",
+   "x": -604.5,
+   "z": 595.4,
+   "lat": 35.957173,
+   "lon": -83.926994,
+   "what": "austin_peay_hall"
+  },
+  {
+   "id": "S15",
+   "stratum": "landmark",
+   "x": 58.9,
+   "z": -649.2,
+   "lat": 35.968559,
+   "lon": -83.92006,
+   "what": "sterchi_lofts"
+  },
+  {
+   "id": "S16",
+   "stratum": "landmark",
+   "x": 234.2,
+   "z": -825.5,
+   "lat": 35.970194,
+   "lon": -83.918176,
+   "what": "south_central_storefronts"
+  },
+  {
+   "id": "S17",
+   "stratum": "road or path",
+   "x": -70.4,
+   "z": -646.9,
+   "lat": 35.968503,
+   "lon": -83.921491,
+   "what": "road 422 \"\" class 5 width 4.6"
+  },
+  {
+   "id": "S18",
+   "stratum": "road or path",
+   "x": -620.6,
+   "z": -65.0,
+   "lat": 35.963115,
+   "lon": -83.927392,
+   "what": "road 442 \"\" class 5 width 4.6"
+  },
+  {
+   "id": "S19",
+   "stratum": "road or path",
+   "x": -770.8,
+   "z": 121.1,
+   "lat": 35.961398,
+   "lon": -83.928994,
+   "what": "road 1056 \"\" class 5 width 4.6"
+  },
+  {
+   "id": "S20",
+   "stratum": "road or path",
+   "x": 849.6,
+   "z": 746.3,
+   "lat": 35.956206,
+   "lon": -83.91084,
+   "what": "road 1253 \"\" class 5 width 4.6"
+  },
+  {
+   "id": "S21",
+   "stratum": "road or path",
+   "x": -172.5,
+   "z": 773.9,
+   "lat": 35.955682,
+   "lon": -83.92215,
+   "what": "road 756 \"Neyland Drive\" class 1 width 7.5"
+  },
+  {
+   "id": "S22",
+   "stratum": "road or path",
+   "x": 441.9,
+   "z": -542.7,
+   "lat": 35.967703,
+   "lon": -83.915782,
+   "what": "road 332 \"James White Parkway\" class 0 width 4.6"
+  },
+  {
+   "id": "S23",
+   "stratum": "bridge or stair",
+   "x": 518.0,
+   "z": 468.0,
+   "lat": 35.958623,
+   "lon": -83.914604,
+   "what": "deck 90, 471 m long"
+  },
+  {
+   "id": "S24",
+   "stratum": "bridge or stair",
+   "x": -850.5,
+   "z": -959.3,
+   "lat": 35.971105,
+   "lon": -83.930236,
+   "what": "deck 27, 46 m long"
+  },
+  {
+   "id": "S25",
+   "stratum": "bridge or stair",
+   "x": -331.7,
+   "z": -593.3,
+   "lat": 35.96795,
+   "lon": -83.924368,
+   "what": "deck 99, 274 m long"
+  },
+  {
+   "id": "S26",
+   "stratum": "bridge or stair",
+   "x": -306.3,
+   "z": 78.2,
+   "lat": 35.96191,
+   "lon": -83.923863,
+   "what": "deck 77, 202 m long"
+  },
+  {
+   "id": "S27",
+   "stratum": "bridge or stair",
+   "x": 602.3,
+   "z": 32.1,
+   "lat": 35.962571,
+   "lon": -83.913815,
+   "what": "deck 40, 123 m long"
+  },
+  {
+   "id": "S28",
+   "stratum": "bridge or stair",
+   "x": -155.7,
+   "z": 766.3,
+   "lat": 35.955756,
+   "lon": -83.921967,
+   "what": "deck 55, 30 m long"
+  },
+  {
+   "id": "S29",
+   "stratum": "tree",
+   "x": 149.7,
+   "z": 425.2,
+   "lat": 35.958909,
+   "lon": -83.918698,
+   "what": "tree 19.1 m high, crown 11.0 m"
+  },
+  {
+   "id": "S30",
+   "stratum": "tree",
+   "x": 510.3,
+   "z": -154.7,
+   "lat": 35.964228,
+   "lon": -83.914896,
+   "what": "tree 11.1 m high, crown 10.9 m"
+  },
+  {
+   "id": "S31",
+   "stratum": "tree",
+   "x": -775.3,
+   "z": -293.4,
+   "lat": 35.96513,
+   "lon": -83.929181,
+   "what": "tree 6.7 m high, crown 4.2 m"
+  },
+  {
+   "id": "S32",
+   "stratum": "tree",
+   "x": 328.9,
+   "z": 348.9,
+   "lat": 35.959644,
+   "lon": -83.916738,
+   "what": "tree 29.4 m high, crown 14.5 m"
+  },
+  {
+   "id": "S33",
+   "stratum": "terrain",
+   "x": 330.2,
+   "z": -477.2,
+   "lat": 35.967083,
+   "lon": -83.916997,
+   "what": "uniform random point"
+  },
+  {
+   "id": "S34",
+   "stratum": "terrain",
+   "x": -236.7,
+   "z": -77.6,
+   "lat": 35.963332,
+   "lon": -83.923144,
+   "what": "uniform random point"
+  },
+  {
+   "id": "S35",
+   "stratum": "terrain",
+   "x": -381.3,
+   "z": 263.2,
+   "lat": 35.960224,
+   "lon": -83.924632,
+   "what": "uniform random point"
+  },
+  {
+   "id": "S36",
+   "stratum": "terrain",
+   "x": 71.1,
+   "z": 82.7,
+   "lat": 35.961972,
+   "lon": -83.919681,
+   "what": "uniform random point"
+  },
+  {
+   "id": "S37",
+   "stratum": "shoreline",
+   "x": -183.0,
+   "z": 721.0,
+   "lat": 35.956156,
+   "lon": -83.922284,
+   "what": "random cell on the water edge"
+  },
+  {
+   "id": "S38",
+   "stratum": "shoreline",
+   "x": 141.0,
+   "z": 529.0,
+   "lat": 35.957972,
+   "lon": -83.918759,
+   "what": "random cell on the water edge"
+  },
+  {
+   "id": "S39",
+   "stratum": "shoreline",
+   "x": 143.0,
+   "z": 529.0,
+   "lat": 35.957973,
+   "lon": -83.918737,
+   "what": "random cell on the water edge"
+  },
+  {
+   "id": "S40",
+   "stratum": "outside the square",
+   "x": -1119.0,
+   "z": -788.9,
+   "lat": 35.969499,
+   "lon": -83.933153,
+   "what": "ring 1024 to 1216 m"
+  },
+  {
+   "id": "S41",
+   "stratum": "outside the square",
+   "x": -683.1,
+   "z": 1070.0,
+   "lat": 35.952878,
+   "lon": -83.927707,
+   "what": "ring 1024 to 1216 m"
+  },
+  {
+   "id": "S42",
+   "stratum": "outside the square",
+   "x": -1543.9,
+   "z": 190.8,
+   "lat": 35.960562,
+   "lon": -83.937533,
+   "what": "far land 1.3 to 3 km"
+  }
+ ]
+}
