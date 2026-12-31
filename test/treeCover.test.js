@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { Scene } from 'three';
@@ -64,10 +65,11 @@ const WIRED = [
   [269, 69], [311, 120], [327, 96], [428, 114], [443, 71], [671, 33], [686, 44], [714, 83], [809, 82], [869, 48], [979, 28], [1008, 38], [1021, 37],
   [1176, 71], [1287, 53], [1305, 59], [1554, 55], [1895, 50], [1902, 57], [2111, 55], [2215, 40], [2434, 50]
 ];
-// Detections with no tree: nothing there in the survey or the 2025 aerial, a roof that is gone, and one felled tree
+// Detections with no tree: nothing there in the survey or the 2025 aerial, a roof that is gone, one felled tree, and the ones judged by eye
+const judged = JSON.parse(readFileSync(new URL('../pipeline/false_trees.json', import.meta.url)));
 const FALSE = [
   372, 415, 1744, 2681, 2960, 2993, 3223, 3341, 3351, 3371, 3373, 3398, 3458, 3471, 3479, 3506, 3562, 3577, 3589, 3591, 3654, 3686, 3687, 3690, 3691,
-  3709, 3720, 3838, 3859, 3869, 3873, 3876, 3904, 3969, 4005, 4041, 4046, 4050, 4053, 4080
+  3709, 3720, 3838, 3859, 3869, 3873, 3876, 3904, 3969, 4005, 4041, 4046, 4050, 4053, 4080, ...judged.false.map(([i]) => i)
 ];
 
 test('a tree measured on a wire has the height of its own crown', () => {
@@ -114,6 +116,12 @@ test('no new tree stands where the woods were felled', () => {
 test('false detections stay hidden', () => {
   assert.deepEqual(FALSE.filter(i => W.trees.h[i]), []);
   for (const i of FALSE) assert.ok(!list.some(t => t.x === W.trees.x[i] / 10 && t.z === W.trees.z[i] / 10), `tree ${i} is drawn`);
+});
+
+test('the trees judged by eye are the ones on the list, and the rest of them stand', () => {
+  const { false: gone, standing, unsure } = judged, at = ([i, x, z]) => W.trees.x[i] === Math.round(x * 10) && W.trees.z[i] === Math.round(z * 10);
+  assert.deepEqual([...gone, ...standing, ...unsure].filter(row => !at(row)), []);
+  assert.deepEqual([...standing, ...unsure].filter(([i]) => !W.trees.h[i]), []);
 });
 
 test('tall crowns with open space below them, and heights estimated from later aerials, are left alone', () => {
