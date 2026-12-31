@@ -5,6 +5,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // Northbound Hall of Fame beside Willow. See references/east-side.md.
 export const hallNorth = ([p,,,name]) => name==='Hall of Fame Drive' && p[0]===4575 && p[1]===-8129;
 
+// Westbound and eastbound Summit Hill meet side by side at the ramp from
+// James White Parkway. See references/summit-hill.md.
+const summitWest = ([p,,,name]) => name==='West Summit Hill Drive' && p[0]===2871 && p[1]===-6718;
+
 export function deckShapes(list) {                       // list: [points as x, z, height in tenths of a metre, width in tenths, road class, name]
   const D = list.map(src => {
     const [d, w10, cl] = src, w = w10 / 20 + (cl < 5 ? 1.2 : .4), P = []; for (let i = 0; i < d.length; i += 3) P.push([d[i] / 10, d[i + 2] / 10, d[i + 1] / 10]);
@@ -34,6 +38,10 @@ export function deckShapes(list) {                       // list: [points as x, 
   for (const span of D) if (hallNorth(span.src)) {
     span.hi[0] = 8.85;
     span.hi[1] = 8.3;
+  } else if (summitWest(span.src)) {
+    // The two decks overlap along their inside edges only. Keep the
+    // outside one straight, or its railing crosses the eastbound lanes.
+    span.hi.fill(span.w);
   }
   return { D, on };
 }

@@ -14,7 +14,7 @@ import { interstatePaint } from './interstateSign.js';
 import { parkwayPaint, terrainTriangles } from './parkwayBend.js';
 import { parkwayShoulder } from './parkwayWall.js';
 import { summitRampPaint, summitRampPavement } from './summitRamp.js';
-import { summitBridgePaint, summitSpan } from './summitBridge.js';
+import { summitApproachPavement, summitBridgePaint, summitEast, summitSpan } from './summitBridge.js';
 import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
 import { neylandGores } from './neylandGores.js';
 import { parkwayTrack } from './parkwayTrack.js';
@@ -236,6 +236,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  }
  ${estabrookPavement}
  ${summitRampPavement}
+ ${summitApproachPavement}
  L.r=mimosaKerb(w,L.r);
  ${mimosaWalk}
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
@@ -764,7 +765,7 @@ export function roadPaint(W, u, lots, pip) {
   const southBend = roads.find(r => r.name === 'James White Parkway' && r.p[0][0] === 575.8);
   const northBend = roads.find(r => r.name === 'James White Parkway' && r.p.at(-1)[0] === 585);
   for (const r of roads) {
-    if (r.br && summitSpan(W.city.roads[r.i])) continue;
+    if (r.br && summitSpan(W.city.roads[r.i]) || summitEast(W.city.roads[r.i])) continue;
     // The Fifth Avenue deck carries its own wheel tracks and paint.
     if (r.br && W.city.roads[r.i][3] === 'West 5th Avenue') continue;
     // The loop and its three immediate approaches have no parking bays.

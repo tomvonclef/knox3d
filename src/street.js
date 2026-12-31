@@ -3,7 +3,7 @@ import { onMuroran } from './muroran.js';
 import { onNeylandApron } from './neylandMedian.js';
 import { mimosaPoint, onMimosa } from './mimosaRoad.js';
 import { onCooper } from './cooper.js';
-import { summitSpan } from './summitBridge.js';
+import { summitBulbs, summitFixture, summitMasts, summitSpan } from './summitBridge.js';
 import { curbClosed, curbDraw } from './aerialSeeds.js';
 import { trimStreetTile } from './meshBuffers.js';
 import { depotFixture } from './terminalPlan.js';
@@ -240,6 +240,12 @@ export function lampPlan(W, idx) {
     // At Walnut two generated poles sit in the eastbound turn
     // lanes on Neyland. Preserve the draws for the following lamps.
     const walnut = k === 2 && (Math.hypot(x-265.17,z-414.42)<.1 || Math.hypot(x-223.53,z-426.25)<.1);
+    // Two surveyed masts light the Summit Hill bridge and its junctions.
+    // A twin globe uses three later draws and any other post two.
+    if (k < 5 && summitFixture(x, z)) {
+      skipped += k ? 2 : 3;
+      continue;
+    }
     if (walnut || fork || parkway || k === 2 && onInterstate(x,z) || rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
       skipped += walnut || k === 1 || k === 4 ? 2 : 3;
       continue;
@@ -252,6 +258,7 @@ export function lampPlan(W, idx) {
   for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...krutchLamps(W), ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
   lamps.push([209.67,27.955,-864.57,0,9]); // fluted bell at Central and Jackson
   lamps.push(...rampLamps());
+  lamps.push(...summitBulbs(W));
   return lamps;
 }
 
@@ -503,6 +510,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   willowSplitter(medians, W);
   S.geo(medians, 620, -785);
   for (const [g, x, z] of raisedMedians(W)) S.geo(g, x, z);
+  const summit = new Geo();
+  summitMasts(W, summit);
+  S.geo(summit, 390, -730);
   const campusBases = campusMasts.map(({ a, curb }) => campusPoint(a, curb));
   const campusHeads = new Geo();
   campusSignals(campusHeads, W);
@@ -550,6 +560,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
         [px, pz] = pz > z ? [-752.1, -934.4] : [-750.4, -959.9];
       if (X === -7731 && Z === -9397)
         [px, pz] = px > x ? [-759, -931.6] : [-790.4, -942.4];
+      // The southeast pole at Summit Hill and Hall of Fame stands at the
+      // back of the corner, clear of the right-turn lane off the bridge.
+      if (Math.hypot(px - 459.15, pz + 735.1) < .1) [px, pz] = [459.27, -727.06];
       if (campusBases.some(([x, z]) => Math.hypot(px - x, pz - z) < 4.8)) continue;
       // The double mast and the two signs are part of bijou.js.
       if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;
@@ -604,7 +617,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       [x,z] = mimosaPoint(x,z);
       y = W.walkAt(x,z);
     }
-    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
+    if (summitFixture(x, z) || gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
     const depot = depotFixture(x, z);
@@ -717,9 +730,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     const n = 1 + (R() * 3 | 0), inGarden = Math.hypot(x - 499.42, z - 182.69) < .2;
     for (let i = 0; i < n; i++) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
-      if (!inGarden && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
+      if (!inGarden && !summitFixture(x, z) && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45 && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
+  } else if (k < .45 && !summitFixture(x, z) && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
