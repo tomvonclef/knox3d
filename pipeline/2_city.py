@@ -40,6 +40,7 @@ grow = lambda m, r: ~far_from(m, r); shut = ~grow(~grow(water_, 17), 17)        
 water_ |= shut & und; land = ~water_; big = grow(~grow(~land, 8), 8.5) & land                                                     # land at least 16 m across; what's narrower is a boat, a dock or a pier
 water_ |= land & ~big & grow(seen, 30) & shut; lab, _ = ndi.label(~water_); k = np.bincount(lab.ravel()) < 2500; k[0] = False; water_ |= k[lab]
 water_ |= rast([Polygon(q) for q in ([(347, 441), (352, 429), (372, 421), (388, 433), (412, 425), (440, 412), (448, 440), (420, 475), (360, 475)], [(-14, 652), (10, 623), (60, 584), (104, 550), (125, 560), (100, 640), (30, 690)], [(608, 322), (640, 308), (655, 312), (655, 345), (605, 345)])]) > 0     # three rafts of moored boats, wide enough to pass for land
+water_ |= rast([Polygon([(668, 264), (666, 242), (662, 230), (664, 212), (670, 207), (675, 210), (677, 218), (682, 224), (684, 234), (694, 248), (697, 264)])]) > 0     # First Creek's mouth, too dark in the photo between its trees and bridges: the survey's water returns
 water_ &= ~(rast([LANDING]) > 0)     # the paved landing below the footbridge, which the map leaves out
 river = ndi.gaussian_filter(water_.astype(np.float32), 1.5) > .5
 Y = lvl                                              # y = 0 is the river
@@ -149,9 +150,10 @@ for q in TRACE['slabs']:
     SLAB.append((xz(q['p']), xz(q['p']).intersection(box_(a, b)), xz(q['p']).buffer(6).intersection(box_(b, 999)), xz(q['hole']) if 'hole' in q else None, (q['at'], c_, s_, *zip(*q['y'])), xz(q['dig']) if 'dig' in q else None)); under_.append(SLAB[-1][1])
 keep = np.zeros((N, N), bool)                          # abutments and the banks behind them
 if SLAB: keep |= rast([q[2] for q in SLAB]) > 0
-for q, z in held: m = rast([q]) > 0; keep |= m & (dtm > z - 1.2)
+deck17 = ndi.binary_dilation(ndi.binary_closing(br > -50, iterations=2), iterations=3); lab, k = ndi.label(deck17, np.ones((3, 3))); hit = np.unique(lab[rast(under_) > 0]); deck17 = np.isin(lab, hit[hit > 0])          # the deck as the survey saw it, where it belongs to a mapped bridge
+for q, z in held: m = rast([q]) > 0; keep |= m & (dtm > z - 1.2) & ~(deck17 & (dtm > z + 2.5))       # a deck far above the abutment belongs to another bridge
 RIM = np.load(f'{W}/rim.npz')                             # on the square's last row there is nothing further out to run the ground to: take it from outside
-rbm = (rast(under_) > 0) & ~keep; e_ = np.zeros((N, N), bool); e_[[0, -1]] = e_[:, [0, -1]] = True; jj, ii = np.where(e_ & ~keep & ndi.binary_dilation(rbm, iterations=9)); rg = ndi.map_coordinates(RIM['ground'], [(v + .5 - H + RIM['at'])/RIM['cell'] - .5 for v in (jj, ii)], order=1); hi = dtm[jj, ii] > rg + 1; dtm[jj[hi], ii[hi]] = rg[hi]
+rbm = ((rast(under_) > 0) | deck17) & ~keep; e_ = np.zeros((N, N), bool); e_[[0, -1]] = e_[:, [0, -1]] = True; jj, ii = np.where(e_ & ~keep & ndi.binary_dilation(rbm, iterations=9)); rg = ndi.map_coordinates(RIM['ground'], [(v + .5 - H + RIM['at'])/RIM['cell'] - .5 for v in (jj, ii)], order=1); hi = dtm[jj, ii] > rg + 1; dtm[jj[hi], ii[hi]] = rg[hi]
 rbm[[0, -1]] = False; rbm[:, [0, -1]] = False; dtm0 = dtm
 def shut(m): return ndi.binary_closing(np.pad(m[1:-1, 1:-1], 7, mode='edge'), iterations=2)[6:-6, 6:-6]      # as if the bridge ran on past the square: closed at the border, it would leave a rim as high as the deck
 def relax(z, m):
