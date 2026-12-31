@@ -2,7 +2,6 @@
 // sample is a spot on a landmark's surface. The city's own shader colors it, on the mesh itself with its own matrix, and the block's
 // textures should show the same there. Street lamps and reflections are left out of both.
 import * as T from 'three';
-import { FLOODLIGHT } from '../src/groundPlugin.js';
 
 const SIDE = 64, GLOW_LIMIT = 4, DOT = 1 / 16; // samples along a side of the picture they are drawn in, and the brightest light and the finest dot, in meters, that a sheet holds
 const place = ([x, y, z]) => [x, y, z].map(q => Math.round(q * 50)).join(); // 2 cm
@@ -83,7 +82,7 @@ export async function compareBlock(blob) {
       const { alphaTest } = mesh.material, there = seen.filter(([day]) => !(day[3] < alphaTest)).length || 1;
       samples.forEach(({ uv, w, look }, i) => {
         if (seen[i][0][3] < alphaTest) return; // cut out
-        const spot = [0, 1].map(k => uv[0][k] * w[0] + uv[1][k] * w[1] + uv[2][k] * w[2]), [day, shine, sun] = seen[i].map(q => q.slice(0, 3)), color = read(look.day, spot), glow = look.night && look.strength ? read(look.night, spot).map(q => toLight(q) * look.strength) : (look.even ?? [0, 0, 0]).map(q => q * look.strength), limited = shine.map(q => Math.min(GLOW_LIMIT, q * (mesh.material.userData.bakeTop ? FLOODLIGHT : 1)));
+        const spot = [0, 1].map(k => uv[0][k] * w[0] + uv[1][k] * w[1] + uv[2][k] * w[2]), [day, shine, sun] = seen[i].map(q => q.slice(0, 3)), color = read(look.day, spot), glow = look.night && look.strength ? read(look.night, spot).map(q => toLight(q) * look.strength) : (look.even ?? [0, 0, 0]).map(q => q * look.strength), limited = shine.map(q => Math.min(GLOW_LIMIT, q));
         const wide = Math.max(...[0, 1].map(k => Math.max(...uv.map(q => q[k])) - Math.min(...uv.map(q => q[k]))).map((d, k) => d * (k ? look.day.height : look.day.width)));
         row.sun += most(sun) / there; row.day += Math.max(...color.map((q, k) => Math.abs(q - toScreen(day[k])))) / there;
         const x = most(limited), y = most(glow); row.city += x / there; row.block += y / there; row.off += apart(limited, glow) / there; row.extra += apart(limited.map((q, k) => Math.max(0, q - sun[k])), glow) / there; if (wide < 1.4) row.plain += x / there;

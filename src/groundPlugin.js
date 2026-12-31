@@ -23,10 +23,6 @@ const ACROSS = 1024; // groups of four numbers in a row of the table's texture
 const FORWARD = .0015; // how much nearer than they are the layers count as, as a share of the distance, so that the ground doesn't show through
 
 // How much of the shader to show, for a screen pixel that covers px by py of the city
-// How much of the viewer's floodlight reaches games. Their nights are exposed for street lamps and windows, and at full strength the team
-// orange pales to cream. The pictures take the same share: tools/bake.js
-export const FLOODLIGHT = .45;
-
 const share = /* wgsl */`
 fn knoxShare(px: vec3f, py: vec3f, perPixel: f32) -> f32 {
   let pixel = sqrt(length(cross(px, py))); // meters, the mean of its two sides
@@ -75,7 +71,7 @@ fn drawLayer(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, a: vec4f, ax: vec4f,
   knox_gU = abs(ax.xy) + abs(ay.xy);
   look.color = knox_stadium(a, mark);
   look.roughness = mix(.9, .95, mark); // as in stadium.js, and what it gives off at night
-  look.glow = look.color * mix(vec3f(.7, .665, .595), vec3f(1.6, 1.536, 1.408), mark) * ${FLOODLIGHT};
+  look.glow = look.color * mix(vec3f(.7, .665, .595), vec3f(1.6, 1.536, 1.408), mark);
   look.normal = normal;
   return look;
 }`,
