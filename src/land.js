@@ -464,7 +464,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  if(track>-.5 && L.r<-.4){
    sX=track; kd=6.;
  }
- float henleyPavers=henleyGarden(w,L.b,max(gW*.6,.025));
+ float henleyGreen=L.b, henleyPavers=henleyGarden(w,henleyGreen,max(gW*.6,.025)); L.b=henleyGreen;
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  // Paved lower drive through the Gay Street viaduct. Suppress the
  // grass strip from the old embankment without repainting the bridge.

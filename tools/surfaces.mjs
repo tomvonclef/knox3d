@@ -101,6 +101,27 @@ vec3 own(float n,vec3 c){ diffuseColor=vec4(c,1.); ${OWN_PAINT.map((_, i) => `if
   };
 }
 
+// Calls that hand one component of a vector to a parameter that is written to, as f(L.b) for f(inout float x). GLSL allows that and naga
+// lets it pass, but browsers refuse the WGSL. Copy the component to a variable of its own first.
+export function lentComponents(glsl) {
+  const found = [];
+  for (const [, name, list] of glsl.matchAll(/\b(\w+)\(([^()]*\b(?:inout|out) [^()]*)\)\s*\{/g)) {
+    const written = list.split(',').flatMap((parameter, i) => (/\b(inout|out) /.test(parameter) ? [i] : []));
+    for (const call of glsl.matchAll(new RegExp(`\\b${name}\\(`, 'g'))) {
+      const given = [''];
+      let depth = 1;
+      for (let i = call.index + name.length + 1; depth; i++) {
+        const c = glsl[i];
+        if ('(['.includes(c)) depth++;
+        if (')]'.includes(c)) depth--;
+        if (c === ',' && depth === 1) given.push(''); else if (depth) given[given.length - 1] += c;
+      }
+      if (written.some(i => /^\s*\w+(\.\w+|\[[^\]]*\])\s*$/.test(given[i]))) found.push(`${name}(${given.join(',')})`);
+    }
+  }
+  return found;
+}
+
 // The declarations of a WGSL file: { name, text }
 function declarations(wgsl) {
   const found = [], start = /^(?:@[^\n]*\n)?(?:fn|const|var(?:<private>)?|struct) (\w+)/gm;
@@ -137,6 +158,8 @@ export function translate(program = findNaga()) {
   try {
     return Object.fromEntries(Object.entries(sources()).map(([name, { glsl, roots }]) => {
       const input = join(work, name + '.frag'), output = join(work, name + '.wgsl');
+      const lent = lentComponents(glsl);
+      if (lent.length) throw new Error(`${name}: browsers refuse ${lent.join(' and ')}. See lentComponents() in tools/surfaces.mjs`);
       writeFileSync(input, glsl);
       execFileSync(program, ['--input-kind', 'glsl', '--shader-stage', 'frag', input, output], { stdio: ['ignore', 'ignore', 'pipe'] });
       return [name, tidy(readFileSync(output, 'utf8'), roots)];

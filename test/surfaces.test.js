@@ -18,7 +18,7 @@ import { liveTextures, surfacePlugin, surfaceWgsl } from '../src/surfacePlugin.j
 import { FACADE, facadeRow, fits, fitWall, markPiece, NUMBERS, PATTERN, patternRow, rowList, SPOT, usesOwn, wallAt } from '../src/surfaceRows.js';
 import { collectParts, writeLive } from '../tools/city/convert.mjs';
 import { pixelsPerMeter } from '../tools/density.js';
-import { NAMES, RULES, sources } from '../tools/surfaces.mjs';
+import { lentComponents, NAMES, RULES, sources } from '../tools/surfaces.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -34,6 +34,11 @@ test('the shaders can still be translated for games', () => {
   assert.doesNotMatch(found.ground.glsl, /vec3 deck\(/);
   assert.doesNotMatch(found.deck.glsl, /vec3 ground\(/);
   assert.doesNotMatch(found.ground.glsl + found.deck.glsl, /void road\(/);
+});
+
+test('no shader does what browsers refuse although naga lets it pass', () => {
+  assert.deepEqual(lentComponents('float f(vec2 w,inout float x){ return x; } void main(){ vec3 L; float a=f(w,L.b)+f(vec2(1.,2.),a); }'), ['f(w,L.b)']);
+  for (const [name, { glsl }] of Object.entries(sources())) assert.deepEqual(lentComponents(glsl), [], name);
 });
 
 test('landmarks with colors of their own take them along', () => {
