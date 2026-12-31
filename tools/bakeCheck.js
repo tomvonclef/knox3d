@@ -78,7 +78,7 @@ export async function compareBlock(blob) {
       if (!triangles.length) continue;
       const samples = [], total = SIDE * SIDE; let sum = 0; triangles.sort((p, q) => q.size - p.size);
       for (const q of triangles) { sum += q.size / area * total; while (samples.length < Math.min(sum, total)) { const i = samples.length, r = Math.sqrt((i * .7548776662) % 1), k = (i * .5698402910) % 1; samples.push({ ...q, w: [1 - r, r * (1 - k), r * k] }); } }
-      const seen = shade(R, U, mesh, mesh.matrixWorld, samples, corner), row = { name: mesh.name, at: new T.Box3().setFromObject(mesh).getCenter(new T.Vector3()).toArray().map(Math.round), area: Math.round(area), day: 0, sun: 0, city: 0, block: 0, off: 0, extra: 0, plain: 0 };
+      const seen = shade(R, U, mesh, mesh.matrixWorld, samples, corner), row = { name: mesh.name, at: new T.Box3().setFromObject(mesh).getCenter(new T.Vector3()).toArray().map(Math.round), area: Math.round(area), day: 0, sun: 0, city: 0, block: 0, off: 0, extra: 0, plain: 0, tint: 0, lit: 0 };
       const { alphaTest } = mesh.material, there = seen.filter(([day]) => !(day[3] < alphaTest)).length || 1;
       samples.forEach(({ uv, w, look }, i) => {
         if (seen[i][0][3] < alphaTest) return; // cut out
@@ -86,9 +86,11 @@ export async function compareBlock(blob) {
         const wide = Math.max(...[0, 1].map(k => Math.max(...uv.map(q => q[k])) - Math.min(...uv.map(q => q[k]))).map((d, k) => d * (k ? look.day.height : look.day.width)));
         row.sun += most(sun) / there; row.day += Math.max(...color.map((q, k) => Math.abs(q - toScreen(day[k])))) / there;
         const x = most(limited), y = most(glow); row.city += x / there; row.block += y / there; row.off += apart(limited, glow) / there; row.extra += apart(limited.map((q, k) => Math.max(0, q - sun[k])), glow) / there; if (wide < 1.4) row.plain += x / there;
+        if (x > .02) { const by = glow.map((q, k) => toScreen(q) - toScreen(limited[k])); row.lit++; row.tint += most(by) - Math.min(...by); }
       });
       // A picture that glows by day as well leaves that steady part out of the block, as whoever lights the scene lights it.
       if (mesh.material.map) row.off = Math.min(row.off, row.extra);
+      row.tint /= row.lit || 1; row.lit /= there;
       row.leftOut = !!mesh.material.userData.wallArt && !mesh.material.userData.bakeNight; // faint light that only lifts a painting out of the dark
       rows.push(row);
     }
