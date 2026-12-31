@@ -25,10 +25,10 @@ test('Neyland gives games the floodlight that the viewer has', async () => {
   lights.forEach((light, i) => numbers(glow[i + 1]).forEach((v, k) => assert.ok(Math.abs(v - light[k]) < 1e-6)));
 });
 
-// Red and amber turn cream or yellow beside a street lamp in a game if they fill the night picture. The picture by day needs the viewer's strength.
-test('only the night pictures of an export hold dimmer red and amber signals', async () => {
+// Signals turn white or yellow at night in a game if they fill the night picture. The picture by day needs the viewer's strength.
+test('only the night pictures of an export hold dimmer traffic signals', async () => {
   const street = await read('../src/street.js'), [, day, night] = SIGNAL_LIGHT.match(/^mix\(([\d.]+),([\d.]+),uNight\)$/);
-  assert.match(street, /totalEmissiveRadiance\+=diffuseColor\.rgb\*\(on\*\(id<11\.5\?SIGNAL_LIGHT:5\.\)\)/); // 10 is red, 11 amber, 12 green
+  assert.match(street, /totalEmissiveRadiance\+=diffuseColor\.rgb\*\(on\*SIGNAL_LIGHT\)/);
   assert.equal(street.match(/SIGNAL_LIGHT: '([\d.]+)'/)[1], day);
   assert.equal(+night, GLOW / 8);
   assert.match(await read('../tools/bake.js'), /b\.defines = \{[^\n]*?m\.defines\?\.SIGNAL_LIGHT && \{ SIGNAL_LIGHT \}/);
