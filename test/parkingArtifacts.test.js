@@ -75,3 +75,18 @@ test('orange containers, cars and bare earth no longer stand in as tents', () =>
   for (const [x, z] of [[-634.36, -401.88], [-551.04, -169.12], [-718.9, 293.3], [-148.59, 699.9]]) assert.ok(near(shown, x, z), [x, z].join());
   assert.equal(tents.length, 66 * 3, 'every detection keeps its place in the draws');
 });
+
+// Each detection takes a random draw, so one that is dropped from the list
+// instead of hidden changes the color of other tents and which cars stay.
+test('every false tent is still detected and is hidden only by the omission list', async () => {
+  const source = await readFile(new URL('../pipeline/parking.py', import.meta.url), 'utf8');
+  const list = source.match(/^FALSE_TENTS = \[\n([^]*?)^\]/m)[1].replace(/#.*/g, '');
+  const pairs = [...list.matchAll(/\((-?\d+), (-?\d+)\)/g)].map(m => m.slice(1).join());
+  const { tents, omit } = W.cars, found = new Set(), hidden = new Set(omit.map(pair => pair.join()));
+  for (let i = 0; i < tents.length; i += 3) found.add([Math.round(tents[i] * 10), Math.round(tents[i + 1] * 10)].join());
+  assert.equal(new Set(pairs).size, 22);
+  for (const id of pairs) {
+    assert.ok(found.has(id), 'missing from the detections ' + id);
+    assert.ok(hidden.has(id), 'missing from the omission list ' + id);
+  }
+});
