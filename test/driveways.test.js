@@ -59,6 +59,40 @@ test('known entrances have the right surface', () => {
   assert.equal(near(-514.8, -717.7).kind, KIND.end);
 });
 
+test('the west lot on Clark opens between the two grass verges', () => {
+  const d = near(-967.6, -602.1);
+  assert.equal(W.city.roads[d.road][3], 'Clark Street Northwest');
+  assert.equal(d.kind, KIND.mouth);
+  assert.ok(d.nx < 0 && d.nz < 0);
+  // A meter behind the curb, the full entrance should be clear of posts.
+  for (const u of [-3, 0, 3, 5, -5]) {
+    const x = d.x + d.nx - u * d.nz, z = d.z + d.nz + u * d.nx;
+    assert.equal(!!W.driveway(x, z), Math.abs(u) < 4);
+  }
+});
+
+test('the Blackstock field entrance spans the walk without a second strip behind it', () => {
+  const d = near(-947.9, -242.23);
+  assert.equal(W.city.roads[d.road][3], 'Blackstock Avenue Southwest');
+  assert.equal(d.kind, KIND.apron);
+  assert.ok(d.depth > 2.8 && d.depth < 3);
+  for (const u of [-7.5, 0, 7.5]) {
+    const x = d.x - d.nz * u, z = d.z + d.nx * u;
+    assert.ok(sidewalk(x - .2*d.nx, z - .2*d.nz) < 0);
+    assert.ok(sidewalk(x + .2*d.nx, z + .2*d.nz) > 0);
+    for (const t of [.1, 1.5, 2.8]) {
+      const a = x + t*d.nx, b = z + t*d.nz;
+      assert.ok(W.driveway(a, b) && W.inTraffic(a, b));
+      assert.equal(W.walkAt(a, b), W.groundAt(a, b));
+    }
+  }
+  const drives = W.city.drives.filter(([x, z]) => x === -9483 && z === -2410);
+  const depths = [];
+  drawDriveways({ ...W.city, drives }, (x, y, z, a) => depths.push(a[1]), W.groundAt);
+  const back = Math.max(...depths);
+  assert.ok(back >= d.depth && back <= 3);
+});
+
 test('the old brick walk at Kendrick Place has its measured curb', () => {
   // Locust: u meters west of the middle of the mapped street, s along it
   const locust = (s, u) => sidewalk(-123.9 + .433 * s - .902 * u, -231.3 + .902 * s + .433 * u);

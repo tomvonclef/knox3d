@@ -9,7 +9,9 @@ import { gzip } from 'node:zlib';
 import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
-import { formats, sheetName, swatchSurface } from '../../src/blockTextures.js';
+import { formats, liveMap, sheetName, swatchSurface } from '../../src/blockTextures.js';
+import { NUMBERS, SPOT, usesOwn } from '../../src/surfaceRows.js';
+import { tableBytes } from '../../src/roadTable.js';
 import { inspectMlod, ktx2Blocks, mixedColors } from './check.mjs';
 import { packSigns } from './signs.mjs';
 
@@ -149,6 +151,29 @@ function lightOfGlass(material) {
   return lightKey([r, g, b].map(value => Math.min(255, value * 255)));
 }
 
+// The map of which surface lies where on the sheet, which no material uses, and the numbers that each is drawn from (src/surfaceRows.js)
+function liveOf(material, sheet, root) {
+  const { surfaceRows: rows, roads } = material?.getExtras() ?? {};
+  if (roads) return { roads };
+  if (!rows) return null;
+  const map = root.listTextures().find(texture => texture.getName() === sheet.getName().replace(/_color$/, '_surfaces'));
+  if (!map?.getImage()) throw new Error('A sheet of surfaces without its map');
+  return { image: map.getImage(), rows };
+}
+
+// A small piece has a patch of plain color for a picture. Most of them join the parts in plain colors, which games stream. But those can't be
+// drawn sharply up close, so a trim or a strip of paving would be a smooth band among bricks or grit. A piece that is long and wide enough
+// to notice stays on its sheet if the map says what it is. In meters:
+const NOTICED = { long: .5, wide: .05 };
+function staysSharp({ data, width, height }, uv, index, position, t) {
+  const at = k => index[3 * t + k], mean = c => (uv[2 * at(0) + c] + uv[2 * at(1) + c] + uv[2 * at(2) + c]) / 3;
+  const spot = 3 * (Math.min(height - 1, Math.floor(mean(1) * height)) * width + Math.min(width - 1, Math.floor(mean(0) * width)));
+  if (!data[spot] && !data[spot + 1]) return false;
+  const [a, b, c] = [0, 1, 2].map(k => new Vector3().fromArray(position, 3 * at(k)));
+  const long = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a));
+  return long >= NOTICED.long && b.sub(a).cross(c.sub(a)).length() / long >= NOTICED.wide;
+}
+
 function vertexColor(primitive) {
   const colors = primitive.getAttribute('COLOR_0');
   const factor = new Color().fromArray(primitive.getMaterial()?.getBaseColorFactor() ?? [1, 1, 1]);
@@ -169,7 +194,7 @@ function vertexColor(primitive) {
 // One MeshLoD arena per sheet, including its single- and double-sided surfaces.
 // Weld vertices only where position, normal and UV or color all match. The same
 // point can have several of each.
-function combine({ entries, image, night, surface, ground, exact, landmark, roofUnits, water }, sheens) {
+function combine({ entries, image, night, surface, live, ground, exact, landmark, roofUnits, water }, sheens) {
   const position = [], normal = [], uv = [], indices = [], palette = new Map();
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   const p = [a, b, c], n = [new Vector3(), new Vector3(), new Vector3()], face = new Vector3();
@@ -236,6 +261,7 @@ function combine({ entries, image, night, surface, ground, exact, landmark, roof
     roofUnits,
     water,
     night: image ? night : lights.some(Boolean) ? { colors: lights, strength: entries.find(({ strength }) => strength)?.strength ?? SHEET_STRENGTH } : undefined,
+    live,
     surface: image ? surface : colors.some(color => color & SHINY) ? colors.map(color => sheenOf(color, sheens)) : undefined,
     colors: colors.map(color => color % LIT),
   };
@@ -292,7 +318,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
         sheets.set(sheet, null);
       }
-      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), surface: surfaceOf(mat), areas,
+      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), surface: surfaceOf(mat), live: sheet && liveOf(mat, sheet, root), areas,
         landmark: node.getName() === LANDMARK, roofUnits: node.getName() === ROOF_UNITS });
     }
   });
@@ -303,7 +329,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
-  for (const { primitive, matrix, index, sheet, night, surface, areas, landmark, roofUnits } of jobs) {
+  for (const { primitive, matrix, index, sheet, night, surface, live, areas, landmark, roofUnits } of jobs) {
     if (!sheet && /_water$/.test(primitive.getMaterial()?.getName())) {
       add('water', { exact: true, water: true }, { primitive, matrix, index });
       continue;
@@ -317,7 +343,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     const uv = primitive.getAttribute('TEXCOORD_0')?.getArray();
     if (!uv) throw new Error('Baked texture without TEXCOORD_0');
     if (ground) {
-      add(sheet, { image, ground, exact: true }, { primitive, matrix, index });
+      add(sheet, { image, ground, live, exact: true }, { primitive, matrix, index });
       continue;
     }
     if (!sheets.get(sheet)) {
@@ -326,18 +352,22 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
       if (measures && (measures.info.width !== width || measures.info.height !== height)) throw new Error('A sheet of roughness must match its colors');
       const lights = night && await sharp(night.image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       if (lights && (lights.info.width !== width || lights.info.height !== height)) throw new Error('A sheet of night light must match its colors');
-      sheets.set(sheet, { data, width, height, surface: measures?.data, night: lights?.data });
+      const map = live?.image && await sharp(live.image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      sheets.set(sheet, { data, width, height, surface: measures?.data, night: lights?.data, map: map && { data: map.data, ...map.info } });
     }
     if (roofUnits) { // small and seen from afar: plain colors spare the block another texture
       add('flat', { exact: true, roofUnits }, { primitive, matrix, index, colors: meanColors(sheets.get(sheet), uv, index) });
       continue;
     }
     const colors = flatColors(sheets.get(sheet), uv, index, sheets.get(sheet).surface, sheens, sheets.get(sheet).night);
+    const { map } = sheets.get(sheet), position = primitive.getAttribute('POSITION').getArray();
+    if (map && !landmark) colors.forEach((color, t) => { if (color >= 0 && staysSharp(map, uv, index, position, t)) colors[t] = -1; });
     const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
     const painted = pick(false),
       flat = pick(true);
     // In b1, simplifying the textured triangles folds Crowne Plaza's window bands. The much larger plain part can still stream.
-    if (painted.length) add(sheet, { image, night, surface, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
+    // The Sunsphere shares a sheet with the walls round it, but games stream it, which rules out a plugin.
+    if (painted.length) add(sheet, { image, night, surface, live: landmark ? null : live, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
     if (flat.length) {
       const entry = { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0), strength: night?.strength };
       const [plain, detail] = areas.length ? splitDetails(entry, areas) : [entry];
@@ -424,14 +454,34 @@ async function writeSurface(image, stem, temp, ktx) {
   return { surface: await compress(input, `${stem}-surface`, temp, ktx, 1, true) };
 }
 
+export async function writeLive({ image, rows, roads }, stem, sheet) {
+  if (roads) {
+    const { data, ...sizes } = roads, bytes = Buffer.from(data, 'base64');
+    if (bytes.length !== tableBytes(sizes)) throw new Error('Unexpected size of a table of road paint');
+    await writeFile(liveMap(stem), await pack(bytes, { level: 9 }));
+    return { live: sizes };
+  }
+  const { data, info: { width, height } } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  if (width * SPOT !== sheet.width || height * SPOT !== sheet.height) throw new Error('A map of surfaces must match its sheet');
+  const numbers = Buffer.from(rows, 'base64'), count = numbers.length / 4 / NUMBERS, spots = new Uint8Array(width * height * 2);
+  for (let i = 0; i < width * height; i++) {
+    if (data[i * 3] + data[i * 3 + 1] * 256 > count) throw new Error('A map of surfaces names a row that is not there');
+    spots[i * 2] = data[i * 3];
+    spots[i * 2 + 1] = data[i * 3 + 1];
+  }
+  await writeFile(liveMap(stem), await pack(Buffer.concat([spots, numbers]), { level: 9 }));
+  const values = new Float32Array(numbers.buffer.slice(numbers.byteOffset, numbers.byteOffset + numbers.length));
+  return { live: { size: [width, height], rows: count, ...(usesOwn(values) && { own: true }) } };
+}
+
 // Returns the sizes that the manifest gives for the sheet
-async function writeSheets({ image, night, surface, landmark }, stem, temp, ktx) {
+async function writeSheets({ image, night, surface, live, landmark }, stem, temp, ktx) {
   const input = () => sharp(image).removeAlpha(), { width, height } = await sharp(image).metadata();
   const large = Math.max(width, height) > SIDE, smaller = input();
   if (large) smaller.resize(within(SIDE)).sharpen({ sigma: .6, m1: .4, m2: 1 });
   const sizes = {
     sheet: await compress(smaller, stem, temp, ktx, 1), ...(night && await writeNight(night, stem, temp, ktx)),
-    ...(surface && await writeSurface(surface, stem, temp, ktx)),
+    ...(surface && await writeSurface(surface, stem, temp, ktx)), ...(live && await writeLive(live, stem, { width, height })),
   };
   if (landmark || !large) return sizes;
   return { ...sizes, full: await compress(input(), `${stem}-full`, temp, ktx, 0) };

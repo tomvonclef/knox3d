@@ -2,6 +2,8 @@
 // references/stripes.md lists the aerials behind this table and says which
 // entries are estimates. roadPaint() in land.js draws the result.
 
+import { highlandClear, highlandFrame, highlandProfile } from './highlandCurbs.js';
+import { hallSection } from './hallMedian.js';
 import { sidewalk } from './curbs.js';
 import { drivewayFinder } from './driveways.js';
 
@@ -14,8 +16,9 @@ import { drivewayFinder } from './driveways.js';
 // A key can narrow a name to one segment by its first or its last point (in
 // tenths), to a road class, or to the two-way, wide or narrow parts of a street.
 const markings = {
+  'Historic Preservation Drive': 'N2',
   'South Gay Street': 'Y2LR',
-  'South Gay Street@5924,6884': 'Y4',
+  'South Gay Street@5924,6884': 'Y3/1',
   'South Gay Street@3794,1133': 'Y4',
   'South Gay Street@3366,175': 'Y3/2L:52 Y3/1L',
   'North Gay Street': 'Y2',
@@ -24,13 +27,15 @@ const markings = {
   'Chapman Highway@3054,8760': 'Y5/2',
   'Chapman Highway@3336,9271': 'Y6/4',
   'Main Street@-2111,3378': 'N2:105 N3',
-  'West Summit Hill Drive@3511,-6995': 'N3',
+  'West Summit Hill Drive@3511,-6995': 'N4',
+  'East Summit Hill Drive@4374,-7492': 'N2',
   'West Summit Hill Drive@413,-4666': 'N3',
   'Sevier Avenue Southeast@6225,7546': 'N2L:125 N2',
 
   // Fort Sanders
   '11th Street': 'Y2', '11th Street@-6240,-2054': 'Y3/2', '11th Street@-6068,-1576': 'T3',
-  '12th Street': 'N1LR', '12th Street@two-way': 'N2R',
+  '12th Street@to -6050,571': 'N1R:75 N1LR', '12th Street': 'N1LR', '12th Street@two-way': 'N2R',
+  '12th Street@to -5077,2771': 'N2R:66 N2',
   '13th Street': 'N1LR', '13th Street@two-way': 'Y2LR',
   '14th Street': 'N1LR',
   '16th Street': 'Y2LR', '16th Street@-9449,4677': 'Y3/1',
@@ -65,6 +70,8 @@ const markings = {
   'Willow Avenue': 'N2', 'Willow Avenue@2382,-7563': 'Y2R',
   'West Depot Avenue': 'Y2LR:296 Y2', 'East Depot Avenue': 'Y2',
   'West Magnolia Avenue': 'N1', 'West Magnolia Avenue@two-way': 'Y2',
+  'Broadway Viaduct@-3396,-4534': 'Y3/2:235 Y3/1',
+  'Broadway Viaduct@-3106,-7290': 'Y3/1',
   'South Broadway Street': 'Y2',
   'Cooper Street': 'Y2', 'Morgan Street': 'Y2', 'Arthur Street': 'Y2', 'Marion Street': 'Y2',
   'Oak Avenue@two-way': 'Y2', 'Jones Street': 'N2', 'Jones Street@9997,6140': 'Y2',
@@ -141,7 +148,7 @@ export function trafficLanes(city) {
     for (let k = 1; k < p.length; k++) {
       const [ax, az] = p[k - 1], [bx, bz] = p[k], l = Math.hypot(bx - ax, bz - az);
       if (l < .01) continue;
-      const seg = { ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, l, s, w, marks, strict, over, road };
+      const seg = { profile: highlandProfile(road), ax, az, dx: (bx - ax) / l, dz: (bz - az) / l, l, s, w, marks, strict, over, road };
       for (let u = Math.floor((Math.min(ax, bx) - reach) / CELL); u <= Math.floor((Math.max(ax, bx) + reach) / CELL); u++) {
         for (let v = Math.floor((Math.min(az, bz) - reach) / CELL); v <= Math.floor((Math.max(az, bz) + reach) / CELL); v++) {
           const key = `${u},${v}`;
@@ -158,7 +165,17 @@ export function trafficLanes(city) {
     let found = false;
     for (const q of grid.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []) {
       const t = (x - q.ax) * q.dx + (z - q.az) * q.dz, v = (x - q.ax) * -q.dz + (z - q.az) * q.dx;
-      if (t < 0 || t > q.l || Math.abs(v) > q.w / 2 + q.over + beside(q.road, q.s + t, Math.sign(v))) continue;
+      if (t < 0 || t > q.l) continue;
+      const section = highlandFrame(q.profile, q.s+t);
+      if (section) {
+        const lateral = Math.abs(v-section.center), inner = section.half * (1-2*parkingWidth(q.w/2)/q.w);
+        if (lateral > section.half + q.over) continue;
+        // Leave room for the body of a car on both sides of its center.
+        if (highlandClear(q.profile, q.s+t) || lateral < inner + .8 || lateral > section.half - .8) found = true;
+        else return false;
+        continue;
+      }
+      if (Math.abs(v) > q.w / 2 + q.over + beside(q.road, q.s + t, Math.sign(v))) continue;
       const m = q.marks.find(m => q.s + t < m.until) ?? q.marks.at(-1);
       const half = q.w / 2;
       const inBay = (v < 0 ? m.left : m.right) && Math.abs(v) >= half - parkingWidth(half) && Math.abs(v) < half;
@@ -178,6 +195,38 @@ export function streetMarks(road) {
   // yellow line, and the back streets carry no paint at all.
   const lanes = one ? w > 8.9 ? 2 : 1 : 2;
   return [{ center: cl === 3 && !one ? DOUBLE : NONE, lanes, left: false, right: false, until: Infinity, split: 1 }];
+}
+
+// The white divider on Historic Preservation Drive sits south of the
+// mapped centre until it turns into a solid line beside the Coliseum.
+// Metres along the road and lateral offsets from the October 2025 NAIP.
+export function preservationPaint(r, at, bar, vert, groundAt) {
+  const point = (s, v) => {
+    const [x, z, dx, dz] = at(r, s);
+    return [x - dz * v, z + dx * v];
+  };
+  for (let i = 0; i < 17; i++) {
+    // One dash under the covered footbridge is interpolated.
+    const s = 13.7 + 11.87 * i, v = i < 2 ? -.95 : i < 10 ? -.83 : -1;
+    bar(...point(s - 1.5, v), ...point(s + 1.5, v), .15, null);
+  }
+  const solid = [[219, -1.05], [230, -.97], [237, -.72], [246.1, -.2],
+    [256, -.15], [265, 0], [276, .29], [281, .42]];
+  // Share each cross section at the bend. Independent rectangles
+  // would overlap along the inside edge and open up on the outside.
+  const edge = (s, v) => [-.075, .075].map(offset => {
+    const [x, z] = point(s, v + offset);
+    return [x, groundAt(x, z) + .055, z, [offset, 0, .075, -1], [0, 0, 0, 0]];
+  });
+  let prev = edge(...solid[0]);
+  for (let i = 1; i < solid.length; i++) {
+    const [a, v] = solid[i - 1], [b, w] = solid[i], n = Math.ceil((b - a) / 3);
+    for (let j = 1; j <= n; j++) {
+      const next = edge(a + (b - a) * j / n, v + (w - v) * j / n);
+      for (const p of [prev[0], prev[1], next[1], prev[0], next[1], next[0]]) vert(...p);
+      prev = next;
+    }
+  }
 }
 
 // How far right of the road's line the middle of a lane lies, counted from
@@ -235,7 +284,7 @@ const MEDIAN = .7;                // bare strip between two opposite roadways
 // one paints. near() and at() come from roadPaint(), height(r, s) is the
 // road surface at the middle of the road.
 // dividers come from medians.js: measured strips between two roadways.
-// narrowed(r) comes from curbs.js: { from, to, right } where a measured curb
+// narrowed(r) comes from curbs.js: { from, to, left or right } where a measured curb
 // stands inside the mapped road.
 export function laneLayout(roads, { near, at, height, dividers = [], beside = () => 0, narrowed = () => null }) {
   const rank = (a, b) => a.cl - b.cl || b.nl - a.nl || !a.name - !b.name || b.L - a.L || a.i - b.i;
@@ -296,8 +345,21 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         const own = Math.max(0, gap * r.w / (r.w + h.o.w) - MEDIAN / 2);
         if (v < 0) a = Math.max(a, -own); else b = Math.min(b, own);
       }
+      // Keep the bridge paint out of the surveyed median, including
+      // where its western edge tapers to open up the turn pocket.
+      if (r.name === 'Hall of Fame Drive' && (r.br || r.bridge) && z < -800) {
+        const section = hallSection(z);
+        if (section) {
+          const edge = dz > 0 ? section[0] : section[1];
+          a = Math.max(a, (x-edge)/dz + .15);
+          divided++;
+        }
+      }
       const q = narrowed(r);
-      if (q && s > q.from && s < q.to) b = Math.min(b, q.right);
+      if (q && (!q.oneWay || r.one) && s > q.from && s < q.to) {
+        if (q.left != null) a = Math.max(a, -q.left);
+        if (q.right != null) b = Math.min(b, q.right);
+      }
       lo.push(a); hi.push(b);
     }
     // reach the narrow width before the other roadway starts, then ease
@@ -352,6 +414,14 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
         }
       }
       for (const [o, row] of seen) for (const way of [1, -1]) {
+        // Volunteer Landing has a low splitter, not painted chevrons.
+        if (r.p[0][0] === 217.1 && r.p[0][1] === 436 && o.p[0][0] === -31.3) continue;
+        // Measured lane split under the I-40 gantry.
+        if (r.p[0][0] === -955.3 && o.p[0][0] === -1054 && o.p[0][1] === -382.3) continue;
+        // The Blackstock fork has its own traced chevrons.
+        if (r.p[0][0] === -786.7 && r.p[0][1] === -735.6 && o.p[0][0] === -786.7 && o.p[0][1] === -735.6) continue;
+        // Hall of Fame slip lane. A short divider meets the zebra here.
+        if (r.p[0][0] === 526.7 && r.p[0][1] === -612.2 && o.p[0][0] === 509.1 && o.p[0][1] === -634.7) continue;
         // walk away from each point where the two edge lines meet
         for (let k = 0; k < row.length; k++) {
           if (!row[k] || row[k].gap > .4 || !row[k + way] || row[k + way].gap <= .4) continue;

@@ -8,10 +8,19 @@ export const summitIslands = [
     [-49.24, 1.28], [-40.84, -.52], [-35.14, -1.42], [-28.84, -1.87], [-10.24, -1.72]],
   [[13.76, -1.72], [37.16, -1.57], [43.16, -1.42], [50.06, -.52],
     [58.16, 1.28], [65.06, 1.88], [72.86, 2.03], [92.36, 2.18]],
-  [[119.66, 2.18], [158.66, 2.18], [164.96, 2.18], [172.16, 1.28]]
+  [[119.66, 2.18], [158.66, 2.18], [164.96, 2.18]]
 ];
 
-export function summitMedians(g, W) {
+// The third island continues beyond Town View as a grass mound, then
+// narrows back to brick beside the next turn pocket. [station, north, south]
+export const summitGardenRows = [
+  [164.96,1.16,3.2], [172.16,.26,3.34], [176,-.48,3.35], [181,-1.48,3.45], [188,-2.0,3.45],
+  [208,-2.0,3.55], [234,-1.92,3.62], [262,-1.83,3.76], [279,-1.72,3.8],
+  [285,-1.66,3.5], [292,-1.55,2.55], [298,-1.46,1.22], [302,-1.38,.6],
+  [310,-1.06,.82], [321,-.55,1.32], [335,.26,2.27], [349,1.38,3.2], [362,2.35,4.34]
+];
+
+export function summitMedians(g, W, garden = g) {
   const grey = '#b6aea1', edge = '#ded6c3', paver = '#a56654';
   // At five transects the red center sits 16–22 cm above the
   // flanking gutters. Follow the changing grade at meter intervals.
@@ -51,6 +60,39 @@ export function summitMedians(g, W) {
     }
     if (index !== summitIslands.length - 1) nose(...island.at(-1), 1);
   }
+
+  // Share the last brick section exactly. The terrain grid already
+  // contains roughly half of the measured 60 cm rise through the grass.
+  const seam = section(...summitIslands.at(-1).at(-1),1);
+  let last = [...seam.slice(0,5),seam[4].map((x,i) => (x+seam[5][i])/2),...seam.slice(5)];
+  function span(u,l,r,scale=1) {
+    const v = (l+r)/2, w = (r-l)/2, grass = u>172.2 && u<297;
+    const point = (offset,h) => {
+      const [x,z] = summitPoint(u,v+offset*scale);
+      return [x,W.groundAt(x,z)+h,z];
+    };
+    const crown = grass ? .21+.08*Math.min(1,(w-1)/1.65) : .214;
+    const row = [[-w,-.08],[-w,.047],[.276-w,.065],[.361-w,.207],[.498-w,.214],
+      [0,crown],[w-.498,.214],[w-.361,.207],[w-.276,.065],[w,.047],[w,-.08]]
+      .map(([b,h]) => point(b,h));
+    for (let i = 0; i < 10; i++) {
+      const fill = (i===4 || i===5) && scale>.8;
+      const color = fill ? grass ? '#667049' : paver : i===3 || i===6 ? edge : grey;
+      garden.set(color,.91,0,0,fill ? grass ? 0 : 16 : 15)
+        .quad(last[i],last[i+1],row[i+1],row[i]);
+    }
+    last = row;
+  }
+  for (let i = 1; i < summitGardenRows.length; i++) {
+    const [u,l,r] = summitGardenRows[i-1], [b,p,q] = summitGardenRows[i];
+    const n = Math.ceil(b-u);
+    for (let j = 1; j <= n; j++) span(u+(b-u)*j/n,l+(p-l)*j/n,r+(q-r)*j/n);
+  }
+  const [u,l,r] = summitGardenRows.at(-1);
+  for (let i = 1; i <= 7; i++) {
+    const t = i*Math.PI/14;
+    span(u+Math.sin(t),l,r,Math.max(.001,Math.cos(t)));
+  }
 }
 
 // Solid white lines open the eastbound turn pocket at Willow and the
@@ -70,6 +112,15 @@ export function summitPaint(bar) {
   broken(-73.73, 6.19, 6, .028);
   broken(-.34, 6.35, 8, .034);
   broken(114.22, 6.58, 5, .03);
+  // Two through lanes in each direction beside the planted median.
+  broken(174.1,-5.72,10,.052);
+  broken(175.27,6.84,10,.069);
+  // Beyond the taper the road bends south and a left lane opens.
+  for (const [u,v] of [[297,-4.91],[309,-4.43],[321.5,-3.82],[333.6,-3.12],
+    [346.1,-2.2],[358.4,-1.24],[297.23,7.62],[309.45,7.98],[321.66,8.5],
+    [333.88,9.18],[346.1,10.08],[358.31,11.03]]) line(u-1.65,v-.1,u+1.65,v+.1);
+  const turn = [[304,4.52],[314,4.86],[325,5.54],[335,6.15],[345,6.96],[355,7.91],[362,8.53]];
+  for (let i = 1; i < turn.length; i++) line(...turn[i-1],...turn[i]);
   line(-28.96, 3.04, -10.18, 3.14);
   line(14.34, 3.14, 36.99, 3.25);
   line(68.9, -2.53, 92.46, -2.42);

@@ -616,6 +616,9 @@ function lettering(mesh) {
   panel('do_not_enter', 7.772, 36.86, 19.282, -.91, .803, .803, noEntry);
 }
 
+// What changes the colors here after paint(). Listed in ownPaint.js, so that games can draw it up close too.
+export const ST_JOHNS_PAINT = 'if (vM.w == 13.) diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb, .4);';
+
 export function stJohns(W, add) {
   const G = new Geo();
   church(G);
@@ -627,8 +630,8 @@ export function stJohns(W, add) {
   mesh.name = 'st_johns_episcopal_cathedral';
   mesh.material = propMat({
     side: T.DoubleSide, fade: true,
-    begin: 'if (aM.w == 13.) vOb *= vec3(2.9, 2.4, 2.9);',
-    color: 'if (vM.w == 13.) diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb, .4);',
+    scaled: { 13: [2.9, 2.4, 2.9] },
+    color: ST_JOHNS_PAINT,
     emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
   });
   lettering(mesh);

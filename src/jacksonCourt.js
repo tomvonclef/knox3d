@@ -1381,22 +1381,8 @@ export function jacksonCourtWalk() {
   return [decks, walls];
 }
 
-// Keep the weathering in local coordinates so it stays on the same brick
-// courses at every distance. The cone uses the measured section even at night.
-function patioMaterial() {
-  return propMat({
-    side: T.DoubleSide,
-    fade: true,
-    // The court mesh uses a rigid transform. Return the view vector to
-    // its local axes for reflections off slabs, tables and the glazing.
-    ...glassEye,
-    fpars: streetGlass + `
-  float courtGlint(vec3 source, float power) {
-    vec3 ray=reflect(-normalize(vGlassEye),vec3(0.,1.,0.));
-    return pow(max(0.,dot(ray,normalize(source-vOb))),power);
-  }
- `,
-    color: `
+// What changes the colors here after paint(). Listed in ownPaint.js, so that games can draw it up close too.
+export const COURT_PAINT = `
   float y=vOb.y;
   if(y<23.61 && vOb.z>10.3 && vOb.x> -5.53 && (vOb.x< -1.99 || vOb.z>10.94)){
     // Keep the noise coordinates local so the fine sand does not repeat
@@ -1543,7 +1529,24 @@ function patioMaterial() {
     diffuseColor.rgb*=mix(.71,1.14,wet)*(1.-.54*uNight);
     gRo=mix(.45,.96,wet);
   }
+ `;
+
+// Keep the weathering in local coordinates so it stays on the same brick
+// courses at every distance. The cone uses the measured section even at night.
+function patioMaterial() {
+  return propMat({
+    side: T.DoubleSide,
+    fade: true,
+    // The court mesh uses a rigid transform. Return the view vector to
+    // its local axes for reflections off slabs, tables and the glazing.
+    ...glassEye,
+    fpars: streetGlass + `
+  float courtGlint(vec3 source, float power) {
+    vec3 ray=reflect(-normalize(vGlassEye),vec3(0.,1.,0.));
+    return pow(max(0.,dot(ray,normalize(source-vOb))),power);
+  }
  `,
+    color: COURT_PAINT,
     emis: `
   if(vM.z<0.)totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*8.);
   vec3 offset=vOb-vec3(-.312,25.575,3.3);

@@ -1,9 +1,17 @@
+import { blountFrame, blountCorner } from './blountCourt.js';
+import { tickleFrame, tickleParapet, ticklePlant } from './ticklePlant.js';
+import { towerFrame, towerPlant } from './summitTowers.js';
+import { wallFrame, wallAvenueRoof } from './wallAvenueRoof.js';
+import { depotFrame, fairDepot } from './fairDepotRoof.js';
 import { frame } from './hiltonPlan.js';
 import { hilton, hiltonGarage, hiltonPodium } from './hilton.js';
 
 // Roof frames and survey levels in metres. See references/roof-layouts.md.
 // Match the seed, parapet elevation and location together. Some seeds repeat.
 const sites = {
+  151: [1000, -980, -.04, 420, bell],
+  509: [...tickleFrame, 281, ticklePlant],
+  819: [...towerFrame, 743, towerPlant, 793],
   427: [-1003.2, 718.6, .375, 565, massey],
   968: [-792.8, 933.7, .696, 834, mcClung, 894],
   996: [-789.7, 697, -.39, 616, stokely, 666],
@@ -21,6 +29,10 @@ const sites = {
   641: [207.5, -592.6, .38, 385, oldCity],
   253: [300.4, -169.1, .425, 461, state],
   670: [195.5, -12.7, .41, 466, vents],
+  869: [527, 2, .405, 189, southCentral],
+  26: [...wallFrame, 500, wallAvenueRoof, 550],
+  594: [...depotFrame, 266, fairDepot],
+  335: [...blountFrame, 350, blountFlats],
   555: [-797.1, -285.1, -.419, 319, shed],
 };
 
@@ -31,7 +43,12 @@ export function roofLayout(part) {
   if (Math.hypot(u / 10 - x, v / 10 - z) > 55) return;
   // The surveyed room replaces the corresponding GIS envelope in the render.
   if (upper && part[2] === upper) return { skip: true };
-  if (part[2] === top) return { x, z, angle, draw };
+  if (part[2] === top) {
+    // At South Central the recorded top is only 5 cm above the membrane.
+    const parapet = draw === southCentral ? .05 : draw === towerPlant ? .38 : draw === wallAvenueRoof ? .5 :
+      draw === ticklePlant ? tickleParapet : undefined;
+    return { x, z, angle, draw, parapet };
+  }
 }
 
 // Permanent shells go in the yard. The air handlers retain the same tiled
@@ -45,6 +62,53 @@ export function drawLayout(G, { x, z, angle, draw }, base) {
   draw(G, put, base);
   G.pop();
   return stamps;
+}
+
+// 303 Flats. The garage and apartments share a seed. Only the upper
+// membrane carries these rows. Each entry gives the first center, step
+// along the row and count in a frame parallel to the riverfront wall.
+export function blountFlats(G, put) {
+  blountCorner(G);
+  const rows = [
+    // River side
+    [6, 7.33, 1.36, -0.02, 6],
+    [17.52, 7.14, 1.28, 0.01, 6],
+    [30.95, 6.8, 1.31, -0.07, 6],
+    [39.2, 5.24, 1.32, -0.04, 5],
+    [45.54, 6.48, 1.29, -0.01, 5],
+    [68.53, 5.73, 1.3, -0.07, 5],
+    [78.46, 5.9, 1.41, -0.04, 5],
+    [86.05, 5.33, 1.35, 0, 5],
+    // West end by the railroad
+    [8.55, 12.86, 0, 1.36, 5],
+    [7.35, 25.98, 0, 1.27, 7],
+    [8.68, 43.05, 0, 1.31, 6],
+    // South of the parking deck
+    [7.73, 56.72, 1.33, 0, 5],
+    [13.45, 53.18, 1.32, -0.06, 4],
+    [18.04, 55.66, 1.4, -0.1, 5],
+    [34.25, 52.08, 1.37, 0, 10],
+    // East of the garage
+    [75.28, 7.77, 0, 1.4, 5],
+    [76.84, 7.7, 0, 1.39, 5],
+    [73.58, 33.22, 0.01, 1.43, 5],
+    [73.51, 46.31, 0.06, 1.23, 10],
+    [65.64, 49.86, 0, 1.32, 4],
+    [67.36, 49.78, 0, 1.31, 4],
+    [71.14, 64.55, 0, 1.42, 5],
+    // Wing facing West Blount Avenue
+    [66.36, 79.72, 0.07, 1.29, 5],
+    [70.03, 79.45, 0.09, 1.33, 6],
+    [71.26, 77.23, 0.12, 1.4, 4],
+    [40.93, 82.44, 1.39, 0.01, 4],
+    [42.66, 87.18, 1.39, 0.02, 5],
+    [53.03, 85.11, 1.4, -0.11, 5],
+    [54.85, 90.47, 1.4, -0.1, 4],
+    [66.4, 93.76, 1.25, 0, 4]
+  ];
+  for (const [u, v, du, dv, count] of rows) {
+    for (let i = 0; i < count; i++) put('cond', u + du * i, v + dv * i, 0, .92, .86);
+  }
 }
 
 const metal = '#898b86', pale = '#babbb4', dark = '#575852', quarter = Math.PI / 2;
@@ -214,4 +278,55 @@ function vents(G, put) {
 function shed(G) {
   // A single falling plane, clear of the parapet at each end.
   G.set('#a29e93', .77, .18, 0, 5).quad([-19.61, 31.88, -8.28], [-19.61, 30.84, 7.88], [19.36, 30.84, 7.88], [19.36, 31.88, -8.28]);
+}
+
+// Low units on the six-sided roof west of South Central. Heights are
+// scaled independently from footprints (references/roof-layouts.md).
+function southCentral(G, put) {
+  put('mush', -7.4, -10.18, 0, .74, .66);
+  put('cond', -.16, -4.66, 0, .86, .81);
+  put('cond', -1.54, -3.55, 0, .9, .81);
+  put('cond', -1.21, -1.71, 0, .92, .74);
+  put('rtuS', 1.12, -2.49, 0, 1.07, .7);
+  put('cond', 1.51, -1.04, 0, .76, .8);
+  put('stack', -.44, -.22, 0, 1, 1.5);
+  put('rtuS', -3.17, 2.19, Math.PI, .94, .54);
+  put('stack', -2.58, 4.27, 0, 1, .9);
+}
+
+// South Bell Street. Condensers repeat at 5.5 m on the south wing
+// and 5.85 m on the east wing, with shorter groups at the ends.
+function bell(G, put) {
+  const place = (u, v) => put('cond', u, v, 0, .83, .87);
+  for (let i = 0; i < 6; i++) {
+    const u = -23 + 5.5*i, v = 14.62 + .14*i;
+    for (const s of [-1, 1]) {
+      place(u + s*.61, v + 1.61);
+      if (i === 0 && s === -1) place(u - 1.61, v - .24);
+      else {
+        place(u + s*1.61, v - .69);
+        place(u + s*1.61, v + .47);
+      }
+    }
+    place(u, v - .3);
+    if (i < 5) place(u + (i === 1 ? .72 : .29), v - 1.52);
+  }
+  for (const [u, v, count] of [
+    [10.91,-22.56,8], [10.71,-16.75,9], [10.57,-10.87,8],
+    [10.31,-5.04,9], [10.04,.79,8], [9.9,6.61,6]
+  ]) {
+    place(u, v);
+    for (const s of [-1, 1]) {
+      place(u + .59*s, v + 1.69);
+      place(u + 1.61, v + .57*s);
+    }
+    if (v < -20) {
+      for (const offset of [-.78,.58,2]) place(u + offset, v - 1.62);
+    } else if (count === 6) place(u, v - 1.56);
+    else {
+      for (const s of [-1, 1]) place(u + .6*s, v - 1.61);
+      if (count === 8) place(u - 1.72, v);
+      else for (const s of [-1, 1]) place(u - 1.72, v + .6*s);
+    }
+  }
 }

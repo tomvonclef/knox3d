@@ -1,14 +1,46 @@
+import { estabrookPaint, estabrookPavement } from './estabrook.js';
+import { highlandClear, highlandFrame, highlandProfile } from './highlandCurbs.js';
+import { mimosaKerb, mimosaLines, mimosaPoint, mimosaWalk } from './mimosaRoad.js';
+import { cooperRibbon } from './cooper.js';
+import { circleParkPaint } from './circlePark.js';
+import { floridaPaint } from './floridaStreet.js';
+import { hillCrosswalks } from './hillApproach.js';
+import { neylandEast, medianStart, medianEnd, neylandMedianPaint, stadiumMedianPaint } from './neylandMedian.js';
+import { grandRibbons, grandRibbon, grandPaint, grandExit, grandExitPoint } from './grandRamps.js';
+import { callawayPaint, hasCallaway } from './callawayRamp.js';
+import { gantryRibbon } from './i40.js';
+import { forkPaint, forkRibbon } from './blackstockFork.js';
+import { interstatePaint } from './interstateSign.js';
+import { parkwayPaint, terrainTriangles } from './parkwayBend.js';
+import { parkwayShoulder } from './parkwayWall.js';
+import { summitRampPaint, summitRampPavement } from './summitRamp.js';
+import { summitBridgePaint, summitSpan } from './summitBridge.js';
+import { coliseumLane, coliseumPaint } from './coliseumLanes.js';
+import { neylandGores } from './neylandGores.js';
+import { parkwayTrack } from './parkwayTrack.js';
+import { henleyLawn } from './henleyLawn.js';
+import { henleyGores } from './henleyGores.js';
 import { regasPaint, regasStall } from './regasSite.js';
 import { U as depotAxis, depotPath, depotParking, terminalPoint } from './terminalPlan.js';
 import { jacksonLotPaint, jacksonStall } from './jacksonLot.js';
+import { broadwayLanes } from './broadwayLanes.js';
+import { nelsonPaint } from './nelsonRefuge.js';
 import { summitPaint } from './eastSummit.js';
 import { campusPaint, campusCrossing } from './cumberland.js';
 import { drawDriveways, drivewayShader, openings } from './driveways.js';
 import { coverShader, drawCovers } from './covers.js';
-import { crossingPath, drawCrossing, junctionPavers, painted as marked, reach, LOOK } from './crossings.js';
+import { crossingPath, drawCrossing, hallBridgePaint, measuredPaint, junctionPavers, sherrodStops, sevierPaint, painted as marked, reach, LOOK } from './crossings.js';
 import { arrows, arrowRoads, arrowShape, parseArrows } from './arrows.js';
+import { neylandStops } from './neylandCrossing.js';
+import { sherrodGrass } from './sherrodIsland.js';
+import { riverfrontApron, riverfrontParkingLines } from './riverfrontParking.js';
 import { fifthPaint } from './fifth.js';
-import { laneLayout, laneMiddle, packMarks, sideLanes, streetMarks } from './stripes.js';
+import { marionPaint, blackstockCrossing } from './marion.js';
+import { councilPaint } from './councilPlace.js';
+import { muroranPaint } from './muroran.js';
+import { isGayBridge } from './bridge.js';
+import { gayWalk, sevierJunction, southApproach, southApproachPaint } from './sevierJunction.js';
+import { laneLayout, laneMiddle, packMarks, preservationPaint, sideLanes, streetMarks } from './stripes.js';
 import { dividers, medianPaint } from './medians.js';
 // The ground and the flat roofs. The land maps say what each patch is made of; scanned materials and a lot of wear do the rest.
 // The aerial photo was only ever evidence for those maps: nothing here samples it.
@@ -16,8 +48,8 @@ import * as T from 'three';
 import { U, patch, clamp } from './common.js';
 import { courtPaint } from './ballCourts.js';
 import { narrowed, sidewalkShader } from './curbs.js';
-import { JOINTS, fillKrutchPits, paveKrutch } from './krutchGround.js';
-import { angleByte, paintSidewalks, pavingId, pavingShader } from './sidewalks.js';
+import { joinLand, numberSidewalks } from './groundMaps.js';
+import { pavingShader } from './sidewalks.js';
 import { jacksonPaint } from './jacksonCrossing.js';
 import { outsideZone } from './depotPlan.js';
 import { HALF } from './world.js';
@@ -56,9 +88,12 @@ vec3 lawn(vec2 w,vec2 q,float sk,vec3 S){ float f=fbm(w*.11), g=fbm(w*.9+3.); fl
  vec3 c=vec3(0.); if(dry<1.) c=mt(4.,w,2.4,1.6)*vec3(.112,.168,.074)*(1.-dry); if(dry>0.) c+=mt(5.,w,2.,1.4)*vec3(.27,.258,.158)*dry; c*=.72+.56*g; if(sk>3.5) c*=.9+.2*smoothstep(-.1,.1,sin(q.x*.62));
  if(sk>2.5&&sk<3.5){ float gv=smoothstep(.5,.95,fbm(w*.33+9.)+.22*vn(w*2.3))*.45; if(gv>0.) c=mix(c,mt(8.,w,2.2,1.)*vec3(.24,.195,.125),gv); }
  float lf=smoothstep(.74,1.4,fbm(w*.5+21.)*.9+.3*vn(w*3.1)+S.g*.55); if(sk>1.5&&sk<2.5) lf=max(lf,.72); float lv=mix(.62,smoothstep(.38,.58,vn(w*8.)+.25*vn(w*23.)-.12),gD); lv*=lf*.75; if(lv>0.) c=mix(c,mt(6.,w,2.6,1.5)*vec3(.23,.145,.062),lv); gR=.98; return c; }
+${henleyLawn}
+${parkwayTrack}
 ${courtPaint}
 ${pavingShader}
 vec3 toneAt(vec2 w){ return texture2D(tT,(w+(vec2(vn(w*.9),vn(w*.9+31.))-.5)*1.3+1024.)/2048.).rgb*2.; } // how light this stretch of paving is, against the average for its kind
+${mimosaKerb}
 vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(vec3(texture2D(tK,uv).r,texture2D(tL,uv).gb)*255.-128.)*(3./127.); vec3 S=texture2D(tS,uv).rgb; vec3 I=texelFetch(tI,ivec2(clamp(uv+(vec2(vn(w*2.6),vn(w*2.6+31.))-.5)*.0011,0.,.9999)*2048.),0).rgb; float sX=(texture2D(tI,uv).r*255.-128.)*(6./127.);
  // loose ground meets in a ragged line; between pavings the edge is the one most of the four nearest cells agree on, which runs straight
  { vec2 tp=clamp(uv,.0005,.9995)*2048.-.5, f=fract(tp); ivec2 t0=ivec2(tp); vec3 a=texelFetch(tI,t0,0).rgb, b=texelFetch(tI,t0+ivec2(1,0),0).rgb, e=texelFetch(tI,t0+ivec2(0,1),0).rgb, d=texelFetch(tI,t0+ivec2(1,1),0).rgb; vec4 k=mod(floor(vec4(a.g,b.g,e.g,d.g)*255.+.5),16.), wt=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y), sc=vec4(dot(wt,vec4(equal(k,k.xxxx))),dot(wt,vec4(equal(k,k.yyyy))),dot(wt,vec4(equal(k,k.zzzz))),dot(wt,vec4(equal(k,k.wwww))));
@@ -157,6 +192,8 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    d=min(d,abs(t.x+.36)-1.4);
    if(d>0.){ L=vec3(-3.,-3.,d); sk=4.; sX=-3.; kd=0.; }
  }
+ ${sherrodGrass}
+ ${riverfrontApron}
  // The 2025 aerial shows a short slip lane at Willow with a small
  // triangular splitter. The earlier diagonal extended into the grass.
  if(w.x>541.&&w.x<618.&&w.y> -851.&&w.y< -785.){
@@ -180,12 +217,14 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  }
  // The campus side of Cumberland widens at both turn pockets.
  // Measurements share the James Agee origin used for the line work.
- if(w.x > -842. && w.x < -606. && w.y > 434. && w.y < 558.){
+ if(w.x > -861. && w.x < -606. && w.y > 434. && w.y < 567.){
    vec2 d=w-vec2(-745.1,502.5);
    vec2 p=mat2(.933788,.357827,-.357827,.933788)*d;
    float z=p.x<0.?12.45-.021*p.x:11.45-.025*p.x;
-   float road=min(min(z-p.y,p.y+6.02+.023*p.x), min(p.x+100.,140.-p.x));
-   float blend=smoothstep(-100.,-84.,p.x)*(1.-smoothstep(132.,140.,p.x));
+   // The south curb widens earlier opposite the turn lane at 16th.
+   float start=-100.-23.*smoothstep(6.,10.,p.y);
+   float road=min(min(z-p.y,p.y+6.02+.023*p.x), min(p.x-start,140.-p.x));
+   float blend=smoothstep(start,-84.,p.x)*(1.-smoothstep(132.,140.,p.x));
    L.r=mix(L.r,max(L.r,min(road,2.9)),blend);
  }
  // Henley at Main. The measured raised island in methodist.js
@@ -195,6 +234,10 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    vec2 p=mat2(.912681,.408683,-.408683,.912681)*d;
    L.r=max(L.r,min(5.-abs(p.x-32.5),36.-abs(p.y+19.)));
  }
+ ${estabrookPavement}
+ ${summitRampPavement}
+ L.r=mimosaKerb(w,L.r);
+ ${mimosaWalk}
  L.r=min(L.r,-walkDepth(w)); L.g=min(L.g,-sidewalk(w));
  // At Krutch Park the alley runs in under the edge of the bed beside it,
  // and the parking lot under the grass at the foot of the wall.
@@ -222,6 +265,70 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    vec2 d=w-vec2(514.,-798.2);
    float u=dot(d,vec2(.982936,-.183947)), v=dot(d,vec2(.183947,.982936));
    if(abs(u-16.8)<20.&&abs(v-5.36)<7.66){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
+ }
+ // Truck yard on the south bank. The pale apron follows the tree
+ // row, with a wider strip of scrub at its northeast end.
+ if(w.x>690. && w.x<761. && w.y>476. && w.y<539.){
+   float along=w.x-721.;
+   float inland=w.y-500.+.79*along;
+   float verge=3.+smoothstep(1.,14.,along)+4.*smoothstep(12.,22.,along);
+   float yard=min(min(w.x-690.,761.-w.x),min(inland-verge,537.-w.y));
+   if(yard>-.3){
+     L.g=max(L.g,yard); L.b=min(L.b,-yard); sX=min(sX,-yard);
+     Tn=mix(Tn,vec3(1.21,1.19,1.16),.86*smoothstep(-.3,1.,yard));
+   }
+ }
+ // The Vision parking lot continues through both gaps in the lot mask.
+ if(w.x>878.&&w.x<962.&&w.y> -123.&&w.y< -12.){
+   vec2 p=w-vec2(929.,-60.);
+   float v=dot(p,vec2(.493757,.8696)), u=dot(p,vec2(.8696,-.493757))-.011*v;
+   float edge=min(min(u+19.7,14.6-u),min(v+63.4,36.7-v));
+   float west=min(min(u+27.6,-19.-u),min(v+4.,36.7-v));
+   if(max(edge,west)>0.){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
+ }
+ // West parking stalls at South Bell. The generic paving mask
+ // clips the head of the angled row and the short turnaround.
+ if(w.x>941.9&&w.x<992.&&w.y> -1018.&&w.y< -961.){
+   vec2 p=w-vec2(953.43,-982.87);
+   float u=dot(p,vec2(.785,.619)), v=dot(p,vec2(.619,-.785));
+   float edge=u+.47+.10*max(0.,v-28.)-1.55*max(0.,v-38.35)+.86*max(0.,v-40.25);
+   bool stalls=edge>0.&&u<18.5&&v> -2.8&&v<44.;
+   bool west=w.x<955.&&w.y> -975.8&&w.y< -969.6;
+   if(stalls||west){ L.gb=vec2(3.,-3.); sX=-3.; kd=0.; }
+   // A straight grass verge turns the corner at the last stall.
+   if(u> -5.&&v<22.&&v> -7.&&w.y< -975.8&&
+      (u<-.47||(v< -2.8&&u<4.1))){
+     L.gb=vec2(-3.,3.); sX=-3.; kd=0.;
+   }
+   // The outer row breaks at a planted island with a rounded nose.
+   float bed=1.25-length(vec2(max(0.,u-4.05),v-26.13));
+   if(u>-.55&&bed>-.24){ L.gb=vec2(-bed-.18,bed); sk=4.; sX=-3.; kd=0.; }
+ }
+ // South Bell service court. The western spur wraps a triangular
+ // verge, then ends in a square bay opposite the two short rows.
+ if(w.x>946.&&w.x<968.2&&w.y> -979.&&w.y< -955.5){
+   vec2 a=w-vec2(949.,-970.);
+   if(a.y>.4){
+     float corner=min(5.3,1.45+1.24*(a.y-.4));
+     float left=a.y<4.35?corner:(a.y<10.2?.32:5.05);
+     bool lawn=a.x<left||(a.y>8.65&&a.x>13.4)||a.y>13.35;
+     // The pale paving at the southeast corner interrupts the bed.
+     bool paved=a.x>15.6&&a.x<18.35&&a.y>9.&&a.y<12.2&&a.x+a.y>27.2;
+     L.gb=paved?vec2(-3.):(lawn?vec2(-3.,3.):vec2(3.,-3.));
+     sX=-3.; kd=0.;
+   }else{
+     // A curved walk rounds the bed north of the east stalls.
+     float walk=max(14.1-.31*(a.y+.75),11.65-.79*a.y)+1.05*max(0.,a.y+.65);
+     if(a.x>walk){
+       float green=min(min(a.y+4.,-.32-a.y),min(18.25-a.x,a.x-15.85+.31*(a.y+.75)));
+       L.gb=vec2(-3.,green); sX=-3.; kd=0.;
+     }
+   }
+ }
+ // The western rows north of Grand Avenue continue under the ramp.
+ // Keep the grass beyond the tip of the lot at the north end.
+ if(w.x> -666.6 && w.x< -655. && w.y> -422. && w.y< -337.){
+   L.gb=vec2(3.,-3.); sX=-3.; kd=0.;
  }
  // Asphalt continues beneath the stadium ramp. Its shadow and deck
  // obscured this part of the lot in the October 2025 aerial.
@@ -271,6 +378,51 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      sX=mix(sX,-3.,blend);
    }
  }
+ // The medians on Volunteer have planted beds, with a concrete
+ // path between each pair of crossings at Circle Park Drive.
+ if(w.x> -719. && w.x< -675. && w.y>920. && L.r<0.){
+   float axis=w.y<950. ? -716.5+.81*(w.y-921.) : w.y<965. ? -693.+.56*(w.y-950.) :
+              w.y<988. ? -684.59+.24*(w.y-965.) : -680.55-.3*(w.y-1009.);
+   if((w.y<989. || w.y>1006.) && abs(w.x-axis)<4.8){
+     float path=w.y<989. ? 981.15-.245*(w.x+683.32) : 1010.3+.265*(w.x+683.57);
+     L.b=min(-L.r-.24,abs(w.y-path)-1.45);
+     L.g=-3.; sk=1.; kd=0.; sX=-3.;
+   }
+ }
+ // Carmichael has one-foot shoulders. The land mask still has the
+ // original residential width, leaving pale slabs beside the asphalt.
+ float carmichael=0.;
+ if(w.x>795. && w.y>831. && w.y<938. && L.g<0. && pave==0 && sX<0.){
+   vec2 a=vec2(801.4,836.9), b=vec2(837.3,908.6), c=vec2(943.,931.7);
+   float d=min(sgD(w,a,b),min(sgD(w,b,c),sgD(w,c,vec2(1022.5,896.6))));
+   // Follow the rounded join with Millers until its own curb takes over.
+   d=min(d,length(w-b)-3.6);
+   carmichael=1.-smoothstep(4.3,5.1,d);
+   L.b=max(L.b,min(-L.r-.3048,4.9-d));
+ }
+ // Hall of Fame Drive. The flared approach surrounds a grass island.
+ // Its edge follows the curb distance field, leaving a narrow rim.
+ if(w.x>636. && w.x<645. && w.y> -382. && w.y< -370.){
+   L.b=-L.r-.21; sk=0.; kd=0.; sX=-3.;
+ }
+ // The interstate ramps have grass shoulders and a narrow divider.
+ if(w.x> -815. && w.x< -732. && w.y> -830. && w.y< -704. && L.r<0.){
+   float verge=min(min(w.x+815.,-732.-w.x),min(w.y+830.,-704.-w.y));
+   float blend=smoothstep(0.,4.,verge);
+   L.b=mix(L.b,-L.r-.18,blend);
+   L.g=mix(L.g,-3.,blend);
+   if(blend>.5){ sk=0.; kd=0.; sX=-3.; }
+ }
+ // Blackstock. Continue the field entrance behind the concrete
+ // apron, widening the outside of the turn into the parking aisle.
+ if(w.x> -953. && w.x< -920. && w.y> -243. && w.y< -222.){
+   vec2 p=mat2(.932541,.361063,-.361063,.932541)*(w-vec2(-950.85,-245.85));
+   float a=clamp((p.y-8.)/8.,0.,1.), b=clamp((p.y-9.4)/13.4,0.,1.);
+   float west=-2.35+3.7*a*a+1.55*max(p.y-16.,0.);
+   float east=5.48+13.52*b*(1.4+b*(.2-.6*b))-.27*max(p.y-23.,0.);
+   float drive=min(min(p.x-west,east-p.x),min(p.y-7.34,27.-p.y));
+   L.g=max(L.g,drive); L.b=min(L.b,-drive); sX=min(sX,-drive);
+ }
  // The Gay Street sidewalk ends at the Sterchi retaining wall.
  if(w.x>30. && w.x<68. && w.y< -640. && w.y> -676.){
    vec2 court=mat2(.819648,.572867,-.572867,.819648)*(w-vec2(64.,-644.));
@@ -278,6 +430,41 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L=vec3(-3.); kd=0.; sX=-3.; pave=0; q=court;
    }
  }
+ // Performance Lawn. The circular apron has a curb-free junction with
+ // the rectangular paving. Follow the two inlaid bands to the lawn.
+ float fairBand=0.;
+ if(w.x> -374. && w.x< -315. && w.y>271. && w.y<328.){
+   vec2 p=mat2(.9121,.4099,-.4099,.9121)*(w-vec2(-344.78,301.64));
+   float cap=23.5-length(p+vec2(.3,4.15));
+   float blend=smoothstep(-.5,1.,p.y)*(1.-smoothstep(2.5,3.5,abs(cap)));
+   if(blend>0.){
+     sX=mix(sX,cap,blend);
+     L.b=mix(L.b,-cap,blend);
+     kd=1.;
+   }
+   float crossBar=max(abs(p.y),abs(p.x-.4)-22.6);
+   float stem=max(abs(p.x),abs(p.y+12.65)-12.65);
+   fairBand=1.-smoothstep(.13-gW*.4,.17+gW*.4,min(crossBar,stem));
+ }
+ // Let the pointed shoulder meet the grass without a cross curb.
+ // Blend each side into its own mapped edge down the slope.
+ float fork=0.;
+ if(w.x>429. && w.x<453. && w.y> -559. && w.y< -518.){
+   float south=w.y+558.2;
+   float west=w.x-432.94-.133*south;
+   float east=434.05+.334*south-w.x;
+   float edge=min(min(west,east),south);
+   float blend=smoothstep(9.,15.,south)*(1.-smoothstep(24.,39.,south))
+     *smoothstep(-4.,-1.,edge);
+   L.r=mix(L.r,-edge,blend);
+   L.b=mix(L.b,edge-.18,blend);
+   fork=smoothstep(-.06,.09,edge)*(1.-smoothstep(19.,26.,south));
+ }
+ float track=parkwayStrip(w);
+ if(track>-.5 && L.r<-.4){
+   sX=track; kd=6.;
+ }
+ float henleyGreen=L.b, henleyPavers=henleyGarden(w,henleyGreen,max(gW*.6,.025)); L.b=henleyGreen;
  float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  // Paved lower drive through the Gay Street viaduct. Suppress the
  // grass strip from the old embankment without repainting the bridge.
@@ -294,10 +481,12 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    bool hall=abs(hc.x)<44. && hc.y>12. && hc.y<65.;
    vec2 joints=hall ? hc+vec2(1.46,0.) : q;
    vec3 slabTone=hall ? vec3(.555,.548,.514) : vec3(.47,.445,.4)*Tn;
-   if(hall||pave==0) LAY(slabs(w,joints,hall ? 2.92 : 1.52,slabTone),1.)
+   if(carmichael>.5) LAY(mt(8.,w,2.,.7)*vec3(.24,.204,.162),1.)
+   else if(hall||pave==0) LAY(slabs(w,joints,hall ? 2.92 : 1.52,slabTone),1.)
    else {
     LAY(paving(pave,w,pq,walkO)*mix(vec3(1.),Tn,.6),1.)
    } }
+  if(henleyPavers>.001) LAY(mb(w,.98,1.)*vec3(.49,.32,.21),henleyPavers)
   if(kLot>.001) LAY(tar(w,q,vec3(.275,.268,.256))*Tn*(1.-.2*smoothstep(.56,.78,fbm(w*.42+17.)))*(1.-.24*(1.-smoothstep(.1,.55,length(fract(q/vec2(2.75,5.8))-.5)*1.6))*step(.62,h21(floor(q/vec2(2.75,5.8))))),kLot)
   if(kSoft>.001){ vec3 g; gN=vec2(0.); if(sk>.5&&sk<1.5){ g=mt(10.,w,1.7,1.6)*vec3(.105,.058,.034)*(.75+.5*fbm(w)); gR=1.; } else { g=lawn(w,q,sk,S); if(mk) g*=vec3(2.2,1.75,1.05); } g*=mix(1.,.62,(1.-smoothstep(.0,.34,L.b+wb))*gD); c=mix(c,g,kSoft); n=mix(n,gN,kSoft); r=mix(r,gR,kSoft); hard=1.-kSoft; }
   if(kX>.001&&kd>.5&&kd<9.5){ vec3 g; gN=vec2(0.); gR=.9;
@@ -320,13 +509,14 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    else if(kd<7.5) g=mt(10.,w,1.6,1.4)*vec3(.19,.1,.055); else if(kd<8.5) g=slabs(w,q,.7,vec3(.42,.4,.36));
    else { vec2 v=w*.62+vn(w*.8)*.6; vec2 i=floor(v); float d1=9.,hh=0.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 o=vec2(a,b); vec2 p=o+vec2(h21(i+o),h21(i+o+9.))-fract(v); float d=dot(p,p); if(d<d1){ d1=d; hh=h21(i+o+3.); } } g=mt(2.,w,2.,1.)*vec3(.3,.285,.26)*(.55+.7*hh)*mix(1.,.3,smoothstep(.12,.6,d1)); }
    c=mix(c,g,kX); n=mix(n,gN,kX); r=mix(r,gR,kX); hard=mix(hard,1.,kX); } 
+  c*=1.-.44*fairBand*kX;
   // curb: a lit nose, a joint behind it
   float o=-L.r; vec4 cs4=PV_C[pave]; float kb=(1.-smoothstep(cs4.w,cs4.w+aa*2.,o))*(1.-smoothstep(-.3,.1,L.g))*clamp(.4/gW,0.,1.); vec3 stone=cs4.rgb*(.7+.5*vn(w*1.3))*mix(1.,.55,smoothstep(.6,.8,vn(w*.37))*mix(.4,1.,PV_A[pave].w));
   if(pave>0){ stone*=1.-.5*seam(pq.x/3.05,.004)*gD; float run=vn(vec2(floor(pq.x/9.15)*3.7,float(pave))), no=PV_D[pave].x; if(run<no) stone=mix(stone,vec3(.62,.36,.035)*(.8+.3*vn(w*2.)),(1.-smoothstep(.2,.24,o))*smoothstep(.72,.45,fbm(w*3.1)+.18*vn(w*17.))*.85); }
-  c=mix(c,stone,kb); c*=1.-.45*(1.-smoothstep(.02,.05+aa,abs(o-cs4.w-.03)))*gD*hard; c*=mix(1.,.86+.14*smoothstep(.2,1.6,o),hard); }
+  c=mix(c,stone,kb*(1.-carmichael)); c*=1.-.45*(1.-carmichael)*(1.-smoothstep(.02,.05+aa,abs(o-cs4.w-.03)))*gD*hard; c*=mix(1.,.86+.14*smoothstep(.2,1.6,o),hard); }
  if(kRoad>.001){ vec3 g; gN=vec2(0.); if(mu.x>-66.&&mu.x<-28.&&abs(mu.y)<34.){ vec2 s=vec2(mu.y/4.4,(mu.x+4.)/3.4), i=floor(s); g=mt(2.,w,3.2,.6)*vec3(.44,.405,.345)*(.86+.2*cell(i,4.))*(.86+.28*fbm(w*.16)); g=mix(g,g*vec3(.74,.71,.68),smoothstep(.5,.8,fbm(vec2(mu.y*.12,mu.x*.9)))*.6); g*=1.-.5*max(seam(s.x,.005),seam(s.y,.005)); g=mix(g,vec3(.09,.085,.08),(1.-smoothstep(.004,.02+gW,abs(fbm(w*.31+3.)-.52)))*.4*gD); gR=.9; } // the street behind the stage: worn tan concrete
   else if(kd>9.5){ vec2 s=q/vec2(4.6,3.7); vec2 i=floor(s); g=mt(2.,w,3.4,.7)*vec3(.4,.385,.355)*(.8+.3*cell(i,4.))*(.7+.5*fbm(w*.1))*mix(vec3(1.),mt(0.,q,29.,0.),.6); g*=1.-.6*max(seam(s.x,.006),seam(s.y,.006)); gR=.88; } else g=tar(w,q,vec3(.262,.254,.24)); g*=kd>9.5?mix(vec3(1.),Tn,.5)*.9:Tn;
-  float e=L.r, gut=(1.-smoothstep(.42,.42+aa*2.,e))*(1.-smoothstep(-.3,.1,L.g))*clamp(.6/gW,0.,1.); g=mix(g,mt(2.,w,3.,.4)*vec3(.38,.365,.335)*(.6+.55*vn(w*.8)),gut*.85); g*=1.-.5*(1.-smoothstep(.0,.03+aa,abs(e-.45)))*gD; g*=mix(.5,1.,smoothstep(-.02,.3,e)); float lit=smoothstep(.55,.8,fbm(w*.8)+S.g*.35)*(1.-smoothstep(.1,1.,e+vn(w*2.)*.4)); g=mix(g,mt(6.,w,2.2,1.)*vec3(.15,.09,.04),lit*.8);
+  float e=L.r, gut=(1.-smoothstep(.42,.42+aa*2.,e))*(1.-smoothstep(-.3,.1,L.g))*clamp(.6/gW,0.,1.); g=mix(g,mt(2.,w,3.,.4)*vec3(.38,.365,.335)*(.6+.55*vn(w*.8)),gut*.85*(1.-carmichael)); g*=1.-.5*(1.-carmichael)*(1.-smoothstep(.0,.03+aa,abs(e-.45)))*gD; g*=mix(.5,1.,smoothstep(-.02,.3,e)); float lit=smoothstep(.55,.8,fbm(w*.8)+S.g*.35)*(1.-smoothstep(.1,1.,e+vn(w*2.)*.4)); g=mix(g,mt(6.,w,2.2,1.)*vec3(.15,.09,.04),lit*.8);
   // The protected lane is wider than the mapped road-paint ribbon.
   // Lay out its three short diagonals on the asphalt under the posts.
   if(w.x>190.&&w.x<211.&&w.y> -892.&&w.y< -858.){
@@ -366,6 +556,18 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   }
   c=mix(c,g,kRoad); n=mix(n,gN,kRoad); r=mix(r,gR,kRoad); }
  float st=abs(L.r); vec2 gr=vec2(dFdx(L.r),dFdy(L.r)); if(gD>.05&&L.r<.02&&L.r>-.09&&L.g<.0){ vec2 e=vec2(texture2D(tK,uv+vec2(1./2048.,0.)).r-texture2D(tK,uv-vec2(1./2048.,0.)).r,texture2D(tK,uv+vec2(0.,1./2048.)).r-texture2D(tK,uv-vec2(0.,1./2048.)).r); float l=length(e); if(l>.02) n+=e/l*1.1*gD; }
+ // James White Parkway. The flat, worn tip starts just beyond the
+ // painted chevrons and grades into the lower grassy divider.
+ if(fork>0.){
+   float south=w.y+558.2;
+   float turf=smoothstep(12.,25.,south+3.*(vn(w*1.3)-.5));
+   vec3 shoulder=mt(8.,w,2.,.9)*vec3(.236,.204,.157);
+   vec3 verge=mix(shoulder,mt(4.,w,3.,.65)*vec3(.19,.195,.092),turf);
+   verge*=.84+.36*fbm(w*.71);
+   c=mix(c,verge,fork);
+   n=mix(n,gN,fork);
+   r=mix(r,.95,fork);
+ }
  gK=(1.-kSoft)*(1.-kRoad)*(1.-kLot); c*=mix(.38,1.,S.r); gN=n; gR=r; return c; }
 // flat roofs, by what the photo says covers them
 vec3 roofTop(vec3 c,vec2 w,float an,float ty,float sd){ setW(w); float cs=cos(an), sn=sin(an); vec2 q=vec2(cs*w.x+sn*w.y,-sn*w.x+cs*w.y); float g=fbm(w*.13+sd), g2=fbm(w*.55+sd*2.); vec3 o; float l=dot(c,vec3(.3,.5,.2));
@@ -384,38 +586,16 @@ export async function loadLand(tex, aniso, roads = []) {
   const load = async (n, mip, filter, one) => { const t = await tex(`data/${n}.webp`); if (one) t.format = T.RedFormat; t.flipY = false; t.colorSpace = T.NoColorSpace; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.generateMipmaps = mip; t.minFilter = mip ? T.LinearMipmapLinearFilter : filter; t.magFilter = T.LinearFilter; t.anisotropy = mip ? aniso : 1; return t; };
   const strip = async (n, srgb) => { const t = await tex(`data/${n}.webp`), c = document.createElement('canvas'); c.width = PX; c.height = PX * NL; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(t.image, 0, 0); const a = new T.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, PX, PX * NL).data.buffer), PX, PX, NL); a.format = T.RGBAFormat; a.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; a.wrapS = a.wrapT = T.RepeatWrapping; a.magFilter = T.LinearFilter; a.minFilter = T.LinearMipmapLinearFilter; a.generateMipmaps = true; a.anisotropy = aniso; a.needsUpdate = true; t.dispose(); return a; };
   const [tK, tL, tI, tS, tT, tM, tN, patch] = await Promise.all([load('kerb', true, 0, true), load('land', true), load('kind', false, T.LinearFilter), load('shade', true), load('tone', true), strip('mat_c', true), strip('mat_n', false), tex('data/land-overlay.webp')]);
-  // Incremental 2f_ground runs supply tiles with a one-pixel header
-  // giving the column and row in the original land mask. A full run
-  // already includes them in land.webp and leaves a 1px empty image.
   const sheet = patch.image;
   if (sheet.width > 1) {
-    const tile = 32, source = document.createElement('canvas'), land = document.createElement('canvas');
-    source.width = sheet.width; source.height = sheet.height;
-    const src = source.getContext('2d');
-    src.drawImage(sheet, 0, 0);
-    const index = src.getImageData(0, 0, sheet.width, sheet.height).data;
-    land.width = tL.image.width; land.height = tL.image.height;
-    const ctx = land.getContext('2d');
-    ctx.drawImage(tL.image, 0, 0);
-    for (let y = 0; y < sheet.height; y += tile + 1) for (let x = 0; x < sheet.width; x += tile) {
-      const i = (y * sheet.width + x) * 4;
-      if (index[i + 3]) ctx.drawImage(sheet, x, y + 1, tile, tile, tile * index[i], tile * index[i + 1], tile, tile);
-    }
+    const joined = joinLand(tL.image, sheet);
     tL.image.close?.();
-    tL.image = land;
+    tL.image = joined;
     tL.needsUpdate = true;
   }
   sheet.close?.();
   patch.dispose();
-  // Number the sidewalks in the material map's spare channel.
-  const kind = tI.image, paint = document.createElement('canvas');
-  paint.width = kind.width; paint.height = kind.height;
-  const brush = paint.getContext('2d', { willReadFrequently: true });
-  brush.drawImage(kind, 0, 0);
-  const cells = brush.getImageData(0, 0, kind.width, kind.height).data;
-  fillKrutchPits(cells, kind.width);
-  paintSidewalks(cells, roads, kind.width);
-  paveKrutch(cells, kind.width, pavingId('krutch'), angleByte(JOINTS));
+  const kind = tI.image, cells = numberSidewalks(kind, roads);
   const kinds = new T.DataTexture(new Uint8Array(cells.buffer), kind.width, kind.height);
   kinds.colorSpace = T.NoColorSpace; kinds.minFilter = kinds.magFilter = T.LinearFilter; kinds.needsUpdate = true;
   kind.close?.(); tI.dispose();
@@ -423,17 +603,25 @@ export async function loadLand(tex, aniso, roads = []) {
 }
 const LIT = 'totalEmissiveRadiance+=diffuseColor.rgb*lampAt(vXZ)*uNight*uNight*2.6;';
 export const BUMP = 'normal=normalize(normal+mat3(viewMatrix)*vec3(gN.x,0.,gN.y)*.9);';
-export const groundMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5 }), { uniforms: u, vpars: 'varying vec2 vXZ; varying vec4 vS;', v: { begin_vertex: 'vXZ=position.xz; vS=vec4(normal,position.y);' }, fpars: LAND + 'varying vec2 vXZ; varying vec4 vS;', f: { color_fragment: `diffuseColor.rgb=land(vXZ); { vec3 n=normalize(vS.xyz); vec2 bn=vec2(0.); float bk=smoothstep(4.6,2.4,vS.w+(vn(vXZ*.16)-.5)*2.); float k=1.-smoothstep(.66,.8,n.y+(fbm(vXZ*.3)-.5)*.16); k=max(k,gK*(1.-smoothstep(.92,.965,n.y+(vn(vXZ*.8)-.5)*.03))); if(k>.001){ vec2 g0=gN, qa=vec2(vXZ.y,vS.w*1.15), qb=vec2(vXZ.x,vS.w*1.15); bool ax=abs(n.x)+(vn(vXZ*.35)-.5)*.3>abs(n.z); setW(qa); vec2 g1=gX, g2=gY; setW(qb); vec2 q=ax?qa:qb; if(ax){ gX=g1; gY=g2; gW=max(length(gX),length(gY)); gD=1.-smoothstep(.05,.4,gW); } float f=fbm(q*vec2(.09,.4)+3.), b=fbm(q*.5); vec3 c=mt(2.,q,5.,1.2)*mix(vec3(.2,.185,.16),vec3(.33,.31,.275),f)*(.5+.9*b); c*=1.-.45*(1.-smoothstep(0.,.05,abs(fbm(q*vec2(.16,.7))-.5))); c=mix(c,mt(6.,q,2.6,1.)*mix(vec3(.12,.13,.04),vec3(.2,.12,.045),b),smoothstep(.44,.6,fbm(q*.21+11.))); float rk=smoothstep(330.,380.,vXZ.y+(b-.5)*60.); vec3 iv=mix(mt(4.,q,1.5,1.6)*vec3(.052,.078,.026),mt(6.,q,2.2,1.)*vec3(.13,.082,.038),smoothstep(.42,.62,fbm(q*.35+7.)))*(.55+.8*b); if(gK>.01){ vec2 h=vec2(q.x/4.9,vS.w/1.22); vec3 rw=mt(2.,q,3.2,.5)*mix(vec3(.33,.31,.275),vec3(.42,.4,.36),f)*(.62+.5*b); rw*=1.-.45*smoothstep(.45,.8,fbm(vec2(q.x*1.6,vS.w*.13))); rw*=1.-.4*max(seam(h.x,.006),seam(h.y,.012)); iv=mix(iv,rw,gK); } c=mix(iv,c,rk);
+// land(), and the earth, rock and scrub of banks too steep for it. slope: the normal, then the height
+export const GROUND = `vec3 ground(vec2 at,vec4 slope){ vec3 color=land(at);
+ { vec3 n=normalize(slope.xyz); vec2 bn=vec2(0.); float bk=smoothstep(4.6,2.4,slope.w+(vn(at*.16)-.5)*2.); float k=1.-smoothstep(.66,.8,n.y+(fbm(at*.3)-.5)*.16); k=max(k,gK*(1.-smoothstep(.92,.965,n.y+(vn(at*.8)-.5)*.03))); if(k>.001){ vec2 g0=gN, qa=vec2(at.y,slope.w*1.15), qb=vec2(at.x,slope.w*1.15); bool ax=abs(n.x)+(vn(at*.35)-.5)*.3>abs(n.z); setW(qa); vec2 g1=gX, g2=gY; setW(qb); vec2 q=ax?qa:qb; if(ax){ gX=g1; gY=g2; gW=max(length(gX),length(gY)); gD=1.-smoothstep(.05,.4,gW); } float f=fbm(q*vec2(.09,.4)+3.), b=fbm(q*.5); vec3 c=mt(2.,q,5.,1.2)*mix(vec3(.2,.185,.16),vec3(.33,.31,.275),f)*(.5+.9*b); c*=1.-.45*(1.-smoothstep(0.,.05,abs(fbm(q*vec2(.16,.7))-.5))); c=mix(c,mt(6.,q,2.6,1.)*mix(vec3(.12,.13,.04),vec3(.2,.12,.045),b),smoothstep(.44,.6,fbm(q*.21+11.))); float rk=smoothstep(330.,380.,at.y+(b-.5)*60.); vec3 iv=mix(mt(4.,q,1.5,1.6)*vec3(.052,.078,.026),mt(6.,q,2.2,1.)*vec3(.13,.082,.038),smoothstep(.42,.62,fbm(q*.35+7.)))*(.55+.8*b); if(gK>.01){ vec2 h=vec2(q.x/4.9,slope.w/1.22); vec3 rw=mt(2.,q,3.2,.5)*mix(vec3(.33,.31,.275),vec3(.42,.4,.36),f)*(.62+.5*b); rw*=1.-.45*smoothstep(.45,.8,fbm(vec2(q.x*1.6,slope.w*.13))); rw*=1.-.4*max(seam(h.x,.006),seam(h.y,.012)); iv=mix(iv,rw,gK); } c=mix(iv,c,rk);
   // the river's edge: broken rock, wet and dark at the waterline, giving way to earth and scrub
   if(bk>.01){ float sz=mix(.5,.95,smoothstep(.35,.65,vn(q*.31+3.))); vec2 v=q/vec2(.8,.62)*1.25+vec2(vn(q*2.3),vn(q*2.3+9.))*.55, i=floor(v), pp=vec2(0.); float d1=9.,d2=9.,hh=0.; for(int a=-1;a<2;a++) for(int e=-1;e<2;e++){ vec2 o=vec2(a,e), p=o+vec2(h21(i+o),h21(i+o+9.))-fract(v); float d=dot(p,p); d*=.55+h21(i+o+5.); if(d<d1){ d2=d1; d1=d; hh=h21(i+o+3.); pp=p; } else if(d<d2) d2=d; } float gp=smoothstep(-.02,.2,sqrt(d2)-sqrt(d1)+(vn(q*9.)-.5)*.12); gp=mix(.8,gp,gD); float rd=smoothstep(.75,.1,sqrt(d1)); vec2 tl=clamp(pp*1.5,-1.,1.)*gD*.75; vec3 rr=mt(2.,q,1.7,1.4)*mix(vec3(.25,.235,.205),vec3(.36,.34,.3),hh)*(.6+.6*hh)*mix(.7,1.08,rd)*mix(.42,1.,gp)*(.8+.4*sz);
-   vec3 ea=mix(mt(8.,q,2.1,1.4)*vec3(.17,.125,.08),mt(6.,q,2.4,1.2)*vec3(.15,.1,.05),smoothstep(.4,.6,b))*(.6+.7*f); vec3 sc=mix(mt(5.,q,1.7,1.6)*vec3(.17,.17,.085),mt(4.,q,1.5,1.6)*vec3(.075,.11,.04),smoothstep(.35,.65,fbm(q*.4+5.)))*(.6+.7*b); float up=vS.w+(fbm(q*.33+2.)-.5)*4.2; vec3 bc=mix(rr,ea,max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85)); bc=mix(bc,sc,smoothstep(1.5,2.5,up+(vn(q*1.9)-.5)*.8)); bc*=mix(.42,1.,smoothstep(.25,.85,vS.w+(b-.5)*.5)); c=mix(c,bc,bk); tl*=1.-max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85); bn=(ax?vec2(n.x*-tl.y,-tl.x):vec2(-tl.x,n.z*-tl.y))*bk; }
-  diffuseColor.rgb=mix(diffuseColor.rgb,c,k); gN=mix(g0,bn,k); gR=mix(gR,.95,k); } }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT.replace('*2.6;', '*2.6*texture2D(uLamp,(vXZ+1024.)/2048.).a;') } });
-// bridge decks: aD = meters across from the middle, meters along, half width, tint: -3 North Gay, -2 West 5th Avenue, -1 Gay Street, 0 gray to 1 tan, and 2 more for concrete that is new and pale
-export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: `setW(vXZ); { vec2 q=vD.yx; float g=fbm(vXZ*.12), e=vD.z-abs(vD.x), pale=step(1.5,vD.w); vec3 c=mt(2.,vXZ,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,vD.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(vD.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(vXZ*.5))*.6); float curb=e-1.3;
- if(vD.w < -2.5) {
+   vec3 ea=mix(mt(8.,q,2.1,1.4)*vec3(.17,.125,.08),mt(6.,q,2.4,1.2)*vec3(.15,.1,.05),smoothstep(.4,.6,b))*(.6+.7*f); vec3 sc=mix(mt(5.,q,1.7,1.6)*vec3(.17,.17,.085),mt(4.,q,1.5,1.6)*vec3(.075,.11,.04),smoothstep(.35,.65,fbm(q*.4+5.)))*(.6+.7*b); float up=slope.w+(fbm(q*.33+2.)-.5)*4.2; vec3 bc=mix(rr,ea,max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85)); bc=mix(bc,sc,smoothstep(1.5,2.5,up+(vn(q*1.9)-.5)*.8)); bc*=mix(.42,1.,smoothstep(.25,.85,slope.w+(b-.5)*.5)); c=mix(c,bc,bk); tl*=1.-max(smoothstep(.9,1.7,up),smoothstep(.56,.7,fbm(q*.8+17.))*.85); bn=(ax?vec2(n.x*-tl.y,-tl.x):vec2(-tl.x,n.z*-tl.y))*bk; }
+  color=mix(color,c,k); gN=mix(g0,bn,k); gR=mix(gR,.95,k); } }
+ return color; }
+`;
+export const groundMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5 }), { uniforms: u, vpars: 'varying vec2 vXZ; varying vec4 vS;', v: { begin_vertex: 'vXZ=position.xz; vS=vec4(normal,position.y);' }, fpars: LAND + GROUND + 'varying vec2 vXZ; varying vec4 vS;', f: { color_fragment: `diffuseColor.rgb=ground(vXZ,vS);`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT.replace('*2.6;', '*2.6*texture2D(uLamp,(vXZ+1024.)/2048.).a;') } });
+// bridge decks: aD = meters across from the middle, meters along, half width, tint: -4 I-40 west, -3 North Gay, -2 West 5th Avenue, -1 Gay Street, 0 gray to 1 tan, and 2 more for concrete that is new and pale
+export const DECKS = `vec3 deck(vec2 at,vec4 span){ setW(at); { vec2 q=span.yx; float g=fbm(at*.12), e=span.z-abs(span.x), pale=step(1.5,span.w); vec3 c=mt(2.,at,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,span.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(span.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(at*.5))*.6); float curb=e-1.3;
+ if(span.w < -3.5) {
+  // The shoulder runs to the concrete barrier without a sidewalk.
+  curb=e+.1;
+ } else if(span.w < -2.5) {
   // North Gay. Bridge coordinates start at the Jackson end. The
   // east row starts with one parallel bay before the diagonal stalls.
-  float s=vD.y, x=vD.x, w=max(.01,.5*fwidth(s)), d=abs(x);
+  float s=span.y, x=span.x, w=max(.01,.5*fwidth(s)), d=abs(x);
   float west=abs(mod(s-7.2+.72*(x+3.04)+1.72,3.44)-1.72);
   float east=abs(mod(s-15.2+.72*(x-5.55)+1.72,3.44)-1.72);
   float lane=abs(x);
@@ -457,10 +645,10 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   float fade=min(1.,.08/w);
   c=mix(c,vec3(.88,.59,.16),fade*smoothstep(4.7,5.,s)*(1.-smoothstep(145.8,146.1,s))*(1.-smoothstep(.073-w,.073+w,lane)));
   c=mix(c,vec3(.87,.86,.79),fade*(1.-smoothstep(-w,w,white)));
- } else if(vD.w < -1.5) {
+ } else if(span.w < -1.5) {
   // Fifth Avenue, measured west from the east end. Two skew joints
   // cross the tracks. The last 19 m of the mapped deck are asphalt.
-  float s=vD.y, x=vD.x, d=abs(x), w=max(.012,.5*fwidth(x));
+  float s=span.y, x=span.x, d=abs(x), w=max(.012,.5*fwidth(x));
   float endJoint=min(abs(s-4.65),abs(s-135.55));
   float skew=min(abs(s+.266*x-92.25),abs(s+.146*x-45.56));
   float joint=min(endJoint,skew);
@@ -468,7 +656,7 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   float width=max(.014,.5*fwidth(s));
   float fade=min(1.,.075/w);
   float asphalt=smoothstep(138.84-width,138.84+width,s);
-  vec3 base=mt(2.,vXZ,3.4,.6)*(.73+.54*g);
+  vec3 base=mt(2.,at,3.4,.6)*(.73+.54*g);
   c=base*mix(vec3(.52,.496,.44),vec3(.235,.224,.216),asphalt);
   c*=1.-.52*(1.-smoothstep(.037-width,.037+width,joint))*min(1.,.06/width);
   c*=1.-.25*(1.-smoothstep(.026-width,.026+width,strip))*min(1.,.05/width);
@@ -477,10 +665,10 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   c=mix(c,vec3(.84,.53,.104),(.56+.33*asphalt)*fade*(1.-smoothstep(.059-w,.059+w,yellow)));
   c=mix(c,vec3(.85,.835,.747),.81*fade*(1.-smoothstep(.065-w,.065+w,white)));
   curb=6.06-d;
- } else if(vD.w<-.5) {
+ } else if(span.w<-.5) {
   // Northbound traffic splits into two turn lanes. In the NAIP photo the
   // divider ends about 43 m from the north end and the edge lines resume at 73 m.
-  float x=vD.x, s=vD.y, d=abs(x), w=max(.012,.5*fwidth(x));
+  float x=span.x, s=span.y, d=abs(x), w=max(.012,.5*fwidth(x));
   float fade=min(1.,.075/w)*(1.-smoothstep(468.,471.,s));
   float centre=1.4*(1.-smoothstep(40.,65.,s));
   float yellow=abs(abs(x-centre)-.115);
@@ -497,210 +685,15 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   c=mix(c,vec3(.83,.82,.74),fade*(1.-smoothstep(.065-w,.065+w,white)));
   curb=4.86-d;
  }
- float wk=smoothstep(.02,-.02,curb)*step(4.5,vD.z); c=mix(c,slabs(vXZ,q,1.5,vec3(.33,.31,.28)),wk); c*=1.-.55*(1.-smoothstep(.02,.07+gW,abs(curb)))*step(4.5,vD.z); c*=mix(.62,1.,smoothstep(0.,.5,e))*mix(vec3(1.),toneAt(vXZ),.8); diffuseColor.rgb=c; }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT } });
+ float wk=smoothstep(.02,-.02,curb)*step(4.5,span.z); c=mix(c,slabs(at,q,1.5,vec3(.33,.31,.28)),wk); c*=1.-.55*(1.-smoothstep(.02,.07+gW,abs(curb)))*step(4.5,span.z); c*=mix(.62,1.,smoothstep(0.,.5,e))*mix(vec3(1.),toneAt(at),.8); return c; }}
+`;
+export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + DECKS + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: 'diffuseColor.rgb=deck(vXZ,vD);', roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT } });
 
 // Unsignalized crossing between the City County Building and the courthouse.
 export const cityCountyCrossing = (x, z) => x === 285.5 && z === 156.1;
 
-// ---- everything on the roads: ribbons that carry wear, patches, tar and lane paint, plus crosswalk bars, stop lines and parking stalls
-export function roadPaint(W, u, lots, pip) {
-  const P = [], A = [], B = [], C = [], X = [], roads = W.city.roads.map((r, i) => { const [pt, w10, cl, name, br, one, lanes] = r, p = [], s = [0]; for (let k = 0; k < pt.length; k += 2) { p.push([pt[k] / 10, pt[k + 1] / 10]); if (k) s.push(s[s.length - 1] + Math.hypot(p[p.length - 1][0] - p[p.length - 2][0], p[p.length - 1][1] - p[p.length - 2][1])); } return { i, name, p, s, L: s[s.length - 1], w: w10 / 10, cl, br: !!br, one: !!one, nl: Math.max(one ? 1 : 2, lanes || Math.round(w10 / 34)), J: [], C: [] }; }).filter(r => r.cl <= 4 && r.L > 2);
-  // where roads meet: an end that lies on another road, or two that cross
-  const grid = new Map(), key = (x, z) => (x >> 5) * 4096 + (z >> 5); for (const r of roads) for (let k = 0; k + 1 < r.p.length; k++) { const [a, b] = [r.p[k], r.p[k + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 16) + 1, seen = new Set(); for (let t = 0; t <= n; t++) { const q = key(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); if (!seen.has(q)) { seen.add(q); if (!grid.has(q)) grid.set(q, []); grid.get(q).push([r, k]); } } }
-  const near = (x, z, R, f) => { const seen = new Set(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const h of grid.get(key(x + i * 32, z + j * 32)) || []) { const id = h[0].i * 4096 + h[1]; if (seen.has(id)) continue; seen.add(id); const [r, k] = h, a = r.p[k], b = r.p[k + 1], ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez || 1, t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / l2, 0, 1), d = Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z); if (d < R) f(r, r.s[k] + Math.sqrt(l2) * t, d, ex / Math.sqrt(l2), ez / Math.sqrt(l2)); } };
-  for (const r of roads) for (const e of [0, 1]) { const q = e ? r.p[r.p.length - 1] : r.p[0], hit = new Map(); near(q[0], q[1], 1.3, (o, s) => { if (o !== r && (!hit.has(o) || true)) hit.set(o, s); }); let legs = 1, wx = 0; for (const [o, s] of hit) { legs += s > 2 && s < o.L - 2 ? 2 : 1; wx = Math.max(wx, o.w / 2); } if (legs > 2 && r.cl > 0) { r.J.push([e ? r.L : 0, wx]); for (const [o, s] of hit) if (s > 2 && s < o.L - 2 && o.cl > 0) o.J.push([s, r.w / 2]); } }
-  const cross = W.city.cross.map(c => { let best = null; near(c[0] / 10, c[1] / 10, 3, (r, s, d, dx, dz) => { if (!best || d < best.d) best = { r, s, d, dx, dz, x: c[0] / 10, z: c[1] / 10, sig: c[2] === 2 }; }); return best && crossingPath(best, c[3] ?? LOOK.zebra, c[4] ?? 0, c[5] ?? 0); }).filter(b => b); for (const c of cross) if (c.look) c.r.C.push(c);
-  // a signal in the middle of a junction paints nothing, and one crossing mapped twice is painted once
-  const painted = []; for (const c of cross) { if (!c.look) continue; let mid = false; if (c.sig) near(c.x, c.z, 3, (r, t, d, dx, dz) => { if (Math.abs(dx * c.dz - dz * c.dx) > .5) mid = true; }); if (c.sig && (mid || cross.some(o => !o.sig && Math.hypot(o.x - c.x, o.z - c.z) < 15)) || painted.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 4.5 && Math.abs(o.dx * c.dz - o.dz * c.dx) < .5)) continue; painted.push(c); }
-  // two streets that cross between their ends leave the middle bare as well
-  for (const r of roads) if (!r.br && r.cl > 0) for (let k = 0; k + 1 < r.p.length; k++) {
-    const [ax, az] = r.p[k], [bx, bz] = r.p[k + 1], L = r.s[k + 1] - r.s[k], ux = (bx - ax) / (L || 1), uz = (bz - az) / (L || 1), seen = new Set();
-    for (let q = 0; q <= L; q += 12) near(ax + ux * q, az + uz * q, 14, (o, t, d, ex, ez) => { if (o.i <= r.i || o.br || !(o.cl > 0) || Math.abs(ux * ez - uz * ex) < .5) return; for (let m = 0; m + 1 < o.p.length; m++) { if (seen.has(o.i * 4096 + m)) continue; const [cx, cz] = o.p[m], vx = o.p[m + 1][0] - cx, vz = o.p[m + 1][1] - cz, det = ux * vz - uz * vx; if (Math.abs(det) < 1e-6) continue; const s = ((cx - ax) * vz - (cz - az) * vx) / det, f = ((cx - ax) * uz - (cz - az) * ux) / det; if (s < 0 || s > L || f < 0 || f > 1) continue; seen.add(o.i * 4096 + m); const S = r.s[k] + s, F = o.s[m] + f * (o.s[m + 1] - o.s[m]); if (S < 2 || S > r.L - 2 || F < 2 || F > o.L - 2) continue; r.J.push([S, o.w / 2]); o.J.push([F, r.w / 2]); } });
-  }
-  const PLAIN = [0, 0, 0, 1], vert = (x, y, z, a, b, c = PLAIN) => { P.push(x, y, z); A.push(...a); B.push(...b); C.push(...c); };
-  const at = (r, s) => { let k = 0; while (k < r.s.length - 2 && r.s[k + 1] < s) k++; const a = r.p[k], b = r.p[k + 1], l = r.s[k + 1] - r.s[k] || 1, t = (s - r.s[k]) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-  // Paint on a bridge lies on that bridge's own deck: the one that both ends
-  // and the middle of the road stand on. A deck may carry on past the edge of
-  // the map, so read its height beside each point instead of by the length.
-  const along = (d, x, z) => { let best = [1e9, 0]; for (let i = 0; i + 5 < d.length; i += 3) { const ax = d[i] / 10, az = d[i + 1] / 10, ex = d[i + 3] / 10 - ax, ez = d[i + 4] / 10 - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), q = Math.hypot(ax + ex * t - x, az + ez * t - z); if (q < best[0]) best = [q, (d[i + 2] + (d[i + 5] - d[i + 2]) * t) / 10]; } return best; };
-  for (const r of roads) if (r.br) { let best = 3; for (const [d] of W.city.decks) { let e = 0; for (const f of [0, .5, 1]) { const [x, z] = at(r, r.L * f); e = Math.max(e, along(d, x, z)[0]); if (e >= best) break; } if (e < best) { best = e; r.dk = d; } } r.H = new Map(); }
-  const deckY = (r, s) => { if (!r.H.has(s)) { const [x, z] = at(r, clamp(s, 0, r.L)); r.H.set(s, along(r.dk, x, z)[1]); } return r.H.get(s); };
-  const yAt = (r, x, z, s) => !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
-  for (const c of cross) { const [x, z] = at(c.r, c.s); c.v = (c.x - x) * -c.dz + (c.z - z) * c.dx; }
-  const extra = sideLanes(W.city), mouths = openings(W.city);
-  const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
-  const wedges = layout.gores();
-  for (const r of roads) {
-    // The Fifth Avenue deck carries its own wheel tracks and paint.
-    if (r.br && W.city.roads[r.i][3] === 'West 5th Avenue') continue;
-    // The loop and its three immediate approaches have no parking bays.
-    // Use a separate bit so the deck, road class and lane count survive.
-    const circle = !r.br && r.cl === 4 && (r.p.some(([x, z]) => Math.hypot(x + 278.94, z - 42.98) < 15) ||
-      r.one && W.city.roads[r.i][3] === 'Circle Drive' && !W.city.roads[r.i][6]);
-    // The two visible ends of Carmichael and the full length of
-    // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
-    const unmarked = !r.br && r.cl === 4 &&
-      ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street'].includes(W.city.roads[r.i][3]);
-    const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
-    const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
-    // The North Gay deck owns the marked parking and stop bar at Jackson.
-    const northGay = r.br && W.city.roads[r.i][3] === 'North Gay Street';
-    const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
-    const frame = layout.frame(r);
-    const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
-    const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
-      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...bare.flatMap(s => [s - 1.6, s + 1.6]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
-      const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx, X = x - dz * v, Z = z + dx * v; o.push([X, yAt(r, X, Z, s), Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
-        // a ramp crosses this edge line where it joins
-        o.joined = [lo + .75, hi - .75].map(v => r.cl < 3 && layout.joined(r, s, x - dz * v, z + dx * v)); return o; });
-      // Keep the measured part separate from the rest of each long
-      // road ribbon. Retain the surface wear through the intersections.
-            if (campus && r.p[0][0] === -745.1) la = Math.max(la, 100.13);
-      if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
-      const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [fifth ? Math.max(la, 73.54) : la, unmarked || northGay ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) {
-        const mid = (S2[k] + S2[k + 1]) / 2, marks = frame.marks(mid), edged = r.cl < 3 && !marks.left && !marks.right;
-        const [left, right] = [0, 1].map(e => {
-          if (!edged) return 0;
-          // a bay's own line parts it from the road: none where it tapers
-          const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
-          if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
-          return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
-        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), bare.some(q => Math.abs(q - mid) < 1.6));
-        // no parking where a driveway leaves the street
-        const open = [-1, 1].map(side => gaps.some(g => g.side === side && mid > g.from && mid < g.to)), flags = fl[1] + 1024 * open[0] + 2048 * open[1];
-        for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], fl[0], flags], lim, [v[5], v[6], code, v[7]]); }
-      } } }
-  const near0 = (r, x, z) => { let best = [1e9, 0]; for (let k = 0; k + 1 < r.p.length; k++) { const [ax, az] = r.p[k], ex = r.p[k + 1][0] - ax, ez = r.p[k + 1][1] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < best[0]) best = [d, r.s[k] + t * (r.s[k + 1] - r.s[k])]; } return best[1]; };
-  // Kinds are negative whole numbers. On a bridge they are a quarter
-  // higher, which tells onDeck() in tools/deckPaint.js to paint the deck.
-  const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0, extra = PLAIN) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, k > 5 ? L * (m > 1 ? t1 : t0) : 0, w / 2, rd?.br ? .25 - k : -k], [0, 0, 0, 0], extra); } } };
-  // the striped wedge at each ramp, cut off where the pavement ends
-  for (const [ax, az, bx, bz, r] of wedges.bars) bar(ax, az, bx, bz, .45, r.br ? r : null, 1, near0(r, (ax + bx) / 2, (az + bz) / 2), [0, 0, r.br ? 0 : 1, 1]);
-  // Circle Drive. Keep the full width of the walkway where the
-  // crossing below the north stairs runs diagonally across the drive.
-  function hillCrossing(ax, az, bx, bz, width, count) {
-    const dx = bx - ax, dz = bz - az, s = width / (2 * Math.hypot(dx, dz));
-    for (let i = 0; i < count; i++) {
-      const t = (i + .5) / count, x = ax + dx * t, z = az + dz * t;
-      bar(x + s * dz, z - s * dx, x - s * dz, z + s * dx, .334, null);
-    }
-  }
-  hillCrossing(-580.23, 593.82, -575.51, 591.47, 3, 8);
-  hillCrossing(-591.24, 570.46, -584.51, 572.45, 2.49, 10);
-  hillCrossing(-564.56, 620.25, -559.84, 617.95, 2.54, 8);
-  // Angled parking in front of Austin Peay. In the local frame the
-  // first row of points follows the sidewalk and the second the drive.
-  const mark = (x, z, u, v, w = .13) => {
-    const c = Math.cos(.443), s = Math.sin(.443);
-    const pos = (a, b) => [-604.01 - s * a + c * b, 599.37 - c * a - s * b];
-    bar(...pos(x, z), ...pos(u, v), w, null);
-  };
-  for (const x of [-2.91, -.26, 2.41, 5.05, 7.77, 10.41, 13.08]) {
-    mark(x, 19.35 + .024 * x, x + 2.85, 23.94);
-  }
-  // Hatched aisle beside the last accessible space and the curb ramp.
-  mark(15.93, 23.94, 23.42, 23.31, .153);
-  mark(13.08, 19.66, 21.09, 19.85, .151);
-  mark(21.09, 19.85, 23.42, 23.31, .153);
-  for (let i = 0; i < 5; i++) {
-    mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
-  }
-  if (W.city.roads.some(r => r[3] === 'West Jackson Avenue')) jacksonLotPaint(bar);
-  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
-    const { first, spaces, pitch, width } = depotParking;
-    const line = depotPath.curb - width, start = first - pitch / 2;
-    bar(...terminalPoint(start, line), ...terminalPoint(start + spaces * pitch, line), .1, null, 2);
-    for (let i = 0; i <= spaces; i++) {
-      const u = start + i * pitch;
-      bar(...terminalPoint(u, line + .05), ...terminalPoint(u, depotPath.curb - .25), .1, null, 2);
-    }
-    regasPaint(bar, roads.find(r => r.br && r.name === 'North Gay Street'));
-  }
-  if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
-  if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
-  if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
-  drawDriveways(W.city, vert, W.groundAt);
-  medianPaint(bar, W.city);
-  if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);
-  const taken = [];
-  for (const c of painted) {
-    const { r, dx, dz, x, z } = c, hw = r.w / 2;
-    if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
-    if (x === 588.9 && z === -793.2 || x === 575.4 && z === -791.7 || x === 696.5 && z === -783.5) continue;
-    // regasPaint supplies all four arms, including the two skew crossings.
-    if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
-    if (campusCrossing(x, z)) continue;
-    if (x === -650.8 && z === -928.6) continue;
-    if (jacksonPaint(x, z, bar, vert, W.groundAt)) continue;
-    if (cityCountyCrossing(x, z)) {
-      // Main Street has red pavers bordered in white, with a tactile strip
-      // on the south curb ramp. Center the crossing between the bollards.
-      const X = x + .62 * dx, Z = z + .62 * dz;
-      const strip = (a, b, width, kind) => bar(X - dz * a, Z + dx * a, X - dz * b, Z + dx * b, width, r, kind, c.s);
-      strip(-hw - c.d, hw - c.d - 1.02, 5.94, 3);
-      strip(hw - c.d - .48, hw - c.d + .11, 2.57, 4);
-      continue;
-    }
-    drawCrossing(c, bar, taken);
-    let j = null; for (const q of r.J) if (Math.abs(q[0] - c.s) < 26 && (!j || Math.abs(q[0] - c.s) < Math.abs(j[0] - c.s))) j = q; if (!j) continue; const d = j[0] > c.s ? 1 : -1; if (r.one && d < 0) continue; const back = 3.1 + reach(c), X = x - dx * d * back, Z = z - dz * d * back, o0 = r.one ? -hw + .5 : .3, o1 = hw - .5; bar(X - dz * d * o0, Z + dx * d * o0, X - dz * d * o1, Z + dx * d * o1, .5, r, 1, c.s - d * back); }
-  // the outer line of each turn or merge lane
-  for (const r of roads) {
-    const bay = extra.bays.get(r.i);
-    if (!bay) continue;
-    const point = s => { const [x, z, dx, dz] = at(r, s), v = bay.side * (r.w / 2 - .75 + bay.width(s)); return [x - dz * v, z + dx * v]; };
-    const end = Math.min(bay.to, r.L), n = Math.ceil((end - bay.from) / 4);
-    for (let k = 0; k < n; k++) {
-      const [a, b] = [k, k + 1].map(q => point(bay.from + (end - bay.from) * q / n));
-      bar(...a, ...b, .12, null, bay.side < 0 ? 5 : 1);
-    }
-  }
-  // arrows in the lanes
-  const lanesOf = arrowRoads(W.city.roads);
-  for (const [k, [, , list]] of arrows.entries()) {
-    const r = roads.find(q => q.i === lanesOf[k]);
-    if (!r) continue;
-    const frame = layout.frame(r);
-    for (const { s, lane, way, shape, slight } of parseArrows(list)) {
-      const [x, z, dx, dz] = at(r, s), lo = frame.lo(s), hi = frame.hi(s), v = laneMiddle(frame.marks(s), lane, lo, hi, extra.bays.get(r.i), s);
-      for (const t of arrowShape(shape, slight)) for (const [a, b] of t) {
-        const u = a * way, q = v + b * way, X = x + dx * u - dz * q, Z = z + dz * u + dx * q;
-        vert(X, yAt(r, X, Z, s + u) + .005, Z, [0, 0, .5, r.br ? -.75 : -1], [0, 0, 0, 0]);
-      }
-    }
-  }
-  // Adjacent stalls can supply the same divider from either side. Compare
-  // endpoints at mesh precision after placement so parking stays seeded.
-  const stallLines = new Set();
-  for (const l of lots) for (const [ax, az, bx, bz] of l) {
-    // The east end of the old parking row is inside the excavation
-    // behind the Daylight Building. Keep the lines west of the fence.
-    const x = (ax + bx) / 2, z = (az + bz) / 2;
-    if (jacksonStall(x, z) || regasStall(x, z)) continue;
-    if (x > -66 && x < 21 && z > -222 && z < -135) {
-      const u = (x - 10.3) * .908966 - (z + 176.3) * .416871;
-      const v = (x - 10.3) * .416871 + (z + 176.3) * .908966;
-      if (u > -60 && u < 3 && v > -49 && v < -30) continue;
-    }
-    const a = [Math.fround(ax), Math.fround(az)].join(), b = [Math.fround(bx), Math.fround(bz)].join();
-    const key = a < b ? a + '/' + b : b + '/' + a;
-    if (stallLines.has(key)) continue;
-    stallLines.add(key);
-    bar(ax, az, bx, bz, .1, false, 2);
-  }
-  drawCovers(W.city, vert, W.groundAt);   // last, so that no paving covers them
-  // The measured streets at Depot and Central carry their own markings.
-  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
-    const p = [], a = [], b = [], c = []; const put = v => { p.push(v[0], v[1], v[2]); a.push(...v.slice(3, 7)); b.push(...v.slice(7, 11)); c.push(...v.slice(11, 15)); };
-    for (let i = 0; i < P.length / 3; i += 3) {
-      const tri = [i, i + 1, i + 2].map(k => [...P.slice(k * 3, k * 3 + 3), ...A.slice(k * 4, k * 4 + 4), ...B.slice(k * 4, k * 4 + 4), ...C.slice(k * 4, k * 4 + 4)]);
-      if (tri.every(v => v[0] < -24 || v[0] > 225 || v[2] > -870)) tri.forEach(put); else outsideZone(tri).flat().forEach(put);
-    }
-    for (const [to, from] of [[P, p], [A, a], [B, b], [C, c]]) { to.length = 0; for (const v of from) to.push(v); }
-  }
-  // paint that runs off a deck's edge would hang down to the river: leave out whatever is steeper than any street
-  { let o = 0; const cp = (a, n, i) => { for (let k = 0; k < n * 3; k++) a[o * n * 3 + k] = a[i * n * 3 + k]; }; for (let i = 0; i * 9 < P.length; i++) { const j = i * 9, y0 = Math.min(P[j + 1], P[j + 4], P[j + 7]), y1 = Math.max(P[j + 1], P[j + 4], P[j + 7]), l = Math.max(Math.hypot(P[j] - P[j + 3], P[j + 2] - P[j + 5]), Math.hypot(P[j] - P[j + 6], P[j + 2] - P[j + 8])); if (y1 - y0 > .6 + l * .3) continue; cp(P, 3, i); cp(A, 4, i); cp(B, 4, i); cp(C, 4, i); o++; } P.length = o * 9; A.length = B.length = C.length = o * 12; }
-  const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(P, 3)); const nn = new Float32Array(P.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('aA', F(A, 4)); g.setAttribute('aB', F(B, 4)); g.setAttribute('aC', F(C, 4)); void X; void pip;
-  const m = new T.Mesh(g, patch(new T.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, envMapIntensity: .4 }), { uniforms: u, vpars: 'attribute vec4 aA,aB,aC; varying vec4 vA,vB,vC; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vA=aA; vB=aB; vC=aC;' }, fpars: LAND + `varying vec4 vA,vB,vC; varying vec2 vXZ; vec4 gO;
+// What roadPaint() lays on the ground: road() leaves a color times its share in gO.rgb, and the share in gO.a
+export const ROADS = `vec4 gO;
 void ov(vec3 c,float a){ a=clamp(a,0.,1.); gO.rgb=mix(gO.rgb,c,a); gO.a=gO.a+a*(1.-gO.a); }
 // Lane lines, stop bars and crossings. Parking lines stay with ov: thinner, they would sparkle from afar as shapes. tools/bake.js can leave them out (MARKS 2) and draw them alone (MARKS 1): unworn, white in red and yellow in green.
 #ifndef MARKS
@@ -777,7 +770,11 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
  // Keep the paint centered between the surveyed parapets (see clinch.js).
  bool clinch=noBays&&f>255.5;
  if(clinch) x-=(.0126*s-1.75)*smoothstep(0.,46.,s)*(1.-smoothstep(201.,220.,s));
- if(f>255.5) f-=256.; else if(texture2D(tK,(w+1024.)/2048.).r<.494) return; /* a median or a kerb: no paint */ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.);
+ if(f>255.5) f-=256.; else { // a median or a curb: no paint
+   float margin=(texture2D(tK,(w+1024.)/2048.).r*255.-128.)*(3./127.);
+   if(mimosaKerb(w,margin)<(.494*255.-128.)*(3./127.)) return;
+ }
+ float cl=floor(f/32.); f-=cl*32.; float one=floor(f/16.);
  float q=floor(vC.z+.5), center=mod(q,4.); q=floor(q/4.); float bl=mod(q,2.); q=floor(q/2.); float br=mod(q,2.); q=floor(q/2.); float eL=mod(q,4.); q=floor(q/4.); float eR=mod(q,4.); q=floor(q/4.); float nl=mod(q,16.); q=floor(q/16.); float split=mod(q,8.); q=floor(q/8.); float own=mod(q,8.), ownSolid=mod(floor(q/8.),2.), bare=floor(q/16.);
  // tx, tw: the moving lanes between the parking bays
  float bw=hw<4.3?1.95:hw<4.8?2.1:2.35, tx=x-(bl-br)*bw*.5, tw=hw-(bl+br)*bw*.5;
@@ -842,10 +839,10 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
  }
  // Follow the island offsets at Willow Avenue, including the
  // turn lanes that shift across the mapped road axis.
- if(w.x>483.&&w.x<765.&&w.y> -851.&&w.y< -738.){
+ if(w.x>483.&&w.x<956.&&w.y> -851.&&w.y< -738.){
    vec2 p=w-vec2(590.2,-781.55);
    float u=dot(p,vec2(.991477,-.13028)), v=dot(p,vec2(.13028,.991477));
-   if(u> -104.&&u<172.2&&abs(v)<15.) return;
+   if(u> -104.&&u<363.&&abs(v)<(u>320.?18.:15.)) return;
    if(u> -30.&&u<8.&&v> -59.&&v< -9.5) return;
  }
  // Middle Drive has an unstriped lane by the Alumni Memorial steps.
@@ -878,8 +875,504 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
   if(bl+br>.5){ float bay=max(bl>.5?bw-x-hw:-9.,br>.5?x-hw+bw:-9.); ov(WH,ln(bay,.045)*chip*on*.8); ov(WH,ln(mod(s-14.+3.2,6.4)-3.2,.045)*step(0.,bay)*step(bay,bw-.45)*chip*on*.7); }
   float gap=step(mod(s,3.6),.9);
   if(eR>.5) mark(WH,ln(x-hw+.75,.06)*(eR>2.5?gap:eR>1.5?dash:1.)*chip*on);
+  // Between Second Creek and G10 keep the ordinary white lanes, but
+  // let the measured yellow hatching and turn pocket set the inside edge.
+  if(eL>1.5&&eL<2.5&&w.x> -264.&&w.x< -208.&&w.y>843.&&w.y<948.){
+    vec2 p=w-vec2(-237.,887.);
+    float u=dot(p,vec2(.406138,-.913812));
+    if(u> -60.&&u<46.) eL=0.;
+  }
   if(eL>1.5&&eL<2.5) ov(YE,ln(x+hw-.75,.06)*chip*on); else if(eL>.5) ov(WH,ln(x+hw-.75,.06)*(eL>2.5?gap:1.)*chip*on); }
-}`, f: { color_fragment: 'road();\n#if MARKS==1\ngO=vec4(gM,0.,1.);\n#endif\nif(gO.a<.004) discard; diffuseColor.rgb=gO.rgb/max(gO.a,.001)*mix(1.,1.,gO.a); diffuseColor.a=gO.a*(1.-smoothstep(900.,1700.,length(vHz)));', roughnessmap_fragment: 'float roughnessFactor=gR;', emissivemap_fragment: LIT } }));
+}`;
+
+// ---- everything on the roads: ribbons that carry wear, patches, tar and lane paint, plus crosswalk bars, stop lines and parking stalls
+export function roadPaint(W, u, lots, pip) {
+  const P = [], A = [], B = [], C = [], X = [], roads = W.city.roads.map((r, i) => { const [pt, w10, cl, name, br, one, lanes] = cooperRibbon(r), p = [], s = [0]; for (let k = 0; k < pt.length; k += 2) { p.push([pt[k] / 10, pt[k + 1] / 10]); if (k) s.push(s[s.length - 1] + Math.hypot(p[p.length - 1][0] - p[p.length - 2][0], p[p.length - 1][1] - p[p.length - 2][1])); } return { i, name, p, s, L: s[s.length - 1], w: w10 / 10, cl, br: !!br, one: !!one, nl: Math.max(one ? 1 : 2, lanes || Math.round(w10 / 34)), J: [], C: [] }; }).filter(r => r.cl <= 4 && r.L > 2);
+  // where roads meet: an end that lies on another road, or two that cross
+  const grid = new Map(), key = (x, z) => (x >> 5) * 4096 + (z >> 5); for (const r of roads) for (let k = 0; k + 1 < r.p.length; k++) { const [a, b] = [r.p[k], r.p[k + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 16) + 1, seen = new Set(); for (let t = 0; t <= n; t++) { const q = key(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); if (!seen.has(q)) { seen.add(q); if (!grid.has(q)) grid.set(q, []); grid.get(q).push([r, k]); } } }
+  const near = (x, z, R, f) => { const seen = new Set(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const h of grid.get(key(x + i * 32, z + j * 32)) || []) { const id = h[0].i * 4096 + h[1]; if (seen.has(id)) continue; seen.add(id); const [r, k] = h, a = r.p[k], b = r.p[k + 1], ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez || 1, t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / l2, 0, 1), d = Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z); if (d < R) f(r, r.s[k] + Math.sqrt(l2) * t, d, ex / Math.sqrt(l2), ez / Math.sqrt(l2)); } };
+  for (const r of roads) for (const e of [0, 1]) { const q = e ? r.p[r.p.length - 1] : r.p[0], hit = new Map(); near(q[0], q[1], 1.3, (o, s) => { if (o !== r && (!hit.has(o) || true)) hit.set(o, s); }); let legs = 1, wx = 0; for (const [o, s] of hit) { legs += s > 2 && s < o.L - 2 ? 2 : 1; wx = Math.max(wx, o.w / 2); } if (legs > 2 && r.cl > 0) { r.J.push([e ? r.L : 0, wx]); for (const [o, s] of hit) if (s > 2 && s < o.L - 2 && o.cl > 0) o.J.push([s, r.w / 2]); } }
+  const cross = W.city.cross.map(c => { let best = null; near(c[0] / 10, c[1] / 10, 3, (r, s, d, dx, dz) => { if (!best || d < best.d) best = { r, s, d, dx, dz, x: c[0] / 10, z: c[1] / 10, sig: c[2] === 2 }; }); return best && crossingPath(best, c[3] ?? LOOK.zebra, c[4] ?? 0, c[5] ?? 0); }).filter(b => b); for (const c of cross) if (c.look) c.r.C.push(c);
+  // a signal in the middle of a junction paints nothing, and one crossing mapped twice is painted once
+  const painted = []; for (const c of cross) { if (!c.look) continue; let mid = false; if (c.sig) near(c.x, c.z, 3, (r, t, d, dx, dz) => { if (Math.abs(dx * c.dz - dz * c.dx) > .5) mid = true; }); if (c.sig && (mid || cross.some(o => !o.sig && Math.hypot(o.x - c.x, o.z - c.z) < 15)) || painted.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 4.5 && Math.abs(o.dx * c.dz - o.dz * c.dx) < .5)) continue; painted.push(c); }
+  // two streets that cross between their ends leave the middle bare as well
+  for (const r of roads) if (!r.br && r.cl > 0) for (let k = 0; k + 1 < r.p.length; k++) {
+    const [ax, az] = r.p[k], [bx, bz] = r.p[k + 1], L = r.s[k + 1] - r.s[k], ux = (bx - ax) / (L || 1), uz = (bz - az) / (L || 1), seen = new Set();
+    for (let q = 0; q <= L; q += 12) near(ax + ux * q, az + uz * q, 14, (o, t, d, ex, ez) => { if (o.i <= r.i || o.br || !(o.cl > 0) || Math.abs(ux * ez - uz * ex) < .5) return; for (let m = 0; m + 1 < o.p.length; m++) { if (seen.has(o.i * 4096 + m)) continue; const [cx, cz] = o.p[m], vx = o.p[m + 1][0] - cx, vz = o.p[m + 1][1] - cz, det = ux * vz - uz * vx; if (Math.abs(det) < 1e-6) continue; const s = ((cx - ax) * vz - (cz - az) * vx) / det, f = ((cx - ax) * uz - (cz - az) * ux) / det; if (s < 0 || s > L || f < 0 || f > 1) continue; seen.add(o.i * 4096 + m); const S = r.s[k] + s, F = o.s[m] + f * (o.s[m + 1] - o.s[m]); if (S < 2 || S > r.L - 2 || F < 2 || F > o.L - 2) continue; r.J.push([S, o.w / 2]); o.J.push([F, r.w / 2]); } });
+  }
+  const PLAIN = [0, 0, 0, 1], vert = (x, y, z, a, b, c = PLAIN) => { P.push(x, y, z); A.push(...a); B.push(...b); C.push(...c); };
+  const at = (r, s) => { let k = 0; while (k < r.s.length - 2 && r.s[k + 1] < s) k++; const a = r.p[k], b = r.p[k + 1], l = r.s[k + 1] - r.s[k] || 1, t = (s - r.s[k]) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  // Paint on a bridge lies on that bridge's own deck: the one that both ends
+  // and the middle of the road stand on. A deck may carry on past the edge of
+  // the map, so read its height beside each point instead of by the length.
+  const along = (d, x, z) => { let best = [1e9, 0]; for (let i = 0; i + 5 < d.length; i += 3) { const ax = d[i] / 10, az = d[i + 1] / 10, ex = d[i + 3] / 10 - ax, ez = d[i + 4] / 10 - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), q = Math.hypot(ax + ex * t - x, az + ez * t - z); if (q < best[0]) best = [q, (d[i + 2] + (d[i + 5] - d[i + 2]) * t) / 10]; } return best; };
+  for (const r of roads) if (r.br) { let best = 3; for (const [d] of W.city.decks) { let e = 0; for (const f of [0, .5, 1]) { const [x, z] = at(r, r.L * f); e = Math.max(e, along(d, x, z)[0]); if (e >= best) break; } if (e < best) { best = e; r.dk = d; } } r.H = new Map(); }
+  const grand = grandRibbons(W.city.decks);
+  const deckY = (r, s) => { if (!r.H.has(s)) { const [x, z] = at(r, clamp(s, 0, r.L)); r.H.set(s, along(r.dk, x, z)[1]); } return r.H.get(s); };
+  const span = roads.find(r => r.br && r.name === 'Broadway Viaduct' && r.p[0][0] === -339.6);
+  const broadway = span?.dk ? [span,...roads.filter(r => !r.br && r.name === 'Broadway Viaduct' && r.p[0][0] === -310.6)] : [];
+  // The two Hall of Fame slabs overlap. At the median either one
+  // can be on top, so read the higher face under the ribbon vertex.
+  const hallDecks = (W.city.decks ?? []).filter(([p,,,name]) => name === 'Hall of Fame Drive' && p[1] < -8000);
+  for (const r of roads) if (r.br && hallDecks.some(([p]) => p === r.dk)) {
+    r.height = (x,z) => {
+      let y = 0;
+      for (const [p,w] of hallDecks) {
+        const [d,h] = along(p,x,z);
+        if (p === r.dk || d <= w/20 + 1.2) y = Math.max(y,h);
+      }
+      return y + .075;
+    };
+  }
+  // The short ground link now sits on the retaining walls between decks.
+  for (const r of roads) if (W.parkwayRamp && r.p[0][0] === 681.7 && r.p[0][1] === -72.5) {
+    r.br = true; // paint into the deck texture, clear of the ground below
+    r.height = (x,z) => W.surfAt(x,z) + .045;
+  }
+  const yAt = (r, x, z, s) => r.height ? r.height(x, z) : !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
+  for (const c of cross) { const [x, z] = at(c.r, c.s); c.v = (c.x - x) * -c.dz + (c.z - z) * c.dx; }
+  const extra = sideLanes(W.city), mouths = openings(W.city);
+  const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
+  const wedges = layout.gores();
+  const landingGores = neylandGores(roads, wedges);
+  const callaway = hasCallaway(W.city.decks) && roads.some(r => r.p[0][0] === -878.7 && r.p[0][1] === -827);
+  const west = roads.find(r => r.p[0][0] === -980.2 && r.p[0][1] === -486.7);
+  const east = roads.find(r => r.p[0][0] === -1054 && r.p[0][1] === -382.3);
+  const interstate = west && east;
+  const southBend = roads.find(r => r.name === 'James White Parkway' && r.p[0][0] === 575.8);
+  const northBend = roads.find(r => r.name === 'James White Parkway' && r.p.at(-1)[0] === 585);
+  for (const r of roads) {
+    if (r.br && summitSpan(W.city.roads[r.i])) continue;
+    // The Fifth Avenue deck carries its own wheel tracks and paint.
+    if (r.br && W.city.roads[r.i][3] === 'West 5th Avenue') continue;
+    // The loop and its three immediate approaches have no parking bays.
+    // Use a separate bit so the deck, road class and lane count survive.
+    const circle = !r.br && r.cl === 4 && (r.p.some(([x, z]) => Math.hypot(x + 278.94, z - 42.98) < 15) ||
+      r.one && W.city.roads[r.i][3] === 'Circle Drive' && !W.city.roads[r.i][6]);
+    // The two visible ends of Carmichael and the full length of
+    // Atchley are unstriped in NAIP. Retain wear and asphalt repairs.
+    // Marion and Historic Preservation use measured dividers below.
+    const unmarked = broadway.includes(r) || coliseumLane(r) || southApproach(r) || r.name === 'Historic Preservation Drive' || !r.br && r.cl === 4 &&
+      ['Atchley Street', 'Carmichael Street', 'West 5th Avenue', 'Heins Street', 'Marion Street'].includes(W.city.roads[r.i][3]);
+    const viaduct = r.br && r.L > 200 && W.city.roads[r.i][3] === 'Clinch Avenue';
+    const henley = r.br && r.name === 'Henley Street' && r.p[0][0] === 36;
+    const mimosa = r.name === 'Mimosa Avenue Southeast' && r.p[0][0] === 381.3;
+    const grandSpan = grand.get(r.dk), exitSide = grand.size && grandExit(r);
+    const fork = r.br && r.p[0][0] === -454.5 && r.p.at(-1)[0] === -785.7 && r.p.at(-1)[1] === -733;
+    const muroranMouth = r.name === 'Worlds Fair Park Drive' && r.p[0][0] === -284.6;
+    const campus = W.city.roads[r.i][3] === 'Cumberland Avenue' && r.cl === 2;
+    // The North Gay deck owns the marked parking and stop bar at Jackson.
+    const northGay = r.br && W.city.roads[r.i][3] === 'North Gay Street';
+    const fifth = W.city.roads[r.i][3] === 'West 5th Avenue' && r.p[0][0] === -643.5;
+    const frame = layout.frame(r), profile = highlandProfile(r);
+    const median = neylandEast(r);
+    const J = [...r.J].sort((a, b) => a[0] - b[0]), ends = [[0, 0, false], ...J.filter(j => j[0] > 3 && j[0] < r.L - 3).map(j => [j[0], j[1], true]), [r.L, 0, false]]; for (const j of J) { if (j[0] <= 3) ends[0] = [0, j[1], true]; if (j[0] >= r.L - 3) ends[ends.length - 1] = [r.L, j[1], true]; }
+    const nx = Math.max(2, Math.ceil(r.w / 3)), hw = r.w / 2; for (let e = 0; e + 1 < ends.length; e++) { const a = ends[e], b = ends[e + 1]; if (b[0] - a[0] < 1) continue; let la = a[0] + (a[2] ? a[1] + 2 : -50), lb = b[0] - (b[2] ? b[1] + 2 : -50); for (const c of r.C) { if (a[2] && c.s > a[0] && c.s < a[0] + 26 && c.s < (a[0] + b[0]) / 2) la = Math.max(la, c.s + 2.4 + reach(c)); if (b[2] && c.s < b[0] && c.s > b[0] - 26 && c.s > (a[0] + b[0]) / 2) lb = Math.min(lb, c.s - 2.4 - reach(c)); }
+      // The westbound lanes and eastbound exit run through the gantry.
+      if (interstate) {
+        const [x,z] = r.p[0];
+        if (r === west) lb = -1;
+        if (r === east) la = Math.max(la,208.7);
+        if (x === -955.3 && z === -487.3) la = Math.max(la,65.5);
+        if (x === -865.4 && z === -940.2) lb = Math.min(lb,409.21);
+        if (x === -648.3 && z === -739.4) lb = Math.min(lb,343.29);
+      }
+      // Both sides of the parkway use the measured median below.
+      if (southBend && northBend) {
+        if (r === southBend) la = Math.max(la, 190);
+        if (r === northBend) lb = Math.min(lb, 342.16);
+      }
+      // Keep the double yellow behind the stop on Fulmer and clear of
+      // the checkerboard on the first block of Peyton Manning Pass.
+      if (r.name === 'Phillip Fulmer Way') {
+        // The stadium zebra straddles the split in the mapped street.
+        if (r.p.at(-1)[0] === -589) lb = Math.min(lb, r.L - 1.32);
+        if (r.p[0][0] === -589) {
+          la = Math.max(la, 2.92);
+          lb = Math.min(lb, r.L - 14.4);
+        }
+      }
+      const halfWalk = r.name === 'Peyton Manning Pass' && r.p[0][0] === -542.9 ? 1.95 : 1.6;
+      const gaps = streetMarks(r).some(m => m.left || m.right) ? mouths.get(r.i) ?? [] : [], bare = r.C.filter(c => marked(c) && Math.abs(c.slant) < .35 && c.s > a[0] + 2 && c.s < b[0] - 2).map(c => c.s), S = [a[0]]; for (const s of [...r.s, ...(profile ?? []).map(p => p[0]), ...(median ? [medianStart,medianEnd] : []), ...bare.flatMap(s => [s - halfWalk, s + halfWalk]), ...gaps.flatMap(g => [g.from, g.to])].sort((p, q) => p - q)) if (s > S.at(-1) + .3 && s < b[0] - .3) S.push(s); S.push(b[0]); const S2 = [S[0]]; for (let k = 1; k < S.length; k++) { const n = Math.ceil((S[k] - S[k - 1]) / 3.6); for (let m = 1; m <= n; m++) S2.push(S[k - 1] + (S[k] - S[k - 1]) * m / n); }
+      const rows = S2.map((s, k) => { let [x, z, dx, dz] = at(r, s); if (k && k < S2.length - 1) { const [, , ex, ez] = at(r, s + .02); dx += ex; dz += ez; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } const o = [], lo = frame.lo(s), hi = frame.hi(s), section = highlandFrame(profile, s); for (let m = 0; m <= nx; m++) { const v = -hw + r.w * m / nx;
+        // Scale the moving lanes and both parking strips together
+        // where the measured curb tapers. Keep the stationing for driveways.
+        // Between the two banks Henley has 18.8 m between the edge
+        // stripes. Ease the paint back into each approach (J14).
+        const inset = henley ? .8 * Math.max(0, Math.min(1, (s-144)/36, (496-s)/36)) : 0;
+        const across = section ? section.center + section.half * v / hw : inset ? v * (1 - inset / (hw-.75)) : v;
+        let X = x - dz * across, Z = z + dx * across;
+        if (mimosa) [X,Z] = mimosaPoint(X,Z);
+        if (!m && r.name === 'Historic Preservation Drive') [X,Z] = parkwayShoulder(X,Z);
+        if (exitSide && s<31) [X,Z] = grandExitPoint(exitSide,s,v,X,Z);
+        let Y = yAt(r, X, Z, s);
+        if (grandSpan) [X,Y,Z] = grandRibbon(grandSpan,s/r.L,v,X,Y,Z);
+        if (fork) {
+          [X,Y,Z] = forkRibbon(X, Y, Z, r.L - s, v);
+          [X,Y,Z] = gantryRibbon(X, Y, Z, r.L - s, v, dx, dz);
+        }
+        o.push([X, Y, Z, v, s, v - (lo + hi) / 2, (hi - lo) / 2, layout.clear(r, s, X, Z)]); }
+        // a ramp crosses this edge line where it joins
+        o.joined = [lo + .75, hi - .75].map(v => r.cl < 3 && layout.joined(r, s, x - dz * v, z + dx * v)); return o; });
+      // Keep the measured part separate from the rest of each long
+      // road ribbon. Retain the surface wear through the intersections.
+      if (campus && r.p[0][0] === -745.1) lb = -1; // Agee to 16th
+      // The Oak and Broadway deck ends have stop bars ahead of the
+      // mapped junction. End their centerlines before the crossings.
+      if (r.name === 'Oak Avenue' && r.p[0][0] === -349) la = Math.max(la, 7.65);
+      if (r.name === 'Oak Avenue' && r.p[0][0] === -340.6) lb = -1;
+      if (r.br && r.name === 'Broadway Viaduct' && r.p[0][0] === -339.6) la = Math.max(la, 16.4);
+      // Keep the Broadway lane lines behind the Cooper stop bars.
+      if (r.name === 'North Broadway' && r.p[0][0] === -308.2) la = Math.max(la, 11.55);
+      if (r.name === 'Cooper Street' && r.p[0][0] === -308.2) la = Math.max(la, 12.8);
+      if (r.name === 'West Depot Avenue' && r.p.at(-1)[0] === -308.2) lb = Math.min(lb,r.L-13.65);
+      // Clear the walk over the south end of the Hall of Fame bridge
+      // and stop the ramp markings short of the west crosswalk.
+      if (r.br && r.name === 'Hall of Fame Drive' && r.p[0][0] === 813.3) la = Math.max(la, 6.8);
+      if (!r.name && r.p.at(-1)[0] === 814.7 && r.p.at(-1)[1] === -74.8) lb = Math.min(lb, r.L - 12.8);
+      // At Poplar the outer lines meet the stops at different angles.
+      if (r.name === 'Cumberland Avenue' && r.p[0][0] === -211.1) la = Math.max(la, 19.1);
+      if (r.name === 'Cumberland Avenue' && r.p[0][0] === -69) lb = Math.min(lb, 187.2);
+      if (r.name === 'Main Street' && r.p[0][0] === -211.1) la = Math.max(la, 11.9);
+      // The dotted guides replace the through stripes across Henley at Main.
+      if (r.name === 'Henley Street') {
+        if (r.p[0][0] === -69) lb = Math.min(lb,r.L-22.4);
+        if (r.p[0][0] === -7.7) la = Math.max(la,18.4);
+        if (r.p[0][0] === -23.5) la = Math.max(la,17.8);
+        if (r.p[0][0] === 32.3) lb = Math.min(lb,r.L-16);
+      }
+      if (r.name === 'Main Street' && r.p[0][0] === -23.5) lb = -1;
+      if (r.name === 'Main Street West' && r.p[0][0] === -7.7) la = Math.max(la,12.8);
+      if (r.name === 'West Hill Avenue' && r.p[0][0] === 532.9) lb = Math.min(lb, r.L-15.6);
+      if (r.name === 'South Gay Street' && r.p[0][0] === 379.4) lb = Math.min(lb, r.L-14.6);
+      if (r.name === 'Western Avenue' && r.p[0][0] === -945.1) lb = Math.min(lb, 43.5); // Dale stop
+      // Keep the Commerce parking line and centerline behind the stop.
+      if (r.name === 'Commerce Avenue Southwest' && r.p[0][0] === 299.2) la = Math.max(la, 9.4);
+      // The northbound State Street stalls end behind the Union stop.
+      if (r.name === 'State Street' && r.p[0][0] === 392.6 && Math.abs(b[0]-227.6) < .5) lb = Math.min(lb, 215);
+      // The Highland yellow gap extends farther east of 14th than west.
+      if (profile && r.name === 'Highland Avenue') {
+        if (Math.abs(a[0]-194.49)<.1) la = 199.79;
+        if (Math.abs(b[0]-194.49)<.1) lb = 186.35;
+      }
+      // End the 14th Street parking lines behind the Highland stop.
+      if (r.name === '14th Street' && r.p.at(-1)[0] === -803.5) lb = Math.min(lb, r.L - 11.9);
+      // The two carriageways beside the Nelson refuge have measured
+      // markings. The automatic four-lane lines cross the island.
+      if (r.name === 'East Summit Hill Drive' &&
+          (r.p[0][0] === 1027 && r.p[0][1] === -828.5 ||
+           r.p[0][0] === 959.2 && r.p[0][1] === -817.3)) lb = -1;
+      // The Summit Hill exit flares into three staggered stops.
+      if (!r.name && !r.br && r.p[0][0] === 350 && r.p[0][1] === -750.1) lb = Math.min(lb, 9);
+      // The two ground links between the Summit Hill spans are an
+      // unpainted junction. The northern edge line would cross the zebra.
+      if (!r.br && (r.name === 'East Summit Hill Drive' && r.p[0][0] === 352.9 ||
+                    r.name === 'West Summit Hill Drive' && r.p[0][0] === 335.8)) lb = -1;
+      // Stop the generic lines at the measured Gay and Sevier walks.
+      if (r.name === 'Council Place Southeast' && r.p[0][0] === 922.4) lb = Math.min(lb, r.L - 38);
+      if (!r.name && r.p[0][0] === 656.3 && r.p[0][1] === 711.2) lb = Math.min(lb, 18);
+      if (r.name === 'East Blount Avenue' && r.p[0][0] === 616.2) la = Math.max(la, 15);
+      if (!r.name && r.p.at(-1)[0] === 622.5 && r.p.at(-1)[1] === 754.6) lb = Math.min(lb, r.L - 17);
+      // Leave the intersection at Walnut clear between the two bars.
+      if (median) lb = Math.min(lb,361.54);
+      if (r.name === 'Neyland Drive' && r.p[0][0] === 270.1) la = Math.max(la,14.4);
+      if (!r.name && r.p[0][0] === 217.1 && r.p[0][1] === 436) lb = -1;
+      if (r.name === 'Walnut Street' && r.p[0][0] === 279.9) lb = -1;
+      if (r.name === 'Neyland Drive' && r.p[0][0] === 465 && b[0] === r.L) lb = 201.86;
+      // Keep the lane lines behind the two measured stops at Second Creek.
+      if (r.name === 'Neyland Drive') {
+        if (r.p[0][0] === -135 && r.p[0][1] === 732.2) {
+          if (r.one) la = r.L;
+          else la = Math.max(la,10.42);
+        }
+        if (r.p[0][0] === -145.7 && r.p[0][1] === 752) lb = -1;
+        if (r.p[0][0] === -147.2 && r.p[0][1] === 754.1) lb = -1;
+        if (r.br && r.p[0][0] === -164 && r.p[0][1] === 778.6) lb = r.L-3.6;
+      }
+      // At Callaway the two mapped approaches share one slab and
+      // the lanes split only after crossing the carriageway below.
+      if (callaway) {
+        if (r.p[0][0] === -900.6 && r.p[0][1] === -958.4) lb = Math.min(lb, r.L - 75);
+        if (r.p[0][0] === -878.7 && r.p[0][1] === -827) lb = -1;
+        if (r.br && (r.p[0][0] === -873.2 && r.p[0][1] === -794.2 ||
+                     r.p[0][0] === -868.4 && r.p[0][1] === -795.4)) la = Math.max(la,86);
+      }
+      // Two branches and a short ground link beyond the viaduct.
+      if (r.p[0][0] === -786.7 && r.p[0][1] === -735.6) la = Math.max(la, 96);
+      if (r.p[0][0] === -785.7 && r.p[0][1] === -733) lb = -1;
+      // Keep lane dividers south of the angled Blackstock stop line.
+      if (r.name === 'Blackstock Avenue Southwest' && r.p[0][0] === -773.2) la = Math.max(la, 17.8);
+      if (campus && r.p.at(-1)[0] === -745.1) lb = Math.min(lb, r.L - 139.42);
+      const fl = [hw, (viaduct ? 2 : r.nl) + (r.one ? 16 : 0) + r.cl * 32 + (r.br ? 256 : 0) + (circle || viaduct ? 512 : 0)], lim = [fifth ? Math.max(la, 73.54) : la, unmarked || northGay ? -1 : lb, a[2] ? a[0] : -999, b[2] ? b[0] : 9999]; for (let k = 0; k + 1 < rows.length; k++) {
+        const mid = (S2[k] + S2[k + 1]) / 2, marks = frame.marks(mid), edged = r.cl < 3 && !marks.left && !marks.right;
+        const [left, right] = [0, 1].map(e => {
+          if (!edged || landingGores?.edge(r, e, mid)) return 0;
+          if (exitSide && mid<31 && e===Number(exitSide<0)) return exitSide<0 ? 3 : 0;
+          if (!e && grandSpan?.grand.inner===-1 && mid>r.L*.5) return 1;
+          // No yellow edge across the westbound turn arrows at Walnut.
+          if (!e && r.name === 'Neyland Drive' && r.p[0][0] === 465 && mid > 132) return 0;
+          // White diagonal stripes replace the inside edge at Atchley.
+          if (!e && r.name === 'Sevier Avenue Southeast' && r.p[0][0] === 622.5 && mid > 283 && mid < 310) return 0;
+          // a bay's own line parts it from the road: none where it tapers
+          const side = e ? 1 : -1, bay = extra.beside(r, mid, side) > .3;
+          if (bay) return [0, 3, 1, 2][extra.bays.get(r.i).style(mid)];
+          return rows[k].joined[e] && rows[k + 1].joined[e] ? 3 : r.one && !e && !wedges.faces(r, mid, side) ? 2 : 1;
+        }), code = packMarks(viaduct ? { ...marks, center: 1, lanes: 2, split: 1 } : marks, left, right, extra.line(r, mid), median && mid>medianStart && mid<medianEnd || muroranMouth && mid > 108 && mid < 137 || bare.some(q => Math.abs(q - mid) < halfWalk));
+        // no parking where a driveway leaves the street
+        const open = [-1, 1].map(side => gaps.some(g => g.side === side && mid > g.from && mid < g.to) ||
+          r.name === 'Highland Avenue' && highlandClear(profile, mid)), flags = fl[1] + 1024 * open[0] + 2048 * open[1];
+        // Both lanes descend sharply from the Grand Avenue abutment.
+        // Split the ground ribbon on the same triangles as the terrain.
+        if (exitSide && S2[k]<31) {
+          for (let m=0; m<nx; m++) {
+            const poly = [rows[k][m], rows[k][m+1], rows[k+1][m+1], rows[k+1][m]]
+              .map(([x,,z,...v])=>[x,z,...v]);
+            terrainTriangles(poly, ([x,z,v,s,u,w,clear]) =>
+              vert(x,W.groundAt(x,z)+.05,z,[v,s,fl[0],flags],lim,[u,w,code,clear]));
+          }
+          continue;
+        }
+        for (let m = 0; m < nx; m++) for (const [q, c] of [[k, m], [k, m + 1], [k + 1, m + 1], [k, m], [k + 1, m + 1], [k + 1, m]]) { const v = rows[q][c]; vert(v[0], v[1], v[2], [v[3], v[4], fl[0], flags], lim, [v[5], v[6], code, v[7]]); }
+      } } }
+  const near0 = (r, x, z) => { let best = [1e9, 0]; for (let k = 0; k + 1 < r.p.length; k++) { const [ax, az] = r.p[k], ex = r.p[k + 1][0] - ax, ez = r.p[k + 1][1] - az, t = clamp(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < best[0]) best = [d, r.s[k] + t * (r.s[k + 1] - r.s[k])]; } return best[1]; };
+  // Kinds are negative whole numbers. On a bridge they are a quarter
+  // higher, which tells onDeck() in tools/deckPaint.js to paint the deck.
+  const bar = (ax, az, bx, bz, w, rd, k = 1, s = 0, extra = PLAIN) => { const L = Math.hypot(bx - ax, bz - az); if (L < .05) return; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2, n = Math.max(1, Math.ceil(L / 3)); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, v = [[ax + (bx - ax) * t0, az + (bz - az) * t0, -1], [ax + (bx - ax) * t0, az + (bz - az) * t0, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, 1], [ax + (bx - ax) * t1, az + (bz - az) * t1, -1]]; for (const m of [0, 1, 2, 0, 2, 3]) { const x = v[m][0] + nx * v[m][2], z = v[m][1] + nz * v[m][2]; vert(x, rd ? yAt(rd, x, z, s) + .005 : W.groundAt(x, z) + .055, z, [v[m][2] * w / 2, k > 5 ? L * (m > 1 ? t1 : t0) : 0, w / 2, rd?.br ? .25 - k : -k], [0, 0, 0, 0], extra); } } };
+  for (const r of broadway) broadwayLanes(r,at,along,bar,span.dk);
+  // the striped wedge at each ramp, cut off where the pavement ends
+  landingGores?.paint(bar, vert, W.groundAt);
+  if (grand.size) {
+    grandPaint(grand,vert);
+    wedges.bars = wedges.bars.filter(([,,,,r]) => !grandExit(r));
+  }
+  for (const [ax, az, bx, bz, r] of henleyGores(wedges, vert, W.groundAt)) bar(ax, az, bx, bz, .45, r.br ? r : null, 1, near0(r, (ax + bx) / 2, (az + bz) / 2), [0, 0, r.br ? 0 : 1, 1]);
+  // Circle Drive. Keep the full width of the walkway where the
+  // crossing below the north stairs runs diagonally across the drive.
+  function hillCrossing(ax, az, bx, bz, width, count) {
+    const dx = bx - ax, dz = bz - az, s = width / (2 * Math.hypot(dx, dz));
+    for (let i = 0; i < count; i++) {
+      const t = (i + .5) / count, x = ax + dx * t, z = az + dz * t;
+      bar(x + s * dz, z - s * dx, x - s * dz, z + s * dx, .334, null);
+    }
+  }
+  hillCrossing(-580.23, 593.82, -575.51, 591.47, 3, 8);
+  hillCrossing(-591.24, 570.46, -584.51, 572.45, 2.49, 10);
+  hillCrossing(-564.56, 620.25, -559.84, 617.95, 2.54, 8);
+  // Angled parking in front of Austin Peay. In the local frame the
+  // first row of points follows the sidewalk and the second the drive.
+  const mark = (x, z, u, v, w = .13) => {
+    const c = Math.cos(.443), s = Math.sin(.443);
+    const pos = (a, b) => [-604.01 - s * a + c * b, 599.37 - c * a - s * b];
+    bar(...pos(x, z), ...pos(u, v), w, null);
+  };
+  for (const x of [-2.91, -.26, 2.41, 5.05, 7.77, 10.41, 13.08]) {
+    mark(x, 19.35 + .024 * x, x + 2.85, 23.94);
+  }
+  // Hatched aisle beside the last accessible space and the curb ramp.
+  mark(15.93, 23.94, 23.42, 23.31, .153);
+  mark(13.08, 19.66, 21.09, 19.85, .151);
+  mark(21.09, 19.85, 23.42, 23.31, .153);
+  for (let i = 0; i < 5; i++) {
+    mark(17.18 + i * 1.265, 23.83 - i * .107, 14.415 + i * 1.335, 19.69 + i * .032, .173);
+  }
+  if (W.city.roads.some(r => r[3] === 'West Jackson Avenue')) jacksonLotPaint(bar);
+  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
+    const { first, spaces, pitch, width } = depotParking;
+    const line = depotPath.curb - width, start = first - pitch / 2;
+    bar(...terminalPoint(start, line), ...terminalPoint(start + spaces * pitch, line), .1, null, 2);
+    for (let i = 0; i <= spaces; i++) {
+      const u = start + i * pitch;
+      bar(...terminalPoint(u, line + .05), ...terminalPoint(u, depotPath.curb - .25), .1, null, 2);
+    }
+    regasPaint(bar, roads.find(r => r.br && r.name === 'North Gay Street'));
+  }
+  if (W.city.roads.some(r => r[3] === 'East Summit Hill Drive' && r[0][0] === 4634)) summitPaint(bar);
+  if (W.city.roads.some(r => r[3] === 'Cumberland Avenue' && r[0][0] === -7451)) campusPaint(bar);
+  if (W.city.roads.some(r => r[3] === 'West 5th Avenue' && r[0][0] === -6049)) fifthPaint(bar);
+  if (W.city.roads.some(r => r[3] === 'Neyland Drive' && r[0][0] === -2641)) {
+    neylandStops(bar);
+    stadiumMedianPaint(bar);
+  }
+  if (W.city.roads.some(r => r[3] === 'Mimosa Avenue Southeast' && r[0][0] === 3813)) mimosaLines(vert, W.groundAt);
+  if (W.city.roads.some(r => r[3] === 'Sherrod Road Southeast' && r[0][0] === 7108)) sherrodStops(bar);
+  if (W.city.roads.some(r => r[3] === 'Sevier Avenue Southeast' && r[0][0] === 9224)) sevierPaint(bar, vert, W.groundAt);
+  if (W.city.roads.some(r => r[3] === 'Riverfront Way' && r[0][0] === 9842)) riverfrontParkingLines(bar);
+  const hall = roads.find(r => r.br && r.name === 'Hall of Fame Drive' && r.p[0][0] === 813.3);
+  if (hall?.dk) hallBridgePaint({ br: true, height: (x, z) => along(hall.dk, x, z)[1] + .075 }, bar);
+  const muroran = W.city.roads.some(r => r[3] === 'Muroran Drive');
+  if (muroran) muroranPaint(bar, vert, W.groundAt);
+  if (callaway) callawayPaint(vert,W);
+  if (roads.some(r => r.p[0][0] === -786.7 && r.p[0][1] === -735.6)) forkPaint(vert, W.groundAt);
+  if (interstate) interstatePaint(vert, W.groundAt);
+  if (southBend && northBend) parkwayPaint(vert, W.groundAt);
+  if (roads.some(coliseumLane)) coliseumPaint(bar, vert, W.groundAt);
+  if (roads.some(r => r.name === 'Marion Street')) marionPaint(bar, vert, W.groundAt);
+  for (const r of roads) if (r.name === 'Historic Preservation Drive') preservationPaint(r, at, bar, vert, W.groundAt);
+  if (roads.some(r => r.name === 'Florida Street')) floridaPaint(bar, vert, W.groundAt);
+  if (roads.some(r => r.name === 'Council Place Southeast')) councilPaint(vert, W.groundAt);
+  drawDriveways(W.city, vert, W.groundAt);
+  if (W.city.roads.some(r => r[3] === 'Estabrook Road' && r[0][0] === -2421)) estabrookPaint(bar, vert, W.groundAt);
+  if (roads.some(southApproach)) southApproachPaint(bar, vert, W.groundAt);
+  medianPaint(bar, W.city);
+  // Neyland Drive at Walnut. The westbound bar ends at the modeled
+  // curb, inside the northern flare visible in the aerial.
+  if (roads.some(neylandEast)) {
+    bar(263.4,399.62,269.04,411.02,.58,null);
+    bar(277.79,375.13,282.91,385.48,.58,null);
+    // The southern approach is a two-way service drive with a
+    // short bar against the rounded corner under the footbridge.
+    bar(284.58,406.23,288.98,403.87,.54,null);
+    bar(269.49,410.71,276.55,407.49,.15,null);
+  }
+  if (W.city.roads.some(r => r[3] === 'South Gay Street')) junctionPavers(bar);
+  const taken = [];
+  for (const c of painted) {
+    const { r, dx, dz, x, z } = c, hw = r.w / 2;
+    if (x === -562.2 && z === 619.1 || x === -588.1 && z === 571) continue;
+    if (x === 588.9 && z === -793.2 || x === 575.4 && z === -791.7 || x === 696.5 && z === -783.5) continue;
+    // regasPaint supplies all four arms, including the two skew crossings.
+    if (x === -111.7 && z === -806.6 || x === -118.4 && z === -801.8 || x === -116.5 && z === -812.5) continue;
+    if (muroran && (x === -333.7 && z === -86.7 || x === -340.6 && z === -100.5)) continue;
+    // The mapped point on the south arm had no corresponding road.
+    // One survey covers all four arms and the slip lane.
+    if (x === 414.5 && z === 210.6) {
+      hillCrosswalks(bar);
+      continue;
+    }
+    if (x === 431.9 && z === 204.6 || x === 436.9 && z === 216 ||
+        x === 417.7 && z === 200.9 || x === 424.7 && z === 217.3 || x === 420.9 && z === 208.1) continue;
+    // The Riverwalk zebra sits on the 7 m runout. The top of the slab
+    // in bridge.js is 25 mm above the last deck station. At the west
+    // curb, exposed terrain rises slightly above the slab.
+    if (x === 594.1 && z === 692.7) {
+      const deck = W.city.decks.find(isGayBridge);
+      if (deck) {
+        const top = deck[0].at(-1)/10 + .025;
+        const height = (a,b) => Math.max(top, W.groundAt(a,b)) + .05;
+        drawCrossing({ ...c, r: { ...r, height } }, bar, taken);
+        continue;
+      }
+    }
+    if (x === 999.8 && z === -817.1) {
+      nelsonPaint(bar);
+      continue;
+    }
+    if (x === 1000.3 && z === -829.5) continue;
+    if (x === 344.9 && z === -717) {
+      summitRampPaint(bar);
+      continue;
+    }
+    if (gayWalk(x, z)) {
+      if (x === 611.5) sevierJunction(bar, vert, W.groundAt);
+      continue;
+    }
+    // One skew walk spans both mapped carriageways at Second Creek.
+    if (x===-151.1 && z===745.1) {
+      for (let i = 0; i < 25; i++) {
+        const a = -152.84+.411*i, b = 743.19+.454*i;
+        const t = i===24 ? .65 : 1; // end at the modeled riverside curb
+        bar(a-1.11,b+.95,a+1.11*t,b-.95*t,.31,null);
+      }
+      continue;
+    }
+    if (x===-145.7 && z===752) {
+      // The eastbound stop sits three meters onto the bridge deck.
+      const deck = roads.find(o => o.br && o.name==='Neyland Drive' && o.p[0][0]===-164 && o.p[0][1]===778.6);
+      bar(-151.7,754.4,-145.9,759,.55,deck,1,deck ? deck.L-3 : 0);
+      continue;
+    }
+    if (x===-135 && z===732.2) {
+      bar(-133.46,720.4,-128.79,724.25,.55,null);
+      continue;
+    }
+    if (circleParkPaint(c, bar)) continue;
+    if (measuredPaint(c, bar)) continue;
+    if (campusCrossing(x, z)) continue;
+    if (x === -650.8 && z === -928.6) continue;
+    if (jacksonPaint(x, z, bar, vert, W.groundAt)) continue;
+    if (blackstockCrossing(x, z, bar)) continue;
+    if (cityCountyCrossing(x, z)) {
+      // Main Street has red pavers bordered in white, with a tactile strip
+      // on the south curb ramp. Center the crossing between the bollards.
+      const X = x + .62 * dx, Z = z + .62 * dz;
+      const strip = (a, b, width, kind) => bar(X - dz * a, Z + dx * a, X - dz * b, Z + dx * b, width, r, kind, c.s);
+      strip(-hw - c.d, hw - c.d - 1.02, 5.94, 3);
+      strip(hw - c.d - .48, hw - c.d + .11, 2.57, 4);
+      continue;
+    }
+    drawCrossing(c, bar, taken);
+    if (x === -891.5 && z === 566.8) continue; // campusPaint spans the turn lane at 16th
+    let j = null; for (const q of r.J) if (Math.abs(q[0] - c.s) < 26 && (!j || Math.abs(q[0] - c.s) < Math.abs(j[0] - c.s))) j = q; if (!j) continue; const d = j[0] > c.s ? 1 : -1; if (r.one && d < 0) continue; const back = 3.1 + reach(c), X = x - dx * d * back, Z = z - dz * d * back, o0 = r.one ? -hw + .5 : .3, o1 = hw - .5; bar(X - dz * d * o0, Z + dx * d * o0, X - dz * d * o1, Z + dx * d * o1, .5, r, 1, c.s - d * back); }
+  // the outer line of each turn or merge lane
+  for (const r of roads) {
+    const bay = extra.bays.get(r.i);
+    if (!bay || interstate && r === east) continue;
+    const point = s => {
+      const [x, z, dx, dz] = at(r, s);
+      // The inside yellow bends toward the raised median at Walnut.
+      const flare = neylandEast(r) ? 1.45 * clamp((s-304)/21,0,1) : 0;
+      const v = bay.side * (r.w / 2 - .75 + bay.width(s) + flare);
+      return [x - dz * v, z + dx * v];
+    };
+    // The northbound Henley turn lane ends before the Western zebra.
+    const setback = r.name === 'Henley Street' && r.p[0][0] === -163.2 ? 2.2 : 0;
+    const first = neylandEast(r) ? medianEnd : bay.from;
+    if (neylandEast(r)) neylandMedianPaint(bar,vert,W.groundAt);
+    const end = Math.min(neylandEast(r) ? 362.39 : bay.to, r.L), n = Math.ceil((end - first) / 4);
+    for (let k = 0; k < n; k++) {
+      const [a, b] = [k, k + 1].map(q => point(first + (end - first) * q / n - (q === n ? setback : 0)));
+      if (r === landingGores?.bay && a[0] < 511) continue;
+      bar(...a, ...b, .12, null, bay.side < 0 ? 5 : 1);
+    }
+  }
+  if (W.city.roads.some(r => r[4] && summitSpan(r))) summitBridgePaint(W, bar, vert);
+  // arrows in the lanes
+  const lanesOf = arrowRoads(W.city.roads);
+  for (const [k, [, , list]] of arrows.entries()) {
+    const r = roads.find(q => q.i === lanesOf[k]);
+    if (!r) continue;
+    const frame = layout.frame(r);
+    for (const { s, lane, way, shape, slight } of parseArrows(list)) {
+      const [x, z, dx, dz] = at(r, s), lo = frame.lo(s), hi = frame.hi(s), v = laneMiddle(frame.marks(s), lane, lo, hi, extra.bays.get(r.i), s);
+      for (const t of arrowShape(shape, slight)) for (const [a, b] of t) {
+        const u = a * way, q = v + b * way, X = x + dx * u - dz * q, Z = z + dz * u + dx * q;
+        vert(X, yAt(r, X, Z, s + u) + .005, Z, [0, 0, .5, r.br ? -.75 : -1], [0, 0, 0, 0]);
+      }
+    }
+  }
+  // Adjacent stalls can supply the same divider from either side. Compare
+  // endpoints at mesh precision after placement so parking stays seeded.
+  const stallLines = new Set();
+  for (const l of lots) for (const [ax, az, bx, bz] of l) {
+    // The east end of the old parking row is inside the excavation
+    // behind the Daylight Building. Keep the lines west of the fence.
+    const x = (ax + bx) / 2, z = (az + bz) / 2;
+    if (jacksonStall(x, z) || regasStall(x, z)) continue;
+    if (x > -66 && x < 21 && z > -222 && z < -135) {
+      const u = (x - 10.3) * .908966 - (z + 176.3) * .416871;
+      const v = (x - 10.3) * .416871 + (z + 176.3) * .908966;
+      if (u > -60 && u < 3 && v > -49 && v < -30) continue;
+    }
+    const a = [Math.fround(ax), Math.fround(az)].join(), b = [Math.fround(bx), Math.fround(bz)].join();
+    const key = a < b ? a + '/' + b : b + '/' + a;
+    if (stallLines.has(key)) continue;
+    stallLines.add(key);
+    bar(ax, az, bx, bz, .1, false, 2);
+  }
+  drawCovers(W.city, vert, W.groundAt);   // last, so that no paving covers them
+  // The measured streets at Depot and Central carry their own markings.
+  if (W.city.roads.some(r => r[3] === 'West Depot Avenue')) {
+    const p = [], a = [], b = [], c = []; const put = v => { p.push(v[0], v[1], v[2]); a.push(...v.slice(3, 7)); b.push(...v.slice(7, 11)); c.push(...v.slice(11, 15)); };
+    for (let i = 0; i < P.length / 3; i += 3) {
+      const tri = [i, i + 1, i + 2].map(k => [...P.slice(k * 3, k * 3 + 3), ...A.slice(k * 4, k * 4 + 4), ...B.slice(k * 4, k * 4 + 4), ...C.slice(k * 4, k * 4 + 4)]);
+      if (tri.every(v => v[0] < -24 || v[0] > 225 || v[2] > -870)) tri.forEach(put); else outsideZone(tri).flat().forEach(put);
+    }
+    for (const [to, from] of [[P, p], [A, a], [B, b], [C, c]]) { to.length = 0; for (const v of from) to.push(v); }
+  }
+  // paint that runs off a deck's edge would hang down to the river: leave out whatever is steeper than any street
+  { let o = 0; const cp = (a, n, i) => { for (let k = 0; k < n * 3; k++) a[o * n * 3 + k] = a[i * n * 3 + k]; }; for (let i = 0; i * 9 < P.length; i++) { const j = i * 9, y0 = Math.min(P[j + 1], P[j + 4], P[j + 7]), y1 = Math.max(P[j + 1], P[j + 4], P[j + 7]), l = Math.max(Math.hypot(P[j] - P[j + 3], P[j + 2] - P[j + 5]), Math.hypot(P[j] - P[j + 6], P[j + 2] - P[j + 8])); if (y1 - y0 > .6 + l * .3) continue; cp(P, 3, i); cp(A, 4, i); cp(B, 4, i); cp(C, 4, i); o++; } P.length = o * 9; A.length = B.length = C.length = o * 12; }
+  const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(P, 3)); const nn = new Float32Array(P.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('aA', F(A, 4)); g.setAttribute('aB', F(B, 4)); g.setAttribute('aC', F(C, 4)); void X; void pip;
+  const m = new T.Mesh(g, patch(new T.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8, envMapIntensity: .4 }), { uniforms: u, vpars: 'attribute vec4 aA,aB,aC; varying vec4 vA,vB,vC; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vA=aA; vB=aB; vC=aC;' }, fpars: LAND + 'varying vec4 vA,vB,vC; varying vec2 vXZ;\n' + ROADS, f: { color_fragment: 'road();\n#if MARKS==1\ngO=vec4(gM,0.,1.);\n#endif\nif(gO.a<.004) discard; diffuseColor.rgb=gO.rgb/max(gO.a,.001)*mix(1.,1.,gO.a); diffuseColor.a=gO.a*(1.-smoothstep(900.,1700.,length(vHz)));', roughnessmap_fragment: 'float roughnessFactor=gR;', emissivemap_fragment: LIT } }));
   m.receiveShadow = true; m.renderOrder = 1; return m;
 }
 export { HALF };

@@ -146,3 +146,48 @@ function riverSide() {
     p.fillText('HOME OF THE VOLS', 720, 445, 901);
   }, .15);
 }
+
+// River-facing cabinets in the February 2026 aerial. Work in the plane
+// of the sign so that both banks read left to right from outside the bowl.
+export function volsSigns(G, rim) {
+  const v = new T.Shape([[-1.52, 1.49], [-.52, 1.49], [0, -.55], [.54, 1.49],
+    [1.52, 1.49], [.57, -1.49], [-.59, -1.49]].map(p => new T.Vector2(...p)));
+  // Sample only once at the seam to avoid collapsed triangles.
+  const oval = (w, h) => Array.from({ length: 24 }, (_, i) => {
+    const a = i * Math.PI / 12;
+    return new T.Vector2(w * Math.cos(a), h * Math.sin(a));
+  });
+  const o = new T.Shape(oval(1.54, 1.54));
+  o.holes.push(new T.Path(oval(.67, .78)));
+  const l = new T.Shape([[-1.16, 1.49], [-.25, 1.49], [-.25, -.71],
+    [1.21, -.71], [1.21, -1.49], [-1.16, -1.49]].map(p => new T.Vector2(...p)));
+  const s = new T.Shape();
+  s.moveTo(1.17, 1.29);
+  s.bezierCurveTo(.22, 1.75, -1.27, 1.63, -1.27, .63);
+  s.bezierCurveTo(-1.27, -.46, .38, -.22, .38, -.64);
+  s.bezierCurveTo(.38, -.98, -.61, -.84, -1.14, -.51);
+  s.lineTo(-1.14, -1.32);
+  s.bezierCurveTo(-.28, -1.73, 1.3, -1.65, 1.3, -.58);
+  s.bezierCurveTo(1.3, .53, -.37, .28, -.37, .68);
+  s.bezierCurveTo(-.37, 1, .65, .87, 1.17, .53);
+  s.closePath();
+  const letters = [v, o, l, s].map(shape => new T.ShapeGeometry(shape, 8).toNonIndexed());
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      // Follow the actual chords of the parapet, including the gaps
+      // between the modeled vertices at 7.5 degree intervals.
+      const bay = ((side > 0 ? 22.75 : 23.35) + i * 5.4) / 7.5;
+      const j = Math.floor(bay), t = bay - j;
+      const [x, z] = rim(j), [u, w] = rim(j + 1);
+      G.push(x + t * (u - x), 0, side * (z + t * (w - z)), 0,
+        Math.PI / 2 - side * bay * Math.PI / 24);
+      G.set(STEEL, .51, .36);
+      for (const dx of [-.45, .45]) G.box(dx, 41.95, 0, .24, 2.9, .28);
+      G.set(FRAME, .62, .25).box(0, 45.25, 0, 3.82, 3.8, 1.02);
+      G.set(ORANGE, .56, .08, .34).quad([-1.8, 43.46, .54], [1.8, 43.46, .54],
+        [1.8, 47.04, .54], [-1.8, 47.04, .54]);
+      G.set(WHITE, .52, .06, .38).push(0, 45.25, .57).add(letters[side > 0 ? 3 - i : i]).pop();
+      G.pop();
+    }
+  }
+}

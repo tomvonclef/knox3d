@@ -74,6 +74,12 @@ Warren LeMay’s [view 16](https://commons.wikimedia.org/wiki/File:Hesler_Biolog
 
 The [USDA NAIP aerial of October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235739,3983183,236159,3983423/1400x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) at 30 cm per pixel shows the turn pockets, broken lane lines, pedestrian crossings and moving cars. We compared the model along both directions and overhead. Two overhead arms follow the positions and heights of returns in [USGS 3DEP tile 2570597SE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597SE.laz). The signal housings, head spacing, paint widths and obscured pieces under trees are estimates. The lights show a fixed phase. The four south-side road lamps follow the updated curb. Their locations are estimates, since returns near the trees do not reliably separate poles from foliage.
 
+### Cumberland Avenue approaching 16th Street and Volunteer Boulevard
+
+The [October 11, 2025 USDA NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235711,3983169,235899,3983269/1504x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a solid white line separating the westbound left turn for 42.7 m. The double yellow bends toward the opposite turn pocket between 89 and 39 m west of James Agee. The two rows of white dashes follow different starting points, repeating about every 12.5 m. At the south curb the pavement widens earlier than the mapped four-lane road. The transition is blended to keep the lamp on the sidewalk.
+
+The [April 11, 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235716,3983173,235800,3983225/1008x624.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and ElToAn123’s [October 12, 2023 street photograph](https://commons.wikimedia.org/wiki/File:University_of_Tennessee_bus_4234.jpg) (CC BY-SA 4.0) show the approach before resurfacing. The stop line reaches across the turn lane in the photograph. Its ends, paint widths and lines hidden by vehicles are estimates. We retained the mapped brick crossing because the new surface in the 2025 image obscures its finish. Ground returns in the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) agree with the existing street grade.
+
 ### 11th Street pedestrian bridge
 
 Warren LeMay’s [view 1](https://commons.wikimedia.org/wiki/File:Cumberland_Avenue_Pedestrian_Bridge,_University_of_Tennessee_at_Knoxville,_Fort_Sanders,_Knoxville,_TN.jpg) and [view 2](https://commons.wikimedia.org/wiki/File:Cumberland_Avenue_Pedestrian_Bridge,_University_of_Tennessee_at_Knoxville,_Fort_Sanders,_Knoxville,_TN_-_52497825978.jpg) look west from the south sidewalk. Both show the truss, mesh railings, brick towers and limestone bases on October 30, 2022 (CC BY-SA 2.0). Fredlyfish4 photographed [Cumberland Avenue from the bridge](https://commons.wikimedia.org/wiki/File:Cumberland_Ave_Knoxville.JPG) on April 28, 2014 (CC BY-SA 3.0).
@@ -197,3 +203,154 @@ Use local u along Cumberland toward 13th and v toward Cumberland. The plaza is a
 The north and south ridges run from end to end near v = −27.25 and 5.25. Each side pitch meets the two back slopes in diagonal valleys. The low hood lies near v = −21.4. Estimated heights are 54.6 at the eaves, 58.9 on the membrane and 52.1 on the yard floor.
 
 For the equipment, inspect a 45 m square near (−620, 378), shifting the aerial window about 3 m east and half a metre north for the roof displacement. Interpret the repeating light and dark marks as blades inside four large mouths centered near u = −8.05 and −3.55, v = −4.38 and 0.83. The short west run has three flared stacks and the longer east return has four. Keep the southwest corner clear. Stack counts, fan diameters, blade layout, supports, pipes and casing heights are estimates at this resolution. See [the comparison cameras](../checks/area-checks.md#mossman-equipment).
+
+### Middle Drive at the bend, F13
+
+The long building between Middle Drive and Estabrook Road has four GIS parts
+with seed 655. Compare the [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236250,3983152,236340,3983242/300x300.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and the 2023 frame with the [2016 USGS returns](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The rectangular upper cap had its long sides aligned with the city grid,
+covering much of the adjacent roof. The two photographs show a smaller
+dark cap parallel to the building, open mechanical space on its west and
+south sides, and a second run of equipment over the lower south wing.
+
+Use the origin (−316, 578) and rotate u and v by 0.4274 radians in the
+model's yaw convention. The east apron and long flat wings cluster at
+20.82 and 31.79 m. The upper wall steps in at v = −65.9 and −21.06,
+where the returns change from 31.8 to 41.5 m. The central well sits at
+39.07 m. The higher L-shaped roof reaches 42.75 m and the 4.35 × 7.8 m
+cap on top reaches 46.41 m with a 46.91 m border. The equipment blocks
+approximate the larger groups of returns. Small ducts, vents and individual
+stacks remain unresolved.
+
+### Middle Drive opposite Neyland Stadium, E14
+
+The three parts with seed 370 sit above the north side of Middle Drive.
+The [2025 NAIP image](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236112,3983046,236202,3983118/300x240.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and 2023 coverage show red slopes along both long edges, a pale flat strip
+between them and four small dormers on the north pitch. The same 2016 USGS
+survey as F13 gives the roof sections. From (−474, 664), use model yaw
+0.445 radians. Cross sections outside the central platform climb from
+52.15 m around v = −9.25 to 55.59 m from about v = −3.94 to 1.89, then
+descend to 52.3 m near v = 6.75. The north tower projects to v = −11.96.
+
+The two low roofs toward the stadium read 36.69 and 40.35 m. Keep their
+GIS outlines, straighten the upper wall and close the slot above the west
+roof. The equipment blocks at 58.21 and 59.1 m represent the larger
+groups on the platform. Dormer trim and equipment details are estimates.
+
+### Estabrook Road and Lower Drive, F14
+
+The older building across Lower Drive from the Zeanah complex (seed 313)
+has three connected red ridges in the [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236246,3983039,236330,3983111/350x300.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and 2023 coverage. The generic flat cap concealed both valleys and raised
+the short east wing. The 2016 USGS survey at F13 also covers this building.
+In axes about (−335, 680) with model yaw 0.43 radians, the main peak runs
+along u = 4.55. The attached ridges run along v = −18.54 and 9.10. They
+meet at about 47.15 m, dropping to the flat court at 42.75 m. The north
+roof overhangs the west recess by 0.66 m. The short lower roof along
+v = 15.29 rises from 39.06 to 43.50 m.
+
+The outline follows the GIS walls, with the roof surface grid sampled from
+the same sections as the mesh. Small fans and stacks on the flat court
+remain unresolved. The survey predates the Zeanah complex across the road.
+
+### West campus footbridge over Cumberland Avenue
+
+Check A13 compared the [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235615,3983122,235679,3983186/1024x1024.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235615,3983122,235679,3983186/1024x1024.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP
+orthophotos with [2016 Eastern Tennessee lidar](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
+The 5.2 m mapped route produced a 6 m slab. Its center at z=599.84
+was 2.49 m west of the surveyed deck. Rail returns on the two edges give
+2.69 m separation and heights near 1 m. The measured span now follows
+a straight line through (−973.12, 599.84), along (0.3772, 0.9261) toward
+the south. The 3 m deck rises from local y=38.47 to 40.07 m, then falls
+to 37.40 m at the south landing. Rail styling, 15 cm edge margins,
+underside depth and landing transitions are estimates.
+
+For a repeatable check, take all 169 class 17 returns within ±20 m along
+(2.5, 6)/6.5 and ±7 m across, centered at (−975.65, 600.9). Vertical
+rays hit the old top at 159 stations and the new one at 167. Two returns
+remain outside the new edge. On the same 157 hits, median absolute height
+error fell from 23.4 to 1.6 cm and the 95th percentile from 31.8 to 4.8 cm.
+These are fit residuals on survey controls. The underside is unsurveyed
+and modeled clearance is unsuitable for vehicle routing.
+
+### Textiles and Non-Wovens Development Center, C11
+
+The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235929,3983413,235986,3983461/1026x864.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235929,3983413,235986,3983461/1026x864.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP images show a green ridge
+along 14th Street, four gables at its south end and a long dark panel
+on the pale roof. The generic flat roof placed the membrane at 43.60 m
+and scattered equipment over its south side.
+
+Use the northwest corner (−687.3, 313) of seed 739 and model yaw
+atan2(13.8, 31.8). In these axes the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+gives a membrane at 44.86 − 0.0101u + 0.0006v metres and two 1:1 pitches
+meeting at u = 3.74 and y = 47.69 m. The tower ridges meet at
+(3.84, 23.32) and y = 48.80 m. On all four sides, returns rise about
+0.54 m above the interior planes in the outer 0.75 m. The south eave
+extends to v = 26.76 while the GIS wall stays near v = 25.6. Fourteen
+housings follow the larger groups of elevated returns. Their lids,
+trim, panel divisions and colors are estimates.
+
+Vertical rays at the 1,581 class 6 returns inside the GIS outline hit
+both meshes. Median absolute error fell from 1.11 to 0.014 m and the
+90th percentile from 2.46 to 0.122 m. These are residuals on the same
+survey used to fit the roof. All 225 two-metre grid samples agree with
+the final mesh to within 1 mm.
+
+## Alpha Delta Pi fountain, Clarence Brown Theatre (A16)
+
+[UT Libraries](https://volopedia.lib.utk.edu/entries/fountain-in-front-of-clarence-brown-theatre-alpha-delta-pi/)
+places the fountain in front of the theatre and records the start of
+construction in winter 1974. Both the
+[11 April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235698,3982748,235740,3982788/1050x1000.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [11 October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235698,3982748,235740,3982788/1050x1000.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+USDA flights show a round pale basin on the paved forecourt. The
+fountain, pond and pool layers all missed it. A coarse dip in the terrain
+had blurred the basin and the plaza together.
+
+A radial fit to the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+places the center near (−904.22, 987.10). Elevations in model metres rise
+from 42.13 at the center to 43.06 near radius 2.5 m, then drop past the
+flared lip to 41.65 in the catch basin. The outer coping rises to 42.47,
+11 cm above the surrounding paving. The underside, drain, surface finish
+and paving edge are estimates. No spray or separate water level is assumed.
+The terrain cut sits entirely under the new paving and coping. A closed
+walking barrier follows the crest of the rim.
+
+Three merged vegetation detections left the eastern edge bare. Four
+deciduous crowns occupy the southwest arc. High returns and dark foliage
+in both flights follow two shorter rows around the north and east. The
+model uses six overlapping clusters per row. Individual stems and the
+amount of growth since the survey are uncertain.
+
+Vertical rays at all 199 survey points within 5.4 m of the center hit
+both versions. Median absolute height error fell from 38.4 cm to 1.0 cm
+and the 90th percentile from 100.9 cm to 3.6 cm. This measures agreement
+with the same survey used to fit the model.
+
+## Neyland Stadium playing field (E15)
+
+Compare the [October 2025 field](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236129,3982848,236255,3982976/1386x1408.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[south end zone](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236182,3982840,236258,3982902/1216x992.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) from USDA NAIP. The seasonal markings
+follow that flight. The spring flight does not resolve the autumn
+sponsors. Keep the field mesh and stadium origin. For the overhead
+comparison, register the 4.572 m lines and both sidelines at a field
+center 0.59 m east and 0.55 m south of the model center and a long
+axis angle of 0.96142 radians east toward south.
+
+Both end zones show four rows of 30 checks with green margins. Locate
+the centers at |x| = 50.292 + 1.524 (i − 1.5) for i from 0 to 3 and
+z = 1.524 (j − 14.5) for j from 0 to 29 in local field coordinates.
+Classifying orange by red minus blue above 48 on an 8-bit scale agrees
+at 120 of 240 locations before the change and all 240 after it. This
+compares color at the centers only. The render has stronger contrast.
+
+Draw nine yard numbers facing each sideline, arrowheads toward the
+goal except at midfield, an outline on the T, and the two pairs of
+marks at the 25s. The conference and sponsor lettering are simplified.
+The team areas meet the white border and have an inset white line.
+The four darker pads are approximated as flush rectangles. Two pale
+patches on the west sideline may be equipment. Leave them out. The
+markings share the existing 76 triangles and the top-down export UVs.

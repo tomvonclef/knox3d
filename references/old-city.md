@@ -177,7 +177,7 @@ In the Gay Street rail yard, the 6,000 × 4,001 August 2018 view by Lee Ann Ratl
 
 ### Jackson Avenue ramps at Gay Street
 
-[Jackson Avenue Ramps Open as the New Year Begins](https://insideofknoxville.com/2021/01/jackson-avenue-ramps-open-as-the-new-year-begins/), Knoxville Urban Guy, Inside of Knoxville, January 4, 2021. The opening photographs identify the reused brick roadway, raised sidewalks, open balustrades, lamps, under-deck beams and masonry. The profile uses [USGS 3DEP Eastern Tennessee 2016 tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz), public domain. See [the crossing check](../checks/jackson-ramps.md) for limitations.
+[Jackson Avenue Ramps Open as the New Year Begins](https://insideofknoxville.com/2021/01/jackson-avenue-ramps-open-as-the-new-year-begins/), Knoxville Urban Guy, Inside of Knoxville, January 4, 2021. The opening photographs identify the reused brick roadway, raised sidewalks, open balustrades, lamps, under-deck beams and masonry. The brick is red or maroon, darker and dirtier than the bright red that stood here until December 30, 2026. That is the owner’s description, and it decides the color, because the photographs are graded, partly wet and disagree. In linear light the brick in the opening view up the west ramp has 1.3 to 1.8 times as much red as green, and on the [east ramp](https://insideofknoxville.com/wp-content/uploads/2021/01/Newly-Completed-East-Ramp-Jackson-Avenue-Ramps-Knoxville-January-2021.jpg) only 1.2. A gray-brown matched to the latter had too little color for the owner. The photographs do show the mottling, pale scuffs and dark, open joints. They show no center line, which the model has. The profile uses [USGS 3DEP Eastern Tennessee 2016 tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz), public domain. See [the crossing check](../checks/jackson-ramps.md) for limitations.
 
 ### Southern Depot from West Depot Avenue
 
@@ -356,3 +356,40 @@ No demolition date is inferred for the lot.
 [USGS 3DEP, Eastern Tennessee 2016, tile 2570597NE](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2570597NE.laz). The crown is fitted to a 1.4% transverse slope at 27 stations along the mapped deck. Of 7,734 returns within 5.75 m of the estimated center and 42 cm of the old profile, 7,726 projected onto the mesh. The median absolute height difference on those hits is 1.04 cm and the 90th percentile is 2.77 cm. These numbers describe the fit to the same points. They exclude the curbs, sidewalks and parapets. Elevated clusters indicate lights about 3.7, 61.3 and 110 m from the east end. Lamp profiles, cladding, hidden supports and the edge of the approach are approximate.
 
 USDA NAIP via Microsoft Planetary Computer, October 11, 2025, 30 cm ground sampling. The asphalt joint, two skew joints and transverse seams were measured from the [full span](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235899,3984620,236175,3984848/920x760.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917), and the [white hatching and island](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235914,3984650,236106,3984776/640x420.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) were checked against the [western approach](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235821,3984644,236013,3984740/640x320.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917). Six detections on pavement markings and curb cuts are left empty. The service road crossing remains in the map data. Its generated zebra bars were absent from the aerial.
+
+### Florida Street at Yardley Flats (N1)
+
+The mapped 8.5 m road ended near the center of the turning circle.
+The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237360,3984727,237420,3984775/840x672.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a paved turn about 29 m across with a painted center, six slanted
+yellow bars and a line running out toward the entrance. The curb and
+the map now follow the wider pavement. Of 144 samples 10 m from the
+center, 21 were inside the old street outline and all 144 are inside
+the new one.
+
+The center (773.04, −993.90), 7.12 m paint radius and 2.19 m bar spacing
+are fitted to the image. The stripe widths and the southwest curb near
+the building are estimates. The narrower drive and markings partly
+hidden by the roof are outside this correction. The ground elevations
+remain estimates because construction postdates the 2016 survey.
+
+### Southern Railway platform beside the coaches (I2)
+
+Retain the existing station model at (48, −848). The
+[October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236637,3984571,236705,3984635/1020x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236637,3984571,236705,3984635/1020x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+aerials show the long platform roof beside the track. Some coach roofs
+look much lighter and the visible joints are in different positions.
+The photographs do not establish the identity or placement of each car
+on a particular day. The railway view from 2018 looks down the tracks
+from the other end of the platform.
+
+For a repeat check use the [USGS Eastern Tennessee survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+in the `terminalUV` frame. Between u 28 and 108, within 2.8 m of the
+ridge v = −11.05 and above 26 m, compare the 823 class 1 returns
+to the sloping roof planes in `src/depot.js`. For the 68 × 64 m
+photo center use (48, −848). The survey clip covers x 0–96 and
+z −910 to −786. The model sits 18 cm above the measurements at the
+median. The 90th percentile absolute difference is 34 cm. The ridge
+and two sides follow the surveyed profile. This check leaves the
+existing roof, platform posts, tracks and coaches in place.

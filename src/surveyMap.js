@@ -2,7 +2,7 @@
 // into the base map so each client can pan or rotate it along with its pins.
 import { outline, site } from './atchleyPlan.js';
 import { campusPaint } from './cumberland.js';
-import { apron, canopyOutline, canopyPoint, splitterOutline, summitIslands, summitPoint, supports } from './eastSummit.js';
+import { apron, canopyOutline, canopyPoint, splitterOutline, summitGardenRows, summitIslands, summitPoint, supports } from './eastSummit.js';
 import { jacksonLotPaint } from './jacksonLot.js';
 import { EAST_STEPS, FLOORS, STEPS, point as bridgePoint } from './eleventhPlan.js';
 
@@ -56,6 +56,11 @@ export function drawSurvey(ctx) {
   });
   ctx.lineCap = 'round';
   for (const row of summitIslands) line(row.map(p => summitPoint(...p)), 2.04, brick);
+  line(summitGardenRows.slice(0,2).map(([u,l,r]) => summitPoint(u,(l+r)/2)), 2.04, brick);
+  const mound = summitGardenRows.slice(1,12);
+  polygon([...mound.map(([u,l]) => summitPoint(u,l)),
+    ...mound.reverse().map(([u,,r]) => summitPoint(u,r))], '#a4b57e');
+  line(summitGardenRows.slice(11).map(([u,l,r]) => summitPoint(u,(l+r)/2)), 2.04, brick);
   polygon(splitterOutline.map(p => summitPoint(...p)), brick);
   // Cover the old shop footprint with the paved apron. Distinguish the
   // overhead roof from opaque walls and show the three solid islands.
