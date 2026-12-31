@@ -45,7 +45,7 @@ function runExport(status, ...args) {
     export function listen() { return []; }
     export function open() {
       globalThis.fetch = async () => new Response('disk full', { status: ${status} });
-      const page = { goto() {}, waitForFunction() {}, evaluate(fn, opts) { return fn(opts); }, close() {} };
+      const page = { goto(url) { console.log(url); }, waitForFunction() {}, evaluate(fn, opts) { return fn(opts); }, close() {} };
       return { b: { newPage: () => page }, url: 'http://localhost/', close() {} };
     }
   `;
@@ -88,4 +88,15 @@ test('the exporter accepts the arguments the city build gives it for a western b
   assert.equal(result.status, 0, result.stderr);
   const { opts } = JSON.parse(result.stdout.slice(result.stdout.indexOf('{')));
   assert.deepEqual([opts.name, opts.box, opts.marks], [west.name, west.box, true]);
+});
+
+test('the exporter leaves out the marks it is asked to, and refuses those it does not know', async t => {
+  const dir = await output(t), stadium = BLOCKS.find(({ blank }) => blank);
+  const result = runExport(200, ...exportArguments(stadium), '--out', dir);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /&blank=neyland_pilot\n/);
+  assert.doesNotMatch(runExport(200, 'x', '0,0,9,9', '--out', dir).stdout, /blank/);
+  const refused = runExport(200, 'x', '0,0,9,9', '--blank', 'neyland_plot', '--out', dir);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stdout, /neyland_plot blank/);
 });

@@ -152,7 +152,7 @@ import { planHome, dress, brickCoat } from './houses.js'; import { garageLook, d
 const cvs = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
 // tick(what, share) is awaited between stages; signs is a kit of shop signs, or nothing
-export async function buildCity(W, tex, q, tick = async () => { }, { signs = null } = {}) {
+export async function buildCity(W, tex, q, tick = async () => { }, { signs = null, blank = [] } = {}) {
   const scene = new T.Group(), far = new T.Scene(), R = rng(42), core = W.city.core, aniso = q.aniso, out = { scene, far, trees: [], lamps: [], decks: [], pip, roofs: new Roofs(h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }) };
   const img = await loadLand(tex, aniso, W.city.roads), IMG = LAND; await tick('Reading the ground', .45);
 
@@ -762,7 +762,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     scene.add(pools);
   }
 
-  buildStadium(W, scene);
+  buildStadium(W, scene, { blank });
 
   out.market = buildMarket(W, scene, q, signs);
   buildStreet(W, out, scene, q, rix, signs);
