@@ -39,16 +39,38 @@ The survey, the five aerials and the OpenStreetMap extract of December 22, 2026 
 
 ## Test the audit itself
 
-`node --test test/audit.test.js` runs the tests in `test/` on small made-up maps and downloads nothing. They need Python with `numpy`, `scipy`, `shapely` and `pyproj`: set `AUDIT_VENV` to the environment that `run.sh` made. Without them the test is skipped.
+`run.sh` first runs the tests in `test/`, on small made-up maps. To run only these, without any download:
+
+```sh
+AUDIT_VENV=../knox3d-audit/venv node --test test/audit.test.js
+```
+
+They need Python with `numpy`, `scipy`, `shapely` and `pyproj`, so a plain `npm test` skips them where those are missing, as on GitHub.
 
 ## Limits
 
 - The model was made from the same survey and aerials, so agreeing with them shows that the pipeline works, not that the city still looks like that. Only OpenStreetMap, the other outlines and the later aerials are independent.
 - Microsoft's and FEMA's outlines only check the model. Don't trace from them or copy them into the map.
 - **Roofs:** the survey is from 2016. "Where the survey saw mostly roof" covers only about a third of the building parts, mainly large, open roofs. The line for all parts also counts those built, changed or hidden by trees, so it can't reach 1.
-- **Bridge decks:** widths come from the survey's returns, .7 m apart. On made-up decks they are right within .7 m. The survey files parapets under another class, so .4 m is added on each side, a value set once from 24 bridges in the National Bridge Inventory. The audit itself doesn't read the inventory.
+- **Bridge decks:** widths come from the survey's returns, .7 m apart. On made-up decks they are right within .7 m. The survey files parapets under another class, so .4 m is added on each side: see [below](#the-width-of-parapets).
 - **Tree canopy:** the crowns count as circles from the tree list. The drawn crowns have gaps and uneven edges, so the picture from above covers less: 60% where the circles covered 68%, before any repair.
 - The trees are compared with 2016 heights and 2025 colors, so a tree that has grown counts as slightly too low.
+
+## The width of parapets
+
+The deck widths depend on this allowance, so here is where it comes from. The survey files a bridge's slab as class 17, but its parapets as unclassified. [`baseline/deck_widths.csv`](baseline/deck_widths.csv) holds every bridge in the map that could be matched to one entry in the National Bridge Inventory: 24, from 9.8 to 29.9 m wide. A 25th, James White Parkway over the interstate, is left out because its entry counts both roadways as one deck.
+
+| Added on each side | Survey minus inventory, median | Middle half | Range | Mean error |
+|---|---|---|---|---|
+| nothing | −.8 m | −1.0 to −.6 | −2.2 to .6 | .94 m |
+| .3 or .4 m | −.25 m | −.45 to 0 | −1.5 to 1.4 | .47 m |
+| .5 or .6 m | .2 m | .1 to .4 | −1.2 to 1.8 | .51 m |
+
+- **On bridges that weren't used:** I left out 4 of the 24 at a time, chose the allowance from the other 20 and measured the 4, with 500 random splits into six groups. The mean error on those left out is .5 m, and 90% are within 1.2 to 1.4 m, about the same as for the bridges used. The other 20 always chose .3 to .6 m.
+- **What the data can't tell:** the grid has .25 m cells, so .3 and .4 m give the same decks, as do .5 and .6 m. .4 m is also the usual width of a concrete parapet. The remaining spread is up to 1.5 m for one bridge. So judge the decks as a group, and check a single deck in the aerial before changing it.
+- **What it changes in the scores:** the overlap is .835 with nothing added, .832 with .4 m and .827 with .5 m. The share within 1 m of the surveyed width is 33, 35 and 32%. The share shifted by more than 1 m stays at 47%.
+
+The inventory was read once for this, on December 31, 2026. The audit doesn't download it.
 
 ## Trials
 
