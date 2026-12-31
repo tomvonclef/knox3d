@@ -154,7 +154,7 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   // iron works west of the tracks. See references/roof-layouts.md.
   [-335.93, -984.87, { r: .6, st: 4, col: '#d8d0bd', trim: '#e2dccb' }],
   [-343.87, -909.28, { r: .6, st: 4, col: '#cdc6b8', trim: '#d8d2c4' }],
-  [-530.6, -293.9, { r: .6, col: '#8a6c5a', trim: '#5d5b55' }],
+  [-530.6, -293.9, { r: .6, col: '#a08c7a', trim: '#5d5b55' }],
   [994.41, 998, { r: .5, y1: 47.94, trim: '#d7d3ca' }], // Measured porch in samHouston.js
   [531.15, -796.85, { r: .52, skip: 1 }], // Open forecourt in eastSummit.js
   [-113.51, -144.49, { r: .6, skip: 1 }], // Kendrick Place, both rows in kendrick.js

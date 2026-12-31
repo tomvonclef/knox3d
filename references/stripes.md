@@ -1312,8 +1312,9 @@ guardrail on Neyland Drive. The other 45 have
 no measured position, so they are left out.
 
 `test/lanes.json` lists those that stay, by reason. The largest group is
-between the two halves of West Summit Hill Drive, where the aerials show
-trees and planting. The model paves that median, so the posts look as
-if they stand in the road. Modeling the median would settle them. The
+between the two halves of West Summit Hill Drive. The [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236648,3984210,236718,3984280/700x700.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a median with grass and a row of trees. Buildings shade it in the
+2025 one. The model paves that median, so the posts look as if they stand
+in the road. Modeling the median would settle them. The
 rest are up to 1.1 m from the curb in the generated layout, on a paved
 shoulder, or between opposite directions of a divided road.

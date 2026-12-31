@@ -115,11 +115,11 @@ export function fairRailRoof(part,g,ring) {
     if (h(...a)+h(...b)-base(...a)-base(...b) < .001) continue;
     // The sheds along the tracks are painted gray. The rest is old brick.
     if (Math.max(a[0],b[0]) > 13.2 && Math.min(a[1],b[1]) < 40.9) g.set('#646a6c',.85);
-    else g.set('#8a6c5a',.89,0,0,37);
+    else g.set('#93806f',.89,0,0,37);
     g.quad(point(a,base),point(a,h),point(b,h),point(b,base));
   }
   for (const [u,v,r,low,peak] of caps) {
-    if (r > 1) g.set('#4d5254',.7).box(u,(low+28.5)/2,v,2*r,low-28.5,2*r);
+    if (r > 1) g.set(low > 31 ? '#4d5254' : '#823f35',.8).box(u,(low+28.5)/2,v,2*r,low-28.5,2*r);
     const P = [[u-r,v-r],[u+r,v-r],[u+r,v+r],[u-r,v+r]];
     for (let i = 0; i < 4; i++) {
       const [a,b] = edges(P,i);

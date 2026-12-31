@@ -1185,7 +1185,7 @@
     "date": "2026-12-31",
     "place": "Western Avenue bridges, lamps",
     "at": [-688, -209.5],
-    "eye": [-640, -170],
+    "eye": [-640, -150],
     "camera": "-640,62,-150,-688,36,-205",
     "source": "USGS 2016 survey and USDA NAIP, 11 October 2025. See references/stripes.md.",
     "finding": "After PR #172 widened the decks, generated lamps stood in the outer lanes. Replaced all 18 of them with 16 measured masts on brackets outside the parapets. Bracket, arm and fixture shapes are estimates."
