@@ -39,6 +39,20 @@ export function signArrow(p, x, y, length, direction) {
 
 // glow: how brightly it shines at night, or shader code of its own, with night to tell an export about how brightly that is
 export function paintSign(w, h, background, draw, glow, night = typeof glow === 'number' ? glow : 0) {
+  return painted(w, h, background, draw, glow, night);
+}
+
+// Artwork painted on a wall. Paint doesn't shine, so exports never get a night strength for it: they would light it like a sign.
+// light: the lamplight that falls on the wall after dark, as a number if it is faint and even. Near a lamp give shader code, the
+// same as the wall's own. pars declares what that code needs, and vpars and begin do so in the vertex shader.
+export function wallArt(w, h, background, draw, light, { pars = '', vpars = '', begin = '' } = {}) {
+  const material = painted(w, h, background, draw, light, 0, { fpars: pars, vpars, v: { begin_vertex: begin } });
+  material.userData.wallArt = true;
+  return material;
+}
+
+function painted(w, h, background, draw, glow, night, extra = {}) {
+  const emission = typeof glow === 'string' ? glow : 'totalEmissiveRadiance += diffuseColor.rgb * uNight * ' + glow.toFixed(2) + ';';
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const p = c.getContext('2d');
   p.fillStyle = background; p.fillRect(0, 0, w, h);
@@ -46,9 +60,8 @@ export function paintSign(w, h, background, draw, glow, night = typeof glow === 
   draw(p);
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
-  const emission = typeof glow === 'string' ? glow : 'totalEmissiveRadiance += diffuseColor.rgb * uNight * ' + glow.toFixed(2) + ';';
   const material = patch(new T.MeshStandardMaterial({ map, roughness: .54 }), {
-    key: 'painted-sign-' + emission, f: { emissivemap_fragment: emission }
+    ...extra, key: 'painted-sign-' + emission + (extra.fpars || ''), f: { emissivemap_fragment: emission }
   });
   Object.assign(material.userData, { paintedSign: true, night });
   return material;

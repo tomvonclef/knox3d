@@ -9,7 +9,7 @@ import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { up } from './church.js';
 import { fascia, roundel } from './pubLettering.js';
-import { paintSign } from './signs.js';
+import { paintSign, wallArt } from './signs.js';
 
 const turn = .67, central = -Math.PI / 2 - Math.atan(.421);
 const toJackson = (s, d) => [s * Math.cos(central) + d * Math.sin(central), d * Math.cos(central) - s * Math.sin(central)];
@@ -860,10 +860,26 @@ function pubDetails(g, A, B, C, W) {
   }
 }
 
+// Light on the Jackson wall after dark, for the bricks and the paintings on them: a strip under the coping and a pool from each of the
+// two gooseneck lamps. Project onto the wall, measured from the corner. The other two pub elevations get none.
+const JACKSON_LIGHT = `
+  float jacksonLight(vec3 p) {
+    vec2 j=p.xz-vec2(-11.988,7.496);
+    float run=dot(j,vec2(-.99687,.07906));
+    float side=dot(j,vec2(-.07906,-.99687));
+    if(run<=2.56 || run>=23.3 || abs(side)>=.06) return 0.;
+    float socket=fract((run-3.047)/1.084);
+    float tape=exp(-abs(p.y-27.189)*7.)*(.48+2.7*sqrt(socket*(1.-socket)));
+    vec2 pool=vec2(min(abs(run-12.6),abs(run-15.46))*.63,p.y-25.58);
+    float flood=exp(-dot(pool,pool)*.74);
+    return .085+3.4*tape+2.7*flood;
+  }
+`;
+
 // Flat-color drawings of the paintings on Jackson, which belong to their artists.
 // The large panel and the narrow figure have separate wall positions.
 function wallPaint(mesh, a, b) {
-  const mat = paintSign(
+  const mat = wallArt(
     1024,
     768,
     '#fff',
@@ -1015,7 +1031,9 @@ function wallPaint(mesh, a, b) {
       }
       p.globalCompositeOperation='source-over';
     },
-    .82
+    // Lamp color, scaled so that the large painting averages .82.
+    'totalEmissiveRadiance+=uNight*diffuseColor.rgb*vec3(.71,.62,.525)*jacksonLight(vWall);',
+    { pars: 'varying vec3 vWall;' + JACKSON_LIGHT, vpars: 'varying vec3 vWall;', begin: 'vWall=position;' }
   );
   mat.alphaTest = .42;
   const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
@@ -1105,7 +1123,7 @@ export function centralWest(W, add) {
   mesh.material = propMat({
     side: T.DoubleSide, fade: true,
     ...glassEye,
-    fpars: streetGlass,
+    fpars: streetGlass + JACKSON_LIGHT,
     color: `
       // Worn paint on the brick reveals mortar and lighter repairs at grade.
       if (vM.w>22.5 && vM.w<23.5) {
@@ -1138,18 +1156,7 @@ export function centralWest(W, add) {
         totalEmissiveRadiance+=uNight*spill*(diffuseColor.rgb+.018)*vec3(.96,.84,.71);
       }
       if (vM.w>22.5 && vM.w<23.5) {
-        // Project onto the Jackson wall, measured from the corner.
-        // Keep the coping spill off the other two pub elevations.
-        vec2 j=vOb.xz-vec2(-11.988,7.496);
-        float run=dot(j,vec2(-.99687,.07906));
-        float side=dot(j,vec2(-.07906,-.99687));
-        if(run>2.56 && run<23.3 && abs(side)<.06) {
-          float socket=fract((run-3.047)/1.084);
-          float tape=exp(-abs(vOb.y-27.189)*7.)*(.48+2.7*sqrt(socket*(1.-socket)));
-          vec2 pool=vec2(min(abs(run-12.6),abs(run-15.46))*.63,vOb.y-25.58);
-          float flood=exp(-dot(pool,pool)*.74);
-          totalEmissiveRadiance+=uNight*diffuseColor.rgb*vec3(1.,1.93,.49)*(.085+3.4*tape+2.7*flood);
-        }
+        totalEmissiveRadiance+=uNight*diffuseColor.rgb*vec3(1.,1.93,.49)*jacksonLight(vOb);
         vec3 wash=vOb-vec3(-15.451,26.14,7.771);
         totalEmissiveRadiance+=vec3(1.,.42,.095)*.32*exp(-dot(wash,wash)*48.);
       }
