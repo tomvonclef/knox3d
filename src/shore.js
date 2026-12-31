@@ -73,10 +73,13 @@ const cell = (x, z) => {
 // Take the water out of a terrain tile, along the outline itself. The new
 // edge keeps the height of the ground.
 export function cutShores(g, W) {
-  const at = g.attributes.position.array, near = shores(W).filter(({ box: b }) => b[0] < at.at(-3) && b[2] > at[0] && b[1] < at.at(-1) && b[3] > at[2]);
+  const at = g.attributes.position.array, near = shores(W).filter(({ box: b }) => b[0] < at.at(-3) && b[2] > at[0] && b[1] < at.at(-1) && b[3] > at[2])
+    .map(s => ({ ...s, rings: s.paths.map(path => path.map(([x, , z]) => [x, z])) }));
   if (!near.length) return;
   const p = [...at], n = [...g.attributes.normal.array], ids = g.index.array, result = [];
-  const wet = (x, z) => near.some(({ paths }) => paths.reduce((odd, r) => odd !== within(x, z, r.map(q => [q[0], q[2]])), false));
+  // Asked of every triangle, so the box goes first, with room for the shift in follow().
+  const wet = (x, z) => near.some(({ box: [x0, z0, x1, z1], rings }) => x > x0 - 1 && x < x1 + 1 && z > z0 - 1 && z < z1 + 1
+    && rings.reduce((odd, r) => odd !== within(x, z, r), false));
 
   // The stretches of outline on each triangle, end to end across it.
   const chains = new Map();
