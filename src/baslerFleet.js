@@ -28,7 +28,11 @@ export function baslerFleet() {
         [a,top,u],[a,top-.17,u],[.8*a,-.32,keel]];
       if (prev) for (let j=0;j<ring.length;j++) {
         const k=(j+1)%ring.length;
-        g.set(j===2 || j===4 ? rail : white,.44).quad(prev[j],ring[j],ring[k],prev[k]);
+        g.set(j===2 || j===4 ? rail : white,.44);
+        // The keel stops at .35, so the bows close onto one point there.
+        if (prev[0][2]===keel && j===0) g.tri(ring[0],ring[1],prev[1]);
+        else if (prev[0][2]===keel && k===0) g.tri(prev[j],ring[j],ring[0]);
+        else g.quad(prev[j],ring[j],ring[k],prev[k]);
       }
       if (!prev || t===.5) {
         g.set(white,.44);
