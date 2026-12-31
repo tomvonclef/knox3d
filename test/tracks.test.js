@@ -72,6 +72,18 @@ test('all signs and flags share one mesh and one canvas without overlapping', ()
   const all = Object.entries(ART); for (const [i, [n, [x, y, w, h]]] of all.entries()) { assert.ok(x >= 0 && y >= 0 && x + w <= 2048 && y + h <= 1024, n); for (const [k, [u, v, p, q]] of all.slice(i + 1)) assert.ok(x + w <= u || u + p <= x || y + h <= v || v + q <= y, `${n} over ${k}`); }
 });
 
+test('flags show from both sides, and lettering from the front only', () => {
+  const b = new Boards(); cokeSigns(b); const m = b.mesh(); assert.equal(m.material.side, T.FrontSide);
+  const p = m.geometry.attributes.position, uv = m.geometry.attributes.uv, q = [new T.Vector3(), new T.Vector3(), new T.Vector3()], sides = {};
+  for (let i = 0; i < p.count; i += 3) {
+    q.forEach((v, k) => v.fromBufferAttribute(p, i + k)); const n = q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])), c = [0, 1].map(k => (uv.array[2 * i + k] + uv.array[2 * i + 2 + k] + uv.array[2 * i + 4 + k]) / 3), px = [c[0] * 2048, (1 - c[1]) * 1024];
+    const [name] = Object.entries(ART).find(([, [x, y, w, h]]) => px[0] > x && px[0] < x + w && px[1] > y && px[1] < y + h), s = sides[name] ??= { n: new T.Vector3(), area: 0 }; s.n.add(n); s.area += n.length();
+  }
+  assert.deepEqual(Object.keys(sides).sort(), ['cocktails', 'crest', 'power', 'shop', 'tennessee', 'titans']);
+  // Faces turned both ways cancel out. A sign's all look the same way.
+  for (const [name, { n, area }] of Object.entries(sides)) assert.ok(['cocktails', 'shop'].includes(name) ? n.length() > area * .99 : n.length() < area * 1e-3, name);
+});
+
 test('the brick walls reach the ground', () => {
   for (const [name, mesh, wall, length] of [['front', pot, front, FRONT_LENGTH], ['drive', pot, drive, SIDE_LENGTH], ['Coca-Cola front', coke, cokeFront, COKE_FRONT]]) for (let i = 1; i < 20; i++) {
     // The pink shop's front, in jacksonCourt.js, fills this opening.
