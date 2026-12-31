@@ -43,7 +43,8 @@ const off = [
   // Lamps, meters, a planter, a sign and masts in the road
   [307.73, -322.49], [307.72, -321.82], [45.75, 156.14], [484.95, 75.46],
   [620.33, 733.79], [498.39, 56.65], [801.73, -353.28], [814.22, -115.8],
-  [476.56, -775.28], [511.42, 272]
+  [476.56, -775.28], [511.42, 272], [850.46, -136.52], [922.7, -179.39],
+  [958.61, -201.1], [241.3, -762.26]
 ];
 
 // Posts that the October 2025 aerial or the 2016 survey shows close by.
@@ -53,8 +54,8 @@ const moved = [
   [-994.61, -316.23, -993.3, -319.4],
   // Two masts along the guardrail on Neyland Drive
   [161.22, 484.28, 172.8, 478.6], [195.47, 459.59, 202.2, 458.1],
-  // Signals and masts with a pole in the 2016 survey behind the curb or on
-  // the median
+  // Signals and masts with something tall in the 2016 survey behind the
+  // curb or on the median. The second is only about 3.5 m high there.
   [-948.32, 475.53, -948.1, 477.9], [-642.99, 240.18, -642.2, 242.4],
   [-147.94, .14, -145.2, .8], [264.11, -684.44, 266, -688.9],
   [338.87, 377.05, 338.9, 381.2], [-300.01, -749.12, -299.8, -745.1]

@@ -38,27 +38,31 @@
   ["signal", -823.71, 238.89], ["signal", -672.5, 171.8], ["signal", -668.13, 155.82], ["signal", -663.07, 167.58],
   ["signal", -651.44, 719.77], ["signal", -647.41, 230.22], ["signal", -637.31, 226.02], ["signal", -609.69, 315.15],
   ["signal", -604.51, 326.85], ["signal", -561.52, 423.03], ["signal", -538.53, 194.04], ["signal", -476.97, 157.06],
-  ["signal", -121.42, -805.97], ["signal", -72.63, -139.37], ["signal", -53.56, 429.48], ["signal", -44.24, 425.12],
-  ["signal", -32.17, -44.25], ["signal", -1.12, -459.7], ["signal", 63.16, -577.71], ["signal", 203.34, -41.42],
-  ["signal", 246.19, -171.24], ["signal", 305.6, -73.22], ["signal", 383.63, -120.96], ["meter", 22.82, -179.22],
-  ["twin globes", 57.86, 151.61], ["twin globes", 58.98, -74.16], ["meter", 64.92, -90.66], ["meter", 166.88, -122.25],
-  ["meter", 291.44, -328.55], ["meter", 292.02, -581.7], ["twin globes", 302.13, -334], ["twin globes", 305.96, -72.53],
-  ["signal", 469.22, 70.56], ["mast", -170.16, 762], ["mast", -762.08, -890.16]
+  ["signal", -72.63, -139.37], ["signal", -53.56, 429.48], ["signal", -44.24, 425.12], ["signal", -32.17, -44.25],
+  ["signal", 63.16, -577.71], ["signal", 203.34, -41.42], ["signal", 246.19, -171.24], ["signal", 305.6, -73.22],
+  ["signal", 383.63, -120.96], ["meter", 22.82, -179.22], ["twin globes", 57.86, 151.61], ["twin globes", 58.98, -74.16],
+  ["meter", 64.92, -90.66], ["meter", 166.88, -122.25], ["meter", 291.44, -328.55], ["meter", 292.02, -581.7],
+  ["twin globes", 302.13, -334], ["twin globes", 305.96, -72.53], ["signal", 469.22, 70.56], ["mast", -170.16, 762],
+  ["mast", -762.08, -890.16]
 ],
 "Hidden by shade, a tree, a roof or a bridge in the October 2025 aerial, so not checked there.": [
-  ["signal", -707.18, 94.42], ["signal", -702.27, 105.98], ["signal", -677.9, 160.2], ["signal", -68.71, -126.89],
-  ["signal", 211.74, -535.17], ["signal", 342.17, -214.53], ["signal", 381.9, -372.85], ["twin globes", -175.31, -900.47],
-  ["planter", 327.59, 16.29], ["twin globes", 327.9, 16], ["meter", 342.69, -214.43], ["twin globes", 358.46, -208.82]
+  ["signal", -707.18, 94.42], ["signal", -702.27, 105.98], ["signal", -677.9, 160.2], ["signal", 342.17, -214.53],
+  ["twin globes", -175.31, -900.47], ["meter", 342.69, -214.43], ["twin globes", 358.46, -208.82]
+],
+"At the curb in the April 2023 aerial. Shade or a tree hides it in the October 2025 one.": [
+  ["signal", -68.71, -126.89], ["signal", 211.74, -535.17], ["signal", 381.9, -372.85], ["planter", 327.59, 16.29],
+  ["twin globes", 327.9, 16]
 ],
 "Known fault: up to 1 m outside the curb in the October 2025 aerial, with no surveyed pole to move it to.": [
   ["signal", -835.61, 243.89], ["signal", -742.14, 492.25], ["signal", -378.64, 370.23], ["signal", -245.13, -220.12],
-  ["signal", 705.13, -296.92], ["meter", 241.3, -762.26], ["signal", 742.48, -318.62], ["signal", 789.58, -345.92]
+  ["signal", 705.13, -296.92], ["signal", 742.48, -318.62], ["signal", 789.58, -345.92], ["signal", -121.42, -805.97],
+  ["signal", -1.12, -459.7]
 ],
 "Known fault: a mast on a paved shoulder or painted gore. Neither the survey nor the aerials show where its real pole stands.": [
-  ["mast", 850.46, -136.52], ["mast", 890.46, -151.42], ["mast", 922.7, -179.39], ["mast", 958.61, -201.1],
-  ["mast", -306.57, -682.23], ["mast", -929.82, -435.78], ["mast", -786.74, -686.2], ["mast", -162.02, 301.14],
-  ["mast", 432.68, -552.4], ["mast", 628.73, 200.68], ["mast", 635.46, 73.62], ["mast", 640.36, 158.65],
-  ["mast", 648.98, 1.82], ["mast", 671.51, -32.22], ["mast", 705.3, -52.75], ["mast", 745.55, -64.73]
+  ["mast", 890.46, -151.42], ["mast", -306.57, -682.23], ["mast", -929.82, -435.78], ["mast", -786.74, -686.2],
+  ["mast", -162.02, 301.14], ["mast", 432.68, -552.4], ["mast", 628.73, 200.68], ["mast", 635.46, 73.62],
+  ["mast", 640.36, 158.65], ["mast", 648.98, 1.82], ["mast", 671.51, -32.22], ["mast", 705.3, -52.75],
+  ["mast", 745.55, -64.73]
 ],
 "A real tree in the survey or the October 2025 aerial, on a median, bed, planter or curb extension that the model paves.": [
   ["tree", -767.2, -902.8], ["tree", -757.3, -891.8], ["tree", -749.8, -882.1], ["tree", -741.4, -874.5],

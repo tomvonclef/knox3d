@@ -35,9 +35,10 @@ test('lanes are found on the ground, on bridges and below them', () => {
   // The widened shoulder on Western, and its south parapet
   assert.equal(lane(-670.56, 33.64, -190.11), 'deck');
   assert.equal(lane(-688.02, 33.3, -210.37), undefined);
-  // The other bridges: Hall of Fame Drive, I-40, the Summit Hill viaduct
-  // and the Henley Street Bridge, then the middle of every road deck
-  for (const [x, z] of [[434, -908], [-420, -804], [304, -680], [170, 634]])
+  // The other bridges: Hall of Fame Drive with its outer lane, which a
+  // mapped footway overlaps, I-40, the Summit Hill viaduct and the Henley
+  // Street Bridge, then the middle of every road deck
+  for (const [x, z] of [[434, -908], [450, -900.7], [447.5, -940], [-420, -804], [304, -680], [170, 634]])
     assert.equal(lane(x, W.surfAt(x, z), z), 'deck', `a lane at ${x}, ${z}`);
   let decks = 0;
   for (const { src, P, lo, hi, side } of deckShapes(W.city.decks).D) {

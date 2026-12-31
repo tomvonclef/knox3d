@@ -45,9 +45,9 @@ export function laneFinder(W, kerb) {
   // A post stands in the road when it is well inside the deck on both sides.
   // Look across to the outer edge of all the decks at that height, because
   // the two halves of a divided bridge often overlap along the median.
-  // Lamps are fixed to the parapet, and footways have decks of their own,
-  // but most streets also carry a sidewalk of up to 2.6 m inside the edge.
-  // Freeways, parkways and Western Avenue, which is measured, don't.
+  // Lamps are fixed to the parapet, but most streets also carry a sidewalk
+  // of up to 2.6 m inside the edge. Freeways and parkways have one only
+  // beside a mapped footway, and Western Avenue, which is measured, has none.
   // Overlapping decks can differ in height by more than a meter.
   // The Summit Hill slab has its own curbs: see below.
   const { D } = deckShapes(W.city.decks);
@@ -66,9 +66,11 @@ export function laneFinder(W, kerb) {
     }
   };
   const onDeck = (x, y, z) => spans.some(d => {
-    const n = across(d, x, y, z), edge = measured.has(d) || d.src[2] < 2 ? 1.2 : 2.8;
-    // Western's widened deck covers the mapped footways beside it.
-    if (!n || !measured.has(d) && walks.some(o => across(o, x, y, z))) return false;
+    const n = across(d, x, y, z);
+    if (!n) return false;
+    // The map gives a footway about 6 m, often over the lane beside it, so
+    // it only shows that this side has a sidewalk along the edge.
+    const walk = !measured.has(d) && (d.src[2] > 1 || walks.some(o => across(o, x, y, z))), edge = walk ? 2.8 : 1.2;
     for (let v = -edge; v <= edge + .01; v += .2) if (!spans.some(o => across(o, x + n[0] * v, y, z + n[1] * v, 1.6))) return false;
     return true;
   });

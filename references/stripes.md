@@ -1304,23 +1304,26 @@ some ended up in a lane. `node tools/lanes.mjs` checks every one, and the
 trees where they are drawn, against the curb map and the mapped lanes. On
 a bridge, a post counts when it stands more than 2.8 m inside the outer
 edge of all the decks at its height, which leaves room for a sidewalk. On
-freeways, parkways and Western Avenue the margin is 1.2 m. Posts on a
-separate footway deck are left alone.
-[streetClear.js](../src/streetClear.js) leaves out 100 posts and moves 11.
+freeways, parkways and Western Avenue the margin is 1.2 m, or 2.8 m where a
+freeway or parkway has a mapped footway. Almost every footway in the map is
+6 m wide and reaches over the lane beside it, so its own width isn't used.
+[streetClear.js](../src/streetClear.js) leaves out 104 posts and moves 11.
 The filter runs after each random draw, so everything else keeps its place.
 
 The 11 have a measured place. Three signals, at West Hill Avenue and at the
 ramp to Blackstock Avenue, and two lamps along the guardrail on Neyland
-Drive follow the October 2025 aerial. Four signals and two masts moved to a
+Drive follow the October 2025 aerial. Three signals and two masts moved to a
 pole in the 2016 survey, up to 4.9 m away: signals near (−948, 478),
-(−642, 242), (−145, 1) and (266, −689), and masts at (338.9, 381.2) and
-(−299.8, −745.1).
+(−145, 1) and (266, −689), and masts at (338.9, 381.2) and
+(−299.8, −745.1). One more signal moved behind the curb at (−642.2, 242.4),
+where the survey has something about 3.5 m high.
 
-The other 100 stood in a lane or a crosswalk without a measured place
+The other 104 stood in a lane or a crosswalk without a measured place
 nearby. The aerial shows traffic lanes where 11 stood on the Summit Hill
 Drive viaduct, and lanes or an empty median where ten masts stood on the
 Hall of Fame Drive, James White Parkway and I-40 bridges. The survey has no
-pole at any of those ten. The masts along the edges of those bridges stay,
+pole at any of those ten, nor at three more in the lanes of the parkway
+near (851, −137), (923, −179) and (959, −201). The masts along the edges of those bridges stay,
 though their places are generated too.
 
 `test/lanes.json` lists those that stay, by reason. The largest group is
@@ -1329,7 +1332,7 @@ shows a median with grass and a row of trees. Buildings shade it in the
 2025 one. The model paves that median, so the posts look as if they stand
 in the road. Modeling the median would settle them. The rest were compared
 with the October 2025 aerial and the survey one by one. Most stand behind the
-curb, on a median, or are real trees in beds that the model paves. Twelve are
-hidden from above. The list names 24 as known faults: eight up to 1 m outside
-the curb, and 16 masts on a paved shoulder or painted gore, where neither
+curb, on a median, or are real trees in beds that the model paves. Seven are
+hidden from above. The list names 22 as known faults: nine up to 1 m outside
+the curb, and 13 masts on a paved shoulder or painted gore, where neither
 source shows the real pole.
