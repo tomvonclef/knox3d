@@ -52,7 +52,8 @@ const around = [
   { id: 'd7b', name: 'd7b-tapp-optical', box: [384, 896, 512, 1024], density: 8, ground: 1024 },
   { id: 'e7a', name: 'e7a-kerns-food-hall', box: [512, 896, 640, 1024], density: 8, ground: 1024 },
   { id: 'e7b', name: 'e7b-flagship-way', box: [640, 896, 768, 1024], density: 8, ground: 1024 },
-  { id: 'a6', name: 'a6-neyland-stadium', box: [-640, 640, -256, 1024], density: 8, ground: 2048 }, // larger, to hold the stadium whole
+  { id: 'a6', name: 'a6-neyland-stadium', box: [-640, 640, -256, 1024], density: 8, ground: 2048, // larger, to hold the stadium whole
+    blank: ['neyland_pilot'] }, // for games to put their own there: BLANKABLE in src/neylandField.js
 ];
 // Fort Sanders and the University of Tennessee, west of the columns above: x and y come before a
 const campus = [
