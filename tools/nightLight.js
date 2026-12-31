@@ -6,6 +6,11 @@ export const GLOW = 4;
 // src/street.js) is the palest lens and takes on the most lamplight, so it gets half as much as red and amber.
 export const SIGNAL_LIGHT = 'mix(5.,id>11.5?.25:.5,uNight)';
 
+// Signals modeled by hand each have a strength and paint of their own. At night their lit lenses, which Geo.lens() marks, get the same light as
+// the others.
+export const dimLenses = shader => (!shader.includes('varying vec4 vM;') ? shader : shader.replace('#include <lights_physical_fragment>',
+  `if(uNight>.5&&vM.z!=0.&&abs(vM.w-.25)<.1){ float id=diffuseColor.g>diffuseColor.r?12.:10.; totalEmissiveRadiance=diffuseColor.rgb/max(diffuseColor.r,diffuseColor.g)*${SIGNAL_LIGHT}; }\n$&`));
+
 // Small pieces of one color share a patch on the sheet if a lamp lights them alike. What they give off, red, green and blue from 0 to 255
 // as in the night picture, may then be 2 levels apart. Lamplight on a pale wall is only about 50 there and drawn four times as bright, so
 // larger steps would show as patches of pink, green and violet.

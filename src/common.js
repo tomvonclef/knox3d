@@ -286,6 +286,8 @@ export class Geo {
   push(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) { this.st.push(this.M.clone().multiply(new T.Matrix4().compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), new V3(s, s, s)))); return this; }
   pop() { this.st.pop(); return this; }
   set(col, ro = .8, me = 0, em = 0, pat = 0) { _c.set(col); this.col = [_c.r, _c.g, _c.b]; this.mt = [ro, me, em, pat]; return this; }
+  // After set(): what follows is a traffic signal's lens. Pattern .25 paints nothing, but an export knows it by that: tools/nightLight.js
+  lens() { this.mt[3] = .25; return this; }
   add(g, mat) { const M = mat ? this.M.clone().multiply(mat) : this.M, N = new T.Matrix3().getNormalMatrix(M), P = g.attributes.position, Q = g.attributes.normal; for (let i = 0; i < P.count; i++) { _v.fromBufferAttribute(P, i).applyMatrix4(M); this.p.push(_v.x, _v.y, _v.z); _n.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); this.n.push(_n.x, _n.y, _n.z); this.c.push(...this.col); this.m.push(...this.mt); this.x.push(this.part); } return this; }
   tf(x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) { return new T.Matrix4().compose(new V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new V3(sx, sy, sz)); }
   box(x, y, z, w, h, d, rx, ry, rz) { return this.add(base('b', () => new T.BoxGeometry(1, 1, 1)), this.tf(x, y, z, w, h, d, rx, ry, rz)); }

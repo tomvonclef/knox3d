@@ -5,7 +5,9 @@ import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { GROUND_WGSL } from '../src/groundPlugin.js';
 import { collectParts } from '../tools/city/convert.mjs';
-import { GLOW, lightGroup, SIGNAL_LIGHT } from '../tools/nightLight.js';
+import { Geo } from '../src/common.js';
+import { crossingSignal } from '../src/fixtures.js';
+import { dimLenses, GLOW, lightGroup, SIGNAL_LIGHT } from '../tools/nightLight.js';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8'), numbers = list => list.split(',').map(Number);
 
@@ -32,6 +34,20 @@ test('only the night pictures of an export hold dimmer traffic signals', async (
   assert.equal(street.match(/SIGNAL_LIGHT: '([\d.]+)'/)[1], day);
   assert.deepEqual([+green, +others], [GLOW / 16, GLOW / 8]);
   assert.match(await read('../tools/bake.js'), /b\.defines = \{[^\n]*?m\.defines\?\.SIGNAL_LIGHT && \{ SIGNAL_LIGHT \}/);
+});
+
+test('signals modeled by hand are as dim in the night pictures as the others', async () => {
+  const G = new Geo(); crossingSignal(G, 0, 0, 0, 0, Math.PI / 2);
+  const { color, aM } = G.done().attributes, lit = new Set(), marked = new Set();
+  for (let i = 0; i < aM.count; i++) { const at = [color.getX(i), color.getY(i)].map(v => v.toFixed(2)).join(); if (aM.getZ(i)) lit.add(at); if (aM.getZ(i) && Math.abs(aM.getW(i) - .25) < .1) marked.add(at); }
+  assert.equal(lit.size, 2); // red and green
+  assert.deepEqual(marked, lit);
+  const plain = 'void main(){ #include <lights_physical_fragment> }', prop = 'varying vec4 vM; ' + plain, dim = dimLenses(prop);
+  assert.equal(dimLenses(plain), plain); // buildings and the ground have no such numbers
+  assert.ok(dim.indexOf('totalEmissiveRadiance=diffuseColor.rgb/max(diffuseColor.r,diffuseColor.g)*' + SIGNAL_LIGHT) < dim.indexOf('#include'));
+  assert.match(dim, /if\(uNight>\.5&&vM\.z!=0\.&&abs\(vM\.w-\.25\)<\.1\)/);
+  for (const file of ['bake', 'bakeCheck']) assert.match(await read(`../tools/${file}.js`), /dimLenses\(s\.fragmentShader\)/);
+  for (const file of ['baker', 'bijou', 'depotWires', 'sterchi']) assert.match(await read(`../src/${file}.js`), /\.lens\(\)/);
 });
 
 // JPEG halves the resolution of colors, which tints dim lamplight.

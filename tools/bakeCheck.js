@@ -1,7 +1,9 @@
 // Runs in the browser beside the built city: compares a baked block with the city it was baked from, landmark by landmark. Each
 // sample is a spot on a landmark's surface. The city's own shader colors it, on the mesh itself with its own matrix, and the block's
-// textures should show the same there. Street lamps and reflections are left out of both.
+// textures should show the same there. Street lamps and reflections are left out of both, and traffic signals are as dim at night as
+// an export wants them.
 import * as T from 'three';
+import { dimLenses } from './nightLight.js';
 
 const SIDE = 64, GLOW_LIMIT = 4, DOT = 1 / 16; // samples along a side of the picture they are drawn in, and the brightest light and the finest dot, in meters, that a sheet holds
 const place = ([x, y, z]) => [x, y, z].map(q => Math.round(q * 50)).join(); // 2 cm
@@ -48,7 +50,7 @@ function shade(R, U, mesh, matrix, samples, corner) {
   m.onBeforeCompile = (s, r) => {
     own.onBeforeCompile.call(own, s, r); s.vertexShader = 'attribute vec2 aSpot; attribute vec3 aAway; varying vec3 vFrom;\n' + s.vertexShader; const end = s.vertexShader.lastIndexOf('}');
     s.vertexShader = s.vertexShader.slice(0, end) + 'vec3 stand=(modelMatrix*vec4(position,1.)).xyz; vFrom=stand+aAway*30.-vec3(0.,4.,0.);\n#ifdef USE_FOG\n vHz=stand-vFrom;\n#endif\n gl_Position=vec4(aSpot*2.-1.,0.,1.); }';
-    s.fragmentShader = 'layout(location=1) out highp vec4 shine; varying vec3 vFrom;\n' + s.fragmentShader.replace(/\bcameraPosition\b/g, 'vFrom').replace('#include <lights_physical_fragment>', '{ gl_FragColor=vec4(diffuseColor.rgb+totalEmissiveRadiance*(1.-uNight),diffuseColor.a); shine=vec4(totalEmissiveRadiance,1.); return; }\n#include <lights_physical_fragment>');
+    s.fragmentShader = 'layout(location=1) out highp vec4 shine; varying vec3 vFrom;\n' + dimLenses(s.fragmentShader).replace(/\bcameraPosition\b/g, 'vFrom').replace('#include <lights_physical_fragment>', '{ gl_FragColor=vec4(diffuseColor.rgb+totalEmissiveRadiance*(1.-uNight),diffuseColor.a); shine=vec4(totalEmissiveRadiance,1.); return; }\n#include <lights_physical_fragment>');
   };
   const M = new T.Mesh(G, m), scene = new T.Scene(), camera = new T.Camera(); scene.fog = window.V.scene.fog; scene.matrixWorldAutoUpdate = false; M.frustumCulled = M.matrixAutoUpdate = false; M.matrixWorld.copy(matrix); scene.add(M);
   const target = new T.WebGLRenderTarget(SIDE, SIDE, { type: T.FloatType, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, count: 2 }), out = []; let sun;

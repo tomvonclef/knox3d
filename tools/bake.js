@@ -12,7 +12,7 @@ import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
 import { frameOf, hasFrames, readOwnFrames, sizeInSoup, useOwnFrames } from './ownFrame.js';
 import { pixelsPerMeter } from './density.js';
-import { GLOW, lightGroup, SIGNAL_LIGHT } from './nightLight.js';
+import { dimLenses, GLOW, lightGroup, SIGNAL_LIGHT } from './nightLight.js';
 import { packRoads } from '../src/roadTable.js';
 import { OWN_PAINT } from '../src/ownPaint.js';
 import { FACADE, facadeRow, fits, fitWall, markPiece, PATTERN, patternRow, rowList, SPOT, TINTED } from '../src/surfaceRows.js';
@@ -94,7 +94,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
  vHz=bkP-bkE;
 #endif
  gl_Position=vec4(aBU*2.-1.,0.,1.); }`; if (framed) s.vertexShader = readOwnFrames(s.vertexShader);
-      s.fragmentShader = 'layout(location=1) out highp vec4 bk1; layout(location=2) out highp vec4 bk2; layout(location=3) out highp vec4 bk3;\n' + V0 + COL + s.fragmentShader.replace(/\bcameraPosition\b/g, 'bkE').replace('#include <lights_physical_fragment>', `{ vec3 bN=normalize(bkN), bT=normalize(bkT-bN*dot(bkT,bN)), bB=cross(bN,bT); float bA=${blend ? 'diffuseColor.a' : '1.'};
+      s.fragmentShader = 'layout(location=1) out highp vec4 bk1; layout(location=2) out highp vec4 bk2; layout(location=3) out highp vec4 bk3;\n' + V0 + COL + dimLenses(s.fragmentShader).replace(/\bcameraPosition\b/g, 'bkE').replace('#include <lights_physical_fragment>', `{ vec3 bN=normalize(bkN), bT=normalize(bkT-bN*dot(bkT,bN)), bB=cross(bN,bT); float bA=${blend ? 'diffuseColor.a' : '1.'};
  gl_FragColor=vec4(bkS(diffuseColor.rgb+totalEmissiveRadiance*(1.-uNight)),bA); bk1=vec4(1.,clamp(roughnessFactor,0.,1.),clamp(metalnessFactor,0.,1.),bA); bk2=vec4(vec3(dot(normal,bT),dot(normal,bB),dot(normal,bN))*.5+.5,bA); vec3 bE=totalEmissiveRadiance; bk3=vec4(bkS(bE/${GLOW}.),bA); return; }\n#include <lights_physical_fragment>`); }; return b; };
   const mk = (S, tris, uvs, tans, face, extra, MARKS = 0) => { const g = new T.BufferGeometry(); for (const [k, src] of S.a) { const s = S.size.get(k), o = new Float32Array((tris.length + extra.length * 2) * 3 * s); let w = 0; for (const t of tris) for (let i = t * 3 * s; i < (t + 1) * 3 * s; i++) o[w++] = src[i]; for (const e of extra) for (const q of [0, 1, 2, 0, 2, 3]) { if (k === 'position') for (let c = 0; c < 3; c++) o[w++] = e.p[c] + (e.ax[c] * [-1, 1, 1, -1][q] + e.ay[c] * [-1, -1, 1, 1][q]) * .15; else if (k === 'normal') for (let c = 0; c < 3; c++) o[w++] = e.n[c]; else for (let c = 0; c < s; c++) o[w++] = k === e.cn && c < 3 ? e.c[c] : src[e.t * 3 * s + c]; } g.setAttribute(k, new T.BufferAttribute(o, s)); }
     useOwnFrames(g, S, [...tris, ...extra.flatMap(e => [e.t, e.t])]); const framed = hasFrames(S);
