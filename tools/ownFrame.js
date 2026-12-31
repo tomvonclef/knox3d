@@ -12,6 +12,10 @@ export function frameOf(soup, matrix) {
   return known < 0 ? soup.frames.push({ matrix: matrix.clone(), back: matrix.clone().invert(), upright: new T.Matrix3().setFromMatrix4(matrix).transpose() }) - 1 : known;
 }
 
+// How many numbers a soup holds for each corner. Normals are turned to the map as three numbers, even from street furniture and rooftop
+// units, whose meshes pack them in four. Reading them as four gives every corner another one's normal.
+export const sizeInSoup = (name, attribute) => (name === 'normal' ? 3 : attribute.itemSize);
+
 export const hasFrames = soup => !!soup.frames?.some(({ matrix }) => !matrix.equals(still));
 
 // geometry: triangles of the soup without an index, on the map. from: which of the soup's triangles each one comes from.
