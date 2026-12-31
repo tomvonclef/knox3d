@@ -4,6 +4,7 @@ import * as T from 'three';
 import { Geo, mix, propMat } from './common.js';
 import { poly } from './church.js';
 import { solid, rect } from './market.js';
+import { roofColor } from './roofColor.js';
 import { paintSign, signArrow } from './signs.js';
 
 const X = -19.5, Z = 356, A = .421, C = Math.cos(A), S = Math.sin(A), Q = Math.PI / 2;
@@ -254,7 +255,7 @@ function portico(G) {
 
 // The classroom ranges have separate ridges, with a court between the
 // church and West Hill. Fenestration on the rear ranges is approximate.
-function school(G) {
+function school(G, roof) {
   hall(G, -21.4, 31.77, 49.5, 11.5, 41.95, 44.97);
   hall(G, -39.61, 18.08, 25.23, 11.82, 40.94, 44.93, Q);
   G.push(3.36, 0, 31.77, 0, Q);
@@ -267,9 +268,10 @@ function school(G) {
   stone(G).box(-70.06, 37.31, 21.74, 20.46, 12.24, 24.17)
     .box(-53, 36.18, 26.73, 14.94, 6.13, 14.88)
     .box(-29.73, 37.51, 19.13, 10.99, 13.8, 15.18);
-  for (const [x, z, w, d, h] of [[-70.06, 21.74, 20.78, 24.54, 43.47],
+  // White in the middle, with gray slopes around it. All drawn flat here.
+  for (const [x, z, w, d, h, color = '#898178'] of [[-70.06, 21.74, 20.78, 24.54, 43.47, roof],
     [-53, 26.73, 15.2, 15.22, 39.31], [-29.73, 19.13, 11.12, 15.38, 44.48]])
-    G.set('#898178', .94, 0, 0, 15).box(x, h, z, w, .25, d);
+    G.set(color, .94, 0, 0, 15).box(x, h, z, w, .25, d);
   stone(G).box(-54.33, 32.43, 7.87, 16.8, 8.45, 4.1);
   for (const [x, z, length, turn, n, top] of [[-21.4, 37.53, 48, 0, 12, 41.57],
     [-113.7, 33.41, 30, 0, 8, 37.95], [-70.06, 33.84, 19, 0, 5, 42.23],
@@ -562,7 +564,7 @@ export function methodist(W, add) {
   tower(G);
   nave(G);
   portico(G);
-  school(G);
+  school(G, roofColor(W, 834, -673));
   approach(W, G);
   furniture(G, W);
   boards(G, W);

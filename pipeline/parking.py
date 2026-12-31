@@ -561,6 +561,24 @@ with Path(__file__).with_name('parking_clearance.json').open() as review:
             EDGES.extend(map(tuple, pairs))
 
 
+# Orange or yellow things that 2e_cars.py took for game-day tents. The tents
+# stay in cars.dat, as the cars do, so that the rest keep their draws.
+FALSE_TENTS = [
+    # Containers behind the grain elevator, red patio umbrellas, an orange
+    # machine in a gravel yard and a striped roof that is there all year.
+    (7514, -8678), (7342, -8657), (2846, -7840), (-6174, -5510),
+    (-6587, -1513), (-6558, -1490), (-6650, -1474),
+    # Red cars, a pickup and a truck, then yellow leaves.
+    (6545, 522), (-5791, 2186), (-2983, 5681), (-8579, 6535),
+    (6106, 2966), (6083, 2976), (5148, 3408),
+    # A yellow box on a roof, a skip, a painted patch of pavement, a tiled
+    # roof and the bare earth of a building site.
+    (-7303, 6384), (-5384, 6896), (-10153, 8532), (-7063, 8572),
+    (-9626, 8645), (-9461, 8969), (-9453, 9007), (-9418, 8987),
+]
+EDGES.extend(FALSE_TENTS)
+
+
 def correct_parking(data):
     # The two cars by the boathouse park parallel to the track.
     corrections = {

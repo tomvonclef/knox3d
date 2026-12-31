@@ -5,6 +5,7 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { paintSign } from './signs.js';
 import { face, lit, shade } from './crossover.js'; import { glazed } from './courtblock.js';
+import { roofColor } from './roofColor.js';
 // DECK: the two runs of railing, either side of the footbridge, whose drawn deck is 6 m wide about u = 42.4.
 // APRON: the level deck behind the coping, as u0, u1, v0 and height. By the garage the LiDAR drops from 31.45 to 31.09 m.
 const DECK = [[4, 39.4], [45.4, 53.3]], APRON = [[4, 51.6, 70, 31.45], [48, 51.6, 64, 31.45, 70], [51.6, 53.4, 70, 31.09]], WALL = [[507.6, 26.9, 494.6, .5], [480.8, 44.4, 507.6, 26.9]], RY = .4217, BAND = '#4a4b4d', RAIL = '#2b2f33', ROW = 1.848, BAY = 1.553;
@@ -77,7 +78,7 @@ function tower(G, W) {
   face(G, [4, 77.1], [53.4, 77.1], L => { G.set('#a39d90', .92, 0, 0, 15).box(L / 2, 27.2, -.65, L, 9.1, 1.3).set('#6f6b63', .95); for (let i = 1; i < 8; i++) G.box(i * L / 8, 27.2, .005, .05, 9.1, .02); G.set('#8d887c', .9, 0, 0, 15).box(L / 2, 31.62, -.6, L + .1, .3, 1.5); });
   for (const [a, b] of DECK) { G.set('#3a3d40', .5, .5); const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) G.box(a + (b - a) * i / n, 32.3, 76.5, .05, 1.1, .05); for (const y of [32.05, 32.4, 32.83]) G.box((a + b) / 2, y, 76.5, b - a, .045, .045); }
   // on the roof: a drum for the lifts and a gray box
-  G.set('#55585b', .7, .2, 0, 5).cyl(25.4, 128.23, 17, 8.4, 3.54, 8, 1, 0, Math.PI / 8).set('#8d9092', .8).box(25.4, 130.1, 17, 12.6, .2, 12.6);
+  G.set('#55585b', .7, .2, 0, 5).cyl(25.4, 128.23, 17, 8.4, 3.54, 8, 1, 0, Math.PI / 8).set(roofColor(W, 536, 3790), .8).box(25.4, 130.1, 17, 12.6, .2, 12.6);
   // The 2016 lift box is 10 m square with its roof at 135.75. The larger
   // white sign screen in the 2025 photos rises to 139 m on its 12 m plinth.
   G.set('#8d9092', .85).box(25.4, 132.96, 16.9, 10, 5.52, 10);
@@ -101,7 +102,7 @@ function yellow(G, W) {
   // the front on State Street
   wall([0, -15.2], [0, .5], 25.85, L => { const g = h(-1, -7); G.set(shade(Y, .82), .85).box(L / 2, 25.88, -.1, L + .1, .1, .5).set(TRIM, .8, 0, 0, 5).box(L / 2, 23.05, .06, L, .34, .12); for (const x of [2, 5.95, 9.85, 13.8]) win(x, 24.2, 1.5, 1.35, 2, 1); for (const x of [2.3, 6, 13.3]) glazed(G, r, x, g + 1.75, 2.9, 2.3, 3, 1, { z: .02, frame: '#4a3c30', blind: 0 }); G.set('#3b2f28', .6).box(9.65, g + 1.3, .03, 1.9, 2.6, .1).set('#24282a', .1, .4).box(9.65, g + 1.5, .08, 1.5, 1.7, .03); });
   // dark roll roofing in two low slopes, behind parapets whose backs are bare brick
-  const R = (a, b, c, d) => G.set('#3d3c3b', .95, 0, 0, 15).quad(a, b, c, d); R([.3, 24.05, .3], [33.8, 24.05, .3], [33.8, 25.4, -7], [.3, 25.4, -7]); R([33.8, 24.2, -13], [.3, 24.2, -13], [.3, 25.4, -7], [33.8, 25.4, -7]); G.set('#3d3c3b', .95, 0, 0, 15).box(11.9, 24, -14, 23.2, .1, 2.1);
+  const R = (a, b, c, d) => G.set(roofColor(W, 812), .95, 0, 0, 15).quad(a, b, c, d); R([.3, 24.05, .3], [33.8, 24.05, .3], [33.8, 25.4, -7], [.3, 25.4, -7]); R([33.8, 24.2, -13], [.3, 24.2, -13], [.3, 25.4, -7], [33.8, 25.4, -7]); G.set(roofColor(W, 812), .95, 0, 0, 15).box(11.9, 24, -14, 23.2, .1, 2.1);
   G.set('#7a4737', .92, 0, 0, 16).box(.38, 25.05, -7.3, .12, 1.5, 15.2).box(33.62, 24.9, -7, .1, 1.3, 7).box(24.9, 25.2, -12.6, 1.3, 1.9, .9).set(DK, .8).box(24.9, 26.2, -12.6, 1.5, .1, 1.1);
 }
 // the wall that holds the car park south of it up over the lower one: a curb a meter wide on top, as the ground under it takes two to fall
@@ -138,7 +139,7 @@ function towerSigns(plaza) {
 // Riverview Tower. The scan picks out the silver spandrels every 3.81 m,
 // three balconies at each end and four terraces on alternate long sides.
 // The lowest rows extend the rhythm down to the street by eye.
-function riverview(add) {
+function riverview(W, add) {
   const G = new Geo(), r = rng(602), radius = 9.5, base = 20.3, walls = [];
   function outline(north, south) {
     const edge = [];
@@ -200,10 +201,10 @@ function riverview(add) {
     const [x, z] = edge[i], [u, v] = edge[(i + 1) % edge.length];
     G.set('#737781', .49, .35, 0, 5);
     wall(x, z, u, v, 111.2, 115.25);
-    G.set('#98958b').tri([x, 115.25, z], [u, 115.25, v], [0, 115.25, 0]);
+    G.set(roofColor(W, 17, 4222)).tri([x, 115.25, z], [u, 115.25, v], [0, 115.25, 0]);
   }
   G.set('#868786', .83, 0, 0, 5).box(0, 116.31, 0, 22.4, 2.16, 18.19);
-  G.set('#afa99b').box(0, 117.42, 0, 22.65, .16, 18.43).cyl(-6.32, 124.05, .45, .11, 13.35, 6, .37);
+  G.set(roofColor(W, 17, 4504)).box(0, 117.42, 0, 22.65, .16, 18.43).set('#afa99b').cyl(-6.32, 124.05, .45, .11, 13.35, 6, .37);
   const m = add(G, 444.66, 0, 116.1, .431);
   m.name = 'riverview_tower'; m.material = lit();
   m.userData.solidWalls = walls;
@@ -251,7 +252,7 @@ function riverview(add) {
 export function plaza(W, add) {
   const G = new Geo(), Q = new Geo(); tower(G, W); const m = add(G, 355.5, 0, 30.3, RY); m.material = lit(); m.name = 'plaza_foot';
   Q.push(462.6, 0, 14.3, 0, .4111); yellow(Q, W); Q.pop(); retaining(Q); hoarding(Q, W); const n = add(Q, 0, 0, 0); n.material = lit(); n.name = 'state_street_yellow_building';
-  towerSigns(m); riverview(add);
+  towerSigns(m); riverview(W, add);
 }
 const plazaPt = (u, v) => [355.5 + u * Math.cos(RY) + v * Math.sin(RY), 30.3 - u * Math.sin(RY) + v * Math.cos(RY)];
 // The south deck for walkers: the 4 m ground grid sags toward Main Street, so these carry on level to the railing at v = 76.5.

@@ -11,6 +11,17 @@ On December 28 and 29, 2026 the roofs of the whole detailed map were compared wi
 - **Lanes and curb cuts under the L-shaped block:** it replaced a parking lot that the April 2023 frame still shows. Two of the lot's aisles ran through it in the road data, and two of their curb cuts sloped into its storefronts. Both aisles and their three curb cuts are gone. No car or curbside object moved.
 - **The Coliseum's ramps, footbridges, raised walk and stair tower:** see [the measurements](../references/east-side.md#coliseum-ramps-and-footbridges).
 
+## Roof colors
+
+On December 31, 2026 the drawn color of every flat landmark roof was compared with the color in `city.dat`. Many landmarks had a fixed tan or dark gray where the aerials of 2021, 2023 and 2025 show a white membrane. Thirty-one landmark files now take the sampled color through `roofColor`. Two rules for the other buildings were wrong as well: one light flat roof in six was drawn 28% darker, and 97 pitched roofs without a surveyed shape got a shingle color at random. Eight samples took in shade or a yard along with the roof and were read again from the October 2025 aerial: parts 748, 752, 753, 796, 811, 1109, 1114 and 1131. The house of parts 685 and 686 had a dark color set by hand. Part 1108 lacked the correction for haze. The boathouses and other roofs of green or teal metal are now drawn as such. `test/roofs.test.js` lists the eleven landmark roofs that differ on purpose, with the reasons.
+
+These looked wrong in the comparison and stay as they are:
+
+- **In a shadow or under trees in the aerials:** part 681, and part 494 by the trees.
+- **The top deck of a garage:** part 235. The tower beside it shades half of it in all three aerials.
+- **A tiled roof with a white tower:** part 66 is drawn as one plain roof. The color is right and the shape isn't.
+- **Drawn as open parking decks:** parts 323, 391 and 392. The aerials show roofs over them, one with a pool terrace. They need remodeling.
+
 ## Left alone
 
 - The laser and the photograph disagree, or trees hide the roof: parts 807, 962, 1109 and 1111.

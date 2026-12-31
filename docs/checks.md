@@ -20,6 +20,8 @@ Recent checks include the Main Street entrance to the City-County Building, the 
 
 The [2025 aerial comparison](../checks/aerial-roofs.md) lists the roofs, decks and demolished buildings corrected across the map, and those left alone.
 
+`node tools/roofs.mjs` compares the color drawn on each flat landmark roof with the color that `city.dat` holds from the October 2025 aerial, and lists the ones that are too light or too dark. Add `--all` to print every roof. Before you change one, compare the 2021 and 2023 aerials too: the 2025 frame was taken with a low sun and tints shadows brown. `test/roofs.test.js` keeps the reasons for the roofs that differ on purpose.
+
 ## The whole map against the evidence
 
 `tools/audit/run.sh` measures the ground, trees, buildings, bridges and roof colors against the 2016 survey, five aerials and current OpenStreetMap. It prints today's numbers beside those of December 30, 2026, the best so far and the repair targets, and fails if a finished repair has been undone. Run it before and after a change to the pipeline or the map data: see [its README](../tools/audit/README.md). `node --test test/audit.test.js` tests the audit's own measurements and `pipeline/patch_data.py`.

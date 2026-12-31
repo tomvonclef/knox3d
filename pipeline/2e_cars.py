@@ -32,7 +32,8 @@ for k in range(K):
     off = np.abs((t - ori + np.pi/4) % (np.pi/2) - np.pi/4); r = r - np.clip(off - .1, 0, 1)*.5; m = r > best; best[m] = r[m]; bang[m] = t
 log('matched'); best[~dom] = -9; peak = (best == ndi.maximum_filter(best, 3)) & (best > .08); zz, xx = np.nonzero(peak); o = np.argsort(-best[zz, xx]); zz, xx = zz[o], xx[o]
 q = np.round((bang[zz, xx] - ori[zz, xx])/(np.pi/2)); A = ori[zz, xx] + q*np.pi/2; X, Z = xx/2 + .25 - H, zz/2 + .25 - H; B = best[zz, xx]
-# tailgate tents: orange canopies three meters across and more
+# tailgate tents: orange canopies three meters across and more. Keep every one: each takes a random draw in the viewer,
+# so a missing one changes other tents and cars. List what isn't a tent in FALSE_TENTS in parking.py, which hides it later
 om = (im[0] - im[2] > 62) & (im[0] > 185) & (im[1] > 90) & free & ~big_; Lb, n = ndi.label(ndi.binary_closing(om, iterations=1)); ar = np.bincount(Lb.ravel())/4; tents = []
 for i, sl in enumerate(ndi.find_objects(Lb), 1):
     if not 5 < ar[i] < 90: continue
