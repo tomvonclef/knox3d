@@ -9,7 +9,7 @@ import { BLOCKS } from './blocks.mjs';
 import { scan } from './scan.mjs';
 
 // Only geometry and sign builders whose output the scan sees belong here.
-// market.js and stadium.js close over shader patches that the scan cannot see.
+// It sees their shader code, but not what its uniforms hold.
 // Unknown files, shader code, map data, tools and dependencies invalidate every block.
 const scanned = new Set(`
   alumni andrewJohnson arcade artMuseum atchley austinPeay ayresHall baker bankOfAmerica
