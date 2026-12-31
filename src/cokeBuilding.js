@@ -12,7 +12,7 @@ import { face, shade, street } from './crossover.js';
 import { mirrorGlass } from './reflections.js';
 import { rect, solid } from './market.js';
 import { poly, up } from './church.js';
-import { paintSign } from './signs.js';
+import { wallArt } from './signs.js';
 import { cokeSign } from './depotLogos.js';
 import { cornerPoint as A } from './depotPlan.js';
 import { COKE_FRONT as F, COKE_SIDE as N, PLAQUE, STUBS, WALK_EDGE, YARD_WALL, cokeFront, cokeWall } from './tracksPlan.js';
@@ -168,7 +168,7 @@ function plaque(g, W) {
 export function cokeBuilding(W, add) {
   const g = new Geo(); face(g, cokeWall(N), cokeWall(0), () => trackWall(g)); face(g, cokeFront(0), cokeFront(F), () => streetFront(g)); behind(g); copper(g); yard(g, W); plaque(g, W);
   const mesh = add(g, 0, 0, 0), eye = A(-31, 108); mesh.name = 'coca_cola_building'; mesh.material = street({ pale: .4, mirror: mirrorGlass([eye[0], 26, eye[1]], 24, .32) });
-  const [a, b, c, d] = SIGN, [x, z] = cokeWall((a + b) / 2, .012), sign = new T.Mesh(new T.PlaneGeometry(b - a, d - c), paintSign(1600, 736, '#7e2529', p => { p.scale(2, 2); cokeSign(p); }, .12)); sign.name = 'coca_cola_wall_sign'; sign.position.set(x, (c + d) / 2, z); sign.rotation.y = TURN + Math.PI + Math.atan(.0327); sign.receiveShadow = true; mesh.add(sign); return mesh;
+  const [a, b, c, d] = SIGN, [x, z] = cokeWall((a + b) / 2, .012), sign = new T.Mesh(new T.PlaneGeometry(b - a, d - c), wallArt(1600, 736, '#7e2529', p => { p.scale(2, 2); cokeSign(p); }, .12)); sign.name = 'coca_cola_wall_sign'; sign.position.set(x, (c + d) / 2, z); sign.rotation.y = TURN + Math.PI + Math.atan(.0327); sign.receiveShadow = true; mesh.add(sign); return mesh;
 }
 
 // What stops a walker, for pipeline/2g_walk.mjs. The gate is shut.

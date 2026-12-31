@@ -15,7 +15,7 @@ import { shade, street } from './crossover.js';
 import { mirrorGlass } from './reflections.js';
 import { rect, solid } from './market.js';
 import { poly } from './church.js';
-import { paintSign } from './signs.js';
+import { wallArt } from './signs.js';
 import { MURAL, cyclistMural } from './centralMural.js';
 import { cornerPoint as A } from './depotPlan.js';
 
@@ -110,5 +110,5 @@ export function muralWall(W, add) {
   // The painting, cut out round the windows.
   const s = rect(0, MURAL_WALL.foot, MURAL_WALL.width, TOP - .13); for (const q of WINDOWS) s.holes.push(rect(...hole(q)));
   const f = new T.ShapeGeometry(s), P = f.attributes.position, uv = f.attributes.uv; for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / MURAL_WALL.width, (P.getY(i) - MURAL_WALL.foot) / (MURAL.height / 100));
-  const k = 1.4, paint = new T.Mesh(f, paintSign(MURAL.width * k, MURAL.height * k, '#2f62a8', p => { p.scale(k, k); cyclistMural(p); }, .04)); paint.name = 'central_cyclist_mural'; paint.position.z = FRONT + .008; paint.receiveShadow = true; mesh.add(paint);
+  const k = 1.4, paint = new T.Mesh(f, wallArt(MURAL.width * k, MURAL.height * k, '#2f62a8', p => { p.scale(k, k); cyclistMural(p); }, .04)); paint.name = 'central_cyclist_mural'; paint.position.z = FRONT + .008; paint.receiveShadow = true; mesh.add(paint);
 }

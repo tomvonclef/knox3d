@@ -93,6 +93,6 @@ export class Boards {
     const mat = paintSign(...SHEET, 'rgba(0,0,0,0)', p => { p.clearRect(0, 0, ...SHEET); for (const [x, y, w, h, draw] of Object.values(ART)) { p.save(); p.beginPath(); p.rect(x, y, w, h); p.clip(); p.translate(x, y); p.textAlign = 'center'; p.textBaseline = 'middle'; draw(p); p.restore(); } },
       // Lit after dark: the box sign over the Melting Pot’s door and the shop.
       'totalEmissiveRadiance += diffuseColor.rgb * (uNight * (vMapUv.x < .25 && vMapUv.y > .5 ? 1.5 : vMapUv.x > .719 && vMapUv.y < .375 ? .8 : .06));', .2);
-    mat.alphaTest = .5; const m = new T.Mesh(g, mat); m.name = 'central_track_signs'; m.receiveShadow = true; return m;
+    mat.alphaTest = .5; mat.userData.bakeNight = true; const m = new T.Mesh(g, mat); m.name = 'central_track_signs'; m.receiveShadow = true; return m;
   }
 }
