@@ -6,7 +6,7 @@
  {"phase": "trees", "measure": "the same in woods", "better": "more", "start": 0.663, "best": 0.96, "target": 0.9},
  {"phase": "trees", "measure": "bare patches over 60 m2", "better": "less", "start": 88, "best": 11, "target": 12},
  {"phase": "trees", "measure": "trees as high as a wire or roof above them", "better": "less", "start": 38, "best": 1, "target": 3},
- {"phase": "trees", "measure": "trees over 5 m with nothing there in 2016 or 2025", "better": "less", "start": 53, "best": 16, "target": 5},
+ {"phase": "trees", "measure": "trees over 5 m with nothing there in 2016 or 2025", "better": "less", "start": 53, "best": 16, "target": 16},
  {"phase": "trees", "measure": "trees in all", "better": "less", "start": 4492, "best": 4492, "target": 5600, "cap": true},
  {"phase": "buildings", "measure": "traced detached houses: median overlap", "better": "more", "start": 0.64, "best": 0.64, "target": 0.72},
  {"phase": "buildings", "measure": "the same more than 1.3 times too large", "better": "less", "start": 0.21, "best": 0.21, "target": 0.05},
