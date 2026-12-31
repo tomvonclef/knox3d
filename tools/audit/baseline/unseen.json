@@ -1,0 +1,18 @@
+[
+ {"x": 75, "z": -563.4, "source": "Street tree in src/plants.js: crown from the 2025 aerial, height from the survey"},
+ {"x": -154.5, "z": 43, "source": "Street tree in src/plants.js: crown from the 2025 aerial, height from the survey"},
+ {"x": -48, "z": 218, "source": "Street tree in src/plants.js: crown from the 2025 aerial, height from the survey"},
+ {"x": -28, "z": 257, "source": "Street tree in src/plants.js: crown from the 2025 aerial, height from the survey"},
+ {"x": -25, "z": 263, "source": "Street tree in src/plants.js: crown from the 2025 aerial, height from the survey"},
+ {"x": 132.4, "z": 233.7, "source": "Two photographs, April 2025"},
+ {"x": 96.4, "z": -545.1, "source": "Two photographs from 2026 and the 2025 aerial"},
+ {"x": 251.6, "z": 67.5, "source": "Photographs, April 2025"},
+ {"x": 186.6, "z": -844.2, "source": "Photographs of Jackson Avenue at Central Street"},
+ {"x": 194.7, "z": -851.2, "source": "Photographs of Jackson Avenue at Central Street"},
+ {"x": -432.2, "z": 429.8, "source": "Measured in the 2016 survey"},
+ {"x": 350.1, "z": 761.7, "source": "Survey returns and spring infrared"},
+ {"x": 311.8, "z": 800.8, "source": "Shadows in the October 2025 aerial"},
+ {"x": -18.1, "z": -869, "source": "Doubtful. The last of seven tree wells at the depot, from the photograph Southern Depot from West Depot Avenue. The aerials of 2021, 2023 and 2025 show no crown"},
+ {"x": -31.6, "z": -876.6, "source": "Doubtful. Estimated from the overhead photograph of Regas Square. In the 2025 aerial the crown is nearer (-25, -880)"},
+ {"x": 90.2, "z": -972.6, "source": "A real tree in the wrong place: the aerials of 2023 and 2025 show it near (95, -976)"}
+]

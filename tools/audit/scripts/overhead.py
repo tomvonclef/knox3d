@@ -23,3 +23,14 @@ def wire(x, z, h, dist, r, low):
     """x, z, h: vegetation returns within r + 4 of a tree. dist: how far each is from it. r: the crown's radius. low: where the returns above the gap start"""
     up = (h > low - .05) & (h < 40)
     return bool((up & (dist < r)).sum() >= 10 and slimness(x[up], z[up]) < SLIM)      # fewer returns can be the tip of a crown
+
+def crown_under(x, z, h, dist, r, top):
+    """heights of the tree's own returns, lowest first. top: the height below the first wire. Often a second wire hangs below it, or a pole or a bird gives one or two returns of
+    its own. Either would still set the height of the tree, so take them off from the top down: a layer of ten or more that forms a line, or one or two with 2.4 m of air below"""
+    own = np.sort(h[(dist < r) & (h > 2) & (h <= top + .01)])
+    while len(own) > 1:
+        for k in np.flatnonzero(np.diff(own) >= 1)[::-1]:
+            low, cap, n = own[k + 1], own[-1], len(own) - 1 - k; up = (h > low - .05) & (h < cap + .05)
+            if n < 3 and low - own[k] >= 2.4 or n > 9 and slimness(x[up], z[up]) < SLIM: own = own[:k + 1]; break
+        else: break
+    return own

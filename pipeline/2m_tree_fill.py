@@ -4,7 +4,7 @@ Edits trees.dat in place. The first BASE trees keep their place and number, beca
   1. a tree as tall as the wire above it gets the height of its own crown.
   2. a detection with nothing tall in 2016 and nothing green in 2025 gets height 0, which src/trees.js skips. So does one whose height is
      the roof of a building that is gone: a new lawn under it looked like a crown
-  3. where the canopy mask is still bare, new trees go at the end of the file
+  3. where the canopy mask is still bare, new trees go at the end of the file, but not where trees have been felled since the survey
 New trees stay out of the places that 2m_tree_places.mjs lists: whatever someone planted, moved or cleared by hand. Run it again as often as you like. It writes the file once, at the end.
 Run it after 2b_land.py, and 2k_covers.mjs and tools/gis.mjs after it.
 Usage: python 2m_tree_fill.py <pipeline work folder> <finished work folder of tools/audit/run.sh>
@@ -12,7 +12,8 @@ Usage: python 2m_tree_fill.py <pipeline work folder> <finished work folder of to
 import sys, os, json, gzip, subprocess, tempfile, numpy as np
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
-WORK, AUDIT = sys.argv[1:3]; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{HERE}/../tools/audit/scripts'); from overhead import gap, wire
+from PIL import Image, ImageDraw
+WORK, AUDIT = sys.argv[1:3]; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{HERE}/../tools/audit/scripts'); from overhead import crown_under, gap, wire
 FILE = f'{HERE}/../public/data/trees.dat'; N = 2048; BASE = 4131
 SIZES = (9.5, 8, 6.5, 5, 4, 3)                            # crown radii to try. Small ones cost many trees for little cover, so 3 m only goes where nothing else reaches
 b = gzip.open(FILE).read(); n = len(b)//11; take = lambda t, o, k=1: np.frombuffer(b, t, n*k, o*n).reshape(n, k).squeeze()[:BASE].copy()
@@ -43,6 +44,27 @@ BROAD = (4985, -1550, 20.5, 12); i = int(np.hypot(x - 5103, z + 1547).argmin())
 if np.hypot(x[i] - 5103, z[i] + 1547) < 2: x[i], z[i] = BROAD[:2]; y[i] = round(float(dtm[-155 + 1024, 498 + 1024])*100 + 2000); h[i] = round(BROAD[2]*7); r[i] = BROAD[3]*20
 print('lowered', lowered, 'hidden', hidden); P = places(x, z, y, h, r, c)
 
+# ---- where the woods have been felled since the survey of 2016
+# The canopy mask only asks for green in 2025, and grass, brush and kudzu are green too. In the later aerials cleared ground is even over a wide area:
+# bare earth in April 2023, mown in both April 2021 and April 2023, or sunlit lawn in October 2025. The ground under one leafless crown can look
+# bare as well, so a patch must be large. Any smallest size from 150 to 1000 m2 gave the same trees.
+def aerial(y, r):                                                               # brightness, its evenness, green and red on 1 m cells
+    a = np.load(f'{AUDIT}/dl/naip/{y}.npy').astype('f4'); v = a[:3].mean(0); m = ndi.uniform_filter(v, 5); even = np.sqrt(np.maximum(ndi.uniform_filter(v*v, 5) - m*m, 0))/np.maximum(m, 1)
+    k = (np.arange(N) + 128.5)/r - .5; at = np.meshgrid(k, k, indexing='ij'); return [ndi.map_coordinates(ndi.uniform_filter(q, round(1/r)), at, order=1) for q in (v, even, (a[3] - a[0])/np.maximum(a[3] + a[0], 1), (a[0] - a[2])/np.maximum(v, 1))]
+def patches(m, R, size):
+    o = ndi.binary_opening(m, np.hypot(*np.mgrid[-R:R+1, -R:R+1]) <= R + .2); L, k = ndi.label(o); s = np.bincount(L.ravel()); s[0] = 0; return (s >= size)[L]
+v25, e25, g25, _ = aerial(2025, .3); v23, e23, g23, r23 = aerial(2023, .6); _, e21, g21, _ = aerial(2021, .6)
+felled = patches((v23 > 118) & (r23 > .28) & (g23 < .15) & (e23 < .07), 3, 400) | patches((e23 < .07) & (g23 > .15) & (e21 < .07) & (g21 > .12), 2, 100) | patches((v25 > 80) & (g25 > -.05) & (e25 < .05), 2, 60)
+# What the eye sees in the same aerials and this rule doesn't: ground cleared and grown over again, or partly in the shade. x, z, radius
+for a, b_, R in [(-272.5, -267.5, 8), (-277.5, 481.5, 6), (-513.5, -494.5, 5), (-581.5, 547.5, 5), (-717.5, 471.5, 5), (-770.5, -1008.5, 6), (-875.5, -694.5, 7), (-948.5, -797, 9),
+                 (715.5, -897.5, 7), (728, 990, 8), (759.5, 987.5, 8), (762, 1001, 6), (821.5, -530.5, 5), (822.5, -542.5, 7), (951.5, 972.5, 8), (1004.5, 898.5, 8)]:
+    J, I = np.ogrid[-1023.5:1024, -1023.5:1024]; felled |= (I - a)**2 + (J - b_)**2 <= R*R
+strips = ImageDraw.Draw(S := Image.new('1', (N, N)))
+for L in ([(915, -598), (930, -607), (960, -618), (985, -628), (985, -608), (966, -599), (952, -588), (947, -577), (950, -570), (962, -566), (958, -556), (950, -548), (942, -547), (933, -549), (933, -563), (922, -568), (920, -584)],
+          [(866, -530), (886, -541), (904, -547), (906, -557), (915, -561), (933, -563), (933, -549), (942, -547), (930, -541), (905, -531), (890, -524), (878, -518), (866, -518)]): strips.polygon([(a + 1024, b_ + 1024) for a, b_ in L], fill=1)
+felled |= np.array(S)                                                           # both cleared before April 2023, on either side of a new fence
+print('felled, of the canopy', int((felled & can).sum()), 'm2'); can &= ~felled
+
 # ---- where a trunk may stand, and what a crown must leave free
 def discs(L, more=0):
     m = np.zeros((N, N), bool)
@@ -57,7 +79,7 @@ site = cells(P['cells'])
 for l in json.load(open(f'{AUDIT}/model/landmarks.json')):                      # painting and lettering that a crown would hide
     x0, _, z0, x1, _, z1 = l['box']
     if any(k in l['name'] for k in ('mural', 'sign', 'paint', 'logo', 'letter', 'boards')) and max(x1 - x0, z1 - z0) < 60: site[max(int(z0) + 1018, 0):max(int(z1) + 1031, 0), max(int(x0) + 1018, 0):max(int(x1) + 1031, 0)] = True
-no = hard | site | cells(P['paths']) | discs(P['hand'], 6) | discs(P['shrubs'], 2.5) | ndi.binary_dilation(drawn > .4, iterations=1)
+no = hard | site | felled | cells(P['paths']) | discs(P['hand'], 6) | discs(P['shrubs'], 2.5) | ndi.binary_dilation(drawn > .4, iterations=1)
 tall = (drawn > 2) | (C['bmask'] > 0); lamp = np.zeros((N, N), bool)
 for a, b_ in P['lamps']:
     if max(abs(a), abs(b_)) < 1023: lamp[int(b_ + 1024), int(a + 1024)] = True
@@ -72,10 +94,8 @@ def crown(j, i, R):                                                             
     X, Z = i - 1023.5, j - 1023.5; q = veg[near.query_ball_point((X, Z), R + 4)]; e = q['y'] - dtm[j, i]; d = np.hypot(q['x'] - X, q['z'] - Z); own = np.sort(e[(d < R) & (e > 2) & (e < 34)])
     if (roof['y'][above.query_ball_point((X, Z), R)] - dtm[j, i] > 2).sum() > len(own): return 0      # a building that is gone
     if len(own) < 25: return 0
-    while len(own) > 9:                                                         # once for each wire
-        top, low = gap(own)
-        if low - top < 2.5 or not wire(q['x'], q['z'], e, d, R, low): break
-        own = own[own <= top]
+    top, low = gap(own)
+    if low - top >= 2.5 and wire(q['x'], q['z'], e, d, R, low): own = crown_under(q['x'], q['z'], e, d, R, top)
     return float(np.percentile(own, 85))
 join = lambda a, v, t: np.concatenate([a, np.rint(v).astype(t)])
 def full(A): return join(x, A[:, 0]*10, '<i2'), join(z, A[:, 1]*10, '<i2'), join(y, A[:, 2]*100 + 2000, '<u2'), join(h, A[:, 3]*7, 'u1'), join(r, A[:, 4]*20, 'u1'), join(c, A[:, 5:].clip(0, 255), 'u1')

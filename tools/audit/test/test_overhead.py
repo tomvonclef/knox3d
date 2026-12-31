@@ -1,9 +1,9 @@
-"""overhead.py on made-up laser returns: wires are told from the tops of tall crowns, at any angle and also where they cross only a corner of a crown."""
+"""overhead.py on made-up laser returns: wires are told from the tops of tall crowns, at any angle and also where they cross only a corner of a crown. Under the first wire, a second one or a stray return doesn't make the tree taller."""
 import os, sys, unittest
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../scripts'))
-from overhead import gap, slimness, wire
+from overhead import crown_under, gap, slimness, wire
 
 R = 5                            # the crown's radius
 
@@ -29,6 +29,10 @@ def found(overhead):
     x, z, h, d = returns(overhead); low, high = gap(h[d < R]); assert high - low > 3; return wire(x, z, h, d, R, high)
 
 
+def height(*overhead):
+    x, z, h, d = returns(np.concatenate(overhead)); return crown_under(x, z, h, d, R, gap(h[d < R])[0])[-1]
+
+
 class Overhead(unittest.TestCase):
     def test_wires(self):
         for a in np.radians([0, 17, 45, 90, 133]):
@@ -40,6 +44,14 @@ class Overhead(unittest.TestCase):
         for x, z, r in ((0, 0, 9), (0, 0, 3), (4, 0, 5), (-3, 5, 6)): self.assertFalse(found(top(x, z, r)), (x, z, r))
 
     def test_tip_of_a_crown(self): self.assertFalse(found(top(0, 0, .3, 6)))
+
+    def test_second_wire(self):                                     # 7 and 5 m under the first ones
+        for a in np.radians([0, 45, 133]): self.assertLess(height(wires(a), wires(a, .5, 1) - [0, 0, 7], wires(a, 0, 1) - [0, 0, 5]), 9.1)
+
+    def test_stray_returns(self): self.assertLess(height(wires(.3), np.array([[1, 1, 14.], [1.2, 1, 14.2]])), 9.1)
+
+    def test_loose_top_stays(self):                                 # a few returns close above the rest, or a thin layer that is no line
+        self.assertGreater(height(wires(.3), np.array([[1, 1, 10.5]])), 10.4); g = np.random.default_rng(4); self.assertGreater(height(wires(.3), np.stack([*g.uniform(-3, 3, (2, 40)), g.uniform(11.5, 12, 40)], 1)), 11.4)
 
     def test_slimness(self):
         t = np.linspace(0, 10, 200); self.assertLess(slimness(t, t*.5), .01); g = np.random.default_rng(1); self.assertGreater(slimness(*g.uniform(0, 5, (2, 500))), .8)

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { Scene } from 'three';
 import { read } from '../src/read-node.js';
 import { lampPlan, roadIndex } from '../src/street.js';
@@ -58,9 +60,9 @@ test('the new trees keep away from those planted by hand', () => {
 
 // Places in trees.dat, and the height in sevenths of a meter that the crown under the wire has
 const WIRED = [
-  [26, 113], [41, 160], [47, 115], [48, 141], [75, 108], [135, 106], [173, 48], [176, 104], [183, 73], [205, 111], [242, 104], [253, 153], [256, 106],
-  [269, 69], [311, 120], [327, 96], [428, 114], [443, 71], [671, 33], [686, 44], [714, 108], [809, 82], [869, 48], [979, 110], [1008, 38], [1021, 80],
-  [1176, 71], [1287, 53], [1305, 59], [1554, 55], [1895, 50], [1902, 57], [2111, 55], [2215, 57], [2434, 50]
+  [26, 113], [41, 160], [47, 115], [48, 141], [75, 108], [135, 106], [173, 48], [176, 104], [183, 73], [205, 111], [242, 104], [253, 116], [256, 106],
+  [269, 69], [311, 120], [327, 96], [428, 114], [443, 71], [671, 33], [686, 44], [714, 83], [809, 82], [869, 48], [979, 28], [1008, 38], [1021, 37],
+  [1176, 71], [1287, 53], [1305, 59], [1554, 55], [1895, 50], [1902, 57], [2111, 55], [2215, 40], [2434, 50]
 ];
 // Detections with no tree: nothing there in the survey or the 2025 aerial, a roof that is gone, and one felled tree
 const FALSE = [
@@ -74,6 +76,37 @@ test('a tree measured on a wire has the height of its own crown', () => {
   const row = list.filter(t => Math.hypot(t.x - 329, t.z - 349) < 25);
   assert.ok(row.length > 1);
   for (const t of row) assert.ok(t.h < 24, `${t.x}, ${t.z}: ${t.h} m`);
+});
+
+test('no wire or stray return above the crown sets a height', () => {
+  // The first repair stopped at a second wire or at one return above these crowns, and left them 2 to 12 m too tall.
+  for (const [x, z, h] of [[329.2, -744.9, 11.9], [323.8, -727.4, 4], [384.6, 318.4, 16.6], [663.3, 215.5, 5.4], [-999.3, 316.2, 5.8]]) {
+    const t = list.find(t => t.x === x && t.z === z);
+    assert.ok(t && Math.abs(t.h - h) < .2, `${x}, ${z}: ${t?.h} m`);
+  }
+});
+
+test('every tree over 5 m was tall in 2016 or is green in 2025, or its source is on the list', async () => {
+  // seen.gz has a bit for each square meter where the survey or the aerial shows something, from tools/audit/scripts/10_trees.py.
+  const file = n => readFile(new URL(`../tools/audit/baseline/${n}`, import.meta.url)), seen = gunzipSync(await file('seen.gz')), known = JSON.parse(await file('unseen.json'));
+  assert.equal(seen.length, 2048 * 2048 / 8);
+  const share = t => {
+    const r = Math.max(1.5, t.crown / 2); let n = 0, k = 0;
+    for (let j = Math.floor(t.z + 1024 - r); j <= t.z + 1024 + r; j++) for (let i = Math.floor(t.x + 1024 - r); i <= t.x + 1024 + r; i++)
+      if (Math.hypot(i - 1023.5 - t.x, j - 1023.5 - t.z) < r) { n++; k += seen[j * 256 + (i >> 3)] >> 7 - (i & 7) & 1; }
+    return k / n;
+  };
+  const on = (t, q) => Math.hypot(t.x - q.x, t.z - q.z) < .2, nothing = list.filter(t => t.h > 5 && Math.max(Math.abs(t.x), Math.abs(t.z)) <= 1010 && share(t) < .2);
+  assert.deepEqual(nothing.filter(t => !known.some(q => on(t, q))).map(t => `${t.x}, ${t.z}`), [], 'Nothing was seen here. Take the tree out, or add it with its source to tools/audit/baseline/unseen.json');
+  assert.ok(nothing.length > 10, `${nothing.length} of the ${known.length} listed trees found`);
+  for (const q of known) { assert.ok(q.source.length > 10); assert.ok(list.some(t => on(t, q)), `${q.x}, ${q.z} is on the list but not on the map`); }
+});
+
+test('no new tree stands where the woods were felled', () => {
+  // Bare earth, lawn or low growth in the aerials of 2021, 2023 and 2025. x, z and radius
+  for (const [x, z, r] of [[680, -912, 12], [750, 992, 14], [-639.5, 523.5, 4], [-948.5, -797, 6], [822, -540, 6], [712, -905, 6], [-886, -695, 6], [940, -575, 8], [975, -613, 4], [-770.5, -1008.5, 4], [-277.5, 481.5, 4], [-272.5, -267.5, 5],
+    [1004.5, 898.5, 5], [951.5, 972.5, 5], [-513.5, -494.5, 4], [656.5, -629.5, 1], [-717.5, 471.5, 3], [-581.5, 547.5, 3], [728, 990, 5], [762, 1001, 4], [925, -550, 6]])
+    assert.deepEqual(fill.filter(t => Math.hypot(t.x - x, t.z - z) < r).map(t => `${t.x}, ${t.z}`), []);
 });
 
 test('false detections stay hidden', () => {
