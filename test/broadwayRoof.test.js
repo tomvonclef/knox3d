@@ -38,3 +38,19 @@ test('all Broadway roof cells up to the map boundary match the visible mesh', ()
   }
   assert.ok(hits>410);
 });
+
+test('the walls, gables and dormers of the school are cream, not brick', () => {
+  const p = g.p, c = g.c, walls = new Set();
+  for (let i=0; i<p.length; i+=9) {
+    const [x,z] = [0,2].map(k => p[i+k]);
+    const u = [0,1,2].map(k => p[i+3+k]-p[i+k]), v = [0,1,2].map(k => p[i+6+k]-p[i+k]);
+    const n = [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    if (Math.abs(n[1]) < .1*Math.hypot(...n) && Math.hypot(...n) > .01) walls.add([...c.slice(i,i+3)].map(q => q.toFixed(2)).join());
+    assert.ok(x < -300 && z < -930);
+  }
+  assert.ok(walls.size);
+  for (const w of walls) {
+    const [r,gr,b] = w.split(',').map(Number);
+    assert.ok(r > .5 && r/b < 1.6 && gr/b > 1,w);
+  }
+});

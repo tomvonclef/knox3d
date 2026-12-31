@@ -1,3 +1,4 @@
+import { summitCrossing } from './summitBridge.js';
 import { locustApproach } from './locustApproach.js';
 import daleOutline from './dalePavement.json' with { type: 'json' };
 import hallSlipOutline from './hallSlip.json' with { type: 'json' };
@@ -276,6 +277,7 @@ export function hallBridgePaint(deck, bar) {
 }
 
 export function measuredPaint(c, bar) {
+  if (summitCrossing(c, bar)) return true;
   if (c.x === -1.5 && c.z === 45.3) {
     locustApproach(bar);
     return true;

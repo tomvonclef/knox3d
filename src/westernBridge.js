@@ -53,6 +53,57 @@ export function westernSpans(decks) {
   return spans;
 }
 
+// The masts stand on brackets outside both parapets, mostly in pairs 40 to
+// 60 m apart. Positions are from the 2016 survey, except for the one at
+// (-919.7, -241.5), which is from the 2025 aerial.
+const masts = [
+  [-479, -232.7], [-485.7, -256.4], [-519.2, -219], [-525.4, -242.5],
+  [-573.5, -204.8], [-566.9, -230.4], [-687.6, -186.9], [-688, -209.5],
+  [-753.1, -191.8], [-750.4, -211.4], [-812.9, -201.2], [-807.8, -221.8],
+  [-868.5, -218.1], [-860.7, -237.9], [-909.2, -260.3], [-919.7, -241.5]
+];
+
+// Finds the deck beside a point: its section, offset and edges there.
+function beside(spans, x, z) {
+  let best = null;
+  for (const { P, side, lo, hi } of spans) for (let i = 1; i < P.length; i++) {
+    const a = P[i-1], b = P[i], ex = b[0]-a[0], ez = b[2]-a[2];
+    const t = ((x-a[0])*ex + (z-a[2])*ez) / (ex*ex + ez*ez);
+    if (!(t >= 0 && t <= 1)) continue;
+    const mix = (p, q) => p + t*(q-p);
+    const cx = mix(a[0],b[0]), cz = mix(a[2],b[2]);
+    const l = Math.hypot(mix(side[i-1][0],side[i][0]), mix(side[i-1][1],side[i][1]));
+    const dx = mix(side[i-1][0],side[i][0])/l, dz = mix(side[i-1][1],side[i][1])/l;
+    const v = (x-cx)*dx + (z-cz)*dz, off = Math.abs(v);
+    if (off < 16 && (!best || off < best.off)) {
+      best = { off, v, cx, cz, dx, dz, y: mix(a[1],b[1]), lo: mix(lo[i-1],lo[i]), hi: mix(hi[i-1],hi[i]) };
+    }
+  }
+  return best;
+}
+
+const westernDecks = W => westernSpans(deckShapes(W.city.decks.filter(western)).D);
+
+// Rows for lampPlan: [x, y, z, bearing, kind].
+export function westernMasts(W) {
+  const spans = westernDecks(W);
+  return masts.flatMap(([x, z]) => {
+    const d = beside(spans, x, z);
+    if (!d) return [];
+    const v = d.v < 0 ? d.lo - .15 : d.hi + .15, s = -Math.sign(v);
+    return [[d.cx + v*d.dx, d.y - .4, d.cz + v*d.dz, Math.atan2(s*d.dx, s*d.dz), 2]];
+  });
+}
+
+// Whether a generated mast stands on one of the measured decks.
+export function onWestern(W) {
+  const spans = westernDecks(W);
+  return (x, y, z) => {
+    const d = beside(spans, x, z);
+    return !!d && Math.abs(d.y - y) < 2 && d.v > d.lo - .5 && d.v < d.hi + .5;
+  };
+}
+
 export function westernLevels(W) {
   const spans = westernSpans(deckShapes(W.city.decks.filter(western)).D);
   // Lane paint reads the decimeter heights from the original points.

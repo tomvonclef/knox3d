@@ -159,6 +159,8 @@ In the 2016 USGS cloud take (−339, −993) as origin. Rotate the x axis 0.083 
 
 Of 5,261 returns between 32 and 46 m in the interior strips (u −8.1 to 7.5, v −40.2 to 45.5 and u 8 to 19.5, v −4.4 to 6.95) the median absolute vertical difference from upward triangles fell from 1.22 to 0.029 m. The 95th percentile fell from 5.31 to 0.34 m. The fit includes these returns. Of the 178 differences above 1 m, 171 are unclassified and seven are class 6. The largest is 6.64 m near the upper east eave. The eave overhang, gable returns, dormer depths and cladding are estimates. Small vents and the west dormers are unresolved.
 
+The walls, gables and dormers are cream in Panoramax photographs taken from I-40 on November 16, 2025: [toward the south gable](https://api.panoramax.xyz/#focus=pic&pic=d7593996-2833-420a-88af-6f6ca367f4aa), [from the east](https://api.panoramax.xyz/#focus=pic&pic=e3ed473b-955a-4247-8ee6-885fbb786edb) and [from the west](https://api.panoramax.xyz/#focus=pic&pic=bdf8b5bf-b6f8-4df1-b359-eae94f11bd20), CC BY-SA 4.0. The mapped color was an orange brick. The photographs also show tan stone at the foot of the south gable, a small entrance porch in front of it and windows under the dormers. The model leaves those out.
+
 ## Summit Towers Apartments south of West Vine Avenue (G5)
 
 The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236360,3984098,236448,3984194/880x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236355,3984097,236443,3984193/880x960.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP images show twelve bright vent caps, a central roof room and two end rooms on this stepped block. The [2016 USGS cloud](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) puts the roof surface near 73.92 m, the coping near 74.35 m and the central room at 79.31 m. The two end rooms step down from 76.44 and 76.45 m to 75.31 and 75.33 m. Each riser has a single exposed wall. Part 413 formerly supplied a square about 10 m across over part 412. The upper room in the survey is about 6 × 6.5 m, rotated with the long walls.
@@ -425,6 +427,14 @@ Two returns at (7.13, 47.67) and (6.97, 47.70) reach 36.04 and
 the south wing. The west equipment, spire profile, trims and colors
 are approximations. Eaves end at the wall lines.
 
+Warren LeMay's photographs from under Western Avenue, September 11, 2022,
+CC BY-SA 2.0 ([closer](https://commons.wikimedia.org/wiki/File:Knoxville_Iron_Foundry_Complex-Nail_Factory_and_Warehouse,_World%E2%80%99s_Fair_Park_Drive,_Knoxville,_TN_-_52472990677.jpg)
+and [wider](https://commons.wikimedia.org/wiki/File:Knoxville_Iron_Foundry_Complex-Nail_Factory_and_Warehouse,_World%E2%80%99s_Fair_Park_Drive,_Knoxville,_TN.jpg)),
+show old brown brick of mixed firings on the south wing, gray painted
+sheds along the tracks and a dark gray lantern on the ridge. The walls
+now follow them instead of the mapped orange brick. The lantern has
+large windows, which the model leaves out, and the bridge hides its top.
+
 The red is muted here, on the gabled shed (part 1034), on the long
 school roof off Broadway (part 635) and on the roofs at Lower Drive
 (part 43). Each was compared with the October 2025 NAIP from above.
@@ -613,6 +623,11 @@ for the main roof. [broadwayWing.js](../src/broadwayWing.js) uses
 a common pitch of 0.248 on the six mapped walls. The north returns
 end roughly 0.8 m short of the wall line, so the exact eaves remain
 uncertain. The source crops are aligned to the roof outline.
+
+A [Panoramax photograph from I-40](https://api.panoramax.xyz/#focus=pic&pic=e3ed473b-955a-4247-8ee6-885fbb786edb),
+November 16, 2025, CC BY-SA 4.0, shows pale walls under the east gable, in
+shade, with dark glass in the middle. The highway barrier hides the
+rest. The walls are pale on all sides in the model. The glass is not drawn.
 
 For 2,402 returns inside the footprint with y between 31.3 and 35 m,
 the median absolute height error fell from 0.211 to 0.019 m and the
