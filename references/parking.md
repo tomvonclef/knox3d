@@ -258,6 +258,8 @@ puts the middle half of the aisle pavement close to the modeled grade.
 For 1,268 ground returns within 5 m of u = 0 and −52 < v < 32, the median
 absolute height error is 2 cm. The median strips stand about 15–20 cm
 proud. Their modeled lips and planting beds follow the slope 17 cm up.
+The bed around the tree at (921.7, −93.3) takes the place of its square
+pit in `covers`.
 The thin green divider between the west approaches also appears in
 [infrared](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237495,3983763,237595,3983883/1000x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C4%2C1%2C2&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
 Only its footprint and curb are modeled. A line of higher returns near its
