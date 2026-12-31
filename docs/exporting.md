@@ -51,7 +51,7 @@ Most of what you see in the browser is painted by shader code as each frame is d
 
 - The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. The exporter recovers missing normals on thin trim from the winding of each triangle before merging vertices.
 - With `--cars`, each vehicle belongs to the block containing its center after parking adjustments. Paint is rounded to five bits per color channel and windows use dark reflective glass.
-- New exports include separate `lake`, `pond_*` and `river` meshes wherever the block contains these water surfaces. The ripples line up across blocks. The water is still and reflects the lighting you supply. For a section of the Tennessee River, use `node tools/export.mjs riverfront -256,768,0,1024 --density 8 --ground 2048`.
+- New exports include separate `lake`, `pond_*` and `river` meshes wherever the block contains these water surfaces. The ripples line up across blocks. The ground stops at the walls round the creeks and the World's Fair Park ponds, so without these meshes you look through it there. The water is still and reflects the lighting you supply. For a section of the Tennessee River, use `node tools/export.mjs riverfront -256,768,0,1024 --density 8 --ground 2048`.
 - The Henley Street Crossover's glass canopy and perforated screens and the Regas Square balcony and courtyard guards use double-sided materials with alpha blending. The GLB carries the Regas panes with the building at 19% opacity. The converted city omits these clear panes and retains the opaque posts, handrails and masonry. Signs with cutout letters, such as the JFG rooftop sign, keep their transparent backgrounds.
 
 ## Convert to `.blend` or OpenUSD

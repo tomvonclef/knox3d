@@ -4,6 +4,7 @@ import { garageWalls } from './hiltonGarage.js';
 import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
 import { cutCourt } from './sterchiCourt.js';
+import { cutShores } from './shore.js';
 import { calhounPart } from './calhouns.js';
 import { campusPart, upperPlan } from './campusPlan.js';
 import { taylorPart } from './taylorPlan.js';
@@ -101,6 +102,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   for (let cj = 0; cj < 8; cj++) for (let ci = 0; ci < 8; ci++) { const p = new Float32Array(65 * 65 * 3), n = new Float32Array(65 * 65 * 3); let k = 0; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const I = ci * N + i, J = cj * N + j; p[k] = I * 4 - HALF; p[k + 1] = hAt(I, J); p[k + 2] = J * 4 - HALF; const nx = hAt(I - 1, J) - hAt(I + 1, J), nz = hAt(I, J - 1) - hAt(I, J + 1), l = Math.hypot(nx, 8, nz); n[k] = nx / l; n[k + 1] = 8 / l; n[k + 2] = nz / l; k += 3; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx); g.userData.ground = true;   // for tools/holes.js
     if (ci === 4 && cj === 1) cutCourt(g);
+    cutShores(g, W);
     const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
   await tick('Raising the hills', .52);
 

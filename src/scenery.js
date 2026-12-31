@@ -7,6 +7,7 @@ import { clearTrack } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { cruiser } from './flotilla.js';
+import { shoreWalls } from './shore.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
   let y = -99; for (let i = 0; i < 16; i++) y = Math.max(y, W.walkAt(cx + Math.cos(i * .3927) * R0, cz + Math.sin(i * .3927) * R0)); y += .05;
@@ -32,8 +33,8 @@ export function buildScenery(W, spots, curbParking = []) {
   const wall = (g, P, y0, y1, t) => { let A = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; A += a[0] * b[1] - b[0] * a[1]; } const s = A > 0 ? 1 : -1; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .05) continue; const nx = (b[1] - a[1]) / L * s, nz = -(b[0] - a[0]) / L * s, ya = y1(a[0], a[1]), yb = y1(b[0], b[1]), o = [a[0] + nx * t, a[1] + nz * t], q = [b[0] + nx * t, b[1] + nz * t]; g.quad([a[0], y0, a[1]], [a[0], ya, a[1]], [b[0], yb, b[1]], [b[0], y0, b[1]]); g.quad([a[0], ya, a[1]], [o[0], ya, o[1]], [q[0], yb, q[1]], [b[0], yb, b[1]]); g.quad([o[0], ya, o[1]], [o[0], ya - 2, o[1]], [q[0], yb - 2, q[1]], [q[0], yb, q[1]]); } };
   const flat = (P, y) => { const s = new T.Shape(P.map(p => new T.Vector2(p[0], -p[1]))), g = new T.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g; };
 
-  // ponds: stone banks around the water that city.js draws
-  { const g = new Geo(); for (const [polys, lvl] of W.city.ponds) for (const rings of polys) { const P = ring(rings[0]); if (Math.hypot(P[0][0] - 140, P[0][1] + 180) < 60) continue; /* Krutch Park lays its own stones */ const urban = lvl < 14 && P[0][0] < 0 || lvl > 30; g.set(urban ? '#b3aa98' : '#7f7768', .92, 0, 0, 5); wall(g, P, lvl - 1.2, (x, z) => Math.max(W.groundAt(x, z) + .12, lvl + .35), urban ? .55 : .9); } add(g, two); }
+  // creeks and ponds: stone walls around the water that city.js draws
+  { const g = new Geo(); shoreWalls(g, W); add(g); }
 
   // ---- railway: rails as steel, sleepers cut into a ribbon, freight standing in the yard
   { const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = [], freight = new Map();

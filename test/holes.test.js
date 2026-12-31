@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
+import { groundMat } from '../src/land.js';
+import { shores } from '../src/shore.js';
 import { drawnCity, gaps, onMap, openSides } from '../tools/holes.js';
 
 // Ground from x = -8 to 8, level at 0 west of the edge and 5 m down east of it.
@@ -31,6 +33,7 @@ test('whole ground has no open side, and a step in it is a gap', () => {
 test('a wall or a building hides the step', () => {
   assert.deepEqual(find(ground(), [box(-.3, .3, -6, 1, -9, 9)]), [], 'a retaining wall');
   assert.deepEqual(find(ground(), [box(-.2, 30, -6, 40, -30, 30)]), [], 'a building over the lower part');
+  assert.deepEqual(find(ground(), [box(0, .3, -6, 1, -9, 9)]), [], 'a wall right at the edge');
   assert.equal(find(ground(), [box(-.3, .3, -6, 1, -9, 0)]).length, 1, 'half a wall');
   assert.equal(find(ground(), [box(-6, 6, 10, 11, -9, 9)]).length, 1, 'under a bridge');
 });
@@ -39,7 +42,27 @@ test('a split that ends beside a slope leaves a gap, as at Sterchi Lofts', () =>
   const l = find(ground({ split: 0 }), [box(-.3, .3, -6, 1, -9, .1)]); assert.ok(l.length); assert.ok(l.every(g => Math.abs(g.at[2]) < .2), 'where the split ends');
 });
 
+let whole; const city = () => whole ??= drawnCity();
+
 test('nobody can see under the city through its ground', async () => {
-  const { ground, solid } = await drawnCity(); assert.ok(ground.length === 65 && solid.length > 500);
+  const { ground, solid } = await city(); assert.ok(ground.length === 65 && solid.length > 500);
   assert.deepEqual(gaps(ground, solid, { inside: onMap }).map(({ at, high }) => `${high} m high at ${at.join(', ')}`), [], 'close these: see node tools/holes.mjs');
+});
+
+// gaps() only knows the triangles, so the shader must not leave out any more
+// of them.
+test('all of the ground is drawn', () => {
+  const shader = { vertexShader: '#include <common>', fragmentShader: T.ShaderLib.standard.fragmentShader, uniforms: {} }; groundMat({}).onBeforeCompile(shader);
+  assert.match(shader.fragmentShader, /vec3 land\(vec2/); assert.doesNotMatch(shader.fragmentShader, /\bdiscard\b/);
+});
+
+test('the ground ends at the water of the creeks and ponds', async () => {
+  const { W, ground } = await city(), flat = r => Math.abs(r.reduce((s, [x, z], i) => { const [X, Z] = r[(i + 1) % r.length]; return s + (x * Z - X * z) / 2; }, 0));
+  const l = shores(W); assert.equal(l.length, 5);
+  const wet = l.reduce((s, { corners: [r, ...islands] }) => s + flat(r) - islands.reduce((t, i) => t + flat(i), 0), 0);
+  let dry = 0; for (const { geometry: { attributes: { position: p }, index } } of ground) {
+    if (p.array.some(v => Math.abs(v) > 1024)) continue;   // the land past the edge
+    for (let i = 0; i < index.count; i += 3) { const [a, b, c] = [0, 1, 2].map(k => index.getX(i + k)), up = (p.getZ(b) - p.getZ(a)) * (p.getX(c) - p.getX(a)) - (p.getX(b) - p.getX(a)) * (p.getZ(c) - p.getZ(a)); assert.ok(up >= 0, 'faces up'); dry += up / 2; }
+  }
+  assert.ok(Math.abs(2048 ** 2 - wet - dry) < 2, `${(2048 ** 2 - wet - dry).toFixed(1)} m² too much`);
 });

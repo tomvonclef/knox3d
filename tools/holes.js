@@ -78,22 +78,30 @@ export function gaps(ground, solid, { inside } = {}) {
       }
       const other = lips.length ? lips.reduce((p, q) => Math.abs(q - y) < Math.abs(p - y) ? q : p) : y - 1;
       if (other > y || y - other < STEP) continue;   // each pair once, from its upper lip
-      const high = y - other, m = Math.max(1, Math.ceil(high / .6)); for (let k = 0; k < m; k++) spots.push({ at: [x, other + high * (k + .5) / m, z], high });
+      // A wall can stand right at the edge. Start a centimeter behind it, under the ground.
+      const X = x + (b[2] - a[2]) / long * .01, Z = z - (b[0] - a[0]) / long * .01;
+      const high = y - other, m = Math.max(1, Math.ceil(high / .6)); for (let k = 0; k < m; k++) spots.push({ at: [X, other + high * (k + .5) / m, Z], high });
     }
   }
   if (!spots.length) return [];
   // Spots a few meters apart share the solid things within reach of them, and
-  // all that stands above those.
-  const groups = []; for (const spot of spots) { const p = new T.Vector3(...spot.at), g = groups.find(g => g.box.distanceToPoint(p) < 2); if (g) { g.box.expandByPoint(p); g.spots.push(spot); } else groups.push({ box: new T.Box3(p.clone(), p.clone()), spots: [spot] }); }
+  // all that stands above those. Long shores are taken in stretches.
+  const v = new T.Vector3(), groups = []; for (const spot of spots) { const p = new T.Vector3(...spot.at), g = groups.find(g => g.box.distanceToPoint(p) < 2 && g.box.clone().expandByPoint(p).getSize(v).length() < 8); if (g) { g.box.expandByPoint(p); g.spots.push(spot); } else groups.push({ box: new T.Box3(p.clone(), p.clone()), spots: [spot] }); }
   for (const { box } of groups) { box.expandByScalar(ROOM); box.max.y += SKY; }
   const near = triangles([...ground, ...solid], groups.map(g => g.box)), found = [];
   groups.forEach(({ spots }, i) => {
     for (const spot of spots) {
-      const seen = VIEWS.filter(d => !cross(near[i], spot.at, d, ROOM).first && outdoors(near[i], spot.at.map((v, k) => v + d[k] * ROOM))).length;
+      const close = within(near[i], spot.at, ROOM), seen = VIEWS.filter(d => !cross(close, spot.at, d, ROOM).first && outdoors(near[i], spot.at.map((v, k) => v + d[k] * ROOM))).length;
       if (seen >= LEAST) found.push({ ...spot, seen });
     }
   });
   return together(found);
+}
+
+// The triangles that reach into a box around a place.
+function within(S, at, reach) {
+  const out = []; for (let k = 0; k < S.length; k += 9) if ([0, 1, 2].every(j => Math.min(S[k + j], S[k + j + 3], S[k + j + 6]) <= at[j] + reach && Math.max(S[k + j], S[k + j + 3], S[k + j + 6]) >= at[j] - reach)) for (let j = 0; j < 9; j++) out.push(S[k + j]);
+  return Float64Array.from(out);
 }
 
 // Straight up from inside a building or from under the ground, the first face
