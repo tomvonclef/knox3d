@@ -120,6 +120,11 @@ export function cityCountyTower(W, add) {
   const around = (corners, fn) => corners.forEach((p, i) => face(G, p, corners[(i + 1) % corners.length], L => fn(L, i)));
   const slab = (a, b, c, d, lo, hi, col) => G.set(col, .88, 0, 0, 15)
     .box((a + b) / 2, (lo + hi) / 2, (c + d) / 2, b - a, hi - lo, d - c);
+  // Only the top 2 cm take the roof's color, so the sides keep the wall's.
+  const roofed = (a, b, c, d, lo, hi, wall, roof) => {
+    slab(a, b, c, d, lo, hi - .02, wall);
+    slab(a, b, c, d, hi - .02, hi, roof);
+  };
   const strip = (l, r, bottom, top, z) => G.quad([l, bottom, z], [r, bottom, z], [r, top, z], [l, top, z]);
   function belt(L, lo, hi, col = concrete) {
     G.set(col, .87, 0, 0, 15).box(L / 2, (lo + hi) / 2, .07, L + .03, hi - lo, .39);
@@ -225,7 +230,7 @@ export function cityCountyTower(W, add) {
   });
   slab(.3, length - .3, 28.8, river, 34.79, 35.17, '#a7a59e');
   const westRoom = rect(.52, 63.35, 29, river - .2);
-  slab(.52, 63.35, 29, river - .2, 38.95, 39.22, roofColor(W, 45));
+  roofed(.52, 63.35, 29, river - .2, 38.95, 39.22, '#8b8b88', roofColor(W, 45));
   // The east return reaches v=51.2 at its nose. The original wide
   // curve filled the court all the way back to the tower.
   const arc = Array.from({ length: 17 }, (_, i) => {
@@ -234,8 +239,8 @@ export function cityCountyTower(W, add) {
   });
   const eastRoom = [[84.1, 29], ...arc, [95.1, 46], [95.1, 52.7],
     [length - .52, 52.7], [length - .52, 29]];
-  slab(84.1, 95.1, 29, 46, 38.95, 39.22, roofColor(W, 45));
-  slab(95.1, length - .52, 29, 52.7, 38.95, 39.22, roofColor(W, 45));
+  roofed(84.1, 95.1, 29, 46, 38.95, 39.22, '#8b8b88', roofColor(W, 45));
+  roofed(95.1, length - .52, 29, 52.7, 38.95, 39.22, '#8b8b88', roofColor(W, 45));
   for (let i = 1; i < arc.length; i++) {
     const [x, z] = arc[i - 1], [u, v] = arc[i];
     G.tri([89.35, 39.22, 46], [x, 39.22, z], [u, 39.22, v]);
@@ -272,7 +277,7 @@ export function cityCountyTower(W, add) {
       if (y > 48) belt(L, y - .35, y + .34, inset ? '#908f8c' : concrete);
     }
   });
-  slab(-.12, length + .12, -.13, depth + .13, 58.98, 59.43, roofColor(W, 162));
+  roofed(-.12, length + .12, -.13, depth + .13, 58.98, 59.43, '#8a8d8e', roofColor(W, 162));
   around(rect(0, length, 0, depth), L => {
     belt(L, 58.98, 61.06);
     G.set('#9a9a96');
@@ -281,7 +286,7 @@ export function cityCountyTower(W, add) {
   });
 
   // The central service floor sits well back from both parapets.
-  slab(21, 127, 6.5, 24, 59.4, 64.38, roofColor(W, 162));
+  roofed(21, 127, 6.5, 24, 59.4, 64.38, '#b5b3ab', roofColor(W, 162));
   around(rect(21, 127, 6.5, 24), L => {
     G.set('#63655f', .67, .29);
     strip(.3, L - .3, 60, 62.2, .05);

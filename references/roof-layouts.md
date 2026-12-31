@@ -127,6 +127,18 @@ Set the facade floor to 31.2 m from the east approach. Preserve the higher groun
 
 The [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236734,3984113,236774,3984153/800x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows a white roof strip along the north edge of this narrow building, 239, 243, 239 at its middle. It is as white as the larger roof to the south. The 2021 and 2023 aerials show the same strip. The 2016 survey puts it at 45.4 to 45.9 m, and a band behind it with rooftop units about 0.6 m higher. The average in `city.dat` also takes in that band and its shade, which made the whole roof brown. `alone` in [roofColor.js](../src/roofColor.js) gives it the strip's color. The model draws one flat roof, without the higher band.
 
+## Houses with yard inside their outlines
+
+The outlines of three houses take in lawn and trees, so their samples in `city.dat` were too green or too dark. `alone` in [roofColor.js](../src/roofColor.js) holds the color of each roof's sunny side in the October 2025 aerial. The outlines are unchanged and still too large.
+
+| Part | Place | Roof |
+|---|---|---|
+| 1109 | (887, 817) | 155, 150, 147 |
+| 811 | (−961, −59) | 160, 167, 167 |
+| 1114 | (943, 793) | 192, 179, 167 |
+
+The house at (169, 124), parts 685 and 686, had a dark color set by hand. All three aerials show light gray, so it now uses its sample, 166, 175, 179.
+
 ## Arthur Street south of West 5th Avenue (A1)
 
 The first building on the west side, part 1108, had a single broad gable. The [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235630,3984687,235670,3984729/800x840.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235630,3984687,235670,3984729/800x840.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) NAIP views both show three smaller peaks along the street-facing side. The [2016 USGS points](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) show the planes of all three rising above the main slope.

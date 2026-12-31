@@ -5,7 +5,7 @@ import { Geo } from './common.js';
 import { lit } from './crossover.js';
 
 const YARD = 21.96, THICK = .4, TURN = .479;
-// Four runs that overlap at their ends, each in lengths of one height: the
+// Five runs that overlap at their ends, each in lengths of one height: the
 // top, then points along the middle of the wall.
 export const WALL = [
   [

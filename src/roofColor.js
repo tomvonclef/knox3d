@@ -25,11 +25,14 @@ export function pitchedTone(q, fitted = false) {
   return [painted ? green(q) : albedo(q).map(v => v * (cover > 1 ? .85 : .8) + .01), cover];
 }
 
-// Samples in `city.dat` that mix a roof with the shade and equipment on it, by
-// seed. These are the roof alone, read from the same aerial.
+// Samples in `city.dat` that mix a roof with its shade, its equipment or the
+// yard around it, by seed. These are the roof alone, read from the same aerial.
 const alone = {
   // The pale strip behind (131, -378). The band beside it holds the units.
-  753: [239, 243, 239]
+  753: [239, 243, 239],
+  // Houses whose outlines take in lawn and trees: (887, 817), (−961, −59) and
+  // (943, 793).
+  575: [155, 150, 147], 895: [160, 167, 167], 290: [192, 179, 167]
 };
 export const aerialColor = (sample, seed) => alone[seed] || sample;
 
@@ -49,5 +52,5 @@ export function roofTone([a, b, c], shade = 1) {
 export function roofColor(W, seed, x) {
   const part = W.city.parts.find(([[ring], , , , s]) => s === seed && ring.length && (x === undefined || ring[0] === x));
   if (!part) throw new Error(`No part with seed ${seed}${x === undefined ? '' : ` starting at ${x}`}`);
-  return new T.Color(...roofTone(part[5])[0]);
+  return new T.Color(...roofTone(aerialColor(part[5], seed))[0]);
 }
