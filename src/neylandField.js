@@ -1,6 +1,29 @@
 // Paint on the existing playing surface. Field coordinates are in meters
 // from midfield, x along the long axis and positive y toward the west.
 // The October 2025 aerial supplies the season and the two sideline marks.
+
+// The marks that a caller can leave blank, to put its own there: `blank` in buildCity(). pilotPlaces() in neyland.js says where they are.
+export const PILOT = 'neyland_pilot';
+export const BLANKABLE = [PILOT];
+
+const pilotLabel = `float fieldPilot(vec2 p){
+  vec2 a=p+vec2(2.87,0.);
+  float d=min(fieldBar(a+vec2(.54,0.),.23,1.04),
+    abs(max(abs(a.x)-.56,abs(a.y+.29)-.54))-.21);
+  d=min(d,fieldBar(p-vec2(-1.49,.29),.21,.74));
+  d=min(d,fieldBar(p-vec2(-1.49,-.85),.21,.2));
+  d=min(d,fieldBar(p-vec2(-.72,0.),.22,1.04));
+  vec2 o=p-vec2(.58,.28);
+  d=min(d,abs(length(o)-.575)-.205);
+  d=min(d,fieldBar(p-vec2(1.96,0.),.23,1.01));
+  d=min(d,fieldBar(p-vec2(2.03,-.28),.53,.19));
+  d=min(d,fieldBar(p-vec2(2.24,.83),.39,.18));
+  return min(d,fieldBar(p-vec2(3.2,-.82),.48,.12));
+}
+`;
+const pilotPaint = `        if(m.x>0.) c=mix(c,vec3(.82,.81,.76),1.-smoothstep(-e*.5,e*.5,fieldPilot(m-vec2(22.86,11.43))));
+`;
+
 export const fieldLabels = `
 // Half-widths for a 6 by 4 foot block numeral, with a bevel on the zero.
 float yardDigit(vec2 p, int n){
@@ -41,21 +64,7 @@ float fieldSEC(vec2 p){
   }
   return d;
 }
-float fieldPilot(vec2 p){
-  vec2 a=p+vec2(2.87,0.);
-  float d=min(fieldBar(a+vec2(.54,0.),.23,1.04),
-    abs(max(abs(a.x)-.56,abs(a.y+.29)-.54))-.21);
-  d=min(d,fieldBar(p-vec2(-1.49,.29),.21,.74));
-  d=min(d,fieldBar(p-vec2(-1.49,-.85),.21,.2));
-  d=min(d,fieldBar(p-vec2(-.72,0.),.22,1.04));
-  vec2 o=p-vec2(.58,.28);
-  d=min(d,abs(length(o)-.575)-.205);
-  d=min(d,fieldBar(p-vec2(1.96,0.),.23,1.01));
-  d=min(d,fieldBar(p-vec2(2.03,-.28),.53,.19));
-  d=min(d,fieldBar(p-vec2(2.24,.83),.39,.18));
-  return min(d,fieldBar(p-vec2(3.2,-.82),.48,.12));
-}
-`;
+${pilotLabel}`;
 
 export const fieldPaint = `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth(q.y))+.02; vec3 c=vec3(.075,.16,.035)*(.965+.07*step(4.572,mod(q.x+2.286,9.144)))*(.88+.22*vn(q*.35))*(.85+.3*vn(q*6.));
       // Green margins frame four rows of
@@ -95,8 +104,7 @@ export const fieldPaint = `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth
           vec3 disk=mix(paper,ink,1.-smoothstep(-e*.5,e*.5,min(text,2.21-d)));
           c=mix(c,disk,1.-smoothstep(2.38-e*.5,2.38+e*.5,d));
         }
-        if(m.x>0.) c=mix(c,vec3(.82,.81,.76),1.-smoothstep(-e*.5,e*.5,fieldPilot(m-vec2(22.86,11.43))));
-      }
+${pilotPaint}      }
       // The orange team area meets the field border on both sidelines.
       // The darker rectangles sit past the ends of the team area.
       if(f.y>25.8){
@@ -109,3 +117,8 @@ export const fieldPaint = `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth
         c=mix(c,orange,1.-smoothstep(-e*.5,e*.5,side));
       }
      float ap=smoothstep(34.35,34.45+e,f.y)+smoothstep(58.2,58.3+e,f.x); c=mix(c,vec3(.2,.2,.2)*(.8+.35*vn(q*1.3)),min(ap,1.)); diffuseColor.rgb=c; }`;
+
+// The two above, without the marks named in blank
+export const fieldShader = (blank = []) => (blank.includes(PILOT)
+  ? { labels: fieldLabels.replace(pilotLabel, ''), paint: fieldPaint.replace(pilotPaint, '') }
+  : { labels: fieldLabels, paint: fieldPaint });
