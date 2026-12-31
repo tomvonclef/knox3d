@@ -45,7 +45,7 @@ The survey, the five aerials and the OpenStreetMap extract of December 22, 2026 
 AUDIT_VENV=../knox3d-audit/venv node --test test/audit.test.js
 ```
 
-They need Python with `numpy`, `scipy`, `shapely` and `pyproj`, so a plain `npm test` skips them where those are missing, as on GitHub.
+They need Python with `numpy`, `scipy`, `shapely`, `pyproj` and `Pillow`, so a plain `npm test` skips them where those are missing, as on GitHub.
 
 ## Limits
 
@@ -58,7 +58,10 @@ They need Python with `numpy`, `scipy`, `shapely` and `pyproj`, so a plain `npm 
 - Crowns count at the width that the viewer draws. Until the woods were filled, the list gave the surveyed width even where the drawn one was limited, so the starting values for canopy and bare patches moved by one step (68.2% to 68.3%, 87 to 88).
 - **Trees over 5 m with nothing there in 2016 or 2025:** the 16 left were placed or measured by someone, and most have grown or been planted since the survey. [`baseline/unseen.json`](baseline/unseen.json) lists each with its source. Two are doubtful, (−31.6, −876.6) and (−18.1, −869), and (90.2, −972.6) is a real tree some 6 m from its place. The plan asked for 5 or fewer, written before anyone had looked up where these trees came from. Reaching it would mean removing trees that have a source, so the target is now 16. Lower it when one of the three is corrected.
 - `test/treeCover.test.js` runs with the normal tests and fails if a tree without evidence isn't on that list. It needs no download: `baseline/seen.gz` has a bit for each square meter that was tall in 2016 or is green in 2025. It asks for either under 20% of the crown, where this measure takes the two one by one, so it finds 13 of the 16. If the survey or the aerial changes, copy `out/seen.gz` over it.
-- **Canopy that was felled:** the reference canopy is what was tall in 2016 and is green in 2025. Grass and brush are green too, so ground cleared in between still counts as canopy, about .7 ha of it. `pipeline/2m_tree_fill.py` tells it apart and plants nothing there. For that reason three tree targets are missed: canopy covered is 82.6%, woods 87.8% and bare patches 21. Without the cleared ground they are 84.0%, 95.6% and 7.
+- **Cleared ground isn't canopy.** The reference canopy is what was tall in 2016 and is green in 2025. Grass, brush and artificial turf are green too, so ground cleared in between used to count as canopy.
+  - **When this changed:** on December 31, 2026, after the measure had failed. Trees had been planted on such ground, and taking them out put three measures behind their targets: 82.6% of the canopy, 87.8% in woods and 21 bare patches, against 83%, 90% and 12. The targets stayed. Without cleared ground the numbers are 83.9%, 95.4% and 7, and `main` had 69.3%, 70.5% and 77 before the woods were filled. The table prints both versions, and neither may fall behind its best value.
+  - **What is left out:** 34 patches, 10,384 m² in all, of which 6,065 m² had counted as canopy. [`baseline/cleared.png`](baseline/cleared.png) is the map: a pixel is 1 m, and the top left corner is (−1024, −1024). [`baseline/cleared.json`](baseline/cleared.json) lists each patch with its middle, its size and what the aerials show there. The run fails if the area left out grows by more than 5%.
+  - **Why it is a list:** `pipeline/2m_tree_fill.py` finds cleared ground with a rule. If the measure used that rule too, a mistake in it would hide itself. The patches come from the rule, but each was checked by eye in the five aerials. One was wrong, the edge of a living crown at (854, −611), and still counts as canopy. So do some 600 smaller patches that nobody checked, 582 m² of canopy.
 - The trees are compared with 2016 heights and 2025 colors, so a tree that has grown counts as slightly too low.
 
 ## The width of parapets

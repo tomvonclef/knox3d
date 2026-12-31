@@ -1,7 +1,9 @@
 """What the scores must notice: a repair undone by a later one, missing buildings, wrong roofs that the survey didn't see as roofs, a second steep place on a street, and changed evidence."""
 import contextlib, hashlib, io, json, os, shutil, subprocess, sys, tempfile, unittest
 import numpy as np
+from PIL import Image
 from pyproj import Transformer
+from scipy import ndimage as ndi
 
 AUDIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 LL = Transformer.from_crs(26917, 4326, always_xy=True)
@@ -32,7 +34,7 @@ class Scores(Folder):
         with open(f'{self.audit}/baseline/scores.json', 'w') as f: json.dump([{**b, 'best': b['start']} for b in rows], f)      # as before any repair, so that storing one doesn't break this test
         with contextlib.suppress(FileNotFoundError): shutil.copy(f'{AUDIT}/scripts/lib.py', f'{self.audit}/scripts')
         self.results = {
-            'ground': dict(steep_count=20, under_deck_over2=.02), 'roadground': dict(main=dict(over1=.02)), 'canopy': dict(trees=5200, covered=.85, covered_woods=.95, bare_over_60=9),
+            'ground': dict(steep_count=20, under_deck_over2=.02), 'roadground': dict(main=dict(over1=.02)), 'canopy': dict(trees=5200, covered=.85, covered_woods=.95, bare_over_60=9, cleared_m2=6000, counted=dict(covered=.83, covered_woods=.88, bare_over_60=20)),
             'wiretrees': dict(wire=[]), 'trees': dict(stats=dict(trees_over_5m_neither_green_2025_nor_tall_2016=4)), 'houses_detached': dict(iou=.75, over_13=.04), 'flatgables': dict(flat=[]),
             'heights': [dict(err=.1, b6=1, height=9) for _ in range(1000)], 'footprints': dict(osm_now=dict(stats=dict(median_iou=.995, all_over_70=.98, missing_in_model=9, reference_buildings=700, compared=690))),
             'deckslab': dict(iou=.92), 'decks': [dict(model_w=9, lidar_w=9, absoff=.2) for _ in range(50)], 'roofsign': dict(wrong=5), 'inputs': {}}
@@ -48,6 +50,9 @@ class Scores(Folder):
         code, text = self.score('decks', canopy=lost); self.assertNotEqual(code, 0, text); self.assertEqual(text.count('worse'), 3, text)
         self.assertEqual(self.score('--accept', canopy=lost)[0], 0); self.assertNotEqual(self.score('decks', canopy=lost)[0], 0, 'storing a worse run changes nothing')
 
+    def test_more_ground_left_out(self):                            # calling bare woods cleared would raise the score
+        self.assertEqual(self.score('decks')[0], 0); code, text = self.score('decks', canopy=dict(self.results['canopy'], cleared_m2=9000)); self.assertNotEqual(code, 0, text); self.assertEqual(text.count('worse'), 1, text)
+
     def test_undone_but_on_target(self):
         self.score('--accept'); self.assertNotEqual(self.score('decks', canopy=dict(self.results['canopy'], covered_woods=.901))[0], 0)
 
@@ -61,6 +66,13 @@ class Scores(Folder):
 
 
 class Measures(Folder):
+    def test_cleared_ground(self):                                  # the map holds the listed patches and nothing else
+        with open(f'{AUDIT}/baseline/cleared.json') as f: rows = json.load(f)
+        m = np.array(Image.open(f'{AUDIT}/baseline/cleared.png')) > 0; self.assertEqual(m.shape, (2048, 2048)); self.assertEqual(int(m.sum()), sum(q['m2'] for q in rows))
+        L, n = ndi.label(m, np.ones((3, 3))); self.assertEqual(n, len(rows))
+        for k, c in enumerate(ndi.center_of_mass(m, L, range(1, n + 1))):
+            q = min(rows, key=lambda q: np.hypot(q['x'] + 1023.5 - c[1], q['z'] + 1023.5 - c[0])); self.assertLess(np.hypot(q['x'] + 1023.5 - c[1], q['z'] + 1023.5 - c[0]), .2); self.assertEqual(q['m2'], int((L == k + 1).sum())); self.assertGreater(len(q['seen']), 10)
+
     def test_footprints_count_what_is_missing(self):
         at = [(x, z) for x in range(-200, 201, 100) for z in (-100, 0)]; ring = [lonlat(square(*q)) for q in at]
         xml = ['<osm>'] + [f'<node id="{k}{j}" lon="{lo:.8f}" lat="{la:.8f}"/>' for k, r in enumerate(ring) for j, (lo, la) in enumerate(r[:4])]

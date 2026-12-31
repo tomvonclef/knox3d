@@ -15,6 +15,10 @@ def measure(J):
         ('canopy covered by drawn crowns', can['covered']),
         ('the same in woods', can['covered_woods']),
         ('bare patches over 60 m2', can['bare_over_60']),
+        ('canopy covered, with cleared ground counted', can['counted']['covered']),
+        ('the same in woods, with cleared ground counted', can['counted']['covered_woods']),
+        ('bare patches over 60 m2, with cleared ground counted', can['counted']['bare_over_60']),
+        ('canopy left out as cleared ground, m2', can['cleared_m2']),
         ('trees as high as a wire or roof above them', len(J('wiretrees')['wire'])),
         ('trees over 5 m with nothing there in 2016 or 2025', J('trees')['stats']['trees_over_5m_neither_green_2025_nor_tall_2016']),
         ('trees in all', can['trees']),
@@ -33,12 +37,13 @@ def measure(J):
 
 def judge(base, now, phase='all'):
     """base: the rows of scores.json. A measure passes when it meets its target. Whatever the phase, no fault may grow more than 5% beyond the best that was stored,
-    even if it still meets the target. Where more is better, the fault is what is missing from 1. A cap, such as the number of trees, only has a target"""
+    even if it still meets the target. Where more is better, the fault is what is missing from 1. A cap, such as the number of trees, only has a target. A measure without a target only has to
+    stay close to its best"""
     out = []
     for b in base:
         v, t, best, less = now[b['measure']], b['target'], b['best'], b['better'] == 'less'
-        ok = v <= t if less else v >= t; kept = b.get('cap') or (v <= best*1.05 + 1e-9 if less else 1 - v <= (1 - best)*1.05 + 1e-9)
-        out.append({**b, 'now': v, 'result': 'worse' if not kept else 'pass' if ok else 'FAIL' if phase in ('all', b['phase']) else 'later'})
+        ok = t is None or (v <= t if less else v >= t); kept = b.get('cap') or (v <= best*1.05 + 1e-9 if less else 1 - v <= (1 - best)*1.05 + 1e-9)
+        out.append({**b, 'now': v, 'result': 'worse' if not kept else '' if t is None else 'pass' if ok else 'FAIL' if phase in ('all', b['phase']) else 'later'})
     return out
 
 def accept(base, now):
@@ -57,7 +62,7 @@ if __name__ == '__main__':
     assert ph in PHASES, f'phase: one of {", ".join(PHASES)}'
     rows = judge(base, now, ph); n = {q[0]: q[2] for q in m if len(q) > 2}
     print(f'{"":2}{"measure":58}{"of":>6}{"now":>8}{"start":>8}{"best":>8}{"target":>8}')
-    for r in rows: print(f'  {r["measure"]:58}{n.get(r["measure"], ""):>6}{r["now"]:>8}{r["start"]:>8}{r["best"]:>8}{r["target"]:>8}  {r["result"]}')
+    for r in rows: print(f'  {r["measure"]:58}{n.get(r["measure"], ""):>6}{r["now"]:>8}{r["start"]:>8}{r["best"]:>8}{"" if r["target"] is None else r["target"]:>8}  {r["result"]}')
     bad = sum(r['result'] in ('FAIL', 'worse') for r in rows)
     with open(f'{W}/out/score.json', 'w') as f: json.dump(dict(phase=ph, inputs=J('inputs'), measures=rows), f, indent=1)
     print('failed', bad); sys.exit(bad > 0)
