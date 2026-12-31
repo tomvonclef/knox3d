@@ -40,6 +40,19 @@ test('fingerprint tracks attributes and ownership independently of random materi
   assert.notEqual(await scan(1, 'sign', 'a', undefined, 0, 'light+=1.;'), original); // lamps are in the shader
 });
 
+test('fingerprint reads the shader code of a painted wall that bakes its own night picture', async t => {
+  const before = globalThis.OffscreenCanvas;
+  t.after(() => { if (before) globalThis.OffscreenCanvas = before; else delete globalThis.OffscreenCanvas; });
+  globalThis.OffscreenCanvas = class { getContext() { return { drawImage() {}, getImageData: () => ({ data: new Uint8ClampedArray(4) }) }; } };
+  const scan = (code, bakeNight) => fingerprint({
+    byMat: new Map(), water: [], canopies: [], trees: [],
+    pics: [{ name: 'mural', geometry: { index: null, attributes: {}, drawRange: { start: 0, count: 3 } }, matrixWorld: new Matrix4(), userData: {},
+      material: { side: 0, alphaTest: 0, userData: { bakeNight }, map: { image: { width: 1, height: 1 }, flipY: true }, onBeforeCompile(shader) { shader.fragmentShader += code; } } }],
+  });
+  assert.notEqual(await scan('lamp=1.;', true), await scan('lamp=2.;', true));
+  assert.equal(await scan('lamp=1.;', false), await scan('lamp=2.;', false)); // the export only copies this picture
+});
+
 test('reuse matching blocks with their full textures and record the source commit', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'reuse-'));
   t.after(() => rm(dir, { recursive: true, force: true }));

@@ -69,6 +69,16 @@ test('small lit pieces keep their night light beside pieces of the same color th
   assert.equal(plain.night.strength, 4);
 });
 
+test('small pieces keep faint lamplight and drop what writeNight would', async () => {
+  for (const [level, kept] of [[24, true], [12, false]]) {
+    const doc = await exportedBlock(), night = doc.getRoot().listTextures().find(texture => texture.getName() === 'block_sheet0_night');
+    night.setImage(await sharp({ create: { width: 64, height: 64, channels: 3, background: { r: level, g: level, b: level } } }).png().toBuffer());
+    const [, , plain] = await collectParts(doc);
+    if (kept) assert.ok(Math.abs((plain.night.colors[0] & 255) - level) <= 4);
+    else assert.ok(!plain.night?.colors.some(Boolean));
+  }
+});
+
 test('b0 keeps the sign and fabric at 517 without pinning other walls or changing the part count', async () => {
   const doc = await exportedBlock(), root = doc.getRoot();
   const mesh = doc.createMesh();
