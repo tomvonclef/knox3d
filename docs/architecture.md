@@ -13,6 +13,7 @@ Overview of the shared systems, visibility culling, terrain, export pipeline and
 ## Ground, streets, trees and scenery
 
 - `src/land.js` draws the ground from the maps in `public/data`: real edges between road, lot, sidewalk and lawn (`kerb.webp` holds the distance to the road's edge, `land.webp` those to lots and lawns), scanned materials, slab joints, tar, patches, lane paint and parking stalls. Bit 512 suppresses parking bays on the Clinch drive and deck; keep the bridge flag (256) intact.
+- Geometry of the ground carries `userData.ground`, in `src/city.js`. `tools/holes.js` reads it to look for [holes](checks.md#holes-in-the-ground). Set it on any new mesh that takes the place of the terrain, so that its sides are matched with those around it.
 - `src/scenery.js` builds street objects. Keep seeded car type and tint draws ahead of any local substitution or omission.
 - `src/aerialSeeds.js` names the curb spots and cars that the 2025 aerial corrections uncovered or built over. Street furniture and cars come from seeded sequences, and many hand corrections name the exact spot a draw landed on. If a change to `surf.dat` opens or closes a spot, list it there so the later draws don't shift. Cars on newly added decks (`late` in `src/garages.js`) are drawn last, from their own seed.
 - `src/cars.js` places parked cars (bodies lofted in `src/carbody.js`, each in a common paint picked by how light the car is in the aerial photo, or by its color where the photo shows one; `part` shortens and slides any two that would run into each other).

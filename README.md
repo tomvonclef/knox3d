@@ -202,4 +202,4 @@ In short: credit OpenStreetMap, share changes to its data under the same license
 
 ## Checks
 
-Run `node --test` for the unit test suite. See [Checks](docs/checks.md) for random street inspections (`tools/spot.mjs`), visibility/geometry audits (`tools/inspect.mjs`), and glTF/Blender export checks (`tools/check.mjs`, `tools/check_blender.py`, `tools/check_landmarks.py`). Area-specific verification logs live in [`checks/area-checks.md`](checks/area-checks.md), [`checks/jackson-ramps.md`](checks/jackson-ramps.md) and [`checks/sunsphere.md`](checks/sunsphere.md).
+Run `node --test` for the unit test suite. See [Checks](docs/checks.md) for random street inspections (`tools/spot.mjs`), visibility/geometry audits (`tools/inspect.mjs`), holes in the ground (`tools/holes.mjs`), and glTF/Blender export checks (`tools/check.mjs`, `tools/check_blender.py`, `tools/check_landmarks.py`). Area-specific verification logs live in [`checks/area-checks.md`](checks/area-checks.md), [`checks/jackson-ramps.md`](checks/jackson-ramps.md) and [`checks/sunsphere.md`](checks/sunsphere.md).
