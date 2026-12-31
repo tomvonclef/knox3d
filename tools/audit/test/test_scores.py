@@ -28,6 +28,8 @@ class Scores(Folder):
     def setUp(self):
         super().setUp(); self.audit = f'{self.w}/audit'; os.makedirs(f'{self.audit}/scripts')          # a copy, since --accept writes to it
         shutil.copy(f'{AUDIT}/scripts/60_score.py', f'{self.audit}/scripts'); shutil.copytree(f'{AUDIT}/baseline', f'{self.audit}/baseline')
+        with open(f'{self.audit}/baseline/scores.json') as f: rows = json.load(f)
+        with open(f'{self.audit}/baseline/scores.json', 'w') as f: json.dump([{**b, 'best': b['start']} for b in rows], f)      # as before any repair, so that storing one doesn't break this test
         with contextlib.suppress(FileNotFoundError): shutil.copy(f'{AUDIT}/scripts/lib.py', f'{self.audit}/scripts')
         self.results = {
             'ground': dict(steep_count=20, under_deck_over2=.02), 'roadground': dict(main=dict(over1=.02)), 'canopy': dict(trees=5200, covered=.85, covered_woods=.95, bare_over_60=9),
