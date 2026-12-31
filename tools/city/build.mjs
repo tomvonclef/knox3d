@@ -41,8 +41,9 @@ async function installPrograms() {
 
 // density and ground are left to the exporter where a block doesn't set them. Road paint becomes shapes, which stay sharp up close,
 // and walls and patterns say how they are drawn, so that games can draw them too.
-export const exportArguments = ({ name, box, density, ground }) => [
+export const exportArguments = ({ name, box, density, ground, blank }) => [
   name, box.join(), ...Object.entries({ density, ground }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])), '--marks', '--live',
+  ...(blank ? ['--blank', blank.join()] : []),
 ];
 
 async function build(block, tools, source) {
@@ -51,6 +52,7 @@ async function build(block, tools, source) {
   await mkdir(dir, { recursive: true });
   for (const old of await readdir(dir)) if (old === `${id}.json` || old.startsWith(`${id}-`)) await rm(join(dir, old));
   const tile = await convertBlock({ ...block, input: join(exports, `${name}.glb`), dir, tools });
+  if (block.blank) tile.blank = block.blank; // so that a game knows that it can hang its own
   await writeFile(join(dir, `${id}.json`), JSON.stringify({ source, tile }));
   await rm(join(exports, `${name}.glb`));
   console.log(`${id}: ${tile.parts.length} parts`);
