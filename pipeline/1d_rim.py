@@ -1,7 +1,7 @@
 """The ground and bridges just outside the square, 1024 to 1216 m from its centre, from the same LiDAR: an 8 m grid (rim.dat) that joins the city's ground
 to the coarse land beyond, and the heights 2_city.py needs to carry a bridge on past the edge.   python 1d_rim.py <workdir> <out data dir>"""
 import sys, glob, gzip, json, numpy as np, laspy
-from multiprocessing import Pool
+from concurrent.futures import ProcessPoolExecutor             # stops with an error if the system ends a worker, where a Pool waits forever
 from scipy import ndimage as ndi
 W, OUT = sys.argv[1:3]; F = json.load(open(f'{W}/frame.json')); CX, CY = F['cx'], F['cy']; Y0 = 247.72
 R, IN, PAD, C = 1216, 1000, 16, 4; N = 2*(R + PAD)//C
@@ -13,7 +13,7 @@ def tile(f):
             for i, cl in ((0, 2), (2, 17)): m = ok & (c == cl); g[i] += np.bincount(k[m], np.asarray(p.z)[m], N*N); g[i + 1] += np.bincount(k[m], minlength=N*N)
     return g
 if __name__ == '__main__':
-    with Pool(4) as P: s, n, bs, bn = sum(P.map(tile, sorted(glob.glob(f'{W}/laz/*.laz')), chunksize=1)).reshape(4, N, N)
+    with ProcessPoolExecutor(4) as P: s, n, bs, bn = sum(P.map(tile, sorted(glob.glob(f'{W}/laz/*.laz')))).reshape(4, N, N)
     deck = bn > 4; bad = (n < 1) | ndi.binary_dilation(deck)               # the LiDAR counts a bridge as ground too
     G = s/np.maximum(n, 1) - Y0; j, i = ndi.distance_transform_edt(bad, return_indices=True)[1]; G = G[j, i]
     for _ in range(80): G = np.where(bad, ndi.uniform_filter(G, 3), G)     # under a building or a bridge the ground runs straight across
