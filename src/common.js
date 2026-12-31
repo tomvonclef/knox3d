@@ -135,12 +135,17 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
    return mix(c,mix(paint,vec3(.46,.37,.28),.55*bare),nearGrain);
  }
  // Jackson ramp paving. Running bond with the long edge across the street.
+ // Reused brick: grime in broad patches, pale dust where it is scrubbed, and
+ // dirt in the joints. src/brickPlugin.js starts from the far color here.
  if(id>30.5 && id<31.5){
    vec2 k=vec2(dot(p.xz,vec2(.613117,.789992)),dot(p.xz,vec2(.789992,-.613117)))/vec2(.2032,.1016);
    k.x+=.5*mod(floor(k.y),2.);
    vec2 d=abs(fract(k)-.5);
-   float joint=max(smoothstep(.47,.5,d.x),smoothstep(.44,.5,d.y));
-   return c*mix(1.,.78+.44*h21(floor(k))-.24*joint,clamp(1.2-fw*10.,0.,1.));
+   float grime=fbm(p.xz*.42), scrub=fbm(p.xz*1.1+17.), h=h21(floor(k));
+   vec3 b=c*(.62+.72*grime); b=mix(b,dot(b,vec3(.34))*vec3(1.55,1.42,1.32),.6*smoothstep(.46,.74,scrub));
+   vec3 t=b*(.6+.78*h+.3*(vn(p.xz*31.)-.5))*mix(vec3(1.),vec3(.8,.78,.92),step(.62,fract(h*7.)));
+   t=mix(t,vec3(.027,.023,.02),.8*max(smoothstep(.45,.49,d.x),smoothstep(.4,.47,d.y)));
+   return mix(b*.79+.004,t,clamp(1.2-fw*10.,0.,1.));
  }
  // Sunsphere. In tower-local coordinates the panel seams run along meridians
  // and parallels. Rain leaves narrow streaks below the bars, dust at the sill.

@@ -9,7 +9,7 @@ import { gunzipSync } from 'node:zlib';
 import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { brickMap, filesOf } from '../src/blockTextures.js';
-import { brickShare, COURSES, FACADE, kindList, markPiece, MOST_KINDS } from '../src/brick.js';
+import { brickShare, COURSES, FACADE, kindList, markPiece, MOST_KINDS, SIDING } from '../src/brick.js';
 import { BRICK_WGSL, brickPlugin, DRAWN, packKinds } from '../src/brickPlugin.js';
 import { WALL } from '../src/facade.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
@@ -18,12 +18,12 @@ import { pixelsPerMeter } from '../tools/density.js';
 import { landmarkMeshes } from '../tools/level.js';
 
 // The patterns of src/common.js without brick: meters from one row, seam or square to the next
-const ROWS = { 1: .9, 2: .105, 3: .42, 4: 1.2, 6: 1.2, 8: .5, 13: .62, 15: 1.25, 17: .11, 18: .44, 19: .52, 20: 2.44, 21: .143, 33: .076 };
+const ROWS = { 1: .9, 2: .105, 3: .42, 4: 1.2, 6: 1.2, 8: .5, 13: .62, 15: 1.25, 18: .44, 19: .52, 20: 2.44, 33: .076 };
 // Speckle, stains and wear, which have no rows to lose. 9 and 25 are numbers that no shader paints.
 const GRAIN = [0, 5, 7, 9, 14, 25, 29, 30, 32, 34, 35, 36, 41, 42, 45, 46, 47, 48];
 // Too fine for the pictures, and not marked. Don't add any: list the pattern in src/brick.js and draw it in src/brickPlugin.js.
-// 17 is corrugated metal, 21 asphalt shingles and 33 the wood tiles of the courtyard at Regas Square.
-const LOST = [17, 21, 33];
+// 33 is the wood tiles of the courtyard at Regas Square, which its own shader paints.
+const LOST = [33];
 
 test('every fine pattern on a landmark is baked sharply enough or marked for games to draw', async () => {
   const { meshes } = await landmarkMeshes(), density = Math.min(...BLOCKS.map(b => b.density ?? 16)), pixels = pixelsPerMeter('prop', density), area = new Map();
@@ -41,10 +41,11 @@ test('every fine pattern on a landmark is baked sharply enough or marked for gam
   for (const p of LOST) assert.ok(area.has(p) && !COURSES[p], `take ${p} out of LOST`);
 });
 
-test('the walls that facade.js paints dim their brick, and only that, when the export asks', () => {
+test('the walls that facade.js paints dim their brick and boards, and only those, when the export asks', () => {
   assert.ok(pixelsPerMeter('building', 16) * COURSES[FACADE] < 2);
   assert.equal([...WALL.matchAll(/u\/\.215,v\/([.\d]+)/g)][0][1] * 1, COURSES[FACADE]);
-  assert.equal(WALL.split('uDimBrick').length, 2);
+  assert.equal(+WALL.match(/fract\(v\/([.\d]+)\); w\*=1\.-\.3\*lap/)[1], COURSES[SIDING]);
+  assert.equal(WALL.split('uDimBrick').length, 3);
   assert.match(WALL, /if\(br\)\{[^]*?w\*=1\.-\.5\*uDimBrick; \}[^]*?else if/);
 });
 

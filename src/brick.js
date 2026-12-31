@@ -1,18 +1,20 @@
-// Brick too fine for the converted city's pictures. A wall is baked at 3 to 13 pixels a meter, and a course is about 8 cm, so the
-// pictures only hold its average color. The export says where the brick is in a map beside each sheet, and a game draws it up close.
+// Brick, and other rows too fine for the converted city's pictures: wood siding, ribbed metal and asphalt shingles. A wall is baked at 3 to
+// 13 pixels a meter, and a course is about 8 cm, so the pictures only hold its average color. The export says where the rows are in a map
+// beside each sheet, and a game draws them up close. Whatever is said of brick here and in the map's file name goes for all of them.
 //
 // A map has one byte for every 2 x 2 pixels of the sheet as exported. The high four bits are a slot, from 1, in the sheet's list of
 // kinds, and 0 where there is no brick. The low four say how much of the spot is brick, from 0 to 15: the rest is glass or trim.
 // A kind is [pattern, turn]. turn is in radians, for level brick: q = (x cos - z sin, x sin + z cos) lies square to its rows.
 
-export const FACADE = 64; // stands for the brick that facade.js paints on walls. The other numbers are patterns in common.js
+export const FACADE = 64, SIDING = 65; // stand for the brick and the lapped boards that facade.js paints on walls. The other numbers are patterns in common.js
 // Meters from one course, or one paver's narrow side, to the next
 export const COURSES = {
-  16: .08, 23: .08, 24: .1016, 26: .078, 27: .075, 28: .082, 31: .1016, 37: .0725, 38: .0725, 39: .1, 40: .0725, 43: .068, 44: .0725, [FACADE]: .074,
+  16: .08, 17: .11, 21: .143, 23: .08, 24: .1016, 26: .078, 27: .075, 28: .082, 31: .1016, 37: .0725, 38: .0725, 39: .1, 40: .0725, 43: .068, 44: .0725, [FACADE]: .074, [SIDING]: .115,
 };
 export const MOST_KINDS = 15, SCALE = 2; // SCALE: pixels of the sheet along each side of a spot
 
 // The sheet's list of kinds, and the slot of each. Only level brick needs a turn: on a wall, rows are level and run along it.
+// Shingles follow the slope, whichever way it faces.
 export function kindList() {
   const kinds = [];
   return {

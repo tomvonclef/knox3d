@@ -1,4 +1,4 @@
-// Bricks and pavers up close, for games that draw the converted city with Babylon Lite. The pictures of its walls hold barely a pixel for
+// Bricks, pavers, siding, ribbed metal and shingles up close, for games that draw the converted city with Babylon Lite. The pictures of its walls hold barely a pixel for
 // each row, so all they show of it is its average color. This draws the rows from the map beside each picture (brick.js), as PATTERN in
 // common.js and wallAt() in facade.js do here, and hands over to the picture with distance. Each formula starts from the picture's color
 // and undoes the average, so stains and shade stay, and nothing jumps where the two meet. Change a pattern there and here together.
@@ -37,7 +37,7 @@ fn brickNoise(p: vec2f) -> f32 {
 fn brickPatches(p: vec2f) -> f32 { return brickNoise(p) * .55 + brickNoise(p * 2.03 + 7.) * .28 + brickNoise(p * 4.1 + 3.) * .17; }
 
 // b: the color of the picture. q: meters along and up the wall, or square to the rows on the level. wide: q's change from one pixel to the next
-fn brickRows(pattern: i32, b: vec3f, q: vec2f, wide: vec2f, ground: vec2f) -> vec3f {
+fn brickRows(pattern: i32, b: vec3f, q: vec2f, wide: vec2f, ground: vec2f, normal: vec3f) -> vec3f {
   let fw = max(wide.x, wide.y);
   switch pattern {
     case 64: { // the walls of facade.js
@@ -64,6 +64,25 @@ fn brickRows(pattern: i32, b: vec3f, q: vec2f, wide: vec2f, ground: vec2f) -> ve
       let mortar = vec3f(.42, .38, .33);
       let clay = max(b - .14 * mortar, vec3f(0.)) / (.86 * .97);
       return mix(clay * mix(.97, .72 + .5 * tint, near), mortar, mix(.14, joint * .6, near));
+    }
+    case 65: { // lapped boards: a shadow under the edge of each
+      let lap = 1. - smoothstep(.045, .1, wide.y);
+      return b / .96 * mix(.96, 1. - .3 * smoothstep(.72, 1., fract(q.y / .115)), lap) * mix(1., .955 + .09 * brickHash(vec2f(floor(q.y / .115), 0.), 1u), lap);
+    }
+    case 17: { // ribbed metal
+      if (abs(normal.y) > .7) { return b; }
+      return b * mix(1., .45 + .75 * smoothstep(.1, .75, fract(q.y / .11)), clamp(1.4 - wide.y * 12., 0., 1.));
+    }
+    case 21: { // asphalt shingles: tabs of mixed shades with a shadow under each butt, in courses down the slope
+      let fall = normalize(normal.xz + vec2f(1e-4, 0.));
+      let s = select(vec2f(q.x, -q.y), vec2f(dot(ground, vec2f(-fall.y, fall.x)), dot(ground, fall) / max(abs(normal.y), .2)), abs(normal.y) > .15);
+      let row = floor(s.y / .143);
+      let x = s.x / .31 + row * .5 + brickHash(vec2f(row, 7.), 5u) * .35;
+      let near = clamp(1.25 - fw * 9., 0., 1.);
+      let tint = .74 + .34 * brickHash(vec2f(floor(x), row), 1u) + .2 * brickHash(vec2f(floor(x * .41 + row * 1.7), row + 3.), 2u);
+      let butt = 1. - smoothstep(0., .2 + fw * 3., fract(s.y / .143));
+      let slot = smoothstep(.46 - fw, .495, abs(fract(x) - .5));
+      return b * mix(1., tint * (1. - .42 * butt) * (1. - .22 * slot) * 1.06, near);
     }
     case 24: { // basket weave: each square is a pair of pavers
       let cell = q / .2032;
@@ -107,8 +126,11 @@ fn brickRows(pattern: i32, b: vec3f, q: vec2f, wide: vec2f, ground: vec2f) -> ve
       var k = vec2f(dot(ground, vec2f(.613117, .789992)), dot(ground, vec2f(.789992, -.613117))) / vec2f(.2032, .1016);
       k.x += .5 * abs(floor(k.y) % 2.);
       let f = abs(fract(k) - .5);
-      let joint = max(smoothstep(.47, .5, f.x), smoothstep(.44, .5, f.y));
-      return b * mix(1., .78 + .44 * brickHash(k, 1u) - .24 * joint, clamp(1.2 - fw * 10., 0., 1.));
+      let tint = brickHash(k, 1u);
+      let clay = max(b - .004, vec3f(0.)) / .79;
+      var t = clay * (.6 + .78 * tint + .3 * (brickNoise(ground * 31.) - .5)) * select(vec3f(1.), vec3f(.8, .78, .92), brickHash(k, 2u) > .62);
+      t = mix(t, vec3f(.027, .023, .02), .8 * max(smoothstep(.45, .49, f.x), smoothstep(.4, .47, f.y)));
+      return mix(b, t, clamp(1.2 - fw * 10., 0., 1.));
     }
     case 37, 38, 40, 44: { // old brick of mixed firings, the same with lime left on it, hard maroon, and under a haze of lime
       let limed = pattern == 38;
@@ -207,7 +229,7 @@ fn drawBrick(b: vec3f, normal: vec3f, p: vec3f, px: vec3f, py: vec3f, uv: vec2f,
     qx = vec2f(dot(px.xz, across), dot(px.xz, down));
     qy = vec2f(dot(py.xz, across), dot(py.xz, down));
   }
-  return mix(b, clamp(brickRows(i32(kind), b, q, abs(qx) + abs(qy), p.xz), vec3f(0.), vec3f(1.)), found.x);
+  return mix(b, clamp(brickRows(i32(kind), b, q, abs(qx) + abs(qy), p.xz, normal), vec3f(0.), vec3f(1.)), found.x);
 }`;
 
 // The numbers of the patterns that brickRows() draws. test/brick.test.js compares them with COURSES.

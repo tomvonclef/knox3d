@@ -11,7 +11,7 @@ import { addWater } from './water.js';
 import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
 import { pixelsPerMeter } from './density.js';
-import { brickShare, COURSES, FACADE, kindList, markPiece, SCALE } from '../src/brick.js';
+import { brickShare, COURSES, FACADE, kindList, markPiece, SCALE, SIDING } from '../src/brick.js';
 
 const GLOW = 4; // night-light textures hold a quarter of the real brightness; the material's emissive strength puts it back
 const COL = 'vec3 bkS(vec3 c){ c=clamp(c,0.,1.); return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); }\n';
@@ -205,8 +205,8 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       for (const c of charts) {
         if (c.sw || c.pg !== p) continue;
         const wall = c.S.kind === 'building'; if (!wall && !(c.S.kind === 'prop' && COURSES[c.pat])) continue;
-        const turn = Math.abs(c.n3.y) > .7 ? c.S.turn[c.ts[0]] : 0;
-        markPiece(map, c, (x, y) => !drawn(x, y) ? -1 : wall ? brickShare(pixels, dimmed, (y * sheet + x) * 4) : 1, () => kinds.slot(wall ? FACADE : c.pat, turn));
+        const kind = !wall ? c.pat : Math.floor(c.kd / 4096) === 4 ? SIDING : FACADE, turn = Math.abs(c.n3.y) > .7 && kind !== 17 && kind !== 21 ? c.S.turn[c.ts[0]] : 0;
+        markPiece(map, c, (x, y) => !drawn(x, y) ? -1 : wall ? brickShare(pixels, dimmed, (y * sheet + x) * 4) : 1, () => kinds.slot(kind, turn));
       }
     }));
     const extras = kinds?.kinds.length ? { brickKinds: kinds.kinds } : null; if (extras) { glb.texture(await grayPng(map), 'image/png', `${name}_sheet${p}_brick`); rep.brickSheets = (rep.brickSheets || 0) + 1; }

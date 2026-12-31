@@ -205,7 +205,9 @@ export function drawRamps(G) {
       span(a,b,-4.25,6.4,-.68,-.08);
       span(a,b,-4.25,-2.8,-.08,.14);
       span(a,b,3.6,6.4,-.08,.14);
-      G.set('#804c41',.91,0,0,31);
+      // January 2021 photographs: dusky mauve on the west ramp, grayer and
+      // browner on the east. Red is at most 1.8 times green in linear light.
+      G.set(sign<0?'#584845':'#50453f',.93,0,0,31);
       span(a,b,-2.8,3.6,-.08,0);
       concrete();
       span(a,b,-4.24,-3.88,.14,.35);
