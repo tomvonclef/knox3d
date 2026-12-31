@@ -28,7 +28,7 @@ async function exportedBlock() {
   add('door', walls, plain);
   add('terrain', ground, painted);
   for (const name of ['trees', 'parked_cars', 'sunsphere', 'roof_units']) add(name, walls, painted);
-  add('henley_street_crossover_canopies', doc.createMaterial('henley_glass_22').setAlphaMode('BLEND').setBaseColorFactor([0, 1, 0, .82]), painted);
+  add('henley_street_crossover_canopies', doc.createMaterial('henley_glass_22').setAlphaMode('BLEND').setBaseColorFactor([0, 1, 0, .82]).setExtras({ nightEmissiveFactor: [0, 1, 0], nightEmissiveStrength: 1 }), painted);
   add('window', doc.createMaterial('glass').setAlphaMode('BLEND'), painted);
   add('steel', walls, painted).setTranslation([5, 0, 0]);
   add('lake', doc.createMaterial('lake_water').setBaseColorFactor([0, 0, 1, 1]), painted);
@@ -44,12 +44,29 @@ test('a converted block has its ground first and the Sunsphere and rooftop units
   assert.deepEqual(plain.colors, [0xb5892f]);
   assert.deepEqual([ground, walls, plain, sphere, units].map(part => !!part.landmark), [false, false, false, true, false]);
   assert.deepEqual(canopies.colors, [0x00ff00]);
+  assert.deepEqual(canopies.night, { colors: [0x008a00], strength: 4 }); // a quarter of its light, which the strength puts back
   assert.ok(water.water && !plain.water);
   assert.deepEqual(water.colors, [0x0000ff]);
   assert.ok(units.roofUnits && !units.image);
   assert.deepEqual(units.colors, [0xb5892f]);
   assert.equal(sphere.indices.length, 3);
-  assert.deepEqual([ground, walls, plain].map(part => part.night?.strength), [undefined, 4, undefined]);
+  assert.deepEqual([ground, walls, plain, units].map(part => part.night?.strength), [undefined, 4, 4, undefined]);
+});
+
+test('small lit pieces keep their night light beside pieces of the same color that stay dark', async () => {
+  const doc = await exportedBlock(), root = doc.getRoot(), lit = await sharp({ create: { width: 24, height: 64, channels: 3, background: '#ffd280' } }).png().toBuffer();
+  const half = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#000' } }).composite([{ input: lit, left: 0, top: 0 }]).png().toBuffer();
+  root.listTextures().find(texture => texture.getName() === 'block_sheet0_night').setImage(half);
+  const door = root.listNodes().find(node => node.getName() === 'door').getMesh(), bulb = door.listPrimitives()[0].clone();
+  bulb.setAttribute('TEXCOORD_0', doc.createAccessor().setBuffer(root.listBuffers()[0]).setType('VEC2').setArray(new Float32Array([.25, .25, .26, .25, .25, .26])));
+  door.addPrimitive(bulb);
+  const [, , plain] = await collectParts(doc);
+  assert.deepEqual(plain.colors, [0xb5892f, 0xb5892f]); // two places in the palette
+  assert.equal(new Set(plain.uv.filter((_, i) => i % 2 === 0)).size, 2);
+  const [dark, bright] = plain.night.colors;
+  assert.equal(dark, 0);
+  for (const [shift, value] of [[16, 0xff], [8, 0xd2], [0, 0x80]]) assert.ok(Math.abs((bright >> shift & 255) - value) <= 4);
+  assert.equal(plain.night.strength, 4);
 });
 
 test('b0 keeps the sign and fabric at 517 without pinning other walls or changing the part count', async () => {

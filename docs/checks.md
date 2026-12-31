@@ -76,4 +76,15 @@ Both `tools/check.mjs` and `tools/photo.mjs` still save the pictures when the pa
 
 After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](../references/README.md), by area.
 
+## Light and color in exports
+
+```bash
+node tools/bake-check.mjs c0 d3
+node tools/bake-check.mjs all --gpu --json out/bake.json
+```
+
+This bakes the blocks and compares each named landmark with the city that the viewer draws, at 4,096 spots on its surface. It fails if a landmark's own light at night is missing from the block, in the wrong place or of the wrong strength. `--json` saves a row for each landmark: `day` is how far its colors are off, in levels of 255 (3 to 6 is usual, from JPEG and shared patches), `city` and `block` are its mean light at night, and `off` is the mean difference. `sun` is what it glows with by day.
+
+`--gpu` draws on a Mac's graphics card. The check leaves out street lamps, which exports leave to whoever lights the scene, meshes with instances, transparent effects, and the faint light on paintings that `wallArt` gets as a number. It reads the exported GLB, so it doesn't cover compression or streaming. `test/city.test.js` covers the night light of plain colors in the converted city.
+
 [Back to the README](../README.md)

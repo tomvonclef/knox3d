@@ -1868,6 +1868,7 @@ function winterWindows(mesh) {
   geo.computeVertexNormals();
   const paint=new T.Mesh(geo,ink);
   paint.name='jackson_winter_windows';
+  ink.userData.bakeNight=true; // blue light, whatever the paint's color
   mesh.add(paint);
 }
 

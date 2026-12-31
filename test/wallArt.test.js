@@ -1,4 +1,4 @@
-// Artwork painted on a wall takes its light from the lamps round it. It must never be exported as something that shines.
+// Artwork painted on a wall takes its light from the lamps round it. Exports bake that light, but never let the paint shine by itself.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
@@ -10,7 +10,7 @@ globalThis.document ??= { createElement: () => ({ getContext: () => context }) }
 const { centralWest } = await import('../src/centralWest.js');
 const { cokeBuilding } = await import('../src/cokeBuilding.js');
 const { muralWall } = await import('../src/muralWall.js');
-const { paintSign, wallArt } = await import('../src/signs.js');
+const { paintSign, vinylSign, wallArt } = await import('../src/signs.js');
 
 const W = await loadWorld(read), city = new T.Group();
 for (const build of [centralWest, cokeBuilding, muralWall]) {
@@ -24,6 +24,14 @@ test('wall art never has a night strength, however its light is given', () => {
   for (const light of [.8, 'totalEmissiveRadiance += diffuseColor.rgb;']) assert.equal(wallArt(4, 4, '#fff', () => {}, light).userData.night, 0);
   assert.equal(paintSign(4, 4, '#fff', () => {}, .8).userData.night, .8, 'a sign keeps its own');
 });
+
+test('only paint that takes a lamp’s light has it baked into exports', () => {
+  assert.equal(wallArt(4, 4, '#fff', () => {}, 'totalEmissiveRadiance += diffuseColor.rgb;').userData.bakeNight, true);
+  assert.equal(wallArt(4, 4, '#fff', () => {}, .8).userData.bakeNight, false);
+  assert.equal(material('jackson_painted_panels').userData.bakeNight, true);
+});
+
+test('lettering stuck to glass tells exports how brightly it shines', () => assert.equal(vinylSign(4, 4, () => {}, .12).userData.night, .12));
 
 test('paintings on walls are wall art, and what is lit from inside still shines', () => {
   for (const name of ['jackson_painted_panels', 'coca_cola_wall_sign', 'central_cyclist_mural']) {
