@@ -12,10 +12,11 @@ async function signsOf(...signs) {
   const doc = new Document(), buffer = doc.createBuffer(), group = doc.createNode('signs');
   doc.createScene().addChild(doc.createNode('walls')).addChild(group);
   const attribute = (type, values) => doc.createAccessor().setBuffer(buffer).setType(type).setArray(new Float32Array(values));
-  for (const [i, { paint, night = 0, cutoff, at = [0, 0, 0] }] of signs.entries()) {
-    const raw = Buffer.from(Array.from({ length: 64 * 64 }, (_, k) => paint(k % 64, k >> 6)).flat());
-    const image = await sharp(raw, { raw: { width: 64, height: 64, channels: 4 } }).png().toBuffer();
+  for (const [i, { paint, night = 0, light, cutoff, at = [0, 0, 0] }] of signs.entries()) {
+    const picture = paint => sharp(Buffer.from(Array.from({ length: 64 * 64 }, (_, k) => paint(k % 64, k >> 6)).flat()), { raw: { width: 64, height: 64, channels: 4 } }).png().toBuffer();
+    const image = await picture(paint);
     const material = doc.createMaterial(`sign_${i}`).setBaseColorTexture(doc.createTexture(`sign_${i}`).setImage(image).setMimeType('image/png')).setExtras({ nightEmissiveStrength: night });
+    if (light) material.setEmissiveTexture(doc.createTexture(`sign_${i}_night`).setImage(await picture(light)).setMimeType('image/png'));
     if (cutoff) material.setAlphaMode('MASK').setAlphaCutoff(cutoff);
     const shape = doc.createPrimitive().setMaterial(material)
       .setAttribute('POSITION', attribute('VEC3', [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0])).setAttribute('NORMAL', attribute('VEC3', [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]))
@@ -51,6 +52,14 @@ test('painted signs share one sheet, each with its own picture, place and night 
     assert.deepEqual(await colorAt(part.image, uv), first ? [200, 0, 0] : [0, 0, 200]);
     assert.deepEqual(await colorAt(part.night.image, uv), first ? [200, 0, 0] : [0, 0, 0]); // the blue one is dark at night
   }
+});
+
+test('a painting under a lamp keeps the light where it falls', async () => {
+  const shade = value => [value, value, value, 255], part = await signsOf({ paint: () => WHITE, light: (x, y) => shade(y < 32 ? 128 : 32), night: 4 });
+  const seen = async v => (await colorAt(part.night.image, [(part.uv[0] + part.uv[2]) / 2, part.uv[1] + (part.uv[5] - part.uv[1]) * v]))[0];
+  const light = async v => part.night.strength * (await seen(v) / 255) ** 2.2, expected = value => 4 * (value / 255) ** 2.2;
+  for (const [v, value] of [[.8, 128], [.2, 32]]) assert.ok(Math.abs(await light(v) - expected(value)) < .1 * expected(value), `${await light(v)} is not ${expected(value)}`);
+  assert.ok(await seen(.8) > 250, 'the brightest part uses the whole range');
 });
 
 test('signs that never shine have no night picture', async () => {

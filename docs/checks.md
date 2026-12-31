@@ -47,6 +47,10 @@ Two checks look for places where someone on foot sees what lies under the city. 
 
 Neither check sees a hole that opens only from the air, ground that is closed but sinks too low, or gaps that only the converted blocks have. `--look` also skips eyes under a bridge or roof, and a small opening can fall between two eyes.
 
+## Posts in traffic lanes
+
+`node tools/lanes.mjs` lists the lamps, signals, signs, meters, benches, poles and trees that stand in a traffic lane, on the ground or on a bridge. `--new` lists only those that `test/lanes.json` lacks, and `test/lanes.test.js` fails until there are none. The file groups the rest by reason, and the reasons that start with "Known fault" are still to be fixed. After fixing some, `--write` takes them out. [Posts in traffic lanes](../references/stripes.md#posts-in-traffic-lanes) has the sources.
+
 ## Export checks
 
 See [the surface map measurements](../checks/surface-maps.md) before adding textures to the streamed city.
@@ -90,5 +94,16 @@ node tools/photo.mjs out/krutch_ 960x640 "233.433,38.400,-187.923,243.581,40.721
 Both `tools/check.mjs` and `tools/photo.mjs` still save the pictures when the page logs an error or a warning, then print the messages and exit with a nonzero status. They print the expected arguments if any are missing.
 
 After the eye and target coordinates, the optional values give time of day, vertical field of view in degrees and camera roll in degrees about the local Z axis. More cameras are listed in [the comparison notes](../references/README.md), by area.
+
+## Light and color in exports
+
+```bash
+node tools/bake-check.mjs c0 d3
+node tools/bake-check.mjs all --gpu --json out/bake.json
+```
+
+This bakes the blocks and compares each named landmark with the city that the viewer draws, at 4,096 spots on its surface. It fails if a landmark's own light at night is missing from the block, in the wrong place, or of the wrong strength or color. `--json` saves a row for each landmark: `day` is how far its colors are off, in levels of 255 (3 to 6 is usual, from JPEG and shared patches), `city` and `block` are its mean light at night, and `off` is the mean difference, from whichever of red, green and blue is furthest off. `sun` is what it glows with by day.
+
+`--gpu` draws on a Mac's graphics card. The check leaves out street lamps, which exports leave to whoever lights the scene, meshes with instances, transparent effects, and the faint light on paintings that `wallArt` gets as a number. It reads the exported GLB, so it doesn't cover compression or streaming. `test/city.test.js` covers the night light of plain colors in the converted city. `test/bakedLight.test.js` needs no browser: it fails if the bake tints or dims a surface's light, or if Neyland's floodlight differs between the viewer and `stadium.wgsl`.
 
 [Back to the README](../README.md)

@@ -48,7 +48,7 @@ function gable(g,[u,h,w,a,b,bottom],cross) {
   const left = u-w, right = u+w;
   const corners = (x,y,t,r) => [point(x,y,a),point(x,y,b),point(t,r,b),point(t,r,a)];
   g.set('#907069',.87).quad(...corners(left,edge,u,h)).quad(...corners(u,h,right,edge));
-  g.set('#994e3d',.94);
+  g.set('#d8d0bd',.92,0,0,41);
   g.quad(...corners(left,bottom,left,edge));
   g.quad(...corners(right,edge,right,bottom));
   g.quad(...corners(right,bottom,left,bottom));

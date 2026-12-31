@@ -21,7 +21,15 @@ In the two entrance views the approach to the middle door is clear. Opening the 
 
 In `src/summitBridge.js` the eastbound alignment starts at (351.1, −699.5), with positive transverse distances to the south. The [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) puts the outside edges at about −17.05 and +11.5 m. The sidewalk steps are near −14.1 and +8.75 m. The crown near the yellow lines at −5.7 m rises from 29.70 m at station 20 to 33.39 m at station 80. A comparison at 5,733 interior survey points found a median absolute elevation difference of 0.017 m. The skewed ends blend into the 4 m terrain grid. Both walks and their parapets have separate collision records.
 
-The 0.13 m curb step, 0.83 m parapet rise, stripe widths and offsets under cars are estimates. The right arrow nearest the eastern abutment sits slightly farther west to fit the graded approach. The four supporting posts beneath the median joint and 1.5 m slab depth are approximations. The airborne survey cannot resolve the structure under the deck. The inferred lamp rows on the former inside edges would stand in traffic and are omitted.
+The 0.13 m curb step, 0.83 m parapet rise, stripe widths and offsets under cars are estimates. The right arrow nearest the eastern abutment sits slightly farther west to fit the graded approach. The four supporting posts beneath the median joint and 1.5 m slab depth are approximations. The airborne survey cannot resolve the structure under the deck.
+
+**Lamps.** The [2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json) has two lamp heads above this deck, at (365.0, −720.9) and (414.9, −742.8). They hang over the north curb, 12.6 and 12.5 m above the roadway and 54.5 m apart. The 2025 aerial still shows both masts at the north parapet, with their arms toward the road. Neither source shows a mast on the south side or any meter, bench or planter on the sidewalks. The model draws those two masts. The generated posts followed the mapped inside edges of the old decks, so they stood in the eastbound lanes and on the parkway below. All of them are left out, together with the ones in the open intersection at the west end. The arm shape and the pole's thickness are estimates.
+
+**West end.** In the [2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236939,3984423,236999,3984483/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) the south curb and its sidewalk run straight from the western viaduct to the bridge, near v = 8.75 and 11.5 m. The generic curb was up to 3 m farther north, so the bridge sidewalk ended in a corner over the grass. The lane lines do stop here, because the junction with the ramp is open pavement. The viaduct's eastbound deck was trimmed where the westbound deck joins it, which laid its railing diagonally across the eastbound lanes. That deck now keeps its full width.
+
+**East end.** The [2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237035,3984467,237095,3984527/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) shows the right-turn lane continuing at the same width to Hall of Fame Drive, where the curb bends away near u = 102 m. The lines shift up to 0.7 m north between u = 82 and 92 m. They end at one stop bar at u = 108 m, before a zebra of 24 bars at 1.22 m intervals. The double yellow line, the stop bar and the zebra replace a second set drawn from the mapped centerlines. The signal at the southeast corner moves to the pole visible at the back of the sidewalk.
+
+Both sidewalks slope down over the last 3 m of the slab to meet the paving. That slope is an estimate. The approach walks are drawn level with the street, like the others in the model.
 
 ## James White Parkway exit at Summit Hill (K3)
 
@@ -41,4 +49,7 @@ The 2025 camera GPS gives a starting point. The other eyes are approximate model
 | Immaculate Conception from the cross street | −100.25, −414.21 | 3:2 | `-102.599,45.6,-424.454,-89.134,59,-475.334@0.23@51` |
 | Immaculate Conception side and rear | — | 3:2 | `-115.802,46.69,-429.521,-89.134,59,-475.334@0.09@52` |
 | Summit Hill Drive over James White Parkway | — | 3:2 | `416.27,34.87,-740.13,394.22,35.47,-730.65@0@58` |
+| Bridge from the southwest corner | — | 64:43 | `338,33,-668,364,28,-704` |
+| West end, plan | — | 64:43 | `350,85,-698,350,26,-698.1` |
+| East end, plan | — | 64:43 | `436,95,-744,436,34,-744.1` |
 | Bridge plan, 110 × 76 m | — | 55:38 | `397,158.40,-725.99,397,31.73,-726@.25@33.39849` |
