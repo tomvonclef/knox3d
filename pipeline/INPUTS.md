@@ -28,7 +28,7 @@ Many corrections were made by hand after the last full build, so don't replace t
 python3 pipeline/patch_data.py <before> <after> public/data <out> [mask.npy]
 ```
 
-This handles `ground.dat`, `surf.dat` and `nav.dat`, and lists the places where a hand correction overlaps your change. Look at each of those. `city.dat` and `trees.dat` are lists, so patch them entry by entry. Then run `2k_covers.mjs` and `2g_walk.mjs` with Node, and `node tools/gis.mjs`.
+This handles `ground.dat`, `surf.dat` and `nav.dat`, and lists the places where a hand correction overlaps your change. Look at each of those. `city.dat` and `trees.dat` are lists, so patch them entry by entry. For trees, `python3 pipeline/2m_tree_fill.py <workdir> <audit folder>` does this: it fixes heights and fills bare woods, and it leaves every hand-corrected place alone. Then run `2k_covers.mjs` and `2g_walk.mjs` with Node, and `node tools/gis.mjs`.
 
 ## Find what has changed since the survey
 

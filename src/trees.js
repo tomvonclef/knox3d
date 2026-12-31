@@ -175,11 +175,14 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // how far each form's crown reaches for a tree a meter tall, so a tree can be given the crown width measured from above
   const reach = hi.map(G => { const p = G.attributes.position, l = G.attributes.aLeaf, d = []; for (let i = 0; i < p.count; i++) if (l.getX(i) > .05) d.push(Math.hypot(p.getX(i), p.getZ(i))); d.sort((a, b) => a - b); return d[Math.floor(d.length * .93)]; });
   const t = W.trees, by = new Map(), h1 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-  for (let i = 0; i < W.nTrees; i++) { const x = t.x[i] / 10, z = t.z[i] / 10; if (inStad(x, z)) continue; const kx = Math.floor(x / 256), kz = Math.floor(z / 256), pine = PINES.some(p => Math.hypot(x - p[0], z - p[1]) < p[2]) ? h1(i, 3) < .8 : !(x > -60 && x < 480 && z > -560 && z < 300) && t.c[i * 3 + 1] < 118 && t.r[i] < 90 && h1(i, 7) < (h1(Math.floor(x / 44), Math.floor(z / 44)) > .8 ? .4 : .02), k = [kx, kz, pine ? 3 : t.f?.[i] >= 0 ? t.f[i] : Math.floor(h1(kx, kz) * 2.999)].join(); if (!by.has(k)) by.set(k, []); by.get(k).push(i); }
+  const from = W.nFill ?? W.nTrees;     // the trees from here on fill the woods
+  for (let i = 0; i < from; i++) { const x = t.x[i] / 10, z = t.z[i] / 10; if (inStad(x, z)) continue; const kx = Math.floor(x / 256), kz = Math.floor(z / 256), pine = PINES.some(p => Math.hypot(x - p[0], z - p[1]) < p[2]) ? h1(i, 3) < .8 : !(x > -60 && x < 480 && z > -560 && z < 300) && t.c[i * 3 + 1] < 118 && t.r[i] < 90 && h1(i, 7) < (h1(Math.floor(x / 44), Math.floor(z / 44)) > .8 ? .4 : .02), k = [kx, kz, pine ? 3 : t.f?.[i] >= 0 ? t.f[i] : Math.floor(h1(kx, kz) * 2.999)].join(); if (!by.has(k)) by.set(k, []); by.get(k).push(i); }
   // a handful of pines isn't worth a draw of its own: they grow as whatever the block grows
   for (const [k, v] of [...by]) { const [kx, kz, kind] = k.split(',').map(Number), o = [kx, kz, Math.floor(h1(kx, kz) * 2.999)].join(); if (kind === 3 && v.length < 9 && by.has(o)) { by.get(o).push(...v); by.delete(k); } }
   low.forEach((s, i) => { const k = [Math.floor(s[0] / 256), Math.floor(s[1] / 256), 4].join(); if (!by.has(k)) by.set(k, []); by.get(k).push(i); });
-  const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color(), r = rng(5), hsl = {};
+  // They join the block's own trees, so they cost no draw, and take their random numbers from a list of their own, so no other tree changes.
+  for (let i = from; i < W.nTrees; i++) { const x = t.x[i] / 10, z = t.z[i] / 10; if (inStad(x, z)) continue; const kx = Math.floor(x / 256), kz = Math.floor(z / 256), k = kind => [kx, kz, kind].join(), own = k(Math.floor(h1(kx, kz) * 2.999)), pines = by.get(k(3)), ids = pines && t.c[i * 3 + 1] < 118 && h1(Math.floor(x / 44), Math.floor(z / 44)) > .8 && h1(x, z) < .4 ? pines : by.get(own); if (ids) ids.push(i); else by.set(own, [i]); }
+  const M = new T.Matrix4(), Q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color(), r = rng(5), filling = rng(4131), hsl = {};
   // The June 2025 fountain view shows broad, low crowns over the
   // open rings. Keep the five survey centers and the west fountain
   // trunk. Their sparse counterparts still seed the rest of the city.
@@ -701,7 +704,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       const at = j - (ids.length - count);
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); }
     });
-    else ids.forEach((id, j) => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12))); const made = M.clone().elements;
+    else ids.forEach((id, j) => (r => { const x = t.x[id] / 10, z = t.z[id] / 10, sq = Math.abs((x - 78) * .41 + (z + 326) * .912) < 92 && Math.abs((x - 78) * .912 - (z + 326) * .41) < 26, h = clamp(t.h[id] / 7, sq ? 6.5 + r() * 2.5 : 3.5, 30) * (kind === 3 ? 1.12 : 1), w = clamp(t.r[id] / 20 / reach[kind], h * (kind === 3 ? .8 : .62), h * (kind === 3 ? 1.1 : 1.75)); M.compose(new T.Vector3(x, (t.on?.[id] || W.groundAt(x, z)) - .1, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(w * (.94 + r() * .12), h, w * (.94 + r() * .12))); const made = M.clone().elements;
       if (kind === 3) col.setHSL(.24 + r() * .07, .3 + r() * .18, .085 + r() * .05); else { col.setRGB(t.c[id * 3] / 255, t.c[id * 3 + 1] / 255, t.c[id * 3 + 2] / 255, T.SRGBColorSpace); col.getHSL(hsl); // turned leaves only where the October photo shows them, and a maple here and there
         const f = t.f?.[id] >= 0 ? .5 : r(), g = f < .035 ? .02 + r() * .025 : hsl.h < .125 ? .05 + r() * .04 : hsl.h < .17 ? .115 + r() * .04 : .185 + clamp((hsl.h - .17) * .5, 0, .06) + r() * .035, warm = g < .1; col.setHSL(g, warm ? .5 + r() * .2 : Math.min(.5, hsl.s * 1.1 + .2), warm ? .16 + r() * .07 : clamp(hsl.l * (.7 + r() * .3), .07, .2));
         // The photographs show summer. Most crowns that the October aerial
@@ -769,7 +772,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       // random samples, so all other trees keep their colors and rotations.
       // The two pergolas outside the art museum register as tree crowns.
       // The two older trees behind Craighead-Jackson are gone by 2025.
-      if (siteCleared(x, z) || x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
+      if (!t.h[id] || siteCleared(x, z) || x === -518.2 && z === 601.6 || x === -511.7 && z === 592.8 ||
           x === -487.6 && z === 581.2 || x === -474.8 && z === 578.3) { count--; return; }
       if (x === 197.7 && z === -861.8 || marketCanopy.some(([a, b]) => x === a && z === b) ||
           replacedOnWalnut(x, z) || replacedInKrutch(x, z) || kaoTree(x, z) || x === 347.2 && z === 153.7 || x === 333.9 && z === 156.2 ||
@@ -841,7 +844,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } bare(at, x, z);
       // The survey's own size, unless one of the corrections above changed it.
       if (out.list) { const e = M.elements, same = e[0] === made[0] && e[5] === made[5] && e[10] === made[10], X = e[12], Z = e[14];
-        out.list.push({ id, x: X, z: Z, y: t.on?.[id] || W.groundAt(X, Z), h: same ? t.h[id] / 7 : e[5], crown: same ? t.r[id] / 10 : reach[kind] * (Math.hypot(e[0], e[2]) + Math.hypot(e[8], e[10])) }); } });
+        out.list.push({ id, x: X, z: Z, y: t.on?.[id] || W.groundAt(X, Z), h: same ? t.h[id] / 7 : e[5], crown: same ? t.r[id] / 10 : reach[kind] * (Math.hypot(e[0], e[2]) + Math.hypot(e[8], e[10])), ...id >= from && { fill: true } }); } })(id < from ? r : filling));
     for (const m of limbs ? [...mesh, ...limbs] : mesh) m.count = count;
     if (falling) for (const m of mesh) bareInWinter(m, count - falling);
     if (kind === 4 && !measured) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance

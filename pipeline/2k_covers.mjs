@@ -77,7 +77,9 @@ if (overlay.w > 1) {
     if (!overlay.px[i + 3]) continue;
     for (let r = 0; r < tile; r++) {
       const from = ((y + 1 + r) * overlay.w + x) * 4;
-      overlay.px.copy(ground.px, ((tile * overlay.px[i + 1] + r) * ground.w + tile * overlay.px[i]) * 4, from, from + tile * 4);
+      const to = ((tile * overlay.px[i + 1] + r) * ground.w + tile * overlay.px[i]) * 4;
+      // a clear pixel is one that 2f_ground.py left as it was
+      for (let c = 0; c < tile * 4; c += 4) if (overlay.px[from + c + 3]) overlay.px.copy(ground.px, to + c, from + c, from + c + 4);
     }
   }
 }
@@ -118,10 +120,14 @@ const segment = (x, z, [ax, az, bx, bz]) => {
 };
 const toWall = (x, z) => Math.min(9, ...(walls.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).map(s => segment(x, z, s)));
 
+// ground() in land.js plants the medians on Volunteer, which the maps have as paving
+const planting = (x, z) => x > -719 && x < -675 && z > 920 &&
+  Math.abs(x - (z < 950 ? -716.5 + .81 * (z - 921) : z < 965 ? -693 + .56 * (z - 950) : z < 988 ? -684.59 + .24 * (z - 965) : -680.55 - .3 * (z - 1009))) < 4.8;
+
 // The walk at x, z: { name of its paving, o: meters behind the curb }, or null
 // on a road, a lot, a lawn, a stair or a roof
 function walkAt(x, z) {
-  if (Math.abs(x) > 1015 || Math.abs(z) > 1015) return null;
+  if (Math.abs(x) > 1015 || Math.abs(z) > 1015 || planting(x, z)) return null;
   const o = Math.max(-sample(curb, 0, x, z), sidewalk(x, z));
   if (o < .04 || sample(ground, 2, x, z) > -.05) return null;
   // the height maps are too coarse to use right beside a wall
@@ -205,9 +211,12 @@ function toCurb(q) {
 
 // 1. The trees, because nothing else may lie on one
 const P = planted(W);
-for (let i = 0; i < P.nTrees; i++) if (!(P.trees.on[i] > -99)) trees.push([P.trees.x[i] / 10, P.trees.z[i] / 10]);
+let street = 0;                      // how many can have a pit. Those that fill the woods stand on open ground
+for (let i = 0; i < P.nTrees; i++) if (P.trees.h[i] && !(P.trees.on[i] > -99)) {
+  trees.push([P.trees.x[i] / 10, P.trees.z[i] / 10]); if (i < P.nFill) street = trees.length;
+}
 const pits = [];
-for (const [x, z] of trees) {
+for (const [x, z] of trees.slice(0, street)) {
   const here = walkAt(x, z), i = (Math.floor(z + 1024) * 2048 + Math.floor(x + 1024)) * 4;
   if (!here || hasBed(x, z) || W.driveway(x, z, .3)) continue;
   const edge = near.mappedEdge(x, z);
