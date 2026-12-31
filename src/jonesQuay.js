@@ -98,7 +98,7 @@ export function jonesQuay(g) {
     const u=(a+p)/2, v=(b+q)/2;
     // Recess the membrane between the elevated masonry edges.
     g.set('#aba393',.89).box(u,1.06,v,p-a,3.94,q-b);
-    g.set('#965f42',.79).box(u,(h+3.03)/2,v,p-a,h-3.03,q-b);
+    g.set('#b3aa9a',.86).box(u,(h+3.03)/2,v,p-a,h-3.03,q-b);
     g.set('#b8b4ac',.86).quad([a+l,h+.005,b+n],[a+l,h+.005,q-t],
       [p-r,h+.005,q-t],[p-r,h+.005,b+n]);
     g.set('#c5bbaa',.79);

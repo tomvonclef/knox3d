@@ -97,7 +97,7 @@ export function parkwayWall(W,g) {
     const b = section(u);
     if (g) {
       for (let j = 0; j < 7; j++) {
-        g.set(j===3 ? '#c69c74' : j===0 || j===6 ? '#93887b' : '#9a623e',.88);
+        g.set(j===3 ? '#b9b1a3' : '#93887b',.88);
         g.quad(a.p[j],a.p[j+1],b.p[j+1],b.p[j]);
       }
       if (u===-44 || u===45) {

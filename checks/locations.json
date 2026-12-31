@@ -1171,5 +1171,32 @@
     "camera": "222.02,37.5,-185.81,226.17,36.1,-197.55@0.42@45",
     "source": "Owner-supplied photographs, 2022, 2024 and 2026, and clembore, August 31, 2019. See references/market-square.md.",
     "finding": "The walks had brick strips that no photograph shows, the jets stood in one row, the benches were wooden and the bed by the hotel was lawn. Corrected them, and added the bins, the alley fence, the dry creek and the dedication stone. Bench spacing and the stone's position are approximate."
+  },
+  {
+    "date": "2026-12-31",
+    "place": "Summit Hill bridge, lamps and both ends",
+    "at": [390.6, -731.8],
+    "eye": [338, -668],
+    "camera": "338,33,-668,364,28,-704",
+    "source": "USGS 2016 survey and USDA NAIP, 11 October 2025 and 11 April 2023. See references/summit-hill.md.",
+    "finding": "After PR #172 generated lamps, meters, a bench and a planter stood in the eastbound lanes and below the deck. Replaced them with the two surveyed masts. The curb, sidewalks and lines now continue past both ends. The arm shape and the slope of the sidewalk ends are estimates."
+  },
+  {
+    "date": "2026-12-31",
+    "place": "Western Avenue bridges, lamps",
+    "at": [-688, -209.5],
+    "eye": [-640, -150],
+    "camera": "-640,62,-150,-688,36,-205",
+    "source": "USGS 2016 survey and USDA NAIP, 11 October 2025. See references/stripes.md.",
+    "finding": "After PR #172 widened the decks, generated lamps stood in the outer lanes. Replaced all 18 of them with 16 measured masts on brackets outside the parapets. Bracket, arm and fixture shapes are estimates."
+  },
+  {
+    "date": "2026-12-31",
+    "place": "Walls colored orange by PR #172",
+    "at": [-336, -985],
+    "eye": [-300, -950],
+    "camera": "-300,48,-950,-336,33,-985",
+    "source": "Panoramax photographs from I-40, November 16, 2025, Warren LeMay, September 11, 2022, and USDA NAIP, 2025 and 2023. See references/roof-layouts.md, stripes.md and jones-pier.md.",
+    "finding": "The school off Broadway and the red-roofed building south of it have pale walls. The iron works west of the tracks is brown brick with gray sheds. The pumphouse at Jones Street and the barrier above James White Parkway took their orange from tinted shadows in the 2025 aerial, so both are now gray. Exact shades are estimates."
   }
 ]
