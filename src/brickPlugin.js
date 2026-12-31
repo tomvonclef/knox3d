@@ -128,7 +128,7 @@ fn brickRows(pattern: i32, b: vec3f, q: vec2f, wide: vec2f, ground: vec2f, norma
       let f = abs(fract(k) - .5);
       let tint = brickHash(k, 1u);
       let clay = max(b - .004, vec3f(0.)) / .79;
-      var t = clay * (.6 + .78 * tint + .3 * (brickNoise(ground * 31.) - .5)) * select(vec3f(1.), vec3f(.8, .78, .92), brickHash(k, 2u) > .62);
+      var t = clay * (.6 + .78 * tint + .3 * (brickNoise(ground * 31.) - .5)) * select(vec3f(1.), vec3f(.8, .76, .86), brickHash(k, 2u) > .62);
       t = mix(t, vec3f(.027, .023, .02), .8 * max(smoothstep(.45, .49, f.x), smoothstep(.4, .47, f.y)));
       return mix(b, t, clamp(1.2 - fw * 10., 0., 1.));
     }

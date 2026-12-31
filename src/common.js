@@ -142,8 +142,8 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
    k.x+=.5*mod(floor(k.y),2.);
    vec2 d=abs(fract(k)-.5);
    float grime=fbm(p.xz*.42), scrub=fbm(p.xz*1.1+17.), h=h21(floor(k));
-   vec3 b=c*(.62+.72*grime); b=mix(b,dot(b,vec3(.34))*vec3(1.55,1.42,1.32),.6*smoothstep(.46,.74,scrub));
-   vec3 t=b*(.6+.78*h+.3*(vn(p.xz*31.)-.5))*mix(vec3(1.),vec3(.8,.78,.92),step(.62,fract(h*7.)));
+   vec3 b=c*(.46+grime); b=mix(b,dot(b,vec3(.34))*vec3(1.62,1.38,1.3),.6*smoothstep(.46,.74,scrub));
+   vec3 t=b*(.6+.78*h+.3*(vn(p.xz*31.)-.5))*mix(vec3(1.),vec3(.8,.76,.86),step(.62,fract(h*7.)));
    t=mix(t,vec3(.027,.023,.02),.8*max(smoothstep(.45,.49,d.x),smoothstep(.4,.47,d.y)));
    return mix(b*.79+.004,t,clamp(1.2-fw*10.,0.,1.));
  }

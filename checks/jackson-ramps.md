@@ -8,7 +8,7 @@ Recheck from both approaches and the north lot with cars enabled. Use cameras `5
 
 ## Color of the brick
 
-Compare `48,27.6,-722.5,8,29.8,-694@0@55` on the east ramp and `-55,27.7,-643.5,-15,30.2,-672@0@55` on the west with the January 2021 photographs. In a midday render red should be about 1.7 times green in linear light. Look for grime in broad patches, pale scuffs, some bricks toward purple and dark joints. After a change, make the same one to pattern 31 in `src/brickPlugin.js`, and check that the brick keeps its color as it fades with distance.
+Compare `48,27.6,-722.5,8,29.8,-694@0@55` on the east ramp and `-55,27.7,-643.5,-15,30.2,-672@0@55` on the west with the January 2021 photographs. The owner describes the brick as red or maroon, but not bright. In a midday render red should be about 2.5 to 3 times green in linear light. It was 4.6 when the brick was too bright, and at 1.4 it had too little color. Look for grime in broad patches, pale scuffs, some bricks toward purple and dark joints. After a change, make the same one to pattern 31 in `src/brickPlugin.js`, and check that the brick keeps its color as it fades with distance.
 
 ## Underpass follow-up
 
