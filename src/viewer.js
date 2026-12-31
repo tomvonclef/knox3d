@@ -1,5 +1,5 @@
 // Shows Knox3D in a browser. Plain: fly around it. With ?view=x,y,z,tx,ty,tz it holds one camera still, for photographs and for the exporter.
-// Also: season=spring, summer, autumn or winter, tod=0 to 4 (midday to sunrise), overcast=0 to 1 (clear to closed gray sky), q=low, medium or high, cars to park the cars in a still.
+// Also: season=spring, summer, autumn or winter, tod=0 to 4 (midday to sunrise), overcast=0 to 1 (clear to closed gray sky), q=low, medium or high, cars to park the cars in a still, blank=neyland_pilot to leave marks out (see BLANKABLE in neylandField.js).
 import * as T from 'three'; import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { packScene } from './meshBuffers.js';
 import { hideBehindWalls } from './visibility.js';
@@ -14,7 +14,7 @@ const credited = new Promise(r => requestAnimationFrame(now => { const since = p
 const bytes = async p => { const r = await fetch(p); if (!r.ok) throw Error(`${p}: ${r.status}`); return r.arrayBuffer(); };
 const tex = async p => { const t = new T.Texture(await createImageBitmap(new Blob([await bytes(p)]), { colorSpaceConversion: 'none' })); t.needsUpdate = true; return t; };
 const v = new View(document.getElementById('gl'), P.get('q') || (still ? 'high' : 'medium')), W = await loadWorld(bytes);
-const city = await buildCity(W, tex, v.q, async what => { progress.textContent = what + '…'; await new Promise(r => setTimeout(r)); }), land = buildLandmarks(W); v.scene.add(city.scene, land.g); U.uCut.value = 0;
+const city = await buildCity(W, tex, v.q, async what => { progress.textContent = what + '…'; await new Promise(r => setTimeout(r)); }, { blank: P.get('blank')?.split(',') }), land = buildLandmarks(W); v.scene.add(city.scene, land.g); U.uCut.value = 0;
 let cars = null; if (!still || P.has('cars')) { cars = new Cars(W, city.cars.spots, v.q.cars * .6 | 0); cars.load(v.scene); }
 packScene(v.scene);
 hideBehindWalls(v.scene, v.sun, city.scene, land.g);
