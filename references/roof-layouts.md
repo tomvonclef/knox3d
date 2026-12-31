@@ -425,6 +425,14 @@ Two returns at (7.13, 47.67) and (6.97, 47.70) reach 36.04 and
 the south wing. The west equipment, spire profile, trims and colors
 are approximations. Eaves end at the wall lines.
 
+The red is muted here, on the gabled shed (part 1034), on the long
+school roof off Broadway (part 635) and on the roofs at Lower Drive
+(part 43). Each was compared with the October 2025 NAIP from above.
+In CIELAB the first colors rendered 17 to 23 units redder than the
+photograph. The present ones are scaled to its hue and chroma, allowing
+for the 2 units red and 6 yellow that sunlit neutral surfaces gain in
+the model. They describe one dry autumn day, not a paint sample.
+
 The 68 m comparison square is centered on (−528, −290). Inside the
 original footprint, both meshes cover all 4,457 non-noise returns above
 y=23.2 m. Median absolute error fell from 75 to 6.6 cm and the 95th

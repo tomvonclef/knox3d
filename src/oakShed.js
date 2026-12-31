@@ -42,7 +42,7 @@ export function oakShed([[p],floor, , ,seed],g,spans,facade) {
   g.set('#b9a995',.88)
     .tri(point(left,north),point(mid,north),point(right,north))
     .tri(point(right,south),point(mid,south),point(left,south));
-  const metal = '#955b52', light = '#dbdcd0';
+  const metal = '#7c655e', light = '#dbdcd0';
   const rows = [north,1.22,5.02,8.82,12.62,16.42,south];
   const cuts = [north,...rows.slice(1,-1).flatMap(v => [v-.51,v+.51]),south];
   const bands = [left,mid-2.95,mid-.17,mid,mid+.17,mid+2.95,right];

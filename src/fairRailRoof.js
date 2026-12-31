@@ -12,7 +12,7 @@ const outline = [
   [17.9,21.5],[17.9,31.45],[16.66,31.45],[16.66,52.65]
 ];
 
-const red = '#b86356', faces = [];
+const red = '#9f6f68', faces = [];
 const panel = (h,points,color = red) => faces.push({h,points,color});
 const pitch = .479, eave = 26.38;
 const west = u => eave+pitch*u;

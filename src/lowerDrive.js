@@ -54,7 +54,7 @@ export function lowerDriveRoof(part,g,walls,facade) {
   face([11.1,9.6],[11.1,toe],low,wall);
   g.set('#bcbab0',.85);
   for (const [a,b,p,q,y=wall] of flats) g.quad([a,y,b],[a,y,q],[p,y,q],[p,y,b]);
-  g.set('#aa6250',.84);
+  g.set('#936b64',.84);
   for (const plane of planes) g.quad(...plane.map(([u,v]) => [u,height(u,v),v]));
   const a = 9.6, b = toe;
   for (const [v,h,z,t] of [[a,low,15.29,cap],[15.29,cap,b,low]])
