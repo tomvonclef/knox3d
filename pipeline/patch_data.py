@@ -9,12 +9,16 @@ It writes nothing unless the shipped map equals <before> wherever your change ac
 be in, <before> may be the wrong build, or someone corrected the place by hand. The first run with --review writes those places to a new
 file. Look at each one, then give it a reason ("why") and say what to do with its heights: "add" puts your
 change on top of the hand correction, and "keep" leaves the place alone. A walking cost corrected by hand always stays.
+The file only works for this one change to this one map: it holds a checksum of every square, so it can't be used again
+once the change is in, or for another change. Too many differences (over 3% of the map) mean a wrong <before>, and no
+review gets past that.
 """
-import sys, os, gzip, json, argparse, numpy as np
+import sys, os, gzip, json, hashlib, argparse, numpy as np
 P = argparse.ArgumentParser(); [P.add_argument(k) for k in ('before', 'after', 'shipped', 'out')]; P.add_argument('mask', nargs='?'); P.add_argument('--review'); V = P.parse_args()
 M = np.load(V.mask).astype(bool) if V.mask else np.ones((2048, 2048), bool)
 if M.shape != (2048, 2048): sys.exit(f'The mask is {M.shape}, not (2048, 2048)')
 STEP, CELL = 5, 40                                   # centimeters: smaller differences are noise. Meters: places are listed by squares of this size
+MOST = .03                                           # all corrections by hand so far cover less than 1% of the map
 NAMES = 'ground', 'surf', 'nav'
 
 # ---- read and check all nine files before anything else
@@ -34,16 +38,31 @@ cost = [np.frombuffer(b, 'u1')[:n].reshape(512, 512).astype('i4') for b in raw['
 # ---- where does the change meet something that <before> doesn't have?
 at = np.minimum(np.arange(513)*4, 2047); LAYERS = {'ground heights': (ground, M[at][:, at], 4, STEP), 'surface heights': (surf, M[::2, ::2], 2, STEP), 'walking costs': (cost, M[2::4, 2::4], 4, 0), 'walking heights': (walk, M[2::4, 2::4], 4, STEP)}
 place = lambda j, i, size: ((i*size - 1024)//CELL*CELL, (j*size - 1024)//CELL*CELL)
-found, L = {}, {}
+found, L, far = {}, {}, []
 for name, ((a, b, s), ok, size, step) in LAYERS.items():
+    share = float((abs(s - a) > step).mean()); far += [f'{share:.1%} of the {name}'] if share > MOST else []
     ch = (abs(b - a) > step) & ok; odd = ch & (abs(s - a) > step); there = odd & (abs(s - b) <= step); L[name] = (a, b, s, ch, odd, there, size)
     print(f'{name}: {ch.sum()} cells to change. In {odd.sum()} of them the shipped map differs from before, and in {there.sum()} it already equals after')
     for j, i in zip(*np.nonzero(odd)):
         q = found.setdefault(place(int(j), int(i), size), {}); c = q.setdefault(name, [0, 0]); c[0] += 1; c[1] += int(there[j, i])
 
+if far: sys.exit(f'Stopped, and wrote nothing. <before> is the wrong build: the shipped map differs from it in {", ".join(far)}')
+
+def seal(q):                                         # what the three builds hold in this square, so that a review stands for these values only
+    h = hashlib.sha256()
+    for name, (a, b, s, _, _, _, size) in L.items():
+        j, i = [slice(max((v + 1024)//size, 0), (v + 1024 + CELL)//size) for v in (q[1], q[0])]; [h.update(g[j, i].astype('<i4').tobytes()) for g in (a, b, s)]
+    return h.hexdigest()
+
+def size_of(q, name):                                # by how much the map and the change differ from <before> there, in centimeters or as a walking cost
+    (a, b, s, _, odd, _, size) = L[name]; j, i = [slice(max((v + 1024)//size, 0), (v + 1024 + CELL)//size) for v in (q[1], q[0])]; m = odd[j, i]
+    return dict(cells=int(m.sum()), map=int(np.median((s - a)[j, i][m])), change=int(np.median((b - a)[j, i][m])))
+
 known = {}
 if V.review and os.path.exists(V.review):
     with open(V.review) as f: R = json.load(f)
+    old = [(r.get('x'), r.get('z')) for r in R if (r.get('x'), r.get('z')) not in found or r.get('checksum') != seal((r['x'], r['z']))]
+    if old: sys.exit(f'Stopped, and wrote nothing. {V.review} was made for another change, or this change is already in. The builds or the shipped map have changed in {len(old)} of its {len(R)} squares, such as {old[0]}')
     for r in R:
         if not str(r.get('why', '')).strip() or r.get('heights') not in ('add', 'keep'): sys.exit(f'{V.review}: ({r["x"]}, {r["z"]}) needs a reason in "why", and "add" or "keep" in "heights"')
         known[r['x'], r['z']] = r['heights']
@@ -52,8 +71,8 @@ if new:
     print(f'Stopped, and wrote nothing. {len(new)} squares of {CELL} m where the shipped map differs from <before>, from the corner given:')
     for q in new[:20]: print(f'  ({q[0]}, {q[1]})', ', '.join(f'{k}: {c[0]} cells, {c[1]} already changed' for k, c in found[q].items()))
     if len(new) > 20: print(f'  and {len(new) - 20} more')
-    if V.review and not known:
-        with open(V.review, 'w') as f: json.dump([dict(x=q[0], z=q[1], differs={k: c[0] for k, c in found[q].items()}, already={k: c[1] for k, c in found[q].items()}, why='', heights='') for q in new], f, indent=1)
+    if V.review and not os.path.exists(V.review):
+        with open(V.review, 'w') as f: json.dump([dict(x=q[0], z=q[1], differs={k: size_of(q, k) for k in found[q]}, checksum=seal(q), why='', heights='') for q in new], f, indent=1)
         print('All of them are in', V.review)
     sys.exit(1)
 if twice: sys.exit(f'Stopped, and wrote nothing. Heights in these squares already equal <after>, so "add" would apply the change twice: {twice}')

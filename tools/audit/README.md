@@ -54,6 +54,7 @@ They need Python with `numpy`, `scipy`, `shapely` and `pyproj`, so a plain `npm 
 - **Roofs:** the survey is from 2016. "Where the survey saw mostly roof" covers only about a third of the building parts, mainly large, open roofs. The line for all parts also counts those built, changed or hidden by trees, so it can't reach 1.
 - **Bridge decks:** widths come from the survey's returns, .7 m apart. On made-up decks they are right within .7 m. The survey files parapets under another class, so .4 m is added on each side: see [below](#the-width-of-parapets).
 - **Tree canopy:** the crowns count as circles from the tree list. The drawn crowns have gaps and uneven edges, so the picture from above covers less: 60% where the circles covered 68%, before any repair.
+- **Trees with a height taken from a wire:** don't use this number yet. It also counts real tall crowns with open space beneath, and trees whose height was estimated and never measured, so lowering all of them would be wrong. The pull request that fills the woods ([#193](https://github.com/tomvonclef/knox3d/pull/193)) corrects the measure, its starting value and its target.
 - The trees are compared with 2016 heights and 2025 colors, so a tree that has grown counts as slightly too low.
 
 ## The width of parapets

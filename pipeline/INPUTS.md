@@ -33,7 +33,9 @@ This handles `ground.dat`, `surf.dat` and `nav.dat`. It writes nothing unless th
 
 - The change is already in. Applying it again would double it.
 - `<before>` is the wrong build.
-- Someone corrected the place by hand. Run it with `--review places.json`, which writes the list of those places. Look at each one and fill in `why` and `heights`: `add` puts your change on top of the correction, and `keep` leaves its heights alone. Then run the same command again. Walking costs corrected by hand always stay. Keep the finished list with your pull request.
+- Someone corrected the place by hand. Run it with `--review places.json`, which writes the list of those places. For each it says by how much the map and your change differ from `<before>`, in centimeters. If those are about equal, your change is already in. Look at each one and fill in `why` and `heights`: `add` puts your change on top of the correction, and `keep` leaves its heights alone. Then run the same command again. Walking costs corrected by hand always stay. Keep the finished list with your pull request. It works only once: it holds a checksum of each square, so it's refused after the change is in, or for another change.
+
+If the shipped map differs from `<before>` in more than 3% of its cells, `<before>` is the wrong build, and no review gets past that. All corrections so far cover less than 1%.
 
 `city.dat` and `trees.dat` are lists, so patch them entry by entry. Then run `2k_covers.mjs` and `2g_walk.mjs` with Node, and `node tools/gis.mjs`.
 
