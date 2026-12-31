@@ -11,6 +11,7 @@ PY="$VENV/bin/python"; mkdir -p "$AUDIT_W"/{model,out,ortho,meta}
 if [ -n "$AUDIT_INPUTS" ]; then for d in dl meta; do [ -L "$AUDIT_W/$d" ] || rmdir "$AUDIT_W/$d" 2>/dev/null || true; [ -e "$AUDIT_W/$d" ] || ln -s "$AUDIT_INPUTS/$d" "$AUDIT_W/$d"; done; fi
 step() { local t=$(date +%s); "$@" > "$AUDIT_W/out/last.log" 2>&1 || { echo "failed: $*"; tail -20 "$AUDIT_W/out/last.log"; exit 1; }; echo "$(( $(date +%s)-t )) s  ${1##*/} ${2##*/}"; }
 step $PY "$S/00_fetch.py" "$AUDIT_W"
+step $PY "$S/inputs.py" "$AUDIT_W" "$AUDIT_W/out/inputs.json"
 step node "$S/01_dump_model.mjs" "$AUDIT_REPO" "$AUDIT_W/model"
 [ -e "$AUDIT_W/model/points.npy" ] || step $PY "$S/04_points.py" "$AUDIT_W"
 step node "$S/01b_landmarks.mjs" "$AUDIT_REPO" "$AUDIT_W" $PORT

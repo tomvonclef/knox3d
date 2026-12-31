@@ -1,13 +1,11 @@
-"""Bridge decks: drawn width, side offset and height against 2016 returns (class 17), and width against the National Bridge Inventory."""
+"""Bridge decks: drawn width, side offset and height against 2016 returns (class 17)."""
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0])
 from lib import *
 from shapely.geometry import LineString
 C=json.load(open(f'{W}/model/city.json')); hb=np.asarray(H('bare')).astype('f4')/100; ht=np.asarray(H('tree'))
-p=np.load(f'{W}/model/points.npy',mmap_mode='r'); m=np.isin(np.asarray(p['c']),(17,)); x,z,y=[np.asarray(p[k])[m] for k in 'xzy']; N=4880
-k=((z+1220)*2).astype(int)*N+((x+1220)*2).astype(int); s=np.bincount(k,y,N*N); n=np.bincount(k,minlength=N*N); from scipy import ndimage as ndi
-n3=ndi.uniform_filter(n.reshape(N,N).astype('f4'),3); s3=ndi.uniform_filter(s.reshape(N,N).astype('f4'),3); br=np.where(n3>.05,s3/np.maximum(n3,1e-6),np.nan)
+br=slab()
 hm=lambda X,Z:hb[np.clip(((Z+1024)*4).astype(int),0,8191),np.clip(((X+1024)*4).astype(int),0,8191)]
-hl=lambda X,Z:br[((Z+1220)*2).astype(int),((X+1220)*2).astype(int)]
+hl=lambda X,Z:br[((Z+1100)*4).astype(int),((X+1100)*4).astype(int)]
 off=np.arange(-25,25.01,.25); mid=len(off)//2
 def extent(v,y0,tol):
     ok=np.isfinite(v)&(abs(v-y0)<tol); 
@@ -15,7 +13,7 @@ def extent(v,y0,tol):
     c=mid if ok[mid] else mid-4+int(np.flatnonzero(ok[mid-4:mid+5])[0]); a=b=c
     while a>0 and ok[max(a-3,0):a].any(): a-=1
     while b<len(ok)-1 and ok[b+1:b+4].any(): b+=1
-    return off[a],off[b]
+    return off[a]-.125,off[b]+.125
 R=[]
 for i,d in enumerate(C['decks']):
     a=np.array(d[0]).reshape(-1,3)/10; q=LineString(a[:,:2]); 

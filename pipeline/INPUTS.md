@@ -16,6 +16,7 @@ It downloads about 0.6 GB, or uses a folder that you give as the second argument
 
 - Overpass writes the download time into its file, so the checksum skips that line. It also sends more than the OpenStreetMap API that the map was first made from, and `0_inputs.py` cuts the file to the same extent.
 - `naip4096.npy` is the aerial averaged to half a meter. `1c_lean.py` straightens it and writes it again. `naip_raw.npy` keeps the first version.
+- A rebuild still isn't byte for byte the shipped map. `2b_land.py` learns grass from paving with a random sample, and it had no fixed seed when `land.webp` and the other ground images were made. It has one now, so two builds of yours agree with each other.
 - The land outside the square (`3_surround.py`) and the ground materials (`2c_mats.py`) have other sources, which aren't pinned here.
 
 Next, run `1_lidar.py` to grid the survey, then follow the order in [the pipeline README](README.md).
@@ -25,10 +26,16 @@ Next, run `1_lidar.py` to grid the survey, then follow the order in [the pipelin
 Many corrections were made by hand after the last full build, so don't replace the files in `public/data` with a new one. Build twice, before and after your change, and apply the difference:
 
 ```sh
-python3 pipeline/patch_data.py <before> <after> public/data <out> [mask.npy]
+python3 pipeline/patch_data.py <before> <after> public/data <out> [mask.npy] [--review places.json]
 ```
 
-This handles `ground.dat`, `surf.dat` and `nav.dat`, and lists the places where a hand correction overlaps your change. Look at each of those. `city.dat` and `trees.dat` are lists, so patch them entry by entry. Then run `2k_covers.mjs` and `2g_walk.mjs` with Node, and `node tools/gis.mjs`.
+This handles `ground.dat`, `surf.dat` and `nav.dat`. It writes nothing unless the shipped map equals `<before>` everywhere that your change acts. A difference means one of three things:
+
+- The change is already in. Applying it again would double it.
+- `<before>` is the wrong build.
+- Someone corrected the place by hand. Run it with `--review places.json`, which writes the list of those places. Look at each one and fill in `why` and `heights`: `add` puts your change on top of the correction, and `keep` leaves its heights alone. Then run the same command again. Walking costs corrected by hand always stay. Keep the finished list with your pull request.
+
+`city.dat` and `trees.dat` are lists, so patch them entry by entry. Then run `2k_covers.mjs` and `2g_walk.mjs` with Node, and `node tools/gis.mjs`.
 
 ## Find what has changed since the survey
 

@@ -16,11 +16,10 @@ sas = lambda c: json.loads(get(f'https://planetarycomputer.microsoft.com/api/sas
 q = '[out:xml][timeout:170]{}[bbox:%s,%s,%s,%s];(node;way;rel;);(._;>;);out meta;' % (S_, W_, N_, E_)
 for p, d in (('meta/osm_20261222.xml', '[date:"2026-12-22T00:00:00Z"]'), ('meta/osm_now.xml', '')):
     if (not ONLY or '2026' in p) and need(p): put(p, get('https://overpass-api.de/api/interpreter', urllib.parse.urlencode({'data': q.format(d)}).encode()))
-# federal structure outlines and bridge inventory
+# federal structure outlines
 def arc(u, **k):
     k = {'f': 'geojson', 'outFields': '*', 'outSR': 4326, 'geometry': f'{W_},{S_},{E_},{N_}', 'geometryType': 'esriGeometryEnvelope', 'inSR': 4326, 'spatialRel': 'esriSpatialRelIntersects', 'where': '1=1', **k}
     return json.loads(get(u + '/query?' + urllib.parse.urlencode(k)))
-if not ONLY and need('dl/nbi/nbi.json'): put('dl/nbi/nbi.json', json.dumps(arc('https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0')).encode())
 if not ONLY and need('dl/usa_structures/usa.json'):
     r = []; o = 0
     while True:

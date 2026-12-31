@@ -1,0 +1,23 @@
+[
+ {"phase": "ground", "measure": "places where a street is steeper than 28% over 8 m", "better": "less", "start": 33, "best": 33, "target": 28},
+ {"phase": "ground", "measure": "ground under decks more than 2 m off", "better": "less", "start": 0.0367, "best": 0.0367, "target": 0.025},
+ {"phase": "ground", "measure": "street samples more than 1 m off the survey", "better": "less", "start": 0.0203, "best": 0.0203, "target": 0.0205},
+ {"phase": "trees", "measure": "canopy covered by drawn crowns", "better": "more", "start": 0.682, "best": 0.682, "target": 0.83},
+ {"phase": "trees", "measure": "the same in woods", "better": "more", "start": 0.663, "best": 0.663, "target": 0.9},
+ {"phase": "trees", "measure": "bare patches over 60 m2", "better": "less", "start": 87, "best": 87, "target": 12},
+ {"phase": "trees", "measure": "trees with a height taken from a wire", "better": "less", "start": 73, "best": 73, "target": 5},
+ {"phase": "trees", "measure": "trees over 5 m with nothing there in 2016 or 2025", "better": "less", "start": 53, "best": 53, "target": 5},
+ {"phase": "trees", "measure": "trees in all", "better": "less", "start": 4492, "best": 4492, "target": 5600, "cap": true},
+ {"phase": "buildings", "measure": "traced detached houses: median overlap", "better": "more", "start": 0.64, "best": 0.64, "target": 0.72},
+ {"phase": "buildings", "measure": "the same more than 1.3 times too large", "better": "less", "start": 0.21, "best": 0.21, "target": 0.05},
+ {"phase": "buildings", "measure": "pitched roofs drawn flat", "better": "less", "start": 6, "best": 6, "target": 2},
+ {"phase": "buildings", "measure": "roofs within 2 m, where the survey saw mostly roof", "better": "more", "start": 0.984, "best": 0.984, "target": 0.975},
+ {"phase": "buildings", "measure": "roofs within 2 m, all, new buildings included", "better": "more", "start": 0.943, "best": 0.943, "target": 0.95},
+ {"phase": "buildings", "measure": "OSM buildings: median overlap", "better": "more", "start": 0.994, "best": 0.994, "target": 0.99},
+ {"phase": "buildings", "measure": "OSM buildings that overlap over 70%", "better": "more", "start": 0.966, "best": 0.966, "target": 0.96},
+ {"phase": "buildings", "measure": "OSM buildings missing from the map", "better": "less", "start": 10, "best": 10, "target": 10},
+ {"phase": "decks", "measure": "deck footprint agreement with the survey slab", "better": "more", "start": 0.832, "best": 0.832, "target": 0.9},
+ {"phase": "decks", "measure": "decks within 1 m of the surveyed width", "better": "more", "start": 0.35, "best": 0.35, "target": 0.7},
+ {"phase": "decks", "measure": "decks shifted more than 1 m", "better": "less", "start": 0.47, "best": 0.47, "target": 0.2},
+ {"phase": "colors", "measure": "roofs with the wrong brightness", "better": "less", "start": 23, "best": 23, "target": 6}
+]

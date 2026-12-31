@@ -22,7 +22,7 @@ The [2025 aerial comparison](../checks/aerial-roofs.md) lists the roofs, decks a
 
 ## The whole map against the evidence
 
-`tools/audit/run.sh` measures the ground, trees, buildings, bridges and roof colors against the 2016 survey, five aerials and current OpenStreetMap. It prints today's numbers beside those of December 30, 2026 and the repair targets. Run it before and after a change to the pipeline or the map data: see [its README](../tools/audit/README.md).
+`tools/audit/run.sh` measures the ground, trees, buildings, bridges and roof colors against the 2016 survey, five aerials and current OpenStreetMap. It prints today's numbers beside those of December 30, 2026, the best so far and the repair targets, and fails if a finished repair has been undone. Run it before and after a change to the pipeline or the map data: see [its README](../tools/audit/README.md). `node --test test/audit.test.js` tests the audit's own measurements and `pipeline/patch_data.py`.
 
 ## Mesh normals
 

@@ -1,9 +1,9 @@
-"""Set up a work folder from the exact files the map data was made from, so that a rebuild changes only what you changed.
+"""Set up a work folder from the exact files the map data was made from, so that new map edits or aerials don't get into a rebuild.
 
 Out: osm.xml (December 22, 2026), naip_raw.npy and naip4096.npy (October 2025), laz/ and frame.json. See INPUTS.md.
 Usage: python 0_inputs.py <workdir> [folder that already holds dl/ and meta/]
 """
-import sys, os, json, hashlib, subprocess, numpy as np, xml.etree.ElementTree as ET
+import sys, os, json, subprocess, numpy as np, xml.etree.ElementTree as ET
 from rasterio.transform import from_origin
 from rasterio.warp import reproject, Resampling
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../tools/audit'); W = os.path.abspath(sys.argv[1]); D = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else f'{W}/inputs'
@@ -11,19 +11,13 @@ os.makedirs(f'{W}/laz', exist_ok=True)
 if len(sys.argv) < 3: subprocess.run([sys.executable, f'{A}/scripts/00_fetch.py', D, 'pipeline'], check=True)
 
 # ---- the same files as last time?
-def sha(p):
-    h = hashlib.sha256()
-    with open(p, 'rb') as f:
-        for b in f if p.endswith('.xml') else iter(lambda: f.read(1 << 24), b''):
-            if not (p.endswith('.xml') and b.startswith(b'<meta osm_base=')): h.update(b)       # that line says when it was downloaded
-    return h.hexdigest()
-use = [(h, p) for h, p in (l.split() for l in open(f'{A}/inputs.sha256')) if 'naip/20' not in p or '2025' in p]
-bad = [p for h, p in use if sha(f'{D}/{p}') != h]
+sys.path.insert(0, f'{A}/scripts'); import inputs
+use = {p: h for p, h in inputs.known().items() if 'naip/20' not in p or '2025' in p}; bad = inputs.differ(D, use)
 if bad: sys.exit('These differ from the files the map was made from: ' + ', '.join(bad))
 print(len(use), 'inputs match')
 
 # ---- the survey tiles and the map's frame
-for _, p in use:
+for p in use:
     if p.endswith('.laz') and not os.path.exists(q := f'{W}/laz/{os.path.basename(p)}'): os.symlink(f'{D}/{p}', q)
 json.dump({'cx': 236623, 'cy': 3983755, 'H': 1024, 'crs': 'EPSG:26917'}, open(f'{W}/frame.json', 'w'))
 

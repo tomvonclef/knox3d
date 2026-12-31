@@ -21,10 +21,10 @@ pts=lambda w:[nd[a.get('ref')] for a in w.findall('nd') if a.get('ref') in nd]
 osm=[]
 for w in ways.values():
     t=tg(w)
-    if 'building' in t and len(pts(w))>3: osm.append(('w'+w.get('id'),t,w.get('timestamp'),w.get('version'),proj(Polygon(pts(w)))))
+    if t.get('building','no')!='no' and len(pts(w))>3: osm.append(('w'+w.get('id'),t,w.get('timestamp'),w.get('version'),proj(Polygon(pts(w)))))
 for r in R.iter('relation'):
     t=tg(r)
-    if 'building' in t and t.get('type')=='multipolygon':
+    if t.get('building','no')!='no' and t.get('type')=='multipolygon':
         from shapely.ops import polygonize,linemerge
         from shapely.geometry import LineString
         L=[LineString(pts(ways[m.get('ref')])) for m in r.findall('member') if m.get('role')=='outer' and m.get('ref') in ways and len(pts(ways[m.get('ref')]))>1]
@@ -38,17 +38,17 @@ def model_height(q):
     s=hb[max(j[0],0):j[1],max(i[0],0):i[1]]; return float(np.median(hb[int((c.y+1024)*4),int((c.x+1024)*4)]-g[int((c.y+1024)/2),int((c.x+1024)/2)]))
 out={}
 def compare(name,L):
-    miss=[];iou=[];off=[];tree=STRtree([q for _,q,*_ in parts])
+    miss=[];iou=[];off=[];every=[];tree=STRtree([q for _,q,*_ in parts])
     tot=0
     for id,pr,q in L:
         if q.is_empty or not sq.contains(q.centroid) or q.area<40: continue
         tot+=1; cov=q.intersection(Mu).area/q.area
-        if cov<.3: miss.append((id,round(q.centroid.x),round(q.centroid.y),round(q.area),round(cov,2),round(model_height(q),1),pr)); continue
+        if cov<.3: miss.append((id,round(q.centroid.x),round(q.centroid.y),round(q.area),round(cov,2),round(model_height(q),1),pr)); every.append(0); continue
         ks=tree.query(q); mq=unary_union([parts[k][1] for k in ks if parts[k][1].intersection(q).area>.5*parts[k][1].area or parts[k][1].intersection(q).area>.5*q.area])
-        if mq.is_empty: continue
-        u=mq.intersection(q).area/mq.union(q).area; iou.append(u)
+        if mq.is_empty: every.append(0); continue
+        u=mq.intersection(q).area/mq.union(q).area; iou.append(u); every.append(u)
         if u>.75: off.append((mq.centroid.x-q.centroid.x,mq.centroid.y-q.centroid.y))
-    o=np.array(off); s=dict(reference_buildings=tot,missing_in_model=len(miss),median_iou=round(float(np.median(iou)),3),share_iou_over_70=round(float(np.mean(np.array(iou)>.7)),3),compared=len(iou),matched_for_offset=len(o),median_dx=round(float(np.median(o[:,0])),2),median_dz=round(float(np.median(o[:,1])),2),median_centre_distance=round(float(np.median(np.hypot(*(o-np.median(o,0)).T))),2),p90_centre_distance=round(float(np.percentile(np.hypot(*(o-np.median(o,0)).T),90)),2))
+    o=np.array(off); s=dict(reference_buildings=tot,missing_in_model=len(miss),median_iou=round(float(np.median(iou)),3),share_iou_over_70=round(float(np.mean(np.array(iou)>.7)),3),compared=len(iou),all_over_70=round(float(np.mean(np.array(every)>.7)),3),matched_for_offset=len(o),median_dx=round(float(np.median(o[:,0])),2),median_dz=round(float(np.median(o[:,1])),2),median_centre_distance=round(float(np.median(np.hypot(*(o-np.median(o,0)).T))),2),p90_centre_distance=round(float(np.percentile(np.hypot(*(o-np.median(o,0)).T),90)),2))
     out[name]=dict(stats=s,missing=miss); print(name,s)
     return miss
 m1=compare('osm_now',[(a,{'t':t,'ts':ts,'v':v},q) for a,t,ts,v,q in osm])
