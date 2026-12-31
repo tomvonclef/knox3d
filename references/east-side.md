@@ -61,6 +61,17 @@ The aerial shows the parkway bridge running past its cover to the edge of the pa
 
 Rechecked the model against its source, 2016 USGS tiles `2584597SW` and `2584597NW`. Bright pavement returns fit two 94 by 50 ft courts. Higher returns locate the four backboards. The surface and footpaths are measured from USDA NAIP [`tn_m_3508301_ne_17_030_20251011`](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) (October 11, 2025, 30 cm pixels, public domain). A second frame, `m_3508301_ne_17_060_20210403` (April 3, 2021, 60 cm), is available through [The National Map](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer). `ballCourts.js` reconstructs the visible blocks, bands and arcs at model scale without embedding the aerial. The part under the trees, post design and nets are estimates. The painted apron stops short of the steep east bank where the terrain grid blends its edge into the grass.
 
+### First Creek
+
+The outlines are OpenStreetMap's, north of the Old City (x 577 to 962, z −1024 to −935) and beside James White Parkway (x 299 to 397, z −766 to −560). Checked them against [USDA NAIP `tn_m_3508301_ne_17_030_20251011`](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/tn_m_3508301_ne_17_030_20251011) (October 11, 2025, public domain) and the USGS 3DEP survey of 2016. In every 5 m of bank with a clear drop, the middle of the drop lies a median .75 m inside the outline on the north stretch and .13 m outside it on the south one.
+
+| Stretch | Water in the model | Returns more than 1.5 m inside, 10th to 90th percentile | Bank 1 to 3 m outside, median |
+|---|---|---|---|
+| North | 16.37 m | 16.09 to 16.77 m | 22.21 m |
+| South | 14.07 m | 14.7 m at the north end, 12.9 m at the south end | 20.29 m |
+
+The creek runs in a channel with nearly upright sides about 6 m high. The 4 m terrain grid spreads that drop over several meters, so the model has a wall as high as the ground at the outline, a median of 2 m above the water and up to 7 m, with a steep bank behind it. The top of the wall rises and falls with the grid. Each stretch of water is level, so on the south one it is about .7 m too low at the north end and 1.1 m too high at the south end. The stone's color is an estimate.
+
 ### East Summit Hill Drive at Willow Avenue
 
 Compared the streets and overhead views with [USDA NAIP, October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237053,3984413,237413,3984653/1200x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [USGS 3DEP tile 2584597NW, 2016](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2584597NW.laz). The median has three sections here. Five LiDAR profiles place its center about 16–22 cm above adjacent pavement after removing the road grade. The white lane lines, rounded ends, short Willow turn, triangular splitter and narrow Town View bars follow the aerial. Individual paving seams, paint widths and the splitter height are estimates.

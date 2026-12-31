@@ -23,6 +23,7 @@ Before you publish or sell something that shows them, get permission, replace th
 | Holiday window paintings on Jackson and Central | `src/jacksonCourt.js`, meshes `jackson_winter_windows` and `central_holiday_window` |
 | Melting Pot, Fitness Studio One, FROZEN COCKTAILS, Coca-Cola and the flags at Central and the tracks | `src/tracksSigns.js`, mesh `central_track_signs`, and `cokeSign` in `src/depotLogos.js`, mesh `coca_cola_wall_sign` |
 | Krutch Park sculptures, as plain stand-ins | `src/krutchArt.js`, and `src/krutchFixtures.js` for the Rotary Centennial Sculpture, both in mesh `krutch_park` |
+| Pilot, SEC, First Horizon, Food City, Yee-Haw Brewing, Ole Smoky and University of Tennessee marks at Neyland Stadium | `src/neylandField.js`, mesh `neyland_field`, and `src/neyland.js`, meshes `neyland_south_board`, `neyland_north_terrace` and `neyland_bowl`. The converted city leaves out Pilot’s |
 | Business names, logos and sign designs | the individually modeled landmarks throughout `src/` |
 
 Exported models carry a short form of this notice. The files in `scenes/` are older, and theirs says only "Modelling: CC0 1.0". The exception applies to them too.
@@ -40,6 +41,7 @@ These parts are under the licenses of the projects they come from. Keep their no
 These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Open Database License 1.0](LICENSES/ODbL-1.0.txt):
 
 - `gis/` and `public/data/`
+- street, building and bridge names and building numbers in `tools/audit/baseline/`
 - street names and road sampling coordinates in `checks/locations.json`, and the way and node identifiers in `references/`
 - the map data in `pipeline/*.json` and `src/walk.js`, the shoreline (`shore`) in `src/clinch.js`, the entrances (`GATES`) in `src/garages.js`, and the path (`PATH`) in `src/busstation.js`
 - mapped street names, road endpoints and crossing coordinates used to match features in `src/stripes.js`, `src/curbs.js`, `src/driveways.js`, `src/highlandCurbs.js`, `src/highlandCurbs.json`, `src/land.js`, `src/mimosaRoad.js`, `src/nelsonRefuge.js`, `src/locustApproach.json`, `src/locustApproach.js`, `src/westernBridge.js`, `src/parkwayRamp.js`, `src/i40.js`, `src/grandRamps.js`, `src/circlePark.js`, `src/estabrook.js`, `src/decks.js`, `src/cooper.js`, `src/coliseumLanes.js`, `src/summitBridge.js`, `src/arrows.js`, `src/medians.js`, `src/crossings.js`, `src/henleyCrossing.js`, `src/neylandMedian.js`, `src/sevierJunction.js`, `pipeline/2h_widths.py`, `pipeline/2i_crossings.py` and `pipeline/2j_driveways.py`

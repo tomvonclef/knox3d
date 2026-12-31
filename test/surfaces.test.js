@@ -34,6 +34,7 @@ test('the shaders can still be translated for games', () => {
   assert.doesNotMatch(found.ground.glsl, /vec3 deck\(/);
   assert.doesNotMatch(found.deck.glsl, /vec3 ground\(/);
   assert.doesNotMatch(found.ground.glsl + found.deck.glsl, /void road\(/);
+  for (const [name, { glsl }] of Object.entries(found)) assert.doesNotMatch(glsl, /\b(texture\w*|texelFetch)\(t[A-Z]\b/, `${name} reads a texture without a sampler`);
 });
 
 test('no shader does what browsers refuse although naga lets it pass', () => {

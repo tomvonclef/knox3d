@@ -22,6 +22,9 @@ const north = [
   { id: 'd0b', name: 'd0b-delaney', box: [384, -1024, 512, -896], density: 8, ground: 1024 },
   { id: 'e0d', name: 'e0d-covenant-health-park', box: [512, -1024, 640, -896], density: 8, ground: 1024 },
   { id: 'f0a', name: 'f0a-yardley-flats', box: [640, -1024, 768, -896], density: 8, ground: 1024 },
+  // First Creek runs on from f0a and leaves the map through the north edge of f0c.
+  { id: 'f0b', name: 'f0b-first-creek', box: [768, -1024, 896, -896], density: 8, ground: 1024 },
+  { id: 'f0c', name: 'f0c-first-creek-east', box: [896, -1024, 1024, -896], density: 8, ground: 1024 },
   { id: 'e0a', name: 'e0a-east-summit-hill', box: [512, -896, 640, -768], density: 8, ground: 1024 },
   { id: 'e0b', name: 'e0b-hall-of-fame-junction', box: [512, -768, 640, -640], density: 8, ground: 1024 },
   { id: 'e0c', name: 'e0c-hall-of-fame-flats', box: [512, -640, 640, -512], density: 8, ground: 1024 },
@@ -52,7 +55,8 @@ const around = [
   { id: 'd7b', name: 'd7b-tapp-optical', box: [384, 896, 512, 1024], density: 8, ground: 1024 },
   { id: 'e7a', name: 'e7a-kerns-food-hall', box: [512, 896, 640, 1024], density: 8, ground: 1024 },
   { id: 'e7b', name: 'e7b-flagship-way', box: [640, 896, 768, 1024], density: 8, ground: 1024 },
-  { id: 'a6', name: 'a6-neyland-stadium', box: [-640, 640, -256, 1024], density: 8, ground: 2048 }, // larger, to hold the stadium whole
+  { id: 'a6', name: 'a6-neyland-stadium', box: [-640, 640, -256, 1024], density: 8, ground: 2048, // larger, to hold the stadium whole
+    blank: ['neyland_pilot'] }, // for games to put their own there: BLANKABLE in src/neylandField.js
 ];
 // Fort Sanders and the University of Tennessee, west of the columns above: x and y come before a
 const campus = [

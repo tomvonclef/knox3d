@@ -3,6 +3,7 @@
 // shorter board tucked under the north roof and the terrace below it.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
+import { PILOT } from './neylandField.js';
 import { paintSign } from './signs.js';
 
 const FRAME = '#24262c', STEEL = '#d5d4cb', ORANGE = '#f87918', WHITE = '#f0eee5';
@@ -30,7 +31,7 @@ function screen() {
   }, 2.3);
 }
 
-export function neylandBoards(put, gnd) {
+export function neylandBoards(put, gnd, blank = []) {
   const video = screen(), south = new Geo();
   // Two legs support a transverse tube, with the eight uprights above.
   south.set(STEEL, .52, .34, 0, 5).cyl(126.53, 34.67, 0, 1.1, 37.8, 14, 1, Math.PI / 2);
@@ -71,7 +72,7 @@ export function neylandBoards(put, gnd) {
   const board = put(south);
   board.name = 'neyland_south_board';
   face(board, 'south_video', video, 123.35, 50.39, 38.92, 12.48, -1);
-  face(board, 'home_of_the_vols', riverSide(), 126.85, 50.39, 39.83, 13.47, 1);
+  face(board, 'home_of_the_vols', riverSide(blank), RIVER.x, RIVER.y, RIVER.width, RIVER.height, 1);
   const header = paintSign(1248, 110, FRAME, p => {
     p.strokeStyle = WHITE; p.fillStyle = ORANGE; p.lineWidth = 4; p.letterSpacing = '9px';
     p.font = '900 85px Georgia, serif';
@@ -107,10 +108,27 @@ export function neylandBoards(put, gnd) {
   face(terrace, 'north_terrace', bar, -105.46, 30.78, 27.97, 1.37, 1);
 }
 
+// The board's river side, in field coordinates, and the size of the picture on it
+const RIVER = { x: 126.85, y: 50.39, width: 39.83, height: 13.47, across: 1440, down: 480 };
+
+// Where the Pilot marks go, in map coordinates, for a caller that leaves them blank and hangs its own. stadium: W.city.stadium.
+// x, y and z are the middle of each, on the surface itself. nx and nz are the way a sign there faces before it tips back by lean, in
+// radians, so one with lean of a quarter turn lies flat, its foot toward nx and nz. width and height are in meters.
+// field: both words, as tall and wide as their letters. board: the line that the name is centered in, 144 by 36 pixels of the picture.
+export function pilotPlaces({ cx, cz, a, y }) {
+  const c = Math.cos(a), s = Math.sin(a), at = (u, v) => ({ x: cx + c * u - s * v, z: cz + s * u + c * v });
+  const across = RIVER.width / RIVER.across, down = RIVER.height / RIVER.down;
+  return {
+    field: [1, -1].map(side => ({ ...at(side * 22.88, side * 11.43), y: y + .02, nx: -s * side, nz: c * side, lean: Math.PI / 2, width: 7.32, height: 2.1 })),
+    board: { ...at(RIVER.x, (720 - 822) * across), y: y + RIVER.y + (240 - 365) * down, nx: c, nz: s, lean: 0, width: 144 * across, height: 36 * down },
+  };
+}
+
 // Original silhouettes stand in for the three photographic panels facing
 // the river. The jersey numbers and sponsor lettering are visible in 2026.
-function riverSide() {
-  return paintSign(1440, 480, '#1c1d21', p => {
+function riverSide(blank) {
+  const names = ['FIRST HORIZON', blank.includes(PILOT) ? '' : 'Pilot', 'FOOD CITY'];
+  return paintSign(RIVER.across, RIVER.down, '#1c1d21', p => {
     const r = rng(1021);
     const oval = (x, y, w, h, c) => {
       p.fillStyle = c; p.beginPath(); p.ellipse(x, y, w, h, 0, 0, 2 * Math.PI); p.fill();
@@ -139,7 +157,7 @@ function riverSide() {
         p.fillStyle = '#47433d'; p.fillRect(x - 36, 182, 8, 96);
       }
       p.fillStyle = WHITE; p.font = 'bold 24px sans-serif';
-      p.fillText(['FIRST HORIZON', 'Pilot', 'FOOD CITY'][i + 1], x + (i < 0 ? -99 : 102), 365, 144);
+      p.fillText(names[i + 1], x + (i < 0 ? -99 : 102), 365, 144);
       p.restore();
     }
     p.fillStyle = WHITE; p.font = '900 71px Georgia, serif'; p.letterSpacing = '11px';
