@@ -90,6 +90,9 @@ roofs at +7.59, +6.41 and +6.12 m, with parapets to +8.11, +6.90
 and +6.57 m. The dark square east of the upper room changes size
 and direction between flights. The survey puts it on the apron
 at about +3.2 m. The model lets the upper wall cast this shadow.
+Brown lines along the south walls in the 2025 frame are tinted shadow,
+which concrete edges elsewhere in that frame share, and the 2023 frame has
+none. The wall color is an estimate from the gray masonry around it.
 
 Check vertical rays through survey points with −6.5 < u < 8.6,
 −5.7 < v < 4.4 and height above +5.9 m. Of 253 returns, 214 met

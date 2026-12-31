@@ -28,7 +28,7 @@ export function broadwayWingRoof(part,g) {
   g.quad(high(joint),high(right),high(east),high(west));
   g.quad(high(west),high(east),high(ne),high(nw));
 
-  g.set('#875f50',.9);
+  g.set('#cdc6b8',.9);
   edge(sw,left);
   edge(left,back,wing);
   edge(back,corner,wing);
