@@ -10,7 +10,7 @@ import { drape, fill, outlines, simplify, soften } from './roadMarks.js';
 import { addWater } from './water.js';
 import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
-import { frameOf, hasFrames, readOwnFrames, useOwnFrames } from './ownFrame.js';
+import { frameOf, hasFrames, readOwnFrames, sizeInSoup, useOwnFrames } from './ownFrame.js';
 import { pixelsPerMeter } from './density.js';
 import { GLOW, lightGroup, SIGNAL_LIGHT } from './nightLight.js';
 import { packRoads } from '../src/roadTable.js';
@@ -75,7 +75,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       if (one ? inBox(...one) : reach ? mine(X, Y, Z, sd ? Math.round(sd.getY(g.index ? g.index.getX(i) : i)) : undefined) : inBox(X, Z)) t.push(i); } if (t.length) hits.push([W, k, t]); }); if (!hits.length) return;
     const tris = hits.reduce((s, h) => s + (h[2] ? h[2].length : n / 3), 0); if (!mat.isMeshStandardMaterial) return skip('effects drawn only in the browser', tris); if (mat.transparent && kind !== 'paint') return skip('other transparent effects', tris);
     const collect = (hits, own) => {
-    const bk = mat.uuid + own; if (!byMat.has(bk)) byMat.set(bk, { mat, kind, own, size: new Map(), a: new Map(), frame: [], n: 0 }); const S = byMat.get(bk), all = Object.entries(g.attributes).filter(([k]) => k !== 'uv1' && k !== 'tangent'); for (const [k, A] of all) if (!S.a.has(k)) { S.a.set(k, []); S.size.set(k, A.itemSize); } if (m.instanceColor && !S.a.has('color')) { S.a.set('color', []); S.size.set('color', 3); }
+    const bk = mat.uuid + own; if (!byMat.has(bk)) byMat.set(bk, { mat, kind, own, size: new Map(), a: new Map(), frame: [], n: 0 }); const S = byMat.get(bk), all = Object.entries(g.attributes).filter(([k]) => k !== 'uv1' && k !== 'tangent'); for (const [k, A] of all) if (!S.a.has(k)) { S.a.set(k, []); S.size.set(k, sizeInSoup(k, A)); } if (m.instanceColor && !S.a.has('color')) { S.a.set('color', []); S.size.set('color', 3); }
     for (const [W, k, list] of hits) { N3.getNormalMatrix(W); const ct = list ? list.length : n / 3, frame = frameOf(S, W); for (let q = 0; q < ct; q++) { S.frame.push(frame); const i = list ? list[q] : q * 3; for (let j = 0; j < 3; j++) { const id = g.index ? g.index.getX(i + j) : i + j; for (const [an, A] of all) { const o = S.a.get(an); if (an === 'position') { v.fromBufferAttribute(A, id).applyMatrix4(W); o.push(v.x, v.y, v.z); } else if (an === 'normal') { v.fromBufferAttribute(A, id).applyMatrix3(N3).normalize(); o.push(v.x, v.y, v.z); } else for (let c = 0; c < A.itemSize; c++) o.push(A.getComponent(id, c) * (an === 'color' && m.instanceColor ? m.instanceColor.array[k * 3 + c] : 1)); } if (m.instanceColor && !g.attributes.color) S.a.get('color').push(...m.instanceColor.array.slice(k * 3, k * 3 + 3)); } S.n++; } }
     };
     const own = kind === 'prop' ? m.name : '', units = g.userData.roofUnits;

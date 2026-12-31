@@ -1,9 +1,11 @@
 // Lamps, wear and brick courses stand in each mesh's own coordinates. The bake has the mesh's triangles on the map, and must hand the
 // shaders the mesh's own again, or a lamp on a turned building lights nothing.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import * as T from 'three';
-import { frameOf, hasFrames, readOwnFrames, useOwnFrames } from '../tools/ownFrame.js';
+import { Tiles } from '../src/street.js';
+import { frameOf, hasFrames, readOwnFrames, sizeInSoup, useOwnFrames } from '../tools/ownFrame.js';
 
 const shape = new T.BoxGeometry(4, 6, 2).toNonIndexed(), count = shape.attributes.position.count / 3;
 const placed = (x, y, z, turn, scale = [1, 1, 1]) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, turn, 0)), new T.Vector3(...scale));
@@ -61,4 +63,23 @@ test('the shader reads the matrix of each triangle under three.js’s names', ()
   assert.match(source, /#define modelMatrix ownModel/);
   assert.ok(source.indexOf('ownModel=') < source.indexOf('at=(modelMatrix'));
   assert.throws(() => readOwnFrames('void other() {}'), /No main/);
+});
+
+// Which light of a signal is on depends on the way its face looks. With normals out of step, exported signals showed two lights or none.
+test('every light of an exported traffic signal keeps the normal of its face', async () => {
+  const tiles = new Tiles(), city = new T.Group(), turn = 1.2;
+  tiles.put('hydrant', 6, 0, 9); tiles.put('signal', 10, 0, 10, turn);
+  tiles.build(new T.MeshBasicMaterial(), city, null, false);
+  const { normal, aM } = city.children[0].geometry.attributes, v = new T.Vector3();
+  const list = Array.from({ length: normal.count }, (_, i) => v.fromBufferAttribute(normal, i).normalize().toArray()).flat(), size = sizeInSoup('normal', normal); // as bakeTile collects them
+  assert.equal(list.length, normal.count * size);
+  const faces = new Map();
+  for (let i = 0; i < normal.count; i++) {
+    const light = Math.round(aM.getW(i) * 20); // 10 is red, 11 amber, 12 green
+    if (light < 10 || light > 12) continue;
+    const [x, , z] = list.slice(i * size, i * size + 3), out = x * Math.sin(turn) + z * Math.cos(turn);
+    if (Math.abs(out) > .99) faces.set(light + (out > 0 ? ' front' : ' back'), (faces.get(light + (out > 0 ? ' front' : ' back')) ?? 0) + 1);
+  }
+  assert.deepEqual(Object.fromEntries(faces), Object.fromEntries([10, 11, 12].flatMap(light => [[light + ' front', 6], [light + ' back', 6]])));
+  assert.match(await readFile(new URL('../tools/bake.js', import.meta.url), 'utf8'), /S\.size\.set\(k, sizeInSoup\(k, A\)\)/);
 });
