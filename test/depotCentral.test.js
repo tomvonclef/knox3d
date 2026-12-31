@@ -6,8 +6,8 @@ import { loadWorld } from '../src/world.js';
 import { LAWN, millMine, millMineWalk, millPart, millPoint, PLAN, POSTS, STEPS, YARD_DOORS } from '../src/millMine.js';
 import { lilyCorner, lilyPart, cornerPoint, SHOPS } from '../src/lilyCorner.js';
 import { depotCorner, depotCornerPart, depotCornerPoint } from '../src/depotCorner.js';
-import { CRANES, depotSite, depotSiteWalk, siteCleared } from '../src/depotSite.js';
-import { BLOCK, GAPS, GATE, ROWS } from '../src/depotClosure.js';
+import { CRANES, depotSite, depotSiteWalk, HEAPS, plantOutlines, siteCleared } from '../src/depotSite.js';
+import { BLOCK, closureWalls, GAPS, GATE, ROWS } from '../src/depotClosure.js';
 import { depotGround } from '../src/depotGround.js';
 import { backdropPart, depotBackdrop } from '../src/depotBackdrop.js';
 import { crossingSpans, CROSSWALKS, depotPaved, HAUL, inSite, LIFT, OAKS, oakTrunk, outsideZone, railAt, SITE, surface, toCorner, toMill, TRACK, WALKS, ZONE } from '../src/depotPlan.js';
@@ -15,7 +15,7 @@ import { depot } from '../src/depot.js';
 import { buildScenery } from '../src/scenery.js';
 import { regasTrees } from '../src/regasSite.js';
 import { depotFurniture, depotStreet } from '../src/depotStreet.js';
-import { FENCES } from '../src/walk.js';
+import { DECKS, FENCES } from '../src/walk.js';
 
 // Signs paint on a canvas in the browser. The geometry needs none of it.
 globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'measureText' ? () => ({ width: 100 }) : () => {}, set: (o, k, v) => { o[k] = v; return true; } }) }) };
@@ -103,6 +103,40 @@ test('the haul gate on Central stays open and felled trees stay out', () => {
   const t = W.trees; let cut = 0; for (let i = 0; i < W.nTrees; i++) cut += siteCleared(t.x[i] / 10, t.z[i] / 10); assert.ok(cut > 0 && cut < 40, `${cut} trees`);
 });
 
+test('a walker climbs over each dirt pile instead of passing through it', () => {
+  const site = named('depot_building_site'), row = q => q.map(v => Math.round(v * 100) / 100).join(), written = new Set(DECKS.map(row));
+  const strips = depotSiteWalk(W)[0]; assert.ok(strips.length > 100 && strips.length < 400, `${strips.length} strips`);
+  for (const s of strips) assert.ok(written.has(row(s)), 'src/walk.js is out of date: run node pipeline/2g_walk.mjs');
+  // The piles' own strips. A crane's slab, in another mesh, reaches into one pile.
+  const rounded = strips.filter(s => s[6] < .6).map(s => row(s).split(',').map(Number));
+  // The highest strip underfoot, as Explorer looks for it.
+  const floor = (x, z) => { let y = W.groundAt(x, z); for (const [ax, ay, az, bx, by, bz, w] of rounded) { const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, u = (x - ax) * ux + (z - az) * uz; if (u < -.35 || u > L + .35 || Math.abs((x - ax) * uz - (z - az) * ux) > w / 2) continue; y = Math.max(y, ay + (by - ay) * Math.min(1, Math.max(0, u / L))); } return y; };
+  for (const [[u, w], rx, rz, h] of HEAPS) for (const [a, b] of [[1, 0], [0, 1], [.7, .7], [.7, -.7]]) {
+    let last, peak = 0;
+    for (let k = -1.5; k <= 1.5; k += .02) { const [x, z] = millPoint(u + a * k * rx, w + b * k * rz), y = floor(x, z), up = y - W.groundAt(x, z), seen = ray([x, 60, z], [0, -1, 0], site).point.y;
+      if (last !== undefined) assert.ok(Math.abs(y - last) < .8, `a step of ${(y - last).toFixed(2)} m at ${k.toFixed(2)}`); last = y; peak = Math.max(peak, up);
+      if (Math.abs(k) < .7) near(y, seen, .45, `pile at ${u}, ${k.toFixed(2)} out`); }
+    assert.ok(peak > h * .8, `${peak.toFixed(2)} m up a pile of ${h} m`);
+  }
+});
+
+test('machines, stacks and crane masts stop a walker, and the haul road stays open', () => {
+  const [decks, walls] = depotSiteWalk(W), things = plantOutlines(W), row = q => q.map(v => Math.round(v * 100) / 100).join(), written = new Set(FENCES.map(row));
+  for (const w of walls) assert.ok(written.has(row(w)), 'src/walk.js is out of date: run node pipeline/2g_walk.mjs');
+  const within = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+  // Walls crossed between two points at walking height.
+  const crossed = ([x, z], [u, v]) => walls.filter(([a, b, c, d, lo, h]) => { const y = W.groundAt((a + c) / 2, (b + d) / 2); if (lo > y + 1.3 || lo + h < y + .7) return false; const side = (p, q, r, s, m, n) => Math.sign((r - p) * (n - q) - (s - q) * (m - p)); return side(x, z, u, v, a, b) !== side(x, z, u, v, c, d) && side(a, b, c, d, x, z) !== side(a, b, c, d, u, v); }).length;
+  // Where each machine stands in depotSite.js: rig, diggers, handlers, compressor, skid steer, skip, boxes.
+  for (const [x, z] of [[138.7, -935.2], [133.6, -953.4], [160.9, -944.4], [139.5, -922.5], millPoint(93, -28), millPoint(38, -40), [139, -930.3], [124.5, -923.2], cornerPoint(-16.1, 27.75), cornerPoint(-19.9, 26.5), [132.3, -955.4], millPoint(118, 27.2), [126.3, -911.2], millPoint(105, -14.7), ...CRANES.map(c => c.at)])
+    for (let k = 0; k < 8; k++) assert.ok(crossed([x, z], [x + 9 * Math.sin(k * .785 + .1), z + 9 * Math.cos(k * .785 + .1)]) > 0, `a way into what stands at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  assert.ok(things.length > 30 && things.length < 60, `${things.length} things`);
+  // Low stacks and the slabs under the cranes are steps, not walls.
+  const steps = decks.slice(-CRANES.length - things.filter(t => t.top <= 1).length); assert.ok(steps.length > CRANES.length);
+  for (const [x, y, z] of steps) { const up = y - W.groundAt(x, z); assert.ok(up > .1 && up < 1.15, `a step of ${up.toFixed(2)} m`); }
+  // A truck's width of the road in from the gate, with no wall across it.
+  for (let i = 1; i < HAUL.length; i++) for (const e of [-1.2, 0, 1.2]) { const [a, b] = HAUL.slice(i - 1, i + 1), L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = ([u, w]) => millPoint(u - (b[1] - a[1]) / L * e, w + (b[0] - a[0]) / L * e); assert.equal(crossed(at(a), at(b)), 0, `the haul road is shut ${HAUL[i]}`); for (const p of [at(a), at(b)]) assert.ok(!things.some(t => t.top > 1 && within(t.ring, ...p))); }
+});
+
 test('nothing of the old parking lots is left inside the building site', () => {
   // The site covers both lots: no car, tree or stripe of theirs remains.
   for (const [u, w] of [[8, -20], [40, -45], [76, -62], [120, -30], [147, -62], [120, -78]]) assert.ok(inSite(...millPoint(u, w)), `site at ${u}, ${w}`);
@@ -154,7 +188,7 @@ test('the building site takes no draw from cars elsewhere in the city', () => {
 });
 
 test('walkers meet the site’s fences where they stand and nowhere else', () => {
-  const site = named('depot_building_site'), walls = depotSiteWalk(W)[1]; site.updateMatrixWorld(true);
+  const site = named('depot_building_site'), walls = closureWalls(W); site.updateMatrixWorld(true);
   const off = (x, z) => Math.min(...walls.map(([a, b, c, d]) => { const p = c - a, q = d - b, t = Math.max(0, Math.min(1, ((x - a) * p + (z - b) * q) / (p * p + q * q))); return Math.hypot(x - a - p * t, z - b - q * t); }));
   // The opening across from Ogden, and the gravel yard on the far side.
   assert.ok(off(...millPoint(94, -11.6)) > 1.2, 'the opening is clear'); assert.ok(off(...millPoint(102.3, 10.6)) < .05, 'the yard is closed');

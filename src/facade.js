@@ -142,6 +142,7 @@ const PROF = [
 ];
 // Buildings that a photograph pins down: [x, z, {r: reach in meters, st: style, w: window type, top, pier, band, sash, c: cornice, gt: glass tint, col, trim, side, skip: modeled elsewhere}]
 const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c', trim: '#d6cbb4', hall: 1, bare: 1 }, KNOWN = [
+  [994.41, 998, { r: .5, y1: 47.94, trim: '#d7d3ca' }], // Measured porch in samHouston.js
   [531.15, -796.85, { r: .52, skip: 1 }], // Open forecourt in eastSummit.js
   [-113.51, -144.49, { r: .6, skip: 1 }], // Kendrick Place, both rows in kendrick.js
   [-104.25, -123.52, { r: .6, skip: 1 }],

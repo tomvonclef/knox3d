@@ -22,6 +22,10 @@ export class Cars {
       const c = { x, z, a, onGround: y === undefined, y: y ?? (g(1.4, 0) + g(-1.4, 0) + g(0, .8) + g(0, -.8)) / 4, px: y === undefined ? clamp((g(-1.4, 0) - g(1.4, 0)) / 2.8, -.16, .16) : 0, rz: y === undefined ? clamp((g(0, .8) - g(0, -.8)) / 1.6, -.1, .1) : 0, k, col: paintOf(rgb ?? [1, 1, 1].fill(40 + 200 * r2()), r2), dead: false, slot: -1, hm: null, s: .97 + r() * .06 };
       // A car seen in a photograph keeps its own color.
       if (placement?.exact) c.col.setRGB(...rgb.map(v => v / 255), T.SRGBColorSpace);
+      if (placement?.slope) {
+        c.px = placement.slope.px;
+        c.rz = placement.slope.rz;
+      }
       if (placement?.viaduct) {
         c.viaduct = true;
         c.px = placement.px;

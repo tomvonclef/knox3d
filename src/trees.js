@@ -1,5 +1,6 @@
 // Trees: limbs and twig sprays in several growth forms, bent differently for every instance. Each 256 m tile holds one broadleaf form and the pines.
 import * as T from 'three';
+import { promenadeTrees } from './henleyLawn.js';
 import { siteCleared } from './depotSite.js';
 import { YOUNG, closeWinter, cornerPoint, millPoint, oakTrunk, toMill } from './depotPlan.js';
 import { bareMaterial, bareShapes, handGrown } from './bareTrees.js';
@@ -126,6 +127,32 @@ export function treeShapes(leaves = 46) {
   hi.push(pruned(n * 14, .107, true));
   lo.push(pruned(68, .154, false));
   return { hi, lo };
+}
+
+function hillFlatsTree(x, z) {
+  // South lawn of the hill flats. In both recent flights the large
+  // central crowns from 2016 have given way to widely spaced saplings.
+  if (x === 686.8 && z === -490.5) return [690.1, -489.3, 4.6, 1.4];
+  if (x === 699.1 && z === -486.5) return [696.3, -479, 4.8, 1.65];
+  if (x === 709.3 && z === -497.3) return [703, -473.1, 4.1, 1.5];
+  if (x === 706.1 && z === -482.7) return [707.2, -481.1, 3.1, 1.05];
+  if (x === 715.7 && z === -482.8) return [718, -482.4, 4.4, 1.85];
+  if (x === 698.5 && z === -463.7) return [694.8, -463.2, 4.9, 1.9];
+  if (x === 678.3 && z === -480.6 || x === 679.3 && z === -493.2) return null;
+}
+
+// The four low crowns east of Town View follow a line of USGS returns.
+// [trunk x, trunk z, estimated 2025 height, radius]. Null marks a false
+// detection on the lawn or the access strip. Leave all other survey records unchanged.
+export function townViewTree(x, z) {
+  // West of the bend, a mapped sapling on bare turf corresponds to the
+  // missing mature crown southwest of it. See references/east-side.md.
+  if (x === 982.8 && z === -725.4) return [974.6, -720.3, 14.2, 7];
+  if (x === 726.7 && z === -739.5) return [726.7, -734.9, 5.3, 1.6];
+  if (x === 727.1 && z === -726.5) return [728.6, -723.1, 5.6, 2.2];
+  if (x === 725.4 && z === -716.7) return [731, -711.5, 6.2, 2.6];
+  if (x === 729.3 && z === -708.6) return [733.5, -698.7, 4.7, 1.8];
+  if (x === 740.7 && z === -708.4 || x === 751.2 && z === -717.3 || x === 755.5 && z === -686.3) return null;
 }
 
 // No tree is drawn inside the stadium.
@@ -380,6 +407,257 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   // Beside the Jackson lot and in the round court: leaves for limbs that are
   // modeled one by one.
   tile(195, -859, 4, [...jacksonLeaves(W), ...courtLeaves()], true, 'shoots');
+  // Carmichael. The aerials and high returns agree on overlapping
+  // crowns across the east bank. Trunk centers are estimates.
+  tile(889, 923, 1, [
+    [898.6, 916.1, 60.8, 6.1], [884.4, 926.9, 64.9, 7.2],
+    [895.8, 931.4, 59.2, 5.9], [867.3, 937.5, 76.8, 7]
+  ], true);
+  // Six separated crowns between the truck yard and the water. The
+  // April and October aerials resolve the row better than the old scan.
+  tile(719, 501, 1, [
+    [707.4, 510.1, 5.9, 2.27], [711.9, 505.6, 5.5, 2.15],
+    [717.2, 502.4, 5.7, 2.22], [721.9, 498.8, 6, 2.37],
+    [727.4, 495.4, 5.6, 2.15], [731.8, 491.8, 5.8, 2.26]
+  ].map(([x,z,h,r]) => [x, z, W.groundAt(x,z) + h, r]), true);
+  // L14. Four taller clumps and the brush on both sides of the drain.
+  // The uppermost laser returns and spring infrared bands locate the
+  // groups. Their roots follow the steep bank, including at low detail.
+  const bankPlant = ([x, z, h, r]) => {
+    const y = W.groundAt(x, z);
+    return [x, z, y + h, r, y];
+  };
+  tile(400, 734, 1, [
+    [350.1, 761.7, 6.1, 3.3], [370.1, 750.4, 5.3, 3.3], [410.4, 724.6, 6.1, 3.5],
+    [430.2, 730.9, 7.2, 4.3]
+  ].map(bankPlant), true);
+  tile(400, 734, 4, [
+    [341.7, 764.6, 2.8, 2.9], [345.9, 762.6, 2.7, 2.4], [347.4, 753.2, 3.4, 3.1],
+    [354.6, 760, 2.5, 2.7], [355.4, 756.1, 2.5, 2.8], [360.4, 757.9, 2.1, 2.5],
+    [360.6, 753.1, 3.3, 3.4], [364.6, 757.8, 2.3, 2.7], [364.9, 751.1, 3.4, 3],
+    [368.3, 754.5, 1.8, 2.5], [370.3, 747.2, 3.1, 3.2], [372.7, 753.1, 2.5, 2],
+    [384.7, 743, 3.5, 3.3], [386.7, 748.3, 3.8, 2.5], [392.3, 736.4, 3.5, 3.7],
+    [394.8, 742.4, 2.5, 2.7], [399.9, 733.1, 3.5, 3.4], [400.8, 740.2, 2.1, 2.4],
+    [404.1, 730.3, 3.3, 2.6], [406, 725.8, 3, 2.7], [413, 739.5, 3.5, 2.4],
+    [416.1, 723.8, 3.9, 3.2], [416.8, 734.7, 3.4, 3], [420.4, 738.5, 2.5, 2],
+    [424.2, 723.6, 2.2, 2.3], [425.2, 735.7, 2.8, 2.3], [426.3, 731.5, 3.4, 3],
+    [434.4, 718.4, 2.7, 2.6], [435, 727.4, 3.8, 3], [438.1, 717.3, 2, 2.1],
+    [439.5, 724.3, 3.4, 2.7], [442.1, 714.5, 2.3, 2.1], [442.6, 722.2, 2.7, 2.3],
+    [448.7, 720.3, 3.6, 3.2], [450.5, 706.7, 4, 3.3], [452.8, 712.2, 3.2, 3],
+    [455.8, 717.3, 3, 2.7], [456.3, 708, 3.3, 3.2], [458.4, 703.5, 3.5, 2.7]
+  ].map(bankPlant), true);
+  // Low scrub on the exposed slope under Henley and along the water.
+  // The two views of the bridge show gaps in the rock face between
+  // groups. Keep this measured tile after the other seeded plantings.
+  tile(252, 808, 4, [
+    [188.9, 853.9, 3.5, 3.2], [192.8, 850.1, 3.1, 2.8], [195.5, 847.3, 3.8, 3.5],
+    [198.6, 841.5, 2.5, 2.7], [201.0, 838.6, 2.9, 2.9], [202.9, 846.8, 3, 2.8],
+    [205.0, 835.6, 4, 3.9], [209.3, 834.8, 3.6, 3.6], [210.6, 840.3, 4.3, 3.9],
+    [214.2, 830.8, 4.1, 3.4], [214.7, 838.6, 3.8, 3.9], [215.2, 844.3, 3.7, 2.9],
+    [217.9, 826.7, 2.9, 2.6], [218.6, 835.9, 4.1, 3.2], [218.8, 843.2, 4.7, 3.8],
+    [220.8, 824.2, 4, 2.8], [223.7, 826.8, 4, 3], [223.8, 837.1, 3.8, 3.3],
+    [225.4, 818.4, 3.3, 2.6], [229.1, 817.2, 3.4, 3.2], [250.1, 804.6, 2.8, 2.1],
+    [250.9, 799.7, 3, 2.3], [251.3, 813.2, 3, 2.6], [252.3, 801.8, 3.4, 3.2],
+    [253.8, 797.4, 2.6, 2.3], [253.8, 812.9, 3.8, 3.2], [255.4, 797.1, 3.9, 3.0],
+    [255.7, 800.3, 2.5, 2.1], [257.9, 793.9, 2.9, 2.3], [259.0, 794.2, 3.2, 2.4],
+    [259.1, 798.3, 2.3, 2.1], [260.7, 793.4, 2.4, 2.1], [263.0, 789.6, 1.8, 2.1],
+    [267.9, 792.3, 3.4, 3], [270.2, 783.6, 2.4, 2], [270.3, 793.4, 3.4, 2.9],
+    [270.7, 787.5, 4.5, 3.5], [273.1, 781.2, 4.2, 3], [276.1, 779.0, 3.8, 3.1],
+    [278.8, 779.6, 3.2, 2.8], [282.9, 777.4, 3.6, 3.5], [287.1, 776, 2.4, 2.6],
+    [287.6, 773.5, 3, 2.9], [291.3, 772.8, 2.6, 3.3], [295.3, 769.6, 3.4, 2.8],
+    [298.5, 769.7, 2.1, 2.3], [301.2, 767.9, 3.3, 2.8], [304.6, 769.2, 2.6, 2.4],
+    [308.3, 765.9, 3.4, 3.6], [311, 766.2, 2.3, 2.2]
+  ].map(bankPlant), true);
+  // Young crowns between the parkway and the flyover. The 2025
+  // aerial resolves the pair by the ramp and a new tree farther west.
+  tile(648, -78, 1, [
+    [628, -108.9, 6.6, 1.98], [641.2, -86.7, 5.6, 1.45],
+    [646.5, -80.5, 6.25, 3.12], [658.8, -70.5, 5.9, 2.56],
+    [642.8, -65.8, 6, 2.84], [650.1, -60.8, 5.2, 2.31]
+  ].map(bankPlant), true);
+  // Low brush on the rocky shelf west of Gay Street Bridge. Leave
+  // the pale gully in the center and keep the existing taller trees.
+  tile(495, 685, 4, [
+    [469.7, 702, 2.3, 2], [471.1, 696.1, 2.9, 2.1], [475.3, 695.6, 2, 2.1],
+    [479.6, 693.5, 1.9, 1.9], [478.7, 700, 2.2, 2.1], [482.1, 692.5, 2.8, 1.6],
+    [483, 697.8, 2.7, 2.3], [487.1, 692.1, 1.7, 1.6], [490.2, 698, 1.5, 1.6],
+    [492.6, 691.1, 2, 2], [494.8, 690.1, 1.4, 1.4],
+    [502.9, 686.2, 1.9, 1.8], [505.4, 683.9, 2.4, 2.2], [506.9, 680.2, 2.2, 1.5],
+    [511.2, 680.2, 3, 2.4], [512.2, 675.1, 3.1, 2.1], [511, 671.2, 2.6, 1.6],
+    [513.7, 665.6, 4.3, 2.8], [519.3, 668.8, 3.7, 2.2], [519.5, 663.9, 4.7, 2.5],
+    [521.1, 667.2, 3, 1.8], [524.5, 665.2, 2.8, 2.2]
+  ].map(bankPlant), true);
+  // October infrared picks out a second lobe on the Second Creek bank,
+  // south of the small tree beside the upper landing.
+  tile(-138,774,4,[
+    [-135.9,770.6,2.3,1.56],[-138.4,773.9,1.98,1.47],[-139,775.8,1.67,1.25]
+  ].map(bankPlant),true);
+  // Five small crowns in the planted islands southwest of Vision.
+  tile(901, -94, 1, [
+    [887.49, -102.44, 4.7, 1.75], [892.53, -105.18, 2.8, 1.58],
+    [905.24, -82.34, 2.5, 1.67], [901.52, -75.91, 3.2, 1.76],
+    [913.49, -91.45, 3.6, 1.9]
+  ].map(([x, z, h, r]) => {
+    const y = W.walkAt(x, z);
+    return [x, z, y + h, r, y];
+  }), true);
+  // The wooded hollow north of Nelson Avenue. These clusters of tall
+  // returns continue between the mapped crowns. Preserve the clearing
+  // on the east and the opening above the concrete drive.
+  tile(848,-935,1,[
+    [809,-966,30.9,5.2], [817,-968,27.6,4.4], [825,-967,31.8,4.1],
+    [834,-967,34.1,5.3], [840,-968,26.7,3.9], [844,-968,25.2,3.4],
+    [852.8,-968.9,31.5,4.2], [867,-963,37.2,4],
+    [819,-952,35.1,4.8], [827.6,-943.9,39,5.6], [841.6,-950.8,37.3,4.3],
+    [847.7,-945.3,40.5,6.2], [804,-942,36.4,5.4], [813.3,-935.3,43.5,5.5],
+    [870.3,-938.1,40.6,6.2], [878.9,-939.1,42.8,6.8], [883.3,-929.7,45.2,6.7],
+    [806,-931,40.4,4.9], [820,-924,39.3,4.3], [820,-916,40.3,4.4],
+    [827,-912,41.5,4.1], [844.3,-920.8,49.9,6.4], [849,-918.4,50.8,7.2],
+    [853,-926.4,46.9,6.8], [870,-920,44.7,6.8], [881,-919.7,45.4,6.4],
+    [874.1,-913.4,48.7,5.9], [865.8,-906.5,55.2,7], [850.5,-904.3,53.2,6.2],
+    [838,-907,46.1,4.9], [845,-907,52.6,5.9],
+    [854,-944,39.6,5.6], [831,-950,36.5,4.7], [812,-952,35.6,5.2],
+    [824,-919,40.6,3.6], [893,-944,36.5,5.2], [867.5,-899.7,54.1,6.1]
+  ],true);
+  // Short growth is visible along the two margins, including the
+  // southern verge that was bare in the older laser survey.
+  tile(846,-935,4,[
+    [814,-911,1.8,2.3], [817.2,-909.8,2,2.4], [820,-910,3.5,2.9],
+    [824,-909,3.7,3.3], [827.8,-907.7,4,3.5], [831,-906,4.3,3.6],
+    [833,-902,3,2.9], [855,-958,2.8,3.1], [857,-955,2.7,2.9],
+    [859.8,-954.1,2.5,2.8], [855.8,-946.9,3.4,3.2]
+  ].map(bankPlant),true);
+  // The crown at the head of the east Vision median is shrub height.
+  const bedY = W.walkAt(906.37, -113.04);
+  tile(906, -113, 4, [[906.37, -113.04, bedY + 1.22, 1.99, bedY]], true);
+  // Staggered rows behind Coliseum Garage C. Preserve the narrow
+  // break in the upper row near the entrance at the east end.
+  tile(970,-320,1,[
+    [930.4,-304.6,36.5,4.6], [943.3,-310.3,35.4,4.7], [951.5,-316.0,39.4,5.6],
+    [961.1,-321.4,39.2,6], [969.0,-325.8,42.1,5.6], [992.6,-338.8,40.6,5.3],
+    [1005.7,-345.1,47.1,5.9], [1006.7,-350.4,48.1,5.4],
+    [934.3,-295.9,38.6,5.9], [941.4,-299.6,39.1,5.8], [949.0,-302.4,40.1,6.2],
+    [960.9,-309.7,40.7,6.1], [966.9,-313.4,41.5,6.2], [971.4,-317.7,41.3,4.8],
+    [980.7,-321.5,41.5,5.9], [985.6,-325.1,44.8,6.6], [997.4,-332.6,42.5,5.1],
+    [1000.0,-327.0,41.9,4.8], [1004.4,-336.4,42.8,6.5],
+  ],true);
+  // Below Henley, near the railroad bridge. Laser returns put the
+  // outer crowns above open water. Place their feet on the bank and
+  // lean the trunks toward those returns, including the bare branches.
+  tile(174, 870, 1, [
+    [151.5, 898.1, 16.6, 4.8, -2.8, -4.4],
+    [176.8, 876.8, 16.1, 4.2, -7.7, -12.1],
+    [184.2, 859.2, 14.4, 4.2, -10, -1.2],
+    [187.9, 849.7, 16.4, 5.1, -11.1, -5],
+    [190.8, 849.2, 15.9, 4.8, -4, -4.2],
+    [196.4, 842.6, 11.8, 4.6, -10.4, -4.2],
+    [191.3, 862.5, 28.1, 5.3, -3.2, 0.9]
+  ].map(([x,z,h,r,dx,dz]) => [x,z,h,r,W.groundAt(x,z),null,{lean:[dx,dz]}]), true);
+  tile(174, 870, 4, [
+    [149.2, 900.3, 3.3, 3.1], [153.6, 897.6, 3, 2.7], [155.5, 901.3, 3.2, 3.5],
+    [158.8, 894.7, 2.6, 2.7], [162.1, 892.7, 3.2, 3.1], [165.2, 889.4, 3, 2.5],
+    [173.9, 882.7, 2.4, 2.4], [177.1, 879.9, 3.2, 3.2], [178.2, 875.3, 2.9, 2.6],
+    [181.7, 871.1, 2.4, 2.7], [184, 868.1, 3.6, 3], [182.8, 864.4, 3.1, 2.6],
+    [184.7, 862.1, 3.6, 2.9], [187.3, 860, 3.1, 2.8], [186.5, 856.3, 3.8, 3.1],
+    [191.9, 855.5, 3.9, 3.8], [191.3, 849.4, 3.8, 3.1]
+  ].map(bankPlant), true);
+  // Four deciduous crowns along the theatre path. The two tighter
+  // rows behind the fountain stay green in the April aerial.
+  tile(-910,993,1,[
+    [-915.35,985.35,49,2.32], [-914.1,991.35,49.5,2.35],
+    [-909.8,996.55,49.65,2.4], [-904.95,998.3,48.8,2.23]
+  ],true);
+  tile(-899,982,4,[
+    [-910.5,977.1,46.7,1.77], [-908.2,976.2,46.9,1.81],
+    [-905.7,975.65,47.05,1.88], [-903.1,975.6,47.4,1.9],
+    [-900.5,976.05,47.1,1.86], [-898.2,977.2,47,1.74],
+    [-893.9,982.2,46.95,1.7], [-892.95,984.6,46.8,1.76],
+    [-892.62,987.1,46.6,1.81], [-892.92,989.55,46.4,1.69],
+    [-893.8,992.05,46.5,1.8], [-895.1,994.23,46.6,1.76]
+  ],true);
+  // The larger crown west of the riverboat projects over water.
+  // Keep the base at the bank and follow the high laser returns.
+  tile(575, 337, 1, [
+    [589.8, 330.7, 15.9, 5.8, 4.3, 7.9],
+    [544, 348.4, 15.8, 4.3, -1.8, -5.8],
+    [559.7, 342, 8.4, 3.4, .7, 1.4],
+    [574.4, 335.2, 9.1, 3.5, 1.7, 2.4],
+    [584.3, 332.7, 8.9, 3.4, 1.2, 2.8],
+    [602.2, 323.8, 7.2, 3.2, .7, 1.4]
+  ].map(([x,z,h,r,dx,dz]) => [x,z,h,r,W.groundAt(x,z),null,{lean:[dx,dz]}]), true);
+  tile(575, 337, 4, [
+    [540.1,351.1,2.4,1.8], [549.1,346.2,2.3,2.1],
+    [552.8,345.1,2,2.1], [566.4,339.6,1.6,1.7], [569.5,338.5,1.9,1.7],
+    [581.2,333.9,2.5,2.1], [586.6,331.4,3.3,2.5],
+    [596.5,328.7,2.6,2.1], [599.4,326.8,2.2,1.8]
+  ].map(bankPlant), true);
+  // Two rows between the river walk and the upper drive. The existing
+  // crowns at (566,315) and (607,312) remain in the mapped set.
+  tile(562, 326, 1, [
+    [536.5,329.8,11.5,4.1], [544.3,326,11.2,3.6], [559,319.5,10.9,3.2],
+    [572.3,313.9,10,3.5], [580.8,310.1,10.2,3.5],
+    [550,338.5,11.2,3.5], [556.6,336,9.9,3.4],
+    [571.3,329,10.1,3.1], [585.5,322,10.1,3.9]
+  ], true);
+  // Four young trees around the south apron of the Performance Lawn.
+  // Both NAIP flights resolve the crowns and the shadows cast onto
+  // the paving. At their centers the older scan sees bare ground.
+  tile(-355, 294, 1, [
+    [-377.2, 310.8, 22.45, 3.42], [-369.1, 311.8, 22.65, 3.54],
+    [-389.75, 284, 21.75, 2.65], [-321.45, 274.45, 22.15, 2.52]
+  ], true);
+  // Beside the grass terraces east of Henley. Keep the three crowns
+  // on the paving separate from the lower planting at the path fork.
+  tile(312,808,1,promenadeTrees.map(bankPlant),true);
+  tile(323,810,4,[
+    [320.6,804.7,2.3,1.74], [322.2,806.8,3.1,1.81],
+    [323.9,809.9,3.6,1.86], [325.2,812.95,4.2,2.44]
+  ].map(bankPlant),true);
+  // The row east of James White Parkway follows the bend in the
+  // maintenance track. Three crowns share the large detection by the
+  // upper curve. Two more stand in the median across the road.
+  tile(459, -552, 1, [
+    [446.3,-584.8,30.6,3.1], [465.4,-573.5,32.3,3.1],
+    [465.9,-568.7,30.3,2.35], [467.2,-564.3,30.9,2.55],
+    [452,-565.8,28.6,2.5], [479.4,-544.8,31.8,2.4],
+    [476.2,-532.8,30.8,2.6], [473,-522.7,27.4,2.5],
+    [476,-511.5,28.1,2.65], [416.8,-527.3,29.6,2.9],
+    [391.4,-520.1,24.4,2.65], [457.8,-545.7,30.1,3.95],
+    [400.6,-548.7,24.6,2.9]
+  ], true);
+  // Low shrubs beside the western hill flats, south of Town View.
+  tile(679, -494, 4, [
+    [677.5,-496.3,1.35,.78], [678.6,-494.45,1.1,.72],
+    [679.85,-492.3,1.25,.8], [681.3,-490.5,.9,.63]
+  ].map(bankPlant), true);
+  // East of Gay Street Bridge, two groups divided by a clear
+  // stone apron. The low brush grows on the graded riverbank.
+  tile(622, 576, 4, [
+    [581.7,606.9,3.6,1.95], [583.5,606.5,3.8,2.13], [585.8,604.4,4.1,2.32],
+    [588.1,602.1,4.3,2.24], [590.7,601.4,4.2,2.35], [593.1,598.5,4.5,2.5],
+    [595.9,597.7,4.9,2.54], [598.5,597.9,3.8,2.1], [601.3,596.4,3.65,1.96],
+    [603.5,594.8,4.3,2.16], [605.6,593.8,3.35,1.75], [607.6,593.1,3.1,1.77],
+    [609.7,591.2,3.6,2.11], [612.2,588.8,3.4,1.98], [614.7,587.5,3.1,2.04],
+    [617,584.4,3.25,1.87], [619,582.1,3.2,1.66], [621.2,580.7,3.5,1.97],
+    [623.3,578.6,2.6,1.72], [625.1,577.0,2.46,1.72], [627.5,575.1,3.15,2.02],
+    [629.2,573.0,2.6,1.72], [631.4,570.6,2.5,1.81], [633.6,568.8,2.4,1.46],
+    [635.7,567.8,2.15,1.77], [637.4,566.9,1.8,1.32], [645.4,559.0,2.8,1.72],
+    [647.2,556.2,3.85,2.15], [649.4,554.4,3.45,2.03], [651.3,552.6,3.35,2.04],
+    [653.3,552.4,2.86,1.67], [655.2,551.2,2.9,1.63], [657.2,549.3,3.15,1.73],
+    [659.2,548.7,3.15,1.85], [661.5,547.2,3.42,1.77], [663.5,546.0,3,1.77]
+  ].map(bankPlant), true);
+  // The low patch between the tapered roof at Rock Street and the
+  // westbound lanes on Neyland. Keep the grass in the median open.
+  tile(22, 530, 4, [
+    [18.4,532.1,1.14,1.4], [20.1,532.6,1.35,1.56],
+    [22.2,531.3,1.44,1.65], [23.8,529.7,1.17,1.5],
+    [25.4,528.6,1.28,1.38]
+  ].map(bankPlant), true);
+  // Two overlapping crowns above the smaller roadside tree at the
+  // southwest tip. The profile climbs from y 28 to 32 toward Neyland.
+  tile(11,541,0,[
+    [8.1,538.8,28.1,5.36], [13.25,543.7,32.25,6.45]
+  ].map(([x,z,top,r]) => [x,z,top,r,W.groundAt(x,z)]), true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, turns = measured && ids[0]?.[6]?.turn && new T.InstancedBufferAttribute(new Float32Array(ids.map(p => p[6].turn)), 1), leaf = green ? tm : turns ? chosen : fall, leafDepth = green ? dmat : fallDepth;
@@ -389,9 +667,18 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
     const mesh = [hi[kind], lo[kind]].map(G => { if (turns) { const own = new T.BufferGeometry(); own.setIndex(G.index); for (const k in G.attributes) own.setAttribute(k, G.attributes[k]); G = own.setAttribute('aTurn', turns); } const m = new T.InstancedMesh(G, leaf, ids.length); m.customDepthMaterial = leafDepth; m.receiveShadow = true; return m; });
     // Foliage that falls goes after the rest, so that winter can leave it out.
     const falling = measured ? ids.filter(p => p[6]?.falls).length : 0; let stay = 0, gone = ids.length - falling;
-    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint, { crown = 2 * radius, falls } = {}], j) => {
+    if (measured) ids.forEach(([x, z, top, radius, y = W.outAt(x, z), tint, { crown = 2 * radius, falls, lean } = {}], j) => {
       const w = radius / reach[kind], h = Math.max(kind === 4 ? .16 : 2, top - y);
-      M.compose(new T.Vector3(x, y - .15, z), Q.setFromAxisAngle(up, river() * 6.28), new T.Vector3(w, h, w));
+      Q.setFromAxisAngle(up, river() * 6.28);
+      const scale = new T.Vector3(w,h,w);
+      if (lean) {
+        // Rotate the whole tree around its root. Use a longer trunk
+        // for the same rise so the GLB's rotation and scale match.
+        const axis = new T.Vector3(lean[0],h,lean[1]);
+        scale.y = axis.length();
+        Q.premultiply(new T.Quaternion().setFromUnitVectors(up,axis.normalize()));
+      }
+      M.compose(new T.Vector3(x, y - .15, z), Q, scale);
       col.setHSL(.23 + river() * .07, .4 + river() * .13, (kind === 4 ? .075 : .115) + river() * .06);
       if (kind === 7) col.multiplyScalar(.64);
       if (tint) { const f = .9 + .2 * h1(j, 23); col.setHSL(tint[0], tint[1] * f, tint[2] * f); }
@@ -421,6 +708,15 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
         // caught turning go back to a deep green, after the same random
         // draws so that no other tree changes.
         const turned = warm && h1(id, 11) < .1; col.getHSL(hsl); if (!turned) col.setHSL(.225 + h1(id, 13) * .055, .36 + h1(id, 17) * .14, warm ? .105 + h1(id, 19) * .05 : clamp(hsl.l * .95, .085, .165)); }
+      // Preserve the random draws and the existing tile at both distances.
+      // Bare verge beside the west parking row at South Bell.
+      if (x === 965.6 && z === -1003.2) { count--; return; }
+      const town = z > -510 ? hillFlatsTree(x, z) : townViewTree(x, z);
+      if (town === null) { count--; return; }
+      if (town) {
+        const [a, b, height, radius] = town, width = radius / reach[kind];
+        M.compose(new T.Vector3(a, W.groundAt(a, b) - .1, b), Q, new T.Vector3(width, height, width));
+      }
       // The canopy detections straddle the West Depot walk. Keep the
       // western overhang on the bank and the other trunks by the curb.
       const depotTree = depotTrunks.get(x);
@@ -481,6 +777,49 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === -600.3 && z === 568.2 || x === -629.2 && z === 565.5 ||
           // This crown grows inside the stockade, opposite the office.
           x === 755.8 && z === -6.1 ||
+          // The upright detection is replaced by the leaning tree above.
+          x === 589.8 && z === 330.7 ||
+          // Six false detections on turf north of Garage C. The west
+          // tree shifts to the row and the east crown gets narrower.
+          x === 954.1 && z === -338.8 || x === 985.8 && z === -357.3 ||
+          x === 969.4 && z === -352.8 || x === 960.8 && z === -346.3 ||
+          x === 933.7 && z === -318.8 || x === 930.8 && z === -329.7 ||
+          x === 924.2 && z === -313.2 || x === 1005.7 && z === -345.1 ||
+          // Parkway lawn. Two grass detections and eight crowns replaced
+          // at the smaller trees along the track after the seeded draws.
+          x === 458.3 && z === -544.4 || x === 398.1 && z === -548.6 ||
+          x === 485.5 && z === -582.1 || x === 472.7 && z === -590.3 ||
+          x === 465.2 && z === -568.1 || x === 454.2 && z === -566.5 ||
+          x === 477.4 && z === -551.2 || x === 473.3 && z === -539.6 ||
+          x === 477.8 && z === -518.4 || x === 476.4 && z === -531.3 ||
+          // Open verge and median beside the Cinderella mast and sign.
+          x === -823.5 && z === -699.1 || x === -841.1 && z === -612.6 ||
+          // The Tulip mast, grass slope and ramp shoulders in both flights.
+          x === -895.8 && z === -518.5 || x === -900.1 && z === -511.6 ||
+          x === -894.4 && z === -499.2 || x === -870.1 && z === -542.2 ||
+          x === -877.4 && z === -539.9 || x === -890.5 && z === -528.6 ||
+          x === -879.9 && z === -517.3 || x === -874.3 && z === -527.8 ||
+          x === -911.2 && z === -549.6 ||
+          // Three detections merge the rows at the theatre fountain.
+          x === -900.7 && z === 975.7 || x === -909.3 && z === 996.7 ||
+          x === -913.9 && z === 991.8 ||
+          // The six parkway detections include a roadside sign, turf
+          // and an oversized crown over two smaller plantings.
+          x === 646.4 && z === -64.4 || x === 658.5 && z === -73.8 ||
+          x === 647.4 && z === -81.4 || x === 644.2 && z === -88.6 ||
+          x === 670.8 && z === -84.2 || x === 667.9 && z === -76.5 ||
+          // No tall returns on the Rock Street slope or in the
+          // gap between Neyland's fourth and fifth median trees.
+          x === 21.5 && z === 533.5 || x === 27.7 && z === 526.7 ||
+          x === 46.3 && z === 536.4 ||
+          // Low brush along the trailer yard, with a gap by the apron.
+          x === 582.4 && z === 609.3 || x === 591.3 && z === 599.6 ||
+          x === 615.4 && z === 585.8 || x === 648.8 && z === 554.1 ||
+          x === 658.6 && z === 548.6 ||
+          // Replace the two merged south-bank detections with the row above.
+          x === 703.6 && z === 511.4 || x === 726.7 && z === 493.8 ||
+          // Sherrod at Mimosa. Open turf beneath the overhead lines.
+          x === 726.8 && z === 879.7 ||
           // Lawn outside James White’s Fort, clear in the survey and 2025 aerial.
           x === 744.2 && z === 35.4 || x === 761.3 && z === 32.3 || x === 738.1 && z === 22.1 ||
           x === -458.2 && z === 603.4 || x === -453.1 && z === 563.5 ||

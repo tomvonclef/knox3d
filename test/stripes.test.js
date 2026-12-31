@@ -4,6 +4,7 @@ import test from 'node:test';
 import { onDeck } from '../tools/deckPaint.js';
 import { roadPaint } from '../src/land.js';
 import { read } from '../src/read-node.js';
+import { summitSpan } from '../src/summitBridge.js';
 import { streetMarks } from '../src/stripes.js';
 import { dividers, medians, raisedMedians } from '../src/medians.js';
 import { loadWorld } from '../src/world.js';
@@ -79,6 +80,16 @@ test('paint on every elevated highway lies on its deck', () => {
     }
     if (deck === null) continue;
     const here = near(x, z, 4).filter(q => q.bridge && Math.abs(q.v) < 2);
+    // Summit Hill has individual markings on a shared deck. Check the
+    // same radius and height against those vertices in the full city.
+    if (summitSpan(r)) {
+      const { position, aA } = paint;
+      for (let j = 0; j < position.count; j++) {
+        const flag = aA.getW(j);
+        if (flag < 0 && onDeck(flag) && Math.hypot(position.getX(j) - x, position.getZ(j) - z) < 4)
+          here.push({ y: position.getY(j) });
+      }
+    }
     assert.ok(here.some(q => Math.abs(q.y - deck) < .5), `${r[3] || 'ramp'} at ${x.toFixed()}, ${z.toFixed()}`);
     checked++;
   }
@@ -162,6 +173,30 @@ test('stripes on an elevated ramp are marked for the deck, and those on the grou
   for (const i of ground) assert.ok(!onDeck(paint.aA.getW(i)) && above(i) < .1);
 });
 
+test('Henley chevrons follow the two ramp noses and clear the through lanes', () => {
+  const { position: p, aA } = paint;
+  const triangles = new Set();
+  let west = 0, east = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    if (aA.getW(i) !== -1 || aA.getZ(i) < .18 || aA.getZ(i) > .23) continue;
+    const x = p.getX(i), z = p.getZ(i);
+    if (x < -240 || x > -174 || z < -150 || z > -85) continue;
+    assert.ok(z < -115, 'no chevrons south of the merge');
+    if (x < -210) west++;
+    else east++;
+    const [a,b,c] = [0,1,2].map(k => [p.getX(i+k), p.getZ(i+k)]);
+    const key = [a,b,c].sort().join();
+    assert.ok(!triangles.has(key));
+    triangles.add(key);
+    assert.ok((b[1]-z)*(c[0]-x) - (b[0]-x)*(c[1]-z) > .01);
+    const height = (p.getY(i) + p.getY(i+1) + p.getY(i+2)) / 3;
+    const surface = W.groundAt((x+b[0]+c[0])/3, (z+b[1]+c[1])/3);
+    assert.ok(height > surface && height < surface + .08);
+  }
+  assert.equal(west, 9 * 4);
+  assert.equal(east, 46); // six longer chevrons and one diagonal
+});
+
 test('adjacent parking stalls share one painted divider in either direction', () => {
   const line = [101.68, -462.96, 106.68, -462.96];
   const reverse = [line[2], line[3], line[0], line[1]];
@@ -175,4 +210,125 @@ test('adjacent parking stalls share one painted divider in either direction', ()
   assert.ok(once > 0);
   assert.equal(stripes([[line, line], [reverse]]), once);
   assert.ok(stripes([[line, line.map((x, i) => i % 2 ? x + 2.75 : x)]]) > once);
+});
+
+test('Historic Preservation has one measured divider between two moving lanes', () => {
+  const src = drives.find(r => r[3] === 'Historic Preservation Drive');
+  assert.equal(streetMarks(road(src))[0].lanes, 2);
+  const city = { roads: [src], covers: [], cross: [], lines: [], bays: [], drives: [] };
+  const { position: p, aA, aB, aC } = roadPaint({ ...W, city }, {}, [], () => false).geometry.attributes;
+  const triangles = new Set();
+  let approaches = 0;
+  for (let i = 0; i < p.count; i += 3) {
+    if (p.getX(i) < 786 || p.getZ(i) > -104 || p.getZ(i) < -281) continue;
+    if (aA.getW(i) >= 0) {
+      assert.equal(unpack(aC.getZ(i)).lanes, 2);
+      assert.equal(aB.getY(i), -1, 'the measured divider replaces the automatic lane lines');
+      continue;
+    }
+    assert.equal(aA.getW(i), -1);
+    const v = [i, i + 1, i + 2].map(j => [p.getX(j), p.getZ(j)]);
+    const [[x, z], [u, w], [a, b]] = v;
+    assert.ok(Math.abs((u - x) * (b - z) - (a - x) * (w - z)) > .01);
+    const key = v.map(q => q.join()).sort().join('/');
+    assert.ok(!triangles.has(key));
+    triangles.add(key);
+    if (Math.hypot(x - 868.55, z + 158.25) < 15) {
+      const offset = .496 * (x - 868.55) + .868 * (z + 158.25);
+      assert.ok(offset > .78 && offset < 1.2);
+      assert.equal(W.walkAt(x, z), W.groundAt(x, z));
+      assert.ok(W.cost0[W.cell(x, z)]);
+      approaches++;
+    }
+  }
+  assert.ok(approaches > 4);
+  assert.ok(triangles.size > 70);
+});
+
+test('Cooper north of the interstate follows both surveyed curbs past the lot driveways', async () => {
+  const { default: sharp } = await import('sharp');
+  const curb = await sharp(Buffer.from(await read('data/kerb.webp')))
+    .extract({ left: 1198, top: 228, width: 100, height: 122 }).greyscale().raw().toBuffer();
+  const distance = (x, z) => {
+    const u = (x + 425) * 2 - .5, v = (z + 910) * 2 - .5;
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+    const value = k => (1 - a) * curb[k * 100 + i] + a * curb[k * 100 + i + 1];
+    return ((1 - b) * value(j) + b * value(j + 1) - 128) * 3 / 127;
+  };
+  // Offsets measured across the street at the survey strip between the drives.
+  const h = Math.hypot(19.6, 33.2), c = 19.6 / h, s = 33.2 / h;
+  const point = (u, v) => [-397.4 + c*v + s*u, -876.2 + s*v - c*u];
+  for (const v of [-32, -22, -12, -2, 4]) {
+    assert.ok(Math.abs(distance(...point(-6.4,v))) < .2);
+    assert.ok(Math.abs(distance(...point(.9,v))) < .2);
+    assert.ok(W.inTraffic(...point(-6,v)));
+    assert.ok(distance(...point(2.5,v)) < -1);
+  }
+  const opening = W.city.drives.filter(d => W.city.roads[d[6]][3] === 'Cooper Street' && d[1] < -8400);
+  assert.equal(opening.length, 2);
+  for (const [x,z,nx,nz] of opening) {
+    assert.ok(Math.abs(distance(x/10,z/10)) < .1);
+    assert.ok(distance(x/10 + nx/100,z/10 + nz/100) < -.85);
+  }
+  const lane = near(-397.4,-876.2,15).filter(p => !p.bridge && p.center === 1);
+  assert.ok(lane.length > 40);
+  for (const p of lane) {
+    const u = (p.x + 397.4)*s - (p.z + 876.2)*c;
+    assert.ok(Math.abs(u - p.px + 2.8) < .4);
+    assert.equal(p.lanes, 2);
+  }
+});
+
+test('Neyland at Walnut has two raised islands and three stop bars clear of grade', () => {
+  const islands = raisedMedians(W).filter(([,x,z]) => x>192 && x<311 && z>360 && z<460);
+  assert.equal(islands.length, 2);
+  for (const [{ p }] of islands) for (let i = 0; i < p.length; i += 9) {
+    const [x,y,z,u,v,w,a,b,c] = p.slice(i, i+9);
+    const twiceArea = Math.hypot((v-y)*(c-z)-(w-z)*(b-y), (w-z)*(a-x)-(u-x)*(c-z), (u-x)*(b-y)-(v-y)*(a-x));
+    assert.ok(twiceArea > .0001, 'no repeated section at the last station');
+  }
+  const { position, aA } = paint, bars = [];
+  for (let i = 0; i < position.count; i++) {
+    if (aA.getW(i) !== -1 || aA.getZ(i) < .26 || aA.getZ(i) > .3) continue;
+    const x = position.getX(i), z = position.getZ(i);
+    if (x < 262 || x > 290 || z < 374 || z > 412) continue;
+    assert.ok(Math.abs(position.getY(i) - W.groundAt(x,z) - .055) < .001);
+    bars.push([x,z]);
+  }
+  assert.equal(bars.length, 6 * (5 + 4 + 2));
+  for (const [u,v] of [[263.4,399.62],[269.04,411.02],[277.79,375.13],[282.91,385.48],[284.58,406.23],[288.98,403.87]]) {
+    assert.ok(bars.some(([x,z]) => Math.hypot(x-u,z-v)<.3));
+  }
+});
+
+test('Neyland by Gay has seven merge chevrons, six exit chevrons, then ten diagonals', () => {
+  const { position: p, aA } = paint;
+  const groups = [];
+  for (let i = 0; i < p.count; i += 3) {
+    if (aA.getW(i) !== -1 || aA.getZ(i) < .18) continue;
+    const x = p.getX(i), z = p.getZ(i);
+    if (x < 404 || x > 547 || z < 248 || z > 345) continue;
+    const points = [i,i+1,i+2].map(j => [p.getX(j), p.getY(j), p.getZ(j)]);
+    const [a,b,c] = points;
+    assert.ok((b[2]-z)*(c[0]-x) - (b[0]-x)*(c[2]-z) > .01);
+    const y = (a[1]+b[1]+c[1])/3;
+    const h = W.groundAt((x+b[0]+c[0])/3, (z+b[2]+c[2])/3);
+    assert.ok(y > h+.02 && y < h+.09);
+    // Count connected runs of wide paint, regardless of how the drape
+    // subdivides the arms. Each chevron shares its two miter vertices.
+    const group = new Set(points.map(q => q.join()));
+    for (let j = groups.length - 1; j >= 0; j--) {
+      if (![...groups[j]].some(key => group.has(key))) continue;
+      for (const key of groups.splice(j, 1)[0]) group.add(key);
+    }
+    groups.push(group);
+  }
+  const runs = groups.map(group => {
+    const points = [...group].map(key => key.split(',').map(Number));
+    return Math.min(...points.map(p => p[0]));
+  }).sort((a,b) => a-b);
+  assert.equal(runs.length, 23);
+  assert.ok(runs[0] > 414 && runs[5] < 445);
+  assert.ok(runs[6] > 449 && runs[15] < 502);
+  assert.ok(runs[16] > 512 && runs[22] > 540);
 });

@@ -285,7 +285,7 @@ function woodruff(g, r) {
 // Service elevations and the two party walls. The taller roofs fall
 // almost in parallel. The Kennedy has its own low roof behind a long,
 // level Union parapet.
-function back(g, r) {
+export function gayUnionBack(g, r) {
   const north = [[D, C, G, -47.885, 57.827, 56.211], [C, B, H, -47.93, 57.789, 56.187]];
   for (const [u0, u1, v0, v1, top, low] of [...north, [B, A, K, -45.935, 50.989, 49.177]]) {
     const width = u1 - u0, height = low + .724;
@@ -313,10 +313,15 @@ function back(g, r) {
     g.set('#766254').quad([x - w, high, front], [x + w, high, front], [x + w, low, rear], [x - w, low, rear]);
     brick(g).quad([x - w, h, rear], [x + w, h, rear], [x + w, low, rear], [x - w, low, rear]);
   }
-  // Rectangular rooftop masses and the two smaller plant units visible
-  // behind the Kennedy parapet.
-  for (const [x, z, w, d, low, top] of [[-41.771, -23.249, 2.566, 11.873, 56.538, 59.571],
-    [-37.738, -22.986, 5.415, 5.373, 56.499, 61.233], [-34.02, -22.277, 2.102, 3.907, 56.735, 60.7],
+  // Woodruff's taller casing lies in line with the lower housings,
+  // close to the north parapet. See the Fire Street survey in gay-street.md.
+  for (const [x, z, w, d, low, top] of [
+    [-41.25, -38.285, 4.05, 3.55, 56.32, 58.36],
+    [-42.08, -28.074, 2.38, 2.15, 56.67, 59.46],
+    [-41.41, -26.2, 3.66, 1.35, 56.71, 59.68],
+    [-41.29, -22.9, 4.19, 4.98, 56.86, 60.91],
+    [-41.5, -19.13, 3.56, 2.3, 56.96, 59.49],
+    [-34.4, -18.82, 1.72, 1.76, 56.98, 58.77],
     [-20.708, -34.334, 2.944, 3.871, 56.374, 59.517], [-16.816, -8.722, 3.362, 7.352, 50.362, 53.986],
     [-13.487, -6.355, 4.476, 3.979, 50.468, 52.128], [-14.867, -37.522, 4.831, 7.161, 49.292, 52.594]]) {
     g.set('#8c8276', .741, .175).box(x, (top + low) / 2, z, w, top - low, d);
@@ -506,7 +511,7 @@ export function gayUnion(W, add) {
   kennedy(g, r);
   cleo(g, r);
   woodruff(g, r);
-  back(g, r);
+  gayUnionBack(g, r);
   street(g, W);
   const posts = unionCabinets(g, W, 'north');
   const mesh = add(g, X, 0, Z, yaw);

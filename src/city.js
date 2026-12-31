@@ -1,8 +1,77 @@
+import { promenadeParking } from './promenade.js';
+import { mainGarageParking } from './mainGarage.js';
+import { sherrodHillRoof } from './sherrodHill.js';
+import { lowerDriveRoof } from './lowerDrive.js';
+import { grandDormer } from './grandGable.js';
+import { marinaCanopy, slipRoof } from './marinaRoof.js';
+import { jonesQuay, quayPart } from './jonesQuay.js';
+import { riverboatLanding, riverboatPart } from './riverboatLanding.js';
+import { broadwayRoof } from './broadwayRoof.js';
+import { flagshipRoof } from './flagship.js';
+import { summitDeck, summitSpan } from './summitBridge.js';
+import { textilesRoof } from './textiles.js';
+import { stadiumHillRoof } from './stadiumHill.js';
+import { commerceRoof } from './commerceRoof.js';
+import { jonesHallRoof } from './jonesHall.js';
+import { southCentralRoof } from './southCentralRoof.js';
+import { middleRoof } from './middleRoof.js';
+import { arthurGables } from './arthurGables.js';
+import { arthurRoof } from './arthurRoof.js';
+import { clarkRoof } from './clarkRoof.js';
+import { clarkHouse } from './clarkHouse.js';
+import { eleventhGables } from './eleventhGables.js';
+import { landingResidence } from './landingResidence.js';
+import { hallCourt } from './hallCourt.js';
+import { hillBroadwayRoof } from './hillBroadwayRoof.js';
+import { ageeGables } from './ageeGables.js';
+import { clinchHouse } from './clinchHouse.js';
+import { laurelHip } from './laurelHip.js';
+import { ageeRoof } from './ageeRoof.js';
+import { twelfthRoof } from './twelfthRoof.js';
+import { ramseyRoof } from './ramseyRoof.js';
+import { oakShed } from './oakShed.js';
+import { mimosaRoof } from './mimosaRoof.js';
+import { vanRoof } from './vanStreet.js';
+import { sherrodRoof } from './sherrodRoofs.js';
+import { dawsonRoof } from './dawsonRoofs.js';
+import { tulipWorks } from './tulipWorks.js';
+import { blackstockRoof } from './blackstockRoof.js';
+import { marketCornerRoof } from './marketCornerRoof.js';
+import { walnutClinchRoof } from './walnutClinchRoof.js';
+import { broadwayWingRoof } from './broadwayWing.js';
+import { fairBendRoof } from './fairBend.js';
+import { cooperWarehouseRoof } from './cooperWarehouse.js';
+import { cooperRoof } from './cooperRoof.js';
+import { jonesTank } from './jonesTanks.js';
+import { fairRailRoof } from './fairRailRoof.js';
+import { samHoustonPorch } from './samHouston.js';
+import { highlandRoof } from './highland.js';
+import { rockRoof } from './rockStreet.js';
+import { jacksonRoof } from './jacksonRoof.js';
+import { depotParking } from './depotParking.js';
+import { nelsonParking } from './nelsonParking.js';
+import { bellParking } from './bellParking.js';
+import { visionCars, visionIslands, visionParking } from './visionParking.js';
+import { dawsonParking } from './dawsonParking.js';
+import { fairParking } from './fairParking.js';
+import { landingLot, landingPaint, landingCars } from './landingLot.js';
+import { grandParking } from './grandParking.js';
+import { vineParking } from './vineParking.js';
+import { hillParking } from './hillParking.js';
+import { hedgeRow, drawHedgeRow } from './hedgeRow.js';
 import { krutchFallFoot, krutchStreams } from './krutch.js';
 import { driveWall, driveParking, driveStripes } from './hiltonDrive.js';
 import { garageWalls } from './hiltonGarage.js';
 import { garage } from './hiltonPlan.js';
 import { hilton, hiltonParking, hiltonGarage } from './hilton.js';
+import { parkwayRamp, rampJoint } from './parkwayRamp.js';
+import { cinderella, cinderellaLighting } from './cinderella.js';
+import { tulipLighting, tulipMast } from './tulipMast.js';
+import { interstateSign } from './interstateSign.js';
+import { parkwaySign } from './parkwaySign.js';
+import { parkwayBarrier } from './parkwayBend.js';
+import { cutParkway, parkwayWall } from './parkwayWall.js';
+import { cutTheatre } from './theatreFountain.js';
 import { cutCourt } from './sterchiCourt.js';
 import { cutShores } from './shore.js';
 import { calhounPart } from './calhouns.js';
@@ -29,6 +98,7 @@ import { gayStair, gayParapet } from './gayStair.js';
 import { viaductParking } from './viaductParking.js';
 import { abutmentClearance } from './jacksonRamps.js';
 import { heslerBridge } from './heslerPlan.js';
+import { campusFootbridge, drawCampusFootbridge } from './campusFootbridge.js';
 import { eleventhBridge } from './eleventhPlan.js';
 import { coliseumBridge, towerPart } from './coliseumRamps.js';
 import { uncoveredCar } from './aerialSeeds.js';
@@ -59,7 +129,8 @@ import { tracksPart } from './tracksPlan.js';
 import { tracksParked } from './tracksStreet.js';
 import { southRoad } from './depotPlan.js';
 import { STREET_LIGHT } from './depotPlan.js';
-import { roofLayout, drawLayout } from './roofLayouts.js';
+import { blountTerrace } from './blountCourt.js';
+import { blountFlats, roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
 import { crossoverFronts } from './crossover.js'; import { blockFronts } from './courtblock.js'; import { parkFront, parkFronts } from './gaystreet.js';
@@ -67,7 +138,16 @@ import { buildMarket, hedges, marketFront, marketLook, spill } from './market.js
 import { MIRROR, isHenley } from './bridge.js';
 import { countyBridge } from './portico.js';
 import { landingBridge, terraceBeds } from './civic.js';
+import { riverfrontDoors } from './riverfrontGarages.js';
+import { mimosaShed } from './mimosaSheds.js';
 import { deckShapes } from './decks.js';
+import { hallMedian } from './hallMedian.js';
+import { westernSpans, westernViaduct, westernPiers } from './westernBridge.js';
+import { grandSpans, grandSection, grandJoint } from './grandRamps.js';
+import { callawaySpans, callawayGantry, callawayJoint, callawayRails } from './callawayRamp.js';
+import { middleSpan, blackstockPier, westTerminal } from './blackstockSpans.js';
+import { approachGantry, forkGantry } from './blackstockFork.js';
+import { gantryRails, forkShoulders, forkBarrier, forkBarriers, westboundShoulders, westboundBarriers, solidBarrier, oakShoulders, oakBarrier, oakBarriers, oakPier } from './i40.js';
 import { planHome, dress, brickCoat } from './houses.js'; import { garageLook, deckOf } from './garages.js';
 const cvs = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
@@ -89,6 +169,8 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
       tall ? .42 : .72, k === 2 ? [1, .8, .57] : [1, .72, .45], raised);
   }
   for (const [x, z, r] of [[80, -322, 9], [70, -350, 8], [92, -285, 8], [-254, 101, 12], [-310, 175, 10], [262, -150, 8]]) pool(x, z, r, .16, [1, .76, .5]);
+  tulipLighting(W,pool);
+  cinderellaLighting(W,pool);
   for (const [x, z, k] of spill) pool(x, z, 2.7, k, [1, .66, .36]);
   for (const [x, z, h, k, c] of STREET_LIGHT) pool(x, z, h, k, c);
   for (const [x, z] of regasLights) pool(x, z, 3.65, .69, [1, .55, .19]);
@@ -101,7 +183,9 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
   const g0 = W.ground, hAt = (i, j) => i < 0 || j < 0 || i > 512 || j > 512 ? W.outAt(i * 4 - HALF, j * 4 - HALF) : g0[j * 513 + i];
   for (let cj = 0; cj < 8; cj++) for (let ci = 0; ci < 8; ci++) { const p = new Float32Array(65 * 65 * 3), n = new Float32Array(65 * 65 * 3); let k = 0; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const I = ci * N + i, J = cj * N + j; p[k] = I * 4 - HALF; p[k + 1] = hAt(I, J); p[k + 2] = J * 4 - HALF; const nx = hAt(I - 1, J) - hAt(I + 1, J), nz = hAt(I, J - 1) - hAt(I, J + 1), l = Math.hypot(nx, 8, nz); n[k] = nx / l; n[k + 1] = 8 / l; n[k + 2] = nz / l; k += 3; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setIndex(idx); g.userData.ground = true;   // for tools/holes.js
+    if (ci === 0 && cj === 7) cutTheatre(g);
     if (ci === 4 && cj === 1) cutCourt(g);
+    if (ci === 7 && cj === 3) cutParkway(g,W);
     cutShores(g, W);
     const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
   await tick('Raising the hills', .52);
@@ -139,10 +223,6 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const yard = new Geo(); function canopy(ring, y, flat, seed) { const n = ring.length, w = seed % 3 === 0; yard.set(w ? '#6b5a47' : '#9a9d9a', w ? .9 : .5, w ? 0 : .5, 0, 5); let cx = 0, cz = 0; for (const p of ring) { cx += p.x / n; cz += p.y / n; } const sh = ring.map(p => { const l = Math.hypot(p.x - cx, p.y - cz) || 1, k = Math.max(0, l - .5) / l; return [cx + (p.x - cx) * k, cz + (p.y - cz) * k]; });
     for (let i = 0; i < n; i++) { const a = sh[i], b = sh[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(L / 6.5)); if (L < .6) continue; for (let k = 0; k < m; k++) { const x = a[0] + (b[0] - a[0]) * k / m, z = a[1] + (b[1] - a[1]) * k / m, g = Math.max(W.groundAt(x, z), -2.5); if (y - g > 1) for (const [px, pz] of stand(x, z, a, b, k ? null : sh[(i + n - 1) % n], cx, cz)) yard.box(px, (y + g) / 2, pz, .24, y - g, .24); } yard.bar([a[0], y - .22, a[1]], [b[0], y - .22, b[1]], .22); }
     if (flat) { const tri = T.ShapeUtils.triangulateShape(ring, []); yard.set('#8d8f8c', .8); for (const [a, b, c] of tri) { const A = ring[a], B = ring[b], C = ring[c], up = (B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y) < 0; yard.tri(...(up ? [A, C, B] : [A, B, C]).map(p => [p.x, y - .45, p.y])); } yard.set(w ? '#7c6a55' : '#d9dbd8', .6, .1, 0, 5); for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], q2 = [[a.x, y - .45, a.y], [b.x, y - .45, b.y], [b.x, y + .06, b.y], [a.x, y + .06, a.y]]; yard.quad(...q2).quad(...q2.reverse()); } } }
-  // steel storage tanks: a shallow cone roof, plate seams, a rail and a stair that winds up the side
-  function tank(ring, x, z, y1, seed) { let r = 0; for (const p of ring) r += Math.hypot(p.x - x, p.y - z) / ring.length; const g = Math.min(...[0, 1, 2, 3].map(i => W.groundAt(x + Math.cos(i * 1.57) * r, z + Math.sin(i * 1.57) * r))), h = y1 - g, N = 40, G = yard; G.set('#d3d4cf', .55, .15, 0, 5).push(x, 0, z, 0, seed % 6).cyl(0, g + h / 2 - .3, 0, r, h + .6, N).set('#dcddd8', .6, .1, 0, 5).lathe([[r + .12, y1], [r * .5, y1 + r * .075], [.05, y1 + r * .11]], N);
-    for (let y = g + 2.4; y < y1 - 1; y += 2.4) G.set('#a9aaa4', .7, .1).cyl(0, y, 0, r + .02, .05, N); G.set('#b9bab4', .5, .4).cyl(0, y1 - .1, 0, r + .14, .3, N).set('#c9b23c', .5, .3); for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P3 = (t, y, q2 = r) => [Math.cos(t) * q2, y, Math.sin(t) * q2]; G.bar(P3(a, y1 + .1), P3(a, y1 + 1.1), .03).bar(P3(a, y1 + 1.1), P3(b, y1 + 1.1), .03); }
-    const st2 = Math.ceil(h / .28); for (let i = 0; i < st2; i++) { const a = i * .85 / r; G.set('#8e908b', .6, .5).push(0, g + .3 + i * .28, 0, 0, -a).box(r + .45, 0, 0, .85, .05, .3).pop(); if (i % 4 === 0) G.set('#c9b23c', .5, .3).bar([Math.cos(a) * (r + .85), g + .3 + i * .28, Math.sin(a) * (r + .85)], [Math.cos(a) * (r + .85), g + 1.35 + i * .28, Math.sin(a) * (r + .85)], .03); } G.pop(); }
   const _c = new T.Color(); const inStad = inStadium(W);
   const kit = facadeKit(W, pip); const beds = []; kit.fronts.push(...crossoverFronts(W), ...blockFronts(W), ...parkFronts(W)); out.fronts = kit.fronts; out.blanks = kit.blanks;
   northRamp(yard, W.groundAt);
@@ -152,11 +232,24 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   kaoWalls(yard);
   kaoGrounds(yard, W);
   scene.add(kaoSign());
+  parkwayWall(W,yard);
+  parkwayBarrier(W,yard);
+  parkwaySign(W,yard);
+  interstateSign(W,yard);
+  tulipMast(W,yard);
+  cinderella(W,yard,scene);
+  function tank(ring, x, z, y1, seed) { let r = 0; for (const p of ring) r += Math.hypot(p.x - x, p.y - z) / ring.length; const g = Math.min(...[0, 1, 2, 3].map(i => W.groundAt(x + Math.cos(i * 1.57) * r, z + Math.sin(i * 1.57) * r))), h = y1 - g, N = 40, G = yard; G.set('#d3d4cf', .55, .15, 0, 5).push(x, 0, z, 0, seed % 6).cyl(0, g + h / 2 - .3, 0, r, h + .6, N).set('#dcddd8', .6, .1, 0, 5).lathe([[r + .12, y1], [r * .5, y1 + r * .075], [.05, y1 + r * .11]], N);
+    for (let y = g + 2.4; y < y1 - 1; y += 2.4) G.set('#a9aaa4', .7, .1).cyl(0, y, 0, r + .02, .05, N); G.set('#b9bab4', .5, .4).cyl(0, y1 - .1, 0, r + .14, .3, N).set('#c9b23c', .5, .3); for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, P3 = (t, y, q2 = r) => [Math.cos(t) * q2, y, Math.sin(t) * q2]; G.bar(P3(a, y1 + .1), P3(a, y1 + 1.1), .03).bar(P3(a, y1 + 1.1), P3(b, y1 + 1.1), .03); }
+    const st2 = Math.ceil(h / .28); for (let i = 0; i < st2; i++) { const a = i * .85 / r; G.set('#8e908b', .6, .5).push(0, g + .3 + i * .28, 0, 0, -a).box(r + .45, 0, 0, .85, .05, .3).pop(); if (i % 4 === 0) G.set('#c9b23c', .5, .3).bar([Math.cos(a) * (r + .85), g + .3 + i * .28, Math.sin(a) * (r + .85)], [Math.cos(a) * (r + .85), g + 1.35 + i * .28, Math.sin(a) * (r + .85)], .03); } G.pop(); }
   const drive = new Geo(), driveSpans = [];
   let hasHiltonGarage = false;
   for (const part of W.city.parts) { const [rings, y0d, y1d, [sid0, hex], seed, roof0, gab0, form] = part;
     // A building that has been pulled down keeps its number, not its outline.
     if (!rings[0].length) continue;
+    if (seed === 902) grandDormer(part, yard);
+    if (seed === 460) samHoustonPorch(part, yard);
+    if (seed === 887) riverfrontDoors(part, yard, beds);
+    if (mimosaShed(part, yard)) continue;
     // Keep the collision and GIS parts, but draw the surveyed parking
     // decks, connected roof bays and upper exhibition rooms in places.js.
     const layout = roofLayout(part);
@@ -183,13 +276,16 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // The monitor's pitched cap and walls are one mesh in surveyedRoofs.
     if (seed === 538 && y1d === 160) continue;
     if (kaoCorner(part) || kaoWing(part)) continue;
+    if (slipRoof(yard,part)) continue;
     if (stagePart(part)) { stage(yard); continue; }
+    if (quayPart(part)) { jonesQuay(yard); continue; }
+    if (riverboatPart(part)) { riverboatLanding(yard); continue; }
     if (seed === 17 && y1d === 317 && rings[0][0] === 4548) { podium(yard); continue; }
     if (seed === 453 && [9233, 9348, 10150].includes(rings[0][0])) {
       if (y1d === 500) vision(yard);
       continue;
     }
-    let y1 = y1d / 10; const y0 = y0d / 10 - 1.5, P = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 10, r[i + 1] / 10)); return o; }); let cx = 0, cz = 0; for (const v of P[0]) { cx += v.x; cz += v.y; } cx /= P[0].length; cz /= P[0].length; if (sid0 === 10) continue; if (sid0 === 9) { tank(P[0], cx, cz, y1, seed); continue; } const open = sid0 === 8, t = tile(cx, cz); _c.set(hex); let lk = kit.recipe(cx, cz, open ? 5 : sid0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); if (lk.skip) continue; lk = marketLook(lk, P[0]); const home = gab0 && !open && !lk.kn && sid0 < 5 && sid0 !== 3 ? planHome(W, kit, P, y0 + 1.5, y1, seed, pip) : null; if (home) { if (lk.st === 4) lk.col = home.col; else if (lk.st) { _c.set(brickCoat(seed)); lk = kit.recipe(cx, cz, 0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); } } const sid = lk.st, col = lk.col; if (lk.poly) { P.length = 1; P[0] = lk.poly.map(p => new T.Vector2(...p)); } if (lk.omit) {
+    let y1 = y1d / 10; const y0 = y0d / 10 - 1.5, P = rings.map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new T.Vector2(r[i] / 10, r[i + 1] / 10)); return o; }); let cx = 0, cz = 0; for (const v of P[0]) { cx += v.x; cz += v.y; } cx /= P[0].length; cz /= P[0].length; if (sid0 === 10) continue; if (sid0 === 9) { if (!jonesTank(yard, W, part)) tank(P[0], cx, cz, y1, seed); continue; } const open = sid0 === 8, t = tile(cx, cz); _c.set(hex); let lk = kit.recipe(cx, cz, open ? 5 : sid0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); if (lk.skip) continue; lk = marketLook(lk, P[0]); const home = gab0 && !open && !lk.kn && sid0 < 5 && sid0 !== 3 ? planHome(W, kit, P, y0 + 1.5, y1, seed, pip) : null; if (home) { if (lk.st === 4) lk.col = home.col; else if (lk.st) { _c.set(brickCoat(seed)); lk = kit.recipe(cx, cz, 0, seed, (y1d - y0d) / 10, [_c.r, _c.g, _c.b]); } } const sid = lk.st, col = lk.col; if (lk.poly) { P.length = 1; P[0] = lk.poly.map(p => new T.Vector2(...p)); } if (lk.omit) {
       // Inclusive ranges, last vertices first so earlier indices stay put.
       for (let k = 0; k < lk.omit.length; k += 2) P[0].splice(lk.omit[k], lk.omit[k + 1] - lk.omit[k] + 1);
     }
@@ -202,6 +298,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Volunteer Hall has a paved courtyard above the garage. Keep the
     // garage walls but omit both the stall shader and parked vehicles.
     const courtyard = seed === 182 && rings[0][0] === -9124;
+    // The surveyed west roof rises over the rear bank. Keep its wall
+    // datum fixed when checking other flat roofs against the terrain.
+    const westJackson = jacksonRoof(part, yard);
+    if (westJackson) lk = { ...lk, lid: 1, bare: 1 };
     // Splitting G10 changes the footprint used to scatter plant. The
     // arena continuation had no rooftop units past the garage.
     if (seed === 826 && sid0 === 0 && y1d === 204 && cz > 1024) lk = { ...lk, bare: 1 };
@@ -223,16 +323,50 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       lk = { ...lk, lid: 1, bare: 1 };
       if (rings[0][0] === 8937) civicRoof(yard);
     }
-    const gar = sid === 6 ? garageLook(part) : null; if (gar?.skip) continue; const gab = lk.lid ? 0 : lk.gab || gab0, roof = lk.roof || roof0; if (lk.y1) y1 = lk.y1;  if (!gab) { let g = -99; const b = new T.Box2().setFromPoints(P[0]); for (let x = b.min.x + 2; x < b.max.x; x += 6) for (let z = b.min.y + 2; z < b.max.y; z += 6) if (pip(x, z, P)) g = Math.max(g, W.groundAt(x, z)); const lid = y1 - (sid !== 4 && y1 - y0 > 6 ? sid === 3 ? .5 : 1.1 : 0); if (g > lid - .1 && g < lid + 2.5) y1 += g + .12 - lid; } const flat = !(gab > 0), par = flat && !open && !lk.man && !lk.lid && sid !== 4 && y1 - y0 > 6 ? (sid === 3 ? .5 : 1.1) : 0, H = y1 - (y0 + 1.5);
+    const profile = landingResidence(part, yard, out.roofs.measured) ??
+      broadwayWingRoof(part, yard) ?? fairBendRoof(part, yard) ??
+      cooperWarehouseRoof(part, yard) ?? cooperRoof(part, yard) ?? fairRailRoof(part, yard, P[0]) ??
+      walnutClinchRoof(part, yard, P[0]) ?? marketCornerRoof(part, yard, P[0]) ??
+      southCentralRoof(part, yard) ?? middleRoof(part, yard, P[0]) ?? broadwayRoof(part, yard) ?? flagshipRoof(part, yard);
+    if (profile === 'skip') continue;
+    const commerce = commerceRoof(part, yard, t);
+    const hallRoof = jonesHallRoof(part, yard);
+    const survey = profile ?? commerce ?? hallRoof ?? textilesRoof(part, yard) ?? stadiumHillRoof(part, yard, P[0]) ?? rockRoof(part, yard) ?? highlandRoof(part, yard);
+    if (survey) lk = { ...lk, ...survey };
+    const gar = sid === 6 ? garageLook(part) : null; if (gar?.skip) continue; const gab = lk.lid ? 0 : lk.gab || gab0, roof = lk.roof || roof0; if (lk.y1) y1 = lk.y1;  if (!gab && !westJackson) { let g = -99; const b = new T.Box2().setFromPoints(P[0]); for (let x = b.min.x + 2; x < b.max.x; x += 6) for (let z = b.min.y + 2; z < b.max.y; z += 6) if (pip(x, z, P)) g = Math.max(g, W.groundAt(x, z)); const lid = y1 - (sid !== 4 && y1 - y0 > 6 ? sid === 3 ? .5 : 1.1 : 0); if (g > lid - .1 && g < lid + 2.5) y1 += g + .12 - lid; } const flat = !(gab > 0), par = flat && !open && !lk.man && !lk.lid && sid !== 4 && y1 - y0 > 6 ? (lk.parapet ?? layout?.parapet ?? (sid === 3 ? .5 : 1.1)) : 0, H = y1 - (y0 + 1.5);
     let o = t; const v = (x, y, z, nx, ny, nz, c, w0, w1, w2, w3, s) => { o.p.push(x, y, z); o.n.push(nx, ny, nz); o.c.push(c[0], c[1], c[2]); o.w.push(w0, w1, w2, w3); o.s.push(s, seed, kd, lk.code); }; let kd = 0, lift = 0;
     const quad = (a, b, ya, yb, nx, nz, c, u0, u1, L, s, vb = 0) => { const V = (p, y, u) => v(p.x, y, p.y, nx, 0, nz, c, u, y - y0 - 1.5 + vb, L, H + vb, s); V(a, ya, u0); V(a, yb, u0); V(b, ya, u1); V(b, ya, u1); V(a, yb, u0); V(b, yb, u1); };
-    const [ro, rt] = seed === 566 ? [albedo(roof),0] :
+    const measuredBuilding = seed === 313 ? lowerDriveRoof : seed === 264 ? tulipWorks : seed === 492 ? arthurRoof : seed === 632 ? arthurGables : seed === 890 ? clarkRoof :
+      seed === 916 ? sherrodHillRoof :
+      seed === 204 ? clarkHouse :
+      seed === 754 ? hallCourt.bind(null, W) :
+      seed === 616 ? ageeGables :
+      seed === 295 ? clinchHouse :
+      seed === 636 ? laurelHip :
+      seed === 789 ? ageeRoof :
+      seed === 334 ? twelfthRoof :
+      seed === 612 ? ramseyRoof :
+      seed === 748 ? oakShed :
+      seed === 691 ? mimosaRoof :
+      seed === 928 ? vanRoof :
+      seed === 757 ? blackstockRoof :
+      seed === 461 || seed === 175 ? sherrodRoof :
+      seed === 631 || seed === 5 ? dawsonRoof : null;
+    if (measuredBuilding && measuredBuilding(part, yard, t.walls ??= [], ([x,z], [u,w], bottom, top) => {
+      const L = Math.hypot(u-x,w-z);
+      kd = 3;
+      quad({x,y:z}, {x:u,y:w}, bottom, top, (w-z)/L, (x-u)/L, col, 0, L, L, sid);
+    })) continue;
+    if (layout?.draw === blountFlats) blountTerrace(yard);
+    const [ro, rt] = layout?.draw === blountFlats ? [albedo([252,252,250]),0] :
+      seed === 566 ? [albedo(roof),0] :
       seed === 619 && y1d === 274 ? [albedo([105,122,136]),0] :
       courtyard ? [albedo([200,153,133]), 0] : gar ? [gar.deck, 5] : roofKind(roof, sid, seed), capc = capOf(sid, seed, col, ro);
     if (layout?.draw === hilton) capc[0] = new T.Color('#c8c8bf').toArray();
     const capAt = (a, b, ia, ib, nx, nz, o) => { const lo = y1 - .12, hi = y1 + .05, A = [a.x + nx * o, a.y + nz * o], B = [b.x + nx * o, b.y + nz * o], C = [ia.x - nx * .05, ia.y - nz * .05], D = [ib.x - nx * .05, ib.y - nz * .05], f = (P4, n) => { for (const i of [0, 1, 2, 0, 2, 3]) v(...P4[i], ...n, capc[0], 0, 0, 1, 1, 23); };
       f([[A[0], hi, A[1]], [B[0], hi, B[1]], [D[0], hi, D[1]], [C[0], hi, C[1]]], [0, 1, 0]); f([[D[0], hi, D[1]], [D[0], lo, D[1]], [C[0], lo, C[1]], [C[0], hi, C[1]]], [-nx, 0, -nz]); if (o) f([[A[0], hi, A[1]], [A[0], lo, A[1]], [B[0], lo, B[1]], [B[0], hi, B[1]]], [nx, 0, nz]); };
-    if (open) canopy(P[0], y1, flat, seed); else if (!gar) P.forEach((ring, ri) => {   // garages.js builds the walls of garages
+    const stepped = hedgeRow(part);
+    if (open) canopy(P[0], y1, flat, seed); else if (!gar && !stepped) P.forEach((ring, ri) => {   // garages.js builds the walls of garages
       let A = 0; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; A += a.x * b.y - b.x * a.y; } if ((A > 0) !== (ri === 0)) ring.reverse(); // outer rings wind so that the normal below faces out
       const n = ring.length, seg = []; for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], L = a.distanceTo(b); if (L > .05) seg.push({ a, b, L, an: Math.atan2(b.y - a.y, b.x - a.x) }); }
       const inn = new Map(), ins = lk.man ? lk.man[1] : .27; if (par || lk.man) seg.forEach((e, i) => { const f = seg[(i + seg.length - 1) % seg.length], n1 = [(e.b.y - e.a.y) / e.L, -(e.b.x - e.a.x) / e.L], n0 = [(f.b.y - f.a.y) / f.L, -(f.b.x - f.a.x) / f.L], k = ins / Math.max(.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]), p = new T.Vector2(e.a.x - (n0[0] + n1[0]) * k, e.a.y - (n0[1] + n1[1]) * k); inn.set(e.a, p); inn.set(f.b, p); });
@@ -263,18 +397,28 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         if (kd === 2 && sid < 2 && ri === 0 && !r.mk) { const [x, z, nx, nz] = r.at(.5), e = kit.partAt(x + nx * 1.2, z + nz * 1.2, part); kit.blanks.push({ x, z, nx, nz, L: r.L, h0: e ? e.y1 : base, h1: y1, seed }); }
         if (kd === 0 && r.L > 5 && !up && !(seed === 619 && y1d === 207)) { const [x, z, nx, nz] = r.at(.5); kit.fronts.push({ x, z, nx, nz, L: r.L, y: sb, H: Hs, g0, sid, seed, st: r.st, at: r.at, lk }); } });
     });
-    if (taylor === 'base') continue;
+    if (westJackson || hallRoof || taylor === 'base') continue;
     if (dabney === 'base') P.push(wellRing());
     const yr = gar ? y1 : y1 - par; const tr = T.ShapeUtils.triangulateShape(P[0], P.slice(1)), all = P.flat(); const rc = albedo(roof);
-    const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.at, ra0, gar.fill, gar.late]);
+    const ra0 = seg0(P[0]); const deck = gar && !gar.cap && !courtyard ? deckOf(part) : null; if (deck) out.decks.push([P, deck.seedAt || deck.at, ra0, gar.fill, gar.late]);
     if (deck && deck.split) for (const [rs, h, a, b, c] of deck.split) { const F = rs.map(r => r.map(p => new T.Vector2(...p))), f = F.flat(), l = Math.hypot(b, 1, c); for (const q2 of T.ShapeUtils.triangulateShape(F[0], F.slice(1))) { const [A, B, D] = q2.map(i => f[i]); for (const p of (B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y) > 0 ? [A, D, B] : [A, B, D]) v(p.x, h(p.x, p.y), p.y, -b / l, 1 / l, -c / l, ro, -ra0, rt, 1, H, 20); } }
     else if (flat) for (const [a, b, c] of tr) { const A = all[a], B = all[b], D = all[c], w = (B.x - A.x) * (D.y - A.y) - (D.x - A.x) * (B.y - A.y); for (const p of w > 0 ? [A, D, B] : [A, B, D]) open ? v(p.x, yr, p.y, 0, 1, 0, rc.map(q2 => q2 * .9), 2, 0, 1, H, 21) : v(p.x, yr, p.y, 0, 1, 0, ro, -ra0, rt, 1, H, 20); }
     else { // pitched: gable, gable across, hip, or a sloped skirt round a flat middle, with eaves, fascia and soffit
       const ring = P[0], ty = form ? form[0] : 3, rh = gab / 10; let bl = 0, bd = [1, 0]; if (form && ty < 4) bd = [Math.cos(form[1] / 57.2958), Math.sin(form[1] / 57.2958)]; else for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], L = a.distanceTo(b); if (L > bl) { bl = L; bd = [(b.x - a.x) / L, (b.y - a.y) / L]; } }
       let u0 = 1e9, u1 = -1e9, w0 = 1e9, w1 = -1e9; for (const p of ring) { const u = p.x * bd[0] + p.y * bd[1], w = -p.x * bd[1] + p.y * bd[0]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); w0 = Math.min(w0, w); w1 = Math.max(w1, w); }
       const um = (u0 + u1) / 2, wm = (w0 + w1) / 2, hu = (u1 - u0) / 2, hw = (w1 - w0) / 2, gable = ty < 3, hr = gable ? hu : Math.max(0, hu - hw * .95), sl = form ? albedo(form.slice(3)) : rc, [sr, sg, sb] = form ? form.slice(3) : [1, 1, 1], cover = !form ? 0 : sg > sr * 1.045 && sg > 105 ? 2 : sr > sb * 1.24 && sr > 150 ? 3 : 1, rw = [cover, 0, 1, H], rcol = sl.map(q2 => q2 * (cover === 2 ? .85 : cover === 3 ? .85 : .8) + .01), O = .42, F = .2, n = ring.length, trim = lk.trim || [.5, .48, .44];
+      if (seed === 386 && hillBroadwayRoof(part, yard) ||
+          (seed === 932 || seed === 875) && eleventhGables(part, yard)) {
+        if (home) dress(home, W, t, sid, col, { ring, y1, rh:0, bd, col:rcol, w:rw, flatWing:true }, q.leaves > 30, beds);
+        continue;
+      }
       const T3 = (a, b, c, col3, st3, w = [0, 0, 1, H], flip) => { const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let nn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const l = Math.hypot(...nn); if (l < 1e-5) return; nn = nn.map(q2 => q2 / l); const pts = [a, b, c]; if (flip(nn)) { pts.reverse(); nn = nn.map(q2 => -q2); } for (const q2 of pts) v(...q2, ...nn, col3, ...(typeof w === 'function' ? w(q2) : w), st3); };
       const upw = nn => nn[1] < 0, dn = nn => nn[1] > 0, Q4 = (a, b, c, d, ...r3) => { T3(a, b, c, ...r3); T3(a, c, d, ...r3); };
+      if (stepped) {
+        kd = 3;
+        drawHedgeRow(Q4, t.walls ??= [], y0, sid, col, rcol, trim);
+        continue;
+      }
       if (ty > 3) { // skirt
         const w = Math.min(form[2] / 10, hw * .8), ins = ring.map((p, i) => { const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], la = a.distanceTo(p) || 1, lb = p.distanceTo(b) || 1, n0 = [(p.y - a.y) / la, -(p.x - a.x) / la], n1 = [(b.y - p.y) / lb, -(b.x - p.x) / lb], k = 1 / Math.max(.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]); return [(n0[0] + n1[0]) * k, (n0[1] + n1[1]) * k]; }), ey = y1 - O * rh / w;
         for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], ia = ins[i], ib = ins[(i + 1) % n], at3 = (p, q2, o, y) => [p.x + q2[0] * o, y, p.y + q2[1] * o], A = at3(a, ia, O, ey), B = at3(b, ib, O, ey), out3 = nn => nn[0] * (ia[0] + ib[0]) + nn[2] * (ia[1] + ib[1]) < 0;
@@ -284,6 +428,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
       } else {
         const pt = (u, w, y) => [u * bd[0] - w * bd[1], y, u * bd[1] + w * bd[0]], UW = p => [p.x * bd[0] + p.y * bd[1], -p.x * bd[1] + p.y * bd[0]], ey = y1 - O * rh / hw, U = hu + O, V2 = hw + O, y2 = y1 + rh, R0 = hr + (gable ? O : 0);
         for (const s2 of [-1, 1]) { const a = pt(um - U, wm + s2 * V2, ey), b = pt(um + U, wm + s2 * V2, ey), c = pt(um + R0, wm, y2), d = pt(um - R0, wm, y2), lo = q2 => [q2[0], q2[1] - F, q2[2]], sd = nn => (nn[0] * -bd[1] + nn[2] * bd[0]) * s2 < 0; Q4(a, b, c, d, rcol, 21, rw, upw); Q4(a, b, lo(b), lo(a), trim, 23, undefined, sd); Q4(lo(a), lo(b), pt(um + U, wm + s2 * (hw - .1), ey - F), pt(um - U, wm + s2 * (hw - .1), ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn);
+          // The open slips expose both pitches from below.
+          if (marinaCanopy(part)) Q4(lo(a),lo(b),lo(c),lo(d),trim,23,undefined,dn);
           for (const e of [-1, 1]) { const A = pt(um + e * U, wm + s2 * V2, ey), T2 = pt(um + e * R0, wm, y2), ends = nn => (nn[0] * bd[0] + nn[2] * bd[1]) * e < 0; if (gable) { Q4(A, T2, lo(T2), lo(A), trim, 23, undefined, ends); Q4(lo(A), lo(T2), pt(um + e * (hu - .1), wm, y2 - F), pt(um + e * (hu - .1), wm + s2 * V2, ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn); } else if (s2 > 0) { const A2 = pt(um + e * U, wm - V2, ey); T3(A, A2, T2, rcol, 21, rw, upw); Q4(A, A2, lo(A2), lo(A), trim, 23, undefined, ends); Q4(lo(A), lo(A2), pt(um + e * (hu - .1), wm - V2, ey - F), pt(um + e * (hu - .1), wm + V2, ey - F), trim.map(q2 => q2 * .7), 23, undefined, dn); } } }
         // walls run up to the underside of the slope, which closes the gable ends
         const yr2 = (u, w) => y1 + rh * clamp(gable ? 1 - Math.abs(w - wm) / hw : Math.min(1 - Math.abs(w - wm) / hw, (hu - Math.abs(u - um)) / Math.max(hu - hr, .1)), 0, 1) - .03;
@@ -291,6 +437,7 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
         if (home) dress(home, W, t, sid, col, { ring, y1, rh, um, wm, hu, hw, hr, bd, gable, col: rcol, w: rw }, q.leaves > 30, beds);
       }
       if (home && ty > 3) dress(home, W, t, sid, col, { ring, y1, rh: 0, bd, col: rcol, w: rw }, q.leaves > 30, beds); }
+    if (commerce) commerce.finish();
     if (flat && par && sid !== 6 && sid !== 7 && !lk.bare) {
       if (layout) out.roofs.measured.push(...drawLayout(yard, layout, yr));
       else out.roofs.add(P, yr, H, sid, seed, ra0);
@@ -320,6 +467,8 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }
   const pm = propMat(); out.pm = pm;
+  const atVision = W.city.roads.some(r => r[0][0] === 8939 && r[0][1] === -1153);
+  if (atVision) visionIslands(W, yard);
   scene.add(mossmanBuilding(pm, W));
   scene.add(taylorRoofs(yard, pm, W.city.parts), ...cumberlandRoofs(yard, pm));
   scene.add(...campusRoofs(yard, pm), dabneyPlant(pm));
@@ -338,32 +487,86 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   { const p = [], nn = [], dd = [], g = new Geo(), wide = W.city.decks.filter(d => d[1] > 90), near = d => { let hit = 0, n = 0; for (let i = 0; i < d.length; i += 9) { n++; for (const w of wide) { let ok = false; for (let j = 0; j < w[0].length; j += 3) if (Math.hypot(d[i] - w[0][j], d[i + 1] - w[0][j + 1]) < w[1] / 2 + 35) { ok = true; break; } if (ok) { hit++; break; } } } return hit > n * .6; };
     fifthIsland(g, W);
     gayStair(g);
+    hallMedian(g);
     const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
+    const oak = oakShoulders(shapes.D), fork = forkShoulders(shapes.D);
+    if (fork) forkGantry(W, g);
+    const callaway = callawaySpans(shapes.D);
+    grandSpans(shapes.D, g);
+    if (callaway.length) callawayGantry(W,g);
+    const westbound = westboundShoulders(shapes.D), western = westernSpans(shapes.D);
     for (const dk of shapes.D) {
+      if (summitSpan(dk.src)) {
+        // The joint deck carries its own raised curbs. Keep the shader's
+        // curb outside its roadway, as for the bus station.
+        if (dk.src[0][0] === 3511) summitDeck(W, g, (...verts) => {
+          for (const [q, v, s] of verts) { p.push(...q); nn.push(0, 1, 0); dd.push(v, s, 40, 0); }
+        });
+        nth++;
+        continue;
+      }
+      if (campusFootbridge(dk.src)) { drawCampusFootbridge(g); nth++; continue; }
       if (countyBridge(dk.src) || heslerBridge(dk.src) || eleventhBridge(dk.src) || coliseumBridge(dk.src)) { nth++; continue; }
       const viaduct = clinchDeck(dk);
-      const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), lift = .02 + nth++ % 6 * .008;      // a hair apart, so that two decks sharing a patch don't flicker
+      const approach = callaway.includes(dk);
+      let bareShoulder = false;
+      const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), onWestern = western.includes(dk), offset = .02 + nth++ % 6 * .008, lift = onWestern || rampJoint(dk.src) ? .028 : offset;      // a hair apart, so that two decks sharing a patch don't flicker
       if (name === 'North Gay Street') bridgeParking.push(...viaductParking(W, lift));
-      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy, P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, w, tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = !steel && !hen && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
+      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy + (dk.roll?.[i] ?? 0) * ac(i, s), P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = dk === westbound || dk === oak ? -4 : name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, dk === westbound || dk === oak || dk === fork || dk.grand || approach || onWestern ? Math.abs(a) : w, bareShoulder ? -4 : tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = middleSpan(dk) || !steel && !hen && !westernViaduct(dk) && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
+      if (westernViaduct(dk)) westernPiers(g, dk, W.groundAt);
+      if (dk === westbound) westboundBarriers(g, dk, lift);
+      if (dk === oak) oakBarriers(g, dk, lift);
+      if (dk === fork) {
+        forkBarriers(g, dk, lift);
+        gantryRails(g, dk, lift);
+        approachGantry(W,g);
+      }
+      // Use one render offset on the shared slab. Return to the
+      // per-span offset on the first unchanged cross section.
+      const rise = i => (approach || dk.grand) && dk.roll[i] !== undefined ? .028 : lift;
+      if (approach) callawayRails(g,dk,rise(0));
       const fifth = name === 'West 5th Avenue';
       if (fifth) {
         fifthDeck(dk.src, g, top);
         fifthBulbs(W, g);
         fifthProfile(dk.src).forEach(({ point }, i) => { P[i] = point(0); });
       }
-      for (let i = 0; i + 1 < P.length; i++) { const a = at(i, -1, lift), b = at(i, 1, lift), c = at(i + 1, 1, lift), e = at(i + 1, -1, lift); const r2 = run + Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]), A = [a, ac(i, -1), run], B = [b, ac(i, 1), run], C = [c, ac(i + 1, 1), r2], E = [e, ac(i + 1, -1), r2]; run = r2; if (!fifth) top(A, B, C, A, C, E);
+      for (let i = 0; i + 1 < P.length; i++) { const a = at(i, -1, rise(i)), b = at(i, 1, rise(i)), c = at(i + 1, 1, rise(i+1)), e = at(i + 1, -1, rise(i+1)); const r2 = run + Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]), A = [a, ac(i, -1), run], B = [b, ac(i, 1), run], C = [c, ac(i + 1, 1), r2], E = [e, ac(i + 1, -1), r2]; run = r2;
+        bareShoulder = grandSection(dk,i) || (dk === fork || approach) && dk.roll[i] !== undefined;
+        if (!fifth) top(A, B, C, A, C, E);
         if (viaduct?.(i)) continue; // clinch.js draws the sidewalks, parapets and vaulted underside here
         for (const s of hen || fifth ? [] : [-1, 1]) { const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), e0 = at(i, s, 0), e1 = at(i + 1, s, 0), T5 = [0, .25, .5, .75, 1], off = T5.map(t => shapes.on(...mix(e0, e1, t), dk)), lev = T5.map(t => { const q = mix(e0, e1, t), k = 1 + 1.6 / w * Math.sign(s) * s, c = P[i]; return W.groundAt(c[0] + (q[0] - c[0]) * k, c[2] + (q[2] - c[2]) * k) > q[1] - .55; }), up = (q, h) => [q[0], q[1] + h, q[2]];
+          if (grandJoint(dk,i,s) || approach && callawayJoint(dk,i,s)) continue;
           if (off.every(v => v) || busFront(...mix(e0, e1, .5).filter((_, k) => k !== 1))) continue; const cuts = off.some(v => v) ? [0, 1, 2, 3].filter(k => !(off[k] && off[k + 1])).map(k => [k / 4, k / 4 + .25]) : [[0, 1]];       // no kerb or railing where another deck carries on
           for (const [f0, f1] of cuts) { const m0 = mix(e0, e1, f0), m1 = mix(e0, e1, f1), t0 = up(m0, .05), t1 = up(m1, .05), b0 = up(m0, -1.5), b1 = up(m1, -1.5); g.set(steel ? '#5d7f74' : '#b9b1a2', .8, 0, 0, 5); if (s > 0) g.quad(t0, t1, b1, b0); else g.quad(t1, t0, b0, b1); if (lev[f0 * 4] && lev[f1 * 4]) continue;      // no railing where the ground outside is as high as the deck
+            if (grandSection(dk,i) || approach && bareShoulder || dk === westbound && solidBarrier(i, s) || dk === oak && oakBarrier(i) || dk === fork && forkBarrier(dk, i)) continue;
             if (name === 'North Gay Street') {
               gayParapet(g,m0,m1,s,i===1 && s>0,i===0);
               continue;
             }
-            g.set(steel ? '#4f7369' : '#c7bfb0', .7, 0).bar(up(m0, 1), up(m1, 1), .16, 4, 1, true).bar(up(m0, .5), up(m1, .5), .08, 4, 1, true); g.bar(m0, up(m0, 1.05), .12, 4, 1, true); } }
+            g.set(steel ? '#4f7369' : '#c7bfb0', .7, 0).bar(up(m0, 1), up(m1, 1), .16, 4, 1, true).bar(up(m0, .5), up(m1, .5), .08, 4, 1, true); g.bar(m0, up(m0, 1.05), .12, 4, 1, true);
+            if (f1===1 && westTerminal(dk,i)) g.bar(m1, up(m1,1.05), .12, 4, 1, true);
+          }
+        }
         if (!fifth) g.set('#6d685f', .95).quad(at(i, -1, -1.5), at(i + 1, -1, -1.5), at(i + 1, 1, -1.5), at(i, 1, -1.5));
-        const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]); acc += L; const clear = v => below.edge(P[i][0] + side[i][0] * v, P[i][2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
-        if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = P[i], gy = Math.max(W.groundAt(x, z), -4), h = y - gy - 1.5; if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 ? i : null; } else arch = null; } } }
+        // Keep the downstream pier sequence when the ramp head moves.
+        const axis = dk.axis ?? P;
+        const L = Math.hypot(axis[i + 1][0] - axis[i][0], axis[i + 1][2] - axis[i][2]); acc += L;
+        // The ramp's pier feet reach through the sloping bank. Seat
+        // their caps inside the soffit without arches across Oak.
+        const crossing = blackstockPier(dk,i);
+        const overOak = grandSection(dk,i) || approach && bareShoulder || dk === oak && oakBarrier(i) || dk === fork && forkBarrier(dk, i), seat = overOak || crossing !== undefined;
+        const pier = seat ? oakPier(dk,crossing ?? i) : P[i];
+        if (grandSection(dk,i)) {
+          // Seat the uphill end of the level cap in the rolled soffit.
+          const m = dk.roll[i] ?? 0;
+          pier[1] += Math.max(0,m*(dk.lo[i]+dk.hi[i])/2 + Math.abs(m)*w - .04);
+        }
+        const clear = v => below.edge(pier[0] + side[i][0] * v, pier[2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
+        if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = pier, gy = Math.max(W.groundAt(x, z), -4) - (seat ? .55 : 0), h = y - gy - (seat ? 1.43 : 1.5); if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch && crossing === undefined) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 && !overOak ? i : null; } else arch = null; } } }
+    parkwayRamp(W, g, (...verts) => {
+      for (const [q, v, s] of verts) { p.push(...q); nn.push(0, 1, 0); dd.push(v, s, Math.abs(v), -4); }
+    });
     busPaving((P, uv, tint) => P.forEach((q2, i) => { p.push(...q2); nn.push(0, 1, 0); dd.push(...uv[i], 40, tint); }));
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); G.setAttribute('aD', new T.Float32BufferAttribute(dd, 4)); const m = new T.Mesh(G, deckMat(img)); m.receiveShadow = m.castShadow = true; scene.add(m); const M = new T.Mesh(g.done(), propMat({ side: T.DoubleSide })); M.castShadow = M.receiveShadow = true; scene.add(...chunk(M, 1024)); }
   function archSpan(g, i0, i1, P, side, h, steel) { const n = 12, a = P[i0], b = P[i1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), rise = Math.min(h * .8, L * .32); for (const s of [-.72, .72]) { let prev = null; for (let k = 0; k <= n; k++) { const t = k / n, x = a[0] + (b[0] - a[0]) * t + side[i0][0] * s, z = a[2] + (b[2] - a[2]) * t + side[i0][1] * s, yd = a[1] + (b[1] - a[1]) * t - 1.6, y = yd - 1 - rise * Math.pow(Math.abs(t * 2 - 1), 2.1); g.set(steel ? '#5d7f74' : '#c2baaa', .85, steel ? .3 : 0, 0, 5); if (prev) g.bar(prev, [x, y, z], steel ? .5 : .95); if (k % (steel ? 1 : 2) === 0 && k && k < n) g.bar([x, y, z], [x, yd, z], steel ? .28 : .5); if (steel && prev && k > 1) g.bar(prev, [x, yd, z], .2); prev = [x, y, z]; } } }
@@ -373,14 +576,54 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   const shade = (x, z) => { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; return u > -60 && u < -30 && v > -18 && v < 21; }; // behind the stage the photo's dark shapes are purple-leaved trees and their shadows, not cars
   const stalls = [], spots = [], uncovered = [], { cars, rows } = W.cars, mids = [];
   const stripes = [];
+  let landingLines;
   for (let i = 0; i < rows.length; i += 4) {
     const [X, Z, a, n] = rows.slice(i, i + 4);
     const x = X / 10, z = Z / 10, c = Math.cos(a / 57.2958), s = Math.sin(a / 57.2958);
+    if ((X === -843 && Z === -5229) || (X === -861 && Z === -5338) ||
+        (X === -974 && Z === -5293) || (X === -1071 && Z === -5237)) {
+      if (X === -843) stripes.push(...vineParking());
+      // The west end overlaps the adjacent mapped lot. Keep the original
+      // centers so the automatic lot filler does not add an extra row.
+      for (let k = 0; k <= n; k++) {
+        const v = (k - n / 2) * 2.7;
+        mids.push([x - v * s, z + v * c]);
+      }
+      continue;
+    }
+    if ((X === -1442 && Z === 4364) || (X === -1356 && Z === 4325)) {
+      // One survey covers both detected rows on West Hill.
+      if (X === -1442) stripes.push(...hillParking());
+      mids.push([x, z]);
+      continue;
+    }
+    // Only the short row at the east end was detected. Keep it and
+    // its midpoints so the lot filler and parked cars stay seeded.
+    if (X === -1732 && Z === -7233) stripes.push(...depotParking());
+    if ((X === 8721 && Z === -8432) || (X === 8657 && Z === -8553)) {
+      if (X === 8721) stripes.push(...nelsonParking());
+      continue;
+    }
+    if (X === -5459 && Z === -769) {
+      // This detected row crosses the aisle. Keep its lot occupied
+      // for the fallback below and use the two surveyed rows instead.
+      stripes.push(...fairParking());
+      mids.push([x, z]);
+      continue;
+    }
+    // Replace seven crossing rows with the five curved banks at Grand.
+    // Keep all old midpoints for the fallback lot check below.
+    // One straight detected row at Volunteer Landing crosses the
+    // aisle and the grass. The markings bend with the parking lot.
+    const landing = X === 6545 && Z === 1828;
+    if (landing) landingLines = landingLot();
+    const measured = landing ? landingPaint(landingLines) : grandParking(X,Z);
+    if (measured) stripes.push(...measured);
     for (let k = 0; k <= n; k++) {
       const v = (k - n / 2) * 2.7, x1 = x - v * s, z1 = z + v * c;
       // False stalls at Atchley and the Heins yard. Keep the midpoints
       // to suppress the fallback lot stripes, but omit the false paint.
-      if (!abutmentClearance(x1,z1) && !(X === 9920 && Z === 8719 || X === -8852 && Z === -3741 || X === -8352 && Z === -3225)) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
+      if (!measured && !abutmentClearance(x1,z1) && !(X === 9920 && Z === 8719 || X === -8852 && Z === -3741 || X === -8352 && Z === -3225)) stripes.push([x1 - 2.45 * c, z1 - 2.45 * s, x1 + 2.45 * c, z1 + 2.45 * s]);
       mids.push([x1, z1]);
     }
   }
@@ -393,6 +636,11 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
     // Discard before drawing orientations or shuffling the game-day tents.
     // The old outline of Yardley Flats covered a third, on Florida Street.
     if ((x === -288.2 && z === 912.2) || (x === -279.2 && z === -991.2) || (x === 741.2 && z === -1017.8)) continue;
+    // Two false detections under the old Jones tank rims had no RNG slot.
+    if ((x === 989.8 && z === 360.2) || (x === 1004.2 && z === 334.8)) continue;
+    // Along Daniels the old Cooper gable covered three pieces of roof
+    // shadow. Keep these detections out of the seeded draws as well.
+    if ((x === -448.2 && z === -995.8) || (x === -443.2 && z === -998.8) || (x === -439.2 && z === -1001.2)) continue;
     if (uncoveredCar(x, z)) { uncovered.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (i % 12 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]); continue; }
     // The new wall at Tickle changes the ground clearance beneath a false
     // detection. Give it its original slot until the seeded draws are done.
@@ -404,6 +652,10 @@ ${WALL}vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.
   for (let i = spots.length - 1; i >= 0; i--) if (onStation(...spots[i]) || underRamp(...spots[i])) spots.splice(i, 1);
   for (const l of W.city.lots) { const P = [[]]; for (let i = 0; i < l.length; i += 2) P[0].push(new T.Vector2(l[i] / 10, l[i + 1] / 10)); if (mids.some(([x, z]) => pip(x, z, P))) continue; const bb = new T.Box2().setFromPoints(P[0]), a = -seg0(P[0]), ux = Math.cos(a), uz = Math.sin(a), c = bb.getCenter(new T.Vector2()), D = bb.min.distanceTo(bb.max) / 2, L = []; const ok = (x, z) => pip(x, z, P) && W.surfAt(x, z) - W.groundAt(x, z) < 1.6;
     for (let v = -D, row = 0; v < D; v += row++ % 2 ? 6.2 : 11.5) for (let u = -D; u < D; u += 2.75) { const x = c.x + ux * u - uz * v, z = c.y + uz * u + ux * v; if (!(ok(x, z) && ok(x + uz * 2.4, z - ux * 2.4) && ok(x - uz * 2.4, z + ux * 2.4))) continue; for (const s of [-1.375, 1.375]) if (s < 0 || R() < .5) L.push([x + ux * s + uz * 2.5, z + uz * s - ux * 2.5, x + ux * s - uz * 2.5, z + uz * s + ux * 2.5]); } stalls.push(L); }
+  // This paved lot is missing from both the detected rows and lot polygons.
+  if (W.city.roads.some(r => r[3] === 'Dawson Street')) stalls.push(dawsonParking());
+  if (W.city.parts.some(p => p[4] === 151 && p[0][0][0] === 10223)) stalls.push(bellParking());
+  if (atVision) stalls.push(visionParking());
   scene.add(...chunk(roadPaint(W, img, stalls, pip), 700));
   await tick('Painting the lanes', .66);
 
@@ -527,7 +779,7 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
 
   // ---- parked cars you can step on
   out.cars = { list: [], mesh: [] };
-  { const sp = spots, curbParking = [], deckCars = (decks, R, sp) => { for (const [P, yAt, a0, fill] of decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs(W.surfAt(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y]); } } } };
+  { const sp = spots, curbParking = [], deckCars = (decks, R, sp) => { for (const [P, yAt, a0, fill] of decks) { const bb = new T.Box2().setFromPoints(P[0]), a = -a0, ux = Math.cos(a), uz = Math.sin(a); for (let v0 = Math.floor((-uz * bb.min.x + ux * bb.min.y - 200) / 17) * 17; v0 < 2200; v0 += 17) { if (v0 < -2200) continue; for (const row of [9.2, 14.4]) for (let k = -800; k < 800; k++) { if (R() > fill) continue; const u = k * 2.72, v = v0 + row, x = ux * u - uz * v, z = uz * u + ux * v; if (x < bb.min.x || x > bb.max.x || z < bb.min.y || z > bb.max.y || !pip(x + uz * 2.6, z - ux * 2.6, P) || !pip(x - uz * 2.6, z + ux * 2.6, P) || Math.abs((W.deckSeedAt || W.surfAt)(x, z) - yAt(x, z)) > 2.5) continue; const y = yAt(x, z); if (Math.abs(yAt(x + uz * 2.6, z - ux * 2.6) - y) > .5 || Math.abs(yAt(x - uz * 2.6, z + ux * 2.6) - y) > .5) continue; sp.push([x, z, Math.atan2(-uz, ux) + (R() < .5 ? Math.PI : 0), y]); } } } };
     deckCars(out.decks.filter(d => !d[4]), R, sp);
     { const sg = buildScenery(W, sp, curbParking); for (const m of [...sg.children]) if (m.isInstancedMesh && m.count > 60) { sg.remove(m); sg.add(...chunkInst(m)); } scene.add(sg); }
     for (let i = sp.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0;[sp[i], sp[j]] = [sp[j], sp[i]]; } out.cars.spots = q.cars < 400 ? sp.filter((c, i) => i % 5 < 3 || Math.hypot(c[0] - 80, c[1] + 322) < 350) : sp;
@@ -555,6 +807,10 @@ vec3 fairLake(vec3 p, vec3 r, vec3 sky, inout vec3 deep, inout float glint){
     // the place of any detection there.
     const parked = [...depotParked(), ...tracksParked()]; for (let i = out.cars.spots.length - 1; i >= 0; i--) { const [x, z] = out.cars.spots[i]; if (southRoad(x, z) || parked.some(p => Math.hypot(p[0] - x, p[1] - z) < 5.4)) out.cars.spots[i] = [...out.cars.spots[i].slice(0, 3), -60, ...out.cars.spots[i].slice(4)]; }
     out.cars.spots.push(...parked);
+    promenadeParking(out.cars.spots);
+    if (atVision) visionCars(out.cars.spots);
+    if (landingLines) landingCars(out.cars.spots, landingLines);
+    mainGarageParking(W.city.parts,out.cars.spots);
   }
   return out;
 }

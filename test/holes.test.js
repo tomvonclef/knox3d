@@ -64,5 +64,6 @@ test('the ground ends at the water of the creeks and ponds', async () => {
     if (p.array.some(v => Math.abs(v) > 1024)) continue;   // the land past the edge
     for (let i = 0; i < index.count; i += 3) { const [a, b, c] = [0, 1, 2].map(k => index.getX(i + k)), up = (p.getZ(b) - p.getZ(a)) * (p.getX(c) - p.getX(a)) - (p.getX(b) - p.getX(a)) * (p.getZ(c) - p.getZ(a)); assert.ok(up >= 0, 'faces up'); dry += up / 2; }
   }
-  assert.ok(Math.abs(2048 ** 2 - wet - dry) < 2, `${(2048 ** 2 - wet - dry).toFixed(1)} m² too much`);
+  const fountain = 24 * 8;   // cutTheatre leaves out 24 triangles under the fountain's paving
+  const off = dry - (2048 ** 2 - wet - fountain); assert.ok(Math.abs(off) < 2, `${off.toFixed(1)} m² of ground too many`);
 });

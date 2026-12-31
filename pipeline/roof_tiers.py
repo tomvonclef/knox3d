@@ -235,6 +235,8 @@ def convention(parts, surface, ground):
     grid[contains_xy(plan, u, v)] = top
     for x, z, width, length, top, _ in site['plant']:
         grid[(abs(u-x) <= width/2) & (abs(v-z) <= length/2)] = top
+    for x, z, width, length, top in site['westFittings']:
+        grid[(abs(u-x) <= width/2) & (abs(v-z) <= length/2)] = top
     w, e, n, s, top = site['cooler']
     grid[contains_xy(box(w, n, e, s), u, v)] = top
     w, e, n, s, top = site['skylight']
