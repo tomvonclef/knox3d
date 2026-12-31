@@ -63,11 +63,12 @@ function addSheen(sheens, color, roughness, metalness) {
   sum[2]++;
   return key;
 }
-// What a plain color shines with at night counts too, 6 bits a channel, above the bit for shiny ones. Bulbs, lit panes and trim beside
-// a lamp are too small for a picture of their own.
+// What a plain color shines with at night counts too, above the bit for shiny ones. Bulbs, lit panes and trim beside a lamp are too small
+// for a picture of their own. It keeps all 8 bits a channel: lamplight on a wall is dim here and drawn four times as bright, so a channel
+// that is a few steps off tints the wall.
 const LIT = 1 << 25, DARK = 16; // of 255: light too weak to keep, as in writeNight
-const lightKey = rgb => (Math.max(...rgb) < DARK ? 0 : rgb.reduce((key, value) => key * 64 + Math.round(value / 255 * 63), 0) * LIT);
-const lightOf = key => [4096, 64, 1].reduce((color, place) => color * 256 + Math.round(Math.floor(key / LIT / place) % 64 / 63 * 255), 0);
+const lightKey = rgb => (Math.max(...rgb) < DARK ? 0 : rgb.reduce((key, value) => key * 256 + Math.round(value), 0) * LIT);
+const lightOf = key => Math.floor(key / LIT);
 
 // The same cells as the palette's, with full occlusion in red, roughness in green and metalness in blue
 const sheenOf = (key, sheens) => {
