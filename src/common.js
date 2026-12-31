@@ -30,7 +30,7 @@ export function setTime(t) {
   az *= Math.PI / 180; el *= Math.PI / 180; U.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
   U.uSunCol.value.fromArray(m3('sc')).multiplyScalar(dim); U.uZen.value.fromArray(m3('zen')); U.uHor.value.fromArray(m3('hor')); U.uGlow.value.fromArray(m3('glow')); U.uCloud.value.fromArray(m3('cloud')); U.uFog.value = m('fog'); U.uNight.value = m('night'); U.uStars.value = m('stars'); U.uCloudAmt.value = m('ca'); look.amb = m('amb'); look.exp = m('exp'); look.tod = t; U.uGray.value = look.overcast; if (look.overcast) closeSky(look.overcast);
 }
-export const DECL = `uniform float uTime,uFog,uNight,uGray,uCut,uCloudAmt,uStars,uWind,uDimBrick; uniform vec3 uSunDir,uSunCol,uZen,uHor,uGlow,uCloud,uHero,uEye,uFlash; uniform vec4 uFlashP;\n`;
+export const DECL = `uniform float uTime,uFog,uNight,uGray,uCut,uCloudAmt,uStars,uWind; uniform vec3 uSunDir,uSunCol,uZen,uHor,uGlow,uCloud,uHero,uEye,uFlash; uniform vec4 uFlashP;\n`;
 export const SKY = `
 vec3 skyBase(vec3 d){ float h=max(d.y,0.), s=clamp(dot(d,uSunDir),-1.,1.), a=s*.5+.5; vec3 c=mix(uHor,uZen,1.-exp(-h*2.9)); float hz=exp(-h*4.2); c=mix(c,uGlow,hz*pow(a,3.5)*.85); c+=uGlow*pow(max(s,0.),6.)*.22+uSunCol*(pow(max(s,0.),48.)*.07+pow(max(s,0.),400.)*.35); return c; }
 float h21(vec2 p){ p=fract(p*vec2(234.34,435.345)); p+=dot(p,p+34.23); return fract(p.x*p.y); }
@@ -260,6 +260,7 @@ const PF = { fpars: PATTERN + '\nvarying vec4 vM; varying vec3 vOb,vOn; float gR
 export const FADE = `{ vec3 a=cameraPosition,b=uHero+vec3(0.,13.,0.)-a,p=(vec4(vHz,0.)*viewMatrix).xyz; float t=clamp(dot(p,b)/dot(b,b),0.,1.); float d=length(p-b*t); float k=(1.-smoothstep(5.,13.,d))*step(t,.93)*uCut; if(k>.02){ float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(n<k*.94) discard; } }`;
 export function propMat(o = {}) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: o.side ?? T.FrontSide, transparent: !!o.transparent, flatShading: !!o.flat, envMapIntensity: o.env ?? 1 });
+  m.userData.paint = !o.color && !o.begin && !o.f && !o.tweak; // paint() alone gives the color: tools/bake.js
   return patch(m, {
     uniforms: o.uniforms, vpars: PV.vpars + (o.vpars || ''), fpars: PF.fpars + (o.fpars || ''),
     v: { ...(o.v || {}), begin_vertex: PV.begin_vertex + (o.begin || '') }, tweak: o.tweak,

@@ -45,7 +45,7 @@ async function pack() {
   if (stray.length) throw new Error(`Not in any block: ${stray.join(' ')}`);
   await rm(TO, { recursive: true, force: true });
   await mkdir(TO, { recursive: true });
-  for (const [kind, archive] of [['base', 'city.tar'], ['full', 'city-full-textures.tar'], ['surface', 'city-surface-textures.tar'], ['brick', 'city-brick-maps.tar']]) {
+  for (const [kind, archive] of [['base', 'city.tar'], ['full', 'city-full-textures.tar'], ['surface', 'city-surface-textures.tar'], ['live', 'city-live-surfaces.tar']]) {
     const wanted = files.flatMap(f => f[kind]);
     if (!wanted.length) continue;
     // the same blocks always make the same archive

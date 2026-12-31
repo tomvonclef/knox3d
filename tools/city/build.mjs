@@ -38,9 +38,9 @@ async function installPrograms() {
 }
 
 // density and ground are left to the exporter where a block doesn't set them. Road paint becomes shapes, which stay sharp up close,
-// and brick gets maps, so that games can draw it.
+// and walls and patterns say how they are drawn, so that games can draw them too.
 export const exportArguments = ({ name, box, density, ground }) => [
-  name, box.join(), ...Object.entries({ density, ground }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])), '--marks', '--bricks',
+  name, box.join(), ...Object.entries({ density, ground }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])), '--marks', '--live',
 ];
 
 async function build(block, tools, source) {

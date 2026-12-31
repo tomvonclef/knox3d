@@ -20,12 +20,12 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
  bool br=st<.5||(st<1.5&&kd>.5&&kd<2.5)||(st>4.5&&st<5.5&&c.r>c.b*1.6); vec3 w=c; if(br) w=fired(c); float big=fbm(vec2(u*.33+sd*1.3,v*.21)), streak=vn(vec2(u*1.7+sd*3.1,v*.13)), fine=vn(vec2(u*5.3+sd,v*2.9));
  if(br){ vec2 k=vec2(u/.215,v/.074); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 id=floor(k), q=fract(k)-.5; float b=h21(mod(id,vec2(311.,197.))+h0*17.); float mo=max(smoothstep(.34,.45,abs(q.y)),smoothstep(.45,.49,abs(q.x)));
   w*=mix(1.,.7+.55*b+.25*step(.93,b),near); w=mix(w,mix(vec3(.42,.38,.33),w*1.25,.35),mix(.2,mo,near)*.6); gTl.y-=sign(q.y)*smoothstep(.3,.42,abs(q.y))*near*.35; 
-  float cl=fbm(vec2(u*.9,v*1.15)+sd*1.7); w*=.8+.4*cl; float hd=1.-smoothstep(.1,.3,abs(fract(r/7.)*7.-3.)); w*=1.-.05*hd*(1.-smoothstep(.02,.08,aa)); w*=1.-.5*uDimBrick; } // tools/bake.js dims the brick, and the boards below, once to see where they show
+  float cl=fbm(vec2(u*.9,v*1.15)+sd*1.7); w*=.8+.4*cl; float hd=1.-smoothstep(.1,.3,abs(fract(r/7.)*7.-3.)); w*=1.-.05*hd*(1.-smoothstep(.02,.08,aa)); }
  else if(st<1.5||st>6.5){ vec2 k=vec2(u/1.15,v/.56); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 id=floor(k), q=fract(k)-.5; float b=h21(mod(id,97.)+h0*9.); float jx=smoothstep(.485-fu*.4,.5,abs(q.x)), jy=smoothstep(.47-fv*.8,.495,abs(q.y)); w*=.9+.18*b; w*=1.-.3*mid*max(jx,jy); gTl+=vec2(-sign(q.x)*jx,-sign(q.y)*jy)*.3*near; }
  else if(st>3.5&&st<4.5){ float lap=1.-smoothstep(.045,.1,fv);
   if(v<-.06){ vec2 k=vec2(u/.215,v/.074); k.x+=mod(floor(k.y),2.)*.5; vec2 f=abs(fract(k)-.5); float h=h21(mod(floor(k),97.)+h0*9.); w=h1<.62?fired(mix(vec3(.23,.085,.06),vec3(.33,.15,.1),h2))*(.75+.5*h):vec3(.36,.35,.32)*(.85+.3*h); w=mix(w,vec3(.36,.33,.29),max(smoothstep(.36,.46,f.y),smoothstep(.45,.49,f.x))*near*.7); }
   else if(wt>1.5&&wt<2.5){ vec2 k=vec2(u/.17,v/.14); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 f=fract(k)-vec2(.5,0.); float a=length(vec2(f.x,min(f.y-.5,0.))); w*=(.86+.24*h21(mod(vec2(floor(k.x),r),97.)))*(1.-.4*lap*smoothstep(.4,.52,a)); } // fish-scale shingles in a gable
-  else { float q=fract(v/.115); w*=1.-.3*lap*smoothstep(.72,1.,q); w*=.95+.09*h11(floor(v/.115)+sd); gTl.y-=.22*lap*smoothstep(.0,.8,q); w*=1.-.5*uDimBrick; } }
+  else { float q=fract(v/.115); w*=1.-.3*lap*smoothstep(.72,1.,q); w*=.95+.09*h11(floor(v/.115)+sd); gTl.y-=.22*lap*smoothstep(.0,.8,q); } }
  else if(st>4.5&&st<5.5){ float q=fract(u/.3); gTl.x+=cos(q*6.283)*.5*mid; w*=.94+.06*sin(q*6.283)*mid; gRo=.6; }
  else { w*=.93+.14*fine*mid; }
  float dirt=(.35+.65*h1); w*=mix(1.,.62+.72*big,.75*dirt+.2); if(tva) dirt=.16; w*=1.-.2*dirt*smoothstep(.45,.85,streak)*(.4+.6*smoothstep(H*.3,H,v)); w=mix(w,w*vec3(.72,.7,.66),(1.-smoothstep(.0,1.5,v+big*1.4-.5))*.75*step(-.5,v)); if(v<.0) w*=.86; w*=1.-(tva?.05:.28)*smoothstep(H-2.6,H-1.2,v)*(1.-smoothstep(H-.9,H-.5,v))*step(.5,streak+.2); gRo-=.1*fine;
@@ -123,6 +123,14 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
 // cornices, string courses and copings
 vec3 trimAt(vec3 c){ gRo=.85; gMe=0.; float n=fbm(vP.xz*.5+vP.y*.7), s=vn(vec2(dot(vP.xz,vec2(1.3,1.7)),vP.y*.4)); vec3 w=c*(.62+.6*n)*(1.-.25*smoothstep(.5,.9,s)); if(vN.y<-.3) w*=.55; if(vN.y>.5) w*=vec3(.75,.74,.72); gEm=c*lampAt(vP.xz)*uNight*uNight*.35; return w; }
 `;
+// What a building's surface is, by its style: a wall, trim, a flat roof, a pitched one or its edge. c: its own color. Needs LAND and PATTERN
+export const FACADES = `vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.x, v=vW.y, L=vW.z, H=vW.w; gRo=.92; gMe=0.; gF=1.; gEm=vec3(0.);
+ if(st>22.5) return trimAt(c);
+ if(st>19.5){ if(st<20.5){ vec3 o=roofTop(c,vP.xz,vW.x,floor(vW.y+.5),sd); gRo=gR; gEm=o*lampAt(vP.xz)*uNight*.25; return o; } if(st<21.5){ vec2 h=normalize(vN.xz+vec2(1e-4,0.)); vec2 q=vec2(dot(vP.xz,vec2(-h.y,h.x)),dot(vP.xz,h)/max(vN.y,.2)); setW(q); gRo=.93; float k=fract(sd*7.31); vec3 b=k<.38?vec3(.115,.112,.11):k<.62?vec3(.2,.19,.175):k<.84?vec3(.185,.14,.108):vec3(.13,.15,.135); float md=floor(vW.x+.5); if(md>.5) b=c; float wash=(.72+.56*fbm(q*.2+sd))*(1.-.25*smoothstep(.55,.75,fbm(q*vec2(.7,.12)+sd*3.)));
+  if(md>1.5&&md<2.5){ float sm=fract(q.x/.46), rb=1.-smoothstep(.02,.05+gW*1.5,abs(sm-.5)); gRo=.5+.2*fbm(q*.3+sd); return b*(.8+.4*fbm(q*.13+sd))*(1.-.3*rb*clamp(.12/gW,0.,1.))*(1.-.22*smoothstep(.5,.8,fbm(q*vec2(1.6,.14)+sd))); }   // standing-seam metal
+  if(md>2.5){ float cl=abs(fract(q.x/.24)-.5)*2., rw=fract(q.y/.36); float ft=clamp(.09/gW,0.,1.); gRo=.85; return b*(.7+.6*h21(floor(q/vec2(.24,.36))))*mix(1.,(.55+.6*(1.-cl*cl))*(.65+.45*smoothstep(0.,.35,rw)),ft)*wash*1.08; }   // clay tile
+  return b*asphalt(q,gW)*wash*(.94+.12*vn(q*2.3)); } float h=vW.w-vW.y, u=vW.x; vec3 o=c*(.62+.55*fbm(vec2(u*.35,h*.8)+sd)); o*=1.-.4*smoothstep(.45,.8,fbm(vec2(u*2.3,h*.35)+sd))*smoothstep(1.2,.1,h); o*=1.-.3*(1.-smoothstep(.012,.04+fwidth(u),abs(fract(u/3.05)-.5)*3.05)); gRo=.85; gEm=o*lampAt(vP.xz)*uNight*.4; return o; }
+ return wallAt(c); }`;
 // apply the shader's bump, in the wall's own frame
 export const BUMP = '#ifdef USE_FOG\n if(vS.x<19.5){ vec3 tq=normalize(vec3(-vN.z,0.,vN.x)); normal=normalize(normal+(viewMatrix*vec4(tq*gTl.x+vec3(0.,gTl.y,0.),0.)).xyz); }\n#endif\n';
 

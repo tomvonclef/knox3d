@@ -8,10 +8,10 @@ import { basename, join } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
-import { filesOf } from './blockTextures.js';
+import { filesOf, LIVE_SHADERS } from './blockTextures.js';
 
 const RELEASES = 'https://github.com/tomvonclef/knox3d/releases';
-const BASE = 'city.tar', FULL = 'city-full-textures.tar', SURFACE = 'city-surface-textures.tar', BRICK = 'city-brick-maps.tar';
+const BASE = 'city.tar', FULL = 'city-full-textures.tar', SURFACE = 'city-surface-textures.tar', LIVE = 'city-live-surfaces.tar';
 
 async function get(url, use, waits = [1000, 5000, 15000]) {
   try {
@@ -34,8 +34,8 @@ function requiredFiles(manifest) {
   if (!Array.isArray(manifest?.tiles)) return [];
   const names = new Set();
   for (const tile of manifest.tiles) {
-    const { base, full, surface, brick } = filesOf(tile);
-    for (const name of [...base, ...(manifest.full ? full : []), ...(manifest.surface ? surface : []), ...(manifest.brick ? brick : [])]) names.add(name);
+    const { base, full, surface, live } = filesOf(tile);
+    for (const name of [...base, ...(manifest.full ? full : []), ...(manifest.surface ? surface : []), ...(manifest.live && live.length ? [...live, ...LIVE_SHADERS] : [])]) names.add(name);
   }
   return [...names];
 }
@@ -89,16 +89,16 @@ async function unpack(url, { sha256 }, into) {
 }
 
 // Fills dir with the blocks of one Knox3D commit and a manifest.json that names their files, and returns the manifest.
-// full adds the 4096-pixel textures, surface the sheets of roughness and metalness, and brick the maps of brick (brick.js), where the city has them. If dir already has that city and all its files, nothing is fetched.
+// full adds the 4096-pixel textures, surface the sheets of roughness and metalness, and live what it takes to draw surfaces up close (surfacePlugin.js), where the city has them. If dir already has that city and all its files, nothing is fetched.
 // Unrelated files and subdirectories in dir are preserved; only stale assets from the previous manifest are removed.
-export async function downloadCity(commit, dir, { full = false, surface = false, brick = false } = {}) {
+export async function downloadCity(commit, dir, { full = false, surface = false, live = false } = {}) {
   const from = `${RELEASES}/download/city-${commit}`, manifestFile = join(dir, 'manifest.json');
   const prevManifestFile = `${manifestFile}.prev`;
   const { archives, ...city } = await get(`${from}/city.json`, response => response.json()).catch(error => {
     throw error.missing ? new Error(`Knox3D has no converted city for ${commit}. Pick a version from ${RELEASES}`) : error;
   });
   if (city.source !== commit) throw new Error(`The city of ${commit} says that it is from ${city.source}`);
-  const manifest = { ...city, full, ...(surface && { surface }), ...(brick && { brick }) }, text = `${JSON.stringify(manifest, null, 1)}\n`;
+  const manifest = { ...city, full, ...(surface && { surface }), ...(live && { live }) }, text = `${JSON.stringify(manifest, null, 1)}\n`;
   const required = requiredFiles(manifest);
   const prior = await readPriorManifest(manifestFile);
   if (prior.text === text && !(await missingFiles(dir, required)).length) {
@@ -109,9 +109,9 @@ export async function downloadCity(commit, dir, { full = false, surface = false,
   const temp = await mkdtemp(join(tmpdir(), 'knox3d-')), fresh = join(temp, 'city');
   try {
     await mkdir(fresh);
-    // older cities have neither surface sheets nor brick maps
-    const has = kind => city.tiles?.some(tile => filesOf(tile)[kind].length), shiny = surface && has('surface'), bricks = brick && has('brick');
-    for (const name of [BASE, ...(full ? [FULL] : []), ...(shiny ? [SURFACE] : []), ...(bricks ? [BRICK] : [])]) {
+    // older cities have neither surface sheets nor live surfaces
+    const has = kind => city.tiles?.some(tile => filesOf(tile)[kind].length), shiny = surface && has('surface'), drawn = live && has('live');
+    for (const name of [BASE, ...(full ? [FULL] : []), ...(shiny ? [SURFACE] : []), ...(drawn ? [LIVE] : [])]) {
       if (!archives?.[name]) throw new Error(`City metadata for ${commit} is missing archive ${name}`);
       await unpack(`${from}/${name}`, archives[name], fresh);
     }
