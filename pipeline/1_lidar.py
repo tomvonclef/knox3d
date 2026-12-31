@@ -4,7 +4,7 @@ Out: dtm (bare ground), dsm (highest non-noise return), bridge deck, building-cl
 Usage: python 1_lidar.py <workdir with laz/ and frame.json>
 """
 import sys, glob, json, numpy as np, laspy
-from multiprocessing import Pool
+from concurrent.futures import ProcessPoolExecutor             # stops with an error if the system ends a worker, where a Pool waits forever
 from scipy import ndimage as ndi
 
 W = sys.argv[1]
@@ -33,7 +33,7 @@ def tile(f):
     return g['dsm'], g['br'], gs, gn, b6, nn, multi
 
 if __name__ == '__main__':
-    with Pool(4) as P: R = P.map(tile, sorted(glob.glob(f'{W}/laz/*.laz')), chunksize=1)
+    with ProcessPoolExecutor(4) as P: R = list(P.map(tile, sorted(glob.glob(f'{W}/laz/*.laz'))))
     dsm = np.max([r[0] for r in R], 0).reshape(N, N); br = np.max([r[1] for r in R], 0).reshape(N, N)
     gs = sum(r[2] for r in R).reshape(N, N); gn = sum(r[3] for r in R).reshape(N, N)
     b6 = sum(r[4] for r in R).reshape(N, N); nn = sum(r[5] for r in R).reshape(N, N); mu = sum(r[6] for r in R).reshape(N, N)

@@ -20,6 +20,10 @@ Recent checks include the Main Street entrance to the City-County Building, the 
 
 The [2025 aerial comparison](../checks/aerial-roofs.md) lists the roofs, decks and demolished buildings corrected across the map, and those left alone.
 
+## The whole map against the evidence
+
+`tools/audit/run.sh` measures the ground, trees, buildings, bridges and roof colors against the 2016 survey, five aerials and current OpenStreetMap. It prints today's numbers beside those of December 30, 2026 and the repair targets. Run it before and after a change to the pipeline or the map data: see [its README](../tools/audit/README.md).
+
 ## Mesh normals
 
 Run `node --test test/meshNormals.test.js test/kendrick.test.js` to check the station, scenery and Kendrick Place. Test the source geometry before baking. The exporter can supply a fallback normal that hides a problem in the master.

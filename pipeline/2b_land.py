@@ -1,7 +1,7 @@
 """What each patch of ground is made of: asphalt, sidewalk, lawn, plaza, ballast... from OSM, the photo's infrared band and LiDAR.
 The aerial photo is only evidence here. No pixel of it ships.   python 2b_land.py <workdir> <out data dir>"""
 import sys, json, gzip, time, numpy as np
-from multiprocessing import Pool
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
@@ -111,7 +111,8 @@ def sdf(a):
     return np.clip(ndi.gaussian_filter(d, s)*127/mx + 128, 0, 255).astype('u1')
 def near(ids, m, r):                                    # carry each id past its own edge, so the lookup never reads a neighbour
     d, (j, i) = ndi.distance_transform_edt(~m, return_indices=True); return np.where(d < r, ids[j, i], 0)
-with Pool(4) as P: R, L, G, X = P.map(sdf, [(road, .5, 3, .9), (lot & ~road, .5, 3, 1), (soft, .5, 3, 1), (spec, .5, 6, 2.4)])
+# Threads, not processes: on macOS a new process runs this whole script again before it starts work
+with ThreadPoolExecutor(4) as P: R, L, G, X = P.map(sdf, [(road, .5, 3, .9), (lot & ~road, .5, 3, 1), (soft, .5, 3, 1), (spec, .5, 6, 2.4)])
 X = np.rint(X.reshape(N, 2, N, 2).mean((1, 3), dtype=np.float32)).astype('u1')     # worked out at half a metre: at one, a slanting edge comes out wavy
 Image.fromarray(np.stack([L, L, G], -1)).save(f'{OUT}/land.webp', quality=93, method=4); Image.fromarray(R).save(f'{OUT}/kerb.webp', lossless=True, quality=80, method=5); log('land.webp')     # 2f_ground.py draws the kerbs again, exactly
 # joints and brick follow the nearest street

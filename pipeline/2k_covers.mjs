@@ -143,8 +143,9 @@ for (let i = 0, c = W.cars.cars; i < c.length; i += 6) {
   if (!W.parkingArtifact(x, z) && !W.inTraffic(x, z)) cars.push({ x, z, s: Math.sin(a), c: Math.cos(a) });
 }
 const underCar = (x, z) => cars.some(q => Math.abs((x - q.x) * q.c + (z - q.z) * q.s) < 2.3 && Math.abs((z - q.z) * q.c - (x - q.x) * q.s) < .95);
+const near = roadIndex(W);
 const placed = [], trees = [], crossings = (city.cross ?? []).map(c => [c[0] / 10, c[1] / 10]);
-const lamps = lampPlan(W, roadIndex(W)).map(l => [l[0], l[2]]);
+const lamps = lampPlan(W, near).map(l => [l[0], l[2]]);
 const corners = (x, z, ux, uz, a, b) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]].map(([i, j]) => [x + ux * a * i - uz * b * j, z + uz * a * i + ux * b * j]);
 
 // Whether a cover of this size lies on the walk, clear of everything else
@@ -152,7 +153,10 @@ function fits(x, z, ux, uz, along, across, { wall = .2, trunk = .5, lamp = .35, 
   const a = along / 2, b = across / 2, reach = Math.hypot(a, b);
   const local = (px, pz) => [Math.abs((px - x) * ux + (pz - z) * uz) - a, Math.abs((pz - z) * ux - (px - x) * uz) - b];
   const clear = (px, pz, d) => Math.max(...local(px, pz)) > d;
-  return corners(x, z, ux, uz, a + edge, b + edge).every(([px, pz]) => walkAt(px, pz) && toWall(px, pz) > wall && !W.driveway(px, pz, 1) && (parked || !underCar(px, pz))) &&
+  // The curb map is wrong here and there, such as at Magnolia, so ask the road as well. A curb
+  // extension reaches up to a meter into the width the map gives a road.
+  return near.edge(x, z) > -1.2 &&
+    corners(x, z, ux, uz, a + edge, b + edge).every(([px, pz]) => walkAt(px, pz) && toWall(px, pz) > wall && !W.driveway(px, pz, 1) && (parked || !underCar(px, pz))) &&
     crossings.every(([px, pz]) => Math.hypot(px - x, pz - z) > crossing) &&
     lamps.every(([px, pz]) => clear(px, pz, lamp)) && trees.every(([px, pz]) => clear(px, pz, trunk)) &&
     bedded.every(([px, pz]) => clear(px, pz, 1.6)) &&
@@ -202,7 +206,6 @@ function toCurb(q) {
 // 1. The trees, because nothing else may lie on one
 const P = planted(W);
 for (let i = 0; i < P.nTrees; i++) if (!(P.trees.on[i] > -99)) trees.push([P.trees.x[i] / 10, P.trees.z[i] / 10]);
-const near = roadIndex(W);
 const pits = [];
 for (const [x, z] of trees) {
   const here = walkAt(x, z), i = (Math.floor(z + 1024) * 2048 + Math.floor(x + 1024)) * 4;

@@ -46,6 +46,7 @@ The viewer can show the city in [spring, summer, autumn or winter](docs/architec
 | `gis/` | Buildings, roads and trees as GeoJSON, and the terrain as a heightmap | QGIS and other mapping tools, or generating your own city |
 | `src/`, `public/data/` | The full model as a three.js program, with its map data | browser games and web pages |
 | `pipeline/` | The scripts that turn the open data into the map data | rebuilding or correcting the map |
+| `tools/audit/` | [Measures the map](tools/audit/README.md) against the survey, aerials and OpenStreetMap | finding out what is wrong or whether a repair worked |
 | `tools/` | The exporter, converters and checks | making more scenes |
 | `docs/`, `references/`, `checks/` | Exporting, architecture, verification guides, photo references and check logs | contributors and model reviewers |
 

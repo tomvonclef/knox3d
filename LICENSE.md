@@ -40,6 +40,7 @@ These parts are under the licenses of the projects they come from. Keep their no
 These hold data from OpenStreetMap, © OpenStreetMap contributors, under the [Open Database License 1.0](LICENSES/ODbL-1.0.txt):
 
 - `gis/` and `public/data/`
+- street, building and bridge names and building numbers in `tools/audit/baseline/`
 - street names and road sampling coordinates in `checks/locations.json`, and the way and node identifiers in `references/`
 - the map data in `pipeline/*.json` and `src/walk.js`, the shoreline (`shore`) in `src/clinch.js`, the entrances (`GATES`) in `src/garages.js`, and the path (`PATH`) in `src/busstation.js`
 - mapped street names, road endpoints and crossing coordinates used to match features in `src/stripes.js`, `src/curbs.js`, `src/driveways.js`, `src/highlandCurbs.js`, `src/highlandCurbs.json`, `src/land.js`, `src/mimosaRoad.js`, `src/nelsonRefuge.js`, `src/locustApproach.json`, `src/locustApproach.js`, `src/westernBridge.js`, `src/parkwayRamp.js`, `src/i40.js`, `src/grandRamps.js`, `src/circlePark.js`, `src/estabrook.js`, `src/decks.js`, `src/cooper.js`, `src/coliseumLanes.js`, `src/summitBridge.js`, `src/arrows.js`, `src/medians.js`, `src/crossings.js`, `src/henleyCrossing.js`, `src/neylandMedian.js`, `src/sevierJunction.js`, `pipeline/2h_widths.py`, `pipeline/2i_crossings.py` and `pipeline/2j_driveways.py`
