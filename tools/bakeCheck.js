@@ -2,12 +2,13 @@
 // sample is a spot on a landmark's surface. The city's own shader colors it, on the mesh itself with its own matrix, and the block's
 // textures should show the same there. Street lamps and reflections are left out of both.
 import * as T from 'three';
+import { FLOODLIGHT } from '../src/groundPlugin.js';
 
 const SIDE = 64, GLOW_LIMIT = 4, DOT = 1 / 16; // samples along a side of the picture they are drawn in, and the brightest light and the finest dot, in meters, that a sheet holds
 const place = ([x, y, z]) => [x, y, z].map(q => Math.round(q * 50)).join(); // 2 cm
 const toScreen = c => { c = Math.min(1, Math.max(0, c)); return 255 * (c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055); };
 const toLight = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
-const most = c => Math.max(...c); // the bake pales warm light but keeps its strongest channel
+const most = c => Math.max(...c), apart = (p, q) => most(p.map((v, k) => Math.abs(v - q[k])));
 
 // The block's triangles by the place of their middle, with their corners' places in the textures
 async function readBlock(blob) {
@@ -82,10 +83,10 @@ export async function compareBlock(blob) {
       const { alphaTest } = mesh.material, there = seen.filter(([day]) => !(day[3] < alphaTest)).length || 1;
       samples.forEach(({ uv, w, look }, i) => {
         if (seen[i][0][3] < alphaTest) return; // cut out
-        const spot = [0, 1].map(k => uv[0][k] * w[0] + uv[1][k] * w[1] + uv[2][k] * w[2]), [day, shine, sun] = seen[i].map(q => q.slice(0, 3)), color = read(look.day, spot), glow = look.night && look.strength ? read(look.night, spot).map(q => toLight(q) * look.strength) : (look.even ?? [0, 0, 0]).map(q => q * look.strength), limited = shine.map(q => Math.min(GLOW_LIMIT, q));
+        const spot = [0, 1].map(k => uv[0][k] * w[0] + uv[1][k] * w[1] + uv[2][k] * w[2]), [day, shine, sun] = seen[i].map(q => q.slice(0, 3)), color = read(look.day, spot), glow = look.night && look.strength ? read(look.night, spot).map(q => toLight(q) * look.strength) : (look.even ?? [0, 0, 0]).map(q => q * look.strength), limited = shine.map(q => Math.min(GLOW_LIMIT, q * (mesh.material.userData.bakeTop ? FLOODLIGHT : 1)));
         const wide = Math.max(...[0, 1].map(k => Math.max(...uv.map(q => q[k])) - Math.min(...uv.map(q => q[k]))).map((d, k) => d * (k ? look.day.height : look.day.width)));
         row.sun += most(sun) / there; row.day += Math.max(...color.map((q, k) => Math.abs(q - toScreen(day[k])))) / there;
-        const x = most(limited), y = most(glow); row.city += x / there; row.block += y / there; row.off += Math.abs(x - y) / there; row.extra += Math.abs(Math.max(0, x - most(sun)) - y) / there; if (wide < 1.4) row.plain += x / there;
+        const x = most(limited), y = most(glow); row.city += x / there; row.block += y / there; row.off += apart(limited, glow) / there; row.extra += apart(limited.map((q, k) => Math.max(0, q - sun[k])), glow) / there; if (wide < 1.4) row.plain += x / there;
       });
       // A picture that glows by day as well leaves that steady part out of the block, as whoever lights the scene lights it.
       if (mesh.material.map) row.off = Math.min(row.off, row.extra);
@@ -96,5 +97,5 @@ export async function compareBlock(blob) {
   return rows;
 }
 
-// The landmarks whose own light at night is missing from the block, in the wrong place or of the wrong strength
+// The landmarks whose own light at night is missing from the block, in the wrong place, or of the wrong strength or color
 export const faultsIn = rows => rows.filter(({ off, city, block, leftOut }) => !leftOut && off > .012 && off > .4 * Math.max(city, block));

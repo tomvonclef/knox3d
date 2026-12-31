@@ -18,10 +18,6 @@ import { OWN_PAINT } from '../src/ownPaint.js';
 import { FACADE, facadeRow, fits, fitWall, markPiece, PATTERN, patternRow, rowList, SPOT, TINTED } from '../src/surfaceRows.js';
 
 const GLOW = 4; // night-light textures hold a quarter of the real brightness; the material's emissive strength puts it back
-// The viewer's camera pales lamplight, which would look orange elsewhere. That goes for the light itself: warm brick or paint that it
-// falls on keeps its color.
-const PALE = `float bM=max(bE.r,max(bE.g,bE.b)); if(bM>0.){ vec3 bC=max(diffuseColor.rgb,vec3(1e-3)); float bW=max(bC.g,bC.b); bC=bC.r>=bW?max(bC/bC.r,vec3(.05)):vec3(1.); vec3 bL=bE/bC; bL/=max(bL.r,max(bL.g,bL.b));
- if(bL.r==1.&&bL.g<.74&&bL.b<bL.g){ bE=mix(bL,vec3(1.,.9,.5),.85)*bC; bE*=bM/max(bE.r,max(bE.g,bE.b)); } }`;
 const COL = 'vec3 bkS(vec3 c){ c=clamp(c,0.,1.); return mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); }\n';
 const jpg = async (px, w, h, q) => { const c = new OffscreenCanvas(w, h), d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) d.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 3; i < d.length; i += 4) d[i] = 255; c.getContext('2d').putImageData(new ImageData(d, w, h), 0, 0); return new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: q })).arrayBuffer()); };
 
@@ -99,15 +95,15 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
 #endif
  gl_Position=vec4(aBU*2.-1.,0.,1.); }`; if (framed) s.vertexShader = readOwnFrames(s.vertexShader);
       s.fragmentShader = 'layout(location=1) out highp vec4 bk1; layout(location=2) out highp vec4 bk2; layout(location=3) out highp vec4 bk3;\n' + V0 + COL + s.fragmentShader.replace(/\bcameraPosition\b/g, 'bkE').replace('#include <lights_physical_fragment>', `{ vec3 bN=normalize(bkN), bT=normalize(bkT-bN*dot(bkT,bN)), bB=cross(bN,bT); float bA=${blend ? 'diffuseColor.a' : '1.'};
- gl_FragColor=vec4(bkS(diffuseColor.rgb+totalEmissiveRadiance*(1.-uNight)),bA); bk1=vec4(1.,clamp(roughnessFactor,0.,1.),clamp(metalnessFactor,0.,1.),bA); bk2=vec4(vec3(dot(normal,bT),dot(normal,bB),dot(normal,bN))*.5+.5,bA); vec3 bE=totalEmissiveRadiance; ${m.userData.bakeTop ? `bE*=${FLOODLIGHT};` : PALE} bk3=vec4(bkS(bE/${GLOW}.),bA); return; }\n#include <lights_physical_fragment>`); }; return b; };
+ gl_FragColor=vec4(bkS(diffuseColor.rgb+totalEmissiveRadiance*(1.-uNight)),bA); bk1=vec4(1.,clamp(roughnessFactor,0.,1.),clamp(metalnessFactor,0.,1.),bA); bk2=vec4(vec3(dot(normal,bT),dot(normal,bB),dot(normal,bN))*.5+.5,bA); vec3 bE=totalEmissiveRadiance; ${m.userData.bakeTop ? `bE*=${FLOODLIGHT};` : ''} bk3=vec4(bkS(bE/${GLOW}.),bA); return; }\n#include <lights_physical_fragment>`); }; return b; };
   const mk = (S, tris, uvs, tans, face, extra, MARKS = 0) => { const g = new T.BufferGeometry(); for (const [k, src] of S.a) { const s = S.size.get(k), o = new Float32Array((tris.length + extra.length * 2) * 3 * s); let w = 0; for (const t of tris) for (let i = t * 3 * s; i < (t + 1) * 3 * s; i++) o[w++] = src[i]; for (const e of extra) for (const q of [0, 1, 2, 0, 2, 3]) { if (k === 'position') for (let c = 0; c < 3; c++) o[w++] = e.p[c] + (e.ax[c] * [-1, 1, 1, -1][q] + e.ay[c] * [-1, -1, 1, 1][q]) * .15; else if (k === 'normal') for (let c = 0; c < 3; c++) o[w++] = e.n[c]; else for (let c = 0; c < s; c++) o[w++] = k === e.cn && c < 3 ? e.c[c] : src[e.t * 3 * s + c]; } g.setAttribute(k, new T.BufferAttribute(o, s)); }
     useOwnFrames(g, S, [...tris, ...extra.flatMap(e => [e.t, e.t])]); const framed = hasFrames(S);
     g.setAttribute('aBU', new T.BufferAttribute(uvs, 2)); g.setAttribute('aBT', new T.BufferAttribute(tans, 3)); g.setAttribute('aBF', new T.BufferAttribute(face, 3)); const mats = matOf.get(S.mat) ?? {}; matOf.set(S.mat, mats); const b = mats[MARKS + (framed ? ' own' : '')] ??= bakeMat(S.mat, S.kind === 'paint', MARKS, framed); if (S.a.has('color') && !S.mat.vertexColors) b.vertexColors = true; const m = new T.Mesh(g, b); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = S.kind === 'paint' ? 1 : 0; return m; };
   // Two directions along a flat piece that faces n
   const across = n => { const face = new T.Vector3(...n), x = new T.Vector3(...(Math.abs(n[1]) < .9 ? [0, 1, 0] : [1, 0, 0])).cross(face).normalize(); return [x.toArray(), face.cross(x).toArray()]; };
-  // How brightly spots on a material shine at night, 0 to 255 as on the sheets. spots: like the pieces that share a patch of color
+  // What light spots on a material give at night: red, green and blue for each, 0 to 255 as on the sheets. spots: like the pieces that share a patch of color
   const shineAt = (S, spots) => {
-    const side = 256, out = new Uint8Array(spots.length), px = new Uint8Array(side * side * 4), target = new T.WebGLRenderTarget(side, side, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, count: 4 });
+    const side = 256, out = new Uint8Array(spots.length * 3), px = new Uint8Array(side * side * 4), target = new T.WebGLRenderTarget(side, side, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, count: 4 });
     try {
       for (let from = 0; from < spots.length; from += side * side) {
         const some = spots.slice(from, from + side * side), uvs = new Float32Array(some.length * 12), tangents = new Float32Array(some.length * 18), faces = new Float32Array(some.length * 18);
@@ -117,7 +113,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
         });
         const m = mk(S, [], uvs, tangents, faces, some);
         try { flat.add(m); R.setRenderTarget(target); R.setClearColor(0, 0); R.clear(); R.render(flat, cam); R.readRenderTargetPixels(target, 0, 0, side, side, px, undefined, 3); } finally { flat.remove(m); m.geometry.dispose(); }
-        some.forEach((_, i) => { out[from + i] = Math.max(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); });
+        some.forEach((_, i) => out.set(px.subarray(i * 4, i * 4 + 3), (from + i) * 3));
       }
     } finally { R.setRenderTarget(null); target.dispose(); }
     return out;
@@ -158,14 +154,14 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       // plain colors and small bits share one patch of color; only surfaces with a pattern worth seeing get a picture of their own
       const small = S.kind === 'prop' && (dif < .1 || big < 1) && (!M || plain || big < ({ 16: .45, 23: .45, 26: .45, 27: .45, 28: .45, 13: .5 }[pat] ?? 1.3)), wide = ar / big, thin = wide < 1.6 / density; return { A, B, D, av, big, wide, kd, pat, dif, small, thin }; };
     const patch = (t, { A, B, D, av }, w = [1 / 3, 1 / 3, 1 / 3]) => ({ S, t, c: av || [.5, .5, .5], cs, cn: S.a.get('aC') ? 'aC' : 'color', p: [0, 1, 2].map(k => A[k] * w[0] + B[k] * w[1] + D[k] * w[2]), n: nn.toArray() });
-    // Lamps light some of those pieces and not others. Only pieces that shine alike at night share a patch, and a large one that a
+    // Lamps light some of those pieces and not others. Only pieces whose light has the same strength and color share a patch, and a large one that a
     // lamp lights unevenly gets a picture after all.
-    const shine = new Uint8Array(S.n), uneven = new Set();
+    const shine = new Uint8Array(S.n * 3), uneven = new Set();
     if (S.kind === 'prop') {
       const bits = []; for (let t = 0; t < S.n; t++) { const q = look(t); if (q?.small || q?.thin) bits.push(patch(t, q)); }
-      shineAt(S, bits).forEach((q, i) => { shine[bits[i].t] = q; });
+      const lights = shineAt(S, bits); bits.forEach(({ t }, i) => shine.set(lights.subarray(i * 3, i * 3 + 3), t * 3));
       const wide = []; for (const { t } of bits) { const q = look(t); if (q.big > .5) for (let j = 0; j < 3; j++) wide.push(patch(t, q, [0, 1, 2].map(k => (k === j ? .9 : .05)))); }
-      const ends = shineAt(S, wide); for (let i = 0; i < wide.length; i += 3) { const { t } = wide[i], L = [shine[t], ends[i], ends[i + 1], ends[i + 2]]; if (Math.max(...L) - Math.min(...L) > (look(t).big > 2 ? 6 : 10)) uneven.add(t); }
+      const ends = shineAt(S, wide); for (let i = 0; i < wide.length; i += 3) { const { t } = wide[i], apart = Math.max(...[0, 1, 2].map(c => { const L = [shine[t * 3 + c], ...[0, 1, 2].map(k => ends[(i + k) * 3 + c])]; return Math.max(...L) - Math.min(...L); })); if (apart > (look(t).big > 2 ? 6 : 10)) uneven.add(t); }
     }
     // A strip a few texels wide picks up its neighbors' colors from afar. So the slivers of a surface that is nearly flat, such as a
     // sidewalk that follows the ground, share one picture.
@@ -174,7 +170,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
       const known = describe ? describe(t, av, dif, pat, small || thin && shared) : null, own = small ? null : known;
       cur = small && !thin ? null : last.find(c => c.kd === kd && c.pat === pat && (thin || !own || c.own?.key === own.key && (!own.along || fits(c.own.fit, [A, B, D], own.along))) && (thin || c.n3.dot(nn) > (sliver ? .99 : .9995)) && on(c, A) && on(c, B) && on(c, D) && K.some(k => c.vs.has(k)));
       if (cur) { cur.ts.push(t); K.forEach(k => cur.vs.add(k)); S.chart[t] = cur.id; continue; }
-      if (small || thin && shared) { const k = [S.mat.id, C ? av.map(q => Math.round(q * 63)).join() : '', S.kind === 'building' ? 'b' + t : M ? M.slice(t * 12, t * 12 + 4).map(q => Math.round(q * 40)).join() : '', Math.round(shine[t] / 8), known?.row ? known.key : ''].join('|'); let s = swatches.get(k); if (!s) { s = { ...patch(t, q), sw: true, w: 8, h: 8, own: known, pat }; if (known?.along) known.fit = fitWall([A, B, D], known.along); swatches.set(k, s); charts.push(s); s.id = charts.length - 1; } S.chart[t] = s.id; continue; }
+      if (small || thin && shared) { const k = [S.mat.id, C ? av.map(q => Math.round(q * 63)).join() : '', S.kind === 'building' ? 'b' + t : M ? M.slice(t * 12, t * 12 + 4).map(q => Math.round(q * 40)).join() : '', [0, 1, 2].map(c => Math.round(shine[t * 3 + c] / 8)).join(), known?.row ? known.key : ''].join('|'); let s = swatches.get(k); if (!s) { s = { ...patch(t, q), sw: true, w: 8, h: 8, own: known, pat }; if (known?.along) known.fit = fitWall([A, B, D], known.along); swatches.set(k, s); charts.push(s); s.id = charts.length - 1; } S.chart[t] = s.id; continue; }
       if (own?.along) own.fit = fitWall([A, B, D], own.along); cur = { S, kd, pat, own, n3: nn.clone(), o: A, vs: new Set(K), ts: [t] }; charts.push(cur); cur.id = charts.length - 1; last.unshift(cur); if (last.length > 8) last.pop(); S.chart[t] = cur.id; } }
   const PAD = 3, ax = new T.Vector3(), ay = new T.Vector3();
   for (const c of charts) { if (c.sw) continue; const S = c.S, P = S.a.get('position'), n = c.n3; if (Math.abs(n.y) < .75) { ay.copy(up).addScaledVector(n, -n.y).normalize(); ax.crossVectors(ay, n); } else { let L = 0; for (const t of c.ts) for (let j = 0; j < 3; j++) { const a = (t * 3 + j) * 3, b = (t * 3 + (j + 1) % 3) * 3, d = Math.hypot(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]); if (d > L) { L = d; ax.set(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]).divideScalar(d); } } ax.addScaledVector(n, -ax.dot(n)).normalize(); ay.crossVectors(n, ax); }

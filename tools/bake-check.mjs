@@ -1,6 +1,6 @@
 // node tools/bake-check.mjs c0 b0 ... | all [--json out.json] [--gpu]
 // Bakes blocks and compares every landmark's colors by day and its light at night with the city that the viewer draws.
-// Fails if a landmark's own light has gone missing, landed in the wrong place or taken the wrong strength.
+// Fails if a landmark's own light has gone missing, landed in the wrong place, or taken the wrong strength or color.
 import { writeFileSync } from 'node:fs'; import { parseArgs } from 'node:util';
 import { BLOCKS } from './city/blocks.mjs'; import { listen, open } from './browser.mjs';
 

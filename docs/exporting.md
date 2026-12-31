@@ -51,7 +51,7 @@ Allow several minutes per block without a graphics card. Exporting several block
 Most of what you see in the browser is painted by shader code as each frame is drawn: bricks, windows, paving, road wear. No other program can read that. The exporter lays every surface out flat on a texture sheet, runs the same code over it once, and saves the result as pictures.
 
 - Landmarks place their lamps, wear and brick courses in their own coordinates (`vOb` and `vOn`). A moved or turned landmark is laid out by its place on the map, so `tools/ownFrame.js` hands the shaders its own coordinates and matrix again. Without that, its lamps light the wrong spot or nothing.
-- Small pieces of one color share a patch of a sheet. Only those that shine alike at night share one, and a large piece that a lamp lights unevenly gets a picture of its own.
+- Small pieces of one color share a patch of a sheet. Only those that give light of the same strength and color at night share one, and a large piece that a lamp lights unevenly gets a picture of its own.
 - A picture only a few texels wide picks up its neighbors' colors from afar. So the slivers of a nearly flat surface, such as a sidewalk that follows the ground, share one picture.
 - After changing the bake or a landmark's lights, run [`node tools/bake-check.mjs`](checks.md#light-and-color-in-exports) for its block.
 - The exporter bakes lane markings onto the matching bridge deck. Normal maps include explicit tangent frames. The exporter recovers missing normals on thin trim from the winding of each triangle before merging vertices.
