@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { besideCover, COVERS, coverKind, drawCovers, readCovers } from '../src/covers.js';
@@ -43,6 +45,22 @@ test('covers lie on the walk, clear of roads, driveways and each other', () => {
       assert.ok(!corners(b).some(([x, z]) => within(a, x, z)) && !corners(a).some(([x, z]) => within(b, x, z)), `${a.x}, ${a.z} and ${b.x}, ${b.z}`);
     }
   });
+});
+
+test('covers lie on pavement, not on a lawn', async () => {
+  // As joinLand() in src/groundMaps.js: a clear pixel of the overlay leaves the land as it was
+  const [land, sheet] = await Promise.all(['land', 'land-overlay'].map(name => sharp(fileURLToPath(new URL(`../public/data/${name}.webp`, import.meta.url))).ensureAlpha().raw().toBuffer({ resolveWithObject: true })));
+  const tiles = new Map(), { data, info: { width, height } } = sheet;
+  if (width > 1) for (let y = 0; y < height; y += 33) for (let x = 0; x < width; x += 32) {
+    const i = (y * width + x) * 4;
+    if (data[i + 3]) tiles.set(`${data[i]},${data[i + 1]}`, ((y + 1) * width + x) * 4);
+  }
+  const soft = (x, z) => {
+    const c = Math.floor((x + 1024) * 2), r = Math.floor((z + 1024) * 2), start = tiles.get(`${c >> 5},${r >> 5}`), i = start + ((r & 31) * width + (c & 31)) * 4;
+    return (start !== undefined && data[i + 3] ? data[i + 2] : land.data[(r * land.info.width + c) * 4 + 2]) > 134;
+  };
+  assert.ok(soft(-711.3, -149.3), 'the lawn east of the campus tower has clear pixels in the overlay');
+  assert.deepEqual(covers.filter(c => soft(c.x, c.z)).map(c => `${COVERS[c.kind].name} at ${c.x}, ${c.z}`), []);
 });
 
 test('each pit holds a tree, and no tree has two', () => {
