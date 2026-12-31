@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
-import { Color } from 'three';
+import { Color, Matrix4 } from 'three';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 import { fingerprint } from '../tools/city/fingerprint.js';
 import { keys, reuse, sharedKey } from '../tools/city/plan.mjs';
@@ -24,9 +24,9 @@ test('shared inputs and unknown files invalidate all blocks', () => {
 });
 
 test('fingerprint tracks attributes and ownership independently of random material IDs', async () => {
-  const scan = (value, own, uuid, color, turn = 1) => fingerprint({
-    byMat: new Map([[uuid, { kind: 'prop', own, mat: { uuid, color, userData: {}, onBeforeCompile() {} },
-      frames: [{ elements: [turn, 0, 0] }], frame: [0], a: new Map([['position', [value, 2, 3]]]), size: new Map([['position', 3]]) }]]),
+  const scan = (value, own, uuid, color, turn = 0, code = '') => fingerprint({
+    byMat: new Map([[uuid, { kind: 'prop', own, mat: { uuid, color, userData: {}, onBeforeCompile(shader) { shader.fragmentShader += code; } },
+      frames: [{ matrix: new Matrix4().makeRotationY(turn) }], frame: [0], a: new Map([['position', [value, 2, 3]]]), size: new Map([['position', 3]]) }]]),
     water: [], pics: [], canopies: [], trees: [],
   });
   const red = new Color(1, 0, 0), bright = new Color(2, 0, 0);
@@ -36,7 +36,8 @@ test('fingerprint tracks attributes and ownership independently of random materi
   assert.equal(await scan(1, 'sign', 'b'), original);
   assert.notEqual(await scan(1.01, 'sign', 'a'), original);
   assert.notEqual(await scan(1, 'roof_units', 'a'), original);
-  assert.notEqual(await scan(1, 'sign', 'a', undefined, -1), original); // patterns follow the object that they are on
+  assert.notEqual(await scan(1, 'sign', 'a', undefined, 1), original); // patterns follow the object that they are on
+  assert.notEqual(await scan(1, 'sign', 'a', undefined, 0, 'light+=1.;'), original); // lamps are in the shader
 });
 
 test('reuse matching blocks with their full textures and record the source commit', async t => {
