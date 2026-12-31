@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
-import { roofTone } from '../src/roofColor.js';
+import { aerialColor, roofTone } from '../src/roofColor.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { landmarkMeshes } from '../tools/level.js';
@@ -10,7 +10,7 @@ import { landmarkMeshes } from '../tools/level.js';
 // edge of a thin roof slab, up to 26 cm, may.
 test('no landmark wall has the color of a roof', async () => {
   const { city } = await loadWorld(read), { meshes } = await landmarkMeshes();
-  const key = c => c.map(v => v.toFixed(4)).join(), tones = new Set(city.parts.filter(p => p[0][0]?.length).map(p => key(roofTone(p[5])[0])));
+  const key = c => c.map(v => v.toFixed(4)).join(), tones = new Set(city.parts.filter(p => p[0][0]?.length).map(p => key(roofTone(aerialColor(p[5], p[4]))[0])));
   const walls = new Map(), [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
   for (const m of meshes) {
     const { index, attributes: { position, color } } = m.geometry, n = (index ?? position).count;

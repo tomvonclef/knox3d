@@ -55,7 +55,7 @@ test('roofColor finds a part by seed and by the start of its outline', async () 
 
 test('a roof read by hand replaces a mixed sample', async () => {
   const W = await loadWorld(read), { city } = W, light = q => roofTone(q)[0].reduce((a, b) => a + b);
-  for (const seed of [753, 575, 895, 290]) assert.equal(city.parts.filter(p => p[4] === seed).length, 1, `${seed} belongs to one part`);
+  for (const seed of [753, 575, 895, 290, 270, 42, 982, 318]) assert.equal(city.parts.filter(p => p[4] === seed).length, 1, `${seed} belongs to one part`);
   const at = city.parts.filter(p => p[4] === 753);
   assert.ok(light(aerialColor(at[0][5], 753)) > light(at[0][5]) * 1.5);
   // A landmark gets the color that the city draws.

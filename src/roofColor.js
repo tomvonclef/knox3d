@@ -32,7 +32,12 @@ const alone = {
   753: [239, 243, 239],
   // Houses whose outlines take in lawn and trees: (887, 817), (−961, −59) and
   // (943, 793).
-  575: [155, 150, 147], 895: [160, 167, 167], 290: [192, 179, 167]
+  575: [155, 150, 147], 895: [160, 167, 167], 290: [192, 179, 167],
+  // Pitched roofs with one side in shade: the sunny side.
+  270: [192, 190, 182], // (850, 107)
+  42: [193, 191, 182], // (879, 78)
+  982: [190, 187, 179], // (958, 34)
+  318: [163, 162, 160] // (866, 822)
 };
 export const aerialColor = (sample, seed) => alone[seed] || sample;
 

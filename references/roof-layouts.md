@@ -137,6 +137,19 @@ The outlines of three houses take in lawn and trees, so their samples in `city.d
 | 811 | (−961, −59) | 160, 167, 167 |
 | 1114 | (943, 793) | 192, 179, 167 |
 
+## Pitched roofs half in shade
+
+The 2025 aerial was taken with a low sun. On four pitched roofs the sample mostly held the shaded side, which made them too dark. `alone` holds the sunny side instead, read clear of dormers and trees. The first three are alike. Their south slopes read about 172, 168, 159 in 2021. Trees shade most of part 1131, so its color is less certain.
+
+| Part | Place | Roof |
+|---|---|---|
+| 748 | (850, 107) | 192, 190, 182 |
+| 752 | (879, 78) | 193, 191, 182 |
+| 753 | (958, 34) | 190, 187, 179 |
+| 1131 | (866, 822) | 163, 162, 160 |
+
+## House at (169, 124)
+
 The house at (169, 124), parts 685 and 686, had a dark color set by hand. All three aerials show light gray, so it now uses its sample, 166, 175, 179.
 
 ## Arthur Street south of West 5th Avenue (A1)
