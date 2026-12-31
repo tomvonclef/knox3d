@@ -65,6 +65,9 @@ export function theatreHeight(x,z) {
   if (r <= plaza) return top(r);
 }
 
+// The pool's floor, which runs on under the raised bowl.
+export const theatrePool = (x,z) => radius(x,z) < 4.56 ? 41.65 : undefined;
+
 export function theatreFence() {
   const edges=[];
   for (let i=0; i<N; i+=2) {

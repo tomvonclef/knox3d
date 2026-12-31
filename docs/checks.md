@@ -22,6 +22,10 @@ The [2025 aerial comparison](../checks/aerial-roofs.md) lists the roofs, decks a
 
 `node tools/roofs.mjs` compares the color drawn on each flat landmark roof with the color that `city.dat` holds from the October 2025 aerial, and lists the ones that are too light or too dark. Add `--all` to print every roof. Before you change one, compare the 2021 and 2023 aerials too: the 2025 frame was taken with a low sun and tints shadows brown. `test/roofs.test.js` keeps the reasons for the roofs that differ on purpose.
 
+## The whole map against the evidence
+
+`tools/audit/run.sh` measures the ground, trees, buildings, bridges and roof colors against the 2016 survey, five aerials and current OpenStreetMap. It prints today's numbers beside those of December 30, 2026, the best so far and the repair targets, and fails if a finished repair has been undone. Run it before and after a change to the pipeline or the map data: see [its README](../tools/audit/README.md). `node --test test/audit.test.js` tests the audit's own measurements and `pipeline/patch_data.py`.
+
 ## Mesh normals
 
 Run `node --test test/meshNormals.test.js test/kendrick.test.js` to check the station, scenery and Kendrick Place. Test the source geometry before baking. The exporter can supply a fallback normal that hides a problem in the master.
@@ -33,6 +37,17 @@ These views show the stepped gable at Southern Station and the center of the Wor
 ```sh
 node tools/photo.mjs out/normals_ 800x600 "42,39,-874,29,38,-866@0@45" "-365,38,-62,-365,12,-63@0@55"
 ```
+
+## Holes in the ground
+
+Two checks look for places where someone on foot sees what lies under the city. Each finds what the other misses.
+
+- **Gaps between triangles.** `node tools/holes.mjs` builds the whole city without a browser and looks for sides that only one triangle of the ground has. At each one it follows sight lines outward, whether the ground steps there or just ends. A side behind a retaining wall or under a building doesn't count. `test/holes.test.js` runs the same check, so new gaps fail the tests. It takes about 30 seconds and also covers the seam at the edge of the map and the shores of the creeks and ponds. The same file checks that the ground's shader draws every triangle, which the check relies on.
+- **The finished picture.** `node tools/holes.mjs --look` looks at the city from eye height every 8 m, in three directions, and measures the depth of each picture. A point that lies under the ground was seen through a hole. Inside a shore, that means under the water. On a busy Apple M3 the whole map took 36 minutes, or 29 as two halves side by side, so it isn’t part of the tests. To split it, start each half with its own `PORT`: `PORT=6701 node tools/holes.mjs --look -1024,-1024,1024,0` and `PORT=6702 node tools/holes.mjs --look -1024,0,1024,1024`, half a minute apart. Run it after changing what a shader leaves out. Name a box to check one place: `node tools/holes.mjs --look 0,-700,96,-600`. Without a Mac's graphics card, always do that.
+
+`test/holes.json` is for holes that `--look` knows and lets pass, by x, y and z. It is empty, so any hole makes it fail. Don't add any.
+
+Neither check sees a hole that opens only from the air, ground that is closed but sinks too low, or gaps that only the converted blocks have. `--look` also skips eyes under a bridge or roof, and a small opening can fall between two eyes.
 
 ## Export checks
 
