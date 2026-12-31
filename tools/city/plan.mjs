@@ -70,7 +70,7 @@ if (import.meta.main) {
     inputs = keys(sharedKey(entries), await scan());
     if (process.env.FULL_BUILD !== 'true') {
       const previous = await latestCity();
-      const city = await downloadCity(previous, 'out/previous', { full: true, surface: true });
+      const city = await downloadCity(previous, 'out/previous', { full: true, surface: true, live: true });
       ids = await reuse(city, inputs, process.env.GITHUB_SHA, 'out/previous', 'out/reused');
     }
   } catch (error) {

@@ -150,26 +150,8 @@ function seating(g) {
   couch(224, 36, 0, 3); chair(216, 34, 1.4); table(230, 36, false);
 }
 
-// Thin slats alternate direction across two-foot squares. Fade the individual
-// joints at distance and retain the larger checker pattern in the baked atlas.
-export function regasMaterial() {
-  return propMat({ side: DoubleSide, fade: true,
-    // A dark albedo alone leaves the open-sky environment reflected on
-    // the uphill drive. The ceiling blocks most of that hemisphere.
-    // Leave the actual lamps and their local pools of light intact.
-    tweak(shader) {
-      shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', `
-        #include <aomap_fragment>
-        if(abs(gx)<3.28 && gd>0. && gd<19.6 && vOb.y<33.73) {
-          float roof = smoothstep(.4,6.32,gd);
-          // Vertical grille bars see more of the street than the ramp.
-          float blocked = mix(.63,.79,smoothstep(.25,.85,abs(vOn.y)));
-          float occlusion = 1.-roof*mix(blocked,.22,uNight);
-          reflectedLight.indirectSpecular *= occlusion;
-          reflectedLight.directSpecular *= occlusion;
-        }`);
-    },
-    color: `
+// What changes the colors here after paint(). Listed in ownPaint.js, so that games can draw it up close too.
+export const REGAS_PAINT = `
     // Attenuate daylight deep under the Williams soffit. The side
     // slot above the parapet admits a narrow wash from the alley.
     vec2 garage = vOb.xz - vec2(-10.3,-901.4);
@@ -283,7 +265,28 @@ export function regasMaterial() {
       float fine = 1. - smoothstep(.024,.17,fw);
       float value = .72 + .42 * turn + .16 * h21(cell) + fine*(.21*(h21(cell+plank)-.5)+.25*(grain-.5)-.56*line);
       diffuseColor.rgb *= mix(value,1.,smoothstep(.4,1.2,fw));
-    }`, emis: `
+    }`;
+
+// Thin slats alternate direction across two-foot squares. Fade the individual
+// joints at distance and retain the larger checker pattern in the baked atlas.
+export function regasMaterial() {
+  return propMat({ side: DoubleSide, fade: true,
+    // A dark albedo alone leaves the open-sky environment reflected on
+    // the uphill drive. The ceiling blocks most of that hemisphere.
+    // Leave the actual lamps and their local pools of light intact.
+    tweak(shader) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', `
+        #include <aomap_fragment>
+        if(abs(gx)<3.28 && gd>0. && gd<19.6 && vOb.y<33.73) {
+          float roof = smoothstep(.4,6.32,gd);
+          // Vertical grille bars see more of the street than the ramp.
+          float blocked = mix(.63,.79,smoothstep(.25,.85,abs(vOn.y)));
+          float occlusion = 1.-roof*mix(blocked,.22,uNight);
+          reflectedLight.indirectSpecular *= occlusion;
+          reflectedLight.directSpecular *= occlusion;
+        }`);
+    },
+    color: REGAS_PAINT, emis: `
     // The town's glow keeps the upper walls readable at night (IMG_8415).
     if(vOb.y>34.) totalEmissiveRadiance+=diffuseColor.rgb*vec3(.03,.028,.025)*uNight*uNight;
     // The dark glass reflects the pale sky and the uneven tree line.

@@ -95,10 +95,11 @@ export async function landmarkMeshes() {
 // Runs f with stand-ins for the canvases that signs and textures are painted
 // on. They stay blank, and only shapes come out right.
 export async function withoutBrowser(f) {
-  const blank = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * w * h) }), plain = { measureText: () => ({ width: 100 }), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), getImageData: (x, y, w, h) => blank(w, h), createImageData: blank }, before = [globalThis.document, globalThis.Path2D];
-  globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : plain[k] ?? (() => {}), set: (o, k, v) => { o[k] = v; return true; } }) }) };
+  const blank = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * w * h) }), plain = { measureText: () => ({ width: 100 }), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), getImageData: (x, y, w, h) => blank(w, h), createImageData: blank }, before = [globalThis.document, globalThis.Path2D, globalThis.OffscreenCanvas];
+  const canvas = () => ({ width: 1, height: 1, getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : plain[k] ?? (() => {}), set: (o, k, v) => { o[k] = v; return true; } }) });
+  globalThis.document = { createElement: canvas }; globalThis.OffscreenCanvas = class { constructor() { return canvas(); } };
   globalThis.Path2D = class { constructor() { return new Proxy(this, { get: () => () => {} }); } };
-  try { return await f(); } finally { for (const [k, v] of [['document', before[0]], ['Path2D', before[1]]]) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
+  try { return await f(); } finally { for (const [k, v] of [['document', before[0]], ['Path2D', before[1]], ['OffscreenCanvas', before[2]]]) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
 }
 // Spots by building, as in test/level.json: x, y, z in decimeters, one after
 // the other. fresh() returns those that the file doesn't have, and trimmed()
