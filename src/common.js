@@ -3,7 +3,7 @@ import * as T from 'three';
 export const V3 = T.Vector3, C = (h) => new T.Color(h);
 const v3 = (x = 0, y = 0, z = 0) => ({ value: new V3(x, y, z) }), f1 = (v = 0) => ({ value: v });
 export const U = {
-  uTime: f1(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uGlow: v3(), uCloud: v3(), uFog: f1(1), uNight: f1(), uGray: f1(), uHero: v3(), uEye: v3(), uCut: f1(1), uLamp: { value: null }, uCloudAmt: f1(.5), uStars: f1(), uWind: f1(1), uFlash: v3(), uFlashP: { value: new T.Vector4() }, uDimBrick: f1(),
+  uTime: f1(), uSunDir: v3(0, 1, 0), uSunCol: v3(1, 1, 1), uZen: v3(), uHor: v3(), uGlow: v3(), uCloud: v3(), uFog: f1(1), uNight: f1(), uGray: f1(), uHero: v3(), uEye: v3(), uCut: f1(1), uLamp: { value: null }, uCloudAmt: f1(.5), uStars: f1(), uWind: f1(1), uFlash: v3(), uFlashP: { value: new T.Vector4() },
 };
 // ---- time of day. sun = [azimuth, elevation] in degrees; at night it is the moon.
 const LOOK = [
@@ -136,7 +136,7 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
  }
  // Jackson ramp paving. Running bond with the long edge across the street.
  // Reused brick: grime in broad patches, pale dust where it is scrubbed, and
- // dirt in the joints. src/brickPlugin.js starts from the far color here.
+ // dirt in the joints.
  if(id>30.5 && id<31.5){
    vec2 k=vec2(dot(p.xz,vec2(.613117,.789992)),dot(p.xz,vec2(.789992,-.613117)))/vec2(.2032,.1016);
    k.x+=.5*mod(floor(k.y),2.);

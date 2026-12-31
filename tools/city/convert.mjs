@@ -11,6 +11,7 @@ import sharp from 'sharp';
 import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
 import { formats, liveMap, sheetName, swatchSurface } from '../../src/blockTextures.js';
 import { NUMBERS, SPOT } from '../../src/surfaceRows.js';
+import { sections } from '../../src/roadTable.js';
 import { inspectMlod, ktx2Blocks, mixedColors } from './check.mjs';
 import { packSigns } from './signs.mjs';
 
@@ -136,7 +137,8 @@ const surfaceOf = material => material?.getMetallicRoughnessTexture()?.getImage(
 
 // The map of which surface lies where on the sheet, which no material uses, and the numbers that each is drawn from (src/surfaceRows.js)
 function liveOf(material, sheet, root) {
-  const rows = material?.getExtras().surfaceRows;
+  const { surfaceRows: rows, roads } = material?.getExtras() ?? {};
+  if (roads) return { roads };
   if (!rows) return null;
   const map = root.listTextures().find(texture => texture.getName() === sheet.getName().replace(/_color$/, '_surfaces'));
   if (!map?.getImage()) throw new Error('A sheet of surfaces without its map');
@@ -312,7 +314,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     const uv = primitive.getAttribute('TEXCOORD_0')?.getArray();
     if (!uv) throw new Error('Baked texture without TEXCOORD_0');
     if (ground) {
-      add(sheet, { image, ground, exact: true }, { primitive, matrix, index });
+      add(sheet, { image, ground, live, exact: true }, { primitive, matrix, index });
       continue;
     }
     if (!sheets.get(sheet)) {
@@ -412,7 +414,13 @@ async function writeSurface(image, stem, temp, ktx) {
   return { surface: await compress(input, `${stem}-surface`, temp, ktx, 1, true) };
 }
 
-export async function writeLive({ image, rows }, stem, sheet) {
+export async function writeLive({ image, rows, roads }, stem, sheet) {
+  if (roads) {
+    const { data, ...sizes } = roads, bytes = Buffer.from(data, 'base64');
+    if (bytes.length !== sections(sizes).groups * 16) throw new Error('Unexpected size of a table of road paint');
+    await writeFile(liveMap(stem), await pack(bytes, { level: 9 }));
+    return { live: sizes };
+  }
   const { data, info: { width, height } } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   if (width * SPOT !== sheet.width || height * SPOT !== sheet.height) throw new Error('A map of surfaces must match its sheet');
   const numbers = Buffer.from(rows, 'base64'), count = numbers.length / 4 / NUMBERS, spots = new Uint8Array(width * height * 2);

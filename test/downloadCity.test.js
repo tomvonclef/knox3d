@@ -5,7 +5,7 @@ import { lstat, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { filesOf } from '../src/blockTextures.js';
+import { filesOf, LIVE_SHADERS } from '../src/blockTextures.js';
 import { downloadCity } from '../src/downloadCity.js';
 
 function sha256(bytes) {
@@ -43,9 +43,10 @@ async function makeRelease(root, commit, tiles, { omitBase = [], omitFull = [] }
     archives['city-full-textures.tar'] = { sha256: sha256(fullTar), bytes: fullTar.length };
     blobs.set(`/download/city-${commit}/city-full-textures.tar`, fullTar);
   }
-  for (const [kind, archive] of [['surface', 'city-surface-textures.tar'], ['brick', 'city-brick-maps.tar']]) {
+  for (const [kind, archive] of [['surface', 'city-surface-textures.tar'], ['live', 'city-live-surfaces.tar']]) {
     const files = tiles.flatMap(tile => filesOf(tile)[kind]);
     if (!files.length) continue;
+    if (kind === 'live') files.push(...LIVE_SHADERS);
     for (const name of files) await writeFile(join(stage, name), `${commit}:${kind}:${name}`);
     const path = join(root, `${commit}-${archive}`);
     execFileSync('tar', ['-cf', path, '-C', stage, ...files]);
@@ -58,7 +59,7 @@ async function makeRelease(root, commit, tiles, { omitBase = [], omitFull = [] }
   return blobs;
 }
 
-function tileFixture(id, { sheet = true, night = false, full = false, surface = false, brick = false } = {}) {
+function tileFixture(id, { sheet = true, night = false, full = false, surface = false, live = false } = {}) {
   return {
     id,
     parts: [
@@ -70,7 +71,7 @@ function tileFixture(id, { sheet = true, night = false, full = false, surface = 
         ...(night ? { night: 1024 } : {}),
         ...(full ? { full: 4096 } : {}),
         ...(surface ? { surface: 1024 } : {}),
-        ...(brick ? { brick: { size: [1024, 1024], kinds: [[16, 0]] } } : {}),
+        ...(live ? { live: { size: [512, 512], rows: 3 } } : {}),
       }] : []),
     ],
   };
@@ -362,11 +363,11 @@ test('rejects collisions with unowned files before journaling recovery metadata'
   }
 });
 
-for (const [kind, archiveName, file] of [['surface', 'city-surface-textures.tar', 'b3-sheet-surface.astc.gz.bin'], ['brick', 'city-brick-maps.tar', 'b3-sheet-brick.gz.bin']]) test(`${kind} files arrive only when asked for, and leave when no longer wanted`, async () => {
+for (const [kind, archiveName, file] of [['surface', 'city-surface-textures.tar', 'b3-sheet-surface.astc.gz.bin'], ['live', 'city-live-surfaces.tar', 'b3-sheet-live.gz.bin'], ['live', 'city-live-surfaces.tar', 'walls.wgsl']]) test(`${kind} files such as ${file} arrive only when asked for, and leave when no longer wanted`, async () => {
   const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-optional-'));
   try {
     const commit = `${kind}111`, dest = join(work, 'mesh');
-    const release = await makeRelease(work, commit, [tileFixture('b3', { full: true, surface: true, brick: true })]);
+    const release = await makeRelease(work, commit, [tileFixture('b3', { full: true, surface: true, live: true })]);
     const archive = `/download/city-${commit}/${archiveName}`;
     await withMockFetch([release], async requests => {
       const plain = await downloadCity(commit, dest, { full: true });
@@ -390,14 +391,14 @@ for (const [kind, archiveName, file] of [['surface', 'city-surface-textures.tar'
   }
 });
 
-test('a city from before there were surface sheets or brick maps still installs when they are asked for', async () => {
+test('a city from before there were surface sheets or live surfaces still installs when they are asked for', async () => {
   const work = await mkdtemp(join(tmpdir(), 'knox3d-dl-older-'));
   try {
     const commit = 'older11', dest = join(work, 'mesh');
     const release = await makeRelease(work, commit, [tileFixture('b3', { full: true })]);
     await withMockFetch([release], async requests => {
-      await downloadCity(commit, dest, { full: true, surface: true, brick: true });
-      assert.ok(!requests.some(url => /surface|brick/.test(url)));
+      await downloadCity(commit, dest, { full: true, surface: true, live: true });
+      assert.ok(!requests.some(url => /surface|live/.test(url)));
       assert.ok((await readdir(dest)).includes('manifest.json'));
     });
   } finally {

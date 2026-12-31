@@ -11,6 +11,7 @@ import { addWater } from './water.js';
 import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
 import { pixelsPerMeter } from './density.js';
+import { packRoads } from '../src/roadTable.js';
 import { FACADE, facadeRow, fits, fitWall, markPiece, PATTERN, patternRow, rowList, SPOT, TINTED } from '../src/surfaceRows.js';
 
 const GLOW = 4; // night-light textures hold a quarter of the real brightness; the material's emissive strength puts it back
@@ -207,7 +208,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
         const x = (P[k] + P[k + 3] + P[k + 6]) / 3, z = (P[k + 2] + P[k + 5] + P[k + 8]) / 3;
         if (!inBox(x, z) || P[k + 1] > W0.groundAt(P[k], P[k + 2]) + .25) continue;
       } tris.push(t); for (let j = 0; j < 3; j++) { u.push(...groundUV(P[k + j * 3], P[k + j * 3 + 2])); ta.push(1, 0, 0); fa.push(0, 1, 0); } } L.push(mk(S, tris, new Float32Array(u), new Float32Array(ta), new Float32Array(fa), [], marks && S.kind === 'paint' ? 2 : 0)); if (marks && S.kind === 'paint') painted.push([S, tris]); if (S.kind === 'ground') { for (const q of P) pos.push(q); for (const q of S.a.get('normal')) nor.push(q); for (let i = 0; i < u.length; i += 2) uv.push(u[i], 1 - u[i + 1]); } }
-    if (pos.length) { const im = await run(L, ground, ground, base), m = addMat(name + '_ground', im), w = weldBaked({ position: rel(pos), normal: nor, uv }); glb.node({ name: 'ground', mesh: glb.mesh('ground', [{ ...w, material: m }]) }, root); total += w.index.length / 3; }
+    if (pos.length) { const im = await run(L, ground, ground, base), m = addMat(name + '_ground', im), w = weldBaked({ position: rel(pos), normal: nor, uv }); if (live) { const table = packRoads(painted.flatMap(([S, tris]) => tris.map(t => [0, 1, 2].map(j => { const c = t * 3 + j, four = k => S.a.get(k).slice(c * 4, c * 4 + 4), P = S.a.get('position'); return [P[c * 3], P[c * 3 + 2], ...four('aA'), ...four('aB'), ...four('aC')]; }))), box), { data, ...sizes } = table; rep.roads = sizes; glb.j.materials[m].extras = { ...glb.j.materials[m].extras, roads: { ...sizes, data: base64(data) } }; } glb.node({ name: 'ground', mesh: glb.mesh('ground', [{ ...w, material: m }]) }, root); total += w.index.length / 3; }
     else for (const m of L) m.geometry.dispose();
     if (painted.length) total += rep.markTriangles = await addMarks(painted, pos);
     rep.waterTriangles = await addWater(glb, root, water, box, pos);

@@ -180,8 +180,8 @@ test('the blocks are squares that never overlap, each named for its id', () => {
 
 test('a block without its own texture settings leaves them to the exporter', () => {
   const name = 'x', box = [0, 1, 2, 3];
-  assert.deepEqual(exportArguments({ name, box }), ['x', '0,1,2,3', '--marks', '--bricks']);
-  assert.deepEqual(exportArguments({ name, box, density: 8, ground: 2048 }), ['x', '0,1,2,3', '--density', '8', '--ground', '2048', '--marks', '--bricks']);
+  assert.deepEqual(exportArguments({ name, box }), ['x', '0,1,2,3', '--marks', '--live']);
+  assert.deepEqual(exportArguments({ name, box, density: 8, ground: 2048 }), ['x', '0,1,2,3', '--density', '8', '--ground', '2048', '--marks', '--live']);
 });
 
 test('a city is packed only when every block is there and from the same version', () => {
@@ -191,13 +191,13 @@ test('a city is packed only when every block is there and from the same version'
   assert.throws(() => collect(records.with(3, { ...records[3], source: 'b' })), /different versions: a, b/);
 });
 
-test('full-size textures, surface sheets and brick maps are kept apart from the files that every game needs', () => {
-  const parts = [{ file: 'c2-1.mlod', albedo: 'c2-1', sheet: [2048, 2048], full: [4096, 4096], night: [1024, 1024], surface: [1024, 1024], brick: { size: [2048, 2048], kinds: [[16, 0]] } }, { file: 'c2-2.mlod', albedo: 'c2-2.webp' }];
+test('full-size textures, surface sheets and live surfaces are kept apart from the files that every game needs', () => {
+  const parts = [{ file: 'c2-1.mlod', albedo: 'c2-1', sheet: [2048, 2048], full: [4096, 4096], night: [1024, 1024], surface: [1024, 1024], live: { size: [1024, 1024], rows: 3 } }, { file: 'c2-2.mlod', albedo: 'c2-2.webp' }];
   assert.deepEqual(filesOf({ parts }), {
     base: ['c2-1.mlod', 'c2-1.astc.gz.bin', 'c2-1.bc1.gz.bin', 'c2-1-night.astc.gz.bin', 'c2-1-night.bc1.gz.bin', 'c2-2.mlod', 'c2-2.webp'],
     full: ['c2-1-full.astc.gz.bin', 'c2-1-full.bc1.gz.bin'],
     surface: ['c2-1-surface.astc.gz.bin', 'c2-1-surface.bc1.gz.bin'],
-    brick: ['c2-1-brick.gz.bin'],
+    live: ['c2-1-live.gz.bin'],
   });
   assert.deepEqual(filesOf({ parts: [{ file: 'c2-2.mlod', albedo: 'c2-2.webp', surface: [256, 4] }] }).surface, ['c2-2-surface.webp']);
   // rows from before there were surface sheets
