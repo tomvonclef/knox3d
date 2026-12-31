@@ -113,3 +113,13 @@ returns (44–51 samples per site). Crown sizes and heights are estimates
 from the later images and their shadows. The two southern shadows reach
 about 10 m across the paving in October. Leave the older trees, ground
 heights and walking surface in place.
+
+### Electrical yard east of the Convention Center
+
+A curved concrete wall around (−101, 271) holds back the slope around a level yard with two flat white buildings, three transformers and a few cabinets. Compare [April 2023](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236488,3983451,236560,3983523/720x720.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [October 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236488,3983451,236560,3983523/720x720.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917).
+
+The outline and heights come from the 2016 USGS survey, read outward from (−101, 271) every two degrees. The yard is level at 21.95 m. The top of the wall steps between 25.87, 27.36, 28.87 and 30.37 m, 1.5 m at a time, and is highest where the bank behind it rises to 27 m in the east. The runs overlap by one to two meters, as both aerials show. The short returns that close those gaps are estimated, as are the wall's 40 cm thickness and color.
+
+The transformer tanks top out at 26.35 m, their oil tanks at 27.8 m, the fire wall between two of them at 27.1 m and the cabinets at 24.6 and 23.4 m. The arrangement of radiators and bushings is estimated. The gate stands at (−125, 289) and is closed in both aerials. No street photograph of the yard was found.
+
+The terrain has one height every 4 m, so the bank reaches up to 4 m inside the wall before it falls to the yard. The floor is drawn over that ramp.

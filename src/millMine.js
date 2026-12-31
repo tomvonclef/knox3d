@@ -12,6 +12,7 @@ import { poly } from './church.js';
 import { paintSign } from './signs.js';
 import { HUMANIST, millBlade } from './depotLogos.js';
 import { mirrorGlass, mirrorPane } from './reflections.js';
+import { roofColor } from './roofColor.js';
 
 const TURN = 37.8 * Math.PI / 180, C = Math.cos(TURN), S = Math.sin(TURN), O = [8, -909.5], Q = Math.PI / 2;
 export { millPoint };
@@ -266,16 +267,16 @@ function sideBuilding(g, r, W, floor) {
 }
 
 // Flat and low vaulted roofs, set 60 cm or so below their parapets.
-function roofs(g) {
-  const mem = (c = '#8e8b84') => g.set(c, .93, 0, 0, 15);
+function roofs(g, W) {
+  const membrane = roofColor(W, 133, 130), mem = () => g.set(membrane, .93, 0, 0, 15);
   const arch = z => 33.38 + .78 * Math.cos((z + 21.5) / 21.5 * 1.2) ** 1.0 - .28;
   for (let i = 0; i < 12; i++) {
     const a = F - .36 + (B + .4 - F) * i / 12, b = F - .36 + (B + .4 - F) * (i + 1) / 12, y = arch(a), v = arch(b);
     mem().quad([16.6, y, a], [E - .3, y, a], [E - .3, v, b], [16.6, v, b]);
   }
-  mem('#83807a').box((P + 16.6) / 2, 33.42, -18.8, 16.6 - P, .12, 33).box((P + H) / 2, 31.86, -1.2, H - P, .1, 2.8);
+  mem().box((P + 16.6) / 2, 33.42, -18.8, 16.6 - P, .12, 33).box((P + H) / 2, 31.86, -1.2, H - P, .1, 2.8);
   brick(g, .85).box((P + 16.6) / 2, 32.6, -2.5, 16.6 - P, 1.6, .24).box(P, 32.4, -18.5, .24, 2.2, 32);
-  mem('#77756f').box(P / 2, 31.86, -29, P, .1, 16.5);
+  mem().box(P / 2, 31.86, -29, P, .1, 16.5);
   for (const [z, h] of [[-23, 33.75], [-28.5, 33.5]]) { g.set('#a09d95', .7, .2, 0, 19).box(P / 2, (31.9 + h) / 2, z, P - .8, h - 31.9, 2.6); g.set('#38444a', .2, .4).box(P / 2, h - .55, z + 1.31, P - 1.6, .7, .03); }
   for (const [x, z] of [[21, -9], [27.5, -15], [34, -11], [24, -27], [33.5, -31]]) g.roofUnit(() => {
     const y = arch(z) + .1; g.set('#9b9d9b', .6, .3).box(x, y + .62, z, 2.3, 1.15, 1.6); g.set('#3a3c3d', .7, .2).cyl(x - .5, y + 1.23, z, .42, .06, 14).cyl(x + .55, y + 1.23, z, .42, .06, 14); g.set('#6e706e', .7, .3); for (let k = 0; k < 4; k++) g.box(x, y + .3 + k * .2, z + .81, 1.9, .05, .03);
@@ -464,7 +465,7 @@ export function millMine(W, add) {
   g.set('#8f8c83', .5, .3).box(lead, 32.7, F + .15, .34, .3, .28).box(lead, 32.87, F + .15, .4, .05, .33).cyl(lead, 32.46, F + .13, .12, .2, 4, 1.5, 0, Math.PI / 4).cyl(lead, (foot + 32.4) / 2, F + .11, .062, 32.4 - foot, 12);
   for (const y of [28.5, 31.02]) g.box(lead, y, F + .1, .22, .07, .16);
   metal(g).cyl(lead, foot, F + .11, .085, .2, 12).cyl(lead + .1, foot - .02, F + .15, .075, .2, 12, 1, 0, 0, Q);
-  yardWall(g, r, floor); sideBuilding(g, r, W, floor); roofs(g); patioRoof(g, W);
+  yardWall(g, r, floor); sideBuilding(g, r, W, floor); roofs(g, W); patioRoof(g, W);
   canopy(g, W, floor); backRoom(g, floor);
   const sign = blade(g), shelter = [[E - 30, B + 1.2, PLAN.posts + 1.45, .5, 31.75, .1], [-.2, -40, P + 30, F - .1, 31.32, .14], [DOORS[0], -9, DOORS[1], F, 29.6, .45]], roofed = street({ roofs: shelter, lamp: .42, mirror: mirrorGlass([...millPoint(52, 14).slice(0, 1), 29.4, millPoint(52, 14)[1]], 24, .17) });
   g.recordWall(walls, H, 0, E, 0, 31.1, 33); g.recordWall(walls, E, F, E, B, 30.5, 33.4); g.recordWall(walls, E, B, P, B, 27.5, 33.4);

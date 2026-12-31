@@ -5,6 +5,7 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const A = .43, X = 113.6, Z = 11.6, C = Math.cos(A), S = Math.sin(A), Q = Math.PI / 2;
 const world = (u, h, v) => [X + C * u + S * v, h, Z - S * u + C * v];
@@ -19,7 +20,7 @@ const level = 34.726;
 // Ledges measured at the same nine heights on both street faces. The
 // recessed panes continue around a narrow metal corner post. The south
 // end of the second ribbon has an open bay under the projecting slab.
-function office(g) {
+function office(g, W) {
   const random = rng(473), edge = -1.043, front = .151;
   function ribbon(x, length, count, y, balcony) {
     const dx = length / count;
@@ -70,7 +71,7 @@ function office(g) {
     g.pop();
     brick(g).box(e - .111, glass + .801, n + .636, .221, 1.661, .898);
   }
-  g.set('#8a8580', .9, 0, 0, 15).box(8.24, 64.067, 12.19, 16.48, .558, 22.14);
+  g.set(roofColor(W, 732), .9, 0, 0, 15).box(8.24, 64.067, 12.19, 16.48, .558, 22.14);
   for (const x of [.061, 16.42]) brick(g).box(x, 64.43, 12.212, .196, 1.19, 22.135);
   brick(g).box(8.244, 64.425, 1.207, 16.14, 1.205, .179);
 }
@@ -281,7 +282,7 @@ export function walnutWalk(W) {
 
 export function walnut(W, add) {
   const g = new Geo();
-  office(g);
+  office(g, W);
   service(g);
   lobby(g);
   entrance(W, g);

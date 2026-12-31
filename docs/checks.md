@@ -20,6 +20,8 @@ Recent checks include the Main Street entrance to the City-County Building, the 
 
 The [2025 aerial comparison](../checks/aerial-roofs.md) lists the roofs, decks and demolished buildings corrected across the map, and those left alone.
 
+`node tools/roofs.mjs` compares the color drawn on each flat landmark roof with the color that `city.dat` holds from the October 2025 aerial, and lists the ones that are too light or too dark. Add `--all` to print every roof. Before you change one, compare the 2021 and 2023 aerials too: the 2025 frame was taken with a low sun and tints shadows brown. `test/roofs.test.js` keeps the reasons for the roofs that differ on purpose.
+
 ## Mesh normals
 
 Run `node --test test/meshNormals.test.js test/kendrick.test.js` to check the station, scenery and Kendrick Place. Test the source geometry before baking. The exporter can supply a fallback normal that hides a problem in the master.

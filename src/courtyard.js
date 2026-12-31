@@ -3,6 +3,7 @@
 // their common height are from the 2016 point cloud, the joints from 2025.
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
+import { roofColor } from './roofColor.js';
 
 const line = [[213.86, 209.94], [251.45, 240.39], [276.79, 228.04]];
 const crest = 31.59, foot = 26.9;
@@ -51,7 +52,7 @@ export function courtyard(W, add) {
 // Curved west end of the City County Building lobby. The two generic
 // outlines end in chords at this wing. The arc and the sill are surveyed,
 // the soffit and the panel spacing fitted to the two April 2025 views.
-export function cityCountyArc(add) {
+export function cityCountyArc(W, add) {
   const G = new Geo(), random = rng(318);
   const panels = 16, glass = 24.99, outside = 25.72, eave = 34.1, top = 40.15;
   const angle = i => (-65.15 + 87.45 * i / panels) * Math.PI / 180;
@@ -96,7 +97,7 @@ export function cityCountyArc(add) {
     G.set('#999687');
     ring(i, top, outside + .065, outside - .26);
     wall(i, i + 1, 39.9, top, outside - .26);
-    G.set('#747c80', .9).tri(point(i, 39.9, outside - .26), point(i + 1, 39.9, outside - .26), roofMid);
+    G.set(roofColor(W, 45), .9).tri(point(i, 39.9, outside - .26), point(i + 1, 39.9, outside - .26), roofMid);
   }
   G.tri(point(0, 39.9, 23.3), point(0, 39.9, outside - .26), roofMid);
   G.tri(point(panels, 39.9, outside - .26), point(panels, 39.9, 23.3), roofMid);
@@ -111,7 +112,7 @@ export function cityCountyArc(add) {
 // City County Building. The 2016 cloud resolves the cantilevered crown,
 // sunken roof, service penthouse and the lower terrace on the river side.
 // Mullions and spandrel heights are fitted to the three April 2025 views.
-export function cityCountyTower(add) {
+export function cityCountyTower(W, add) {
   const G = new Geo(), walls = [], random = rng(486);
   const length = 148.07, depth = 30.53, river = 52.9;
   const concrete = '#c4c2bc', metal = '#bab9b2';
@@ -224,7 +225,7 @@ export function cityCountyTower(add) {
   });
   slab(.3, length - .3, 28.8, river, 34.79, 35.17, '#a7a59e');
   const westRoom = rect(.52, 63.35, 29, river - .2);
-  slab(.52, 63.35, 29, river - .2, 38.95, 39.22, '#8b8b88');
+  slab(.52, 63.35, 29, river - .2, 38.95, 39.22, roofColor(W, 45));
   // The east return reaches v=51.2 at its nose. The original wide
   // curve filled the court all the way back to the tower.
   const arc = Array.from({ length: 17 }, (_, i) => {
@@ -233,8 +234,8 @@ export function cityCountyTower(add) {
   });
   const eastRoom = [[84.1, 29], ...arc, [95.1, 46], [95.1, 52.7],
     [length - .52, 52.7], [length - .52, 29]];
-  slab(84.1, 95.1, 29, 46, 38.95, 39.22, '#8b8b88');
-  slab(95.1, length - .52, 29, 52.7, 38.95, 39.22, '#8b8b88');
+  slab(84.1, 95.1, 29, 46, 38.95, 39.22, roofColor(W, 45));
+  slab(95.1, length - .52, 29, 52.7, 38.95, 39.22, roofColor(W, 45));
   for (let i = 1; i < arc.length; i++) {
     const [x, z] = arc[i - 1], [u, v] = arc[i];
     G.tri([89.35, 39.22, 46], [x, 39.22, z], [u, 39.22, v]);
@@ -271,7 +272,7 @@ export function cityCountyTower(add) {
       if (y > 48) belt(L, y - .35, y + .34, inset ? '#908f8c' : concrete);
     }
   });
-  slab(-.12, length + .12, -.13, depth + .13, 58.98, 59.43, '#8a8d8e');
+  slab(-.12, length + .12, -.13, depth + .13, 58.98, 59.43, roofColor(W, 162));
   around(rect(0, length, 0, depth), L => {
     belt(L, 58.98, 61.06);
     G.set('#9a9a96');
@@ -280,7 +281,7 @@ export function cityCountyTower(add) {
   });
 
   // The central service floor sits well back from both parapets.
-  slab(21, 127, 6.5, 24, 59.4, 64.38, '#b5b3ab');
+  slab(21, 127, 6.5, 24, 59.4, 64.38, roofColor(W, 162));
   around(rect(21, 127, 6.5, 24), L => {
     G.set('#63655f', .67, .29);
     strip(.3, L - .3, 60, 62.2, .05);

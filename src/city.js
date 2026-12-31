@@ -129,6 +129,7 @@ import { tracksParked } from './tracksStreet.js';
 import { southRoad } from './depotPlan.js';
 import { STREET_LIGHT } from './depotPlan.js';
 import { blountTerrace } from './blountCourt.js';
+import { albedo, pitchedTone, roofTone } from './roofColor.js';
 import { blountFlats, roofLayout, drawLayout } from './roofLayouts.js';
 import { Roofs } from './roofs.js';
 import { shrubs } from './park.js'; import { churchBeds } from './church.js'; import { conventionBeds } from './convention.js';
@@ -398,7 +399,7 @@ ${WALL}${FACADES}`;
     else { // pitched: gable, gable across, hip, or a sloped skirt round a flat middle, with eaves, fascia and soffit
       const ring = P[0], ty = form ? form[0] : 3, rh = gab / 10; let bl = 0, bd = [1, 0]; if (form && ty < 4) bd = [Math.cos(form[1] / 57.2958), Math.sin(form[1] / 57.2958)]; else for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], L = a.distanceTo(b); if (L > bl) { bl = L; bd = [(b.x - a.x) / L, (b.y - a.y) / L]; } }
       let u0 = 1e9, u1 = -1e9, w0 = 1e9, w1 = -1e9; for (const p of ring) { const u = p.x * bd[0] + p.y * bd[1], w = -p.x * bd[1] + p.y * bd[0]; u0 = Math.min(u0, u); u1 = Math.max(u1, u); w0 = Math.min(w0, w); w1 = Math.max(w1, w); }
-      const um = (u0 + u1) / 2, wm = (w0 + w1) / 2, hu = (u1 - u0) / 2, hw = (w1 - w0) / 2, gable = ty < 3, hr = gable ? hu : Math.max(0, hu - hw * .95), sl = form ? albedo(form.slice(3)) : rc, [sr, sg, sb] = form ? form.slice(3) : [1, 1, 1], cover = !form ? 0 : sg > sr * 1.045 && sg > 105 ? 2 : sr > sb * 1.24 && sr > 150 ? 3 : 1, rw = [cover, 0, 1, H], rcol = sl.map(q2 => q2 * (cover === 2 ? .85 : cover === 3 ? .85 : .8) + .01), O = .42, F = .2, n = ring.length, trim = lk.trim || [.5, .48, .44];
+      const um = (u0 + u1) / 2, wm = (w0 + w1) / 2, hu = (u1 - u0) / 2, hw = (w1 - w0) / 2, gable = ty < 3, hr = gable ? hu : Math.max(0, hu - hw * .95), [rcol, cover] = pitchedTone(form ? form.slice(3) : roof, !!form), rw = [cover, 0, 1, H], O = .42, F = .2, n = ring.length, trim = lk.trim || [.5, .48, .44];
       if (seed === 386 && hillBroadwayRoof(part, yard) ||
           (seed === 932 || seed === 875) && eleventhGables(part, yard)) {
         if (home) dress(home, W, t, sid, col, { ring, y1, rh:0, bd, col:rcol, w:rw, flatWing:true }, q.leaves > 30, beds);
@@ -451,10 +452,7 @@ ${WALL}${FACADES}`;
   // [cap, inner face] of a parapet: glazed tile, stone or folded metal on top; roofing turned up behind, or bare wall
   function capOf(sid, seed, col, ro) { const f = seed * .7548 % 1, g = seed * .3247 % 1, L = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }; const cap = sid === 0 ? L(['#8a4b34', '#9d9484', '#6d706e', '#b9b4a6', '#54402f'][f * 5 | 0]) : sid === 1 ? L(['#b8ad98', '#9a9284', '#7b7d79'][f * 3 | 0]) : L(['#8f928f', '#b6b4ab', '#5f6361', '#a59f92'][f * 4 | 0]); return [cap, g < .62 ? ro.map(q2 => q2 * .82) : g < .84 ? L('#2f2d2b') : col.map(q2 => q2 * .8)]; }
   // the photo is stretched bright, and the air in it adds blue: take both out before calling the color paint
-  function albedo(q) { const P = [0, 1, 2].map(i => Math.max(.012, Math.pow(q[i] / 255, 2.2) - [.022, .036, .05][i])), Y = P[0] * .3 + P[1] * .59 + P[2] * .11, K = Math.pow(Y, .36) * .91; return P.map(v => (v * .75 + Y * .25) * K); }
-  // bluish dark roofs are black membrane under a blue sky, not blue metal
-  function roofKind([a, b, c], sid, seed) { const l = (a + b + c) / 3, w = (a - c) / (l + 1), f = seed * .618 % 1; 
-    const D = albedo([a, b, c]); if (l > 158) { const k = f < .16 ? .72 : .92 + .14 * f; return [D.map(q2 => q2 * k), 0]; } if (w > .2) return [D.map(q2 => q2 * 1.5), 3]; return [D.map(q2 => q2 * 1.75 + .012), b > a * 1.04 || l < 112 ? 2 : 1]; }
+  function roofKind(roof, sid, seed) { return roofTone(roof, .92 + .14 * (seed * .618 % 1)); }
   function pip(x, z, P) { let c = false; for (const r of P) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.y > z) !== (b.y > z) && x < (b.x - a.x) * (z - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
   function seg0(r) { let b = 0, a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q2 = r[(i + 1) % r.length], L = p.distanceTo(q2); if (L > b) { b = L; a = -Math.atan2(q2.y - p.y, q2.x - p.x); } } return a; }
   for (const t of tiles.values()) { const g = new T.BufferGeometry(), F = (k, n) => new T.Float32BufferAttribute(t[k].concat(t.x[k]), n), core = t.p.length / 3; g.setAttribute('position', F('p', 3)); g.setAttribute('normal', F('n', 3)); g.setAttribute('color', F('c', 3)); g.setAttribute('aW', F('w', 4)); g.setAttribute('aS', F('s', 4)); const m = new T.Mesh(g, bm); m.userData.facadeWalls = t.walls; m.castShadow = m.receiveShadow = true; m.onBeforeShadow = () => g.setDrawRange(0, core); m.onAfterShadow = () => g.setDrawRange(0, Infinity); scene.add(m); }

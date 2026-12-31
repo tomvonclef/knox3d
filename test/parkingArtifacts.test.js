@@ -65,3 +65,13 @@ test('clearance exclusions match the baked city and leave the surveyed Jackson r
     assert.ok(!W.parkingArtifact(x / 10, z / 10));
   }
 });
+
+test('orange containers, cars and bare earth no longer stand in as tents', () => {
+  const { tents } = W.cars, shown = [], hidden = [];
+  for (let i = 0; i < tents.length; i += 3) (W.parkingArtifact(tents[i], tents[i + 1]) ? hidden : shown).push([tents[i], tents[i + 1]]);
+  const near = (list, x, z) => list.some(p => Math.hypot(p[0] - x, p[1] - z) < .1);
+  for (const [x, z] of [[751.38, -867.8], [734.21, -865.68], [284.55, -784.05], [-617.38, -551.05], [-658.71, -151.32], [-538.43, 689.55], [-946.11, 896.89]]) assert.ok(near(hidden, x, z), [x, z].join());
+  // The marquee west of the tracks, and canopies between the cars.
+  for (const [x, z] of [[-634.36, -401.88], [-551.04, -169.12], [-718.9, 293.3], [-148.59, 699.9]]) assert.ok(near(shown, x, z), [x, z].join());
+  assert.equal(tents.length, 66 * 3, 'every detection keeps its place in the draws');
+});

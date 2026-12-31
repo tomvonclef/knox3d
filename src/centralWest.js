@@ -10,6 +10,7 @@ import { hole, rect, solid } from './market.js';
 import { up } from './church.js';
 import { fascia, roundel } from './pubLettering.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const turn = .67, central = -Math.PI / 2 - Math.atan(.421);
 const toJackson = (s, d) => [s * Math.cos(central) + d * Math.sin(central), d * Math.cos(central) - s * Math.sin(central)];
@@ -247,7 +248,7 @@ function jackson(g, r, a, b) {
   g.pop();
 }
 
-function roof(g, A, B, C, D, E) {
+function roof(g, W, A, B, C, D, E) {
   // Small timber roof and clerestory behind the Jackson parapet.
   g.push(-20.284,28.298,12.316,0,-4.31);
   // The front beam sits higher than the parapet. Leave the gaps
@@ -300,7 +301,7 @@ function roof(g, A, B, C, D, E) {
   }
   const [a, b, c, d, e] = path.map((p, i) => vertex(p, ridge[i]));
   const m = vertex(toJackson(divide, setback), 26.81);
-  iron(g, '#bdb3a0');
+  g.set(roofColor(W, 711), .9);
   up(g, a, b, c); up(g, a, c, m); up(g, a, m, e); up(g, e, m, d);
   g.push(0, 0, 0, 0, central);
   // The old plant envelope overlapped the timber clerestory. Keep a
@@ -1114,7 +1115,7 @@ export function centralWest(W, add) {
   g.pop();
   entrance(g, C, B);
   jackson(g, r, B, A);
-  roof(g, A, B, C, D, E);
+  roof(g, W, A, B, C, D, E);
   streetFurniture(g, W);
   crossingLamp(g, W);
   pubDetails(g, A, B, C, W);

@@ -8,6 +8,7 @@ import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { poly, ring, teeth, up } from './church.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const x0 = 13.15, z0 = -8.83, radius = 2.08, central = -Math.PI / 2 - Math.atan(.421);
 const seam = -5.81, east = 22.86;
@@ -277,7 +278,7 @@ function centralStreet(g, r) {
 }
 
 // The party wall toward the tracks and the roof, which falls to the east.
-function shells(g) {
+function shells(g, W) {
   const [x, z] = at(central, seam), end = x0 + east;
   const wall = (a, b, topA, topB = topA) => {
     g.quad([a[0], 22.4, a[1]], [b[0], 22.4, b[1]], [b[0], topB, b[1]], [a[0], topA, a[1]]);
@@ -288,14 +289,14 @@ function shells(g) {
   const [l, t] = at(central, 0, radius - .27);
   const [m, n] = at(central, seam, radius - .27);
   wall([x, z], [m, n], 34.84);
-  metal(g, '#60584c');
+  g.set(roofColor(W, 649), .92);
   up(g, [x, 34.73, z], [end, 32.69, z], [end, 32.69, z0 + radius - .19], [x0, 34.73, z0 + radius - .19]);
   up(g, [x, 34.73, z], [m, 34.73, n], [l, 34.73, t], [x0, 34.73, z0 + radius - .19]);
 }
 
 export function sullivan(W, add) {
   const g = new Geo(), r = rng(1888);
-  corner(g, r); turret(g, r); jackson(g, r); centralStreet(g, r); shells(g);
+  corner(g, r); turret(g, r); jackson(g, r); centralStreet(g, r); shells(g, W);
   const mesh = add(g, 207.4, 0, -855.6, .67);
   mesh.name = 'sullivans_saloon'; mesh.material = lit();
   fascia(mesh);

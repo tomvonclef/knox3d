@@ -33,6 +33,7 @@ import { lilyCorner } from './lilyCorner.js';
 import { millYard } from './millYard.js';
 import { depotDetails } from './depotDetails.js';
 import { muralWall } from './muralWall.js';
+import { utilityYard } from './utilityYard.js';
 import { meltingPot, meltingPotSigns } from './meltingPot.js';
 import { cokeBuilding, cokeSigns } from './cokeBuilding.js';
 import { crossingSignal } from './crossingSignal.js';
@@ -146,6 +147,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   millYard(W, add);
   depotDetails(W, add);
   muralWall(W, add);
+  utilityYard(W, add);
   meltingPot(W, add);
   cokeBuilding(W, add);
   crossingSignal(W, add);
@@ -176,9 +178,9 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   blount(W, add);
   andrewJohnson(W, add);
   farragut(add);
-  holston(add);
-  burwell(add);
-  arcade(add);
+  holston(W, add);
+  burwell(W, add);
+  arcade(W, add);
   out.sign = theatre(g, mat);
   gayBridge(W, add);
   flotilla(W, out, mat);

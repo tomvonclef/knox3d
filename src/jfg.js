@@ -6,6 +6,7 @@ import { solid } from './market.js';
 import { glazed } from './courtblock.js';
 import { lit, shade } from './crossover.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const angle = Math.PI + .659, rightAngle = Math.PI / 2;
 const cream = '#d5d5ce', ink = '#222a30', slate = '#374d68', red = '#632f25';
@@ -117,8 +118,8 @@ function slogan(mesh) {
   panel(mesh, 'best_part_of_the_meal', -.8 + x * Math.cos(a), 53.52, 10.65 - x * Math.sin(a), 3.03, 6.23, material, a);
 }
 
-function roof(g) {
-  g.set('#737578', .94, 0, 0, 5).box(-.41, 46.19, 0, 15.61, .16, 42.64);
+function roof(g, W) {
+  g.set(roofColor(W, 279), .94, 0, 0, 5).box(-.41, 46.19, 0, 15.61, .16, 42.64);
   wall(g);
   for (const x of [-7.95, 7.16]) g.box(x, 47.04, -.1, .54, 1.91, 43.1);
   for (const z of [-21.38, 21.25]) g.box(-.41, 47.02, z, 15.66, 1.91, .36);
@@ -150,10 +151,10 @@ function factoryWindow(g, r, x, y) {
   }
 }
 
-function factory(add) {
+function factory(W, add) {
   const g = new Geo(), r = rng(279);
   wall(g).box(-.41, 33.27, 0, 15.54, 25.94, 42.52);
-  roof(g);
+  roof(g, W);
   for (const x of [-7.54, -.41, 6.72]) wall(g).box(x, 35.98, 21.36, x === -.41 ? .91 : 1.47, 24.1, .35);
   const rows = [29.39, 32.98, 36.56, 40.14, 43.72];
   for (const y of rows) {
@@ -222,7 +223,7 @@ function factory(add) {
 
 // The Jackson Ateliers. The roof along the alley falls about 1.75 m
 // from the tall front parapet to the back of the warehouse.
-function ateliers(add) {
+function ateliers(W, add) {
   const g = new Geo(), r = rng(222);
   const l = -32.91, b = -23.59, f = 19.99, w = 15.69, x = l + w / 2;
   const prism = new T.Shape([[b, 20.31], [f, 20.31], [f, 41.07], [b, 39.29]].map(p => new T.Vector2(...p)));
@@ -230,8 +231,8 @@ function ateliers(add) {
   solid(brick(g), prism, 0, w);
   g.pop();
   brick(g).box(x, 41.24, f - .19, w, .86, .39);
-  g.set('#78706a', .87, 0, 0, 5).box(x, 40.19, -1.8, w + .09, .11, 43.62, -.0408)
-    .box(x, 41.71, f - .19, w + .13, .11, .51);
+  g.set(roofColor(W, 222), .87, 0, 0, 5).box(x, 40.19, -1.8, w + .09, .11, 43.62, -.0408)
+    .set('#78706a', .87, 0, 0, 5).box(x, 41.71, f - .19, w + .13, .11, .51);
   for (const side of [-1, 1]) {
     const u = x + side * (w / 2 - .16);
     brick(g).box(u, 40.41, -1.8, .34, .56, 43.6, -.0408);
@@ -337,7 +338,7 @@ function advertisement(add) {
 }
 
 export function jfg(W, add) {
-  factory(add);
-  ateliers(add);
+  factory(W, add);
+  ateliers(W, add);
   advertisement(add);
 }

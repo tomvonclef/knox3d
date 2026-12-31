@@ -7,6 +7,7 @@ import { face, lit } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { up, ring, teeth } from './church.js';
+import { roofColor } from './roofColor.js';
 
 const yaw = .67 - Math.PI / 2 - Math.atan(.421), s = Math.sin(yaw), c = Math.cos(yaw);
 const world = (u, v) => [207.4 + c * u + s * v, -855.6 - s * u + c * v];
@@ -241,13 +242,13 @@ function workshops(g, r, w, i) {
 }
 
 const p = ([u, d], y) => [u, y, d];
-function shell(g, north, south, left, right, high, low, color) {
+function shell(g, north, south, left, right, high, low, color, top) {
   const a = p(north, high), b = p(south, high), c = p(right, low), d = p(left, low);
   brick(g, color);
   for (const [q, r] of [[d, c], [a, d], [c, b]]) {
     g.quad([q[0], 19.212, q[2]], [r[0], 19.212, r[2]], r, q);
   }
-  g.set('#aba696', .907); up(g, a, b, c, d);
+  g.set(top, .907); up(g, a, b, c, d);
 }
 
 // Remnant pale finish below the projecting brick course on the exposed
@@ -328,11 +329,11 @@ function roof(g, W, row) {
     return [x * c - d * s, x * s + d * c];
   };
   const left = corner(id, i), right = corner(id, j);
-  shell(g, [a, z], [b, z], left, right, top, rear, id === 115 ? '#8a5a40' : '#7c4535');
+  shell(g, [a, z], [b, z], left, right, top, rear, id === 115 ? '#8a5a40' : '#7c4535', roofColor(W, W.city.parts[id][4], W.city.parts[id][0][0][0]));
   if (id === 115) partyWall(g, [b, z], right);
   if (id === 109) {
     const l = corner(108, 3), r = corner(108, 2);
-    shell(g, left, right, l, r, 25.213, 24.806, '#814733');
+    shell(g, left, right, l, r, 25.213, 24.806, '#814733', roofColor(W, 483, 2327));
   }
 }
 

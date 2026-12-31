@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { Geo, rng } from '../src/common.js';
 import { gayUnionBack } from '../src/gayUnion.js';
+import { read } from '../src/read-node.js';
+import { loadWorld } from '../src/world.js';
 
-test('Woodruff roof housings line up on the north side facing Fire Street', () => {
+test('Woodruff roof housings line up on the north side facing Fire Street', async () => {
   const g = new Geo();
-  gayUnionBack(g, rng(424));
+  gayUnionBack(g, rng(424), await loadWorld(read));
   const mesh = new Mesh(g.done(), new MeshBasicMaterial());
   const top = (x,z) => new Raycaster(new Vector3(x,70,z), new Vector3(0,-1,0))
     .intersectObject(mesh)[0]?.point.y;

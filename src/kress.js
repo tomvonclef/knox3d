@@ -5,6 +5,7 @@ import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';
 import { hole, rect, solid } from './market.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const S = -49.282, N = -70.964, F = 20.276, rear = 57.221;
 const width = S - N, half = width / 2, depth = rear - F;
@@ -223,7 +224,7 @@ function blades(g) {
   g.pop();
 }
 
-function back(g) {
+function back(g, W) {
   const brick = () => g.set('#94543f', .898, 0, 0, 16);
   brick().box(half, 41.907, -depth + .081, width, 15.124, .393);
   clay(g, '#a69b88').box(half, 49.544, -depth + .051, width + .081, .184, .486);
@@ -245,7 +246,7 @@ function back(g) {
     }
   }
   g.pop();
-  g.set('#9d9a8f', .883, 0, 0, 5).quad([.018, 49.853, -.024], [width, 49.851, -.024],
+  g.set(roofColor(W, 480), .883, 0, 0, 5).quad([.018, 49.853, -.024], [width, 49.851, -.024],
     [width, 49.098, -depth], [.018, 49.104, -depth]);
   // Small central plant and three taller units at the high alley end.
   for (const [u, v, w, d, y] of [[-68.069, 35.773, 1.218, 1.383, 51.428],
@@ -315,7 +316,7 @@ export function kress(W, add) {
   clay(g);
   solid(g, wall, -.512, .512);
   blades(g);
-  back(g);
+  back(g, W);
   g.pop();
   const mesh = add(g, 215.3, 0, -282.8, -1.153);
   mesh.name = 'kress_gay_street';

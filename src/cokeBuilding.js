@@ -16,6 +16,7 @@ import { paintSign } from './signs.js';
 import { cokeSign } from './depotLogos.js';
 import { cornerPoint as A } from './depotPlan.js';
 import { COKE_FRONT as F, COKE_SIDE as N, PLAQUE, STUBS, WALK_EDGE, YARD_WALL, cokeFront, cokeWall } from './tracksPlan.js';
+import { roofColor } from './roofColor.js';
 
 const PLUM = '#4b393b', BRICK = '#4d3a34', PALE = '#aaa69b', GRAY = '#4d5156', CAP = '#a8a395', IRON = '#15171a', YARD = '#4b322d', FLOOR = 22.8, TURN = 38.2 * Math.PI / 180;
 // Parapet of the wall toward the tracks: [u where it ends, height].
@@ -75,10 +76,10 @@ function streetFront(g) {
   g.set('#26282a', .7).box(.38, 26.78, .16, .46, .3, .26, 0, .2).box(.46, 26.52, .16, .12, .08, .16); g.set(IRON, .6, .3).box(.47, 26.4, .1, .13, .1, .16).box(.47, 26, .1, .1, .03, .12); g.set('#ffcf8c', .4, 0, -9).cyl(.47, 26.18, .11, .075, .32, 6, 1.2);
 }
 // The wall steps back at its east end.
-function behind(g) {
+function behind(g, W) {
   const e = cokeWall(N), step = A(-14.5, 110.4), back = A(-8.1, 110.8), x0 = A(-8.1, 117.5); g.set(PLUM, .93, 0, 0, 43);
   face(g, step, e, len => { g.box(len / 2, 27.05, -.15, len, 8.5, .3); }); face(g, back, step, len => { g.box(len / 2, 27.05, -.15, len, 8.5, .3); g.set('#8d8b84', .6, .2).box(len / 2, 30.8, .1, len, .14, .16); });
-  const y = 31.05, P = q => [q[0], y, q[1]], a = cokeFront(.3), b = cokeFront(F); g.set('#5a595a', .95, 0, 0, 15); up(g, P(a), P(b), P(A(-14.5, 117.5)), P(cokeWall(N, -.3))); up(g, P(step), P(A(-14.5, 117.5)), P(x0), P(back));
+  const y = 31.05, P = q => [q[0], y, q[1]], a = cokeFront(.3), b = cokeFront(F); g.set(roofColor(W, 592), .95, 0, 0, 15); up(g, P(a), P(b), P(A(-14.5, 117.5)), P(cokeWall(N, -.3))); up(g, P(step), P(A(-14.5, 117.5)), P(x0), P(back));
   // Three units with fans, where the aerial shows them. Brown boards hide
   // them from the tracks.
   for (const t of [109.28, 111.78, 115.23]) g.roofUnit(() => { const [x, z] = A(-22.8, t); g.push(x, 0, z, 0, TURN); g.set('#8f8879', .5, .4).box(0, 31.49, 0, 1.16, .89, 1.27).set('#403e3a', .5, .4).cyl(0, 31.95, 0, .471, .062, 12); g.pop(); });
@@ -166,7 +167,7 @@ function plaque(g, W) {
 }
 
 export function cokeBuilding(W, add) {
-  const g = new Geo(); face(g, cokeWall(N), cokeWall(0), () => trackWall(g)); face(g, cokeFront(0), cokeFront(F), () => streetFront(g)); behind(g); copper(g); yard(g, W); plaque(g, W);
+  const g = new Geo(); face(g, cokeWall(N), cokeWall(0), () => trackWall(g)); face(g, cokeFront(0), cokeFront(F), () => streetFront(g)); behind(g, W); copper(g); yard(g, W); plaque(g, W);
   const mesh = add(g, 0, 0, 0), eye = A(-31, 108); mesh.name = 'coca_cola_building'; mesh.material = street({ pale: .4, mirror: mirrorGlass([eye[0], 26, eye[1]], 24, .32) });
   const [a, b, c, d] = SIGN, [x, z] = cokeWall((a + b) / 2, .012), sign = new T.Mesh(new T.PlaneGeometry(b - a, d - c), paintSign(1600, 736, '#7e2529', p => { p.scale(2, 2); cokeSign(p); }, .12)); sign.name = 'coca_cola_wall_sign'; sign.position.set(x, (c + d) / 2, z); sign.rotation.y = TURN + Math.PI + Math.atan(.0327); sign.receiveShadow = true; mesh.add(sign); return mesh;
 }

@@ -66,8 +66,8 @@ test('Calhoun’s keeps views under the dining room and along the west deck', ()
   assert.ok(!hidden(m, [-8, 5, 38], [-8, 5, -10]));
 });
 
-test('City County garage and offices leave the screen and upper terrace open', () => {
-  const m = landmark(cityCountyTower);
+test('City County garage and offices leave the screen and upper terrace open', async () => {
+  const world = await loadWorld(read), m = landmark(add => cityCountyTower(world, add));
   assert.ok(hidden(m, [74, 13, 85], [74, 13, 35]));
   assert.ok(hidden(m, [74, 25, -10], [74, 25, 38]));
   assert.ok(!hidden(m, [74, 13, 80], [74, 13, 66]));

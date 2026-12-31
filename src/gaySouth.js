@@ -3,6 +3,7 @@
 // equipment court below the ridge. The one on Market carries a solar array.
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
+import { roofColor } from './roofColor.js';
 
 const A = .415, C = Math.cos(A), S = Math.sin(A);
 const BRICK = '#76362b', LIGHT = '#d4cbbd', BAND = '#b3afa5', METAL = '#343234';
@@ -138,11 +139,13 @@ function floorPlate(G, market) {
   ]) face(G, a, b, L => brick(G).box(L / 2, 56.45, .16, L, .51, .32));
 }
 
-function roof(G, market, random) {
+function roof(G, market, random, WORLD) {
   const w = market ? 16.46 : 16.34, d = market ? 20.08 : 20.12;
   const x = w - 6.24, z = d - 6.24;
   box(brick(G), -w, w, -d, d, LEDGE, 60.26);
-  box(G.set('#736f68'), -w, w, -d, d, 60.26, 60.35);
+  // Gravel at 530. The sampled color at 520 mixes in the teal slopes around
+  // its membrane, which is nearly white in the 2021, 2023 and 2025 aerials.
+  box(G.set(market ? '#d2cec6' : roofColor(WORLD, 539)), -w, w, -d, d, 60.26, 60.35);
   const corners = (u, v, h) => [[-u, h, -v], [u, h, -v], [u, h, v], [-u, h, v]];
   const a = corners(w, d, EAVE), b = corners(x, z, RIDGE), p = corners(x, z, 60.34);
   for (let i = 0; i < 4; i++) {
@@ -324,7 +327,7 @@ export function gaySouth(WORLD, add) {
       brackets(G);
       churchPlaza(G, WORLD);
     }
-    roof(G, market, random);
+    roof(G, market, random, WORLD);
     const mesh = add(G, sx, 0, sz, angle);
     mesh.name = market ? 'market_and_church' : 'gay_and_church';
     mesh.material = lit();

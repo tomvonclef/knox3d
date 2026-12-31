@@ -15,7 +15,7 @@ function add(geo) {
   return mesh;
 }
 schoolRoofs(add);
-cityCountyTower(add);
+cityCountyTower(world, add);
 const [walters, green, county] = meshes;
 function top(mesh, x, z, y = 80) {
   const ray = new Raycaster(new Vector3(x, y, z), new Vector3(0, -1, 0));

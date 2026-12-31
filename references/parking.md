@@ -344,3 +344,7 @@ strip returns +0.19 to +0.21 along its north edge. Leave a pale
 paved corner inside that strip. Limit the east bed to the visible
 patch south of z −974 m because the building shadow obscures its
 continuation. The two images use the same 30 cm source pixels.
+
+## Game-day tents that weren't tents
+
+`2e_cars.py` found 66 orange canopies in the October 2025 aerial by color alone. On December 31, 2026 each was compared with that aerial at full resolution and with April 2023. Twenty-three are something else, and one of those was already left out. The other 22 are in `FALSE_TENTS` in `pipeline/parking.py`: yellow containers behind the grain elevator, red patio umbrellas, an orange machine in the gravel yard at (−617, −551), a striped roof that is there in both years, cars and a pickup, yellow leaves, a skip, a painted patch, a tiled roof and the bare earth of a building site. The marquee at (−634, −402) and the canopies between parked cars stay.

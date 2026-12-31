@@ -8,6 +8,7 @@ import { glazed } from './courtblock.js';
 import { rect, hole, solid } from './market.js';
 import { ring, teeth, poly, up } from './church.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const X = 289.075, Z = -115.435, yaw = -1.13898, U = -18.39;
 const a = 4.677, ashlar = '#c5bcae', cap = '#d9d0bf', dark = '#343335';
@@ -249,10 +250,10 @@ function sides(g, r) {
   g.set('#99918a').box(5.033, 57.162, -22.033, 1.286, .087, 6.038);
 }
 
-function roof(g) {
+function roof(g, W) {
   const roofY = v => 56.95 + .0333 * v;
   const point = (u, v) => [u, roofY(v), v];
-  g.set('#6f6d69', .89, 0, 0, 5);
+  g.set(roofColor(W, 196), .89, 0, 0, 5);
   for (const [f, b, edge] of [[-.97, -21.994, a], [-21.994, -42.78, 5.07]]) {
     up(g, point(-a, f), point(edge, f), point(edge, b), point(-a, b));
   }
@@ -303,7 +304,7 @@ export function mechanics(W, add) {
   const g = new Geo(), r = rng(612);
   g.push(U, 0, 0);
   sides(g, rng(613));
-  roof(g);
+  roof(g, W);
   groundFloor(g, r);
   upper(g, r);
   crown(g);
