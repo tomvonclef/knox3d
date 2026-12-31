@@ -1,7 +1,7 @@
 """What each patch of ground is made of: asphalt, sidewalk, lawn, plaza, ballast... from OSM, the photo's infrared band and LiDAR.
 The aerial photo is only evidence here. No pixel of it ships.   python 2b_land.py <workdir> <out data dir>"""
 import sys, json, gzip, time, numpy as np
-from multiprocessing import Pool
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from scipy import ndimage as ndi
 from scipy.spatial import cKDTree
@@ -52,7 +52,7 @@ grass = rast(A(lambda t: t.get('landuse') in ('grass', 'cemetery', 'village_gree
 pave = rast(park + [q for q in A(lambda t: t.get('highway') in ('pedestrian', 'service') or t.get('area:highway') or t.get('amenity') == 'fountain')]) | foot | ndi.binary_erosion(road, iterations=3) | ped; y1, y0 = grass & ~pave & ~bld & ~wet & ~canopy & (lr > 45), pave & ~grass & ~bld & ~wet & ~canopy & ~up(C['deckOn'])
 rng = np.random.default_rng(3); pick = lambda m, n: rng.choice(np.flatnonzero(m), min(n, int(m.sum())), replace=False); i1, i0 = pick(y1, 90000), pick(y0, 90000); ii = np.r_[i1, i0]; yy = np.r_[np.ones(len(i1)), np.zeros(len(i0))]; XX = X.reshape(-1, X.shape[-1]); te = ((ii // M) // 256 + (ii % M) // 256) % 4 == 0
 from sklearn.ensemble import HistGradientBoostingClassifier as HGB
-learn = lambda k: HGB(max_iter=120, learning_rate=.12, max_leaf_nodes=31, min_samples_leaf=60, l2_regularization=1.).fit(XX[ii[k]], yy[k])
+learn = lambda k: HGB(max_iter=120, learning_rate=.12, max_leaf_nodes=31, min_samples_leaf=60, l2_regularization=1., random_state=3).fit(XX[ii[k]], yy[k])
 log('grass or paving: held-out blocks agree with the map', round(float((learn(~te).predict(XX[ii[te]]) == yy[te]).mean()), 3)); clf = learn(yy == yy); pp = clf.predict_proba(XX[ii])[:, 1]; clf = learn(~((yy == 1) & (pp < .15)) & ~((yy == 0) & (pp > .85)))            # cars on verges, paths over lawns: drop what the map gets wrong, learn again
 q_ = np.flatnonzero(free & ~canopy); ps = np.zeros(M*M, np.float32); ps[q_] = clf.predict_proba(XX[q_])[:, 1]; ps = ps.reshape(M, M); del X, XX
 wgt = (free & ~canopy).astype(np.float32); psm = g1(ps*wgt, 2.2)/(g1(wgt, 2.2) + 1e-3); 
@@ -111,7 +111,8 @@ def sdf(a):
     return np.clip(ndi.gaussian_filter(d, s)*127/mx + 128, 0, 255).astype('u1')
 def near(ids, m, r):                                    # carry each id past its own edge, so the lookup never reads a neighbour
     d, (j, i) = ndi.distance_transform_edt(~m, return_indices=True); return np.where(d < r, ids[j, i], 0)
-with Pool(4) as P: R, L, G, X = P.map(sdf, [(road, .5, 3, .9), (lot & ~road, .5, 3, 1), (soft, .5, 3, 1), (spec, .5, 6, 2.4)])
+# Threads, not processes: on macOS a new process runs this whole script again before it starts work
+with ThreadPoolExecutor(4) as P: R, L, G, X = P.map(sdf, [(road, .5, 3, .9), (lot & ~road, .5, 3, 1), (soft, .5, 3, 1), (spec, .5, 6, 2.4)])
 X = np.rint(X.reshape(N, 2, N, 2).mean((1, 3), dtype=np.float32)).astype('u1')     # worked out at half a metre: at one, a slanting edge comes out wavy
 Image.fromarray(np.stack([L, L, G], -1)).save(f'{OUT}/land.webp', quality=93, method=4); Image.fromarray(R).save(f'{OUT}/kerb.webp', lossless=True, quality=80, method=5); log('land.webp')     # 2f_ground.py draws the kerbs again, exactly
 # joints and brick follow the nearest street

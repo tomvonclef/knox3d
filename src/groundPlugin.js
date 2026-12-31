@@ -44,9 +44,7 @@ fn drawGround(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, perPixel: f32) -> K
   knox_gPx = px;
   knox_gPy = py;
   knox_gK = 0.;
-  knox_gHole = 0.;
   look.color = knox_ground(p.xz, vec4f(normal, p.y));
-  if (knox_gHole > 0.) { look.share = 0.; return look; } // the picture fills these in
   look.roughness = knox_gR;
   look.normal = normalize(normal + vec3f(knox_gN.x, 0., knox_gN.y) * .9); // BUMP in land.js
   return look;

@@ -108,11 +108,13 @@ Those 20 rows, ahead of the ten for Min Kao, include 12 patches by Austin Peay a
 
 The ten rows after them are the grounds of the Min Kao building. They were stamped over the shipped files with `--overlay 10`, giving 93 tiles. The script keeps the patches already in `land-overlay.webp`, so for a further edit append rows to `ground`, start from the shipped files and count only the new rows. To revise an earlier edit, start from the files as they were before it. `osm.xml` only needs to cover the area of the new rows.
 
+The last row of `ground` is the Gay Street sidewalk beside the court north of Sterchi Lofts. The learned map took the shaded court for a lawn, and the smoothing carried it up to 2.5 m onto the paving. It was stamped with `--overlay 1` and changes no curb.
+
 At the fort, `2_city.py` restores 30 passable cells in the yard. The eight buildings and sharpened palisade have separate collision boundaries in `src/fort.js`. Keep the route from the parking area clear. Three grade corrections below Alumni Memorial and five by South College feed the runtime terrain. Regenerate the stair and fence data with `node pipeline/2g_walk.mjs`, then the terrain grids and tree elevations with `node tools/gis.mjs`.
 
 ## Krutch Park crossings
 
-`src/krutchGround.js` lowers the four terrain samples at x = 172 m from z = −180 to −168 m. They keep the channel below the southern crossing. Six more samples in and beside the stream go below the water. It also sets the samples behind and beside the parking lot's wall to the level of the lot. The bank behind that wall is drawn by `src/krutchBanks.js`. Regenerate the walk mesh data with `node pipeline/2g_walk.mjs` and both terrain grids and ground elevations in the GIS directory with `node tools/gis.mjs`. The bridge decks and barriers are in `src/walk.js`. The base navigation costs and heights remain unchanged. The last three rows of `ground` in `traced.json` are the mulch bed east of the lower pond and the walk on each side of the lower footbridge, which the bed would otherwise close. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 3` and change no curb. The pond outlines already in `city.dat` continue to supply the three main water levels.
+`src/krutchGround.js` lowers the four terrain samples at x = 172 m from z = −180 to −168 m. They keep the channel below the southern crossing. Six more samples in and beside the stream go below the water. It also sets the samples behind and beside the parking lot's wall to the level of the lot. The bank behind that wall is drawn by `src/krutchBanks.js`. Regenerate the walk mesh data with `node pipeline/2g_walk.mjs` and both terrain grids and ground elevations in the GIS directory with `node tools/gis.mjs`. The bridge decks and barriers are in `src/walk.js`. The base navigation costs and heights remain unchanged. The three rows of `ground` in `traced.json` ahead of the last are the mulch bed east of the lower pond and the walk on each side of the lower footbridge, which the bed would otherwise close. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 3` and change no curb. The pond outlines already in `city.dat` continue to supply the three main water levels.
 
 ### Crossed roof profiles
 
@@ -178,7 +180,7 @@ node --test test/aerialRoofs.test.js test/coliseumRamps.test.js
 
 `city.dat` should differ in `covers`, `drives`, the two Carmichael widths in `roads` and 13 `parts`: 445, 452, 453, 472, 574, 741, 742, 878, 1034, 1111, 1146, 1151 and 1156. Their rows are newer than the shipped files, and `loadWorld()` gives those parts the same outlines and heights. For the same reason `cmp` reports `surf.dat` and `nav.dat`. `loadWorld()` sets the roof heights in the surface as well. In `nav.dat` 37 walking cells at the edges of these buildings keep their old state.
 
-Seven rows at the end of `ground` in `traced.json` give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car and cover steps were not run again.
+Seven rows of `ground` in `traced.json`, ahead of Krutch Park’s three, give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car and cover steps were not run again.
 
 A new outline must not repeat a corner or double back along an edge, and a hole must not touch its outer edge. Draw a courtyard that is open on one side as a notch. The tests check this.
 

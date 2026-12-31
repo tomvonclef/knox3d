@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Scene, ShaderLib } from 'three';
-import { buildStadium } from '../src/stadium.js';
-import { fieldLabels, fieldPaint } from '../src/neylandField.js';
+import { Scene, ShaderLib, Vector3 } from 'three';
+import { pilotPlaces } from '../src/neyland.js';
+import { buildStadium, standsShader } from '../src/stadium.js';
+import { BLANKABLE, fieldLabels, fieldPaint, PILOT } from '../src/neylandField.js';
+import { BLOCKS } from '../tools/city/blocks.mjs';
+import { exportArguments } from '../tools/city/build.mjs';
+import { sources } from '../tools/surfaces.mjs';
 
 test('Neyland markings use the meter coordinates of the existing field in the viewer and export', () => {
   const scene = new Scene();
@@ -32,4 +36,67 @@ test('Neyland markings use the meter coordinates of the existing field in the vi
   assert.ok(shader.fragmentShader.includes(fieldLabels));
   assert.ok(shader.fragmentShader.includes(fieldPaint));
   assert.ok(shader.fragmentShader.indexOf(fieldLabels)<shader.fragmentShader.indexOf(fieldPaint));
+});
+
+const place = { cx:-431.2, cz:843.3, a:.9633, y:14.23 };
+
+// The stadium, every word painted on its boards and the shader of each of its patched materials
+function build(options) {
+  const scene = new Scene(), words = [], before = globalThis.document;
+  const context = new Proxy({}, { get: (o,k) => o[k] ?? (k === 'fillText' ? text => words.push(text) : () => ({ width:16, addColorStop(){} })) });
+  try {
+    globalThis.document = { createElement: () => ({ getContext: () => context }) };
+    buildStadium({ city:{ stadium:place }, groundAt: () => place.y }, scene, options);
+  } finally {
+    if (before === undefined) delete globalThis.document;
+    else globalThis.document = before;
+  }
+  const shaderOf = name => {
+    const { vertexShader, fragmentShader } = ShaderLib.standard, shader = { vertexShader, fragmentShader, uniforms:{} };
+    scene.getObjectByName(name).material.onBeforeCompile(shader);
+    return shader.fragmentShader;
+  };
+  scene.updateMatrixWorld(true);
+  return { scene, words, field: shaderOf('neyland_field'), seats: shaderOf('neyland_seating') };
+}
+
+test('the stadium keeps the real Pilot marks unless a caller asks for blanks, and then loses nothing else', () => {
+  const real = build(), blank = build({ blank: [PILOT] });
+  assert.deepEqual(real.words.filter(word => /pilot/i.test(word)), ['Pilot']);
+  for (const text of [real.field, real.seats, standsShader()]) assert.equal(text.match(/fieldPilot\(/g).length, 2); // the word, and its one use
+  // An empty string is painted where the name was
+  assert.deepEqual(blank.words, real.words.map(word => (word === 'Pilot' ? '' : word)));
+  for (const kind of ['field', 'seats']) {
+    assert.doesNotMatch(blank[kind], /pilot/i);
+    const kept = new Set(blank[kind].split('\n')), lost = real[kind].split('\n').filter(line => !kept.has(line));
+    assert.ok(lost.length > 5 && lost.length < 18, `${lost.length} lines went`);
+    assert.doesNotMatch(lost.join(), /SEC|yard|crossbar|stem|side/);
+  }
+});
+
+test('pilotPlaces says where the marks are', () => {
+  const { scene } = build(), { field, board } = pilotPlaces(place);
+  const paint = scene.getObjectByName('neyland_field'), river = scene.getObjectByName('home_of_the_vols');
+  const [, u, v] = fieldPaint.match(/fieldPilot\(m-vec2\(([\d.]+),([\d.]+)\)/).map(Number);
+  field.forEach((spot, i) => {
+    const side = i ? -1 : 1, local = paint.worldToLocal(new Vector3(spot.x, spot.y, spot.z));
+    // The letters run from 3.64 m left of the shader's point to 3.68 m right of it
+    assert.ok(local.distanceTo(new Vector3(side * (u + .02), .02, side * v)) < 1e-6);
+    // Upright as read from the nearer sideline
+    const foot = paint.worldToLocal(new Vector3(spot.x + spot.nx, spot.y, spot.z + spot.nz)).sub(local);
+    assert.ok(foot.distanceTo(new Vector3(0, 0, side)) < 1e-6);
+  });
+  const { width, height } = river.geometry.parameters, local = river.worldToLocal(new Vector3(board.x, board.y, board.z));
+  assert.ok(Math.abs(local.x / width * 1440 - 102) < 1e-6 && Math.abs(local.y / height * 480 + 125) < 1e-6 && Math.abs(local.z) < 1e-6);
+  assert.ok(new Vector3(0, 0, 1).transformDirection(river.matrixWorld).distanceTo(new Vector3(board.nx, 0, board.nz)) < 1e-6);
+});
+
+test('the converted city leaves the Pilot marks to the game, in its pictures and up close', () => {
+  const marked = BLOCKS.filter(({ blank }) => blank);
+  assert.deepEqual(marked.map(({ id, blank }) => [id, blank]), [['a6', [PILOT]]]);
+  assert.ok(marked.every(({ blank }) => blank.every(mark => BLANKABLE.includes(mark))));
+  assert.deepEqual(exportArguments(marked[0]).slice(-2), ['--blank', PILOT]);
+  const { stadium } = sources();
+  assert.doesNotMatch(stadium.glsl, /pilot/i);
+  assert.match(stadium.glsl, /fieldSEC\(v\)/);
 });

@@ -61,6 +61,12 @@ The Mac was in use, so read differences under about 2 ms as noise. The phone lev
 
 By block, `d0b` takes 8.6 MB, `e0d` 10.7 MB and `f0a` 10.0 MB. Frame times and phones have not been tested with them.
 
+## First Creek east of Yardley Flats
+
+`f0b` and `f0c` make 63 blocks and 81.6% of the map. Until then the creek stopped at the east edge of `f0a`. A game's own land lies lower there and in 8 m steps, so it left openings along the banks and showed the sky beneath the end of the water.
+
+Explorer at `6563344` ran with stand-ins for `f0a`, `f0b` and `f0c` in place of converted blocks. In views from both banks, along the creek and from the air, the water, walls and banks ran on across both seams without an opening. The stand-ins had full detail and simply compressed textures, so they don't show how the converter simplifies the shapes. At z = −1024 the creek still ends in a drop to the game's own land. The exports are 1.4 and 2.0 MB, before conversion.
+
 ## What is still missing
 
 - **Fort Sanders north of Highland,** x = −1024 to −512 and z = −1024 to −128.

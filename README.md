@@ -46,6 +46,7 @@ The viewer can show the city in [spring, summer, autumn or winter](docs/architec
 | `gis/` | Buildings, roads and trees as GeoJSON, and the terrain as a heightmap | QGIS and other mapping tools, or generating your own city |
 | `src/`, `public/data/` | The full model as a three.js program, with its map data | browser games and web pages |
 | `pipeline/` | The scripts that turn the open data into the map data | rebuilding or correcting the map |
+| `tools/audit/` | [Measures the map](tools/audit/README.md) against the survey, aerials and OpenStreetMap | finding out what is wrong or whether a repair worked |
 | `tools/` | The exporter, converters and checks | making more scenes |
 | `docs/`, `references/`, `checks/` | Exporting, architecture, verification guides, photo references and check logs | contributors and model reviewers |
 
@@ -138,7 +139,7 @@ This is a test application under [experiments/block-streaming](experiments/block
 
 Try the [Infinity block scheduler](http://localhost:5173/experiments/block-streaming/?infinity&scheduler&repeat) with a [compatible build](docs/exporting.md#compare-the-infinity-block-scheduler). It moves window selection, prediction, shared loading, byte reservations and upload pacing into the engine. The preview still supplies the city index, textures, plants, terrain and measurements. The pilot loads up to four files of a block at once, hands them over one task at a time and gives visible work priority. With 25 ms of network latency this cut median jump recovery [by about a third in Chromium and Firefox and a quarter in Safari](docs/exporting.md#loading-a-blocks-files-together). In a [one-minute stress comparison](docs/exporting.md#jump-recovery-measurements), both windows held 60 FPS and recovered from the median jump in 167 ms. The pilot recovered faster with added network latency but had more slow frames under CPU throttling. Remove `&scheduler` to compare the original window on the same assets.
 
-Follow the [setup guide](docs/exporting.md#try-the-moving-block-window), then run `npm run dev:stream`. Choose **Lite · GLB** for the 16 downtown blocks or **Infinity · LoD** for 61 blocks with progressively finer geometry. Both modes load and release blocks as you travel. **Try repeating terrain** mirrors downtown at its edges so the ground meets at the same elevation.
+Follow the [setup guide](docs/exporting.md#try-the-moving-block-window), then run `npm run dev:stream`. Choose **Lite · GLB** for the 16 downtown blocks or **Infinity · LoD** for 63 blocks with progressively finer geometry. Both modes load and release blocks as you travel. **Try repeating terrain** mirrors downtown at its edges so the ground meets at the same elevation.
 
 In repeat mode, copies of the same block share geometry and textures until the last copy leaves. Each keeps its own transform and visibility. When two copies share a download, Infinity keeps the other slot for visible blocks. Copies cancelled before the renderer starts building them give back their reservation when cleanup finishes. Try the [four-copy corner](http://localhost:5173/experiments/block-streaming/?infinity&repeat&view=-512,-640,160) and check **Performance** for tracked buffers and textures. Sharing preserves the existing geometry, texture resolution and detail settings.
 
@@ -171,6 +172,7 @@ import { View } from 'knox3d/view.js';            // renderer, sky, sun, shadows
 `src/viewer.js` is a complete example. Serve the files of `public/data` at `data/`, and pass the loaders a function that fetches one.
 
 - **Shop signs** are blank on generic fronts. `buildCity(W, tex, quality, tick, { signs })` hangs a set you supply. See `src/street.js` and `src/market.js`. Individually modeled buildings along Gay have their own lettering. The [painted cutouts, striped canopy and display windows at Clayton’s](references/roof-tiers.md#lettering-and-awning-at-517) are part of the building mesh in b0. Both sides of the Tennessee Theatre marquee carry permanent venue wording in place of a changing show schedule.
+- **The Pilot logo at Neyland Stadium** is drawn as it is. `buildCity(W, tex, quality, tick, { blank: ['neyland_pilot'] })` leaves its three places empty, and `pilotPlaces(W.city.stadium)` from `knox3d/neyland.js` says where they are and how large, so that you can hang your own there. The [converted city](docs/exporting.md#stream-the-city-in-babylon-lite) always leaves them empty.
 - **Rooftop cooling equipment** stays in the existing meshes. Each entry in `geometry.userData.roofUnits` identifies one unit by `start` and `count` in vertices. On tiled roofs, update its `shadowStart` and `shadowCount` range too. Landmarks use their visible geometry for shadows.
 - **Car impacts** accept a contact height as the last argument to `cars.crush(x, z, radius, onHit, y)`. Omit it for the original horizontal radius check.
 - **Without the Sunsphere:** `buildLandmarks(W, { sunsphere: false })`.
@@ -218,4 +220,4 @@ In short: credit OpenStreetMap, share changes to its data under the same license
 
 ## Checks
 
-Run `node --test` for the unit test suite. See [Checks](docs/checks.md) for random street inspections (`tools/spot.mjs`), posts standing in traffic lanes (`tools/lanes.mjs`), visibility/geometry audits (`tools/inspect.mjs`), and glTF/Blender export checks (`tools/check.mjs`, `tools/check_blender.py`, `tools/check_landmarks.py`). Area-specific verification logs live in [`checks/area-checks.md`](checks/area-checks.md), [`checks/jackson-ramps.md`](checks/jackson-ramps.md) and [`checks/sunsphere.md`](checks/sunsphere.md).
+Run `node --test` for the unit test suite. See [Checks](docs/checks.md) for random street inspections (`tools/spot.mjs`), posts standing in traffic lanes (`tools/lanes.mjs`), visibility/geometry audits (`tools/inspect.mjs`), holes in the ground (`tools/holes.mjs`), and glTF/Blender export checks (`tools/check.mjs`, `tools/check_blender.py`, `tools/check_landmarks.py`). Area-specific verification logs live in [`checks/area-checks.md`](checks/area-checks.md), [`checks/jackson-ramps.md`](checks/jackson-ramps.md) and [`checks/sunsphere.md`](checks/sunsphere.md).
