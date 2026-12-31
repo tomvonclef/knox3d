@@ -198,6 +198,8 @@ I checked cross sections at 22 stations against [USGS Eastern Tennessee 2016 LiD
 
 At the 16 unobstructed interior stations the median absolute difference between the modeled edges and those 32 rail measurements fell from 2.99 m to 0.04 m. This measures the fit to the survey, not the absolute position accuracy. The 42 deck triangles and 1,194 structural triangles have no collapsed or duplicate faces. The 926 top-surface cell centers under the deck follow its triangles, allowing for the 2.8 cm render offset. The walking grid below the bridge is unchanged. This correction leaves lane markings and the existing railing style in place.
 
+The lamps on both Western Avenue bridges stand on brackets outside the parapets, mostly in facing pairs 40 to 60 m apart. Fifteen of the 16 positions come from vertical runs of returns in the same survey, up to about 9.5 m above the deck. The one near (−919.7, −241.5) comes from the October 2025 aerial, where its shadow crosses the deck. Lamps generated along the mapped width stood in the outer lanes once the decks were widened, so none are placed there. The bracket, arm and fixture shapes are estimates.
+
 ### James Agee Street and Clinch Avenue, B11
 
 The [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235808,3983438,235834,3983464/260x260.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
@@ -1291,3 +1293,25 @@ Remove two generated crowns at (−823.5, −699.1) and (−841.1, −612.6).
 Both aerials show open grass. The 266 and 199 laser samples within
 3.5 m respectively show only low ground relief. Keep the two western
 trees by the ramp.
+
+## Posts in traffic lanes
+
+Street lamps, signals, meters and other small furniture are generated
+along the mapped width of each street. Where measured pavement is wider,
+some ended up in a lane. `node tools/lanes.mjs` checks every one, and the
+surveyed trees, against the curb map, the mapped lanes and the bridge
+decks. [streetClear.js](../src/streetClear.js) leaves out 45 and moves
+five. The filter runs after each random draw, so everything else keeps
+its place.
+
+The five follow the October 2025 aerial. Three are signals, at West Hill
+Avenue and at the ramp to Blackstock Avenue. Two are lamps along the
+guardrail on Neyland Drive. The other 45 have
+no measured position, so they are left out.
+
+`test/lanes.json` lists those that stay, by reason. The largest group is
+between the two halves of West Summit Hill Drive, where the aerials show
+trees and planting. The model paves that median, so the posts look as
+if they stand in the road. Modeling the median would settle them. The
+rest are up to 1.1 m from the curb in the generated layout, on a paved
+shoulder, or between opposite directions of a divided road.

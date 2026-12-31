@@ -4,6 +4,8 @@ import { onNeylandApron } from './neylandMedian.js';
 import { mimosaPoint, onMimosa } from './mimosaRoad.js';
 import { onCooper } from './cooper.js';
 import { summitBulbs, summitFixture, summitMasts, summitSpan } from './summitBridge.js';
+import { clearSpot } from './streetClear.js';
+import { onWestern, westernMasts } from './westernBridge.js';
 import { curbClosed, curbDraw } from './aerialSeeds.js';
 import { trimStreetTile } from './meshBuffers.js';
 import { depotFixture } from './terminalPlan.js';
@@ -208,9 +210,11 @@ export function lampPlan(W, idx) {
     [189.06, -42.8], [180.48, -61.97], [183.59, -86.37],
     // The History Center uses single globes at both entrances.
     [175.01, -105.53], [190.49, -132.4], [171.31, -123.84]];
-  const lamps = [];
+  const lamps = [], western = onWestern(W);
   let skipped = 0;
-  for (const lamp of out) {
+  for (let lamp of out) {
+    const spot = lamp[4] < 5 && clearSpot(lamp[0], lamp[2]);
+    if (spot && spot[0] !== lamp[0]) lamp = [spot[0], W.walkAt(...spot), spot[1], lamp[3], lamp[4]];
     const [x, y, z, , k] = lamp;
     // The steel signal occupies the History Center corner.
     const cabinet = k === 8 && Math.hypot(x - 252.18, z + 157.65) < .1;
@@ -241,8 +245,10 @@ export function lampPlan(W, idx) {
     // lanes on Neyland. Preserve the draws for the following lamps.
     const walnut = k === 2 && (Math.hypot(x-265.17,z-414.42)<.1 || Math.hypot(x-223.53,z-426.25)<.1);
     // Two surveyed masts light the Summit Hill bridge and its junctions.
+    // Those on Western Avenue follow at the end, and streetClear.js lists
+    // the other posts that stood in traffic.
     // A twin globe uses three later draws and any other post two.
-    if (k < 5 && summitFixture(x, z)) {
+    if (k < 5 && (summitFixture(x, z) || !spot) || k === 2 && western(x, y, z)) {
       skipped += k ? 2 : 3;
       continue;
     }
@@ -259,6 +265,7 @@ export function lampPlan(W, idx) {
   lamps.push([209.67,27.955,-864.57,0,9]); // fluted bell at Central and Jackson
   lamps.push(...rampLamps());
   lamps.push(...summitBulbs(W));
+  lamps.push(...westernMasts(W));
   return lamps;
 }
 
@@ -592,7 +599,9 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       if (Math.hypot(px + 8.86, pz - 297.96) < .1 || Math.hypot(px + 22.81, pz - 304.85) < .1 ||
           Math.hypot(px - 4.96, pz - 296.04) < .1 || Math.hypot(px - 2.77, pz - 287.04) < .1 ||
           Math.hypot(px + 20.56, pz - 273.96) < .1 || Math.hypot(px + 26.06, pz - 271.02) < .1) continue;
-      [px, pz] = besideDriveway(W.driveway, px, pz);
+      const spot = clearSpot(px, pz);
+      if (!spot) continue;
+      [px, pz] = besideDriveway(W.driveway, ...spot);
       S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
   // the curb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && curbDraw(x, z, FREE(W, x, z)) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
@@ -617,7 +626,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       [x,z] = mimosaPoint(x,z);
       y = W.walkAt(x,z);
     }
-    if (summitFixture(x, z) || gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
+    if (summitFixture(x, z) || !clearSpot(x, z) || gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
     const depot = depotFixture(x, z);
@@ -732,7 +741,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
       if (!inGarden && !summitFixture(x, z) && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45 && !summitFixture(x, z) && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
+  } else if (k < .45 && !summitFixture(x, z) && clearSpot(x, z) && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
