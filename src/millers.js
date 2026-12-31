@@ -6,6 +6,7 @@ import { lit, shade } from './crossover.js';
 import { hole, rect, solid } from './market.js';
 import { unionCabinets, unionSigns } from './unionSignals.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const N = -25.651, S = 12.837, F = 20.202, R = 57.195;
 const red = '#954c37', pale = '#cfbda1', metal = '#383635', frame = '#d1d3cb';
@@ -293,7 +294,7 @@ function shops(g, length, gay) {
 
 // Two roof falls meet a party wall at the old store division. The tall
 // enclosure and the lower service wing have independent surveyed extents.
-function back(g) {
+function back(g, W) {
   const length = R - F;
   brick(g, '#864b39').box(N + .113, 48.755, (R + F) / 2, .391, 30.614, length)
     .box((N + S) / 2, 49.302, R - .034, S - N, 31.376, .371);
@@ -309,19 +310,19 @@ function back(g) {
   brick(g, '#744533').box((S + N) / 2, 63.24, F + .248, S - N, 1.477, .387)
     .box(S - .089, 63.19, (F + R) / 2, .421, 1.263, R - F);
   const seam = -6.236;
-  const roof = (u0, u1, y00, y10, y01, y11) => {
-    g.set('#afa99c', .887, 0, 0, 5).quad([u0, y00, F + .071], [u0, y01, R - .027],
+  const roof = (u0, u1, y00, y10, y01, y11, seed) => {
+    g.set(roofColor(W, seed), .887, 0, 0, 5).quad([u0, y00, F + .071], [u0, y01, R - .027],
       [u1, y11, R - .027], [u1, y10, F + .071]);
   };
-  roof(N, seam, 64.035, 64.033, 62.713, 62.672);
-  roof(seam, S, 63.766, 63.707, 64.358, 63.696);
+  roof(N, seam, 64.035, 64.033, 62.713, 62.672, 850);
+  roof(seam, S, 63.766, 63.707, 64.358, 63.696, 525);
   brick(g, '#8c5a42').box(seam, 63.511, (F + R) / 2, .711, 2.995, length - .197);
   g.set('#a69c8d').box(seam, 65.036, (F + R) / 2, .794, .132, length - .131);
   g.set('#b7ad9a').box((N + seam) / 2, 64.188, F + .264, seam - N, .482, .347);
   for (const [u, v, w, d, h] of [[-20.51, 38.726, 13.943, 18.16, 69.378],
     [-12.991, 54.511, 13.162, 5.362, 68.012], [-2.687, 54.547, 7.11, 3.474, 67.981]]) {
     brick(g, '#754f3f').box(u, (62.298 + h) / 2, v, w, h - 62.298, d);
-    g.set('#bbb5a8', .749, .065, 0, 5).box(u, h, v, w + .101, .124, d + .109);
+    g.set(roofColor(W, 850), .749, .065, 0, 5).box(u, h, v, w + .101, .124, d + .109);
   }
   for (const [u, v, w, d, h] of [[-13.104, 33.018, 1.129, 4.428, 69.29],
     [-12.989, 43.214, 1.05, 3.715, 68.934], [-4.786, 50.1, 2.637, 2.819, 65.703],
@@ -398,7 +399,7 @@ export function millers(W, add) {
     upper(g, r, length, gay);
     g.pop();
   }
-  back(g);
+  back(g, W);
   signs(g);
   const posts = unionCabinets(g, W, 'west');
   const mesh = add(g, 215.3, 0, -282.8, -1.153);

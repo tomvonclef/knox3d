@@ -20,6 +20,8 @@ Recent checks include the Main Street entrance to the City-County Building, the 
 
 The [2025 aerial comparison](../checks/aerial-roofs.md) lists the roofs, decks and demolished buildings corrected across the map, and those left alone.
 
+`node tools/roofs.mjs` compares the color drawn on each flat landmark roof with the color that `city.dat` holds from the October 2025 aerial, and lists the ones that are too light or too dark. Add `--all` to print every roof. Before you change one, compare the 2021 and 2023 aerials too: the 2025 frame was taken with a low sun and tints shadows brown. `test/roofs.test.js` keeps the reasons for the roofs that differ on purpose.
+
 ## The whole map against the evidence
 
 `tools/audit/run.sh` measures the ground, trees, buildings, bridges and roof colors against the 2016 survey, five aerials and current OpenStreetMap. It prints today's numbers beside those of December 30, 2026, the best so far and the repair targets, and fails if a finished repair has been undone. Run it before and after a change to the pipeline or the map data: see [its README](../tools/audit/README.md). `node --test test/audit.test.js` tests the audit's own measurements and `pipeline/patch_data.py`.
@@ -102,8 +104,8 @@ node tools/bake-check.mjs c0 d3
 node tools/bake-check.mjs all --gpu --json out/bake.json
 ```
 
-This bakes the blocks and compares each named landmark with the city that the viewer draws, at 4,096 spots on its surface. It fails if a landmark's own light at night is missing from the block, in the wrong place, or of the wrong strength or color. `--json` saves a row for each landmark: `day` is how far its colors are off, in levels of 255 (3 to 6 is usual, from JPEG and shared patches), `city` and `block` are its mean light at night, and `off` is the mean difference, from whichever of red, green and blue is furthest off. `sun` is what it glows with by day.
+This bakes the blocks and compares each named landmark with the city that the viewer draws, at 4,096 spots on its surface. It fails if a landmark's own light at night is missing from the block, in the wrong place, or of the wrong strength or color. `--json` saves a row for each landmark: `day` is how far its colors are off, in levels of 255 (3 to 6 is usual, from JPEG and shared patches), `city` and `block` are its mean light at night, and `off` is the mean difference, from whichever of red, green and blue is furthest off. `tint` is how far the light's red, green and blue drift apart, in levels of 255 on screen, over the part that is lit (`lit`). `sun` is what it glows with by day.
 
-`--gpu` draws on a Mac's graphics card. The check leaves out street lamps, which exports leave to whoever lights the scene, meshes with instances, transparent effects, and the faint light on paintings that `wallArt` gets as a number. It reads the exported GLB, so it doesn't cover compression or streaming. `test/city.test.js` covers the night light of plain colors in the converted city. `test/bakedLight.test.js` needs no browser: it fails if the bake tints or dims a surface's light, or if Neyland's floodlight differs between the viewer and `stadium.wgsl`.
+`--gpu` draws on a Mac's graphics card. The check leaves out street lamps, which exports leave to whoever lights the scene, meshes with instances, transparent effects, and the faint light on paintings that `wallArt` gets as a number. It reads the exported GLB, so it doesn't cover compression or streaming. `test/city.test.js` covers the night light of plain colors in the converted city. `test/bakedLight.test.js` needs no browser: it fails if the bake tints or dims a surface's light, if faint lamplight on a pale wall loses its color between the bake and the converted city, or if Neyland's floodlight differs between the viewer and `stadium.wgsl`.
 
 [Back to the README](../README.md)

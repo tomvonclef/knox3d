@@ -8,6 +8,7 @@ import { hole, rect, solid } from './market.js';
 import { up } from './church.js';
 import { unionCabinets, unionSigns } from './unionSignals.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const left = 1.335, right = 25.84, front = -.978, rear = -50.077;
 const clay = '#956448', tan = '#ae9175', cream = '#c8bba1', pale = '#ded2ba', bronze = '#534132';
@@ -329,7 +330,7 @@ function north(g, r) {
   g.pop();
 }
 
-function back(g, r) {
+function back(g, r, W) {
   // The tall south wall is largely blind. The annex beyond the tall
   // rear wall is an independent low roof in the survey.
   const len = front - rear;
@@ -354,7 +355,7 @@ function back(g, r) {
     brick(g, '#80503d').box(x, 39.759, -53.605, .352, 1.119, 7.221);
   }
   const point = (u, v) => [u, 56.694 + .0413 * v, v];
-  g.set('#77736b', .877, 0, 0, 5);
+  g.set(roofColor(W, 197), .877, 0, 0, 5);
   up(g, point(left, rear), point(right, rear), point(right, front), point(left, front));
   // Sectional parapet steps down to the south with the roof.
   for (const [x, v, w, d, y] of [[1.901, -25.491, .79, 48.619, 56.865], [13.45, -1.484, 24.482, .856, 56.853],
@@ -443,7 +444,7 @@ export function fidelity(W, add) {
   shops(g, r);
   g.pop();
   north(g, r);
-  back(g, r);
+  back(g, r, W);
   const posts = unionCabinets(g, W, 'east');
   const mesh = add(g, 215.3, 0, -282.8, -1.153);
   mesh.name = 'fidelity_building';

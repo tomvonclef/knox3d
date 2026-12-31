@@ -36,7 +36,7 @@ try {
   sterchi(world, add);
   plaza(world, add);
   duncan(world, add);
-  holston(add);
+  holston(world, add);
   farragut(add);
 } finally {
   delete globalThis.document;

@@ -5,6 +5,7 @@ import * as T from 'three';
 import { Geo, mix } from './common.js';
 import { lit } from './crossover.js';
 import { paintSign, signArrow } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const A = .429, C = Math.cos(A), S = Math.sin(A), Q = Math.PI / 2;
 const X = 60.1 + 2.59 * C + .51 * S, Z = 108.8 - 2.59 * S + .51 * C;
@@ -170,10 +171,10 @@ function arcade(G) {
   G.pop();
 }
 
-function roof(G, walls) {
+function roof(G, W, walls) {
   // The visible membrane is below the surveyed top of the parapet.
   const height = 61.69, far = end - limit;
-  G.set('#958e84', .96, 0, 0, 15);
+  G.set(roofColor(W, 966), .96, 0, 0, 15);
   const center = [0, height, 0];
   span(-limit, limit, (a, b) => G.tri(center, point(a, height), point(b, height)));
   G.quad([-radius, height, 0], [-radius, height, -far], [far, height, -far], [far, height, 0])
@@ -197,7 +198,7 @@ function roof(G, walls) {
   for (const [x, z, w, d, h] of [[.88, .61, 16.03, 12.88, 65.55], [9.2, -9.63, 3.8, 6.61, 66.18],
     [14.83, 16.54, 6.88, 5.12, 64.52]]) {
     G.set('#807b74', .91).box(x, (height + h) / 2, z, w, h - height, d);
-    G.set('#c7bfb0').box(x, h, z, w + .18, .16, d + .18);
+    G.set(roofColor(W, 966)).box(x, h, z, w + .18, .16, d + .18);
   }
   // Lower annex against the east wall.
   const p = [[24.34, -18.3], [26.24, -18.3], [33.14, -7.01], [33.14, 4.23],
@@ -367,7 +368,7 @@ export function duncan(W, add) {
   const G = new Geo(), walls = [];
   upper(G);
   arcade(G);
-  roof(G, walls);
+  roof(G, W, walls);
   steps(G);
   fittings(G, W);
   const mesh = add(G, X, 0, Z, A);

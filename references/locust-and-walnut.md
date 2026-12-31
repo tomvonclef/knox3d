@@ -56,7 +56,7 @@ At Walnut the fit to 24 ledge points moves the camera 6.72 m and misses by at mo
 
 ### Church Street United Methodist
 
-The tower, nave, roof and traffic arm in `2570597SE` fix the 2025 camera. Thirteen controls have a maximum error of 2.8 pixels at 1280 wide, after excluding two ambiguous corners. The 2009 camera uses a Commons location and has a 6.3-pixel RMS error per coordinate at 500 × 750. It helps with the signs and southern approach. The reconstructed north addition follows the 2025 photo and October aerial. Tracery and rear windows are approximate. The services on the board are those seen in the photograph. The Henley median tapers over 27.6 m and carries the lamp seen through the crossing.
+The tower, nave, roof and traffic arm in `2570597SE` fix the 2025 camera. Thirteen controls have a maximum error of 2.8 pixels at 1280 wide, after excluding two ambiguous corners. The 2009 camera uses a Commons location and has a 6.3-pixel RMS error per coordinate at 500 × 750. It helps with the signs and southern approach. The reconstructed north addition follows the 2025 photo and October aerial. Tracery and rear windows are approximate. The flat roof over the middle of the classrooms has the color of the October 2025 aerial, which averages a white center and the gray slopes around it. The model has no slopes there. The services on the board are those seen in the photograph. The Henley median tapers over 27.6 m and carries the lamp seen through the crossing.
 
 ### Kendrick Place
 

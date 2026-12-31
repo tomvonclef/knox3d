@@ -3,10 +3,16 @@
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { lit } from './crossover.js';
+import { roofColor } from './roofColor.js';
 import { paintSign } from './signs.js';
 
 const BRICK = '#b7aa90', STONE = '#c4b9a6', HIGH = '#ded4be', DARK = '#252429', COPPER = '#4c605a';
-export function holston(add) {
+// Bottom, height, projection and color of the copper cornice, then of the
+// brick rooms on the roof: west, east, back and top. The survey's returns lie
+// on their roofs, and the views in references/gay-street.md show the walls.
+const CORNICE = [[87.04, .29, .52, COPPER], [87.5, .48, 1.44, '#414c49'], [87.94, .39, 1.56, COPPER], [88.26, .24, 1.3, '#758379']];
+const DECK = 87.92, ROOMS = [[-36.36, -21.92, -34.3, 94.5, .53], [-41.72, -36.36, -35.2, 90.95, .25]];
+export function holston(W, add) {
   const G = new Geo(), R = rng(531), walls = [];
   const base = 31, top = 88.13;
   const panel = (a, b, y, h, z = 0) => G.quad([a, y, z], [b, y, z], [b, y + h, z], [a, y + h, z]);
@@ -56,7 +62,7 @@ export function holston(add) {
     }
     for (const [y, h, d, c] of [[44.48, .98, .21, STONE], [45.23, .31, .49, HIGH], [45.47, .17, .58, STONE],
       [48.3, .21, .31, HIGH], [48.5, .19, .23, STONE], [76.31, .24, .31, COPPER], [76.56, .19, .22, '#889083'],
-      [87.04, .29, .52, COPPER], [87.5, .48, 1.44, '#414c49'], [87.94, .39, 1.56, COPPER], [88.26, .24, 1.3, '#758379']]) {
+      ...CORNICE]) {
       band(a - d, b + d, y, h, d, c);
     }
     for (let x = a + .46; x < b; x += .91) {
@@ -81,6 +87,48 @@ export function holston(add) {
       G.set(HIGH).cyl(x, 35.71, .21, .53, .19, 12).box(x, 43.84, .23, 1.03, .24, .97);
       for (const s of [-1, 1]) G.cyl(x + s * .34, 43.65, .62, .17, .26, 8, 1, Math.PI / 2);
     }
+  }
+  // Gray membrane inside a low coping, two brick rooms flush with the park
+  // wall and three banks of condensers on racks.
+  function roof() {
+    G.set(roofColor(W, 425), .9, 0, 0, 15).box(-41.25, DECK - .12, -32.665, 45.1, .24, 13.2);
+    G.set(BRICK, .87, 0, 0, 23).box(-51.35, 88.17, -39.22, 19.26, .5, .3).box(-20.24, 88.17, -39.22, 3.36, .5, .3);
+    G.set(STONE).box(-51.35, 88.46, -39.22, 19.26, .08, .36).box(-20.24, 88.46, -39.22, 3.36, .08, .36);
+    // The cornice turns the corners onto the park side.
+    for (const [a, b] of [[-63.94, -60.9], [-21.92, -18.56]]) for (const [y, h, d, c] of CORNICE)
+      G.set(c).box((a + b) / 2, y, -39.37 - d / 2, b - a, h, d);
+    for (const [l, r, back, y, lip] of ROOMS) {
+      const top = y + lip, x = (l + r) / 2, z = (back - 39.37) / 2;
+      const side = (a, b, c, d, foot = DECK - .1) => { G.set('#b7ab93', .87, 0, 0, 23).quad([a, foot, b], [c, foot, d], [c, top, d], [a, top, b]); };
+      side(r, -39.37, l, -39.37, 88.13); side(l, back, r, back); side(r, back, r, -39.37); side(l, -39.37, l, back);
+      G.set(roofColor(W, 425), .9, 0, 0, 15).box(x, y - .1, z, r - l - .3, .2, back + 39.07);
+      // Inside faces of the parapet, and its thin metal cap.
+      for (const [u, v, w, d] of [[x, back - .1, r - l, .2], [x, -39.27, r - l, .2], [l + .1, z, .2, back + 38.97], [r - .1, z, .2, back + 38.97]]) {
+        G.set('#a99d86', .87).box(u, y + lip / 2 - .02, v, w - .02, lip, d - .02);
+        G.set('#6d6a64', .6, .3).box(u, top + .025, v, w + .04, .05, d + .04);
+      }
+    }
+    // A short block of the high room steps up another half meter.
+    G.set('#b7ab93', .87, 0, 0, 23).box(-31.2, 95.27, -37.95, 2, 1.46, 2.86);
+    G.set('#c9c4b8').box(-31.2, 96.03, -37.95, 2.08, .07, 2.94);
+    G.push(0, 0, -39.37, 0, Math.PI);
+    for (const [x, y] of [[24.75, 90.24], [26.95, 90.24], [26.95, 92.64], [29.08, 90.24], [34.45, 90.34], [37.23, 89.2], [39.94, 89.2]]) {
+      sash(x, y, .94, 1.27, true);
+      G.set(STONE).box(x, y - .05, .07, 1.12, .09, .16);
+    }
+    G.pop();
+    // Ends along the roof, four rows across it, and how many in each row.
+    for (const [a, b, v, rows, n] of [[-41.6, -24.4, -32.35, 4, 15], [-59.8, -53.2, -31.9, 4, 6], [-50.4, -46, -36.4, 3, 4]]) {
+      G.set('#77797a', .5, .5);
+      for (let j = 0; j < rows; j++) for (const s of [-.3, .3]) G.box((a + b) / 2, 88.42, v + j * 1.28 + s, b - a, .1, .07);
+      for (let i = 0; i <= 3; i++) for (const z of [v - .3, v + (rows - 1) * 1.28 + .3]) G.box(a + .1 + i * (b - a - .2) / 3, (DECK + 88.4) / 2, z, .09, 88.4 - DECK, .09);
+      for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) G.roofUnit(() => {
+        const x = a + (i + .5) * (b - a) / n, z = v + j * 1.28, h = .82 + .28 * R();
+        G.set(R() < .3 ? '#c9cac4' : '#9fa3a1', .6, .3).box(x, 88.47 + h / 2, z, .76, h, .76);
+        G.set('#33373a', .6, .4).cyl(x, 88.48 + h, z, .3, .03, 8);
+      });
+    }
+    G.set('#c9cac4', .5, .4).box(-47.2, 88.6, -37.9, 2.3, 1.2, 1.1).cyl(-61, 88.3, -34.2, .5, .7, 10);
   }
   G.push(-18.56, 0, 0, 0, Math.PI / 2);
   street(25.96, 39.37, [28.78, 31.78, 33.5, 36.5], true);
@@ -127,9 +175,10 @@ export function holston(add) {
 
   G.push(-63.94, 0, 0, 0, -Math.PI / 2);
   G.set(BRICK, .89, 0, 0, 23); fullWall(-39.37, -25.96);
+  for (const [y, h, d, c] of CORNICE) band(-39.37 - d, -25.96, y, h, d, c);
   for (let i = 0; i < 11; i++) for (const z of [-36.59, -33.5, -31.78, -28.7]) sash(z, 48.94 + i * 3.45, 1.31, 2.22);
   G.pop();
-  G.set('#7c766d').box(-41.25, 88.02, -32.665, 45.38, .24, 13.41);
+  roof();
 
   // Vida's projecting two-sided blade and the combined Vida / Vault wall panel.
   const x = -18.37, z = -39.71, bladeShape = [[-.42, 1.13], [0, 1.47], [.42, 1.13], [.42, -1.13], [0, -1.47], [-.42, -1.13]];

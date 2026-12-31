@@ -255,7 +255,7 @@ export function buildPlaces(W, add) {
   const ramps = new Geo();
   drawRamps(ramps);
   add(ramps,0,0,0).name = 'jackson_avenue_ramps';
-  amphitheater(W, add); viaduct(W, add); henley(W, add); railBridges(W, add); civic(W, add); courtyard(W, add); cityCountyArc(add); cityCountyPortico(add, W); cityCountyTower(add); summit(W, add); crossover(W, add); convention(W, add); courtBlock(W, add); gayStreet(W, add); hillFlats(W, add); church(W, add); depot(W, add); garages(W, add); busStation(W, add); plaza(W, add);
+  amphitheater(W, add); viaduct(W, add); henley(W, add); railBridges(W, add); civic(W, add); courtyard(W, add); cityCountyArc(W, add); cityCountyPortico(add, W); cityCountyTower(W, add); summit(W, add); crossover(W, add); convention(W, add); courtBlock(W, add); gayStreet(W, add); hillFlats(W, add); church(W, add); depot(W, add); garages(W, add); busStation(W, add); plaza(W, add);
   immaculate(add);
   claxton(add);
   neylandGarage(add);

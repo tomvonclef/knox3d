@@ -44,7 +44,7 @@ test('a converted block has its ground first and the Sunsphere and rooftop units
   assert.deepEqual(plain.colors, [0xb5892f]);
   assert.deepEqual([ground, walls, plain, sphere, units].map(part => !!part.landmark), [false, false, false, true, false]);
   assert.deepEqual(canopies.colors, [0x00ff00]);
-  assert.deepEqual(canopies.night, { colors: [0x008a00], strength: 4 }); // a quarter of its light, which the strength puts back
+  assert.deepEqual(canopies.night, { colors: [0x008900], strength: 4 }); // a quarter of its light, which the strength puts back
   assert.ok(water.water && !plain.water);
   assert.deepEqual(water.colors, [0x0000ff]);
   assert.ok(units.roofUnits && !units.image);
@@ -65,16 +65,17 @@ test('small lit pieces keep their night light beside pieces of the same color th
   assert.equal(new Set(plain.uv.filter((_, i) => i % 2 === 0)).size, 2);
   const [dark, bright] = plain.night.colors;
   assert.equal(dark, 0);
-  for (const [shift, value] of [[16, 0xff], [8, 0xd2], [0, 0x80]]) assert.ok(Math.abs((bright >> shift & 255) - value) <= 4);
+  assert.equal(bright, 0xffd280);
   assert.equal(plain.night.strength, 4);
 });
 
-test('small pieces keep faint lamplight and drop what writeNight would', async () => {
-  for (const [level, kept] of [[24, true], [12, false]]) {
+// Lamplight on a wall is this faint in the block's pictures, and games draw it four times as bright. A channel that is 2 off tints the wall.
+test('small pieces keep the exact color of faint lamplight, and drop what writeNight would', async () => {
+  for (const [color, kept] of [[[47, 41, 34], true], [[22, 19, 14], true], [[12, 12, 12], false]]) {
     const doc = await exportedBlock(), night = doc.getRoot().listTextures().find(texture => texture.getName() === 'block_sheet0_night');
-    night.setImage(await sharp({ create: { width: 64, height: 64, channels: 3, background: { r: level, g: level, b: level } } }).png().toBuffer());
+    night.setImage(await sharp({ create: { width: 64, height: 64, channels: 3, background: { r: color[0], g: color[1], b: color[2] } } }).png().toBuffer());
     const [, , plain] = await collectParts(doc);
-    if (kept) assert.ok(Math.abs((plain.night.colors[0] & 255) - level) <= 4);
+    if (kept) assert.deepEqual([16, 8, 0].map(shift => plain.night.colors[0] >> shift & 255), color);
     else assert.ok(!plain.night?.colors.some(Boolean));
   }
 });

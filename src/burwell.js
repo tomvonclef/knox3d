@@ -4,9 +4,10 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { paintSign } from './signs.js';
 import { lit } from './crossover.js';
+import { roofColor } from './roofColor.js';
 
 const BUFF = '#bfb39f', STONE = '#b1a597', TRIM = '#d1c6b5', COPPER = '#769088', BRONZE = '#382d26';
-export function burwell(add) {
+export function burwell(W, add) {
   southNeighbor(add);
   const G = new Geo(), R = rng(1907);
   // In each elevation +z points out of the building. Leave real holes for the
@@ -136,7 +137,7 @@ export function burwell(add) {
     G.pop();
   }
   for (const [a, b, z] of [[1.12, 15.35, 6.15], [15.35, 22, -2.9], [22, 33.3, -5.6]]) {
-    G.set('#68645f', .96).quad([a, 75.2, -15.5], [a, 75.2, z], [b, 75.2, z], [b, 75.2, -15.5]);
+    G.set(roofColor(W, 25), .96).quad([a, 75.2, -15.5], [a, 75.2, z], [b, 75.2, z], [b, 75.2, -15.5]);
   }
   for (const [x, z, w, d, h] of [[13.2, -8.2, 7.6, 6.6, 3.35], [20.5, -11.65, 5, 4.1, 3]]) {
     G.set('#83796b', .9, 0, 0, 16).box(x, 75.2 + h / 2, z, w, h, d);

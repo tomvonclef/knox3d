@@ -1,11 +1,18 @@
 import { open } from '../browser.mjs';
 import { BLOCKS } from './blocks.mjs';
 
+// The same city that the blocks are exported from, without the marks that they leave out. Otherwise a change to a board with its mark
+// gone would go unseen, and the old block would stay.
+export const scanQuery = blocks => {
+  const blank = [...new Set(blocks.flatMap(({ blank = [] }) => blank))];
+  return '?view=78,62,-196,78,52,-250&q=high' + (blank.length ? '&blank=' + blank : '');
+};
+
 export async function scan(blocks = BLOCKS) {
   const { b, url, close } = await open(5403);
   try {
     const page = await b.newPage({ viewport: { width: 64, height: 64 } });
-    await page.goto(url + '?view=78,62,-196,78,52,-250&q=high');
+    await page.goto(url + scanQuery(blocks));
     await page.waitForFunction(() => document.title === 'ready', null, { timeout: 360000 });
     const hashes = {};
     for (const { id, box, name } of blocks) {

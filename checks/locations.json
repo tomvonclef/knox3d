@@ -1174,6 +1174,24 @@
   },
   {
     "date": "2026-12-31",
+    "place": "The Holston's roof",
+    "at": [227.38, -163.39],
+    "eye": [242.72, -210.98],
+    "camera": "242.72,37.76,-210.98,227.38,65.99,-163.39@0.6@70.66",
+    "source": "Antony-22, April 1, 2025. See references/gay-street.md. Heights from USGS Eastern Tennessee, 2016.",
+    "finding": "The two brick rooms on the park side and the short block above them were missing, the roof was too light and the cornice stopped short of the west end. Corrected them. The number of condensers is estimated."
+  },
+  {
+    "date": "2026-12-31",
+    "place": "Electrical yard east of the Convention Center",
+    "at": [-122, 285],
+    "eye": [-127, 312],
+    "camera": "-127,23.8,312,-122,23.5,285",
+    "source": "USDA NAIP, April 2023 and October 2025. Heights from USGS Eastern Tennessee, 2016. See references/worlds-fair-park.md.",
+    "finding": "The curved wall around the yard, its gate and the equipment inside were missing. Added them. No street photograph was found, so the finishes, the gate's infill and the equipment's details are estimates."
+  },
+  {
+    "date": "2026-12-31",
     "place": "Summit Hill bridge, lamps and both ends",
     "at": [390.6, -731.8],
     "eye": [338, -668],

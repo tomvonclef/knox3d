@@ -8,6 +8,7 @@ import { glazed } from './courtblock.js';
 import { hole, solid } from './market.js';
 import { poly, ring, teeth, up } from './church.js';
 import { paintSign, signArrow } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const turn = .659, Q = Math.PI / 2, front = -37.88, west = 23.12, east = 70.31;
 const skew = Math.atan(.111), back = x => -72.7 - .111 * x;
@@ -268,12 +269,12 @@ function railway(g, r) {
   g.pop();
 }
 
-function roofs(g) {
+function roofs(g, W) {
   // All three roof heights refer to the back and front eaves, in meters
   // above river datum. The party walls run just above the sheet roofing.
-  for (const [a, b, y, h] of [[west, 38.55, 37.84, 39.94], [38.55, 47.42, 40.39, 42.51], [47.42, east, 37.44, 39.7]]) {
+  for (const [a, b, y, h, seed] of [[west, 38.55, 37.84, 39.94, 991], [38.55, 47.42, 40.39, 42.51, 51], [47.42, east, 37.44, 39.7, 108]]) {
     const z = back((a + b) / 2), height = v => y + (v - z) * (h - y) / (front - z);
-    stone(g, '#a49f98');
+    g.set(roofColor(W, seed), .93);
     up(g, [a, h, front - .03], [b, h, front - .03], [b, height(back(b)), back(b)], [a, height(back(a)), back(a)]);
   }
   // West wall angles slightly to meet the JFG painting already in jfg.js.
@@ -325,7 +326,7 @@ function narrow(W, add) {
     ((x - ax) * Math.sin(angle) + (z - az) * Math.cos(angle)) / 10];
   const [depth] = local(bx, bz), [rear, far] = local(dx, dz), [end, side] = local(cx, cz);
   const y = x => 38.58 - .0413 * x;
-  stone(g, '#968c84');
+  g.set(roofColor(W, 934), .93);
   up(g, [0, y(0), 0], [depth, y(depth), 0], [end, y(end), side], [rear, y(rear), far]);
   for (const [x, z, u, v] of [[0, 0, depth, 0], [rear, far, end, side]]) {
     const run = Math.hypot(u - x, v - z);
@@ -600,7 +601,7 @@ function paintedWall(p) {
 
 export function railWarehouses(W, add) {
   const g = new Geo(), r = rng(1894);
-  jackson(g, r); eastWall(g, r); railway(g, r); roofs(g); loading(g);
+  jackson(g, r); eastWall(g, r); railway(g, r); roofs(g, W); loading(g);
   forecourt(g, W);
   const mesh = add(g, 111, 0, -736, turn);
   mesh.name = 'jackson_rail_warehouses'; mesh.material = lit();
