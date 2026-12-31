@@ -205,15 +205,20 @@ vec3 crazy(vec2 w,float s,vec3 tone){ vec2 v=w/s, i=floor(v), g=vec2(0.), r=vec2
  float e=9.; for(int a=-2;a<3;a++) for(int b=-2;b<3;b++){ vec2 o=g+vec2(a,b), p=o+.15+.7*vec2(h21(i+o),h21(i+o+9.))-fract(v); vec2 k=p-r; if(dot(k,k)>1e-4) e=min(e,dot(.5*(p+r),normalize(k))); }
  vec3 c=mt(2.,w,3.6,.5)*tone*(.92+.12*hh)*(.86+.28*fbm(w*.19)); float x=max(gW,.003); gR=.86; return c*(1.-.5*(1.-smoothstep(.012,.012+x,e*s))*clamp(.03/x,0.,1.)); }
 vec3 paving(int k,vec2 w,vec2 q,float o){ vec4 A=PV_A[k], B=PV_B[k]; vec3 pale=vec3(.45,.425,.372), c; int m=int(A.x+.5);
+ // One call each of flags() and bricks(), with what each kind of paving wants of them: a compiler copies the function into every call
+ vec2 fq=q, fs=vec2(A.y,A.z>0.||o<2.7?A.z:A.y), bq=q; vec3 ft=B.rgb, joint=vec3(.42,.38,.31); float fa=A.w, gap=.006, strip=0., share=0.; bool herring=true;
  if(m==${FIELD}){ // brick between a strip at the curb, a cross band every few meters and the concrete along the shops
-  float a=max(gW,.004), k0=smoothstep(.5-a,.5+a,o)*(1.-smoothstep(A.z+.5-a,A.z+.5+a,o)), x=abs(fract(q.x/A.y)-.5)*A.y; k0*=1.-smoothstep(.5*A.y-.18-a,.5*A.y-.18+a,x);
-  c=flags(w,vec2(q.x-.5*A.y,o-A.z-.5),vec2(A.y*.5,1.6),pale,.35); if(k0>.001){ vec2 n=gN; c=mix(c,bricks(w,q,B.rgb,A.w,true,vec3(.2,.18,.155),.004),k0); gN=mix(n,gN,k0); } }
- else if(m==${HERRINGBONE}) c=bricks(w,q,B.rgb,A.w,true,vec3(.42,.38,.31),.006);
- else if(m==${COURSES}) c=bricks(w,q+(A.w>.5?.02*vec2(vn(w*3.),vn(w*3.+9.)):vec2(0.)),B.rgb,A.w,false,vec3(.15,.13,.105),.0045);
- else if(m==${DYED}){ float a=max(gW,.004), x=mod(q.x,A.y+.24); float s=smoothstep(A.y-a,A.y+a,x); vec2 p=vec2(floor(q.x/(A.y+.24))*A.y+min(x,A.y),o-.2); c=flags(w,p,vec2(A.z),B.rgb,A.w); c=mix(c,mt(2.,w,3.,.4)*pale*(.8+.3*fbm(w*.4)),s); }
- else if(m==${PEBBLES}){ c=flags(w,q,A.yz,B.rgb,A.w)*mix(vec3(1.),mt(8.,w,.5,1.2),.55); gR=.92; }
- else if(m==${POLYGONS}) c=crazy(w,A.y,B.rgb);
- else c=flags(w,q,vec2(A.y,A.z>0.||o<2.7?A.z:A.y),B.rgb,A.w);
+  float a=max(gW,.004), x=abs(fract(q.x/A.y)-.5)*A.y; share=smoothstep(.5-a,.5+a,o)*(1.-smoothstep(A.z+.5-a,A.z+.5+a,o)); share*=1.-smoothstep(.5*A.y-.18-a,.5*A.y-.18+a,x);
+  fq=vec2(q.x-.5*A.y,o-A.z-.5); fs=vec2(A.y*.5,1.6); ft=pale; fa=.35; joint=vec3(.2,.18,.155); gap=.004; }
+ else if(m==${HERRINGBONE}) share=1.;
+ else if(m==${COURSES}){ share=1.; bq=q+(A.w>.5?.02*vec2(vn(w*3.),vn(w*3.+9.)):vec2(0.)); herring=false; joint=vec3(.15,.13,.105); gap=.0045; }
+ else if(m==${DYED}){ float a=max(gW,.004), x=mod(q.x,A.y+.24); strip=smoothstep(A.y-a,A.y+a,x); fq=vec2(floor(q.x/(A.y+.24))*A.y+min(x,A.y),o-.2); fs=vec2(A.z); }
+ else if(m==${PEBBLES}) fs=A.yz;
+ if(m==${POLYGONS}) c=crazy(w,A.y,B.rgb);
+ else if(m!=${HERRINGBONE}&&m!=${COURSES}) c=flags(w,fq,fs,ft,fa);
+ if(m==${DYED}) c=mix(c,mt(2.,w,3.,.4)*pale*(.8+.3*fbm(w*.4)),strip);
+ if(m==${PEBBLES}){ c*=mix(vec3(1.),mt(8.,w,.5,1.2),.55); gR=.92; }
+ if(share>.001){ vec2 n=gN; vec3 b=bricks(w,bq,B.rgb,A.w,herring,joint,gap); if(m==${FIELD}){ c=mix(c,b,share); gN=mix(n,gN,share); } else c=b; }
  if(B.w>0.){ float a=max(gW,.004), i=PV_C[k].w+.02, t=smoothstep(i-a,i+a,o)*(1.-smoothstep(i+B.w-a,i+B.w+a,o)); if(t>.001){ vec2 n=gN; c=mix(c,bricks(w,vec2(o-i,q.x),vec3(.225,.118,.098),.15,false,vec3(.22,.18,.15),.0045),t); gN=mix(n,gN,t); } }
  return c; }
 `;

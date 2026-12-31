@@ -123,6 +123,14 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
 // cornices, string courses and copings
 vec3 trimAt(vec3 c){ gRo=.85; gMe=0.; float n=fbm(vP.xz*.5+vP.y*.7), s=vn(vec2(dot(vP.xz,vec2(1.3,1.7)),vP.y*.4)); vec3 w=c*(.62+.6*n)*(1.-.25*smoothstep(.5,.9,s)); if(vN.y<-.3) w*=.55; if(vN.y>.5) w*=vec3(.75,.74,.72); gEm=c*lampAt(vP.xz)*uNight*uNight*.35; return w; }
 `;
+// What a building's surface is, by its style: a wall, trim, a flat roof, a pitched one or its edge. c: its own color. Needs LAND and PATTERN
+export const FACADES = `vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.x, v=vW.y, L=vW.z, H=vW.w; gRo=.92; gMe=0.; gF=1.; gEm=vec3(0.);
+ if(st>22.5) return trimAt(c);
+ if(st>19.5){ if(st<20.5){ vec3 o=roofTop(c,vP.xz,vW.x,floor(vW.y+.5),sd); gRo=gR; gEm=o*lampAt(vP.xz)*uNight*.25; return o; } if(st<21.5){ vec2 h=normalize(vN.xz+vec2(1e-4,0.)); vec2 q=vec2(dot(vP.xz,vec2(-h.y,h.x)),dot(vP.xz,h)/max(vN.y,.2)); setW(q); gRo=.93; float k=fract(sd*7.31); vec3 b=k<.38?vec3(.115,.112,.11):k<.62?vec3(.2,.19,.175):k<.84?vec3(.185,.14,.108):vec3(.13,.15,.135); float md=floor(vW.x+.5); if(md>.5) b=c; float wash=(.72+.56*fbm(q*.2+sd))*(1.-.25*smoothstep(.55,.75,fbm(q*vec2(.7,.12)+sd*3.)));
+  if(md>1.5&&md<2.5){ float sm=fract(q.x/.46), rb=1.-smoothstep(.02,.05+gW*1.5,abs(sm-.5)); gRo=.5+.2*fbm(q*.3+sd); return b*(.8+.4*fbm(q*.13+sd))*(1.-.3*rb*clamp(.12/gW,0.,1.))*(1.-.22*smoothstep(.5,.8,fbm(q*vec2(1.6,.14)+sd))); }   // standing-seam metal
+  if(md>2.5){ float cl=abs(fract(q.x/.24)-.5)*2., rw=fract(q.y/.36); float ft=clamp(.09/gW,0.,1.); gRo=.85; return b*(.7+.6*h21(floor(q/vec2(.24,.36))))*mix(1.,(.55+.6*(1.-cl*cl))*(.65+.45*smoothstep(0.,.35,rw)),ft)*wash*1.08; }   // clay tile
+  return b*asphalt(q,gW)*wash*(.94+.12*vn(q*2.3)); } float h=vW.w-vW.y, u=vW.x; vec3 o=c*(.62+.55*fbm(vec2(u*.35,h*.8)+sd)); o*=1.-.4*smoothstep(.45,.8,fbm(vec2(u*2.3,h*.35)+sd))*smoothstep(1.2,.1,h); o*=1.-.3*(1.-smoothstep(.012,.04+fwidth(u),abs(fract(u/3.05)-.5)*3.05)); gRo=.85; gEm=o*lampAt(vP.xz)*uNight*.4; return o; }
+ return wallAt(c); }`;
 // apply the shader's bump, in the wall's own frame
 export const BUMP = '#ifdef USE_FOG\n if(vS.x<19.5){ vec3 tq=normalize(vec3(-vN.z,0.,vN.x)); normal=normalize(normal+(viewMatrix*vec4(tq*gTl.x+vec3(0.,gTl.y,0.),0.)).xyz); }\n#endif\n';
 

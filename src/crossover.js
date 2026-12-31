@@ -166,7 +166,9 @@ export function street({ roofs = [], mirror, lamp = 1, pale = 1, color } = {}) {
   const n = roofs.length, uniforms = { ...NIGHT.uniforms, ...(mirror?.uniforms || {}) }; let pars = NIGHT.fpars + (mirror?.pars || ''), lit = '';
   if (n) { uniforms.uRoof = { value: roofs.map(r => new T.Vector4(...r)) }; uniforms.uUnder = { value: roofs.map(r => new T.Vector2(r[4], r[5])) }; pars += ` uniform vec4 uRoof[${n}]; uniform vec2 uUnder[${n}];`;
     lit = `{ float s=1.; for(int i=0;i<${n};i++){ vec4 b=uRoof[i]; vec2 a=min(vOb.xz-b.xy,b.zw-vOb.xz); float d=min(a.x,a.y), h=uUnder[i].x-vOb.y; if(d>0.&&h>-.02) s*=mix(1.,uUnder[i].y,smoothstep(0.,1.,d/(h*.8+1.))); } reflectedLight.indirectDiffuse*=s; reflectedLight.indirectSpecular*=s; }`; }
-  const m = propMat({ ...NIGHT, emis: NIGHT.emis.replace('*2.2*', `*${(2.2 * lamp).toFixed(2)}*${pale < 1 ? `mix(1.,vM.w>41.5&&vM.w<42.5?1.:${pale.toFixed(2)},smoothstep(.1,.42,dot(diffuseColor.rgb,vec3(.33))))*` : ''}`), uniforms, fpars: pars, color, f: { aomap_fragment: lit + (mirror?.lit || '') } }); if (mirror) m.userData.mirror = mirror; return m;
+  const m = propMat({ ...NIGHT, emis: NIGHT.emis.replace('*2.2*', `*${(2.2 * lamp).toFixed(2)}*${pale < 1 ? `mix(1.,vM.w>41.5&&vM.w<42.5?1.:${pale.toFixed(2)},smoothstep(.1,.42,dot(diffuseColor.rgb,vec3(.33))))*` : ''}`), uniforms, fpars: pars, color, f: { aomap_fragment: lit + (mirror?.lit || '') } }); if (mirror) m.userData.mirror = mirror;
+  m.userData.paint = true; // the rest is lighting, and by day paint() alone gives the color
+  return m;
 }
 // One shared material for paving, fences and signs along a lamplit street.
 // Concrete also darkens by half after dark and asphalt a little, as they do

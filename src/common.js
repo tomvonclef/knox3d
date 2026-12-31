@@ -135,12 +135,17 @@ vec3 paint(vec3 c, float id, vec3 p, vec3 n, inout float ro){ vec3 a=abs(n); vec
    return mix(c,mix(paint,vec3(.46,.37,.28),.55*bare),nearGrain);
  }
  // Jackson ramp paving. Running bond with the long edge across the street.
+ // Reused brick: grime in broad patches, pale dust where it is scrubbed, and
+ // dirt in the joints.
  if(id>30.5 && id<31.5){
    vec2 k=vec2(dot(p.xz,vec2(.613117,.789992)),dot(p.xz,vec2(.789992,-.613117)))/vec2(.2032,.1016);
    k.x+=.5*mod(floor(k.y),2.);
    vec2 d=abs(fract(k)-.5);
-   float joint=max(smoothstep(.47,.5,d.x),smoothstep(.44,.5,d.y));
-   return c*mix(1.,.78+.44*h21(floor(k))-.24*joint,clamp(1.2-fw*10.,0.,1.));
+   float grime=fbm(p.xz*.42), scrub=fbm(p.xz*1.1+17.), h=h21(floor(k));
+   vec3 b=c*(.46+grime); b=mix(b,dot(b,vec3(.34))*vec3(1.62,1.38,1.3),.6*smoothstep(.46,.74,scrub));
+   vec3 t=b*(.6+.78*h+.3*(vn(p.xz*31.)-.5))*mix(vec3(1.),vec3(.8,.76,.86),step(.62,fract(h*7.)));
+   t=mix(t,vec3(.027,.023,.02),.8*max(smoothstep(.45,.49,d.x),smoothstep(.4,.47,d.y)));
+   return mix(b*.79+.004,t,clamp(1.2-fw*10.,0.,1.));
  }
  // Sunsphere. In tower-local coordinates the panel seams run along meridians
  // and parallels. Rain leaves narrow streaks below the bars, dust at the sill.
@@ -253,11 +258,14 @@ export function patch(m, o = {}) {
 const PV = { vpars: 'attribute vec4 aM; varying vec4 vM; varying vec3 vOb,vOn;\n', begin_vertex: 'vM=aM; vOb=position; vOn=normal;\n' };
 const PF = { fpars: PATTERN + '\nvarying vec4 vM; varying vec3 vOb,vOn; float gRo;\n' };
 export const FADE = `{ vec3 a=cameraPosition,b=uHero+vec3(0.,13.,0.)-a,p=(vec4(vHz,0.)*viewMatrix).xyz; float t=clamp(dot(p,b)/dot(b,b),0.,1.); float d=length(p-b*t); float k=(1.-smoothstep(5.,13.,d))*step(t,.93)*uCut; if(k>.02){ float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(n<k*.94) discard; } }`;
+// scaled: { 13: [x, y, z] } draws pattern 13 that many times finer along each axis
 export function propMat(o = {}) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: o.side ?? T.FrontSide, transparent: !!o.transparent, flatShading: !!o.flat, envMapIntensity: o.env ?? 1 });
+  m.userData.paint = !o.color && !o.begin && !o.f && !o.tweak; // paint() alone gives the color: tools/bake.js
+  m.userData.ownPaint = o.color; m.userData.scaled = o.scaled;
   return patch(m, {
     uniforms: o.uniforms, vpars: PV.vpars + (o.vpars || ''), fpars: PF.fpars + (o.fpars || ''),
-    v: { ...(o.v || {}), begin_vertex: PV.begin_vertex + (o.begin || '') }, tweak: o.tweak,
+    v: { ...(o.v || {}), begin_vertex: PV.begin_vertex + (o.begin || '') + Object.entries(o.scaled || {}).map(([pattern, k]) => `if(aM.w==${pattern}.) vOb*=vec3(${k.map(v => v.toFixed(3))});`).join('') }, tweak: o.tweak,
     f: {
       color_fragment: `diffuseColor.rgb*=vColor.rgb; gRo=vM.x; diffuseColor.rgb=paint(diffuseColor.rgb,vM.w,vOb,vOn,gRo);\n` + (o.color || ''),
       roughnessmap_fragment: 'float roughnessFactor=gRo;', metalnessmap_fragment: 'float metalnessFactor=vM.y;',

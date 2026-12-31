@@ -151,6 +151,15 @@ function roof(g, a, b, c, d, high, middle, low, color) {
   up(g, A, B, R, L); up(g, P, Q, D, C);
 }
 
+// What changes the colors here after paint(). Listed in ownPaint.js, so that games can draw it up close too.
+export const ALLEY_CORNER_PAINT = `if(vM.w>15.5 && vM.w<16.5 && vOb.x<56.5) {
+      vec2 wall=vec2(vOb.x+vOb.z,vOb.y);
+      float patchiness=fbm(wall*.78)+.24*vn(wall*5.6);
+      float chipped=smoothstep(.658,.88,patchiness)*vn(wall*17.);
+      float streak=vn(wall*vec2(5.,.53));
+      diffuseColor.rgb*=(.89+.24*streak)*(1.-.75*chipped);
+    }`;
+
 export function centralCorner(W, add) {
   const g = new Geo(), r = rng(112);
   const corner = (id, index) => {
@@ -177,13 +186,7 @@ export function centralCorner(W, add) {
   mesh.name = 'central_alley_corner';
   mesh.material = propMat({
     side: T.DoubleSide, fade: true,
-    color: `if(vM.w>15.5 && vM.w<16.5 && vOb.x<56.5) {
-      vec2 wall=vec2(vOb.x+vOb.z,vOb.y);
-      float patchiness=fbm(wall*.78)+.24*vn(wall*5.6);
-      float chipped=smoothstep(.658,.88,patchiness)*vn(wall*17.);
-      float streak=vn(wall*vec2(5.,.53));
-      diffuseColor.rgb*=(.89+.24*streak)*(1.-.75*chipped);
-    }`,
+    color: ALLEY_CORNER_PAINT,
     emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
   });
 }
