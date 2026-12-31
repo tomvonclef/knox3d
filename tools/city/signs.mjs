@@ -63,16 +63,27 @@ export function traceLetters({ data, width, height }, cutoff) {
   return fill(loops, 2).map(triangle => triangle.map(([x, y]) => [x + .5, y + .5]));
 }
 
+// A night picture that uses all of its range, and the strength that takes. The brightest hundredth may clip: right under a lamp
+// it is white anyway, and the other signs on the sheet have to share its range.
+async function stretch(image, { glow, width, height }) {
+  const night = await sharp(image).removeAlpha().resize(width, height, { fit: 'fill' }).raw().toBuffer(), brightest = [];
+  for (let i = 0; i < night.length; i += 3) brightest.push(Math.max(night[i], night[i + 1], night[i + 2]));
+  const shining = brightest.filter(value => value > 8).sort((a, b) => a - b), top = shining[Math.floor(shining.length * .99)] ?? 0;
+  return { glow: glow * (top / 255) ** 2.2, night: top ? night.map(value => Math.min(255, value * 255 / top)) : undefined };
+}
+
 // entries: { primitive, matrix, index } of each sign, as collectParts() finds them. Returns one part, or nothing without signs.
 export async function packSigns(entries) {
   const pictures = new Map(), triangles = [];
   for (const { primitive, matrix, index } of entries) {
     const material = primitive.getMaterial(), texture = material?.getBaseColorTexture(), uvs = primitive.getAttribute('TEXCOORD_0')?.getArray();
     if (!texture?.getImage() || !uvs) throw new Error('A sign without a picture');
-    const cutoff = material.getAlphaMode() === 'MASK' ? 255 * material.getAlphaCutoff() : 0, key = texture;
+    const cutoff = material.getAlphaMode() === 'MASK' ? 255 * material.getAlphaCutoff() : 0;
+    const lit = material.getEmissiveTexture(), key = lit && lit !== texture ? material : texture; // a picture can have another for the night
     if (!pictures.has(key)) {
       const { data, info } = await sharp(texture.getImage()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       const picture = { data, width: info.width, height: info.height, cutoff, glow: material.getExtras().nightEmissiveStrength ?? 0, density: 1 };
+      if (key === material && picture.glow) Object.assign(picture, await stretch(lit.getImage(), picture));
       if (cutoff) {
         picture.letters = traceLetters(picture, cutoff);
         spread(picture, cutoff);
@@ -117,13 +128,15 @@ export async function packSigns(entries) {
   const used = [...pictures.values()].filter(picture => picture.used), { width, height, places, sizes } = layOut(used);
   const strength = Math.max(...used.map(({ glow }) => glow)), day = [], night = [];
   await Promise.all(used.map(async (picture, i) => {
-    const raw = { width: picture.width, height: picture.height, channels: 4 }, [w, h] = sizes[i], [left, top] = places[i];
-    const tile = await sharp(picture.data, { raw }).removeAlpha().resize(w, h, { fit: 'fill' }).extend({ top: PAD, bottom: PAD, left: PAD, right: PAD, extendWith: 'copy' }).raw().toBuffer();
+    const [w, h] = sizes[i], [left, top] = places[i];
+    const fit = (data, channels) => sharp(data, { raw: { width: picture.width, height: picture.height, channels } }).removeAlpha().resize(w, h, { fit: 'fill' }).extend({ top: PAD, bottom: PAD, left: PAD, right: PAD, extendWith: 'copy' }).raw().toBuffer();
+    const tile = await fit(picture.data, 4);
     const size = { width: w + 2 * PAD, height: h + 2 * PAD, channels: 3 };
     day[i] = { input: tile, raw: size, left, top };
     // One strength covers the whole sheet, so a dimmer sign gets a darker picture
     const dim = strength ? (picture.glow / strength) ** (1 / 2.2) : 0;
-    night[i] = { input: Buffer.from(tile.map(value => value * dim)), raw: size, left, top };
+    const lit = picture.night ? await fit(picture.night, 3) : tile;
+    night[i] = { input: Buffer.from(lit.map(value => value * dim)), raw: size, left, top };
     Object.assign(picture, { place: ([x, y]) => [(left + PAD + x / picture.width * w) / width, (top + PAD + y / picture.height * h) / height] });
   }));
   const sheet = tiles => sharp({ create: { width, height, channels: 3, background: '#000' } }).composite(tiles).png({ compressionLevel: 1 }).toBuffer();

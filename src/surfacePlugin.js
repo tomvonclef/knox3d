@@ -55,10 +55,7 @@ fn drawSurface(picture: vec3f, normal: vec3f, p: vec3f, px: vec3f, py: vec3f, uv
     look.color = color + knox_gEm * (1. - light.w);
     look.roughness = knox_gRo;
     look.metallic = knox_gMe;
-    // The camera here pales lamplight, and so do the pictures: tools/bake.js
-    let most = max(knox_gEm.r, max(knox_gEm.g, knox_gEm.b));
-    let orange = most > 0. && knox_gEm.r == most && knox_gEm.g < most * .74 && knox_gEm.b < knox_gEm.g;
-    look.glow = select(knox_gEm, mix(knox_gEm, most * vec3f(1., .9, .5), .85), orange) / ${GLOW}.;
+    look.glow = knox_gEm / ${GLOW}.;
     look.glows = 1.;
     if (knox_vS.x < 19.5) { // BUMP in facade.js
       look.normal = normalize(normal + normalize(vec3f(-normal.z, 0., normal.x) + 1e-6) * knox_gTl.x + vec3f(0., knox_gTl.y, 0.));
