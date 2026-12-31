@@ -430,6 +430,13 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
      L=vec3(-3.); kd=0.; sX=-3.; pave=0; q=court;
    }
  }
+ // The water's own cells. cutShores ends the ground at the shore, but a rim
+ // of them shows where a steep bank rises through the top of the wall. Carry
+ // on with the grass or paving found a little farther from the water.
+ if(kd>10.5){
+   if(sX>-1.){ vec2 e=vec2(1./2048.,0.), out2=vec2(textureLod(tI,uv-e,0.).r-textureLod(tI,uv+e,0.).r,textureLod(tI,uv-e.yx,0.).r-textureLod(tI,uv+e.yx,0.).r);
+     L.gb=(textureLod(tL,uv+out2/max(length(out2),1e-4)*(sX+1.2)/2048.,0.).gb*255.-128.)*(3./127.); }
+   sX=-3.; kd=0.; }
  // Performance Lawn. The circular apron has a curb-free junction with
  // the rectangular paving. Follow the two inlaid bands to the lawn.
  float fairBand=0.;
@@ -471,7 +478,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  vec2 jx=w-vec2(-6.2,-680.5);
  float ju=dot(jx,vec2(.789992,-.613117)), jv=dot(jx,vec2(.613117,.789992));
  if(abs(ju)<61. && jv > -11. && jv < -4.25){ kSoft=0.; kLot=1.; kRoad=0.; }
- if(kd>10.5&&kRoad<.5){ if(sX>.12) discard; } vec3 c=vec3(0.); vec2 n=vec2(0.); float r=.9; float hard=1.;
+ vec3 c=vec3(0.); vec2 n=vec2(0.); float r=.9; float hard=1.;
  #define LAY(C,K) { gN=vec2(0.); vec3 cc=C; c=mix(c,cc,K); n=mix(n,gN,K); r=mix(r,gR,K); }
  if(kRoad<.999){ if(kLot<.999&&kSoft<.999){
    // The main path to Ayres has broad, pale concrete sections.

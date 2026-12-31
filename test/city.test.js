@@ -161,7 +161,7 @@ test('the south bank and the north edge have no gaps between the blocks', () => 
   assert.deepEqual(missing([-256, 640, 768, 896]), []); // Second Creek to the south riverfront
   assert.deepEqual(missing([0, 896, 768, 1024]), []); // the railway bridge to Flagship Way
   assert.deepEqual(missing([512, -896, 640, -384]), []); // Hall of Fame Drive, between d0 and f1
-  assert.deepEqual(missing([-384, -1024, 768, -896]), []); // North Gay Street to Covenant Health Park
+  assert.deepEqual(missing([-384, -1024, 1024, -896]), []); // North Gay Street, Covenant Health Park and First Creek
 });
 
 test('a 128 m block has as many ground pixels to the meter as a 256 m one', () => {

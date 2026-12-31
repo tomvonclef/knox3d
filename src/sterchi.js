@@ -1,4 +1,4 @@
-import { courtPoint, edge } from './sterchiCourt.js';
+import { courtPoint, edge, street } from './sterchiCourt.js';
 // North end of Gay. The 2016 survey gives the three roof levels and
 // the parapets of Sterchi Lofts. The park below was rebuilt since then.
 import * as T from 'three';
@@ -79,9 +79,17 @@ function terracotta(g, r) {
   }
   for (const x of [-7.11, 0, 7.11]) {
     for (let i = 0; i < 9; i++) bay(g, r, x, 38.93 + i * 3.74, i === 8);
-    const entry = 30.22 + .048 * x;
-    glazed(g, r, x, (entry + 36.06) / 2, 5.91, 36.06 - entry, 6, 3, { frame: ink, z: .199, blind: 0 });
-    if (!x) glazed(g, r, x, entry + 1.5, 2.02, 3, 2, 2, { frame: ink, z: .254, blind: 0 });
+    // The panes stand on a dark base that follows the sidewalk, and the
+    // center bay's double door reaches down to it.
+    const walk = street(center + x), sill = walk + .45, z = .199, head = 36.06;
+    glazed(g, r, x, (sill + head) / 2, 5.91, head - sill, 6, 3, { frame: ink, z, blind: 0 });
+    g.set(ink, .62, .18).box(x, sill - .35, .2, 5.91, .7, .1);
+    if (!x) {
+      const top = walk + 2.42;
+      glazed(g, r, x, walk + 1.21, 2.02, 2.42, 2, 2, { frame: ink, z: .29, blind: 0 });
+      g.set(ink, .49, .33).box(x, top + .06, .27, 2.18, .12, .1);
+      for (const side of [-1, 1]) g.box(x + side * 1.05, walk + 1.1, .27, .08, 2.64, .1);
+    }
     stone(g).box(x, 36.48, .24, 7.06, .56, .58);
   }
   for (const [y, w, d] of [[72.41, 22.62, .48], [72.76, 22.74, .75], [73.18, 22.89, .96],
