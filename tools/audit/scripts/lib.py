@@ -37,6 +37,22 @@ def shade(h,res,px,lo,hi):
     import matplotlib; cm=matplotlib.colormaps['viridis']; lo=np.percentile(h,2) if lo is None else lo; hi=np.percentile(h,98) if hi is None else hi
     c=cm(np.clip((h-lo)/max(hi-lo,.1),0,1))[...,:3]; gy,gx=np.gradient(h,res); s=np.clip(.75-.35*(gx+gy)/np.sqrt(1+gx**2+gy**2),.25,1.1)
     return Image.fromarray(np.uint8(np.clip(c*s[...,None],0,1)*255)).resize((px,px),Image.NEAREST)
+PARAPET=.4
+def slab(half=1100):
+    """The bridge decks as the survey saw them, parapets included: the height of the class 17 returns on 0.25 m cells from -half to half, and NaN off the decks.
+    The returns are 0.7 m apart, so closing the gaps takes a circle of 1.5 m, rolled round the outside. It is the same at every angle, and bridges a gap of
+    3 m between two decks. The last returns lie about .3 m inside the edge, which the circle gives back. The survey files the returns from the parapets under
+    another class, so .4 m is added for each: without it, 24 bridges came out .8 m narrower than in the National Bridge Inventory."""
+    from scipy import ndimage as ndi
+    p=np.load(f'{W}/model/points.npy',mmap_mode='r'); m=np.asarray(p['c'])==17; x,z,y=[np.asarray(p[k])[m]+(half if k!='y' else 0) for k in 'xzy']; m=(x>0)&(z>0)&(x<2*half)&(z<2*half); x,z,y=x[m],z[m],y[m]
+    N=8*half; k=(z*4).astype(int)*N+(x*4).astype(int); n=np.bincount(k,minlength=N*N).reshape(N,N).astype('f4'); s=np.bincount(k,y,N*N).reshape(N,N).astype('f4'); o=np.full((N,N),np.nan,'f4'); B,E=880,16
+    for j in range(0,N,B):
+        for i in range(0,N,B):          # in blocks with a margin, to save memory
+            q=np.s_[max(j-E,0):j+B+E,max(i-E,0):i+B+E]; a=n[q]
+            if not a.any(): continue
+            d,near=ndi.distance_transform_edt(a==0,return_indices=True); on=ndi.distance_transform_edt(np.pad(d<=6,1,constant_values=True))[1:-1,1:-1]>4*(1.5-.3-PARAPET); h=ndi.uniform_filter(s[q],7)/np.maximum(ndi.uniform_filter(a,7),1e-6); h=np.where(on,h[tuple(near)],np.nan)
+            J,I=j-q[0].start,i-q[1].start; b=h[J:J+B,I:I+B]; o[j:j+b.shape[0],i:i+b.shape[1]]=b
+    return o
 _P=None
 def _pts():
     global _P

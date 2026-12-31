@@ -52,7 +52,7 @@ grass = rast(A(lambda t: t.get('landuse') in ('grass', 'cemetery', 'village_gree
 pave = rast(park + [q for q in A(lambda t: t.get('highway') in ('pedestrian', 'service') or t.get('area:highway') or t.get('amenity') == 'fountain')]) | foot | ndi.binary_erosion(road, iterations=3) | ped; y1, y0 = grass & ~pave & ~bld & ~wet & ~canopy & (lr > 45), pave & ~grass & ~bld & ~wet & ~canopy & ~up(C['deckOn'])
 rng = np.random.default_rng(3); pick = lambda m, n: rng.choice(np.flatnonzero(m), min(n, int(m.sum())), replace=False); i1, i0 = pick(y1, 90000), pick(y0, 90000); ii = np.r_[i1, i0]; yy = np.r_[np.ones(len(i1)), np.zeros(len(i0))]; XX = X.reshape(-1, X.shape[-1]); te = ((ii // M) // 256 + (ii % M) // 256) % 4 == 0
 from sklearn.ensemble import HistGradientBoostingClassifier as HGB
-learn = lambda k: HGB(max_iter=120, learning_rate=.12, max_leaf_nodes=31, min_samples_leaf=60, l2_regularization=1.).fit(XX[ii[k]], yy[k])
+learn = lambda k: HGB(max_iter=120, learning_rate=.12, max_leaf_nodes=31, min_samples_leaf=60, l2_regularization=1., random_state=3).fit(XX[ii[k]], yy[k])
 log('grass or paving: held-out blocks agree with the map', round(float((learn(~te).predict(XX[ii[te]]) == yy[te]).mean()), 3)); clf = learn(yy == yy); pp = clf.predict_proba(XX[ii])[:, 1]; clf = learn(~((yy == 1) & (pp < .15)) & ~((yy == 0) & (pp > .85)))            # cars on verges, paths over lawns: drop what the map gets wrong, learn again
 q_ = np.flatnonzero(free & ~canopy); ps = np.zeros(M*M, np.float32); ps[q_] = clf.predict_proba(XX[q_])[:, 1]; ps = ps.reshape(M, M); del X, XX
 wgt = (free & ~canopy).astype(np.float32); psm = g1(ps*wgt, 2.2)/(g1(wgt, 2.2) + 1e-3); 
