@@ -1083,6 +1083,24 @@ function pubPlan(W) {
   return [corner(0), toJackson(11.56, 8.14), toJackson(start, setback), corner(8)];
 }
 
+// What changes the colors here after paint(). Listed in ownPaint.js, so that games can draw it up close too.
+export const PUB_PAINT = `
+      // Worn paint on the brick reveals mortar and lighter repairs at grade.
+      if (vM.w>22.5 && vM.w<23.5) {
+        vec2 wall=vec2(vOb.x+vOb.z,vOb.y);
+        float mottling=fbm(wall*vec2(.71,1.32));
+        float course=vn(vec2(floor(wall.x*3.),floor(vOb.y*13.)));
+        float scuff=(1.-smoothstep(22.81,23.76,vOb.y))*smoothstep(.49,.8,mottling+.21*course);
+        diffuseColor.rgb*=.76+.35*mottling+.17*course;
+        float bond=fract(vOb.y*12.5);
+        float grain=vn(wall*72.);
+        float worn=smoothstep(.42,.81,.53*course+.47*grain);
+        diffuseColor.rgb*=vec3(1.12,1.23,1.27)*(.79+.38*grain);
+        diffuseColor.rgb+=vec3(.17,.061,.042)*worn*smoothstep(.76,.95,bond);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.31,.25),scuff*.54);
+      }
+    `;
+
 export function centralWest(W, add) {
   const g = new Geo(),
     r = rng(101);
@@ -1106,22 +1124,7 @@ export function centralWest(W, add) {
     side: T.DoubleSide, fade: true,
     ...glassEye,
     fpars: streetGlass,
-    color: `
-      // Worn paint on the brick reveals mortar and lighter repairs at grade.
-      if (vM.w>22.5 && vM.w<23.5) {
-        vec2 wall=vec2(vOb.x+vOb.z,vOb.y);
-        float mottling=fbm(wall*vec2(.71,1.32));
-        float course=vn(vec2(floor(wall.x*3.),floor(vOb.y*13.)));
-        float scuff=(1.-smoothstep(22.81,23.76,vOb.y))*smoothstep(.49,.8,mottling+.21*course);
-        diffuseColor.rgb*=.76+.35*mottling+.17*course;
-        float bond=fract(vOb.y*12.5);
-        float grain=vn(wall*72.);
-        float worn=smoothstep(.42,.81,.53*course+.47*grain);
-        diffuseColor.rgb*=vec3(1.12,1.23,1.27)*(.79+.38*grain);
-        diffuseColor.rgb+=vec3(.17,.061,.042)*worn*smoothstep(.76,.95,bond);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.45,.31,.25),scuff*.54);
-      }
-    `,
+    color: PUB_PAINT,
     emis: `
       // Include the adjoining storefronts made with glazed().
       if(vM.x<.19 && vM.y>=.23 && abs(vOn.y)<.1)

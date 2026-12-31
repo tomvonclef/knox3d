@@ -8,7 +8,7 @@
 // A row is eight groups of four numbers:
 //   0  kind, meters to a pixel of the picture, pattern, glow
 //   1  color (linear), roughness
-//   2  metalness
+//   2  metalness, and the number of the landmark in ownPaint.js whose own colors come on top, or 0
 //   3  FACADE: aS in facade.js
 //   4  FACADE: the wall's length and height, then the meters along and up it at the place in 5
 //   5  FACADE: a place on the wall. PATTERN: 5 to 7 turn a place on the map into the mesh's own coordinates, a row of the matrix each
@@ -18,7 +18,7 @@ export const SPOT = 4; // pixels of the sheet along each side of a spot
 export const GROUPS = 8, NUMBERS = GROUPS * 4;
 export const ROWS_ACROSS = 128; // rows that lie side by side in the texture
 
-// FACADE: facade() in facade.js. PATTERN: paint() in common.js, and nothing else gives the surface its color. TINTED: paint(), and then the
+// FACADE: facade() in facade.js. PATTERN: paint() in common.js, and nothing but a landmark in ownPaint.js changes it. TINTED: paint(), and then the
 // mesh's own shader changes the color, so its picture is kept and only gains what paint() shows up close.
 export const FACADE = 1, PATTERN = 2, TINTED = 3;
 
@@ -43,9 +43,12 @@ export const facadeRow = ({ perPixel, color, style, length, height, fit }) => [
   FACADE, perPixel, 0, 0, ...color, 0, 0, 0, 0, 0, ...style, length, height, ...fit.start, ...fit.at, 0, ...fit.slopes[0], 0, ...fit.slopes[1], 0,
 ];
 // inverse: from the map to the mesh, a matrix by columns as three.js keeps it
-export const patternRow = ({ kind, perPixel, pattern, color, roughness, metalness, glow, inverse: m }) => [
-  kind, perPixel, pattern, glow, ...color, roughness, metalness, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...[0, 1, 2].flatMap(i => [m[i], m[i + 4], m[i + 8], m[i + 12]]),
+export const patternRow = ({ kind, perPixel, pattern, color, roughness, metalness, glow, own = 0, inverse: m }) => [
+  kind, perPixel, pattern, glow, ...color, roughness, metalness, own, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...[0, 1, 2].flatMap(i => [m[i], m[i + 4], m[i + 8], m[i + 12]]),
 ];
+
+// Whether any of the rows needs landmarks.wgsl
+export const usesOwn = numbers => numbers.some((v, i) => i % NUMBERS === 9 && v > 0);
 
 // The rows of a sheet, each kept once
 export function rowList() {

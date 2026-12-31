@@ -547,6 +547,16 @@ function lettering(mesh) {
     panel(i ? 'no_right_turn' : 'yield_to_pedestrians', u, h, z, signAngle, .025, w, d, i ? noRightTurn : yieldToPedestrians));
 }
 
+// What changes the colors here after paint(). Listed in ownPaint.js, so that games can draw it up close too.
+export const METHODIST_PAINT = `
+      if (vM.w == 13.) diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb, .38);
+      if (vM.w == 25.) {
+        vec2 p = vOb.xz + vOb.y * .38;
+        float sharp = 1. - smoothstep(.017,.08,length(fwidth(p)));
+        float grass = .52 + .74*fbm(p*.96) + .22*vn(p*4.1);
+        diffuseColor.rgb *= grass * mix(1.,.64+.72*vn(p*33.),sharp);
+      }`;
+
 export function methodist(W, add) {
   const G = new Geo();
   tower(G);
@@ -561,15 +571,8 @@ export function methodist(W, add) {
   // only the pattern coordinates keeps the trims and roof tiles intact.
   mesh.material = propMat({
     side: T.DoubleSide, fade: true,
-    begin: 'if (aM.w == 13.) vOb *= vec3(3.2, 4.2, 3.2);',
-    color: `
-      if (vM.w == 13.) diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb, .38);
-      if (vM.w == 25.) {
-        vec2 p = vOb.xz + vOb.y * .38;
-        float sharp = 1. - smoothstep(.017,.08,length(fwidth(p)));
-        float grass = .52 + .74*fbm(p*.96) + .22*vn(p*4.1);
-        diffuseColor.rgb *= grass * mix(1.,.64+.72*vn(p*33.),sharp);
-      }`,
+    scaled: { 13: [3.2, 4.2, 3.2] },
+    color: METHODIST_PAINT,
     emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
   });
   mesh.name = 'church_street_united_methodist';

@@ -84,7 +84,6 @@ fn drawLayer(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, a: vec4f, ax: vec4f,
   knox_gPx = px;
   knox_gPy = py;
   knox_gK = 0.;
-  knox_gLines = mark;
   knox_vA = a;
   knox_vB = b;
   knox_vC = c;

@@ -14,7 +14,7 @@ export const swatchSurface = albedo => albedo.replace(/\.webp$/, '-surface.webp'
 export const liveMap = albedo => `${albedo}-live.gz.bin`;
 
 // The shaders that draw them, translated by tools/surfaces.mjs, beside the blocks
-export const LIVE_SHADERS = ['walls.wgsl', 'ground.wgsl', 'deck.wgsl', 'stadium.wgsl', 'road.wgsl'];
+export const LIVE_SHADERS = ['walls.wgsl', 'landmarks.wgsl', 'ground.wgsl', 'deck.wgsl', 'stadium.wgsl', 'road.wgsl'];
 
 // The files that a block's row of the manifest names: those that every game needs, the full-size textures, and the sheets that say how
 // rough and how metallic a surface is, and what it takes to draw the surfaces up close. A game can leave out the last three.

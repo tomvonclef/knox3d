@@ -258,12 +258,14 @@ export function patch(m, o = {}) {
 const PV = { vpars: 'attribute vec4 aM; varying vec4 vM; varying vec3 vOb,vOn;\n', begin_vertex: 'vM=aM; vOb=position; vOn=normal;\n' };
 const PF = { fpars: PATTERN + '\nvarying vec4 vM; varying vec3 vOb,vOn; float gRo;\n' };
 export const FADE = `{ vec3 a=cameraPosition,b=uHero+vec3(0.,13.,0.)-a,p=(vec4(vHz,0.)*viewMatrix).xyz; float t=clamp(dot(p,b)/dot(b,b),0.,1.); float d=length(p-b*t); float k=(1.-smoothstep(5.,13.,d))*step(t,.93)*uCut; if(k>.02){ float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(n<k*.94) discard; } }`;
+// scaled: { 13: [x, y, z] } draws pattern 13 that many times finer along each axis
 export function propMat(o = {}) {
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: o.side ?? T.FrontSide, transparent: !!o.transparent, flatShading: !!o.flat, envMapIntensity: o.env ?? 1 });
   m.userData.paint = !o.color && !o.begin && !o.f && !o.tweak; // paint() alone gives the color: tools/bake.js
+  m.userData.ownPaint = o.color; m.userData.scaled = o.scaled;
   return patch(m, {
     uniforms: o.uniforms, vpars: PV.vpars + (o.vpars || ''), fpars: PF.fpars + (o.fpars || ''),
-    v: { ...(o.v || {}), begin_vertex: PV.begin_vertex + (o.begin || '') }, tweak: o.tweak,
+    v: { ...(o.v || {}), begin_vertex: PV.begin_vertex + (o.begin || '') + Object.entries(o.scaled || {}).map(([pattern, k]) => `if(aM.w==${pattern}.) vOb*=vec3(${k.map(v => v.toFixed(3))});`).join('') }, tweak: o.tweak,
     f: {
       color_fragment: `diffuseColor.rgb*=vColor.rgb; gRo=vM.x; diffuseColor.rgb=paint(diffuseColor.rgb,vM.w,vOb,vOn,gRo);\n` + (o.color || ''),
       roughnessmap_fragment: 'float roughnessFactor=gRo;', metalnessmap_fragment: 'float metalnessFactor=vM.y;',

@@ -10,7 +10,7 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
 import { formats, liveMap, sheetName, swatchSurface } from '../../src/blockTextures.js';
-import { NUMBERS, SPOT } from '../../src/surfaceRows.js';
+import { NUMBERS, SPOT, usesOwn } from '../../src/surfaceRows.js';
 import { tableBytes } from '../../src/roadTable.js';
 import { inspectMlod, ktx2Blocks, mixedColors } from './check.mjs';
 import { packSigns } from './signs.mjs';
@@ -430,7 +430,8 @@ export async function writeLive({ image, rows, roads }, stem, sheet) {
     spots[i * 2 + 1] = data[i * 3 + 1];
   }
   await writeFile(liveMap(stem), await pack(Buffer.concat([spots, numbers]), { level: 9 }));
-  return { live: { size: [width, height], rows: count } };
+  const values = new Float32Array(numbers.buffer.slice(numbers.byteOffset, numbers.byteOffset + numbers.length));
+  return { live: { size: [width, height], rows: count, ...(usesOwn(values) && { own: true }) } };
 }
 
 // Returns the sizes that the manifest gives for the sheet

@@ -10,10 +10,12 @@ import { gunzipSync } from 'node:zlib';
 import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { filesOf, liveMap, LIVE_SHADERS } from '../src/blockTextures.js';
+import { propMat } from '../src/common.js';
 import { GROUND_WGSL, groundPlugin, roadTexture } from '../src/groundPlugin.js';
+import { OWN_PAINT } from '../src/ownPaint.js';
 import { CORNER, packRoads, roadShapes, tableBytes } from '../src/roadTable.js';
-import { liveTextures, surfacePlugin, SURFACE_WGSL } from '../src/surfacePlugin.js';
-import { FACADE, facadeRow, fits, fitWall, markPiece, NUMBERS, PATTERN, patternRow, rowList, SPOT, wallAt } from '../src/surfaceRows.js';
+import { liveTextures, surfacePlugin, surfaceWgsl } from '../src/surfacePlugin.js';
+import { FACADE, facadeRow, fits, fitWall, markPiece, NUMBERS, PATTERN, patternRow, rowList, SPOT, usesOwn, wallAt } from '../src/surfaceRows.js';
 import { collectParts, writeLive } from '../tools/city/convert.mjs';
 import { pixelsPerMeter } from '../tools/density.js';
 import { NAMES, RULES, sources } from '../tools/surfaces.mjs';
@@ -32,6 +34,22 @@ test('the shaders can still be translated for games', () => {
   assert.doesNotMatch(found.ground.glsl, /vec3 deck\(/);
   assert.doesNotMatch(found.deck.glsl, /vec3 ground\(/);
   assert.doesNotMatch(found.ground.glsl + found.deck.glsl, /void road\(/);
+});
+
+test('landmarks with colors of their own take them along', () => {
+  const { landmarks, walls } = sources();
+  OWN_PAINT.forEach((glsl, i) => {
+    assert.equal(typeof glsl, 'string');
+    assert.equal(OWN_PAINT.indexOf(glsl), i);
+    assert.ok(landmarks.glsl.includes(`void own${i + 1}(){`));
+  });
+  assert.doesNotMatch(walls.glsl, /void own1\(/); // most sheets need none of them, and a GPU compiles this faster
+  // The export finds a landmark by the code that its material holds
+  const { ownPaint, paint, scaled } = propMat({ color: OWN_PAINT[1], scaled: { 13: [2, 3, 2] } }).userData;
+  assert.deepEqual([ownPaint, paint, scaled], [OWN_PAINT[1], false, { 13: [2, 3, 2] }]);
+  assert.equal(propMat().userData.paint, true);
+  const row = own => patternRow({ kind: PATTERN, perPixel: 1, pattern: 0, color: [1, 1, 1], roughness: 1, metalness: 0, glow: 0, own, inverse: Array(16).fill(0) });
+  assert.deepEqual([[row(0)], [row(0), row(3)]].map(rows => usesOwn(Float32Array.from(rows.flat()))), [false, true]);
 });
 
 test('surfaces keep the sharpness that they had', () => {
@@ -104,11 +122,12 @@ test('the plugins hand a material what its shader reads', () => {
     for (const name of passed) assert.ok(vertex.includes(`out.${name} =`) && code.includes(`input.${name}`));
     assert.equal(GROUND_WGSL[kind].split('{').length, GROUND_WGSL[kind].split('}').length);
   }
-  assert.equal(SURFACE_WGSL.split('{').length, SURFACE_WGSL.split('}').length);
+  for (const own of [false, true]) assert.equal(surfaceWgsl(own).split('{').length, surfaceWgsl(own).split('}').length);
   assert.equal(roadTexture(data.buffer, sizes).data.length, 1024 * 16);
   // Every wall shares one shader
-  const wall = rows => JSON.stringify(surfacePlugin({ shaders: '', map: {}, rows, scans: { colors: 5, bumps: 6 }, light: [0, 1, 0, 0] }).getCustomCode('fragment'));
+  const wall = (rows, own) => JSON.stringify(surfacePlugin({ own, shaders: '', map: {}, rows, scans: { colors: 5, bumps: 6 }, light: [0, 1, 0, 0] }).getCustomCode('fragment'));
   assert.equal(wall({}), wall({ other: 1 }));
+  assert.ok(wall({}, true).includes('knox_own(') && !wall({}).includes('knox_own('));
 });
 
 // A sheet of 32 pixels, half of it a wall, as the exporter writes it

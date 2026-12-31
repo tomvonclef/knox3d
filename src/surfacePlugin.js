@@ -15,7 +15,8 @@ import { FACADE, GROUPS, NUMBERS, ROWS_ACROSS, TINTED } from './surfaceRows.js';
 const REACH = .16; // meters to a screen pixel, beyond which there is nothing left to gain
 export const GLOW = 4; // the pictures of what shines at night hold a quarter of the brightness: tools/bake.js
 
-export const SURFACE_WGSL = /* wgsl */`
+// own: for landmarks.wgsl, which also has the colors of single landmarks
+export const surfaceWgsl = own => /* wgsl */`
 struct KnoxLook { share: f32, tinted: f32, color: vec3f, roughness: f32, metallic: f32, normal: vec3f, glows: f32, glow: vec3f }
 
 fn knoxNumbers(row: u32, group: u32) -> vec4f {
@@ -71,12 +72,24 @@ fn drawSurface(picture: vec3f, normal: vec3f, p: vec3f, px: vec3f, py: vec3f, uv
   let z = knoxNumbers(row, 7u);
   let own = transpose(mat3x3f(x.xyz, y.xyz, z.xyz));
   let place = own * p + vec3f(x.w, y.w, z.w);
-  let facing = normalize(own * normal);
+  // A landmark may draw its pattern finer, so the rows can be longer than 1
+  let facing = normalize(vec3f(dot(x.xyz, normal) / length(x.xyz), dot(y.xyz, normal) / length(y.xyz), dot(z.xyz, normal) / length(z.xyz)));
   knox_gPx = own * px;
   knox_gPy = own * py;
   var roughness = paint.w;
-  let color = knox_paint(paint.rgb, what.z, place, facing, &roughness);
-  if (what.x == ${TINTED}.) {
+  var color = knox_paint(paint.rgb, what.z, place, facing, &roughness);
+  let metal = knoxNumbers(row, 2u);
+${own ? `  if (metal.y > 0.) {
+    knox_uNight = 0.; // as in the picture
+    knox_vOb = place;
+    knox_vOn = facing;
+    knox_vColor = paint.rgb;
+    knox_vM = vec4f(paint.w, metal.x, what.w, what.z);
+    knox_gRo = roughness;
+    color = max(knox_own(metal.y, color), vec3f(0.));
+    roughness = knox_gRo;
+  }
+` : ''}  if (what.x == ${TINTED}.) {
     // As much as paint() changes from the picture's pixels to the screen's
     let wider = max(1., what.y / max(pixel, 1e-5));
     knox_gPx *= wider;
@@ -88,7 +101,7 @@ fn drawSurface(picture: vec3f, normal: vec3f, p: vec3f, px: vec3f, py: vec3f, uv
   }
   look.color = color * (1. + max(what.w, 0.) * (1. - light.w));
   look.roughness = roughness;
-  look.metallic = knoxNumbers(row, 2u).x;
+  look.metallic = metal.x;
   return look;
 }`;
 
@@ -105,9 +118,10 @@ const applied = glows => /* wgsl */`{
   }
 }`;
 
+// shaders: the text of walls.wgsl, or of landmarks.wgsl with own true, where the manifest says live.own
 // glows: whether the material has an emissive color, which it needs for windows to be lit up close
-export function surfacePlugin({ shaders, map, rows, scans, light, glows = false }) {
-  const textures = [map, rows, scans.colors, scans.bumps], code = { CUSTOM_FRAGMENT_DEFINITIONS: shaders + SURFACE_WGSL, CUSTOM_FRAGMENT_UPDATE_DIFFUSE: applied(glows) };
+export function surfacePlugin({ shaders, map, rows, scans, light, own = false, glows = false }) {
+  const textures = [map, rows, scans.colors, scans.bumps], code = { CUSTOM_FRAGMENT_DEFINITIONS: shaders + surfaceWgsl(own), CUSTOM_FRAGMENT_UPDATE_DIFFUSE: applied(glows) };
   return {
     name: 'KnoxSurface',
     getCustomCode: stage => (stage === 'fragment' ? code : null),

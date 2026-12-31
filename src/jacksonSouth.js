@@ -421,13 +421,8 @@ function lower(g, r, W) {
   }
 }
 
-export function jacksonSouth(W, add) {
-  const g = new Geo(), r = rng(120);
-  tall(g, r); lower(g, r, W);
-  const mesh = add(g, 207.4, 0, -855.6, .67);
-  mesh.name = 'south_jackson_warehouses'; mesh.material = propMat({
-    side: T.DoubleSide, fade: true,
-    color: `if(vM.w > 27.5 && vM.w < 28.5) {
+// What changes the colors here after paint(). Listed in ownPaint.js, so that games can draw it up close too.
+export const SOUTH_JACKSON_PAINT = `if(vM.w > 27.5 && vM.w < 28.5) {
       vec2 wall = vec2(abs(vOb.z-10.25)<.75+.105*abs(vOb.x+37.8) ? vOb.x : vOb.z,vOb.y);
       float wet = fbm(wall*.86);
       float wear = vn(wall*5.6);
@@ -449,7 +444,15 @@ export function jacksonSouth(W, add) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.022,.019,.023),stain*(.94-.43*runoff));
         diffuseColor.rgb += vec3(.092,.077,.056)*smoothstep(.62,.91,wet+.24*wear);
       }
-    }`,
+    }`;
+
+export function jacksonSouth(W, add) {
+  const g = new Geo(), r = rng(120);
+  tall(g, r); lower(g, r, W);
+  const mesh = add(g, 207.4, 0, -855.6, .67);
+  mesh.name = 'south_jackson_warehouses'; mesh.material = propMat({
+    side: T.DoubleSide, fade: true,
+    color: SOUTH_JACKSON_PAINT,
     emis: 'if(vM.z<0.) totalEmissiveRadiance-=diffuseColor.rgb*vM.z*(1.+uNight*uNight*9.);'
   });
   clothingSigns(mesh);
