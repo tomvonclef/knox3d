@@ -1189,5 +1189,14 @@
     "camera": "-640,62,-150,-688,36,-205",
     "source": "USGS 2016 survey and USDA NAIP, 11 October 2025. See references/stripes.md.",
     "finding": "After PR #172 widened the decks, generated lamps stood in the outer lanes. Replaced all 18 of them with 16 measured masts on brackets outside the parapets. Bracket, arm and fixture shapes are estimates."
+  },
+  {
+    "date": "2026-12-31",
+    "place": "Walls colored orange by PR #172",
+    "at": [-336, -985],
+    "eye": [-300, -950],
+    "camera": "-300,48,-950,-336,33,-985",
+    "source": "Panoramax photographs from I-40, November 16, 2025, Warren LeMay, September 11, 2022, and USDA NAIP, 2025 and 2023. See references/roof-layouts.md, stripes.md and jones-pier.md.",
+    "finding": "The school off Broadway and the red-roofed building south of it have pale walls. The iron works west of the tracks is brown brick with gray sheds. The pumphouse at Jones Street and the barrier above James White Parkway took their orange from tinted shadows in the 2025 aerial, so both are now gray. Exact shades are estimates."
   }
 ]

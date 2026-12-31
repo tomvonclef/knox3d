@@ -224,13 +224,15 @@ Use the same corner outline for the curb field, printed map, parking exclusion a
 ### Historic Preservation Drive above James White Parkway, P7
 
 At the east end of the drive, the [October 2025 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237570,3983951,237642,3983999/480x320.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917)
-shows a continuous brown barrier south of the dashed white divider. In
+shows a continuous dark barrier south of the dashed white divider. In
 the April 2023 image the separation is also visible. Use (980, −225) and
 yaw 0.55 radians. The wall follows v = 5.98 − 0.005u. Fit the upper
 profile along the bend and a straight lower grade to the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
 At u = 0 the two roads are 3.79 m apart vertically. The top of the
 barrier sits about 0.8 m above Historic Preservation. The section,
-cap width, and changes in color are estimates.
+cap width and concrete color are estimates. The barrier looks brown in the
+2025 frame, but so do the shaded edges of the concrete parapets on the
+Summit Hill bridge, and the 2023 frame shows no brown here.
 
 The 90 m barrier uses separate terrain triangles for each road. The
 outer ends gradually meet the unmodified terrain. This section
