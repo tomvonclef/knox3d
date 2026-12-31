@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
-import { courtPoint as at, edge } from '../src/sterchiCourt.js';
+import { courtPoint as at, edge, street } from '../src/sterchiCourt.js';
 import { FENCES, DECKS } from '../src/walk.js';
 
 const W = await loadWorld(read);
@@ -71,6 +71,50 @@ test('the sidewalk runs level along the buildings beside the court, with no gap'
     const [hit] = new T.Raycaster(new T.Vector3(x,40,z), new T.Vector3(0,-1,0)).intersectObject(mesh);
     assert.ok(hit && Math.abs(hit.point.y-y) < .01, `at ${x}, ${z}`);
     if (v > -10) assert.ok(W.surfAt(x,z) > y-.3, `surface at ${x}, ${z}`);
+  }
+});
+
+test('the storefront and its door stand on the sidewalk', async () => {
+  const T = await import('three'), { withoutBrowser } = await import('../tools/level.js');
+  const lofts = await withoutBrowser(async () => {
+    const { sterchi } = await import('../src/sterchi.js'), made = [];
+    sterchi(W, (g, x, y, z, turn = 0) => {
+      const m = new T.Mesh(g.done()); m.position.set(x,y,z); m.rotation.y = turn; m.updateMatrixWorld(); made.push(m); return m;
+    });
+    return made.find(m => m.name === 'sterchi_lofts');
+  });
+  // How far the front reaches past u = -20.11 at a height above the walk
+  const [x0,z0] = at(0,0), [x1,z1] = at(1,0), east = new T.Vector3(x1-x0,0,z1-z0);
+  const depth = (v, up) => {
+    const [x,z] = at(-22,v), [hit] = new T.Raycaster(new T.Vector3(x,W.walkAt(x,z)+up,z), east).intersectObject(lofts);
+    return 1.89-hit.distance;
+  };
+  const near = (v, up, reach) => assert.ok(Math.abs(depth(v,up)-reach) < .02, `${up} m up at v = ${v}`);
+  for (const middle of [-6.3,.8,7.9]) {
+    // A dark base about knee high, wherever along the slope you stand
+    for (const v of [middle-2.5,middle-1.5,middle+1.5,middle+2.5]) {
+      near(v,.05,.25); near(v,.35,.25); assert.ok(depth(v,.6) < .235);
+    }
+  }
+  // The double door is about 2.4 m high and starts at the walk.
+  for (const v of [.4,1.2]) {
+    near(v,.1,.305); near(v,2.2,.305); assert.ok(depth(v,2.65) < .235);
+  }
+  assert.ok(Math.abs(street(.8)-W.walkAt(...at(-20.5,.8))) < .02);
+});
+
+test('no lawn grows on the sidewalk by the court', async () => {
+  const { default: sharp } = await import('sharp');
+  const raw = name => sharp(new URL(`../public/data/${name}.webp`, import.meta.url).pathname).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const land = await raw('land'), sheet = await raw('land-overlay'), { width: w, height: h } = sheet.info;
+  for (let y=0; y<h; y+=33) for (let x=0; x<w; x+=32) {
+    const [i,j,,used] = sheet.data.subarray((y*w+x)*4);
+    if (used) for (let r=0; r<32; r++) sheet.data.copy(land.data, ((32*j+r)*land.info.width+32*i)*4, ((y+1+r)*w+x)*4, ((y+1+r)*w+x+32)*4);
+  }
+  // Blue counts up from 128 inside a lawn or bed.
+  for (let v=-34; v<12; v+=.25) for (const u of [-23,-22,-21,-20.2]) {
+    const [x,z] = at(u,v), k = Math.floor((z+1024)*2)*land.info.width+Math.floor((x+1024)*2);
+    assert.ok(land.data[k*4+2] < 128, `lawn at ${x}, ${z}`);
   }
 });
 

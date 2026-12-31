@@ -5,7 +5,7 @@ const c = Math.cos(.61), s = Math.sin(.61);
 export const courtPoint = (u, v) => [64 + c*u + s*v, -644 - s*u + c*v];
 const local = (x, z) => [c*(x-64) - s*(z+644), s*(x-64) + c*(z+644)];
 export const edge = -19.92;
-const street = v => 30.8 + .021*(v+19);
+export const street = v => 30.8 + .021*(v+19);
 const court = u => 23.36 - .012*u + Math.max(0, -u-10)*.042;
 
 // Corners of the 4 m terrain grid. The lowered ones stand in the court and
