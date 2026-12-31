@@ -6,6 +6,10 @@ The [references](../references/old-city.md#jackson-avenue-ramps-at-gay-street) i
 
 Recheck from both approaches and the north lot with cars enabled. Use cameras `57,26,-731,0,30,-685`, `-74,26,-629,-6,30,-680` and `-56,27,-660,-27,27,-668`. In BikeKnox sample both ways from −106 to +106 m along the road at 0.1 m intervals. In Sunsphere Siege, cross on foot in both lanes. Keep the rail solid and the apron below the deck. Regenerate the shared walk data with `node pipeline/2g_walk.mjs`.
 
+## Color of the brick
+
+Compare `48,27.6,-722.5,8,29.8,-694@0@55` on the east ramp and `-55,27.7,-643.5,-15,30.2,-672@0@55` on the west with the January 2021 photographs. The owner describes the brick as red or maroon, but not bright. In a midday render red should be about 2.5 to 3 times green in linear light. It was 4.6 when the brick was too bright, and at 1.4 it had too little color. Look for grime in broad patches, pale scuffs, some bricks toward purple and dark joints. After a change, make the same one to pattern 31 in `src/brickPlugin.js`, and check that the brick keeps its color as it fades with distance.
+
 ## Underpass follow-up
 
 Two user screenshots showed a van on a false embankment, a parking meter in the drive and parked vehicles across the approach. The user confirmed through access beneath Gay Street. The earlier roadway checks missed the lower route. Keep the intersection on its own slab and the abutment behind the drive. The wall detail, opening width and interpolated elevation under the bridge are estimates. Reference screenshots are not redistributed.

@@ -24,9 +24,9 @@ test('shared inputs and unknown files invalidate all blocks', () => {
 });
 
 test('fingerprint tracks attributes and ownership independently of random material IDs', async () => {
-  const scan = (value, own, uuid, color) => fingerprint({
+  const scan = (value, own, uuid, color, turn = 1) => fingerprint({
     byMat: new Map([[uuid, { kind: 'prop', own, mat: { uuid, color, userData: {}, onBeforeCompile() {} },
-      a: new Map([['position', [value, 2, 3]]]), size: new Map([['position', 3]]) }]]),
+      frames: [{ elements: [turn, 0, 0] }], frame: [0], a: new Map([['position', [value, 2, 3]]]), size: new Map([['position', 3]]) }]]),
     water: [], pics: [], canopies: [], trees: [],
   });
   const red = new Color(1, 0, 0), bright = new Color(2, 0, 0);
@@ -36,6 +36,7 @@ test('fingerprint tracks attributes and ownership independently of random materi
   assert.equal(await scan(1, 'sign', 'b'), original);
   assert.notEqual(await scan(1.01, 'sign', 'a'), original);
   assert.notEqual(await scan(1, 'roof_units', 'a'), original);
+  assert.notEqual(await scan(1, 'sign', 'a', undefined, -1), original); // patterns follow the object that they are on
 });
 
 test('reuse matching blocks with their full textures and record the source commit', async t => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Installs the two programs that convert the city: MegameshCLI, built to simplify buildings
-# carefully (street-detail.patch), and Khronos's ktx.
-# Linux x64 only. Writes convert and ktx/ into the folder named first.
+# Installs the three programs that convert the city: MegameshCLI, built to simplify buildings
+# carefully (street-detail.patch), Khronos's ktx, and naga, which translates shaders.
+# Linux x64 only. Writes convert, ktx/ and naga/ into the folder named first. Needs cargo.
 # Use the exact meshoptimizer and cgltf commits from its Dependencies.cmake.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -40,3 +40,9 @@ tar xjf "$src/ktx.tar.bz2" --strip-components=1 -C "$src/ktx" "$ktx/bin" "$ktx/l
 "$src/ktx/bin/ktx" --version
 rm -rf ktx
 mv "$src/ktx" ktx
+
+# The shader translator of the wgpu project, built from crates.io with the versions in its own lockfile
+cargo install naga-cli --locked --version 31.0.1 --root "$src/naga" --target-dir "$src/naga-build"
+"$src/naga/bin/naga" --version
+rm -rf naga
+mv "$src/naga" naga

@@ -55,6 +55,15 @@ jobs:
           key: programs-${{ hashFiles('tools/city/install-tools.sh', 'tools/city/street-detail.patch') }}
       - run: npm run city -- programs
       - if: steps.released.outputs.released != 'true' || inputs.full
+        run: npm run city -- shaders
+      - uses: actions/upload-artifact@v6
+        if: steps.released.outputs.released != 'true' || inputs.full
+        with:
+          name: block-shaders
+          path: out/city/blocks/*.wgsl
+          if-no-files-found: error
+          retention-days: 3
+      - if: steps.released.outputs.released != 'true' || inputs.full
         run: npx playwright install --with-deps --only-shell chromium
       - id: blocks
         if: steps.released.outputs.released != 'true' || inputs.full
