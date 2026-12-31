@@ -8,6 +8,7 @@ import { BLOCKS } from '../tools/city/blocks.mjs';
 import { fingerprint } from '../tools/city/fingerprint.js';
 import { keys, reuse, sharedKey } from '../tools/city/plan.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
+import { scanQuery } from '../tools/city/scan.mjs';
 
 const ids = BLOCKS.map(b => b.id);
 const hashes = Object.fromEntries(ids.map(id => [id, 'original']));
@@ -21,6 +22,11 @@ test('shared inputs and unknown files invalidate all blocks', () => {
   }
   assert.equal(key('src/sterchi.js', 'a'), key('src/sterchi.js', 'b'));
   assert.throws(() => keys('shared', {}), /Missing fingerprint/);
+});
+
+test('the scan sees the marks that the exported blocks leave blank', () => {
+  assert.equal(new URLSearchParams(scanQuery(BLOCKS)).get('blank'), 'neyland_pilot');
+  assert.equal(new URLSearchParams(scanQuery([{ id: 'c2' }])).has('blank'), false);
 });
 
 test('fingerprint tracks attributes and ownership independently of random material IDs', async () => {
