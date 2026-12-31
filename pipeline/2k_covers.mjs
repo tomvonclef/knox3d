@@ -211,9 +211,12 @@ function toCurb(q) {
 
 // 1. The trees, because nothing else may lie on one
 const P = planted(W);
-for (let i = 0; i < P.nTrees; i++) if (!(P.trees.on[i] > -99)) trees.push([P.trees.x[i] / 10, P.trees.z[i] / 10]);
+let street = 0;                      // how many can have a pit. Those that fill the woods stand on open ground
+for (let i = 0; i < P.nTrees; i++) if (P.trees.h[i] && !(P.trees.on[i] > -99)) {
+  trees.push([P.trees.x[i] / 10, P.trees.z[i] / 10]); if (i < P.nFill) street = trees.length;
+}
 const pits = [];
-for (const [x, z] of trees) {
+for (const [x, z] of trees.slice(0, street)) {
   const here = walkAt(x, z), i = (Math.floor(z + 1024) * 2048 + Math.floor(x + 1024)) * 4;
   if (!here || hasBed(x, z) || W.driveway(x, z, .3)) continue;
   const edge = near.mappedEdge(x, z);

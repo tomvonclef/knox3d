@@ -40,5 +40,8 @@ lab,n=ndi.label(ndi.binary_opening(ref&~near,iterations=2)); sz=ndi.sum(np.ones_
 R['largest_missing_canopy_patches']=miss; R['missing_patches_over_60m2']=int((sz>60).sum())
 sus=[tuple(round(v,1) for v in a) for a in A[(A[:,4]<.2)&(A[:,6]<.2)&big]]; json.dump(dict(stats=R,suspect=sus),open(f'{W}/out/trees.json','w'),indent=1)
 for k,v in R.items(): print(k,v)
-print(len(sus),sus[:60])
+with open(__file__.rsplit('/',2)[0]+'/baseline/unseen.json') as q: known=json.load(q)
+print(len(sus),'not on the list in baseline/unseen.json:',[s for s in sus if all(np.hypot(s[0]-k['x'],s[1]-k['z'])>.2 for k in known)])
+import gzip                                                                     # for test/treeCover.test.js: a bit for each square meter that was tall in 2016 or is green in 2025, 1 at the west end of each byte
+with open(f'{W}/out/seen.gz','wb') as q: q.write(gzip.compress(np.packbits((chm>2.5)|green).tobytes(),9,mtime=0))
 np.savez_compressed(f'{W}/model/veg.npz',veg16=veg16,green=green,crown=crown,bld=bld)
