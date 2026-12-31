@@ -29,8 +29,14 @@ test('Neyland gives games the floodlight that the viewer has', async () => {
 test('the night picture of a block is stored without loss', async () => {
   const code = await read('../tools/bake.js');
   assert.match(code, /glb\.texture\(e, 'image\/png', nm \+ '_night'\)/);
+  assert.match(code, /glb\.texture\(lit, 'image\/png', `sign_\$\{made\.length\}_night`\)/); // a sign's own night picture, from the same run()
   assert.match(code, /type: q \? 'image\/jpeg' : 'image\/png'/);
   assert.match(code, /await picture\(px, w, h, \[\.9, \.84, \.88\]\[p\]\)/); // the night picture is the fourth, so it has no quality
+});
+
+// The next test groups the light itself, so it can't tell whether the bake still does it the same way.
+test('the bake shares patches of light by lightGroup', async () => {
+  assert.match(await read('../tools/bake.js'), /const k = \[S\.mat\.id, [^\n]*?lightGroup\(\[0, 1, 2\]\.map\(/);
 });
 
 const toLight = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
