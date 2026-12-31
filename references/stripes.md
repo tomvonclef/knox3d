@@ -198,6 +198,8 @@ I checked cross sections at 22 stations against [USGS Eastern Tennessee 2016 LiD
 
 At the 16 unobstructed interior stations the median absolute difference between the modeled edges and those 32 rail measurements fell from 2.99 m to 0.04 m. This measures the fit to the survey, not the absolute position accuracy. The 42 deck triangles and 1,194 structural triangles have no collapsed or duplicate faces. The 926 top-surface cell centers under the deck follow its triangles, allowing for the 2.8 cm render offset. The walking grid below the bridge is unchanged. This correction leaves lane markings and the existing railing style in place.
 
+The lamps on both Western Avenue bridges stand on brackets outside the parapets, mostly in facing pairs 40 to 60 m apart. Fifteen of the 16 positions come from the same survey. At most of them it has only one or two returns, about 9.4 m above the deck, which fits a lamp head over the road. The poles stand at the parapet beside each one, up to 3 m away. The one near (−919.7, −241.5) comes from the October 2025 aerial, where its shadow crosses the deck. Lamps generated along the mapped width stood in the outer lanes once the decks were widened, so none are placed there. The bracket, arm and fixture shapes are estimates.
+
 ### James Agee Street and Clinch Avenue, B11
 
 The [October 2025 NAIP crop](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235808,3983438,235834,3983464/260x260.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
@@ -222,13 +224,15 @@ Use the same corner outline for the curb field, printed map, parking exclusion a
 ### Historic Preservation Drive above James White Parkway, P7
 
 At the east end of the drive, the [October 2025 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237570,3983951,237642,3983999/480x320.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917)
-shows a continuous brown barrier south of the dashed white divider. In
+shows a continuous dark barrier south of the dashed white divider. In
 the April 2023 image the separation is also visible. Use (980, −225) and
 yaw 0.55 radians. The wall follows v = 5.98 − 0.005u. Fit the upper
 profile along the bend and a straight lower grade to the [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json).
 At u = 0 the two roads are 3.79 m apart vertically. The top of the
 barrier sits about 0.8 m above Historic Preservation. The section,
-cap width, and changes in color are estimates.
+cap width and concrete color are estimates. The barrier looks brown in the
+2025 frame, but so do the shaded edges of the concrete parapets on the
+Summit Hill bridge, and the 2023 frame shows no brown here.
 
 The 90 m barrier uses separate terrain triangles for each road. The
 outer ends gradually meet the unmodified terrain. This section
@@ -1291,3 +1295,44 @@ Remove two generated crowns at (−823.5, −699.1) and (−841.1, −612.6).
 Both aerials show open grass. The 266 and 199 laser samples within
 3.5 m respectively show only low ground relief. Keep the two western
 trees by the ramp.
+
+## Posts in traffic lanes
+
+Street lamps, signals, meters and other small furniture are generated
+along the mapped width of each street. Where measured pavement is wider,
+some ended up in a lane. `node tools/lanes.mjs` checks every one, and the
+trees where they are drawn, against the curb map and the mapped lanes. On
+a bridge, a post counts when it stands more than 2.8 m inside the outer
+edge of all the decks at its height, which leaves room for a sidewalk. On
+freeways, parkways and Western Avenue the margin is 1.2 m, or 2.8 m where a
+freeway or parkway has a mapped footway. Almost every footway in the map is
+6 m wide and reaches over the lane beside it, so its own width isn't used.
+[streetClear.js](../src/streetClear.js) leaves out 104 posts and moves 11.
+The filter runs after each random draw, so everything else keeps its place.
+
+The 11 have a measured place. Three signals, at West Hill Avenue and at the
+ramp to Blackstock Avenue, and two lamps along the guardrail on Neyland
+Drive follow the October 2025 aerial. Three signals and two masts moved to a
+pole in the 2016 survey, up to 4.9 m away: signals near (−948, 478),
+(−145, 1) and (266, −689), and masts at (338.9, 381.2) and
+(−299.8, −745.1). One more signal moved behind the curb at (−642.2, 242.4),
+where the survey has something about 3.5 m high.
+
+The other 104 stood in a lane or a crosswalk without a measured place
+nearby. The aerial shows traffic lanes where 11 stood on the Summit Hill
+Drive viaduct, and lanes or an empty median where ten masts stood on the
+Hall of Fame Drive, James White Parkway and I-40 bridges. The survey has no
+pole at any of those ten, nor at three more in the lanes of the parkway
+near (851, −137), (923, −179) and (959, −201). The masts along the edges of those bridges stay,
+though their places are generated too.
+
+`test/lanes.json` lists those that stay, by reason. The largest group is
+between the two halves of West Summit Hill Drive. The [April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236648,3984210,236718,3984280/700x700.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+shows a median with grass and a row of trees. Buildings shade it in the
+2025 one. The model paves that median, so the posts look as if they stand
+in the road. Modeling the median would settle them. The rest were compared
+with the October 2025 aerial and the survey one by one. Most stand behind the
+curb, on a median, or are real trees in beds that the model paves. Seven are
+hidden from above. The list names 22 as known faults: nine up to 1 m outside
+the curb, and 13 masts on a paved shoulder or painted gore, where neither
+source shows the real pole.

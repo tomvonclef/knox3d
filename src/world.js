@@ -18,7 +18,7 @@ import { riverboatLevels } from './riverboatLanding.js';
 import { broadwayLevels } from './broadwayRoof.js';
 import { flagshipLevels } from './flagship.js';
 import { towerLevels } from './summitTowers.js';
-import { summitLevels } from './summitBridge.js';
+import { onSummitHill, summitLevels } from './summitBridge.js';
 import { textilesLevels } from './textiles.js';
 import { stadiumHillLevels } from './stadiumHill.js';
 import { commerceLevels } from './commerceRoof.js';
@@ -144,7 +144,7 @@ export async function loadWorld(read) {
   joinGayWalks(W.city);
   measuredCrossings(W.city);
   const traffic = trafficLanes(W.city);
-  W.inTraffic = (x, z) => forkTraffic(x,z) ?? circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onInterstate(x,z) || onCallaway(x,z) || onLocustApproach(x, z) || onMelrose(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
+  W.inTraffic = (x, z) => forkTraffic(x,z) ?? circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onInterstate(x,z) || onCallaway(x,z) || onLocustApproach(x, z) || onMelrose(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || onSummitHill(x, z) || traffic(x, z));
   W.driveway = drivewayFinder(W.city);
   // West Depot and Central have ground of their own, with its own covers.
   if (W.city.covers) W.city.covers = W.city.covers.filter(([x, z]) => ![[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90]].some(([i, j]) => depotPaved((x + i) / 100, (z + j) / 100)));
