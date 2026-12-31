@@ -150,7 +150,7 @@ node --test test/landmarkSections.test.js
 
 ### Roofs, decks and demolished buildings from the 2025 aerial
 
-`aerial_roofs.py` runs after `correct_tiers`. Each of the 122 rows in `aerial_roofs.json` gives a part's number, seed and former eave and rise, then the pieces that replace it. The script stops if they don't match. The first piece keeps the number and 28 others go to the end, from 1295. Number 1294 is an empty place for the Hilton's return wing, which `src/hiltonPlan.js` adds when the map loads. `why` gives the evidence: `survey` rows were fitted to the 2016 returns, and `aerial` ones follow the October 2025 photograph. Heights of buildings newer than the survey come from their shadows (`aerial and shadow`). Eight rows marked `gone` leave an empty outline.
+`aerial_roofs.py` runs after `correct_tiers`. Each of the 127 rows in `aerial_roofs.json` gives a part's number, seed and former eave and rise, then the pieces that replace it. The script stops if they don't match. The first piece keeps the number and 28 others go to the end, from 1295. Number 1294 is an empty place for the Hilton's return wing, which `src/hiltonPlan.js` adds when the map loads. `why` gives the evidence: `survey` rows were fitted to the 2016 returns, and `aerial` ones follow the October 2025 photograph. Heights of buildings newer than the survey come from their shadows (`aerial and shadow`). Eight rows marked `gone` leave an empty outline.
 
 `coliseum_decks` then stamps the Coliseum's ramps, footbridges and raised walk on the surface. `aerial_walk` closes the walking cells that a new outline covers by more than 42% and opens those that no outline covers any longer. Together they change 17,273 surface cells, close 115 walking cells and open 353. The ground and the walking heights stay as they were.
 
@@ -176,7 +176,7 @@ node tools/gis.mjs
 node --test test/aerialRoofs.test.js test/coliseumRamps.test.js
 ```
 
-`city.dat` should differ only in `covers`, which later work on Jackson Avenue changed.
+`city.dat` should differ in `covers`, `drives`, the two Carmichael widths in `roads` and 13 `parts`: 445, 452, 453, 472, 574, 741, 742, 878, 1034, 1111, 1146, 1151 and 1156. Their rows are newer than the shipped files, and `loadWorld()` gives those parts the same outlines and heights. For the same reason `cmp` reports `surf.dat` and `nav.dat`. `loadWorld()` sets the roof heights in the surface as well. In `nav.dat` 37 walking cells at the edges of these buildings keep their old state.
 
 Seven rows at the end of `ground` in `traced.json` give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car and cover steps were not run again.
 
