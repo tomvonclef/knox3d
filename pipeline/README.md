@@ -4,7 +4,7 @@ These scripts turn OpenStreetMap, USGS LiDAR and USDA aerial photos into `public
 
 They need Python with numpy, scipy, Pillow, shapely, pyproj, rasterio, laspy and scikit-image, and a work folder with room for the downloads.
 
-Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `2_city.py`, `1c_lean.py`, `2_city.py` again, `2a_trees.py`, `2b_land.py`, `2f_ground.py`, `2h_widths.py`, `2i_crossings.py`, `2j_driveways.py`, `2l_ballpark.mjs`, `2d_tone.py`, `2e_cars.py`, `2k_covers.mjs`, `2c_mats.py`, `3_surround.py`.
+Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `2_city.py`, `1c_lean.py`, `2_city.py` again, `2a_trees.py`, `2b_land.py`, `2f_ground.py`, `2h_widths.py`, `2i_crossings.py`, `2j_driveways.py`, `2l_ballpark.mjs`, `2d_tone.py`, `2e_cars.py`, `2m_tree_fill.py`, `2k_covers.mjs`, `2c_mats.py`, `3_surround.py`.
 
 ## What each one does
 
@@ -13,6 +13,7 @@ Run them in this order, once the sources are fetched and gridded: `1d_rim.py`, `
 - `2_city.py` fuses OpenStreetMap, USDA aerial photos and USGS LiDAR into terrain, buildings, bridges and routes. It carries each bridge on to its abutment where the map stops it short, digs out the ground under bridges (which the LiDAR counts as solid), carries the level at the foot of each wall in under its building so the 4 m ground mesh doesn't poke out through it, and brings the foot of an upper story down to the lowest roof under its edge so that no wall hangs in the air.
 - `1d_rim.py` measures the ground and the bridges in a ring 192 m wide just outside the square, so that the city's edge joins the coarse land beyond without a step. `2_city.py` reads its heights to carry each bridge that leaves the square on to its far end, and to find the true ground under a bridge on the last row.
 - `2a_trees.py` finds every tree on the aerial photo, taught by the LiDAR, with its height, spread and color.
+- `2m_tree_fill.py` corrects tree heights taken from a wire, hides false detections and plants the woods that `2a_trees.py` left bare, all in `trees.dat`. It reads the results of the [map audit](../tools/audit/README.md), so run the audit first. `2m_tree_places.mjs` tells it where trees were planted, moved or cleared by hand. Run `2k_covers.mjs` and `tools/gis.mjs` after it.
 - `2b_land.py` decides what each patch of ground is made of, telling dry October grass from old asphalt with a classifier taught by the ground OpenStreetMap already names (hidden ground round small houses is taken for yard, and a steep bank is never paved), and finds the things lying on it: tracks, boats, pools, fountains, courts, playgrounds, tables. `2c_mats.py` packs the scanned materials. `3_surround.py` does the land beyond the map.
 - `traced.json` holds what the open map draws wrongly and was put right by hand from the LiDAR and the aerial: footways whose height was read off the roof above them, buildings cut into wings or meters out of place, crosswalks that aren't there, medians, planting beds and paving, the flats off Hall of Fame Drive (block by block), and the ramps on the roofs of parking garages (which `2_city.py` writes into `city.dat` as sloping pieces of a part's roof).
   - `fill` is ground beside a building that the flight's gaps had turned into a pit, and `b` in a wing of `parts` is the height it starts at when it stands on another.

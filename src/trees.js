@@ -844,7 +844,7 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
       for (const m of mesh) { m.setMatrixAt(at, M); m.setColorAt(at, col); } bare(at, x, z);
       // The survey's own size, unless one of the corrections above changed it.
       if (out.list) { const e = M.elements, same = e[0] === made[0] && e[5] === made[5] && e[10] === made[10], X = e[12], Z = e[14];
-        out.list.push({ id, x: X, z: Z, y: t.on?.[id] || W.groundAt(X, Z), h: same ? t.h[id] / 7 : e[5], crown: same ? t.r[id] / 10 : reach[kind] * (Math.hypot(e[0], e[2]) + Math.hypot(e[8], e[10])), ...id >= from && { fill: true } }); } })(id < from ? r : filling));
+        out.list.push({ id, x: X, z: Z, y: t.on?.[id] || W.groundAt(X, Z), h: same ? t.h[id] / 7 : e[5], crown: same ? 2 * w * reach[kind] : reach[kind] * (Math.hypot(e[0], e[2]) + Math.hypot(e[8], e[10])), ...same && { found: t.r[id] / 10 }, ...id >= from && { fill: true } }); } })(id < from ? r : filling));
     for (const m of limbs ? [...mesh, ...limbs] : mesh) m.count = count;
     if (falling) for (const m of mesh) bareInWinter(m, count - falling);
     if (kind === 4 && !measured) mesh[1] = new T.Object3D(); // only the large riverside shrubs read from a distance

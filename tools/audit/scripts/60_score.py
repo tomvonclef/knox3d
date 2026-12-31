@@ -15,7 +15,7 @@ def measure(J):
         ('canopy covered by drawn crowns', can['covered']),
         ('the same in woods', can['covered_woods']),
         ('bare patches over 60 m2', can['bare_over_60']),
-        ('trees with a height taken from a wire', len(J('wiretrees')['wire'])),
+        ('trees as high as a wire or roof above them', len(J('wiretrees')['wire'])),
         ('trees over 5 m with nothing there in 2016 or 2025', J('trees')['stats']['trees_over_5m_neither_green_2025_nor_tall_2016']),
         ('trees in all', can['trees']),
         ('traced detached houses: median overlap', house['iou']),
