@@ -12,7 +12,7 @@ import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
 import { frameOf, hasFrames, readOwnFrames, useOwnFrames } from './ownFrame.js';
 import { pixelsPerMeter } from './density.js';
-import { GLOW, lightGroup } from './nightLight.js';
+import { GLOW, lightGroup, SIGNAL_LIGHT } from './nightLight.js';
 import { packRoads } from '../src/roadTable.js';
 import { OWN_PAINT } from '../src/ownPaint.js';
 import { FACADE, facadeRow, fits, fitWall, markPiece, PATTERN, patternRow, rowList, SPOT, TINTED } from '../src/surfaceRows.js';
@@ -88,7 +88,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   if (inspect) return await inspect({ byMat, pics, canopies, water, trees });
   // ---- 2. the city's own materials, made to draw on a sheet
   const cam = new T.Camera(), flat = new T.Scene(); flat.fog = window.V.scene.fog; flat.matrixWorldAutoUpdate = false; let kid = 0;
-  const bakeMat = (m, blend, MARKS = 0, framed = false) => { const b = m.clone(); b.defines = { ...(m.defines || {}), ...(MARKS && { MARKS }) }; const id = 'bake' + kid++; b.customProgramCacheKey = () => id; b.depthTest = b.depthWrite = false; b.polygonOffset = false; b.transparent = false; if (blend) { b.blending = T.CustomBlending; b.blendSrc = T.SrcAlphaFactor; b.blendDst = T.OneMinusSrcAlphaFactor; b.blendSrcAlpha = T.OneFactor; b.blendDstAlpha = T.OneFactor; if (MARKS === 1) { b.blendEquation = T.MaxEquation; b.side = T.DoubleSide; } } else b.blending = T.NoBlending; if (m.isInst) b.vertexColors = true;
+  const bakeMat = (m, blend, MARKS = 0, framed = false) => { const b = m.clone(); b.defines = { ...(m.defines || {}), ...(MARKS && { MARKS }), ...(m.defines?.SIGNAL_LIGHT && { SIGNAL_LIGHT }) }; const id = 'bake' + kid++; b.customProgramCacheKey = () => id; b.depthTest = b.depthWrite = false; b.polygonOffset = false; b.transparent = false; if (blend) { b.blending = T.CustomBlending; b.blendSrc = T.SrcAlphaFactor; b.blendDst = T.OneMinusSrcAlphaFactor; b.blendSrcAlpha = T.OneFactor; b.blendDstAlpha = T.OneFactor; if (MARKS === 1) { b.blendEquation = T.MaxEquation; b.side = T.DoubleSide; } } else b.blending = T.NoBlending; if (m.isInst) b.vertexColors = true;
     b.onBeforeCompile = (s, r) => { m.onBeforeCompile.call(m, s, r); const V0 = 'varying vec3 bkT,bkN,bkE;\n'; s.vertexShader = 'attribute vec2 aBU; attribute vec3 aBT,aBF;\n' + V0 + s.vertexShader; const i = s.vertexShader.lastIndexOf('}'); s.vertexShader = s.vertexShader.slice(0, i) + `vec3 bkP=(modelMatrix*vec4(position,1.)).xyz; bkT=aBT; bkN=normalMatrix*normal; bkE=bkP+aBF*30.-vec3(0.,4.,0.);
 #ifdef USE_FOG
  vHz=bkP-bkE;

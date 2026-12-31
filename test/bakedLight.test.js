@@ -5,7 +5,7 @@ import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { GROUND_WGSL } from '../src/groundPlugin.js';
 import { collectParts } from '../tools/city/convert.mjs';
-import { GLOW, lightGroup } from '../tools/nightLight.js';
+import { GLOW, lightGroup, SIGNAL_LIGHT } from '../tools/nightLight.js';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8'), numbers = list => list.split(',').map(Number);
 
@@ -23,6 +23,15 @@ test('Neyland gives games the floodlight that the viewer has', async () => {
   const lights = [...code.matchAll(/totalEmissiveRadiance\+=diffuseColor\.rgb\*vec3\(([^)]*)\)\*uNight\*([\d.]+);/g)].map(([, color, strength]) => numbers(color).map(v => v * strength));
   assert.equal(lights.length, 2); // the seats, then the field
   lights.forEach((light, i) => numbers(glow[i + 1]).forEach((v, k) => assert.ok(Math.abs(v - light[k]) < 1e-6)));
+});
+
+// Red and amber turn cream or yellow beside a street lamp in a game if they fill the night picture. The picture by day needs the viewer's strength.
+test('only the night pictures of an export hold dimmer red and amber signals', async () => {
+  const street = await read('../src/street.js'), [, day, night] = SIGNAL_LIGHT.match(/^mix\(([\d.]+),([\d.]+),uNight\)$/);
+  assert.match(street, /totalEmissiveRadiance\+=diffuseColor\.rgb\*\(on\*\(id<11\.5\?SIGNAL_LIGHT:5\.\)\)/); // 10 is red, 11 amber, 12 green
+  assert.equal(street.match(/SIGNAL_LIGHT: '([\d.]+)'/)[1], day);
+  assert.equal(+night, GLOW / 8);
+  assert.match(await read('../tools/bake.js'), /b\.defines = \{[^\n]*?m\.defines\?\.SIGNAL_LIGHT && \{ SIGNAL_LIGHT \}/);
 });
 
 // JPEG halves the resolution of colors, which tints dim lamplight.
