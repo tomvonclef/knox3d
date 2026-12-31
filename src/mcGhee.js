@@ -7,6 +7,7 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, roofTop, shade } from './crossover.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 // u runs from the west wall toward Walnut Street, v from the south wall. Church Avenue is at the north, v = -38.4.
 const O = [77.5, 74.7], U = [.9092, -.4163];
@@ -186,7 +187,7 @@ export function library(g, W) {
   });
   // roof, its metal edge, the plant room and the stepped rooflight
   g.push(O[0], 0, O[1], 0, Math.atan2(-U[1], U[0]));
-  g.set(ROOF, .95, 0, 0, 15).quad([.4, 46.1, NORTH + .4], [.4, 46.1, -.4], [EAST - .4, 46.1, -.4], [EAST - .4, 46.1, NORTH + .4]);
+  g.set(roofColor(W, 511, 1167), .95, 0, 0, 15).quad([.4, 46.1, NORTH + .4], [.4, 46.1, -.4], [EAST - .4, 46.1, -.4], [EAST - .4, 46.1, NORTH + .4]);
   g.set(METAL, .45, .4);
   const edge = (a, b, c, d) => box(g, a, b, TOP - .02, TOP + .06, c, d);
   edge(-.03, TOWER.u[0], NORTH - .03, NORTH + .25); edge(TOWER.u[1], EAST + .03, NORTH - .03, NORTH + .25); edge(-.03, EAST + .03, -.25, .03); edge(-.03, .25, NORTH, 0); edge(EAST - .25, EAST + .03, -19.2, 0); edge(EAST - .25, EAST + .03, NORTH, -24.9);

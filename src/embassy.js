@@ -7,6 +7,7 @@ import { face, lit, shade } from './crossover.js';
 import { radius, curtainPosts } from './radius.js';
 import sections from './roofSections.json' with { type: 'json' };
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const [X, Z, A] = sections.embassy.frame;
 const W = 38.08, E = 82.19, N = -102.82, S = -79.97, PARK = -73.07;
@@ -64,7 +65,7 @@ function lobby(G, grade, random) {
   }
 }
 
-function tower(G, random) {
+function tower(G, random, WORLD) {
   // Two floors return toward the park below the setbacks. The core between
   // them projects nearly seven meters beyond the two upper window walls.
   const concrete = () => G.set(STONE, .89, 0, 0, 15);
@@ -119,6 +120,8 @@ function tower(G, random) {
   // Mechanical shaft and the receivers on its park face.
   G.set('#4a3831', .9, 0, 0, 16);
   box(G, ...sections.embassy.shaft, 92.55, 99.42);
+  const [l, r, n, f] = sections.embassy.shaft;
+  box(G.set(roofColor(WORLD, 896, 1850), .9), l + .04, r - .04, n + .04, f - .04, 99.42, 99.47);
   G.set(PANEL, .61, .23);
   // The pool elevation has a dark brick parapet with a thin cap.
   box(G.set('#483831', .9, 0, 0, 16), 67.36, 67.57, -84.23, PARK + .05, 99.41, 100.10);
@@ -244,7 +247,7 @@ export function embassy(WORLD, add) {
   const c = Math.cos(A), s = Math.sin(A);
   const grade = (u, v) => WORLD.groundAt(X + c * u + s * v, Z - s * u + c * v);
   lobby(G, grade, random);
-  tower(G, random);
+  tower(G, random, WORLD);
   const panes = new Geo().set('#afcbd0');
   rooftop(G, panes);
   const paint = blade(G);

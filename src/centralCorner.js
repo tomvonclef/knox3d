@@ -8,6 +8,7 @@ import { face } from './crossover.js';
 import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { up, ring } from './church.js';
+import { roofColor } from './roofColor.js';
 
 const yaw = .67 - Math.PI / 2 - Math.atan(.421);
 const cream = '#cfbf99', pale = '#dfd3bb', green = '#252c2b', rust = '#894230';
@@ -134,7 +135,7 @@ function side(g, a, b, color) {
 
 // A shallow pitched roof breaks to a lower membrane midway back.
 // Follow each side of the actual lot so the roof meets the rear walls.
-function roof(g, a, b, c, d, high, middle, low, color) {
+function roof(g, a, b, c, d, high, middle, low, color, top) {
   const step = (p, q) => {
     const k = (20 - p[1]) / (q[1] - p[1]);
     return [p[0] + (q[0] - p[0]) * k, 20];
@@ -147,7 +148,7 @@ function roof(g, a, b, c, d, high, middle, low, color) {
   side(g, A, L, color); side(g, P, C, color);
   side(g, D, Q, rust); side(g, R, B, rust);
   side(g, C, D, rust); brick(g, color).quad(L, R, Q, P);
-  g.set('#938d83', .86);
+  g.set(top, .86);
   up(g, A, B, R, L); up(g, P, Q, D, C);
 }
 
@@ -173,9 +174,9 @@ export function centralCorner(W, add) {
     balcony(g, w);
   });
   face(g, d, c, w => southFront(g, r, w));
-  roof(g, a, c, corner(112, 0), corner(112, 4), 31.433, 30.647, 29.436, '#927c65');
-  roof(g, c, d, corner(107, 0), corner(107, 3), 29.844, 29.128, 28.286, '#925844');
-  g.set('#938d83', .86); up(g, vertex(a, 31.433), vertex(b, 31.433), vertex(c, 31.433));
+  roof(g, a, c, corner(112, 0), corner(112, 4), 31.433, 30.647, 29.436, '#927c65', roofColor(W, 312));
+  roof(g, c, d, corner(107, 0), corner(107, 3), 29.844, 29.128, 28.286, '#925844', roofColor(W, 540));
+  g.set(roofColor(W, 312), .86); up(g, vertex(a, 31.433), vertex(b, 31.433), vertex(c, 31.433));
   for (const [s, d, h, w, l] of [[51.605, 10.208, 32.232, .609, .883],
     [57.828, 12.239, 31.436, 1.209, 1.593], [68.653, 30.988, 30.287, 1.11, 1.831],
     [72.701, 32.301, 29.215, 1.434, 1.845]]) {

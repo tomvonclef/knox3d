@@ -3,6 +3,7 @@
 import { Geo } from './common.js';
 import { face, lit, roofTop } from './crossover.js';
 import { blockAngle, blockPoint } from './regasSite.js';
+import { roofColor } from './roofColor.js';
 
 const BRICK = '#874035', STONE = '#baa994', TRIM = '#6b6a5e', RED = '#69202a';
 
@@ -30,12 +31,12 @@ function plant(g, x, z, base, width, depth, h, fans) {
   });
 }
 
-// Broad white membrane, dark strip against Magnolia and three different
-// heights of parapet. The mapped tops include the 1.1 m parapets.
-function serviceRoofs(g) {
+// One broad white membrane, light in the aerials of 2021, 2023 and 2025,
+// and three different heights of parapet. The mapped tops include the 1.1 m parapets.
+function serviceRoofs(g, W) {
   const y = 33.7;
-  g.set('#776f63', .9, 0, 0, 5).box(-25.6, y + .03, 54.6, 66.4, .06, 14.2);
-  g.set('#504e4b', .95, 0, 0, 5).box(-10.1, y + .04, 65.9, 35.6, .08, 8.4);
+  g.set(roofColor(W, 8, -322), .9, 0, 0, 5).box(-25.6, y + .03, 54.6, 66.4, .06, 14.2);
+  g.box(-10.1, y + .04, 65.9, 35.6, .08, 8.4);
   g.set('#aba9a1').box(-28.9, y + .39, 49.2, .31, .78, 40.5).box(-13, y + .38, 50.6, .32, .76, 39.7);
   g.box(-1.9, y + .36, 47.46, 21.3, .72, .26).box(-44.3, y + .34, 51, 30, .68, .24);
   g.set('#d0ccc0', .86, 0, 0, 15).box(-21, y + .54, 35.9, 14.3, 1.08, 10.5);
@@ -230,7 +231,7 @@ function magnoliaShop(g, W, joint, walls) {
     g.recordWall(walls, 0, -.16, L, -.16, 29.38, 34.82);
     g.set(STONE, .9, 0, 0, 15).box(L/2, 34.84, -.15, L, .12, .44);
   };
-  roofTop(g, [corner, joint, end, back], 33.8, '#89827a');
+  roofTop(g, [corner, joint, end, back], 33.8, roofColor(W, 662));
   face(g, end, back, wall);
   face(g, back, corner, (L, at) => {
     wall(L);

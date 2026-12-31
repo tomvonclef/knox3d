@@ -4,13 +4,14 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { paintSign } from './signs.js';
 import { lit } from './crossover.js';
+import { roofColor } from './roofColor.js';
 
 const STONE = '#c6beb1', LIGHT = '#ddd5c6', IRON = '#242225', PITCH = 3.89;
 const SIGN_X = 5.463;
 
-export function arcade(add) {
+export function arcade(W, add) {
   const G = new Geo();
-  roof(G);
+  roof(G, W);
   G.set(STONE, .83, 0, 0, 15).box(0, 36.1, -.58, 20.26, 12.16, .54);
   for (let i = -2; i <= 2; i++) {
     const x = i * PITCH;
@@ -34,12 +35,12 @@ export function arcade(add) {
   lettering(mesh);
 }
 
-function roof(G) {
+function roof(G, W) {
   // The alley steps in twice on the north. A strip of lower roof on
   // the south separates the raised rooms from the adjoining building.
   const block = (l, r, front, back, top, foot = 30) => {
     G.set('#855240', .88, 0, 0, 16).box((l + r) / 2, (top + foot) / 2, -(front + back) / 2, r - l, top - foot, back - front);
-    G.set(top > 46 ? '#75706c' : '#827d78', .87, 0, 0, 5).quad([l, top + .03, -back], [l, top + .03, -front], [r, top + .03, -front], [r, top + .03, -back]);
+    G.set(roofColor(W, 976), .87, 0, 0, 5).quad([l, top + .03, -back], [l, top + .03, -front], [r, top + .03, -front], [r, top + .03, -back]);
   };
   block(-10.26, 9.95, .5, 10.95, 42.21);
   block(-9.12, 8.58, 10.95, 30.35, 42.21);

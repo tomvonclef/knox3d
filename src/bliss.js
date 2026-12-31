@@ -6,6 +6,7 @@ import { Geo, rng } from './common.js';
 import { lit, shade } from './crossover.js';
 import { hole, rect, solid } from './market.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const N = -49.282, S = -25.651, F = 20.273, R = 57.232, width = S - N;
 const stone = (g, c = '#d2c5b0') => g.set(c, .895, 0, 0, 15);
@@ -98,7 +99,7 @@ function shop(g) {
   panel(stone(g, '#928674'), width - 1.061, 37.323, .625, .479, .039);
 }
 
-function roof(g) {
+function roof(g, W) {
   const mid = (S + N) / 2, d = R - F;
   const brick = () => g.set('#90644e', .912, 0, 0, 16);
   brick().box(mid, 49.283, R - .123, width, 31.873, .416);
@@ -119,7 +120,7 @@ function roof(g) {
       }
     }
   }
-  g.set('#938f83', .916, 0, 0, 5).quad([N, 65.157, F + .047], [N, 64.409, R],
+  g.set(roofColor(W, 907), .916, 0, 0, 5).quad([N, 65.157, F + .047], [N, 64.409, R],
     [S, 64.408, R], [S, 65.157, F + .047]);
   for (const [u, v, w, depth, top] of [[-37.652, 34.131, 7.153, 9.903, 66.148],
     [-38.079, 30.648, 3.316, 2.188, 71.408], [-37.861, 37.757, 3.923, 2.366, 71.438],
@@ -166,7 +167,7 @@ export function bliss(W, add) {
   front(g, rng(435));
   shop(g);
   g.pop();
-  roof(g);
+  roof(g, W);
   g.push(...blade, 0, Math.PI / 2);
   g.set('#30332d').box(0, 0, 0, 2.298, .812, .249)
     .box(-1.177, 0, 0, .153, .348, .164);

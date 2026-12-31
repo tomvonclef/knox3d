@@ -62,6 +62,19 @@ The Arcade camera uses the stepped parapet. The Krutch Park view is approximate.
 
 The refit of the 102 mm view up Gay Street puts all 16 theatre, Holston and skyline controls within 3 pixels at 1280 wide. The photo shows the green E and the top of the vertical name. Trees hide the bottom, completed here from the hotel listing. The Holston views show three window stacks and the stepped shoulders. Survey returns give the height of the pre-conversion office tower. The pool outline follows the later aerial. Its depth, the entrance detail, canopy supports and roof furniture are estimates.
 
+### The Holston's roof
+
+The views 2025d and 2025e from Gay Street show two rooms of the same pale brick as the hotel, flush with the park wall. The taller one starts where the cornice's return ends. A short block near its west end steps up again. Both have small square windows. The 2016 survey gives their size, in the hotel's own frame, whose origin is at (271.2, −152.4) and whose axis is turned 24.05° from east:
+
+| Part | Along the park wall | Back to | Roof | Parapet |
+|---|---|---|---:|---:|
+| Taller room | −21.9 to −36.4 | −34.3 | 94.5 | 95.0 |
+| Short block on it | −30.2 to −32.2 | −36.5 | 96.0 | 96.0 |
+| Lower room | −36.4 to −41.7 | −35.2 | 90.95 | 91.2 |
+| Main roof | the whole block | | 87.9 | 88.5 |
+
+The windows come from view 2025d, back-projected onto the wall with its camera above. That camera drifts by up to 2.7 m along the wall at this height, so three surveyed corners correct it. The 2023 and 2025 aerials show the dark gray roof, the cornice on the west end and three banks of condensers. The number of condensers and their racks are estimates.
+
 ### 600 block of Gay Street
 
 The June 2010 view up the 600 block has a median discrepancy of 8 pixels across 16 points at 640 wide. The six controls on the brick building at Church are within 7.2 pixels. The 2016 survey separates the two towers, the mechanical wells and the lower courtyards. A later aerial shows solar panels on the western roof. Former tenant signs visible in 2010 were left blank where current names could not be confirmed. Planters, tree crowns and paths in the two plazas account for five false vehicle detections.

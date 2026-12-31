@@ -8,6 +8,7 @@ import { glazed } from './courtblock.js';
 import { hole, rect, solid } from './market.js';
 import { unionCabinets, unionSigns } from './unionSignals.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const X = 215.3, Z = -282.8, yaw = -1.153;
 const A = -9.571, B = -18.713, C = -27.444, D = -44.027;
@@ -285,11 +286,11 @@ function woodruff(g, r) {
 // Service elevations and the two party walls. The taller roofs fall
 // almost in parallel. The Kennedy has its own low roof behind a long,
 // level Union parapet.
-export function gayUnionBack(g, r) {
-  const north = [[D, C, G, -47.885, 57.827, 56.211], [C, B, H, -47.93, 57.789, 56.187]];
-  for (const [u0, u1, v0, v1, top, low] of [...north, [B, A, K, -45.935, 50.989, 49.177]]) {
+export function gayUnionBack(g, r, W) {
+  const north = [[D, C, G, -47.885, 57.827, 56.211, 254], [C, B, H, -47.93, 57.789, 56.187, 311]];
+  for (const [u0, u1, v0, v1, top, low, seed] of [...north, [B, A, K, -45.935, 50.989, 49.177, 368]]) {
     const width = u1 - u0, height = low + .724;
-    g.set('#958f84', .885, 0, 0, 5).quad([u0, top, v0 - .041], [u1, top, v0 - .041],
+    g.set(roofColor(W, seed), .885, 0, 0, 5).quad([u0, top, v0 - .041], [u1, top, v0 - .041],
       [u1, low, v1 + .073], [u0, low, v1 + .073]);
     brick(g, '#794d3d').box((u0 + u1) / 2, (height + 28.75) / 2, v1 + .064, width, height - 28.75, .312);
     stone(g, '#918576').box((u0 + u1) / 2, height, v1 + .071, width + .013, .117, .446);
@@ -511,7 +512,7 @@ export function gayUnion(W, add) {
   kennedy(g, r);
   cleo(g, r);
   woodruff(g, r);
-  gayUnionBack(g, r);
+  gayUnionBack(g, r, W);
   street(g, W);
   const posts = unionCabinets(g, W, 'north');
   const mesh = add(g, X, 0, Z, yaw);

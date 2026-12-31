@@ -5,6 +5,7 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
 import { paintSign } from './signs.js';
+import { roofColor } from './roofColor.js';
 
 const X = 118.34, Z = 180.02, A = .421, C = Math.cos(A), S = Math.sin(A);
 const point = (x, y, z) => [X + C * x + S * z, y, Z - S * x + C * z];
@@ -35,7 +36,7 @@ const panel = (G, x, y, w, h, z) => G.quad([x - w / 2, y - h / 2, z], [x + w / 2
   [x + w / 2, y + h / 2, z], [x - w / 2, y + h / 2, z]);
 
 // The upper floors stop at two open courts over the sorting floor.
-function shell(G) {
+function shell(G, W) {
   const stone = () => G.set(STONE, .89, 0, 0, 15);
   function wing(l, r, n, s, bottom = 39.77) {
     box(stone(), l, r, n, s, bottom, FLAT - .13);
@@ -85,7 +86,7 @@ function shell(G) {
     [25, 32.37, 5.1, 12.46, 53.07], [21.54, 23.93, -16.05, -13.65, 56.41],
   ]) {
     box(G.set(h > 55 ? '#a48262' : '#97928d', .9, 0, 0, 15), l, r, n, s, FLAT, h - .17);
-    box(G.set('#706f6e', .84), l - .09, r + .09, n - .09, s + .09, h - .17, h);
+    box(G.set(roofColor(W, 891), .84), l - .09, r + .09, n - .09, s + .09, h - .17, h);
   }
 }
 
@@ -485,7 +486,7 @@ export function postOfficeWalk(W) {
 
 export function postOffice(W, add) {
   const G = new Geo();
-  shell(G);
+  shell(G, W);
   elevations(G);
   loadingBay(G);
   terrace(G, W);

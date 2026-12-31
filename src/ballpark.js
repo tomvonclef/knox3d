@@ -232,7 +232,8 @@ function corner(g) {
   concrete(g); curtain(g, P.terraceLine(21), below, DECK); guard(g, P.terraceLine(21), DECK);
   const end = P.TERRACES.map(([d0, d1]) => [P.terraceLine(d0).at(-1), P.terraceLine(d1).at(-1)]); end.forEach((q, i) => curtain(g, q, P.CREEK_BED - 2, P.TERRACES[i][2]));
   // Watering hole: a counter and shelves under a thin flat roof on posts
-  const roof = P.BAR; metal(g); block(g, roof, 27.6, 29.6); plain(g, WOOD); sheet(g, roof, 27.55);
+  const roof = P.BAR; metal(g); block(g, roof, 27.6, 29.6, false); g.set(ROOF, .92, 0, 0, 15); sheet(g, roof, 29.6); // pale in the 2025 aerial
+  plain(g, WOOD); sheet(g, roof, 27.55);
   for (const [u, v] of [[-258, 289], [-241, 289], [-226, 303], [-212, 318], [-211, 334], [-220, 346], [-258, 324]]) metal(g).cyl(u, 22.8, v, .4, 9.6, 8);
   plain(g, '#4b4038'); block(g, [[-252, 294], [-238, 294], [-222, 310], [-222, 326], [-252, 316]], DECK, 21.5); plain(g, '#2b2d2f'); block(g, [[-247, 300], [-238, 300], [-229, 309], [-229, 318], [-247, 311]], DECK, 27.5);
   const [u, v] = P.TANK; g.push(u, 0, v);
