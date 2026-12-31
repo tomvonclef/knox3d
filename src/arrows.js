@@ -8,7 +8,7 @@
 // paints that lane.
 const L = 'L', R = 'R', T = 'T';        // left, right, through
 export const arrows = [
-  ['Broadway Viaduct', '-3396,-4534', '275 2 L'],
+  ['Broadway Viaduct', '-3396,-4534', '275 1 L'],
   ['North Broadway', '-3082,-7551', '28 1 -L, 220 1 L, 228 1 -L'],
   ['South Broadway', '-3406,-4467', '34 0 -R, 34 1 -L, 87 0 -R'],
   ['Hall of Fame Drive', '5267,-6122 to 4745,-7531', '71 0 L, 93 0 L'],
@@ -20,7 +20,7 @@ export const arrows = [
   ['Henley Street', '360,3914', '511 3 L'],
   ['Chapman Highway', '3054,8760', '15 2 L'],
   ['Chapman Highway', '3336,9271', '47 3 -L, 60 3 -L, 76 3 -L'],
-  ['Neyland Drive', '-313,6117', '297 B L, 320 B L'],
+  ['Neyland Drive', '-313,6117', '297 B L, 320 B L, 346 B L'],
   ['Neyland Drive', '4650,2971', '142 0 L, 164 0 L, 185 0 L'],
   ['Western Avenue', '-4165,-2516', '20 0 L, 44 0 L, 44 1 TL, 44 3 R'],
   ['Western Avenue', '-9451,-2677', '33 3 R'],
@@ -34,7 +34,6 @@ export const arrows = [
   ['East Hill Avenue', '7147,608', '50 2 L'],
   ['East Hill Avenue', '7997,472', '32 1 -L, 48 1 -L'],
   ['East Summit Hill Drive', '3322,-7047', '9 0 L, 9 1 L'],
-  ['West Summit Hill Drive', '3511,-6995', '24 0 L, 58 0 L'],
   ['West Summit Hill Drive', '413,-4666', '20 0 L'],
   ['South Gay Street', '3366,175', '29 1 -L, 75 1 L'],
   ['South Gay Street', '3794,1133', '24 0 -R, 24 1 -T, 26 2 L, 72 2 L'],

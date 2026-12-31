@@ -6,6 +6,49 @@ Meshes and lower-detail exports made from the model carry the same attribution a
 
 Business names, logos and marks belong to their respective owners, and murals, paintings and sculptures to [their artists](#artwork-shown-in-the-model). CC0 credits for model geometry and drawing code apply to the contributors’ original work, not to those designs.
 
+- Rock Street roof and planting, Baker courthouse east roofs, Cinderella Avenue mast and sign, and Commerce Street roofs by OpenAI Codex, CC0 1.0.
+- Cooper Street loading roof, south bank below Gay Street, Neyland Stadium field markings and Basler landing boats by OpenAI Codex, CC0 1.0.
+- James White Parkway trees, Henley lawn and promenade, Grand Avenue ramp decks, hill flats planting and South Bell parking pockets by OpenAI Codex, CC0 1.0.
+- Volunteer Landing bank and trees, Neyland Drive ramp markings, Performance Lawn apron and planting, and Tulip Avenue high mast by OpenAI Codex, CC0 1.0.
+- Convention Center west solar panels and skylight, South Bell Street roof and parking, L&N office roof fittings and Alpha Delta Pi fountain by OpenAI Codex, CC0 1.0.
+- Coliseum trees, Blackstock approach deck and truss, Volunteer Landing parking, and the south bank between Henley and the railway by OpenAI Codex, CC0 1.0.
+- Tickle Engineering roof and equipment, Hall of Fame Drive roof planes and entrance recesses, and the Neyland Drive junction at Walnut Street by OpenAI Codex, CC0 1.0.
+- East Hill Avenue parking and trees, Nelson Avenue woodland, Jones Street industrial roof and Grand Avenue parking by OpenAI Codex, CC0 1.0.
+- I-40 median and sign, Blackstock ramp crossings, Henley Street Bridge alignment and small boat off Neyland Drive by OpenAI Codex, CC0 1.0.
+- Basler Boathouse decks, ramp, paths and bank, Riverfront Way marina roofs, Callaway ramps and south bank shelf and brush by OpenAI Codex, CC0 1.0.
+- Blackstock interstate fork, Neyland pavilion and gangways, Jones Street quay and two South Central roofs by OpenAI Codex, CC0 1.0.
+- Jones Street pier and bank, southern railroad spans, cruiser and south marina boats, and James White Parkway trees, sign and ramp by OpenAI Codex, CC0 1.0.
+- Riverboat landing, K&A Line bridge channel span, Jones Street tanks and James White Parkway bend by OpenAI Codex, CC0 1.0.
+- Volunteer Landing Lane roof and pool, Henley south pier and bank, marina canopy and south bank slips by OpenAI Codex, CC0 1.0.
+- South bank lookout and slopes, Volunteer Landing dock, 303 Flats roof and pool by OpenAI Codex, CC0 1.0.
+- Carmichael Street pavement and trees, Melrose, Highland and Middle curbs, Wall Avenue and 11th Street roofs by OpenAI Codex, CC0 1.0.
+- Broadway roof wing, Highland and Melrose crossings, Locust curbs, stadium walk and Agee gables by OpenAI Codex, CC0 1.0.
+- Willow clearance, Fair Park roof, State and Dawson markings, Broadway lane change, West Hill rooftops and Blackstock access by OpenAI Codex, CC0 1.0.
+- Promenade Garage deck, Hall of Fame median, Cumberland Avenue markings near 16th and East Summit Hill pedestrian refuge by OpenAI Codex, CC0 1.0.
+- Cooper Street barrel roof, house on Clinch Avenue, Mimosa Avenue roadway and Walnut at Main crossings by OpenAI Codex, CC0 1.0.
+- Clinch at Locust and 12th at White crossings, Summit Hill ramp markings and parking near East Summit Hill by OpenAI Codex, CC0 1.0.
+- Textiles center roof, L&N freight depot roof, Western Avenue viaduct over Grand and Summit Hill crossing at Cradle of Country Music Park by OpenAI Codex, CC0 1.0.
+- West Depot parking dividers, West Hill at Henley walk, Phillip Fulmer and Peyton Manning crossings, and South Gay approach markings by OpenAI Codex, CC0 1.0.
+- World’s Fair Park rail building roof, Oak Avenue ramp and piers, Town View Drive lawn tree and east Estabrook exit by OpenAI Codex, CC0 1.0.
+- Market and Cumberland, Mimosa Avenue, Walnut and Clinch and 12th at Laurel roofs, Dale and Western crossings, north Cooper Street curbs, the west walk on 12th at Laurel and Circle Park medians by OpenAI Codex, CC0 1.0.
+- East Blount Avenue skywalk, Neyland Stadium south rim letters and Neyland Drive rail crossing, street markings on Forest, Sherrod, Hedge and Marion, Clark Street driveway and Blackstock pedestrian refuge by OpenAI Codex, CC0 1.0.
+- Riverfront Way garages, Sherrod Road grass island, Estabrook Road markings and grade, I-40 westbound deck and barriers at Blackstock and the South Central Street roof layout by OpenAI Codex, CC0 1.0.
+- Hedge Avenue stepped roof, Mimosa Avenue sheds, Riverfront Way parking, Council Place shoulder and markings on Hall of Fame Drive, Henley Street and Historic Preservation Drive by OpenAI Codex, CC0 1.0.
+- Rock Street, Middle Drive, Arthur Street and Tulip Avenue roofs, Sam Houston Street porch and gable, Town View trees, parking stripes at Worlds Fair Park Drive, Blackstock approach and Western Avenue crossings by OpenAI Codex, CC0 1.0.
+- Highland Avenue and West Jackson Avenue roofs and markings on Hall of Fame Drive and Howard Baker Jr. Avenue, plus the Blackstock island at Hannah Avenue by OpenAI Codex, CC0 1.0.
+- East Summit Hill Drive bridge, Clark Street garage and stadium-facing Middle Drive pitches and dormers by OpenAI Codex, CC0 1.0.
+- North Broadway, Arthur Street, Grand Avenue and Dawson roofs and the 16th Street and Town View Drive crosswalks by OpenAI Codex, CC0 1.0.
+- Summit Towers roof, Sevier Avenue cycle lane, Henley and Cumberland crossing markings by OpenAI Codex, CC0 1.0.
+- Town View stair roofs and West Hill parking lines at Poplar by OpenAI Codex, CC0 1.0.
+- Western Avenue bridge over Grand, Lower Drive gables, Oak and Broadway cycle crossing, Clinch and Cooper crossings and the approaches at Cooper by OpenAI Codex, CC0 1.0.
+- Sherrod hillside roofs and the Flagship roof by OpenAI Codex, CC0 1.0.
+- Van Street warehouse, Clark Street house, Historic Preservation Drive wall and grading, and the Sevier and West Summit Hill markings by OpenAI Codex, CC0 1.0.
+- Neyland Drive taper at Henley, Clinch at the park, Hall of Fame ramp, Commerce and Park Drive markings by OpenAI Codex, CC0 1.0.
+- West Vine Avenue parking lines and pavement by OpenAI Codex, CC0 1.0.
+- Woodruff rooftop equipment, Hall of Fame approaches, Florida Street circle, Henley at Main crossings and Blackstock warehouse roof by OpenAI Codex, CC0 1.0.
+- Gay Street north approach, Neyland and Sevier markings, west campus footbridge, Ramsey warehouse and Oak Avenue shed by OpenAI Codex, CC0 1.0.
+- Muroran Drive approaches, James Agee roof, East Summit grassy median and 13th Street crossings at Highland by OpenAI Codex, CC0 1.0.
+- 12th Street gables, Second Creek crossing and Cumberland at Poplar markings by OpenAI Codex, CC0 1.0.
 - Jackson courtyard, front steps, hand-drawn storefront details, drawings of the holiday window paintings and Old City glass reflections, folded metal roof, ironwork and winter trees, Boyd’s corner entrance and graded sidewalk with hand-drawn brick lettering, drawings of its painted windows and wall paintings, Jackson crossing details including the pedestrian silhouette, two-tone crosswalks, graded corner sidewalks and tactile curb ramps, winter lot tree, warehouse arches and sashes, Central balcony trim, storefronts and courtyard lighting, Jackson mural wall and service arch, Williams sidewalk, utility lines and garage details by OpenAI Codex, CC0 1.0.
 - Taylor Law Center and Hoskins Library roofs, Mossman Building, its roof equipment and entrance plaza by OpenAI Codex, CC0 1.0.
 - Dabney–Buehler roof sections and cooling terrace and the west courtyard extension at Volunteer Hall by OpenAI Codex, CC0 1.0.

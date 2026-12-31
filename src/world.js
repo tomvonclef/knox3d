@@ -1,4 +1,72 @@
+import { visionHeight, visionShadow } from './visionParking.js';
+import { promenadeLevels } from './promenade.js';
+import { mainGarageLevels } from './mainGarage.js';
+import { circleParkTraffic } from './circlePark.js';
+import { onFlorida } from './floridaStreet.js';
+import { hillGrade, onHillApproach } from './hillApproach.js';
+import { sherrodHillLevels } from './sherrodHill.js';
+import { onMuroran } from './muroran.js';
+import { onNeylandApron } from './neylandMedian.js';
+import { onEstabrook } from './estabrook.js';
+import { onCooper } from './cooper.js';
+import { lowerDriveLevels } from './lowerDrive.js';
+import { stairCoverLevels } from './hillStairs.js';
+import { grandGableLevels } from './grandGable.js';
+import { marinaRoofLevels } from './marinaRoof.js';
+import { jonesQuayLevels, quayWalkAt } from './jonesQuay.js';
+import { riverboatLevels } from './riverboatLanding.js';
+import { broadwayLevels } from './broadwayRoof.js';
+import { flagshipLevels } from './flagship.js';
+import { towerLevels } from './summitTowers.js';
+import { summitLevels } from './summitBridge.js';
+import { textilesLevels } from './textiles.js';
+import { stadiumHillLevels } from './stadiumHill.js';
+import { commerceLevels } from './commerceRoof.js';
+import { jonesHallLevels } from './jonesHall.js';
+import { southCentralLevels } from './southCentralRoof.js';
+import { middleLevels } from './middleRoof.js';
+import { arthurGableLevels } from './arthurGables.js';
+import { arthurLevels } from './arthurRoof.js';
+import { clarkLevels } from './clarkRoof.js';
+import { clarkHouseLevels } from './clarkHouse.js';
+import { eleventhGableLevels } from './eleventhGables.js';
+import { landingWalk, landingResidenceLevels } from './landingResidence.js';
+import { hallCourtLevels } from './hallCourt.js';
+import { hillBroadwayLevels } from './hillBroadwayRoof.js';
+import { ageeGableLevels } from './ageeGables.js';
+import { clinchHouseLevels } from './clinchHouse.js';
+import { laurelLevels } from './laurelHip.js';
+import { ageeLevels } from './ageeRoof.js';
+import { twelfthLevels } from './twelfthRoof.js';
+import { ramseyLevels } from './ramseyRoof.js';
+import { oakShedLevels } from './oakShed.js';
+import { mimosaRoofLevels } from './mimosaRoof.js';
+import { vanLevels } from './vanStreet.js';
+import { sherrodLevels } from './sherrodRoofs.js';
+import { dawsonLevels } from './dawsonRoofs.js';
+import { tulipLevels } from './tulipWorks.js';
+import { blackstockLevels } from './blackstockRoof.js';
+import { marketCornerLevels } from './marketCornerRoof.js';
+import { walnutClinchLevels } from './walnutClinchRoof.js';
+import { tickleLevels } from './ticklePlant.js';
+import { conventionFittingLevels } from './roofSites.js';
+import { wallAvenueLevels } from './wallAvenueRoof.js';
+import { fairDepotLevels } from './fairDepotRoof.js';
+import { broadwayWingLevels } from './broadwayWing.js';
+import { fairBendLevels } from './fairBend.js';
+import { cooperWarehouseLevels } from './cooperWarehouse.js';
+import { cooperRoofLevels } from './cooperRoof.js';
+import { jonesPierLevels } from './jonesPier.js';
+import { baslerHeight, baslerLevels } from './baslerDecks.js';
+import { pavilionBank, pavilionHeight } from './neylandLanding.js';
+import { jonesLevels } from './jonesTanks.js';
+import { fairRailLevels } from './fairRailRoof.js';
+import { samHoustonLevels } from './samHouston.js';
+import { highlandLevels } from './highland.js';
+import { rockLevels } from './rockStreet.js';
+import { hedgeLevels } from './hedgeRow.js';
 import { gradeMossman, mossmanWalkHeight } from './mossmanPlaza.js';
+import { jacksonRoofLevels } from './jacksonRoof.js';
 import { jacksonGrade, jacksonWalk } from './jacksonPaving.js';
 import { surveyWalls } from './tracksPlan.js';
 import { depotWalkHeight, emptyCurb, inSite, depotPaved, siteGrade } from './depotPlan.js';
@@ -10,11 +78,28 @@ import { hiltonLevels } from './hiltonPlan.js';
 import { coverFinder } from './covers.js';
 import { drivewayFinder } from './driveways.js';
 import { trafficLanes } from './stripes.js';
+import { onLocustApproach } from './locustApproach.js';
+import { onMarion } from './marion.js';
+import { onCouncil } from './councilPlace.js';
+import { gradeBlackstock } from './blackstockSpans.js';
+import { grandSurface } from './grandRamps.js';
+import { callawaySurface, onCallaway } from './callawayRamp.js';
+import { interstateCap, onInterstate } from './interstateSign.js';
+import { forkTraffic } from './blackstockFork.js';
+import { westboundSurface, oakSurface, forkSurface } from './i40.js';
+import { westernLevels } from './westernBridge.js';
+import { alignHenley } from './henleyAlignment.js';
+import { hallLanding } from './hallLanding.js';
+import { hannahHeight } from './hannahIsland.js';
+import { blackstockHeight } from './blackstock.js';
+import { skywalkRoof } from './blountSkywalkPlan.js';
+import { daleTraffic, hallSlipTraffic, measuredCrossings, onMelrose } from './crossings.js';
 import { baySurface } from './northBay.js';
 import { stairFootprint } from './gayStair.js';
 import { terminalGround, terminalWalk, terminalParkingConflict } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampGround, rampSurface, joinGayWalks } from './jacksonRamps.js';
 import { heslerLevels } from './heslerPlan.js';
+import { campusFootbridgeLevels } from './campusFootbridge.js';
 import { eleventhLevels, straightenBridge } from './eleventhPlan.js';
 import { openForecourt } from './eastSummit.js';
 import { atchleySurface } from './atchleyPlan.js';
@@ -22,10 +107,21 @@ import { atchleySurface } from './atchleyPlan.js';
 import { lowerCourtGround } from './courtGround.js';
 import { lowerKrutchGround } from './krutchGround.js';
 import { lowerAlumniGround } from './alumniGround.js';
+import { willowGrade } from './willowGrade.js';
+import { barrierCap } from './parkwayBend.js';
+import { gradeParkwayRamp } from './parkwayRamp.js';
+import { gradeParkway, parkwayHeight, parkwaySurface } from './parkwayWall.js';
+import { theatreGrade, theatreHeight } from './theatreFountain.js';
 import { gradeCourt, courtHeight } from './sterchiCourt.js';
 import { lowerKaoGround } from './kaoGround.js';
 import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
+import { gradeRiverBanks } from './riverBanks.js';
+import { riverfrontGarages } from './riverfrontGarages.js';
+import { gradeRiverfrontParking } from './riverfrontParking.js';
+import { blountLevels, blountWalk } from './blountCourt.js';
+import { mimosaStreet, onMimosa } from './mimosaRoad.js';
+import { mimosaLevels } from './mimosaSheds.js';
 import { lowerColiseumGround } from './coliseumRamps.js';
 
 export const HALF = 1024, SIZE = 2048;
@@ -46,7 +142,9 @@ export async function loadWorld(read) {
   heslerLevels(W.city);
   straightenBridge(W.city);
   joinGayWalks(W.city);
-  W.inTraffic = trafficLanes(W.city);
+  measuredCrossings(W.city);
+  const traffic = trafficLanes(W.city);
+  W.inTraffic = (x, z) => forkTraffic(x,z) ?? circleParkTraffic(x, z) ?? hallSlipTraffic(x, z) ?? daleTraffic(x, z) ?? (onInterstate(x,z) || onCallaway(x,z) || onLocustApproach(x, z) || onMelrose(x, z) || onMarion(x, z) || onCouncil(x, z) || onFlorida(x, z) || onMuroran(x, z) || onHillApproach(x, z) || onNeylandApron(x, z) || onCooper(x, z) || onEstabrook(x, z) || onMimosa(x, z) || traffic(x, z));
   W.driveway = drivewayFinder(W.city);
   // West Depot and Central have ground of their own, with its own covers.
   if (W.city.covers) W.city.covers = W.city.covers.filter(([x, z]) => ![[0, 0], [90, 0], [-90, 0], [0, 90], [0, -90]].some(([i, j]) => depotPaved((x + i) / 100, (z + j) / 100)));
@@ -66,13 +164,27 @@ export async function loadWorld(read) {
   // elsewhere hold their direction and paint. The building site only takes
   // cars out afterwards: its own detections never gain a draw.
   W.parkingSeed = (x, z) => stairFootprint(x,z) || gayJunction(x,z) || terminalParkingConflict(x,z) || abutmentClearance(x,z) || rampSurface(x,z) !== undefined || omissions.has(Math.round(x * 10) * 32768 + Math.round(z * 10));
-  W.parkingArtifact = (x, z) => W.parkingSeed(x, z) || inSite(x, z) || emptyCurb(x, z);
+  W.parkingArtifact = (x, z) => W.parkingSeed(x, z) || inSite(x, z) || emptyCurb(x, z) || visionShadow(x, z);
   W.ground = undelta(ground, 0, 513, 513);
+  // Estabrook Road. The coarse grid blended the uphill bank into the
+  // lane. Sample the road side of the curb, including the yellow band.
+  for (const [x, z, y] of [
+    [-276, 600, 16.38], [-272, 608, 16.75], [-268, 612, 16.95], [-268, 616, 17.12],
+    [-264, 612, 17.22], [-264, 620, 17.33], [-260, 612, 17.24]
+  ]) W.ground[(z + HALF) / 4 * 513 + (x + HALF) / 4] = y;
+  // South edge of Western at Henley. Preserve the surveyed street
+  // above the drop into the lower lot behind the retaining wall.
+  for (const [x, y] of [[-320, 27.57], [-316, 27.4], [-312, 27.16], [-308, 27.19]]) {
+    W.ground[(HALF - 228) / 4 * 513 + (x + HALF) / 4] = y;
+  }
   rampGround(W.ground, HALF);
   terminalGround(W.ground, HALF);
   jacksonGrade(W.ground, HALF);
   siteGrade(W.ground, HALF);
   W.surf = undelta(surf, 0, 1024, 1024);
+  jacksonRoofLevels(W);
+  promenadeLevels(W);
+  mainGarageLevels(W);
   W.cost0 = new Uint8Array(nav, 0, 512 * 512);
   // Park-level returns under the Sunsphere are around 15.3 m. The 4 m
   // grid mixed the east footing with the bank beneath the high approach.
@@ -115,15 +227,22 @@ export async function loadWorld(read) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
+  // Keep the bed below the two surveyed benches at the dock. The
+  // 4 m triangles otherwise emerge through both on the eastern side.
+  for (const [x,z,h] of [[376,420,.5], [380,420,-2], [380,424,-2.55]]) {
+    const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
+    W.ground[k] = Math.min(W.ground[k], h);
+  }
   // Calhoun's. The gridded bank bridges the gap beneath the cantilever.
-  // Class 9 returns begin at the lip. Leave the approach and both ends
-  // intact and tuck the waterline behind the visible row of piers.
-  for (let z = 400; z <= 432; z += 4) for (let x = 400; x <= 440; x += 4) {
+  // Class 9 returns begin at the lip. At the west patio the water
+  // wraps around the corner, leaving both sides of the pier line open.
+  for (let z = 400; z <= 432; z += 4) for (let x = 384; x <= 440; x += 4) {
     const dx = x-392.9, dz = z-396.1;
     const u = dx*Math.cos(.417)-dz*Math.sin(.417), v = dx*Math.sin(.417)+dz*Math.cos(.417);
-    if (u < .5 || u > 34.5 || v < 25 || v > 35) continue;
+    const corner = u < -16;
+    if (u < -23 || u > 34.5 || v < (corner ? 18 : u < .5 ? 24 : 25) || v > 35) continue;
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
-    W.ground[k] = Math.min(W.ground[k], -.55);
+    W.ground[k] = Math.min(W.ground[k], corner ? -1.2 : -.55);
   }
   const nh = new Uint16Array(nav.slice(512 * 512)); W.navH = Float32Array.from(nh, v => v / 100 - 20);
   const n = trees.byteLength / 11; W.nTrees = n;
@@ -132,7 +251,7 @@ export async function loadWorld(read) {
   const q = v => v / 20 - 400; W.farNear = Float32Array.from(new Uint16Array(far.slice(0, 129 * 129 * 2)), q); W.farR = new Float32Array(far.slice(129 * 129 * 2, 129 * 129 * 2 + 34 * 4)); W.farH = Float32Array.from(new Uint16Array(far.slice(129 * 129 * 2 + 34 * 4)), q);
   // bare ground, bilinear over the same 4 m grid the terrain mesh draws
   W.groundAt = (x, z) => {
-    const h = courtHeight(x,z);
+    const h = theatreHeight(x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z);
     if (h !== undefined) return h;
     const u = Math.min(Math.max((x + HALF) / 4, 0), 511.999), v = Math.min(Math.max((z + HALF) / 4, 0), 511.999), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * 513 + i, g = W.ground;
     return a + b < 1 ? g[k] + (g[k + 1] - g[k]) * a + (g[k + 513] - g[k]) * b : g[k + 514] + (g[k + 513] - g[k + 514]) * (1 - a) + (g[k + 1] - g[k + 514]) * (1 - b);
@@ -146,16 +265,96 @@ export async function loadWorld(read) {
   const inGrid = (x, z) => x >= -HALF && x < HALF && z >= -HALF && z < HALF;
   // top surface (roofs, decks, ground), 2 m cells
   W.surfAt = (x, z) => {
-    const ramp = rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
+    const ramp = theatreHeight(x,z) ?? visionHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
-    return W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
+    const top = W.surf[((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1)];
+    if (x > 615 && x < 690 && z > -80 && z < -11) return parkwayDeck(x,z,true) ?? top;
+    if (x < -922 && z > -535 && z < -423) return interstateCap(x,z,top);
+    if (x > 581 && x < 731 && z > -216 && z < -88) return barrierCap(W,x,z,top);
+    if (top < 32 && x > 940 && z < -188 && z > -252) return parkwaySurface(W,x,z) ?? top;
+    return Math.max(top, skywalkRoof(x, z) ?? top);
   };
   W.cell = (x, z) => {
     if (!inGrid(x, z)) return -1;
     return ((z + HALF) >> 2) * 512 + ((x + HALF) >> 2);
   };
+  // Mirror the corrected street surface in the height and walking grids.
+  for (let x = -321; x <= -307; x += 2) for (const z of [-231, -229]) {
+    const k = ((z + HALF) >> 1) * 1024 + ((x + HALF) >> 1);
+    W.surf[k] = Math.max(W.surf[k], W.groundAt(x, z));
+  }
+  for (let x = -322; x <= -306; x += 4) W.navH[W.cell(x, -230)] = W.groundAt(x, -230);
+  for (let x = -753; x <= -737; x += 2) for (let z = -363; z <= -357; z += 2) {
+    const cap = hannahHeight(x, z);
+    if (cap !== undefined) W.surf[(z + 1023)/2 * 1024 + (x + 1023)/2] = cap;
+  }
   gradeCourt(W);
+  const parkwayDeck = gradeParkwayRamp(W);
+  gradeParkway(W);
+  hillGrade(W);
+  westboundSurface(W);
+  oakSurface(W);
+  forkSurface(W);
+  callawaySurface(W);
+  grandSurface(W);
+  gradeBlackstock(W);
+  westernLevels(W);
+  const hall = hallLanding(W);
+  summitLevels(W);
+  towerLevels(W);
+  stairCoverLevels(W);
+  riverfrontGarages(W);
+  gradeRiverfrontParking(W);
+  samHoustonLevels(W);
+  arthurLevels(W);
+  arthurGableLevels(W);
+  clarkLevels(W);
+  dawsonLevels(W);
+  sherrodLevels(W);
+  mimosaRoofLevels(W);
+  vanLevels(W);
+  clarkHouseLevels(W);
+  ageeGableLevels(W);
+  clinchHouseLevels(W);
+  eleventhGableLevels(W);
+  hallCourtLevels(W);
+  hillBroadwayLevels(W);
+  landingResidenceLevels(W);
+  laurelLevels(W);
+  ageeLevels(W);
+  twelfthLevels(W);
+  ramseyLevels(W);
+  oakShedLevels(W);
+  sherrodHillLevels(W);
+  middleLevels(W);
+  southCentralLevels(W);
+  jonesHallLevels(W);
+  commerceLevels(W);
+  lowerDriveLevels(W);
+  textilesLevels(W);
+  stadiumHillLevels(W);
+  tulipLevels(W);
+  blackstockLevels(W);
+  marketCornerLevels(W);
+  walnutClinchLevels(W);
+  broadwayWingLevels(W);
+  fairBendLevels(W);
+  cooperRoofLevels(W);
+  cooperWarehouseLevels(W);
+  fairRailLevels(W);
+  jonesLevels(W);
+  tickleLevels(W);
+  conventionFittingLevels(W);
+  wallAvenueLevels(W);
+  fairDepotLevels(W);
+  rockLevels(W);
+  highlandLevels(W);
+  broadwayLevels(W);
+  flagshipLevels(W);
+  mimosaLevels(W);
+  mimosaStreet(W);
+  blountLevels(W);
   lowerNeylandGround(W);
   lowerColiseumGround(W);
   lowerDuncanGround(W);
@@ -163,8 +362,13 @@ export async function loadWorld(read) {
   gradeMossman(W);
   lowerKaoGround(W);
   eleventhLevels(W);
+  campusFootbridgeLevels(W);
   hiltonLevels(W);
   campusLevels(W);
+  hedgeLevels(W);
+  grandGableLevels(W);
+  marinaRoofLevels(W);
+  riverboatLevels(W);
   taylorLevels(W);
   cumberlandLevels(W);
   volunteerLevels(W);
@@ -177,6 +381,7 @@ export async function loadWorld(read) {
     const k = (z + HALF) / 4 * 513 + (x + HALF) / 4;
     W.ground[k] = Math.min(W.ground[k], h);
   }
+  willowGrade(W,HALF);
   // Under James White Parkway at the north edge the survey's ground had been
   // drawn up toward the decks. The LiDAR beside them is flat: run straight
   // from its west side to its east.
@@ -196,6 +401,13 @@ export async function loadWorld(read) {
   // steep grade around them even a cell's center can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.
   const lawnCells = new Set();
+  theatreGrade(W);
+  gradeRiverBanks(W, HALF, lawnCells, tri);
+  pavilionBank(W, HALF, lawnCells, tri);
+  baslerLevels(W);
+  alignHenley(W);
+  jonesPierLevels(W);
+  jonesQuayLevels(W);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
     const k = W.cell(x, z);
     if (!W.cost0[k]) continue;
@@ -206,9 +418,12 @@ export async function loadWorld(read) {
       W.navH[k] = W.groundAt(x, z);
     }
   }
+  // The uphill edge of the new walk on Mimosa cuts four steep
+  // bank cells. Keep feet on grade instead of snapping to deck height.
+  for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const ramp = jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const quay = quayWalkAt(x,z); if (quay!==undefined) return Math.max(quay,W.groundAt(x,z)); const ramp = visionHeight(W,x,z) ?? baslerHeight(x,z) ?? pavilionHeight(x,z) ?? blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

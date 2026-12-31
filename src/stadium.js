@@ -2,7 +2,8 @@
 // box towers and press rooms on both sidelines and a video board at each end. Local axes: x along the field, z across it, y up from the grass.
 import * as T from 'three';
 import { patch, propMat, Geo } from './common.js';
-import { neylandBoards } from './neyland.js';
+import { neylandBoards, volsSigns } from './neyland.js';
+import { fieldLabels, fieldPaint } from './neylandField.js';
 import { neylandRamp } from './neylandRamp.js';
 const D = 62, BRICK = '#8a4a36', CON = '#b9b3a4', DIM = '#8f897c', GLASS = '#1b2730';
 // the plan at distance d behind the front row: a rounded rectangle that gets rounder as it grows
@@ -22,17 +23,7 @@ export const STANDS = `vec3 seats(vec4 vS){ float rw=vS.y/.8, row=floor(rw), fr=
  vec2 q=vec2(fract(sx)-.5,fr); float head=smoothstep(.27,.2,length((q-vec2(0.,.62))*vec2(1.,1.25))); vec3 skin=mix(vec3(.2,.1,.055),vec3(.72,.45,.3),h2); vec3 near=mix(shirt*(.45+.75*smoothstep(.08,.45,fr))*(1.-.45*smoothstep(.3,.5,abs(q.x))),mix(skin,shirt,step(.6,h21(vec2(sc,row+5.)))),head); near=mix(near,vec3(.42,.41,.39)*(.55+.6*smoothstep(.05,.25,fr)),step(.95,h21(vec2(sc+7.,row+3.))));
  vec3 far=mix(team*.72,vec3(.3,.25,.2),.22)*(.82+.36*vn(vec2(vS.z*.5,row*.5))); vec3 c=mix(near,far,smoothstep(.35,1.1,fw)); float ed=min(f,1.-f)*wd, ew=fwidth(vS.x)*wd; float ais=1.-smoothstep(.55,.62+ew,ed); vec3 step_=vec3(.5,.48,.44)*(.55+.55*smoothstep(.1,.3,fr)); step_=mix(step_,vec3(.7,.5,.08),(1.-smoothstep(.12,.2,fr))*.5); c=mix(c,mix(step_,vec3(.4,.38,.35),smoothstep(.4,1.,fw)),ais);
  float px=abs(f-.5)*wd, pr=abs(vS.y-(vS.w<.5?17.:7.)); float por=(1.-smoothstep(1.5,1.6+ew,px))*(1.-smoothstep(1.9,2.+fw,pr))*step(.5,mod(sec,2.)); float por2=(1.-smoothstep(1.1,1.2+ew,px))*(1.-smoothstep(1.5,1.6+fw,pr))*step(.5,mod(sec,2.)); c=mix(c,vec3(.48,.46,.42),por); c=mix(c,vec3(.03),por2); return c; }
-vec3 field(vec2 q){ vec2 f=abs(q); float e=max(fwidth(q.x),fwidth(q.y))+.02; vec3 c=vec3(.075,.16,.035)*(.92+.2*step(4.572,mod(q.x+2.286,9.144)))*(.78+.4*vn(q*.35))*(.85+.3*vn(q*6.));
- float in_=step(f.y,24.4)*step(f.x,54.9); if(f.x>45.72&&in_>.5) c=mix(c,mix(vec3(.74,.73,.68),vec3(.85,.2,.01),mod(floor(q.x/1.83)+floor(q.y/1.83),2.)),.86)*(.88+.24*vn(q*3.));
- float yl=abs(mod(q.x+2.286,4.572)-2.286), ln=(1.-smoothstep(.06,.06+e,yl))*step(f.x,45.9)*step(f.y,24.4); ln=max(ln,(1.-smoothstep(.06,.06+e,abs(mod(q.x+.4572,.9144)-.4572)))*max(step(abs(f.y-6.1),.35),step(abs(f.y-23.9),.35))*step(f.x,45.)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.y-25.3)))*step(f.x,56.7)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.x-55.8)))*step(f.y,26.2)); c=mix(c,vec3(.75,.75,.71),ln*.92);
- // Orange T at midfield, facing the west sideline.
- float crossbar=max(f.x-3.55,abs(q.y+2.73)-.72);
- float stem=max(f.x-.92,abs(q.y-.19)-2.54);
- float foot=max(f.x-1.83,abs(q.y-2.96)-.49);
- float tips=max(abs(f.x-3.12)-.43,abs(q.y+2.)-.78);
- float mark=min(min(crossbar,stem),min(foot,tips));
- c=mix(c,vec3(.88,.19,.012)*(.85+.28*vn(q*3.)),1.-smoothstep(-e*.5,e*.5,mark));
- float side=step(27.6,f.y)*step(f.y,32.)*step(f.x,30.); c=mix(c,vec3(.8,.19,.015)*(.85+.2*vn(q*2.)),side); float ap=smoothstep(33.4,33.5+e,f.y)+smoothstep(58.2,58.3+e,f.x); c=mix(c,vec3(.2,.2,.2)*(.8+.35*vn(q*1.3)),min(ap,1.)); return c; }
+${fieldLabels}vec3 field(vec2 vQ){ vec3 color; ${fieldPaint.replace('diffuseColor.rgb=c;', 'color=c;')} return color; }
 `;
 export function buildStadium(W, scene) {
   const st = W.city.stadium, g = new T.Group(); g.name = 'neyland_stadium'; g.position.set(st.cx, st.y, st.cz); g.rotation.y = -st.a; scene.add(g);
@@ -58,7 +49,7 @@ export function buildStadium(W, scene) {
   { const s = new T.Shape(); for (let k = 0; k <= K; k++) { const [x, z] = at(k, .3); k ? s.lineTo(x, -z) : s.moveTo(x, -z); } const G = new T.ShapeGeometry(s); G.rotateX(-Math.PI / 2); G.translate(0, .02, 0);
     // ShapeGeometry's UVs preserve the local (x, -z) in meters even
     // after the exporter moves the vertices to their map coordinates.
-    surface('neyland_field', G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4 }), { vpars: 'varying vec2 vQ;', v: { begin_vertex: 'vQ=vec2(uv.x,-uv.y);' }, fpars: STANDS + 'varying vec2 vQ;', f: { color_fragment: 'diffuseColor.rgb=field(vQ);', emissivemap_fragment: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*uNight*1.6;' } }), false); }
+    surface('neyland_field', G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4 }), { vpars: 'varying vec2 vQ;', v: { begin_vertex: 'vQ=vec2(uv.x,-uv.y);' }, fpars: 'varying vec2 vQ;\n' + fieldLabels, f: { color_fragment: fieldPaint, emissivemap_fragment: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.96,.88)*uNight*1.6;' } }), false); }
 
   // ---- concrete, brick and steel around the ring
   const G = new Geo(), S = new Geo(), q4 = (M, a, b, c, d) => M.quad(a, b, c, d), P = (k, d, h) => { const [x, z] = at(k, d); return [x, h, z]; };
@@ -121,10 +112,11 @@ export function buildStadium(W, scene) {
     }
     G.set('#d85714').cyl(s * 56.27, .935, 0, .243, 1.87);
   }
-  // The south end has bare flagpoles between the board and the suites.
+  // The twin signposts replace the flagpoles along the lettered bays.
+  volsSigns(G, bay => at(NS + bay, 59.95));
   for (let k = 0; k < K; k++) {
     const [x, z] = at(k, 60);
-    if (x < 48 || Math.abs(z) < 24) continue;
+    if (x < 48 || Math.abs(z) < 24 || (Math.abs(z) > 44 && Math.abs(z) < 75)) continue;
     G.set('#bbbdbd', .38, .53).cyl(x, 44.52, z, .061, 8.7, 5);
   }
   const two = propMat({ side: T.DoubleSide });

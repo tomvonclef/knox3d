@@ -78,11 +78,11 @@ function lantern(g) {
   g.set(flashing).box(mid, (base + foot) / 2, (n + s) / 2, e - w, foot - base, s - n);
   const b = [w, foot, n], c = [mid, ridge, n], d = [e, foot, n];
   const end = ([x, y]) => [x, y, s];
-  g.set('#7f9e9e', .18, .32).quad(b, end(b), end(c), c).quad(c, end(c), end(d), d);
+  g.set('#657f82', .18, .32).quad(b, end(b), end(c), c).quad(c, end(c), end(d), d);
   g.tri(b, c, d).tri(end(d), end(c), end(b));
-  for (let i = 0; i <= 14; i++) {
-    const z = n + (s - n) * i / 14;
-    g.set(zinc, .4, .44).bar([w, foot, z], [mid, ridge, z], .063).bar([mid, ridge, z], [e, foot, z], .063);
+  for (let i = 0; i <= 21; i++) {
+    const z = n + (s - n) * i / 21;
+    g.set(cap, .4, .44).bar([w, foot, z], [mid, ridge, z], .087).bar([mid, ridge, z], [e, foot, z], .087);
   }
   for (const p of [b, c, d]) g.bar(p, end(p), .082);
 }
@@ -148,6 +148,23 @@ function well(g) {
 // The banks are grouped by visible rows. The module breaks and tilt
 // approximate the pattern in the orthophoto, not an electrical schedule.
 function collectors(g) {
+  // At the park edge the short rows step around the three fans.
+  // Each pair gives the first bay and the number of bays in the row.
+  const step = 1.54;
+  sites.convention.westRows.forEach(([start, count], i) => {
+    const x = -99.34 + start * step, z = 28.45 + i * 1.74, w = step * count;
+    g.set(steel, .5, .28)
+      .box(x + w/2, base + .135, z + .47, w - .14, .27, .075)
+      .box(x + w/2, base + .25, z - .47, w - .14, .5, .075);
+    g.push(x + w/2, base + .425, z, .23);
+    g.set('#c3c6c2', .45, .38).box(0, 0, 0, w - .04, .08, 1.26);
+    for (let j = 0; j < count; j++) {
+      const u = step * (j - (count - 1)/2);
+      g.set((i+j)%3 ? '#788996' : '#8192a1', .24, .35);
+      g.quad([u-.72,.042,-.59],[u-.72,.042,.59],[u+.72,.042,.59],[u+.72,.042,-.59]);
+    }
+    g.pop();
+  });
   for (const [x, z, nx, nz] of panels) {
     const width = 1.92 * nx;
     for (let row = 0; row < nz; row++) {
@@ -170,15 +187,34 @@ function collectors(g) {
 }
 
 function services(g) {
+  // Two low covers north of the skylight. A narrow cabinet and darker
+  // duct occupy the former transverse pair south of the high hall.
+  const [west, east, cabinet, duct] = sites.convention.westFittings;
+  function cover([x, z, w, d, top], color) {
+    const h = top - base - .11;
+    g.set(steel).box(x, base + h/2, z, w - .11, h, d - .11);
+    g.set(color, .52, .18).box(x, top - .055, z, w, .11, d);
+  }
+  cover(west, cap);
+  cover(east, cap);
+  g.set(steel).cyl(west[0]+.18, 32.78, west[1], .38, .46, 12);
+  g.roofUnit(() => {
+    cover(cabinet, '#d7d7cc');
+    cover(duct, steel);
+  });
   for (const [x, z, w, d, top, foot] of plant) {
     const h = top - foot;
     g.set(flashing, .74, .15).box(x, foot + .085, z, w + .21, .48, d + .21);
     g.roofUnit(() => {
       g.set('#aead9f', .59, .18).box(x, (foot + top) / 2, z, w, h - .48, d);
-      g.set('#d7d7cc', .57, .19).box(x, top - .27, z, w + .07, .13, d + .07);
+      const lid = foot > 37 && x === -63.9;
+      const depth = lid ? .335 : .13;
+      g.set('#d7d7cc', .57, .19).box(x, top - .335 + depth/2, z, w + .07, depth, d + .07);
       for (const sign of [-1, 1]) {
         g.set('#545c59', .77, .1, 0, 17).box(x, (top + foot) / 2, z + sign * d / 2, w - .36, h - .84, .084);
       }
+      // The upper hall has a plain light lid in both aerials.
+      if (lid) return;
       const pair = d > 4 && w > 4;
       if (pair) {
         for (const a of [-1, 1]) for (const b of [-1, 1]) fan(g, x + a * w / 4, z + b * d / 4, top, .69);

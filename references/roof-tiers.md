@@ -86,3 +86,29 @@ The west edge of the short north return moves in from u = 38.7 to 40.2 at v = �
 The roof breaks are largely hidden from the street. Use the 2023 and 2025 vertical views for the exposed lower membrane, the two rows of taller parapets, narrow lantern, three-sided mechanical screen, equipment and grouped collectors. The survey separates the 31.70 m podium, 32.62–32.98 m east roof, 37.29–38.03 m north roof and projecting bay, and 39.12–39.54 m south roof. The taller south parapet reaches 41.40 m. The lower clipped wing falls from 29.04 to 28.61 m. The two canopy tops are 22.65 and 24.08 m above the model datum. Check the dome and lower wing in both the 2018 and 2025 images.
 
 The old raised extrusion under the dome conflicted with its profile. A robust sphere fit on the cap gives a 5.77 m radius, centre height 32.57 m and apex near 38.34 m, with an octagonal ledge at 34.38 m. The thin top fitting rises slightly higher. The number of module divisions, collector tilt, maintenance platforms, mechanical internals, glass framing and column spacing are estimates. The masks used to rank the discrepancies cannot establish those details.
+
+### West collector rows on the Convention Center (G10)
+
+This grid position is at the Convention Center, separate from the G10
+parking garage. Use the [11 October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236374.95,3983559.65,236446.95,3983631.65/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) for
+row edges and the [11 April 2023 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236371.55,3983559.85,236443.55,3983631.85/1152x1152.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) to check the
+openings around the three service units. Both images cover 72 m.
+To register the elevated roof around (−214, 159), shift the 2025 crop
+1.95 m east and 35 cm south and the 2023 crop 1.45 m west and 15 cm
+south. The two flights differ in glare, especially on the panels.
+
+The 24 visible rows repeat at about 1.74 m along the wall frame.
+The breaks along a row repeat at about 1.54 m. The six rows that
+crossed the three housings in the old layout now clear their bases
+by at least 1 m. The 150 modeled bays describe the visible pattern.
+The electrical layout and panel pitch remain estimates.
+
+The two sides of the skylight each show 22 transverse frame lines,
+about 1.3 m apart. The [USGS 2016 survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+puts the pair of small covers north of it at 32.55 and 32.57 m
+in scene coordinates. The upper hall unit has a flat lid near
+38.97 m. South of the high room, the narrow cabinet at (−63, 61.77)
+in roof coordinates reaches 33.63 m. The darker equipment to its east
+has mixed returns and is shown as a simple duct. The small conduit
+runs and roof seams are omitted. See `test/roofTiers.test.js` for
+the clearance, surface raster and triangle checks.

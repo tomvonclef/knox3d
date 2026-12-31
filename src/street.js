@@ -1,13 +1,27 @@
+import { onFlorida } from './floridaStreet.js';
+import { onMuroran } from './muroran.js';
+import { onNeylandApron } from './neylandMedian.js';
+import { mimosaPoint, onMimosa } from './mimosaRoad.js';
+import { onCooper } from './cooper.js';
+import { summitSpan } from './summitBridge.js';
 import { curbClosed, curbDraw } from './aerialSeeds.js';
 import { trimStreetTile } from './meshBuffers.js';
 import { depotFixture } from './terminalPlan.js';
 import { gayJunction, abutmentClearance, rampFixtureZone, rampLamps } from './jacksonRamps.js';
 import { heinsYard } from './heins.js';
 import { lotFixtures, lotBulbs } from './jacksonLot.js';
+import { onInterstate } from './interstateSign.js';
 import { raisedMedians } from './medians.js';
+import { hannahIsland } from './hannahIsland.js';
+import { blackstockIsland } from './blackstock.js';
+import { unsignalizedWalk } from './crossings.js';
+import { nelsonRefuge } from './nelsonRefuge.js';
 import { summitMedians, willowSplitter } from './eastSummit.js';
 import { campusSignals, campusMasts, campusPoint } from './cumberland.js';
 import { fifthBulbs } from './fifth.js';
+import { onLocustApproach } from './locustApproach.js';
+import { onMarion } from './marion.js';
+import { onCouncil } from './councilPlace.js';
 import { centralBulbs } from './centralRow.js';
 import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
@@ -70,11 +84,15 @@ function kerbs(W, step, off, pick, f) {
 //   0 twin globes, 1 single globe, 2 roadway mast, 3 wooden pole,
 //   4 Old City shepherd's crook, 5 riverfront caged globe, 6 Henley parapet mast,
 //   7 Gay Street Bridge lanterns, 8 South Gay Street, 9 measured bulb on a landmark.
+// The old 2 m surface grid missed the underside clash at the east
+// abutment. Reserve its place in the lamp sequence before omitting it.
+const underRamp = (x, z) => Math.hypot(x - 685.03, z + 69.82) < .1;
 export function lampPlan(W, idx) {
   const out = [...landingLamps], near = new Map(), ok = (x, z, d) => { const i = x / 12 | 0, j = z / 12 | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of near.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < d) return false; const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); return true; };
-  const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && FREE(W, x, z) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
+  const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && (FREE(W, x, z) || k === 2 && underRamp(x,z)) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
   // bridges carry theirs on the rail, whatever the ground is doing underneath
   for (const d of W.city.decks) {
+    if (summitSpan(d)) continue; // the mapped inside edges are traffic lanes
     if (isHenley(d) || isGayBridge(d)) {
       const { at, hw, V } = deckProfile(W, d), hen = isHenley(d);
       for (const s of hen ? HENLEY_LAMPS : GAY_LAMPS) for (const sd of [-1, 1]) {
@@ -206,8 +224,24 @@ export function lampPlan(W, idx) {
     const jackson = k === 4 && Math.hypot(x-195.86,z+854.59)<.1;
     // Keep four old mast draws in the sequence for other streets.
     const fifth = k === 2 && x > -644 && x < -507 && Math.abs(z + 1021.3 + .601 * (x + 507.2)) < 10;
-    if (rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
-      skipped += k === 1 || k === 4 ? 2 : 3;
+    // Keep automatic masts off the Coliseum barrier and the shoulder
+    // of the connecting ramp. Retain the draws for later lamps.
+    const parkway = k === 2 && x > 600 && x < 696 && z > -180 && z < -35 && (underRamp(x,z) ||
+      [[602.38,-178.11], [625.25,-142.24], [655.95,-112.56], [694.43,-93.18],
+       [661.53,-65.11], [629.80,-36.05]]
+        .some(([a,b]) => Math.hypot(x-a, z-b) < .1));
+    // Remove procedural masts from the measured Blackstock lanes
+    // and the Callaway shoulders and deck, retaining their draws.
+    const fork = k === 2 && x < -648 && z < -542 &&
+      [[-648.51,-542.63],[-680.15,-562.42],[-697.38,-595.43],[-727.36,-617.37],[-681.02,-578.73],
+       [-783.97,-756.77],[-776.10,-794.75],[-798.96,-797.32],[-767.37,-678.28],[-772.89,-715.20],
+       [-896.11,-895.32],[-888.98,-853.86],[-868.58,-808.21]]
+        .some(([a,b]) => Math.hypot(x-a, z-b) < .1);
+    // At Walnut two generated poles sit in the eastbound turn
+    // lanes on Neyland. Preserve the draws for the following lamps.
+    const walnut = k === 2 && (Math.hypot(x-265.17,z-414.42)<.1 || Math.hypot(x-223.53,z-426.25)<.1);
+    if (walnut || fork || parkway || k === 2 && onInterstate(x,z) || rampFixtureZone(x,z) || k < 5 && depotStreet(x, z) || fifth || central || jackson || cabinet || stair || k === 1 && inMarketRow(x, z) || !k && (clinchLamp(x, y, z) || replaced.some(([a, b]) => Math.hypot(x - a, z - b) < .1))) {
+      skipped += walnut || k === 1 || k === 4 ? 2 : 3;
       continue;
     }
     // generated lamps move clear of a driveway
@@ -455,8 +489,17 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   const jacksonLot = new Geo();
   lotFixtures(jacksonLot, W);
   S.geo(jacksonLot, 158, -843);
+  const island = new Geo();
+  blackstockIsland(island);
+  S.geo(island, -680, -431);
+  const hannah = new Geo();
+  hannahIsland(hannah);
+  S.geo(hannah, -746, -359);
   const medians = new Geo();
-  summitMedians(medians, W);
+  const garden = new Geo();
+  summitMedians(medians, W, garden);
+  nelsonRefuge(garden, W);
+  S.geo(garden, 855, -816);
   willowSplitter(medians, W);
   S.geo(medians, 620, -785);
   for (const [g, x, z] of raisedMedians(W)) S.geo(g, x, z);
@@ -467,6 +510,18 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // signals stand at the ends of crosswalks on the bigger streets
   { const used = []; for (const [X, Z] of W.city.cross) {
     const x = X / 10, z = Z / 10;
+    // Place the Cooper signal bases behind the four flared ramps.
+    if (X === -3082 && Z === -7551 || X === -2992 && Z === -7543) continue;
+    if (X === -3172 && Z === -7560) {
+      for (const [px,pz,h] of [[-317.6,-763.6,1.49],[-297.4,-763.3,3.05],
+        [-298.12,-746.18,-1.66],[-318.83,-748.85,-.1]]) {
+        S.put('signal', px, W.walkAt(px,pz)-.03, pz, h, 1);
+      }
+      continue;
+    }
+    if (unsignalizedWalk(X, Z)) continue;
+    // Unsignalized crossings on the two sides of the Tulip refuge.
+    if (X === -6861 && Z === -4261 || X === -6777 && Z === -4415) continue;
     // The West 5th service lane has diagonal hatching without signals.
     if (X === -6508 && Z === -9286) continue;
     // The crossing at Alumni Memorial has a single lamp and no signals.
@@ -488,6 +543,13 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (jacksonCorner(x, z) || depotStreet(x, z)) continue;
     if (cityCountyCrossing(x, z)) { entrancePosts(W, S); continue; }
     let b = 3.5, h = null; for (const r of W.city.roads) { if (r[2] > 4) continue; const p = r[0]; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, ex = p[i + 2] / 10 - ax, ez = p[i + 3] / 10 - az, l2 = ex * ex + ez * ez; if (!l2 || Math.abs(ax - x) + Math.abs(az - z) > 400) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / l2, 0, 1), d = Math.hypot(ax + ex * t - x, az + ez * t - z); if (d < b) { b = d; const l = Math.sqrt(l2); h = [ex / l, ez / l, r[1] / 20, r[2]]; } } } if (!h || h[2] < 3) continue; for (const s of [-1, 1]) { let px = x - h[1] * (h[2] + .9) * s, pz = z + h[0] * (h[2] + .9) * s; if (!FREE(W, px, pz) || idx.mappedEdge(px, pz) < .25 || busFront(px, pz, true) || used.some(u => Math.hypot(u[0] - px, u[1] - pz) < 5.5)) continue; used.push([px, pz]);
+      // Stand behind the wider northeast curb at Locust and Church.
+      if (X === 94 && Z === 493 && pz < z) [px,pz] = [6.4,41.96];
+      // Set the West 5th and Blackstock signals behind the flared curbs.
+      if (X === -7543 && Z === -9477)
+        [px, pz] = pz > z ? [-752.1, -934.4] : [-750.4, -959.9];
+      if (X === -7731 && Z === -9397)
+        [px, pz] = px > x ? [-759, -931.6] : [-790.4, -942.4];
       if (campusBases.some(([x, z]) => Math.hypot(px - x, pz - z) < 4.8)) continue;
       // The double mast and the two signs are part of bijou.js.
       if (Math.hypot(px - 333.14, pz - 27.72) < .15) continue;
@@ -538,7 +600,11 @@ export function buildStreet(W, city, scene, q, idx, kit) {
   // The marquee entrance is clear, as is the view from the far corner.
   // Consume the same seeded color, tilt and spacing draws before skipping.
   const furniture = (kind, x, y, z, ...rest) => {
-    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z)) return;
+    if (onMimosa(x,z)) {
+      [x,z] = mimosaPoint(x,z);
+      y = W.walkAt(x,z);
+    }
+    if (gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
     const depot = depotFixture(x, z);
@@ -653,7 +719,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
       if (!inGarden && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45 && !curbClosed(x, z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
+  } else if (k < .45 && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);
@@ -701,9 +767,14 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (inTown(x, z) && z > -520 || !free(x, z, .5) || [3, 6].some(k => idx.mappedEdge(x - dz * k * side, z + dx * k * side) < 0) || main.edge(x, z) < 9 || W.groundAt(x, z) < 1 || busFront(x, z, true)) { last = null; continue; } const k = (x / 14 | 0) + ',' + (z / 14 | 0); if (done.has(k)) { last = null; continue; } done.add(k); let y = W.walkAt(x, z) - .1; const a = Math.atan2(-dz, dx) + Math.PI / 2, s = .94 + R() * .14; const lean = (R() - .5) * .03;
     // Both Regas views show a clear run between Williams and Gay.
     // End the wire here, after sampling height and lean for this post.
-    if (r[3] === 'West Depot Avenue' && x > -100 && x < 6) { last = null; continue; }
+    if (r[3] === 'West Depot Avenue' && x > -100 && x < 6 || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) { last = null; continue; }
     // No pole or wire crosses the museum forecourt. Keep both random draws.
     if (gayJunction(x,z) || rampFixtureZone(x,z) || depotStreet(x, z) || Math.hypot(x + 455.77, z - 28.8) < .5 || absentPoles.some(([u, v]) => Math.hypot(x - u, z - v) < .1)) { last = null; continue; }
+    // Offset after the seeded draws so nearby spans keep their posts.
+    if (onMimosa(x,z)) {
+      [x,z] = mimosaPoint(x,z);
+      y = W.walkAt(x,z)-.1;
+    }
     // The pole with the downtown directions at Hill and State is dark.
     const tint = Math.hypot(x - 514.69, z - 174.4) < .1 ? lin('#425c91') : null;
     [x, z] = besideDriveway(W.driveway, x, z);

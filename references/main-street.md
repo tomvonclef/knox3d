@@ -74,6 +74,25 @@ In the 2025 photograph, constraining the eye to the sidewalk outside the federal
 
 The phone fix in Baker courthouse 2025f lies inside the plaza at 263.6, 131.6. The table recovers the other cameras from the pavilions, gate piers and tower. Median errors for d, e and g at 1200 × 800 were 4.1, 9 and 3.5 pixels respectively. For b at 800 × 1200 the median was 5.5 and the worst miss 22 pixels. These are approximate matches. Roofs follow the 2016 returns across nine blocks, with median signed differences within 4 cm for the selected flat areas. The west pavilion supplies the rhythm for parts of the east one. The equipment, seals, garden and rear access are simplified. The Main entrance photo supplies the gate hardware, paving pattern and lettering on the two small notices. The fine print below the bicycle instructions is omitted.
 
+#### Baker east wing roofs (K9b)
+
+The [October 2025 plan](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236915,3983606.6,237011,3983702.6/960x960.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+and [east wing](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236943,3983649.6,236991,3983697.6/1056x1056.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)
+use offsets of 4 m east and 0.4 m south, from the edges of the well
+and the housing to its north. In the local frame in `src/baker.js`,
+the higher membrane at 47.81 m surrounds a well at 44.64 m. A second,
+lower roof at 45.94 m carries a platform at 47.42 m. The 2016
+[USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+resolves those steps and the two raised housings on the platform.
+
+In 56 < u < 87, 13 < v < 44, above 43 m, the number of points
+within 30 cm of the mesh grew from 2,160 to 2,904 of 3,563.
+The same points guided the fit. In the well, 195 of 384 points
+match within that tolerance. The older scan and later fan layout
+differ. The small raised casing near the north edge and its neighbors
+are visible in 2025 but their heights are estimates. Leave the existing
+lantern alone. The small bright mark to its west is indistinct.
+
 ### Post Office
 
 For view A, the fit to the columns, cornices, poles and flagstaff moves the eye 3.8 m from the GPS position. The four cameras give median errors of 3.7, 5.3 and 4.3 pixels in A, C and D at 1200 wide, with some controls off by 16 pixels, particularly near the frame edges. The revised fit for B adds five survey points and has a root mean square error of 4.03 pixels per coordinate. The Main and Locust street directions follow B through D. The lettering on the loading kiosk is indistinct and omitted. The 2016 survey supplies the height steps, courtyards and terraces. In the 2025 aerial, 29 parking detections coincide with the steps, walls, walks and loading canopy. The car opposite the flagpole parks parallel to Main.

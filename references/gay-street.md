@@ -86,6 +86,23 @@ At Gay and Union the fits use both roof returns and surveyed street furniture. T
 
 In 3DEP tiles `2570597SE` and `2584597SW`, 661 and 321 ground returns resolve the two Union sidewalks. Another 260 constrain the east curb of Gay. The elevation residuals are typically 1.5–3 cm, with less certainty along the rounded corners. The Miller’s cornice reaches 62.76 m and the neighboring Bliss parapet rises to 67.75 m. The Fidelity annex is much lower at 39.43 m. Metalwork, glazing, sheltered entrances, roof equipment and the rear elevations are approximate. The clock position is estimated and its hands are fixed. The street blades and business signs follow the 2025 photographs.
 
+### Woodruff’s roof from Fire Street
+
+The [October 2025 orthophoto](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236830,3984070,236866,3984106/900x900.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and
+[April 2023 frame](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/236808,3984045,236888,3984125/1200x1200.png?collection=naip&item=tn_m_3508301_ne_17_060_20230411_20240104&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) show the
+equipment near the north parapet. The [2016 USGS survey](https://usgs-lidar-public.s3.amazonaws.com/USGS_LPC_TN_Eastern_2_16_B16_Del2_2016_LAS_2017/ept.json)
+places the tallest housing at u = −41.3, v = −22.9 in the Fidelity frame.
+The smaller separate housing toward Fire Street reaches 58.41 m. The
+slope was already present in `gayUnion.js`. The flat GIS records alone
+do not describe this block. Box outlines, finishes and the narrow spaces
+between the covers are estimates.
+
+Compare a 36 m square around (225, −333), north up. Across 3,364 roof
+returns above 55 m, the mean absolute error of the top surface fell from
+47 to 26 cm. The median at the 64 high returns by the rear housing fell
+from 1.86 m to 4.5 cm. Narrow pipes, chimney edges and returns below
+overhangs still disagree with the simplified upper surface.
+
 ### Kress
 
 The Kress camera is 12.2 m from the GPS point. Thirteen controls fit within 7.4 pixels at 749 wide. The crown at 51.65 m and the sloping roof use tiles `2570597SE` and `2584597SW`. The 2019 image resolves both historic inscriptions. The two projecting signs appear in the 2025 Gay Street F and G photographs but their text is illegible. The recessed spandrels at Bliss use the same views.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { campusMasts, campusPaint, campusPoint, campusSignals } from '../src/cumberland.js';
+import { roadPaint } from '../src/land.js';
 import { lampPlan, roadIndex } from '../src/street.js';
 import { Geo } from '../src/common.js';
 import { read } from '../src/read-node.js';
@@ -29,6 +30,40 @@ test('Cumberland has two solid yellow lines, a white turn line and open junction
   }
   for (const t of [0, 96, 115]) assert.ok(across(t).every(l => l.kind !== 5));
   assert.equal(bars.filter(l => l.kind === 3).length, 4);
+});
+
+test('Cumberland keeps one measured pair through the lane shift and a turn pocket at 16th', () => {
+  const roads = W.city.roads.filter(([p, , , name]) => name === 'Cumberland Avenue' && p[0] === -7451);
+  assert.equal(roads.length, 1);
+  const cross = W.city.cross.filter(([x, z]) => x === -8915 && z === 5668);
+  const city = { roads, cross, decks: [], covers: [], lines: [], bays: [], drives: [] };
+  const { position, aA, aB } = roadPaint({ ...W, city }, {}, [], () => false).geometry.attributes;
+  const [x, z] = campusPoint(0, 0), [a, b] = campusPoint(1, 0);
+  const cuts = [[-138, 8.06], [-100, 7.04], [-72, 5.09], [-40, 2.19]];
+  const samples = cuts.map(() => []);
+  let ribbon = 0, divider = 0, stopEnd = 0;
+  for (let i = 0; i < position.count; i++) {
+    if (aA.getW(i) >= 0) {
+      assert.ok(aB.getY(i) < 0); // no second set of lines from the four-lane ribbon
+      ribbon++;
+      continue;
+    }
+    const dx = position.getX(i) - x, dz = position.getZ(i) - z;
+    const u = dx * (a - x) + dz * (b - z), v = dz * (a - x) - dx * (b - z);
+    if (aA.getW(i) === -1 && u < -156.1) stopEnd = Math.max(stopEnd, v);
+    if (aA.getW(i) === -1 && u < -113 && v > 4 && v < 5.6) divider++;
+    if (aA.getW(i) !== -5) continue;
+    for (const [j, [station]] of cuts.entries()) {
+      if (Math.abs(u - station) < 1.6) samples[j].push(v);
+    }
+  }
+  assert.ok(ribbon > 0 && divider > 0);
+  assert.ok(stopEnd > 8 && stopEnd < 8.3);
+  for (const [j, [, center]] of cuts.entries()) {
+    const v = samples[j];
+    assert.ok(Math.min(...v) < center - .09 && Math.max(...v) > center + .09);
+    assert.ok(v.every(y => Math.abs(y - center) < .55));
+  }
 });
 
 test('both overhead signal arms clear the pavement and the curb detections stay suppressed', () => {
