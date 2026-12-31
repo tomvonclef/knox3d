@@ -1,63 +1,65 @@
-// The wear, tar, drives, covers and paved crossings that roadPaint() lays on the ground, packed so that a game can look up what lies at a
-// place while it draws the ground there: one table of 32-bit numbers for each block. tools/bake.js packs it and groundPlugin.js reads it.
+// The wear, tar, drives, covers and paved crossings that roadPaint() lays on the ground, the surfaces of bridges, and Neyland Stadium's
+// seats and field, as a game needs them to draw them up close: one table for each block. tools/bake.js packs it and groundPlugin.js reads it.
 //
-// Four sections follow one another, each padded to whole groups of four numbers:
-//   cells      one number for each square meter, row by row from the northwest: first item * 256 + how many
-//   triangles  three corners and a spare each, in the order they are painted
-//   corners    16 floats each: x, z and two spares, then aA, aB and aC of roadPaint()
-//   items      the triangles that touch each cell, by number
-export const ACROSS = 1024; // groups of four numbers in a row of the texture
-const CORNER = 16;
+// The table is 32-bit numbers. First come the corners, 16 floats each: x, z, y and a mark, then aA, aB and aC of roadPaint().
+// The mark is 1 on a bridge. A piece of a bridge has aD of deckMat() for aA and nothing more. In the stadium that is what seats() takes,
+// or field() where the mark is 1. After the corners come the triangles, three corners each by number: LISTS in order, and the paint in the
+// order it is laid.
+export const CORNER = 16;
+export const LISTS = ['decks', 'stands', 'paint'];
 
-const grouped = n => Math.ceil(n / 4);
-// Where each section starts, in groups of four, and how many there are in all
-export function sections({ cells: [w, h], triangles, corners, items }) {
-  const first = grouped(w * h), second = first + triangles, third = second + corners * CORNER / 4;
-  return { triangles: first, corners: second, items: third, groups: third + grouped(items) };
-}
-
-// Whether a triangle reaches into a square: some edge of either would part them if not. corners: three [x, z]
-function reaches(corners, x, z, side) {
-  const xs = corners.map(p => p[0]), zs = corners.map(p => p[1]);
-  if (Math.max(...xs) < x || Math.min(...xs) > x + side || Math.max(...zs) < z || Math.min(...zs) > z + side) return false;
-  return corners.every((p, i) => {
-    const q = corners[(i + 1) % 3], other = corners[(i + 2) % 3], nx = q[1] - p[1], nz = p[0] - q[0], away = (X, Z) => (X - p[0]) * nx + (Z - p[1]) * nz;
-    const inside = Math.sign(away(...other)), far = Math.max(...[[x, z], [x + side, z], [x, z + side], [x + side, z + side]].map(at => away(...at) * inside));
-    return far >= 0;
-  });
-}
-
-// triangles: rows of three corners, [x, z, ...aA, ...aB, ...aC], in the order they are painted. box: [west, north, east, south]
-export function packRoads(triangles, [x0, z0, x1, z1]) {
-  const w = x1 - x0, h = z1 - z0, cells = Array.from({ length: w * h }, () => []), corners = [], known = new Map(), numbers = [];
-  for (const triangle of triangles) {
-    const at = triangle.map(([x, z]) => [x, z]), xs = at.map(p => p[0] - x0), zs = at.map(p => p[1] - z0), n = numbers.length / 4;
-    if (Math.abs((at[1][0] - at[0][0]) * (at[2][1] - at[0][1]) - (at[2][0] - at[0][0]) * (at[1][1] - at[0][1])) < 1e-9) continue;
-    let used = false;
-    for (let k = Math.max(0, Math.floor(Math.min(...zs))); k <= Math.min(h - 1, Math.floor(Math.max(...zs))); k++) {
-      for (let i = Math.max(0, Math.floor(Math.min(...xs))); i <= Math.min(w - 1, Math.floor(Math.max(...xs))); i++) {
-        if (reaches(at, x0 + i, z0 + k, 1)) used = cells[k * w + i].push(n);
+// lists: { decks, stands, paint }, each triangles of three corners, and each corner [x, z, y, mark, ...aA, ...aB, ...aC]
+export function packRoads(lists) {
+  const corners = [], known = new Map(), numbers = [], counts = LISTS.map(name => {
+    const before = numbers.length;
+    for (const triangle of lists[name] ?? []) {
+      const [a, b, c] = triangle;
+      if (Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) < 1e-9) continue;
+      for (const corner of triangle) {
+        const row = corner.map(Math.fround), key = row.join();
+        if (row.length !== CORNER || !row.every(Number.isFinite)) throw new Error('Not a corner of road paint');
+        if (!known.has(key)) known.set(key, corners.push(row) - 1);
+        numbers.push(known.get(key));
       }
     }
-    if (!used) continue;
-    for (const [x, z, ...rest] of triangle) {
-      const row = [x, z, 0, 0, ...rest].map(Math.fround), key = row.join();
-      if (row.length !== CORNER || !row.every(Number.isFinite)) throw new Error('Not a corner of road paint');
-      if (!known.has(key)) known.set(key, corners.push(row) - 1);
-      numbers.push(known.get(key));
-    }
-    numbers.push(0);
-  }
-  const items = cells.flat(), sizes = { at: [x0, z0], cells: [w, h], triangles: numbers.length / 4, corners: corners.length, items: items.length };
-  const at = sections(sizes), data = new Uint32Array(at.groups * 4);
-  let first = 0;
-  cells.forEach((list, i) => {
-    if (list.length > 255) throw new Error('Too much road paint in one place');
-    data[i] = first * 256 + list.length;
-    first += list.length;
+    return [name, (numbers.length - before) / 3];
   });
-  data.set(numbers, at.triangles * 4);
-  new Float32Array(data.buffer).set(corners.flat(), at.corners * 4);
-  data.set(items, at.items * 4);
-  return { ...sizes, data };
+  const data = new Uint32Array(corners.length * CORNER + numbers.length);
+  new Float32Array(data.buffer).set(corners.flat());
+  data.set(numbers, corners.length * CORNER);
+  return { corners: corners.length, ...Object.fromEntries(counts), data };
+}
+
+export const tableBytes = sizes => (sizes.corners * CORNER + LISTS.reduce((sum, name) => sum + sizes[name], 0) * 3) * 4;
+
+// What to draw, from the file: { decks, stands, paint }, each { positions, normals, uvs, indices } or null. Triangles run clockwise as seen from
+// above, and uvs holds each corner's number, by which the shader finds the rest in the table.
+export function roadShapes(buffer, sizes) {
+  if (buffer.byteLength !== tableBytes(sizes)) throw new Error('Unexpected size of a table of road paint');
+  const rows = new Float32Array(buffer, 0, sizes.corners * CORNER), numbers = new Uint32Array(buffer, sizes.corners * CORNER * 4);
+  const shape = (first, count) => {
+    if (!count) return null;
+    const own = new Map(), indices = new Uint32Array(count * 3), slopes = new Map(), at = n => [rows[n * CORNER], rows[n * CORNER + 2], rows[n * CORNER + 1]];
+    for (let t = 0; t < count; t++) {
+      const three = Array.from(numbers.subarray((first + t) * 3, (first + t) * 3 + 3)), [a, b, c] = three.map(at), u = b.map((v, i) => v - a[i]), v = c.map((w, i) => w - a[i]);
+      let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (n[1] > 0) three.reverse(); else n = n.map(w => -w);
+      three.forEach((corner, j) => {
+        if (!own.has(corner)) own.set(corner, own.size);
+        indices[t * 3 + j] = own.get(corner);
+        const key = at(corner).join(), sum = slopes.get(key) ?? slopes.set(key, [0, 0, 0]).get(key);
+        n.forEach((w, i) => { sum[i] += w; });
+      });
+    }
+    const positions = new Float32Array(own.size * 3), normals = new Float32Array(own.size * 3), uvs = new Float32Array(own.size * 2);
+    for (const [corner, i] of own) {
+      const place = at(corner), slope = slopes.get(place.join()), length = Math.hypot(...slope);
+      positions.set(place, i * 3);
+      normals.set(slope.map(w => w / length), i * 3);
+      uvs[i * 2] = corner;
+    }
+    return { positions, normals, uvs, indices };
+  };
+  let first = 0;
+  return Object.fromEntries(LISTS.map(name => [name, shape((first += sizes[name]) - sizes[name], sizes[name])]));
 }

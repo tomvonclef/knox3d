@@ -1,5 +1,5 @@
 // Translates the shaders that paint the city into WGSL, for games that draw the converted city with WebGPU: node tools/surfaces.mjs [out folder]
-// Writes walls.wgsl (facade() and paint(): walls, roofs and everything with a pattern) and ground.wgsl (ground() and road()). surfacePlugin.js and
+// Writes walls.wgsl (facade() and paint(): walls, roofs and everything with a pattern), ground.wgsl (ground()), deck.wgsl (deck(), the surface of a bridge), road.wgsl (road(), what lies on both) and stadium.wgsl (seats() and field()). surfacePlugin.js and
 // groundPlugin.js in src put them to work. The GLSL stays the only place where a pattern is written down, so a game can't drift from the city as this repository draws it.
 // Needs naga 31, from npm run city -- programs, or cargo install naga-cli. NAGA names another copy.
 import { execFileSync } from 'node:child_process';
@@ -9,7 +9,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PATTERN, SKY } from '../src/common.js';
 import { FACADES, WALL } from '../src/facade.js';
-import { GROUND, LAND, ROADS } from '../src/land.js';
+import { DECKS, GROUND, LAND, ROADS } from '../src/land.js';
+import { STANDS } from '../src/stadium.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -35,6 +36,10 @@ export const RULES = [
   ['GROUND', 'setW(qa);', 'setW(qa); gX=vec2(gPx.z,gPx.y*1.15); gY=vec2(gPy.z,gPy.y*1.15); gW=max(length(gX),length(gY)); gD=1.-smoothstep(.05,.4,gW);'],
   ['GROUND', 'setW(qb);', 'setW(qb); gX=vec2(gPx.x,gPx.y*1.15); gY=vec2(gPy.x,gPy.y*1.15); gW=max(length(gX),length(gY)); gD=1.-smoothstep(.05,.4,gW);'],
   ['ROADS', 'discard;', 'return;'],
+  // The lines are shapes of their own on the ground, but not on bridges
+  ['ROADS', '#if MARKS==0\n ov(c,a);', '#if MARKS==0\n if(gLines>0.) ov(c,a);'],
+  ['DECKS', 'fwidth(s)', 'gU.y'], ['DECKS', 'fwidth(x)', 'gU.x'],
+  ['STANDS', 'fwidth(rw)', '(gU.y/.8)'], ['STANDS', 'fwidth(vS.x)', 'gU.x'], ['STANDS', 'max(fwidth(q.x),fwidth(q.y))', 'max(gU.x,gU.y)'],
   // Street lamps are left to whoever lights the scene, as in bake.js
   ['LAND', 'return texture2D(uLamp,(w+1024.)/2048.).rgb;', 'return vec3(0.);'],
 ];
@@ -48,8 +53,7 @@ precision highp float;
 layout(set=0,binding=0) uniform sampler smp;
 ${TEXTURES.map((name, i) => `layout(set=0,binding=${i + 1}) uniform texture2D ${name};`).join('\n')}
 ${ARRAYS.map((name, i) => `layout(set=0,binding=${i + 6}) uniform texture2DArray ${name};`).join('\n')}
-#define MARKS 2
-float uNight,uTime,uFog,gHole; vec4 vA,vB,vC; vec2 vXZ; vec3 uSunDir,uSunCol,uZen,uHor,uGlow,cameraPosition; vec4 vW,vS; vec3 vP,vN; float gRo,gMe,gF; vec3 gEm; vec4 inColor;
+float uNight,uTime,uFog,gHole,gLines; vec4 vA,vB,vC; vec2 vXZ; vec3 uSunDir,uSunCol,uZen,uHor,uGlow,cameraPosition; vec4 vW,vS; vec3 vP,vN; float gRo,gMe,gF; vec3 gEm; vec4 inColor;
 layout(location=0) out vec4 outColor;
 ${STEPS}`;
 
@@ -71,16 +75,19 @@ function sampled(glsl) {
 }
 
 export function sources() {
-  const text = { PATTERN, WALL, FACADES, LAND, GROUND, ROADS };
+  const text = { PATTERN, WALL, FACADES, LAND, GROUND, ROADS, DECKS, STANDS };
   for (const [part, old, next] of RULES) {
     if (!text[part].includes(old)) throw new Error(`tools/surfaces.mjs expects "${old}" in ${part}. Update RULES with the shader.`);
     text[part] = text[part].split(old).join(next);
   }
-  for (const part of ['PATTERN', 'WALL', 'FACADES', 'GROUND', 'ROADS']) if (/\b(fwidth|dFd[xy])\(/.test(text[part])) throw new Error(`${part} measures a pixel in a way that RULES in tools/surfaces.mjs doesn't know`);
+  for (const part of ['PATTERN', 'WALL', 'FACADES', 'GROUND', 'ROADS', 'DECKS', 'STANDS']) if (/\b(fwidth|dFd[xy])\(/.test(text[part])) throw new Error(`${part} measures a pixel in a way that RULES in tools/surfaces.mjs doesn't know`);
   const land = sampled(text.LAND);
   return {
     walls: { roots: ['facade', 'paint'], glsl: `${HEAD}${SKY}${land}${text.PATTERN}${text.WALL}${text.FACADES}\nvoid main(){ float r=.5; vec3 c=facade(inColor.rgb)+paint(inColor.rgb,inColor.a,vP,vN,r); outColor=vec4(c,r); }` },
-    ground: { roots: ['ground', 'road'], glsl: `${HEAD}${SKY}${land}${sampled(text.GROUND)}${sampled(text.ROADS)}\nvoid main(){ vec3 c=ground(inColor.xy,vS); road(); outColor=vec4(c,gR)+gO; }` },
+    ground: { roots: ['ground'], glsl: `${HEAD}${SKY}${land}${sampled(text.GROUND)}\nvoid main(){ outColor=vec4(ground(inColor.xy,vS),gR); }` },
+    deck: { roots: ['deck'], glsl: `${HEAD}${SKY}${land}${sampled(text.DECKS)}\nvoid main(){ outColor=vec4(deck(inColor.xy,vS),gR); }` },
+    stadium: { roots: ['stadium'], glsl: `${HEAD}${SKY}${text.STANDS}\nvec3 stadium(vec4 span,float mark){ return mark>.5?field(span.xy):seats(span); }\nvoid main(){ outColor=vec4(stadium(inColor,vS.x),1.); }` },
+    road: { roots: ['road'], glsl: `${HEAD}${SKY}${land}${sampled(text.ROADS)}\nvoid main(){ road(); outColor=gO+gR; }` },
   };
 }
 
@@ -103,7 +110,7 @@ export function tidy(wgsl, roots) {
   };
   rooted.forEach(visit);
   // The plugin sets these, whether or not a shader still reads them
-  for (const name of ['uNight', 'uSunDir', 'cameraPosition', 'vW', 'vS', 'vP', 'vN', 'gRo', 'gMe', 'gEm', 'gPx', 'gPy', 'gU', 'gR', 'gN', 'gF', 'gK', 'gHole', 'gO', 'vA', 'vB', 'vC', 'vXZ']) if (all.has(name)) kept.add(name);
+  for (const name of ['uNight', 'uSunDir', 'cameraPosition', 'vW', 'vS', 'vP', 'vN', 'gRo', 'gMe', 'gEm', 'gPx', 'gPy', 'gU', 'gR', 'gN', 'gF', 'gK', 'gHole', 'gLines', 'gO', 'vA', 'vB', 'vC', 'vXZ']) if (all.has(name)) kept.add(name);
   const renamed = name => NAMES[name] ?? 'knox_' + (rooted.includes(name) ? roots[rooted.indexOf(name)] : name);
   return [...all].filter(([name, text]) => kept.has(name) && !(name in NAMES)).map(([, text]) => {
     // Derivatives in a branch: the few left are measures of blur, where a wrong pixel can't be seen
@@ -130,7 +137,7 @@ export function translate(program = findNaga()) {
 }
 
 if (import.meta.main) {
-  const out = resolve(process.argv[2] ?? join(ROOT, 'out/city/shaders'));
+  const out = resolve(process.argv[2] ?? join(ROOT, 'out/city/blocks'));
   mkdirSync(out, { recursive: true });
   for (const [name, wgsl] of Object.entries(translate())) {
     writeFileSync(join(out, name + '.wgsl'), wgsl);

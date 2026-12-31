@@ -1,104 +1,160 @@
-// The converted city's ground up close, for games that draw it with Babylon Lite: the counterpart of surfacePlugin.js. The picture of a
-// block's ground holds 4 to 16 pixels a meter. Near the player this runs ground() and road() of land.js instead, which tools/surfaces.mjs
-// translates into WGSL: the maps say what each patch is made of, and a table (roadTable.js) what lies on the roads there.
+// The converted city's ground and bridges up close, for games that draw it with Babylon Lite: the counterpart of surfacePlugin.js. The
+// picture of a block's ground holds 4 to 16 pixels a meter. Near the player this runs the shaders of land.js instead, which
+// tools/surfaces.mjs translates into WGSL. As in the viewer, what lies on the roads is drawn over the ground, blended with it:
+//   ground: the ground itself, land and banks, on the block's own mesh of the ground
+//   deck: the surface of a bridge, on roadShapes().decks of roadTable.js, over the picture of it
+//   stadium: Neyland Stadium's seats and field, on roadShapes().stands
+//   road: wear, tar, drives, covers and paved crossings, on roadShapes().paint, over the ground and bridges
 //
-// groundPlugin({ shaders, roads, sizes, maps, scans, picture }) returns a MaterialPlugin for the PBR material of one block's ground. World
-// positions have to be map coordinates.
-//   shaders: the text of ground.wgsl
-//   roads: the texture of the block's table, from roadTexture(), and sizes: what the manifest says of it
+// groundPlugin({ kind, shaders, maps, scans, table, perPixel }) returns a MaterialPlugin for a PBR material. World positions have to be map
+// coordinates. All but ground need a material with alphaBlend, doubleSided and roughnessFactor 1 on a mesh that casts no shadow, drawn in
+// that order (renderOrder), and enablePbrMaterialPluginVertexData(). stadium needs an emissive color too: how
+// brightly the city's own lights burn, 0 by day.
+//   kind: one of these, and shaders: the text of that .wgsl
 //   maps: { edges, kinds, shade, tone }, each a texture. edges: kerb.webp's red with the green and blue of land.webp (joinLand() in
 //     groundMaps.js finishes that one). kinds: numberSidewalks() on kind.webp. shade and tone: those files. No sRGB, and no mips needed
 //   scans: { colors, bumps }, the scanned materials mat_c.webp (sRGB) and mat_n.webp as texture arrays with mips, repeating
-//   picture: how many pixels the material's picture has across
-import { ACROSS, sections } from './roadTable.js';
+//   table: for all but ground, the texture from roadTexture()
+//   perPixel: meters to a pixel of the picture underneath
+import { CORNER } from './roadTable.js';
 
 const REACH = .16; // meters to a screen pixel, as in surfacePlugin.js
+const ACROSS = 1024; // groups of four numbers in a row of the table's texture
+const FORWARD = .0015; // how much nearer than they are the layers count as, as a share of the distance, so that the ground doesn't show through
 
-export const GROUND_WGSL = /* wgsl */`
-struct KnoxGround { share: f32, color: vec3f, roughness: f32, normal: vec3f }
-
-fn knoxRoads(group: u32) -> vec4u { return textureLoad(groundRoads, vec2u(group % ${ACROSS}u, group / ${ACROSS}u), 0); }
-
-fn drawGround(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, ux: vec2f, uy: vec2f, place: vec4f, table: vec4f, pictureWidth: f32) -> KnoxGround {
-  var look: KnoxGround;
+// How much of the shader to show, for a screen pixel that covers px by py of the city
+const share = /* wgsl */`
+fn knoxShare(px: vec3f, py: vec3f, perPixel: f32) -> f32 {
   let pixel = sqrt(length(cross(px, py))); // meters, the mean of its two sides
-  if (pixel > ${REACH}) { return look; }
-  let pictured = pixel / (sqrt(abs(ux.x * uy.y - ux.y * uy.x)) * pictureWidth);
-  look.share = 1. - smoothstep(.6, 1., pixel / min(${REACH}, pictured * 1.2));
+  return 1. - smoothstep(.6, 1., pixel / min(${REACH}, perPixel * 1.2));
+}
+`;
+
+export const GROUND_WGSL = {
+  ground: /* wgsl */`${share}
+struct KnoxGround { share: f32, color: vec3f, roughness: f32, normal: vec3f }
+fn drawGround(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, perPixel: f32) -> KnoxGround {
+  var look: KnoxGround;
+  look.share = knoxShare(px, py, perPixel);
   if (look.share <= 0.) { return look; }
   knox_gPx = px;
   knox_gPy = py;
   knox_gK = 0.;
   knox_gHole = 0.;
-  let at = p.xz;
-  look.color = knox_ground(at, vec4f(normal, p.y));
+  look.color = knox_ground(p.xz, vec4f(normal, p.y));
   if (knox_gHole > 0.) { look.share = 0.; return look; } // the picture fills these in
   look.roughness = knox_gR;
-  var bump = knox_gN;
-  let cell = vec2i(floor(at - place.xy));
-  let cells = vec2i(place.zw);
-  if (all(cell >= vec2i(0)) && all(cell < cells)) {
-    let index = u32(cell.y * cells.x + cell.x);
-    let found = knoxRoads(index / 4u)[index % 4u];
-    for (var i = found >> 8u; i < (found >> 8u) + (found & 255u); i++) {
-      let triangle = knoxRoads(u32(table.x) + knoxRoads(u32(table.z) + i / 4u)[i % 4u]).xyz;
-      let corners = vec3u(u32(table.y)) + triangle * 4u;
-      let a = bitcast<vec2f>(knoxRoads(corners.x).xy) - at;
-      let b = bitcast<vec2f>(knoxRoads(corners.y).xy) - at;
-      let c = bitcast<vec2f>(knoxRoads(corners.z).xy) - at;
-      let parts = vec3f(b.x * c.y - b.y * c.x, c.x * a.y - c.y * a.x, a.x * b.y - a.y * b.x);
-      let whole = parts.x + parts.y + parts.z;
-      let share = parts / whole;
-      if (any(share < vec3f(0.))) { continue; }
-      knox_vA = mat3x4f(bitcast<vec4f>(knoxRoads(corners.x + 1u)), bitcast<vec4f>(knoxRoads(corners.y + 1u)), bitcast<vec4f>(knoxRoads(corners.z + 1u))) * share;
-      knox_vB = mat3x4f(bitcast<vec4f>(knoxRoads(corners.x + 2u)), bitcast<vec4f>(knoxRoads(corners.y + 2u)), bitcast<vec4f>(knoxRoads(corners.z + 2u))) * share;
-      knox_vC = mat3x4f(bitcast<vec4f>(knoxRoads(corners.x + 3u)), bitcast<vec4f>(knoxRoads(corners.y + 3u)), bitcast<vec4f>(knoxRoads(corners.z + 3u))) * share;
-      knox_vXZ = at;
-      knox_road();
-      let over = knox_gO.a;
-      if (over < .004) { continue; }
-      look.color = mix(look.color, knox_gO.rgb / over, over);
-      look.roughness = mix(look.roughness, knox_gR, over);
-      bump *= 1. - over;
-    }
-  }
-  look.normal = normalize(normal + vec3f(bump.x, 0., bump.y) * .9); // BUMP in land.js
+  look.normal = normalize(normal + vec3f(knox_gN.x, 0., knox_gN.y) * .9); // BUMP in land.js
   return look;
-}`;
+}`,
+  deck: /* wgsl */`${share}
+struct KnoxLayer { color: vec3f, roughness: f32, normal: vec3f, alpha: f32 }
+fn drawLayer(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, a: vec4f, ax: vec4f, ay: vec4f, b: vec4f, c: vec4f, mark: f32, perPixel: f32) -> KnoxLayer {
+  var look: KnoxLayer;
+  look.alpha = knoxShare(px, py, perPixel);
+  if (look.alpha <= 0.) { return look; }
+  knox_gPx = px;
+  knox_gPy = py;
+  knox_gK = 0.;
+  knox_gU = abs(ax.xy) + abs(ay.xy);
+  look.color = knox_deck(p.xz, a);
+  look.roughness = knox_gR;
+  look.normal = normalize(normal + vec3f(knox_gN.x, 0., knox_gN.y) * .9);
+  return look;
+}`,
+  stadium: /* wgsl */`${share}
+struct KnoxLayer { color: vec3f, roughness: f32, normal: vec3f, alpha: f32, glow: vec3f }
+fn drawLayer(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, a: vec4f, ax: vec4f, ay: vec4f, b: vec4f, c: vec4f, mark: f32, perPixel: f32) -> KnoxLayer {
+  var look: KnoxLayer;
+  look.alpha = knoxShare(px, py, perPixel);
+  if (look.alpha <= 0.) { return look; }
+  knox_gU = abs(ax.xy) + abs(ay.xy);
+  look.color = knox_stadium(a, mark);
+  look.roughness = mix(.9, .95, mark); // as in stadium.js, and what it gives off at night
+  look.glow = look.color * mix(vec3f(.7, .665, .595), vec3f(1.6, 1.536, 1.408), mark);
+  look.normal = normal;
+  return look;
+}`,
+  road: /* wgsl */`${share}
+struct KnoxLayer { color: vec3f, roughness: f32, normal: vec3f, alpha: f32 }
+fn drawLayer(normal: vec3f, p: vec3f, px: vec3f, py: vec3f, a: vec4f, ax: vec4f, ay: vec4f, b: vec4f, c: vec4f, mark: f32, perPixel: f32) -> KnoxLayer {
+  var look: KnoxLayer;
+  look.alpha = knoxShare(px, py, perPixel);
+  if (look.alpha <= 0.) { return look; }
+  knox_gPx = px;
+  knox_gPy = py;
+  knox_gK = 0.;
+  knox_gLines = mark;
+  knox_vA = a;
+  knox_vB = b;
+  knox_vC = c;
+  knox_vXZ = p.xz;
+  knox_road();
+  look.alpha *= knox_gO.a;
+  look.color = knox_gO.rgb / max(knox_gO.a, .001);
+  look.roughness = knox_gR;
+  look.normal = normal;
+  return look;
+}`,
+};
 
-const applied = /* wgsl */`{
-  let look = drawGround(N, input.worldPos, dpdx(input.worldPos), dpdy(input.worldPos), dpdx(input.uv), dpdy(input.uv), material.groundPlace, material.groundTable, material.groundPicture.x);
+const onGround = {
+  CUSTOM_FRAGMENT_UPDATE_DIFFUSE: /* wgsl */`{
+  let look = drawGround(N, input.worldPos, dpdx(input.worldPos), dpdy(input.worldPos), material.groundPicture.x);
   if (look.share > 0.) {
     baseColor = mix(baseColor, clamp(look.color, vec3f(0.), vec3f(1.)), look.share);
     N = normalize(mix(N, look.normal, look.share));
     roughness = mix(roughness, clamp(look.roughness, 0., 1.), look.share);
   }
-}`;
+}`,
+};
+const onLayer = glows => ({
+  CUSTOM_FRAGMENT_UPDATE_DIFFUSE: /* wgsl */`{
+  let look = drawLayer(N, input.worldPos, dpdx(input.worldPos), dpdy(input.worldPos), input.roadA, dpdx(input.roadA), dpdy(input.roadA), input.roadB, input.roadC, input.roadMark, material.groundPicture.x);
+  if (look.alpha < .004) { discard; }
+  alpha = min(look.alpha, 1.);
+  baseColor = clamp(look.color, vec3f(0.), vec3f(1.));
+  N = look.normal;
+  roughness = clamp(look.roughness, 0., 1.);
+  ${glows ? 'emissive = material.emissiveColor * look.glow;' : ''}
+}`,
+});
+const group = n => `bitcast<vec4f>(textureLoad(groundRoads, vec2u((corner + ${n}u) % ${ACROSS}u, (corner + ${n}u) / ${ACROSS}u), 0))`;
+const vertex = {
+  CUSTOM_VERTEX_MAIN_END: /* wgsl */`{
+  let corner = u32(uv.x + .5) * ${CORNER / 4}u;
+  out.roadMark = ${group(0)}.w;
+  out.roadA = ${group(1)};
+  out.roadB = ${group(2)};
+  out.roadC = ${group(3)};
+  out.clipPos.z *= ${1 + FORWARD};
+}`,
+};
+const varyings = [['roadMark', 'f32'], ['roadA', 'vec4f'], ['roadB', 'vec4f'], ['roadC', 'vec4f']].map(([name, type]) => ({ name, type }));
 
 const FLOAT = 'texture_2d<f32>', ARRAY = 'texture_2d_array<f32>';
 
-export function groundPlugin({ shaders, roads, sizes, maps, scans, picture }) {
-  const slots = [
-    ['groundRoads', roads, 'texture_2d<u32>'], ['groundEdges', maps.edges, FLOAT], ['groundLines', maps.edges, FLOAT], ['groundKinds', maps.kinds, FLOAT],
+export function groundPlugin({ kind, shaders, maps, scans, table, perPixel }) {
+  const layer = kind !== 'ground', slots = [
+    ...(layer ? [['groundRoads', table, 'texture_2d<u32>', 'vertex']] : []), ['groundEdges', maps.edges, FLOAT], ['groundLines', maps.edges, FLOAT], ['groundKinds', maps.kinds, FLOAT],
     ['groundShade', maps.shade, FLOAT], ['groundTone', maps.tone, FLOAT], ['surfaceColors', scans.colors, ARRAY], ['surfaceBumps', scans.bumps, ARRAY],
   ];
-  const textures = slots.map(([, texture]) => texture), code = { CUSTOM_FRAGMENT_DEFINITIONS: shaders + GROUND_WGSL, CUSTOM_FRAGMENT_UPDATE_DIFFUSE: applied };
-  const at = sections(sizes), uniforms = { groundPlace: [...sizes.at, ...sizes.cells], groundTable: [at.triangles, at.corners, at.items, 0], groundPicture: [picture, 0, 0, 0] };
+  const textures = slots.map(([, texture]) => texture), fragment = { CUSTOM_FRAGMENT_DEFINITIONS: shaders + GROUND_WGSL[kind], ...(layer ? onLayer(kind === 'stadium') : onGround) };
   return {
-    name: 'KnoxGround',
-    getCustomCode: stage => (stage === 'fragment' ? code : null),
-    getUniforms: () => ({ ubo: Object.keys(uniforms).map(name => ({ name, type: 'vec4<f32>' })) }),
-    writeUbo: (data, offsets) => { for (const [name, values] of Object.entries(uniforms)) data.set(values, offsets.get(name) / 4); }, // Lite counts offsets in bytes
-    getSamplers: () => slots.map(([texture, , textureType]) => ({ texture, sampler: texture + 'Sampler', textureType, samplerType: 'sampler' })),
+    name: `Knox-${kind}`,
+    getCustomCode: stage => (stage === 'fragment' ? fragment : layer ? vertex : null),
+    getUniforms: () => ({ ubo: [{ name: 'groundPicture', type: 'vec4<f32>' }] }),
+    writeUbo: (data, offsets) => data.set([perPixel, 0, 0, 0], offsets.get('groundPicture') / 4), // Lite counts offsets in bytes
+    ...(layer && { getVaryings: () => varyings }),
+    getSamplers: () => slots.map(([texture, , textureType, visibility = 'fragment']) => ({ texture, sampler: texture + 'Sampler', textureType, samplerType: 'sampler', visibility })),
     bindTextures: out => out.push(...textures.map(texture => ({ texture }))),
     getActiveTextures: out => out.push(...textures),
   };
 }
 
 // The texture of a block's table, for a GPUDevice to make: { format, size, data, bytesPerRow }. buffer: the file that liveMap() names
-export function roadTexture(buffer, sizes) {
-  const { groups } = sections(sizes), lines = Math.max(1, Math.ceil(groups / ACROSS)), data = new Uint8Array(lines * ACROSS * 16);
-  if (buffer.byteLength !== groups * 16) throw new Error('Unexpected size of a table of road paint');
-  data.set(new Uint8Array(buffer));
+export function roadTexture(buffer, { corners }) {
+  const lines = Math.max(1, Math.ceil(corners * CORNER / 4 / ACROSS)), data = new Uint8Array(lines * ACROSS * 16);
+  data.set(new Uint8Array(buffer, 0, corners * CORNER * 4));
   return { format: 'rgba32uint', size: [ACROSS, lines], data, bytesPerRow: ACROSS * 16 };
 }

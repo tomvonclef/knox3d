@@ -11,7 +11,7 @@ import sharp from 'sharp';
 import { Box3, Color, Matrix3, Matrix4, Vector3 } from 'three';
 import { formats, liveMap, sheetName, swatchSurface } from '../../src/blockTextures.js';
 import { NUMBERS, SPOT } from '../../src/surfaceRows.js';
-import { sections } from '../../src/roadTable.js';
+import { tableBytes } from '../../src/roadTable.js';
 import { inspectMlod, ktx2Blocks, mixedColors } from './check.mjs';
 import { packSigns } from './signs.mjs';
 
@@ -417,7 +417,7 @@ async function writeSurface(image, stem, temp, ktx) {
 export async function writeLive({ image, rows, roads }, stem, sheet) {
   if (roads) {
     const { data, ...sizes } = roads, bytes = Buffer.from(data, 'base64');
-    if (bytes.length !== sections(sizes).groups * 16) throw new Error('Unexpected size of a table of road paint');
+    if (bytes.length !== tableBytes(sizes)) throw new Error('Unexpected size of a table of road paint');
     await writeFile(liveMap(stem), await pack(bytes, { level: 9 }));
     return { live: sizes };
   }

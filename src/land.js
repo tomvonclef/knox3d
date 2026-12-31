@@ -412,11 +412,11 @@ export const GROUND = `vec3 ground(vec2 at,vec4 slope){ vec3 color=land(at);
 `;
 export const groundMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5 }), { uniforms: u, vpars: 'varying vec2 vXZ; varying vec4 vS;', v: { begin_vertex: 'vXZ=position.xz; vS=vec4(normal,position.y);' }, fpars: LAND + GROUND + 'varying vec2 vXZ; varying vec4 vS;', f: { color_fragment: `diffuseColor.rgb=ground(vXZ,vS);`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT.replace('*2.6;', '*2.6*texture2D(uLamp,(vXZ+1024.)/2048.).a;') } });
 // bridge decks: aD = meters across from the middle, meters along, half width, tint: -3 North Gay, -2 West 5th Avenue, -1 Gay Street, 0 gray to 1 tan, and 2 more for concrete that is new and pale
-export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: `setW(vXZ); { vec2 q=vD.yx; float g=fbm(vXZ*.12), e=vD.z-abs(vD.x), pale=step(1.5,vD.w); vec3 c=mt(2.,vXZ,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,vD.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(vD.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(vXZ*.5))*.6); float curb=e-1.3;
- if(vD.w < -2.5) {
+export const DECKS = `vec3 deck(vec2 at,vec4 span){ setW(at); { vec2 q=span.yx; float g=fbm(at*.12), e=span.z-abs(span.x), pale=step(1.5,span.w); vec3 c=mt(2.,at,3.4,.6)*mix(vec3(.385,.37,.34),vec3(.5,.365,.25),max(0.,span.w)-2.*pale)*(1.+.4*pale)*(.68+.6*g)*mix(vec3(1.),mt(0.,q,27.,0.),.7); c*=1.-.55*seam(span.y/11.5,.006); c=mix(c,c*.62,smoothstep(.6,.74,fbm(at*.5))*.6); float curb=e-1.3;
+ if(span.w < -2.5) {
   // North Gay. Bridge coordinates start at the Jackson end. The
   // east row starts with one parallel bay before the diagonal stalls.
-  float s=vD.y, x=vD.x, w=max(.01,.5*fwidth(s)), d=abs(x);
+  float s=span.y, x=span.x, w=max(.01,.5*fwidth(s)), d=abs(x);
   float west=abs(mod(s-7.2+.72*(x+3.04)+1.72,3.44)-1.72);
   float east=abs(mod(s-15.2+.72*(x-5.55)+1.72,3.44)-1.72);
   float lane=abs(x);
@@ -440,10 +440,10 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   float fade=min(1.,.08/w);
   c=mix(c,vec3(.88,.59,.16),fade*smoothstep(4.7,5.,s)*(1.-smoothstep(145.8,146.1,s))*(1.-smoothstep(.073-w,.073+w,lane)));
   c=mix(c,vec3(.87,.86,.79),fade*(1.-smoothstep(-w,w,white)));
- } else if(vD.w < -1.5) {
+ } else if(span.w < -1.5) {
   // Fifth Avenue, measured west from the east end. Two skew joints
   // cross the tracks. The last 19 m of the mapped deck are asphalt.
-  float s=vD.y, x=vD.x, d=abs(x), w=max(.012,.5*fwidth(x));
+  float s=span.y, x=span.x, d=abs(x), w=max(.012,.5*fwidth(x));
   float endJoint=min(abs(s-4.65),abs(s-135.55));
   float skew=min(abs(s+.266*x-92.25),abs(s+.146*x-45.56));
   float joint=min(endJoint,skew);
@@ -451,7 +451,7 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   float width=max(.014,.5*fwidth(s));
   float fade=min(1.,.075/w);
   float asphalt=smoothstep(138.84-width,138.84+width,s);
-  vec3 base=mt(2.,vXZ,3.4,.6)*(.73+.54*g);
+  vec3 base=mt(2.,at,3.4,.6)*(.73+.54*g);
   c=base*mix(vec3(.52,.496,.44),vec3(.235,.224,.216),asphalt);
   c*=1.-.52*(1.-smoothstep(.037-width,.037+width,joint))*min(1.,.06/width);
   c*=1.-.25*(1.-smoothstep(.026-width,.026+width,strip))*min(1.,.05/width);
@@ -460,10 +460,10 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   c=mix(c,vec3(.84,.53,.104),(.56+.33*asphalt)*fade*(1.-smoothstep(.059-w,.059+w,yellow)));
   c=mix(c,vec3(.85,.835,.747),.81*fade*(1.-smoothstep(.065-w,.065+w,white)));
   curb=6.06-d;
- } else if(vD.w<-.5) {
+ } else if(span.w<-.5) {
   // Northbound traffic splits into two turn lanes. In the NAIP photo the
   // divider ends about 43 m from the north end and the edge lines resume at 73 m.
-  float x=vD.x, s=vD.y, d=abs(x), w=max(.012,.5*fwidth(x));
+  float x=span.x, s=span.y, d=abs(x), w=max(.012,.5*fwidth(x));
   float fade=min(1.,.075/w)*(1.-smoothstep(468.,471.,s));
   float centre=1.4*(1.-smoothstep(40.,65.,s));
   float yellow=abs(abs(x-centre)-.115);
@@ -480,7 +480,9 @@ export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, met
   c=mix(c,vec3(.83,.82,.74),fade*(1.-smoothstep(.065-w,.065+w,white)));
   curb=4.86-d;
  }
- float wk=smoothstep(.02,-.02,curb)*step(4.5,vD.z); c=mix(c,slabs(vXZ,q,1.5,vec3(.33,.31,.28)),wk); c*=1.-.55*(1.-smoothstep(.02,.07+gW,abs(curb)))*step(4.5,vD.z); c*=mix(.62,1.,smoothstep(0.,.5,e))*mix(vec3(1.),toneAt(vXZ),.8); diffuseColor.rgb=c; }`, roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT } });
+ float wk=smoothstep(.02,-.02,curb)*step(4.5,span.z); c=mix(c,slabs(at,q,1.5,vec3(.33,.31,.28)),wk); c*=1.-.55*(1.-smoothstep(.02,.07+gW,abs(curb)))*step(4.5,span.z); c*=mix(.62,1.,smoothstep(0.,.5,e))*mix(vec3(1.),toneAt(at),.8); return c; }}
+`;
+export const deckMat = u => patch(new T.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: .5, side: T.DoubleSide }), { uniforms: u, vpars: 'attribute vec4 aD; varying vec4 vD; varying vec2 vXZ;', v: { begin_vertex: 'vXZ=position.xz; vD=aD;' }, fpars: LAND + DECKS + 'varying vec2 vXZ; varying vec4 vD;', f: { color_fragment: 'diffuseColor.rgb=deck(vXZ,vD);', roughnessmap_fragment: 'float roughnessFactor=gR;', normal_fragment_maps: BUMP, emissivemap_fragment: LIT } });
 
 // Unsignalized crossing between the City County Building and the courthouse.
 export const cityCountyCrossing = (x, z) => x === 285.5 && z === 156.1;

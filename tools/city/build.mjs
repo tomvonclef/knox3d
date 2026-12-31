@@ -1,4 +1,5 @@
 // Exports blocks and converts them for streaming, into out/city/: npm run city -- c2 b3 ... | all
+// npm run city -- shaders writes only the shaders that paint them up close, which all blocks share. all writes them too.
 // Then npm run city:pack puts all of them into the archives that games download. Linux x64.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -6,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { translate } from '../surfaces.mjs';
 import { BLOCKS } from './blocks.mjs';
 import { convertBlock } from './convert.mjs';
 
@@ -34,7 +36,7 @@ async function installPrograms() {
     await run('bash', [join(HERE, 'install-tools.sh'), PROGRAMS]);
     await writeFile(stamp, wanted);
   }
-  return { mesh: join(PROGRAMS, 'convert'), ktx: join(PROGRAMS, 'ktx/bin/ktx') };
+  return { mesh: join(PROGRAMS, 'convert'), ktx: join(PROGRAMS, 'ktx/bin/ktx'), naga: join(PROGRAMS, 'naga/bin/naga') };
 }
 
 // density and ground are left to the exporter where a block doesn't set them. Road paint becomes shapes, which stay sharp up close,
@@ -54,13 +56,21 @@ async function build(block, tools, source) {
   console.log(`${id}: ${tile.parts.length} parts`);
 }
 
+async function writeShaders({ naga }) {
+  const dir = join(OUT, 'blocks');
+  await mkdir(dir, { recursive: true });
+  for (const [name, wgsl] of Object.entries(translate(naga))) await writeFile(join(dir, `${name}.wgsl`), wgsl);
+}
+
 if (import.meta.main) {
   const asked = process.argv.slice(2), known = BLOCKS.map(({ id }) => id);
   if (asked[0] === 'programs') await installPrograms();
+  else if (asked[0] === 'shaders') await writeShaders(await installPrograms());
   else {
     const ids = asked[0] === 'all' ? known : asked, unknown = ids.filter(id => !known.includes(id));
-    if (!ids.length || unknown.length) throw new Error(`Blocks are ${known.join(' ')}, or all`);
+    if (!ids.length || unknown.length) throw new Error(`Blocks are ${known.join(' ')}, or all. shaders and programs make only those`);
     const tools = await installPrograms(), source = version();
+    if (asked[0] === 'all') await writeShaders(tools);
     for (const id of ids) await build(BLOCKS.find(block => block.id === id), tools, source);
   }
 }
