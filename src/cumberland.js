@@ -25,14 +25,17 @@ export function campusPaint(bar) {
       mark(x - r, y - h, x + r, y + h);
     }
   };
-  // West of the junction the center line shifts across by one lane
-  // as the eastbound left pocket opens.
-  line(-100, 5.04, -86, 4.54, true);
-  line(-86, 4.54, -38.5, 1.91, true);
+  // From the stop at 16th the double yellow follows the westbound
+  // left pocket, then shifts one lane as the Agee pocket opens.
+  line(-156, 8.57, -89, 6.65, true);
+  line(-89, 6.65, -84, 6.31, true);
+  line(-84, 6.31, -38.5, 1.91, true);
   line(-38.5, 1.91, -12.35, 1.42, true);
+  mark(-156.37, .22, -156.51, 8.17, .5);
+  line(-156, 5.38, -113.34, 4.16);
   line(-39.22, 5.61, -12.35, 5.01);
-  dash(-99, -.61, -22.28, -1.61, 7);
-  dash(-91.6, 10.82, -16.66, 8.63, 7);
+  dash(-147.88, 1.69, -23.1, -1.85, 11);
+  dash(-153.97, 11.94, -16.62, 8.3, 12);
 
   line(11.34, 4.16, 89.52, 2.23, true);
   line(11.34, .42, 89.52, -1.31);

@@ -24,6 +24,16 @@ export function readDriveways(city) {
     d.tone = linear(walk.pattern ? '#b1aba2' : walk.tone);
     d.age = walk.age;
     d.depth = kind === KIND.apron ? Math.min(1.8, Math.max(1.2, walk.lot * .75 || 1.5)) : kind === KIND.end ? 2.5 : 3;
+    // The new field entrance on Blackstock has an 8 m asphalt drive
+    // behind a much wider concrete apron spanning the sidewalk.
+    if (x10 === -9483 && z10 === -2410) {
+      d.x += .82 * d.nz;
+      d.z -= .82 * d.nx;
+      d.width = 15.6;
+      d.depth = 2.87;
+      d.age = .05;
+      d.tone = linear('#cecac3');
+    }
     return d;
   });
 }
@@ -46,7 +56,10 @@ function flat(groundAt, world, half, front, back) {
 export function drawDriveways(city, vert, groundAt) {
   for (const { x, z, nx, nz, width, depth, kind, tone, age } of readDriveways(city)) {
     const half = width / 2 + (kind === KIND.apron ? FLARE : kind === KIND.mouth ? depth : 0) + MARGIN;
-    const front = kind === KIND.end ? -width / 2 - MARGIN : -1.2, back = depth + (kind === KIND.apron ? .8 : 1);
+    // Both walkDepth and the curb map reach 3 m behind a sidewalk.
+    // Beyond that a deep apron can repeat as the distance falls again.
+    const front = kind === KIND.end ? -width / 2 - MARGIN : -1.2;
+    const back = kind === KIND.apron ? Math.min(3, depth + .8) : depth + 1;
     // a point in the street, whose surface carries on through an open end
     const inside = [x - nx * (kind === KIND.end ? width / 2 + 2 : 2), z - nz * (kind === KIND.end ? width / 2 + 2 : 2)];
     const world = (u, v) => [x - nz * u + nx * v, z + nx * u + nz * v];

@@ -119,7 +119,7 @@ export function henley(W, add) {
   const G = new Geo(), { L, at, hw, V, gnd, turn } = deckProfile(W, d);
   // The river piers stand 199.6, 295.9, 366.55 and 433.45 m along the LiDAR parapet line.
   // The second land pier lies in the median between the two carriageways of Neyland Drive.
-  // Keep the two ribs centered under the mapped deck, which bends slightly near the north bank.
+  // Keep the two ribs centered under the surveyed deck.
   const con = (c = CON) => G.set(c, .92, 0, 0, 15), rib = 6.1, wet = s => s > 180 && s < 440;
   PIERS.forEach((s, k) => {
     const p = at(s), water = wet(s), g = water ? -.75 : gnd(s) - 1.5, top = p[1] - 1.46, h = top - g;
@@ -132,7 +132,25 @@ export function henley(W, add) {
     }
     // Solid below the openings. The projecting face of each pier sweeps out at the waterline.
     con(DIM).box(0, (g + 7.9) / 2, 0, 3.3, 7.9 - g, 2 * rib);
-    G.set('#756b5a', .95, 0, 0, 15).box(0, -.24, 0, 6.7, 1.02, 21.6);
+    // Its underside is 2 cm below that of the pier, or the two flicker.
+    G.set('#756b5a', .95, 0, 0, 15).box(0, -.25, 0, 6.7, 1.04, 21.6);
+    // Both 2025 views show a pair of low fixtures on each southern
+    // sill and a short ladder on its north face. See J14.
+    if (s === 366.55 || s === 433.45) {
+      for (const side of [-1, 1]) {
+        const z = side * 1.74;
+        G.set('#343239', .62, .25).box(-1.16, 7.976, z, .64, .16, .68)
+          .box(-1.16, 8.13, z, .43, .26, .57, 0, 0, -.43)
+          .set('#ccc8c2', .46).box(-1.363, 8.223, z, .03, .13, .37, 0, 0, -.43);
+      }
+      G.set('#4a4844', .65, .25);
+      for (const z of [3.12, 3.69]) {
+        G.box(-1.84, 7.96, z, .06, 4.25, .06);
+        for (const y of [6.08, 7.74]) G.box(-1.73, y, z, .24, .055, .06);
+      }
+      for (let i = 0; i < 8; i++) G.box(-1.84, 6.04 + i * .3, 3.405, .05, .043, .58);
+      G.box(-1.84, 10.06, 3.405, .06, .06, .6);
+    }
     for (const z of [-1, 1]) {
       con().box(0, g + h / 2, z * rib, 4.7, h, 3.3);
       for (const x of [-1, 1]) con().box(x * 2.04, g + h / 2, z * 7.63, .67, h, .7);
@@ -200,7 +218,10 @@ export function henley(W, add) {
       G.push(p[0], 0, p[2], 0, turn(s));
       con(DIM).box(0, beam + .55, 0, .82, 1.1, 2 * hw - .6);
       if (beam > y) for (const z of [-1, 1]) con().box(0, (beam + y) / 2, z * rib, .83, beam - y + .12, 2.35);
-      if (i % 2 === 1) con(DIM).box(0, arch(t) - depth(t) / 2, 0, .83, .95, 2 * rib - 2.35);
+      // The last two ties north of the south river pier are in adjacent
+      // bays in both 2025 views. See K14 in references/riverfront.md.
+      const tie = b === 433.45 && i >= bays - 2 ? i === bays - 2 : i % 2 === 1;
+      if (tie) con(DIM).box(0, arch(t) - depth(t) / 2, 0, .83, .95, 2 * rib - 2.35);
       G.pop();
     }
   }

@@ -338,3 +338,25 @@ test('all roof tier meshes have finite attributes and distinct nonzero triangles
     }
   }
 });
+
+test('Convention Center west rows step around the three service units and leave the walk strips open', () => {
+  const rows = sites.convention.westRows;
+  assert.equal(rows.length, 24);
+  for (const [i, [start, count]] of rows.entries()) {
+    const z = 28.45 + i*1.74, left = -99.34 + start*1.54, right = left + count*1.54;
+    for (const x of [left+.77, right-.77]) near(above(roof,x,z), 32.17);
+    for (const [x, y, w, d] of sites.convention.plant) {
+      if (Math.abs(z-y) < d/2+.75) assert.ok(right < x-w/2-.1 || left > x+w/2+.1, [i,x,y]);
+    }
+  }
+  for (const [x,z] of [[-90.94,45.9],[-90.94,55],[-90.94,61.57],[-98.32,67.5],[-95,29.32]])
+    assert.equal(above(roof,x,z), undefined);
+  for (const [x,z,top] of [[-219,127,32.55],[-217,125,32.57],[-189,155,33.63],[-187,155,34.11]]) {
+    const [cx,cz,a] = sites.convention.frame;
+    const u = (x-cx)*Math.cos(a) - (z-cz)*Math.sin(a);
+    const v = (x-cx)*Math.sin(a) + (z-cz)*Math.cos(a);
+    near(above(roof,u,v),top);
+    near(W.surfAt(x,z),top);
+  }
+  near(above(roof,-63.9,44.32),38.96);
+});

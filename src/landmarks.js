@@ -3,6 +3,7 @@ import { eleventhStreet } from './eleventhBridge.js';
 import { coliseumWalks } from './coliseumRamps.js';
 import { forecourt } from './eastSummit.js';
 import { atchley } from './atchley.js';
+import { blountSkywalk } from './blountSkywalk.js';
 // Set pieces at their real places: the Sunsphere's court, the big basketball, the theatre's blade sign, the river bridges, boats and tailgates.
 import { andrewJohnson } from './andrewJohnson.js';
 import { blount } from './blount.js';
@@ -96,6 +97,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
     out.entry.name = 'sunsphere_entry';
   }
   atchley(add);
+  blountSkywalk(add);
   // Fixed survey datum. Regrading the paving must not lower the globe.
   if (sunsphere) add(sunsphereGeo(), SITE[0], 15.825, SITE[1]).name = 'sunsphere';
   buildPlaces(W, add);

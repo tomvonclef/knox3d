@@ -1,12 +1,21 @@
 // Things the aerial photo showed lying on the ground, built: railway tracks and freight cars, the marina, piers, pools, fountains, playgrounds, picnic tables, game-day tents.
 import * as T from 'three';
 import { U, DECL, SKY, patch, propMat, Geo, rng, clamp } from './common.js';
-import { JETS } from './market.js'; import { crossingSpans } from './depotPlan.js';
+import { theatreFountain } from './theatreFountain.js';
+import { JETS } from './market.js';
 import { heldSiding, lostTrack } from './depot.js';
-import { clearTrack } from './depotPlan.js';
+import { clearTrack, crossingSpans } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
-import { cruiser } from './flotilla.js';
+import { neylandSignals, neylandTrack } from './neylandCrossing.js';
+import { baslerFleet } from './baslerFleet.js';
+import { baslerDecks } from './baslerDecks.js';
+import { jonesPier } from './jonesPier.js';
+import { neylandLanding, pavilionPier } from './neylandLanding.js';
+import { riverLookout } from './riverLookout.js';
+import { southPier, southSlips, southSlipBoats } from './southSlips.js';
+import { landingDock, landingPier } from './landingDock.js';
+import { cruiser, midriverCruiser, openRiverBoat } from './flotilla.js';
 // World's Fair Park's jet court: flush paving in rings and spokes, slots that spray, no basin
 function court(W, G, cx, cz, R0, jets) {
   let y = -99; for (let i = 0; i < 16; i++) y = Math.max(y, W.walkAt(cx + Math.cos(i * .3927) * R0, cz + Math.sin(i * .3927) * R0)); y += .05;
@@ -65,6 +74,7 @@ export function buildScenery(W, spots, curbParking = []) {
     }
     for (const [pts, dead, yard] of X.rails) { const P = ring(pts), s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = s[s.length - 1], at = d => { let k = 0; while (k < s.length - 2 && s[k + 1] < d) k++; const l = s[k + 1] - s[k] || 1, t = (d - s[k]) / l; return [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, (P[k + 1][0] - P[k][0]) / l, (P[k + 1][1] - P[k][1]) / l]; };
       const n = Math.max(1, Math.ceil(L / 6)), south = creek && pts.at(-2) === creek[0][0] && pts.at(-1) === creek[0][1];
+      if (south) neylandSignals(g, W.groundAt);
       let last = null;
       for (let i = 0; i <= n + (south ? 1 : 0); i++) {
         // Keep the last 2.6 m below the corner of the adjacent footbridge.
@@ -75,7 +85,7 @@ export function buildScenery(W, spots, curbParking = []) {
         else if (i === 0 || i >= n) meetCreekBridge(row);
         // The paved crossing on Central draws its own rails between two cuts.
         const cut = k => { if (k <= 0) return last; if (k >= 1) return row; const e = last[4] + (d - last[4]) * k, [a, b, c, f] = at(e), r = [a, b, c, f, e]; r.h = o => W.groundAt(a - f * o, b + c * o); return r; };
-        if (last && !lostTrack(x, z)) for (const [from, to] of crossingSpans(last, row).map(k => k.map(cut))) {
+        if (last && !lostTrack(x, z) && !(south && neylandTrack(g, last, row, W.groundAt))) for (const [from, to] of crossingSpans(last, row).map(k => k.map(cut))) {
           const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); };
           v(from, -1.4); v(from, 1.4); v(to, 1.4); v(from, -1.4); v(to, 1.4); v(to, -1.4);
           g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85);
@@ -110,18 +120,22 @@ export function buildScenery(W, spots, curbParking = []) {
 
   // ---- marina: the white hulls the photo caught, and the piers they lie at
   {
-    const pt = new Geo(), L = [[], []];
-    for (const x of [-.95, .95]) {
-      pt.set('#aeb4b8', .3, .85).cyl(x, .03, 0, .38, 6.55, 10, 1, Math.PI / 2)
-        .cyl(x, .12, 3.48, .38, .61, 10, .22, Math.PI / 2 + .32);
-    }
-    pt.set('#d8d3c6', .8).box(0, .48, 0, 2.6, .18, 7.2);
-    for (const d of [-1, 1]) {
-      pt.set('#6b8188', .55, .3).box(d * 1.24, .94, 0, .08, .74, 6.4);
-      pt.set('#c9ccd0', .35, .8).box(d * 1.24, 1.31, 0, .12, .08, 6.45);
-      for (const z of [-1.65, 1.93]) pt.box(d * .79, .84, z, .81, .55, 2.07);
-      for (const z of [-1, 1]) pt.bar([d * 1.21, 1.29, z * 1.76 - .5], [d * 1.14, 2.61, z * 1.23 - .5], .066);
-      pt.set('#405a65', .8).quad([0, 2.82, -2.46], [0, 2.82, 1.46], [d * 1.34, 2.57, 1.46], [d * 1.34, 2.57, -2.46]);
+    const L = [[], []];
+    function pontoon(cover) {
+      const pt = new Geo();
+      for (const x of [-.95, .95]) {
+        pt.set('#aeb4b8', .3, .85).cyl(x, .03, 0, .38, 6.55, 10, 1, Math.PI / 2)
+          .cyl(x, .12, 3.48, .38, .61, 10, .22, Math.PI / 2 + .32);
+      }
+      pt.set('#d8d3c6', .8).box(0, .48, 0, 2.6, .18, 7.2);
+      for (const d of [-1, 1]) {
+        pt.set('#6b8188', .55, .3).box(d * 1.24, .94, 0, .08, .74, 6.4);
+        pt.set('#c9ccd0', .35, .8).box(d * 1.24, 1.31, 0, .12, .08, 6.45);
+        for (const z of [-1.65, 1.93]) pt.box(d * .79, .84, z, .81, .55, 2.07);
+        for (const z of [-1, 1]) pt.bar([d * 1.21, 1.29, z * 1.76 - .5], [d * 1.14, 2.61, z * 1.23 - .5], .066);
+        pt.set(cover, .8).quad([0, 2.82, -2.46], [0, 2.82, 1.46], [d * 1.34, 2.57, 1.46], [d * 1.34, 2.57, -2.46]);
+      }
+      return pt;
     }
     // Bright patches checked against the 2025-10-11 NAIP image. Key by the baked
     // decimeter centers so a boat tied up next to a pier can still be drawn.
@@ -135,6 +149,7 @@ export function buildScenery(W, spots, curbParking = []) {
       '-1456,8141', '-1553,8288', '-1673,8417', // boathouse & dock
       '9515,3233', '432,9639', '-143,10217', // south bank pier and slips
     ]);
+    const underway = [], open = [], slips = X.piers.some(southPier);
     for (const [x, z, a, l, w] of X.boats) {
       const len = clamp(l / 10, 5.5, 17), wd = clamp(w / 10, 1.9, 5.2), t = len < 8.5 && R() < .55 ? 1 : 0;
       if (w > 70) continue;
@@ -142,14 +157,43 @@ export function buildScenery(W, spots, curbParking = []) {
       const tint = ['#ffe6cf', '#ffffff', '#ffffff', '#b8c8d6', '#f2e6d9', '#e9e4d6'][R() * 6 | 0];
       // Filter after the random draws to keep the rest of the scenery stable.
       if (fixedStructures.has(x + ',' + z)) continue;
+      // One detection runs across a finger. Place it in the measured berth below.
+      if (slips && x === -66 && z === 10230) continue;
+      if (x === -1611 && z === 9431) {
+        open.push([-160.84,0,943.10,Math.PI-.588,1]);
+        continue;
+      }
+      if (x === -936 && z === 8733) {
+        underway.push([-93.37,0,872.03,Math.PI-.245,1,'#ffffff']);
+        continue;
+      }
       L[t].push([x / 10, 0, z / 10, an, [clamp(wd / (t ? 2.6 : 3.3), .74, 1.35), t ? 1 : clamp(k, .8, 1.35), k], tint]);
     }
+    if (slips) {
+      const [cabins, pontoons] = southSlipBoats();
+      L[0].push(...cabins);
+      inst(pontoon('#bac1c0'), pontoons, two);
+    }
+    add(baslerFleet(),two);
     inst(cruiser(0, false), L[0], two);
-    inst(pt, L[1], two);
-    const g = new Geo(); for (const r of X.piers) { const P = ring(r); if (P.length < 3) continue; const [cx, cz] = mid(P), y = W.groundAt(cx, cz) > 2.5 ? W.groundAt(cx, cz) + .15 : 1.05, f = flat(P, y); g.set('#8f7a5f', .85, 0, 0, 3).add(f.toNonIndexed()); g.set('#5d4b3a', .9); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); g.quad([a[0], y, a[1]], [a[0], y - .5, a[1]], [b[0], y - .5, b[1]], [b[0], y, b[1]]); for (let d = 1.5; d < l; d += 5) { const t = d / l; g.cyl(a[0] + (b[0] - a[0]) * t, y - .4, a[1] + (b[1] - a[1]) * t, .16, 3, 7); } } } add(g, two); }
+    inst(pontoon('#405a65'), L[1], two);
+    if (underway.length) inst(midriverCruiser(), underway, two);
+    if (open.length) inst(openRiverBoat(), open, two);
+    const g = new Geo();
+    riverLookout(g,W);
+    jonesPier(g,W);
+    neylandLanding(g);
+    baslerDecks(g);
+    for (const r of X.piers) {
+      const P = ring(r);
+      if (P.length < 3) continue;
+      if (southPier(r)) { southSlips(g, P, flat); continue; }
+      if (landingPier(r)) { landingDock(g, P, flat); continue; }
+      const [cx, cz] = mid(P), y = W.groundAt(cx, cz) > 2.5 ? W.groundAt(cx, cz) + .15 : 1.05, f = flat(P, y); g.set('#8f7a5f', .85, 0, 0, 3).add(f.toNonIndexed()); g.set('#5d4b3a', .9); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); g.quad([a[0], y, a[1]], [a[0], y - .5, a[1]], [b[0], y - .5, b[1]], [b[0], y, b[1]]); for (let d = 1.5; d < l; d += 5) { if (pavilionPier(r) && (l<4 || (i===0 ? l-d : d)<3.4)) continue; const t = d / l; g.cyl(a[0] + (b[0] - a[0]) * t, y - .4, a[1] + (b[1] - a[1]) * t, .16, 3, 7); } } } add(g, two); }
 
   // ---- pools and fountains
   { const g = new Geo(), pools = [], basins = [], jets = []; for (const r of X.pools) { const P = ring(r), [cx, cz] = mid(P), y = Math.max(W.groundAt(cx, cz), W.surfAt(cx, cz) < 100 ? W.surfAt(cx, cz) : 0) + .08; pools.push(flat(P, y)); g.set('#d9d2c3', .8, 0, 0, 5); wall(g, P, y - .1, () => y + .1, .6); for (let i = 0; i < 9; i++) { const a = R() * 6.28, d = 7 + R() * 5, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.abs(W.surfAt(x, z) + .08 - y) > .8) continue; g.push(x, y, z, 0, R() * 6.28, 0).set(R() < .4 ? '#ff7a1f' : '#f1ede2', .8).box(0, .32, 0, .6, .07, 1.7).box(0, .6, -.75, .6, .07, .7, .8).pop(); } }
+    theatreFountain(g);
     for (const r of X.fountains) { const P = ring(r), [cx, cz] = mid(P), y = W.groundAt(cx, cz) + .25, rad = Math.max(...P.map(p => Math.hypot(p[0] - cx, p[1] - cz))), is = (x, z) => Math.hypot(cx - x, cz - z) < 9;
       if (is(-269, 236)) { jets.push([cx, y - .1, cz, 0, [2.2, 4.2, 2.2]]); for (let i = 0; i < 5; i++) jets.push([cx + Math.cos(i * 1.26) * .7, y - .1, cz + Math.sin(i * 1.26) * .7, i, [1.3, 2.6, 1.3]]); continue; } // a plume out in the pond
       if (is(-308, 65)) { basins.push(flat(P, y - .2)); continue; } // the pond's rounded end, not a fountain

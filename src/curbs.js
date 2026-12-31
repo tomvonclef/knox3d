@@ -13,6 +13,13 @@ function area(x, z, angle, rectangles) {
 }
 
 const areas = [
+  // Blackstock beside the playing field. The south curb runs about
+  // a meter inside the mapped road. Round back into it at both ends.
+  area(-950.85, -245.85, .3734, [[-28, 13.6, 4.48, 7.4, 'lb', 3.8]]),
+  area(-950.85, -245.85, .3734 + Math.PI/2, [[-7.4, -4.48, -56, -24, 'lb', 4]]),
+  // West walk on 12th from Laurel to the Clinch crossing. The gutter
+  // bottom in the 2016 survey runs about 45 cm east of this edge.
+  area(-592.6, 138.3, 23.8*Math.PI/180, [[14.8, 18.1, -1.65, 58.45, 'l', 2.65]]),
   // Market Street, north of Church. Both paved walks extend well
   // into the mapped road. Leave the lane and both crossings open.
   area(191.111, -35.514, 1.98955, [
@@ -52,9 +59,12 @@ const areas = [
   area(-91.7, -153.8, .4335, [[-50, 1.8, -2.2, 3, 'lb', 4], [-5, 1.8, -2.2, 23.2, 'l', 4]])
 ];
 
-// The same places for the lines on the road: the street narrows to `right`
-// meters right of the middle, between two distances along it.
-export const narrowed = { 'Locust Street Southwest@-1239,-2313': { from: 84, to: 106, right: 2.9 } };
+// Where these walks affect lane placement, limit the distance in
+// meters from center to the specified edge between the two stations.
+export const narrowed = {
+  'Locust Street Southwest@-1239,-2313': { from: 84, to: 106, right: 2.9 },
+  '12th Street@-5454,1910': { from: 9, to: 69, left: 3, oneWay: true }
+};
 
 // Positive on a sidewalk. Negative distances are only needed for the
 // two meters of shading and blending outside it.

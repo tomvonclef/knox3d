@@ -1,6 +1,6 @@
 import { Geo } from './common.js';
 
-// Raised medians on Howard Baker Jr. Avenue and East Blount Avenue, measured
+// Raised medians on Howard Baker Jr. Avenue, East Blount and Neyland, measured
 // from the aerials of October 2025 and April 2023 (references/stripes.md).
 // Each row is [station, left edge, right edge]: meters along the roadway
 // that starts at `from`, and meters to its right.
@@ -25,6 +25,17 @@ export const medians = [
       [256, -5.8, -3.5], [270.5, -5.8, -3.9]] },
     { painted: true, rows: [[289, -6.3, -4.1], [319, -6.3, -4.1]] },
     { rows: [[320, -6.2, -4.2], [326, -6.2, -4.2]] }
+  ] },
+  // The grassy divider and the low splitter at the entrance to
+  // Volunteer Landing. Both stop short of the Walnut intersection.
+  { name: 'Neyland Drive', from: [270.1,384.4], islands: [
+    { planted: true, rows: [[12.35,-8.49,-5.51],[15,-8.47,-5.08],[20,-8.37,-4.56],
+      [35,-8.17,-4.62],[55,-8.41,-4.83],[63,-8.92,-4.93],[71,-9.59,-4.94],
+      [83,-10.72,-4.84],[91.5,-11.12,-4.68]] }
+  ] },
+  { name: 'Neyland Drive', from: [-31.3,611.7], islands: [
+    { planted: true, rows: [[350.8,5.85,8.36],[354,5.7,9.16],[363,5.94,10.08],
+      [368.3,6.01,10.59],[370.5,6.12,9.94],[372.25,6.78,8.55]] }
   ] }
 ];
 
@@ -77,7 +88,7 @@ export function raisedMedians(W) {
       if (painted) continue;
       const g = new Geo();
       const a = rows[0][0], b = rows.at(-1)[0], n = Math.ceil((b - a) / 1.5), S = new Set(rows.map(r => r[0]));
-      for (let i = 0; i <= n; i++) S.add(a + (b - a) * i / n);
+      for (let i = 1; i < n; i++) S.add(a + (b - a) * i / n);
       for (const u of [.04, .15, .35, .65, 1]) for (const s of [a + u, b - u]) S.add(s);
       let last;
       for (const s of [...S].sort((p, q) => p - q)) {
