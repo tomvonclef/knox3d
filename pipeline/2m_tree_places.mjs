@@ -20,4 +20,5 @@ const box = (a, b, c, d) => (x, z) => x > a && x < b && z > c && z < d;
 const roads = roadIndex(W), busy = (x, z) => roads.edge(x, z) < 1.5 || W.inTraffic(x, z) || W.driveway(x, z, 1) || Math.abs(W.walkAt(x, z) - W.groundAt(x, z)) > .05;
 const sites = [siteCleared, kaoTree, inStadium(W), market, graves, krutch, box(-925, -857, -557, -489), box(679, 727, -501, -455)], cells = [], paths = [];
 for (let z = -1023; z < 1024; z += 2) for (let x = -1023; x < 1024; x += 2) if (sites.some(f => f(x, z))) cells.push([x, z]); else if ([[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]].some(([a, b]) => busy(x + a, z + b))) paths.push([x, z]);
-console.log(JSON.stringify({ hand, shrubs, cells, paths, lamps: lampPlan(W, roads).map(l => [l[0], l[2]]), drawn: list.map(q => [q.x, q.z, q.crown / 2]) }));
+// lamps: their posts, and the heads that roadway masts hold out over the street
+console.log(JSON.stringify({ hand, shrubs, cells, paths, lamps: lampPlan(W, roads).flatMap(([x, , z, a, k]) => k === 2 ? [[x, z], [x + 2.8 * Math.sin(a), z + 2.8 * Math.cos(a)]] : [[x, z]]), drawn: list.map(q => [q.x, q.z, q.crown / 2]) }));

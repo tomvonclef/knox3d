@@ -10,8 +10,9 @@ Usage: python 2m_tree_fill.py <pipeline work folder> <finished work folder of to
 """
 import sys, os, json, gzip, subprocess, numpy as np
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 WORK, AUDIT = sys.argv[1:3]; HERE = os.path.dirname(os.path.abspath(__file__)); FILE = f'{HERE}/../public/data/trees.dat'; N = 2048; BASE = 4131
-SIZES = (9.5, 8, 6.5, 5, 4)                               # crown radii to try. Smaller ones cost many trees for little cover
+SIZES = (9.5, 8, 6.5, 5, 4, 3)                            # crown radii to try. Small ones cost many trees for little cover, so 3 m only goes where nothing else reaches
 b = gzip.open(FILE).read(); n = len(b)//11; take = lambda t, o, k=1: np.frombuffer(b, t, n*k, o*n).reshape(n, k).squeeze()[:BASE].copy()
 x, z, y, h, r, c = take('<i2', 0), take('<i2', 2), take('<u2', 4), take('u1', 6), take('u1', 7), take('u1', 8, 3)
 places = lambda: json.loads(subprocess.run(['node', f'{HERE}/2m_tree_places.mjs'], capture_output=True, check=True, text=True).stdout)
@@ -52,24 +53,31 @@ no = hard | site | cells(P['paths']) | discs(P['hand'], 6) | discs(P['shrubs'], 
 tall = (drawn > 2) | (C['bmask'] > 0); lamp = np.zeros((N, N), bool)
 for a, b_ in P['lamps']:
     if max(abs(a), abs(b_)) < 1023: lamp[int(b_ + 1024), int(a + 1024)] = True
+off = ndi.distance_transform_edt(~lamp)
 
 # ---- 3. the widest crowns first, each where the bare canopy around it is densest
 im = np.load(f'{WORK}/naip4096.npy')[:3].astype('f4').reshape(3, N, 2, N, 2).mean((2, 4)); im = np.stack([ndi.gaussian_filter(q, 1.5) for q in im], -1)
 m = discs(P['drawn']); new = []
 def disc(j, i, R):
     q = int(R + 1); J, I = np.mgrid[max(j-q, 0):min(j+q+1, N), max(i-q, 0):min(i+q+1, N)]; k = (J - j)**2 + (I - i)**2 <= R*R; return J[k], I[k]
+pts = np.load(f'{AUDIT}/model/points.npy', mmap_mode='r'); pts = pts[np.isin(pts['c'], (1, 3, 4, 5)) & (pts['r'] == 1)]; near = cKDTree(np.stack([pts['x'], pts['z']], 1))
+def crown(j, i, R):                                                             # height of the crown, and not of a wire above it, which shows as a gap in the upper half of the returns
+    q = np.sort(pts['y'][near.query_ball_point((i - 1023.5, j - 1023.5), R)] - dtm[j, i]); q = q[(q > 2) & (q < 34)]
+    if len(q) < 25: return 0
+    u = q[len(q)//2:]; w = np.flatnonzero(np.diff(u) > 2.5); return float(np.percentile(q[q <= u[w[0]]] if len(w) else q, 85))
 for R in SIZES:
+    shut = no | (off < 1.2*R + .5)                                              # a few leaves reach 1.2 times as far as the rest: keep them off lamps
     s = ndi.gaussian_filter((can & ~m).astype('f4'), R/2); J, I = np.where((s == ndi.maximum_filter(s, size=int(R) | 1)) & (s > .35))
     for j, i in sorted(zip(J, I), key=lambda q: -s[q]):
         a = disc(j, i, R)
-        if (can[a] & ~m[a]).mean() < .4 or can[a].mean() < .72 or (up[a] > 2.5).mean() < .5: continue
-        if no[j, i]:                                                            # move the trunk to the nearest free spot, within three quarters of the crown
-            w = np.where(no[a], 1e9, (a[0] - j)**2 + (a[1] - i)**2); q = int(w.argmin())
+        if (can[a] & ~m[a]).mean() < (.31 if R > 3 else .97) or can[a].mean() < .72 or (up[a] > 2.5).mean() < .5: continue
+        if shut[j, i]:                                                            # move the trunk to the nearest free spot, within three quarters of the crown
+            w = np.where(shut[a], 1e9, (a[0] - j)**2 + (a[1] - i)**2); q = int(w.argmin())
             if w[q] > R*R*.6: continue
             j, i = int(a[0][q]), int(a[1][q]); a = disc(j, i, R)
         if max(abs(j - 1024), abs(i - 1024)) > 1015: continue
-        v = up[a]; v = v[(v > 2.5) & (v < 34)]; H = float(np.percentile(v, 85))
-        if R > .7*H or tall[a].mean() > .05 or lamp[a].any() or site[a].mean() > .1: continue      # src/trees.js draws no crown wider than that for its height
+        H = crown(j, i, R)
+        if R > .7*H or tall[a].mean() > .05 or site[a].mean() > .1: continue      # src/trees.js draws no crown wider than that for its height
         new.append((i - 1023.5, j - 1023.5, dtm[j, i], H, R, *im[j, i])); m[a] = True
 A = np.array(new); print('added', len(A), dict(zip(*[q.tolist() for q in np.unique(A[:, 4], return_counts=True)])), 'height', np.percentile(A[:, 3], [10, 50, 90]).round(1))
 join = lambda a, v, t: np.concatenate([a, np.rint(v).astype(t)])

@@ -36,7 +36,7 @@ test('the surveyed trees keep their places and numbers', () => {
 });
 
 test('the new trees stand on open ground, clear of roads, roofs, bridges, water and lamps', () => {
-  const roads = roadIndex(W), lamps = lampPlan(W, roads);
+  const roads = roadIndex(W), lamps = lampPlan(W, roads).flatMap(([x, , z, a, k]) => k === 2 ? [[x, z], [x + 2.8 * Math.sin(a), z + 2.8 * Math.cos(a)]] : [[x, z]]); // posts, and the heads that roadway masts hold out
   for (const t of fill) {
     const at = `${t.x}, ${t.z}`;
     assert.ok(Math.abs(t.x) < 1016 && Math.abs(t.z) < 1016 && t.y > .15, at);
@@ -44,7 +44,7 @@ test('the new trees stand on open ground, clear of roads, roofs, bridges, water 
     assert.ok(Math.abs(W.walkAt(t.x, t.z) - t.y) < .1, `${at} is on or under something`);
     assert.equal(W.cover(t.x, t.z), null, `${at} is on a cover`);
     assert.ok(t.h > 2.5 && t.h <= 34 && t.crown / 2 <= .71 * t.h, `${at}: ${t.h} m high, ${t.crown} m wide`);
-    for (const [x, , z] of lamps) assert.ok(Math.hypot(x - t.x, z - t.z) > t.crown / 2 - 1, `${at} hides the lamp at ${x}, ${z}`);
+    for (const [x, z] of lamps) assert.ok(Math.hypot(x - t.x, z - t.z) > t.crown * .6 - .5, `${at} hides the lamp at ${x}, ${z}`);
   }
 });
 
