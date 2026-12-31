@@ -5,6 +5,7 @@
 // shapes alone don't show.
 import { DepthTexture, MathUtils, PerspectiveCamera, ShaderMaterial, UnsignedIntType, Vector3, WebGLRenderTarget } from 'three';
 import { openAt } from '../src/shore.js';
+import { theatrePool } from '../src/theatreFountain.js';
 import { HALF } from '../src/world.js';
 
 const WIDE = 192, HIGH = 96, EYE = 1.7, TURNS = 3;
@@ -12,6 +13,10 @@ const WIDE = 192, HIGH = 96, EYE = 1.7, TURNS = 3;
 // the ground in LEAST of the points looked at. Less than that is a seam that
 // a distant slope shows by a pixel.
 const NEAR = 40, DEEP = .6, LEAST = 4;
+
+// What is drawn lowest at a place. The theatre's bowl stands clear of its pool,
+// so whoever looks under the rim sees no hole.
+const lowest = (W, x, z) => theatrePool(x, z) ?? openAt(W, x, z);
 
 // The walking grid has 4 m cells, so some that are open reach into a building.
 function indoors(W, x, z) {
@@ -39,9 +44,9 @@ export function look({ V, W, city }, [x0, z0, x1, z1], step) {
       V.r.setRenderTarget(seen); V.r.clear(); V.r.render(V.scene, cam); V.pass(pack, read); V.r.readRenderTargetPixels(read, 0, 0, WIDE, HIGH, bytes);
       let points = 0, deep = 0; const at = [0, 0, 0];
       for (let j = 0; j < HIGH; j += 2) for (let i = 0; i < WIDE; i += 2) {
-        p.set((i + .5) / WIDE * 2 - 1, (j + .5) / HIGH * 2 - 1, depth[j * WIDE + i] * 2 - 1).unproject(cam); const under = openAt(W, p.x, p.z) - p.y; if (under < DEEP) continue;
+        p.set((i + .5) / WIDE * 2 - 1, (j + .5) / HIGH * 2 - 1, depth[j * WIDE + i] * 2 - 1).unproject(cam); const under = lowest(W, p.x, p.z) - p.y; if (under < DEEP) continue;
         // Where the sight line went into the ground.
-        const d = [p.x - x, p.y - y, p.z - z], long = Math.hypot(...d), end = Math.min(long, NEAR); let s = 0; while (s < end && y + d[1] * s / long >= openAt(W, x + d[0] * s / long, z + d[2] * s / long) - .02) s += .25;
+        const d = [p.x - x, p.y - y, p.z - z], long = Math.hypot(...d), end = Math.min(long, NEAR); let s = 0; while (s < end && y + d[1] * s / long >= lowest(W, x + d[0] * s / long, z + d[2] * s / long) - .02) s += .25;
         // Past the edge of the map the ground is drawn in 8 m steps, which
         // cut across what outAt says. gaps() checks that seam.
         if (s >= end || Math.max(Math.abs(x + d[0] * s / long), Math.abs(z + d[2] * s / long)) > HALF) continue; points++; deep = Math.max(deep, under); [x, y, z].forEach((v, k) => { at[k] += v + d[k] * s / long; });

@@ -5,7 +5,7 @@
 //   node tools/holes.mjs --look 0,-700,96,-600  the same between those west, north, east and south edges
 //   node tools/holes.mjs --look --all           lists the known ones too
 //   node tools/holes.mjs --look --write         takes the fixed ones out of test/holes.json. New ones stay out of it.
-// --look needs Playwright's Chromium. On a Mac it draws on the graphics card, and the whole map takes 20 to 25 minutes.
+// --look needs Playwright's Chromium. On a Mac it draws on the graphics card, and the whole map takes about half an hour.
 // After a change to the check itself, delete test/holes.json first: --write then starts it over.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { clusters, drawnCity, gaps, isKnown, onMap } from './holes.js';
