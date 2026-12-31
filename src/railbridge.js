@@ -94,7 +94,7 @@ function southDeck(g, at, V, turn, steel, a, b, depth) {
   for (const [i,s] of stations.entries()) {
     const [x,y,z] = at(s);
     g.push(x,y,z,0,turn(s)).set('#423d39',.82,.35,0,5)
-      .box(0,-1.26,0,.19,1.74,2*w).box(0,-2.13,0,.4,.1,2*w).pop();
+      .box(0,-1.26,0,.19,1.74,2*w-.04).box(0,-2.13,0,.36,.1,2*w-.04).pop();
     for (const side of [-w,w]) {
       const [x,y,z] = V(s,side,low);
       g.push(x,y,z,0,turn(s)).set('#584337',.82,.35,0,5)
@@ -159,7 +159,7 @@ function southPier(g,s,bottom,top,rise,side) {
       .set(STEEL,.8,.35).box(-.89,top+rise-.08,0,1.51,.16,6.72);
   } else if (rise > .1) {
     g.set(DIM,.95,0,0,15).box(side*.78,top+rise/2,0,1.44,rise,6.25);
-    g.set(STEEL,.8,.35).box(side*.78,top+rise-.04,0,1.44,.14,6.2);
+    g.set(STEEL,.8,.35).box(side*.78,top+rise-.04,0,1.4,.14,6.2);
   }
 }
 

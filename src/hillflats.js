@@ -50,7 +50,7 @@ function stair(G, W, r, s, blocks) {
         G.quad([-x,low,z],[x,low,z],[x,height,0],[-x,height,0]);
         G.tri([x,low,-z],[x,height,0],[x,low,z]);
       }
-    } else G.box(0,height-.04,0,2*half,.08,2*depth);
+    } else G.box(0,height-.02,0,2*half,.04,2*depth);
     G.set('#b7b1a3',.7).box(0,low-.12,0,2*half,.16,2*depth);
     if (pitch) G.set(TEAL,.5,.35).box(0,low-.02,0,2*half,.04,2*depth);
     G.pop();

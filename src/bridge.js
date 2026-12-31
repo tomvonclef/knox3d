@@ -132,7 +132,8 @@ export function henley(W, add) {
     }
     // Solid below the openings. The projecting face of each pier sweeps out at the waterline.
     con(DIM).box(0, (g + 7.9) / 2, 0, 3.3, 7.9 - g, 2 * rib);
-    G.set('#756b5a', .95, 0, 0, 15).box(0, -.24, 0, 6.7, 1.02, 21.6);
+    // Its underside is 2 cm below that of the pier, or the two flicker.
+    G.set('#756b5a', .95, 0, 0, 15).box(0, -.25, 0, 6.7, 1.04, 21.6);
     // Both 2025 views show a pair of low fixtures on each southern
     // sill and a short ladder on its north face. See J14.
     if (s === 366.55 || s === 433.45) {

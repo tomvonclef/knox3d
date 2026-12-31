@@ -378,7 +378,7 @@ function westCourt(G) {
 export function eastCourtRoofs(G) {
   const white = '#d6d4ca', edge = '#9e988a';
   const slab = (l, r, n, s) => {
-    box(brick(G), l, r, n, s, 44.61, 47.73);
+    box(brick(G), l, r, n, s, 44.61, 47.72);
     box(G.set(white, .9), l, r, n, s, 47.72, 47.81);
   };
   slab(28.62, 59.38, SOUTH, 49.34);
