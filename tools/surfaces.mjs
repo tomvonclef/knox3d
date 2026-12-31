@@ -11,7 +11,11 @@ import { PATTERN, SKY } from '../src/common.js';
 import { FACADES, WALL } from '../src/facade.js';
 import { DECKS, GROUND, LAND, ROADS } from '../src/land.js';
 import { OWN_PAINT } from '../src/ownPaint.js';
-import { STANDS } from '../src/stadium.js';
+import { standsShader } from '../src/stadium.js';
+import { BLOCKS } from './city/blocks.mjs';
+
+// The field up close leaves out what the picture of it does
+const STANDS = standsShader(BLOCKS.flatMap(({ blank = [] }) => blank));
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
