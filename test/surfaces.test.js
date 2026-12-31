@@ -165,6 +165,19 @@ test('the converter carries what a sheet records beside it, and refuses what doe
   } finally { await rm(dir, { recursive: true }); }
 });
 
+test('a piece with a plain picture stays sharp if it is large enough to notice', async () => {
+  const count = async (scale, options) => {
+    const doc = await sheetWith(wallExtras, options), [shape] = doc.getRoot().listMeshes()[0].listPrimitives();
+    shape.getAttribute('TEXCOORD_0').setArray(new Float32Array([.25, .5, .26, .5, .25, .51])); // a third of a pixel
+    shape.getAttribute('POSITION').setArray(new Float32Array([0, 0, 0, scale[0], 0, 0, 0, scale[1], 0]));
+    return (await collectParts(doc)).map(part => !!part.live);
+  };
+  assert.deepEqual(await count([1, .1]), [true]);
+  assert.deepEqual(await count([.3, .1]), [false]);
+  assert.deepEqual(await count([1, .02]), [false]);
+  assert.deepEqual(await count([1, .1], { spot: 0 }), [false]); // nothing recorded there
+});
+
 test('the Sunsphere keeps to its picture', async () => {
   const [part] = await collectParts(await sheetWith(wallExtras, { name: 'sunsphere' }));
   assert.ok(part.landmark && !part.live);

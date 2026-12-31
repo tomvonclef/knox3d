@@ -145,6 +145,19 @@ function liveOf(material, sheet, root) {
   return { image: map.getImage(), rows };
 }
 
+// A small piece has a patch of plain color for a picture. Most of them join the parts in plain colors, which games stream. But those can't be
+// drawn sharply up close, so a trim or a strip of paving would be a smooth band among bricks or grit. A piece that is long and wide enough
+// to notice stays on its sheet if the map says what it is. In meters:
+const NOTICED = { long: .5, wide: .05 };
+function staysSharp({ data, width, height }, uv, index, position, t) {
+  const at = k => index[3 * t + k], mean = c => (uv[2 * at(0) + c] + uv[2 * at(1) + c] + uv[2 * at(2) + c]) / 3;
+  const spot = 3 * (Math.min(height - 1, Math.floor(mean(1) * height)) * width + Math.min(width - 1, Math.floor(mean(0) * width)));
+  if (!data[spot] && !data[spot + 1]) return false;
+  const [a, b, c] = [0, 1, 2].map(k => new Vector3().fromArray(position, 3 * at(k)));
+  const long = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a));
+  return long >= NOTICED.long && b.sub(a).cross(c.sub(a)).length() / long >= NOTICED.wide;
+}
+
 function vertexColor(primitive) {
   const colors = primitive.getAttribute('COLOR_0');
   const factor = new Color().fromArray(primitive.getMaterial()?.getBaseColorFactor() ?? [1, 1, 1]);
@@ -321,13 +334,16 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
       const { data, info: { width, height } } = await sharp(image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       const measures = surface && await sharp(surface).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       if (measures && (measures.info.width !== width || measures.info.height !== height)) throw new Error('A sheet of roughness must match its colors');
-      sheets.set(sheet, { data, width, height, surface: measures?.data });
+      const map = live?.image && await sharp(live.image).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      sheets.set(sheet, { data, width, height, surface: measures?.data, map: map && { data: map.data, ...map.info } });
     }
     if (roofUnits) { // small and seen from afar: plain colors spare the block another texture
       add('flat', { exact: true, roofUnits }, { primitive, matrix, index, colors: meanColors(sheets.get(sheet), uv, index) });
       continue;
     }
     const colors = flatColors(sheets.get(sheet), uv, index, sheets.get(sheet).surface, sheens);
+    const { map } = sheets.get(sheet), position = primitive.getAttribute('POSITION').getArray();
+    if (map && !landmark) colors.forEach((color, t) => { if (color >= 0 && staysSharp(map, uv, index, position, t)) colors[t] = -1; });
     const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
     const painted = pick(false),
       flat = pick(true);
