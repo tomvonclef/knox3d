@@ -330,7 +330,8 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
     const painted = pick(false),
       flat = pick(true);
     // In b1, simplifying the textured triangles folds Crowne Plaza's window bands. The much larger plain part can still stream.
-    if (painted.length) add(sheet, { image, night, surface, brick, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
+    // The Sunsphere shares a sheet with the walls round it, but has no brick, and games stream it, which rules out a plugin.
+    if (painted.length) add(sheet, { image, night, surface, brick: landmark ? null : brick, ground, landmark, exact: exactSheets }, { primitive, matrix, index: painted });
     if (flat.length) {
       const entry = { primitive, matrix, index: flat, colors: colors.filter(color => color >= 0) };
       const [plain, detail] = areas.length ? splitDetails(entry, areas) : [entry];

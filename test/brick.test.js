@@ -107,13 +107,13 @@ test('the plugin hands its kinds and its map to the material, and every wall sha
 });
 
 // A sheet of 32 pixels, half of it brick, as the exporter writes it
-async function sheetWithBrick(kinds) {
+async function sheetWithBrick(kinds, name = 'house') {
   const doc = new Document(), buffer = doc.createBuffer(), gray = (side, value) => sharp(Buffer.from(Uint8Array.from({ length: side * side }, value)), { raw: { width: side, height: side, channels: 1 } }).png().toBuffer();
   const attribute = (type, values) => doc.createAccessor().setBuffer(buffer).setType(type).setArray(new Float32Array(values));
   const material = doc.createMaterial('b_sheet0').setBaseColorTexture(doc.createTexture('b_sheet0_color').setImage(await gray(32, (_, i) => i % 200)).setMimeType('image/png')).setExtras({ brickKinds: kinds });
   doc.createTexture('b_sheet0_brick').setImage(await gray(16, (_, i) => (i % 16 < 8 ? 31 : 0))).setMimeType('image/png');
   const shape = doc.createPrimitive().setMaterial(material).setAttribute('POSITION', attribute('VEC3', [0, 0, 0, 1, 0, 0, 0, 1, 0])).setAttribute('TEXCOORD_0', attribute('VEC2', [0, 0, 1, 0, 0, 1]));
-  doc.createScene().addChild(doc.createNode('house').setMesh(doc.createMesh().addPrimitive(shape)));
+  doc.createScene().addChild(doc.createNode(name).setMesh(doc.createMesh().addPrimitive(shape)));
   return doc;
 }
 
@@ -128,6 +128,11 @@ test('the converter carries the map beside its sheet, and refuses one that doesn
     await assert.rejects(writeBrick(part.brick, join(dir, 'b-1'), { width: 64, height: 32 }), /must match/);
     await assert.rejects(writeBrick({ ...part.brick, kinds: [[99, 0]] }, join(dir, 'b-1'), { width: 32, height: 32 }), /not there/);
   } finally { await rm(dir, { recursive: true }); }
+});
+
+test('the Sunsphere gets no map from the walls that share its sheet', async () => {
+  const [part] = await collectParts(await sheetWithBrick([[16, 0]], 'sunsphere'));
+  assert.ok(part.landmark && !part.brick);
 });
 
 test('exports for other programs stay as they were', () => {
