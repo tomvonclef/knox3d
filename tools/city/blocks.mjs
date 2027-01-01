@@ -9,6 +9,8 @@ const north = [
     // At 517 preserve the painted cutouts, striped fabric and the small
     // red OPEN tubes in the window. Let the rest of the room stream.
     exactColors: [
+      // Marble City Market: the two doors from the terrace to the transom.
+      { node: 'regas_square', min: [-35.25, 28.86, -883.70], max: [-33.47, 31.31, -882.22] },
       { node: 'north_gay_517_and_adjoining_roofs', min: [-212.7, 36.4, -1018], max: [-211.3, 40.1, -1001] },
       { node: 'north_gay_517_and_adjoining_roofs', min: [-212.96, 34.11, -1011.93], max: [-212.82, 34.4, -1011.12] }
     ] },
