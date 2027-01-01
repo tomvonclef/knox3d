@@ -58,27 +58,32 @@ export function entryWalk() {
   return [decks,fences];
 }
 
-export function welcomeCentre(G, [originX, originZ]) {
-  G.push(X-originX,0,Z-originZ);
-  function rail(a,b) {
+// The building at the tower's foot and what hangs on it, apart from the landing at Clinch Avenue. Each piece is a mesh of its own, so
+// that a game whose Sunsphere moves can put them away.
+export const BASE_PIECES = ['house','bridge','canopy','struts'];
+// pieces: a Geo for the `landing` and for each of BASE_PIECES
+export function welcomeCentre(pieces, [originX, originZ]) {
+  const {landing:G, house, bridge} = pieces, every = ['landing',...BASE_PIECES].map(name=>pieces[name]);
+  for(const geo of every) geo.push(X-originX,0,Z-originZ);
+  const silverRail = geo => function rail(a,b) {
     const n=Math.ceil(Math.hypot(a[0]-b[0],a[2]-b[2])/.145);
     const lift=([x,y,z],h)=>[x,y+h,z];
-    G.set(silver,.4,.46);
-    for (const h of [.12,1.08]) G.bar(lift(a,h),lift(b,h),.044,6);
+    geo.set(silver,.4,.46);
+    for (const h of [.12,1.08]) geo.bar(lift(a,h),lift(b,h),.044,6);
     for(let i=0;i<n;i++) {
       const p=between(a,b,i/n);
-      G.bar(p,lift(p,1.08),i%9?.018:.039,4,1,true);
+      geo.bar(p,lift(p,1.08),i%9?.018:.039,4,1,true);
     }
-  }
+  };
   for(let i=1;i<path.length;i++) {
     const [a,z,y]=path[i-1], [b,q,h]=path[i];
     const A=[a,y,z], B=[b,h,q], C=[b,h,south], D=[a,y,south];
-    const low=([x,v,w])=>[x,v-.49,w];
-    G.set('#b0a99d',.9,0,0,15).quad(A,D,C,B)
+    const low=([x,v,w])=>[x,v-.49,w], deck=a<path[4][0]?bridge:G;
+    deck.set('#b0a99d',.9,0,0,15).quad(A,D,C,B)
       .set('#878787',.85).quad(low(A),low(B),low(C),low(D));
     for(const [p,r] of [[A,B],[C,D]]) {
-      G.quad(p,r,low(r),low(p));
-      if(p===A ? a<16 : a<20) rail(p,r);
+      deck.quad(p,r,low(r),low(p));
+      if(p===A ? a<16 : a<20) silverRail(deck)(p,r);
     }
   }
   // Carry the approach down to grade with a continuous retaining face.
@@ -91,49 +96,51 @@ export function welcomeCentre(G, [originX, originZ]) {
   });
   wall(nw,sw);
   wall(local(northEast),local(southEast));
-  rail(nw,sw);
+  silverRail(G)(nw,sw);
   wall([16,23.12,-6.2],[16,23.12,south]);
+  // The end of the landing's slab, which shows once a game has put the bridge away
+  G.set('#b0a99d',.9,0,0,15).quad([16,23.61,-6.2],[16,23.61,south],[16,23.12,south],[16,23.12,-6.2]);
   for(const z of [-6.2,south]) {
     wall([16,23.12,z],[20,23.12,z]);
     wall([20,23.12,z],[25,23.06,z]);
   }
-  lowerTower(G,rail);
+  lowerTower(house,pieces.struts,silverRail(house));
   // West projection. Both fascias continue across the angled end.
   const top=26.78, white='#e4e4df';
   for (const [i,[a,b]] of edges(rim).entries()) {
     const A=at(a,floor), B=at(b,floor);
-    if(i<2 || i>5) G.set('#b8b2a3',.88,0,0,15).quad(A,B,at(b,22.12),at(a,22.12));
-    G.set('#b8b2a3',.88,0,0,15).tri([0,floor,1],B,A)
+    if(i<2 || i>5) house.set('#b8b2a3',.88,0,0,15).quad(A,B,at(b,22.12),at(a,22.12));
+    house.set('#b8b2a3',.88,0,0,15).tri([0,floor,1],B,A)
       .tri([0,22.12,1],at(a,22.12),at(b,22.12));
-    if(i<2 || i>5) G.set(blue,.48,.4).bar(at(a,22.04),at(b,22.04),.14,4);
-    G.set(blue,.48,.4).bar([0,21.92,0],at(a,21.92),.15,4);
+    if(i<2 || i>5) house.set(blue,.48,.4).bar(at(a,22.04),at(b,22.04),.14,4);
+    house.set(blue,.48,.4).bar([0,21.92,0],at(a,21.92),.15,4);
     if(i<2 || i>5) {
-      if(i!==9) rail(A,B);
+      if(i!==9) silverRail(house)(A,B);
       continue;
     }
-    G.set(white,.62,.15).tri([-6.5,top,2],at(b,top),at(a,top))
+    house.set(white,.62,.15).tri([-6.5,top,2],at(b,top),at(a,top))
       .tri([-6.5,25.99,2],at(a,25.99),at(b,25.99));
     const n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/1.19);
     const inset = p => between(p,[-6.5,2],.048);
     for(let j=0;j<n;j++) {
       const l=between(a,b,j/n),r=between(a,b,(j+1)/n),u=inset(l),v=inset(r);
       for(const [lo,hi,y] of [[21.9,22.77,22.77],[25.99,top,25.99]]) {
-        G.set(white,.64,.13).quad(at(l,lo),at(r,lo),at(r,hi),at(l,hi))
+        house.set(white,.64,.13).quad(at(l,lo),at(r,lo),at(r,hi),at(l,hi))
           .quad(at(l,y),at(r,y),at(v,y),at(u,y));
-        G.set('#a6a9aa').bar(at(l,lo),at(l,hi),.012);
+        house.set('#a6a9aa').bar(at(l,lo),at(l,hi),.012);
       }
       if(i===5 || i===2 || (i===4 && j===n-1)) {
-        G.set(white,.67,.16).quad(at(l,22.75),at(r,22.75),at(r,26),at(l,26));
+        house.set(white,.67,.16).quad(at(l,22.75),at(r,22.75),at(r,26),at(l,26));
       } else {
-        G.set(j%2?'#476266':'#465e62',.18,.46).quad(at(u,22.75),at(v,22.75),at(v,23.54),at(u,23.54));
-        G.set(j%2?'#668487':'#617e80',.24,.37).quad(at(u,23.54),at(v,23.54),at(v,26),at(u,26));
-        G.set('#34464b',.37,.55).bar(at(u,22.75),at(u,26),.042)
+        house.set(j%2?'#476266':'#465e62',.18,.46).quad(at(u,22.75),at(v,22.75),at(v,23.54),at(u,23.54));
+        house.set(j%2?'#668487':'#617e80',.24,.37).quad(at(u,23.54),at(v,23.54),at(v,26),at(u,26));
+        house.set('#34464b',.37,.55).bar(at(u,22.75),at(u,26),.042)
           .bar(at(u,25.64),at(v,25.64),.026);
       }
     }
-    for(const p of [a,b]) G.set(white).bar(at(p,22.56),at(p,26.1),.12);
+    for(const p of [a,b]) house.set(white).bar(at(p,22.56),at(p,26.1),.12);
   }
-  G.set('#c9cccb').box(-8.4,26.95,3.7,1.38,.38,1.12);
-  entrance(G);
-  G.pop();
+  house.set('#c9cccb').box(-8.4,26.95,3.7,1.38,.38,1.12);
+  entrance(house,pieces.canopy);
+  for(const geo of every) geo.pop();
 }

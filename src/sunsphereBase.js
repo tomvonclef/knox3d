@@ -2,12 +2,13 @@
 const blue = '#164583', grey = '#979c9e', steel = '#abb1b4';
 const radial = (i,r,h) => [r*Math.cos(.108+i*Math.PI/3),h,r*Math.sin(.108+i*Math.PI/3)];
 
-export function lowerTower(G,rail) {
+// struts: the blue braces that reach out past the ring walk
+export function lowerTower(G,struts,rail) {
   const ring = i => radial(i,7.65,19.02);
   for(let i=0;i<6;i++) {
     const a=ring(i), b=ring(i+1);
-    G.set(blue,.49,.42).bar(a,b,.19).bar(radial(i,5.36,19),a,.15)
-      .bar(radial(i,15.42,16.12),radial(i,5.36,19.02),.118)
+    G.set(blue,.49,.42).bar(a,b,.19).bar(radial(i,5.36,19),a,.15);
+    struts.set(blue,.49,.42).bar(radial(i,15.42,16.12),radial(i,5.36,19.02),.118)
       .bar(radial(i,14.05,18.605),radial(i,5.36,22.4),.135)
       .bar(radial(i,11.85,22.405),radial(i,5.36,25.76),.14);
     G.set('#8f9293',.9).tri([0,19.12,0],b.map((v,j)=>j===1?19.12:v),a.map((v,j)=>j===1?19.12:v));
@@ -61,28 +62,28 @@ function letters(G,x,y,z) {
 }
 
 // Broad photovoltaic canopy with a narrower white frame below the panels.
-export function entrance(G) {
+export function entrance(house,canopy) {
   const white='#e5e4df', mid=-1.72;
-  G.set('#e6b724').box(4.69,24.09,-1.02,.24,3.04,3.21);
-  G.set('#565d63').box(4.8,23.83,-1,.12,2.46,1.96);
+  house.set('#e6b724').box(4.69,24.09,-1.02,.24,3.04,3.21);
+  house.set('#565d63').box(4.8,23.83,-1,.12,2.46,1.96);
   for(const s of [-1,1]) {
-    G.set('#31516b',.22,.48).box(4.875,23.82,-1+s*.46,.05,2.34,.88);
-    G.set(steel,.35,.55).box(4.96,23.65,-1+s*.11,.063,.65,.046);
-    G.set(white).box(14.93,25.03,mid+s*2.75,.26,4.14,.23)
+    house.set('#31516b',.22,.48).box(4.875,23.82,-1+s*.46,.05,2.34,.88);
+    house.set(steel,.35,.55).box(4.96,23.65,-1+s*.11,.063,.65,.046);
+    canopy.set(white).box(14.93,25.03,mid+s*2.75,.26,4.14,.23)
       .box(10.24,27.04,mid+s*2.75,9.6,.24,.17);
   }
-  G.set(white).box(14.94,26.88,mid,.24,.42,5.7);
-  letters(G,15.083,26.88,mid);
+  canopy.set(white).box(14.94,26.88,mid,.24,.42,5.7);
+  letters(canopy,15.083,26.88,mid);
   for(let i=0;i<6;i++) {
     const x=6.2+i*1.75;
-    G.set(white).box(x,27.25,mid,.15,.16,10.65);
+    canopy.set(white).box(x,27.25,mid,.15,.16,10.65);
     if(i===5) continue;
     for(let j=0;j<10;j++) {
       const z=mid+(j-4.5)*1.05;
-      G.set('#bac2cc',.42,.46).box(x+.875,27.39,z,1.73,.09,1.04);
-      G.set('#192c49',.28,.33).box(x+.875,27.39,z,1.68,.101,.99);
-      G.set('#607388',.38,.35);
-      for(let k=-2;k<=2;k++) G.box(x+.875,27.39,z+k*.17,1.68,.107,.009);
+      canopy.set('#bac2cc',.42,.46).box(x+.875,27.39,z,1.73,.09,1.04);
+      canopy.set('#192c49',.28,.33).box(x+.875,27.39,z,1.68,.101,.99);
+      canopy.set('#607388',.38,.35);
+      for(let k=-2;k<=2;k++) canopy.box(x+.875,27.39,z+k*.17,1.68,.107,.009);
     }
   }
 }
