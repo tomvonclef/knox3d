@@ -504,6 +504,8 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
   if(henleyPavers>.001) LAY(mb(w,.98,1.)*vec3(.49,.32,.21),henleyPavers)
   if(kLot>.001) LAY(tar(w,q,vec3(.275,.268,.256))*Tn*(1.-.2*smoothstep(.56,.78,fbm(w*.42+17.)))*(1.-.24*(1.-smoothstep(.1,.55,length(fract(q/vec2(2.75,5.8))-.5)*1.6))*step(.62,h21(floor(q/vec2(2.75,5.8))))),kLot)
   if(kSoft>.001){ vec3 g; gN=vec2(0.); if(sk>.5&&sk<1.5){ g=mt(10.,w,1.7,1.6)*vec3(.105,.058,.034)*(.75+.5*fbm(w)); gR=1.; } else { g=lawn(w,q,sk,S); if(mk) g*=vec3(2.2,1.75,1.05); } g*=mix(1.,.62,(1.-smoothstep(.0,.34,L.b+wb))*gD); c=mix(c,g,kSoft); n=mix(n,gN,kSoft); r=mix(r,gR,kSoft); hard=1.-kSoft; }
+  // bare earth in a lawn thins out into the grass
+  bool worn=kd>2.5&&kd<3.5&&kSoft>.5&&sX>-4.; if(worn) kX=smoothstep(-1.1,1.,sX+(fbm(w*.55+5.)-.5)*3.6+(fbm(w*3.1)-.5)*2.2);
   if(kX>.001&&kd>.5&&kd<9.5){ vec3 g; gN=vec2(0.); gR=.9;
    vec2 sc=w-vec2(-254.,101.); float sr=length(sc); if(sr<23.&&kd<9.5){ float a=atan(sc.y,sc.x), n=sr<13.?24.:48., rg=sr/2.6; float jt=max((1.-smoothstep(.012,.03+gW,abs(fract(a/6.2832*n)-.5)*6.2832/n*sr)),(1.-smoothstep(.012,.03+gW,abs(fract(rg)-.5)*2.6)))*clamp(.1/gW,0.,1.); g=mt(2.,w,2.8,.6)*mix(vec3(.37,.345,.3),vec3(.3,.275,.24),cell(vec2(floor(a/6.2832*n+.5),floor(rg+.5)),3.))*(.7+.5*fbm(w*.21)); g*=1.-.32*smoothstep(.52,.75,fbm(w*.33+3.)); float br=smoothstep(.55,.5,abs(sr-10.4)); g=mix(g,mb(vec2(a*sr,sr),.92,1.)*vec3(.23,.14,.105),br*.85); g*=1.-.5*jt*(1.-br); gR=.9; }
    else if(kd<1.5){ g=slabs(w,q,.92,vec3(.41,.355,.29))*Tn; float bd=seam(q.x/7.36,.032)*step(.4,vn(w*.02+3.))*step(-70.,w.x); g=mix(g,mb(q,.92,1.)*vec3(.24,.14,.1),bd*.8); }
@@ -515,7 +517,7 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
     if(abs(jq.x)<.62&&abs(jq.y)<4.3){ vec2 gq=jq/vec2(.047,.062), e=fwidth(gq), f=abs(fract(gq)-.5); float bar=max(smoothstep(.27-e.x,.27+e.x,f.x),smoothstep(.3-e.y,.3+e.y,f.y)); bar=mix(bar,.55,clamp(max(e.x,e.y)*1.6-.4,0.,1.)); g=mix(vec3(.004,.006,.006),mix(vec3(.055,.075,.07),vec3(.09,.1,.09),vn(w*5.)),bar); rw=mix(.6,.3,bar); gN=vec2(0.); }
     gR=rw; }
    else if(kd<2.5){ g=mb(q,.94,1.2)*mix(vec3(.29,.175,.128),vec3(.31,.225,.175),vn(w*.4))*(.8+.4*fbm(w*.5)); float bd=max(seam(q.x/6.6,.05),seam(q.y/6.6,.05)); g=mix(g,vec3(.33,.3,.26)*mt(2.,w,3.,.4),bd); }
-   else if(kd<3.5){ g=mix(mt(8.,w,2.3,1.6),mt(6.,w,4.,1.),.25)*vec3(.25,.178,.112)*(.72+.56*fbm(w*.4)); gR=1.; }
+   else if(kd<3.5){ g=mix(mt(8.,w,2.3,1.6),mt(6.,w,4.,1.),.25)*vec3(.25,.178,.112)*(.72+.56*fbm(w*.4)); if(worn) g*=vec3(1.25,1.38,1.6); gR=1.; }
    else if(kd<4.5){ g=mt(7.,w,1.9,2.2)*mix(vec3(.29,.272,.25),vec3(.2,.155,.12),smoothstep(.3,.75,fbm(w*.15)))*(.8+.4*vn(w*.6)); gR=.97; }
    else if(kd<5.5){
      vec3 surface=pad>-.5 ? courtSurface(court,w,aa) : vec3(.045,.12,.095);
