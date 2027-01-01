@@ -62,14 +62,14 @@ function rowsEnd(x, z, d, k) {
 function standHeight(x, z, top) {
   for (const [s, a, b, far, roof, middle, length, depth] of TOWERS) if (x > a && x < b && z * s > FACE && z * s < far)
     return Math.abs(x - middle) < length / 2 && z * s < SUITES && z * s > SUITES - depth ? SUITE_TOP : roof;
-  const [d, k] = bayAt(x, z);
+  const [d, k] = bayAt(x, z), [mx, mz] = at(k + .5, 45);
   if (d < 0) return PAINT;
   if (d < 34) return lower(d);
   if (d < 36.5) return AISLE;
   if (d < 37) return LIP;
-  const [mx, mz] = at(k + .5, 45);
   if (roofed(mx)) {
-    if (d >= ROOF) return d < 62 ? roofTop(d) : undefined;
+    // The grid's cells on the roof's edge reach past it.
+    if (d >= ROOF) return d < 62 ? roofTop(d) : d < 66 && top > 36 ? -Infinity : undefined;
     return mx < -90 && d > rowsEnd(x, z, d, k) ? TERRACE : upper(d);
   }
   // The gap of a meter or two beside a tower counts as part of the rows.
@@ -98,13 +98,17 @@ export function neylandSurface({ city: { stadium: st }, groundAt }) {
 export function neylandSeatsWalk({ city: { stadium: st } }) {
   const c = Math.cos(st.a), s = Math.sin(st.a), world = (x, z) => [st.cx + c * x - s * z, st.cz + s * x + c * z];
   const decks = [], walls = [], wall = (a, b, lo, hi) => walls.push([...world(...a), ...world(...b), st.y + lo, hi - lo]);
+  // The only way out from the field is a gap in the wall at the north end.
+  // The model doesn't show it. It leads under the stands.
+  const NORTH = NS + 2 * NC + NL, GATE = 5;
   const SIDES = [[0, NS], [NS + NC, NL], [NS + 2 * NC + NL, NS], [2 * NS + 3 * NC + NL, NL]];
   for (let k = 0; k < K; k++) {
     const [mx, mz] = at(k + .5, 45), side = SIDES.find(([a, n]) => k >= a && k < a + n);
     // A straight side needs only one fence.
     if (!side || side[0] === k) {
       const end = k + (side ? side[1] : 1);
-      wall(at(k, 0), at(end, 0), 0, 3);                 // the wall round the field
+      if (k === NORTH) for (const z of [-1, 1]) wall([-60, z * 19], [-60, z * GATE / 2], 0, 3);
+      else wall(at(k, 0), at(end, 0), 0, 3);            // the wall round the field
       wall(at(k, 36.6), at(end, 36.6), AISLE, 23);      // the suites
       wall(at(k, 36.9), at(end, 36.9), 23, LIP);        // the lip in front of the upper deck
     }
@@ -123,7 +127,9 @@ export function neylandSeatsWalk({ city: { stadium: st } }) {
     const front = [p[0] + ux * m, p[1] + uz * m], [ax, az] = world(...front), [bx, bz] = world(front[0] + uz * back, front[1] - ux * back);
     decks.push([ax, st.y + upper(ROOF - 1), az, bx, st.y + upper(59.7), bz, hi - lo + 1]);
   }
-  for (const [side, a, b, far, roof] of TOWERS) {
+  for (const [side, a, b, far, roof, middle, length, depth] of TOWERS) {
+    const [l, r, back, front] = [middle - length / 2, middle + length / 2, side * SUITES, side * (SUITES - depth)], corners = [[l, back], [r, back], [r, front], [l, front]];
+    corners.forEach((p, i) => wall(p, corners[(i + 1) % 4], roof, SUITE_TOP));
     wall([a, side * FACE], [b, side * FACE], AISLE, roof);
     for (const x of [a, b]) wall([x, side * FACE], [x, side * far], AISLE, roof);
   }

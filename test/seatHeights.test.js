@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
 import { andrewJohnson } from '../src/andrewJohnson.js';
-import { place } from '../src/andrewJohnsonRoofs.js';
+import { andrewJohnsonWalk, place } from '../src/andrewJohnsonRoofs.js';
 import { at, K, lastRow, neylandSeatsWalk, roofed, upper } from '../src/neylandSeats.js';
 import { read } from '../src/read-node.js';
 import { buildStadium } from '../src/stadium.js';
@@ -107,4 +107,44 @@ test('the roofs of the Andrew Johnson Building are where the model draws them, u
 test('the walls behind the Andrew Johnson tower stop at the lower roofs', () => {
   const top = (u, v) => Math.max(...W.city.parts.filter(p => p[4] === 396 && p[1] < 300 && within(p[0][0], ...place(u, v))).map(p => p[2] / 10));
   for (const [u, v, y] of [[18, -3, 30.3], [9.6, -10, 36.7], [0, -23, 32.3], [16, 14, 40.1], [-16, 0, 40.1]]) assert.equal(top(u, v), y);
+});
+
+// The fences within r of a place that stop someone whose feet are at y
+const stops = (x, z, y, r = .1) => FENCES.filter(([ax, az, bx, bz, lo, h]) => {
+  const ex = bx - ax, ez = bz - az, u = Math.min(1, Math.max(0, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)));
+  return Math.hypot(x - ax - ex * u, z - az - ez * u) < r && lo <= y + 2.2 && lo + h >= y + .7;
+});
+
+test('the wall round the field is closed except for the gap at the north end', () => {
+  const open = [];
+  for (let k = 0; k < K; k += .02) {
+    const [x, z] = at(k, 0);
+    // at() follows the curve of a corner bay and the fence its chord.
+    if (!stops(...world(x, z), st.y).length) open.push([x, z]);
+  }
+  assert.ok(open.length > 20 && open.every(([x, z]) => x === -60 && Math.abs(z) < 2.5), `${open.slice(0, 4).join(' ')}`);
+  // Nothing else stops them on the way out under the stands.
+  for (let x = -61; x > -121; x--) { const [X, Z] = world(x, 0); assert.ok(!stops(X, Z, W.groundAt(X, Z), .4).length, `${x}`); }
+});
+
+test('nobody walks into the chimney, the sloping glass or the suites on the towers', () => {
+  const wall = (u, v, y) => assert.ok(stops(...place(u, v), y).length, `${u}, ${v} at ${y}`);
+  for (let t = 0; t <= 1; t += .1) {
+    for (const u of [7.22, 9.52]) for (const y of [36.66, 39.41, 81.38]) wall(u, 5.04 + 2.16 * t, y);
+    for (const v of [5.04, 7.2]) for (const y of [36.66, 39.41, 81.38]) wall(7.22 + 2.3 * t, v, y);
+    // Beside the glass, everyone is stopped up to where they could step onto it.
+    for (const u of [-13.94, 7.43]) for (let y = 27; y < 39.9 - 7.62 * t - 1.15; y += 1) wall(u, -19.4 - 8.22 * t, y);
+  }
+  for (const a of andrewJohnsonWalk()) assert.ok(FENCES.some(b => a.every((v, i) => Math.abs(v - b[i]) < .011)), `${a}`);
+  for (const [x, z] of [[-35.7, 97], [37.7, 97], [1, 102.14], [1, 92.1], [-39.75, -95], [40.65, -95], [.45, -102.14], [.45, -88.82]])
+    assert.ok(stops(...world(x, z), st.y + 53.5).length, `${x}, ${z}`);
+});
+
+test('the crown and penthouse of the hotel have the outlines that are drawn', () => {
+  for (let u = -13; u < 10; u += .5) for (let v = -18; v < 18; v += .5) {
+    if (u > 7 && v > 4.9 && v < 7.3) continue;   // the chimney
+    const [x, z] = place(u, v), y = W.surfAt(x, z);
+    assert.equal(within(W.city.parts[187][0][0], x, z), y > 89 && u < 7.43, `crown ${u}, ${v}`);
+    assert.equal(within(W.city.parts[188][0][0], x, z), y > 94, `penthouse ${u}, ${v}`);
+  }
 });

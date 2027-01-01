@@ -170,8 +170,8 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [446.65, 161.43, { r: .6, skip: 1 }],
   [455.2, 159.85, { r: .6, skip: 1 }],
   [427.32, 150.07, { r: .6, skip: 1 }],
-  [440, 170.15, { r: .6, skip: 1 }],
-  [439.2, 164.4, { r: .6, skip: 1 }],
+  [440.98, 169.7, { r: .6, skip: 1 }],
+  [439.17, 163.95, { r: .6, skip: 1 }],
   // Blount Mansion, its dependencies and the Craighead-Jackson House.
   [510.36, 192.34, { r: .6, skip: 1 }],
   [525.25, 204.93, { r: .6, skip: 1 }],
