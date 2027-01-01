@@ -8,7 +8,24 @@ import { centres, yaw } from './courtGround.js';
 const s = Math.sin(yaw), c = Math.cos(yaw);
 const board = 13.1064, rim = 12.73; // 47 ft from centre to baseline, 4 ft back to glass
 const axis = [c, s, -s, c].map(v => v.toFixed(8));
+// Green Magnet, from the October 2025 aerial. The play equipment stands
+// 14 m southeast of the centre. Swings run parallel to the court.
+export const schoolCourt = [788.2, -685.5];
+export const schoolYaw = Math.PI / 6;
+export function playPlacement(x, z, angle) {
+  if (Math.hypot(x - schoolCourt[0], z - schoolCourt[1]) > 12) return [x,z,angle];
+  return [schoolCourt[0] + 14 * Math.sin(schoolYaw), schoolCourt[1] + 14 * Math.cos(schoolYaw), schoolYaw + Math.PI / 2];
+}
+const u = Math.cos(schoolYaw).toFixed(8), v = Math.sin(schoolYaw).toFixed(8);
 export const courtPaint = `
+vec2 schoolFrame(vec2 w) {
+  return mat2(${u},${v},-${v},${u}) * (w - vec2(${schoolCourt}));
+}
+float schoolPad(vec2 p) {
+  float ball=min(9.6-abs(p.x),6.5-abs(p.y));
+  float play=min(min(p.x+8.,25.-p.x),min(p.y-(p.x<8.6?7.7:10.8),22.-p.y));
+  return max(ball,play);
+}
 vec2 courtFrame(vec2 w) {
   return mat2(${axis}) * (w - vec2(${centres[0]}));
 }
@@ -79,6 +96,15 @@ vec3 courtColour(vec2 a) {
 }
 
 vec3 courtSurface(vec2 a, vec2 w, float aa) {
+  // Two green play surfaces at World's Fair Park. The school has a
+  // separate pale court with blue ends and a small centre circle.
+  if(w.x<0.) return w.y<0. ? vec3(.24,.29,.21) : vec3(.28,.30,.20);
+  if(w.x>750.){
+    if(a.y>7.) return vec3(.19,.29,.18);
+    vec2 p=abs(a);
+    float d=min(length(p)-1.5, length(vec2(p.x-9.6,p.y))-4.7);
+    return mix(vec3(.69,.68,.65),vec3(.23,.43,.64),1.-smoothstep(-aa,aa,d));
+  }
   vec2 b = mat2(${axis}) * (w - vec2(${centres[1]}));
   vec2 p = abs(abs(a.x) < abs(b.x) ? a : b);
   // Fold both ends about halfway. Distances in meters on a 94 by 50 ft court.

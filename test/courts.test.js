@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
 import { centres, yaw } from '../src/courtGround.js';
-import { ballCourts } from '../src/ballCourts.js';
+import { ballCourts, playPlacement, schoolCourt, schoolYaw } from '../src/ballCourts.js';
 
 const s = Math.sin(yaw), c = Math.cos(yaw);
 const point = ([x, z], u, v) => [x + s * u + c * v, z + c * u - s * v];
@@ -39,4 +39,26 @@ test('court centre lines and approaches follow the measured grade and remain wal
   // The steep bank immediately outside the south-east corner must remain.
   assert.ok(W.groundAt(560, -480) > 25.6);
   assert.ok(Math.abs(W.groundAt(582.83, -504.7) - 32.302) < .01);
+});
+
+test('Green Magnet equipment fits south of the court and the park sets stay put', async () => {
+  const W = await loadWorld(read);
+  const sets = W.extra.play.map(r => {
+    const mid = [0,0];
+    r.forEach((value,i) => mid[i%2] += value / (5*r.length));
+    return mid;
+  });
+  assert.equal(sets.length, 3);
+  for (const [x,z] of sets.filter(([x]) => x < 0)) {
+    assert.deepEqual(playPlacement(x,z,1.2), [x,z,1.2]);
+  }
+  const [x,z,angle] = playPlacement(...sets.find(([x]) => x > 0), 1.2);
+  // Local bounds of the slide, platform, steps and swing legs including radii.
+  for (const u of [-3.2,4.4]) for (const v of [-1.9,7.5]) {
+    const dx = x + u*Math.cos(angle) + v*Math.sin(angle) - schoolCourt[0];
+    const dz = z - u*Math.sin(angle) + v*Math.cos(angle) - schoolCourt[1];
+    const along = dx*Math.cos(schoolYaw) - dz*Math.sin(schoolYaw);
+    const across = dx*Math.sin(schoolYaw) + dz*Math.cos(schoolYaw);
+    assert.ok(along > -8 && along < 8.6 && across > 7.7 && across < 22);
+  }
 });
