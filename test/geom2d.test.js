@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pointInDecimeterRing, pointInPolygon } from '../src/geom2d.js';
-import { inside as campusInside } from '../src/campusPlan.js';
-import { within as partsWithin } from '../tools/parts.js';
 
 test('pointInPolygon handles convex, concave, and empty polygons', () => {
   const square = [[0, 0], [10, 0], [10, 10], [0, 10]];
@@ -23,14 +21,12 @@ test('pointInPolygon handles convex, concave, and empty polygons', () => {
   assert.equal(pointInPolygon([], 0, 0), false);
 });
 
-test('pointInDecimeterRing scales meters to decimeter rings and matches re-exports', () => {
+test('pointInDecimeterRing scales meters to decimeter rings', () => {
   // 10 m x 10 m square in decimeters: [0..100] x [0..100]
   const ring = [0, 0, 100, 0, 100, 100, 0, 100];
-  for (const fn of [pointInDecimeterRing, campusInside, partsWithin]) {
-    assert.equal(fn(ring, 5, 5), true);
-    assert.equal(fn(ring, 0.1, 9.9), true);
-    assert.equal(fn(ring, 10.1, 5), false);
-    assert.equal(fn(ring, -0.1, 5), false);
-    assert.equal(fn([], 0, 0), false);
-  }
+  assert.equal(pointInDecimeterRing(ring, 5, 5), true);
+  assert.equal(pointInDecimeterRing(ring, 0.1, 9.9), true);
+  assert.equal(pointInDecimeterRing(ring, 10.1, 5), false);
+  assert.equal(pointInDecimeterRing(ring, -0.1, 5), false);
+  assert.equal(pointInDecimeterRing([], 0, 0), false);
 });

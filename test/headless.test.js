@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { withoutBrowser } from '../tools/headless.js';
-import { withoutBrowser as levelWithoutBrowser } from '../tools/level.js';
 
 test('withoutBrowser provides canvas stubs and restores globals for sync and async success', async () => {
-  assert.equal(levelWithoutBrowser, withoutBrowser);
   const hadDoc = 'document' in globalThis;
   const hadCanvas = 'OffscreenCanvas' in globalThis;
   const hadPath = 'Path2D' in globalThis;

@@ -3,17 +3,13 @@ import test from 'node:test';
 import { faultsIn, readBlock } from '../tools/bakeCheck.js';
 import { Glb } from '../tools/glb.js';
 
-function makeGlb({ withBaseColor = true, withNight = false, withUv = true, rootTranslation = [10, 0, -20] } = {}) {
+function makeGlb({ withNight = false, rootTranslation = [10, 0, -20] } = {}) {
   const glb = new Glb();
   const pos = new Float32Array([0, 0, 0, 2, 0, 0, 0, 2, 0]);
   const nor = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]);
-  const uv = withUv ? new Float32Array([0, 0, 1, 0, 0, 1]) : undefined;
+  const uv = new Float32Array([0, 0, 1, 0, 0, 1]);
   const idx = new Uint16Array([0, 1, 2]);
-  const pbr = { baseColorFactor: [1, 1, 1, 1] };
-  if (withBaseColor) {
-    const tex = glb.texture(new Uint8Array([1, 2, 3, 4]), 'image/png', 'day');
-    pbr.baseColorTexture = { index: tex };
-  }
+  const pbr = { baseColorFactor: [1, 1, 1, 1], baseColorTexture: { index: glb.texture(new Uint8Array([1, 2, 3, 4]), 'image/png', 'day') } };
   const mat = { pbrMetallicRoughness: pbr, extras: { nightEmissiveStrength: 4, nightEmissiveFactor: [0.5, 0.25, 0] } };
   if (withNight) {
     const night = glb.texture(new Uint8Array([5, 6, 7, 8]), 'image/png', 'night');
@@ -58,7 +54,7 @@ test('readBlock extracts textured triangles, root translation, and night metadat
   const nightPx = new Uint8ClampedArray(16).fill(90);
   stubImageGlobals(t, new Map([[1, dayPx], [5, nightPx]]));
 
-  const withFactor = await readBlock(makeGlb({ withBaseColor: true, withNight: false, rootTranslation: [10, 5, -20] }));
+  const withFactor = await readBlock(makeGlb({ withNight: false, rootTranslation: [10, 5, -20] }));
   assert.ok(withFactor.has('test_landmark'));
   const entries = [...withFactor.get('test_landmark').values()].flat();
   assert.equal(entries.length, 1);
@@ -69,7 +65,7 @@ test('readBlock extracts textured triangles, root translation, and night metadat
   assert.equal(entries[0].look.strength, 4);
   assert.deepEqual(entries[0].look.even, [0.5, 0.25, 0]);
 
-  const withNight = await readBlock(makeGlb({ withBaseColor: true, withNight: true }));
+  const withNight = await readBlock(makeGlb({ withNight: true }));
   const nightEntry = [...withNight.get('test_landmark').values()].flat()[0];
   assert.equal(nightEntry.look.night.data, nightPx);
   assert.equal(nightEntry.look.even, null);

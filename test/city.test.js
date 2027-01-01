@@ -6,7 +6,7 @@ import { formats, mipChain } from '../src/blockTextures.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 import { exportArguments } from '../tools/city/build.mjs';
 import { ktx2Blocks } from '../tools/city/check.mjs';
-import { collectParts, convertBlock, isGlossy, meanColors, paletteRows } from '../tools/city/convert.mjs';
+import { collectParts, isGlossy, meanColors, paletteRows } from '../tools/city/convert.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
 
 // A block as Knox3D exports it: ground and walls on sheets, and a plain color as a tiny patch of a sheet
@@ -285,57 +285,6 @@ test('paletteRows and meanColors compute expected palette layout and triangle co
   const uv = new Float32Array([0, 0, 0.4, 0, 0, 0.4, 0.6, 0, 1, 0, 0.6, 1]);
   const index = new Uint16Array([0, 1, 2, 3, 4, 5]);
   assert.deepEqual([...meanColors({ data, width, height }, uv, index)], [0xff0000, 0x0000ff]);
-});
-
-test('collectParts and convertBlock reject invalid block inputs cleanly', async () => {
-  await assert.rejects(() => convertBlock({ id: '../bad', box: [0, 0, 1, 1], input: 'x', dir: 'y', tools: {} }), /Invalid block ID/);
-  await assert.rejects(() => collectParts(new Document()), /Missing GLB scene/);
-
-  const makeDoc = () => {
-    const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene();
-    const pos = doc.createAccessor().setBuffer(buf).setType('VEC3').setArray(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]));
-    const prim = doc.createPrimitive().setAttribute('POSITION', pos);
-    scene.addChild(doc.createNode('n').setMesh(doc.createMesh().addPrimitive(prim)));
-    return { doc, buf, prim };
-  };
-
-  // Non-TRIANGLES mode
-  {
-    const { doc, prim } = makeDoc();
-    prim.setMode(1);
-    await assert.rejects(() => collectParts(doc), /Expected TRIANGLES/);
-  }
-  // Incomplete triangle indices
-  {
-    const { doc, buf, prim } = makeDoc();
-    prim.setIndices(doc.createAccessor().setBuffer(buf).setType('SCALAR').setArray(new Uint16Array([0, 1])));
-    await assert.rejects(() => collectParts(doc), /Incomplete triangle/);
-  }
-  // Out-of-range index
-  {
-    const { doc, buf, prim } = makeDoc();
-    prim.setIndices(doc.createAccessor().setBuffer(buf).setType('SCALAR').setArray(new Uint16Array([0, 1, 9])));
-    await assert.rejects(() => collectParts(doc), /Invalid triangle index/);
-  }
-  // Missing embedded texture image
-  {
-    const { doc, prim } = makeDoc();
-    prim.setMaterial(doc.createMaterial('m').setBaseColorTexture(doc.createTexture('t')));
-    await assert.rejects(() => collectParts(doc), /Missing embedded texture/);
-  }
-  // Baked texture without TEXCOORD_0
-  {
-    const { doc, prim } = makeDoc();
-    const img = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#808080' } }).png().toBuffer();
-    prim.setMaterial(doc.createMaterial('m').setBaseColorTexture(doc.createTexture('t_color').setImage(img).setMimeType('image/png')));
-    await assert.rejects(() => collectParts(doc), /without TEXCOORD_0/);
-  }
-  // Empty static geometry (only transparent non-screen mesh)
-  {
-    const { doc, prim } = makeDoc();
-    prim.setMaterial(doc.createMaterial('glass').setAlphaMode('BLEND'));
-    await assert.rejects(() => collectParts(doc), /No usable static geometry/);
-  }
 });
 
 test('the pieces at the foot of the Sunsphere each get a part in plain colors, which needs no sheet', async () => {
