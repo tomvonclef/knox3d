@@ -782,6 +782,15 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === 755.8 && z === -6.1 ||
           // The upright detection is replaced by the leaning tree above.
           x === 589.8 && z === 330.7 ||
+          // Crown centres over the covered stairs and brick blocks at the hill flats.
+          x === 754.6 && z === -502.3 || x === 676.4 && z === -503.4 ||
+          x === 685.8 && z === -540.4 || x === 613.4 && z === -489.2 ||
+          x === 659.5 && z === -540.2 || x === 635.9 && z === -448.6 ||
+          x === 722.3 && z === -498.5 || x === 738.1 && z === -511.4 ||
+          x === 700.6 && z === -533.8 || x === 714.4 && z === -524.5 ||
+          x === 661.5 && z === -504.3 ||
+          // Canopy over the tracks does not locate a trunk beside the rails.
+          x === -205.2 && z === 867.3 || x === 792.3 && z === 474.1 ||
           // Six false detections on turf north of Garage C. The west
           // tree shifts to the row and the east crown gets narrower.
           x === 954.1 && z === -338.8 || x === 985.8 && z === -357.3 ||
