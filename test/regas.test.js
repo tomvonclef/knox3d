@@ -144,7 +144,11 @@ test('the market name fits on the sign board between its piers', () => {
 });
 
 test('people stand on the courtyard, not in the air level with the roof', () => {
-  const down = new T.Vector3(0, -1, 0), drawn = (x, z) => new T.Raycaster(new T.Vector3(x, height(FLOORS[0]) + 2.4, z), down).intersectObject(mesh)[0].point.y;
+  // Only the faces near the paving, as a ray tries every face
+  const low = height(FLOORS[0]) - .1, near = [], down = new T.Vector3(0, -1, 0);
+  for (let i = 0; i < g.p.length; i += 9) if ([1, 4, 7].some(k => g.p[i + k] > low) && [1, 4, 7].some(k => g.p[i + k] < low + 2.5)) near.push(...g.p.slice(i, i + 9));
+  const part = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(near, 3)), mesh.material);
+  const drawn = (x, z) => new T.Raycaster(new T.Vector3(x, low + 2.5, z), down).intersectObject(part)[0].point.y;
   // 30 cm in from the walls and the guard. Look from head height, under the
   // balconies. What is above the paving is furniture or plants.
   let bare = 0, all = 0;
