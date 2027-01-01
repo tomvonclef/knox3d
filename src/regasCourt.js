@@ -35,17 +35,13 @@ export function regasCourtLevels(W) {
   W.city.parts.push([[podium], part[1], Math.round(PAVING * 10), [...part[3]], part[4], [...part[5]], 0]);
 
   // The 2 m grid can't follow the walls and the guard, which cross it at an
-  // angle. Without exact edges, people would fall through the paving beside
-  // the guard, or stand in the air outside it.
-  const at = (x, z) => {
+  // angle, so W.surf keeps the roof here and surfAt asks this first. From the
+  // grid, people would fall through the paving beside the guard, stand in the
+  // air outside it or drop off the roof before its edge.
+  return (x, z) => {
     if (Math.abs(x - x0) > 26 || Math.abs(z - z0) > 26) return;
     const [u, d] = plan(x, z);
     if (d > BACK || d < FRONT - 10 || !across(u, d)) return;
     return d >= FRONT ? PAVING : W.groundAt(x, z);
   };
-  for (let z = Math.floor(z0) | 1, j = -28; j <= 28; j += 2) for (let x = Math.floor(x0) | 1, i = -28; i <= 28; i += 2) {
-    const h = at(x + i, z + j);
-    if (h !== undefined) W.surf[((z + j + 1024) >> 1) * 1024 + ((x + i + 1024) >> 1)] = h;
-  }
-  return at;
 }

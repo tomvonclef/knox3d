@@ -161,7 +161,9 @@ test('people stand on the courtyard, not in the air level with the roof', () => 
     assert.equal(W.surfAt(...out), W.groundAt(...out));
     assert.ok(W.surfAt(...back) > 54);
   }
-  for (const u of [110, 246]) assert.ok(W.surfAt(...place(u, 20)) > 54);
+  // The roof reaches the edge that is drawn, 5 cm from the walls.
+  for (let d = -2; d < 40; d += .5) for (const u of d > 9.2 ? [117.7, 237.9] : [119.2, 236.4]) assert.ok(W.surfAt(...place(u, d)) > 54, `${u}, ${d}`);
+  for (let u = 118; u < 237.7; u += .5) assert.ok(W.surfAt(...place(u, 40.2)) > 54, `${u}, 40.2`);
 });
 
 test('the courtyard is open to the sky between the walls and over the shops', () => {
