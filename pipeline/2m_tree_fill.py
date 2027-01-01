@@ -3,7 +3,8 @@
 Edits trees.dat in place. The first BASE trees keep their place and number, because the city's random looks follow the numbers:
   1. a tree as tall as the wire above it gets the height of its own crown.
   2. a detection with nothing tall in 2016 and nothing green in 2025 gets height 0, which src/trees.js skips. So does one whose height is
-     the roof of a building that is gone: a new lawn under it looked like a crown
+     the roof of a building that is gone: a new lawn under it looked like a crown. So do the ones under "false" in false_trees.json, each judged
+     by eye. The rows under "standing" have a tree or shrub, and those under "unsure" may have: they stay
   3. where the canopy mask is still bare, new trees go at the end of the file, but not where trees have been felled since the survey
 New trees stay out of the places that 2m_tree_places.mjs lists: whatever someone planted, moved or cleared by hand. Run it again as often as you like. It writes the file once, at the end.
 Run it after 2b_land.py, and 2k_covers.mjs and tools/gis.mjs after it.
@@ -42,7 +43,13 @@ for tx, tz in [(630.8, -894.5)]:                            # felled: open lawn 
 # One crown 24 m across and 20 m high stands west of this detection, in the survey and in the 2025 aerial.
 BROAD = (4985, -1550, 20.5, 12); i = int(np.hypot(x - 5103, z + 1547).argmin())
 if np.hypot(x[i] - 5103, z[i] + 1547) < 2: x[i], z[i] = BROAD[:2]; y[i] = round(float(dtm[-155 + 1024, 498 + 1024])*100 + 2000); h[i] = round(BROAD[2]*7); r[i] = BROAD[3]*20
-print('lowered', lowered, 'hidden', hidden); P = places(x, z, y, h, r, c)
+# Judged by eye. The false ones count as standing until the woods are full, or a new tree could take their place. A fourth number is the height that a tree
+# had, so a row moved to another group brings its tree back.
+EYE = json.load(open(f'{HERE}/false_trees.json')); FALSE = [q[0] for q in EYE['false']]
+for i, tx, tz, *H in EYE['false'] + EYE['standing'] + EYE['unsure']:
+    assert (x[i], z[i]) == (round(tx*10), round(tz*10)), f'tree {i} has moved'
+    if H: h[i] = H[0]
+print('lowered', lowered, 'hidden', hidden, 'and by eye', len(FALSE)); P = places(x, z, y, h, r, c)
 
 # ---- where the woods have been felled since the survey of 2016
 # The canopy mask only asks for green in 2025, and grass, brush and kudzu are green too. In the later aerials cleared ground is even over a wide area:
@@ -127,4 +134,5 @@ for turn in range(9):
     for q in A: q[4] = round(min(q[4], at.get((round(q[0]*10), round(q[1]*10)), q[4]))*20)/20
     print('turn', turn + 1, 'added', len(more)); m = discs(P['drawn'] + P['fill'])
 print('added', len(A), dict(zip(*[q.tolist() for q in np.unique(A[:, 4].round(), return_counts=True)])), 'height', np.percentile(A[:, 3], [10, 50, 90]).round(1))
+h[FALSE] = 0
 b = pack(*full(A)); open(FILE, 'wb').write(b); print('trees.dat', BASE + len(A), 'trees', len(b), 'bytes')
