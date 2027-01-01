@@ -877,9 +877,31 @@ const JACKSON_LIGHT = `
   }
 `;
 
+// The two paintings on Jackson: the middle, width and height of each in meters along and up the wall, and its columns in their picture.
+export const JACKSON_PAINTINGS = [
+  { x: 4.01, y: 24.029, w: 1.16, h: 2.412, start: 0, end: 258 },
+  { x: 13.92, y: 25.044, w: 6.28, h: 4.39, start: 269, end: 1024 },
+];
+
+// The joints of the wall's own bricks (pattern 23 in common.js) where a painting covers them, as rectangles of its picture: x, y, width
+// and height in pixels. from: where the wall starts in the mesh's own x, and slope: how far that x moves for each meter along the wall.
+export function jointsIn({ x, y, w, h, start, end }, rows, from, slope) {
+  const across = (end - start) / w, up = rows / h, left = x - w / 2, top = y + h / 2, rects = [];
+  const ends = [left, left + w].map(run => (from + run * slope) / .24).sort((p, q) => p - q);
+  for (let r = Math.floor((top - h) / .08); r * .08 < top; r++) {
+    const bed = (top - r * .08) * up;
+    rects.push([start, bed - .005 * up, end - start, .01 * up]);
+    for (let k = Math.ceil(ends[0] + r / 2); k <= ends[1] + r / 2; k++) {
+      rects.push([start + (((k - r / 2) * .24 - from) / slope - left - .004) * across, bed - .08 * up, .008 * across, .08 * up]);
+    }
+  }
+  return rects;
+}
+
 // Flat-color drawings of the paintings on Jackson, which belong to their artists.
 // The large panel and the narrow figure have separate wall positions.
 function wallPaint(mesh, a, b) {
+  const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
   const mat = wallArt(
     1024,
     768,
@@ -1026,9 +1048,12 @@ function wallPaint(mesh, a, b) {
         p.fillStyle=i%2?'#191d2640':'#f3d6b337';
         p.fillRect(weather()*1024,weather()*768,weather()*3+.5,weather()*2+.5);
       }
-      for (let y=12;y<768;y+=14) {
-        p.fillStyle='#40262926'; p.fillRect(0,y,1024,2);
-        for(let x=(y%28)*1.5;x<1024;x+=42) p.fillRect(x,y,1.5,14);
+      p.fillStyle = '#40262926';
+      for (const painting of JACKSON_PAINTINGS) {
+        p.save();
+        p.beginPath(); p.rect(painting.start, 0, painting.end - painting.start, 768); p.clip();
+        for (const joint of jointsIn(painting, 768, a[0], Math.cos(angle))) p.fillRect(...joint);
+        p.restore();
       }
       p.globalCompositeOperation='source-over';
     },
@@ -1037,8 +1062,7 @@ function wallPaint(mesh, a, b) {
     { pars: 'varying vec3 vWall;' + JACKSON_LIGHT, vpars: 'varying vec3 vWall;', begin: 'vWall=position;' }
   );
   mat.alphaTest = .42;
-  const angle = Math.atan2(a[1] - b[1], b[0] - a[0]);
-  function panel(x, y, w, h, start, end) {
+  function panel({ x, y, w, h, start, end }) {
     const geo = new T.PlaneGeometry(w, h),
       uv = geo.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setX(i, (start + (end - start) * uv.getX(i)) / 1024);
@@ -1046,7 +1070,7 @@ function wallPaint(mesh, a, b) {
       .rotateY(angle)
       .translate(a[0] + x * Math.cos(angle) + .023 * Math.sin(angle), y, a[1] - x * Math.sin(angle) + .023 * Math.cos(angle));
   }
-  const m = new T.Mesh(mergeGeometries([panel(4.01,24.029,1.16,2.412,0,258), panel(13.92, 25.044, 6.28, 4.39, 269, 1024)]), mat);
+  const m = new T.Mesh(mergeGeometries(JACKSON_PAINTINGS.map(panel)), mat);
   m.name = 'jackson_painted_panels';
   m.receiveShadow = true;
   mesh.add(m);
