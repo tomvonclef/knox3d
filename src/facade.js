@@ -15,7 +15,7 @@ float skyVis(vec3 r, float v){ float az=atan(r.x,r.z)*7.; float k=floor(az), sk=
 vec3 lampOn(vec3 w, float v){ return w*lampAt(vP.xz)*uNight*uNight*1.7*exp(-v*.085); }
 vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=floor(vS.w+.5), u=vW.x, v=vW.y, L=vW.z, H=vW.w; gRo=.92; gMe=0.; gEm=vec3(0.); gTl=vec2(0.); gFl=1.;
  float wt=mod(rc,8.), tp=mod(floor(rc/8.),4.), pr=mod(floor(rc/32.),2.), bd=mod(floor(rc/64.),4.), sc=mod(floor(rc/256.),4.), nw=mod(floor(rc/1024.),2.), gt=mod(floor(rc/2048.),4.); float h0=fract(sd*.6180), h1=fract(sd*.3719), h2=fract(sd*.7548); bool tva=st>1.5&&st<2.5&&wt>.5&&wt<1.5&&gt>2.5; if(tva) h1=0.;
- float fu=fwidth(u)+1e-4, fv=fwidth(v)+1e-4, aa=max(fu,fv), near=1.-smoothstep(.012,.05,aa), mid=1.-smoothstep(.05,.35,aa);
+ float fu=fwidth(u)+1e-4, fv=fwidth(v)+1e-4, aa=max(fu,fv), near=1.-smoothstep(.01,.03,aa), mid=1.-smoothstep(.05,.35,aa); // near ends where a course is 2.5 pixels high, or the joints flicker as the camera moves
  // ---- the wall itself
  bool br=st<.5||(st<1.5&&kd>.5&&kd<2.5)||(st>4.5&&st<5.5&&c.r>c.b*1.6); vec3 w=c; if(br) w=fired(c); float big=fbm(vec2(u*.33+sd*1.3,v*.21)), streak=vn(vec2(u*1.7+sd*3.1,v*.13)), fine=vn(vec2(u*5.3+sd,v*2.9));
  if(br){ vec2 k=vec2(u/.215,v/.074); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 id=floor(k), q=fract(k)-.5; float b=h21(mod(id,vec2(311.,197.))+h0*17.); float mo=max(smoothstep(.34,.45,abs(q.y)),smoothstep(.45,.49,abs(q.x)));
