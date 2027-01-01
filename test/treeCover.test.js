@@ -61,13 +61,14 @@ test('the new trees keep away from those planted by hand', () => {
 // Places in trees.dat, and the height in sevenths of a meter that the crown under the wire has
 const WIRED = [
   [26, 113], [41, 160], [47, 115], [48, 141], [75, 108], [135, 106], [173, 48], [176, 104], [183, 73], [205, 111], [242, 104], [253, 116], [256, 106],
-  [269, 69], [311, 120], [327, 96], [428, 114], [443, 71], [671, 33], [686, 44], [714, 83], [809, 82], [869, 48], [979, 28], [1008, 38], [1021, 37],
+  [269, 69], [311, 120], [327, 96], [428, 114], [443, 71], [671, 33], [686, 44], [714, 83], [809, 82], [869, 48], [979, 28], [1008, 38],
   [1176, 71], [1287, 53], [1305, 59], [1554, 55], [1895, 50], [1902, 57], [2111, 55], [2215, 40], [2434, 50]
 ];
-// Detections with no tree: nothing there in the survey or the 2025 aerial, a roof that is gone, and one felled tree
+// Detections with no tree: nothing there in the survey or the 2025 aerial, a roof that is gone, one felled tree, and three
+// that stood in First Creek's mouth
 const FALSE = [
-  372, 415, 1744, 2681, 2960, 2993, 3223, 3341, 3351, 3371, 3373, 3398, 3458, 3471, 3479, 3506, 3562, 3577, 3589, 3591, 3654, 3686, 3687, 3690, 3691,
-  3709, 3720, 3838, 3859, 3869, 3873, 3876, 3904, 3969, 4005, 4041, 4046, 4050, 4053, 4080
+  372, 415, 1021, 1744, 2681, 2960, 2993, 3223, 3341, 3351, 3371, 3373, 3398, 3458, 3471, 3479, 3506, 3562, 3577, 3589, 3591, 3654, 3686, 3687, 3690, 3691,
+  3709, 3720, 3838, 3859, 3869, 3873, 3876, 3904, 3969, 4005, 4041, 4046, 4050, 4053, 4080, 4386, 4600
 ];
 
 test('a tree measured on a wire has the height of its own crown', () => {
@@ -80,7 +81,7 @@ test('a tree measured on a wire has the height of its own crown', () => {
 
 test('no wire or stray return above the crown sets a height', () => {
   // The first repair stopped at a second wire or at one return above these crowns, and left them 2 to 12 m too tall.
-  for (const [x, z, h] of [[329.2, -744.9, 11.9], [323.8, -727.4, 4], [384.6, 318.4, 16.6], [663.3, 215.5, 5.4], [-999.3, 316.2, 5.8]]) {
+  for (const [x, z, h] of [[329.2, -744.9, 11.9], [323.8, -727.4, 4], [384.6, 318.4, 16.6], [-999.3, 316.2, 5.8]]) {
     const t = list.find(t => t.x === x && t.z === z);
     assert.ok(t && Math.abs(t.h - h) < .2, `${x}, ${z}: ${t?.h} m`);
   }

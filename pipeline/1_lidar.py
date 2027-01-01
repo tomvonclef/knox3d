@@ -40,6 +40,8 @@ if __name__ == '__main__':
     def fill(a, bad):
         idx = ndi.distance_transform_edt(bad, return_distances=False, return_indices=True); return a[tuple(idx)]
     dtm = np.where(gn > 0, gs / np.maximum(gn, 1), 0).astype(np.float32)
+    # A few returns, echoes, lie below the river. Alone, they dig a pit in a street as wide as the blur below.
+    stray = (gn > 0) & (dtm < 247.72 - 2); gn = np.where(stray, 0, gn); print('ground cells below the river', int(stray.sum()))
     # inverse-distance-ish fill: nearest, then blur only the filled cells
     f = fill(dtm, gn == 0); 
     for s in (12, 6, 3): f = np.where(gn > 0, dtm, ndi.gaussian_filter(f, s))

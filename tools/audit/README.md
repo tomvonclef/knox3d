@@ -83,7 +83,7 @@ The inventory was read once for this, on December 31, 2026. The audit doesn't do
 
 ## Trials
 
-`trials/` holds first versions of repairs that aren't in the map yet: two patches for the pipeline (`ground_1_lidar.patch`, `ground_2_city.patch`), the area where they may act (`ground_mask.py`), and fits for houses and stepped roofs. The fit for bridge decks is `scripts/51_deckslab.py fit`. Set `AUDIT_W` to a finished work folder to run them. Delete each one when its repair lands.
+`trials/` holds first versions of repairs that aren't in the map yet: fits for houses and stepped roofs. The fit for bridge decks is `scripts/51_deckslab.py fit`. Set `AUDIT_W` to a finished work folder to run them. Delete each one when its repair lands.
 
 ## Sources and licenses
 
