@@ -121,6 +121,8 @@ import { riverfrontGarages } from './riverfrontGarages.js';
 import { gradeRiverfrontParking } from './riverfrontParking.js';
 import { blountLevels, blountWalk } from './blountCourt.js';
 import { mimosaStreet, onMimosa } from './mimosaRoad.js';
+import { andrewJohnsonLevels } from './andrewJohnsonRoofs.js';
+import { neylandSurface } from './neylandSeats.js';
 import { regasCourtLevels } from './regasCourt.js';
 import { mimosaLevels } from './mimosaSheds.js';
 import { lowerColiseumGround } from './coliseumRamps.js';
@@ -265,8 +267,17 @@ export async function loadWorld(read) {
   // Check before shifting, since bitwise conversion truncates negative fractions toward zero.
   const inGrid = (x, z) => x >= -HALF && x < HALF && z >= -HALF && z < HALF;
   // top surface (roofs, decks, ground), 2 m cells
-  let regasCourt = () => undefined;
+  let regasCourt = () => undefined, stands = (x, z, top) => top, hotel = stands;
   W.surfAt = (x, z) => {
+    const top = W.seedSurfAt(x, z);
+    if (x < -290 && z > 700 && x > -570 && z < 980) return stands(x, z, top);
+    if (x > 400 && x < 480 && z > 130 && z < 210) return hotel(x, z, top);
+    return top;
+  };
+  // The same without the exact stands of Neyland and roofs of the Andrew
+  // Johnson Building. Seeded draws that ask for a height ask for this one, so
+  // that cars and street furniture across the city keep their places.
+  W.seedSurfAt = (x, z) => {
     const ramp = theatreHeight(x,z) ?? visionHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
@@ -402,6 +413,7 @@ export async function loadWorld(read) {
   }
   openForecourt(W);
   regasCourt = regasCourtLevels(W);
+  hotel = andrewJohnsonLevels(W);
   // Here the only raised walks are the strips in tickleWalk(). On the
   // steep grade around them even a cell's center can stand 1.4 m above
   // its downhill corner. Keep that slope out of the bridge interpolation.
@@ -434,5 +446,6 @@ export async function loadWorld(read) {
     return w > .01 ? s / w : h; };
   atchleySurface(W);
   baySurface(W);
+  stands = neylandSurface(W);
   return W;
 }

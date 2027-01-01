@@ -21,6 +21,7 @@ const EXCEPT = {
   1165: 'Hill flats: the sample is brighter than white. The roof matches the others in its row',
   1171: 'Hill flats: the same',
   1289: 'Convention center: a glass roof',
+  1329: 'Andrew Johnson Building: the strip beside the tower. The sample is the average over the whole base, which the map has as one block',
 };
 
 test('landmarks draw flat roofs in their color in the aerial', async () => {
