@@ -26,7 +26,7 @@ export function crossingSignal(G, x, h, z, green, red) {
     for (let j = 0; j < 3; j++) {
       G.set('#101312', .55, .31).cyl(0, 5.01 - .33 * j, .533, .142, .177, 10, 1, Math.PI / 2, 0, 0, true);
       const on = j === (a === red ? 0 : 2);
-      G.set(on ? (j ? '#29f88b' : '#ff3520') : '#211f1b', .26, 0, on ? 1.6 : 0)
+      G.set(on ? (j ? '#29f88b' : '#ff3520') : '#211f1b', .26, 0, on ? 1.6 : 0).lens()
         .cyl(0, 5.01 - .33 * j, .473, .115, .048, 12, 1, Math.PI / 2);
     }
     G.pop();

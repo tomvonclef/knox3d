@@ -436,7 +436,7 @@ function summitCrossing(W, add) {
     for (const [i, colour] of ['#f13520', '#e68813', '#47efae'].entries()) {
       const y = .35 - i * .35, on = i === (red ? 0 : 2);
       metal().cyl(0, y, .198, .154, .168, 10, 1, turn, 0, 0, true);
-      g.set(on ? colour : ['#441615', '#40291b', '#113026'][i], .35, .03, on ? 3.6 : 0)
+      g.set(on ? colour : ['#441615', '#40291b', '#113026'][i], .35, .03, on ? 3.6 : 0).lens()
         .cyl(0, y, .129, .142, .026, 12, 1, turn);
     }
     g.pop();

@@ -613,7 +613,7 @@ function signal(G, W) {
       for (let j = 0; j < 3; j++) {
         const on = j === (turn ? 2 : 0), t = h + .34 - j * .34;
         G.set(IRON, .54, .35).cyl(x, t, .18, .163, .125, 9, 1, Q, 0, 0, true);
-        G.set(on ? turn ? '#26dc9d' : '#ec2e24' : ['#4d1713', '#513022', '#112d26'][j], .37, 0, on ? 2.7 : 0)
+        G.set(on ? turn ? '#26dc9d' : '#ec2e24' : ['#4d1713', '#513022', '#112d26'][j], .37, 0, on ? 2.7 : 0).lens()
           .cyl(x, t, .156, .142, .033, 9, 1, Q);
       }
     }
