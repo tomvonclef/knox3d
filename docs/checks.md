@@ -2,6 +2,17 @@
 
 Verification workflows for inspecting the browser model, exported glTF scenes and Blender renders. For targeted inspection logs, see [`checks/area-checks.md`](../checks/area-checks.md), [`checks/jackson-ramps.md`](../checks/jackson-ramps.md) and [`checks/sunsphere.md`](../checks/sunsphere.md).
 
+## The test suite
+
+GitHub runs the whole suite for every pull request to `main`, drafts included, and again after each push. [The workflow](../.github/workflows/tests.yml) splits it into four parts, and the check named All tests passes only if every part does. Its summary says how many tests passed, failed and were skipped.
+
+- **While you work,** run only the test files for what you changed: `node --test test/lanes.test.js test/piers.test.js`. Leave the whole suite to GitHub, so that agents on one computer don't wait for each other. Run it yourself, with `node --test`, only if GitHub can't.
+- **See the result** with `gh pr checks <number> --watch`. If a test fails, `gh run view <run> --log-failed` shows why.
+- **What it tests** is your branch merged into `main` as `main` was when you pushed. If `main` has changed since, merge it into your branch and push. A pull request that conflicts with `main` gets no run until you resolve the conflict.
+- **Skipped tests:** GitHub skips the four Python tests of [the map audit](../tools/audit/README.md#test-the-audit-itself), as `node --test` does wherever their Python packages are missing. Run them yourself after changing the audit or `pipeline/patch_data.py`.
+- **Not in the suite:** checks that need a browser or a graphics card, such as `tools/bake-check.mjs`, `tools/photo.mjs` and `tools/holes.mjs --look`. Run those yourself.
+- The workflow uses only GitHub's standard runners, which are free for public repositories, and stores no artifacts. Keep it that way.
+
 ## Random inspections
 
 See the [Claxton, Immaculate Conception and Radius comparison](../checks/claxton-immaculate-radius.md) for the fixed survey areas, height differences and export checks.
@@ -66,8 +77,6 @@ Neither check sees a hole that opens only from the air, ground that is closed bu
 See [the surface map measurements](../checks/surface-maps.md) before adding textures to the streamed city.
 
 The exporter replaces each GLB only after the upload finishes. A failed save names the block and makes the command exit with a nonzero status. Check the log before using an existing file, which may be from an earlier run.
-
-Run the unit test suite with `node --test`.
 
 With blocks a4, b1, b3, b4, c1, c2, d2 and d4 present, use Blender to check the amphitheater, Sterchi Lofts and its signs, the church, the hotel and the roof elevations.
 
