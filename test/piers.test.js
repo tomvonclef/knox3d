@@ -9,7 +9,7 @@ import { inTheWay, isKnown } from '../tools/piers.js';
 
 const known = Object.values(JSON.parse(readFileSync(new URL('./piers.json', import.meta.url)))).flat();
 
-test('no bridge pier stands in a street, on a track or on a path', async () => {
+test('no bridge pier stands in a street, on a track or on a service road', async () => {
   const { W, solid } = await drawnCity(), found = inTheWay({ W, solid });
   const show = l => l.map(({ on, x, z }) => `${on}: ${x.toFixed(1)}, ${z.toFixed(1)}`);
   assert.deepEqual(show(found.filter(p => !isKnown(p, known))), [], 'move these: see node tools/piers.mjs');
@@ -22,6 +22,9 @@ test('no bridge pier stands in a street, on a track or on a path', async () => {
     const [hit, ...more] = inTheWay({ W, solid: [leg] });
     assert.ok(hit?.on === on && !more.length && Math.hypot(hit.x - x, hit.z - z) < .1);
   }
+  // A wall 20 m long with a track between its end and its middle
+  const wall = new T.Mesh(new T.BoxGeometry(20, 12, .2).translate(-523, W.groundAt(-523, -434) + 5, -434));
+  assert.ok(inTheWay({ W, solid: [wall] }).some(({ on }) => on === 'track'));
 });
 
 test('a pier moves to the nearest point of its bridge with free ground', () => {

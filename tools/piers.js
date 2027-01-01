@@ -1,13 +1,14 @@
 // Finds bridge piers and other supports that stand in a street, on a railroad
-// track or on a path. It cuts the finished shapes 1.5 m above the ground under every bridge, so it also sees
-// the piers that landmarks draw themselves. tools/piers.mjs prints the list
-// and test/piers.test.js compares it with test/piers.json.
+// track or on a service road. It cuts the finished shapes 1.5 m above the
+// ground under every bridge, so it also sees the piers that landmarks draw
+// themselves. tools/piers.mjs prints the list and test/piers.test.js compares
+// it with test/piers.json.
 import * as T from 'three';
 import { deckShapes } from '../src/decks.js';
 import { roadIndex } from '../src/street.js';
 
 // Height of the cut, the room a deck leaves above it, and how far inside the
-// curb or a path's edge a support has to reach before it counts, in meters.
+// curb or a service road's edge a support has to reach before it counts, in meters.
 const CUT = 1.5, ROOM = 2, INSIDE = .3;
 // A support counts as on a track this close to its middle.
 const TRACK = 1.8;
@@ -83,18 +84,20 @@ function within(lines) {
 // drawnCity() gives.
 export function inTheWay({ W, solid }) {
   const sections = cuts(W, solid), street = roadIndex(W, road => !road[4] && road[2] < 5);
-  const paths = W.city.roads.filter(road => !road[4] && road[2] >= 5).map(road => [road[0], road[1] / 20]);
+  const service = W.city.roads.filter(road => !road[4] && road[2] >= 5).map(road => [road[0], road[1] / 20]);
   return [
     ...supports(sections, 'street', (x, z) => -street.edge(x, z), INSIDE),
     ...supports(sections, 'track', within(W.extra.rails.map(rail => [rail[0], TRACK])), 0),
-    ...supports(sections, 'path', within(paths), INSIDE)
+    ...supports(sections, 'service road', within(service), INSIDE)
   ];
 }
 
 function supports(sections, on, depth, least) {
   const found = [];
   for (const [a, b, c, d] of sections) {
-    const inside = Math.max(...[0, .5, 1].map(t => depth(a + (c - a) * t, b + (d - b) * t)));
+    // Look every half meter, so that nothing fits between.
+    const steps = Math.ceil(Math.hypot(c - a, d - b) * 2) || 1;
+    const inside = Math.max(...Array.from({ length: steps + 1 }, (_, k) => depth(a + (c - a) * k / steps, b + (d - b) * k / steps)));
     if (inside > least) found.push({ box: [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)], inside });
   }
   // Join the faces of one support.

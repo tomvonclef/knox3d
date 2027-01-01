@@ -6,10 +6,11 @@ import { roadIndex } from './street.js';
 // How far a foot keeps from the middle of a railroad track, in meters. A car
 // is 3.2 m wide.
 const TRACK = 2.2;
-// A foot may graze a path's edge.
+// A foot may graze a service road's edge.
 const GRAZE = .1;
 
-// The middle of a straight piece of a track or path, and how far it reaches
+// The middle of a straight piece of a track or service road, and how far it
+// reaches
 function strips(W) {
   const list = [], add = (p, reach) => {
     for (let i = 0; i + 3 < p.length; i += 2) list.push([...p.slice(i, i + 4).map(v => v / 10), reach]);
@@ -19,7 +20,8 @@ function strips(W) {
   return list;
 }
 
-// Whether a point is clear of the streets, tracks and paths on the ground.
+// Whether a point is clear of the streets, tracks and service roads on the
+// ground. The road data has no footpaths.
 export function freeGround(W) {
   const streets = roadIndex(W, road => !road[4]), lines = strips(W);
   return (x, z) => streets.edge(x, z) > 0 && !lines.some(([ax, az, bx, bz, reach]) => {

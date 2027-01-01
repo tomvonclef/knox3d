@@ -1,5 +1,5 @@
 // Lists the bridge piers and other supports that stand in a street, on a
-// railroad track or on a path. --new lists only those that test/piers.json
+// railroad track or on a service road. --new lists only those that test/piers.json
 // lacks.
 //   node tools/piers.mjs [--new]
 import { readFileSync } from 'node:fs';
