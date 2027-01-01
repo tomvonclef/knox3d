@@ -13,7 +13,8 @@ if overlay:
     if not 1 <= count <= len(all_shapes): raise ValueError('Invalid ground shape count')
     touched = np.zeros((M, M), bool)
 J = all_shapes[-count:] if overlay else all_shapes
-KIND = dict(walk=0, plaza=1, pavers=2, brick_walk=2, dirt=3); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
+# worn is bare earth in a lawn, which goes on underneath so that the two can blend
+SOFT = ('lawn', 'bed', 'worn'); KIND = dict(walk=0, plaza=1, pavers=2, brick_walk=2, dirt=3, worn=3); L = np.array(Image.open(f'{OUT}/land.webp').convert('RGB')); L[..., 0] = np.array(Image.open(f'{OUT}/kerb.webp').convert('L')); K = np.array(Image.open(f'{OUT}/kind.webp')); groups = []
 kept = np.zeros((M, M), bool)
 if overlay and Path(f'{OUT}/land-overlay.webp').exists():
     sheet = np.array(Image.open(f'{OUT}/land-overlay.webp').convert('RGBA'))
@@ -37,10 +38,10 @@ for b, gs in groups:
     x0, z0, x1, z1 = (int((v + H)//4)*8 for v in b); x0 -= PAD; z0 -= PAD; x1 += PAD + 8; z1 += PAD + 8; w = np.s_[z0:z1, x0:x1]; h = np.s_[z0//2:z1//2, x0//2:x1//2]
     road, lot, soft = (L[w][..., i] > 128 for i in range(3)); kd = K[h][..., 1]; kind = np.where(K[h][..., 0] > 128, kd % 16, 0).repeat(2, 0).repeat(2, 1); pale = ((kd % 16) == 10).repeat(2, 0).repeat(2, 1); sk = (kd // 16).repeat(2, 0).repeat(2, 1); done = np.zeros(road.shape, bool); big = [up(m) for m in (road, lot, soft)]; at = lambda q, k: rasterize([(Polygon(q), 1)], [n*k for n in road.shape], transform=Affine(.5/k, 0, x0/2 - H, 0, .5/k, z0/2 - H), dtype='uint8') > 0
     for what, p in gs:
-        m, M_ = at(p, 1), at(p, Q); m &= ~road if what not in ('kerb', 'lawn', 'bed') else m; done |= m
+        m, M_ = at(p, 1), at(p, Q); m &= ~road if what not in ('kerb', *SOFT) else m; done |= m
         if what == 'kerb': road &= ~m; big[0] &= ~M_
-        big[1] = np.where(M_, what == 'lot', big[1]); big[2] = np.where(M_, what in ('lawn', 'bed'), big[2])
-        lot = np.where(m, what == 'lot', lot); soft = np.where(m, what in ('lawn', 'bed'), soft); kind = np.where(m, KIND.get(what, 0), kind); sk = np.where(m & (what in ('lawn', 'bed')), 1 if what == 'bed' else 0, sk)
+        big[1] = np.where(M_, what == 'lot', big[1]); big[2] = np.where(M_, what in SOFT, big[2])
+        lot = np.where(m, what == 'lot', lot); soft = np.where(m, what in SOFT, soft); kind = np.where(m, KIND.get(what, 0), kind); sk = np.where(m & (what in SOFT), 1 if what == 'bed' else 0, sk)
     near = ndi.distance_transform_edt(~done) < 14          # outside this the file keeps what it had
     if overlay: touched[w] |= near
     inn = ndi.distance_transform_edt(done) > 1.5; big[1] &= ~big[0]                                        # within a shape its own edges count, beyond it the learned map's, smoothed
