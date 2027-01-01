@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BLOCKS } from '../tools/city/blocks.mjs';
 import * as T from 'three';
 import { Geo } from '../src/common.js';
 import { alleyWalk, regasBlock, regasPart } from '../src/regasBlock.js';
@@ -366,4 +367,22 @@ test('the two walk segments on Williams follow the rendered apron to the sill', 
       assert.ok(Math.abs(down.intersectObject(mesh)[0].point.y-y)<.005);
     }
   }
+});
+
+test('b0 covers both market doors with the plain-color exception', () => {
+  const boxes = BLOCKS.find(b => b.id === 'b0').exactColors
+    .filter(area => area.node === 'regas_square')
+    .map(({min,max}) => new T.Box3(new T.Vector3(...min), new T.Vector3(...max)));
+  const centre = new T.Vector3(), v = new T.Vector3(), color = new T.Color();
+  const kept = {};
+  for (let i = 0; i < g.p.length; i += 9) {
+    centre.set(0,0,0);
+    for (let j = 0; j < 9; j += 3) centre.add(v.fromArray(g.p, i+j));
+    centre.divideScalar(3);
+    if (!boxes.some(box => box.containsPoint(centre))) continue;
+    const hex = color.fromArray(g.c,i).getHexString();
+    kept[hex] = (kept[hex] || 0) + 1;
+  }
+  // Glass, dark seams, silver frames and push bars, and both pulls.
+  assert.deepEqual(kept, { '4a3d2c': 4, '26282a': 6, cad0ce: 128, c3c7c8: 24 });
 });
