@@ -1,4 +1,6 @@
-// Prepare a complete release from verified previous files and a matrix of changed blocks.
+// Plans a city build in two steps, for .github/workflows/city.yml:
+// node tools/city/plan.mjs start  lists every block at once if something that they share has changed since the latest release
+// node tools/city/plan.mjs        scans the blocks, and unless they are all being built, copies the unchanged ones from that release
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFile, copyFile, mkdir, writeFile } from 'node:fs/promises';
@@ -6,7 +8,6 @@ import { join } from 'node:path';
 import { filesOf } from '../../src/blockTextures.js';
 import { downloadCity, latestCity } from '../../src/downloadCity.js';
 import { BLOCKS } from './blocks.mjs';
-import { scan } from './scan.mjs';
 
 // Only geometry and sign builders whose output the scan sees belong here.
 // It sees their shader code, but not what its uniforms hold.
@@ -60,23 +61,53 @@ export async function reuse(city, inputs, source, from, to) {
   return changed;
 }
 
+// The few slowest (c2 takes twice as long as most), then the large ones, so that the last jobs to start are short
+const slowest = ['c2', 'b0', 'a6'];
+export function slowestFirst(ids) {
+  const size = Object.fromEntries(BLOCKS.map(({ id, box }) => [id, box[2] - box[0]]));
+  const rank = id => (slowest.includes(id) ? slowest.indexOf(id) : slowest.length);
+  return ids.toSorted((a, b) => rank(a) - rank(b) || size[b] - size[a]);
+}
+
+// Without a matching key, no block can be reused. Releases from before the key was kept have none.
+export const mustRebuild = (city, shared) => !shared || city?.shared !== shared;
+
+async function latestRelease() {
+  const url = 'https://github.com/tomvonclef/knox3d/releases/latest/download/city.json';
+  const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.json();
+}
+
+const all = BLOCKS.map(b => b.id), output = text => appendFile(process.env.GITHUB_OUTPUT, text);
+
+// Needs no npm packages
+async function start(shared) {
+  const city = process.env.FULL_BUILD === 'true' ? null : await latestRelease().catch(error => console.warn('No latest release to compare with:', error));
+  const rebuild = mustRebuild(city, shared);
+  console.log(rebuild ? 'Building every block' : 'The scan will say which blocks changed');
+  await output(`shared=${shared}\nrebuild=${rebuild}\nids=${JSON.stringify(rebuild ? slowestFirst(all) : [])}\n`);
+}
+
+async function plan(shared) {
+  const { scan } = await import('./scan.mjs');
+  const inputs = keys(shared, await scan());
+  let ids = all;
+  if (process.env.REBUILD !== 'true') {
+    try {
+      const city = await downloadCity(await latestCity(), 'out/previous', { full: true, surface: true, live: true });
+      ids = await reuse(city, inputs, process.env.GITHUB_SHA, 'out/previous', 'out/reused');
+    } catch (error) {
+      console.warn('Building all blocks because reuse was unavailable:', error);
+    }
+  }
+  console.log('Reusing', all.length - ids.length, 'building', ids);
+  await output(`ids=${JSON.stringify(slowestFirst(ids))}\ninputs=${JSON.stringify(inputs)}\nreuse=${ids.length < all.length}\n`);
+}
+
 if (import.meta.main) {
   const entries = execFileSync('git', ['ls-tree', '-r', '-z', 'HEAD', '--', 'src', 'public', 'tools',
     'index.html', 'vite.config.js', 'package.json', 'package-lock.json', '.github/workflows/city.yml'],
     { encoding: 'utf8' }).split('\0');
-  const all = BLOCKS.map(b => b.id);
-  let ids = all, inputs = {};
-  try {
-    inputs = keys(sharedKey(entries), await scan());
-    if (process.env.FULL_BUILD !== 'true') {
-      const previous = await latestCity();
-      const city = await downloadCity(previous, 'out/previous', { full: true, surface: true, live: true });
-      ids = await reuse(city, inputs, process.env.GITHUB_SHA, 'out/previous', 'out/reused');
-    }
-  } catch (error) {
-    console.warn('Building all blocks because reuse was unavailable:', error);
-  }
-  console.log('Reusing', all.length - ids.length, 'building', ids);
-  await appendFile(process.env.GITHUB_OUTPUT,
-    `ids=${JSON.stringify(ids)}\ninputs=${JSON.stringify(inputs)}\nreuse=${ids.length < all.length}\n`);
+  await (process.argv[2] === 'start' ? start : plan)(sharedKey(entries));
 }

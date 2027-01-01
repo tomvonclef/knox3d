@@ -278,11 +278,17 @@ The [streaming export](../tools/city/blocks.mjs) converts 63 blocks for [Babylon
 
 When a push to `main` changes the model or tools, [the city workflow](../.github/workflows/city.yml) publishes a [release](https://github.com/tomvonclef/knox3d/releases) tagged `city-<full commit SHA>`. Prereleases are trial builds from other branches. A game can download the release that matches its version of Knox3D.
 
-Each release contains all 63 blocks. Before baking textures, the workflow scans each block’s triangles, materials and sign pixels, with the marks that blocks leave `blank` left out. It compares those inputs and the block settings with the latest release from `main`. It rebuilds new or changed blocks and copies the rest, including full-size textures, after verifying both archives. In `city.json`, `inputs` stores each block’s fingerprint and `reusedFrom` identifies the release commit that supplied each copied block.
+Each release contains all 63 blocks. The workflow first compares a hash of the inputs that all blocks share with the one in the latest release from `main`. If it differs, every block has to be rebuilt, so all of them start at once, the slowest first. The tests and the scan run beside them. If it matches, the blocks wait for the scan, which says which ones to build.
+
+The scan reads each block’s triangles, materials and sign pixels, with the marks that blocks leave `blank` left out. The workflow compares those inputs and the block settings with the latest release. It rebuilds new or changed blocks and copies the rest, including full-size textures, after verifying the archives. In `city.json`, `shared` is the hash of the shared inputs, `inputs` stores each block’s fingerprint and `reusedFrom` identifies the release commit that supplied each copied block.
+
+Nothing is released unless the tests, the scan and every block that had to be built succeeded for that commit.
 
 Changes to shared inputs such as terrain, shaders, map data, dependencies and export tools rebuild the whole city. [The planner](../tools/city/plan.mjs) treats new files as shared. Add a builder to `scanned` only if the scan captures everything it contributes to the export. The scan reads each material’s shader code, so a landmark’s lamps and paint count, but not what its uniforms hold. `market.js` and `stadium.js` are still shared too. To see the fingerprints locally, install Playwright Chromium and run `node tools/city/scan.mjs`.
 
-If the previous release is missing, incompatible or damaged, the workflow rebuilds every block. If the scan fails, it publishes a full build without fingerprints. To force a full build, select **full** under **Run workflow**. If the commit already has a release, the workflow checks the build and packaging and leaves the published release intact.
+If the previous release is missing, incompatible or damaged, the workflow rebuilds every block. Releases from before `shared` was kept count as different too. If the scan fails, nothing is released: run the failed job again, but only if no newer commit on `main` has been released since. Otherwise the older city would become the latest. To force a full build, select **full** under **Run workflow**. If the commit already has a release, the workflow checks the build and packaging and leaves the published release intact.
+
+[`install-browser.sh`](../tools/city/install-browser.sh) installs the browser with the fonts that signs are drawn with. The workflow caches the packages for each version of GitHub’s runner image, because Ubuntu’s servers sometimes take minutes to send them. If the cached packages don’t give the same fonts as the full install that they came from, the script does a full install. Each job prints a checksum of its fonts, which should be the same in every block’s log.
 
 ```js
 import { downloadCity, latestCity } from 'knox3d/downloadCity.js';

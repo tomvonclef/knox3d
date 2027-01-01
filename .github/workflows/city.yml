@@ -23,52 +23,99 @@ env:
   PROGRAMS: out/programs
 
 jobs:
-  prepare:
+  # Everything else waits only for this, so it installs no packages.
+  start:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     outputs:
-      inputs: ${{ steps.blocks.outputs.inputs }}
-      blocks: ${{ steps.blocks.outputs.ids }}
       released: ${{ steps.released.outputs.released }}
+      shared: ${{ steps.plan.outputs.shared }}
+      rebuild: ${{ steps.plan.outputs.rebuild }}
+      blocks: ${{ steps.plan.outputs.ids }}
     steps:
       - name: See if a trial already released this commit
         id: released
         env:
           GH_TOKEN: ${{ github.token }}
         run: if gh release view "city-$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then echo 'released=true' >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v6
+      - &checkout
+        uses: actions/checkout@v6
         with:
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/scenes/
-      - uses: actions/setup-node@v6
+      - &node-only
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/cache@v5
+        id: programs
+        with:
+          path: ${{ env.PROGRAMS }}
+          key: programs-${{ hashFiles('tools/city/install-tools.sh', 'tools/city/street-detail.patch') }}
+      - if: steps.programs.outputs.cache-hit != 'true' # once, rather than in every block
+        run: npm ci --no-audit --no-fund && npm run city -- programs
+      - id: plan
+        if: steps.released.outputs.released != 'true' || inputs.full
+        env:
+          FULL_BUILD: ${{ inputs.full }}
+        run: node tools/city/plan.mjs start
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - &node
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
-      - uses: actions/cache@v5
+
+  # Fingerprints every block. If they aren't all being built already, it also finds the ones to build and copies the rest.
+  scan:
+    needs: start
+    if: needs.start.outputs.rebuild != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      inputs: ${{ steps.blocks.outputs.inputs }}
+      blocks: ${{ steps.blocks.outputs.ids }}
+    steps:
+      - *checkout
+      - *node
+      - run: npm ci --no-audit --no-fund
+      - &programs
+        uses: actions/cache/restore@v5
         with:
           path: ${{ env.PROGRAMS }}
           key: programs-${{ hashFiles('tools/city/install-tools.sh', 'tools/city/street-detail.patch') }}
-      - run: npm run city -- programs
-      - if: steps.released.outputs.released != 'true' || inputs.full
-        run: npm run city -- shaders
+      - run: npm run city -- shaders
       - uses: actions/upload-artifact@v6
-        if: steps.released.outputs.released != 'true' || inputs.full
         with:
           name: block-shaders
           path: out/city/blocks/*.wgsl
           if-no-files-found: error
           retention-days: 3
-      - if: steps.released.outputs.released != 'true' || inputs.full
-        run: npx playwright install --with-deps --only-shell chromium
+      - &image
+        id: image
+        run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - &browser-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            out/browser
+            ~/.cache/ms-playwright
+          key: browser-${{ steps.image.outputs.version }}-${{ hashFiles('package-lock.json', 'tools/city/install-browser.sh') }}
+      - &browser
+        run: bash tools/city/install-browser.sh out/browser
       - id: blocks
-        if: steps.released.outputs.released != 'true' || inputs.full
         env:
-          FULL_BUILD: ${{ inputs.full }}
+          REBUILD: ${{ needs.start.outputs.rebuild }}
         run: node tools/city/plan.mjs
       - uses: actions/upload-artifact@v6
         if: steps.blocks.outputs.reuse == 'true'
@@ -79,33 +126,24 @@ jobs:
           retention-days: 3
           compression-level: 0
 
+  # Every block, if something that they share has changed
   block:
-    needs: prepare
-    if: needs.prepare.outputs.blocks != '' && needs.prepare.outputs.blocks != '[]'
+    needs: start
+    if: needs.start.outputs.rebuild == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        id: ${{ fromJSON(needs.prepare.outputs.blocks) }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/scenes/
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
+        id: ${{ fromJSON(needs.start.outputs.blocks) }}
+    steps: &convert
+      - *checkout
+      - *node
       - run: npm ci --no-audit --no-fund
-      - run: npx playwright install --with-deps --only-shell chromium
-      - uses: actions/cache/restore@v5
-        with:
-          path: ${{ env.PROGRAMS }}
-          key: programs-${{ hashFiles('tools/city/install-tools.sh', 'tools/city/street-detail.patch') }}
+      - *image
+      - *browser-cache
+      - *browser
+      - *programs
       - run: npm run city -- ${{ matrix.id }}
       - uses: actions/upload-artifact@v6
         with:
@@ -115,26 +153,33 @@ jobs:
           retention-days: 3
           compression-level: 0
 
+  # Otherwise only the ones that the scan found changed
+  changed:
+    needs: [start, scan]
+    if: needs.start.outputs.rebuild == 'false' && needs.scan.outputs.blocks != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.scan.outputs.blocks) }}
+    steps: *convert
+
   release:
-    needs: [prepare, block]
+    needs: [start, test, scan, block, changed]
+    # One of block and changed is always skipped, so this names the results that it needs. A skipped, failed or cancelled job is no success.
     if: >-
-      !cancelled() && needs.prepare.result == 'success' &&
-      (needs.block.result == 'success' || needs.prepare.outputs.blocks == '[]')
+      !cancelled() && needs.start.result == 'success' && needs.test.result == 'success' && needs.scan.result == 'success' &&
+      ((needs.start.outputs.rebuild == 'true' && needs.block.result == 'success' && needs.changed.result == 'skipped') ||
+      (needs.start.outputs.rebuild == 'false' && needs.block.result == 'skipped' && (needs.changed.result == 'success' ||
+      (needs.changed.result == 'skipped' && needs.scan.outputs.blocks == '[]'))))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/scenes/
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
+      - *checkout
+      - *node-only
       - uses: actions/download-artifact@v7
         with:
           pattern: block-*
@@ -142,9 +187,10 @@ jobs:
           merge-multiple: true
       - run: npm run city:pack
         env:
-          CITY_INPUTS: ${{ needs.prepare.outputs.inputs }}
+          CITY_INPUTS: ${{ needs.scan.outputs.inputs }}
+          CITY_SHARED: ${{ needs.start.outputs.shared }}
       - name: Release
-        if: needs.prepare.outputs.released != 'true'
+        if: needs.start.outputs.released != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           KIND: ${{ github.ref == 'refs/heads/main' && '--latest' || '--prerelease' }}
@@ -156,8 +202,8 @@ jobs:
           Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [ODbL 1.0](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/LICENSE.md). The modeling is CC0, except the real murals, paintings, sculptures, logos and signs shown, which [belong to their artists and owners](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/LICENSE.md#artwork-logos-and-signs-not-ours-to-license)."
 
   promote:
-    needs: prepare
-    if: needs.prepare.outputs.released == 'true' && github.ref == 'refs/heads/main' && !inputs.full
+    needs: [start, test]
+    if: needs.start.outputs.released == 'true' && github.ref == 'refs/heads/main' && !inputs.full
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
