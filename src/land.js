@@ -85,7 +85,8 @@ vec3 slabs(vec2 w,vec2 q,float s,vec3 tone){ vec2 i=floor(q/s); float h=cell(i,s
 vec3 tar(vec2 w,vec2 q,vec3 tone){ float a=fbm(w*.045), b=vn(w*.013+4.); vec3 c=mt(2.,w,2.3,.9); float ck=smoothstep(.46,.6,a)*.9; if(ck>0.) c=mix(c,mt(1.,q,3.4,1.1),ck); vec3 m=mt(0.,q,15.,0.); c*=tone*mix(vec3(1.),m,.5)*(.7+.75*b)*(.86+.28*fbm(w*.6)); gR=.86+.1*a; return c; }
 float sgD(vec2 p,vec2 a,vec2 b){ p-=a; b-=a; return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.)); }
 // A scanned material costs a compiler as much as five patches of noise, so where several are laid, or one of several, mt() is called from one place
-const vec3 LAWN[4]=vec3[4](vec3(4.,2.4,1.6),vec3(5.,2.,1.4),vec3(8.,2.2,1.),vec3(6.,2.6,1.5)), LAWN_TONE[4]=vec3[4](vec3(.112,.168,.074),vec3(.27,.258,.158),vec3(.24,.195,.125),vec3(.23,.145,.062));
+const vec3 LAWN[4]=vec3[4](vec3(4.,2.4,1.6),vec3(5.,2.,1.4),vec3(8.,2.2,1.),vec3(6.,2.6,1.5));
+const vec3 LAWN_TONE[4]=vec3[4](vec3(.112,.168,.074),vec3(.27,.258,.158),vec3(.24,.195,.125),vec3(.23,.145,.062));
 vec3 lawn(vec2 w,vec2 q,float sk,vec3 S){ bool bare=sk>2.5&&sk<3.5; need[0]=vec3(w*.11,5.); need[1]=vec3(w*.9+3.,5.); need[2]=vec3(w*.5+21.,5.); need[3]=vec3(w*3.1,1.); need[4]=vec3(w*8.,1.); need[5]=vec3(w*23.,1.); need[6]=vec3(w*.33+9.,5.); need[7]=vec3(w*2.3,1.); noises(bare?8:6); float f=got[0], g=got[1]; float dry=clamp(.88-S.b*1.35+(f-.5)*1.5,0.,1.); if(bare) dry=clamp(dry+.3,0.,1.); if(sk>3.5) dry*=.25;
  float gv=0.; if(bare) gv=smoothstep(.5,.95,got[6]+.22*got[7])*.45;
  float lf=smoothstep(.74,1.4,got[2]*.9+.3*got[3]+S.g*.55); if(sk>1.5&&sk<2.5) lf=max(lf,.72); float lv=mix(.62,smoothstep(.38,.58,got[4]+.25*got[5]-.12),gD); lv*=lf*.75;
