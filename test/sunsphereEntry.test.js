@@ -5,12 +5,18 @@ import { Geo } from '../src/common.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
 import { SITE } from '../src/park.js';
-import { entryWalk, welcomeCentre, onTicketApproach } from '../src/sunsphereEntry.js';
+import { BASE_PIECES, entryWalk, welcomeCentre, onTicketApproach } from '../src/sunsphereEntry.js';
 import { DECKS, FENCES } from '../src/walk.js';
 
+// The corners of some of its meshes
+function entry(names = ['landing', ...BASE_PIECES]) {
+  const pieces = Object.fromEntries(['landing', ...BASE_PIECES].map(name => [name, new Geo()]));
+  welcomeCentre(pieces, SITE);
+  return { p: names.flatMap(name => pieces[name].p) };
+}
+
 test('Sunsphere entry has sound triangles and a continuous deck above the park', async () => {
-  const W = await loadWorld(read), G = new Geo();
-  welcomeCentre(G, SITE);
+  const W = await loadWorld(read), G = entry();
   assert.ok(G.p.length > 0 && G.p.every(Number.isFinite));
   for (let i = 0; i < G.p.length; i += 9) {
     const a = new Vector3().fromArray(G.p, i);
@@ -66,8 +72,7 @@ test('south steps and landing connect the low court to the upper level', async (
 });
 
 test('no diagonal brace crosses the two ticket doors seen from the approach', () => {
-  const G = new Geo();
-  welcomeCentre(G, SITE);
+  const G = entry();
   const a = new Vector3(), b = new Vector3(), c = new Vector3(), hit = new Vector3();
   for (const z of [-1.8, -1.45, -.55, -.2]) for (const y of [22.92, 23.32, 23.72, 24.12]) {
     const ray = new Ray(new Vector3(9+.85, y, z+.62), new Vector3(-1,0,0));
@@ -100,4 +105,11 @@ test('only the upper ticket approach overrides the tower obstacle', () => {
   for (const point of [[-248,15.4,100.55],[-249,22.62,100.55],[-248,22.62,103],[-248,26,100.55]]) {
     assert.equal(onTicketApproach(...point),false);
   }
+});
+
+test('the pieces at the foot of the tower leave the Clinch Avenue landing complete', () => {
+  const edge = 16 - 253.15 - SITE[0], xs = names => entry(names).p.filter((_, i) => i % 3 === 0);
+  assert.ok(xs(['landing']).every(x => x > edge - .1));
+  assert.ok(xs(BASE_PIECES).every(x => x < edge + .1));
+  for (const name of BASE_PIECES) assert.ok(entry([name]).p.length, name);
 });
