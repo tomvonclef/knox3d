@@ -32,20 +32,11 @@ export function packRoads(lists) {
 
 export const tableBytes = sizes => (sizes.corners * CORNER + LISTS.reduce((sum, name) => sum + sizes[name], 0) * 3) * 4;
 
-function viewBytes(input) {
-  if (!ArrayBuffer.isView(input)) return { buffer: input, byteOffset: 0, byteLength: input.byteLength };
-  if (input.byteOffset % 4 === 0) return { buffer: input.buffer, byteOffset: input.byteOffset, byteLength: input.byteLength };
-  const copy = new Uint8Array(input.buffer, input.byteOffset, input.byteLength).slice();
-  return { buffer: copy.buffer, byteOffset: 0, byteLength: copy.byteLength };
-}
-
 // What to draw, from the file: { decks, stands, paint }, each { positions, normals, uvs, indices } or null. Triangles run clockwise as seen from
 // above, and uvs holds each corner's number, by which the shader finds the rest in the table.
 export function roadShapes(buffer, sizes) {
-  const { buffer: raw, byteOffset, byteLength } = viewBytes(buffer);
-  if (byteLength !== tableBytes(sizes)) throw new Error('Unexpected size of a table of road paint');
-  const cornerValues = sizes.corners * CORNER;
-  const rows = new Float32Array(raw, byteOffset, cornerValues), numbers = new Uint32Array(raw, byteOffset + cornerValues * 4, (byteLength - cornerValues * 4) / 4);
+  if (buffer.byteLength !== tableBytes(sizes)) throw new Error('Unexpected size of a table of road paint');
+  const rows = new Float32Array(buffer, 0, sizes.corners * CORNER), numbers = new Uint32Array(buffer, sizes.corners * CORNER * 4);
   const shape = (first, count) => {
     if (!count) return null;
     const own = new Map(), indices = new Uint32Array(count * 3), slopes = new Map(), at = n => [rows[n * CORNER], rows[n * CORNER + 2], rows[n * CORNER + 1]];
@@ -64,7 +55,7 @@ export function roadShapes(buffer, sizes) {
     for (const [corner, i] of own) {
       const place = at(corner), slope = slopes.get(place.join()), length = Math.hypot(...slope);
       positions.set(place, i * 3);
-      normals.set(length > 0 ? slope.map(w => w / length) : [0, 1, 0], i * 3);
+      normals.set(slope.map(w => w / length), i * 3);
       uvs[i * 2] = corner;
     }
     return { positions, normals, uvs, indices };
