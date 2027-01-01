@@ -3,6 +3,10 @@
 // seeded choices along a street. They are filtered after their random draws,
 // so nothing else in the city moves. tools/lanes.mjs finds them; see references/stripes.md.
 const off = [
+  // Roadway masts on the northwest tracks and service lane, and at Neyland.
+  [-658.38, -276.97], [-668.55, -317.76], [-280.08, 988.96],
+  // Twin globe bases overlapping signal plinths.
+  [-110.64, -817.08], [5.40, -444.07], [-46.70, -40.27],
   // West Hill Avenue at Gay and at Broadway
   [426.49, 198.55], [430.99, 212.65], [423.15, 215.15], [440.89, 208.7],
   [428.12, 213.2], [420.08, 214.89], [418.99, 216.11],

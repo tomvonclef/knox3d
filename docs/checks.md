@@ -70,7 +70,7 @@ Neither check sees a hole that opens only from the air, ground that is closed bu
 
 ## Bridge piers in the way
 
-`node tools/piers.mjs` lists the bridge piers that stand in a street, on a railroad track or on a service road. It builds the whole city and cuts it 1.5 m above the ground under every bridge, so it also sees piers that a landmark draws itself. `test/piers.test.js` fails when one reaches more than 30 cm past a curb or a service road's edge, or within 1.8 m of the middle of a track, and `test/piers.json` lacks it, and when a listed one is gone. The reason "Known fault" marks those still to be fixed. Neither looks at sidewalks or footpaths, which the road data leaves out.
+`node tools/piers.mjs` lists the bridge piers that stand in a street, on a railroad track or on a service road. It builds the whole city and cuts it 1.5 m above the ground under every bridge, so it also sees piers that a landmark draws itself. `test/piers.test.js` fails when one reaches more than 30 cm past a curb or a service road's edge, or within 1.8 m of the middle of a track, and `test/piers.json` lacks it, and when a listed one is gone. The cut can also catch tall lamps under a ramp. Check their bases with `test/lanes.test.js` and remove any resolved entries from `test/piers.json`. Neither looks at sidewalks or footpaths, which the road data leaves out.
 
 The plain piers that `src/city.js` puts under bridges keep clear by themselves: `src/piers.js` moves one to the nearest free point of its bridge, at most three points along. Their places are estimates unless `references/` names a source.
 

@@ -6,7 +6,7 @@ import { deckShapes } from '../src/decks.js';
 import { read } from '../src/read-node.js';
 import { summitSpan } from '../src/summitBridge.js';
 import { loadWorld } from '../src/world.js';
-import { inLanes, laneFinder, unlisted } from '../tools/lanes.js';
+import { fixtures, inLanes, laneFinder, unlisted } from '../tools/lanes.js';
 
 const W = await loadWorld(read);
 const kerb = await sharp(Buffer.from(await read('data/kerb.webp'))).greyscale().raw().toBuffer();
@@ -60,4 +60,25 @@ test('lanes are found on the ground, on bridges and below them', () => {
   // The slip lane at West Hill, and the raised island beside it
   assert.equal(ground(440.89, 208.7), 'road');
   assert.equal(ground(434.1, 211.7), undefined);
+});
+
+test('roadway masts clear tracks and service lanes, and twin lamps clear signal bases', () => {
+  const all = fixtures(W), signals = all.filter(([kind]) => kind === 'signal');
+  const strips = [
+    ...W.extra.rails.map(([p]) => [p, 1.8]),
+    ...W.city.roads.filter(r => r[2] >= 5 && !r[4]).map(([p,w]) => [p, w/20 - .3])
+  ];
+  const conflicts = [];
+  for (const [kind,x,y,z] of all) {
+    const near = ([,a,b,c]) => Math.abs(y-b) < .5 && Math.hypot(x-a,z-c) < .5;
+    if (kind === 'twin globes' && signals.some(near)) conflicts.push([kind,x,z]);
+    if (kind !== 'mast' || Math.abs(y-W.groundAt(x,z)) > 1) continue;
+    for (const [p,r] of strips) for (let i=0; i+3<p.length; i+=2) {
+      const dx = x-p[i]/10, dz = z-p[i+1]/10;
+      const u = (p[i+2]-p[i])/10, v = (p[i+3]-p[i+1])/10;
+      const t = Math.max(0, Math.min(1, (dx*u+dz*v)/(u*u+v*v || 1)));
+      if (Math.hypot(dx-t*u,dz-t*v) < r) conflicts.push([kind,x,z]);
+    }
+  }
+  assert.deepEqual(conflicts, []);
 });
