@@ -44,4 +44,4 @@ Four measured corners fit within 2.7 pixels. In that view the pergola and the la
 
 The wires and arms of the power poles, the small print on the notice and the bag dispenser, and an object about 2.5 m high in front of the Commerce gate in the LiDAR. A listing mentions ramps and exercise stations, but no photograph places them.
 
-The 2016 survey's wires and poles had planted five trees here. They are on the list in `pipeline/false_trees.json`. The sidewalk, grass, concrete and mulch are the last seven ground rows in `pipeline/traced.json`.
+The 2016 survey's wires and poles had planted five trees here. They are on the list in `pipeline/false_trees.json`. The sidewalk, grass, concrete, mulch and worn earth are the last eight ground rows in `pipeline/traced.json`.

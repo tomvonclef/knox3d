@@ -9,7 +9,7 @@ import { boulder } from './krutchBanks.js';
 import { wallArt } from './signs.js';
 
 const IRON = '#131416', BRICK = '#8a3a29', CAP = '#bda183', TIMBER = '#15161a', WEATHERED = '#726960', STEEL = '#8d9294';
-const GREEN = '#0f4a3b', TAN = '#a5835c', PAPER = '#dcdcd8', STONE = '#c2b3a0', SOIL = '#a18870', WORN = '#87825a';
+const GREEN = '#0f4a3b', TAN = '#a5835c', PAPER = '#dcdcd8', STONE = '#c2b3a0';
 
 // A frame for each entrance: x runs to the right as you face it from the
 // street and z back toward the street, from the middle between its piers.
@@ -98,11 +98,10 @@ function pickets(G, W, a, b, posts, { leaf = false, every = .13 } = {}) {
   }
 }
 
-// Crushed stone and worn earth, laid 3.5 cm over the lawn. Their edges dip into
-// the grass, which leaves a ragged outline. Each line is x, z and half the width.
+// Crushed stone, laid 3.5 cm over the lawn. Its edges dip into the grass, which
+// leaves a ragged outline. Each line is x, z and half the width.
 const TRACKS = [[[291.5, -650.5, 1.6], [292, -646.5, 1], [295.2, -633.8, .85], [298.5, -623.4, .8], [302, -612, .8], [304.3, -604, .75], [305.8, -591, 1]],
   [[313.9, -578.6, 1], [313.6, -573.5, .75], [315.5, -567, .75], [318.4, -560, .7], [321.8, -552.4, .75], [330.6, -557.9, .6], [331.7, -561.1, 1.3]]];
-const EARTH = [[303.6, -616, 1.5], [305.6, -608, 3], [308, -600, 3.9], [309.6, -594, 2.5]];
 function reach(line, x, z) { // how far inside the nearest stretch
   return Math.max(...line.slice(1).map((b, i) => {
     const a = line[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
@@ -111,29 +110,15 @@ function reach(line, x, z) { // how far inside the nearest stretch
 }
 function tracks(G, W) {
   const D = .5, wave = (x, z) => .5 * Math.sin(x * 2.3 + z * 1.1) + .5 * Math.sin(z * 2.9 - x * 1.7);
-  const rise = (d, x, z, ragged) => Math.min(.035, (d + wave(x, z) * ragged) * .09);
-  const lay = (inside, color, pattern, x0, x1, z0, z1, ragged) => {
-    G.set(color, 1, 0, 0, pattern);
-    const at = (x, z) => { const up = rise(inside(x, z), x, z, ragged); return [x, W.groundAt(x, z) + up, z, up]; };
-    // the same diagonals as the ground's own triangles
-    for (let x = x0; x < x1; x += D) for (let z = z0; z < z1; z += D) {
-      const a = at(x, z), b = at(x + D, z), c = at(x, z + D), d = at(x + D, z + D);
-      for (const t of [[a, c, b], [d, b, c]]) if (t.some(q => q[3] > 0)) G.tri(...t.map(q => q.slice(0, 3)));
-    }
+  const at = (x, z) => {
+    const up = Math.min(.035, (Math.max(...TRACKS.map(line => reach(line, x, z))) + wave(x, z) * .12) * .09);
+    return [x, W.groundAt(x, z) + up, z, up];
   };
-  const stone = (x, z) => Math.max(...TRACKS.map(line => reach(line, x, z)));
-  lay(stone, STONE, 36, 289, 335, -653, -549, .12);
-  // The earth thins out into the grass over a meter and a half, in shreds
-  // and in steps of color from the soil's to the lawn's.
-  const d = .25, speck = (x, z) => .5 * Math.sin(x * 5.1 + 1.7 * Math.sin(z * 3.3)) + .5 * Math.sin(z * 4.3 + 1.9 * Math.sin(x * 2.9)) + .6 * wave(x * .7, z * .7);
-  const bare = (x, z) => { const k = Math.min(reach(EARTH, x, z) / 1.5, (.1 - stone(x, z)) * 4) + .34 * speck(x, z); return [x, W.groundAt(x, z) + Math.min(.03, k * .0375), z, k]; };
-  const soil = (t, k) => G.set('#' + new T.Color(WORN).lerp(new T.Color(SOIL), Math.ceil(Math.min(1, Math.max(0, k)) * 5) / 5).getHexString(), 1, 0, 0, 36).tri(...t.map(q => q.slice(0, 3)));
-  const two = (x, z, e) => { const a = bare(x, z), b = bare(x + e, z), c = bare(x, z + e), f = bare(x + e, z + e); return [[a, c, b], [f, b, c]]; };
-  for (let x = 299; x < 315; x += D) for (let z = -619.5; z < -589; z += D) {
-    const fine = [[0, 0], [d, 0], [0, d], [d, d]].flatMap(([a, b]) => two(x + a, z + b, d)), all = fine.flat().map(q => q[3]);
-    // whole squares where the soil is bare, quarters where it thins out
-    if (Math.min(...all) > .8) { for (const t of two(x, z, D)) soil(t, 1); continue; }
-    for (const t of fine) if (t.some(q => q[3] > 0)) soil(t, (t[0][3] + t[1][3] + t[2][3]) / 2.4);
+  G.set(STONE, 1, 0, 0, 36);
+  // the same diagonals as the ground's own triangles
+  for (let x = 289; x < 335; x += D) for (let z = -653; z < -549; z += D) {
+    const a = at(x, z), b = at(x + D, z), c = at(x, z + D), d = at(x + D, z + D);
+    for (const t of [[a, c, b], [d, b, c]]) if (t.some(q => q[3] > 0)) G.tri(...t.map(q => q.slice(0, 3)));
   }
 }
 

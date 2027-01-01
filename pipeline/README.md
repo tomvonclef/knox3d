@@ -181,7 +181,7 @@ node --test test/aerialRoofs.test.js test/coliseumRamps.test.js
 
 `city.dat` should differ in `covers`, `drives`, the two Carmichael widths in `roads` and 13 `parts`: 445, 452, 453, 472, 574, 741, 742, 878, 1034, 1111, 1146, 1151 and 1156. Their rows are newer than the shipped files, and `loadWorld()` gives those parts the same outlines and heights. For the same reason `cmp` reports `surf.dat` and `nav.dat`. `loadWorld()` sets the roof heights in the surface as well. In `nav.dat` 37 walking cells at the edges of these buildings keep their old state.
 
-Seven rows of `ground` in `traced.json`, ahead of Krutch Park’s three, give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. The tree, car and cover steps were not run again.
+Seven rows of `ground` in `traced.json`, ahead of Krutch Park’s three, give the cleared lots and the Coliseum plaza their paving, dirt and lawn. They were stamped on the shipped files with `2f_ground.py WORKDIR PUBLIC_DATA --overlay 7`, after the new `city.dat`. `dirt` is a new kind of ground there. Where bare earth lies in a lawn, use `worn` instead, which thins out into the grass. The tree, car and cover steps were not run again.
 
 A new outline must not repeat a corner or double back along an edge, and a hole must not touch its outer edge. Draw a courtyard that is open on one side as a notch. The tests check this.
 
