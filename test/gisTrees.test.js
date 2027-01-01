@@ -1,3 +1,4 @@
+import { within } from '../tools/parts.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -503,4 +504,20 @@ test('Cinderella ramp has two open verges and retains the western tree line', ()
     assert.ok(!list.some(t=>Math.hypot(t.x-x,t.z-z)<3.5));
   for (const [x,z] of [[-882.4,-694.6],[-876.2,-706.4]])
     assert.ok(list.some(t=>Math.hypot(t.x-x,t.z-z)<.1));
+});
+
+test('drawn trunks clear the hill flats, covered stairs and active surface tracks', () => {
+  const flats = W.city.parts.filter(p => p[3][0] === 10);
+  const tracks = W.extra.rails.filter(([, disused]) => !disused);
+  const conflicts = [];
+  for (const {x,z} of list) {
+    if (flats.some(p => within(p[0][0], x, z))) conflicts.push([x,z]);
+    for (const [p] of tracks) for (let i=0; i+3<p.length; i+=2) {
+      const dx = x-p[i]/10, dz = z-p[i+1]/10;
+      const u = (p[i+2]-p[i])/10, v = (p[i+3]-p[i+1])/10;
+      const t = Math.max(0, Math.min(1, (dx*u+dz*v)/(u*u+v*v || 1)));
+      if (Math.hypot(dx-t*u,dz-t*v) < 1.8) conflicts.push([x,z]);
+    }
+  }
+  assert.deepEqual(conflicts, []);
 });
