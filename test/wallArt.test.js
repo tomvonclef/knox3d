@@ -7,7 +7,7 @@ import { loadWorld } from '../src/world.js';
 
 const context = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {} }), set: (o, k, v) => { o[k] = v; return true; } });
 globalThis.document ??= { createElement: () => ({ getContext: () => context }) };
-const { centralWest } = await import('../src/centralWest.js');
+const { centralWest, jointsIn, JACKSON_PAINTINGS } = await import('../src/centralWest.js');
 const { cokeBuilding } = await import('../src/cokeBuilding.js');
 const { muralWall } = await import('../src/muralWall.js');
 const { paintSign, vinylSign, wallArt } = await import('../src/signs.js');
@@ -48,4 +48,21 @@ test('the paintings at Boyd’s take the same lamplight as the bricks round them
   assert.match(wall.fragmentShader, /\*jacksonLight\(vOb\)/);
   assert.match(fragmentShader, /\*jacksonLight\(vWall\)/);
   assert.match(vertexShader, /vWall=position/);
+});
+
+test('the bricks in the paintings at Boyd’s are those of the wall round them', () => {
+  const from = -11.988, slope = -.99687; // about where the wall starts, and how it lies
+  for (const painting of JACKSON_PAINTINGS) {
+    const { x, y, w, h, start, end } = painting, across = (end - start) / w, up = 768 / h, joints = jointsIn(painting, 768, from, slope);
+    const beds = joints.filter(([, , width]) => width === end - start), heads = joints.filter(([, , width]) => width !== end - start);
+    assert.equal(beds.length, Math.ceil((y + h / 2) / .08) - Math.floor((y - h / 2) / .08));
+    assert.ok(heads.length > beds.length);
+    // As pattern 23 lays them: 24 by 8 cm, each course half a brick along from the last
+    const whole = v => Math.abs(v - Math.round(v)) < 1e-6;
+    for (const [, top, , height] of beds) assert.ok(whole((y + h / 2 - (top + height / 2) / up) / .08));
+    for (const [left, top, width, height] of heads) {
+      const course = Math.round((y + h / 2 - (top + height) / up) / .08), along = from + slope * (x - w / 2 + (left + width / 2 - start) / across);
+      assert.ok(whole(along / .24 + course / 2));
+    }
+  }
 });
