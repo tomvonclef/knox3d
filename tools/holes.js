@@ -66,29 +66,14 @@ export function openSides(ground, inside = () => true) {
 // high }: the middle, the number of free sight lines and the height in meters.
 export function gaps(ground, solid, { inside } = {}) {
   const sides = openSides(ground, inside), spots = [];
-  // Bucket open sides into 4 m cells so each sample queries only nearby opposing lips.
-  const SIDE_CELL = 4, sideGrid = new Map(), sideKey = (i, j) => `${i},${j}`;
-  for (const side of sides) {
-    const [c, d] = side, X = d[0] - c[0], Z = d[2] - c[2], l = X * X + Z * Z;
-    if (l < 1e-6) continue;
-    const pad = Math.sqrt(l) * 2e-3 + .02;
-    const i0 = Math.floor((Math.min(c[0], d[0]) - pad) / SIDE_CELL), i1 = Math.floor((Math.max(c[0], d[0]) + pad) / SIDE_CELL);
-    const j0 = Math.floor((Math.min(c[2], d[2]) - pad) / SIDE_CELL), j1 = Math.floor((Math.max(c[2], d[2]) + pad) / SIDE_CELL);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-      const k = sideKey(i, j);
-      let bucket = sideGrid.get(k);
-      if (!bucket) sideGrid.set(k, bucket = []);
-      bucket.push(side);
-    }
-  }
   // Points up the gap. The other lip is the open side above or below this one,
   // and with none the ground just ends: look a little way under it.
   for (const [a, b] of sides) {
     const long = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(long / .5)); if (long < .02) continue;
     for (let i = 0; i < n; i++) {
       const s = (i + .5) / n, x = a[0] + (b[0] - a[0]) * s, y = a[1] + (b[1] - a[1]) * s, z = a[2] + (b[2] - a[2]) * s, lips = [];
-      for (const [c, d] of sideGrid.get(sideKey(Math.floor(x / SIDE_CELL), Math.floor(z / SIDE_CELL))) ?? []) {
-        const X = d[0] - c[0], Z = d[2] - c[2], l = X * X + Z * Z;
+      for (const [c, d] of sides) {
+        const X = d[0] - c[0], Z = d[2] - c[2], l = X * X + Z * Z; if (l < 1e-6) continue;
         const t = ((x - c[0]) * X + (z - c[2]) * Z) / l; if (t < -1e-3 || t > 1.001 || Math.hypot(c[0] + X * t - x, c[2] + Z * t - z) > .01) continue;
         const h = c[1] + (d[1] - c[1]) * t; if (Math.abs(h - y) > .001) lips.push(h);
       }
