@@ -1,20 +1,26 @@
-// Street furniture and parked cars are drawn from seeded sequences, and many
+// Street furniture, lamps and parked cars are drawn from seeded sequences, and many
 // hand corrections name the spot a draw landed on. The roof corrections in
-// pipeline/aerial_roofs.json opened and closed a few spots. They keep their old
+// pipeline/aerial_roofs.json and the lower ground under bridges opened and
+// closed a few spots. They keep their old
 // answer while the draws are made, so that nothing else in the city moves.
 // Spots are x, z in decimeters.
 const key = (x, z) => Math.round(x * 10) + ',' + Math.round(z * 10), set = list => new Set(list.map(([x, z]) => x + ',' + z));
 
-// Curb spots an old outline covered. They stay empty.
+// Curb spots an old outline or mound covered. They stay empty.
 const OPENED = set([
   [-6972, 900], [-6970, 899], [-4759, -10115], [-8036, -3691], [-9698, 4854], [-9612, 4819],
   [-7246, -1018], [-7223, -855], [8727, 669], [-6974, 895], [-1614, -4665], [821, 3700],
   [566, 3813], [481, 3851],
+  // under a mound that is gone from the street
+  [4059, -8253], [4056, -8364], [4067, -8381], [-5234, -2262], [-4575, -3796],
+  // the same, for street lamps
+  [-8563, -9509], [4086, -8158], [3598, -5850], [3970, -8303], [-8331, -6983],
 ]);
-// Curb spots a new outline covers. They are drawn, then left out.
+// Curb spots a new outline or a bridge covers. They are drawn, then left out.
 const CLOSED = set([
   [-5895, 576], [992, 3623], [906, 3662], [-1788, -4080], [-1873, -4043], [974, 3635],
   [-1724, -4112], [-5725, 501],
+  [-8463, -9591], // a mast on top of a mound, now under the ramp
 ]);
 // Cars in the 2025 photograph that stood under an old roof. They are parked
 // after the shuffle.

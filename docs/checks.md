@@ -2,6 +2,17 @@
 
 Verification workflows for inspecting the browser model, exported glTF scenes and Blender renders. For targeted inspection logs, see [`checks/area-checks.md`](../checks/area-checks.md), [`checks/jackson-ramps.md`](../checks/jackson-ramps.md) and [`checks/sunsphere.md`](../checks/sunsphere.md).
 
+## The test suite
+
+GitHub runs the whole suite for every pull request to `main`, drafts included, and again after each push. [The workflow](../.github/workflows/tests.yml) splits it into four parts, and the check named All tests passes only if every part does. Its summary says how many tests passed, failed and were skipped.
+
+- **While you work,** run only the test files for what you changed: `node --test test/lanes.test.js test/piers.test.js`. Leave the whole suite to GitHub, so that agents on one computer don't wait for each other. Run it yourself, with `node --test`, only if GitHub can't.
+- **See the result** with `gh pr checks <number> --watch`. If a test fails, `gh run view <run> --log-failed` shows why.
+- **What it tests** is your branch merged into `main` as `main` was when you pushed. If `main` has changed since, merge it into your branch and push. A pull request that conflicts with `main` gets no run until you resolve the conflict.
+- **Skipped tests:** GitHub skips the four Python tests of [the map audit](../tools/audit/README.md#test-the-audit-itself), as `node --test` does wherever their Python packages are missing. Run them yourself after changing the audit or `pipeline/patch_data.py`.
+- **Not in the suite:** checks that need a browser or a graphics card, such as `tools/bake-check.mjs`, `tools/photo.mjs` and `tools/holes.mjs --look`. Run those yourself.
+- The workflow uses only GitHub's standard runners, which are free for public repositories, and stores no artifacts. Keep it that way.
+
 ## Random inspections
 
 See the [Claxton, Immaculate Conception and Radius comparison](../checks/claxton-immaculate-radius.md) for the fixed survey areas, height differences and export checks.
@@ -49,17 +60,23 @@ Two checks look for places where someone on foot sees what lies under the city. 
 
 Neither check sees a hole that opens only from the air, ground that is closed but sinks too low, or gaps that only the converted blocks have. `--look` also skips eyes under a bridge or roof, and a small opening can fall between two eyes.
 
+## Mounds and pits in streets
+
+`test/steepStreets.test.js` fails when a street on the ground climbs or drops more than 28% over 8 m at a new place. The survey counts parts of bridge decks as ground, so a street can run into a mound under a bridge. The test lists the places that may be steep. It also checks two ways up to a bridge that the survey counts as deck: digging those out leaves a dip before the bridge.
+
 ## Posts in traffic lanes
 
 `node tools/lanes.mjs` lists the lamps, signals, signs, meters, benches, poles and trees that stand in a traffic lane, on the ground or on a bridge. `--new` lists only those that `test/lanes.json` lacks, and `test/lanes.test.js` fails until there are none. The file groups the rest by reason, and the reasons that start with "Known fault" are still to be fixed. After fixing some, `--write` takes them out. [Posts in traffic lanes](../references/stripes.md#posts-in-traffic-lanes) has the sources.
+
+## Bridge piers in streets
+
+`node tools/piers.mjs` lists the bridge piers that stand in a street on the ground. It builds the whole city and cuts it 1.5 m above the ground under every bridge, so it also sees piers that a landmark draws itself. `test/piers.test.js` fails when one stands more than 30 cm inside the curb and `test/piers.json` lacks it, and when a listed one is gone. The reason "Known fault" marks those still to be fixed. Neither looks for piers on railroad tracks, sidewalks or paths.
 
 ## Export checks
 
 See [the surface map measurements](../checks/surface-maps.md) before adding textures to the streamed city.
 
 The exporter replaces each GLB only after the upload finishes. A failed save names the block and makes the command exit with a nonzero status. Check the log before using an existing file, which may be from an earlier run.
-
-Run the unit test suite with `node --test`.
 
 With blocks a4, b1, b3, b4, c1, c2, d2 and d4 present, use Blender to check the amphitheater, Sterchi Lofts and its signs, the church, the hotel and the roof elevations.
 

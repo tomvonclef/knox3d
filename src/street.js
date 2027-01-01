@@ -91,7 +91,7 @@ function kerbs(W, step, off, pick, f) {
 const underRamp = (x, z) => Math.hypot(x - 685.03, z + 69.82) < .1;
 export function lampPlan(W, idx) {
   const out = [...landingLamps], near = new Map(), ok = (x, z, d) => { const i = x / 12 | 0, j = z / 12 | 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of near.get((i + a) + ',' + (j + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < d) return false; const k = i + ',' + j; if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]); return true; };
-  const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && (FREE(W, x, z) || k === 2 && underRamp(x,z)) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
+  const gay = r => /Gay Street/.test(r[3] || ''), put = (x, z, a, k, d) => { { const u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > 60 && u < 108 && v > -20 && v < -1.5) { const e = out.length % 2 ? -21 : -.6; x = 78 + .41 * u + .912 * e; z = -326 + .912 * u - .41 * e; } } /* round the grove, not in its lawn */ if (!onStation(x, z) && (curbDraw(x, z, FREE(W, x, z)) || k === 2 && underRamp(x,z)) && idx.mappedEdge(x, z) > .35 && ok(x, z, d)) out.push([x, W.walkAt(x, z), z, a, k < 2 && x > 70 && x < 430 && z < -690 ? 4 : k]); };
   // bridges carry theirs on the rail, whatever the ground is doing underneath
   for (const d of W.city.decks) {
     if (summitSpan(d)) continue; // the mapped inside edges are traffic lanes
@@ -104,7 +104,7 @@ export function lampPlan(W, idx) {
       }
       continue;
     }
-    if (d[1] < 80 || !d[3] && d[1] > 100) continue; const p = d[0], tw = /South Gay|Henley|Clinch|Church/.test(d[3]), st = tw ? 21 : 36; let acc = st * .4, n = 0; for (let i = 0; i + 5 < p.length; i += 3) { const ax = p[i] / 10, az = p[i + 1] / 10, ay = p[i + 2] / 10, L = Math.hypot(p[i + 3] / 10 - ax, p[i + 4] / 10 - az); if (!L) continue; const dx = (p[i + 3] / 10 - ax) / L, dz = (p[i + 4] / 10 - az) / L; while (acc < L) { const y = ay + (p[i + 5] / 10 - ay) * acc / L; for (const sd of tw ? [1, -1] : [n % 2 ? 1 : -1]) { const o = (d[1] / 20 + .3) * sd, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; if (Math.abs(x) < 1010 && Math.abs(z) < 1010 && y - W.groundAt(x, z) > 2 && W.surfAt(x, z) < y + 2.5 && ok(x, z, 9)) out.push([x, y, z, Math.atan2(dz * sd, -dx * sd), tw ? 0 : 2]); } acc += st; n++; } acc -= L; } }
+    if (d[1] < 80 || !d[3] && d[1] > 100) continue; const p = d[0], tw = /South Gay|Henley|Clinch|Church/.test(d[3]), st = tw ? 21 : 36; let acc = st * .4, n = 0; for (let i = 0; i + 5 < p.length; i += 3) { const ax = p[i] / 10, az = p[i + 1] / 10, ay = p[i + 2] / 10, L = Math.hypot(p[i + 3] / 10 - ax, p[i + 4] / 10 - az); if (!L) continue; const dx = (p[i + 3] / 10 - ax) / L, dz = (p[i + 4] / 10 - az) / L; while (acc < L) { const y = ay + (p[i + 5] / 10 - ay) * acc / L; for (const sd of tw ? [1, -1] : [n % 2 ? 1 : -1]) { const o = (d[1] / 20 + .3) * sd, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; if (Math.abs(x) < 1010 && Math.abs(z) < 1010 && curbDraw(x, z, y - W.groundAt(x, z) > 2) && W.surfAt(x, z) < y + 2.5 && ok(x, z, 9)) out.push([x, y, z, Math.atan2(dz * sd, -dx * sd), tw ? 0 : 2]); } acc += st; n++; } acc -= L; } }
   kerbs(W, 15, .9, r => gay(r) && !r[4], (x, z, a) => put(x, z, a, 0, 9));
   kerbs(W, 21, .9, r => r[2] <= 4 && r[2] > 1 && !gay(r) && r[1] >= 65, (x, z, a, d, r) => { if (inTown(x, z)) put(x, z, a, r[2] === 4 ? 1 : 0, 11); });
   kerbs(W, 12, 5.5, r => r[2] === 6, (x, z, a) => put(x, z, a, 1, 11));
@@ -248,7 +248,7 @@ export function lampPlan(W, idx) {
     // Those on Western Avenue follow at the end, and streetClear.js lists
     // the other posts that stood in traffic.
     // A twin globe uses three later draws and any other post two.
-    if (k < 5 && (summitFixture(x, z) || !spot) || k === 2 && western(x, y, z)) {
+    if (k < 5 && (summitFixture(x, z) || !spot || curbClosed(x, z)) || k === 2 && western(x, y, z)) {
       skipped += k ? 2 : 3;
       continue;
     }

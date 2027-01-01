@@ -72,6 +72,10 @@ The outlines are OpenStreetMap's, north of the Old City (x 577 to 962, z −1024
 
 The creek runs in a channel with nearly upright sides about 6 m high. The 4 m terrain grid spreads that drop over several meters, so the model has a wall as high as the ground at the outline, a median of 2 m above the water and up to 7 m, with a steep bank behind it. The top of the wall rises and falls with the grid. Each stretch of water is level, so on the south one it is about .7 m too low at the north end and 1.1 m too high at the south end. The stone's color is an estimate.
 
+#### The mouth
+
+Traced from the water returns (class 9) of the USGS 3DEP survey of 2016, x 662 to 697, z 207 to 264. It is about 890 m² of water at river level, from the culvert to the river, under the rail bridge and the footbridge. The October 2025 aerial shows the same water between the trees, too dark for `2_city.py` to find by color. The bed's depth is an estimate.
+
 ### East Summit Hill Drive at Willow Avenue
 
 Compared the streets and overhead views with [USDA NAIP, October 11, 2025](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237053,3984413,237413,3984653/1200x800.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917) and [USGS 3DEP tile 2584597NW, 2016](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/TN_Eastern_TN_LiDAR_2016_B16/TN_Eastern_2_16_B16_Del2_2016/LAZ/USGS_LPC_TN_Eastern_TN_LiDAR_2016_B16_2584597NW.laz). The median has three sections here. Five LiDAR profiles place its center about 16–22 cm above adjacent pavement after removing the road grade. The white lane lines, rounded ends, short Willow turn, triangular splitter and narrow Town View bars follow the aerial. Individual paving seams, paint widths and the splitter height are estimates.

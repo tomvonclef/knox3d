@@ -5,7 +5,7 @@ import { loadWorld } from '../src/world.js';
 import { Geo } from '../src/common.js';
 import { roadIndex } from '../src/street.js';
 import { deckShapes, sampleDeck } from '../src/decks.js';
-import { westernSpans, westernPiers, westernViaduct } from '../src/westernBridge.js';
+import { westernSpans, westernPiers, westernViaduct, grandCrossing, grandPiers } from '../src/westernBridge.js';
 
 const W = await loadWorld(read);
 
@@ -69,4 +69,21 @@ test('Western over World’s Fair Park Drive follows the surveyed rails and clea
     feet++;
   }
   assert.equal(feet, 9*18);
+});
+
+test('the crossing over Grand Avenue stands on six columns beside the street', () => {
+  const [deck,...more] = deckShapes(W.city.decks).D.filter(grandCrossing);
+  assert.ok(deck && !more.length);
+  const streets = roadIndex(W, r => !r[4]), g = new Geo(), feet = new Set();
+  grandPiers(g,deck,W.groundAt);
+  for (let i=0; i<g.p.length; i+=3) {
+    const [x,y,z] = g.p.slice(i,i+3), gap = y-W.groundAt(x,z);
+    // The top of the caps stays below the road.
+    assert.ok(y<W.surfAt(x,z)-1);
+    if (gap>2) continue;
+    assert.ok(gap<0 && gap>-1);
+    assert.ok(streets.edge(x,z)>1);
+    feet.add(`${x.toFixed(2)} ${z.toFixed(2)}`);
+  }
+  assert.equal(feet.size, 6*4);
 });
