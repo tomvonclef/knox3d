@@ -5,8 +5,13 @@ import * as T from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 
-const context = new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {} }), set: (o, k, v) => { o[k] = v; return true; } });
-globalThis.document ??= { createElement: () => ({ getContext: () => context }) };
+const pictures = []; // the rectangles filled in each canvas
+function canvas() {
+  const rects = [], context = new Proxy({ fillRect: (...rect) => rects.push(rect) }, { get: (o, k) => k in o ? o[k] : () => ({ addColorStop() {} }), set: (o, k, v) => { o[k] = v; return true; } });
+  pictures.push(rects);
+  return { getContext: () => context };
+}
+globalThis.document ??= { createElement: canvas };
 const { centralWest, jointsIn, JACKSON_PAINTINGS } = await import('../src/centralWest.js');
 const { cokeBuilding } = await import('../src/cokeBuilding.js');
 const { muralWall } = await import('../src/muralWall.js');
@@ -64,5 +69,17 @@ test('the bricks in the paintings at Boyd’s are those of the wall round them',
       const course = Math.round((y + h / 2 - (top + height) / up) / .08), along = from + slope * (x - w / 2 + (left + width / 2 - start) / across);
       assert.ok(whole(along / .24 + course / 2));
     }
+  }
+});
+
+// Stripes 5 cm apart across the dress passed for a second, smaller course of bricks
+test('no other lines pass for bricks in the paintings at Boyd’s', () => {
+  const beds = JACKSON_PAINTINGS.map(({ y, h, start, end }) => ({ start, width: end - start, course: middle => (y + h / 2 - middle * h / 768) / .08 }));
+  const rects = pictures.find(picture => beds.every(bed => picture.some(([left, , width]) => left === bed.start && width === bed.width)));
+  const lines = rects.filter(([, , width, height]) => width > 60 && height < 10);
+  assert.ok(lines.length > 60);
+  for (const [left, top, , height] of lines) {
+    const course = beds.findLast(({ start }) => left >= start).course(top + height / 2);
+    assert.ok(Math.abs(course - Math.round(course)) < 1e-6, `a line at ${left}, ${top} lies between two courses`);
   }
 });

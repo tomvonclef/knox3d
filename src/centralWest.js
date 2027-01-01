@@ -973,9 +973,6 @@ function wallPaint(mesh, a, b) {
       polygon('#fff3db',[-10,16],[13,15],[6,20],[-5,20]);
       polygon(dress,[-30,-39],[-17,-71],[16,-68],[32,-34],[8,-49]);
       circle('#244934',-3,-78,12); p.restore();
-      for(let i=0;i<14;i++) {
-        p.fillStyle='#e4e0bd27'; p.fillRect(31,196+16*i,108,3);
-      }
       p.fillStyle = '#e0dbcc';
       // Build the three silhouettes separately. A batter crosses the
       // blue field, a runner slides under the crouching umpire.
@@ -1045,7 +1042,7 @@ function wallPaint(mesh, a, b) {
       p.globalCompositeOperation='source-atop';
       const weather = rng(8404);
       for(let i=0;i<24000;i++){
-        p.fillStyle=i%2?'#191d2640':'#f3d6b337';
+        p.fillStyle=i%2?'#191d2612':'#f3d6b312'; // faint, or the specks read as broken bits of joints
         p.fillRect(weather()*1024,weather()*768,weather()*3+.5,weather()*2+.5);
       }
       p.fillStyle = '#40262926';
