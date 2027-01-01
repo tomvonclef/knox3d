@@ -143,6 +143,7 @@ import { riverfrontDoors } from './riverfrontGarages.js';
 import { mimosaShed } from './mimosaSheds.js';
 import { deckShapes } from './decks.js';
 import { hallMedian } from './hallMedian.js';
+import { freeGround, pierPoint } from './piers.js';
 import { westernSpans, westernViaduct, westernPiers, grandCrossing, grandPiers } from './westernBridge.js';
 import { grandSpans, grandSection, grandJoint } from './grandRamps.js';
 import { callawaySpans, callawayGantry, callawayJoint, callawayRails } from './callawayRamp.js';
@@ -480,7 +481,7 @@ ${WALL}${FACADES}`;
     fifthIsland(g, W);
     gayStair(g);
     hallMedian(g);
-    const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]);      // r[4]: a road on a bridge
+    const shapes = deckShapes(W.city.decks.filter(([d, w10]) => !(w10 < 60 && near(d) || landingBridge([d, w10])))); let nth = 0; const below = roadIndex(W, r => !r[4]); const free = freeGround(W);      // r[4]: a road on a bridge
     const oak = oakShoulders(shapes.D), fork = forkShoulders(shapes.D);
     if (fork) forkGantry(W, g);
     const callaway = callawaySpans(shapes.D);
@@ -548,15 +549,39 @@ ${WALL}${FACADES}`;
         // The ramp's pier feet reach through the sloping bank. Seat
         // their caps inside the soffit without arches across Oak.
         const crossing = blackstockPier(dk,i);
-        const overOak = grandSection(dk,i) || approach && bareShoulder || dk === oak && oakBarrier(i) || dk === fork && forkBarrier(dk, i), seat = overOak || crossing !== undefined;
-        const pier = seat ? oakPier(dk,crossing ?? i) : P[i];
-        if (grandSection(dk,i)) {
-          // Seat the uphill end of the level cap in the rolled soffit.
-          const m = dk.roll[i] ?? 0;
-          pier[1] += Math.max(0,m*(dk.lo[i]+dk.hi[i])/2 + Math.abs(m)*w - .04);
+        const overOak = k => grandSection(dk, k) || approach && dk.roll[k] !== undefined || dk === oak && oakBarrier(k) || dk === fork && forkBarrier(dk, k);
+        const start = crossing ?? i, seated = k => overOak(k) || crossing !== undefined, middle = seated(i) ? oakPier(dk, start) : P[i];
+        const clear = v => below.edge(middle[0] + side[i][0] * v, middle[2] + side[i][1] * v) > .9;
+        // A pier waits for a spot off the road below, but not for ever.
+        if (!over || abutmentClearance(P[i][0], P[i][2]) || acc <= (steel ? 46 : 38)
+          || ![-.6, 0, .6].every(clear) && acc <= 80 && !(acc > 62 && (clear(-.6) || clear(.6)))) continue;
+        acc = 0;
+        const stand = k => {
+          if (k !== start && (k < 1 || k > P.length - 2 || abutmentClearance(P[k][0], P[k][2]))) return;
+          const seat = seated(k), pier = seat ? oakPier(dk, k) : P[k];
+          if (grandSection(dk, k)) {
+            // Seat the uphill end of the level cap in the rolled soffit.
+            const m = dk.roll[k] ?? 0;
+            pier[1] += Math.max(0, m * (dk.lo[k] + dk.hi[k]) / 2 + Math.abs(m) * w - .04);
+          }
+          const [x, y, z] = pier, gy = Math.max(W.groundAt(x, z), -4) - (seat ? .55 : 0), h = y - gy - (seat ? 1.43 : 1.5);
+          if (k === start || h > 3) return { x, z, gy, h, tall: h > 14 };
+        };
+        // Step along to get off a street, a track or a path.
+        const k = pierPoint(dk, start, stand, free), { x, z, gy, h, tall } = stand(k);
+        if (h <= 3) { arch = null; continue; }
+        g.set('#a39c8f', .9, 0, 0, 5).push(x, gy + h / 2, z, 0, Math.atan2(side[k][0], side[k][1]) + Math.PI / 2, 0);
+        if (tall) {
+          g.box(0, 0, 0, w * 1.7, h, 3).box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6).box(0, -h / 2 + 3, 0, w * 2, 5, 4.6);
+        } else {
+          for (const v of [.6, -.6]) g.box(w * v, 0, 0, 1.4, h, 1.4);
+          g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7);
         }
-        const clear = v => below.edge(pier[0] + side[i][0] * v, pier[2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
-        if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = pier, gy = Math.max(W.groundAt(x, z), -4) - (seat ? .55 : 0), h = y - gy - (seat ? 1.43 : 1.5); if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); /* the group's x runs against side */ if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(-w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch && crossing === undefined) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 && !overOak ? i : null; } else arch = null; } } }
+        g.pop();
+        if (arch && crossing === undefined) archSpan(g, arch, k, P, side, h, steel);
+        arch = h > 10 && !overOak(k) ? k : null;
+      }
+    }
     parkwayRamp(W, g, (...verts) => {
       for (const [q, v, s] of verts) { p.push(...q); nn.push(0, 1, 0); dd.push(v, s, Math.abs(v), -4); }
     });

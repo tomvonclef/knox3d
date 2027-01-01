@@ -1,5 +1,5 @@
-// Finds bridge piers and other supports that stand in a street. It cuts the
-// finished shapes 1.5 m above the ground under every bridge, so it also sees
+// Finds bridge piers and other supports that stand in a street, on a railroad
+// track or on a path. It cuts the finished shapes 1.5 m above the ground under every bridge, so it also sees
 // the piers that landmarks draw themselves. tools/piers.mjs prints the list
 // and test/piers.test.js compares it with test/piers.json.
 import * as T from 'three';
@@ -7,8 +7,10 @@ import { deckShapes } from '../src/decks.js';
 import { roadIndex } from '../src/street.js';
 
 // Height of the cut, the room a deck leaves above it, and how far inside the
-// curb a support has to reach before it counts, in meters.
+// curb or a path's edge a support has to reach before it counts, in meters.
 const CUT = 1.5, ROOM = 2, INSIDE = .3;
+// A support counts as on a track this close to its middle.
+const TRACK = 1.8;
 // Shorter faces are railings, cars and rocks.
 const TALL = 1;
 
@@ -51,7 +53,7 @@ function cuts(W, solid) {
       const ends = [];
       for (let k = 0; k < 3; k++) {
         const a = q[k], b = q[(k + 1) % 3];
-        if ((a[1] - y) * (b[1] - y) >= 0) continue;
+        if (a[1] > y === b[1] > y) continue;
         const t = (y - a[1]) / (b[1] - a[1]);
         ends.push(a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t);
       }
@@ -61,13 +63,39 @@ function cuts(W, solid) {
   return out;
 }
 
-// The supports that stand in a street on the ground, one row for each: its
-// center and how far it reaches inside the curb. Takes what drawnCity() gives.
-export function inStreets({ W, solid }) {
-  const street = roadIndex(W, road => !road[4] && road[2] < 5), found = [];
-  for (const [a, b, c, d] of cuts(W, solid)) {
-    const inside = -Math.min(...[0, .5, 1].map(t => street.edge(a + (c - a) * t, b + (d - b) * t)));
-    if (inside > INSIDE) found.push({ box: [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)], inside });
+// How far a point lies inside the nearest of some mapped lines, if it is
+// inside any. Each line has its points in decimeters and how far it reaches to
+// either side.
+function within(lines) {
+  const pieces = lines.flatMap(([p, reach]) => Array.from({ length: p.length / 2 - 1 }, (_, k) => {
+    const [ax, az, bx, bz] = p.slice(2 * k, 2 * k + 4).map(v => v / 10);
+    return { ax, az, ex: bx - ax, ez: bz - az, reach, far: Math.hypot(bx - ax, bz - az) + reach };
+  }));
+  return (x, z) => pieces.reduce((most, { ax, az, ex, ez, reach, far }) => {
+    if (Math.abs(x - ax) > far || Math.abs(z - az) > far) return most;
+    const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+    return Math.max(most, reach - Math.hypot(x - ax - ex * t, z - az - ez * t));
+  }, 0);
+}
+
+// The supports that stand in the way on the ground, one row for each: its
+// center, what it stands on and how far it reaches inside. Takes what
+// drawnCity() gives.
+export function inTheWay({ W, solid }) {
+  const sections = cuts(W, solid), street = roadIndex(W, road => !road[4] && road[2] < 5);
+  const paths = W.city.roads.filter(road => !road[4] && road[2] >= 5).map(road => [road[0], road[1] / 20]);
+  return [
+    ...supports(sections, 'street', (x, z) => -street.edge(x, z), INSIDE),
+    ...supports(sections, 'track', within(W.extra.rails.map(rail => [rail[0], TRACK])), 0),
+    ...supports(sections, 'path', within(paths), INSIDE)
+  ];
+}
+
+function supports(sections, on, depth, least) {
+  const found = [];
+  for (const [a, b, c, d] of sections) {
+    const inside = Math.max(...[0, .5, 1].map(t => depth(a + (c - a) * t, b + (d - b) * t)));
+    if (inside > least) found.push({ box: [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)], inside });
   }
   // Join the faces of one support.
   for (let i = 0; i < found.length; i++) for (let j = found.length - 1; j > i; j--) {
@@ -77,8 +105,8 @@ export function inStreets({ W, solid }) {
     found.splice(j, 1);
     j = found.length;
   }
-  return found.map(({ box, inside }) => ({ x: (box[0] + box[2]) / 2, z: (box[1] + box[3]) / 2, inside }));
+  return found.map(({ box, inside }) => ({ on, x: (box[0] + box[2]) / 2, z: (box[1] + box[3]) / 2, inside }));
 }
 
-// Whether a support is one of those listed in test/piers.json.
-export const isKnown = ({ x, z }, known) => known.some(k => Math.hypot(x - k[0], z - k[1]) < 3);
+// Whether a support is one of those listed in test/piers.json, as on, x, z.
+export const isKnown = ({ on, x, z }, known) => known.some(k => k[0] === on && Math.hypot(x - k[1], z - k[2]) < 2);

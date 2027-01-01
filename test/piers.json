@@ -1,10 +1,11 @@
 {
   "The abutment of the North Gay Street viaduct, under the viaduct's own street": [
-    [-7.7, -681.3]
+    ["street", -7.7, -681.3]
   ],
-  "Known fault: a wide pier of a tall ramp or bridge reaches past the curb": [
-    [-798.1, -634.1],
-    [-780, -595.3],
-    [639, 100]
+  "A retaining wall, a garage and the modeled piers of two river bridges, where a mapped path runs along or over them": [
+    ["path", 427.3, 79.4], ["path", 424.6, 81.8], ["path", 568.3, 127.6], ["path", 64.7, 456.4], ["path", 468.8, 358.1]
+  ],
+  "Known fault: a parking lot's lamp under a ramp, on a track or a path": [
+    ["track", -658.4, -277], ["path", -668.5, -317.8]
   ]
 }
