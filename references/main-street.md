@@ -107,7 +107,7 @@ For the older bank photograph, with Sovran lettering, the fit to 32 points, allo
 
 ### Andrew Johnson Building
 
-The cameras for the two April 2025 views follow the cornices, setbacks and sills in tile `2584597SW` ([2016 Knoxville point cloud](https://www.sciencebase.gov/catalog/item/64dbb875d34e5f6cd5521b86)), which was also used to check the First Presbyterian roof. For the ten closest controls in each 800 × 1200 image the median discrepancy is about 2 pixels. Some corners miss by up to 11 pixels across all 15 controls, so these are approximate fits. The atrium and tower walls also use the 2010 photographs. The roof follows the October 2025 aerial, which shows no dishes on the south terrace. Eleven parking detections coincide with trees, curbs, a wall or crosswalks at Gay and Hill.
+The cameras for the two April 2025 views follow the cornices, setbacks and sills in tile `2584597SW` ([2016 Knoxville point cloud](https://www.sciencebase.gov/catalog/item/64dbb875d34e5f6cd5521b86)), which was also used to check the First Presbyterian roof. For the ten closest controls in each 800 × 1200 image the median discrepancy is about 2 pixels. Some corners miss by up to 11 pixels across all 15 controls, so these are approximate fits. The atrium and tower walls also use the 2010 photographs. The roof follows the October 2025 aerial, which shows no dishes on the south terrace. In the survey the rear court is at 30.3–30.4 m, the strip beside the tower at 36.9 m and the service wing at 39.5 m, within 0.3 m of the model. The map data has 40.1 m for all three. Eleven parking detections coincide with trees, curbs, a wall or crosswalks at Gay and Hill.
 
 ### Blount Mansion and Craighead-Jackson House
 

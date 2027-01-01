@@ -5,16 +5,8 @@ import { patch, propMat, Geo } from './common.js';
 import { neylandBoards, volsSigns } from './neyland.js';
 import { fieldShader } from './neylandField.js';
 import { neylandRamp } from './neylandRamp.js';
-const D = 62, BRICK = '#8a4a36', CON = '#b9b3a4', DIM = '#8f897c', GLASS = '#1b2730';
-// the plan at distance d behind the front row: a rounded rectangle that gets rounder as it grows
-const plan = d => { const t = d / D; return [60 + 63 * t, 41 + 68 * t, 22 + 78 * t]; };
-const lower = d => 2.2 + .36 * d + .0017 * d * d, upper = d => 23.6 + (d - 37) * .69;
-const NC = 12, NL = 10, NS = 5, K = 4 * NC + 2 * NL + 2 * NS;
-function at(k, d) { // k-th of K points around, d behind the front row
-  k = ((k % K) + K) % K; const [hx, hz, r] = plan(d), cx = hx - r, cz = hz - r; const seg = [[NS, 0], [NC, 1], [NL, 2], [NC, 3], [NS, 4], [NC, 5], [NL, 6], [NC, 7]]; let i = 0; while (k >= seg[i][0]) k -= seg[i++][0]; const f = k / seg[i][0], q = i >> 1, arc = a => [Math.cos(a) * r, Math.sin(a) * r], C = [[cx, cz], [-cx, cz], [-cx, -cz], [cx, -cz]];
-  if (i & 1) { const a = (q + f) * Math.PI / 2, [x, z] = arc(a); return [C[q][0] + x, C[q][1] + z]; }
-  return i === 0 ? [hx, -cz + 2 * cz * f] : i === 2 ? [cx - 2 * cx * f, hz] : i === 4 ? [-hx, cz - 2 * cz * f] : [-cx + 2 * cx * f, -hz];
-}
+import { at, boxed, K, lastRow, lower, NS, roofed, upper } from './neylandSeats.js';
+const BRICK = '#8a4a36', CON = '#b9b3a4', DIM = '#8f897c', GLASS = '#1b2730';
 // The crowd and the field. seats: aS of the seating. field: meters from the middle, along the field and across it.
 // tools/surfaces.mjs translates both for games, which draw them up close: groundPlugin.js. blank: marks to leave out, as in buildCity()
 export const standsShader = (blank = [], { labels, paint } = fieldShader(blank)) => `vec3 seats(vec4 vS){ float rw=vS.y/.8, row=floor(rw), fr=rw-row, fw=fwidth(rw), sec=floor(vS.x), f=fract(vS.x), wd=8.2+vS.y*.06; // The crowd switches colours at the lower aisle and again on the upper deck.
@@ -29,7 +21,6 @@ export function buildStadium(W, scene, { blank = [] } = {}) {
   const st = W.city.stadium, g = new T.Group(); g.name = 'neyland_stadium'; g.position.set(st.cx, st.y, st.cz); g.rotation.y = -st.a; scene.add(g);
   const ca = Math.cos(st.a), sa = Math.sin(st.a), gnd = (x, z) => W.groundAt(st.cx + ca * x - sa * z, st.cz + sa * x + ca * z) - st.y;
   const put = (G, m = propMat(), cast = true) => { const o = new T.Mesh(G.done ? G.done() : G, m); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; };
-  const boxed = (x, z) => Math.abs(z) > 70 && x > -46 && x < 50, roofed = x => x < -46;
 
   // Neither tier overhangs the other. Their rows and the field markings
   // can be baked from above without breaking up the pattern at every bay.
@@ -40,7 +31,7 @@ export function buildStadium(W, scene, { blank = [] } = {}) {
 
   // ---- seats: a smooth rake carrying rows, aisles, portals and people in its shader
   { const p = [], a = [], id = [], SEC = 44; const L = [0]; for (let k = 0; k < K; k++) { const A = at(k, 20), B = at(k + 1, 20); L.push(L[k] + Math.hypot(B[0] - A[0], B[1] - A[1])); }
-    const tier = (d0, d1, h, n, id0, cut) => { const b = p.length / 3; for (let k = 0; k <= K; k++) for (let j = 0; j <= n; j++) { let e = d1; if (cut) { const [x, z] = at(k, 45); if (boxed(x, z)) e = 41; else if (x < -90 && Math.abs(z) < 24) e = 39.55; } const d = d0 + (e - d0) * j / n, [x, z] = at(k, d); p.push(x, h(d), z); a.push(L[k] / L[K] * SEC, d - d0, L[k] / L[K] * L[K] * (1 + (d - 20) / 105), id0); } for (let k = 0; k < K; k++) for (let j = 0; j < n; j++) { const q = b + k * (n + 1) + j; id.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } };
+    const tier = (d0, d1, h, n, id0, cut) => { const b = p.length / 3; for (let k = 0; k <= K; k++) for (let j = 0; j <= n; j++) { const e = cut ? lastRow(k) : d1, d = d0 + (e - d0) * j / n, [x, z] = at(k, d); p.push(x, h(d), z); a.push(L[k] / L[K] * SEC, d - d0, L[k] / L[K] * L[K] * (1 + (d - 20) / 105), id0); } for (let k = 0; k < K; k++) for (let j = 0; j < n; j++) { const q = b + k * (n + 1) + j; id.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); } };
     tier(0, 34, lower, 6, 0); tier(37, 60, upper, 4, 1, true);
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('aS', new T.Float32BufferAttribute(a, 4)); G.setIndex(id); G.computeVertexNormals();
     surface('neyland_seating', G, patch(new T.MeshStandardMaterial({ roughness: .9, side: T.DoubleSide, envMapIntensity: .5 }), { vpars: 'attribute vec4 aS; varying vec4 vS;', v: { begin_vertex: 'vS=aS;' }, fpars: standsShader(blank) + 'varying vec4 vS;', f: { normal_fragment_begin: 'normal=normalize(vNormal);', color_fragment: 'diffuseColor.rgb=seats(vS);', emissivemap_fragment: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.85)*uNight*.7;' } })); }

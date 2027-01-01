@@ -78,7 +78,7 @@ export function roadIndex(W, keep = () => true) {
     // which way that road runs there
     along(x, z) { let b = 99, a = 0; for (const s of m.get(key(x, z)) || []) { const ex = s.bx - s.ax, ez = s.bz - s.az, t = clamp(((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez), 0, 1), d = Math.hypot(s.ax + ex * t - x, s.az + ez * t - z) - s.hw; if (d < b) { b = d; a = Math.atan2(-ez, ex); } } return a; } };
 }
-const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && W.surfAt(x, z) - W.walkAt(x, z) < 1.3;
+const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && (W.seedSurfAt ?? W.surfAt)(x, z) - W.walkAt(x, z) < 1.3;
 // Walk every curb: f(x, z, bearing toward the road, distance along, road).
 function kerbs(W, step, off, pick, f) {
   for (const r of W.city.roads) { const st = typeof step === 'function' ? step(r) : step; if (!st || !pick(r)) continue; const p = r[0]; for (const side of [1, -1]) { let acc = st * .5; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + off) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; f(x, z, Math.atan2(dz * side, -dx * side), acc, r, side); acc += st; } acc -= L; } } }
