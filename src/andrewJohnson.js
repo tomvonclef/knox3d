@@ -2,14 +2,13 @@
 // recess and flat roofs are measured from the 2016 point cloud. The 2025
 // street views show the name on the frieze over the south doors.
 import * as T from 'three';
+import { ATRIUM, back, balcony, CENTER, courtEnd, east, end, notch, opening, recess, service, street, strip, TURN, west } from './andrewJohnsonRoofs.js';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
 import { paintSign } from './signs.js';
 
 const BRICK = '#60272b', STONE = '#b2a896', LIGHT = '#c7c0b4', SASH = '#e2e0dc';
 const BRONZE = '#393435', GLASS = '#414e5a', ROOF = '#706f6c';
-const west = -13.94, recess = -8.69, east = 7.43, end = 19.4, notch = 8.73;
-const street = -18.16, balcony = -18.74, opening = 9.04;
 
 export function andrewJohnson(W, add) {
   const G = new Geo(), random = rng(1929);
@@ -298,9 +297,9 @@ export function andrewJohnson(W, add) {
   atrium(G);
   // Service wing facing Hill Avenue and the rear court behind it.
   brick();
-  block(east, 24.23, 8.98, end, 23.1, 39.29);
-  slab(east, 24.23, 8.98, end, 39.41);
-  face(G, [east, end], [24.23, end], L => {
+  block(east, back, service, end, 23.1, 39.29);
+  slab(east, back, service, end, 39.41);
+  face(G, [east, end], [back, end], L => {
     belt(L, 39.86, 1.03, .09, BRICK);
     belt(L, 33.61, .16, .17);
     for (let i = 0; i < 4; i++) {
@@ -311,10 +310,10 @@ export function andrewJohnson(W, add) {
     }
   });
   brick();
-  block(east, 11.91, -end, 8.98, 23.07, 36.54);
-  slab(east, 11.91, -end, 8.98, 36.66);
+  block(east, strip, -end, service, 23.07, 36.54);
+  slab(east, strip, -end, service, 36.66);
   G.set('#aca698', .9, 0, 0, 15);
-  block(11.91, 24.23, -15.17, 8.98, 23.42, 30.27);
+  block(strip, back, courtEnd, service, 23.42, 30.27);
   for (const v of [-5.45, -1.04]) {
     G.roofUnit(() => {
       G.set('#909594', .7, .23).box(19.35, 33.39, v, 3.52, 6.29, 4.13);
@@ -322,7 +321,7 @@ export function andrewJohnson(W, add) {
     });
   }
 
-  const m = add(G, 440, 0, 170.15, .426);
+  const m = add(G, CENTER[0], 0, CENTER[1], TURN);
   m.name = 'andrew_johnson_building'; m.material = lit();
   // The rectangular core continues through the base up to the first setback.
   m.userData.solidWalls = [
@@ -378,7 +377,7 @@ function entrance(G, W) {
 // both ends of the skylight follow the same pitch as the roof.
 function atrium(G) {
   const left = west, right = east, count = 17, frame = '#528078';
-  const P = (i, t) => [left + (right - left) * i / count, 39.9 - 7.62 * t, -end - 8.22 * t];
+  const P = (i, t) => [left + (right - left) * i / count, ATRIUM.top - ATRIUM.drop * t, -end - ATRIUM.out * t];
   for (let i = 0; i < count; i++) {
     G.set(i % 3 ? '#335766' : '#385e68', .14, .54, -.036)
       .quad(P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1));

@@ -337,3 +337,15 @@ test('collectParts and convertBlock reject invalid block inputs cleanly', async 
     await assert.rejects(() => collectParts(doc), /No usable static geometry/);
   }
 });
+
+test('the pieces at the foot of the Sunsphere each get a part in plain colors, which needs no sheet', async () => {
+  const doc = await exportedBlock(), { length } = await collectParts(doc), [house, door] = ['house', 'door'].map(name => doc.getRoot().listNodes().find(node => node.getName() === name).getMesh());
+  const scene = doc.getRoot().listScenes()[0], deck = doc.createMesh().addPrimitive(house.listPrimitives()[0].clone()).addPrimitive(door.listPrimitives()[0].clone());
+  scene.addChild(doc.createNode('sunsphere_base_bridge').setMesh(deck)).addChild(doc.createNode('sunsphere_base_house').setMesh(house));
+  const parts = await collectParts(doc), pieces = parts.filter(({ piece }) => piece);
+  assert.equal(parts.length, length + 2);
+  assert.deepEqual(pieces.map(({ piece }) => piece), ['bridge', 'house']);
+  assert.ok(pieces.every(({ image, exact, landmark, live }) => !image && exact && !landmark && !live));
+  assert.deepEqual(pieces.map(({ indices }) => indices.length), [6, 3]);
+  assert.ok(pieces[0].colors.includes(0xb5892f));
+});

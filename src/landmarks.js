@@ -24,6 +24,7 @@ import { stJohns } from './stJohns.js';
 import { ywca } from './ywca.js';
 import { kendrick } from './kendrick.js';
 import { graveyard } from './graveyard.js';
+import { dogPark } from './dogPark.js';
 import { medicalArts } from './medicalArts.js';
 import { mcGhee } from './mcGhee.js';
 import { regasBlock } from './regasBlock.js';
@@ -76,7 +77,7 @@ import { boathouse } from './boathouse.js';
 import * as T from 'three';
 import { tailgates } from './tailgates.js';
 import { Geo, propMat } from './common.js';
-import { welcomeCentre } from './sunsphereEntry.js';
+import { BASE_PIECES, welcomeCentre } from './sunsphereEntry.js';
 import { court, SITE } from './park.js';
 import { sunsphereGeo } from './sunsphere.js';
 import { farragut } from './farragut.js';
@@ -92,10 +93,12 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   const g = new T.Group(), mat = propMat({ side: T.DoubleSide, fade: true, fpars: 'uniform sampler2D uLamp;', emis: 'if(vM.w>19.5&&vM.w<20.5&&uNight>.01){ vec3 wp=(vec4(vHz,0.)*viewMatrix).xyz+cameraPosition; totalEmissiveRadiance+=diffuseColor.rgb*texture2D(uLamp,(wp.xz+1024.)/2048.).rgb*uNight*uNight*1.8; }' }), out = { g, anim: [] }, add = (G, x, y, z, ry = 0) => { const m = new T.Mesh(G.done(), mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   court(W, add);
   if (entry) {
-    const arrival = new Geo();
-    welcomeCentre(arrival, SITE);
-    out.entry = add(arrival, SITE[0], 0, SITE[1]);
-    out.entry.name = 'sunsphere_entry';
+    // The pieces at the tower's foot have a mesh each, for a game to move. The landing at Clinch Avenue stays where it is.
+    const pieces = Object.fromEntries(['landing', ...BASE_PIECES].map(name => [name, new Geo()]));
+    welcomeCentre(pieces, SITE);
+    add(pieces.landing, SITE[0], 0, SITE[1]).name = 'sunsphere_entry';
+    const base = BASE_PIECES.map(name => Object.assign(add(pieces[name], SITE[0], 0, SITE[1]), { name: 'sunsphere_base_' + name }));
+    out.entry = { set visible(on) { for (const piece of base) piece.visible = on; } }; // shows or hides them together
   }
   atchley(add);
   blountSkywalk(add);
@@ -139,6 +142,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   ywca(W, add);
   kendrick(W, add);
   graveyard(W, add);
+  dogPark(W, add);
   medicalArts(W, add);
   mcGhee(W, add);
   regas(W, add);

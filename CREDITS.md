@@ -56,6 +56,7 @@ Business names, logos and marks belong to their respective owners, and murals, p
 - Flat roof survey layouts, mechanical rooms, equipment corrections and the Hilton pool terrace, parking deck, tower roof, elevations and covered drive by OpenAI Codex, CC0 1.0.
 - 11th Street pedestrian bridge by Claude Code, with stair, wall, walking route and navigation map corrections by OpenAI Codex, CC0 1.0.
 - Kendrick Place rowhouses by Claude Code, with geometry corrections by OpenAI Codex, CC0 1.0.
+- PetSafe Downtown Dog Park by Claude Code, CC0 1.0. The PetSafe name, banner and seal belong to PetSafe.
 - First Presbyterian Graveyard, the Medical Arts Building and Lawson McGhee Library by Claude Code, CC0 1.0.
 - Regas Square by Claude Code, with storefront and parking entrance corrections, Williams streetlamp, courtyard, balcony furniture, rooftop equipment and lighting by OpenAI Codex, CC0 1.0.
 - The Mill & Mine and the buildings behind its lawn, the mill shops and painted corner at Depot and Central, the streets between Williams and the tracks, the 2026 building site, the wall by the tracks on South Central that carries [Curtis Glover's mural](#artwork-shown-in-the-model), and the Melting Pot and Coca-Cola buildings, the walled yard, railroad signal, poles and street furniture around the crossing by Claude Code, CC0 1.0. The mural is not CC0.

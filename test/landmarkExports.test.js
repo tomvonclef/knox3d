@@ -10,7 +10,7 @@ test('the hotel has a setback above the terrace and no overlapping generic tower
   const world = await loadWorld(read);
   const hotel = groupParts(world.city).groups.find(g => g.name === 'Andrew Johnson Hotel');
   const { recipe } = facadeKit(world);
-  assert.equal(hotel.parts.length, 4);
+  assert.equal(hotel.parts.length, 7);
   const [podium] = hotel.parts;
   for (const { ring, x, z, p, i } of hotel.parts) {
     const [, base, top, [style], seed] = p;

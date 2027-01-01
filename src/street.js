@@ -29,6 +29,7 @@ import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
 // Small models are stamped into one merged mesh per 256 m tile, so every copy can differ and a tile costs one draw.
 import { generalLamps } from './generalBuilding.js';
+import { dogParkLamps } from './dogPark.js';
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { besideCover } from './covers.js';
@@ -77,7 +78,7 @@ export function roadIndex(W, keep = () => true) {
     // which way that road runs there
     along(x, z) { let b = 99, a = 0; for (const s of m.get(key(x, z)) || []) { const ex = s.bx - s.ax, ez = s.bz - s.az, t = clamp(((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez), 0, 1), d = Math.hypot(s.ax + ex * t - x, s.az + ez * t - z) - s.hw; if (d < b) { b = d; a = Math.atan2(-ez, ex); } } return a; } };
 }
-const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && W.surfAt(x, z) - W.walkAt(x, z) < 1.3;
+const FREE = (W, x, z) => Math.abs(x) < 1016 && Math.abs(z) < 1016 && (W.seedSurfAt ?? W.surfAt)(x, z) - W.walkAt(x, z) < 1.3;
 // Walk every curb: f(x, z, bearing toward the road, distance along, road).
 function kerbs(W, step, off, pick, f) {
   for (const r of W.city.roads) { const st = typeof step === 'function' ? step(r) : step; if (!st || !pick(r)) continue; const p = r[0]; for (const side of [1, -1]) { let acc = st * .5; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i] / 10, az = p[i + 1] / 10, bx = p[i + 2] / 10, bz = p[i + 3] / 10, L = Math.hypot(bx - ax, bz - az); if (!L) continue; const dx = (bx - ax) / L, dz = (bz - az) / L; while (acc < L) { const o = (r[1] / 20 + off) * side, x = ax + dx * acc - dz * o, z = az + dz * acc + dx * o; f(x, z, Math.atan2(dz * side, -dx * side), acc, r, side); acc += st; } acc -= L; } } }
@@ -261,7 +262,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...kept, skipped] : kept);
     skipped = 0;
   }
-  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...krutchLamps(W), ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...krutchLamps(W), ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...dogParkLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
   lamps.push([209.67,27.955,-864.57,0,9]); // fluted bell at Central and Jackson
   lamps.push(...rampLamps());
   lamps.push(...summitBulbs(W));

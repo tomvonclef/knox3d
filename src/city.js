@@ -662,7 +662,7 @@ ${WALL}${FACADES}`;
     if (uncoveredCar(x, z)) { uncovered.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (i % 12 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]); continue; }
     // The new wall at Tickle changes the ground clearance beneath a false
     // detection. Give it its original slot until the seeded draws are done.
-    if (W.parkingSeed(x, z) || (W.surfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {
+    if (W.parkingSeed(x, z) || (W.seedSurfAt(x, z) - W.walkAt(x, z) < 1.8 && !trunkNear(x, z, 2.7) && !shade(x, z))) {
       spots.push([x, z, Math.atan2(Math.cos(a), Math.sin(a)) + (R() < .5 ? Math.PI : 0), undefined, cars.slice(i + 3, i + 6)]);
     }
   }

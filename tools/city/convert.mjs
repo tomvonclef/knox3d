@@ -33,6 +33,8 @@ const io = new NodeIO();
 
 // Each has its own parts, last in the block, so that a game whose Sunsphere moves, or whose rooftop equipment breaks, can leave them out
 const LANDMARK = 'sunsphere', ROOF_UNITS = 'roof_units';
+// What stands at the tower's foot, in pieces that a game can move. They have no sheet: the little concrete in them gets its mean color.
+const BASE = 'sunsphere_base';
 
 const under = (node, names) => {
   for (let n = node; n; n = n.getParentNode()) if (names.test(n.getName())) return true;
@@ -79,7 +81,7 @@ function staysSharp({ data, width, height }, uv, index, position, t) {
 // One MeshLoD arena per sheet, including its single- and double-sided surfaces.
 // Weld vertices only where position, normal and UV or color all match. The same
 // point can have several of each.
-function combine({ entries, image, night, surface, live, ground, exact, landmark, roofUnits, water }, sheens) {
+function combine({ entries, image, night, surface, live, ground, exact, landmark, piece, roofUnits, water }, sheens) {
   const position = [], normal = [], uv = [], indices = [], palette = new Map();
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   const ab = new Vector3(), ac = new Vector3();
@@ -148,6 +150,7 @@ function combine({ entries, image, night, surface, live, ground, exact, landmark
     ground,
     exact,
     landmark,
+    piece,
     roofUnits,
     water,
     night: image ? night : lights.some(Boolean) ? { colors: lights, strength: entries.find(({ strength }) => strength)?.strength ?? SHEET_STRENGTH } : undefined,
@@ -184,7 +187,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
   scene.traverse(node => {
     const mesh = node.getMesh();
     if (!mesh) return;
-    const skip = excluded(node), areas = exactColors.filter(area => area.node === node.getName());
+    const skip = excluded(node), [, piece] = node.getName().match(`^${BASE}_(\\w+)$`) ?? [], areas = exactColors.filter(area => area.node === node.getName());
     const matrix = new Matrix4().fromArray(node.getWorldMatrix());
     for (const primitive of mesh.listPrimitives()) {
       if (primitive.getMode() !== 4) throw new Error('Expected TRIANGLES in Knox3D export');
@@ -208,18 +211,18 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
         if (!sheet.getImage()) throw new Error('Missing embedded texture');
         sheets.set(sheet, null);
       }
-      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), surface: surfaceOf(mat), live: sheet && liveOf(mat, sheet, root), areas,
+      jobs.push({ primitive, matrix, index, sheet, night: nightOf(mat), surface: surfaceOf(mat), live: sheet && liveOf(mat, sheet, root), areas, piece,
         landmark: node.getName() === LANDMARK, roofUnits: node.getName() === ROOF_UNITS });
     }
   });
 
   const groups = new Map();
   const add = (kind, props, entry) => {
-    const key = props.landmark ? `${LANDMARK} ${typeof kind === 'string' ? kind : kind.getName()}` : props.roofUnits ? ROOF_UNITS : kind;
+    const key = props.piece ? `${BASE} ${props.piece}` : props.landmark ? `${LANDMARK} ${typeof kind === 'string' ? kind : kind.getName()}` : props.roofUnits ? ROOF_UNITS : kind;
     if (!groups.has(key)) groups.set(key, { entries: [], ...props });
     groups.get(key).entries.push(entry);
   };
-  for (const { primitive, matrix, index, sheet, night, surface, live, areas, landmark, roofUnits } of jobs) {
+  for (const { primitive, matrix, index, sheet, night, surface, live, areas, landmark, piece, roofUnits } of jobs) {
     if (!sheet && /_water$/.test(primitive.getMaterial()?.getName())) {
       add('water', { exact: true, water: true }, { primitive, matrix, index });
       continue;
@@ -250,6 +253,11 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
       continue;
     }
     const colors = flatColors(sheets.get(sheet), uv, index, sheets.get(sheet).surface, sheens, sheets.get(sheet).night);
+    if (piece) {
+      const means = meanColors(sheets.get(sheet), uv, index);
+      add('exact', { exact: true, piece }, { primitive, matrix, index, colors: colors.map((color, t) => color < 0 ? means[t] : color), strength: night?.strength });
+      continue;
+    }
     const { map } = sheets.get(sheet), position = primitive.getAttribute('POSITION').getArray();
     if (map && !landmark) colors.forEach((color, t) => { if (color >= 0 && staysSharp(map, uv, index, position, t)) colors[t] = -1; });
     const pick = flat => index.filter((_, i) => colors[Math.floor(i / 3)] >= 0 === flat);
@@ -270,7 +278,7 @@ export async function collectParts(doc, { exactSheets = false, exactColors = [] 
   if (painted) parts.push(painted);
   if (!parts.length) throw new Error('No usable static geometry');
   // the ground first, for whoever stands on it, and what a game may leave out last
-  const order = ({ ground, landmark, roofUnits, signs }) => (ground ? 0 : landmark || roofUnits || signs ? 2 : 1);
+  const order = ({ ground, landmark, piece, roofUnits, signs }) => (ground ? 0 : landmark || piece || roofUnits || signs ? 2 : 1);
   parts.sort((a, b) => order(a) - order(b));
   return parts;
 }
@@ -318,7 +326,7 @@ export async function convertBlock({ id, box, input, dir, tools, exactSheets, ex
       const work = [writeTexture(), writeGeometry()];
       await Promise.allSettled(work); // both write to temp, which goes away on failure
       const [sizes, geometry] = await Promise.all(work);
-      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...(part.roofUnits && { roofUnits: true }), ...(part.water && { water: true }), ...(part.signs && { signs: true }), ...sizes, ...geometry });
+      tile.parts.push({ file, albedo, triangles, exact: part.exact, ...(part.landmark && { landmark: LANDMARK }), ...(part.piece && { landmark: BASE, piece: part.piece }), ...(part.roofUnits && { roofUnits: true }), ...(part.water && { water: true }), ...(part.signs && { signs: true }), ...sizes, ...geometry });
     }
   } finally {
     await rm(temp, { recursive: true, force: true });

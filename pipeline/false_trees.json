@@ -1,5 +1,5 @@
 {
-"about": "Trees over 4 m tall that 2a_trees.py put where the 2016 survey has nothing over 2.5 m, judged one by one on December 31, 2026 from the survey and the aerials of 2016, 2018, 2021, 2023 and 2025. Each row has the number in trees.dat, x and z. Under false comes the height it had, in sevenths of a meter. pipeline/2m_tree_fill.py sets that to 0. Under standing a tree or shrub shows. Under unsure one may. Tree 1021 is on the list for another reason: its place is now water, in the mouth of First Creek.",
+"about": "Trees over 4 m tall that 2a_trees.py put where the 2016 survey has nothing over 2.5 m, judged one by one on December 31, 2026 from the survey and the aerials of 2016, 2018, 2021, 2023 and 2025. Each row has the number in trees.dat, x and z. Under false comes the height it had, in sevenths of a meter. pipeline/2m_tree_fill.py sets that to 0. Under standing a tree or shrub shows. Under unsure one may. Tree 1021 is on the list for another reason: its place is now water, in the mouth of First Creek. The last five false ones were power lines and poles over the PetSafe Downtown Dog Park, where the 2025 aerial shows grass.",
 "false": [
   [1021, 663.3, 215.5, 37], [2084, 441.1, -689.2, 91], [2236, -461.7, -863.6, 91], [2278, 442.9, -668.8, 91], [2644, -499.2, -507.4, 91],
   [2670, -598.5, -794.6, 91], [2751, -547.7, -964.1, 91], [2826, 445.5, -637.6, 91], [2936, -749.1, -406.5, 91], [3013, -671.5, -909.5, 91],
@@ -36,7 +36,8 @@
   [4055, -317.7, -769.5, 42], [4056, -581.4, -262.7, 45], [4058, 378.2, -635.3, 42], [4059, 856.8, -359.3, 42], [4060, -656.4, 216.2, 42],
   [4061, 200.2, 254.9, 42], [4064, 592.3, 34.5, 45], [4070, 873.4, -733.9, 42], [4085, -641.2, -464.2, 42], [4088, -495.3, -933.2, 42],
   [4092, -999.2, -118.3, 42], [4101, -901.8, -85.3, 55], [4107, 572.2, -479.5, 42], [4109, 806.2, -419.5, 42], [4110, 1004.4, 666.8, 50],
-  [4112, -465.2, -541.9, 42], [4115, -305.3, 608.8, 42], [4120, -833.6, -397.7, 42]
+  [4112, -465.2, -541.9, 42], [4115, -305.3, 608.8, 42], [4120, -833.6, -397.7, 42],
+  [1914, 323.8, -555.7, 82], [1974, 298.2, -661.1, 104], [2079, 286.6, -642.4, 82], [2992, 314.4, -572.5, 50], [3075, 317.4, -565.8, 47]
 ],
 "standing": [
   [2306, -490.5, -851.9], [2384, -493.9, -860.2], [2428, 1019.9, 961.3], [2522, -487.4, -843.5], [2526, -787.8, 197.3], [2607, -769.7, -506.3], [2653, -863.9, 574.2],
