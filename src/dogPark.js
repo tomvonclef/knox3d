@@ -3,13 +3,13 @@
 // the aerial of October 2025 the fences and paths. Photographs of 2018 and
 // 2019 give the looks. See references/dog-park.md for what is a guess.
 import * as T from 'three';
-import { Geo, propMat, rng } from './common.js';
+import { Geo, rng } from './common.js';
 import { lamplit, shade } from './crossover.js';
 import { boulder } from './krutchBanks.js';
 import { wallArt } from './signs.js';
 
 const IRON = '#131416', BRICK = '#8a3a29', CAP = '#bda183', TIMBER = '#15161a', WEATHERED = '#726960', STEEL = '#8d9294';
-const GREEN = '#0f4a3b', TAN = '#a5835c', PAPER = '#dcdcd8', STONE = '#c2b3a0', SOIL = '#a18870';
+const GREEN = '#0f4a3b', TAN = '#a5835c', PAPER = '#dcdcd8', STONE = '#c2b3a0', SOIL = '#a18870', WORN = '#87825a';
 
 // A frame for each entrance: x runs to the right as you face it from the
 // street and z back toward the street, from the middle between its piers.
@@ -26,34 +26,44 @@ const g = GATEWAY.at, p = PLAZA.at;
 const west = [g(1.15, -2.1), [290.5, -645], [293.9, -633], [297.2, -623], [300.8, -612], [303, -603.5], [304.1, -586.6]];
 const north = [g(-1.15, -2.1), [290.5, -655.5], [294.7, -657.6], [298.6, -663.5], [309.4, -668.6]];
 const south = [[307.9, -574.9], [309, -572.9], [321.2, -546.3], [336.5, -559], [339.3, -569.5]];
-export const CHAIN = [[339.3, -569.5], [330.4, -596], [321.5, -617.5], [311.3, -643.3], [313.4, -655.2], [309.4, -668.6]];
+// The fence between the two sides leaves the pergola's middle columns and
+// meets the back fence at JOIN, where the April 2023 aerial shows its line.
+const JOIN = [331.61, -592.4];
+export const CHAIN = [[339.3, -569.5], JOIN, [330.4, -596], [321.5, -617.5], [311.3, -643.3], [313.4, -655.2], [309.4, -668.6]];
+const PERGOLA = [317.95, -586.3, Math.atan2(-.909, .417)], COLUMNS = [-3.55, 0, 3.55].flatMap(u => [-2.15, 2.15].map(v => [u, v]));
+const column = v => [PERGOLA[0] + .909 * v, PERGOLA[1] - .417 * v];
+// Behind the middle entrance two fences run together to a point, and one goes on from there.
+export const TIP = [314.2, -585.2];
+export const DIVIDER = [TIP, column(-2.15), column(2.15), JOIN];
 const PIERS = [[...g(-HALF, 0), GATEWAY.turn], [...g(HALF, 0), GATEWAY.turn], [304.1, -586.6, .43],
   [309.3, -584.3, PLAZA.turn], [310.7, -581.3, PLAZA.turn], [307.9, -574.9, PLAZA.turn]];
+// A point so far from a pier along its side of the yard
+const side = (x, d) => { const a = p(x, 0), l = Math.hypot(TIP[0] - a[0], TIP[1] - a[1]); return a.map((v, k) => v + (TIP[k] - v) * d / l); };
 // Fences round the two small yards between the double gates, each gap a gate.
 const YARDS = [
   [g(-1.15, -2.1), g(-HALF, 0)], [g(1.15, -2.1), g(HALF, 0)], [g(-HALF, 0), g(-.51, 0)], [g(.77, 0), g(HALF, 0)],
   [g(-1.15, -2.1), g(-.79, -2.1)], [g(.49, -2.1), g(1.15, -2.1)],
   [[304.1, -586.6], [309.3, -584.3]], [[310.7, -581.3], [307.9, -574.9]],
-  [p(-HALF, 0), p(-.64, 0)], [p(.64, 0), p(HALF, 0)], [p(-HALF, 0), p(-HALF, -2)], [p(HALF, 0), p(HALF, -2)],
-  [p(-HALF, -2), p(-1.42, -2)], [p(-.2, -2), p(.2, -2)], [p(1.42, -2), p(HALF, -2)],
-  // the rail that keeps the large dogs' side from the small dogs' as far as the pergola
-  [p(0, -2), [315.1, -585.1]]
+  [p(-HALF, 0), p(-.64, 0)], [p(.64, 0), p(HALF, 0)],
+  // the yard's two sides, each with a gate into its own side of the park
+  [p(-HALF, 0), side(-HALF, .9)], [side(-HALF, 2.1), TIP], [p(HALF, 0), side(HALF, .9)], [side(HALF, 2.1), TIP],
+  [TIP, DIVIDER[1]], [DIVIDER[1], DIVIDER[2]]
 ];
 // Gate leaves, all standing open: hinge, the far edge when open
 const swing = (at, x, z, angle, l = 1.16) => [at(x, z), at(x + Math.cos(angle) * l, z + Math.sin(angle) * l)];
-export const LEAVES = [swing(g, -.47, -.04, -1.75), swing(g, .45, -2.14, -1.25), swing(p, -.6, -.06, -2.75),
-  swing(p, -1.38, -2.06, -1.75), swing(p, 1.38, -2.06, -1.39)];
+const inner = (x, turn) => { const a = side(x, .92), b = side(x, 2.08), t = Math.atan2(b[1] - a[1], b[0] - a[0]) + turn; return [a, [a[0] + Math.cos(t) * 1.14, a[1] + Math.sin(t) * 1.14]]; };
+export const LEAVES = [swing(g, -.47, -.04, -1.75), swing(g, .45, -2.14, -1.25), swing(p, -.6, .05, 2.6),
+  inner(-HALF, -1.9), inner(HALF, 1.9)];
 
 const LAMPS = [[318.3, -579.5, 2.3], [302.8, -647, 2.3], [314.5, -603.7, 2.3]], GLOBE = 4.95;
 export const dogParkLamps = W => LAMPS.map(([x, z]) => [x, W.groundAt(x, z) + GLOBE, z]);
 // Benches and fountains as surveyed on foot for OpenStreetMap: x, z, turn of the seat
 const BENCHES = [[291.55, -655.5, 2.3], [289.1, -650.6, 1.2], [304.9, -607.5, 1.25], [312.7, -631.1, -1.25], [314.9, -568.2, 1.15], [331.6, -561.1, -2.4]];
-const FOUNTAINS = [[314.6, -582.4], [313.65, -586]];
+const FOUNTAINS = [[315.1, -583.1], [314, -586.6]];
 const POLES = [[289.83, -632.43, 30.5], [300.24, -658.63, 29]]; // steel power poles; their wires are left out
-const PERGOLA = [317.95, -586.3, Math.atan2(-.909, .417)], COLUMNS = [-3.55, 0, 3.55].flatMap(u => [-2.15, 2.15].map(v => [u, v]));
 const SIGN = frame(308.05, -576.6, [-.574, .819]);
 const WASTE = [312.4, -575.9], BIN = [316.2, -575.5];
-const ROCKS = [[318.7, -593.6, .75, .42], [319.9, -592.1, .9, .5], [321, -590.5, .65, .4], [322, -588.7, .85, .5], [322.9, -586.9, .7, .36],
+const ROCKS = [[318.7, -593.6, .75, .42], [319.9, -592.1, .9, .5], [321, -590.4, .65, .4], [322.9, -586.7, .7, .36],
   [323.8, -585, .95, .55], [324.7, -583.1, .6, .4], [314, -567, .5, .3], [314.9, -566, .38, .24]];
 const SHRUBS = [[...p(1.95, .75), .5], [309.7, -578.3, .42], [308.5, -575.9, .45], [307.35, -575.7, .46],
   [...g(-2.6, .35), .62], [...g(-3.7, -.2), .6], [...g(2.7, .3), .68], [...g(3.9, .1), .66]];
@@ -113,8 +123,18 @@ function tracks(G, W) {
   };
   const stone = (x, z) => Math.max(...TRACKS.map(line => reach(line, x, z)));
   lay(stone, STONE, 36, 289, 335, -653, -549, .12);
-  // mottled: tufts of grass are left inside it
-  lay((x, z) => Math.min(reach(EARTH, x, z) - .25, -.05 - stone(x, z)), SOIL, 36, 301, 313, -619, -590, .55);
+  // The earth thins out into the grass over a meter and a half, in shreds
+  // and in steps of color from the soil's to the lawn's.
+  const d = .25, speck = (x, z) => .5 * Math.sin(x * 5.1 + 1.7 * Math.sin(z * 3.3)) + .5 * Math.sin(z * 4.3 + 1.9 * Math.sin(x * 2.9)) + .6 * wave(x * .7, z * .7);
+  const bare = (x, z) => { const k = Math.min(reach(EARTH, x, z) / 1.5, (.1 - stone(x, z)) * 4) + .34 * speck(x, z); return [x, W.groundAt(x, z) + Math.min(.03, k * .0375), z, k]; };
+  const soil = (t, k) => G.set('#' + new T.Color(WORN).lerp(new T.Color(SOIL), Math.ceil(Math.min(1, Math.max(0, k)) * 5) / 5).getHexString(), 1, 0, 0, 36).tri(...t.map(q => q.slice(0, 3)));
+  const two = (x, z, e) => { const a = bare(x, z), b = bare(x + e, z), c = bare(x, z + e), f = bare(x + e, z + e); return [[a, c, b], [f, b, c]]; };
+  for (let x = 299; x < 315; x += D) for (let z = -619.5; z < -589; z += D) {
+    const fine = [[0, 0], [d, 0], [0, d], [d, d]].flatMap(([a, b]) => two(x + a, z + b, d)), all = fine.flat().map(q => q[3]);
+    // whole squares where the soil is bare, quarters where it thins out
+    if (Math.min(...all) > .8) { for (const t of two(x, z, D)) soil(t, 1); continue; }
+    for (const t of fine) if (t.some(q => q[3] > 0)) soil(t, (t[0][3] + t[1][3] + t[2][3]) / 2.4);
+  }
 }
 
 function pier(G, W, [x, z, turn]) {
@@ -226,6 +246,44 @@ function shrub(G, W, r, [x, z, R]) {
   }
 }
 
+// Posts stand 3 m apart, and closer where the ground between two of them leaves
+// the straight rail by more than 5 cm, so that nothing slips under the fence.
+export function panels(W, a, b) {
+  const y = s => W.groundAt(...along(a, b, s)), off = [.25, .5, .75].some(s => Math.abs(y(s) - y(0) - (y(1) - y(0)) * s) > .05);
+  if (!off || far(a, b) < .6) return [[a, b]];
+  const middle = along(a, b, .5); return [...panels(W, a, middle), ...panels(W, middle, b)];
+}
+
+// Posts, rails and the diamond mesh, drawn as wires because a game can't
+// stream anything see-through. They stand 12 cm apart instead of some 7.
+function chainLink(G, W, line) {
+  const y = q => W.groundAt(...q), up = (q, h) => [q[0], y(q) + h, q[1]], low = .04, tall = BACK - low, gap = .12;
+  const post = q => G.cyl(q[0], y(q) + BACK / 2 - .1, q[1], .03, BACK + .25, 6);
+  iron(G);
+  line.slice(1).forEach((end, i) => {
+    const start = line[i], L = far(start, end), all = split(start, end, 3).flatMap(([a, b]) => panels(W, a, b)), stops = [...all.map(([a]) => far(start, a)), L];
+    // the wires follow the straight rails from post to post, not the ground between
+    const at = (u, t) => {
+      const k = Math.max(0, Math.min(all.length, stops.findIndex(v => v > u - 1e-6) || 1) - 1), q = along(start, end, u / L), f = (u - stops[k]) / (stops[k + 1] - stops[k]), [a, b] = all[k];
+      return [q[0], y(a) + (y(b) - y(a)) * f + low + t, q[1]];
+    };
+    const wire = (u, t, v, w) => { // bent at a post only where the rail bends
+      const m = stops.find(k => k > Math.min(u, v) + .01 && k < Math.max(u, v) - .01 && Math.abs(at(k, 0)[1] - at(u, 0)[1] - (at(v, 0)[1] - at(u, 0)[1]) * (k - u) / (v - u)) > .03);
+      if (m === undefined) { G.bar(at(u, t), at(v, w), .0035, 3, 1, true); return; }
+      const h = t + (w - t) * (m - u) / (v - u); wire(u, t, m, h); wire(m, h, v, w);
+    };
+    if (i) post(start);
+    all.forEach(([a, b], k) => {
+      if (k) post(a);
+      G.bar(up(a, BACK), up(b, BACK), .021, 6, 1, true).bar(up(a, low), up(b, low), .004, 3, 1, true);
+    });
+    for (let k = gap / 2 - tall; k < L; k += gap) {
+      const from = Math.max(0, k), to = Math.min(L, k + tall);
+      if (to - from > .02) { wire(from, from - k, to, to - k); wire(L - from, from - k, L - to, to - k); }
+    }
+  });
+}
+
 export function dogParkGeo(G, W) {
   const posts = new Set(), r = rng(2010);
   for (const line of [west, north, south]) for (const [a, b] of spans(line, 2.4)) pickets(G, W, a, b, posts);
@@ -239,29 +297,8 @@ export function dogParkGeo(G, W) {
   for (const row of SHRUBS) shrub(G, W, r, row);
   for (const [x, z, a, h] of ROCKS) boulder(G, r, x, W.groundAt(x, z) + h * .25, z, a, h, a * .7, r() * 6.28, shade('#a39a86', .85 + r() * .25));
   for (const [x, z, h] of POLES) G.set(STEEL, .6, .45).cyl(x, W.groundAt(x, z) + h / 2 - .25, z, .3, h + .5, 12, .5);
-  // posts and rails of the tall fence
-  const poles = spans(CHAIN, 3), y = q => W.groundAt(...q);
-  iron(G);
-  for (const [i, [a, b]] of poles.entries()) {
-    if (i) G.cyl(a[0], y(a) + BACK / 2 - .1, a[1], .03, BACK + .25, 6);
-    G.bar([a[0], y(a) + BACK, a[1]], [b[0], y(b) + BACK, b[1]], .021, 6, 1, true);
-  }
+  chainLink(G, W, CHAIN); chainLink(G, W, DIVIDER.slice(-2));
   return G;
-}
-
-// Wire 5 cm apart. Each pixel takes the share of it that wire covers, so the
-// mesh fades to an even veil in the distance and doesn't shimmer.
-const WEAVE = `{ vec2 q=vec2(dot(vOb.xz,normalize(vec2(-vOn.z,vOn.x))),vOb.y); q=vec2(q.x+q.y,q.x-q.y)*14.142; vec2 f=max(fwidth(q),vec2(1e-4)), d=abs(fract(q+.5)-.5);
-  vec2 k=mix(clamp((.048+.5*f-d)/f,0.,1.),vec2(.096),smoothstep(.4,1.,f)); diffuseColor.a=1.-(1.-k.x)*(1.-k.y); }`;
-const CENTER = [325, -610];
-function chainLink(W) {
-  const G = new Geo().set(IRON, .6), at = (q, h) => [q[0] - CENTER[0], W.groundAt(...q) + h, q[1] - CENTER[1]];
-  for (const [a, b] of spans(CHAIN, 3)) G.quad(at(a, .03), at(b, .03), at(b, BACK), at(a, BACK));
-  const material = propMat({ side: T.DoubleSide, transparent: true, color: WEAVE });
-  material.opacity = .18; material.depthWrite = false; // a GLB export keeps the veil, not the wires
-  const mesh = new T.Mesh(G.done(), material);
-  mesh.name = 'dog_park_chain_link'; mesh.userData.glassPanels = true; mesh.renderOrder = 2;
-  return mesh;
 }
 
 // Flat painted faces in an entrance's frame, each with its part of one picture
@@ -335,8 +372,7 @@ export function dogParkSigns(W) {
 export function dogPark(W, add) {
   const G = new Geo();
   const main = add(dogParkGeo(G, W), 0, 0, 0); main.name = 'dog_park'; main.material = lamplit();
-  const chain = chainLink(W); chain.position.set(CENTER[0], 0, CENTER[1]);
-  main.parent.add(chain, ...dogParkSigns(W));
+  main.parent.add(...dogParkSigns(W));
 }
 
 // What stops someone on foot. The gates stand open.
@@ -345,7 +381,7 @@ export function dogParkWalk(W) {
   for (const line of [west, north, south]) line.slice(1).forEach((b, i) => { for (const s of split(line[i], b, 6)) wall(...s, GATE); });
   for (const [a, b] of YARDS) wall(a, b, GATE);
   for (const [a, b] of LEAVES) wall(a, b, GATE);
-  CHAIN.slice(1).forEach((b, i) => { for (const s of split(CHAIN[i], b, 6)) wall(...s, BACK); });
+  for (const line of [CHAIN, DIVIDER.slice(-2)]) line.slice(1).forEach((b, i) => { for (const s of split(line[i], b, 6)) wall(...s, BACK); });
   const block = (x, z, turn, w, d, h) => { const c = Math.cos(turn), s = Math.sin(turn), q = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, b]) => [x + (a * c + b * s) / 2, z + (b * c - a * s) / 2]); q.forEach((a, i) => wall(a, q[(i + 1) % 4], h)); };
   for (const [x, z, turn] of PIERS) block(x, z, turn, .72, .72, 1.69);
   const [x, z, turn] = PERGOLA, c = Math.cos(turn), s = Math.sin(turn);
