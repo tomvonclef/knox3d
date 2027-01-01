@@ -23,9 +23,7 @@ export async function readBlock(blob) {
   const found = new Map(), root = J.nodes[J.scenes[0].nodes[0]].translation || [0, 0, 0];
   for (const node of J.nodes) for (const p of node.mesh === undefined || !node.name ? [] : J.meshes[node.mesh].primitives) {
     if (p.attributes.TEXCOORD_0 === undefined || p.material === undefined) continue;
-    const m = J.materials[p.material];
-    if (!m?.pbrMetallicRoughness?.baseColorTexture) continue;
-    const look = { day: await picture(m.pbrMetallicRoughness.baseColorTexture), night: await picture(m.emissiveTexture), strength: m.extras?.nightEmissiveStrength ?? 0, even: m.emissiveTexture ? null : m.extras?.nightEmissiveFactor }, P = array(p.attributes.POSITION), U = array(p.attributes.TEXCOORD_0), I = array(p.indices);
+    const m = J.materials[p.material], look = { day: await picture(m.pbrMetallicRoughness.baseColorTexture), night: await picture(m.emissiveTexture), strength: m.extras?.nightEmissiveStrength ?? 0, even: m.emissiveTexture ? null : m.extras?.nightEmissiveFactor }, P = array(p.attributes.POSITION), U = array(p.attributes.TEXCOORD_0), I = array(p.indices);
     if (!found.has(node.name)) found.set(node.name, new Map()); const list = found.get(node.name);
     for (let i = 0; i < I.length; i += 3) { const at = [0, 1, 2].map(k => (P[I[i] * 3 + k] + P[I[i + 1] * 3 + k] + P[I[i + 2] * 3 + k]) / 3 + root[k]), corners = [0, 1, 2].map(j => ({ p: [0, 1, 2].map(k => P[I[i + j] * 3 + k] + root[k]), uv: [U[I[i + j] * 2], U[I[i + j] * 2 + 1]] })), key = place(at); if (!list.has(key)) list.set(key, []); list.get(key).push({ corners, look }); }
   }

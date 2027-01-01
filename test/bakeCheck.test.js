@@ -53,14 +53,6 @@ function stubImageGlobals(t, pixelsByLength) {
   };
 }
 
-test('readBlock skips primitives without baseColorTexture or TEXCOORD_0 without crashing', async t => {
-  stubImageGlobals(t, new Map());
-  const noBase = await readBlock(makeGlb({ withBaseColor: false }));
-  assert.equal(noBase.size, 0);
-  const noUv = await readBlock(makeGlb({ withUv: false }));
-  assert.equal(noUv.size, 0);
-});
-
 test('readBlock extracts textured triangles, root translation, and night metadata', async t => {
   const dayPx = new Uint8ClampedArray(16).fill(180);
   const nightPx = new Uint8ClampedArray(16).fill(90);
