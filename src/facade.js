@@ -164,8 +164,12 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [-219.58, 736.46, { r: 1, st: 0, c: 0, col: '#73372d', trim: '#b7aca2' }],
   [-155.7, 811.33, { r: 2, skip: 1 }], // Basler Boathouse and its foundation, both drawn in boathouse.js
   // Andrew Johnson Building at Gay and Hill.
-  [436.34, 163.03, { r: .6, skip: 1 }],
-  [433.44, 169.63, { r: .6, skip: 1 }],
+  // andrewJohnsonRoofs.js sets the outlines of its base, tower and lower roofs.
+  [445.33, 171.02, { r: .6, skip: 1 }],
+  [433.36, 173.16, { r: .6, skip: 1 }],
+  [446.65, 161.43, { r: .6, skip: 1 }],
+  [455.2, 159.85, { r: .6, skip: 1 }],
+  [427.32, 150.07, { r: .6, skip: 1 }],
   [440, 170.15, { r: .6, skip: 1 }],
   [439.2, 164.4, { r: .6, skip: 1 }],
   // Blount Mansion, its dependencies and the Craighead-Jackson House.
