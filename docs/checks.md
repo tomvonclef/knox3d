@@ -49,9 +49,17 @@ Two checks look for places where someone on foot sees what lies under the city. 
 
 Neither check sees a hole that opens only from the air, ground that is closed but sinks too low, or gaps that only the converted blocks have. `--look` also skips eyes under a bridge or roof, and a small opening can fall between two eyes.
 
+## Mounds and pits in streets
+
+`test/steepStreets.test.js` fails when a street on the ground climbs or drops more than 28% over 8 m at a new place. The survey counts parts of bridge decks as ground, so a street can run into a mound under a bridge. The test lists the places that may be steep. It also checks two ways up to a bridge that the survey counts as deck: digging those out leaves a dip before the bridge.
+
 ## Posts in traffic lanes
 
 `node tools/lanes.mjs` lists the lamps, signals, signs, meters, benches, poles and trees that stand in a traffic lane, on the ground or on a bridge. `--new` lists only those that `test/lanes.json` lacks, and `test/lanes.test.js` fails until there are none. The file groups the rest by reason, and the reasons that start with "Known fault" are still to be fixed. After fixing some, `--write` takes them out. [Posts in traffic lanes](../references/stripes.md#posts-in-traffic-lanes) has the sources.
+
+## Bridge piers in streets
+
+`node tools/piers.mjs` lists the bridge piers that stand in a street on the ground. It builds the whole city and cuts it 1.5 m above the ground under every bridge, so it also sees piers that a landmark draws itself. `test/piers.test.js` fails when one stands more than 30 cm inside the curb and `test/piers.json` lacks it, and when a listed one is gone. The reason "Known fault" marks those still to be fixed. Neither looks for piers on railroad tracks, sidewalks or paths.
 
 ## Export checks
 

@@ -337,7 +337,7 @@ function crossing(G) {
     for (const [i, color] of ['#ff1426', '#ffb91b', '#10fabc'].entries()) {
       const lit = i === (red ? 0 : 2), y = .34 - .34 * i;
       G.set(black, .62, .31).cyl(0, y, .172, .149, .088, 12, 1, Math.PI / 2, 0, 0, true)
-        .set(lit ? color : ['#4b1816', '#392c17', '#0b3029'][i], .31, 0, lit ? 4.4 : 0)
+        .set(lit ? color : ['#4b1816', '#392c17', '#0b3029'][i], .31, 0, lit ? 4.4 : 0).lens()
         .cyl(0, y, .135, .142, .02, 12, 1, Math.PI / 2);
     }
     G.pop();
