@@ -4,9 +4,11 @@ import { Ray, Vector3 } from 'three';
 import { Geo } from '../src/common.js';
 import { loadWorld } from '../src/world.js';
 import { read } from '../src/read-node.js';
+import { buildLandmarks } from '../src/landmarks.js';
 import { SITE } from '../src/park.js';
 import { BASE_PIECES, entryWalk, welcomeCentre, onTicketApproach } from '../src/sunsphereEntry.js';
 import { DECKS, FENCES } from '../src/walk.js';
+import { withoutBrowser } from '../tools/level.js';
 
 // The corners of some of its meshes
 function entry(names = ['landing', ...BASE_PIECES]) {
@@ -112,4 +114,12 @@ test('the pieces at the foot of the tower leave the Clinch Avenue landing comple
   assert.ok(xs(['landing']).every(x => x > edge - .1));
   assert.ok(xs(BASE_PIECES).every(x => x < edge + .1));
   for (const name of BASE_PIECES) assert.ok(entry([name]).p.length, name);
+});
+
+test('a game can hide all that stands at the foot of the tower at once', async () => {
+  const world = await loadWorld(read), { g, entry } = await withoutBrowser(() => buildLandmarks(world)), pieces = BASE_PIECES.map(name => g.getObjectByName('sunsphere_base_' + name));
+  for (const on of [false, true]) {
+    entry.visible = on;
+    assert.ok(pieces.every(piece => piece.visible === on) && g.getObjectByName('sunsphere_entry').visible);
+  }
 });
