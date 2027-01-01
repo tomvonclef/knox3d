@@ -361,11 +361,19 @@ const SHADE = {
 };
 const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 const pack = G => { const g = G.done(true), a = g.attributes; return { P: a.position.array, N: a.normal.array, C: a.color.array, M: a.aM.array, X: a.aPart.array, n: a.position.count }; };
+// Both ends use the source crossing, even after a curb adjustment. Keep
+// neighbouring phases distinct in the exporter's round(material * 40) key.
+function signalPhase([X, Z], yaw) {
+  const hash = Math.sin(Math.floor(X / 340) * 12.98 + Math.floor(Z / 340) * 78.2) * 43758.5;
+  const offset = Math.abs(Math.sin(yaw)) > .7 ? 16 : 0;
+  return ((Math.floor(hash * 32) + offset) & 31) * 8 + 4;
+}
+
 export class Tiles { // stamps of prototypes, packed small: position f32x3, then normal, colour and material in bytes
   constructor(protos = M, ts = TS, shade = SHADE) { this.t = new Map(); this.p = {}; this.M = protos; this.ts = ts; this.S = shade; }
   proto(k) { if (!this.p[k]) { const p = this.p[k] = pack(this.M[k]()); if (this.S[k]) { const G = new Geo(); this.S[k](G); p.sh = G.p.length ? pack(G) : 1; } } return this.p[k]; }
   tile(x, z) { const k = Math.floor(x / this.ts) + ',' + Math.floor(z / this.ts); if (!this.t.has(k)) this.t.set(k, { n: 0, a: [], k }); return this.t.get(k); }
-  put(k, x, y, z, a = 0, s = 1, tint = null, sy = s, lean = 0) { const p = typeof k === 'string' ? this.proto(k) : k, t = this.tile(x, z); t.a.push([p, x, y, z, a, s, tint, sy, lean]); t.n += p.n; }
+  put(k, x, y, z, a = 0, s = 1, tint = null, sy = s, lean = 0, crossing) { const p = typeof k === 'string' ? this.proto(k) : k, t = this.tile(x, z); t.a.push([p, x, y, z, a, s, tint, sy, lean, crossing]); t.n += p.n; }
   geo(G, x, z) { if (!G.p.length) return; const g = G.done(true); const p = { P: g.attributes.position.array, N: g.attributes.normal.array, C: g.attributes.color.array, M: g.attributes.aM.array, X: g.attributes.aPart.array, n: g.attributes.position.count, w: 1 }; const t = this.tile(x, z); t.a.push([p, 0, 0, 0, 0, 1, null, 1, 0]); t.n += p.n; }
   build(mat, scene, list, shadow) {
     const b255 = v => Math.max(0, Math.min(255, Math.round(v * 255))); for (const t of this.t.values()) { // three runs: seen only, seen and casting, casting only
@@ -374,10 +382,12 @@ export class Tiles { // stamps of prototypes, packed small: position f32x3, then
       // of their visible counterparts, excluding stamps with no shadow.
       const roofUnits = [];
       let shadowStart = n0 + n1;
-      for (const [p, x, y, z, a, s, tint, sy, lean] of t.a) {
+      for (const [p, x, y, z, a, s, tint, sy, lean, crossing] of t.a) {
+        // Lenses are nonmetallic. Carry their phase in the unused metalness byte.
+        const phase = crossing && signalPhase(crossing, a);
         if (p.roofUnit) roofUnits.push({ start: o, count: p.n, shadowStart, shadowCount: p.sh.n });
         if (p.sh && p.sh !== 1) shadowStart += p.sh.n;
-        const c = Math.cos(a), d = Math.sin(a), wear = .82 + .3 * Math.abs(Math.sin(x * 12.9 + z * 78.2)); for (let i = 0; i < p.n; i++, o++) { const px = (p.P[i * 3] + lean * p.P[i * 3 + 1]) * s, py = p.P[i * 3 + 1] * sy, pz = p.P[i * 3 + 2] * s; P[o * 3] = x + px * c + pz * d; P[o * 3 + 1] = y + py; P[o * 3 + 2] = z - px * d + pz * c; const nx = p.N[i * 3], nz = p.N[i * 3 + 2]; N[o * 4] = (nx * c + nz * d) * 127; N[o * 4 + 1] = p.N[i * 3 + 1] * 127; N[o * 4 + 2] = (-nx * d + nz * c) * 127; const g = p.w ? 1 : wear * (.55 + .45 * Math.min(1, py / .7)), k = tint && p.X[i] ? tint : null; for (let j = 0; j < 3; j++) C[o * 4 + j] = b255(Math.sqrt(p.C[i * 3 + j] * (k ? k[j] : 1) * g)); C[o * 4 + 3] = 255; Q[o * 4] = b255(p.M[i * 4]); Q[o * 4 + 1] = b255(p.M[i * 4 + 1]); Q[o * 4 + 2] = b255(p.M[i * 4 + 2] / 8); Q[o * 4 + 3] = b255(p.M[i * 4 + 3] / 20); } }
+        const c = Math.cos(a), d = Math.sin(a), wear = .82 + .3 * Math.abs(Math.sin(x * 12.9 + z * 78.2)); for (let i = 0; i < p.n; i++, o++) { const px = (p.P[i * 3] + lean * p.P[i * 3 + 1]) * s, py = p.P[i * 3 + 1] * sy, pz = p.P[i * 3 + 2] * s; P[o * 3] = x + px * c + pz * d; P[o * 3 + 1] = y + py; P[o * 3 + 2] = z - px * d + pz * c; const nx = p.N[i * 3], nz = p.N[i * 3 + 2]; N[o * 4] = (nx * c + nz * d) * 127; N[o * 4 + 1] = p.N[i * 3 + 1] * 127; N[o * 4 + 2] = (-nx * d + nz * c) * 127; const g = p.w ? 1 : wear * (.55 + .45 * Math.min(1, py / .7)), k = tint && p.X[i] ? tint : null; for (let j = 0; j < 3; j++) C[o * 4 + j] = b255(Math.sqrt(p.C[i * 3 + j] * (k ? k[j] : 1) * g)); C[o * 4 + 3] = 255; Q[o * 4] = b255(p.M[i * 4]); Q[o * 4 + 1] = phase && p.M[i * 4 + 3] >= 10 ? phase : b255(p.M[i * 4 + 1]); Q[o * 4 + 2] = b255(p.M[i * 4 + 2] / 8); Q[o * 4 + 3] = b255(p.M[i * 4 + 3] / 20); } }
       const g = new T.BufferGeometry();
       if (roofUnits.length) g.userData.roofUnits = roofUnits;
       g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('aC', new T.BufferAttribute(C, 4, true)); g.setAttribute('aM', new T.BufferAttribute(Q, 4, true));
@@ -532,7 +542,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
     if (X === -3172 && Z === -7560) {
       for (const [px,pz,h] of [[-317.6,-763.6,1.49],[-297.4,-763.3,3.05],
         [-298.12,-746.18,-1.66],[-318.83,-748.85,-.1]]) {
-        S.put('signal', px, W.walkAt(px,pz)-.03, pz, h, 1);
+        S.put('signal', px, W.walkAt(px,pz)-.03, pz, h, 1, null, 1, 0, [X, Z]);
       }
       continue;
     }
@@ -602,7 +612,7 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       const spot = clearSpot(px, pz);
       if (!spot) continue;
       [px, pz] = besideDriveway(W.driveway, ...spot);
-      S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1); } } }
+      S.put('signal', px, W.walkAt(px, pz) - .03, pz, Math.atan2(h[0], h[1]), 1, null, 1, 0, [X, Z]); } } }
   // the curb line downtown
   const kn = r => r[2] <= 4 && r[2] > 1 && r[1] >= 65; let hy = 0; const free = (x, z, e = .3) => !onStation(x, z) && curbDraw(x, z, FREE(W, x, z)) && idx.mappedEdge(x, z) > e && !trunkNear(x, z, 1.5);
   for (const [x, z] of [[346.65, 53.9], [349.95, 61.13]]) S.put('grate', x, W.walkAt(x, z), z, .424);
@@ -806,8 +816,8 @@ export function buildStreet(W, city, scene, q, idx, kit) {
       y = W.walkAt(x, z) - .1;
     }
     S.put('pole', x, y, z, a, 1, tint, s, lean); const cur = { x, z, y: y + 9.85 * s, ux: Math.cos(a), uz: -Math.sin(a) }; if (last && Math.hypot(last.x - x, last.z - z) < 60) { const G = new Geo(); G.set('#1a1b1c', .7, .2); for (const [u, dy, sag] of [[-1.05, 0, .7], [-.4, 0, .8], [.4, 0, .75], [1.05, 0, .7], [0, -1.6, 1]]) { let q0 = null; for (let k2 = 0; k2 <= 5; k2++) { const t = k2 / 5, q2 = [last.x + last.ux * u + (x + cur.ux * u - last.x - last.ux * u) * t, last.y + (cur.y - last.y) * t + dy - sag * 4 * t * (1 - t), last.z + last.uz * u + (z + cur.uz * u - last.z - last.uz * u) * t]; if (q0) { const w = u ? .02 : .032; G.quad([q0[0], q0[1] - w, q0[2]], [q2[0], q2[1] - w, q2[2]], [q2[0], q2[1] + w, q2[2]], [q0[0], q0[1] + w, q0[2]]); } q0 = q2; } } S.geo(G, (x + last.x) / 2, (z + last.z) / 2); } last = cur; } acc -= L; } } }
-  const mat = propMat({ side: T.DoubleSide, fade: true, vpars: 'attribute vec4 aC; varying float vPh;', fpars: 'varying float vPh;', begin: `vM=aM*vec4(1.,1.,8.,20.); vColor.rgb=aC.rgb*aC.rgb; vec2 g8=floor(position.xz/34.); vPh=fract(sin(dot(g8,vec2(12.98,78.2)))*43758.5)+(abs(normal.x)>.7?.5:0.);`,
-    emis: 'if(vM.w>8.6&&vM.w<9.4) totalEmissiveRadiance+=vec3(4.6,2.75,1.2)*(.3+.7*max(dot(normal,normalize(vViewPosition)),0.))*uNight; if(vM.w>9.6&&vM.w<12.4){ float ph=fract(uTime/26.+vPh), id=floor(vM.w+.5); float on=id<10.5?step(.5,ph):id<11.5?step(.43,ph)*step(ph,.5):step(ph,.43); totalEmissiveRadiance+=diffuseColor.rgb*(on*SIGNAL_LIGHT); diffuseColor.rgb*=.12; }' }); mat.userData.paint = true; mat.vertexColors = false; mat.defines = { ...(mat.defines || {}), USE_COLOR: '', SIGNAL_LIGHT: '5.' /* tools/bake.js dims it */ };
+  const mat = propMat({ side: T.DoubleSide, fade: true, vpars: 'attribute vec4 aC; varying float vPh;', fpars: 'varying float vPh;', begin: `vM=aM*vec4(1.,1.,8.,20.); vColor.rgb=aC.rgb*aC.rgb; vPh=aM.y*(255./256.); if(vM.w>9.6&&vM.w<12.4) vM.y=0.;`,
+    emis: 'if(vM.w>8.6&&vM.w<9.4) totalEmissiveRadiance+=vec3(4.6,2.75,1.2)*(.3+.7*max(dot(normal,normalize(vViewPosition)),0.))*uNight; if(vM.w>9.6&&vM.w<12.4){ float ph=fract(uTime/26.+vPh), id=floor(vM.w+.5); float on=id<10.5?step(.5,ph):id<11.5?step(.43,ph)*(1.-step(.5,ph)):1.-step(.43,ph); totalEmissiveRadiance+=diffuseColor.rgb*(on*SIGNAL_LIGHT); diffuseColor.rgb*=.12; }' }); mat.userData.paint = true; mat.vertexColors = false; mat.defines = { ...(mat.defines || {}), USE_COLOR: '', SIGNAL_LIGHT: '5.' /* tools/bake.js dims it */ };
   { const big = city.roofs.build(S, city.pip, q); big.build(mat, scene, null, true); }
   S.build(mat, scene, city.trees, q.shadow > 2000);
   if (sp.length) { const g = new T.BufferGeometry(), F = (a, n) => new T.Float32BufferAttribute(a, n); g.setAttribute('position', F(sp, 3)); g.setAttribute('normal', F(sn, 3)); g.setAttribute('uv', F(su, 2)); g.setAttribute('color', F(sc, 3)); const m = new T.Mesh(g, patch(new T.MeshStandardMaterial({ map: signAtlas(q.shadow < 1600), vertexColors: true, transparent: true, depthWrite: false, roughness: .7, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { f: { map_fragment: 'vec4 tx=texture2D(map,vMapUv); diffuseColor*=tx; diffuseColor.rgb*=vColor.rgb;', emissivemap_fragment: `totalEmissiveRadiance+=diffuseColor.rgb*uNight*.7*step(vMapUv.y,${GLOW});` } })); m.receiveShadow = true; m.renderOrder = 2; scene.add(m); }
