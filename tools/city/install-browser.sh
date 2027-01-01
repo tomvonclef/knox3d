@@ -4,7 +4,8 @@
 # They fit only the version of the runner image that they came from. The fonts matter: signs are drawn with them.
 set -euo pipefail
 kept=$1
-if compgen -G "$kept/*.deb" > /dev/null && sudo dpkg -i "$kept"/*.deb; then
+# apt orders them by what they need, where dpkg would stop. It takes a path, not a name, as a file.
+if compgen -G "$kept/*.deb" > /dev/null && sudo apt-get install -y --no-install-recommends "$(realpath "$kept")"/*.deb; then
   npx playwright install --only-shell chromium
 else
   sudo apt-get clean
