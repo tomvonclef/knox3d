@@ -191,8 +191,10 @@ const YM = { st: 0, w: 0, c: 1, sash: 0, band: 1, pier: 0, top: 0, col: '#6f3a2c
   [41.18, 205.56, { r: .6, hall: 1, poly: [[14.7, 193.7], [18.4, 196.7], [22.6, 196.7], [29.6, 191.7], [35.6, 190.7], [37.6, 186.7],
     [54.07, 180.85], [64.66, 203.99], [63.3, 209.3], [55.4, 212.3], [55.4, 217.7], [61.4, 229.3], [55.6, 231.3], [52.6, 228.3],
     [43.6, 207.3], [38.4, 207.3], [21.6, 214.3], [15.7, 202.3]] }],
-  // Regas Square on West Depot Avenue.
-  [-74.59, -881.12, { r: .6, skip: 1 }],
+  // Regas Square on West Depot Avenue: the building, and the shops below its
+  // courtyard, as src/regasCourt.js divides them.
+  [-68.95, -878.2, { r: .6, skip: 1 }],
+  [-56.2, -871.56, { r: .6, skip: 1 }],
   // Lamar House and the Bijou Theatre, Gay at Cumberland.
   [319.38, 53.57, { r: .6, skip: 1 }],
   // JFG factory and Jackson Ateliers.
