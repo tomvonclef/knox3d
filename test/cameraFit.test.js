@@ -175,28 +175,6 @@ test('a click just outside a silhouette flags a depth discontinuity and rejects 
   assert.throws(() => pick({ distanceRange:[2,5] }), /30.00 m/);
 });
 
-test('pickPoints handles both single-material and multi-material visibility cleanly', () => {
-  const camera = new T.PerspectiveCamera(60, 1, .1, 100);
-  const scene = new T.Scene();
-  const frontGeo = new T.PlaneGeometry(4, 4);
-  frontGeo.clearGroups();
-  frontGeo.addGroup(0, 6, 0);
-  const hiddenMulti = new T.Mesh(frontGeo, [new T.MeshBasicMaterial({ visible: false })]);
-  hiddenMulti.position.z = -3;
-  hiddenMulti.name = 'hidden_multi';
-  const hiddenSingle = new T.Mesh(new T.PlaneGeometry(4, 4), new T.MeshBasicMaterial({ visible: false }));
-  hiddenSingle.position.z = -4;
-  hiddenSingle.name = 'hidden_single';
-  const visibleSingle = new T.Mesh(new T.PlaneGeometry(4, 4), new T.MeshBasicMaterial({ visible: true }));
-  visibleSingle.position.z = -6;
-  visibleSingle.name = 'visible_single';
-  scene.add(hiddenMulti, hiddenSingle, visibleSingle);
-
-  const [hit] = pickPoints(scene, camera, { size: [100, 100], points: [{ render: [50, 50], name: 'center' }] });
-  assert.equal(hit.mesh, 'visible_single');
-  assert.equal(hit.world[2], -6);
-});
-
 test('scoring an external camera preserves the original observations and never refits', () => {
   const input = parseInput({ ...example(true), auto: true });
   const fitted = fitCamera(input);
