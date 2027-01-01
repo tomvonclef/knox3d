@@ -6,7 +6,7 @@ import test from 'node:test';
 import { Color, Matrix4 } from 'three';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 import { fingerprint } from '../tools/city/fingerprint.js';
-import { keys, reuse, sharedKey } from '../tools/city/plan.mjs';
+import { keys, mustRebuild, reuse, sharedKey, slowestFirst } from '../tools/city/plan.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
 import { scanQuery } from '../tools/city/scan.mjs';
 
@@ -22,6 +22,19 @@ test('shared inputs and unknown files invalidate all blocks', () => {
   }
   assert.equal(key('src/sterchi.js', 'a'), key('src/sterchi.js', 'b'));
   assert.throws(() => keys('shared', {}), /Missing fingerprint/);
+});
+
+test('every block starts at once unless the latest release has the same shared inputs', () => {
+  assert.equal(mustRebuild({ shared: 'a' }, 'a'), false);
+  for (const city of [{ shared: 'b' }, { inputs }, {}, null, undefined]) assert.equal(mustRebuild(city, 'a'), true);
+  assert.equal(mustRebuild({}, undefined), true);
+});
+
+test('the slowest blocks start first and none is lost', () => {
+  const order = slowestFirst(ids);
+  assert.deepEqual(order.slice(0, 3), ['c2', 'b0', 'a6']);
+  assert.deepEqual(order.toSorted(), ids.toSorted());
+  assert.deepEqual(slowestFirst(['c0a', 'b3', 'a6']), ['a6', 'b3', 'c0a']);
 });
 
 test('the scan sees the marks that the exported blocks leave blank', () => {
@@ -81,6 +94,8 @@ test('reuse matching blocks with their full textures and record the source commi
   assert.equal(manifest.source, 'new');
   assert.equal(manifest.reusedFrom.b3, 'old');
   assert.deepEqual(manifest.inputs, inputs);
+  assert.ok(!('shared' in manifest));
+  assert.equal(collect(records, inputs, 'key').shared, 'key');
   assert.ok(records.every(record => record.reusedFrom === 'old'));
   for (const file of filesOf(tiles[0]).full) assert.equal(await readFile(join(dir, 'all', file), 'utf8'), file);
 });

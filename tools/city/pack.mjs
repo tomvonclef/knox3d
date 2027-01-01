@@ -12,7 +12,7 @@ export { filesOf };
 
 const OUT = fileURLToPath(new URL('../../out/city', import.meta.url)), FROM = join(OUT, 'blocks'), TO = join(OUT, 'release');
 
-export function collect(records, inputs) {
+export function collect(records, inputs, shared) {
   const ids = BLOCKS.map(({ id }) => id), missing = ids.filter((_, i) => !records[i]);
   if (missing.length) throw new Error(`Not converted yet: ${missing.join(' ')}`);
   const sources = new Set(records.map(({ source }) => source));
@@ -23,6 +23,7 @@ export function collect(records, inputs) {
     if (reusedFrom && (!input || inputs?.[tile.id] !== input)) throw new Error(`Unverified reuse of ${tile.id}`);
   }
   if (inputs && ids.every(id => inputs[id])) {
+    if (shared) manifest.shared = shared; // plan.mjs compares it with the next commit's
     manifest.inputs = inputs;
     manifest.reusedFrom = Object.fromEntries(records.filter(r => r.reusedFrom).map(r => [r.tile.id, r.reusedFrom]));
   }
@@ -38,7 +39,7 @@ async function describe(path) {
 async function pack() {
   const records = await Promise.all(BLOCKS.map(({ id }) => readFile(join(FROM, `${id}.json`), 'utf8').then(JSON.parse, () => null)));
   const inputs = process.env.CITY_INPUTS && JSON.parse(process.env.CITY_INPUTS);
-  const manifest = collect(records, inputs), files = manifest.tiles.map(filesOf), archives = {};
+  const manifest = collect(records, inputs, process.env.CITY_SHARED), files = manifest.tiles.map(filesOf), archives = {};
   if (inputs && manifest.source !== process.env.GITHUB_SHA) throw new Error('Wrong city commit');
   const named = new Set([...files.flatMap(f => Object.values(f).flat()), ...BLOCKS.map(({ id }) => `${id}.json`), ...LIVE_SHADERS]);
   const stray = (await readdir(FROM)).filter(name => !named.has(name));
