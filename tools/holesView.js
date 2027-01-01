@@ -4,6 +4,7 @@
 // hole. The picture has all that the ground's shader leaves out, which the
 // shapes alone don't show.
 import { DepthTexture, MathUtils, PerspectiveCamera, ShaderMaterial, UnsignedIntType, Vector3, WebGLRenderTarget } from 'three';
+import { pointInDecimeterRing } from '../src/geom2d.js';
 import { openAt } from '../src/shore.js';
 import { theatrePool } from '../src/theatreFountain.js';
 import { HALF } from '../src/world.js';
@@ -20,7 +21,7 @@ const lowest = (W, x, z) => theatrePool(x, z) ?? openAt(W, x, z);
 
 // The walking grid has 4 m cells, so some that are open reach into a building.
 function indoors(W, x, z) {
-  return W.city.parts.some(([rings]) => { let c = false; for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const a = r[i] / 10, b = r[i + 1] / 10, d = r[j] / 10, e = r[j + 1] / 10; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; });
+  return W.city.parts.some(([rings]) => rings.reduce((c, r) => c !== pointInDecimeterRing(r, x, z), false));
 }
 
 // The eyes stand step meters apart, in the same places whatever the box. Returns how many places

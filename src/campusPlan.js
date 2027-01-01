@@ -1,4 +1,6 @@
 // Local metres. See references/university.md for the two surveys.
+import { pointInDecimeterRing } from './geom2d.js';
+
 export const library = [-875,823,.402], business = [-760,750,.4];
 
 export function campusPart([rings, , top, , seed]) {
@@ -62,14 +64,7 @@ function pitch(u,v,[x,a,b,w,,eave,peak,hip]) {
   return eave + (peak-eave) * (hip ? Math.min(rise,(v-a)/hip,(b-v)/hip) : rise);
 }
 
-export function inside(r, x, z) {
-  let hit = false;
-  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-    const b = r[i + 1], d = r[j + 1];
-    if ((b > z * 10) !== (d > z * 10) && x * 10 < r[i] + (r[j] - r[i]) * (z * 10 - b) / (d - b)) hit = !hit;
-  }
-  return hit;
-}
+export const inside = pointInDecimeterRing;
 
 // Change only cells centred over the two buildings. Ignore small fittings.
 export function campusLevels(W) {

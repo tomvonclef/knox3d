@@ -19,17 +19,12 @@ export function fixtures(W) {
   const index = roadIndex(W), lamps = lampPlan(W, index), all = [];
   // Kinds 6 and 7 are part of a parapet, and 9 is only the bulb.
   for (const [x, y, z, , k] of lamps) if (LAMPS[k]) all.push([LAMPS[k], x, y, z]);
-  const put = Tiles.prototype.put;
-  Tiles.prototype.put = function (kind, x, y, z, ...rest) {
-    if (KINDS.has(kind)) all.push([kind, x, y, z]);
-    return put.call(this, kind, x, y, z, ...rest);
-  };
-  try {
-    buildStreet(W, { lamps, fronts: [], market: { signs: [] }, roofs: { build: () => new Tiles() }, trees: [] },
-      new Group(), { shadow: 4096 }, index, null);
-  } finally {
-    Tiles.prototype.put = put;
-  }
+  buildStreet(W, { lamps, fronts: [], market: { signs: [] }, roofs: { build: () => new Tiles() }, trees: [] },
+    new Group(), { shadow: 4096 }, index, null, {
+      onPut(kind, x, y, z) {
+        if (KINDS.has(kind)) all.push([kind, x, y, z]);
+      },
+    });
   // Trees as they are drawn: some are moved, added or left out on the way.
   for (const { x, y, z } of drawnTrees(W)) all.push(['tree', x, y, z]);
   return all;

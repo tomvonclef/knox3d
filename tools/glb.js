@@ -10,7 +10,7 @@ export class Glb {
   mesh(name, prims) { return this.j.meshes.push({ name, primitives: prims.map(p => { const attributes = { POSITION: this.accessor(p.position, 3, 34962, true), NORMAL: this.accessor(p.normal, 3) }; if (p.tangent) attributes.TANGENT = this.accessor(p.tangent, 4); if (p.uv) attributes.TEXCOORD_0 = this.accessor(p.uv, 2); if (p.color) attributes.COLOR_0 = this.accessor(p.color, 3); return { attributes, indices: this.accessor(p.index, 1, 34963), material: p.material }; }) }) - 1; }
   node(o, parent) { const i = this.j.nodes.push(o) - 1; if (parent === undefined) this.j.scenes[0].nodes.push(i); else (this.j.nodes[parent].children ||= []).push(i); return i; }
   done() {
-    const j = this.j; j.buffers = [{ byteLength: this.n }]; if (this.ext.size) j.extensionsUsed = [...this.ext]; for (const k of ['images', 'textures', 'materials', 'meshes']) if (!j[k].length) delete j[k];
+    const j = { ...this.j, buffers: [{ byteLength: this.n }] }; if (this.ext.size) j.extensionsUsed = [...this.ext]; for (const k of ['images', 'textures', 'materials', 'meshes']) if (!j[k].length) delete j[k];
     let t = new TextEncoder().encode(JSON.stringify(j)); const pad = -t.length & 3, head = new DataView(new ArrayBuffer(20)), bin = new DataView(new ArrayBuffer(8)); const J = new Uint8Array(t.length + pad).fill(32); J.set(t);
     head.setUint32(0, 0x46546c67, true); head.setUint32(4, 2, true); head.setUint32(8, 28 + J.length + this.n, true); head.setUint32(12, J.length, true); head.setUint32(16, 0x4e4f534a, true); bin.setUint32(0, this.n, true); bin.setUint32(4, 0x004e4942, true);
     return new Blob([head.buffer, J, bin.buffer, ...this.parts], { type: 'model/gltf-binary' });

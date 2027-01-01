@@ -1,17 +1,14 @@
 // Browser-side checks for a single inspection. Distances are in city meters.
 import { Box3, Matrix4, Vector3 } from 'three';
+import { sampleTriGrid } from '../src/world.js';
 import { groupParts, within } from './parts.js';
 
-// Match the two triangles in each four-meter terrain cell, including the
-// diagonal. Bilinear groundAt can smooth over a sharp cut in a hillside.
+// Match the two NE-to-SW triangles in each four-meter terrain cell, returning
+// null outside the detailed map instead of clamping as W.groundAt() does.
 export function terrainHeight(ground, x, z) {
   const u = (x + 1024) / 4, v = (z + 1024) / 4;
   if (u < 0 || u > 512 || v < 0 || v > 512) return null;
-  const i = Math.min(511, Math.floor(u)), j = Math.min(511, Math.floor(v));
-  const s = u - i, t = v - j, k = i + j * 513;
-  return s + t <= 1
-    ? (1 - s - t) * ground[k] + s * ground[k + 1] + t * ground[k + 513]
-    : (s + t - 1) * ground[k + 514] + (1 - t) * ground[k + 1] + (1 - s) * ground[k + 513];
+  return sampleTriGrid(ground, 513, u, v);
 }
 
 const round = v => Math.round(v * 1000) / 1000;

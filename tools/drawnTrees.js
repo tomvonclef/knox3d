@@ -10,18 +10,14 @@ import { ornamentals } from '../src/krutchTrees.js';
 import { planted } from '../src/plants.js';
 import { buildTrees, inStadium } from '../src/trees.js';
 import { QUALITY } from '../src/view.js';
-
-// Node has no canvas, and the picture of the leaves does not matter here.
-const blank = { createElement: () => ({ getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : () => ({ data: [] }), set: (o, k, v) => { o[k] = v; return true; } }) }) };
+import { withoutBrowser } from './headless.js';
 
 // buildTrees reports each tree as it places it, so this cannot fall behind
 // when one is moved, removed or added there. A crown's width is measured from
 // its leaves, so give it as many as the viewer does. scene and tiles are for tests.
 export function drawnTrees(W, scene = new T.Scene(), tiles = []) {
-  const list = [], before = globalThis.document;
-  globalThis.document = blank;
-  try { buildTrees(planted(W), { trees: tiles, list }, scene, QUALITY.high, inStadium(W)); }
-  finally { if (before === undefined) delete globalThis.document; else globalThis.document = before; }
+  const list = [];
+  withoutBrowser(() => buildTrees(planted(W), { trees: tiles, list }, scene, QUALITY.high, inStadium(W)));
   // The mapped trees come first, in the map's order.
   list.sort((a, b) => (a.id ?? Infinity) - (b.id ?? Infinity) || 0);
   return list.concat(handBuilt(W));

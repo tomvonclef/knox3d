@@ -2,9 +2,9 @@
 // Footprints, roof heights and ridges are parts of style 10 in city.dat, measured on the LiDAR. The brick, roofs and vents follow the aerial photo. No open photograph shows the walls, so the windows, doors and stairs are a guess at what such flats have.
 import { stairCover } from './hillStairs.js';
 import { Geo, rng } from './common.js';
+import { pointInPolygon as inside } from './geom2d.js';
 import { face, shade, roofTop, lit } from './crossover.js'; import { glazed } from './courtblock.js';
 const BRICK = '#64493f', SLAB = '#8f897d', TEAL = '#6b9a96', RAIL = '#2f3533', FLOOR = 2.64, TOP = 8.42;   // the lowest floor lies TOP under the roof
-const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2, mid = P => { let x = 0, z = 0, A = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length], k = p[0] * q[1] - q[0] * p[1]; A += k; x += (p[0] + q[0]) * k; z += (p[1] + q[1]) * k; }); return [x / 3 / A, z / 3 / A]; };
 
 // a flat wall from y0 to y1 with openings [x, y, w, h] in columns that share their heights, and the brick turned into each opening

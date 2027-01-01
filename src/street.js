@@ -370,10 +370,10 @@ function signalPhase([X, Z], yaw) {
 }
 
 export class Tiles { // stamps of prototypes, packed small: position f32x3, then normal, colour and material in bytes
-  constructor(protos = M, ts = TS, shade = SHADE) { this.t = new Map(); this.p = {}; this.M = protos; this.ts = ts; this.S = shade; }
+  constructor(protos = M, ts = TS, shade = SHADE, onPut = null) { this.t = new Map(); this.p = {}; this.M = protos; this.ts = ts; this.S = shade; this.onPut = onPut; }
   proto(k) { if (!this.p[k]) { const p = this.p[k] = pack(this.M[k]()); if (this.S[k]) { const G = new Geo(); this.S[k](G); p.sh = G.p.length ? pack(G) : 1; } } return this.p[k]; }
   tile(x, z) { const k = Math.floor(x / this.ts) + ',' + Math.floor(z / this.ts); if (!this.t.has(k)) this.t.set(k, { n: 0, a: [], k }); return this.t.get(k); }
-  put(k, x, y, z, a = 0, s = 1, tint = null, sy = s, lean = 0, crossing) { const p = typeof k === 'string' ? this.proto(k) : k, t = this.tile(x, z); t.a.push([p, x, y, z, a, s, tint, sy, lean, crossing]); t.n += p.n; }
+  put(k, x, y, z, a = 0, s = 1, tint = null, sy = s, lean = 0, crossing) { if (this.onPut) this.onPut(k, x, y, z, a, s, tint, sy, lean, crossing); const p = typeof k === 'string' ? this.proto(k) : k, t = this.tile(x, z); t.a.push([p, x, y, z, a, s, tint, sy, lean, crossing]); t.n += p.n; }
   geo(G, x, z) { if (!G.p.length) return; const g = G.done(true); const p = { P: g.attributes.position.array, N: g.attributes.normal.array, C: g.attributes.color.array, M: g.attributes.aM.array, X: g.attributes.aPart.array, n: g.attributes.position.count, w: 1 }; const t = this.tile(x, z); t.a.push([p, 0, 0, 0, 0, 1, null, 1, 0]); t.n += p.n; }
   build(mat, scene, list, shadow) {
     const b255 = v => Math.max(0, Math.min(255, Math.round(v * 255))); for (const t of this.t.values()) { // three runs: seen only, seen and casting, casting only
@@ -437,9 +437,9 @@ function entrancePosts(W, S) {
 }
 
 // kit: a set of shop signs from whoever uses the city (README, "Shop signs"). Without one the fronts stay blank
-export function buildStreet(W, city, scene, q, idx, kit) {
+export function buildStreet(W, city, scene, q, idx, kit, { onPut = null } = {}) {
   const { FILL, aspect, GLOW, SIGNS, bladeUV, boardUV, ghostUV, hangSigns, signAtlas, signId } = kit || {};
-  const S = new Tiles(), R = rng(108961731), pick = a => a[(R() * a.length) | 0], n0 = performance.now(); const HY = ['#c9a21a', '#b3261c', '#c9a21a', '#d8d4c8'].map(lin), NB = ['#24548c', '#a02a1c', '#2d6b46', '#c88d1e', '#d9d5ca'].map(lin), FL = ['#b8452a', '#c79a2c', '#8a3f6a', '#d9d0c0', '#5d7a36'].map(lin);
+  const S = new Tiles(M, TS, SHADE, onPut), R = rng(108961731), pick = a => a[(R() * a.length) | 0], n0 = performance.now(); const HY = ['#c9a21a', '#b3261c', '#c9a21a', '#d8d4c8'].map(lin), NB = ['#24548c', '#a02a1c', '#2d6b46', '#c88d1e', '#d9d5ca'].map(lin), FL = ['#b8452a', '#c79a2c', '#8a3f6a', '#d9d0c0', '#5d7a36'].map(lin);
   // lamps, banners on some of them
   const BN = [['#e8661a', '#f3ead6'], ['#23504a', '#e8b53a'], ['#7c2f1d', '#f0dcae'], ['#2d4a78', '#f1ede0']];
   { // light hangs in the air round every lamp head after dark: one draw of points

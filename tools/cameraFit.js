@@ -62,7 +62,7 @@ export function pickPoints(scene, camera, { points, size: [w, h] }) {
     const cosine = ray.ray.direction.dot(forward);
     ray.near = camera.near / cosine;
     ray.far = camera.far / cosine;
-    return ray.intersectObjects(meshes, false).find(h => h.object.material[h.face?.materialIndex]?.visible !== false);
+    return ray.intersectObjects(meshes, false).find(h => (Array.isArray(h.object.material) ? h.object.material[h.face?.materialIndex] : h.object.material)?.visible !== false);
   }
   return points.map(p => {
     if (p.world) return p;
@@ -238,6 +238,11 @@ function optimize(model, mode, controls) {
       rhs[i] -= penalty(j) * (a[j]-initial[j]) / norms[i];
     });
     const step = solve(matrix, rhs, damping);
+    if (!step) {
+      damping *= 10;
+      if (damping > 1e10) break;
+      continue;
+    }
     const trial = a.slice();
     indices.forEach((j,i) => { trial[j] += step[i] / norms[i]; });
     const next = project(trial, controls), nextCost = next ? loss(trial, next) : Infinity;

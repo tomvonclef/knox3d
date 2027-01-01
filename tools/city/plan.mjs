@@ -12,7 +12,7 @@ import { BLOCKS } from './blocks.mjs';
 // Only geometry and sign builders whose output the scan sees belong here.
 // It sees their shader code, but not what its uniforms hold.
 // Unknown files, shader code, map data, tools and dependencies invalidate every block.
-const scanned = new Set(`
+export const scanned = new Set(`
   alumni andrewJohnson arcade artMuseum atchley austinPeay ayresHall baker bankOfAmerica
   basketball bijou bliss blount boathouse burwell busstation calhouns candy centralCorner
   centralRow centralWest church claxton claytons clinch convention conventionRoofs

@@ -5,12 +5,14 @@
 // center field, and h counts up from the grass. The plan is the city's sign
 // plan of February 2025 and the levels are on the drawings of 2021. See
 // references/old-city.md for what is measured and what is a guess.
+import { pointInPolygon } from './geom2d.js';
+
 export const FT = .3048, HOME = [561.867, -1061.665], TURN = .66034, FIELD = 22.64;
 const C = Math.cos(TURN), S = Math.sin(TURN);
 export const place = (u, v) => [HOME[0] + (u * C + v * S) * FT, HOME[1] + (v * C - u * S) * FT];
 export const plan = (x, z) => { const a = (x - HOME[0]) / FT, b = (z - HOME[1]) / FT; return [a * C - b * S, a * S + b * C]; };
 export const height = h => FIELD + h * FT;
-export const inside = (ring, u, v) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [p, q] = ring[j]; if ((b > v) !== (q > v) && u < (p - a) * (v - b) / (q - b) + a) c = !c; } return c; };
+export const inside = pointInPolygon;
 
 // Levels: grass 887'-0", dugouts 883'-6", concourse 905'-0" above sea level
 export const CONCOURSE = 18, DUGOUT = -3.5, PLAZA = -2, FENCE = 10, CORNER_FENCE = 7.8;

@@ -7,6 +7,10 @@ import * as T from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
 import { buildLandmarks } from '../src/landmarks.js';
+import { withoutBrowser } from './headless.js';
+import { rayTriangle } from './raycast.js';
+
+export { withoutBrowser };
 
 // ROOM is how much air a camera needs in front of a spot.
 const TILE = 24, CELL = 3, REACH = 90, ROOM = 2.5;
@@ -65,12 +69,8 @@ export function level(meshes, { gap = .0015, least = .02, tone = .08, below = ()
   const tried = new Uint32Array(n); let turn = 0;
   function sight(o, d) {
     turn++; const c = o.map(w => Math.floor(w / CELL)), step = d.map(Math.sign), gone = d.map(w => Math.abs(CELL / (w || 1e-12))), next = o.map((w, k) => (step[k] > 0 ? (c[k] + 1) * CELL - w : w - c[k] * CELL) / (Math.abs(d[k]) || 1e-12)); let best = Infinity, back = false;
-    for (let from = 0; from < REACH && from < best;) { const s = slot(...c); for (let e = count[s]; e < count[s + 1]; e++) { const i = cells[e]; if (tried[i] === turn) continue; tried[i] = turn; const h = hit(i, o, d); if (h && Math.abs(h) < best) { best = Math.abs(h); back = h < 0; } } const k = next[0] < next[1] ? next[0] < next[2] ? 0 : 2 : next[1] < next[2] ? 1 : 2; from = next[k]; next[k] += gone[k]; c[k] += step[k]; }
+    for (let from = 0; from < REACH && from < best;) { const s = slot(...c); for (let e = count[s]; e < count[s + 1]; e++) { const i = cells[e]; if (tried[i] === turn) continue; tried[i] = turn; const h = rayTriangle(X, i * 9, o, d, 1e-9, 1e-4); if (h && Math.abs(h) < best) { best = Math.abs(h); back = h < 0; } } const k = next[0] < next[1] ? next[0] < next[2] ? 0 : 2 : next[1] < next[2] ? 1 : 2; from = next[k]; next[k] += gone[k]; c[k] += step[k]; }
     return back ? -best : best;
-  }
-  function hit(i, o, d) {
-    const k = i * 9, ax = X[k + 3] - X[k], ay = X[k + 4] - X[k + 1], az = X[k + 5] - X[k + 2], bx = X[k + 6] - X[k], by = X[k + 7] - X[k + 1], bz = X[k + 8] - X[k + 2], px = d[1] * bz - d[2] * by, py = d[2] * bx - d[0] * bz, pz = d[0] * by - d[1] * bx, det = ax * px + ay * py + az * pz; if (Math.abs(det) < 1e-9) return 0;
-    const tx = o[0] - X[k], ty = o[1] - X[k + 1], tz = o[2] - X[k + 2], u = (tx * px + ty * py + tz * pz) / det; if (u < 0 || u > 1) return 0; const qx = ty * az - tz * ay, qy = tz * ax - tx * az, qz = tx * ay - ty * ax, w = (d[0] * qx + d[1] * qy + d[2] * qz) / det; if (w < 0 || u + w > 1) return 0; const t = (bx * qx + by * qy + bz * qz) / det; return t > 1e-4 ? det > 0 ? t : -t : 0;
   }
   const free = p => { const u = new T.Vector3(Math.abs(p.n.y) > .9 ? 1 : 0, Math.abs(p.n.y) > .9 ? 0 : 1, 0).cross(p.n).normalize(), w = p.n.clone().cross(u); let seen = 0, solid = 0; for (const [a, b] of VIEWS) { const d = p.n.clone().multiplyScalar(Math.cos(a)).addScaledVector(u, Math.sin(a) * Math.cos(b)).addScaledVector(w, Math.sin(a) * Math.sin(b)), o = p.at.map((v, k) => v + p.n.getComponent(k) * (gap + .001)); if (o[1] < below(o[0], o[2])) return false; const l = sight(o, [d.x, d.y, d.z]); if (l < 0) solid++; else if (l > ROOM && o[1] + d.y * 2 > below(o[0] + d.x * 2, o[2] + d.z * 2)) seen++; if (solid > 4) return false; } return seen > 1; };
   if (wide.length) fill();
@@ -91,15 +91,6 @@ export async function landmarkMeshes() {
     g.traverse(m => { if (m.isMesh && !m.isInstancedMesh && ![m.material].flat().some(q => q.transparent || q.polygonOffset || !q.depthWrite)) meshes.push(m); });
     return { meshes, ground: (x, z) => W.groundAt(x, z) - .05 };
   });
-}
-// Runs f with stand-ins for the canvases that signs and textures are painted
-// on. They stay blank, and only shapes come out right.
-export async function withoutBrowser(f) {
-  const blank = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * w * h) }), plain = { measureText: () => ({ width: 100 }), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), getImageData: (x, y, w, h) => blank(w, h), createImageData: blank }, before = [globalThis.document, globalThis.Path2D, globalThis.OffscreenCanvas];
-  const canvas = () => ({ width: 1, height: 1, getContext: () => new Proxy({}, { get: (o, k) => k in o ? o[k] : plain[k] ?? (() => {}), set: (o, k, v) => { o[k] = v; return true; } }) });
-  globalThis.document = { createElement: canvas }; globalThis.OffscreenCanvas = class { constructor() { return canvas(); } };
-  globalThis.Path2D = class { constructor() { return new Proxy(this, { get: () => () => {} }); } };
-  try { return await f(); } finally { for (const [k, v] of [['document', before[0]], ['Path2D', before[1]], ['OffscreenCanvas', before[2]]]) if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
 }
 // Spots by building, as in test/level.json: x, y, z in decimeters, one after
 // the other. fresh() returns those that the file doesn't have, and trimmed()

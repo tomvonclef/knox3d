@@ -126,6 +126,16 @@ import { lowerColiseumGround } from './coliseumRamps.js';
 
 export const HALF = 1024, SIZE = 2048;
 
+// Piecewise-linear interpolation over the two NE-to-SW triangles of each cell in a square height grid.
+export function sampleTriGrid(grid, stride, u, v) {
+  u = Math.min(Math.max(u, 0), stride - 1);
+  v = Math.min(Math.max(v, 0), stride - 1);
+  const i = Math.min(stride - 2, u | 0), j = Math.min(stride - 2, v | 0), a = u - i, b = v - j, k = j * stride + i;
+  return a + b < 1
+    ? grid[k] + (grid[k + 1] - grid[k]) * a + (grid[k + stride] - grid[k]) * b
+    : grid[k + stride + 1] + (grid[k + stride] - grid[k + stride + 1]) * (1 - a) + (grid[k + 1] - grid[k + stride + 1]) * (1 - b);
+}
+
 async function gunzip(buf) {
   const s = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')));
   return s.arrayBuffer();
@@ -249,17 +259,15 @@ export async function loadWorld(read) {
   W.trees = { x: new Int16Array(trees.slice(0, 2 * n)), z: new Int16Array(trees.slice(2 * n, 4 * n)), y: new Uint16Array(trees.slice(4 * n, 6 * n)), h: new Uint8Array(trees.slice(6 * n, 7 * n)), r: new Uint8Array(trees.slice(7 * n, 8 * n)), c: new Uint8Array(trees.slice(8 * n)) };   // r: crown radius x 20
   const st = W.city.stadium, sn = st.w * st.h; W.stadH = Float32Array.from(new Uint16Array(stad.slice(0, sn * 2)), v => v / 100 - 20); W.stadM = new Uint8Array(stad.slice(sn * 2));
   const q = v => v / 20 - 400; W.farNear = Float32Array.from(new Uint16Array(far.slice(0, 129 * 129 * 2)), q); W.farR = new Float32Array(far.slice(129 * 129 * 2, 129 * 129 * 2 + 34 * 4)); W.farH = Float32Array.from(new Uint16Array(far.slice(129 * 129 * 2 + 34 * 4)), q);
-  // bare ground, bilinear over the same 4 m grid the terrain mesh draws
+  // bare ground, piecewise-linear over the two NE-to-SW triangles of each 4 m cell the terrain mesh draws
   W.groundAt = (x, z) => {
     const h = theatreHeight(x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z);
     if (h !== undefined) return h;
-    const u = Math.min(Math.max((x + HALF) / 4, 0), 511.999), v = Math.min(Math.max((z + HALF) / 4, 0), 511.999), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * 513 + i, g = W.ground;
-    return a + b < 1 ? g[k] + (g[k + 1] - g[k]) * a + (g[k + 513] - g[k]) * b : g[k + 514] + (g[k + 513] - g[k + 514]) * (1 - a) + (g[k + 1] - g[k + 514]) * (1 - b);
+    return sampleTriGrid(W.ground, 513, (x + HALF) / 4, (z + HALF) / 4);
   };
   // the land past the edge. farAt: 64 m triangles out to 4 km. outAt: groundAt inside the square, then 192 m of surveyed ground on an 8 m grid, eased into the city's edge and into the coarse land
-  const tri = (H, n, u, v) => { u = Math.min(Math.max(u, 0), n - 1.001); v = Math.min(Math.max(v, 0), n - 1.001); const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i; return a + b < 1 ? H[k] + (H[k + 1] - H[k]) * a + (H[k + n] - H[k]) * b : H[k + n + 1] + (H[k + n] - H[k + n + 1]) * (1 - a) + (H[k + 1] - H[k + n + 1]) * (1 - b); };
-  W.rim = Float32Array.from(new Uint16Array(rim), v => v / 100 - 20); const rimAt = (x, z) => tri(W.rim, 305, (x + 1216) / 8, (z + 1216) / 8), ease = t => { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); };
-  W.farAt = (x, z) => tri(W.farNear, 129, (x + 4096) / 64, (z + 4096) / 64);
+  W.rim = Float32Array.from(new Uint16Array(rim), v => v / 100 - 20); const rimAt = (x, z) => sampleTriGrid(W.rim, 305, (x + 1216) / 8, (z + 1216) / 8), ease = t => { t = Math.min(Math.max(t, 0), 1); return t * t * (3 - 2 * t); };
+  W.farAt = (x, z) => sampleTriGrid(W.farNear, 129, (x + 4096) / 64, (z + 4096) / 64);
   W.outAt = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)) - HALF; if (d <= 0) return W.groundAt(x, z); const f = W.farAt(x, z); if (d >= 192) return f; const cx = Math.min(Math.max(x, -HALF), HALF), cz = Math.min(Math.max(z, -HALF), HALF), y = rimAt(x, z) + (W.groundAt(cx, cz) - rimAt(cx, cz)) * (1 - ease(d / 40)); return y + (f - y) * ease(d / 64 - 2); };
   // Check before shifting, since bitwise conversion truncates negative fractions toward zero.
   const inGrid = (x, z) => x >= -HALF && x < HALF && z >= -HALF && z < HALF;
@@ -402,8 +410,8 @@ export async function loadWorld(read) {
   // its downhill corner. Keep that slope out of the bridge interpolation.
   const lawnCells = new Set();
   theatreGrade(W);
-  gradeRiverBanks(W, HALF, lawnCells, tri);
-  pavilionBank(W, HALF, lawnCells, tri);
+  gradeRiverBanks(W, HALF, lawnCells, sampleTriGrid);
+  pavilionBank(W, HALF, lawnCells, sampleTriGrid);
   baslerLevels(W);
   alignHenley(W);
   jonesPierLevels(W);

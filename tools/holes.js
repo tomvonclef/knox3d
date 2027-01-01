@@ -4,7 +4,8 @@
 import * as T from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld, HALF } from '../src/world.js';
-import { withoutBrowser } from './level.js';
+import { withoutBrowser } from './headless.js';
+import { rayTriangle } from './raycast.js';
 
 // How far away an eye is from a gap, how high to look for a roof over it, and
 // how low a step in the ground may be before it counts, in meters.
@@ -65,14 +66,29 @@ export function openSides(ground, inside = () => true) {
 // high }: the middle, the number of free sight lines and the height in meters.
 export function gaps(ground, solid, { inside } = {}) {
   const sides = openSides(ground, inside), spots = [];
+  // Bucket open sides into 4 m cells so each sample queries only nearby opposing lips.
+  const SIDE_CELL = 4, sideGrid = new Map(), sideKey = (i, j) => `${i},${j}`;
+  for (const side of sides) {
+    const [c, d] = side, X = d[0] - c[0], Z = d[2] - c[2], l = X * X + Z * Z;
+    if (l < 1e-6) continue;
+    const pad = Math.sqrt(l) * 2e-3 + .02;
+    const i0 = Math.floor((Math.min(c[0], d[0]) - pad) / SIDE_CELL), i1 = Math.floor((Math.max(c[0], d[0]) + pad) / SIDE_CELL);
+    const j0 = Math.floor((Math.min(c[2], d[2]) - pad) / SIDE_CELL), j1 = Math.floor((Math.max(c[2], d[2]) + pad) / SIDE_CELL);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = sideKey(i, j);
+      let bucket = sideGrid.get(k);
+      if (!bucket) sideGrid.set(k, bucket = []);
+      bucket.push(side);
+    }
+  }
   // Points up the gap. The other lip is the open side above or below this one,
   // and with none the ground just ends: look a little way under it.
   for (const [a, b] of sides) {
     const long = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(long / .5)); if (long < .02) continue;
     for (let i = 0; i < n; i++) {
       const s = (i + .5) / n, x = a[0] + (b[0] - a[0]) * s, y = a[1] + (b[1] - a[1]) * s, z = a[2] + (b[2] - a[2]) * s, lips = [];
-      for (const [c, d] of sides) {
-        const X = d[0] - c[0], Z = d[2] - c[2], l = X * X + Z * Z; if (l < 1e-6) continue;
+      for (const [c, d] of sideGrid.get(sideKey(Math.floor(x / SIDE_CELL), Math.floor(z / SIDE_CELL))) ?? []) {
+        const X = d[0] - c[0], Z = d[2] - c[2], l = X * X + Z * Z;
         const t = ((x - c[0]) * X + (z - c[2]) * Z) / l; if (t < -1e-3 || t > 1.001 || Math.hypot(c[0] + X * t - x, c[2] + Z * t - z) > .01) continue;
         const h = c[1] + (d[1] - c[1]) * t; if (Math.abs(h - y) > .001) lips.push(h);
       }
@@ -113,10 +129,10 @@ function outdoors(S, at) { const { first, sum } = cross(S, at, [0, 1, 0], SKY); 
 function cross(S, o, d, reach) {
   let near = reach, first = 0, sum = 0;
   for (let k = 0; k < S.length; k += 9) {
-    const ax = S[k + 3] - S[k], ay = S[k + 4] - S[k + 1], az = S[k + 5] - S[k + 2], bx = S[k + 6] - S[k], by = S[k + 7] - S[k + 1], bz = S[k + 8] - S[k + 2], px = d[1] * bz - d[2] * by, py = d[2] * bx - d[0] * bz, pz = d[0] * by - d[1] * bx, det = ax * px + ay * py + az * pz; if (Math.abs(det) < 1e-12) continue;
-    const tx = o[0] - S[k], ty = o[1] - S[k + 1], tz = o[2] - S[k + 2], u = (tx * px + ty * py + tz * pz) / det; if (u < 0 || u > 1) continue;
-    const qx = ty * az - tz * ay, qy = tz * ax - tx * az, qz = tx * ay - ty * ax, w = (d[0] * qx + d[1] * qy + d[2] * qz) / det; if (w < 0 || u + w > 1) continue;
-    const t = (bx * qx + by * qy + bz * qz) / det; if (t > 1e-3 && t < reach) { const side = Math.sign(det); sum += side; if (t < near) { near = t; first = side; } }
+    const h = rayTriangle(S, k, o, d, 1e-12, 1e-3);
+    if (!h) continue;
+    const t = Math.abs(h);
+    if (t < reach) { const side = Math.sign(h); sum += side; if (t < near) { near = t; first = side; } }
   }
   return { first, sum };
 }

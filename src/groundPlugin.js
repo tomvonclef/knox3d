@@ -152,6 +152,7 @@ export function groundPlugin({ kind, shaders, maps, scans, table, perPixel }) {
 // The texture of a block's table, for a GPUDevice to make: { format, size, data, bytesPerRow }. buffer: the file that liveMap() names
 export function roadTexture(buffer, { corners }) {
   const lines = Math.max(1, Math.ceil(corners * CORNER / 4 / ACROSS)), data = new Uint8Array(lines * ACROSS * 16);
-  data.set(new Uint8Array(buffer, 0, corners * CORNER * 4));
+  const raw = ArrayBuffer.isView(buffer) ? buffer.buffer : buffer, offset = ArrayBuffer.isView(buffer) ? buffer.byteOffset : 0;
+  data.set(new Uint8Array(raw, offset, corners * CORNER * 4));
   return { format: 'rgba32uint', size: [ACROSS, lines], data, bytesPerRow: ACROSS * 16 };
 }
