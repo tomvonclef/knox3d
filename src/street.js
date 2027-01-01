@@ -29,6 +29,7 @@ import { inMarketRow, marketLamps, marketFence } from './marketGrove.js';
 // Street furniture: lamps, signals, awnings, shop signs, meters, hydrants, benches, poles and wires.
 // Small models are stamped into one merged mesh per 256 m tile, so every copy can differ and a tile costs one draw.
 import { generalLamps } from './generalBuilding.js';
+import { dogParkLamps } from './dogPark.js';
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { besideCover } from './covers.js';
@@ -261,7 +262,7 @@ export function lampPlan(W, idx) {
     lamps.push(skipped ? [...kept, skipped] : kept);
     skipped = 0;
   }
-  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...krutchLamps(W), ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
+  for (const [x, y, z] of [...marketLamps(W), ...CLINCH_LAMPS, ...MAIN_LAMPS, ...BAKER_LAMPS, ...METHODIST_LAMPS, ...DUNCAN_LAMPS, ...DAYLIGHT_LAMPS, ...krutchLamps(W), ...AYRES_LAMPS, ...ALUMNI_LAMPS, ...campusLights(W), ...WALNUT_LAMPS, ...ST_JOHNS_LAMPS, ...POST_OFFICE_LAMPS, COURT_LAMP, [79.27, 43.07, -86.36], ...historyLamps(W), ...dogParkLamps(W), ...generalLamps(W), ...centralBulbs(W), ...fifthBulbs(W), ...lotBulbs]) lamps.push([x, y, z, 0, 9]);
   lamps.push([209.67,27.955,-864.57,0,9]); // fluted bell at Central and Jackson
   lamps.push(...rampLamps());
   lamps.push(...summitBulbs(W));

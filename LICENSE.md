@@ -24,6 +24,7 @@ Before you publish or sell something that shows them, get permission, replace th
 | Melting Pot, Fitness Studio One, FROZEN COCKTAILS, Coca-Cola and the flags at Central and the tracks | `src/tracksSigns.js`, mesh `central_track_signs`, and `cokeSign` in `src/depotLogos.js`, mesh `coca_cola_wall_sign` |
 | Krutch Park sculptures, as plain stand-ins | `src/krutchArt.js`, and `src/krutchFixtures.js` for the Rotary Centennial Sculpture, both in mesh `krutch_park` |
 | Pilot, SEC, First Horizon, Food City, Yee-Haw Brewing, Ole Smoky and University of Tennessee marks at Neyland Stadium | `src/neylandField.js`, mesh `neyland_field`, and `src/neyland.js`, meshes `neyland_south_board`, `neyland_north_terrace` and `neyland_bowl`. The converted city leaves out Pilot’s |
+| PetSafe banner and seal at the Downtown Dog Park | `gatewayArt` in `src/dogPark.js`, mesh `dog_park_gateway_signs` |
 | Business names, logos and sign designs | the individually modeled landmarks throughout `src/` |
 
 Exported models carry a short form of this notice. The files in `scenes/` are older, and theirs says only "Modelling: CC0 1.0". The exception applies to them too.

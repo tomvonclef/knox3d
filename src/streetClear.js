@@ -48,11 +48,17 @@ const off = [
   [307.73, -322.49], [307.72, -321.82], [45.75, 156.14], [484.95, 75.46],
   [620.33, 733.79], [498.39, 56.65], [801.73, -353.28], [814.22, -115.8],
   [476.56, -775.28], [511.42, 272], [850.46, -136.52], [922.7, -179.39],
-  [958.61, -201.1], [241.3, -762.26]
+  [958.61, -201.1], [241.3, -762.26],
+  // The dog park's fence and its entrance on Central, where the March 2018
+  // photograph shows none of them: a lamp, two meters, a planter, a bench
+  [306.6, -578.91], [303.31, -586.05], [305.6, -580.33], [308.21, -576.18],
+  [319.26, -550.56]
 ];
 
 // Posts that the October 2025 aerial or the 2016 survey shows close by.
 const moved = [
+  // A lamp on Central in the line of the dog park's fence
+  [314.91, -559.63, 314.2, -559.95],
   // Signals at West Hill and at the Blackstock ramp
   [429.65, 197.55, 429.3, 195.6], [416.79, 216.58, 416, 217],
   [-994.61, -316.23, -993.3, -319.4],

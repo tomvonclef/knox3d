@@ -18,6 +18,7 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 | [World’s Fair Park](worlds-fair-park.md) | The Sunsphere, the amphitheater, the Clinch Avenue viaduct, the Museum of Art, L&N Station, the Candy Factory and the Exhibition Hall. |
 | [Summit Hill](summit-hill.md) | Immaculate Conception Catholic Church, the three entrances, apse and clock tower. |
 | [Old City and the railroad](old-city.md) | Jackson Avenue and its ramps, South Central, Jackson Terminal and the station, the rail yard, Cooper Street and the West 5th Avenue bridge, Regas Square and Covenant Health Park. |
+| [PetSafe Downtown Dog Park](dog-park.md) | The fenced acre between South Central, Summit Hill Drive and the creek. |
 | [Sidewalks](sidewalks.md) | The paving, joints and curb of each street, across every area. |
 | [Lane lines, crosswalks, arrows and medians](stripes.md) | Centerlines, lanes, marked parking, turn and merge lanes, ramp chevrons, crosswalks and raised medians, across every area. |
 | [G10, North Gay and the Convention Center](roof-tiers.md) | The parking decks at Neyland, the industrial row at 517 and the roof tiers above World’s Fair Park. |

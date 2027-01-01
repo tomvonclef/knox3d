@@ -24,6 +24,7 @@ import { stJohns } from './stJohns.js';
 import { ywca } from './ywca.js';
 import { kendrick } from './kendrick.js';
 import { graveyard } from './graveyard.js';
+import { dogPark } from './dogPark.js';
 import { medicalArts } from './medicalArts.js';
 import { mcGhee } from './mcGhee.js';
 import { regasBlock } from './regasBlock.js';
@@ -141,6 +142,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   ywca(W, add);
   kendrick(W, add);
   graveyard(W, add);
+  dogPark(W, add);
   medicalArts(W, add);
   mcGhee(W, add);
   regas(W, add);
