@@ -71,10 +71,20 @@ fn drawSurface(picture: vec3f, normal: vec3f, p: vec3f, px: vec3f, py: vec3f, uv
   let place = own * p + vec3f(x.w, y.w, z.w);
   // A landmark may draw its pattern finer, so the rows can be longer than 1
   let facing = normalize(vec3f(dot(x.xyz, normal) / length(x.xyz), dot(y.xyz, normal) / length(y.xyz), dot(z.xyz, normal) / length(z.xyz)));
-  knox_gPx = own * px;
-  knox_gPy = own * py;
+  // TINTED needs the pattern twice: over the picture's pixels, then over the screen's. GPU compilers copy a function into every place that
+  // calls it, and this one is the largest, so it is called from one place.
+  let wider = max(1., what.y / max(pixel, 1e-5));
+  var average = vec3f(0.);
+  var color = vec3f(0.);
   var roughness = paint.w;
-  var color = knox_paint(paint.rgb, what.z, place, facing, &roughness);
+  for (var more = select(0, 1, what.x == ${TINTED}.); more >= 0; more--) {
+    let across = select(1., wider, more == 1);
+    knox_gPx = own * px * across;
+    knox_gPy = own * py * across;
+    average = color;
+    roughness = paint.w;
+    color = knox_paint(paint.rgb, what.z, place, facing, &roughness);
+  }
   let metal = knoxNumbers(row, 2u);
 ${own ? `  if (metal.y > 0.) {
     knox_uNight = 0.; // as in the picture
@@ -88,10 +98,6 @@ ${own ? `  if (metal.y > 0.) {
   }
 ` : ''}  if (what.x == ${TINTED}.) {
     // As much as paint() changes from the picture's pixels to the screen's
-    let wider = max(1., what.y / max(pixel, 1e-5));
-    knox_gPx *= wider;
-    knox_gPy *= wider;
-    let average = knox_paint(paint.rgb, what.z, place, facing, &roughness);
     look.color = picture * clamp(color / max(average, vec3f(.004)), vec3f(0.), vec3f(4.));
     look.tinted = 1.;
     return look;

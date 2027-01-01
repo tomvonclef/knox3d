@@ -10,8 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { PATTERN, SKY } from '../src/common.js';
 import { FACADES, WALL } from '../src/facade.js';
 import { DECKS, GROUND, LAND, ROADS } from '../src/land.js';
+import { GROUND_WGSL } from '../src/groundPlugin.js';
 import { OWN_PAINT } from '../src/ownPaint.js';
 import { standsShader } from '../src/stadium.js';
+import { surfaceWgsl } from '../src/surfacePlugin.js';
 import { BLOCKS } from './city/blocks.mjs';
 
 // The field up close leaves out what the picture of it does
@@ -104,6 +106,27 @@ vec3 own(float n,vec3 c){ diffuseColor=vec4(c,1.); ${OWN_PAINT.map((_, i) => `if
   };
 }
 
+// How large a shader grows once every function is copied into each place that calls it, as GPU compilers do before anything else: how long
+// they take goes by that, not by the size of the file. code: GLSL or WGSL. caller: the code that calls into it, such as surfaceWgsl().
+// In characters without comments and doubled spaces. Loops count once.
+export function copiedSize(code, caller) {
+  const bare = text => text.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, ' '), bodies = new Map(), sizes = new Map(), all = bare(code);
+  for (const head of all.matchAll(/\b(?:fn|void|bool|int|float|[bi]?vec[234]|mat[234]) (\w+) ?\([^(){}]*(?:\([^(){}]*\)[^(){}]*)*\)[^;{}()]*\{/g)) {
+    let depth = 0, end = head.index + head[0].length - 1;
+    do { if (all[end] === '{') depth++; if (all[end] === '}') depth--; end++; } while (depth);
+    const body = all.slice(head.index + head[0].length - 1, end);
+    if (!(bodies.get(head[1])?.length > body.length)) bodies.set(head[1], body); // of several with one name, the longest
+  }
+  const called = text => [...text.matchAll(/\b(\w+) ?\(/g)].map(([, name]) => name).filter(name => bodies.has(name));
+  const size = name => {
+    if (!sizes.has(name)) sizes.set(name, bodies.get(name).length + called(bodies.get(name)).filter(other => other !== name).reduce((sum, other) => sum + size(other), 0));
+    return sizes.get(name);
+  };
+  return called(bare(caller).replaceAll('knox_', all.includes('fn knox_') ? 'knox_' : '')).reduce((sum, name) => sum + size(name), 0);
+}
+// What a game calls in each of them
+export const CALLERS = { walls: surfaceWgsl(false), landmarks: surfaceWgsl(true), ...GROUND_WGSL };
+
 // Calls that hand one component of a vector to a parameter that is written to, as f(L.b) for f(inout float x). GLSL allows that and naga
 // lets it pass, but browsers refuse the WGSL. Copy the component to a variable of its own first.
 export function lentComponents(glsl) {
@@ -177,6 +200,6 @@ if (import.meta.main) {
   mkdirSync(out, { recursive: true });
   for (const [name, wgsl] of Object.entries(translate())) {
     writeFileSync(join(out, name + '.wgsl'), wgsl);
-    console.log(`${name}.wgsl: ${(wgsl.length / 1000).toFixed(0)} KB`);
+    console.log(`${name}.wgsl: ${(wgsl.length / 1000).toFixed(0)} KB, ${(copiedSize(wgsl, CALLERS[name]) / 1000).toFixed(0)} KB with every function copied into each place that calls it`);
   }
 }

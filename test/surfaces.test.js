@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib';
 import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { filesOf, liveMap, LIVE_SHADERS } from '../src/blockTextures.js';
-import { propMat } from '../src/common.js';
+import { propMat, SKY } from '../src/common.js';
 import { GROUND_WGSL, groundPlugin, roadTexture } from '../src/groundPlugin.js';
 import { OWN_PAINT } from '../src/ownPaint.js';
 import { CORNER, packRoads, roadShapes, tableBytes } from '../src/roadTable.js';
@@ -18,7 +18,7 @@ import { liveTextures, surfacePlugin, surfaceWgsl } from '../src/surfacePlugin.j
 import { FACADE, facadeRow, fits, fitWall, markPiece, NUMBERS, PATTERN, patternRow, rowList, SPOT, usesOwn, wallAt } from '../src/surfaceRows.js';
 import { collectParts, writeLive } from '../tools/city/convert.mjs';
 import { pixelsPerMeter } from '../tools/density.js';
-import { lentComponents, NAMES, RULES, sources } from '../tools/surfaces.mjs';
+import { CALLERS, copiedSize, lentComponents, NAMES, RULES, sources } from '../tools/surfaces.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -40,6 +40,27 @@ test('the shaders can still be translated for games', () => {
 test('no shader does what browsers refuse although naga lets it pass', () => {
   assert.deepEqual(lentComponents('float f(vec2 w,inout float x){ return x; } void main(){ vec3 L; float a=f(w,L.b)+f(vec2(1.,2.),a); }'), ['f(w,L.b)']);
   for (const [name, { glsl }] of Object.entries(sources())) assert.deepEqual(lentComponents(glsl), [], name);
+});
+
+// In characters of GLSL with every function copied into each place that calls it, as GPU compilers do. On a Windows laptop the wall shader
+// froze the game for 7 seconds when it was at 157,000. Before raising one of these, see "GPU compilers copy every function" in docs/architecture.md.
+const LIMITS = { walls: 64000, landmarks: 106000, ground: 123000, deck: 12500, stadium: 10000, road: 66000 };
+
+test('no shader grows so large that games freeze while it is prepared', () => {
+  const twice = 'float f(vec2 p){ return p.x; } // f(p)\nvec3 g(vec3 c, float x){ for(;;){ c.x=f(c.xy)+f(c.yz); } return c; } void main(){ g(vec3(0.),1.); }';
+  assert.equal(copiedSize(twice, 'let a = knox_g(b, 1.);'), '{ for(;;){ c.x=f(c.xy)+f(c.yz); } return c; }'.length + 2 * '{ return p.x; }'.length);
+  const found = sources();
+  assert.deepEqual(Object.keys(LIMITS), Object.keys(found));
+  for (const [name, { glsl }] of Object.entries(found)) {
+    const size = copiedSize(glsl, CALLERS[name]);
+    assert.ok(size <= LIMITS[name], `${name} has grown to ${size}, past ${LIMITS[name]}`);
+    assert.ok(size > LIMITS[name] * .7, `${name} has shrunk to ${size}. Lower its limit to keep it there`);
+  }
+});
+
+test('patterns ask for no more noise than there is room for', () => {
+  const [, room] = /vec3 need\[(\d+)\]; float got\[\1\];/.exec(SKY);
+  for (const [name, { glsl }] of Object.entries(sources())) for (const [use, i] of glsl.replace(/vec3 need\[.*?; float got\[.*?;/, '').matchAll(/\b(?:need|got)\[(\d+)\]/g)) assert.ok(+i < +room, `${name}: ${use}`);
 });
 
 test('landmarks with colors of their own take them along', () => {

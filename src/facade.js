@@ -13,14 +13,15 @@ float ln(float q, float w, float a){ return clamp((min(q+a,w)-max(q-a,-w))/(2.*a
 // how much open sky a reflected ray sees over the buildings across the street
 float skyVis(vec3 r, float v){ float az=atan(r.x,r.z)*7.; float k=floor(az), sk=(.5+.75*h11(k+41.))*max(1.-v/46.,0.)-.03; float el=r.y/max(length(r.xz),.05); return smoothstep(sk-.03,sk+.05,el); }
 vec3 lampOn(vec3 w, float v){ return w*lampAt(vP.xz)*uNight*uNight*1.7*exp(-v*.085); }
+bool brick(vec3 c,float st,float kd){ return st<.5||(st<1.5&&kd>.5&&kd<2.5)||(st>4.5&&st<5.5&&c.r>c.b*1.6); }
 vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=floor(vS.w+.5), u=vW.x, v=vW.y, L=vW.z, H=vW.w; gRo=.92; gMe=0.; gEm=vec3(0.); gTl=vec2(0.); gFl=1.;
  float wt=mod(rc,8.), tp=mod(floor(rc/8.),4.), pr=mod(floor(rc/32.),2.), bd=mod(floor(rc/64.),4.), sc=mod(floor(rc/256.),4.), nw=mod(floor(rc/1024.),2.), gt=mod(floor(rc/2048.),4.); float h0=fract(sd*.6180), h1=fract(sd*.3719), h2=fract(sd*.7548); bool tva=st>1.5&&st<2.5&&wt>.5&&wt<1.5&&gt>2.5; if(tva) h1=0.;
  float fu=fwidth(u)+1e-4, fv=fwidth(v)+1e-4, aa=max(fu,fv), near=1.-smoothstep(.012,.05,aa), mid=1.-smoothstep(.05,.35,aa);
  // ---- the wall itself
- bool br=st<.5||(st<1.5&&kd>.5&&kd<2.5)||(st>4.5&&st<5.5&&c.r>c.b*1.6); vec3 w=c; if(br) w=fired(c); float big=fbm(vec2(u*.33+sd*1.3,v*.21)), streak=vn(vec2(u*1.7+sd*3.1,v*.13)), fine=vn(vec2(u*5.3+sd,v*2.9));
+ bool br=brick(c,st,kd); vec3 w=c; if(br) w=fired(c); float big=got[0], streak=got[1], fine=got[2]; // from facade()
  if(br){ vec2 k=vec2(u/.215,v/.074); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 id=floor(k), q=fract(k)-.5; float b=h21(mod(id,vec2(311.,197.))+h0*17.); float mo=max(smoothstep(.34,.45,abs(q.y)),smoothstep(.45,.49,abs(q.x)));
   w*=mix(1.,.7+.55*b+.25*step(.93,b),near); w=mix(w,mix(vec3(.42,.38,.33),w*1.25,.35),mix(.2,mo,near)*.6); gTl.y-=sign(q.y)*smoothstep(.3,.42,abs(q.y))*near*.35; 
-  float cl=fbm(vec2(u*.9,v*1.15)+sd*1.7); w*=.8+.4*cl; float hd=1.-smoothstep(.1,.3,abs(fract(r/7.)*7.-3.)); w*=1.-.05*hd*(1.-smoothstep(.02,.08,aa)); }
+  float cl=got[3]; w*=.8+.4*cl; float hd=1.-smoothstep(.1,.3,abs(fract(r/7.)*7.-3.)); w*=1.-.05*hd*(1.-smoothstep(.02,.08,aa)); }
  else if(st<1.5||st>6.5){ vec2 k=vec2(u/1.15,v/.56); float r=floor(k.y); k.x+=mod(r,2.)*.5; vec2 id=floor(k), q=fract(k)-.5; float b=h21(mod(id,97.)+h0*9.); float jx=smoothstep(.485-fu*.4,.5,abs(q.x)), jy=smoothstep(.47-fv*.8,.495,abs(q.y)); w*=.9+.18*b; w*=1.-.3*mid*max(jx,jy); gTl+=vec2(-sign(q.x)*jx,-sign(q.y)*jy)*.3*near; }
  else if(st>3.5&&st<4.5){ float lap=1.-smoothstep(.045,.1,fv);
   if(v<-.06){ vec2 k=vec2(u/.215,v/.074); k.x+=mod(floor(k.y),2.)*.5; vec2 f=abs(fract(k)-.5); float h=h21(mod(floor(k),97.)+h0*9.); w=h1<.62?fired(mix(vec3(.23,.085,.06),vec3(.33,.15,.1),h2))*(.75+.5*h):vec3(.36,.35,.32)*(.85+.3*h); w=mix(w,vec3(.36,.33,.29),max(smoothstep(.36,.46,f.y),smoothstep(.45,.49,f.x))*near*.7); }
@@ -42,7 +43,7 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
    gEm+=vec3(1.,.74,.46)*(.16+.5*vn(vec2(u*.35,v*.5+sd)))*(.35+.65*h11(floor(u/cw)*3.1+floor(v/(H*.5))*7.+sd))*g*(1.-fr)*smoothstep(.1,.5,uNight); }
   gEm+=lampOn(w,v)*(1.-g); return w; }
  if(kd>1.5&&kd<2.5){ // party wall: patched common brick, old whitewash, no windows
-  float pa=vn(vec2(u*.21+sd,v*.27)), e=smoothstep(.55,.57+fv,pa+.05*fine); w=mix(w,w*mix(vec3(.72,.74,.78),vec3(1.22,1.14,1.02),h2),e*.7); if(h1>.55){ float ws=smoothstep(.4,.8,fbm(vec2(u*1.7+sd,v*.22)))*smoothstep(-.1,.5,sin(u*.4+sd))*(.5+.5*streak); w=mix(w,vec3(.5,.47,.42)*(.7+.4*fine),ws*.42); } float tar=smoothstep(H-1.3-.5*vn(vec2(u*2.,sd)),H-1.,v)*step(.45,h0); w=mix(w,vec3(.09,.085,.08),tar*.75); gEm=lampOn(w,v); return w; }
+  float pa=got[4], e=smoothstep(.55,.57+fv,pa+.05*fine); w=mix(w,w*mix(vec3(.72,.74,.78),vec3(1.22,1.14,1.02),h2),e*.7); if(h1>.55){ float ws=smoothstep(.4,.8,got[6])*smoothstep(-.1,.5,sin(u*.4+sd))*(.5+.5*streak); w=mix(w,vec3(.5,.47,.42)*(.7+.4*fine),ws*.42); } float tar=smoothstep(H-1.3-.5*got[5],H-1.,v)*step(.45,h0); w=mix(w,vec3(.09,.085,.08),tar*.75); gEm=lampOn(w,v); return w; }
  // ---- the grid of bays and floors, in meters
  float bw=2.5,fh=4.,g0=4.8,lit=.36,dp=.24; vec2 b=vec2(.56,1.08); float ar=0.; vec2 mu=vec2(0.); // mu: mullions across, panes per light
  if(st<1.5){ if(wt<.5){ } else if(wt<1.5){ bw=3.5; b=vec2(1.12,1.08); } else if(wt<2.5){ bw=4.9; b=vec2(1.85,1.12); } else if(wt<3.5){ bw=2.5; b=vec2(.6,1.28); ar=2.; } else if(wt<4.5){ bw=2.6; b=vec2(.6,1.12); ar=1.; } else if(wt<5.5){ bw=4.6; b=vec2(1.75,1.2); fh=4.3; } else if(wt<6.5){ bw=1.95; b=vec2(.5,1.05); } else { bw=3.; b=vec2(.62,.95); fh=3.5; } if(st>.5) fh*=.95; }
@@ -121,15 +122,23 @@ vec3 wallAt(vec3 c){ float st=vS.x, sd=floor(vS.y+.5), kd=floor(vS.z+.5), rc=flo
  gEm+=room*on*m*pwr*mix(.55,1.,uNight)*(ga>.5?1.:gm); gEm+=lampOn(w,v)*(1.-m);
  return mix(w,gl,m); }
 // cornices, string courses and copings
-vec3 trimAt(vec3 c){ gRo=.85; gMe=0.; float n=fbm(vP.xz*.5+vP.y*.7), s=vn(vec2(dot(vP.xz,vec2(1.3,1.7)),vP.y*.4)); vec3 w=c*(.62+.6*n)*(1.-.25*smoothstep(.5,.9,s)); if(vN.y<-.3) w*=.55; if(vN.y>.5) w*=vec3(.75,.74,.72); gEm=c*lampAt(vP.xz)*uNight*uNight*.35; return w; }
+vec3 trimAt(vec3 c){ gRo=.85; gMe=0.; float n=got[0], s=got[1]; vec3 w=c*(.62+.6*n)*(1.-.25*smoothstep(.5,.9,s)); if(vN.y<-.3) w*=.55; if(vN.y>.5) w*=vec3(.75,.74,.72); gEm=c*lampAt(vP.xz)*uNight*uNight*.35; return w; }
 `;
-// What a building's surface is, by its style: a wall, trim, a flat roof, a pitched one or its edge. c: its own color. Needs LAND and PATTERN
+// What a building's surface is, by its style: a wall, trim, a flat roof, a pitched one or its edge. c: its own color. Needs LAND and PATTERN.
+// The noise of each comes first, in one place (noises() in common.js), and the code that paints it reads got[] in the same order.
 export const FACADES = `vec3 facade(vec3 c){ gN=vec2(0.); float st=vS.x, sd=floor(vS.y+.5), u=vW.x, v=vW.y, L=vW.z, H=vW.w; gRo=.92; gMe=0.; gF=1.; gEm=vec3(0.);
+ float kd=floor(vS.z+.5), md=floor(vW.x+.5); int many; vec2 q=vec2(0.);
+ if(st<19.5){ need[0]=vec3(u*.33+sd*1.3,v*.21,5.); need[1]=vec3(u*1.7+sd*3.1,v*.13,1.); need[2]=vec3(u*5.3+sd,v*2.9,1.); need[3]=vec3(vec2(u*.9,v*1.15)+sd*1.7,5.); need[4]=vec3(u*.21+sd,v*.27,1.); need[5]=vec3(u*2.,sd,1.); need[6]=vec3(u*1.7+sd,v*.22,5.); many=kd>1.5&&kd<2.5?7:brick(c,st,kd)?4:3; }
+ else if(st<20.5){ float cs=cos(vW.x), sn=sin(vW.x); q=vec2(cs*vP.x+sn*vP.z,-sn*vP.x+cs*vP.z); float ty=floor(vW.y+.5); need[0]=vec3(vP.xz*.13+sd,5.); need[1]=vec3(vP.xz*.55+sd*2.,5.); need[2]=ty<.5?vec3(vP.xz*.085+sd*3.,5.):vec3(vec2(q.x*.9,q.y*.5)+sd,5.); need[3]=vec3(q*vec2(.9,.16)+sd,5.); many=ty<.5?4:ty<4.5?2:3; }
+ else if(st<21.5){ vec2 h=normalize(vN.xz+vec2(1e-4,0.)); q=vec2(dot(vP.xz,vec2(-h.y,h.x)),dot(vP.xz,h)/max(vN.y,.2)); need[0]=vec3(q*.2+sd,5.); need[1]=vec3(q*vec2(.7,.12)+sd*3.,5.); need[2]=vec3(q*2.3,1.); many=3; if(md>1.5&&md<2.5){ need[0]=vec3(q*.3+sd,5.); need[1]=vec3(q*.13+sd,5.); need[2]=vec3(q*vec2(1.6,.14)+sd,5.); } }
+ else if(st<22.5){ float h=vW.w-vW.y; need[0]=vec3(vec2(u*.35,h*.8)+sd,5.); need[1]=vec3(vec2(u*2.3,h*.35)+sd,5.); many=2; }
+ else { need[0]=vec3(vP.xz*.5+vP.y*.7,5.); need[1]=vec3(dot(vP.xz,vec2(1.3,1.7)),vP.y*.4,1.); many=2; }
+ noises(many);
  if(st>22.5) return trimAt(c);
- if(st>19.5){ if(st<20.5){ vec3 o=roofTop(c,vP.xz,vW.x,floor(vW.y+.5),sd); gRo=gR; gEm=o*lampAt(vP.xz)*uNight*.25; return o; } if(st<21.5){ vec2 h=normalize(vN.xz+vec2(1e-4,0.)); vec2 q=vec2(dot(vP.xz,vec2(-h.y,h.x)),dot(vP.xz,h)/max(vN.y,.2)); setW(q); gRo=.93; vec3 b=c; float md=floor(vW.x+.5); float wash=(.72+.56*fbm(q*.2+sd))*(1.-.25*smoothstep(.55,.75,fbm(q*vec2(.7,.12)+sd*3.)));
-  if(md>1.5&&md<2.5){ float sm=fract(q.x/.46), rb=1.-smoothstep(.02,.05+gW*1.5,abs(sm-.5)); gRo=.5+.2*fbm(q*.3+sd); return b*(.8+.4*fbm(q*.13+sd))*(1.-.3*rb*clamp(.12/gW,0.,1.))*(1.-.22*smoothstep(.5,.8,fbm(q*vec2(1.6,.14)+sd))); }   // standing-seam metal
+ if(st>19.5){ if(st<20.5){ vec3 o=roofTop(c,vP.xz,q,floor(vW.y+.5),sd); gRo=gR; gEm=o*lampAt(vP.xz)*uNight*.25; return o; } if(st<21.5){ vec2 h=normalize(vN.xz+vec2(1e-4,0.)); setW(q); gRo=.93; vec3 b=c; float wash=(.72+.56*got[0])*(1.-.25*smoothstep(.55,.75,got[1]));
+  if(md>1.5&&md<2.5){ float sm=fract(q.x/.46), rb=1.-smoothstep(.02,.05+gW*1.5,abs(sm-.5)); gRo=.5+.2*got[0]; return b*(.8+.4*got[1])*(1.-.3*rb*clamp(.12/gW,0.,1.))*(1.-.22*smoothstep(.5,.8,got[2])); }   // standing-seam metal
   if(md>2.5){ float cl=abs(fract(q.x/.24)-.5)*2., rw=fract(q.y/.36); float ft=clamp(.09/gW,0.,1.); gRo=.85; return b*(.7+.6*h21(floor(q/vec2(.24,.36))))*mix(1.,(.55+.6*(1.-cl*cl))*(.65+.45*smoothstep(0.,.35,rw)),ft)*wash*1.08; }   // clay tile
-  return b*asphalt(q,gW)*wash*(.94+.12*vn(q*2.3)); } float h=vW.w-vW.y, u=vW.x; vec3 o=c*(.62+.55*fbm(vec2(u*.35,h*.8)+sd)); o*=1.-.4*smoothstep(.45,.8,fbm(vec2(u*2.3,h*.35)+sd))*smoothstep(1.2,.1,h); o*=1.-.3*(1.-smoothstep(.012,.04+fwidth(u),abs(fract(u/3.05)-.5)*3.05)); gRo=.85; gEm=o*lampAt(vP.xz)*uNight*.4; return o; }
+  return b*asphalt(q,gW)*wash*(.94+.12*got[2]); } float h=vW.w-vW.y; vec3 o=c*(.62+.55*got[0]); o*=1.-.4*smoothstep(.45,.8,got[1])*smoothstep(1.2,.1,h); o*=1.-.3*(1.-smoothstep(.012,.04+fwidth(u),abs(fract(u/3.05)-.5)*3.05)); gRo=.85; gEm=o*lampAt(vP.xz)*uNight*.4; return o; }
  return wallAt(c); }`;
 // apply the shader's bump, in the wall's own frame
 export const BUMP = '#ifdef USE_FOG\n if(vS.x<19.5){ vec3 tq=normalize(vec3(-vN.z,0.,vN.x)); normal=normalize(normal+(viewMatrix*vec4(tq*gTl.x+vec3(0.,gTl.y,0.),0.)).xyz); }\n#endif\n';

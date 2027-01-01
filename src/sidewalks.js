@@ -189,15 +189,15 @@ vec3 bond(vec2 p,bool herring){ vec2 u=p*10., i=floor(u), f=fract(u); vec2 id; f
  if(herring){ float t=mod(i.x-i.y,4.); if(t<1.5){ id=vec2(i.x-t,i.y); f.x+=t; d=min(min(f.x,2.-f.x),min(f.y,1.-f.y)); } else { float k=3.-t; id=vec2(i.x,i.y-k)+.37; f.y+=k; d=min(min(f.y,2.-f.y),min(f.x,1.-f.x)); } }
  else { float r=floor(u.x); vec2 v=vec2(u.x-r,u.y*.5+.5*mod(r,2.)+.13*h21(vec2(r,7.))); id=vec2(r,floor(v.y)); v.y=fract(v.y)*2.; d=min(min(v.x,1.-v.x),min(v.y,2.-v.y)); }
  return vec3(d*.1,h21(id+.5),h21(id+19.)); }
-vec3 bricks(vec2 w,vec2 p,vec3 tone,float age,bool herring,vec3 joint,float gap){ vec3 b=bond(p,herring); float e=max(gW,.0015), near=1.-smoothstep(.02,.07,gW);
+vec3 bricks(vec2 w,vec2 p,vec3 tone,float age,bool herring,vec3 joint,float gap){ vec3 b=bond(p,herring); need[0]=vec3(w*.45,5.); need[1]=vec3(w*.8+7.,5.); need[2]=vec3(w*1.1+3.,5.); noises(age>.8?3:2); float e=max(gW,.0015), near=1.-smoothstep(.02,.07,gW);
  vec3 c=tone*mix(vec3(1.),mix(vec3(.72,.8,.92),vec3(1.24,1.12,1.02),b.y),near*(.25+.75*age)); c*=mix(1.,.62,near*step(1.-.2*sqrt(age),b.z));
- c*=mix(vec3(1.),mt(2.,w,1.1,.5),.8)*(.82+.36*fbm(w*.45)); float m=1.-smoothstep(gap-e*.5,gap+e*.5,b.x); m=mix(gap*2.2*10.,m,near); c=mix(c,joint*mt(2.,w,1.7,.3),m*.85);
- c*=1.-.4*age*smoothstep(.5,.78,fbm(w*.8+7.)); if(age>.8) c=mix(c,vec3(.07,.085,.035),near*m*smoothstep(.52,.7,fbm(w*1.1+3.))*.7); gR=.88; return c; }
-vec3 flags(vec2 w,vec2 q,vec2 s,vec3 tone,float age){ bool one=s.y<.01; vec2 t=vec2(s.x,one?50.:s.y), i=floor(q/t); float h=cell(i,s.x), g=fbm(w*.19);
+ c*=mix(vec3(1.),mt(2.,w,1.1,.5),.8)*(.82+.36*got[0]); float m=1.-smoothstep(gap-e*.5,gap+e*.5,b.x); m=mix(gap*2.2*10.,m,near); c=mix(c,joint*mt(2.,w,1.7,.3),m*.85);
+ c*=1.-.4*age*smoothstep(.5,.78,got[1]); if(age>.8) c=mix(c,vec3(.07,.085,.035),near*m*smoothstep(.52,.7,got[2])*.7); gR=.88; return c; }
+vec3 flags(vec2 w,vec2 q,vec2 s,vec3 tone,float age){ bool one=s.y<.01; vec2 t=vec2(s.x,one?50.:s.y), i=floor(q/t); float h=cell(i,s.x); bool split=h>1.-.17*age&&gD>0.; need[0]=vec3(w*.19,5.); need[1]=vec3(w*.7+13.,5.); need[2]=vec3(w*2.3+40.,5.); need[3]=vec3(w*.55+h*30.,5.); noises(split?4:3); float g=got[0];
  vec3 c=mt(2.,w,3.6,.5)*tone*mix(.95,.84,age)*(1.+(h-.5)*mix(.1,.34,age))*(1.+(g-.5)*mix(.24,.6,age));
- c=mix(c,c*vec3(1.2,1.17,1.11),step(1.-.14*age,h)*.8); c*=1.-.34*age*smoothstep(.55,.8,fbm(w*.7+13.)); c*=1.-.2*age*smoothstep(.45,.7,fbm(w*2.3+40.))*gD;
+ c=mix(c,c*vec3(1.2,1.17,1.11),step(1.-.14*age,h)*.8); c*=1.-.34*age*smoothstep(.55,.8,got[1]); c*=1.-.2*age*smoothstep(.45,.7,got[2])*gD;
  if(age>.9){ float a=step(.955,h21(i+31.)); c=mix(c,mt(0.,w,1.8,.8)*vec3(.115,.112,.107),a*.9); }
- if(h>1.-.17*age&&gD>0.) c*=1.-.5*gD*(1.-smoothstep(.0,.007+gW*.4,abs(fbm(w*.55+h*30.)-.47)));
+ if(split) c*=1.-.5*gD*(1.-smoothstep(.0,.007+gW*.4,abs(got[3]-.47)));
  float jw=mix(.012,.02,age), j=max(seam(q.x/s.x,jw/s.x),one?0.:seam(q.y/s.y,jw/s.y));
  vec2 v=abs(fract(q/t)-.5)*t; float lip=min(.5*t.x-v.x,one?9.:.5*t.y-v.y); c*=1.+.07*(1.-age)*gD*(1.-smoothstep(.05,.07,lip));
  gR=.86; return c*(1.-mix(.42,.58,age)*j); }
@@ -218,7 +218,10 @@ vec3 paving(int k,vec2 w,vec2 q,float o){ vec4 A=PV_A[k], B=PV_B[k]; vec3 pale=v
  else if(m!=${HERRINGBONE}&&m!=${COURSES}) c=flags(w,fq,fs,ft,fa);
  if(m==${DYED}) c=mix(c,mt(2.,w,3.,.4)*pale*(.8+.3*fbm(w*.4)),strip);
  if(m==${PEBBLES}){ c*=mix(vec3(1.),mt(8.,w,.5,1.2),.55); gR=.92; }
- if(share>.001){ vec2 n=gN; vec3 b=bricks(w,bq,B.rgb,A.w,herring,joint,gap); if(m==${FIELD}){ c=mix(c,b,share); gN=mix(n,gN,share); } else c=b; }
- if(B.w>0.){ float a=max(gW,.004), i=PV_C[k].w+.02, t=smoothstep(i-a,i+a,o)*(1.-smoothstep(i+B.w-a,i+B.w+a,o)); if(t>.001){ vec2 n=gN; c=mix(c,bricks(w,vec2(o-i,q.x),vec3(.225,.118,.098),.15,false,vec3(.22,.18,.15),.0045),t); gN=mix(n,gN,t); } }
+ // its own bricks, then the row of them along the curb
+ float edge=PV_C[k].w+.02, row=0.; if(B.w>0.){ float a=max(gW,.004); row=smoothstep(edge-a,edge+a,o)*(1.-smoothstep(edge+B.w-a,edge+B.w+a,o)); }
+ for(int i=0;i<(row>.001?2:1);i++){ bool own=i==0; float part=own?share:row; if(part>.001){ vec2 n=gN;
+  vec3 b=bricks(w,own?bq:vec2(o-edge,q.x),own?B.rgb:vec3(.225,.118,.098),own?A.w:.15,own&&herring,own?joint:vec3(.22,.18,.15),own?gap:.0045);
+  if(own&&m!=${FIELD}) c=b; else { c=mix(c,b,part); gN=mix(n,gN,part); } } }
  return c; }
 `;
