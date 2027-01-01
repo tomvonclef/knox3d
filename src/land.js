@@ -184,6 +184,13 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    if(pad>-.5){ kd=5.; sX=pad; L.b=-pad; L.g=-3.; }
    if(path>-.3) { L.b=min(L.b,-path); L.g=min(L.g,-path); }
  }
+ // Use the existing court material pass for the three green play areas.
+ if(w.x>764. && w.x<825. && w.y> -710. && w.y< -657.){
+   court=schoolFrame(w);
+   pad=schoolPad(court);
+   if(kd==7.){ kd=0.; sX=-3.; L.b=3.; }
+   if(pad>-.5){ kd=5.; sX=pad; L.b=-pad; L.g=-3.; }
+ } else if(kd==7. && w.x<0.){ kd=5.; pad=1.; }
  // Old courthouse lawn. The trees hide the grass in the aerial.
  // Leave the walk under the tower open between the two gateposts.
  if(w.x>310. && w.x<400. && w.y>114. && w.y<180.){
