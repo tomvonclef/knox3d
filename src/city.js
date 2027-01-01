@@ -143,7 +143,7 @@ import { riverfrontDoors } from './riverfrontGarages.js';
 import { mimosaShed } from './mimosaSheds.js';
 import { deckShapes } from './decks.js';
 import { hallMedian } from './hallMedian.js';
-import { westernSpans, westernViaduct, westernPiers } from './westernBridge.js';
+import { westernSpans, westernViaduct, westernPiers, grandCrossing, grandPiers } from './westernBridge.js';
 import { grandSpans, grandSection, grandJoint } from './grandRamps.js';
 import { callawaySpans, callawayGantry, callawayJoint, callawayRails } from './callawayRamp.js';
 import { middleSpan, blackstockPier, westTerminal } from './blackstockSpans.js';
@@ -504,8 +504,9 @@ ${WALL}${FACADES}`;
       let bareShoulder = false;
       const { P, w } = dk, [d, w10, cl, name] = dk.src, side = dk.side.map(v => [v[0] * w, v[1] * w]), onWestern = western.includes(dk), offset = .02 + nth++ % 6 * .008, lift = onWestern || rampJoint(dk.src) ? .028 : offset;      // a hair apart, so that two decks sharing a patch don't flicker
       if (name === 'North Gay Street') bridgeParking.push(...viaductParking(W, lift));
-      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy + (dk.roll?.[i] ?? 0) * ac(i, s), P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = dk === westbound || dk === oak ? -4 : name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, dk === westbound || dk === oak || dk === fork || dk.grand || approach || onWestern ? Math.abs(a) : w, bareShoulder ? -4 : tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = middleSpan(dk) || !steel && !hen && !westernViaduct(dk) && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
+      const ac = (i, s) => s < 0 ? dk.lo[i] : dk.hi[i], at = (i, s, dy) => { const v = ac(i, s) / w; return [P[i][0] + side[i][0] * v, P[i][1] + dy + (dk.roll?.[i] ?? 0) * ac(i, s), P[i][2] + side[i][1] * v]; }; let run = 0; const steel = /South Gay/.test(name || ''), tint = dk === westbound || dk === oak ? -4 : name === 'North Gay Street' ? -3 : name === 'West 5th Avenue' ? -2 : steel ? -1 : /Clinch/.test(name || '') ? 1 : /Church/.test(name || '') ? 2.35 : 0, top = (...v) => { for (const [q2, a, b] of v) { p.push(...q2); nn.push(0, 1, 0); dd.push(a, b, dk === westbound || dk === oak || dk === fork || dk.grand || approach || onWestern ? Math.abs(a) : w, bareShoulder ? -4 : tint); } }; let acc = 20, arch = null; const hen = isHenley([d, w10, cl, name]), over = middleSpan(dk) || !steel && !hen && !westernViaduct(dk) && !grandCrossing(dk) && !/Clinch/.test(name || '') && P.some(q2 => q2[1] - W.groundAt(q2[0], q2[2]) > 9);
       if (westernViaduct(dk)) westernPiers(g, dk, W.groundAt);
+      if (grandCrossing(dk)) grandPiers(g, dk, W.groundAt);
       if (dk === westbound) westboundBarriers(g, dk, lift);
       if (dk === oak) oakBarriers(g, dk, lift);
       if (dk === fork) {
@@ -555,7 +556,7 @@ ${WALL}${FACADES}`;
           pier[1] += Math.max(0,m*(dk.lo[i]+dk.hi[i])/2 + Math.abs(m)*w - .04);
         }
         const clear = v => below.edge(pier[0] + side[i][0] * v, pier[2] + side[i][1] * v) > .9;                        // a pier waits for a spot off the road below, and past sixty metres stands on whatever legs it can
-        if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = pier, gy = Math.max(W.groundAt(x, z), -4) - (seat ? .55 : 0), h = y - gy - (seat ? 1.43 : 1.5); if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch && crossing === undefined) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 && !overOak ? i : null; } else arch = null; } } }
+        if (over && !abutmentClearance(P[i][0],P[i][2]) && acc > (steel ? 46 : 38) && ([-.6, 0, .6].every(clear) || acc > 62 && (clear(-.6) || clear(.6)) || acc > 80)) { acc = 0; const legs = [-.6, .6].filter(clear), [x, y, z] = pier, gy = Math.max(W.groundAt(x, z), -4) - (seat ? .55 : 0), h = y - gy - (seat ? 1.43 : 1.5); if (h > 3) { const a2 = Math.atan2(side[i][0], side[i][1]); g.set('#a39c8f', .9, 0, 0, 5); g.push(x, gy + h / 2, z, 0, a2 + Math.PI / 2, 0); /* the group's x runs against side */ if (h > 14) { g.box(0, 0, 0, w * 1.7, h, 3); g.box(0, h / 2 - .6, 0, w * 2, 1.2, 3.6); g.box(0, -h / 2 + 3, 0, w * 2, 5, 4.6); } else { for (const v of legs.length ? legs : [-.6, .6]) g.box(-w * v, 0, 0, 1.4, h, 1.4); g.box(0, h / 2 - .5, 0, w * 1.9, 1, 1.7); } g.pop(); if (arch && crossing === undefined) archSpan(g, arch, i, P, side, h, steel); arch = h > 10 && !overOak ? i : null; } else arch = null; } } }
     parkwayRamp(W, g, (...verts) => {
       for (const [q, v, s] of verts) { p.push(...q); nn.push(0, 1, 0); dd.push(v, s, Math.abs(v), -4); }
     });

@@ -112,6 +112,58 @@ export function westernLevels(W) {
   for (const span of spans) sampleDeck(span, 0, (k, h) => { W.surf[k] = h; });
 }
 
+export const grandCrossing = d => western(d.src) && d.P.length === 20;
+
+// The two piers of the crossing over Grand Avenue: the center of each and
+// the north end of its cap, from the 2016 survey. Each has three columns
+// under one cap as wide as the deck, with rounded openings between them and
+// a curved bracket at each end. See references/stripes.md.
+const piers = [[-552.4, -223.2, -556, -236.2], [-507.3, -235.8, -511, -248.8]];
+const columns = [-9, 0, 9], reach = 13.5;
+
+// The underside of the cap between the columns as pairs of points, each u
+// along the cap and the depth below its top. The corners are quarter circles.
+const underside = (() => {
+  const corner = (face, way, thin, round) => Array.from({ length: 6 }, (_, k) => {
+    const turn = k * Math.PI / 10;
+    return [face + way * round * (1 - Math.cos(turn)), thin + round * (1 - Math.sin(turn))];
+  });
+  const [south, middle, north] = columns, half = .75, rows = [
+    [...corner(south - half, -1, 1, 2.6), [-reach, 1]].reverse(),
+    [...corner(south + half, 1, 1.5, 2), ...corner(middle - half, -1, 1.5, 2).reverse()],
+    [...corner(middle + half, 1, 1.5, 2), ...corner(north - half, -1, 1.5, 2).reverse()],
+    [...corner(north + half, 1, 1, 2.6), [reach, 1]]
+  ];
+  return rows.flatMap(row => row.slice(1).map((point, k) => [row[k], point]));
+})();
+
+export function grandPiers(g, deck, groundAt) {
+  g.set('#a39c8f', .9, 0, 0, 5);
+  for (const [x, z, nx, nz] of piers) {
+    const length = Math.hypot(nx - x, nz - z), dx = (nx - x) / length, dz = (nz - z) / length;
+    const i = deck.P.findIndex((p, k) => k && p[0] < x), a = deck.P[i - 1], b = deck.P[i];
+    const top = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - 1.47;
+    // u runs north along the cap and v across it.
+    const at = (u, y, v) => [x + dx * u - dz * v, y, z + dz * u + dx * v];
+    for (const c of columns) {
+      const foot = Math.min(...[-.8, .8].flatMap(u => [-.8, .8].map(v => { const [p, , q] = at(c + u, 0, v); return groundAt(p, q); }))) - .15;
+      const [p, , q] = at(c, 0, 0);
+      g.push(p, (foot + top) / 2, q, 0, Math.atan2(-dz, dx)).box(0, 0, 0, 1.5, top - foot, 1.6).pop();
+    }
+    for (const [[u, deep], [w, deeper]] of underside) {
+      for (const v of [-.7, .7]) {
+        const face = [at(u, top - deep, v), at(w, top - deeper, v), at(w, top, v), at(u, top, v)];
+        g.quad(...(v > 0 ? face : face.reverse()));
+      }
+      g.quad(at(u, top - deep, -.7), at(w, top - deeper, -.7), at(w, top - deeper, .7), at(u, top - deep, .7));
+    }
+    for (const u of [-reach, reach]) {
+      const end = [at(u, top - 1, -.7), at(u, top - 1, .7), at(u, top, .7), at(u, top, -.7)];
+      g.quad(...(u > 0 ? end.reverse() : end));
+    }
+  }
+}
+
 // Keep the five existing caps. Offsets along each cap are positive
 // toward Ramsey Street. The first column formerly stood on Grand and
 // the next south column met a rail. Estimate both from clearances.
