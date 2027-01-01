@@ -10,6 +10,7 @@ import { read } from '../src/read-node.js';
 import { courtGlass, DECK, FLOORS, PARAPET, SIGN, TERRACE, WALLS, height, place, regasSquare, regasWalk, signStrokes, solidWalls, williamsWalk } from '../src/regas.js';
 import { DECKS, FENCES } from '../src/walk.js';
 import { loadWorld } from '../src/world.js';
+import { within } from '../tools/parts.js';
 
 const W = await loadWorld(read), g = regasSquare(new Geo(), W);
 // the drawings' feet: along Depot Avenue, and back from it
@@ -140,6 +141,47 @@ test('the market name fits on the sign board between its piers', () => {
   const strokes = signStrokes();
   assert.ok(strokes.length > 40);
   for (const { points, width } of strokes) for (const [x, y] of points) assert.ok(x > width / 2 && x < SIGN.width - width / 2 && y > width / 2 && y < SIGN.height - width / 2, `${x}, ${y}`);
+});
+
+test('people stand on the courtyard, not in the air level with the roof', () => {
+  // Only the faces near the paving, as a ray tries every face
+  const low = height(FLOORS[0]) - .1, near = [], down = new T.Vector3(0, -1, 0);
+  for (let i = 0; i < g.p.length; i += 9) if ([1, 4, 7].some(k => g.p[i + k] > low) && [1, 4, 7].some(k => g.p[i + k] < low + 2.5)) near.push(...g.p.slice(i, i + 9));
+  const part = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(near, 3)), mesh.material);
+  const drawn = (x, z) => new T.Raycaster(new T.Vector3(x, low + 2.5, z), down).intersectObject(part)[0].point.y;
+  // 30 cm in from the walls and the guard. Look from head height, under the
+  // balconies. What is above the paving is furniture or plants.
+  let bare = 0, all = 0;
+  for (let u = 120.4; u <= 235.2; u += 1.4) for (let d = -2.2; d <= 39; d += 1.4) {
+    const [x, z] = place(u, d), stand = W.surfAt(x, z), seen = drawn(x, z);
+    assert.ok(Math.abs(stand - height(FLOORS[0]) - .02) < .01, `${u}, ${d}: ${stand}`);
+    assert.ok(seen > stand - .01, `${u}, ${d}: stands at ${stand}, sees ${seen}`);
+    all++; bare += Math.abs(seen - stand) < .03;
+  }
+  assert.ok(bare > .75 * all, `${bare} of ${all} on bare paving`);
+  // Past the guard it is the street, and behind the walls the roof.
+  for (let u = 121; u <= 235; u += 3) {
+    const out = place(u, -4.4), back = place(u, 48);
+    assert.equal(W.surfAt(...out), W.groundAt(...out));
+    assert.ok(W.surfAt(...back) > 54);
+  }
+  // The roof reaches the edge that is drawn, 5 cm from the walls.
+  for (let d = -2; d < 40; d += .5) for (const u of d > 9.2 ? [117.7, 237.9] : [119.2, 236.4]) assert.ok(W.surfAt(...place(u, d)) > 54, `${u}, ${d}`);
+  for (let u = 118; u < 237.7; u += .5) assert.ok(W.surfAt(...place(u, 40.2)) > 54, `${u}, 40.2`);
+});
+
+test('the courtyard is open to the sky between the walls and over the shops', () => {
+  const tops = (u, d) => W.city.parts.filter(({ 0: [ring] }) => ring.length && within(ring, ...place(u, d))).map(p => p[2] / 10);
+  for (const [u, d] of [[121, -2], [235, 8], [119, 20], [236, 38], [178, 20]]) {
+    const at = tops(u, d);
+    assert.equal(at.length, 1, `${u}, ${d}`);
+    assert.ok(Math.abs(at[0] - height(FLOORS[0])) < .1, `${u}, ${d}: ${at}`);
+  }
+  for (const [u, d] of [[115, 5], [241, 5], [178, 45], [60, 50], [300, 50]]) assert.deepEqual(tops(u, d), [54.5], `${u}, ${d}`);
+  // The guard runs from wall to wall, and its top is the glass's.
+  const guard = regasWalk(W)[1].at(-1), ends = [plan(guard[0], guard[1]), plan(guard[2], guard[3])];
+  assert.ok(ends[0][0] < 119.5 && ends[1][0] > 236.1 && ends.every(([, d]) => Math.abs(d + 3.25) < .01));
+  assert.ok(Math.abs(guard[4] - height(FLOORS[0])) < .01 && Math.abs(guard[5] - 1.15) < .01);
 });
 
 test('hidden-wall spans lie inside the building', () => {

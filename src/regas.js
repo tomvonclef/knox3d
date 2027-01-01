@@ -6,6 +6,7 @@
 // See references/old-city.md for what is measured and what is a guess.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
+import { D, EAST, height, O, place, SOUTH } from './regasCourt.js';
 import { patio, regasMaterial } from './regasPatio.js';
 import { face, roofTop, shade } from './crossover.js';
 import { paintSign } from './signs.js';
@@ -13,12 +14,8 @@ import { paintSign } from './signs.js';
 // Everything below is in the drawings' feet. u runs from column line 1 toward
 // Williams Street, d from column line A back from Depot Avenue, and heights
 // count from their datum, with the second floor at 121.25.
-const FT = .3048, O = [-10.3, -901.4], D = [.78622, -.61795], EAST = -108.75, SOUTH = .75;
-export const place = (u, d) => {
-  const a = EAST + u * FT, b = SOUTH + d * FT;
-  return [O[0] + D[0] * a + D[1] * b, O[1] + D[1] * a - D[0] * b];
-};
-export const height = y => 29.2 + (y - 100.45) * FT;
+const FT = .3048;
+export { height, place };
 
 export const FLOORS = [121.25, 133.25, 145.25, 157.25, 169.25], DECK = 183.42, PARAPET = 188.4, METAL = 184.6;
 const BAND = 116.25, HEAD = 112.25, PENTHOUSE = 185.25, FOOT = 91;
@@ -1478,7 +1475,8 @@ export function regas(W, add) {
   mesh.add(rail);
 }
 
-// The terrace and its steps to stand on, and the rails that close it
+// The terrace and its steps to stand on, the rails that close it and the
+// courtyard's guard
 export function regasWalk(W) {
   const { from, to, back, out, steps, tread, rails } = TERRACE, y0 = height(FLOOR), at = (u, z) => place(u, -3.8 - z / FT);
   const p = (u, z, y) => { const [X, Z] = at(u, z); return [X, y, Z]; }, middle = (back + out) / 2, foot = out + steps * tread, low = W.groundAt(...at(257, foot));
@@ -1494,5 +1492,6 @@ export function regasWalk(W) {
   const garage = [...barrier(driveLeft), ...barrier(driveRight), 28.1, 3.36];
   return [decks, [...rails.map(([a, b]) => row(at(a, out), at(b, out))), row(at(from, back), at(from, out)), row(at(to, back), at(to, out)),
     row(at(252.6, out), at(252.6, foot)), row(at(261.6, out), at(261.6, foot)), garage, ...returns,
-    [...drive(alleyGate[0],0), ...drive(alleyGate[1],0), 27.9, 3.2]]];
+    [...drive(alleyGate[0],0), ...drive(alleyGate[1],0), 27.9, 3.2],
+    [...place(119.4, -3.25), ...place(236.2, -3.25), height(FLOORS[0]), 1.15]]];
 }
