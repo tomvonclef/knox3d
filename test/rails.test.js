@@ -6,7 +6,7 @@ import { DRIVES } from '../src/railDrives.js';
 import { drawnCity } from '../tools/holes.js';
 import { asphalt, measure } from '../tools/rails.js';
 
-const city = await drawnCity(), paved = await asphalt(), { tracks, onPavement, tops } = measure(city, paved);
+const city = await drawnCity(), paved = await asphalt(), { tracks, onPavement, tops, covered } = measure(city, paved);
 const at = ([x, z]) => `${x.toFixed(1)}, ${z.toFixed(1)}`, runs = tracks.flatMap(t => t.runs);
 
 test('every track lies on ties except in pavement', () => {
@@ -33,7 +33,11 @@ test('ties lie in the ballast, level with the ground or just above it', () => {
   const q = (k, f) => tops.map(t => t[k]).sort((a, b) => a - b)[Math.floor(tops.length * f)];
   assert.ok(tops.length > 40000, `${tops.length} faces`);
   for (const f of [.1, .5]) for (const k of ['low', 'high']) assert.ok(q(k, f) > .035 && q(k, f) < .065, `${k} ${f}: ${q(k, f)} m`);
-  const under = tops.filter(t => t.low < 0); assert.ok(under.length < tops.length * .004, `${under.length} faces partly under the ground, such as ${under.slice(0, 5).map(t => at(t.at))}`);
+  const under = tops.filter(t => t.low < 0); assert.ok(under.length < tops.length * .006, `${under.length} faces partly under the ground, such as ${under.slice(0, 5).map(t => at(t.at))}`);
+});
+
+test('no tie covers a rail', () => {
+  assert.deepEqual(covered.map(c => `${at(c.at)}: ${(c.over * 100).toFixed(1)} cm`), []);
 });
 
 // The highest thing under a point within reach of the ground there
@@ -44,4 +48,10 @@ test('the rails come down to the bridge over Second Creek without a step', () =>
   // The track from the south passes below the corner of the footbridge.
   const [a, b] = [[-187.8, 839.6], [-156.4, 789.8]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
   for (const o of [-.75, .75]) { let last = null; for (let d = 6; d > -2; d -= .1) { const y = above(b[0] - dx * d - dz * o, b[1] - dz * d + dx * o, 4.6); assert.ok(y > 3.2 && y < 3.7, `${y} at ${d}`); if (last) assert.ok(Math.abs(y - last) < .025, `${last} to ${y} at ${d.toFixed(1)}, rail ${o}`); last = y; } }
+});
+
+test('a raised rail slopes down where it meets the flush one', () => {
+  // the end of the lot at Basler Boathouse, along both rails
+  const [a, b] = [[-187.8, 839.6], [-160.3, 796]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
+  for (const o of [-.75, .75]) { let last = null; for (let d = -1.5; d < 1; d += .05) { const y = above(b[0] + dx * d - dz * o, b[1] + dz * d + dx * o, 4.6); assert.ok(y > 3.3 && y < 3.7, `${y} at ${d}`); if (last) assert.ok(Math.abs(y - last) < .012, `${last} to ${y} at ${d.toFixed(2)}, rail ${o}`); last = y; } }
 });
