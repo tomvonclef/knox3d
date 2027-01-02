@@ -401,8 +401,9 @@ export class Tiles { // stamps of prototypes, packed small: position f32x3, then
   }
 }
 
-// Market Square's trees: x, z, and whether an iron fence stands round them. pipeline/2g_walk.mjs reads this and fencedPits
-export const squareTrees = W => { const o = []; for (let i = 0; i < W.nTrees; i++) { const x = W.trees.x[i] / 10, z = W.trees.z[i] / 10, u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > -92 && u < 58 && !(u > -6 && u < 32) && Math.abs(v) < 20 && !trunkNear(x, z, 3.6) && Math.hypot(x - 80, z + 322) > 9) o.push([x, z, u >= -22]); } return o; };
+// Market Square's trees: x, z, and whether an iron fence stands round them. Those north of Wall Avenue (u < -45) grow in a steep lawn without a pit.
+// pipeline/2g_walk.mjs reads this and fencedPits
+export const squareTrees = W => { const o = []; for (let i = 0; i < W.nTrees; i++) { const x = W.trees.x[i] / 10, z = W.trees.z[i] / 10, u = (x - 78) * .41 + (z + 326) * .912, v = (x - 78) * .912 - (z + 326) * .41; if (u > -45 && u < 58 && !(u > -6 && u < 32) && Math.abs(v) < 20 && !trunkNear(x, z, 3.6) && Math.hypot(x - 80, z + 322) > 9) o.push([x, z, u >= -22]); } return o; };
 export const fencedPits = () => streetTrees.filter(t => !t.pit).map(t => [t.x, t.z]).concat(marketTrees.map(([x, z]) => [x, z]));
 // The Main Street mid-block crossing has two bollards and a pedestrian
 // warning sign. Their bases are estimated from the April 2025 view up

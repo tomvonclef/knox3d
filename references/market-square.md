@@ -103,6 +103,16 @@ The Woods & Taylor Building stands at the corner of Wall Avenue. Its blue awning
 
 No openly licensed photograph of the Wall Avenue side at street level turned up, so an awning added since October 2025 or one hidden in the shadow can't be ruled out.
 
+The shop floor on Wall Avenue used to lie at a fixed 35.4 m above the river, 1.8 to 2.5 m below the sidewalk. Since January 2, 2027, the two sides of the building share one floor at 37.95 m, and the windows and string courses run level round the corner. Wall Avenue falls about 0.7 m from the square toward Gay. Each door goes down to the walk in front of it, and the base under the windows grows taller downhill. The number and place of the doors, the width of the windows and the base are estimates.
+
+### 428 Market Square, Union Avenue side
+
+The Kern Building's Union side had the same fixed floor, 1.5 to 1.8 m below the sidewalk. It now shares the floor of its Market Square side, 36.88 m. Warren LeMay's 2022 photographs (CC BY-SA 2.0) show [the corner](https://www.flickr.com/photos/warrenlemay/52465166858/) and [the long side](https://www.flickr.com/photos/warrenlemay/52464119942/): dark-framed windows with small panes over them, low sills, painted white brick piers between, and no awning or dark fascia. The string course and the cornice run level round the corner. The model has 11 bays with brick 1.1 m wide between them, and doors in the fourth and eighth from the Walnut end. These counts, widths and doors are estimates.
+
+### The stage at the north end
+
+The paving falls about 0.45 m from the north side of the stage to the south. The brick floor follows it, 4.5 cm up, because the openly licensed photographs found so far show no step there. None shows the floor closely, so its height is an estimate. Each tower's lantern tapers on an octagonal plan in [Todd Baker's photograph](https://www.flickr.com/photos/technowannabe/111697654/). The model's is square.
+
 ### Market Square street furniture
 
 Antony-22’s April 2025 Market Square 2025 B view shows the tree beds, the blue pot and hanging baskets outside the café. Furniture positions and materials are approximate.
