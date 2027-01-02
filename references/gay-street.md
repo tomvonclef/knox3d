@@ -145,6 +145,33 @@ The Kress camera is 12.2 m from the GPS point. Thirteen controls fit within 7.4 
 
 The first August 2026 photo places the park board near 82.4, −568.4. The other cameras move 3.1 and 8.5 m from their fixes to align the crossing, lamp, canopy and Sterchi roof. Seven points on the upper stories are within 1.5 pixels at 1280 wide. The far parapet behind trees differs by about 6 pixels. The tower and mast arms use 2016 laser returns. The canopy, seat walls and foliage are estimates from the 2025 aerial and the two ground views. The Arts District banner and raised hand follow the close-up. The overhead street name is outside the frame, so only the arrow and border are drawn.
 
+### 200 block: Lone Tree Pass
+
+Two buildings at 215 South Gay Street, between Summit Hill Drive and Vine Avenue, first announced as Caldonia Pass. `src/loneTree.js` draws them and `src/loneTreePlan.js` holds the plan and heights.
+
+Sources:
+
+- The [Design Review Board file 4-D-22-DT](https://archive.knoxplanning.org/zoning/design/agendas/2022/april/4-D-22-DT.pdf), April 20, 2022: plans and elevations by Design Innovation Architects for Hatcher-Hill. Only dimensions and facts were taken from it.
+- [Crossing at Cradle of Country Music Park](https://commons.wikimedia.org/wiki/File:Cradle_of_Country_Music_Park_in_2026_02.jpg), TomasVial, CC BY-SA 4.0, August 14, 2026. It is the only open photograph found of the finished building. It shows the Gay Street front and part of the Summit Hill side.
+- USDA NAIP aerials: the open pit on April 11, 2023 and both finished roofs on October 11, 2025.
+- OpenStreetMap ways mapped on March 19, 2026, for the outlines. The [Downtown Knoxville listing](https://www.downtownknoxville.org/guide/205/lone-tree-pass) gives about 7,300 sq ft of shops on Gay and a 700 sq ft patio.
+
+| Level | On the drawings | Above river level |
+|---|---|---:|
+| Courtyard and the tower's shops | 942 ft | 39.40 m |
+| Third floor on Gay | | 43.97 m |
+| Top of the eaves on Gay, three stories | | 48.4 m |
+| Parapet of the seven-story tower | 1,026 ft 11¾ in | 65.29 m |
+| Stair tower | | 67.1 m |
+
+The tower stands about 26 m above its courtyard. The lean of both roofs in the 2025 aerial agrees, at about 25 m and 14 m. An earlier estimate of 18 m, from a shadow, was too low.
+
+- **Seen in the photograph:** the color of the brick, the patterns of bricks that stand out, the dark window heads, the deep dark eaves, the rails, the thin canopy, the lamps and the empty frames for blade signs.
+- **From the drawings, not checked as built:** the Vine, courtyard and alley sides, all of the tower's fronts, the steel stair to the third floor and the two stairs into the courtyard.
+- **Estimated:** the patio's level (35.3 m, set to the sidewalk in our survey, where the drawings have 34.4 m), the handrails, furniture, planting, roof equipment, lit windows and the positions of the doors on Gay.
+
+The 2016 survey still has the old bank behind the site. `gradeLoneTree()` lowers it to 40.5 m along the alley. The drawings show 40.0 to 40.2 m there, and our ground runs about 0.35 m above theirs. No shop names are drawn, because none can be read in an open photograph.
+
 ### State Street
 
 USDA NAIP aerial photography via Microsoft Planetary Computer for visual checks. Heights, edges and slab levels come from public-domain USGS 3DEP Eastern Tennessee 2016 point returns.

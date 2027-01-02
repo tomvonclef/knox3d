@@ -1225,5 +1225,23 @@
     "camera": "490.61,15.6685,-239.24,503.49,15.6946,-217.81",
     "source": "USGS 3DEP Eastern Tennessee 2016 survey, cross sections at both ends of the deck. See references/street-beds.md.",
     "finding": "The ground had been drawn up toward the deck, so both directions of Neyland Drive, James White Parkway and three ramps climbed a bank of up to 8.7 m in the lanes. They now run between the surveyed heights at the two ends. The line between is an estimate. Ten more stretches beside walls and bridges on World's Fair Park Drive, Western, Cumberland, Henley, South Gay and a Neyland ramp had the same cause."
+  },
+  {
+    "date": "2027-01-02",
+    "place": "Lone Tree Pass, 200 block of Gay Street",
+    "at": [70, -540],
+    "eye": [109.2, -512],
+    "camera": "109.2,36.9,-512,70,42,-540",
+    "source": "TomasVial, Cradle of Country Music Park in 2026 02, and the Design Review Board drawings. See references/gay-street.md.",
+    "finding": "The tower was a slab half under the old ground, and the Gay Street building a plain block. Modeled both with the courtyard, and lowered the old bank."
+  },
+  {
+    "date": "2027-01-02",
+    "place": "Pryor Brown Garage site, Market and Church",
+    "at": [234, -15],
+    "eye": [264, 32],
+    "camera": "264,36,32,230,37,-14",
+    "source": "USDA NAIP, October 11, 2025. See references/market-square.md.",
+    "finding": "The garage still stood in the model. Removed it and paved the lot as the aerial shows."
   }
 ]

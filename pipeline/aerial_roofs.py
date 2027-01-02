@@ -85,12 +85,13 @@ def cells(shapes):
     return area, X, Z
 
 
-def correct_aerial_roofs(parts, surface, ground):
-    rows = [(row, parts[row['part']]) for row in ROWS]
+def replace_parts(parts, surface, ground, chosen):
+    """Apply `chosen` rows. Returns the pieces that go to the end of the list."""
+    rows = [(row, parts[row['part']]) for row in chosen]
     for row, old in rows:
         if old[4] != row['seed'] or [old[2], old[6]] != row['was']:
             raise ValueError(f"Part {row['part']} is not the one measured from the aerial")
-    changed = {row['part'] for row in ROWS}
+    changed = {row['part'] for row in chosen}
     others = [(polygon(p[0]).buffer(0), p) for i, p in enumerate(parts) if i not in changed]
     late, stamps = [], []
     for row, old in rows:
@@ -118,6 +119,11 @@ def correct_aerial_roofs(parts, surface, ground):
     for area, k, part in stamps:
         grid, (Z, X) = surface[area], (np.mgrid[area] + .5)*2 - 1024
         grid[k] = np.maximum(grid[k], height(part, X[k], Z[k]))
+    return late
+
+
+def correct_aerial_roofs(parts, surface, ground):
+    late = replace_parts(parts, surface, ground, ROWS)
     if len(parts) != 1294:
         raise ValueError('The Hilton return wing must keep number 1294')
     parts += [HILTON_WING, *late]
@@ -177,7 +183,7 @@ def coliseum_decks(surface):
         surface[area][k] = np.maximum(surface[area][k], top)
 
 
-def aerial_walk(cost, before, parts):
+def aerial_walk(cost, before, parts, chosen=ROWS):
     """Close walking cells under new outlines and open those now clear.
 
     A cell is shut when more than 42% of it is built on, as in 2_city.py.
@@ -185,7 +191,7 @@ def aerial_walk(cost, before, parts):
     any ground off a path.
     """
     offsets = (np.arange(4) + .5) - 2
-    for row in ROWS:
+    for row in chosen:
         plans = [polygon(p[0]).buffer(0) for p in (before[row['part']], parts[row['part']]) if p[0][0]]
         x0, z0, x1, z1 = unary_union(plans).buffer(4).bounds
         i0, j0 = (max(int((v + 1024)//4), 0) for v in (x0, z0))
@@ -202,8 +208,11 @@ def aerial_walk(cost, before, parts):
         shut[was & ~now & (shut == 0)] = 13
 
 
-def update_data(source, out):
-    """Rebuild city.dat, surf.dat and nav.dat from the preceding city."""
+def update_data(source, out, only=None):
+    """Rebuild city.dat, surf.dat and nav.dat from the preceding city.
+
+    With --only, apply just those rows to files that have every other row.
+    """
     def read(name):
         return gzip.decompress((source / name).read_bytes())
     city = json.loads(read('city.dat'))
@@ -212,10 +221,17 @@ def update_data(source, out):
     nav = read('nav.dat')
     cost = np.frombuffer(nav, 'u1', 512**2).reshape(512, 512).copy()
     before = list(city['parts'])
-    correct_aerial_roofs(city['parts'], surface, ground)
-    coliseum_decks(surface)
-    aerial_walk(cost, before, city['parts'])
-    drop_old_aisles(city)
+    if only:
+        chosen = [row for row in ROWS if row['part'] in only]
+        if len(chosen) != len(set(only)):
+            raise ValueError(f'No row for every one of {only}')
+        city['parts'] += replace_parts(city['parts'], surface, ground, chosen)
+        aerial_walk(cost, before, city['parts'], chosen)
+    else:
+        correct_aerial_roofs(city['parts'], surface, ground)
+        coliseum_decks(surface)
+        aerial_walk(cost, before, city['parts'])
+        drop_old_aisles(city)
     delta = np.diff(np.rint((surface+20)*100), axis=1, prepend=0)
     out.mkdir(parents=True, exist_ok=True)
     for name, data in [('city.dat', json.dumps(city, separators=(',', ':')).encode()),
@@ -229,5 +245,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=update_data.__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('out', type=Path)
+    parser.add_argument('--only', type=int, nargs='+', metavar='PART')
     args = parser.parse_args()
-    update_data(args.source, args.out)
+    update_data(args.source, args.out, args.only)

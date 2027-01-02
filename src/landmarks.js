@@ -47,6 +47,7 @@ import { depotSite } from './depotSite.js';
 import { depotFurniture } from './depotStreet.js';
 import { depotGround } from './depotGround.js';
 import { ballpark } from './ballpark.js';
+import { loneTree } from './loneTree.js';
 import { ballparkFlats } from './ballparkFlats.js';
 import { duncan } from './duncan.js';
 import { sullivan } from './sullivan.js';
@@ -164,6 +165,7 @@ export function buildLandmarks(W, { sunsphere = true, entry = sunsphere } = {}) 
   depotFurniture(W, add);
   ballpark(W, add);
   ballparkFlats(W, add);
+  loneTree(W, add, Geo);
   regasBlock(W, add);
   stJohns(W, add);
   methodist(W, add);

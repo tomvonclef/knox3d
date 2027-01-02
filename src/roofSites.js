@@ -2,6 +2,7 @@
 // geometry. A roof crossing the map boundary belongs to one block.
 import sites from './roofTiers.json' with { type: 'json' };
 import { ballparkAnchor, ballparkPart, delaneyAnchor, SEEDS, yardleyAnchor } from './ballparkPlan.js';
+import { anchor as loneTreeAnchor, loneTreePart } from './loneTreePlan.js';
 
 export const g10Anchor = [-312, 947];
 export const northGayAnchor = [-242, -1009];
@@ -11,6 +12,7 @@ export function roofTierAnchor(part) {
   const seed = part[4], style = part[3][0];
   // Covenant Health Park and its two neighbors cross the north edge
   if (ballparkPart(part)) return seed === SEEDS.delaney ? delaneyAnchor : seed === SEEDS.yardley ? yardleyAnchor : ballparkAnchor;
+  if (loneTreePart(part)) return loneTreeAnchor;
   if (seed === sites.g10.seed && style === 6) return g10Anchor;
   if (seed === sites.northGay.seed && style === 0) return northGayAnchor;
   if (seed === sites.convention.seed && style === 2) return conventionAnchor;
