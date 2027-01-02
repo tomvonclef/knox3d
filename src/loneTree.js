@@ -49,7 +49,7 @@ export function tower(g, W, walls) {
     pierced(g, L, y0, PARAPET, holes, tone, { rows, cols, deep: .22 });
     for (const q of holes) if (q[5] !== 'open') pane(g, r, q, q[5]);
     for (const [x0, x1, floors, , , o] of cells) if (o?.balcony) for (const y of floors) balcony(g, x0 - .35, x1 + .35, y);
-    g.recordWall(walls, 0, -.02, L, -.02, 47, 62);
+    g.recordWall(walls, 0, -.02, L, -.02, cells.some(c => c[5] === 'open') ? 43.5 : y0 + .05, 65); // every opening but the alley's bay has glass in it
   });
   const full = { cols: 2 }, slide = { cols: 2, balcony: true };
   // toward the courtyard, from Summit Hill on the left
@@ -144,16 +144,16 @@ export function east(g, W, walls) {
         // empty frames for blade signs
         metal(g); for (const px of [1253, 1332, 1495, 1581]) { const x = X(px); for (const y of [39.9, 41.9]) g.bar([x, y, .16], [x, y, 1.1], .05, 4, 1, true); for (const z of [.3, 1.07]) g.bar([x, 39.9, z], [x, 41.9, z], .05, 4, 1, true); g.set('#3d4043', .7, .2); g.quad([x, 40, .38], [x, 40, 1], [x, 41.8, 1], [x, 41.8, .38]); metal(g); }
         for (const px of doors) { const x = X(px), [p, z] = at(x, .4); door(x, W.groundAt(...P.point(p, z)) + .03, -.2); }
-        g.recordWall(walls, 0, -.32, L, -.32, 40, 47);
+        g.recordWall(walls, 0, -.32, L, -.32, 33, 47.5);
       }); }
   // Summit Hill Drive, over the patio, from the courtyard on the left
   { const X = px => (px - 551) / 11.5, y0 = PATIO.y + .03;
     put(A, E, [[X(582), X(641), y0, 38.2, { ...big(4), rows: [y0 + 2.3], glow: .6 }], [X(656), X(700), y0, 38.2, { ...big(3), rows: [y0 + 2.3], glow: .6 }], [X(712), X(741), y0, 38.2, { ...big(2), glow: .6 }], [X(582), X(641), ...two, big(4)], [X(656), X(700), ...two, big(3)], [X(712), X(741), ...two, big(2)], [X(656), X(673), ...three, { head: .4 }], [X(683), X(700), ...three, { head: .4 }], [X(712), X(741), ...three, { cols: 2, head: .4 }], [X(604), X(615), THIRD + .05, 46.3, { glow: .2 }]],
-      (g, x, y) => (x < X(645) ? brick(g, GREY) : y > THIRD - .1 ? panel(g, BLACK) : brick(g)), { rows: [THIRD - .1], cols: [X(645)] }, L => { studs(X(648), X(742), 38.35, SECOND - .05); brick(g); slab(g, X(645), X(654), 34, THIRD - .1, 0, .16); panel(g, BLACK); slab(g, X(648), L, THIRD - .35, THIRD - .12, .01, .12); for (const px of [649, 706]) wallLight(g, X(px), PATIO.y + 2.4); g.recordWall(walls, 0, -.32, L, -.32, 40, 47); }); }
+      (g, x, y) => (x < X(645) ? brick(g, GREY) : y > THIRD - .1 ? panel(g, BLACK) : brick(g)), { rows: [THIRD - .1], cols: [X(645)] }, L => { studs(X(648), X(742), 38.35, SECOND - .05); brick(g); slab(g, X(645), X(654), 34, THIRD - .1, 0, .16); panel(g, BLACK); slab(g, X(648), L, THIRD - .35, THIRD - .12, .01, .12); for (const px of [649, 706]) wallLight(g, X(px), PATIO.y + 2.4); g.recordWall(walls, 0, -.32, L, -.32, 33, 47.5); }); }
   // Vine Avenue, from Gay on the left. The corner is open, with the stair in it.
   { const X = px => (px - 600) / 10.7, x1 = D[1] - WELL.low, x2 = D[1] - WELL.room, x3 = D[1] - 7;
     put(D, C, [[X(614), X(648), LOW + .1, HEAD, { ...big(3), rows: [36.4], glow: .6 }], [X(617), X(648), ...two, big(3)], [x1 + .3, x2 - .2, ...two, big(2)], [X(605), X(647), ...three, { cols: 3, head: .4 }], [X(668), X(736), ...three, { cols: 4, head: .4, z: -1.2, glow: .5 }], [X(742), X(765), ...three, { cols: 2, head: .4, z: -1.2 }]].concat([[x1, x2, LOW, 38.2, 'open'], [x2, x3, LOW, 42.2, 'open']]),
-      (g, x, y) => (x < X(652) && y > THIRD - .1 ? panel(g, BLACK) : brick(g)), { rows: [THIRD - .1], cols: [X(652)] }, L => { studs(X(614), x2, 38.35, SECOND - .05); juliet(g, X(608), X(646), THIRD + .05); metal(g); g.bar([X(668), THIRD + 1.05, -.1], [X(765), THIRD + 1.05, -.1], .06, 4, 1, true); brick(g); for (const [x, w] of [[0, X(613)], [X(650), x1 - X(650)]]) slab(g, x, x + w, LOW, THIRD - .1, 0, .16); }); }
+      (g, x, y) => (x < X(652) && y > THIRD - .1 ? panel(g, BLACK) : brick(g)), { rows: [THIRD - .1], cols: [X(652)] }, L => { studs(X(614), x2, 38.35, SECOND - .05); juliet(g, X(608), X(646), THIRD + .05); metal(g); g.bar([X(668), THIRD + 1.05, -.1], [X(765), THIRD + 1.05, -.1], .06, 4, 1, true); brick(g); for (const [x, w] of [[0, X(613)], [X(650), x1 - X(650)]]) slab(g, x, x + w, LOW, THIRD - .1, 0, .16); g.recordWall(walls, 0, -.32, X(650), -.32, 33, 47.5); }); }
   // the courtyard side, from Vine on the left
   { const X = px => (px - 1113) / 10.8, s0 = C[0] - WELL.u1, s1 = C[0] - WELL.u0, bays = [[1206, 1270], [1290, 1355], [1371, 1436], [1454, 1518]], open = [[1241, 1268], [1295, 1325], [1402, 1430], [1460, 1486]], slim = [[1145, 1153], [1216, 1222], [1341, 1347], [1379, 1385], [1505, 1511], [1560, 1566], [1593, 1599]], y0 = COURT + .03;
     const bay = x => bays.some(([a, b]) => x > X(a) - .01 && x < X(b) + .01);
@@ -161,7 +161,7 @@ export function east(g, W, walls) {
       (g, x, y) => (x < X(1193) || x > X(1532) ? brick(g, GREY) : bay(x) && y > 44 && y < 47.05 ? panel(g, '#b4b4ae') : brick(g)), { rows: [44, 47.05], cols: [1193, 1532, ...bays.flat()].map(X) }, L => {
         for (const [a, b] of open) juliet(g, X(a), X(b), THIRD + .05);
         for (const [a, b] of bays) { metal(g); slab(g, X(a) - .3, X(b) + .3, 42.15, 42.4, .02, 1.3); plain(g, '#9a7a58', .8); g.quad([X(a) - .3, 42.14, .02], [X(b) + .3, 42.14, .02], [X(b) + .3, 42.14, 1.28], [X(a) - .3, 42.14, 1.28]); wallLight(g, X(a) - .8, COURT + 2.4); }
-        g.recordWall(walls, X(1193), -.32, L, -.32, 43, 47);
+        g.recordWall(walls, X(1193), -.32, L, -.32, 33, 47.5);
       }); }
   // the stair well behind the open corner
   const [a, b] = [WELL.u0, C[0]], back = 6.5; brick(g, GREY); g.quad([a, LOW, WELL.low], [a, LOW, back], [a, 42.2, back], [a, 42.2, WELL.low]); g.quad([b, LOW, WELL.low], [a, LOW, WELL.low], [a, 38.2, WELL.low], [b, 38.2, WELL.low]); g.quad([b, 38.2, WELL.room], [a, 38.2, WELL.room], [a, 42.2, WELL.room], [b, 42.2, WELL.room]);

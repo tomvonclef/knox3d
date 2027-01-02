@@ -34,6 +34,23 @@ test('its walls reach the ground along Gay and the alley meets the back', () => 
   assert.ok(ground(-20, 25) - ground(26, 24.5) > 1.8, 'Gay Street falls toward Vine');
 });
 
+test('the walls that hide what is behind them have no gaps', () => {
+  for (const [name, draw] of Object.entries({ tower, east })) {
+    const spans = [], g = new Geo(); draw(g, W, spans); assert.equal(spans.length, 4, name);
+    for (const [x, z, u, v, lo, hi] of spans) {
+      const L = Math.hypot(u - x, v - z), n = new T.Vector3(-(v - z) / L, 0, (u - x) / L), ray = new T.Raycaster(undefined, undefined, 0, 1.1);
+      // only the faces near the span, which keeps this quick
+      const close = []; for (let i = 0; i < g.p.length; i += 9) { const q = g.p.slice(i, i + 9), d = [0, 3, 6].map(k => (q[k] - x) * n.x + (q[k + 2] - z) * n.z); if (Math.min(...d) < .7 && Math.max(...d) > -.7) close.push(...q); }
+      const m = mesh({ p: close });
+      for (let s = .13; s < L; s += .47) for (let y = lo + .07; y < hi; y += .43) {
+        const at = new T.Vector3(x + (u - x) * s / L, y, z + (v - z) * s / L);
+        // from half a meter on either side
+        assert.ok([1, -1].some(k => { ray.set(at.clone().addScaledVector(n, k * .5), n.clone().multiplyScalar(-k)); return ray.intersectObject(m).length; }), `${name}: open at ${at.toArray().map(q => q.toFixed(2))}`);
+      }
+    }
+  }
+});
+
 test('the ground stays under the courtyard, the steps and the patio', () => {
   for (let u = -25; u < 26; u += .5) for (let v = -.8; v < 23; v += .5) {
     const at = P.point(u, v), h = P.loneTreeHeight(W, ...at); if (h === undefined) continue;
