@@ -1,6 +1,6 @@
 // The curved roof between World’s Fair Park Drive and the rail yard.
 // Local coordinates run northeast along the long street edge, then
-// southeast across the arch. See references/roof-layouts.md.
+// southeast across the arch. See references/roof-layouts/campus.md.
 import { inside } from './campusPlan.js';
 
 const matches = p => p[4] === 413 && p[0][0][0] === -4089 && p[0][0][1] === -4279;

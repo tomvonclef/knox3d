@@ -1,5 +1,5 @@
 // West side of Clark Street, just north of Tulip. The two bays drain
-// west, with a raised partition between them. See references/roof-layouts.md.
+// west, with a raised partition between them. See references/roof-layouts/north.md.
 const angle = .307, c = Math.cos(angle), s = Math.sin(angle);
 const world = (u,v) => [-998 + c*u - s*v, -595 + s*u + c*v];
 const west = -.45, east = 17.7, north = -.15, south = 19.95;

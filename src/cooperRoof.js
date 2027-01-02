@@ -1,5 +1,5 @@
 // Barrel roof at Cooper Street and Daniels Avenue. u runs away from
-// Cooper and v across the arch. See references/roof-layouts.md.
+// Cooper and v across the arch. See references/roof-layouts/north.md.
 import { inside } from './campusPlan.js';
 
 const angle = .587, c = Math.cos(angle), s = Math.sin(angle);

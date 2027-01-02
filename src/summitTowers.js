@@ -1,5 +1,5 @@
 // Summit Towers Apartments. Local survey coordinates in metres, with
-// the positive v axis down the long side. See references/roof-layouts.md.
+// the positive v axis down the long side. See references/roof-layouts/downtown.md.
 export const towerFrame = [-226, -387, .403];
 const [x0, z0, angle] = towerFrame, c = Math.cos(angle), s = Math.sin(angle);
 const membrane = 73.92;

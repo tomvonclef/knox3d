@@ -1,5 +1,5 @@
 // 12th Street just south of Forest. The parking-side eave continues
-// through the offset in the middle of the block. See references/roof-layouts.md.
+// through the offset in the middle of the block. See references/roof-layouts/campus.md.
 const angle = Math.atan(-.785), c = Math.cos(angle), s = Math.sin(angle);
 const world = ([u,v]) => [-680.8+c*u-s*v,-95+s*u+c*v];
 const end = 50.44, low = 1.2, step = 17.3, back = 33.96;

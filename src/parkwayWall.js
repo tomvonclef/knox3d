@@ -1,5 +1,5 @@
 // Historic Preservation Drive above James White Parkway. Fit the road
-// profiles in the survey frame used in references/stripes.md.
+// profiles in the survey frame used in references/stripes/east.md.
 const c = Math.cos(.55), s = Math.sin(.55);
 const uv = (x,z) => [(x-980)*c-(z+225)*s,(x-980)*s+(z+225)*c];
 const wall = u => 5.98-.005*u;

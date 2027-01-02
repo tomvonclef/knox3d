@@ -6,7 +6,7 @@ import profiles from './roofProfiles.json' with { type: 'json' };
 // frame of src/roofProfiles.json: u crosses the building, v runs along it
 // and -v faces Cumberland Avenue. The outline, eaves and terraces are the
 // surveyed ones. The floor spacing comes from the drum's sunshades. See
-// references/university.md for the openings that no photograph shows.
+// references/university/the-hill.md for the openings that no photograph shows.
 export { FRAME };
 export const BANDS = [14.1, 18.35, 22.6, 26.85, 31.1, 35.35];
 export const EAVE = 38.75, TERRACE = 19.8, COPING = 20.4;

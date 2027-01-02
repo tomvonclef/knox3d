@@ -41,7 +41,7 @@ After every model change, review the affected area for geometry that adds cost w
 - Check whether large meshes still submit off-camera triangles. Compare the draw calls and triangles that `tools/photo.mjs` prints before and after cleanup from the same views. Compare buffer sizes too if vertices changed.
 - Check other angles, shadows, transparent layers, walking surfaces and collisions before removing anything. If a face’s purpose is unclear, keep it and note the location for follow-up.
 
-See [Geometry buffers](docs/architecture.md#geometry-buffers) and [Visibility and occlusion culling](docs/architecture.md#visibility-and-occlusion-culling) for the existing optimizations and tests.
+See [Geometry buffers](docs/architecture/light-and-visibility.md#geometry-buffers) and [Visibility and occlusion culling](docs/architecture/light-and-visibility.md#visibility-and-occlusion-culling) for the existing optimizations and tests.
 
 ## Publish after model updates
 
@@ -58,8 +58,9 @@ Both games are dormant as of December 27, 2026, until the repository owner reviv
 ## Working practices
 
 - **Update the documentation with every change.** Include the relevant documentation in the same commit. Check `README.md` every time and update it whenever setup, commands, features, limitations or examples change. Keep `CREDITS.md`, `references/`, `docs/` and this file consistent with the change.
+- **Keep the docs small enough to read for one topic.** When a page has become an index with a folder of the same name, add new entries to the file in the folder that covers the place or topic, and name them in the index. Split a page by topic once it passes about 30 KB (5,000 words), unless readers need all of it. Move the text unchanged and update the links.
 - After changing the city's look, photograph it (`tools/photo.mjs`) and compare it with a reference photo. After changing `tools/`, export a block and check it ([Checks](docs/checks.md)).
-- When a model change affects walls, openings or transparency, review [occlusion culling](docs/architecture.md#visibility-and-occlusion-culling). Update or remove `solidWalls` or `facadeWalls` spans as needed so they cover only continuous, opaque surfaces. Compare the same views with wall culling on and off to catch missing objects or shadows.
+- When a model change affects walls, openings or transparency, review [occlusion culling](docs/architecture/light-and-visibility.md#visibility-and-occlusion-culling). Update or remove `solidWalls` or `facadeWalls` spans as needed so they cover only continuous, opaque surfaces. Compare the same views with wall culling on and off to catch missing objects or shadows.
 - Reference photographs are only looked at. None goes in the repository. Use openly licensed photos, not Google Maps or Street View, whose terms forbid tracing, measuring or modeling from them.
 - The code and modeling are CC0, and the map data is ODbL ([LICENSE.md](LICENSE.md)). Add only work that is your own, CC0 or public domain, and credit it in `CREDITS.md`. If you must borrow code, take it only under a permissive license such as MIT or Apache 2.0, put its license in `LICENSES/` and list it under Borrowed code in `LICENSE.md`. Murals, paintings, sculptures and logos drawn from photographs still belong to their artists and owners. Keep the faithful versions, but leave them out of CC0: name the artist in `CREDITS.md`, add the file and mesh to the artwork table in `LICENSE.md`, and don't call the copy original or CC0. `CREDITS.md` is only for attribution: who made what, and under which license. Links to reference photographs, cameras, measurements and estimates go in [`references/`](references/README.md), in the file for that part of the city. If a new file holds data from OpenStreetMap, list it in `LICENSE.md`.
 - Generic storefronts stay blank for the caller's signs. On individually modeled landmarks, preserve business lettering, signs and logos at the highest fidelity supported by dated photographs. Draw the lettering and artwork in code, including distinctive glyphs, spacing, symbols and borders. Document uncertain details. Keep any parody or substitute artwork in the consuming application, such as Explorer, so the master retains the observed identity. Keep the photographs and downloaded artwork out of the model.
@@ -71,10 +72,10 @@ Both games are dormant as of December 27, 2026, until the repository owner reviv
 These hold rules, not background. Before you inspect, photograph or change something, read the guide that covers it, including the entry for each file or landmark you touch.
 
 - [Modeling workflow](docs/modeling-workflow.md): spot checks, matching a place to a photograph, and common modeling pitfalls.
-- Before every model update based on a photograph, read [Photo comparison and correction](docs/photo-comparison.md). It covers fixed camera comparisons, alignment errors, lettering and checks from other angles.
+- Before every model update based on a photograph, read [Photo comparison and correction](docs/photo-comparison.md). It covers fixed camera comparisons, alignment errors, lettering and checks from other angles. Before you fit or correct a camera, also read [Fitting a camera](docs/photo-comparison/fitting-a-camera.md).
 - [Modeling tips](docs/modeling-tips.md): the best lessons so far on finding evidence, spotting mistakes and building. Claude Code maintains this file and adds, rewords or deletes tips as it learns.
-- [Code architecture](docs/architecture.md): core modules, terrain, visibility culling, exporting, streaming and pipeline notes.
-- [Downtown and Old City landmarks](docs/landmarks-downtown.md): per-file rules for Gay Street, Market Square, Main Street, Locust and Walnut, Old City and Summit Hill.
+- [Code architecture](docs/architecture.md): core modules, with guides to [terrain, streets, trees and scenery](docs/architecture/ground-and-scenery.md), [light, geometry buffers and visibility culling](docs/architecture/light-and-visibility.md), and [exporting, streaming and pipeline notes](docs/architecture/exporting.md).
+- [Downtown and Old City landmarks](docs/landmarks-downtown.md): per-file rules for [Gay Street](docs/landmarks-downtown/gay-street.md), [Market Square, Locust and Walnut](docs/landmarks-downtown/market-square.md), [Main Street](docs/landmarks-downtown/main-street.md), and [Old City and Summit Hill](docs/landmarks-downtown/old-city.md).
 - [Park, campus and riverfront landmarks](docs/landmarks-park-and-campus.md): per-file rules for World's Fair Park, Convention Center, UT campus, Neyland Stadium, the riverfront and east side.
 - [Pipeline README](pipeline/README.md): how the map data is generated from OpenStreetMap, USGS LiDAR and USDA NAIP.
 

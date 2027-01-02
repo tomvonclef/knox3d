@@ -1,4 +1,4 @@
-// Volunteer Boulevard at Circle Park Drive. See references/stripes.md.
+// Volunteer Boulevard at Circle Park Drive. See references/stripes/campus.md.
 import plan from './circlePark.json' with { type: 'json' };
 import { PAINT } from './crossings.js';
 import { inside } from './campusPlan.js';

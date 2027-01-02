@@ -1,5 +1,5 @@
 // The west campus footbridge over Cumberland, measured in the 2016
-// point cloud. See references/university.md. Stations run south from
+// point cloud. See references/university/cumberland-and-west.md. Stations run south from
 // the crown, with positive offsets toward the east rail.
 import { sampleDeck } from './decks.js';
 

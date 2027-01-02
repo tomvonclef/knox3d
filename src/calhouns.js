@@ -1,5 +1,5 @@
 // Local x follows the river frontage, z points out over the water.
-// Survey, photograph and limits of the reconstruction in references/riverfront.md.
+// Survey, photograph and limits of the reconstruction in references/riverfront/north-bank.md.
 import { Geo } from './common.js';
 
 const yaw = .417, floor = 3.68, balcony = 8.5;

@@ -1,5 +1,5 @@
 // The 2025 turning circle beside Yardley Flats is painted on the road.
-// The 2016 elevations predate it. See references/old-city.md.
+// The 2016 elevations predate it. See references/old-city/regas-and-north.md.
 import outline from './floridaPavement.json' with { type: 'json' };
 import { inside } from './ballparkPlan.js';
 

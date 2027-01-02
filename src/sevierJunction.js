@@ -25,7 +25,7 @@ export function southApproachPaint(bar, vert, height) {
 }
 
 // First and last bar centers, stripe count and width. The Council
-// crossing ends at the modeled curb. See references/stripes.md.
+// crossing ends at the modeled curb. See references/stripes/riverfront.md.
 const arms = [
   [607.13, 735.94, 617.06, 727.38, 23, .38],
   [619.31, 728.63, 625.56, 740.13, 23, .38],

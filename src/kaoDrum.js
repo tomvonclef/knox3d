@@ -2,7 +2,7 @@
 // base, a roof terrace with umbrellas, and the glass stair tower beside it.
 // Centers, radii and levels are fitted to 2016 USGS returns. Umbrella places
 // combine those returns with the October 2025 NAIP view. See
-// references/university.md for what is estimated.
+// references/university/the-hill.md for what is estimated.
 import { BRICK } from './kaoWalls.js';
 
 export const DRUM = { x: -383.6, z: 409.1, r: 7.1, top: 32.3, shades: [17.5, 21.75, 26, 30.3] };

@@ -1,4 +1,4 @@
-// Local metres. See references/university.md for the two surveys.
+// Local metres. See references/university/cumberland-and-west.md for the two surveys.
 import { pointInDecimeterRing } from './geom2d.js';
 
 export const library = [-875,823,.402], business = [-760,750,.4];

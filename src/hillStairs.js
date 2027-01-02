@@ -1,5 +1,5 @@
 // The last two stair wells at the Town View bend differ from the other
-// teal roofs. Survey profiles and aerials in references/east-side.md.
+// teal roofs. Survey profiles and aerials in references/east-side/summit-hill-and-hall-of-fame.md.
 const covers = [
   { x:693, z:-596.15, angle:-30, half:1.62, depth:3.32, height:62.64, pitch:.5 },
   { x:701.4, z:-610.4, angle:60, half:1.57, depth:3.16, height:62.37, pitch:0 }

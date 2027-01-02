@@ -2,7 +2,7 @@
 
 For the latest poses see [the twelve-view comparison](../references/old-city-angles.md) and [selected cameras](camera-registration/recommended.json). The seven-view experiment below remains reproducible with its original marks.
 
-The [December 28 views](../references/old-city.md#december-28-entrances) contain both surveying problems and model errors. To separate them, keep the model at `10576af` and compare camera changes on the same 115 observations. The coordinates below are estimates from the owner's upright comparison images and model ray hits. Obvious wrong-surface hits were excluded. All photographs and rendered comparisons stay private.
+The [December 28 views](../references/old-city/jackson-and-central.md#december-28-entrances) contain both surveying problems and model errors. To separate them, keep the model at `10576af` and compare camera changes on the same 115 observations. The coordinates below are estimates from the owner's upright comparison images and model ray hits. Obvious wrong-surface hits were excluded. All photographs and rendered comparisons stay private.
 
 ## Repeat the landmark test
 
@@ -14,7 +14,7 @@ node tools/fit-camera.mjs --score "$marks" "$previous" > /tmp/pub-previous.json
 node -e 'const r = require("/tmp/pub-fit.json"); console.table(r.candidates.map(({mode,score,shiftMeters,verticalFov})=>({mode,score,shiftMeters,verticalFov})))'
 ```
 
-Each file uses the earlier rough pose as `camera`. The previous report's camera is metadata for scoring separately. The [automatic solver](../docs/photo-comparison.md#decide-which-camera-parameters-the-landmarks-support) predicts each omitted feature from the remaining fit features. The 34 check observations play no part in that selection. Compare the RMS of their projected offsets at width 1,280. Line samples measure perpendicular distance only.
+Each file uses the earlier rough pose as `camera`. The previous report's camera is metadata for scoring separately. The [automatic solver](../docs/photo-comparison/fitting-a-camera.md#decide-which-camera-parameters-the-landmarks-support) predicts each omitted feature from the remaining fit features. The 34 check observations play no part in that selection. Compare the RMS of their projected offsets at width 1,280. Line samples measure perpendicular distance only.
 
 | View | Fit / check | Rough | Auto | Mode selected | Previous report |
 |---|---:|---:|---:|---|---:|
@@ -33,7 +33,7 @@ For 8378 an unrestricted pose and lens fit moved the eye 3.80 m. The fit RMS fel
 
 ## Repeat the fine adjustment
 
-Start from each previous report camera with the [depth and edge procedure](../docs/photo-comparison.md#fine-adjustment-using-depth-and-real-image-edges). These measurements used full-frame JPEG captures at quality 96 under the private report's overcast and night lighting. Default weather, compression and different model revisions can change edge scores. Compare only like-for-like renders. Edge percentages count matches in both directions over the entire frame. The table shows selected trials, including rejected ones.
+Start from each previous report camera with the [depth and edge procedure](../docs/photo-comparison/fitting-a-camera.md#fine-adjustment-using-depth-and-real-image-edges). These measurements used full-frame JPEG captures at quality 96 under the private report's overcast and night lighting. Default weather, compression and different model revisions can change edge scores. Compare only like-for-like renders. Edge percentages count matches in both directions over the entire frame. The table shows selected trials, including rejected ones.
 
 | View | Trial | Check RMS | Edge agreement before → after | Decision |
 |---|---|---:|---:|---|
@@ -55,7 +55,7 @@ The checks informed the final comparison choices and some features informed earl
 
 ## Joint camera and landmark test
 
-Repeat this test with [the multi-view guide](../docs/photo-comparison.md#solve-overlapping-photographs-together) and [coordinate manifest](camera-registration/multiview.json). The December 29 run used model `70ecaef`, the 8376 camera recommended above and the previous report cameras for the other six views. Keep these as the starting set.
+Repeat this test with [the multi-view guide](../docs/photo-comparison/fitting-a-camera.md#solve-overlapping-photographs-together) and [coordinate manifest](camera-registration/multiview.json). The December 29 run used model `70ecaef`, the 8376 camera recommended above and the previous report cameras for the other six views. Keep these as the starting set.
 
 The owner's seven December 28 photographs yield 97 observations of 43 shared features. Five images are linked around Jackson and Central, two through the Williams garage. The two areas have no shared rays. Use the recorded lens equivalents above and 80 manually marked upright segments. The 25 soft XYZ anchors are estimates from the model. Their 5–55 cm scales describe allowed movement, not survey precision. Pixel pairs are in the 1,200 × 900 or 900 × 1,200 comparison copies. Exclude the reader in 8351 and roof vent in 8379 because corresponding features serve as checks in another frame. Exclude the suspended bulbs in 8405 because their depths are uncertain.
 

@@ -1,5 +1,5 @@
 // Opposite sides of Mimosa at Dawson. Local u runs east along the road.
-// See references/riverfront.md for the survey and the two aerials.
+// See references/riverfront/south-hills.md for the survey and the two aerials.
 const north = { seed: 631, old: [8179,7999], angle: .396, floor: 301, eave: 380, rise: 35,
   outline: [[-3.05,-19.04],[7.67,-19.04],[7.67,-6.53],[-3.05,-6.53]],
   sides: [[-4.63,-3.05,-14.45,-8.13,35.42,35.72], [7.67,9.32,-18.1,-9.93,35.24,34.84]] };

@@ -1,5 +1,5 @@
 // I-40 west of the downtown interchange. Here u runs southeast across
-// the sign truss and v southwest along the road. See references/stripes.md.
+// the sign truss and v southwest along the road. See references/stripes/interstates.md.
 import apron from './interstateApron.json' with { type: 'json' };
 import { terrainLine } from './parkwayBend.js';
 

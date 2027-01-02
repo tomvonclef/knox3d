@@ -1,7 +1,7 @@
 // The 11th Street pedestrian bridge over Cumberland Avenue, from the plaza
 // beside the 11th Street Garage to the Hill. The renderer and src/world.js
 // share this plan. From the middle of the road, u runs south along the
-// bridge and v runs east across it. See references/university.md.
+// bridge and v runs east across it. See references/university/cumberland-and-west.md.
 import { pointInPolygon } from './geom2d.js';
 
 const turn = 13.7 * Math.PI / 180;

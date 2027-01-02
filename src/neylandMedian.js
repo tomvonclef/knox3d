@@ -1,5 +1,5 @@
 // Eastbound Neyland at the end of the grassy median by Henley.
-// The turning lane begins beyond the last diagonal. See references/stripes.md.
+// The turning lane begins beyond the last diagonal. See references/stripes/riverfront.md.
 import pavement from './neylandPavement.json' with { type: 'json' };
 import walnut from './walnutMouth.json' with { type: 'json' };
 

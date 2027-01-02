@@ -1,6 +1,6 @@
 // Middle level of the Blackstock interchange. The initial elevation
 // sample blended two crossing flyovers into these two lower decks.
-// Centerline stations in decimeters. See references/stripes.md.
+// Centerline stations in decimeters. See references/stripes/interstates.md.
 import {deckShapes, sampleDeck} from './decks.js';
 import {forkShoulders} from './i40.js';
 import {callawaySpans} from './callawayRamp.js';

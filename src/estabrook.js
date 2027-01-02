@@ -1,5 +1,5 @@
 // The eastern Estabrook exit is a service road in the map. Its drive
-// flares into three lanes beside Neyland. See references/stripes.md.
+// flares into three lanes beside Neyland. See references/stripes/campus.md.
 import { arrowShape } from './arrows.js';
 
 const length = Math.hypot(41.8,68.9), c = 41.8/length, s = 68.9/length;

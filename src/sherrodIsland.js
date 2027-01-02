@@ -1,7 +1,7 @@
 // Grass between Sherrod, Mimosa and the diagonal link. The survey
 // shows continuous grade here, so keep the existing terrain and walk.
 // Trace clockwise in the 2025 NAIP image, clipping the two sharp tips
-// inside the modeled lane edges. See references/riverfront.md.
+// inside the modeled lane edges. See references/riverfront/south-hills.md.
 export const sherrodIsland = [[720.85, 877], [738.9, 875.85], [726.31, 883.65], [724.08, 883.94]];
 
 // Take the smallest inward distance to the four edges. Blend straight

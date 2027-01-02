@@ -1,6 +1,6 @@
 // First building on the west side of Arthur south of West 5th.
 // The main 1:2 pitch continues into three steeper cross gables.
-// Survey coordinates and estimates in references/roof-layouts.md.
+// Survey coordinates and estimates in references/roof-layouts/north.md.
 import { Color } from 'three';
 import { pitchedTone } from './roofColor.js';
 

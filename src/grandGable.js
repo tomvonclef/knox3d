@@ -1,4 +1,4 @@
-// Grand Avenue east of 13th. Survey and aerial checks in references/roof-layouts.md.
+// Grand Avenue east of 13th. Survey and aerial checks in references/roof-layouts/campus.md.
 import { inside } from './campusPlan.js';
 
 const angle = .528, c = Math.cos(angle), s = Math.sin(angle);

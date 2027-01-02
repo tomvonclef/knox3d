@@ -1,5 +1,5 @@
 // Between the Middle Drive bend and Estabrook Road. Local u runs toward
-// Estabrook, v toward the bend. See references/university.md for surveys.
+// Estabrook, v toward the bend. See references/university/the-hill.md for surveys.
 import { inside } from './campusPlan.js';
 
 const angle = .4274, c = Math.cos(angle), s = Math.sin(angle);

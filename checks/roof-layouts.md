@@ -43,7 +43,7 @@ Export a sample with `node tools/export.mjs stokely -842,646,-738,750 --density 
 
 ## Hilton follow-up
 
-Compare 46cdc5e with the [Hilton survey](../references/roof-layouts.md#hilton-knoxville) at high quality, 800 × 600, with cars. The earlier comparison above predates the terrace and shaft correction.
+Compare 46cdc5e with the [Hilton survey](../references/roof-layouts/downtown.md#hilton-knoxville) at high quality, 800 × 600, with cars. The earlier comparison above predates the terrace and shaft correction.
 
 | View | Camera | Before calls / triangles | After calls / triangles |
 |---|---|---:|---:|
@@ -98,7 +98,7 @@ Low-quality city and landmark geometry grows from 11,519,403 vertices and 560,54
 
 ## Hilton garage on Clinch
 
-Compare the [ramp survey](../references/roof-layouts.md#clinch-avenue-garage) with the model at high quality, 820 × 570, with cars. The original views use e627f2e. The first and final passes include the intervening Regas Square change in d420915. The first pass left gaps beside the entrance, openings at pavement height in the service yard and some covered faces on columns. Close the wall returns before checking from either direction.
+Compare the [ramp survey](../references/roof-layouts/downtown.md#clinch-avenue-garage) with the model at high quality, 820 × 570, with cars. The original views use e627f2e. The first and final passes include the intervening Regas Square change in d420915. The first pass left gaps beside the entrance, openings at pavement height in the service yard and some covered faces on columns. Close the wall returns before checking from either direction.
 
 | View | Camera | Before calls / triangles | First pass | Final |
 |---|---|---:|---:|---:|
@@ -128,7 +128,7 @@ Regenerating covers against both the original and revised driveways isolates one
 
 ## Hodges and Haslam
 
-Compare [the campus survey](../references/university.md#hodges-library-and-haslam-business-building) with an archive of 8eadde1. Run `node tools/photo.mjs out/campus_ 660x660` with these views. Counts include surrounding blocks.
+Compare [the campus survey](../references/university/cumberland-and-west.md#hodges-library-and-haslam-business-building) with an archive of 8eadde1. Run `node tools/photo.mjs out/campus_ 660x660` with these views. Counts include surrounding blocks.
 
 | View | Camera | Before | After |
 |---|---|---:|---:|

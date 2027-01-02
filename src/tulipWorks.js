@@ -1,5 +1,5 @@
 // The stepped building southwest of Heins and Tulip. Local u points
-// along Tulip and v down Heins. See references/roof-layouts.md.
+// along Tulip and v down Heins. See references/roof-layouts/north.md.
 const angle = Math.atan2(1, 3), c = Math.cos(angle), s = Math.sin(angle);
 const x0 = -846.4, z0 = -487.3;
 const world = (u, v) => [x0 + c*u - s*v, z0 + s*u + c*v];

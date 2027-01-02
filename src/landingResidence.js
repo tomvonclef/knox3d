@@ -1,7 +1,7 @@
 import { ShapeUtils, Vector2 } from 'three';
 
 // Volunteer Landing Lane. u follows the long north wall toward the east.
-// v runs through the building to the pool. See references/roof-layouts.md.
+// v runs through the building to the pool. See references/roof-layouts/riverfront.md.
 const angle = Math.atan2(12.7,41.9), c = Math.cos(angle), s = Math.sin(angle);
 const x0 = 765.3, z0 = 139.1;
 const local = (x,z) => [c*(x-x0)-s*(z-z0), s*(x-x0)+c*(z-z0)];

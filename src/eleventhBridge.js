@@ -6,7 +6,7 @@ import { CHORD, DECK, FLIGHTS, FLOORS, FRAME, HALF, HANDRAILS, LANDING_RING, LEV
 // The 11th Street pedestrian bridge: a steel truss with an arched lower
 // chord between brick towers on limestone bases, and brick landings at both
 // ends. The 2016 survey gives positions and heights. Warren LeMay's photos
-// of October 30, 2022 show the truss and masonry (references/university.md).
+// of October 30, 2022 show the truss and masonry (references/university/cumberland-and-west.md).
 const brick = g => g.set('#66402f', .89, 0, 0, 27);
 const stone = g => g.set('#c8c0ab', .86, 0, 0, 15);
 const joint = g => g.set('#8f866f', .92);

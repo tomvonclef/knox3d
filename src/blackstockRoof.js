@@ -1,5 +1,5 @@
 // Three gables and the low link on Blackstock west of Van Street.
-// Local u runs along the north ridge. See references/roof-layouts.md.
+// Local u runs along the north ridge. See references/roof-layouts/north.md.
 const s = .069, c = Math.sqrt(1-s*s);
 const world = (u,v) => [-682.4+c*u-s*v, -887.4+s*u+c*v];
 const outline = [[.6,.5],[24.9,.5],[24.9,20.5],[24,20.5],[24,31.85],[16.45,31.85],

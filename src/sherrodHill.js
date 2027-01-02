@@ -1,5 +1,5 @@
 // Uphill house near the southern edge of the map. The old outline
-// extended into the next yard. See references/riverfront.md.
+// extended into the next yard. See references/riverfront/south-hills.md.
 import { inside } from './campusPlan.js';
 
 const angle = .493, c = Math.cos(angle), s = Math.sin(angle);

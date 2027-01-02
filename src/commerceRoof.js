@@ -1,5 +1,5 @@
 // Two adjoining roofs at State and Commerce. The survey slopes are in
-// the local frame of the white roof. See references/roof-layouts.md.
+// the local frame of the white roof. See references/roof-layouts/downtown.md.
 import { inside } from './campusPlan.js';
 
 const angle = Math.atan2(.399,.917), c = Math.cos(angle), s = Math.sin(angle);
