@@ -35,7 +35,13 @@ Install the packages in [`tools/audit/requirements.txt`](../../tools/audit/requi
 
 To let the scripts make them, change `tools/audit/scripts/00_fetch.py` and `pipeline/0_inputs.py` as the [table](#what-is-tied-to-knoxville) says. Then run `python pipeline/0_inputs.py WORK`. It stops at the checksums until [`inputs.sha256`](../../tools/audit/inputs.sha256) lists your own files.
 
-Tiles in another projection, or in feet, must be converted first. See [Lidar: check the units](plan-and-sources.md#lidar-check-projection-units-and-date).
+**Check the aerial for black areas.** `00_fetch.py` reads one aerial file per year. Knoxville's square fits in one. Where yours runs past the file's edge, the rest is filled with zeros and **nothing warns you**. Roof colors, water and trees are then wrong there. If the search lists more than one aerial tile over your square for the year, merge them first (`rasterio.merge`). Tiles in another UTM zone must be converted to the frame's before that. Then look at the result. This prints the share of empty pixels, which should be 0 or nearly so:
+
+```
+python -c "import numpy as np; print((np.load('WORK/naip4096.npy') == 0).all(0).mean())"
+```
+
+Lidar tiles in another projection, or in feet, must be converted first. See [Lidar: check the units](plan-and-sources.md#lidar-check-projection-units-and-date).
 
 ### 3. Grid the survey
 
@@ -167,13 +173,14 @@ Read in the code on January 2, 2027. "Silent" means that nothing warns you.
 
 | File | Tied to Knoxville | Elsewhere | Change |
 |---|---|---|---|
-| `tools/audit/scripts/00_fetch.py` | Center, box, map date, the survey's project path and six tile names, aerial paths by state, year and pixel size, Microsoft's `QuadKey` | Errors, or files for the wrong place | All of them. Find tiles with [the search](plan-and-sources.md#find-the-tiles-for-a-place). |
+| `tools/audit/scripts/00_fetch.py` | Center, box, map date, the survey's project path and six tile names, aerial paths by state, year and pixel size, Microsoft's `QuadKey` | Errors, or files for the wrong place. **Silent** where the square runs past the one aerial file: that part is black. | All of them. Find tiles with [the search](plan-and-sources.md#find-the-tiles-for-a-place), and merge the aerial tiles of one year. |
 | `tools/audit/inputs.sha256` | Checksums of Knoxville's files | `0_inputs.py` stops | Write your own after the first download |
 | `pipeline/0_inputs.py` | `frame.json`, its own copy of the box, the map file's name, the aerial's year, 0.3 m pixels and EPSG code | **Silent** if you changed only `00_fetch.py` | The same values as there |
 | `pipeline/1_lidar.py` | Heights 230 to 480 m, the river at 247.72 m, classes 2, 6 and 17 | **Silent.** Points vanish | Step 3 |
 | `pipeline/1d_rim.py` | `Y0`, a channel outline in the south | **Silent** | Step 4 |
 | `pipeline/2_city.py` | Two required names, a point in the river, and the lists in step 5. Also the sun's direction in the 2025 aerial (`az, el` and `AZ, EL`), and boxes that decide what counts as `downtown` or a `house` | Stops, or **silent** | Step 5. Set the sun from your aerial's date and time, because shadows correct roof colors and give heights to new buildings. |
 | `traced.json`, `missing.json`, `seeds.json`, `styles.json`, `false_trees.json`, `aerial_roofs.json`, `parking_*.json` in `pipeline/` | Hand corrections by position or name | Stops, or **silent** | Empty lists, then your own |
+| `pipeline/parking.py` | Long lists of parked cars by position, in the code itself. `2e_cars.py` applies them, and only after the first look. | **Silent.** Entries that match nothing do nothing | Empty the lists |
 | `pipeline/osm.py` | The outlines `LANDING` and `SUMMIT` | **Silent** | Take them out where they're used |
 | `2h`, `2i`, `2j`, `2k`, `2m` in `pipeline/` | Lists of widths, crossings, driveways, covers and trees by position | Stops (`No such driveway`), or **silent** | Empty the lists |
 | `pipeline/2l_ballpark.mjs` | One stadium | Would put it in your city | Leave it out |
