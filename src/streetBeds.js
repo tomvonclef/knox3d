@@ -9,6 +9,7 @@
 
 import { deckShapes, sampleDeck } from './decks.js';
 import { westernSpans } from './westernBridge.js';
+import { moveCorners, triangleAt, weigh } from './groundCorners.js';
 
 // Under Knoxville Station only the ends of each street are in the open. The
 // line between them is straight, which is an estimate.
@@ -43,7 +44,28 @@ function otherStreet(W, x, z) {
   }
 }
 
-const GUTTER = .4, STEP = .5, WIDE = 16, BENCH = 1;
+const GUTTER = .4, STEP = .5, WIDE = 16, BENCH = 1, SIDEWALK = 2.5, BEHIND = 6, BEFORE = 10;
+
+// Where a bridge ends, the street behind it stands on a bank or a wall, and the
+// stretch may pass right below. corners are those that hold up the first meters
+// of that street and its sidewalks. They may rise but not fall. tops and feet
+// are the cells of surf and navH there and on the last meters of the bridge,
+// whose deck the maps do not follow to its end. A walker keeps their height.
+function bridgeEnds(W, HALF) {
+  const corners = new Set(), tops = new Set(), feet = new Set(), at = new Set(), roads = W.city.roads.filter(r => r[2] <= 5), key = (p, i) => p[i] + ',' + p[i + 1];
+  for (const [p, , , , bridge] of roads) if (bridge) at.add(key(p, 0)).add(key(p, p.length - 2));
+  for (const [p, w, , , bridge] of roads) if (!bridge) for (const [i, j] of [[0, 2], [p.length - 2, p.length - 4]]) if (at.has(key(p, i))) {
+    const x = p[i] / 10, z = p[i + 1] / 10, l = Math.hypot(p[j] / 10 - x, p[j + 1] / 10 - z), u = (p[j] / 10 - x) / l, v = (p[j + 1] / 10 - z) / l, half = w / 20 + SIDEWALK;
+    if (Math.max(Math.abs(x), Math.abs(z)) > HALF - 30 || [...UNDER_STATION, ...BESIDE_WALLS].some(row => { const { d, past } = nearest(row, x + u, z + v); return d < 1 && !past; })) continue;
+    for (let s = -BEFORE; s <= Math.min(l, BEHIND); s += STEP) for (let o = -half; o <= half; o += STEP) {
+      const a = x + u * s - v * o, b = z + v * s + u * o;
+      tops.add(Math.floor((b + HALF) / 2) * HALF + Math.floor((a + HALF) / 2));
+      feet.add(Math.floor((b + HALF) / 4) * HALF / 2 + Math.floor((a + HALF) / 4));
+      if (s >= 0) for (const k of triangleAt(a, b, HALF)) corners.add(k);
+    }
+  }
+  return { corners, tops, feet };
+}
 
 // The nearest point of a row: how far away, and the height there. Past either
 // end the height goes on at the same grade.
@@ -58,21 +80,19 @@ function nearest(row, x, z) {
 }
 
 export function streetBedLevels(W, HALF, lawnCells) {
-  const SIDE = HALF / 2 + 1, at = k => [(k % SIDE) * 4 - HALF, Math.floor(k / SIDE) * 4 - HALF], sum = new Map(), moved = new Map();
+  const SIDE = HALF / 2 + 1, at = k => [(k % SIDE) * 4 - HALF, Math.floor(k / SIDE) * 4 - HALF], sum = new Map(), moved = new Map(), ends = bridgeEnds(W, HALF);
   for (const row of [...UNDER_STATION, ...BESIDE_WALLS]) {
     const half = row[0] + GUTTER, mine = new Set();
     for (let i = 1; i + 3 < row.length; i += 3) {
       const [a, b, , c, d] = row.slice(i, i + 5), l = Math.hypot(c - a, d - b), u = (c - a) / l, v = (d - b) / l, across = Math.ceil(half / STEP);
       for (let s = 0; s <= l; s += STEP) for (let n = -across; n <= across; n++) {
-        const o = n / across * half, p = (a + u * s - v * o + HALF) / 4, q = (b + v * s + u * o + HALF) / 4, i = Math.floor(p), j = Math.floor(q), k = j * SIDE + i;
-        // the corners of the triangle here; each cell is cut from northeast to southwest
-        mine.add(k + 1).add(k + SIDE).add(p - i + q - j < 1 ? k : k + SIDE + 1);
+        const o = n / across * half;
+        for (const k of triangleAt(a + u * s - v * o, b + v * s + u * o, HALF)) mine.add(k);
       }
     }
     for (const k of mine) {
-      const { d, y } = nearest(row, ...at(k)); if (d > half + 1 && otherStreet(W, ...at(k))) continue;
-      const w = 1 / (d * d + .5), t = sum.get(k) || { w: 0, y: 0 };
-      t.w += w; t.y += w * y; sum.set(k, t);
+      const { d, y } = nearest(row, ...at(k)); if (d > half + 1 && (ends.corners.has(k) && y < W.ground[k] || otherStreet(W, ...at(k)))) continue;
+      weigh(sum, k, d, y);
     }
   }
   for (const [k, { w, y }] of sum) moved.set(k, y / w);
@@ -81,24 +101,12 @@ export function streetBedLevels(W, HALF, lawnCells) {
     const xs = row.filter((_, i) => i % 3 === 1), zs = row.filter((_, i) => i && i % 3 === 2);
     for (let x = Math.ceil((Math.min(...xs) - WIDE) / 4) * 4; x <= Math.max(...xs) + WIDE; x += 4) for (let z = Math.ceil((Math.min(...zs) - WIDE) / 4) * 4; z <= Math.max(...zs) + WIDE; z += 4) {
       const k = (z + HALF) / 4 * SIDE + (x + HALF) / 4, { d, y, past } = nearest(row, x, z), beyond = d - row[0] - BENCH;
-      if (!sum.has(k) && !past && beyond < WIDE && !otherStreet(W, x, z)) moved.set(k, Math.min(moved.get(k) ?? W.ground[k], y + Math.max(0, beyond)));
+      if (!sum.has(k) && !ends.corners.has(k) && !past && beyond < WIDE && !otherStreet(W, x, z)) moved.set(k, Math.min(moved.get(k) ?? W.ground[k], y + Math.max(0, beyond)));
     }
   }
-  // What the other maps say of the ground follows it. Decks and roofs stay.
-  const tops = new Map(), feet = new Map();
-  for (const [k, y] of moved) {
-    if (Math.abs(y - W.ground[k]) < .03) { moved.delete(k); continue; }
-    const i = k % SIDE, j = Math.floor(k / SIDE);
-    for (let a = 2 * i - 2; a < 2 * i + 2; a++) for (let b = 2 * j - 2; b < 2 * j + 2; b++) tops.set(b * HALF + a, W.groundAt(a * 2 + 1 - HALF, b * 2 + 1 - HALF));
-    for (const a of [i - 1, i]) for (const b of [j - 1, j]) feet.set(b * HALF / 2 + a, W.groundAt(a * 4 + 2 - HALF, b * 4 + 2 - HALF));
-  }
-  for (const [k, y] of moved) W.ground[k] = y;
-  const { D } = deckShapes(W.city.decks), decks = new Set();
+  for (const [k, y] of moved) if (Math.abs(y - W.ground[k]) < .03) moved.delete(k);
+  const { D } = deckShapes(W.city.decks);
   westernSpans(D);
-  for (const d of D) sampleDeck(d, 0, k => decks.add(k));
-  for (const [k, y] of tops) if (!decks.has(k)) {
-    const now = W.groundAt((k % HALF) * 2 + 1 - HALF, Math.floor(k / HALF) * 2 + 1 - HALF);
-    W.surf[k] = W.surf[k] - y < 1 ? now : Math.max(W.surf[k], now);
-  }
-  for (const [k, y] of feet) { const now = W.groundAt((k % (HALF / 2)) * 4 + 2 - HALF, Math.floor(k / (HALF / 2)) * 4 + 2 - HALF); if (W.navH[k] - Math.max(y, now) < 1.4) { W.navH[k] = now; lawnCells.add(k); } }
+  for (const d of D) sampleDeck(d, 0, k => ends.tops.add(k));
+  return moveCorners(W, moved, HALF, lawnCells, ends);
 }

@@ -64,7 +64,7 @@ Neither check sees a hole that opens only from the air, ground that is closed bu
 
 `test/steepStreets.test.js` fails when a street on the ground climbs or drops more than 28% over 8 m at a new place. The survey counts parts of bridge decks as ground, so a street can run into a mound under a bridge. The test lists the places that may be steep. It also checks two ways up to a bridge that the survey counts as deck: digging those out leaves a dip before the bridge.
 
-`test/streetBeds.test.js` checks the stretches in `src/streetBeds.js` every 2 m, in the middle and at both edges. It fails when the ground is more than 40 cm off the surveyed pavement, or when a street that starts beside one of them has moved.
+`test/streetBeds.test.js` checks the stretches in `src/streetBeds.js` every 2 m, in the middle and at both edges. It fails when the ground is more than 40 cm off the surveyed pavement, or when a street that starts beside one of them has moved. It also checks that East Church Avenue has ground behind its bridge and that a walker crosses there without sinking.
 
 ## Posts in traffic lanes
 

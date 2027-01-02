@@ -18,6 +18,8 @@
 
 **Estimated.** The survey can't see under Knoxville Station. Only the two ends of each street there are measured, and the height between them is a straight line. The slope of the ground between those streets, 1 m up for each meter across, is also an estimate. The four trees taken out from under the station were second copies of trees that stand on the platform above.
 
+**Behind a bridge.** The ramp beside James White Parkway passes right below the end of East Church Avenue's bridge at (602, -235). The corners of the ground that hold up the first 6 m of a street behind a bridge, and its sidewalks, may rise for a stretch below but not fall. Walkers keep their height on the last meters of such a bridge, which the 2 m and 4 m height maps don't follow to the end of the deck.
+
 **Still wrong.**
 
 - At (581, -253) and (569, -274) a service loop lies 8 m above the ramp and right beside it. The grid can't hold both heights, so the bank still reaches the ramp's edge line. The same happens beside World's Fair Park Drive at (-470, -238), by 0.8 m.

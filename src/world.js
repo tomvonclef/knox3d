@@ -437,7 +437,7 @@ export async function loadWorld(read) {
   alignHenley(W);
   jonesPierLevels(W);
   jonesQuayLevels(W);
-  streetBedLevels(W, HALF, lawnCells);
+  const bridgeCells = streetBedLevels(W, HALF, lawnCells);
   railBedLevels(W, HALF, lawnCells);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
     const k = W.cell(x, z);
@@ -454,7 +454,7 @@ export async function loadWorld(read) {
   for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const quay = quayWalkAt(x,z); if (quay!==undefined) return Math.max(quay,W.groundAt(x,z)); const ramp = visionHeight(W,x,z) ?? baslerHeight(x,z) ?? pavilionHeight(x,z) ?? blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const quay = quayWalkAt(x,z); if (quay!==undefined) return Math.max(quay,W.groundAt(x,z)); const ramp = visionHeight(W,x,z) ?? baslerHeight(x,z) ?? pavilionHeight(x,z) ?? blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (bridgeCells.has(c)) return Math.max(g, h); if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };
