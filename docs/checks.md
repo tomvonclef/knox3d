@@ -76,7 +76,7 @@ The plain piers that `src/city.js` puts under bridges keep clear by themselves: 
 
 ## Railroad ties
 
-`node tools/rails.mjs` measures the tracks on the shapes that exports keep: how much of each lies on ties, where its rails run through pavement, and where the map has a track that is gone. It also lists any tie that lies on a street or a paved drive. Add `--all` for every stretch of every track. `test/rails.test.js` fails on a tie in the pavement, or on more than 4.5 m of rails without ties elsewhere.
+`node tools/rails.mjs` measures the tracks on the shapes that exports keep: how much of each lies on ties, where its rails run through pavement, and where the map has a track that is gone. It also lists any tie that lies on a street or a paved drive. Add `--all` for every stretch of every track. `test/rails.test.js` fails on a tie in the pavement, or on more than 4.5 m of rails without ties elsewhere. It also fails when the ties stand higher or lower than about 5 cm above the ground, or when the rails step on their way down to the bridge over Second Creek.
 
 The gaps it still lists, 1.5 to 4 m each and under 50 m in all, are at the ends of tracks and at the joint beside the depot siding. The railroad bridges carry their own ties and aren't measured.
 

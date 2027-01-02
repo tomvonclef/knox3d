@@ -32,9 +32,10 @@ const line = p => { const P = [], s = [0]; for (let i = 0; i < p.length; i += 2)
 
 // For each track its runs of 'ties', 'street' and 'paving' (rails set in the
 // pavement), 'lifted' (the map has a track that is gone) and 'bare' (rails
-// with no ties). Also the spots where a tie lies on pavement.
+// with no ties). Also the spots where a tie lies on pavement, and the height of
+// the tops of the ties above the ground.
 export function measure({ W, solid }, paved) {
-  const cell = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2), near = new Set(), ties = new Map(), onPavement = [], tracks = W.extra.rails.map(([p, dead]) => ({ ...line(p), dead: !!dead }));
+  const cell = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2), near = new Set(), ties = new Map(), onPavement = [], tops = [], tracks = W.extra.rails.map(([p, dead]) => ({ ...line(p), dead: !!dead }));
   for (const t of tracks) for (let d = 0; d <= t.L; d++) { const [x, z] = t.at(d); for (const a of [-2, 0, 2]) for (const b of [-2, 0, 2]) near.add(cell(x + a, z + b)); }
   const v = [0, 1, 2].map(() => new T.Vector3());
   for (const m of solid) {
@@ -44,6 +45,8 @@ export function measure({ W, solid }, paved) {
       k.forEach((q, j) => v[j].fromBufferAttribute(p, q).applyMatrix4(m.matrixWorld)); const [a, b, e] = v, x = (a.x + b.x + e.x) / 3, z = (a.z + b.z + e.z) / 3; if (!near.has(cell(x, z))) continue;
       const long = Math.max(a.distanceTo(b), b.distanceTo(e), e.distanceTo(a)), up = Math.abs((b.z - a.z) * (e.x - a.x) - (b.x - a.x) * (e.z - a.z)) / 2, y = (a.y + b.y + e.y) / 3 - W.groundAt(x, z); if (long > 4.5 || 2 * up / long < .15 || up > .5 || y < -.3 || y > .6) continue;
       const P = [[a.x, a.z], [b.x, b.z], [e.x, e.z]]; if (y > .015) for (const q of [Math.min(a.x, b.x, e.x), x, Math.max(a.x, b.x, e.x)]) for (const r of [Math.min(a.z, b.z, e.z), z, Math.max(a.z, b.z, e.z)]) { const h = cell(q, r); let l = ties.get(h); if (!l) ties.set(h, l = []); if (l.at(-1) !== P) l.push(P); }
+      // the top of a tie: how far its lowest and highest spots are above the ground
+      if (long > .9 && long < 3 && (b.z - a.z) * (e.x - a.x) - (b.x - a.x) * (e.z - a.z) > 0) { const over = [a, b, e, ...[[a, b], [b, e], [e, a]].map(([p, q]) => p.clone().lerp(q, .5))].map(q => q.y - W.groundAt(q.x, q.z)); tops.push({ at: [x, z], low: Math.min(...over), high: Math.max(...over) }); }
       if (y > -.02) for (const [q, r] of [...P, [x, z]]) if (paved(q, r)) { onPavement.push([q, r]); break; }
     }
   }
@@ -59,5 +62,5 @@ export function measure({ W, solid }, paved) {
     }
     return { id, dead, length: L, runs: list };
   });
-  return { tracks: runs, onPavement };
+  return { tracks: runs, onPavement, tops };
 }

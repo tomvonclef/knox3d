@@ -10,7 +10,7 @@ import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { shoreWalls } from './shore.js';
 import { neylandSignals } from './neylandCrossing.js';
-import { trackBed } from './railTies.js';
+import { HEAD, trackBed } from './railTies.js';
 import { baslerFleet } from './baslerFleet.js';
 import { baslerDecks } from './baslerDecks.js';
 import { jonesPier } from './jonesPier.js';
@@ -57,14 +57,14 @@ function buildRailways(W, R, X, add, inst, out) {
       const q = creek[i ? i - 1 : 1], dx = q[0] - x, dz = q[1] - z;
       const l = Math.hypot(dx, dz) * (dx * row[2] + dz * row[3] < 0 ? -1 : 1);
       row[2] = dx / l; row[3] = dz / l;
-      row.h = () => y / 10 - .02 - .26;
-      row.joint = true;
+      row.h = () => y / 10 + .045 - HEAD; // level with the heads on the bridge
+      row.joint = row.set = true;
     }
   }
   function fillBallast(a, b) {
     const edge = (r, o, base) => {
       const x = r[0] - r[3] * o, z = r[1] + r[2] * o;
-      return [x, base ? Math.min(r.h(o), W.groundAt(x, z)) - .08 : r.h(o) + .06, z];
+      return [x, base ? Math.min(r.h(o), W.groundAt(x, z)) - .08 : r.h(o) - .02, z];
     };
     g.set('#685e51', .98, 0, 0, 15).quad(edge(a, -1.36), edge(a, 1.36), edge(b, 1.36), edge(b, -1.36));
     for (const o of [-1.36, 1.36]) {
@@ -82,7 +82,7 @@ function buildRailways(W, R, X, add, inst, out) {
       const d = south && i >= n ? (i === n ? L - 2.6 : L) : L * i / n;
       const [x, z, dx, dz] = at(d), row = [x, z, dx, dz, d];
       row.h = o => W.groundAt(x - dz * o, z + dx * o);
-      if (south && i === n) row.h = () => 3.05;
+      if (south && i === n) { row.h = () => 3.13; row.set = true; }
       else if (i === 0 || i >= n) meetCreekBridge(row);
       // The paved crossing on Central draws its own rails between two cuts.
       const cut = k => { if (k <= 0) return last; if (k >= 1) return row; const e = last[4] + (d - last[4]) * k, [a, b, c, f] = at(e), r = [a, b, c, f, e]; r.h = o => W.groundAt(a - f * o, b + c * o); return r; };
@@ -99,7 +99,7 @@ function buildRailways(W, R, X, add, inst, out) {
             if (held) continue;
             const kindAtSite = yardStock(x, z);
             if (kindAtSite === null) continue;
-            const pose = [x, y + .3, z, Math.atan2(b[0] - a[0], b[1] - a[1]), 1];
+            const pose = [x, y + .22, z, Math.atan2(b[0] - a[0], b[1] - a[1]), 1];
             if (kindAtSite) {
               if (!freight.has(kindAtSite)) freight.set(kindAtSite, []);
               freight.get(kindAtSite).push(pose);

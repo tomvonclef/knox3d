@@ -410,8 +410,9 @@ No ties or ballast show at these crossings. The rails lie flush in the pavement:
 | Drive under the Broadway viaduct | −288, −688 | 7 m |
 | Service drive on World’s Fair Park Drive | −403, 5 | 15 m |
 | Drive into the riverside lot | 345, 396 | 14 m |
-| Lot at Basler Boathouse | −189, 842 to −160, 796 | 54 m |
+| Lot at Basler Boathouse | −189, 842 to −160, 795 | 55 m |
 
+- **Height.** Canadian Pacific’s [siding guidelines](https://www.cpkcr.com/content/dam/cpkc/our-advantage/rail-development/CP-Engineering-Guidelines-for-Private-Siding-Construction.pdf) fill the spaces between ties with ballast to the top of the tie. Here the tops are 5 cm above the ground, an estimate that also keeps them in sight where the 4 m ground grid is rough. Of the measured pieces, 0.15% dip below it in places. Rail heads are 24.5 cm above the ground.
 - **Estimates.** The northern part of the boathouse lot lies in shade. The gravel road along the cement plant’s siding near (934, 370) has no asphalt, so the siding keeps its ties there, though gravel may cover them.
 - **Unused tracks.** OpenStreetMap marks about 6.3 km as abandoned or disused. In the western yard the photograph shows mostly weathered gravel and grass where several of them ran, so their rails may be gone. They keep their rails, and now have ties with a few missing.
 - **Gone.** The third track at Central and the tracks under the depot’s building site are not drawn.
