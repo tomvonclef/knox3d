@@ -79,11 +79,18 @@ export const fieldPaint = `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth
         vec3 paint = mix(vec3(.87,.2,.01),vec3(.81,.81,.78),check);
         c=mix(c,paint*(.88+.24*vn(q*3.)),1.-smoothstep(-e*.5,e*.5,d));
       }
-      float yl=abs(mod(q.x+2.286,4.572)-2.286), ln=(1.-smoothstep(.06,.06+e,yl))*step(f.x,45.9)*step(f.y,24.4); ln=max(ln,(1.-smoothstep(.06,.06+e,abs(mod(q.x+.4572,.9144)-.4572)))*max(step(abs(f.y-6.1),.35),step(abs(f.y-23.9),.35))*step(f.x,45.)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.y-25.3)))*step(f.x,56.7)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.x-55.8)))*step(f.y,26.2)); c=mix(c,vec3(.75,.75,.71),ln*.92);
+      float ln=0.;
+#ifdef SEPARATE_FIELD_MARKS
+      if(abs(f.x-22.86)<.5 && f.y>8.4 && f.y<14.4) ln=1.-smoothstep(.06,.06+e,abs(f.x-22.86));
+#else
+      float yl=abs(mod(q.x+2.286,4.572)-2.286); ln=(1.-smoothstep(.06,.06+e,yl))*step(f.x,45.9)*step(f.y,24.4); ln=max(ln,(1.-smoothstep(.06,.06+e,abs(mod(q.x+.4572,.9144)-.4572)))*max(step(abs(f.y-6.1),.35),step(abs(f.y-23.9),.35))*step(f.x,45.));
+#endif
+      ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.y-25.3)))*step(f.x,56.7)); ln=max(ln,(1.-smoothstep(.85,.85+e,abs(f.x-55.8)))*step(f.y,26.2)); c=mix(c,vec3(.75,.75,.71),ln*.92);
       if(f.y>15.5&&f.y<18.6&&f.x<40.) {
         float number=yardNumber(q);
         c=mix(c,vec3(.79,.79,.76),1.-smoothstep(-e*.5,e*.5,number));
       }
+#ifndef SEPARATE_FIELD_MARKS
       // Orange T at midfield, facing the west sideline.
       float crossbar=max(f.x-3.55,abs(q.y+2.73)-.72);
       float stem=max(f.x-.92,abs(q.y-.19)-2.54);
@@ -92,6 +99,7 @@ export const fieldPaint = `{ vec2 q=vQ, f=abs(q); float e=max(fwidth(q.x),fwidth
       float mark=min(min(crossbar,stem),min(foot,tips));
       c=mix(c,vec3(.83,.82,.78),1.-smoothstep(.17-e*.5,.17+e*.5,mark));
       c=mix(c,vec3(.88,.19,.012)*(.85+.28*vn(q*3.)),1.-smoothstep(-e*.5,e*.5,mark));
+#endif
       // Fixed lettering on the October 2025 field, inside the 25s.
       if(f.x>18.6&&f.x<27.1&&f.y>8.4&&f.y<14.4) {
         vec2 m=q*sign(q.y);

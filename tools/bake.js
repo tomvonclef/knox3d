@@ -7,6 +7,7 @@ import { weldBaked } from './tangents.js';
 import { addParked } from './parked.js';
 import { deckPainter, onDeck } from './deckPaint.js';
 import { drape, fill, outlines, simplify, soften } from './roadMarks.js';
+import { addFieldMarks } from './fieldMarks.js';
 import { addWater } from './water.js';
 import { addCanopies } from './canopies.js';
 import { groupParts, within } from './parts.js';
@@ -86,9 +87,10 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
     for (const [part, name] of [[split(false), own], [split(true), 'roof_units']]) if (part.length) collect(part, name);
   });
   if (inspect) return await inspect({ byMat, pics, canopies, water, trees });
+  const field = live && marks && [...byMat.values()].find(S => S.own === 'neyland_field');
   // ---- 2. the city's own materials, made to draw on a sheet
   const cam = new T.Camera(), flat = new T.Scene(); flat.fog = window.V.scene.fog; flat.matrixWorldAutoUpdate = false; let kid = 0;
-  const bakeMat = (m, blend, MARKS = 0, framed = false) => { const b = m.clone(); b.defines = { ...(m.defines || {}), ...(MARKS && { MARKS }), ...(m.defines?.SIGNAL_LIGHT && { SIGNAL_LIGHT }) }; const id = 'bake' + kid++; b.customProgramCacheKey = () => id; b.depthTest = b.depthWrite = false; b.polygonOffset = false; b.transparent = false; if (blend) { b.blending = T.CustomBlending; b.blendSrc = T.SrcAlphaFactor; b.blendDst = T.OneMinusSrcAlphaFactor; b.blendSrcAlpha = T.OneFactor; b.blendDstAlpha = T.OneFactor; if (MARKS === 1) { b.blendEquation = T.MaxEquation; b.side = T.DoubleSide; } } else b.blending = T.NoBlending; if (m.isInst) b.vertexColors = true;
+  const bakeMat = (m, blend, MARKS = 0, framed = false) => { const b = m.clone(); b.defines = { ...(m.defines || {}), ...(field && field.mat === m && { SEPARATE_FIELD_MARKS: 1 }), ...(MARKS && { MARKS }), ...(m.defines?.SIGNAL_LIGHT && { SIGNAL_LIGHT }) }; const id = 'bake' + kid++; b.customProgramCacheKey = () => id; b.depthTest = b.depthWrite = false; b.polygonOffset = false; b.transparent = false; if (blend) { b.blending = T.CustomBlending; b.blendSrc = T.SrcAlphaFactor; b.blendDst = T.OneMinusSrcAlphaFactor; b.blendSrcAlpha = T.OneFactor; b.blendDstAlpha = T.OneFactor; if (MARKS === 1) { b.blendEquation = T.MaxEquation; b.side = T.DoubleSide; } } else b.blending = T.NoBlending; if (m.isInst) b.vertexColors = true;
     b.onBeforeCompile = (s, r) => { m.onBeforeCompile.call(m, s, r); const V0 = 'varying vec3 bkT,bkN,bkE;\n'; s.vertexShader = 'attribute vec2 aBU; attribute vec3 aBT,aBF;\n' + V0 + s.vertexShader; const i = s.vertexShader.lastIndexOf('}'); s.vertexShader = s.vertexShader.slice(0, i) + `vec3 bkP=(modelMatrix*vec4(position,1.)).xyz; bkT=aBT; bkN=normalMatrix*normal; bkE=bkP+aBF*30.-vec3(0.,4.,0.);
 #ifdef USE_FOG
  vHz=bkP-bkE;
@@ -199,6 +201,7 @@ export async function bakeTile({ name, box, density = 24, sheet = 4096, ground =
   const base = [[.4, .4, .4], [1, .9, 0], [.5, .5, 1], [0, 0, 0]], glb = new Glb({ copyright: 'Modelling: CC0 1.0, except the real murals, paintings, sculptures, logos and signs shown, which belong to their artists and owners. Map data: (c) OpenStreetMap contributors, ODbL 1.0. Elevation and imagery: USGS and USDA, public domain' });
   const addMat = (nm, [c, o, n, e], x = {}) => { const m = { name: nm, pbrMetallicRoughness: { baseColorTexture: { index: glb.texture(c, 'image/jpeg', nm + '_color') }, metallicRoughnessTexture: { index: glb.texture(o, 'image/jpeg', nm + '_orm') } }, normalTexture: { index: glb.texture(n, 'image/jpeg', nm + '_normal') }, ...x }; if (e) { m.emissiveTexture = { index: glb.texture(e, 'image/png', nm + '_night') }; m.emissiveFactor = [0, 0, 0]; m.extras = { nightEmissiveFactor: [1, 1, 1], nightEmissiveStrength: GLOW }; } return glb.material(m); };
   const root = glb.node({ name, translation: [cx, 0, cz], extras: { units: 'metres', up: '+Y', east: '+X', south: '+Z', ...origin } }), rel = P => P.map((q, i) => i % 3 === 0 ? q - cx : i % 3 === 2 ? q - cz : q); let total = 0;
+  if (field) total += addFieldMarks(glb, root, W0.city.stadium, cx, cz);
   // For roadTable.js, which leaves a bridge's lines to the shader: those on the ground are shapes of their own
   const cornersOf = (S, t, keys) => [0, 1, 2].map(j => { const c = t * 3 + j, P = S.a.get('position'), four = keys.flatMap(k => Array.from(S.a.get(k).slice(c * 4, c * 4 + 4))); if (S.mat.userData.bakeTop) { const seat = S.a.get('aS'), at = S.a.get('uv'); four.push(...(seat ? seat.slice(c * 4, c * 4 + 4) : [at[c * 2], -at[c * 2 + 1], 0, 0])); } return [P[c * 3], P[c * 3 + 2], P[c * 3 + 1], +(S.kind === 'deck' || (S.mat.userData.bakeTop ? !S.a.has('aS') : onDeck(S.a.get('aA')[c * 4 + 3]))), ...four, ...Array(12 - four.length).fill(0)]; });
   // Lines and crossings as shapes of their own, in plain worn colors

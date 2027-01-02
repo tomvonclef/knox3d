@@ -1,3 +1,7 @@
+import { NodeIO } from '@gltf-transform/core';
+import { Glb } from '../tools/glb.js';
+import { fieldMarks, addFieldMarks } from '../tools/fieldMarks.js';
+import { collectParts } from '../tools/city/convert.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Scene, ShaderLib, Vector3 } from 'three';
@@ -99,4 +103,41 @@ test('the converted city leaves the Pilot marks to the game, in its pictures and
   const { stadium } = sources();
   assert.doesNotMatch(stadium.glsl, /pilot/i);
   assert.match(stadium.glsl, /fieldSEC\(v\)/);
+});
+
+test('the field palette carries every stripe, hash and the outlined midfield mark', async () => {
+  const [{points:white},{points:orange}] = fieldMarks();
+  const covers = (points,x,z) => {
+    for (let i=0; i<points.length; i+=6) {
+      const [a,b,c,d,e,f] = points.slice(i,i+6);
+      const side = (u,v,h,k) => (x-u)*(k-v) - (z-v)*(h-u);
+      assert.ok((c-a)*(f-b) < (d-b)*(e-a), 'upward face with area');
+      if (side(a,b,c,d)>=0 && side(c,d,e,f)>=0 && side(e,f,a,b)>=0) return true;
+    }
+    return false;
+  };
+  for (let yard=-50; yard<=50; yard++) {
+    const x = yard*.9144;
+    for (const z of [-23.9,-6.1,6.1,23.9]) {
+      assert.ok(covers(white,x+.059,z));
+      assert.ok(!covers(white,x+.061,z));
+    }
+    assert.equal(covers(white,x,5), yard%5===0);
+  }
+  assert.ok(covers(orange,0,0) && !covers(white,0,0));
+  assert.ok(covers(white,1,0) && !covers(orange,1,0));
+  assert.ok(!covers(white,22.86,11.43) && !covers(white,-22.86,11.43));
+
+  const glb = new Glb(), root = glb.node({name:'a6',translation:[-448,0,832]});
+  const count = addFieldMarks(glb,root,{cx:-431.2,cz:843.3,a:.9633,y:14.23},-448,832);
+  const doc = await new NodeIO().readBinary(new Uint8Array(await glb.done().arrayBuffer()));
+  const parts = await collectParts(doc);
+  assert.equal(parts.length,1);
+  const [part] = parts;
+  assert.ok(part.exact && !part.image);
+  assert.equal(part.indices.length,3*count);
+  assert.ok(count < 750);
+  assert.equal(part.night.colors.length,2);
+  assert.ok(part.night.colors.every(c=>c>0));
+  assert.ok(Math.abs(part.position[1]-14.27)<1e-5);
 });
