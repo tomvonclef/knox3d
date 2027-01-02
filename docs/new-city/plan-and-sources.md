@@ -91,7 +91,7 @@ for c in ('3dep-lidar-copc', 'naip'):
 
 ### Lidar: check projection, units and date
 
-- **Projection and units.** Planetary Computer's tiles were converted to UTM meters. Tiles from the National Map or AWS may use another projection, or feet. `1_lidar.py` converts nothing: it takes the frame's own meters for granted. Feet put heights outside its limits, and the points vanish without a message.
+- **Projection and units.** Planetary Computer's tiles were converted to UTM meters. Tiles from the National Map or AWS may use another projection, or feet. Read both from the file's header. `1_lidar.py` converts nothing: it takes the frame's own meters for granted. Feet put heights outside its limits, and the points vanish without a message.
 - **Newer surveys.** Planetary Computer lists lidar only up to January 2022. Look in the National Map for a later one before you settle for an old survey.
 - **Compressed tiles** (`.laz`) need the `lazrs` package next to `laspy`. [`requirements.txt`](../../tools/audit/requirements.txt) has both.
 - **Don't trust the date in a tile's listing.** The Knoxville lidar tiles say January 1, 2017, and the survey was flown in 2016. Look up the project's report for the flight dates, and whether leaves were on the trees.
@@ -136,7 +136,6 @@ This is how this project handles them. It isn't legal advice.
 | Material | What it asks of you | What we do |
 |---|---|---|
 | Public domain (USGS, USDA) | Nothing. A credit is polite. | Credit with project and year |
-| CC0 | Nothing | Credit anyway. Use it for scanned materials. |
 | ODbL (OpenStreetMap) | Credit. A database made from it, if published, must be ODbL too. A picture or render made from it needs the credit, but not the same license. | All map data is ODbL, in files of its own |
 | CC BY, CC BY-SA | Credit, and for SA the same license on adaptations | Look only. Nothing of the picture is copied. |
 | Murals, sculptures, logos | They belong to their artists and owners | Left out of CC0, with the artist named |

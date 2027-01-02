@@ -22,7 +22,6 @@ The ground has one height every 4 m. Triangles join the heights. Where a wall or
 
 - **Recognize it:** drive at eye height, in both directions. The lane tilts toward a wall, a bank covers the edge line, or the road falls away from a bridge end. From above and from the sidewalk views used for buildings it looks fine.
 - **Measure it:** compare the drawn pavement with raw ground returns across the whole street, from curb to curb. The centerline alone hides it.
-- **Cause:** the grid, not the survey.
 - **Knoxville:** 17 stretches. Neyland Drive climbed up to 8.7 m under a transit station, and one side of World's Fair Park Drive was up to 3.8 m too low. [Pull request #260](https://github.com/tomvonclef/knox3d/pull/260) (merged) is the example to copy. `src/streetBeds.js` has the code, and [Streets beside walls and under wide decks](../../references/street-beds.md) lists the stretches, the estimates and what is still wrong.
 
 **The fix: give each street a bed.**

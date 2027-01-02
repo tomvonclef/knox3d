@@ -27,13 +27,13 @@ Examples are from Knoxville unless they say otherwise. Most figures come from th
 
 | Part | Covers | Read it when |
 |---|---|---|
-| [Plan and sources](plan-and-sources.md) | Area, coordinate frame, grids, budgets, open data, licenses, photographs | Before anything else |
+| [Plan and sources](plan-and-sources.md) | Area, coordinate frame, grids, open data, licenses, photographs | Before anything else |
 | [First run](first-run.md) | The fewest steps to plain streets and buildings, and everything that is tied to Knoxville | You have a place and want to see it |
 | [The pipeline](pipeline.md) | Order of the steps, output files, randomness, hand corrections, safe rebuilds | You turn downloads into map data |
 | [Streets and ground](streets-and-ground.md) | Ground, roads, bridges, rails, water, curbs, paint, street furniture | You build anything at street level, or a lane looks tilted |
 | [Buildings and photographs](buildings-and-photos.md) | Roofs, generated fronts, landmarks modeled by hand from photographs | You fit roofs, generate fronts or model a landmark |
 | [Light, distance and walking](light-and-walking.md) | Day and night, flicker, changes of detail with distance, walking surfaces | It should look right at any hour, and people should walk on it |
-| [Performance and export](performance.md) | Blocks, what an export loses, phones and ordinary Windows laptops | You export blocks, stream them or test on weaker devices |
+| [Performance and export](performance.md) | Budgets, blocks, what an export loses, phones and ordinary Windows laptops | You export blocks, stream them or test on weaker devices |
 | [Checks](checks.md) | Tests that pay off, driving and walking the city, random audits | You want to find faults before others do |
 | [Working with several agents](working-with-agents.md) | Sharing edits, reviews, builds and docs | More than one person or agent edits the model |
 
@@ -41,7 +41,7 @@ Examples are from Knoxville unless they say otherwise. Most figures come from th
 
 This order is *advice*. Knoxville was built in a different one, and ground repairs and export tests cost more because they came late.
 
-1. **Decide and write down the plan:** coordinate frame, area, grid spacings, block size, budgets and licenses. Download the inputs once and pin them with checksums.
+1. **Decide and write down the plan:** coordinate frame, area, grid spacings, block size, [budgets](performance.md#draw-calls-and-triangles) and licenses. Download the inputs once and pin them with checksums.
 2. **Get the ground and streets right before anything stands on them.** Clean the survey and dig out the false ground under bridges. Set streets to the surveyed height from curb to curb, and level the ground across rail tracks. Put the step at the wall, outside the lane. Cut the water's outline into the mesh.
 3. **Write the cheap geometry checks early:** steep streets, holes, piers or posts in lanes, leaning or bumpy rails, and level faces that flicker.
 4. **Drive the main streets and walk the main sidewalks in plain gray boxes,** before you add detail. Fix causes in the pipeline, not single places.

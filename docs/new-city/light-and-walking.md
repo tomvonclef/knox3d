@@ -13,7 +13,6 @@ Part of [Model a new city](README.md). Before: [Buildings and photographs](build
 ## Night
 
 - **Keep apart what gives light and what is lit.** A mural or white planter isn't a lamp. If an export guesses from the color, pale things glow. Store a surface's own light separately and let lamplight fall on everything by one function.
-- **Recognize it:** at night a painted wall is brighter than the wall beside it.
 - **Strong lights turn white.** A red signal whose strength is above the screen's range becomes cream. Scale by the strongest channel and keep the hue. Then look for every producer: generated signals and hand-modeled ones needed separate repairs here.
 - **Dark values need all 8 bits.** Colored patches on dim walls came from rounding and from sharing nearly equal patches. Store night pictures without loss.
 - **Repair lost light before you turn up the strength.** A correction factor hides the fault and is wrong once the fault is repaired.

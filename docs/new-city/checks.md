@@ -35,7 +35,7 @@ A first run finds hundreds of old faults. Store them in a file, with a reason fo
 
 ### Prove that the test can fail
 
-Break the code on purpose, see the test fail, then restore it. Plant faults above all where the check skips something: on bridges, at block edges, below decks.
+Break the code on purpose, see the test fail, then restore it. A suite that looks thorough may miss many planted faults, above all in things that are only drawn, such as light. Plant faults above all where the check skips something: on bridges, at block edges, below decks.
 
 ## Tests of low value
 
@@ -44,7 +44,6 @@ Break the code on purpose, see the test fail, then restore it. Plant faults abov
 | Exact numbers of triangles or cars | Blocks harmless and useful changes | A limit with about 25% of headroom, or a check for waste |
 | Screenshots that nobody judges | A block with all textures blanked passed | A few views that each show something different, plus a test for blank pictures |
 | Searching the source with a pattern | Breaks on harmless edits and passes real faults | Test the result |
-| Wording of errors, names of exports | Never finds a fault that matters | Leave out |
 | Deep comparison of two meshes | A failure prints every vertex and may hang | Compare names or hashes |
 | A test on an empty or toy world | Passes while the real one fails | Load the real map where placement matters |
 
@@ -64,7 +63,7 @@ Reviews of favorite views passed again and again. The first drive along the main
 
 ### How
 
-1. Take a picture at eye height every 25 to 40 m, in **both** directions: 1.4 m in a lane for a driver, 1.6 m on both sidewalks for a walker, every few meters.
+1. Take a picture at eye height in **both** directions: every 25 to 40 m at 1.4 m in a lane for a driver, and every few meters at 1.6 m on both sidewalks for a walker.
 2. Put them on contact sheets, in order, with the position printed on each. Use pictures large enough to see a curb. Look at each one.
 3. Walk squares around the edge and through the middle, and every alley.
 4. For each fault, write position, cause and repair. **Look for the cause first.** One cause explained 17 stretches of road here.

@@ -36,13 +36,13 @@ What made reviews useful:
 - They run the new tests on the *old* code, and plant faults in the new code.
 - They compare a hash of every mesh before and after, to find changes that nobody intended.
 - They separate what must be fixed from what would be nice, and ask of each fault whether it is new.
+- They say what they didn't test.
 - After the repair they read only the difference. Several repairs brought new faults. Stop when what is left is older or cosmetic.
 
 ## Sharing one computer
 
 - Run the full suite in CI, in parallel parts. Locally, run only the tests for what you changed.
 - Queue the jobs that use a browser or the graphics card. Few slots and short turns work. A flag for jumping the queue starves the others.
-- Give each agent its own port and its own output folder.
 - Worktrees with city exports are large. Delete your own when you finish.
 
 ## Builds

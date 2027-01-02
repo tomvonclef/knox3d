@@ -112,6 +112,6 @@ A phone browser has a hard memory limit, and graphics memory counts toward it. S
 
 ## Building the export
 
-- **Rebuild only blocks whose inputs changed.** Take a fingerprint of triangles, materials, sign pixels and shader code with the values that it uses. Shared inputs such as terrain rebuild everything, so gather those changes into one release.
+- **Rebuild only blocks whose inputs changed.** Take a fingerprint of triangles, materials, sign pixels and shader code with the values that it uses. Shared inputs such as terrain, map data and shaders rebuild everything, so gather those changes into one release.
 - **Two identical runs should give the same bytes.** Some ground textures here differ by a few hundred bytes from run to run, so don't compare raw bytes of those.
 - **Release model, blocks and walking data from one commit.** Mark trial builds as prereleases, so that no app picks them up.
