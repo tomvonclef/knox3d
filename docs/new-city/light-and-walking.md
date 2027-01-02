@@ -4,7 +4,7 @@ Part of [Model a new city](README.md). Before: [Buildings and photographs](build
 
 ## Color and daylight
 
-- **Fix the light before you tune colors.** Choose one tone mapping, one sky and one sun, then judge materials. Each later change to the light shifts every color.
+- **Fix the light before you tune colors.** Choose one tone mapping, one sky and one sun, then judge materials.
 - **Compare a patch of ground and a patch of white paint** in the photograph and the render. They show exposure and white balance. Only then blame a material.
 - **Take the lightness of paving from aerials as one value per area,** not per pixel. That leaves out shadows and cars.
 - **Random grain hides real detail.** When paving joints don't show, reduce the grain before you enlarge the texture.
@@ -13,11 +13,9 @@ Part of [Model a new city](README.md). Before: [Buildings and photographs](build
 ## Night
 
 - **Keep apart what gives light and what is lit.** A mural or white planter isn't a lamp. If an export guesses from the color, pale things glow. Store a surface's own light separately and let lamplight fall on everything by one function.
-- **Recognize it:** at night a painted wall is brighter than the wall beside it.
 - **Strong lights turn white.** A red signal whose strength is above the screen's range becomes cream. Scale by the strongest channel and keep the hue. Then look for every producer: generated signals and hand-modeled ones needed separate repairs here.
 - **Dark values need all 8 bits.** Colored patches on dim walls came from rounding and from sharing nearly equal patches. Store night pictures without loss.
 - **Repair lost light before you turn up the strength.** A correction factor hides the fault and is wrong once the fault is repaired.
-- **Lamps light their surroundings.** A bright bulb with a dark ceiling and dark paving looks wrong. Match the lamp, the surface it lights and the shadow separately.
 - **Everything that draws into the picture needs the night:** haze, dust, sprites, far land.
 
 ## Level faces flicker
@@ -29,15 +27,7 @@ Buildings that are drawn twice flicker in the same way. It happens at the edges 
 ## Distance
 
 - **Fade fine patterns to their average color** before one repeat gets near two pixels. Measure it: move the camera slowly and take the average change from frame to frame. Look up what else uses the same constant. One number here also faded window bars and carved stone.
-- **Detail changes should be hard to see.** Walk toward an object and back. Look for holes, changed outlines and a changed footing. Exchange trees over a zone, part by part, not whole crowns at once.
-- **Far land must meet the city's edge exactly,** with the same points, heights and normals.
-- **Objects on far land stand on the land that is *drawn* there,** not on finer survey heights. Otherwise trees and houses float.
-- **A near clipping distance that is too small** causes streaks on distant faces.
-
-## Seasons and trees
-
-- Leaf-off and leaf-on are two models of one tree. Set the season before you compare with a photograph.
-- Dense woods cost time through leaves that lie behind each other, not through triangles. See [Trees cost more than buildings](performance.md#trees-cost-more-than-buildings).
+- **Exchange trees over a zone,** part by part, not whole crowns at once.
 
 ## Walking
 
