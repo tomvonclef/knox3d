@@ -26,7 +26,7 @@ if not ONLY and need('dl/usa_structures/usa.json'):
         d = arc('https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/USA_Structures_View/FeatureServer/0', resultOffset=o, resultRecordCount=1000); r += d['features']; o += 1000
         if len(d['features']) < 1000: break
     put('dl/usa_structures/usa.json', json.dumps({'type': 'FeatureCollection', 'features': r}).encode())
-# Microsoft building outlines (ODbL): used only to check
+# Microsoft building outlines (CDLA Permissive 2.0): used only to check
 if not ONLY and need('dl/ms/ms_local.json'):
     rows = csv.DictReader(io.StringIO(get('https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv').decode())); o = []
     for r in rows:

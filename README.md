@@ -28,7 +28,7 @@ The [flat roof survey](references/roof-layouts.md) covers sixteen sites, includi
 
 The [Cumberland campus roofs](references/university/cumberland-and-west.md#taylor-hoskins-and-mossman) include Taylor’s rotunda, the stepped roofs around the Hoskins tower and the open equipment yard at Mossman. The [Mossman entrance](references/university/cumberland-and-west.md#mossman-equipment-and-roof-edges) has a stepped brick facade, recessed stone arch and diagonal approach from Cumberland. The [campus](references/university.md) and [riverfront](references/riverfront.md) notes cover the surveyed roof profiles at Dabney–Buehler, Hodges Library, the Haslam Business Building, Min Kao, the Student Union and the industrial yard near Council Place. Min Kao's round corner, roof terrace, brick walls, sign and grounds are modeled from the same survey. Use the viewer or a fresh export for the roof planes. GIS footprints store horizontal part tops.
 
-[Scenes](#scenes) · [Web viewer](#see-it-in-a-browser) · [Exporting & streaming](docs/exporting.md) · [How accurate it is](ACCURACY.md) · [Checks](docs/checks.md)
+[Scenes](#scenes) · [Web viewer](#see-it-in-a-browser) · [Exporting & streaming](docs/exporting.md) · [How accurate it is](ACCURACY.md) · [Checks](docs/checks.md) · [Model a new city](docs/new-city/README.md)
 
 ![The gold glass of the Sunsphere against the downtown Knoxville skyline in late afternoon](images/sunsphere.webp)
 
@@ -49,6 +49,8 @@ The viewer can show the city in [spring, summer, autumn or winter](docs/architec
 | `tools/audit/` | [Measures the map](tools/audit/README.md) against the survey, aerials and OpenStreetMap | finding out what is wrong or whether a repair worked |
 | `tools/` | The exporter, converters and checks | making more scenes |
 | `docs/`, `references/`, `checks/` | Exporting, architecture, verification guides, photo references and check logs | contributors and model reviewers |
+
+**Starting another city?** [Model a new city](docs/new-city/README.md) explains the method step by step: where to get open data, how to build streets and buildings from it, which mistakes cost the most here and how to check the result.
 
 ## Scenes
 
@@ -131,7 +133,7 @@ See [Exporting and streaming](docs/exporting.md) for:
 - Exporting custom blocks (`tools/export.mjs`), World's Fair Park, The Hill and Neyland Stadium
 - Baking options (`--density`, `--sheet`, `--ground`, `--cars`) and water/canopy handling
 - Converting `.glb` scenes to `.blend` or OpenUSD (`tools/convert.py`)
-- Downloading or building 61 streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
+- Downloading or building the streaming blocks for Babylon Lite (`downloadCity`, `npm run city`)
 
 ### Try the streaming preview
 
