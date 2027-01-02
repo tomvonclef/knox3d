@@ -195,11 +195,8 @@ are about 90 cm apart, compared with 1.2 m for the seven generated bars.
 Back-projecting each visible end onto the road gives bars about 3 m long.
 For the eight full bars, the median distance to the closest projected pair
 of model ends fell from 44 to 6 pixels at 1360 wide, averaging the two
-end errors per pair. This is a fit to that photograph. The modeled median
-extends farther north, so stop after nine bars, pull the last back 21 cm
-and shorten the stop line at the island. All 8,820 samples of the resulting
-paint are on pavement and at least 25 cm inside the curb. The park,
-signals, pavers and the walk across the other carriageway are unchanged.
+end errors per pair. This is a fit to that photograph. Bars 9 to 13 continue at the same spacing to
+the tip of the median, as the 2025 aerial shows. The stop line ends at the tip too.
 
 ## Locust Street at Clinch Avenue
 

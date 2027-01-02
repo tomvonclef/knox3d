@@ -44,7 +44,11 @@ export function planted(W) {
   const t = W.trees, keep = []; for (let i = 0; i < W.nTrees; i++) if (!near(t.x[i] / 10, t.z[i] / 10, 3.6) && !grove(t.x[i] / 10, t.z[i] / 10)) keep.push(i);
   const own = keep.findIndex(i => i >= W.nMapped), fill = own < 0 ? [] : keep.splice(own), at = keep.length + all_.length;
   const n = at + fill.length, all = (A, k, f) => { const o = new A.constructor(n * k); keep.forEach((id, i) => { for (let j = 0; j < k; j++) o[i * k + j] = A[id * k + j]; }); all_.forEach((s, i) => { for (let j = 0; j < k; j++) o[(keep.length + i) * k + j] = f(s, j); }); fill.forEach((id, i) => { for (let j = 0; j < k; j++) o[(at + i) * k + j] = A[id * k + j]; }); return o; };
-  return Object.assign(Object.create(W), { nTrees: n, nFill: at, trees: { x: all(t.x, 1, s => s.x * 10), z: all(t.z, 1, s => s.z * 10), y: all(t.y, 1, () => 0), h: all(t.h, 1, s => s.h * 7), r: all(t.r, 1, s => s.r * 20), c: all(t.c, 3, (s, j) => s.c[j]), f: Int8Array.from({ length: n }, (_, i) => all_[i - keep.length]?.form ?? -1), on: Float32Array.from({ length: n }, (_, i) => all_[i - keep.length]?.y ?? NaN) } });
+  const out = Object.assign(Object.create(W), { nTrees: n, nFill: at, trees: { x: all(t.x, 1, s => s.x * 10), z: all(t.z, 1, s => s.z * 10), y: all(t.y, 1, () => 0), h: all(t.h, 1, s => s.h * 7), r: all(t.r, 1, s => s.r * 20), c: all(t.c, 3, (s, j) => s.c[j]), f: Int8Array.from({ length: n }, (_, i) => all_[i - keep.length]?.form ?? -1), on: Float32Array.from({ length: n }, (_, i) => all_[i - keep.length]?.y ?? NaN) } });
+  // The trunk of one on the West Summit Hill median, mapped in the gutter.
+  const { x, z } = out.trees;
+  for (let i = 0; i < at; i++) if (x[i] === -1321 && z[i] === -3434) { x[i] = -1300; z[i] = -3424; }
+  return out;
 }
 // what each stands in: a kerbed bed where it stands out among the parked cars, an iron grate on the sidewalk, a ring of mulch in grass
 export const PITS = {

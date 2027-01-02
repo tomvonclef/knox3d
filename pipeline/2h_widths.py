@@ -116,6 +116,44 @@ dale_ramp, dale_mouth, dale_island = [shapely.Polygon(r) for r in json.loads((DA
 circle, *beds = json.loads((DATA.parents[1] / 'src/circlePark.json').read_text())
 circle_park = shapely.Polygon(circle)
 medians = unary_union([shapely.Polygon(r) for r in beds])
+# West Summit Hill Drive. The rounding below fills any gap of less than 9 m
+# between two roadways, and the mapped widths reach into the median too, so
+# cut out the seven measured islands. Within the measured stretch the outer
+# curbs replace the mapped ones, which stand up to 5 m too far out.
+hill = json.loads((DATA.parents[1] / 'src/summitMedian.json').read_text())
+islands = unary_union([shapely.Polygon([r[:2] for r in rows] + [r[2:4] for r in rows[::-1]]).buffer(0) for rows in hill])
+medians = medians.union(islands)
+hill_lanes, hill_strip, hill_verge = [], [], []
+sides = [[[(np.array(r[k * 2:k * 2 + 2]), np.array(r[4 + k * 2:6 + k * 2])) for r in rows if r[4 + k * 2] is not None]
+          for k in (0, 1)] for rows in hill]
+def onward(pairs, at, length, out=0):
+    """One more pair past an end, straight on, its outer curb `out` farther away."""
+    (a, b), (_, q) = pairs[at], pairs[-4 if at else 3]
+    along = (b - q) / np.linalg.norm(b - q) * length
+    return a + along, b + along + (b - a) / np.linalg.norm(b - a) * out
+for k in (0, 1):
+    runs = [sides[0][k]]
+    for n in range(1, 7):
+        # no street joins on this side of the opening, so the curb runs on
+        if n in (3, 4) or k == 0 and n in (1, 6):
+            runs[-1] = runs[-1] + sides[n][k]
+        else:
+            runs.append(sides[n][k])
+    for n, pairs in enumerate(runs):
+        beyond = lambda p, q: q + (q - p) * 8 / np.linalg.norm(q - p)
+        # one half of the street, and the same with 8 m of ground beyond its curb
+        for (a, b), (c, d) in zip(pairs, pairs[1:]):
+            hill_lanes.append(shapely.Polygon([a, b, d, c]).buffer(.01))
+            hill_strip.append(shapely.Polygon([a, beyond(a, b), beyond(c, d), c]).buffer(.01))
+            if np.linalg.norm(a - c) > 4 and any(np.allclose(a, s[k][-1][0]) for s in sides):
+                hill_verge.append(shapely.Polygon([b, beyond(a, b), beyond(c, d), d]))
+        # Toward a corner the curb runs on for 10 m, and the rounding below makes
+        # the turn. The first ones start beside the wider mapped curb.
+        for at, out in ((0, 0 if n else 2), (-1, 0)):
+            (a, b), (c, d) = pairs[at], onward(pairs, at, 10, out)
+            hill_strip.append(shapely.Polygon([b, beyond(a, b), beyond(c, d), d]).buffer(.01))
+hill_lanes, hill_strip, hill_verge = (unary_union(a) for a in (hill_lanes, hill_strip, hill_verge))
+on_hill = lambda r: r[3].endswith('Summit Hill Drive') and r[2] == 2 and r[5]
 # Restore the mapped centerline through the trees. A narrower road
 # needs to replace the previous width on both sides of the line.
 carmichael = unary_union([path(r) for r in city['roads'] if r[3] == 'Carmichael Street'])
@@ -151,7 +189,7 @@ interstate = shapely.Polygon(json.loads((DATA.parents[1] / 'src/interstateApron.
 # Volunteer Landing. The service lane opens into a wider two-way
 # mouth at Walnut, around the planted edge beside the footbridge.
 walnut = shapely.Polygon(json.loads((DATA.parents[1] / 'src/walnutMouth.json').read_text()))
-aprons = unary_union([walnut, interstate, callaway, ramp, divider, parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
+aprons = unary_union([hill_strip, walnut, interstate, callaway, ramp, divider, parkway, walks, melrose, locust, circle_park, medians, dale_island, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 
 # Highland at 14th. Replace both mapped edges, including the sidewalk
 # inside the old road at the narrow crossing. The profiles end at full
@@ -178,7 +216,11 @@ wide = unary_union([streets, *extra])
 region = wide.union(aprons).union(corridor).union(verge).union(junction)
 extra.extend([parkway, locust, circle_park, dale_ramp, dale_mouth, florida, hall, council, cooper, neyland, muroran, north])
 near = region.buffer(40)
-street = unary_union([path(r).buffer(WIDTH.get(r[3], r[1] / 10) / 2, quad_segs=16) for r in city['roads']
+def roadway(r):
+    shape = path(r).buffer(WIDTH.get(r[3], r[1] / 10) / 2, quad_segs=16)
+    return shape.difference(hill_strip) if on_hill(r) else shape.difference(hill_verge)
+extra.append(hill_lanes)
+street = unary_union([roadway(r) for r in city['roads']
                       if r[2] <= 4 and not r[4] and path(r).intersects(near)] + extra)
 street = street.buffer(4.5, quad_segs=16).buffer(-4.5, quad_segs=16).difference(shapely.Polygon(refuge)).difference(island)
 street = street.difference(corridor).union(cooper_north).difference(medians).difference(dale_island)
@@ -233,8 +275,12 @@ before = part.copy()
 rim = shapely.dwithin(points, island, FULL) | shapely.contains(corridor, points)
 rim |= shapely.contains(verge, points) | shapely.contains(junction, points)
 rim |= shapely.dwithin(points, medians, FULL) | shapely.dwithin(points, dale_island, FULL)
+rim |= shapely.dwithin(points, hill_lanes, FULL)
 rim |= shapely.dwithin(points, walks, FULL) | shapely.dwithin(points, divider, FULL)
-part[close] = np.where(rim, new, np.maximum(part[close], new)).astype('u1')
+# Beside the Summit Hill strip curbs only move in. That also keeps the narrow
+# median on Walnut, which the rounding would fill.
+beside = shapely.dwithin(points, hill_strip, FULL + 1.5)
+part[close] = np.where(rim, new, np.where(beside, np.minimum(part[close], new), np.maximum(part[close], new))).astype('u1')
 print('texels changed', int((part != before).sum()))
 if (part != before).any():
     curb[np.ix_(rows, cols)] = part

@@ -33,6 +33,7 @@ import { dogParkLamps } from './dogPark.js';
 import { historyLamps } from './historyCenter.js';
 import { sidewalk } from './curbs.js';
 import { besideCover } from './covers.js';
+import { besideHill } from './hillMedian.js';
 import { besideDriveway } from './driveways.js';
 import { CLINCH_LAMPS, clinchLamp } from './clinch.js';
 import { DAYLIGHT_LAMPS } from './daylight.js';
@@ -214,7 +215,7 @@ export function lampPlan(W, idx) {
   const lamps = [], western = onWestern(W);
   let skipped = 0;
   for (let lamp of out) {
-    const spot = lamp[4] < 5 && clearSpot(lamp[0], lamp[2]);
+    const hill = lamp[4] < 5 && besideHill(lamp[0], lamp[2]), spot = hill && clearSpot(...(hill[2] ? hill : [lamp[0], lamp[2]]));
     if (spot && spot[0] !== lamp[0]) lamp = [spot[0], W.walkAt(...spot), spot[1], lamp[3], lamp[4]];
     const [x, y, z, , k] = lamp;
     // The steel signal occupies the History Center corner.
@@ -638,6 +639,10 @@ export function buildStreet(W, city, scene, q, idx, kit, { onPut = null } = {}) 
       [x,z] = mimosaPoint(x,z);
       y = W.walkAt(x,z);
     }
+    const hill = besideHill(x, z);
+    // No parking lane on West Summit Hill Drive, so no meters either.
+    if (!hill || kind === 'meter' && hill[2]) return;
+    if (hill[2]) { [x, z] = hill; y = W.walkAt(x, z) - .02; }
     if (summitFixture(x, z) || !clearSpot(x, z) || gayJunction(x,z) || abutmentClearance(x,z) || curbClosed(x, z) || onLocustApproach(x,z) || onMarion(x,z) || onCouncil(x,z) || onFlorida(x,z) || onMuroran(x,z) || onNeylandApron(x,z) || onCooper(x,z)) return;
     // Only the meters belong beside this parking row. Keep generic
     // planters, benches and signs out of the bays and tree openings.
@@ -751,9 +756,9 @@ export function buildStreet(W, city, scene, q, idx, kit, { onPut = null } = {}) 
     const n = 1 + (R() * 3 | 0), inGarden = Math.hypot(x - 499.42, z - 182.69) < .2;
     for (let i = 0; i < n; i++) {
       const bearing = a + (R() - .5) * .1, tint = pick(NB);
-      if (!inGarden && !summitFixture(x, z) && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
+      if (!inGarden && besideHill(x, z) && !summitFixture(x, z) && !gayJunction(x,z) && !curbClosed(x, z)) S.put('news', x + Math.cos(a) * i * .52, y, z - Math.sin(a) * i * .52, bearing, 1, tint);
     }
-  } else if (k < .45 && !summitFixture(x, z) && clearSpot(x, z) && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
+  } else if (k < .45 && besideHill(x, z) && !summitFixture(x, z) && clearSpot(x, z) && !curbClosed(x, z) && !onLocustApproach(x,z) && !onMarion(x,z) && !onCouncil(x,z) && !onFlorida(x,z) && !onMuroran(x,z) && !onNeylandApron(x,z) && !onCooper(x,z)) { [x, z] = besideCover(W.cover, x, z, .5); S.put('box', x, y, z, a, 1); } });
   // iron fences round the trees on Market Square
   for (const [x, z, fenced] of squareTrees(W)) S.put(fenced ? 'fence' : 'square', x, W.walkAt(x, z), z, .4225, 1);
   for (const [x, z, a] of seats) S.put('bench', x, W.walkAt(x, z), z, a, 1);

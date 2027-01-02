@@ -35,6 +35,7 @@ export const arrows = [
   ['East Hill Avenue', '7997,472', '32 1 -L, 48 1 -L'],
   ['East Summit Hill Drive', '3322,-7047', '9 0 L, 9 1 L'],
   ['West Summit Hill Drive', '413,-4666', '20 0 L'],
+  ['West Summit Hill Drive', '-1617,-3006', '115 0 L, 130 0 L'],
   ['South Gay Street', '3366,175', '29 1 -L, 75 1 L'],
   ['South Gay Street', '3794,1133', '24 0 -R, 24 1 -T, 26 2 L, 72 2 L'],
   ['11th Street', '-6240,-2054', '39 0 -R'],

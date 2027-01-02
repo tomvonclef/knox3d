@@ -55,7 +55,16 @@ const off = [
   [319.26, -550.56],
   // Between the walls of the two tunnels' trenches, paved from side to side
   [-193.77, -166.12], [-220.15, -200.4], [-388.1, -283.64], [-278.7, -176.9],
-  [-381.6, -318.59]
+  [-381.6, -318.59],
+  // Signals and lamps in the crossings and lanes of West Summit Hill Drive,
+  // where neither the survey nor an aerial shows a pole. Those on the tips
+  // of the median stay.
+  [-286.34, -241.72], [-149.5, -296.2], [-1.12, -459.7], [1.02, -454.05],
+  [96.38, -499.48], [144.16, -551.44], [277.14, -674.02],
+  [102.89, -491.13], [170.84, -567.47], [276.29, -673.1],
+  // Meters and a hydrant in its crossings and turn lanes
+  [277, -673.76], [254.1, -664.93], [260.44, -667.52], [272.46, -671.9],
+  [278.48, -674.09], [284.49, -676.28], [-284.27, -244.72]
 ];
 
 // Posts that the October 2025 aerial or the 2016 survey shows close by.
@@ -76,7 +85,10 @@ const moved = [
   // just off the pavement beside them
   [-420.63, -310.22, -415.7, -298.8], [-415.83, -342.93, -410.2, -342.5],
   [-308.87, -206.12, -307.4, -199.9], [-448.98, -342.03, -446.8, -344.8],
-  [-250.88, -146.14, -253.8, -143.6], [-300.01, -749.12, -299.8, -745.1]
+  [-250.88, -146.14, -253.8, -143.6], [-300.01, -749.12, -299.8, -745.1],
+  // On the tips of the West Summit Hill median. The October 2025 aerial shows
+  // the second pole's shadow.
+  [94.08, -505.15, 94, -502.9], [154.06, -568.94, 157.5, -567.8]
 ];
 
 const at = (rows, x, z) => rows.find(([a, b]) => Math.abs(a - x) < .06 && Math.abs(b - z) < .06);

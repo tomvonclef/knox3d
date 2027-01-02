@@ -286,7 +286,9 @@ const MEDIAN = .7;                // bare strip between two opposite roadways
 // dividers come from medians.js: measured strips between two roadways.
 // narrowed(r) comes from curbs.js: { from, to, left or right } where a measured curb
 // stands inside the mapped road.
-export function laneLayout(roads, { near, at, height, dividers = [], beside = () => 0, narrowed = () => null }) {
+// measured(r, x, z, dx, dz) comes from hillMedian.js: both edges of the pavement, in
+// meters to the right of that point. The lanes there follow its width.
+export function laneLayout(roads, { near, at, height, dividers = [], beside = () => 0, narrowed = () => null, measured = () => null }) {
   const rank = (a, b) => a.cl - b.cl || b.nl - a.nl || !a.name - !b.name || b.L - a.L || a.i - b.i;
   const level = (r, s, o, t) => Math.abs(height(r, s) - height(o, t)) < 2.2;
   const ends = r => [[r.p[0], at(r, 0).slice(2)], [r.p.at(-1), at(r, r.L).slice(2).map(v => -v)]];
@@ -329,13 +331,16 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
   }
 
   function frame(r) {
-    const hw = r.w / 2, n = Math.max(2, Math.ceil(r.L / 3)), lo = [], hi = [];
-    let divided = 0;
+    const hw = (r.mapped ?? r.w) / 2, n = Math.max(2, Math.ceil(r.L / 3)), lo = [], hi = [];
+    let divided = 0, surveyed = false;
     for (let k = 0; k <= n; k++) {
       const s = r.L * k / n, [x, z, dx, dz] = at(r, s);
       let a = -hw, b = hw;
-      const m = r.one && divider(x, z, dx, dz);
-      if (m && m[0] * m[1] > 0) {
+      const curbs = measured(r, x, z, dx, dz), m = r.one && !curbs && divider(x, z, dx, dz);
+      if (curbs) {
+        surveyed = true;
+        [a, b] = [Math.max(-r.w / 2, curbs[0]), Math.min(r.w / 2, curbs[1])];
+      } else if (m && m[0] * m[1] > 0) {
         divided++;
         if (m[1] < 0) a = Math.max(a, m[1] + .15); else b = Math.min(b, m[0] - .15);
       } else if (r.one) for (const h of others(r, s, x, z, 16)) {
@@ -372,7 +377,9 @@ export function laneLayout(roads, { near, at, height, dividers = [], beside = ()
     const read = (list, s) => { const f = Math.min(Math.max(s / r.L, 0), 1) * n, k = Math.min(n - 1, f | 0); return list[k] + (list[k + 1] - list[k]) * (f - k); };
     const low = s => read(L, s), high = s => read(H, s);
     return { lo: low, hi: high, marks(s) {
-      const m = marks.find(q => s < q.until) ?? marks.at(-1), w = divided > n / 4 ? high(s) - low(s) : width;
+      const m = marks.find(q => s < q.until) ?? marks.at(-1);
+      if (surveyed) return { ...m, lanes: high(s) - low(s) > 9.6 ? 3 : 2 };
+      const w = divided > n / 4 ? high(s) - low(s) : width;
       return w < r.w - .6 ? { ...m, lanes: Math.max(1, Math.min(m.lanes, Math.round(w / 3.5))) } : m;
     } };
   }

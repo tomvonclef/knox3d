@@ -154,7 +154,7 @@ Lamps, signals, meters, trees and benches are placed from the mapped width. Then
 
 - Run a "posts in lanes" check in the same change as any new width. Here the first count was 78. In the end 104 were left out and 11 moved to surveyed places.
 - If no source shows where a generated post stands, leave it out. Don't invent a new spot.
-- **Posts in the road can also mean that the road is wrong.** 106 objects on one street stood on a median that hadn't been modeled.
+- **Posts in the road can also mean that the road is wrong.** 106 objects on one street stood on a median that hadn't been modeled. Rounding the corners between streets had paved it, because that step fills every narrow gap. After such a step, list the gaps between opposite one-way roads that it closed and compare them with the aerial.
 - Test the places where things are drawn, not the input lists. Later code often nudges them.
 - Plant a post in each kind of lane to test the check: on bridges, beside footways, on service roads, on rails. The first version missed the bridges.
 

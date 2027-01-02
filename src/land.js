@@ -2,6 +2,7 @@ import { estabrookPaint, estabrookPavement } from './estabrook.js';
 import { highlandClear, highlandFrame, highlandProfile } from './highlandCurbs.js';
 import { mimosaKerb, mimosaLines, mimosaPoint, mimosaWalk } from './mimosaRoad.js';
 import { cooperRibbon } from './cooper.js';
+import { hillEdges, hillRibbon } from './hillMedian.js';
 import { circleParkPaint } from './circlePark.js';
 import { floridaPaint } from './floridaStreet.js';
 import { hillCrosswalks } from './hillApproach.js';
@@ -910,13 +911,13 @@ void road(){ setW(vXZ); gO=vec4(0.); if(vA.w<-9.5){ gM=vec2(0.); if(vA.w<-19.5) 
 
 // ---- everything on the roads: ribbons that carry wear, patches, tar and lane paint, plus crosswalk bars, stop lines and parking stalls
 export function roadPaint(W, u, lots, pip) {
-  const P = [], A = [], B = [], C = [], X = [], roads = W.city.roads.map((r, i) => { const [pt, w10, cl, name, br, one, lanes] = cooperRibbon(r), line = []; for (let k = 0; k < pt.length; k += 2) line.push([pt[k] / 10, pt[k + 1] / 10]); const [p, s] = rounded(line, (x, z) => br || W.city.cross.some(c => Math.hypot(c[0] / 10 - x, c[1] / 10 - z) < 12)); return { i, name, p, s, L: s[s.length - 1], w: w10 / 10, cl, br: !!br, one: !!one, nl: Math.max(one ? 1 : 2, lanes || Math.round(w10 / 34)), J: [], C: [] }; }).filter(r => r.cl <= 4 && r.L > 2);
+  const P = [], A = [], B = [], C = [], X = [], roads = W.city.roads.map((r, i) => { const [pt, w10, cl, name, br, one, lanes] = hillRibbon(cooperRibbon(r)), line = []; for (let k = 0; k < pt.length; k += 2) line.push([pt[k] / 10, pt[k + 1] / 10]); const [p, s] = rounded(line, (x, z) => br || W.city.cross.some(c => Math.hypot(c[0] / 10 - x, c[1] / 10 - z) < 12)); return { i, name, p, s, L: s[s.length - 1], w: w10 / 10, mapped: r[1] / 10, moved: hillRibbon(r) !== r, cl, br: !!br, one: !!one, nl: Math.max(one ? 1 : 2, lanes || Math.round(w10 / 34)), J: [], C: [] }; }).filter(r => r.cl <= 4 && r.L > 2);
   joinEnds(roads);
   // where roads meet: an end that lies on another road, or two that cross
   const grid = new Map(), key = (x, z) => (x >> 5) * 4096 + (z >> 5); for (const r of roads) for (let k = 0; k + 1 < r.p.length; k++) { const [a, b] = [r.p[k], r.p[k + 1]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 16) + 1, seen = new Set(); for (let t = 0; t <= n; t++) { const q = key(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); if (!seen.has(q)) { seen.add(q); if (!grid.has(q)) grid.set(q, []); grid.get(q).push([r, k]); } } }
   const near = (x, z, R, f) => { const seen = new Set(); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const h of grid.get(key(x + i * 32, z + j * 32)) || []) { const id = h[0].i * 4096 + h[1]; if (seen.has(id)) continue; seen.add(id); const [r, k] = h, a = r.p[k], b = r.p[k + 1], ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez || 1, t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / l2, 0, 1), d = Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z); if (d < R) f(r, r.s[k] + Math.sqrt(l2) * t, d, ex / Math.sqrt(l2), ez / Math.sqrt(l2)); } };
   for (const r of roads) for (const e of [0, 1]) { const q = e ? r.p[r.p.length - 1] : r.p[0], hit = new Map(); near(q[0], q[1], 1.3, (o, s) => { if (o !== r && (!hit.has(o) || true)) hit.set(o, s); }); let legs = 1, wx = 0; for (const [o, s] of hit) { legs += s > 2 && s < o.L - 2 ? 2 : 1; wx = Math.max(wx, o.w / 2); } if (legs > 2 && r.cl > 0) { r.J.push([e ? r.L : 0, wx]); for (const [o, s] of hit) if (s > 2 && s < o.L - 2 && o.cl > 0) o.J.push([s, r.w / 2]); } }
-  const cross = W.city.cross.map(c => { let best = null; near(c[0] / 10, c[1] / 10, 3, (r, s, d, dx, dz) => { if (!best || d < best.d) best = { r, s, d, dx, dz, x: c[0] / 10, z: c[1] / 10, sig: c[2] === 2 }; }); return best && crossingPath(best, c[3] ?? LOOK.zebra, c[4] ?? 0, c[5] ?? 0); }).filter(b => b); for (const c of cross) if (c.look) c.r.C.push(c);
+  const cross = W.city.cross.map(c => { let best = null; near(c[0] / 10, c[1] / 10, 6, (r, s, d, dx, dz) => { if (d < (r.moved ? 6 : 3) && (!best || d < best.d)) best = { r, s, d, dx, dz, x: c[0] / 10, z: c[1] / 10, sig: c[2] === 2 }; }); return best && crossingPath(best, c[3] ?? LOOK.zebra, c[4] ?? 0, c[5] ?? 0); }).filter(b => b); for (const c of cross) if (c.look) c.r.C.push(c);
   // a signal in the middle of a junction paints nothing, and one crossing mapped twice is painted once
   const painted = []; for (const c of cross) { if (!c.look) continue; let mid = false; if (c.sig) near(c.x, c.z, 3, (r, t, d, dx, dz) => { if (Math.abs(dx * c.dz - dz * c.dx) > .5) mid = true; }); if (c.sig && (mid || cross.some(o => !o.sig && Math.hypot(o.x - c.x, o.z - c.z) < 15)) || painted.some(o => Math.hypot(o.x - c.x, o.z - c.z) < 4.5 && Math.abs(o.dx * c.dz - o.dz * c.dx) < .5)) continue; painted.push(c); }
   // two streets that cross between their ends leave the middle bare as well
@@ -957,7 +958,7 @@ export function roadPaint(W, u, lots, pip) {
   const yAt = (r, x, z, s) => r.height ? r.height(x, z) : !r.br ? W.groundAt(x, z) + .05 : r.dk ? deckY(r, s) + .075 : W.walkAt(x, z) + .1;
   for (const c of cross) { const [x, z] = at(c.r, c.s); c.v = (c.x - x) * -c.dz + (c.z - z) * c.dx; }
   const extra = sideLanes(W.city), mouths = openings(W.city);
-  const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
+  const layout = laneLayout(roads, { near, at, dividers: dividers(W.city), beside: extra.beside, measured: (r, ...at) => hillEdges(W.city.roads[r.i], ...at), narrowed: r => narrowed[`${r.name}@${r.p[0].map(v => Math.round(v * 10))}`], height: (r, s) => { const [x, z] = at(r, s); return yAt(r, x, z, s); } });
   const wedges = layout.gores();
   const landingGores = neylandGores(roads, wedges);
   const callaway = hasCallaway(W.city.decks) && roads.some(r => r.p[0][0] === -878.7 && r.p[0][1] === -827);

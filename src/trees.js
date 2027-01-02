@@ -661,6 +661,17 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
   tile(11,541,0,[
     [8.1,538.8,28.1,5.36], [13.25,543.7,32.25,6.45]
   ].map(([x,z,top,r]) => [x,z,top,r,W.groundAt(x,z)]), true);
+  // The median of West Summit Hill Drive. Positions and crowns are from the
+  // aerials of April 2023 and October 2025, heights from the 2016 survey or
+  // judged from the shadow (references/summit-hill-median.md).
+  tile(-60, -410, 1, [
+    [-203.3,-245.7,5,1.5], [-197.3,-248.2,5,1.5], [-191,-251,5,1.7], [-172.5,-267,7,2.2], [-162,-281.3,5.5,1.9],
+    [-115.5,-370,9,3.4],
+    [-64,-425.6,6,2.5], [-57.6,-429.7,7,2.7], [-51.3,-433.8,7,2.8], [-45.3,-437.6,7.5,2.9],
+    [-36.5,-441.2,8.5,3], [-31,-443.5,9,3], [-22,-447.3,10.3,3.2], [-9.3,-453,10.4,3.6],
+    [7.8,-462,6,2.6], [25,-471.3,10,3.4], [36.5,-476,10.3,3.4],
+    [73.8,-492,8.6,3.4], [183.2,-614,5,2.3], [203.8,-634.6,8.7,3.1]
+  ].map(bankPlant), true);
   scene.add(inSeason(handGrown(grown), 'winter'));
   function tile(cx, cz, kind, ids, measured = false, winter = '') {
     let count = ids.length; const green = kind === 3 || kind === 4 && !winter, turns = measured && ids[0]?.[6]?.turn && new T.InstancedBufferAttribute(new Float32Array(ids.map(p => p[6].turn)), 1), leaf = green ? tm : turns ? chosen : fall, leafDepth = green ? dmat : fallDepth;

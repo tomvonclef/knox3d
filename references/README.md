@@ -21,6 +21,7 @@ The photographs were only looked at. None of them, or part of one, is in the mod
 | [PetSafe Downtown Dog Park](dog-park.md) | The fenced acre between South Central, Summit Hill Drive and the creek. |
 | [Sidewalks](sidewalks.md) | The paving, joints and curb of each street, across every area. |
 | [Lane lines, crosswalks, arrows and medians](stripes.md) | Centerlines, lanes, marked parking, turn and merge lanes, ramp chevrons, crosswalks and raised medians, across every area. |
+| [West Summit Hill Drive's median](summit-hill-median.md) | The seven islands between Henley and Central: curbs, surfaces, trees, and the signals on them. |
 | [Tunnels at Henley Street](henley-tunnels.md) | The two one-way tunnels under Henley Street, Western Avenue and Summit Hill Drive: trenches, walls and mouths, and why nobody can go through. |
 | [Streets beside walls and under decks](street-beds.md) | Surveyed pavement heights on stretches of Neyland Drive, James White Parkway, World's Fair Park Drive, Western and Cumberland Avenues, Henley Street and South Gay Street. |
 | [G10, North Gay and the Convention Center](roof-tiers.md) | The parking decks at Neyland, the industrial row at 517 and the roof tiers above World’s Fair Park. |
