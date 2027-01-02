@@ -63,8 +63,9 @@ test('the painted island by Neyland Stadium tapers before the white turn line', 
     assert.ok(a>x && b<z);
     previous = u;
   }
-  // The four ends meet the original edge lines on roads 752, 753 and 756.
-  for (const [X,Z] of [[-255.81,944.3],[-258.81,942.97],[-210.66,848.37],[-214.39,846.71]]) {
+  // At the railroad crossing the two lines end side by side. At the
+  // other end they meet the edge lines of road 753.
+  for (const [X,Z] of [[-260.34, 956.51],[-260.21, 956.57],[-210.66,848.37],[-214.39,846.71]]) {
     assert.ok(marks.some(({x,z,a,b}) => Math.min(Math.hypot(x-X,z-Z),Math.hypot(a-X,b-Z))<.01));
   }
 });

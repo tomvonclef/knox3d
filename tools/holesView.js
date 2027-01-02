@@ -6,6 +6,7 @@
 import { DepthTexture, MathUtils, PerspectiveCamera, ShaderMaterial, UnsignedIntType, Vector3, WebGLRenderTarget } from 'three';
 import { pointInDecimeterRing } from '../src/geom2d.js';
 import { openAt } from '../src/shore.js';
+import { tunnelFloor } from '../src/henleyTunnels.js';
 import { theatrePool } from '../src/theatreFountain.js';
 import { HALF } from '../src/world.js';
 
@@ -16,8 +17,9 @@ const WIDE = 192, HIGH = 96, EYE = 1.7, TURNS = 3;
 const NEAR = 40, DEEP = .6, LEAST = 4;
 
 // What is drawn lowest at a place. The theatre's bowl stands clear of its pool,
-// so whoever looks under the rim sees no hole.
-const lowest = (W, x, z) => theatrePool(x, z) ?? openAt(W, x, z);
+// so whoever looks under the rim sees no hole. Nor does anyone who looks into
+// the tunnels at Henley Street.
+const lowest = (W, x, z) => theatrePool(x, z) ?? tunnelFloor(W, x, z) ?? openAt(W, x, z);
 
 // The walking grid has 4 m cells, so some that are open reach into a building.
 function indoors(W, x, z) {
@@ -39,6 +41,8 @@ export function look({ V, W, city }, [x0, z0, x1, z1], step) {
   const first = w => (Math.ceil(w / step - .5) + .5) * step;
   for (let z = first(z0); z < z1; z += step) for (let x = first(x0); x < x1; x += step) {
     const cell = W.cell(x, z), foot = W.walkAt(x, z); if (cell < 0 || !W.cost0[cell] || foot < .3 || W.surfAt(x, z) > foot + 2.5 || indoors(W, x, z)) continue;
+    // Nobody gets closer than that to a wall, where an eye could be behind its face.
+    if ([[.1, 0], [-.1, 0], [0, .1], [0, -.1]].some(([u, v]) => W.groundAt(x + u, z + v) > foot + EYE)) continue;
     eyes++; const y = foot + EYE;
     for (let q = 0; q < TURNS; q++) {
       const a = (q / TURNS) * Math.PI * 2 + .3; cam.position.set(x, y, z); cam.lookAt(x + Math.sin(a), y - Math.tan(MathUtils.degToRad(25)), z + Math.cos(a)); cam.updateMatrixWorld();

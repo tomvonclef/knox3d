@@ -69,8 +69,9 @@ import { cinderella, cinderellaLighting } from './cinderella.js';
 import { tulipLighting, tulipMast } from './tulipMast.js';
 import { interstateSign } from './interstateSign.js';
 import { parkwaySign } from './parkwaySign.js';
-import { parkwayBarrier } from './parkwayBend.js';
+import { neylandBarrier, parkwayBarrier } from './parkwayBend.js';
 import { cutParkway, parkwayWall } from './parkwayWall.js';
+import { cutTunnels, henleyTunnels } from './henleyTunnels.js';
 import { cutTheatre } from './theatreFountain.js';
 import { cutCourt } from './sterchiCourt.js';
 import { cutShores } from './shore.js';
@@ -189,6 +190,7 @@ export async function buildCity(W, tex, q, tick = async () => { }, { signs = nul
     if (ci === 0 && cj === 7) cutTheatre(g);
     if (ci === 4 && cj === 1) cutCourt(g);
     if (ci === 7 && cj === 3) cutParkway(g,W);
+    if ((ci === 2 || ci === 3) && (cj === 2 || cj === 3)) cutTunnels(g, W);
     cutShores(g, W);
     const m = new T.Mesh(g, gm); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }   // after everything that stands on it: a street hides most of the ground
   await tick('Raising the hills', .52);
@@ -230,7 +232,9 @@ ${WALL}${FACADES}`;
   kaoGrounds(yard, W);
   scene.add(kaoSign());
   parkwayWall(W,yard);
+  henleyTunnels(W,yard);
   parkwayBarrier(W,yard);
+  neylandBarrier(W,yard);
   parkwaySign(W,yard);
   interstateSign(W,yard);
   tulipMast(W,yard);

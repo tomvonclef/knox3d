@@ -73,6 +73,14 @@ from these low points to the modeled curb fell from 3.91 m to 0.69 m.
 The gutter bottom lies inside the street. Both driveway centers now lie
 within 6 cm of the curb in the half-meter distance field.
 
+## Western Avenue at the bridge over I-40
+
+In the October 2025 NAIP aerial one double yellow line runs from the stop
+line at Dale Avenue, about (-984, -294), to the bridge at (-949, -270) and
+on across it. The map has two one-way halves there, whose own inside lines
+crossed each other. `src/yellowJoins.js` leaves those out and draws the
+double line.
+
 ## Dale Avenue at Western Avenue
 
 The ramp widens north of the intersection in the [October 2025 aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/235599,3984019,235655,3984099/840x1200.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)

@@ -8,10 +8,10 @@ import { loadWorld } from '../src/world.js';
 const known = [
   // drives that run through or onto a building
   [418, 262], [277, 327], [427, 283], [293, 343], [451, -185], [442, -205], [463, -177], [465, -146], [718, -382], [775, -431],
+  // where a tunnel begins: the road on the map runs on for a few meters below the bank
+  [-241, -211], [-317, -222],
   // where a bridge begins
   [-4, -677], [599, -261], [-244, 64],
-  // where a ramp goes into a tunnel under Henley Street, which the city lacks
-  [-317, -222], [-241, -211],
   // beside a wall or terrace
   [430, 84], [500, 28], [489, 39], [-775, 896], [-952, 328],
   [482, 959], [456, 903], [25, -536],
