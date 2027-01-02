@@ -1,0 +1,47 @@
+// Railroad ties under the tracks, as they are exported. See tools/rails.js.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as T from 'three';
+import { DRIVES } from '../src/railDrives.js';
+import { drawnCity } from '../tools/holes.js';
+import { asphalt, measure } from '../tools/rails.js';
+
+const city = await drawnCity(), paved = await asphalt(), { tracks, onPavement, tops } = measure(city, paved);
+const at = ([x, z]) => `${x.toFixed(1)}, ${z.toFixed(1)}`, runs = tracks.flatMap(t => t.runs);
+
+test('every track lies on ties except in pavement', () => {
+  // A few ties at the joints of tracks and at cut ends are missing.
+  const bare = runs.filter(r => r.what === 'bare'), long = bare.filter(r => r.length > 4.5);
+  assert.deepEqual(long.map(r => `${r.length.toFixed(1)} m from ${at(r.from)} to ${at(r.to)}`), []);
+  const sum = what => runs.filter(r => r.what === what).reduce((a, r) => a + r.length, 0);
+  assert.ok(sum('bare') < 60, `${sum('bare')} m of bare rails`); assert.ok(sum('ties') > 17000, `${sum('ties')} m on ties`);
+});
+
+test('no tie lies on a street or a paved drive', () => {
+  assert.deepEqual(onPavement.slice(0, 20).map(at), []);
+  // both tracks at Central, Neyland, World's Fair Park Drive, Grand and Jones
+  for (const [x, z] of [[187, -930], [186, -934], [-262, 961], [-352, 144], [-481, -214], [958, 571]]) {
+    const near = runs.filter(r => r.what === 'street').some(r => Math.min(...[r.from, r.to, [0, 1].map(k => (r.from[k] + r.to[k]) / 2)].map(p => Math.hypot(p[0] - x, p[1] - z))) < 15);
+    assert.ok(near, `rails in the street at ${x}, ${z}`);
+  }
+  for (const [name, line] of Object.entries(DRIVES)) for (const [x, z] of line.slice(1, -1)) assert.ok(paved(x, z), `${name}: no pavement at ${x}, ${z}`);
+});
+
+test('ties lie in the ballast, level with the ground or just above it', () => {
+  // 5 cm above the ground. Lower, more of them would be under it on rough
+  // ground. Higher, they look like beams laid on top.
+  const q = (k, f) => tops.map(t => t[k]).sort((a, b) => a - b)[Math.floor(tops.length * f)];
+  assert.ok(tops.length > 40000, `${tops.length} faces`);
+  for (const f of [.1, .5]) for (const k of ['low', 'high']) assert.ok(q(k, f) > .035 && q(k, f) < .065, `${k} ${f}: ${q(k, f)} m`);
+  const under = tops.filter(t => t.low < 0); assert.ok(under.length < tops.length * .004, `${under.length} faces partly under the ground, such as ${under.slice(0, 5).map(t => at(t.at))}`);
+});
+
+// The highest thing under a point within reach of the ground there
+const ray = new T.Raycaster(), down = new T.Vector3(0, -1, 0), boxes = city.solid.filter(m => m.geometry.attributes.color).map(m => { m.updateWorldMatrix(true, false); return [m, new T.Box3().setFromObject(m)]; });
+const above = (x, z, y) => { ray.set(new T.Vector3(x, y, z), down); return ray.intersectObjects(boxes.filter(([, b]) => x >= b.min.x && x <= b.max.x && z >= b.min.z && z <= b.max.z).map(b => b[0]), false)[0]?.point.y; };
+
+test('the rails come down to the bridge over Second Creek without a step', () => {
+  // The track from the south passes below the corner of the footbridge.
+  const [a, b] = [[-187.8, 839.6], [-156.4, 789.8]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l;
+  for (const o of [-.75, .75]) { let last = null; for (let d = 6; d > -2; d -= .1) { const y = above(b[0] - dx * d - dz * o, b[1] - dz * d + dx * o, 4.6); assert.ok(y > 3.2 && y < 3.7, `${y} at ${d}`); if (last) assert.ok(Math.abs(y - last) < .025, `${last} to ${y} at ${d.toFixed(1)}, rail ${o}`); last = y; } }
+});

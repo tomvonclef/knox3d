@@ -4,6 +4,7 @@
 // references/sidewalks.md says what was measured and what is estimated.
 import { sidewalk } from './curbs.js';
 import { pavingAt, pavings } from './sidewalks.js';
+import { DRIVES, offLine } from './railDrives.js';
 
 export const KIND = { apron: 0, end: 1, mouth: 2 };
 const FLARE = .9;                 // how much wider an apron is at the curb
@@ -66,14 +67,26 @@ export function drawDriveways(city, vert, groundAt) {
     // large triangles where the ground is flat enough for them
     const size = flat(groundAt, world, half, front, back) ? 1e3 : 2;
     const cols = Math.ceil(half * 2 / size), rows = Math.ceil((back - front) / size);
-    const point = (i, k) => {
-      const u = -half + half * 2 * i / cols, v = front + (back - front) * k / rows;
+    const point = (u, v) => {
       const [px, pz] = world(u, v);
       vert(px, groundAt(px, pz) + .05, pz, [u, v, width / 2, -10], [depth, kind, ...inside], [...tone, age]);
     };
-    for (let i = 0; i < cols; i++) for (let k = 0; k < rows; k++) {
-      for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) point(i + a, k + b);
-    }
+    // Where a track crosses, smaller pieces leave slots for its rails
+    const track = Object.values(DRIVES).find(P => offLine(P, x, z) < 6);
+    const piece = (u0, v0, u1, v1) => {
+      if (track) {
+        const reach = Math.hypot(u1 - u0, v1 - v0) / 2, d = Math.abs(offLine(track, ...world((u0 + u1) / 2, (v0 + v1) / 2)) - .7);
+        if (reach < .2 ? d < .2 : d < .2 + reach) {
+          if (reach < .2) return;
+          const u = (u0 + u1) / 2, v = (v0 + v1) / 2;
+          for (const [a, b] of [[u0, u], [u, u1]]) for (const [c, e] of [[v0, v], [v, v1]]) piece(a, c, b, e);
+          return;
+        }
+      }
+      for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v0], [u1, v1], [u0, v1]]) point(u, v);
+    };
+    const across = i => -half + half * 2 * i / cols, along = k => front + (back - front) * k / rows;
+    for (let i = 0; i < cols; i++) for (let k = 0; k < rows; k++) piece(across(i), along(k), across(i + 1), along(k + 1));
   }
 }
 

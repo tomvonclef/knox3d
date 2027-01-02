@@ -393,3 +393,26 @@ z −910 to −786. The model sits 18 cm above the measurements at the
 median. The 90th percentile absolute difference is 34 cm. The ridge
 and two sides follow the surveyed profile. This check leaves the
 existing roof, platform posts, tracks and coaches in place.
+
+## Railroad ties and crossings
+
+The audit of January 2027 covers all 74 mapped tracks on the detailed map, 18.1 km without the bridges, using USDA NAIP of October 11, 2025 (`tn_m_3508301_ne_17_030_20251011`, public domain, 30 cm pixels) and the tracks in OpenStreetMap. At 30 cm a single tie can't be counted, so the spacing (0.62 m), size and colors are the ones that the model already used.
+
+No ties or ballast show at these crossings. The rails lie flush in the pavement:
+
+| Crossing | x, z | Length |
+|---|---|---|
+| North Central Street, two tracks | 187, −932 | 16 m |
+| Neyland Drive | −277, 986 to −247, 937 | 58 m |
+| World’s Fair Park Drive | −352, 145 | 10 m |
+| Grand Avenue | −481, −214 | 9 m |
+| Jones Street and Sevier Avenue | 913, 452 to 1024, 659 | 240 m |
+| Drive under the Broadway viaduct | −288, −688 | 7 m |
+| Service drive on World’s Fair Park Drive | −403, 5 | 15 m |
+| Drive into the riverside lot | 345, 396 | 14 m |
+| Lot at Basler Boathouse | −189, 842 to −160, 795 | 55 m |
+
+- **Height.** Canadian Pacific’s [siding guidelines](https://www.cpkcr.com/content/dam/cpkc/our-advantage/rail-development/CP-Engineering-Guidelines-for-Private-Siding-Construction.pdf) fill the spaces between ties with ballast to the top of the tie. Here the tops are 5 cm above the ground, an estimate that also keeps them in sight where the 4 m ground grid is rough. Of the measured pieces, 0.15% dip below it in places. Rail heads are 24.5 cm above the ground.
+- **Estimates.** The northern part of the boathouse lot lies in shade. The gravel road along the cement plant’s siding near (934, 370) has no asphalt, so the siding keeps its ties there, though gravel may cover them.
+- **Unused tracks.** OpenStreetMap marks about 6.3 km as abandoned or disused. In the western yard the photograph shows mostly weathered gravel and grass where several of them ran, so their rails may be gone. They keep their rails, and now have ties with a few missing.
+- **Gone.** The third track at Central and the tracks under the depot’s building site are not drawn.

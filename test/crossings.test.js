@@ -245,7 +245,7 @@ test('Neyland Drive has stop bars on the approaching lanes and flush rails betwe
   const extra = Object.fromEntries(Object.keys(W.extra).map(k => [k, []]));
   extra.railbridges = W.extra.railbridges;
   extra.rails = W.extra.rails.filter(([p]) => p.at(-2) === -1564 && p.at(-1) === 7898);
-  const crossing = buildScenery({ ...W, extra, city: { ponds: [] }, cars: { tents: [] } }, []);
+  const crossing = buildScenery({ ...W, extra, city: { ponds: [], roads: W.city.roads }, cars: { tents: [] } }, []);
   const hit = (x, z) => new Raycaster(new Vector3(x, 20, z), new Vector3(0, -1, 0)).intersectObject(crossing);
   for (const side of [-1, 1]) {
     const x = -262.74 + side * .75 * .84, z = 962.69 + side * .75 * .54;

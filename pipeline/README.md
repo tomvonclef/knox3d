@@ -109,7 +109,9 @@ Those 20 rows, ahead of the ten for Min Kao, include 12 patches by Austin Peay a
 
 The ten rows after them are the grounds of the Min Kao building. They were stamped over the shipped files with `--overlay 10`, giving 93 tiles. The script keeps the patches already in `land-overlay.webp`, so for a further edit append rows to `ground`, start from the shipped files and count only the new rows. To revise an earlier edit, start from the files as they were before it. `osm.xml` only needs to cover the area of the new rows.
 
-The last row of `ground` is the Gay Street sidewalk beside the court north of Sterchi Lofts. The learned map took the shaded court for a lawn, and the smoothing carried it up to 2.5 m onto the paving. It was stamped with `--overlay 1` and changes no curb.
+The row before the last five of `ground` is the Gay Street sidewalk beside the court north of Sterchi Lofts. The learned map took the shaded court for a lawn, and the smoothing carried it up to 2.5 m onto the paving. It was stamped with `--overlay 1` and changes no curb.
+
+The last five rows are asphalt where railroad tracks run through drives and lots, which had ballast painted across them: under the Broadway viaduct, on the service drive at World’s Fair Park Drive, at the riverside lot, at Basler Boathouse and along Jones Street. They were stamped with `--overlay 5`, which moved 21 pixels of the curb map. `src/railDrives.js` holds the lines they follow.
 
 At the fort, `2_city.py` restores 30 passable cells in the yard. The eight buildings and sharpened palisade have separate collision boundaries in `src/fort.js`. Keep the route from the parking area clear. Three grade corrections below Alumni Memorial and five by South College feed the runtime terrain. Regenerate the stair and fence data with `node pipeline/2g_walk.mjs`, then the terrain grids and tree elevations with `node tools/gis.mjs`.
 

@@ -1,6 +1,5 @@
 // Neyland Drive by G10. See references/riverfront.md for the survey and
 // panorama. Each mast faces traffic arriving along its local negative z.
-const steel = '#8d8a84';
 const zinc = '#999e9e';
 
 export function neylandStops(bar) {
@@ -8,36 +7,6 @@ export function neylandStops(bar) {
   // The south approach in the curb map lies west of the aerial.
   // Keep the bar between the double yellow and the paved shoulder.
   bar(-267.67, 978.45, -261.34, 980.15, .58, null);
-}
-
-// Keep the existing track alignment. Across the pavement the running
-// surfaces and flangeways replace the raised rails and exposed sleepers.
-export function neylandTrack(g, a, b, ground) {
-  const paved = row => row[1] >= 931 && row[1] <= 995;
-  if (!paved(a) && !paved(b)) return false;
-  for (const side of [-1, 1]) {
-    const point = ([x, z, dx, dz], offset, rise) => {
-      const u = x - dz * offset, v = z + dx * offset;
-      return [u, ground(u, v) + rise, v];
-    };
-    if (!paved(a) || !paved(b)) {
-      const end = r => point(r, side * .75, paved(r) ? -.04 : .26);
-      g.set(steel, .32, .85).bar(end(a), end(b), .065);
-      continue;
-    }
-    // Follow the crossfall on both sides of the crown of the road.
-    const section = row => [.61, .71, .79].map((offset, i) =>
-      point(row, side * offset, i ? .018 : .009));
-    let previous = section(a);
-    for (let i = 1; i <= 5; i++) {
-      const next = section(a.map((v, j) => v + (b[j] - v) * i / 5));
-      const [p, q] = side > 0 ? [previous, next] : [next, previous];
-      g.set('#33302b', .94).quad(p[0], p[1], q[1], q[0]);
-      g.set(steel, .32, .85).quad(p[1], p[2], q[2], q[1]);
-      previous = next;
-    }
-  }
-  return true;
 }
 
 function lights(g, x, y, z) {
