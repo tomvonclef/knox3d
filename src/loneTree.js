@@ -36,7 +36,7 @@ function juliet(g, x0, x1, y) {
   flat(g, x0 - .1, x1 + .1, y + .08, y + 1, .54); for (const x of [x0 - .1, x1 + .1]) g.quad([x, y + .08, .02], [x, y + .08, .54], [x, y + 1, .54], [x, y + 1, .02]);
   metal(g); g.bar([x0 - .1, y + 1.04, .54], [x1 + .1, y + 1.04, .54], .06, 4, 1, true);
 }
-const wallLight = (g, x, y) => { metal(g); g.box(x, y, .22, .13, .42, .16); g.set('#ffe3b0', .5, 0, -.9); g.box(x, y, .22, .1, .46, .1); };
+const wallLight = (g, x, y, z = .22) => { metal(g); g.box(x, y, z, .13, .42, .16); g.set('#ffe3b0', .5, 0, -.9); g.box(x, y, z, .1, .46, .1); };
 const shrub = (g, r, x, y, z, size) => { g.set(['#4c6336', '#587043', '#3f5730'][r() * 3 | 0], .96); g.sph(x, y + size * .35, z, size * (.8 + r() * .35), 6, 4, .8, 0, r() * 6); };
 
 // ---- the tower
@@ -63,7 +63,7 @@ export function tower(g, W, walls) {
     ], (g, x, y) => (y > 63.9 ? panel(g, PALE) : x < X(1167) ? panel(g, BLACK) : x < X(1181) ? (y < L2 ? g.set(STONE, .9, 0, 0, 23) : panel(g, WHITE)) : x > X(1585) ? (y > FLOORS[1] ? panel(g, BLACK) : brick(g, GREY)) : x > X(1572) ? panel(g, WHITE) : y < FLOORS[1] ? brick(g) : panel(g, PALE)), { rows: [L2, FLOORS[1], 63.9], cols: [1167, 1181, 1572, 1585].map(X) });
     face(g, [T.u0, T.v1], [T.u1, T.v1], L => {
       metal(g); for (const [x0, x1] of shops) slab(g, x0 - .1, x1 + .1, COURT + 3.2, COURT + 3.42, .02, 1.1);
-      for (const px of piers.slice(1, 6)) { brick(g); slab(g, X(px) - .45, X(px) + .45, COURT, L2 + 2.9, 0, .3); wallLight(g, X(px), COURT + 2.5); }
+      for (const px of piers.slice(1, 6)) { brick(g); slab(g, X(px) - .45, X(px) + .45, COURT, L2 + 2.9, 0, .3); wallLight(g, X(px), COURT + 2.5, .38); }
       panel(g, BLACK); slab(g, 0, X(1167), 63.5, 63.9, .01, .35); slab(g, X(1585), L, 63.5, 63.9, .01, .35);
     }); }
   // toward Summit Hill Drive, from the alley on the left
@@ -167,7 +167,7 @@ export function east(g, W, walls) {
   const [a, b] = [WELL.u0, C[0]], back = 6.5; brick(g, GREY); g.quad([a, LOW, WELL.low], [a, LOW, back], [a, 42.2, back], [a, 42.2, WELL.low]); g.quad([b, LOW, WELL.low], [a, LOW, WELL.low], [a, 38.2, WELL.low], [b, 38.2, WELL.low]); g.quad([b, 38.2, WELL.room], [a, 38.2, WELL.room], [a, 42.2, WELL.room], [b, 42.2, WELL.room]);
   plain(g, '#8b8a84'); g.quad([a, 42.2, back], [b, 42.2, back], [b, 42.2, WELL.room], [a, 42.2, WELL.room]); g.quad([a, 38.2, WELL.room], [b, 38.2, WELL.room], [b, 38.2, WELL.low], [a, 38.2, WELL.low]);
   const f = P.stairs(W).well, m = WELL.u1;
-  concrete(g); g.quad([a, COURT, back - .3], [a, COURT, WELL.top], [m, COURT, WELL.top], [m, COURT, back - .3]);
+  concrete(g); g.quad([a, COURT, 6.31], [a, COURT, WELL.top], [m, COURT, WELL.top], [m, COURT, 6.25]);
   for (let k = 1; k <= f.n; k++) { const y = f.floor - f.rise * k, v = WELL.top + f.tread * (k - 1), last = k === f.n; g.quad([a, y, v], [m, y, v], [m, y + f.rise, v], [a, y + f.rise, v]); if (last) break; g.quad([a, y, v], [a, y, v + f.tread], [m, y, v + f.tread], [m, y, v]); g.quad([m, LOW, v + f.tread], [m, LOW, v], [m, y, v], [m, y, v + f.tread]); }
   g.quad([m, LOW, WELL.top], [m, LOW, back], [m, COURT, back], [m, COURT, WELL.top]);
   const foot = WELL.top + f.tread * (f.n - 1); metal(g); for (const u of [a + .12, m - .05]) { for (const h of [.5, 1]) g.bar([u, COURT + h, WELL.top], [u, f.foot + f.rise + h, foot], .05, 4, 1, true); for (let i = 0; i <= 6; i++) { const t = i / 6, y = COURT + (f.foot + f.rise - COURT) * t, v = WELL.top + (foot - WELL.top) * t; g.bar([u, y - .05, v], [u, y + 1, v], .04, 4, 1, true); } }

@@ -80,7 +80,7 @@ export function gradeLoneTree(W) {
     if (!within(u, T.u0 - 2, T.u1 + 2)) continue;
     if (within(v, -34, T.v0)) W.ground[k] = Math.min(W.ground[k], alley);
     else if (within(v, T.v0, T.v1) && within(u, T.u0 + .5, T.u1)) W.ground[k] = Math.min(W.ground[k], u > 13.1 || u < -10.7 ? COURT - .6 : alley);
-    else if (within(u, 10, 23) && within(v, 8, 18)) W.ground[k] = Math.min(W.ground[k], LOW); // behind the corner stair
+    else if (within(u, 10, 23.5) && within(v, 8, 18)) W.ground[k] = Math.min(W.ground[k], u > 23 ? 33.7 : LOW); // behind the corner stair
     else if (within(u, -26, PATIO.u1 + 2) && within(v, PATIO.v0 - 3, PATIO.v1)) W.ground[k] = Math.min(W.ground[k], PATIO.y - .9);
   }
 }
