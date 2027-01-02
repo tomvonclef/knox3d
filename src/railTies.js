@@ -4,6 +4,7 @@
 // not be a painted ribbon. tools/rails.mjs lists what this lays.
 import { clamp } from './common.js';
 import { toCorner, TRACK } from './depotPlan.js';
+import { HEAD } from './railBeds.js';
 import { DRIVE, DRIVES, offLine } from './railDrives.js';
 import { roadIndex } from './street.js';
 
@@ -11,7 +12,7 @@ import { roadIndex } from './street.js';
 // the top above the ground. Ties lie in the ballast nearly to their tops, so
 // only the top is drawn, with a side where it stands CLEAR of the ground. The
 // rail heads are at HEAD, in two lines GAUGE either side of the middle.
-export const TIE = { step: .62, width: .25, half: 1.27, top: .05 }, HEAD = .245;
+export const TIE = { step: .62, width: .25, half: 1.27, top: .05 };
 const GAUGE = .75, FOOT = .03, FACE = .035, FLUSH = .018, EASE = 4, STEP = .25, CLEAR = .08, RUNOUT = .5;
 // The modeled crossing at Central keeps its surveyed rails, LIFT higher. The
 // mapped tracks climb to them over the last RAMP meters before its cuts.

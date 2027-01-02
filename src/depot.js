@@ -630,7 +630,7 @@ function mill(G, W, r) {
 // heldSiding: true on the platform siding occupied by the vintage coaches (scenery.js keeps freight cars off it).
 // lostTrack: true on mislocated map tracks (one under the parking lot, and the siding 1.3 m off in LiDAR) so scenery.js omits rails there.
 export const heldSiding = (x, z) => { const [u, v] = uv(x, z); return u > -110 && u < 160 && v > -22 && v < -3.4; };
-export const lostTrack = (x, z) => { const [u, v] = uv(x, z); return u > -112 && u < 80 && v > -22 && v < -13 || u > -62 && u < 134 && v > -9 && v < -5.5; };
+export { lostTrack } from './terminalPlan.js';
 // what people can walk on, and what stops them, for pipeline/2g_walk.mjs
 export function depotWalk() {
   const p = (u, y, v) => { const [x, z] = at(u, v); return [x, y, z]; }, [a, b, d] = DECK, m = (a + b) / 2, y = J.deck, decks = [[...p(m, 28.2, -63.2), ...p(m, d, -47), b - a], [...p(m, d, -47), ...p(m, d, S0.NV), b - a], [...p(J.a, y, 77.35), ...p(J.b - 1, y, 77.35), 3.2], [...p(-46, 23.8, 79.7), ...p(-29, y, 79.7), 1.5], [...p(-29, y, 79.7), ...p(51.4, y, 79.7), 1.5], ...[7, 55.7].map((u, i) => [...p(u, 23.8, 80.1), ...p(u, y, 78.95), i ? 8.6 : 8])];

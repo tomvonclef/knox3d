@@ -6,7 +6,7 @@ import { DRIVES } from '../src/railDrives.js';
 import { drawnCity } from '../tools/holes.js';
 import { asphalt, measure } from '../tools/rails.js';
 
-const city = await drawnCity(), paved = await asphalt(), { tracks, onPavement, tops, covered } = measure(city, paved);
+const city = await drawnCity(), paved = await asphalt(), { tracks, onPavement, tops, covered, level } = measure(city, paved);
 const at = ([x, z]) => `${x.toFixed(1)}, ${z.toFixed(1)}`, runs = tracks.flatMap(t => t.runs);
 
 test('every track lies on ties except in pavement', () => {
@@ -38,6 +38,28 @@ test('ties lie in the ballast, level with the ground or just above it', () => {
 
 test('no tie covers a rail', () => {
   assert.deepEqual(covered.map(c => `${at(c.at)}: ${(c.over * 100).toFixed(1)} cm`), []);
+});
+
+test('the rails are level across and smooth along the track', () => {
+  // On a bank and at the ends of bridges the ground is shaped to a bed (src/railBeds.js).
+  const meters = list => list.length / 2, name = list => list.slice(0, 8).map(p => at(p.at)).join('; '), lean = level.filter(p => p.lean > .2), some = level.filter(p => p.lean > .12), bump = level.filter(p => p.bump > .2), bumpy = level.filter(p => p.bump > .12);
+  assert.ok(level.length > 32000, `${level.length} spots`);
+  // what is left is the last stretch before the bridge at -617, -316, beside a street
+  assert.deepEqual(lean.filter(p => Math.hypot(p.at[0] + 617, p.at[1] + 316) > 10).map(p => at(p.at)), []);
+  assert.ok(meters(lean) < 6, `${meters(lean)} m lean over 20%: ${name(lean)}`); assert.ok(meters(some) < 40, `${meters(some)} m lean over 12%: ${name(some)}`);
+  assert.ok(meters(bump) < 3, `${meters(bump)} m with bumps over 20 cm: ${name(bump)}`); assert.ok(meters(bumpy) < 20, `${meters(bumpy)} m with bumps over 12 cm: ${name(bumpy)}`);
+});
+
+test('no rail is buried, and only the last meters before a bridge stand off the ground', () => {
+  const ends = city.W.extra.railbridges.flatMap(b => [b[0], b.at(-1)]).map(p => [p[0] / 10, p[1] / 10]);
+  for (const p of level) {
+    assert.ok(Math.min(...p.over) > 0, `buried at ${at(p.at)}`);
+    assert.ok(Math.max(...p.over) < .4 || ends.some(e => Math.hypot(e[0] - p.at[0], e[1] - p.at[1]) < 7), `${Math.max(...p.over)} m above the ground at ${at(p.at)}`);
+  }
+});
+
+test('feet stay on the ground beside the shaped beds', () => {
+  for (const [x, z] of [[-176, 590], [-184, 574], [-164, 618], [-600, -332], [152, 938], [-152, 634], [957, 86]]) assert.ok(Math.abs(city.W.walkAt(x, z) - city.W.groundAt(x, z)) < .01, `${x}, ${z}`);
 });
 
 // The highest thing under a point within reach of the ground there
