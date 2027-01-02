@@ -3,6 +3,8 @@ import test from 'node:test';
 import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { formats, mipChain } from '../src/blockTextures.js';
+import { read } from '../src/read-node.js';
+import { loadWorld } from '../src/world.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 import { exportArguments } from '../tools/city/build.mjs';
 import { ktx2Blocks } from '../tools/city/check.mjs';
@@ -187,9 +189,22 @@ test('the south bank and the north edge have no gaps between the blocks', () => 
     return gaps;
   };
   assert.deepEqual(missing([-256, 640, 768, 896]), []); // Second Creek to the south riverfront
+  assert.deepEqual(missing([-256, 896, -128, 1024]), []); // Neyland Drive past the stadium
   assert.deepEqual(missing([0, 896, 768, 1024]), []); // the railway bridge to Flagship Way
   assert.deepEqual(missing([512, -896, 640, -384]), []); // Hall of Fame Drive, between d0 and f1
   assert.deepEqual(missing([-384, -1024, 1024, -896]), []); // North Gay Street, Covenant Health Park and First Creek
+});
+
+test('streets leave the blocks only in the three places that are not converted yet', async () => {
+  const known = [[-1024, -1024, -384, -640], [-1024, -640, -512, -128], [768, 128, 1024, 1024]];
+  const held = (x, z) => [...known, ...BLOCKS.map(({ box }) => box)].some(([w, n, e, s]) => x >= w && x < e && z >= n && z < s);
+  const { roads } = (await loadWorld(read)).city;
+  const out = [];
+  for (const [points, , , name] of roads) for (let i = 0; i + 1 < points.length; i += 2) {
+    const x = points[i] / 10, z = points[i + 1] / 10;
+    if (Math.max(Math.abs(x), Math.abs(z)) < 1024 && !held(x, z)) out.push([name, x, z]);
+  }
+  assert.deepEqual(out, []);
 });
 
 test('a 128 m block has as many ground pixels to the meter as a 256 m one', () => {
