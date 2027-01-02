@@ -215,7 +215,7 @@ export function lampPlan(W, idx) {
   const lamps = [], western = onWestern(W);
   let skipped = 0;
   for (let lamp of out) {
-    const hill = lamp[4] < 5 && besideHill(lamp[0], lamp[2]), spot = hill && clearSpot(...(hill[2] ? hill : [lamp[0], lamp[2]]));
+    const hill = lamp[4] < 5 && besideHill(lamp[0], lamp[2]), spot = hill && clearSpot(...(hill[2] ? besideCover(W.cover, hill[0], hill[1]) : [lamp[0], lamp[2]]));
     if (spot && spot[0] !== lamp[0]) lamp = [spot[0], W.walkAt(...spot), spot[1], lamp[3], lamp[4]];
     const [x, y, z, , k] = lamp;
     // The steel signal occupies the History Center corner.

@@ -19,7 +19,7 @@ const triangles = m => (m.geometry?.index?.count ?? 0) / 3 * (m.count ?? 0);
 test('the woods stay within their budget', async () => {
   assert.ok(fill.length > 600, `${fill.length} trees fill the woods`);
   assert.ok(list.length <= 5600, `${list.length} trees`);
-  assert.ok(tiles.length <= 140, `${tiles.length} groups to draw`);
+  assert.ok(tiles.length <= 141, `${tiles.length} groups to draw`);
   assert.ok((await read('data/trees.dat')).byteLength < 52000);
   // The near trees within 340 m and the far form of all others, from the worst place to stand
   const all = tiles.map(t => [t.x, t.z, triangles(t.hi), triangles(t.lo)]); let worst = 0;

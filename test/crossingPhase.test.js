@@ -29,7 +29,7 @@ test('signal pairs share one phase across all lenses and export swatches', async
   buildStreet(W, { lamps: lampPlan(W, index), fronts: [], market: { signs: [] },
     roofs: { build: () => new Tiles() }, trees: [] }, new Group(), { shadow: 4096 }, index, null);
   const pairs = [...crossings.values()].filter(a => a.length === 2);
-  assert.equal(pairs.length, 151);
+  assert.equal(pairs.length, 145);
   for (const [a,b] of pairs) assert.equal(a,b);
   for (const key of ['2988,-703','3334,100']) assert.equal(crossings.get(key).length, 2);
   assert.equal(phases.size, 32);

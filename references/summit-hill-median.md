@@ -54,8 +54,9 @@ so many stood in the median. Neither aerial shows a parking lane anywhere on
 this stretch, so its meters are gone. Lamps and furniture stay on the two outer
 sidewalks, moved to the measured curb.
 
-Four signals stand on the tips of the median at Walnut, Gay and Central's side
-of State Street. One of them, at (157.5, −567.8), has its shadow in the October 2025 aerial.
+Five signals stand on the tips of the median: two at Walnut, one at Gay and two
+at the opening near (150, −557). One of them, at (157.5, −567.8), has its shadow
+in the October 2025 aerial.
 Seven others and three lamps stood in crossings or lanes, where neither the
 survey nor an aerial shows a pole, so `src/streetClear.js` leaves them out.
 The survey and the 2025 aerial both show the mast for the crossing at Central on the
