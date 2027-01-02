@@ -7,6 +7,7 @@ import { facadeKit } from '../src/facade.js';
 import { samHoustonPorch } from '../src/samHouston.js';
 import { read } from '../src/read-node.js';
 import { loadWorld } from '../src/world.js';
+import { loneTreePart } from '../src/loneTreePlan.js';
 import { curbDraw, uncoveredCar } from '../src/aerialSeeds.js';
 import { readDriveways } from '../src/driveways.js';
 import { groupParts, within } from '../tools/parts.js';
@@ -29,7 +30,7 @@ test('corrected parts keep their numbers and carry the traced outlines', () => {
 
 test('demolished buildings keep an empty slot and leave their ground open', () => {
   const gone = rows.filter(r => r.gone).map(r => r.part), grouped = groupParts(W.city), listed = new Set(grouped.groups.flatMap(g => g.parts.map(q => q.i)));
-  assert.deepEqual(gone, [354, 734, 895, 896, 897, 1037, 1112, 1134]);
+  assert.deepEqual(gone, [354, 734, 895, 896, 897, 1037, 1112, 1134, 477]);
   for (const id of gone) assert.ok(!listed.has(id), `part ${id} is still listed`);
   assert.equal(parts.filter(p => !p[0][0].length).length, gone.length);
   // The wing that src/hiltonPlan.js adds on loading keeps its number too.
@@ -113,9 +114,10 @@ test('spots opened by the corrections stay out of the seeded draws', () => {
 test('a flat replacement roof covers its whole outline in the surface', () => {
   let cells = 0;
   for (const { part: id, pieces, gone } of rows) {
+    // test/loneTree.test.js has the two at Lone Tree Pass, where the roof lies below its parapet.
     // Pitched and sloping pieces have their own heights, and holes are open.
     const part = parts[id];
-    if (gone || part[0].length > 1 || part[6] || part[8] || pieces[0].plane || !pieces[0].ring) continue;
+    if (gone || loneTreePart(part) || part[0].length > 1 || part[6] || part[8] || pieces[0].plane || !pieces[0].ring) continue;
     const [ring] = part[0], xs = ring.filter((v, i) => i % 2 === 0), zs = ring.filter((v, i) => i % 2);
     for (let x = Math.ceil(Math.min(...xs) / 20) * 2 + 1; x < Math.max(...xs) / 10; x += 2) {
       for (let z = Math.ceil(Math.min(...zs) / 20) * 2 + 1; z < Math.max(...zs) / 10; z += 2) {

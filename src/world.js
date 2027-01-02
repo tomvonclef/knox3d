@@ -76,6 +76,7 @@ import { taylorLevels } from './taylorPlan.js';
 import { cumberlandLevels } from './cumberlandPlan.js';
 import { campusLevels } from './campusPlan.js';
 import { hiltonLevels } from './hiltonPlan.js';
+import { gradeLoneTree, loneTreeHeight, loneTreeLevels } from './loneTreePlan.js';
 import { coverFinder } from './covers.js';
 import { drivewayFinder } from './driveways.js';
 import { trafficLanes } from './stripes.js';
@@ -289,7 +290,7 @@ export async function loadWorld(read) {
   // Johnson Building. Seeded draws that ask for a height ask for this one, so
   // that cars and street furniture across the city keep their places.
   W.seedSurfAt = (x, z) => {
-    const ramp = theatreHeight(x,z) ?? visionHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt);
+    const ramp = theatreHeight(x,z) ?? visionHeight(W,x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt) ?? loneTreeHeight(W,x,z);
     if (ramp !== undefined) return ramp;
     if (!inGrid(x, z)) return 400;
     const court = regasCourt(x, z);
@@ -387,10 +388,12 @@ export async function loadWorld(read) {
   lowerDuncanGround(W);
   lowerAlumniGround(W);
   gradeMossman(W);
+  gradeLoneTree(W);
   lowerKaoGround(W);
   eleventhLevels(W);
   campusFootbridgeLevels(W);
   hiltonLevels(W);
+  loneTreeLevels(W);
   campusLevels(W);
   hedgeLevels(W);
   grandGableLevels(W);
@@ -454,7 +457,7 @@ export async function loadWorld(read) {
   for (const [x,z] of [[550,930],[558,926],[578,918],[586,914]]) lawnCells.add(W.cell(x,z));
   // where feet go for people: nav height on decks, terrain elsewhere
   const jackson = jacksonWalk(W);
-  W.walkAt = (x, z) => { const quay = quayWalkAt(x,z); if (quay!==undefined) return Math.max(quay,W.groundAt(x,z)); const ramp = visionHeight(W,x,z) ?? baslerHeight(x,z) ?? pavilionHeight(x,z) ?? blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (bridgeCells.has(c)) return Math.max(g, h); if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
+  W.walkAt = (x, z) => { const quay = quayWalkAt(x,z); if (quay!==undefined) return Math.max(quay,W.groundAt(x,z)); const ramp = visionHeight(W,x,z) ?? baslerHeight(x,z) ?? pavilionHeight(x,z) ?? blountWalk(x,z) ?? hall(x,z) ?? landingWalk(x,z) ?? blackstockHeight(x,z) ?? hannahHeight(x,z) ?? jackson(x,z) ?? depotWalkHeight(W,x,z) ?? courtHeight(x,z) ?? parkwayHeight(W,x,z) ?? parkwayDeck(x,z) ?? rampSurface(x,z) ?? terminalWalk(x,z) ?? mossmanWalkHeight(x,z,W.groundAt) ?? loneTreeHeight(W,x,z); if (ramp !== undefined) return ramp; const c = W.cell(x, z), g = W.groundAt(x, z); if (c < 0) return g; const h = W.navH[c]; if (bridgeCells.has(c)) return Math.max(g, h); if (h < g + 1.4 || !W.cost0[c] || lawnCells.has(c)) return g;
     const u = (x + HALF) / 4 - .5, v = (z + HALF) / 4 - .5, i = Math.floor(u), j = Math.floor(v); let s = 0, w = 0;
     for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii > 511 || jj > 511) continue; const hh = W.navH[jj * 512 + ii]; if (Math.abs(hh - h) > 2.2) continue; const k = (a ? u - i : 1 - u + i) * (b ? v - j : 1 - v + j); s += hh * k; w += k; }
     return w > .01 ? s / w : h; };

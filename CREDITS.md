@@ -114,6 +114,8 @@ On Wikimedia Commons:
 - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): CaptainTeebs, Gary Todd, Knoxvillearts, Northern-Virginia-Photographer and Ɱ
 - Public domain: Bruce McCarty, Jack Boucher and the Historic American Buildings Survey, and William Lee Stoddart's 1919 Farragut Hotel plan
 
+Architects' drawings in public planning files: Design Innovation Architects, for Lone Tree Pass and the Regas block. Only facts and dimensions were used.
+
 On Flickr: clembore ([CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)) and kinseikun ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)).
 
 On Panoramax: slinky309 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).

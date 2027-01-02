@@ -21,14 +21,15 @@ function pane(g, r, x0, x1, y0, y1, { cols = 1, sill = 0, z = -.35, glow = .3 } 
 }
 // a wall with real openings: strips of facing around them, and their returns
 // breaks: heights and places where the facing changes, so that no strip straddles two colors
-export function pierced(g, L, y0, y1, holes, facing, { rows = [], cols = [] } = {}) {
-  const X = [...new Set([0, L, ...cols.filter(x => x > 0 && x < L), ...holes.flatMap(h => [h[0], h[1]])])].sort((a, b) => a - b), jamb = -.5;
+// deep: how far the returns go in. A hole with a fifth value of 0 gets none
+export function pierced(g, L, y0, y1, holes, facing, { rows = [], cols = [], deep = .5 } = {}) {
+  const X = [...new Set([0, L, ...cols.filter(x => x > 0 && x < L), ...holes.flatMap(h => [h[0], h[1]])])].sort((a, b) => a - b), jamb = -deep;
   for (let i = 1; i < X.length; i++) {
     const [a, b] = [X[i - 1], X[i]]; if (b - a < .01) continue;
     const cuts = holes.filter(h => h[0] < b - .005 && h[1] > a + .005).sort((p, q) => p[2] - q[2]); let y = y0;
     for (const h of [...cuts, [0, 0, y1, y1]]) { const Y = [y, ...rows.filter(q => q > y + .01 && q < h[2] - .01), h[2]]; if (h[2] > y + .01) for (let k = 1; k < Y.length; k++) { facing(g, (a + b) / 2, (Y[k - 1] + Y[k]) / 2); g.quad([a, Y[k - 1], 0], [b, Y[k - 1], 0], [b, Y[k], 0], [a, Y[k], 0]); } y = Math.max(y, h[3]); }
   }
-  for (const [a, b, c, d] of holes) { facing(g, (a + b) / 2, (c + d) / 2); g.quad([a, c, 0], [a, c, jamb], [a, d, jamb], [a, d, 0]); g.quad([b, c, jamb], [b, c, 0], [b, d, 0], [b, d, jamb]); g.quad([a, c, 0], [b, c, 0], [b, c, jamb], [a, c, jamb]); g.quad([a, d, jamb], [b, d, jamb], [b, d, 0], [a, d, 0]); }
+  for (const [a, b, c, d, returns] of holes) { if (returns === 0) continue; facing(g, (a + b) / 2, (c + d) / 2); g.quad([a, c, 0], [a, c, jamb], [a, d, jamb], [a, d, 0]); g.quad([b, c, jamb], [b, c, 0], [b, d, 0], [b, d, jamb]); g.quad([a, c, 0], [b, c, 0], [b, c, jamb], [a, c, jamb]); g.quad([a, d, jamb], [b, d, jamb], [b, d, 0], [a, d, 0]); }
 }
 function balcony(g, x0, x1, y, out, color) {
   g.set('#8b8c88', .85, 0, 0, 5); slab(g, x0, x1, y - .7, y, 0, out); g.set(color, .5, .4);

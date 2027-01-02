@@ -5,7 +5,7 @@ On December 28 and 29, 2026 the roofs of the whole detailed map were compared wi
 ## Corrected
 
 - **Roofs fitted again to the survey:** 96 parts. Trees and chimneys had made many pitched roofs too steep, and some were flat. Across these and the eight sites checked against both sources, samples more than 2 m from the survey fell from 9,290 to 3,817 of 28,294.
-- **Pulled down since they were mapped:** parts 354, 734, 895, 896, 897, 1037, 1112 and 1134.
+- **Pulled down since they were mapped:** parts 354, 734, 895, 896, 897, 1037, 1112 and 1134, and on January 2, 2027 the Pryor Brown Garage, part 477.
 - **Parking decks drawn as buildings or roofed over:** the deck near (53, 298) and the courts inside the two riverfront apartment blocks near (373, 824) and (234, 904).
 - **Built or rebuilt since the survey:** the L-shaped block near (−190, −430), two flat blocks near (−578, 60) and (−554, 80), and three houses near (−960, 5). The heights here are estimated from shadows.
 - **Lanes and curb cuts under the L-shaped block:** it replaced a parking lot that the April 2023 frame still shows. Two of the lot's aisles ran through it in the road data, and two of their curb cuts sloped into its storefronts. Both aisles and their three curb cuts are gone. No car or curbside object moved.
