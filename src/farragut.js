@@ -4,6 +4,7 @@ import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { paintSign } from './signs.js';
 import { lit } from './crossover.js';
+import { farragutRoof } from './farragutRoof.js';
 
 const BRICK = '#5d352d', IVORY = '#ded5c4', IRON = '#262328', GLASS = '#28313c';
 const bays = [-44.66, -40.36, -36.94, -35.34, -32.09, -27.86];
@@ -96,7 +97,7 @@ export function farragut(add) {
   G.pop();
 
   // Three wings separated by two courts. Project the long edges of the
-  // existing footprint into the measured facade planes, keeping the roof rooms.
+  // existing footprint into the measured facade planes. The roof and its rooms are in farragutRoof.js.
   for (const [x, z, yaw, width] of [[62.85, -25.4, Math.PI / 2, 21.6], [62.85, -47, Math.PI, 14.96],
     [47.89, -47, -Math.PI / 2, 8.46], [47.89, -38.54, Math.PI, 7.53], [40.36, -38.54, Math.PI / 2, 8.46],
     [40.36, -47, Math.PI, 14.92], [25.44, -47, -Math.PI / 2, 8.46], [25.44, -38.54, Math.PI, 7.56],
@@ -113,9 +114,7 @@ export function farragut(add) {
     G.set(IVORY).box(width / 2, 66.7, 0, width, .3, .35);
     G.pop();
   }
-  const roof = (a, b, l, d) => G.set('#766f68').quad([a, 66.66, l], [a, 66.66, d], [b, 66.66, d], [b, 66.66, l]);
-  roof(2.76, 62.85, -38.54, -25.4);
-  for (const [a, b] of [[2.76, 17.88], [25.44, 40.36], [47.89, 62.85]]) roof(a, b, -47, -38.54);
+  farragutRoof(G);
   const hotel = add(G, 271.2, 0, -152.4, Math.atan2(.4075, .9132));
   hotel.name = 'farragut_hotel'; hotel.material = lit();
   hotel.userData.solidWalls = walls;

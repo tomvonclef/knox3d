@@ -94,6 +94,15 @@ The General Building’s Church Avenue corner, six bays on Market and two steps 
 
 The lower two window courses and the three arches were compared with Antony-22’s April 2025 views [from Market](https://commons.wikimedia.org/wiki/File:General_Building_Knoxville_2025b.jpg) and [up the tower](https://commons.wikimedia.org/wiki/File:General_Building_Knoxville_2025a.jpg). The full 6,240-pixel street view resolves the transom bars, four radial spokes, shield ends, eight small arches in each frieze, narrow side panes, lantern scrolls and the offset pendant inside. The stone relief and depth inside the northern entry are estimates. Window shading approximates the visible blinds and glass. Reflections and the bins beside the south door are omitted.
 
+### 36 Market Square
+
+The Woods & Taylor Building stands at the corner of Wall Avenue. Its blue awning belongs to the Market Square front only. The model once had a second one along 12 m of Wall Avenue, which hung about 0.6 m to 1 m above the sidewalk. It was removed on January 1, 2027, because nothing found shows it:
+
+- **2016 survey:** tile `2570597SE` has returns from the pavement right up to the Wall Avenue wall, and none from an awning.
+- **Aerials:** the USDA's pictures of October 2018, April 2021 and October 2025 show a blue awning about 3 m deep on the Market Square front and around the cut corner. Along Wall Avenue the tone stays even from the wall outward, without the edge of an awning. That side is in shadow in all three.
+
+No openly licensed photograph of the Wall Avenue side at street level turned up, so an awning added since October 2025 or one hidden in the shadow can't be ruled out.
+
 ### Market Square street furniture
 
 Antony-22’s April 2025 Market Square 2025 B view shows the tree beds, the blue pot and hanging baskets outside the café. Furniture positions and materials are approximate.
