@@ -9,7 +9,8 @@ import { clearTrack, crossingSpans } from './depotPlan.js';
 import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { shoreWalls } from './shore.js';
-import { neylandSignals, neylandTrack } from './neylandCrossing.js';
+import { neylandSignals } from './neylandCrossing.js';
+import { trackBed } from './railTies.js';
 import { baslerFleet } from './baslerFleet.js';
 import { baslerDecks } from './baslerDecks.js';
 import { jonesPier } from './jonesPier.js';
@@ -42,9 +43,9 @@ function court(W, G, cx, cz, R0, jets) {
   for (let i = 0; i < 14; i++) { const a = i * 2.4, r = R0 * .3 * Math.sqrt((i + .5) / 14); jets.push([cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, a, [.42, 1.3 + (i * 7 % 5) * .3, .42]]); }
 }
 
-// ---- railway: rails as steel, sleepers cut into a ribbon, freight standing in the yard
+// ---- railway: rails and ties (railTies.js), and freight standing in the yard
 function buildRailways(W, R, X, add, inst, out) {
-  const g = new Geo(), p = [], uv = [], cars = [[], [], []], used = [], freight = new Map();
+  const g = new Geo(), bed = trackBed(W), cars = [[], [], []], used = [], freight = new Map();
   // The ground grid slopes into Second Creek at both abutments beside the
   // boathouse. Meet the rail centers from railbridge.js at the survey heights.
   const creek = X.railbridges?.find(b => b[0][0] === -1564 && b[0][1] === 7898);
@@ -71,9 +72,10 @@ function buildRailways(W, R, X, add, inst, out) {
       g.quad(edge(p0, o), edge(q0, o), edge(q0, o, true), edge(p0, o, true));
     }
   }
-  for (const [pts, dead, yard] of X.rails) { const P = ring(pts), s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = s[s.length - 1], at = d => { let k = 0; while (k < s.length - 2 && s[k + 1] < d) k++; const l = s[k + 1] - s[k] || 1, t = (d - s[k]) / l; return [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, (P[k + 1][0] - P[k][0]) / l, (P[k + 1][1] - P[k][1]) / l]; };
+  for (const [id, [pts, dead, yard]] of X.rails.entries()) { const P = ring(pts), s = [0]; for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = s[s.length - 1], at = d => { let k = 0; while (k < s.length - 2 && s[k + 1] < d) k++; const l = s[k + 1] - s[k] || 1, t = (d - s[k]) / l; return [P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + (P[k + 1][1] - P[k][1]) * t, (P[k + 1][0] - P[k][0]) / l, (P[k + 1][1] - P[k][1]) / l]; };
     const n = Math.max(1, Math.ceil(L / 6)), south = creek && pts.at(-2) === creek[0][0] && pts.at(-1) === creek[0][1];
     if (south) neylandSignals(g, W.groundAt);
+    const lay = bed.track(L, at, dead, id);
     let last = null;
     for (let i = 0; i <= n + (south ? 1 : 0); i++) {
       // Keep the last 2.6 m below the corner of the adjacent footbridge.
@@ -84,14 +86,8 @@ function buildRailways(W, R, X, add, inst, out) {
       else if (i === 0 || i >= n) meetCreekBridge(row);
       // The paved crossing on Central draws its own rails between two cuts.
       const cut = k => { if (k <= 0) return last; if (k >= 1) return row; const e = last[4] + (d - last[4]) * k, [a, b, c, f] = at(e), r = [a, b, c, f, e]; r.h = o => W.groundAt(a - f * o, b + c * o); return r; };
-      if (last && !lostTrack(x, z) && !(south && neylandTrack(g, last, row, W.groundAt))) for (const [from, to] of crossingSpans(last, row).map(k => k.map(cut))) {
-        const v = (r, o) => { const y = r.h(o) + .1; p.push(r[0] - r[3] * o, y, r[1] + r[2] * o); uv.push(o, r[4]); };
-        v(from, -1.4); v(from, 1.4); v(to, 1.4); v(from, -1.4); v(to, 1.4); v(to, -1.4);
-        g.set(dead ? '#6b4a35' : '#8d8a84', dead ? .8 : .32, dead ? .3 : .85);
-        for (const o of [-.75, .75]) {
-          const a = [from[0] - from[3] * o, from.h(o) + .26, from[1] + from[2] * o], b = [to[0] - to[3] * o, to.h(o) + .26, to[1] + to[2] * o];
-          g.bar(a, b, .065);
-        }
+      if (last && !lostTrack(x, z)) for (const [from, to] of crossingSpans(last, row).map(k => k.map(cut))) {
+        lay(g, from, to);
         if (from.joint || to.joint) fillBallast(from, to);
       }
       last = row;
@@ -109,7 +105,7 @@ function buildRailways(W, R, X, add, inst, out) {
               freight.get(kindAtSite).push(pose);
             } else cars[t].push([...pose, tint]);
             const ux = b[0] - a[0], uz = b[1] - a[1], l = Math.hypot(ux, uz); for (let q = -7; q <= 7; q += 1) for (const o of [-1.2, 0, 1.2]) { const i = (x + ux / l * q - uz / l * o + HALF) >> 1, j = (z + uz / l * q + ux / l * o + HALF) >> 1; if (i >= 0 && j >= 0 && i < 1024 && j < 1024) W.surf[j * 1024 + i] = Math.max(W.surf[j * 1024 + i], y + (kindAtSite ? 4.8 : 4.2)); } } d += 30 + R() * 120; } } }
-  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('aT', new T.Float32BufferAttribute(uv, 2)); const nn = new Float32Array(p.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; G.setAttribute('normal', new T.BufferAttribute(nn, 3)); const m = new T.Mesh(G, patch(new T.MeshStandardMaterial({ roughness: .95, envMapIntensity: .4, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { vpars: 'attribute vec2 aT; varying vec2 vT;', v: { begin_vertex: 'vT=aT;' }, fpars: 'varying vec2 vT;', f: { color_fragment: 'float i=floor(vT.y/.62); float h=h21(vec2(i,3.)); float e=fwidth(vT.y); float a=(1.-smoothstep(.12,.135+e,abs(mod(vT.y,.62)-.31)))*step(abs(vT.x+(h-.5)*.12),1.27); a=mix(a,.42,smoothstep(.12,.4,e)); diffuseColor.rgb=vec3(.085,.062,.046)*(.6+.9*h)*(.7+.6*vn(vT*vec2(9.,30.))); diffuseColor.a=a*(1.-.8*smoothstep(.93,1.,h)*step(e,.2));' } })); m.receiveShadow = true; m.renderOrder = 1; out.add(m); add(g);
+  bed.ties(g); add(g);
   const truck = g2 => { for (const z of [-5, 5]) { g2.set('#2a2624', .8, .4).box(0, .55, z, 1.9, .3, 2.6); for (const d of [-.85, .85]) for (const x of [-.75, .75]) g2.set('#4b3a2e', .6, .6).cyl(x, .48, z + d, .46, .12, 12, 1, 0, 0, Math.PI / 2); } return g2.set('#2a2624', .8, .4).box(0, .95, 0, 1.1, .3, 14.6).box(0, .9, 7.7, .3, .25, .9).box(0, .9, -7.7, .3, .25, .9); };
   const bx = truck(new Geo()); bx.set('#ffffff', .78, .15, 0, 5).box(0, 2.65, 0, 2.9, 3.1, 14.4).set('#cfcfcf', .7, .3, 0, 5); for (let i = -9; i <= 9; i++) if (Math.abs(i) > 1) for (const s of [-1, 1]) bx.box(s * 1.48, 2.65, i * .76, .08, 2.9, .1); for (const s of [-1, 1]) bx.set('#e6e6e6', .75, .2, 0, 5).box(s * 1.5, 2.55, 0, .1, 2.7, 2.3).set('#bbbbbb', .5, .7).box(s * 1.57, 2.55, .9, .05, 2.5, .08); bx.set('#b7b7b7', .6, .5, 0, 5).box(0, 4.24, 0, 3, .1, 14.5); inst(bx, cars[0]);
   const hp = truck(new Geo()); for (const s of [-1, 1]) hp.set('#ffffff', .75, .2, 0, 5).box(s * 1.35, 2.9, 0, .16, 2.4, 13.6); hp.set('#dddddd', .8, .2, 0, 5).box(0, 2.9, 6.7, 2.7, 2.3, .16).box(0, 2.9, -6.7, 2.7, 2.3, .16).box(0, 1.5, 0, 1.6, .9, 11).set('#1c1a18', 1, 0, 0, 5).box(0, 3.75, 0, 2.6, .5, 13.2); for (let i = -5; i <= 5; i++) for (const s of [-1, 1]) hp.set('#cccccc', .7, .3).box(s * 1.47, 2.9, i * 1.25, .1, 2.3, .14); inst(hp, cars[1]);

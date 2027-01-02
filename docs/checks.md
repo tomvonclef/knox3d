@@ -74,6 +74,12 @@ Neither check sees a hole that opens only from the air, ground that is closed bu
 
 The plain piers that `src/city.js` puts under bridges keep clear by themselves: `src/piers.js` moves one to the nearest free point of its bridge, at most three points along. Their places are estimates unless `references/` names a source.
 
+## Railroad ties
+
+`node tools/rails.mjs` measures the tracks on the shapes that exports keep: how much of each lies on ties, where its rails run through pavement, and where the map has a track that is gone. It also lists any tie that lies on a street or a paved drive. Add `--all` for every stretch of every track. `test/rails.test.js` fails on a tie in the pavement, or on more than 4.5 m of rails without ties elsewhere.
+
+The gaps it still lists, 1.5 to 4 m each and under 50 m in all, are at the ends of tracks and at the joint beside the depot siding. The railroad bridges carry their own ties and aren't measured.
+
 ## Export checks
 
 See [the surface map measurements](../checks/surface-maps.md) before adding textures to the streamed city.
