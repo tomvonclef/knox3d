@@ -44,6 +44,15 @@ The Sunsphere model has twelve rows of glazing around the globe, with thirty pan
 - Geometry from USGS 2016 point returns in tile 2570597SE and comparison of USDA NAIP 2023 and 2025 orthophotos. See [inspection notes](../checks/sunsphere.md) for the limits of those sources.
 - [Entrance view, sunsphere-05.png](https://images.squarespace-cdn.com/content/v1/586535b020099e2bc4260b59/af8c2084-74ed-4f02-b77e-a40771e17e44/sunsphere-05.png), published by [McCarty Holsaple McCarty](https://www.mhminc.com/sunsphere). Individual photographer unconfirmed. The amphitheater at left fixes the orientation looking west.
 
+### Promenade and lakeside court
+
+The learned ground map had lawn along the west front of the Convention Center and in the court between the Sunsphere and the lake. Rows of `ground` in `pipeline/traced.json` replace it:
+
+- **Promenade**, x −257 to −196, z 124 to 258: USDA NAIP of October 2025 shows one even concrete walk 10 to 16 m wide along the wall. The 2016 USGS survey is flat there, at 18.3 to 18.5 m on the map's scale, as far as the same west edge, and then falls toward the lake.
+- **Two beds under the trees** west of it: the aerial shows dark ground below the crowns. Their outlines are estimates from the crowns.
+- **The narrower walk beside the second bed, and the one along the lake**: from the aerial, to about a meter.
+- **Lakeside court**, x −287 to −267, z 88 to 124, with a planted strip along the water, and the paving east of the tower near (−247, 73): from the aerial, to about a meter.
+
 ### Clinch Avenue viaduct
 
 In the reflecting pool view the recorded position falls about 65 m from the fitted pier and parapet view. Beneath the viaduct the drive, walkways, water and curb lines follow the aerial and park views. Ten single globes replace fifteen generic paired posts. The 2025 aerial shows shadows and paving in place of 32 vehicle detections around the plaza and park drive. At 960 pixels wide the root mean square residuals per coordinate are 3.5, 4.0 and 6.3 pixels over eight points each on the approach, pool and drive views. The marker and two piers give 2.2 pixels over 15 points. The roundabout and lane widths follow the aerial and survey intensity image. The viaduct has one lane each way, with continuous white stripes about 3.3 m either side of the center.

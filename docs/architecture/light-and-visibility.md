@@ -19,6 +19,10 @@ Street furniture uses separate camera and shadow ranges. `trimStreetTile` remove
 
 Transparent layers keep their order. In `src/land.js`, adjacent parking spaces share one painted divider when the endpoints match at mesh precision, including reversed endpoints. Filter these after placement to preserve the seeded parking layout.
 
+## Shadows on upside-down faces
+
+`src/common.js` changes three.js’s `shadowmap_vertex` so that the shadow lookup always moves off a surface toward the sun. By default it moves along the normal, which put the lookup under every two-sided surface whose triangles face down. Those surfaces striped themselves with their own shadow, most visibly the Clinch Avenue viaduct’s walk and the plazas by the lake.
+
 ## Visibility and occlusion culling
 
 - `trimDraws` divides large indexed meshes into runs of 384 triangles. It skips runs outside the current frustum at the beginning and end of the draw, keeping all intervening triangles together. Each box has a one-meter margin. The shadow pass uses the light’s camera. Existing custom shadow ranges take precedence. Restore the full range after each pass for later cameras and exports.

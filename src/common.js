@@ -39,6 +39,11 @@ float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=mat2(1.6
 vec3 haze(vec3 col, vec3 w, vec3 e){ vec3 v=w-e; float L=length(v); vec3 d=v/max(L,.001); float hy=max(w.y,0.); float k=1.-exp(-pow(L*.00034*uFog,1.8)*mix(1.,.45,clamp(hy/260.,0.,1.))); vec3 f=skyBase(normalize(vec3(d.x,max(d.y,.015),d.z))); return mix(col,f*.92,k); }
 `;
 // swap three's fog for the haze above
+// A shadow is looked up a little off the surface, toward the side its normal points to. On a face that is
+// drawn on both sides but wound upside down, that is the side away from the sun, and the face shadows itself
+// in stripes. Look on the sunny side instead: a face that the sun cannot reach gets no light either way.
+T.ShaderChunk.shadowmap_vertex = T.ShaderChunk.shadowmap_vertex.replace('shadowWorldNormal * directionalLightShadows[ i ]',
+  'faceforward(shadowWorldNormal,vec3(directionalShadowMatrix[ i ][0].z,directionalShadowMatrix[ i ][1].z,directionalShadowMatrix[ i ][2].z),shadowWorldNormal) * directionalLightShadows[ i ]');
 T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vHz;\n#endif'; T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvHz=mvPosition.xyz;\n#endif';
 T.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\nvarying vec3 vHz;\n#endif\n' + DECL + SKY;
 T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
