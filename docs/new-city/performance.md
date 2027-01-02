@@ -6,11 +6,9 @@ Keep the master at full detail. Apply budgets in the export or the app, and keep
 
 ## Start with one block
 
-Export one block in the first weeks and open it in its final program, by day and at night, near and far, on a phone and on an ordinary Windows laptop. Most faults in this part show up there within an hour. Found later, each of them means rebuilding the whole city.
+Export one block in the first weeks and open it in its final program, by day and at night, near and far, on a phone and on an ordinary Windows laptop. Most faults in this part show up there within an hour. Found later, each of them means rebuilding the whole city. Do the same for each new *kind* of surface.
 
 ## What an export loses
-
-An exported city is a second model. Each of these looked right in the viewer.
 
 | In the viewer | After export | Do this |
 |---|---|---|
@@ -33,16 +31,16 @@ An exported city is a second model. Each of these looked right in the viewer.
 
 - **Give each whole building to one block,** with all its parts. Whatever fills in outside must use the same rule.
 - **Keep the ground's pixels per meter equal** across block sizes, or a street turns blurry at a line.
-- **Draw the list of blocks over the map.** Mark each empty square as intended or missing. In Knoxville one missing 256 × 128 m square cut lane lines and rails off in a straight line. Somebody noticed it while driving. Test that no street leaves the blocks except at listed places.
+- **Draw the list of blocks over the map.** Mark each empty square as intended or missing. In Knoxville one missing 256 × 128 m square cut lane lines and rails off in a straight line. Test that no street leaves the blocks except at listed places.
 - **Load water before its ground, or together with it.** Otherwise the sky shows in the riverbed.
 - **Give anything that may move its own mesh,** with a closed edge where it meets the rest.
 - **Keep cheap ground under everything,** always loaded. It hides late or failed blocks.
-- **Names and manifest fields are a public interface.** Consumers depend on them. Run the current app on the new city before you remove one.
+- **Names and manifest fields are a public interface.** Run the current app on the new city before you remove one.
 
 ### Load and unload
 
 - Load by distance and by direction of travel. Keep blocks a little past the edge, or a step back and forth loads the same block again and again. The preview here keeps them 56 m longer and looks one second ahead.
-- Visible blocks first. Limit the bytes uploaded per frame. Limit parallel loads, and give each download a time limit, so a stalled one can't hold a slot for good.
+- Limit the bytes uploaded per frame. Limit parallel loads, and give each download a time limit, so a stalled one can't hold a slot for good.
 - Removing hundreds of single objects stalls more than loading them. Draw each kind of plant in a block as instances of one shape.
 - When zoomed out, use the area that is visible on the ground, not a fixed window of blocks.
 - Test for leaks by leaving and coming back. After the graphics card has finished its work, memory should match the first visit.
@@ -56,7 +54,6 @@ An exported city is a second model. Each of these looked right in the viewer.
 - **Skip the parts of large meshes that are off camera.** Split the index into short runs.
 - **Share vertices whose every attribute matches.** It saved 31% of buffer bytes here.
 - **Remove waste where it is built:** posts drawn twice at shared ends, frames inside frames, collapsed corners.
-- **Fewer draw calls don't always mean more frames.** Time it on real hardware.
 
 [Light and visibility](../architecture/light-and-visibility.md) explains the methods.
 
@@ -103,21 +100,18 @@ A phone browser has a hard memory limit, and graphics memory counts toward it. S
 - **Keep files in the browser's own storage** (Cache storage). The ordinary cache may be smaller than the city. Safari can clear it after seven days of use without a visit.
 - Check the hash when you read a stored file. Delete and fetch a bad one in the same visit, or it breaks every visit from then on.
 - An open page must never mix two releases. If an old file is gone, ask for a reload.
-- Test storage code in each real browser engine that you support, and read back what was written. A test outside a browser can't stand in for its storage.
+- Test storage code in each real browser engine that you support, and read back what was written.
 
 ## Measure so that you can believe it
 
-- Change one thing. A "slower" build that had new code *and* a new city proved nothing.
 - Alternate old and new in one browser, in at least a dozen pairs per view. Add a view that shouldn't change, and report the spread.
 - Use a quiet computer. Other work, heat and low memory shift results by 5 to 10% or more.
 - Make the page say which version it runs. One "no difference" had timed the same version twice.
 - Run long enough. One minute of travel showed no late frames, and thirty minutes showed 36.
-- A local server hides network delay. Add some.
 - Never use a software renderer's frame times.
 
 ## Building the export
 
 - **Rebuild only blocks whose inputs changed.** Take a fingerprint of triangles, materials, sign pixels and shader code with the values that it uses. Shared inputs such as terrain rebuild everything, so gather those changes into one release.
 - **Two identical runs should give the same bytes.** Some ground textures here differ by a few hundred bytes from run to run, so don't compare raw bytes of those.
-- **Write to a new folder and swap it in after success.** Exit with an error otherwise.
 - **Release model, blocks and walking data from one commit.** Mark trial builds as prereleases, so that no app picks them up.

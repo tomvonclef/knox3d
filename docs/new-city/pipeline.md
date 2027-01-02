@@ -2,15 +2,7 @@
 
 Part of [Model a new city](README.md). Before: [First run](first-run.md). Next: [Streets and ground](streets-and-ground.md).
 
-The pipeline turns downloads into a small set of files that the viewer loads. Photographs are only measured: no picture from an aerial is in the result. Knoxville's scripts and their exact order are in [the pipeline README](../../pipeline/README.md).
-
-```
- OpenStreetMap --+
- lidar points ---+--> grids --> fuse --> trees, ground kinds, curbs, --> map files --> viewer
- aerials --------+               ^       widths, crossings, cars             |
-                                 |                                           +--> walking data, GIS
- hand corrections (traced.json) -+                                           +--> exported blocks
-```
+Photographs are only measured: no picture from an aerial is in the result. Knoxville's scripts and their exact order are in [the pipeline README](../../pipeline/README.md).
 
 ## Order of work
 
@@ -29,7 +21,7 @@ The pipeline turns downloads into a small set of files that the viewer loads. Ph
 | 11. Surroundings | Coarse land, far buildings, horizon | `3_surround.py` |
 | 12. Derived data | Walking surfaces, GIS files | `2g_walk.mjs`, `tools/gis.mjs` |
 
-The order matters. Covers keep clear of cars, trees and driveways, so they come after them. Driveways follow curbs, so they come after widths. Write down why each step stands where it does.
+Covers keep clear of cars, trees and driveways, so they come after them. Driveways follow curbs, so they come after widths.
 
 ## Tips for each step
 
@@ -44,7 +36,7 @@ The order matters. Covers keep clear of cars, trees and driveways, so they come 
 ### Fuse
 
 - **Straighten the aerial before you read colors from it.** Between two aerials the roof of one tall building moved 12 to 13 m. Straightening needs building heights, so the fusing step runs twice.
-- **Give each fact one owner.** For example, outlines come from the map, heights from the survey and colors from the aerial. Where a source is wrong at one place, correct it in the corrections file, not in the code.
+- **Give each fact one owner.** For example, outlines come from the map, heights from the survey and colors from the aerial.
 - **Read class and land use together.** Shade looks like lawn to a classifier. Teach it with ground that OpenStreetMap names, compare several years (shadows move, lawns don't), and set rules such as "a steep bank is never paved".
 - **Resolve layers in one shared function.** An overlay image had clear pixels that mean "unchanged". One script read them as paving and put tree pits on lawns.
 
@@ -79,14 +71,7 @@ Parked cars, lamps, plain buildings and tree shapes need random choices. At firs
 - Dropping five false detections would have moved well over a hundred parked cars.
 - Hand corrections that name "the lamp at x, z" then point at nothing.
 
-**For a new city, seed each object by its own id or position** (*advice*). Then you can add and remove things freely.
-
-```js
-// one in line: every later object depends on all earlier ones
-const look = random();
-// its own seed: nobody else notices
-const look = hash(building.id, 'look');
-```
+**For a new city, seed each object by its own id or position** (*advice*).
 
 If you already have one sequence, make every draw first and hide the unwanted object afterward. Never delete from a list whose order matters. Leave a placeholder: here an empty outline `[[]]`, a tree of height 0, or a traced building of kind `free`.
 
@@ -94,12 +79,12 @@ Seed every learned step too. A classifier without a fixed seed gave slightly dif
 
 ## Hand corrections
 
-Open data is wrong in hundreds of places, and you will fix them by hand. Where you store the fix decides whether it survives.
+Open data is wrong in hundreds of places, and you will fix them by hand.
 
 - **Put corrections in a data file that the pipeline reads,** with a reason and a source for each. Knoxville's is [`traced.json`](../../pipeline/traced.json), with 128 ground shapes, 92 flats and smaller groups for roofs, ramps, decks and crossings. Others are `missing.json` for buildings that the map lacks and [`false_trees.json`](../../pipeline/false_trees.json) for doubtful trees.
 - **Never edit the output.** Some corrections here exist only in the shipped files, and a full rebuild would erase them. That made every later rebuild hard.
 - **Name what you correct by id, or by position with a tolerance, and fail if nothing matches.** Hundreds of corrections here find a lamp or a road by its exact position. When the spot shifts, the entry does nothing and nobody is told. An audit found some that had died this way. There is still no general check for it.
-- **Make each generator safe to run twice.** The second run must change nothing. Test that.
+- **Make each generator safe to run twice.** The second run must change nothing.
 
 ## Rebuild without surprises
 
@@ -108,11 +93,3 @@ Open data is wrong in hundreds of places, and you will fix them by hand. Where y
 - **Apply the difference, not the rebuild.** Build twice from the same inputs, before and after your change, and patch the shipped map with the difference. [`patch_data.py`](../../pipeline/patch_data.py) does it for the height grids. It refuses when more than 3% of cells don't match the "before" build, and when the change is already in. An early version could apply a change twice.
 - **Expect a rebuild to move things you didn't touch.** Compare the whole of each file before and after, and explain every changed area.
 - **Compare the survey year with today.** [`find_changes.py`](../../pipeline/find_changes.py) lists buildings that may have been built, altered or pulled down since. It listed 111 of 1,131, and each one still needs a person's look.
-
-## Check a rebuild
-
-1. Run the geometry checks: steep streets, holes, lanes, piers, rails, level faces. See [Checks](checks.md).
-2. Run the audit against the sources, and compare it with the stored best values.
-3. Rerun what is derived: walking surfaces, GIS files, covers.
-4. Photograph the same ten or so cameras before and after, and a few random ones.
-5. Look at the three places with the largest height change.

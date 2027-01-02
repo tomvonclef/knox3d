@@ -2,8 +2,6 @@
 
 Part of [Model a new city](README.md). Before: [The pipeline](pipeline.md). Next: [Buildings and photographs](buildings-and-photos.md).
 
-Get this right first. Trees, lamps, doors, cars, fences and people all stand on the ground. Each later repair of the ground moves them.
-
 ## Walls and banks beside a street
 
 This was the costliest mistake. It was found last, on the first drive along the main roads, after some 250 issues and pull requests.
@@ -74,7 +72,6 @@ Surveys classify parts of bridge decks as ground. They have no returns under a d
 - **Read the deck from raw points** along the line that you see on the aerial. The height should run smoothly from end to end. Flag any sag.
 - **Measure the width from raw points too.** Smoothing the survey first made slabs look about 0.5 m wider on each side. Parapets may be in another class: adding 0.4 m per side matched the National Bridge Inventory best. Decks can change width along their length.
 - **Ease the joints.** Rails had a step of 25 cm where a creek bridge began. Look at both ends of each bridge at eye height.
-- **Keep decks slim and shared.** One plan should give the mesh, the walking deck, the rails and the minimap.
 
 ### Piers
 
@@ -86,7 +83,7 @@ Generated piers land in the streets below. Cut the finished city 1.5 m above the
 
 ## Roads over roads, underpasses and tunnels
 
-- **List every `tunnel`, `layer` and `bridge` tag at the start,** and decide each one: a deck above lowered ground, or portals and a wall. A height map can't show a passage. `2_city.py` skips every way tagged `tunnel=yes` or `tunnel=building_passage` and doesn't report it. So two tunnels are missing in Knoxville, and their ramps end at a bank of earth. Somebody noticed it only when they drove there. On January 2, 2027 both were still unsolved, so there is no worked example to copy.
+- **List every `tunnel`, `layer` and `bridge` tag at the start,** and decide each one: a deck above lowered ground, or portals and a wall. A height map can't show a passage. `2_city.py` skips every way tagged `tunnel=yes` or `tunnel=building_passage` and doesn't report it. So two tunnels are missing in Knoxville, and their ramps end at a bank of earth. On January 2, 2027 both were still unsolved, so there is no worked example to copy.
 - **Keep the height of each road, not only of each place.** A top-surface grid knows the highest road. Walkers, paint and cars on the lower one then use the wrong height. A median over nearby decks mixes the two.
 - **Paint follows its own road.** At the map's edge, lane lines of an overpass were matched to the wrong deck and lay on the ground below.
 - **Clear what doesn't belong below.** Four trees stood in the road under a station, as second copies of trees on the platform above.
@@ -116,8 +113,6 @@ Split the terrain along the *whole* boundary of a lowered court, not only along 
 
 ## Holes
 
-Use two checks, because each finds what the other misses.
-
 | Check | Finds | Cost here |
 |---|---|---|
 | Triangle sides that only one ground triangle has, with a clear line of sight from outdoors | Cracks and open ends | About 30 s, no browser. Put it in the test suite. |
@@ -125,7 +120,7 @@ Use two checks, because each finds what the other misses.
 
 Neither sees a hole that shows only from the air, one under a bridge, or one that exists only in exported blocks. Look at a few blocks from above and below.
 
-Don't trust the first list of "known holes". Look at each entry first, because many may be no holes at all. An empty list makes the strictest test.
+Don't trust the first list of "known holes". Look at each entry first, because many may be no holes at all.
 
 ## Curbs, lanes and paint
 

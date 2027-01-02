@@ -12,9 +12,7 @@ Part of [Model a new city](README.md). Before: [Streets and ground](streets-and-
 | Landmark | What people know the city by, and what stands at eye level on the main walks | Raw survey points, several photographs, solved cameras |
 
 - Roofs and heights are *measured* everywhere. Most walls are *guessed*. Say so where people can find it. [`ACCURACY.md`](../../ACCURACY.md) does this by part of the city, and `W.evidence()` does it by building.
-- **Model by hand in the order that people see things:** the main square, the main street, the skyline, then the rest. A plain building beside a detailed one is fine. A wrong one isn't.
 - **List what a generic building carried before you replace it:** roof units, top heights, collision, outline, trees hidden under it. One hotel lost six surveyed roof structures this way, and people fell through its new roof.
-- **Never delete a building from a list whose order matters.** See [Randomness](pipeline.md#randomness).
 
 ## Walls and outlines
 
@@ -26,8 +24,7 @@ Part of [Model a new city](README.md). Before: [Streets and ground](streets-and-
 
 1. Fit roof planes (flat, gable, cross gable, hip) to raw building returns.
 2. Sample each outline at 1 m and count the samples more than 2 m from the survey.
-3. Sort by that count, and look at the worst in an aerial.
-4. Repair, rerun and repeat. What remains mostly lies along roof edges.
+3. Sort by that count, and look at the worst in an aerial. What remains mostly lies along roof edges.
 
 | Fault | Sign | Fix |
 |---|---|---|
@@ -37,8 +34,6 @@ Part of [Model a new city](README.md). Before: [Streets and ground](streets-and-
 | A terrace one story too high | It lies on a 2 m grid cell across a step | Use raw points |
 | A wire or crane read as the roof | One thin spike | Ask for enough returns at that height |
 | A roof over an open parking deck | Cars and ramps are missing | Model decks and ramps |
-
-Agreement with the survey that you fitted to shows only that the fit works. It means nothing for a building newer than the survey.
 
 ### Roof color
 
@@ -60,7 +55,7 @@ Small roof parts also get windows and doors as if they were houses. A rule by si
 
 ## Photographs: solve the camera
 
-Comparing two pictures taken from different spots gives a vague list and repeated work. Find out first where the photographer stood.
+Comparing two pictures taken from different spots gives a vague list and repeated work.
 
 1. Read the original file: position, direction, lens, time. Cropped or messaged copies lose these.
 2. **Fix the field of view** at the lens's true value. A 24 mm-equivalent phone lens held sideways sees 56.6° from bottom to top. A free lens zooms a little to hide a wrong position, by 1 to 3 m here.
@@ -99,7 +94,7 @@ Comparing two pictures taken from different spots gives a vague list and repeate
 
 1. Match the season, sky, sun and exposure first. Otherwise half of the differences aren't in the model.
 2. Split both pictures into 4 × 4 tiles and compare each pair at full size. Pairs that look finished at a third of the size still hid dozens of differences.
-3. Write each difference as a list entry: tile, what is seen, what it should be, which view could disprove it. Then fix them. A list alone improves nothing.
+3. Write each difference as a list entry: tile, what is seen, what it should be, which view could disprove it.
 4. When camera and model both change, keep three renders: old model with old camera, old model with new camera, new model with new camera. Otherwise a better camera passes for a better model.
 5. Look at the place from above, from the side, from behind and at night.
 
@@ -113,7 +108,6 @@ Edge-matching scores help you choose which tiles to look at. Don't use them as a
 - **Take wall colors from street photographs,** not from aerials, whose tinted shadows turned walls orange.
 - **Glass shows sky and trees.** Don't paint their color onto it.
 - **Brick: measure the course height.** A modern course is about 8 cm. One painted wall had courses of 4.4 cm and 14 stray stripes from an older drawing. The test confirmed the joints and never looked at the stripes.
-- **Fade fine patterns** before they get as small as a pixel, or they shimmer. See [Distance](light-and-walking.md#distance).
 - **Solve both walls of a corner from one line.** Otherwise brick cuts through a door.
 
 ## Signs, murals and lettering
@@ -123,14 +117,13 @@ Edge-matching scores help you choose which tiles to look at. Don't use them as a
 - **Board or paint?** Mortar lines that run through the letters mean paint on the wall. Two signs here were first built as boards.
 - **Pin the fonts** in every build, and print their checksum. Signs are drawn with them.
 - **Murals: flatten, rule, then draw back to front.** Real courses and window openings cut out of the paint make it read as a mural, not a poster.
-- **Record the artist or owner,** and keep the work out of your open license. See [Licenses](plan-and-sources.md#licenses).
 - **Keep a list of every mesh that carries a sign.** Letters drawn as strokes can't be found by searching for text.
 
 ## Facts, estimates and dates
 
 - Mark each dimension as measured, read from a photograph or estimated, in the code or in [`references/`](../../references/README.md). You will look for the estimates when a better picture turns up. One photograph moved an entrance by a whole bay.
 - Give a landmark a date. Keep to it, and don't mix a sign from 2015 with a front from 2026.
-- Record searches that found nothing, and say which view would settle the question. The next person then doesn't repeat them.
+- Record searches that found nothing, and say which view would settle the question.
 - When raw survey points and one photograph point disagree, keep the survey and write the conflict down. First check that the building hasn't changed since.
 
 ## Building the mesh
@@ -141,4 +134,3 @@ Edge-matching scores help you choose which tiles to look at. Don't use them as a
 - **Give thin things about 2 cm of thickness.** Flat signs vanish from behind, and two faces in one place shade each other.
 - **No zero-area triangles or zero normals.** They show as black specks. Exporters may hide them, so test before the export.
 - **Move the whole building or nothing.** Once the glass stayed behind when the walls moved.
-- **Don't cap a landmark's triangles in the master.** Look for waste instead, such as repeated or hidden faces. Budgets belong to the export.
