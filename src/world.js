@@ -49,7 +49,7 @@ import { blackstockLevels } from './blackstockRoof.js';
 import { marketCornerLevels } from './marketCornerRoof.js';
 import { walnutClinchLevels } from './walnutClinchRoof.js';
 import { tickleLevels } from './ticklePlant.js';
-import { conventionFittingLevels } from './roofSites.js';
+import { conventionFittingLevels, farragutLoungeLevels } from './roofSites.js';
 import { wallAvenueLevels } from './wallAvenueRoof.js';
 import { fairDepotLevels } from './fairDepotRoof.js';
 import { broadwayWingLevels } from './broadwayWing.js';
@@ -369,6 +369,7 @@ export async function loadWorld(read) {
   jonesLevels(W);
   tickleLevels(W);
   conventionFittingLevels(W);
+  farragutLoungeLevels(W);
   wallAvenueLevels(W);
   fairDepotLevels(W);
   rockLevels(W);
