@@ -23,6 +23,18 @@ test('no Market Square shop floor lies below its sidewalk', () => {
   assert.deepEqual(buried, []);
 });
 
+test('every Market Square door ends at its sidewalk', () => {
+  const off = [];
+  let doors = 0;
+  for (const s of FRONTS) for (const [u, dy] of s.entries || []) {
+    const x = s.m[0] + s.dx * u - s.dz * .6, z = s.m[1] + s.dz * u + s.dx * .6, h = s.y + dy - W.walkAt(x, z);
+    doors++;
+    if (Math.abs(h) > .3) off.push(`${x.toFixed(1)}, ${z.toFixed(1)}: ${h.toFixed(2)} m`);
+  }
+  assert.ok(doors > 50);
+  assert.deepEqual(off, []);
+});
+
 test('the floor of the stage follows the paving', () => {
   const ray = new Raycaster(), down = new Vector3(0, -1, 0), off = [];
   for (let u = -4.5; u <= 4.5; u += 2.25) for (let v = -6; v <= 6; v += 2) {

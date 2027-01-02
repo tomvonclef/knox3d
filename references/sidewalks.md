@@ -62,13 +62,30 @@ The streets and squares below were walked in the model on January 2, 2027, with 
 
 - Market Square and Wall, Union, Clinch and Church Avenues, Gay Street and Market Street, on both sides. In the square: along every front, down the middle, across, round the stage, the fountain and the patios, and behind the buildings
 - Krutch Park
+- World's Fair Park: the paths on both sides of the lake, the amphitheater, round the Sunsphere, the museum terrace, the Convention Center front and the playground
+- The Old City: Jackson Avenue, Central Street and Depot Avenue, both sides
 
-Shop floors, the stage and its walls were corrected: see [Market Square](market-square.md#36-market-square). These remain:
+Shop floors, the stage and its walls were corrected: see [Market Square](market-square.md#36-market-square). Three downtown blocks had no sidewalk in the ground map and now have their [surveyed curbs](#clinch-union-and-market-at-state-and-gay). In the park and the Old City, `ground` in `traced.json` corrects [the promenade and the court](worlds-fair-park.md#promenade-and-lakeside-court) and the strips of asphalt the learned map drew between walks and buildings on Jackson, Central and Depot. These remain:
 
-- **No sidewalk in the ground map:** both sides of Clinch between Gay and State, and the garage side of Market Street's east block. The buildings stand 4 to 5 m from the middle of the street there.
-- **Ragged edges between grass, brick and concrete:** along Wall, parts of Union, Clinch and Church, and the court at (150, −283). They come from the land map.
 - **Shop floors above a sloping walk:** the generic fronts on the north side of Union near (175, −245) show a tall base under their doors.
 - **Krutch Park:** someone who wades through the upper pond can go in under the planted bank near (146, −206).
+- **Two tones of concrete** meet in straight lines in parts of World's Fair Park, where the brightness map changes.
+- **Steep paving** at the foot of the retaining wall east of the Sunsphere (−252, 81) and near (−315, −208) stretches its texture, because the 4 m terrain folds there.
+- **Bushes through a deck:** leaves come up through the footbridge near (−276, 270).
+- **Walking heights in the park** ignore the Sunsphere court's paving, so feet go 6 cm into most of it and up to 20 cm at its rim toward the lake. Behind the amphitheater, map part 490 still stops walkers on about 24 m² near (−325, 147) where nothing is drawn below the canopy.
+- **Left as mapped after a look at the 2025 aerial:** the asphalt beside the freight depot on West Jackson, the paving next to the museum drive and the concrete bank between Western Avenue and L&N Station.
+
+## Clinch, Union and Market at State and Gay
+
+The learned ground map had no walk on both sides of Clinch between State and Gay or on the garage side of Market between Cumberland and Church, and Union's curb ran in a zigzag near (254, −300). The ground returns of the 2016 USGS Eastern Tennessee LiDAR (Del2) show a clear step along all three. Distances are from the middle of the mapped street. `src/curbs.js` uses them.
+
+| Street | Curb | Step | Note |
+|---|---|---|---|
+| Clinch, State to Gay | north 2.65 m (2.2 to 3.1), south 4.25 m (4.1 to 4.45) | 10 to 24 cm | The buildings face it at 4.2 and 4.4 to 5.0 m |
+| Market, Cumberland to Church | east 2.45 m, west 2.85 m | 8 to 15 cm | The buildings face it at 4.9 and 5.7 m |
+| Union, State to Gay | north 2.85 m, then 2.2 m from 55 m along; south 5.3 m near State, then 4.6 m from about 40 m along | | |
+
+On Clinch the survey's pavement goes on to about 6 m on both sides, so the modeled fronts probably stand 1 to 1.5 m too close to the street. They weren't moved.
 
 ## Estimates
 

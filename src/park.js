@@ -1,6 +1,7 @@
 // World's Fair Park. All heights are relative to the river.
 import { Geo, rng } from './common.js';
 import { offBed } from './railBeds.js';
+import { PAVED } from './pavedShrubs.js';
 export const SITE = [-254,101];
 const X=-253.15, Z=101.62, R=19.35, base=15.36;
 const at=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r];
@@ -120,7 +121,8 @@ export function court(W,add) {
 }
 // round planters on the brick plaza on Summit Hill (built in places.js): x, z, radius
 export const SUMMIT = [[26, -425, 2.1], [33.4, -429.3, 2.1], [36.9, -421.6, 1.9], [29.5, -418.1, 1.9]];
-export function shrubs(W, edge, banks) {
+/** `all` keeps the shrubs that stand on paving, for pipeline/2n_shrubs.mjs. */
+export function shrubs(W, edge, banks, all = false) {
   const out = [], y = (x, z) => W.groundAt(x, z);
   // Preserve the bank and Summit plantings when the court changes.
   const r = rng(70237083);
@@ -140,9 +142,12 @@ export function shrubs(W, edge, banks) {
     }
   }
   for (const s of out) [s[0], s[1]] = offBed(W, s);
+  // The slope says nothing about paving: see pipeline/2n_shrubs.mjs.
+  if (all) return out;
+  const kept = out.filter(([x, z]) => !PAVED.has(`${Math.round(x)},${Math.round(z)}`));
   // The number of riverside shrubs depends on the shoreline. Resume
   // the plaza's own sequence so a new bank cannot move its plantings.
   const plaza = banks ? rng(1889610237) : r;
-  for (const [x, z, q] of SUMMIT) for (let k = 0; k < 5; k++) { const a = k * 1.4 + plaza(), d = k ? q * .55 : 0; out.push([x + Math.cos(a) * d, z + Math.sin(a) * d, (k ? .55 : 1.1) + plaza() * .35, y(x, z) + .5]); }
-  return out;
+  for (const [x, z, q] of SUMMIT) for (let k = 0; k < 5; k++) { const a = k * 1.4 + plaza(), d = k ? q * .55 : 0; kept.push([x + Math.cos(a) * d, z + Math.sin(a) * d, (k ? .55 : 1.1) + plaza() * .35, y(x, z) + .5]); }
+  return kept;
 }

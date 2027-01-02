@@ -360,9 +360,9 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
  float walkO=-L.r;
  // The curb map stops counting at 3 m. Gay Street's panels and lots need
  // the distance beyond that, so take it from the center line.
- if(walkO>1.5&&w.x>-30.&&w.x<440.&&w.y>-700.&&w.y<215.){ float gd=min(min(min(sgD(w,vec2(-6.,-680.),vec2(73.,-577.)),sgD(w,vec2(73.,-577.),vec2(108.,-499.))),min(sgD(w,vec2(108.,-499.),vec2(214.,-261.)),sgD(w,vec2(214.,-261.),vec2(379.,113.)))),sgD(w,vec2(379.,113.),vec2(421.,208.)));
-  if(gd<18.) walkO=mix(walkO,max(walkO,gd-6.5),smoothstep(1.5,2.9,walkO)); }
- if(pave>0&&!mk){ float reach=PV_D[pave].y; if(walkO>-.02&&reach>0.) L.g=min(L.g,-L.r<2.99||walkO>3.?walkO-reach:9.);
+ bool wide=false; if(walkO>1.5&&w.x>-30.&&w.x<440.&&w.y>-700.&&w.y<215.){ float gd=min(min(min(sgD(w,vec2(-6.,-680.),vec2(73.,-577.)),sgD(w,vec2(73.,-577.),vec2(108.,-499.))),min(sgD(w,vec2(108.,-499.),vec2(214.,-261.)),sgD(w,vec2(214.,-261.),vec2(379.,113.)))),sgD(w,vec2(379.,113.),vec2(421.,208.)));
+  if(gd<18.){ wide=true; walkO=mix(walkO,max(walkO,gd-6.5),smoothstep(1.5,2.9,walkO)); } }
+ if(pave>0&&!mk){ float reach=PV_D[pave].y; if(walkO>-.02&&reach>0.) L.g=min(L.g,-L.r<2.99||wide?walkO-reach:9.);
   if(PV_D[pave].z>.5&&kd<2.5&&sX>-1.) sX=min(sX,-1.); }
  // Keep the asphalt continuous across the old raster curb and stop
  // the gutter at the modeled stone face beside the tree row.
@@ -480,7 +480,8 @@ vec3 land(vec2 w){ setW(w); vec2 uv=(w+1024.)/2048.; vec3 Tn=toneAt(w); vec3 L=(
    sX=track; kd=6.;
  }
  float henleyGreen=L.b, henleyPavers=henleyGarden(w,henleyGreen,max(gW*.6,.025)); L.b=henleyGreen;
- float wb=((vn(w*1.7)-.5)*.2+(vn(w*7.)-.5)*.09)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
+ // Paving is edged straight, so the grass may only stray a few centimeters over it.
+ float wb=((vn(w*1.7)-.5)*.07+(vn(w*7.)-.5)*.05)*gD, aa=max(gW*.6,.025); float kRoad=smoothstep(-aa,aa,L.r), kLot=smoothstep(-aa,aa,L.g+wb*.7), kSoft=smoothstep(-aa,aa,L.b+wb), kX=smoothstep(-aa,aa,sX+wb*.3);
  // Paved lower drive through the Gay Street viaduct. Suppress the
  // grass strip from the old embankment without repainting the bridge.
  vec2 jx=w-vec2(-6.2,-680.5);

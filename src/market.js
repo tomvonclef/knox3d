@@ -214,6 +214,7 @@ export function buildMarket(W, scene, q, kit) {
     const L = s.L, g = s.g, pw = s.k === 23 && s.pier ? .8 : .55, sl = s.sl, w = L - pw * 2, n = s.shop || Math.max(1, Math.round(w / 3.6)), uw = w / n, tb = g - 1.72, col = s.pier || s.c, P = (x, w2) => G.set(col, .93, 0, 0, s.k).box(x, (g - .7 - sl) / 2, D / 2, w2, g - .7 + sl, D);
     P(-L / 2 + pw / 2, pw); P(L / 2 - pw / 2, pw); G.set(s.fas, .8, 0, 0, 5).box(0, g - .4, D / 2 + .02, L, .62, D).set(s.t, .8, 0, 0, 15); mould(G, -L / 2, L / 2, g - .1, [[.02, 0], [D + .06, 0], [D + .16, .08], [D + .18, .16], [.02, .22]]); mould(G, -L / 2, L / 2, g - .8, [[.02, 0], [D + .05, 0], [D + .08, .07], [.02, .1]]);
     // A front with piers has more bays. Draw them apart, so that the finishes of every later front stay.
+    s.entries = [];   // each door: how far along the front, and its foot above the shop floor
     const r = s.gap ? rng(428) : R, half = (s.gap || .5) / 2; if (s.gap) for (let i = 0; i < 4; i++) R();
     let lastStile = -Infinity;
     for (let i = 0; i < n; i++) { const left = -w / 2 + uw * i, x0 = left + (s.gap && i ? half : 0), x1 = left + uw - (s.gap && i < n - 1 ? half : 0), sd = r() * 99, dw = 1.02, f = r(), open = !s.doors || s.doors.includes(i), dx = !open ? x1 + dw / 2 : uw < 2.2 || s.gap ? (x0 + x1) / 2 : f < .4 ? x0 + .18 + dw / 2 : f < .8 ? x1 - .18 - dw / 2 : (x0 + x1) / 2; G.set(s.wood, .62, 0, 0, 5); if (i) { s.pier || L > 11 ? P(left, half * 2) : G.set(s.wood, .62, 0, 0, 5).box(x0, (tb - sl) / 2, D * .55, .26, tb + sl, D * 1.1); G.set(s.wood, .62, 0, 0, 5); }
@@ -226,6 +227,7 @@ export function buildMarket(W, scene, q, kit) {
         lastStile = u;
       } }
       if (!open) continue;
+      s.entries.push([dx, dy]);
       G.box(dx, 2.42 + dy, .15, dw, .1, .12); for (const e of [-1, 1]) G.box(dx + e * (dw / 2 - .05), 1.2 + dy, .17, .13, 2.4, .1); G.box(dx, (.32 + dy - sl) / 2, .17, dw, .32 + dy + sl, .1).box(dx, 1.02 + dy, .19, dw - .1, .07, .05).set('#a5843c', .35, .9).bar([dx + dw / 2 - .15, .85 + dy, .27], [dx + dw / 2 - .15, 1.25 + dy, .27], .014, 5); } }
 
   for (const s of FRONTS) { F = s; s.wood = mute(s.wood, .25, .6); s.fas = mute(s.fas, .2, .8); const L = s.L, e = [-.46, -.2, 0, .2, .46].map(t => W.walkAt(s.m[0] + s.dx * L * t - s.dz * 1.6, s.m[1] + s.dz * L * t + s.dx * 1.6)).sort((a, b) => a - b); s.y = s.turn ? FRONTS[FRONTS.indexOf(s) - 1].y : e[3] + .02; s.sl = Math.min(2.6, s.y - e[0] + .35); const H = s.top - s.y, n = s.n, wall = () => G.set(s.c, .93, 0, 0, s.k), trim = () => G.set(s.t, .82, 0, 0, 15), fr = s.win || (s.k === 23 ? '#3a352c' : pk(['#cdc6b4', '#d5cfc0', '#2b2a28', '#c0b79f'])); G.push(s.m[0], s.y, s.m[1], 0, Math.atan2(-s.dz, s.dx)); shop(s);
