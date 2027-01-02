@@ -37,6 +37,7 @@ test('the drawn ground has the height that groundAt gives on both sides of the w
 test('each mouth opens into a closed tunnel, and the far end shows', () => {
   const g = new Geo(); henleyTunnels(W, g);
   const city = [new Mesh(g.done(), new MeshBasicMaterial())], back = [new Mesh(city[0].geometry, new MeshBasicMaterial({ side: 1 }))];
+  let seams = 0;
   for (const [x, z, u, v] of MOUTHS) {
     const y = W.groundAt(x - u, z - v);
     for (const side of [-5, 0, 5]) for (const up of [.5, 2, 4]) for (const turn of [-.5, -.2, .2, .5]) for (const tip of [-.1, .05]) {
@@ -44,7 +45,13 @@ test('each mouth opens into a closed tunnel, and the far end shows', () => {
       assert.ok(front && !(behind && behind.distance < front.distance - .001), `a hole at ${x}, ${z}`);
     }
     assert.ok(!ray([x - u, y + 2, z - v], [u, 0, v], 60)(city), `${x}, ${z} is blocked`);
+    // The floor carries on from the ramp all the way across.
+    for (const side of [-5, -3, -1, 1, 3, 5]) for (let d = -1; d < 3; d += .25) {
+      const X = x + u * d - v * side, Z = z + v * d + u * side, hit = ray([X, y + 2, Z], [0, -1, 0])(city);
+      if (hit && W.groundAt(X - u * .5, Z - v * .5) < y + 1) { assert.ok(Math.abs(hit.point.y - W.groundAt(X - u * .5, Z - v * .5)) < .12, `a step at ${X}, ${Z}`); seams++; }
+    }
   }
+  assert.ok(seams > 30, `${seams} places at the seams`);
 });
 
 test('nobody can walk into a mouth or off a wall', () => {

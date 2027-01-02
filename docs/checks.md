@@ -66,7 +66,7 @@ Neither check sees a hole that opens only from the air, ground that is closed bu
 
 `test/streetBeds.test.js` checks the stretches in `src/streetBeds.js` every 2 m, in the middle and at both edges. It fails when the ground is more than 40 cm off the surveyed pavement, or when a street that starts beside one of them has moved. It also checks that East Church Avenue has ground behind its bridge and that a walker crosses there without sinking.
 
-`test/henleyTunnels.test.js` checks the two tunnels at Henley Street: ramps and streets at their surveyed heights, drawn ground that matches `groundAt` on both sides of each wall, no gap inside a mouth, and fences that close them. `tools/holes.js` skips the mouths themselves. `test/roadCurve.test.js` checks the rounding of lane lines and the barrier on Neyland Drive.
+`test/henleyTunnels.test.js` checks the two tunnels at Henley Street: ramps and streets at their surveyed heights, drawn ground that matches `groundAt` on both sides of each wall, no gap inside a mouth, and fences that close them. `tools/holes.js` skips the mouths themselves, and `--look` counts a tunnel's floor as the ground there. `test/roadCurve.test.js` checks the rounding of lane lines and the barrier on Neyland Drive.
 
 ## Posts in traffic lanes
 
