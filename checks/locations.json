@@ -1216,5 +1216,14 @@
     "camera": "-300,48,-950,-336,33,-985",
     "source": "Panoramax photographs from I-40, November 16, 2025, Warren LeMay, September 11, 2022, and USDA NAIP, 2025 and 2023. See references/roof-layouts.md, stripes.md and jones-pier.md.",
     "finding": "The school off Broadway and the red-roofed building south of it have pale walls. The iron works west of the tracks is brown brick with gray sheds. The pumphouse at Jones Street and the barrier above James White Parkway took their orange from tinted shadows in the 2025 aerial, so both are now gray. Exact shades are estimates."
+  },
+  {
+    "date": "2027-01-02",
+    "place": "Neyland Drive under Knoxville Station",
+    "at": [503.49, -217.81],
+    "eye": [490.61, -239.24],
+    "camera": "490.61,15.6685,-239.24,503.49,15.6946,-217.81",
+    "source": "USGS 3DEP Eastern Tennessee 2016 survey, cross sections at both ends of the deck. See references/street-beds.md.",
+    "finding": "The ground had been drawn up toward the deck, so both directions of Neyland Drive, James White Parkway and three ramps climbed a bank of up to 8.7 m in the lanes. They now run between the surveyed heights at the two ends. The line between is an estimate. Ten more stretches beside walls and bridges on World's Fair Park Drive, Western, Cumberland, Henley, South Gay and a Neyland ramp had the same cause."
   }
 ]

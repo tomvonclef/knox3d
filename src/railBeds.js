@@ -6,6 +6,7 @@
 // follow the ground, so they need nothing else. Even ground stays as surveyed.
 import { toCorner, TRACK } from './depotPlan.js';
 import { lostTrack } from './terminalPlan.js';
+import { moveCorners, triangleAt, weigh } from './groundCorners.js';
 
 const STEP = .5, REACH = 1.4, SMOOTH = 5, BENCH = 3, WIDE = 13;
 // Lean is the rise across the rails over their distance, and a bump is how far
@@ -73,9 +74,8 @@ export function railBedLevels(W, HALF, lawnCells) {
     // Nothing rises in front of a bridge's abutment.
     const past = (k, i) => { const p = points[i]; return (i === 0 || i === L) && (((k % SIDE) * 4 - HALF - p.x) * p.dx + (Math.floor(k / SIDE) * 4 - HALF - p.z) * p.dz) * (i ? 1 : -1) > .5 && bridgeEnd(W, p.x, p.z); };
     for (const [i, p] of points.entries()) for (const o of [-REACH, -.7, 0, .7, REACH]) {
-      const u = (p.x - p.dz * o + HALF) / 4, v = (p.z + p.dx * o + HALF) / 4, a = Math.floor(u), b = Math.floor(v); if (a < 0 || b < 0 || a >= SIDE - 1 || b >= SIDE - 1) continue;
-      // the corners of the triangle here; each cell is cut from northeast to southwest
-      for (const k of [u - a + v - b < 1 ? b * SIDE + a : (b + 1) * SIDE + a + 1, b * SIDE + a + 1, (b + 1) * SIDE + a]) {
+      const u = p.x - p.dz * o, v = p.z + p.dx * o; if (Math.min(u, v) < -HALF || Math.max(u, v) >= HALF) continue;
+      for (const k of triangleAt(u, v, HALF)) {
         const x = (k % SIDE) * 4 - HALF, z = Math.floor(k / SIDE) * 4 - HALF, d = Math.hypot(x - p.x, z - p.z), last = mine.get(k); if (!last || d < last.d) mine.set(k, { d, i });
       }
     }
@@ -90,7 +90,7 @@ export function railBedLevels(W, HALF, lawnCells) {
     }
     for (const [k, { d, i }] of mine) {
       const p = points[i]; if (past(k, i)) continue;
-      const w = 1 / (d * d + .5), t = sum.get(k) || { w: 0, y: 0, need: 0 }; t.w += w; t.y += w * p.bed; t.need = Math.max(t.need, p.need); sum.set(k, t);
+      const t = weigh(sum, k, d, p.bed); t.need = Math.max(t.need ?? 0, p.need);
     }
   }
   // Streets, the map's edge and, beside the bed, the foot of a building stay.
@@ -114,18 +114,9 @@ export function railBedLevels(W, HALF, lawnCells) {
   };
   for (const [k, by] of sides) if (!sum.has(k)) move(k, by, true);
   for (const [k, { w, y, need }] of sum) move(k, (y / w - W.ground[k]) * need);
-  // What the other maps say of the ground follows it. Decks and roofs stay.
-  // On a steep side a walker keeps to the ground (see walkAt in world.js).
-  const tops = new Map(), feet = new Map();
-  for (const k of moved.keys()) {
-    const i = k % SIDE, j = Math.floor(k / SIDE);
-    for (let a = 2 * i - 2; a < 2 * i + 2; a++) for (let b = 2 * j - 2; b < 2 * j + 2; b++) tops.set(b * HALF + a, W.groundAt(a * 2 + 1 - HALF, b * 2 + 1 - HALF));
-    for (const a of [i - 1, i]) for (const b of [j - 1, j]) feet.set(b * HALF / 2 + a, W.groundAt(a * 4 + 2 - HALF, b * 4 + 2 - HALF));
-  }
   W.surveyed = new Map([...moved.keys()].map(k => [k, W.ground[k]])); // the heights before
-  for (const [k, y] of moved) W.ground[k] = y;
-  for (const [k, y] of tops) { const now = W.groundAt((k % HALF) * 2 + 1 - HALF, Math.floor(k / HALF) * 2 + 1 - HALF); W.surf[k] = W.surf[k] - y < 1 ? now : Math.max(W.surf[k], now); }
-  for (const [k, y] of feet) { const now = W.groundAt((k % (HALF / 2)) * 4 + 2 - HALF, Math.floor(k / (HALF / 2)) * 4 + 2 - HALF); if (W.navH[k] - Math.max(y, now) < 1.4) { W.navH[k] = now; lawnCells.add(k); } }
+  // On a steep side a walker keeps to the ground (see walkAt in world.js).
+  moveCorners(W, moved, HALF, lawnCells);
 }
 
 // Shrubs pick their spots by the slope of the ground. One that lands on a

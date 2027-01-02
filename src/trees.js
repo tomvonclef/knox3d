@@ -789,6 +789,9 @@ export function buildTrees(W, out, scene, q, inStad, low = [], inPond = () => fa
           x === 722.3 && z === -498.5 || x === 738.1 && z === -511.4 ||
           x === 700.6 && z === -533.8 || x === 714.4 && z === -524.5 ||
           x === 661.5 && z === -504.3 ||
+          // The planted walk of Knoxville Station, seen again on the ground below it.
+          x === 518.8 && z === -204.7 || x === 553.6 && z === -224.1 ||
+          x === 571.2 && z === -234.5 || x === 590.4 && z === -239.5 ||
           // Canopy over the tracks does not locate a trunk beside the rails.
           x === -205.2 && z === 867.3 || x === 792.3 && z === 474.1 ||
           // Six false detections on turf north of Garage C. The west
