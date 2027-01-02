@@ -50,7 +50,8 @@ const around = [
   { id: 'c6', name: 'c6-henley-bridge-south', box: [0, 640, 256, 896], density: 8, ground: 2048 },
   { id: 'd6', name: 'd6-riverwalk', box: [256, 640, 512, 896], density: 8, ground: 2048 },
   { id: 'e6', name: 'e6-south-riverfront', box: [512, 640, 768, 896], density: 8, ground: 2048 },
-  // The last strip before the map's south edge is 128 m deep.
+  // The last strip before the map's south edge is 128 m deep. Between b7a and c7a there is only river.
+  { id: 'b7a', name: 'b7a-neyland-drive', box: [-256, 896, -128, 1024], density: 8, ground: 1024 },
   { id: 'c7a', name: 'c7a-railway-landing', box: [0, 896, 128, 1024], density: 8, ground: 1024 },
   { id: 'c7b', name: 'c7b-west-blount-avenue', box: [128, 896, 256, 1024], density: 8, ground: 1024 },
   { id: 'd7a', name: 'd7a-303-flats', box: [256, 896, 384, 1024], density: 8, ground: 1024 },

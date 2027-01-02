@@ -67,8 +67,12 @@ By block, `d0b` takes 8.6 MB, `e0d` 10.7 MB and `f0a` 10.0 MB. Frame times and p
 
 Explorer at `6563344` ran with stand-ins for `f0a`, `f0b` and `f0c` in place of converted blocks. In views from both banks, along the creek and from the air, the water, walls and banks ran on across both seams without an opening. The stand-ins had full detail and simply compressed textures, so they don't show how the converter simplifies the shapes. At z = −1024 the creek still ends in a drop to the game's own land. The exports are 1.4 and 2.0 MB, before conversion.
 
+## Neyland Drive south of the stadium
+
+`b7a` makes 64 blocks and 82% of the map. Nothing held the square between the stadium (`a6`) and the river, so Neyland Drive lost its markings and the railroad its rails at x = −256. The next square east, x = −128 to 0, is left out on purpose: it holds only river.
+
 ## What is still missing
 
-- **Fort Sanders north of Highland,** x = −1024 to −512 and z = −1024 to −128.
+- **Fort Sanders north of Highland,** x = −1024 to −512 and z = −1024 to −128, and the interstate next to it, x = −512 to −384 and z = −1024 to −640.
 - **The hillside east of Hill Avenue and the riverfront below it,** x = 768 to 1024 and z = 128 to 1024.
 - At about 690, 960 the roof of a low building meets the hillside behind it at grade, and its rooftop units stand at eye level.
