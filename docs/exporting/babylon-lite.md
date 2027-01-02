@@ -4,13 +4,14 @@ Part of [Exporting and streaming](../exporting.md).
 
 ## Stream the city in Babylon Lite
 
-The [streaming export](../../tools/city/blocks.mjs) converts 63 blocks for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite). Together they cover 81.640625% of the 2,048 m × 2,048 m map. The 16 downtown blocks in `scenes/` form the core.
+The [streaming export](../../tools/city/blocks.mjs) converts 64 blocks for [Babylon Lite](https://www.npmjs.com/package/@babylonjs/lite). Together they cover 82.03125% of the 2,048 m × 2,048 m map. The 16 downtown blocks in `scenes/` form the core.
 
 - Four 128 m squares cover the basketball courts and Civic garages north of Knoxville Station and the Coliseum. From west to east, they are `e1a`, `e1b`, `f1a` and `f1b`. The eastern three border Green Magnet (`f1`). Each square uses a 1,024 × 1,024 ground texture, matching the eight pixels per meter of the blocks to the south.
 - East of Knoxville Station (`e2`), the Civic Coliseum block (`f2`) reaches the map edge.
 - Hill Avenue (`e4`) fills the gap between James White’s Fort (`e3`) and the Gay Street Bridge (`e5`).
 - The Highland blocks (`x3` and `y3`) extend the Art Museum row west through Fort Sanders to the map edge.
 - The mouth of Second Creek (`b6`) holds Tickle Engineering and the Basler Boathouse. `c6` carries the Henley Street Bridge across the river and `d6` holds Riverwalk Apartments.
+- `b7a` holds Neyland Drive and the railroad south of the stadium (`a6`). East of it, up to `c7a`, lies only the river, which a game draws as it does around the other edges.
 - Six 128 m squares follow the map's south edge from the railway bridge to Flagship Way: `c7a`, `c7b`, `d7a`, `d7b`, `e7a` and `e7b`.
 - Six more fill the north: `c0a`, `c0b` and `d0a` from The Mill & Mine to East Jackson Avenue, and `e0a`, `e0b` and `e0c` down Hall of Fame Drive.
 - Three 128 m squares hold Covenant Health Park at the north edge: `d0b` with the Beauford Delaney Building, `e0d` with the ballpark and `f0a` with Yardley Flats. Home plate and the main stands lie past the edge of the map, and stream whole with `e0d`. Outside z = −1024 a game has to draw its own land, as it does around the other edges. [The block check](../../checks/edge-blocks.md) lists the gaps that remain.
@@ -18,7 +19,7 @@ The [streaming export](../../tools/city/blocks.mjs) converts 63 blocks for [Baby
 
 When a push to `main` changes the model or tools, [the city workflow](../../.github/workflows/city.yml) publishes a [release](https://github.com/tomvonclef/knox3d/releases) tagged `city-<full commit SHA>`. Prereleases are trial builds from other branches. A game can download the release that matches its version of Knox3D.
 
-Each release contains all 63 blocks. The workflow first compares a hash of the inputs that all blocks share with the one in the latest release from `main`. If it differs, every block has to be rebuilt, so all of them start at once, the slowest first. The tests and the scan run beside them. If it matches, the blocks wait for the scan, which says which ones to build.
+Each release contains all 64 blocks. The workflow first compares a hash of the inputs that all blocks share with the one in the latest release from `main`. If it differs, every block has to be rebuilt, so all of them start at once, the slowest first. The tests and the scan run beside them. If it matches, the blocks wait for the scan, which says which ones to build.
 
 The scan reads each block’s triangles, materials and sign pixels, with the marks that blocks leave `blank` left out. The workflow compares those inputs and the block settings with the latest release. It rebuilds new or changed blocks and copies the rest, including full-size textures, after verifying the archives. In `city.json`, `shared` is the hash of the shared inputs, `inputs` stores each block’s fingerprint and `reusedFrom` identifies the release commit that supplied each copied block.
 
