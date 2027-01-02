@@ -1,5 +1,5 @@
 // South bank between the two apartment blocks. u runs northeast along
-// the guard and v inland, measured from (406,750). See riverfront.md.
+// the guard and v inland, measured from (406,750). See references/riverfront/south-bank.md.
 const yaw = .485, c = Math.cos(yaw), s = Math.sin(yaw);
 const point = (u,v,y) => [406+c*u+s*v, y, 750-s*u+c*v];
 // u, river edge, end of tan paving, walk edge, floor elevation

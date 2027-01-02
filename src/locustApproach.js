@@ -1,5 +1,5 @@
 // Locust looking north from Church. The one mapped lane omits the
-// striped space on the west side. See references/stripes.md.
+// striped space on the west side. See references/stripes/downtown.md.
 import stations from './locustApproach.json' with { type: 'json' };
 
 const point = (u,t) => [1.6+.917*u-.399*t,52.6-.399*u-.917*t];

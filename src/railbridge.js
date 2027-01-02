@@ -3,7 +3,7 @@ import { Geo, rng, clamp } from './common.js';
 // Stations from the south end. LiDAR sees lower chords at 8.9, 8.65 and 9.85 m above the river.
 const RIVER = { piers: [28, 75, 122, 169.5, 217.4, 265.3, 314.5, 337, 366], through: [217.4, 265.3] };
 const STEEL = '#4a443d', RUST = '#5d4334', STONE = '#9a917f', DIM = '#857c6b';
-// K&A Line, from the downstream face. See references/riverfront.md (I14).
+// K&A Line, from the downstream face. See references/riverfront/bridges.md (I14).
 // Keep the small fittings separate from the steel color randomizer.
 function channelDetails(g, at, V, turn, a, b, w, low, high) {
   const step = (b - a) / 6;
@@ -58,7 +58,7 @@ function channelDetails(g, at, V, turn, a, b, w, low, high) {
 
 // Four southern deck spans seen from downstream. Below the track, pale
 // stringer plates alternate with dark full-width girders at panel joints.
-// See references/riverfront.md (I15).
+// See references/riverfront/bridges.md (I15).
 function southDeck(g, at, V, turn, steel, a, b, depth) {
   const short = a === 0, pratt = a === 75.5, low = -depth;
   const high = pratt ? .15 : -.47, w = short ? 2.26 : 2.5;

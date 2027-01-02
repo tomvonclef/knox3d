@@ -1,5 +1,5 @@
 // The buildings north of the Cumberland Avenue crossing on South Central.
-// Keep the mapped walls. See references/east-side.md for the two roof fits.
+// Keep the mapped walls. See references/east-side/coliseum-and-fort.md for the two roof fits.
 const north = { seed: 983, start: [5617,-602], x: 539.1, z: -65.1, angle: Math.atan2(7.4,17.3) };
 const south = { seed: 926, start: [5525,-298], x: 546.2, z: -46.2, angle: Math.atan2(3.5,9.1) };
 const match = ([[p],,,,seed]) => [north,south].find(b => seed === b.seed && p[0] === b.start[0] && p[1] === b.start[1]);

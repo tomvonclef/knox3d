@@ -1,5 +1,5 @@
 // Alpha Delta Pi fountain, Clarence Brown Theatre. Model metres, from
-// the 2016 radial section and the two USDA frames in university.md.
+// the 2016 radial section and the two USDA frames in references/university/cumberland-and-west.md.
 const X = -904.22, Z = 987.1, N = 64, plaza = 10.35;
 const radius = (x,z) => Math.hypot(x-X,z-Z);
 function point(i,r,h) {

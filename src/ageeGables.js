@@ -1,4 +1,4 @@
-// James Agee Street, south of Highland. See references/roof-layouts.md.
+// James Agee Street, south of Highland. See references/roof-layouts/campus.md.
 const angle = Math.atan2(3.7,9.8), c = Math.cos(angle), s = Math.sin(angle);
 const local = (x,z) => [(x+863.8)*c-(z-122.5)*s,(x+863.8)*s+(z-122.5)*c];
 const world = ([u,v]) => [-863.8+c*u+s*v,122.5-s*u+c*v];

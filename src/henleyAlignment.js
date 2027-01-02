@@ -2,7 +2,7 @@ import { deckShapes, sampleDeck } from './decks.js';
 
 // USGS points on both parapets, in the frame of the chord between
 // approaches. Keep both street joins, the grades and the pier stations.
-// See J14 in references/riverfront.md.
+// See J14 in references/riverfront/bridges.md.
 const henley = ([p,,,name]) => name==='Henley Street' && p[0]===360 && p[1]===3914;
 const paths = new Set(['283,4002','3129,8673','3111,8683','273,4007']);
 const sideTrace = ([p,w]) => w===52 && paths.has(p[0]+','+p[1]);

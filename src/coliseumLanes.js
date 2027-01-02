@@ -1,6 +1,6 @@
 // Hall of Fame Drive between Howard Baker Jr. and Historic Preservation.
 // Stations follow the straight segment south from the merge. Positive
-// offsets are west, toward the turn lane. See references/stripes.md.
+// offsets are west, toward the turn lane. See references/stripes/east.md.
 import { PAINT } from './crossings.js';
 
 const length = Math.hypot(55.4, 96.2), dx = 55.4/length, dz = 96.2/length;

@@ -24,10 +24,10 @@ export function photoSpots(notes) {
   return spots;
 }
 
-// The camera tables are split by area, one file each.
+// The camera tables are split by area. Large areas have a folder too.
 export async function referencePhotos() {
   const dir = new URL('../references/', import.meta.url);
-  const files = (await readdir(dir)).filter(f => f.endsWith('.md')).sort();
+  const files = (await readdir(dir, { recursive: true })).filter(f => f.endsWith('.md')).sort();
   return (await Promise.all(files.map(async f => photoSpots(await readFile(new URL(f, dir), 'utf8'))))).flat();
 }
 

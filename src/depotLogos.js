@@ -1,5 +1,5 @@
 // Business signs and logos round West Depot and Central, redrawn by eye from
-// the owner's December 28, 2026 photographs (cameras in references/old-city.md).
+// the owner's December 28, 2026 photographs (cameras in references/old-city/west-depot.md).
 // The names and marks belong to their owners. They stand here only because the
 // real buildings carry them.
 //

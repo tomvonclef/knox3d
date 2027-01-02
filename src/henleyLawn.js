@@ -1,6 +1,6 @@
 // The lawn beside the south end of Henley Street Bridge. The October
 // shadows of these three young crowns fall across the older hardstand.
-// x, z, height above grade, crown radius. See references/riverfront.md.
+// x, z, height above grade, crown radius. See references/riverfront/south-bank.md.
 export const promenadeTrees = [
   [301.35,806.3,4.8,1.56], [311.85,800.75,5.1,1.68], [321.45,799.2,4.5,1.63]
 ];

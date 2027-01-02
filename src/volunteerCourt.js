@@ -1,4 +1,4 @@
-// West end of Volunteer Hall's elevated courtyard. See references/university.md.
+// West end of Volunteer Hall's elevated courtyard. See references/university/cumberland-and-west.md.
 export const courtFrame = [-847,377,.395];
 const [cx,cz,angle] = courtFrame, c = Math.cos(angle), s = Math.sin(angle);
 const deck = 46.3, edge = -8.85, coping = 47.18;

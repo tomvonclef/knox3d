@@ -1,5 +1,5 @@
 // Claxton and the adjoining education wings. The parallel dormer rows
-// belong only to the lower, pitched wing. See references/university.md.
+// belong only to the lower, pitched wing. See references/university/cumberland-and-west.md.
 import { Geo } from './common.js';
 import { face } from './crossover.js';
 import sections from './roofSections.json' with { type: 'json' };

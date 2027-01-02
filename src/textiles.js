@@ -1,5 +1,5 @@
 // Textiles and Non-Wovens Development Center, east of 14th Street.
-// The west ridge joins four raised gables. See references/university.md.
+// The west ridge joins four raised gables. See references/university/cumberland-and-west.md.
 import { inside } from './campusPlan.js';
 
 const matches = ([[p], , , , seed]) => seed === 739 && p.length === 8 && p[0] === -6873 && p[1] === 3130;

@@ -50,7 +50,7 @@ export function forkPaint(vert, groundAt) {
 }
 
 // East of the Blackstock ramps. Positions in the steelwork's own frame
-// use the same slope as the two rows of high laser returns. See stripes.md.
+// use the same slope as the two rows of high laser returns. See references/stripes/interstates.md.
 export function forkGantry(W,g) {
   signFrame(W,g,-783.75,-736.36,.274,12.8,24,42.22,[[-2.14,43.18,3.91],[1.91,43.32,4.0]]);
 }

@@ -1,5 +1,5 @@
 // North of Middle Drive opposite the stadium. USGS sections along local
-// v, checked against both NAIP frames. See references/university.md.
+// v, checked against both NAIP frames. See references/university/the-hill.md.
 import { inside } from './campusPlan.js';
 
 const yaw = .445, c = Math.cos(yaw), s = Math.sin(yaw);

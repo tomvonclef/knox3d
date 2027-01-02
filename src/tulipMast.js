@@ -1,5 +1,5 @@
 // Matching ten-lamp masts on the I-40 ramps. The Tulip mast is the
-// reference profile. See references/stripes.md for both survey heights.
+// reference profile. See references/stripes/interstates.md for both survey heights.
 export function highMast(X,Z,top) {
   const rise=top-62.09;
   const circle=(a,r)=>[X+r*Math.cos(a),Z+r*Math.sin(a)];

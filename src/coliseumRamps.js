@@ -3,7 +3,7 @@
 // Plans, floors and roof heights are the 2016 survey's returns, checked
 // against the October 2025 aerial. Piers, rails, ribs and the lower turns of
 // the ramps, which nothing overhead shows, are estimates
-// (references/east-side.md). Heights in meters above the river.
+// (references/east-side/coliseum-and-fort.md). Heights in meters above the river.
 const RAD = Math.PI / 180;
 
 // An oval ring: two half circles, `half` m either side of the middle, joined

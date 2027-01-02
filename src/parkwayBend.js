@@ -1,6 +1,6 @@
 // James White Parkway below the Coliseum. [x, z, height above grade]
 // on the barrier at 5 m stations along the southbound road. Positive
-// offsets run toward the hatched shoulder. See references/stripes.md.
+// offsets run toward the hatched shoulder. See references/stripes/east.md.
 import bend from './parkwayBend.json' with { type: 'json' };
 
 const last = bend.length - 1;

@@ -1,5 +1,5 @@
 // Two attached rows on the north side of Highland Avenue. Each has a
-// 1:3 gable with a step down toward the street. See roof-layouts.md.
+// 1:3 gable with a step down toward the street. See references/roof-layouts/campus.md.
 const west = { ridge: -28, left: -33.36, right: -22.49, high: 55.05, low: 53.82, wall: 51.66 };
 const east = { ridge: -9.35, left: -15.85, right: -4.93, high: 55.82, low: 54.58, wall: 52.18 };
 const start = -7.96, step = 12.9, end = 29.87, thickness = .12;

@@ -1,6 +1,6 @@
 import { inside } from './campusPlan.js';
 
-// Local metres along Cumberland and away from it. See references/university.md.
+// Local metres along Cumberland and away from it. See references/university/cumberland-and-west.md.
 export const hoskins = [-687,413,.417], mossman = [-616,378,.4];
 export const libraryBase = 42.9, labBase = 37.55;
 

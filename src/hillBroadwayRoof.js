@@ -1,6 +1,6 @@
 // West Hill at South Broadway. Coordinates run down the Broadway wall
 // from its north end, then across the building toward Maplehurst.
-// See references/roof-layouts.md for the survey and both aerials.
+// See references/roof-layouts/riverfront.md for the survey and both aerials.
 const angle = Math.atan2(16.9,6.4), u = Math.cos(angle), v = Math.sin(angle);
 const local = (x,z) => [u*(x+48.7)+v*(z-435.5), u*(z-435.5)-v*(x+48.7)];
 const matches = ([[p],,,,seed]) => seed===386 && p[0]===-487 && p[1]===4355;

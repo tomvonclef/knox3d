@@ -1,5 +1,5 @@
 // Low roof along the siding west of the white warehouse. The ground
-// survey continues under its outer lip. See references/roof-layouts.md.
+// survey continues under its outer lip. See references/roof-layouts/north.md.
 import { inside } from './campusPlan.js';
 
 const warehouse = ([[r], , h, , seed]) => seed === 501 && h === 308 && r[0] === -4014 && r[1] === -6824;

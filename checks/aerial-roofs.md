@@ -9,7 +9,7 @@ On December 28 and 29, 2026 the roofs of the whole detailed map were compared wi
 - **Parking decks drawn as buildings or roofed over:** the deck near (53, 298) and the courts inside the two riverfront apartment blocks near (373, 824) and (234, 904).
 - **Built or rebuilt since the survey:** the L-shaped block near (−190, −430), two flat blocks near (−578, 60) and (−554, 80), and three houses near (−960, 5). The heights here are estimated from shadows.
 - **Lanes and curb cuts under the L-shaped block:** it replaced a parking lot that the April 2023 frame still shows. Two of the lot's aisles ran through it in the road data, and two of their curb cuts sloped into its storefronts. Both aisles and their three curb cuts are gone. No car or curbside object moved.
-- **The Coliseum's ramps, footbridges, raised walk and stair tower:** see [the measurements](../references/east-side.md#coliseum-ramps-and-footbridges).
+- **The Coliseum's ramps, footbridges, raised walk and stair tower:** see [the measurements](../references/east-side/coliseum-and-fort.md#coliseum-ramps-and-footbridges).
 
 ## Roof colors
 

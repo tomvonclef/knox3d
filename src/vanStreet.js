@@ -1,5 +1,5 @@
 // Warehouse east of Van Street. The north addition and the red roofs
-// drain in different directions. See references/roof-layouts.md.
+// drain in different directions. See references/roof-layouts/north.md.
 const angle = Math.atan(.075), c = Math.cos(angle), s = Math.sin(angle);
 const world = (u,v) => [-602.2+c*u-s*v,-876.1+s*u+c*v];
 const matches = ([[p], , , ,seed]) => seed === 928 && p[0] === -6046 && p[1] === -8443;

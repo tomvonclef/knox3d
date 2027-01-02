@@ -2,7 +2,7 @@
 // the dark shed under the elevator leg, the metal bin, and eight silos. The
 // survey gives the silos. The rest is placed where IMG_8408 (December 28, 2026)
 // and a daylight walking tour of 2022 cross, to about a meter. See
-// references/old-city.md. Local x is s and z is t of cornerPoint in depotPlan.js.
+// references/old-city/west-depot.md. Local x is s and z is t of cornerPoint in depotPlan.js.
 import { Geo, rng } from './common.js';
 import { shade, street } from './crossover.js';
 import { glazed } from './courtblock.js';

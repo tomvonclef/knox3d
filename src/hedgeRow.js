@@ -1,5 +1,5 @@
 // Six attached houses uphill from Hedge Avenue. The 2016 laser survey
-// resolves the five steps also visible in 2025 NAIP. See references/roof-layouts.md.
+// resolves the five steps also visible in 2025 NAIP. See references/roof-layouts/campus.md.
 const angle = 69.6 * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle);
 const cuts = [0, 6.81, 12.82, 18.97, 25.08, 31.16, 37.24];
 const ridges = [37.05, 37.65, 38.27, 38.85, 39.46, 40.30];

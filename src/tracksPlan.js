@@ -2,7 +2,7 @@
 // depotPlan.js. The map outlines here stand 0.9 to 2.3 m too close to the
 // tracks, so the 2016 laser survey sets the walls. The rest is read off the
 // owner's December 28, 2026 photographs IMG_8369 to 8375 and 8409, whose
-// cameras were solved together (references/old-city.md).
+// cameras were solved together (references/old-city/west-depot.md).
 import { cornerPoint as A, toCorner } from './depotPlan.js';
 export { CENTER, EAST_CURB, WEST_CURB } from './depotPlan.js';
 

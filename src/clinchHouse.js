@@ -1,4 +1,4 @@
-// South side of Clinch, west of 13th Street. See references/roof-layouts.md.
+// South side of Clinch, west of 13th Street. See references/roof-layouts/campus.md.
 const angle = Math.atan2(3.3,7.4), c = Math.cos(angle), s = Math.sin(angle);
 const local = (x,z) => [(x+663.3)*c-(z-255.8)*s,(x+663.3)*s+(z-255.8)*c];
 const world = ([u,v]) => [-663.3+c*u+s*v,255.8-s*u+c*v];

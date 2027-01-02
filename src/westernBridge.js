@@ -4,7 +4,7 @@ const western = ([, , , name]) => name === 'Western Avenue';
 
 // Grand Avenue and the railroad pass below the same 27 m deck.
 // The north parapet gets farther from the mapped centerline toward
-// the eastern approach. See the cross sections in references/stripes.md.
+// the eastern approach. See the cross sections in references/stripes/north.md.
 function eastCrossing(decks) {
   const east = decks.find(d => western(d.src) && d.P.length === 20);
   const west = decks.find(d => western(d.src) && d.P.length === 3);
@@ -117,7 +117,7 @@ export const grandCrossing = d => western(d.src) && d.P.length === 20;
 // The two piers of the crossing over Grand Avenue: the center of each and
 // the north end of its cap, from the 2016 survey. Each has three columns
 // under one cap as wide as the deck, with rounded openings between them and
-// a curved bracket at each end. See references/stripes.md.
+// a curved bracket at each end. See references/stripes/north.md.
 const piers = [[-552.4, -223.2, -556, -236.2], [-507.3, -235.8, -511, -248.8]];
 const columns = [-9, 0, 9], reach = 13.5;
 

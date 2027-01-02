@@ -2,7 +2,7 @@
 // and which parts of its edge lie on top of another deck, where a railing would cross the road.
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// Northbound Hall of Fame beside Willow. See references/east-side.md.
+// Northbound Hall of Fame beside Willow. See references/east-side/summit-hill-and-hall-of-fame.md.
 export const hallNorth = ([p,,,name]) => name==='Hall of Fame Drive' && p[0]===4575 && p[1]===-8129;
 
 // Westbound and eastbound Summit Hill meet side by side at the ramp from

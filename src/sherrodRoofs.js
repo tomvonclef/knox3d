@@ -1,5 +1,5 @@
 // The two uphill houses north of the bend on Sherrod. Coordinates
-// in the roof frames, in metres. See references/riverfront.md.
+// in the roof frames, in metres. See references/riverfront/south-hills.md.
 const east = { seed: 461, old: [7849,8760,7837,8978,7625,8967,7637,8749], x: 769, z: 886, angle: 24 * Math.PI/180,
   bounds: [-5.5,4.2,-3.2,7.9], floor: 350, eave: 41.6, rise: 30, direction: 156 };
 const west = { seed: 175, old: [7573,8940,7470,9043,7367,8940,7470,8837], x: 749, z: 895, angle: 25 * Math.PI/180,

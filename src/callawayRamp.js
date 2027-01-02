@@ -1,5 +1,5 @@
 // The two mapped ramps share one slab across the lower northbound
-// carriageway. USGS cross sections and NAIP views in references/stripes.md.
+// carriageway. USGS cross sections and NAIP views in references/stripes/interstates.md.
 import apron from './callawayApron.json' with { type: 'json' };
 import { deckShapes, sampleDeck } from './decks.js';
 import { parapets } from './i40.js';

@@ -1,6 +1,6 @@
 // Henley at Main, Cumberland and West Hill. Map key, first and last
 // painted centers, half stripe vector, count and width.
-// The source measurements and curb limits are in references/stripes.md.
+// The source measurements and curb limits are in references/stripes/downtown.md.
 const mainWalks = [
   // Main Street. The modeled curbs pinch both approaches, especially
   // at the southeast corner. Leave the two raised medians clear.

@@ -7,7 +7,7 @@ import { paintSign } from './signs.js';
 // Everything round the foot of the Min H. Kao building: the University of
 // Tennessee sign and its lantern piers, the entrance steps, the planted bank
 // above Cumberland Avenue and the walls that hold it. Heights and places are
-// from 2016 USGS returns, looks from photographs in references/university.md.
+// from 2016 USGS returns, looks from photographs in references/university/the-hill.md.
 const STONE = ['#c9bda5', .85], CAP = ['#cfc5b0', .8], SOIL = ['#3a2a20', 1, 0, 0, 5], TAU = Math.PI * 2;
 const rad = d => d * Math.PI / 180;
 // Bearings are clockwise from grid north about the drum's center.

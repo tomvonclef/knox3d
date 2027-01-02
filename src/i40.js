@@ -1,5 +1,5 @@
 // I-40 west over Blackstock. Offsets from the mapped centre to the
-// outsides of the two parapets (USGS cross sections, references/stripes.md).
+// outsides of the two parapets (USGS cross sections, references/stripes/interstates.md).
 // Ease into the mapped widths at either end. The north shoulder opens
 // into the exit ramp before the nose of the barrier.
 import { deckShapes, sampleDeck } from './decks.js';
@@ -128,7 +128,7 @@ const edges = [
 // C4. The carriageway under the overhead signs has more pavement
 // on the right of the mapped line. The survey sections give outside
 // edges, fall to the right and lane center at each station, 43..64.
-// Blend both ends into the unaltered deck. See references/stripes.md.
+// Blend both ends into the unaltered deck. See references/stripes/interstates.md.
 const firstGantry = 43;
 const gantryRows = [
   [-5.75,5.75,0,0], [-5.35,6.45,.003,.47], [-4.62,7.94,.009,1.45], [-3.85,9.52,.015,2.48],

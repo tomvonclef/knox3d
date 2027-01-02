@@ -1,6 +1,6 @@
 # What the brick walls hide at the 11th Street stairs
 
-From the lawn beside the [curved stairs](../references/university.md#11th-street-pedestrian-bridge), the viewer used to draw Market Square and First Presbyterian Church behind the brickwork. The bridge still has the same 18,986 source triangles. The viewer can now skip distant meshes hidden by more than one section of wall.
+From the lawn beside the [curved stairs](../references/university/cumberland-and-west.md#11th-street-pedestrian-bridge), the viewer used to draw Market Square and First Presbyterian Church behind the brickwork. The bridge still has the same 18,986 source triangles. The viewer can now skip distant meshes hidden by more than one section of wall.
 
 ## How the viewer decides
 

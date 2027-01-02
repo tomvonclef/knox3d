@@ -4,7 +4,7 @@
 // u runs along Jackson Avenue toward Florida Street, v from home plate out to
 // center field, and h counts up from the grass. The plan is the city's sign
 // plan of February 2025 and the levels are on the drawings of 2021. See
-// references/old-city.md for what is measured and what is a guess.
+// references/old-city/regas-and-north.md for what is measured and what is a guess.
 import { pointInPolygon } from './geom2d.js';
 
 export const FT = .3048, HOME = [561.867, -1061.665], TURN = .66034, FIELD = 22.64;

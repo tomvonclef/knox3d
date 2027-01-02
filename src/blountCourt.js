@@ -1,5 +1,5 @@
 // 303 Flats. Both courtyards use the northeast wall as their local axis.
-// See references/roof-layouts.md for the two image dates and level limits.
+// See references/roof-layouts/riverfront.md for the two image dates and level limits.
 export const blountFrame = [186, 913.2, .78026248];
 const [x0, z0, a] = blountFrame, c = Math.cos(a), s = Math.sin(a);
 const uAt = (x,z) => (x-x0)*c - (z-z0)*s;

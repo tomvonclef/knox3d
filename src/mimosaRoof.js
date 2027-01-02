@@ -1,5 +1,5 @@
 // The three parallel ridges north of the Mimosa bend. u follows the
-// ridges toward the east, v runs downhill. See references/riverfront.md.
+// ridges toward the east, v runs downhill. See references/riverfront/south-hills.md.
 import { inside } from './campusPlan.js';
 
 const angle = 20.65*Math.PI/180, c = Math.cos(angle), s = Math.sin(angle);

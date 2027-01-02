@@ -1,5 +1,5 @@
 // Three joined ridges and a lower return above Lower Drive. Sections
-// and the mechanical court follow the USGS survey in references/university.md.
+// and the mechanical court follow the USGS survey in references/university/the-hill.md.
 const angle = .43, c = Math.cos(angle), s = Math.sin(angle);
 const world = (u,v) => [-335+c*u+s*v,680-s*u+c*v];
 const wall = 42.75, high = 47.15, low = 39.06, cap = 43.5;

@@ -1,5 +1,5 @@
 // Gay Street at Hill and the short approach to the north abutment.
-// No new traffic link across the bridge. See references/riverfront.md.
+// No new traffic link across the bridge. See references/riverfront/bridges.md.
 import outline from './hillApproach.json' with { type: 'json' };
 import { inside } from './campusPlan.js';
 

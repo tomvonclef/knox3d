@@ -1,6 +1,6 @@
 // The pavilion between the long floating docks below Neyland Drive.
 // Local u follows the bank upstream. v increases towards the river.
-// See references/riverfront.md for survey heights and seasonal water level.
+// See references/riverfront/north-bank.md for survey heights and seasonal water level.
 const yaw = .624, c = Math.cos(yaw), s = Math.sin(yaw);
 const at = (u,h,v) => [15+c*u+s*v,h,612-s*u+c*v];
 const high = 2.91, low = .85, floating = 1.05;

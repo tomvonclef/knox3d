@@ -3,7 +3,7 @@
 // elevations approved by the Design Review Board in 2017 and 2018. Colors
 // and rooflines are checked on street-level pictures of November 2025.
 // The market's entrance and sign follow two photographs of 2024 and 2026.
-// See references/old-city.md for what is measured and what is a guess.
+// See references/old-city/regas-and-north.md for what is measured and what is a guess.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { D, EAST, height, O, place, SOUTH } from './regasCourt.js';
@@ -363,7 +363,7 @@ function elevation(g, r, { line, run }) {
 
 // ---- street level: stone to shoulder height, brick above, and glass between
 // The photo pair constrains the opening separately from the plan above.
-// Distances into the drive are negative local z. See references/old-city.md.
+// Distances into the drive are negative local z. See references/old-city/regas-and-north.md.
 const gateDepth = 6.4,
   gateSill = 29.296,
   apronBreak = -2.65,

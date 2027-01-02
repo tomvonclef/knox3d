@@ -53,7 +53,7 @@ const southCentral = { at: [3029, -5715], span: [3.44, -1.26], bar: [.37, 1.01],
 // 60 cm. Continue that spacing beneath the trees on the south side.
 const townView = { at: [7988, -5748], span: [.6, 6], bar: [1.16, -.116], count: 21, look: LOOK.ladder, mapped: [7980, -5753] };
 // Beside Neyland Stadium. See the two measured patterns and the
-// shorter checkerboard on Peyton Manning Pass in references/stripes.md.
+// shorter checkerboard on Peyton Manning Pass in references/stripes/campus.md.
 const peytonCheck = { at: [-5490, 9291], span: [2.21, 2.73], look: LOOK.check };
 const fulmer = { at: [-5268, 9029], span: [3.16, -2.38], bar: [.9, 1.2], count: 14,
   mapped: [-5275, 9020], stop: [-534.78, 898.72, -531.8, 896.66] };
@@ -570,7 +570,7 @@ export function junctionPavers(bar) {
 
 // October 2025 NAIP shows four stop lines around the triangular island.
 // Fit the two on Mimosa between the modeled curb and double yellow.
-// See references/riverfront.md for the measured endpoints.
+// See references/riverfront/south-hills.md for the measured endpoints.
 export function sherrodStops(bar) {
   // Split at the terrain breaks so a single strip cannot bridge the slope.
   const stop = (x, z, u, v, t, width = .66) => {
@@ -584,7 +584,7 @@ export function sherrodStops(bar) {
   stop(740.48, 877.02, 744.54, 881.68, .74541, .70); // x + z = 1624
 }
 
-// Two junctions on Sevier. See references/stripes.md.
+// Two junctions on Sevier. See references/stripes/riverfront.md.
 export function sevierPaint(bar, vert, groundAt) {
   // The April 2023 flight shows the two white stripes obscured by
   // shadow in October 2025 on the approach to Atchley.
