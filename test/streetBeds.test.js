@@ -8,7 +8,7 @@ const W = await loadWorld(read);
 // At these spots a second street lies higher, right beside the first, and the 4 m grid can't hold both.
 const WALLED = [[581, -253], [569, -274], [-470, -238]];
 // Starts of ramps and streets that share a corner of the ground with a bed
-const KEPT = [[-471.6, -346.2, 29.3], [602, -235, 17.82], [593, -257, 18.89], [-262, -183, 25.91], [598, -241, 17.84]];
+const KEPT = [[-471.6, -346.2, 29.3], [602, -235, 17.82], [593, -257, 18.89], [-262, -183, 26.02], [598, -241, 17.84]];
 
 test('streets beside walls and under Knoxville Station are level from curb to curb', () => {
   for (const row of [...UNDER_STATION, ...BESIDE_WALLS]) for (let i = 1; i + 3 < row.length; i += 3) {

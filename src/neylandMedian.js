@@ -58,9 +58,10 @@ export function neylandMedianPaint(bar,vert,groundAt) {
 
 // Along the stadium frontage the inside yellow lines enclose a
 // painted island. Positive station runs northeast, v points to the river.
-// The two ends meet the generic left edges at u = -60 and 46.
+// The two lines join in a point at the railroad crossing and
+// meet the generic left edges at u = 46.
 const stadiumLines = [
-  [-60,2.803,6.083],[-49,3.72,5.53],[-42,3.29,5.25],[-36,2.96,5.02],
+  [-73,6.9,7.04],[-66.3,5.93,6.28],[-58.8,5.08,6.1],[-49,3.72,5.53],[-42,3.29,5.25],[-36,2.96,5.02],
   [-28,2.48,4.72],[-21,2.23,4.66],[-14,2.1,4.72],[-6,2.08,4.79],
   [0,2.17,4.81],[7,2.26,4.4],[12,2.54,3.98],[18,3.04,3.46]
 ];

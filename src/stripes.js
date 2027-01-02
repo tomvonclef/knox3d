@@ -25,7 +25,7 @@ const markings = {
   'North Gay Street@-1117,-8066': 'Y2LR',
   'Henley Street@to 360,3914': 'Y5/2',
   'Chapman Highway@3054,8760': 'Y5/2',
-  'Chapman Highway@3336,9271': 'Y6/4',
+  'Chapman Highway@3336,9271': 'Y6/3', 'Chapman Highway@3729,9976': 'Y4:42 T5',
   'Main Street@-2111,3378': 'N2:105 N3',
   'West Summit Hill Drive@3511,-6995': 'N4',
   'East Summit Hill Drive@4374,-7492': 'N2',

@@ -19,7 +19,7 @@ export const arrows = [
   ['Henley Street', '323,3847 to -77,2852', '42 2 R, 74 2 R'],
   ['Henley Street', '360,3914', '511 3 L'],
   ['Chapman Highway', '3054,8760', '15 2 L'],
-  ['Chapman Highway', '3336,9271', '47 3 -L, 60 3 -L, 76 3 -L'],
+  ['Chapman Highway', '3336,9271', '47 2 -L, 60 2 -L, 76 2 -L'],
   ['Neyland Drive', '-313,6117', '297 B L, 320 B L, 346 B L'],
   ['Neyland Drive', '4650,2971', '142 0 L, 164 0 L, 185 0 L'],
   ['Western Avenue', '-4165,-2516', '20 0 L, 44 0 L, 44 1 TL, 44 3 R'],

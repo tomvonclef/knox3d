@@ -2,6 +2,7 @@
 // on the barrier at 5 m stations along the southbound road. Positive
 // offsets run toward the hatched shoulder. See references/stripes/east.md.
 import bend from './parkwayBend.json' with { type: 'json' };
+import { rounded } from './roadCurve.js';
 
 const last = bend.length - 1;
 const perpendiculars = path => path.map((_, i) => {
@@ -31,6 +32,22 @@ const rimNormals = perpendiculars(rim);
 
 export function parkwayBarrier(W, g) {
   return [...wall(W, g, bend, normals), ...wall(W, g, rim, rimNormals)];
+}
+
+// The barrier between the two roadways of Neyland Drive, from Walnut Street to
+// the Hill Avenue bridge. Its line is from the October 2025 aerial, its height
+// (32 inches) an estimate. See references/stripes/riverfront.md.
+const neyland = rounded([[293.3,382.8],[347.8,357.8],[398.3,332.8],[453.3,309.4],[469.4,302.2],[506.7,286.4],[534.4,273.9],
+  [556.7,262],[572.2,251.1],[587.5,237.8],[599.5,223.4],[608.6,211.4],[617.1,194.3],[624.3,177.1],[628.6,162.9],
+  [631,144.3],[631.4,130],[631.4,120],[631,112]])[0];
+
+export function neylandBarrier(W, g) {
+  const path = [];
+  neyland.forEach(([x, z], i) => {
+    const [a, b] = neyland[i + 1] ?? [x, z], n = Math.max(1, Math.ceil(Math.hypot(a - x, b - z) / 5));
+    for (let k = 0; k < (neyland[i + 1] ? n : 1); k++) path.push([x + (a - x) * k / n, z + (b - z) * k / n, .81]);
+  });
+  return wall(W, g, path, perpendiculars(path));
 }
 
 function wall(W, g, path, side) {

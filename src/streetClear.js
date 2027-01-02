@@ -52,7 +52,10 @@ const off = [
   // The dog park's fence and its entrance on Central, where the March 2018
   // photograph shows none of them: a lamp, two meters, a planter, a bench
   [306.6, -578.91], [303.31, -586.05], [305.6, -580.33], [308.21, -576.18],
-  [319.26, -550.56]
+  [319.26, -550.56],
+  // Between the walls of the two tunnels' trenches, paved from side to side
+  [-193.77, -166.12], [-220.15, -200.4], [-388.1, -283.64], [-278.7, -176.9],
+  [-381.6, -318.59]
 ];
 
 // Posts that the October 2025 aerial or the 2016 survey shows close by.
@@ -68,7 +71,12 @@ const moved = [
   // curb or on the median. The second is only about 3.5 m high there.
   [-948.32, 475.53, -948.1, 477.9], [-642.99, 240.18, -642.2, 242.4],
   [-147.94, .14, -145.2, .8], [264.11, -684.44, 266, -688.9],
-  [338.87, 377.05, 338.9, 381.2], [-300.01, -749.12, -299.8, -745.1]
+  [338.87, 377.05, 338.9, 381.2],
+  // By the ramps at the tunnels: the first three from the aerial, the others
+  // just off the pavement beside them
+  [-420.63, -310.22, -415.7, -298.8], [-415.83, -342.93, -410.2, -342.5],
+  [-308.87, -206.12, -307.4, -199.9], [-448.98, -342.03, -446.8, -344.8],
+  [-250.88, -146.14, -253.8, -143.6], [-300.01, -749.12, -299.8, -745.1]
 ];
 
 const at = (rows, x, z) => rows.find(([a, b]) => Math.abs(a - x) < .06 && Math.abs(b - z) < .06);

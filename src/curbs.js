@@ -59,11 +59,15 @@ const areas = [
   area(-91.7, -153.8, .4335, [[-50, 1.8, -2.2, 3, 'lb', 4], [-5, 1.8, -2.2, 23.2, 'l', 4]])
 ];
 
-// Where these walks affect lane placement, limit the distance in
+// Where these walks or a barrier affect lane placement, limit the distance in
 // meters from center to the specified edge between the two stations.
 export const narrowed = {
   'Locust Street Southwest@-1239,-2313': { from: 84, to: 106, right: 2.9 },
-  '12th Street@-5454,1910': { from: 9, to: 69, left: 3, oneWay: true }
+  '12th Street@-5454,1910': { from: 9, to: 69, left: 3, oneWay: true },
+  // Neyland Drive between Walnut Street and the Gay Street Bridge: the third
+  // lane is added on the outside. The inside line keeps along the barrier.
+  'Neyland Drive@3723,3544': { from: -1, to: 99, left: 4.05, oneWay: true },
+  'Neyland Drive@4650,2971': { from: -1, to: 130, left: 4.55, oneWay: true }
 };
 
 // Positive on a sidewalk. Negative distances are only needed for the

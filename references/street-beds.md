@@ -24,4 +24,4 @@
 
 - At (581, -253) and (569, -274) a service loop lies 8 m above the ramp and right beside it. The grid can't hold both heights, so the bank still reaches the ramp's edge line. The same happens beside World's Fair Park Drive at (-470, -238), by 0.8 m.
 - At (-431, -237) the bank below Western Avenue now reaches about 1 m into the edge of the parking lot.
-- OpenStreetMap has two tunnels under the crossing of Henley Street, Western Avenue and Summit Hill Drive: way 49827563 from (-382, -283) to (-320, -225), and way 49827564 from (-244, -213) to (-368, -302). Each has two lanes one way. `pipeline/2_city.py` leaves tunnels out, so the ramps into them end at a bank. Beside the first, a wall about 6.7 m high stands 3 m from the southbound lanes of Henley Street, and that lane still leans down toward it. Portals and a wall built like the one in `src/parkwayWall.js` would fix both.
+- The ramps into the two tunnels at Henley Street have [their own page](henley-tunnels.md).

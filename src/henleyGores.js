@@ -29,10 +29,10 @@ export function henleyGores(wedges, vertex, groundAt) {
     if (r.br) keep.push(arm);
     // The apparent wedge at Western is the southern crosswalk.
     else if (Math.hypot(x + 302, z + 230) < 4) continue;
-    else if (Math.hypot(x + 228, z + 134) < 16) seen.add(west);
+    else if (Math.hypot(x + 228, z + 134) < 22) seen.add(west);
     else if (Math.hypot(x + 181, z + 102) < 8) seen.add(east);
     // The southbound lanes are already together here.
-    else if (Math.hypot(x + 202, z + 93) > 8) keep.push(arm);
+    else if (Math.hypot(x + 202, z + 93) > 13) keep.push(arm);
   }
   paintChevrons(seen, vertex, groundAt);
   return keep;

@@ -72,6 +72,26 @@ had a red channel more than 24 levels brighter than blue in the October
 aerial. All 14,652 checks across the new paint were on the paved side
 of the modeled curb.
 
+At the railroad crossing the same aerial shows the island's two lines
+running together into a point just before the track, where the model had
+each one-way half hook back to its own curb. `src/yellowJoins.js` leaves
+those hooks out.
+
+## Neyland Drive from Walnut Street to the Hill Avenue bridge
+
+The October 2025 NAIP aerial shows a concrete barrier between the two
+roadways, from (293, 383) past the Gay Street Bridge to (631, 112). Its
+shadow and the street lamp at (372, 347), which stands on it, fix the line
+to about 0.5 m. `neylandBarrier` in `src/parkwayBend.js` draws it, and
+walkers can't cross it. The height, 81 cm, is the usual one for such a
+barrier and an estimate. Whether it goes on north of the Hill Avenue
+bridge couldn't be confirmed.
+
+The eastbound third lane is added on the river side, so the inside yellow
+line keeps along the barrier. `narrowed` in `src/curbs.js` holds its
+distance from the mapped line. Before, it jumped toward the barrier by
+half a lane and ran past the lamp.
+
 ## Sevier Avenue at Atchley Street (P14)
 
 At (898.52,659.87) the [11 October 2025 USDA aerial](https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/237487,3983076,237549,3983118/868x588.png?collection=naip&item=tn_m_3508301_ne_17_030_20251011&assets=image&asset_bidx=image%7C1%2C2%2C3&coord_crs=EPSG:26917&dst_crs=EPSG:26917)

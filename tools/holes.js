@@ -5,6 +5,7 @@ import * as T from 'three';
 import { read } from '../src/read-node.js';
 import { loadWorld, HALF } from '../src/world.js';
 import { withoutBrowser } from './headless.js';
+import { tunnelMouth } from '../src/henleyTunnels.js';
 import { rayTriangle } from './raycast.js';
 
 // How far away an eye is from a gap, how high to look for a roof over it, and
@@ -68,10 +69,13 @@ export function gaps(ground, solid, { inside } = {}) {
   const sides = openSides(ground, inside), spots = [];
   // Points up the gap. The other lip is the open side above or below this one,
   // and with none the ground just ends: look a little way under it.
+  // The mouths of the two tunnels are open, and test/henleyTunnels.test.js
+  // looks at what is behind them.
   for (const [a, b] of sides) {
     const long = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.ceil(long / .5)); if (long < .02) continue;
     for (let i = 0; i < n; i++) {
       const s = (i + .5) / n, x = a[0] + (b[0] - a[0]) * s, y = a[1] + (b[1] - a[1]) * s, z = a[2] + (b[2] - a[2]) * s, lips = [];
+      if (tunnelMouth(x, z)) continue;
       for (const [c, d] of sides) {
         const X = d[0] - c[0], Z = d[2] - c[2], l = X * X + Z * Z; if (l < 1e-6) continue;
         const t = ((x - c[0]) * X + (z - c[2]) * Z) / l; if (t < -1e-3 || t > 1.001 || Math.hypot(c[0] + X * t - x, c[2] + Z * t - z) > .01) continue;
