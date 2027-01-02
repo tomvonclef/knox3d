@@ -1,6 +1,7 @@
 // Turns the road paint into shapes. The ground's sheet holds 8 pixels to a meter, too few for a 12 cm line, so
 // tools/bake.js draws the paint alone at a finer scale and this file traces its outlines and lays them on the ground.
 import { ShapeUtils, Vector2 } from 'three';
+import { pointInPolygon } from '../src/geom2d.js';
 import { clipTriangle } from './deckPaint.js';
 
 // Outlines of where a grid of samples is above the level, in units of samples, filled side on the left as x runs right
@@ -90,10 +91,6 @@ const area = loop => loop.reduce((sum, [x, y], i) => {
   const [X, Y] = loop[(i + 1) % loop.length];
   return sum + (x * Y - X * y) / 2;
 }, 0);
-const inside = ([x, y], loop) => loop.reduce((odd, [ax, ay], i) => {
-  const [bx, by] = loop[(i + 1) % loop.length];
-  return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !odd : odd;
-}, false);
 
 // Fills the outlines with triangles, each as three [x, y]. Specks smaller than the given area go.
 export function fill(loops, smallest) {
@@ -103,7 +100,7 @@ export function fill(loops, smallest) {
   const sign = Math.sign(sized.reduce((a, b) => (Math.abs(b.size) > Math.abs(a.size) ? b : a)).size);
   const paint = sized.filter(({ size }) => Math.sign(size) === sign).sort((a, b) => Math.abs(a.size) - Math.abs(b.size));
   for (const { loop, size } of sized) {
-    if (Math.sign(size) !== sign) paint.find(p => Math.abs(p.size) > Math.abs(size) && inside(loop[0], p.loop))?.holes.push(loop);
+    if (Math.sign(size) !== sign) paint.find(p => Math.abs(p.size) > Math.abs(size) && pointInPolygon(p.loop, loop[0][0], loop[0][1]))?.holes.push(loop);
   }
   const vectors = loop => loop.map(([x, y]) => new Vector2(x, y));
   return paint.flatMap(({ loop, holes }) => {

@@ -2,6 +2,8 @@
 // beside the 11th Street Garage to the Hill. The renderer and src/world.js
 // share this plan. From the middle of the road, u runs south along the
 // bridge and v runs east across it. See references/university.md.
+import { pointInPolygon } from './geom2d.js';
+
 const turn = 13.7 * Math.PI / 180;
 export const FRAME = [-455.65, 400, turn];
 const sin = Math.sin(turn), cos = Math.cos(turn);
@@ -121,14 +123,7 @@ export const WALLS = [
   [[29.9, -1.9, 28.1], [31.45, -1.9, 28.1], [31.45, 1.9, 28.1], [29.9, 1.9, 28.1]]
 ];
 
-export const inside = (ring, u, v) => {
-  let odd = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [a, b] = ring[i], [c, d] = ring[j];
-    if (b > v !== d > v && u < (c - a) * (v - b) / (d - b) + a) odd = !odd;
-  }
-  return odd;
-};
+export const inside = pointInPolygon;
 export function floorAt(u, v) {
   for (const { ring, y: [a, b], line } of FLOORS) if (inside(ring, u, v)) {
     if (a === b) return a;

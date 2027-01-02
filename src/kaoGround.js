@@ -1,6 +1,8 @@
 // Levels at Min Kao that the terrain grid cannot hold. This file has no
 // drawing code, because src/world.js loads it. FRAME is the roof frame of
 // src/roofProfiles.json: u crosses the building and v runs along it.
+import { pointInDecimeterRing as inRing } from './geom2d.js';
+
 export const FRAME = [-374, 443, .425];
 const cos = Math.cos(FRAME[2]), sin = Math.sin(FRAME[2]);
 export const site = (u, v) => [FRAME[0] + u * cos + v * sin, FRAME[1] - u * sin + v * cos];
@@ -15,14 +17,6 @@ export const TERRACE = [
   [12, 34.6, 14.9, 73.5, 12.12], [14.9, 34.6, 17.8, 37, 12.12], [14.9, 55.4, 20.9, 61.6, 12.12],
   [14.9, 71.3, 20.9, 73.5, 12.12], [14.9, 61.6, 21.9, 65.9, 15.35], [14.9, 65.9, 21.9, 71.3, 14.15]
 ];
-
-const inRing = (r, x, z) => {
-  let odd = false;
-  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2)
-    if (r[i + 1] / 10 > z !== r[j + 1] / 10 > z &&
-      x < (r[j] - r[i]) / 10 * (z - r[i + 1] / 10) / ((r[j + 1] - r[i + 1]) / 10) + r[i] / 10) odd = !odd;
-  return odd;
-};
 
 // The grid blurs two drops: the entrance steps and the retaining wall of the
 // terrace. Take the terrain down to the lower side, and the walking and top

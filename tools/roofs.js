@@ -1,20 +1,19 @@
 // Compares the flat roofs that landmarks draw with the color that the map
 // data has for them, sampled from the October 2025 aerial.
 import * as T from 'three';
-import { inside } from '../src/campusPlan.js';
+import { pointInDecimeterRing as inside } from '../src/geom2d.js';
 import { roofTone } from '../src/roofColor.js';
+import { linearToByte } from './color.js';
 
 const CELL = 4, STEP = 1.5;
 export const lightness = ([r, g, b]) => .3 * r + .59 * g + .11 * b;
-
-const srgb = v => v < .0031308 ? 12.92 * Math.max(0, v) : 1.055 * v ** (1 / 2.4) - .055;
 
 // How much lighter (above 0) or darker (below) a roof is drawn than its color
 // in the aerial allows. A landmark may use the tone the rest of the city
 // draws for that color, the aerial's own color or anything in between, give or
 // take the slack.
 export function offTone(drawn, sampled, slack = [30, 20]) {
-  const tone = lightness(roofTone(sampled)[0].map(v => 255 * srgb(v))), own = lightness(sampled), is = lightness(drawn);
+  const tone = lightness(roofTone(sampled)[0].map(linearToByte)), own = lightness(sampled), is = lightness(drawn);
   return Math.round(Math.max(0, is - Math.max(tone, own) - slack[1]) + Math.min(0, is - Math.min(tone, own) + slack[0]));
 }
 
@@ -66,7 +65,7 @@ export function flatRoofs(meshes, W) {
       all++;
       const t = top(x, z);
       if (!t?.f.flat || t.y < part[2] / 10 - 3 || t.y > part[2] / 10 + 4) continue;
-      const { f } = t, rgb = [0, 1, 2].map(k => Math.round(255 * srgb(f.c.getComponent(f.e, k))));
+      const { f } = t, rgb = [0, 1, 2].map(k => Math.round(linearToByte(f.c.getComponent(f.e, k))));
       const id = f.m.name + '|' + rgb;
       hits.set(id, (hits.get(id) ?? 0) + 1);
     }

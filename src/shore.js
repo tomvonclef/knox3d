@@ -2,21 +2,13 @@
 // stone walls and the water all follow the same outline from the map, so
 // there is nothing to see through between them.
 import { Float32BufferAttribute, ShapeUtils, Vector2 } from 'three';
+import { pointInPolygon } from './geom2d.js';
 
 const STEP = 4;   // the terrain grid, as in world.js
 const HALF = 1024;
 // Krutch Park lays its own stones round its ponds, and its ground passes
 // below their water.
 const krutch = ([x, z]) => Math.hypot(x - 140, z + 180) < 60;
-
-const within = (x, z, P) => {
-  let odd = false;
-  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-    const [a, b] = P[i], [c, d] = P[j];
-    if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) odd = !odd;
-  }
-  return odd;
-};
 
 // An outline with a point wherever it crosses a side of a terrain triangle,
 // so that each length of it lies on one triangle: [x, height of the ground, z].
@@ -54,8 +46,8 @@ export function shores(W) {
 // shore. The face of a wall, which stands on the outline, counts as inside.
 export function openAt(W, x, z) {
   const y = W.outAt(x, z), s = shores(W).find(({ box: [x0, z0, x1, z1], corners: [r, ...islands] }) => {
-    if (x < x0 - 1 || x > x1 + 1 || z < z0 - 1 || z > z1 + 1 || islands.some(i => within(x, z, i))) return false;
-    return within(x, z, r) || r.some(([a, b], i) => {
+    if (x < x0 - 1 || x > x1 + 1 || z < z0 - 1 || z > z1 + 1 || islands.some(i => pointInPolygon(i, x, z))) return false;
+    return pointInPolygon(r, x, z) || r.some(([a, b], i) => {
       const [c, d] = r[(i + 1) % r.length], t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
       return Math.hypot(a + (c - a) * t - x, b + (d - b) * t - z) < .05;
     });
@@ -79,7 +71,7 @@ export function cutShores(g, W) {
   const p = [...at], n = [...g.attributes.normal.array], ids = g.index.array, result = [];
   // Asked of every triangle, so the box goes first, with room for the shift in follow().
   const wet = (x, z) => near.some(({ box: [x0, z0, x1, z1], rings }) => x > x0 - 1 && x < x1 + 1 && z > z0 - 1 && z < z1 + 1
-    && rings.reduce((odd, r) => odd !== within(x, z, r), false));
+    && rings.reduce((odd, r) => odd !== pointInPolygon(r, x, z), false));
 
   // The stretches of outline on each triangle, end to end across it.
   const chains = new Map();
@@ -165,7 +157,7 @@ export function shoreWalls(g, W) {
         const top = Math.max(a[1] + .12, level + .35), x = a[0] + (u + U) * m, z = a[2] + (v + V) * m;
         // Where the back of the lake's wall stands in the pond below, it goes
         // down past that water too.
-        const below = shores(W).filter(o => within(x, z, o.corners[0])).map(o => o.level - 1.2);
+        const below = shores(W).filter(o => pointInPolygon(o.corners[0], x, z)).map(o => o.level - 1.2);
         return { a, top, x, z, foot: Math.min(top - 2, W.groundAt(x, z) - .3, ...below) };
       });
       rim.forEach((r, i) => {

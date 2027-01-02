@@ -6,7 +6,7 @@ import { formats, mipChain } from '../src/blockTextures.js';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 import { exportArguments } from '../tools/city/build.mjs';
 import { ktx2Blocks } from '../tools/city/check.mjs';
-import { collectParts, isGlossy } from '../tools/city/convert.mjs';
+import { collectParts, isGlossy, meanColors, paletteRows } from '../tools/city/convert.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
 
 // A block as Knox3D exports it: ground and walls on sheets, and a plain color as a tiny patch of a sheet
@@ -268,6 +268,23 @@ test('a sheet gets a surface sheet only if some of it is glossy', async () => {
   assert.equal(await isGlossy(await sheet(0)), false);
   assert.equal(await isGlossy(await sheet(10)), false);
   assert.equal(await isGlossy(await sheet(500)), true);
+});
+
+test('paletteRows and meanColors compute expected palette layout and triangle color averages', () => {
+  assert.equal(paletteRows([]), 0);
+  assert.equal(paletteRows([0x112233]), 1);
+  assert.equal(paletteRows(Array(64).fill(0)), 1);
+  assert.equal(paletteRows(Array(65).fill(0)), 2);
+
+  // 4x4 sheet: left half red (#ff0000), right half blue (#0000ff)
+  const width = 4, height = 4, data = new Uint8Array(width * height * 3);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const o = 3 * (y * width + x);
+    if (x < 2) data[o] = 255; else data[o + 2] = 255;
+  }
+  const uv = new Float32Array([0, 0, 0.4, 0, 0, 0.4, 0.6, 0, 1, 0, 0.6, 1]);
+  const index = new Uint16Array([0, 1, 2, 3, 4, 5]);
+  assert.deepEqual([...meanColors({ data, width, height }, uv, index)], [0xff0000, 0x0000ff]);
 });
 
 test('the pieces at the foot of the Sunsphere each get a part in plain colors, which needs no sheet', async () => {

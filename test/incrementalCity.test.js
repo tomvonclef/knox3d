@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -6,7 +7,7 @@ import test from 'node:test';
 import { Color, Matrix4 } from 'three';
 import { BLOCKS } from '../tools/city/blocks.mjs';
 import { fingerprint } from '../tools/city/fingerprint.js';
-import { keys, mustRebuild, reuse, sharedKey, slowestFirst } from '../tools/city/plan.mjs';
+import { keys, mustRebuild, reuse, scanned, sharedKey, slowestFirst } from '../tools/city/plan.mjs';
 import { collect, filesOf } from '../tools/city/pack.mjs';
 import { scanQuery } from '../tools/city/scan.mjs';
 
@@ -22,6 +23,13 @@ test('shared inputs and unknown files invalidate all blocks', () => {
   }
   assert.equal(key('src/sterchi.js', 'a'), key('src/sterchi.js', 'b'));
   assert.throws(() => keys('shared', {}), /Missing fingerprint/);
+});
+
+test('every path in the incremental city scanned allowlist exists on disk', () => {
+  assert.ok(scanned.size > 0);
+  for (const path of scanned) {
+    assert.ok(existsSync(new URL('../' + path, import.meta.url)), `Missing scanned path: ${path}`);
+  }
 });
 
 test('every block starts at once unless the latest release has the same shared inputs', () => {
