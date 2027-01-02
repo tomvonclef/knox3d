@@ -2,14 +2,6 @@
 
 Part of [Model a new city](README.md). Before: [Performance and export](performance.md). Next: [Working with several agents](working-with-agents.md).
 
-Three kinds of check find different faults. You need all of them.
-
-| Kind | Finds | Misses |
-|---|---|---|
-| Geometry tests, without a browser | Holes, posts in lanes, steep streets, flicker | Anything that only looks wrong |
-| Comparison with sources | Wrong heights, missing buildings, wrong roofs | What the source itself gets wrong |
-| Looking, at eye height, along routes | Tilted lanes, buried shopfronts, odd objects | What can't be seen from the route |
-
 ## Automated tests that paid off
 
 Build these early, roughly in this order. None needs a browser unless the table says so. [The checks guide](../checks.md) explains each one.
@@ -43,7 +35,7 @@ A first run finds hundreds of old faults. Store them in a file, with a reason fo
 
 ### Prove that the test can fail
 
-Break the code on purpose, see the test fail, then restore it. Do it for every new test. Expect surprises: a suite that looks thorough may miss many planted faults, above all in things that are only drawn, such as light. Plant faults above all where the check skips something: on bridges, at block edges, below decks.
+Break the code on purpose, see the test fail, then restore it. A suite that looks thorough may miss many planted faults, above all in things that are only drawn, such as light. Plant faults above all where the check skips something: on bridges, at block edges, below decks.
 
 ## Tests of low value
 
@@ -52,11 +44,8 @@ Break the code on purpose, see the test fail, then restore it. Do it for every n
 | Exact numbers of triangles or cars | Blocks harmless and useful changes | A limit with about 25% of headroom, or a check for waste |
 | Screenshots that nobody judges | A block with all textures blanked passed | A few views that each show something different, plus a test for blank pictures |
 | Searching the source with a pattern | Breaks on harmless edits and passes real faults | Test the result |
-| Wording of errors, names of exports | Never finds a fault that matters | Leave out |
-| Average pixel difference as proof of likeness | Moves with light, leaves and bricks | Use it to choose where to look |
 | Deep comparison of two meshes | A failure prints every vertex and may hang | Compare names or hashes |
 | A test on an empty or toy world | Passes while the real one fails | Load the real map where placement matters |
-| Running the whole suite on a shared computer | Everyone waits, and timings are ruined | Run the changed files there and the whole suite in CI |
 
 "All tests passed" after a visual change says little. Hundreds of passing tests accompanied buried windows and a floating planter. Also make sure that a test run with *no* tests fails, and read which tests were skipped.
 
@@ -74,14 +63,13 @@ Reviews of favorite views passed again and again. The first drive along the main
 
 ### How
 
-1. Order the streets by importance. Do a group of them per round.
-2. Take a picture at eye height every 25 to 40 m, in **both** directions: 1.4 m in a lane for a driver, 1.6 m on both sidewalks for a walker, every few meters.
-3. Put them on contact sheets, in order, with the position printed on each. Use pictures large enough to see a curb. Look at each one.
-4. Walk squares around the edge and through the middle, and every alley.
-5. For each fault, write position, cause and repair. **Look for the cause first.** One cause explained 17 stretches of road here.
-6. Search the whole map for the same cause, by a test and not by eye.
-7. Drive the repaired stretch again, both ways, and look at its neighbors.
-8. Repeat in the exported city. Some faults exist only there.
+1. Take a picture at eye height in **both** directions: every 25 to 40 m at 1.4 m in a lane for a driver, and every few meters at 1.6 m on both sidewalks for a walker.
+2. Put them on contact sheets, in order, with the position printed on each. Use pictures large enough to see a curb. Look at each one.
+3. Walk squares around the edge and through the middle, and every alley.
+4. For each fault, write position, cause and repair. **Look for the cause first.** One cause explained 17 stretches of road here.
+5. Search the whole map for the same cause, by a test and not by eye.
+6. Drive the repaired stretch again, both ways, and look at its neighbors.
+7. Repeat in the exported city. Some faults exist only there.
 
 This prints cameras for one street in this repository. Save it in the root folder as `drive.mjs`. It follows the ground or deck that people walk on, so check bridges that are closed to walkers by hand.
 
@@ -126,7 +114,6 @@ Pass what it prints to `node tools/photo.mjs out/drive_ 960x540 …`, a few doze
 Fixed views confirm what is already fixed. Choose places by a seed, and write the seed down *before* you look.
 
 - Judge each place from pictures, before you read what others found there.
-- Look for shared causes. The audit here listed 26 faults ([`findings.csv`](../../tools/audit/baseline/findings.csv)), and many of them had a cause in common.
 - After repairs, test places where the repair applies but that nobody reported.
 - `node tools/spot.mjs --inspect` picks a little-visited place, prints its cameras and looks up openly licensed photographs near it. A log keeps what was checked.
 
@@ -136,13 +123,10 @@ Fixed views confirm what is already fixed. Choose places by a seed, and write th
 
 1. **Render the same view on the old commit** in a second worktree. Many suspicious spots are older than your change.
 2. **Ask which mesh the camera hits.** List the meshes along the ray in order. Often an older copy stands in front.
-3. **Print the numbers there:** map cells, ground heights, nearest triangles. Don't patch over it first.
-4. **Look for siblings.** Signals, awnings and doubled trees each took two or three repairs, because the first looked at one kind only.
-5. **Look at the neighbors after the repair.** Nearly every change to the ground uncovered or caused a fault beside it.
+3. **Look for siblings.** Signals, awnings and doubled trees each took two or three repairs, because the first looked at one kind only.
+4. **Look at the neighbors after the repair.** Nearly every change to the ground uncovered or caused a fault beside it.
 
 ## Check it in the game itself
 
 - Use one city at a time. Wait until every block has arrived and the camera stands still before you compare pictures.
 - Compare the new city with the one that is live, from the same views, on foot, by day and at night, at phone and computer quality.
-- Report faults that the change caused apart from older ones.
-- Say what you didn't test. "Not tried on a phone" pointed straight at later faults.
