@@ -13,7 +13,6 @@ const EXCEPT = {
   201: 'Medical Arts: rooftop units and the shadow of the penthouse cover the roof in the aerials',
   254: 'Supreme Court: the sample is the lawn, which is drawn apart from the paving round it',
   255: 'Supreme Court: the same for the lawn on Main Street',
-  281: 'Farragut Hotel: rooftop units lighten the sample. The roof between them is dark in 2023 and 2025',
   329: 'First Tennessee Plaza: the lift box behind the white sign screens',
   476: 'Church and Henley: a pool court, whose paving, planting and water are drawn apart',
   506: 'Gay Street Plaza garage: the sample is in the shadow of the tower. The 2023 aerial shows pale concrete',

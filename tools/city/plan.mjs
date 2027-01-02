@@ -16,7 +16,7 @@ export const scanned = new Set(`
   alumni andrewJohnson arcade artMuseum atchley austinPeay ayresHall baker bankOfAmerica
   basketball bijou bliss blount boathouse burwell busstation calhouns candy centralCorner
   centralRow centralWest church claxton claytons clinch convention conventionRoofs
-  courtblock courtyard crossover daylight depot duncan eastSummit embassy farragut
+  courtblock courtyard crossover daylight depot duncan eastSummit embassy farragut farragutRoof
   fidelity firstBaptist fort g10 gaySouth gayStair gayUnion gaystreet generalBuilding
   hallDetail heins hesler hillflats historyCenter holston immaculate jacksonRamps
   jacksonSouth jfg kaoDrum kaoWalls kress krutch marketSquare mechanics methodist

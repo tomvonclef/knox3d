@@ -7,7 +7,7 @@ From the 100 block and Cradle of Country Music Park to the Bijou, with the Tenne
 - Antony-22, CC BY-SA 4.0, photographed [the Burwell from Clinch](https://commons.wikimedia.org/wiki/File:The_Burwell_2025a.jpg), [the view along Gay](https://commons.wikimedia.org/wiki/File:The_Burwell_2025b.jpg) and [the Holston](https://commons.wikimedia.org/wiki/File:The_Holston_2025d.jpg) (also views a–c and e) in 2025.
 - Antony-22, CC BY-SA 4.0, [the Arcade Building](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025b.jpg) and [Gay Street opposite Krutch Park](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025e.jpg). Brian Stansberry, CC BY 3.0, [the Riviera](https://commons.wikimedia.org/wiki/File:Riviera-theatre-knoxville-tn1.jpg) and [the block from the park](https://commons.wikimedia.org/wiki/File:Gay-street-opposite-krutch-tn1.jpg). The [Downtown Knoxville directory](https://www.downtownknoxville.org/dicarlos-pizza/) identifies DiCarlo’s at 524 S Gay.
 - Wikionright, [Tennessee Theatre 2019](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_2019.png), and Michaelkaplan22, [Tennessee Theatre Vertical Sign](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_Vertical_Sign.jpg), both CC BY-SA 4.0. Robbielc3, [Tennessee Theatre 2012](https://commons.wikimedia.org/wiki/File:Tennessee_Theatre_2012.JPG), CC BY-SA 3.0.
-- Brian Stansberry, CC BY 3.0, [the theatre entrance](https://commons.wikimedia.org/wiki/File:Tennessee-theatre-entrance-knoxville-tn1.jpg), [Farragut Hotel](https://commons.wikimedia.org/wiki/File:Farragut-hotel-knoxville-tn1.jpg) and [its facade](https://commons.wikimedia.org/wiki/File:Farragut-building-knoxville-tn2.jpg). The [Farragut floor plan](https://commons.wikimedia.org/wiki/File:Farragut_Hotel_typical_floor_plan.png) dates to 1919.
+- Brian Stansberry, CC BY 3.0, [the theatre entrance](https://commons.wikimedia.org/wiki/File:Tennessee-theatre-entrance-knoxville-tn1.jpg), [Farragut Hotel](https://commons.wikimedia.org/wiki/File:Farragut-hotel-knoxville-tn1.jpg) and [its facade](https://commons.wikimedia.org/wiki/File:Farragut-building-knoxville-tn2.jpg). The [Farragut floor plan](https://commons.wikimedia.org/wiki/File:Farragut_Hotel_typical_floor_plan.png) dates to 1919. Antony-22, CC BY-SA 4.0, [Gay Street 2025c](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025c.jpg), April 1, 2025, shows the edge of the hotel's rooftop lounge and the lights along Gay.
 - Antony-22, CC BY-SA 4.0, the hotel in [The Holston 2025a](https://commons.wikimedia.org/wiki/File:The_Holston_2025a.jpg) and [The Holston 2025b](https://commons.wikimedia.org/wiki/File:The_Holston_2025b.jpg), April 1, 2025. The South Gay Street photo above shows the blade. Downtown Knoxville lists [Embassy Suites](https://www.downtownknoxville.org/embassy-suites-by-hilton/) and the [Radius Rooftop Lounge](https://www.downtownknoxville.org/radius-rooftop-lounge/) at 507 S Gay.
 - Antony-22, CC BY-SA 4.0, [Old Knoxville Customs House](https://commons.wikimedia.org/wiki/File:Old_Knoxville_Customs_House_2025.jpg) and [South Gay Street](https://commons.wikimedia.org/wiki/File:Gay_Street_Knoxville_2025a.jpg), April 1, 2025. Brian Stansberry, CC BY 3.0, [History Center entrance](https://commons.wikimedia.org/wiki/File:East-tennessee-history-center-entrance-tn1.jpg), [the McClung Collection](https://commons.wikimedia.org/wiki/File:Customs-house-mcclung-collection-tn1.jpg), [Old Customs House](https://commons.wikimedia.org/wiki/File:Old-knoxville-post-office-custom-house-tn1.jpg) and [the 600 and 500 blocks of Gay](https://commons.wikimedia.org/wiki/File:Gay-street-600-500-tn1.jpg).
 - AppalachianCentrist, CC BY-SA 4.0, [Bijou Theatre after the Melvins concert](https://commons.wikimedia.org/wiki/File:Knoxville%27s_Bijou_Theatre_following_Melvins_concert.jpg), June 23, 2022. Brian Stansberry, CC BY 3.0, [Lamar House](https://commons.wikimedia.org/wiki/File:Bijou-theater-lamar-house-tn1.jpg) and [Bijou Theatre from Cumberland Avenue](https://commons.wikimedia.org/wiki/File:Bijou-theatre-knoxville-north-side-tn1.jpg), April 17, 2010.
@@ -61,6 +61,27 @@ The Arcade camera uses the stepped parapet. The Krutch Park view is approximate.
 ### South Gay Street and Embassy Suites
 
 The refit of the 102 mm view up Gay Street puts all 16 theatre, Holston and skyline controls within 3 pixels at 1280 wide. The photo shows the green E and the top of the vertical name. Trees hide the bottom, completed here from the hotel listing. The Holston views show three window stacks and the stepped shoulders. Survey returns give the height of the pre-conversion office tower. The pool outline follows the later aerial. Its depth, the entrance detail, canopy supports and roof furniture are estimates.
+
+### The Farragut Hotel's roof
+
+The map had four skewed rooms here, all at one height. They came from fitting outlines to coarse LiDAR, and were dressed with windows, skylights and chimneys. `src/farragutRoof.js` replaces them, from the measurements in `src/farragutPlan.js`. Distances are in the hotel's frame: x east along Clinch from the Gay corner, z south, in meters.
+
+These follow the 2016 LiDAR:
+
+| Part | x | z | Top |
+|---|---|---|---:|
+| Membrane | the whole roof | | 66.95 |
+| Parapet | round the edge | | 68.05 |
+| West elevator head | 20.3 to 25 | −38.5 to −33.8 | 73.7 |
+| Middle head | 31.3 to 35.3 | −38 to −31.8 | 72.8 |
+| Rooms on the north edge | 53.4 to 57.7, 57.7 to 60.7 | −47 to −43, −46 to −42.6 | 70.65, 69.55 |
+| Shafts on the court wall | 40.6 to 42.4, 42.4 to 44 | −47.3 to −44.3 | 71.1, 72.1 |
+
+The lounge is newer than the LiDAR. USDA NAIP aerials from 2018, 2021, 2023 and 2025 give its outline, its white plant and the two terraces. Gay Street 2025c shows its thin, flat roof with a pale edge over a dark soffit, and a string of lights on short posts behind the Gay parapet. In three aerials its edge leans as far as that of the old plant room beside it (70.96 in the LiDAR), so its roof is at 71.25, good to about half a meter.
+
+Estimated: the glass and its mullions, the posts under the overhang, the heights of the white units, ducts and terrace housings, and the depth of the shafts, drawn down to the court. The housings are plain brick because no photograph shows their walls. The aerials show the umbrellas, but they move from year to year, so a few stand for them. The chairs and tables are left out.
+
+The surface grid, the walking decks, the fences and the map's outlines follow these same shapes. The grid's cells are 2 m wide, so near an edge one can be up to 1.4 m off. Two things are missing from it on purpose: the ducts, which are less than a step high, and the umbrellas.
 
 ### The Holston's roof
 
