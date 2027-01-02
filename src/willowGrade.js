@@ -1,6 +1,6 @@
 // Willow Avenue under the James White exit. The survey labels the
 // elevated ramp as ground. Fit only the lower returns on the two
-// approaches and ease into the banks. See references/east-side.md.
+// approaches and ease into the banks. See references/east-side/summit-hill-and-hall-of-fame.md.
 export function willowGrade(W,half) {
   function offset(x,z) {
     return z+793+(x-351.6)*(x<351.6 ? .312 : .487);

@@ -1,5 +1,5 @@
 // Jackson and North Central. The local origin is the fitted roof axis.
-// +z looks into the courtyard, +x toward Central. See references/old-city.md.
+// +z looks into the courtyard, +x toward Central. See references/old-city/jackson-and-central.md.
 import * as T from 'three';
 import { glass, glassEye, streetGlass } from './oldCityGlass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

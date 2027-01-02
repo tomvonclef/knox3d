@@ -1,4 +1,4 @@
-// Twin houses on 11th above World's Fair Park Drive. See references/roof-layouts.md.
+// Twin houses on 11th above World's Fair Park Drive. See references/roof-layouts/campus.md.
 // u runs along the ridge toward the park, v toward Clinch.
 const angle = .4065, c = Math.cos(angle), s = Math.sin(angle);
 const local = (x,z) => [(x+519.7)*c-(z-26.3)*s,(x+519.7)*s+(z-26.3)*c];

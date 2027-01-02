@@ -281,7 +281,7 @@ function shed(G) {
 }
 
 // Low units on the six-sided roof west of South Central. Heights are
-// scaled independently from footprints (references/roof-layouts.md).
+// scaled independently from footprints (references/roof-layouts/downtown.md).
 function southCentral(G, put) {
   put('mush', -7.4, -10.18, 0, .74, .66);
   put('cond', -.16, -4.66, 0, .86, .81);

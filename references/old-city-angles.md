@@ -1,6 +1,6 @@
 # Twelve views of Jackson, Central and Williams
 
-The owner’s December 28, 2026 photographs extend the [original seven views](old-city.md#december-28-entrances). The local report uses upright copies at 1,200 pixels on the long side for the original seven and 1,024 for the five additions. Photo observations are expressed on the 1,200 pixel render grid. No reference image is distributed.
+The owner’s December 28, 2026 photographs extend the [original seven views](old-city/jackson-and-central.md#december-28-entrances). The local report uses upright copies at 1,200 pixels on the long side for the original seven and 1,024 for the five additions. Photo observations are expressed on the 1,200 pixel render grid. No reference image is distributed.
 
 ## What the other angles show
 

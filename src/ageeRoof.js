@@ -1,5 +1,5 @@
 // East side of James Agee Street, south of Forest. The two gables
-// face the street. Heights and extents in references/roof-layouts.md.
+// face the street. Heights and extents in references/roof-layouts/campus.md.
 const angle = Math.atan(-.383), c = Math.cos(angle), s = Math.sin(angle);
 const world = ([u,v]) => [-907.8+c*u-s*v,15.9+s*u+c*v];
 const left = 1.56, right = 11.62, ridge = (left+right)/2;

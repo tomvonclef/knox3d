@@ -1,4 +1,4 @@
-// Measured in the two building frames in references/university.md.
+// Measured in the two building frames in references/university/cumberland-and-west.md.
 import { bays, columns, rows, levels, height, library, business, ridges } from './campusPlan.js';
 import { Mesh } from 'three';
 import { Geo } from './common.js';

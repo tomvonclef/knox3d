@@ -1,4 +1,4 @@
-// Westbound I-40 beside Cinderella Avenue. See references/stripes.md.
+// Westbound I-40 beside Cinderella Avenue. See references/stripes/interstates.md.
 import { Mesh, PlaneGeometry } from 'three';
 import { paintSign } from './signs.js';
 import { highMast } from './tulipMast.js';

@@ -1,5 +1,5 @@
 // Northwest corner of Walnut and Clinch. Keep the mapped ground outline,
-// with u along Clinch and v south along Walnut. See references/roof-layouts.md.
+// with u along Clinch and v south along Walnut. See references/roof-layouts/downtown.md.
 const s = -.414, c = Math.sqrt(1-s*s);
 const world = (u,v) => [11.5+c*u-s*v,-97.8+s*u+c*v];
 const outline = [[0,0],[10.6,0],[10.6,9.77],[33.6,9.77],[33.6,28.9],[0,28.9]];

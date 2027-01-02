@@ -1,6 +1,6 @@
 // The red roof between Cooper and Broadway, just north of I-40.
 // Both sections rise from the same south eave. Measure north from
-// that wall to the two ridges in references/roof-layouts.md.
+// that wall to the two ridges in references/roof-layouts/north.md.
 import { inside } from './campusPlan.js';
 
 const matches = p => p[4] === 350 && p[0][0][0] === -3583 && p[0][0][1] === -8981;

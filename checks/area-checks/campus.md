@@ -1,0 +1,116 @@
+# Checks on campus and at World’s Fair Park
+
+Part of the [area check notes](../area-checks.md).
+
+## Hesler entrance
+
+Compare the day and night views with:
+
+```bash
+node tools/photo.mjs out/hesler- 720x540 "-551.66,43.9,633.75,-565.53,44.48,647.53@.42@31" "-551.66,43.9,633.75,-565.53,44.48,647.53@3@31"
+```
+
+Check the asymmetric flare and the angled joint with the Circle Drive sidewalk from above with:
+
+```bash
+node tools/photo.mjs out/hesler-approach- 720x540 "-553.3,55.8,619.4,-562.15,42,634.72@.32@62"
+```
+
+## North stadium ramp, Vision and Dabney–Buehler
+
+The runtime scene and the exported scenes use the sections in `src/surveyProfiles.js`. These override the simplified building parts in the baked map. Raw footprints still describe the earlier massing.
+
+- At Neyland, look south from (−455, 76, 665). The north ramp has two opposing grades near 6.4%, open sides and turning platforms below the stadium canopy. The four levels, lower turns, support spacing and guards are approximations. No access from the street or new navigation link is assumed.
+- At Vision on East Hill Avenue, look southeast from (890, 86, −242). The two inclined sections meet a shelf near 50 m and rise to a 74.4 m plateau. The end towers reach about 80 m. Rib and sill spacing and the southeast taper are estimates.
+- At Dabney–Buehler, look south from (−460, 126, 410). The north connector rises about 5 m before dropping to a 31.1 m inset between the wings. The game surface follows this roof. The inset has no new pedestrian access.
+
+Heights are meters above the model datum. Run `node --test test/surveyProfiles.test.js` to check the mesh sections and the inset surface. Keep the part selectors in `src/city.js` in sync with the footprints when rebuilding the map.
+
+## Civic Auditorium, Volunteer Hall and Exhibition Hall roofs
+
+The Civic Auditorium and Coliseum has a transverse arch above flat side roofs. The 46 m span covers the narrow middle of the building. Eighteen shallow curved bays rise to about 40.35 m above the model datum. The framing above the stage is schematic. The map surface follows the solid roof below those narrow beams. GIS footprints show the flat base and stage sections. Use the rendered model for the curved shell.
+
+The east courtyard of Volunteer Hall is a paved deck at 46.3 m with lower roofs along the south and east sides. The upper wall follows the setback behind them. The east bay of the World's Fair Exhibition Hall reaches 36.8 m above the datum, above the adjacent 31.7 m roof. These roof elevations do not change street navigation.
+
+The city bake calls `pipeline/survey_roofs.py` before writing the surface and parts. Run `node --test test/civicRoof.test.js` for profile and clearance checks and `node tools/gis.mjs` to regenerate the footprints. See the aerial references for the [Civic Auditorium](../../references/east-side/coliseum-and-fort.md#civic-auditorium-and-coliseum), [Volunteer Hall](../../references/university/cumberland-and-west.md#volunteer-hall) and [Exhibition Hall](../../references/worlds-fair-park.md#exhibition-hall).
+
+Against the same flagged 1 m cells from revision `4e9c8e1`, the sum of absolute height differences times cell area fell from 7,412 to 716 m³ at the Civic complex (880 cells), 2,511 to 93 m³ at Volunteer Hall (271 cells) and 1,379 to 20 m³ at the Exhibition Hall (223 cells). The comparison uses the mean of the 2014 and 2016 survey tops where they agreed within 2 m. It measures the original problem areas only. A top surface cannot measure enclosed volume under overhangs or open framing.
+
+## Volunteer Hall and World's Fair Exhibition Hall details
+
+`pipeline/survey_roofs.py` sets the street recesses, lower end terraces and roof enclosures around Volunteer Hall's elevated courts. At Exhibition Hall it separates the inclined west roof from the main roof and adjusts the white raised bay. The shared surface grid follows these levels. The GIS export records building footprints and flat part heights, with the inclined roof represented by its low edge.
+
+`src/hallDetail.js` adds the court paving, planting wells, circular center feature, benches, bay windows and gables. It also builds the Exhibition Hall canopy, park entrance glazing, columns, vents, seams and equipment groups, including roof trim on adjacent structures. Colors, concealed elevations, window spacing, planting, furniture and individual mechanical units are estimates. The circular feature's function is unknown. Fine details are visual geometry. They do not add separate walking surfaces or door access.
+
+To check the overhead views, center north-up orthographic cameras on (−847, 377) and (−231, −12) with widths of 130 and 120 meters. For the wider reference images use (−864, 377) at 182 meters and (−245, −45) at 222 meters. Compare against the NAIP references for [Volunteer Hall](../../references/university/cumberland-and-west.md#volunteer-hall) and [Exhibition Hall](../../references/worlds-fair-park.md#exhibition-hall), allowing for roof displacement in the aerial photos. Run `node --test test/hallDetail.test.js` to check the terraces, court, roof slope, street approaches and geometry.
+
+During the detail pass, a one-meter grid check against the mean of the 2014 and 2016 survey tops reduced mean absolute height differences from about 2.9 to 2.1 m around Volunteer Hall and from 2.0 to 0.7 m around Exhibition Hall. The comparison uses cells where the two surveys agree within 2 m (10,104 and 10,088 cells respectively). The windows include surrounding ground. This checks the general roof massing, not the dimensions of individual facade details. The largest residuals include roof edges and recesses.
+
+For street checks use `tools/photo.mjs` with views `"-827,37,427,-845,56,415@0@76"` and `"-292,18.3,-21,-280,20,-7@0@69"`. Check that the caps sit behind the gables and no generated storefront awning crosses the park entrance.
+
+## Dabney–Buehler roofs and Volunteer Hall west courtyard
+
+Compare the [campus survey](../../references/university/cumberland-and-west.md#volunteer-hall) with an archive of 1ce6686. Run `node tools/photo.mjs out/hill_ 660x660` with the cameras below. The figures cover all draw calls and triangles in each view, including the surrounding blocks.
+
+| View | Camera | Before | After |
+|---|---|---:|---:|
+| Dabney overhead | `-425,261.3,501,-425,44,500.99@.2@45` | 155 / 1,835,039 | 157 / 1,837,789 |
+| East gables | `-332,110,545,-428,44,490@.2@48` | 164 / 1,868,187 | 166 / 1,867,941 |
+| South return | `-356,83,602,-402,44,538@.2@55` | 216 / 2,327,034 | 218 / 2,330,244 |
+| North inlet | `-460,126,410,-432,43,491@.2@53` | 175 / 1,922,705 | 177 / 1,925,455 |
+| Volunteer overhead | `-860,263.5,380,-860,68,379.99@.2@45` | 83 / 1,052,072 | 83 / 1,053,760 |
+| West courtyard | `-925,108,426,-903,46,382@.2@52` | 112 / 1,397,289 | 112 / 1,397,842 |
+
+Check the west returns at `-909,109,387,-909,46,386.99@.2@45`, the underside at `-908.57,33.37,395.63,-909.1,45.9,386.6@.2@75` and the fan stacks at `-362,62,539,-385,39,537@.2@53`. With wall culling on and off at 480 × 360, no color channel differed by more than 2/255 across the nine views. The shared low quality city and land buffers grew from 563,017,884 to 563,160,966 bytes. Replacing capped fan cylinders and solid louvres with open rims and folded faces reduced the plant mesh from 3,660 to 2,316 triangles.
+
+The two-metre surface grid changes at 1,171 cells at Dabney and 42 at Volunteer. Ground heights, routing costs and walking heights at cell centers are unchanged. Run `node --test test/dabney.test.js test/surveyProfiles.test.js test/volunteerCourt.test.js`.
+
+For the elevation check, compare the highest USGS return in each occupied metre square with the highest static mesh triangle over its center in the low quality viewer. Exclude point and line objects and instanced scenery. Sample at least 1.5 m inside part 82 at Dabney and use the west courtyard rectangle in the [Volunteer notes](../../references/university/cumberland-and-west.md#volunteer-hall). Differences over 2 m dropped from 1,844 to 426 of 4,646 cells at Dabney and from 124 to 7 of 124 at Volunteer. This is agreement with the fitting survey. A cell straddling a wall can sample two different roofs.
+
+## Cumberland campus roofs
+
+Compare the [three aerial crops](../../references/university/cumberland-and-west.md#taylor-hoskins-and-mossman) with the model before and after the changes to d3b4338. Run `node tools/photo.mjs out/cumberland_ 660x660` with these cameras. Counts include draw calls and triangles for the full view.
+
+| View | Camera | Before | After |
+|---|---|---:|---:|
+| Hoskins overhead | `-687,183.6,413,-687,46,412.99@.2@45` | 102 / 1,244,625 | 107 / 1,296,598 |
+| Taylor overhead | `-835,200.9,475,-835,44,474.99@.2@45` | 93 / 1,103,324 | 95 / 1,097,472 |
+| Mossman overhead | `-616,205.1,378,-616,53,377.99@.2@45` | 106 / 1,298,480 | 110 / 1,351,311 |
+| Hoskins southeast | `-631,95,472,-687,45,413@.2@57` | 139 / 1,597,657 | 142 / 1,642,410 |
+| Taylor southeast | `-753,105,526,-835,43,475@.2@59` | 100 / 1,299,687 | 103 / 1,295,779 |
+| Mossman southeast | `-566,110,450,-616,51,378@.2@57` | 156 / 1,827,636 | 160 / 1,882,723 |
+| Hoskins northwest | `-720,94,358,-687,46,413@.2@60` | 214 / 2,300,537 | 216 / 2,300,550 |
+| Taylor northwest | `-886,94,421,-835,46,475@.2@61` | 230 / 2,413,004 | 232 / 2,410,232 |
+| Mossman northwest | `-668,92,316,-616,47,378@.2@59` | 279 / 2,807,711 | 282 / 2,815,005 |
+
+Use the same height comparison as at Dabney, sampling 1.5 m or more inside each base footprint. At Hoskins (part 34) the median absolute difference fell from 0.78 to 0.07 m and the number above 2 m from 233 to 206 of 2,622 cells. At Taylor (part 45) the median fell from 0.74 to 0.05 m and the number above 2 m from 576 to 181 of 3,170 cells. The largest differences concentrate at step edges. This measures fit to the same survey used for modeling. Omit Mossman because it postdates the survey.
+
+The two-metre surface grid changes in 949 cells at Taylor and 1,758 across Hoskins and Mossman. All walking heights at cell centers, ground samples and routing costs are unchanged. Use `node --test test/campusRoofs.test.js test/cumberlandRoofs.test.js test/taylorRoofs.test.js` to check roof heights, separate equipment ranges and repeated or collapsed faces.
+
+In the low quality viewer, unique geometry buffers under the city and land roots rose from 563,160,966 to 563,327,982 bytes. Vertex counts fell from 11,549,334 to 11,542,923. The equipment meshes remain separate so off-camera banks can be culled.
+
+Compare all nine 480 × 360 low quality views with and without wall culling. The largest channel difference was 1 in 255. The existing facade spans end at the revised wall heads. The stepped roofs, open well and drums add no occlusion spans.
+
+## Mossman equipment
+
+Repeat the three Mossman cameras above at 750 × 750, then inspect [the open yard](../../references/university/cumberland-and-west.md#mossman-equipment-and-roof-edges) from `-620,109,378,-620,52,377.99@.2@42`, `-607,71,396,-620,51,378@.2@69` and `-632,65,371,-617,51,378@.2@74`. Check the low front channels at `-594,71,419,-613,46,399@.2@67`. Compare with the first pass in 6f3aee8. The yard overhead stayed at 97 calls and increased from 1,159,105 to 1,169,017 triangles. The seven views each added 9,912 triangles with no additional calls. The largest channel change when toggling wall culling was 1 in 255.
+
+The additional detail changed 397 surface cells and left ground, walking heights and routing costs unchanged. A downward ray sees the narrow west pipe near (−629, 377) and the eave trim at (−587, 377) above the coarser grid. The grid represents the yard floor and lower deck at these points. Check the exported block with bounds `-760,288,-536,512` in the stock viewer.
+
+## Mossman street elevations and plant
+
+Compare [the street photographs and aerials](../../references/university/cumberland-and-west.md#mossman-equipment-and-roof-edges) at 920 × 690. The street camera positions approximate the photograph metadata. Check the third-floor setback, projecting gable, three tall bays and the clear glass above the arch. Check four large fans and seven open exhaust stacks from above. These figures compare c8a8e62 with the rebuilt building, in calls / triangles.
+
+| View | Camera | Before | Rebuilt |
+| --- | --- | ---: | ---: |
+| 13th and Cumberland | `-521.54,21.2,428.61,-611.47,36.2,391.28@0.26@46` | 135 / 1,644,943 | 136 / 1,683,266 |
+| Front | `-578.43,24.6,436.45,-604.35,38,413.25@0.26@57` | 131 / 1,655,691 | 137 / 1,766,547 |
+| Portal | `-599.43,29,427.45,-604.5,33.6,415.48@0.26@56` | 124 / 1,487,189 | 167 / 1,887,270 |
+| Above Cumberland | `-579.78,89,463.66,-612.88,42,385.37@0.26@57` | 210 / 2,374,080 | 212 / 2,412,364 |
+| Equipment | `-620.46,87,377.72,-620.47,54,377.71@0.26@54` | 121 / 1,511,968 | 123 / 1,549,936 |
+
+The full scene’s geometry buffers grew from 563,327,982 to 565,434,666 bytes. The portal view now reveals more of the surrounding scene after replacing the generic wall spans. Keep occlusion behind opaque panes and away from the entry recess. At 480 × 360 the initial eleven comparisons with wall culling enabled and disabled differed by at most 2 in 255 per channel.
+
+Run `node --test test/mossman.test.js test/cumberlandRoofs.test.js` for entry depth, walking and collision data, opaque spans, equipment openings and triangle checks. The rebuild changes 998 stored surface samples and lowers four ground vertices. Routing costs and stored navigation heights are unchanged. Check the approach at `-563.17,24.8,419.5,-581.4,29,418.74@0.26@63` and the equipment at `-595.81,67,384.66,-621.38,56,378.1@0.26@48`. For the stock viewer export a block with bounds `-736,264,-496,504`.
+
+After grading the steps, regenerate both terrain files with `node tools/gis.mjs --out /tmp/mossman-gis`. Against c8a8e62, the Unity grid changes at x = −572 and −568, z = 416 and 420. The 1009-pixel Unreal terrain changes at 32 samples after interpolation. Decode the two grids using the range in `gis/terrain.json` and check the samples against the ground vertices and `W.groundAt` respectively, within 0.001 m.

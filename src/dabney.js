@@ -1,5 +1,5 @@
 // The upper profiles and cooling terrace use the north connector's frame.
-// See references/university.md for survey sections and estimated details.
+// See references/university/the-hill.md for survey sections and estimated details.
 import { Mesh, Vector2 } from 'three';
 import { Geo } from './common.js';
 import { bayAngle, bayPoint, deck, fanCenter, membrane, sections, well } from './northBay.js';

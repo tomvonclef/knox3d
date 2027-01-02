@@ -1,6 +1,6 @@
 // Northwest corner of Market and Cumberland. The parallel gables have
 // different heights. Two lower slopes close the ends of the equipment
-// well. See references/roof-layouts.md for the fit to the 2016 survey.
+// well. See references/roof-layouts/downtown.md for the fit to the 2016 survey.
 const s = -.42, c = Math.sqrt(1-s*s);
 const world = (u,v) => [208.5+c*u-s*v,40.5+s*u+c*v];
 const west = .12, east = 16.48, north = 1.18, south = 23.05;

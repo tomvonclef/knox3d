@@ -1,6 +1,6 @@
 // West of the tracks on World's Fair Park Drive. u crosses the main
 // roof toward the tracks and v follows the ridge to the south wing.
-// See references/roof-layouts.md for photos and survey measurements.
+// See references/roof-layouts/campus.md for photos and survey measurements.
 const s = -.48, c = Math.sqrt(1-s*s), wall = 23.45;
 const matches = ([[p], , , ,seed]) => seed === 276 && p[0] === -5252 && p[1] === -2615;
 const world = (u,v) => [-548.1+c*u-s*v,-308.9+s*u+c*v];

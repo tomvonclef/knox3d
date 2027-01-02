@@ -4,7 +4,7 @@ The comparison on 27 December 2026 checks the same cells that raised the three q
 
 | Original area | One-metre cells | Median absolute height difference, before → after | Sum of absolute differences × 1 m², before → after |
 |---|---:|---:|---:|
-| [Claxton Hall](../references/university.md#claxton-hall-and-the-education-wings), low wing | 494 | 4.19 → 0.16 m | 2,758 → 318 m³ |
+| [Claxton Hall](../references/university/cumberland-and-west.md#claxton-hall-and-the-education-wings), low wing | 494 | 4.19 → 0.16 m | 2,758 → 318 m³ |
 | [Immaculate Conception](../references/summit-hill.md), nave | 515 | 3.73 → 0.20 m | 2,241 → 158 m³ |
 | [Embassy Suites](../references/gay-street.md#embassy-suites-pool-deck), upper deck | 356 | 4.00 → 4.01 m | 1,749 → 1,763 m³ |
 

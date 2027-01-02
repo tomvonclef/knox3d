@@ -1,5 +1,5 @@
 // The hillside survey predates construction. A single pale roof covers
-// the entire footprint in both NAIP flights. See references/riverfront.md
+// the entire footprint in both NAIP flights. See references/riverfront/south-hills.md
 // for the shadow-based elevation estimate.
 const roof = 54, angle = Math.atan2(34.7, 68.9);
 const c = Math.cos(angle), s = Math.sin(angle);

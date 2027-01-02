@@ -1,5 +1,5 @@
 // West side of North Broadway. The upper storey is offset to the west.
-// Dimensions follow the USGS returns in references/roof-layouts.md.
+// Dimensions follow the USGS returns in references/roof-layouts/north.md.
 const angle = .083, c = Math.cos(angle), s = Math.sin(angle);
 const local = (x,z) => [c*(x+339) + s*(z+993), c*(z+993) - s*(x+339)];
 const base = 32.4, pitch = 2/3;

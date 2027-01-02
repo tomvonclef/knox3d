@@ -1,7 +1,7 @@
 // South side of Mimosa between the street and the railway. Slopes
 // and roof edges from USGS 2016, checked against 2023 and 2025 NAIP.
 // The larger shed's ridge follows the street. The two offset roofs
-// of the smaller building run across it. See references/riverfront.md.
+// of the smaller building run across it. See references/riverfront/south-hills.md.
 const angle = .4206, east = 510.23, south = 955.82;
 const c = Math.cos(angle), s = Math.sin(angle);
 const sheds = [

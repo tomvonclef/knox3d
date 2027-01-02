@@ -1,4 +1,4 @@
-// Neyland Drive by G10. See references/riverfront.md for the survey and
+// Neyland Drive by G10. See references/riverfront/north-bank.md for the survey and
 // panorama. Each mast faces traffic arriving along its local negative z.
 const zinc = '#999e9e';
 

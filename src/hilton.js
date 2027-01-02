@@ -1,7 +1,7 @@
 import { frame, garage, point, rampHeight } from './hiltonPlan.js';
 
 // Hilton Knoxville. All three roofs use the Church Avenue frame in
-// hiltonPlan.js. See references/roof-layouts.md for registrations and levels.
+// hiltonPlan.js. See references/roof-layouts/downtown.md for registrations and levels.
 const zinc = '#c8c8bf', gravel = '#80736a', stucco = '#bbb5ae';
 
 // Four walls with a recessed membrane, turned-up edges and metal coping.

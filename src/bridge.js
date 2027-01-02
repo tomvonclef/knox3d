@@ -219,7 +219,7 @@ export function henley(W, add) {
       con(DIM).box(0, beam + .55, 0, .82, 1.1, 2 * hw - .6);
       if (beam > y) for (const z of [-1, 1]) con().box(0, (beam + y) / 2, z * rib, .83, beam - y + .12, 2.35);
       // The last two ties north of the south river pier are in adjacent
-      // bays in both 2025 views. See K14 in references/riverfront.md.
+      // bays in both 2025 views. See K14 in references/riverfront/bridges.md.
       const tie = b === 433.45 && i >= bays - 2 ? i === bays - 2 : i % 2 === 1;
       if (tie) con(DIM).box(0, arch(t) - depth(t) / 2, 0, .83, .95, 2 * rib - 2.35);
       G.pop();

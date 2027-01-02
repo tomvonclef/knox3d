@@ -1,6 +1,6 @@
 // North of Jones Street. Centers, steel shell radius, rim and peak from
 // the 2016 returns, then start and end angles of the three outside stairs.
-// See references/riverfront.md for the two aerials and the elevation checks.
+// See references/riverfront/riverfront-way.md for the two aerials and the elevation checks.
 const tanks = new Map([
   [561, [1033.91, 331.34, 12.44, 19.89, 20.58]],
   [504, [1008.75, 344.70,  9.29, 19.99, 20.47]],

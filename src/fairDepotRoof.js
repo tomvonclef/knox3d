@@ -1,5 +1,5 @@
 // L&N freight depot on World's Fair Park Drive. Keep the existing parapet
-// and facade. See references/roof-layouts.md for the survey and photographs.
+// and facade. See references/roof-layouts/campus.md for the survey and photographs.
 export const depotFrame = [-441.1, -182.4, .334];
 const [x0, z0, angle] = depotFrame, c = Math.cos(angle), s = Math.sin(angle);
 const slope = u => 25.74 + .0534 * u;

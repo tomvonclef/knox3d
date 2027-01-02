@@ -1,6 +1,6 @@
 // Three through lanes between the two bike lanes. The extra southbound
 // lane gives way to a northbound turn pocket inside the yellow taper.
-// Distances run north from Oak. See references/stripes.md.
+// Distances run north from Oak. See references/stripes/north.md.
 export function broadwayLanes(r, at, along, bar, span) {
   const deck = r.br ? { br: true, height: (x,z) => along(r.dk,x,z)[1] + .075 } : null;
   const point = (s,v) => {

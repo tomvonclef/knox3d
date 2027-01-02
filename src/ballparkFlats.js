@@ -2,7 +2,7 @@
 // Building along first base, and Yardley Flats along third base and left field.
 // Both follow the elevations in the city's sign plan of February 2025. The
 // Delaney's field side and its heights are read off a photograph of November
-// 2025; the other fronts have no open photograph. See references/old-city.md.
+// 2025; the other fronts have no open photograph. See references/old-city/regas-and-north.md.
 import { rng } from './common.js';
 import { face, lit, shade } from './crossover.js';
 import { block, cutout, ft, guard, sheet, sides, strokes, wide } from './ballpark.js';

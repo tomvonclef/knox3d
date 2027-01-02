@@ -1,7 +1,7 @@
 // Hall of Fame Drive beside Patton Street. [z, west x, east x, top].
 // The survey fixes both edges and the crown. Over the bend the existing
 // deck flattens the crossfall, so keep a low curb above the higher slab.
-// See references/east-side.md.
+// See references/east-side/summit-hill-and-hall-of-fame.md.
 const rows = [
   [-1030, 427.57, 431.89, 37.28], [-970, 432.21, 436.53, 36.98],
   [-943, 434.32, 438.64, 36.84], [-915, 436.45, 440.77, 36.74],

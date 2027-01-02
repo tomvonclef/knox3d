@@ -122,7 +122,7 @@ function lettering(mesh) {
   }, 0);
   text(mesh, 'sterchis', -8.15, 71.48, south + .105, 20.54, 2.65, name);
   // The dark board toward the tracks, on the east half of the north wall. Its
-  // size and place come from IMG_8368 (references/old-city.md), 290 m away.
+  // size and place come from IMG_8368 (references/old-city/west-depot.md), 290 m away.
   text(mesh, 'sterchis_north', 9.55, 68.15, north - .26, 17.7, 5.7, paintSign(1540, 784, '#20242e', p => { p.scale(1.4, 1.4); sterchis(p); }, .1), Math.PI);
   const motto = paintSign(446, 465, sign, p => {
     p.textAlign = 'left'; p.fillStyle = '#c4c8ca'; p.font = '900 59px sans-serif';

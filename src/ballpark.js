@@ -3,7 +3,7 @@
 // numbers are in ballparkPlan.js, in feet from home plate, and the flats that
 // close the site off are in ballparkFlats.js. Home plate and the main stands lie
 // past the north edge of the detailed map, so the whole park is one piece at its
-// true place. See references/old-city.md for what is measured and what is a guess.
+// true place. See references/old-city/regas-and-north.md for what is measured and what is a guess.
 import * as T from 'three';
 import { Geo, rng } from './common.js';
 import { face, lit, shade } from './crossover.js';

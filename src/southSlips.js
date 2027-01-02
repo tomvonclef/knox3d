@@ -1,5 +1,5 @@
 // The south bank dock just downstream of the railroad. u runs southwest
-// along the inside float, v up the gangways. See references/riverfront.md.
+// along the inside float, v up the gangways. See references/riverfront/south-bank.md.
 const s = .56, c = Math.sqrt(1 - s*s);
 const at = (u,v) => [112.5 - s*u + c*v, 929.4 + c*u + s*v];
 const deck = .75, center = u => -.28 - .017*u;

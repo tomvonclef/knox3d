@@ -1,4 +1,4 @@
-// Eastbound ramps above the rail yard at Grand, references/stripes.md.
+// Eastbound ramps above the rail yard at Grand, references/stripes/interstates.md.
 // Each mapped break falls within one continuous rolled slab. Centre
 // height, crossfall and two signed distances to the outer parapets.
 import { deckShapes, sampleDeck } from './decks.js';

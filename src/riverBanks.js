@@ -233,7 +233,7 @@ function gradeSlopes(W, half, groundCells, rows) {
 }
 
 // South shore at Henley's last river pier. Deck returns labeled ground
-// or water had filled the gap under the arch. See references/riverfront.md.
+// or water had filled the gap under the arch. See references/riverfront/bridges.md.
 const henleyBank = [
   [220, 812, -5, -5, -3.06, 0.55, 6.22, 8.35],
   [224, 808, -5, -5, -3.4, 1.45, 4.47, 8.35],

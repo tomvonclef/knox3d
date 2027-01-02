@@ -1,5 +1,5 @@
 // Volunteer Landing beside Calhoun's. The fixed steps and the gangway
-// occupy different levels. See references/riverfront.md for the surveys.
+// occupy different levels. See references/riverfront/north-bank.md for the surveys.
 const yaw = Math.atan2(43, 95), c = Math.cos(yaw), s = Math.sin(yaw);
 const at = (u, y, v) => [373.9 + u*c + v*s, y, 424.45 - u*s + v*c];
 // Register the mapped outline to the 2023 and 2025 flights. Keep the

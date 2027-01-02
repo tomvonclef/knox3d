@@ -1,5 +1,5 @@
 // The earthwork between two flyovers of James White Parkway. Heights and
-// midpoints between the parapets from 3DEP. See references/east-side.md.
+// midpoints between the parapets from 3DEP. See references/east-side/coliseum-and-fort.md.
 import { deckShapes, sampleDeck } from './decks.js';
 
 const stations = [ // x, z, level before the deck lift
