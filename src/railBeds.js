@@ -16,6 +16,9 @@ const LEAN = [.1, .18], BUMP = [.1, .2];
 export const HEAD = .245;
 const BRIDGE = .045;
 
+// A corner of the ground grid shapes the ground up to SPAN meters away.
+const EDGE = .2, SPAN = 5;
+
 const clamp = v => Math.min(1, Math.max(0, v)), between = (v, [a, b]) => clamp((v - a) / (b - a));
 const widest = (list, n) => list.map((_, i) => Math.max(...list.slice(Math.max(0, i - n), i + n + 1)));
 const mean = (list, n) => list.map((_, i) => { const part = list.slice(Math.max(0, i - n), i + n + 1); return part.reduce((a, b) => a + b, 0) / part.length; });
@@ -67,8 +70,8 @@ export function railBedLevels(W, HALF, lawnCells) {
   const SIDE = HALF / 2 + 1, sum = new Map(), sides = new Map();
   for (const points of railBeds(W)) {
     const mine = new Map(), L = points.length - 1;
-    // Nothing rises far in front of a bridge's abutment.
-    const past = (k, i) => { const p = points[i]; return (i === 0 || i === L) && (((k % SIDE) * 4 - HALF - p.x) * p.dx + (Math.floor(k / SIDE) * 4 - HALF - p.z) * p.dz) * (i ? 1 : -1) > 2 && bridgeEnd(W, p.x, p.z); };
+    // Nothing rises in front of a bridge's abutment.
+    const past = (k, i) => { const p = points[i]; return (i === 0 || i === L) && (((k % SIDE) * 4 - HALF - p.x) * p.dx + (Math.floor(k / SIDE) * 4 - HALF - p.z) * p.dz) * (i ? 1 : -1) > .5 && bridgeEnd(W, p.x, p.z); };
     for (const [i, p] of points.entries()) for (const o of [-REACH, -.7, 0, .7, REACH]) {
       const u = (p.x - p.dz * o + HALF) / 4, v = (p.z + p.dx * o + HALF) / 4, a = Math.floor(u), b = Math.floor(v); if (a < 0 || b < 0 || a >= SIDE - 1 || b >= SIDE - 1) continue;
       // the corners of the triangle here; each cell is cut from northeast to southwest
@@ -80,7 +83,7 @@ export function railBedLevels(W, HALF, lawnCells) {
     for (const [i, p] of points.entries()) if (p.need) for (let a = Math.ceil((p.x + HALF - WIDE) / 4); a * 4 <= p.x + HALF + WIDE; a++) for (let b = Math.ceil((p.z + HALF - WIDE) / 4); b * 4 <= p.z + HALF + WIDE; b++) {
       const k = b * SIDE + a, d = Math.hypot(a * 4 - HALF - p.x, b * 4 - HALF - p.z), last = slope.get(k); if (a < 0 || b < 0 || a >= SIDE || b >= SIDE || d > WIDE || mine.has(k)) continue; if (!last || d < last.d) slope.set(k, { d, i });
     }
-    // Beyond the bed the ground meets the bank at 45 degrees at most.
+    // Beyond the bed the ground may rise or fall 1 m for each meter from it.
     for (const [k, { d, i }] of slope) {
       const p = points[i], r = Math.max(0, d - BENCH); if (past(k, i)) continue;
       const by = (Math.min(Math.max(W.ground[k], p.bed - r), p.bed + r) - W.ground[k]) * p.need; if (Math.abs(by) > Math.abs(sides.get(k) || 0)) sides.set(k, by);
@@ -93,16 +96,20 @@ export function railBedLevels(W, HALF, lawnCells) {
   // Streets, the map's edge and, beside the bed, the foot of a building stay.
   // A street on a bridge above leaves the ground free, unless one runs below.
   const around = (x, z, test) => [-2, 2].some(a => [-2, 2].some(b => { const c = W.cell(x + a, z + b); return c >= 0 && test(W.cost0[c], W.navH[c] - W.groundAt(x + a, z + b) > 3); }));
-  const onRoad = new Set();
+  // A corner near a street moves only so far that it lifts the street's edge by EDGE.
+  const most = new Map();
   for (const [p, w, kind, , bridge] of W.city.roads) if (!bridge && kind <= 5) for (let i = 0; i + 3 < p.length; i += 2) {
-    const a = p[i] / 10 + HALF, b = p[i + 1] / 10 + HALF, u = p[i + 2] / 10 + HALF - a, v = p[i + 3] / 10 + HALF - b, r = w / 20 + 2;
-    for (let x = Math.ceil((Math.min(a, a + u) - r) / 4); x * 4 <= Math.max(a, a + u) + r; x++) for (let z = Math.ceil((Math.min(b, b + v) - r) / 4); z * 4 <= Math.max(b, b + v) + r; z++) {
-      const k = z * SIDE + x; if (x < 0 || x >= SIDE || !sum.has(k) && !sides.has(k)) continue; const t = clamp(((x * 4 - a) * u + (z * 4 - b) * v) / (u * u + v * v || 1)); if (Math.hypot(a + u * t - x * 4, b + v * t - z * 4) < r) onRoad.add(k);
+    const a = p[i] / 10 + HALF, b = p[i + 1] / 10 + HALF, u = p[i + 2] / 10 + HALF - a, v = p[i + 3] / 10 + HALF - b, r = w / 20 + SPAN;
+    for (let x = Math.max(0, Math.ceil((Math.min(a, a + u) - r) / 4)); x < SIDE && x * 4 <= Math.max(a, a + u) + r; x++) for (let z = Math.ceil((Math.min(b, b + v) - r) / 4); z * 4 <= Math.max(b, b + v) + r; z++) {
+      const k = z * SIDE + x; if (!sum.has(k) && !sides.has(k)) continue;
+      const t = clamp(((x * 4 - a) * u + (z * 4 - b) * v) / (u * u + v * v || 1)), d = Math.hypot(a + u * t - x * 4, b + v * t - z * 4) - w / 20;
+      if (d < SPAN) most.set(k, Math.min(most.get(k) ?? 1e9, d < 0 ? 0 : EDGE / (1 - d / SPAN)));
     }
   }
   const moved = new Map(), move = (k, by, beside) => {
     const i = k % SIDE, j = Math.floor(k / SIDE), x = i * 4 - HALF, z = j * 4 - HALF;
-    if (Math.abs(by) < .02 || !i || !j || i === SIDE - 1 || j === SIDE - 1 || around(x, z, (c, deck) => c ? c < 13 && !deck : beside) || onRoad.has(k)) return;
+    if (Math.abs(by) < .02 || !i || !j || i === SIDE - 1 || j === SIDE - 1 || around(x, z, (c, deck) => c ? c < 13 && !deck : beside)) return;
+    const limit = most.get(k) ?? 1e9; by = Math.min(limit, Math.max(-limit, by));
     moved.set(k, W.ground[k] + by);
   };
   for (const [k, by] of sides) if (!sum.has(k)) move(k, by, true);
@@ -115,7 +122,19 @@ export function railBedLevels(W, HALF, lawnCells) {
     for (let a = 2 * i - 2; a < 2 * i + 2; a++) for (let b = 2 * j - 2; b < 2 * j + 2; b++) tops.set(b * HALF + a, W.groundAt(a * 2 + 1 - HALF, b * 2 + 1 - HALF));
     for (const a of [i - 1, i]) for (const b of [j - 1, j]) feet.set(b * HALF / 2 + a, W.groundAt(a * 4 + 2 - HALF, b * 4 + 2 - HALF));
   }
+  W.surveyed = new Map([...moved.keys()].map(k => [k, W.ground[k]])); // the heights before
   for (const [k, y] of moved) W.ground[k] = y;
   for (const [k, y] of tops) { const now = W.groundAt((k % HALF) * 2 + 1 - HALF, Math.floor(k / HALF) * 2 + 1 - HALF); W.surf[k] = W.surf[k] - y < 1 ? now : Math.max(W.surf[k], now); }
   for (const [k, y] of feet) { const now = W.groundAt((k % (HALF / 2)) * 4 + 2 - HALF, Math.floor(k / (HALF / 2)) * 4 + 2 - HALF); if (W.navH[k] - Math.max(y, now) < 1.4) { W.navH[k] = now; lawnCells.add(k); } }
+}
+
+// Shrubs pick their spots by the slope of the ground. One that lands on a
+// shaped bed moves beside it, so that the order and colors of the rest stay.
+export function offBed(W, [x, z]) {
+  const side = Math.sqrt(W.ground.length), half = (side - 1) * 2;
+  if (W.surveyed.has(Math.round((z + half) / 4) * side + Math.round((x + half) / 4))) for (const [p] of W.extra.rails) for (let i = 0; i + 3 < p.length; i += 2) {
+    const a = p[i] / 10, b = p[i + 1] / 10, u = p[i + 2] / 10 - a, v = p[i + 3] / 10 - b, t = ((x - a) * u + (z - b) * v) / (u * u + v * v || 1), l = Math.hypot(u, v) || 1, d = ((z - b) * u - (x - a) * v) / l;
+    if (t >= 0 && t <= 1 && Math.abs(d) < 2.6) { const by = (d < 0 ? -2.8 : 2.8) - d; return [x - v / l * by, z + u / l * by]; }
+  }
+  return [x, z];
 }

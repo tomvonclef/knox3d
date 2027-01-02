@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from 'three';
+import { shrubs } from '../src/park.js';
 import { DRIVES } from '../src/railDrives.js';
+import { roadIndex } from '../src/street.js';
 import { drawnCity } from '../tools/holes.js';
 import { asphalt, measure } from '../tools/rails.js';
 
@@ -60,6 +62,36 @@ test('no rail is buried, and only the last meters before a bridge stand off the 
 
 test('feet stay on the ground beside the shaped beds', () => {
   for (const [x, z] of [[-176, 590], [-184, 574], [-164, 618], [-600, -332], [152, 938], [-152, 634], [957, 86]]) assert.ok(Math.abs(city.W.walkAt(x, z) - city.W.groundAt(x, z)) < .01, `${x}, ${z}`);
+});
+
+// Every corner that moved, with the ground as it was and as it is
+const { W } = city, now = W.ground.slice(), was = now.slice(), SIDE = 513; for (const [k, y] of W.surveyed) was[k] = y;
+const ground = (from, spots) => { W.ground.set(from); const list = spots.map(([x, z]) => W.groundAt(x, z)); W.ground.set(now); return list; };
+
+test('the beds leave the streets beside them as they were', () => {
+  const spots = []; // both edges and the middle, every half meter
+  for (const [p, w, kind, , bridge] of W.city.roads) if (!bridge && kind <= 5) for (let i = 0; i + 3 < p.length; i += 2) {
+    const [a, b, c, d] = p.slice(i, i + 4).map(v => v / 10), l = Math.hypot(c - a, d - b) || 1;
+    for (let t = 0; t < l; t += .5) for (const o of [-w / 20, 0, w / 20]) { const x = a + ((c - a) * t - (d - b) * o) / l, z = b + ((d - b) * t + (c - a) * o) / l; if (Math.max(Math.abs(x), Math.abs(z)) < 1020) spots.push([x, z]); }
+  }
+  const old = ground(was, spots), y = ground(now, spots);
+  assert.deepEqual(spots.filter((_, i) => Math.abs(y[i] - old[i]) > .35).map(at), []);
+});
+
+test('no bank beside a bed is a cliff', () => {
+  const ends = W.extra.railbridges.flatMap(b => [b[0], b.at(-1)]).map(p => [p[0] / 10, p[1] / 10]), steep = [], angle = (g, [a, b, c]) => Math.atan(Math.hypot(g[b] - g[a], g[c] - g[a]) / 4) * 180 / Math.PI;
+  for (const k of W.surveyed.keys()) for (const n of [k, k - 1, k - SIDE, k - SIDE - 1]) for (const T of [[n, n + 1, n + SIDE], [n + SIDE + 1, n + SIDE, n + 1]]) if (T.includes(k)) {
+    const x = (n % SIDE) * 4 - 1022, z = Math.floor(n / SIDE) * 4 - 1022, slope = angle(now, T), limit = ends.some(e => Math.hypot(e[0] - x, e[1] - z) < 8) ? 71 : 63;
+    if (slope > limit && slope > angle(was, T)) steep.push(`${at([x, z])}: ${slope.toFixed()} degrees`);
+  }
+  assert.deepEqual(steep, []);
+  // the stone abutment and the truss at the river bridge stay in sight
+  assert.ok(W.groundAt(144, 940) < 8, `${W.groundAt(144, 940)}`);
+});
+
+test('no shrub stands on a shaped bed', () => {
+  const near = ([x, z]) => W.extra.rails.some(([p]) => p.some((_, i) => { if (i % 2 || i + 3 >= p.length) return false; const [a, b, c, d] = p.slice(i, i + 4).map(v => v / 10), t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1))); return Math.hypot(a + (c - a) * t - x, b + (d - b) * t - z) < 2; }));
+  assert.deepEqual(shrubs(W, roadIndex(W).edge, true).filter(s => W.surveyed.has(Math.round((s[1] + 1024) / 4) * SIDE + Math.round((s[0] + 1024) / 4)) && near(s)).map(at), []);
 });
 
 // The highest thing under a point within reach of the ground there
