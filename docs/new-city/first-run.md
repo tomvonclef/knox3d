@@ -155,7 +155,7 @@ The page is a first look and no more. Walls are plain, every roof is flat, and s
 | A street climbing a mound at a bridge | [Ground under bridges](streets-and-ground.md#ground-under-bridges) |
 | Lanes on a slope beside a wall | [Walls and banks](streets-and-ground.md#walls-and-banks-beside-a-street) |
 
-Now drive the main streets in this plain model, before you add anything. It is the cheapest moment to repair the ground.
+Now drive the main streets in this plain model, before you add anything.
 
 ## After the first look
 
