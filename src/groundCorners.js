@@ -15,7 +15,7 @@ export function weigh(sum, k, d, y) {
 }
 
 // Moves corners to the heights in moved. What the other maps say of the ground
-// follows. Roofs and decks stay. The cells of surf in hold.tops and of navH in
+// follows. Roofs and decks stay. The cells of surf in hold.decks stay as they are. Those in hold.tops and of navH in
 // hold.feet may rise but not fall. Returns the cells of navH that did not follow.
 export function moveCorners(W, moved, HALF, lawnCells, hold) {
   const SIDE = HALF / 2 + 1, tops = new Map(), feet = new Map(), held = new Set();
@@ -27,7 +27,7 @@ export function moveCorners(W, moved, HALF, lawnCells, hold) {
     for (const a of [i - 1, i]) for (const b of [j - 1, j]) feet.set(b * HALF / 2 + a, foot(b * HALF / 2 + a));
   }
   for (const [k, y] of moved) W.ground[k] = y;
-  for (const [k, y] of tops) { const now = top(k); W.surf[k] = W.surf[k] - y < 1 && !hold?.tops.has(k) ? now : Math.max(W.surf[k], now); }
+  for (const [k, y] of tops) if (!hold?.decks.has(k)) { const now = top(k); W.surf[k] = W.surf[k] - y < 1 && !hold?.tops.has(k) ? now : Math.max(W.surf[k], now); }
   for (const [k, y] of feet) { const now = foot(k); if (hold?.feet.has(k) && now < W.navH[k]) { held.add(k); continue; } if (W.navH[k] - Math.max(y, now) < 1.4) { W.navH[k] = now; lawnCells.add(k); } }
   return held;
 }

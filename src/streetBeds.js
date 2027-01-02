@@ -105,8 +105,8 @@ export function streetBedLevels(W, HALF, lawnCells) {
     }
   }
   for (const [k, y] of moved) if (Math.abs(y - W.ground[k]) < .03) moved.delete(k);
-  const { D } = deckShapes(W.city.decks);
+  const { D } = deckShapes(W.city.decks), decks = new Set();
   westernSpans(D);
-  for (const d of D) sampleDeck(d, 0, k => ends.tops.add(k));
-  return moveCorners(W, moved, HALF, lawnCells, ends);
+  for (const d of D) sampleDeck(d, 0, k => decks.add(k));
+  return moveCorners(W, moved, HALF, lawnCells, { ...ends, decks });
 }
