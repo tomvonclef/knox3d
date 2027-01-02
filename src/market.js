@@ -9,6 +9,8 @@ import { marketAwnings, marketFinish, marketLettering, marketGlass, cafeEntry } 
 const D = .34, BK = '#17191a', CREAM = '#cfc4a8', STONE = '#b3a88f', NAVY = '#1c2740';
 // a: the front's left end seen from the square, b: its right end. top: parapet. g: height of the shop floor
 // sign: this front's slot for a shop sign, w1 up the west side and e1 down the east
+// turn: the same building's other street side, round the corner from the front before it and level with it
+// gap: width of the brick between shop windows. doors: the bays that have one, if not all
 // n windows a floor, f: floors as [sill, height, width, arch 0 flat 1 shallow 2 round, hood], c brick, k its pattern (16 brick, 23 painted), t trim
 const S = (a, b, top, o) => ({ a, b, top, g: 4.4, n: 3, k: 16, t: CREAM, wood: '#2a2724', fas: '#3a352e', cor: 'cap', pil: 0, ...o });
 const cut = (a, b, n, i) => [[a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n], [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n]];
@@ -21,7 +23,11 @@ export const FRONTS = [
   // the west side, from the south end up
   S([97.14, -216], [87.265, -237.16], 52.4, { ...W428, n: 9, shop: 5, g: 4.96,
     f: [[5.36, 3.17, 1.27, 2, 2], [9.68, 2.99, 1.21, 2, 2]], str: [9.16],
-    aw: ['flat', NAVY, 3.1], pat: [-11, 10.4, 3.7, 'h', '#3f5f96', 'fold', '#5c6da8'], sign: 'w1', oc: [81.5, -219.5] }), S([62.3, -200.8], [97.3, -216.44], 52.4, { ...W428, n: 13, shop: 2 }),
+    aw: ['flat', NAVY, 3.1], pat: [-11, 10.4, 3.7, 'h', '#3f5f96', 'fold', '#5c6da8'], sign: 'w1', oc: [81.5, -219.5] }), 
+  // Union Avenue. The upper floors run on round the corner. Below, windows
+  // stand between painted brick piers, without an awning or a dark fascia.
+  S([62.3, -200.8], [97.3, -216.44], 52.4, { ...W428, n: 13, turn: 1, shop: 11, gap: 1.1, doors: [3, 7], g: 4.96, fas: '#cfcbc1',
+    f: [[5.36, 3.17, 1.27, 2, 2], [9.68, 2.99, 1.21, 2, 2]], str: [9.16] }),
   S([87.265, -237.16], [83.97, -244.43], 46.25, { c: '#a8432e', t: '#cfc3a6', wood: '#8b8168', fas: '#6e6a5c', g: 4.6, f: [[5.1, 3.1, 1.95, 2, 3]], n: 3, cor: 'brk', loggia: 1, aw: ['shed', '#d9cdb2', 1.5], sign: 'w2', pat: [-3.4, 3.4, 3.2, 'box', BK, 0] }),
   S([83.97, -244.43], [80.4, -252.4], 51.44, { c: '#8a4430', t: '#e4d9bd', wood: '#5a5a55', fas: '#5d5b54', f: [[5.5, 2.75, 1.5, 0, 0], [9.6, 2.5, 1.5, 0, 0]], n: 3, cor: 'ent', stripe: 1, buff: '#b0935f', aw: ['shed', '#242629', 1.6], sign: 'w3', pat: [-3.6, 3.6, 3.3, 'v', BK, 'open', '#e6e1d4'] }),
   S(...cut(ROW[1], ROW[0], 4, 0), 46.2, { c: '#7d3a2d', n: 4, f: [[5.3, 2.9, .82, 1, 1]], cor: 'brk', pil: 1, aw: ['shed', '#6e2a22', 1.7], sign: 'w4', t: '#d6cfbf', pat: [-3.4, 3.7, 3.2, 'v', BK, 0] }),
@@ -39,7 +45,7 @@ export const FRONTS = [
   S([43.2, -334.1], [40.5, -340], 44.7, { c: '#cdb884', k: 23, t: '#d8c89a', n: 3, f: [[5, 2.2, .85, 1, 0]], cor: 'cap', sign: 'w16', wood: '#3a2a20', pat: [-3, 3, 3.4, 'v', BK, 'open', '#cc6a78'] }),
   // the east side, from the north end down
   S([77.1, -354.8], [80.1, -348.1], 54.7, { c: '#80402f', n: 3, f: [[5.6, 2.3, 1, 1, 1], [9.3, 2.3, 1, 1, 1], [13, 2.4, 1, 2, 1]], cor: 'brk', sign: 'e1', t: '#c2b498', aw: ['post', '#33557f', 3.6], str: [8.7, 12.4], g: 4.8, pil: 1, pc: '#b3a184', pat: [-3.2, 3.1, 3.9, 'v', BK, 0] }),
-  S([109.7, -371.2], [78, -357.1], 54.7, { c: '#80402f', n: 11, f: [[5.6, 2.3, 1, 1, 1], [9.3, 2.3, 1, 1, 1], [13, 2.4, 1, 2, 1]], cor: 'brk', t: '#c2b498', str: [8.7, 12.4], g: 4.8, pil: 1, pc: '#b3a184', shop: 7 }),
+  S([109.7, -371.2], [78, -357.1], 54.7, { c: '#80402f', n: 11, f: [[5.6, 2.3, 1, 1, 1], [9.3, 2.3, 1, 1, 1], [13, 2.4, 1, 2, 1]], cor: 'brk', t: '#c2b498', str: [8.7, 12.4], g: 4.8, pil: 1, pc: '#b3a184', shop: 7, turn: 1 }),
   S([80.1, -348.1], [83.2, -341.2], 47.6, { c: '#8d4431', n: 3, f: [[5.1, 2.6, .95, 1, 1], [8.6, 1.7, .95, 0, 0]], cor: 'brk', sign: 'e2', aw: ['shed', '#2b5ca8', 1.9], pat: [-3.2, 3.2, 3.2, 'v', BK, 'open', '#b3303a'] }),
   S([83.2, -341.2], [85.9, -335], 48.5, { c: '#6a352a', n: 2, pair: 1, f: [[5.4, 2.4, 1.8, 0, 5], [9.2, 2.2, 1.8, 0, 5]], cor: 'cap', sign: 'e3', wood: '#37506a', fas: '#37506a', pat: [-3, 3, 3.2, 'box', '#2f6d8a', 0], aw: ['shed', '#7f1f28', 1.8] }),
   S([86.5, -335.3], [89.2, -329.1], 51.5, { c: '#97745a', t: '#d6ccb4', n: 3, f: [[5.6, 2.4, 1.05, 0, 0], [9.2, 2.3, 1.05, 0, 0], [12.6, 2, 1.05, 2, 1]], cor: 'ent', sign: 'e4', wood: '#24302a', stripe: 1, aw: ['perg', '#d9d6cc', 3.7], pat: [-2.9, 2.9, 4, 'v', BK, 0] }),
@@ -72,6 +78,33 @@ export const spill = FRONTS.flatMap((s, j) => Array.from({ length: Math.max(1, M
 // a patio's rail, as lines along its front, with a way in that is always in the same place
 const gateOf = s => s.pat[0] + (s.pat[1] - s.pat[0]) * (.25 + .5 * ((FRONTS.indexOf(s) * .618 + .3) % 1)), patio = s => { const [x0, x1, d] = s.pat, g = gateOf(s); return [[x0, d + D, g - .7, d + D], [g + .7, d + D, x1, d + D], [x0, D + .5, x0, d + D], [x1, D + .5, x1, d + D]]; };
 export const patioRails = () => FRONTS.filter(s => s.pat).flatMap(s => { const P = (x, z) => [s.m[0] + x * s.dx - z * s.dz, s.m[1] + x * s.dz + z * s.dx]; return patio(s).map(([a, b, c, d]) => [...P(a, b), ...P(c, d), s.pat[3] === 'box' ? .8 : 1.08]); });   // x, z, x, z, height: read by pipeline/2g_walk.mjs
+// The stage's brick floor. The square falls .4 m from one side of it to the
+// other, so the bricks follow the ground instead of lying level. Its short
+// sides go into the paving.
+function stageFloor(G, gy) {
+  const w = STAGE.X0 - .8, d = STAGE.Z0 + .7, nx = 10, nz = 12;
+  const at = (i, j, h = .045) => { const x = w * (2 * i / nx - 1), z = d * (2 * j / nz - 1); return [x, gy(x, z) + h, z]; };
+  G.set('#6f4a3e', .9, 0, 0, 16);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) G.quad(at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j));
+  for (let i = 0; i < nx; i++) G.quad(at(i, nz, -.06), at(i + 1, nz, -.06), at(i + 1, nz), at(i, nz)).quad(at(i + 1, 0, -.06), at(i, 0, -.06), at(i, 0), at(i + 1, 0));
+  for (let j = 0; j < nz; j++) G.quad(at(nx, j + 1, -.06), at(nx, j, -.06), at(nx, j), at(nx, j + 1)).quad(at(0, j, -.06), at(0, j + 1, -.06), at(0, j + 1), at(0, j));
+}
+// The four brick towers and the low wall of the stage, and the barred
+// gateway to the alley, as lines no one walks through. pipeline/2g_walk.mjs
+// reads them: x, z, x, z, height.
+const STAGE = { m: [64.6, -338.2], dx: .912, dz: -.41, L: 12, X0: 6.15, Z0: 5.8 };
+const GATEWAY = { m: [118.3, -264.6], dx: .419, dz: .908, L: 7.9 };
+const STAGE_WALL = [STAGE.X0 + 1.9, 1.5, 6.4];
+export const marketWalls = () => {
+  const on = (s, x, z) => [s.m[0] + x * s.dx - z * s.dz, s.m[1] + x * s.dz + z * s.dx];
+  const box = (x, z, w, d, h) => {
+    const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => on(STAGE, x + i * w / 2, z + j * d / 2));
+    return c.map((p, i) => [...p, ...c[(i + 1) % 4], h]);
+  };
+  const towers = [[-1, -1], [-1, 1], [1, -1], [1, 1]].flatMap(([i, j]) => box(i * STAGE.X0, j * STAGE.Z0, 2.25, 2.25, 7));
+  const [x, w, d] = STAGE_WALL;
+  return [...towers, ...box(x, 0, w, d, 1.15), [...on(GATEWAY, -3.95, 0), ...on(GATEWAY, 3.95, 0), 4.9]];
+};
 export const marketFront = (x, z) => Math.abs(x - 85) < 60 && FRONTS.some(s => { const u = (x - s.m[0]) * s.dx + (z - s.m[1]) * s.dz, v = -(x - s.m[0]) * s.dz + (z - s.m[1]) * s.dx; return Math.abs(u) < s.L / 2 && Math.abs(v) < .6; });
 // the bricks at the sides and back match the front
 export const marketLook = (lk, ring) => {
@@ -180,17 +213,22 @@ export function buildMarket(W, scene, q, kit) {
     if (s.sign === 'e15') return cafeEntry(G, s, R, pane);
     const L = s.L, g = s.g, pw = s.k === 23 && s.pier ? .8 : .55, sl = s.sl, w = L - pw * 2, n = s.shop || Math.max(1, Math.round(w / 3.6)), uw = w / n, tb = g - 1.72, col = s.pier || s.c, P = (x, w2) => G.set(col, .93, 0, 0, s.k).box(x, (g - .7 - sl) / 2, D / 2, w2, g - .7 + sl, D);
     P(-L / 2 + pw / 2, pw); P(L / 2 - pw / 2, pw); G.set(s.fas, .8, 0, 0, 5).box(0, g - .4, D / 2 + .02, L, .62, D).set(s.t, .8, 0, 0, 15); mould(G, -L / 2, L / 2, g - .1, [[.02, 0], [D + .06, 0], [D + .16, .08], [D + .18, .16], [.02, .22]]); mould(G, -L / 2, L / 2, g - .8, [[.02, 0], [D + .05, 0], [D + .08, .07], [.02, .1]]);
+    // A front with piers has more bays. Draw them apart, so that the finishes of every later front stay.
+    const r = s.gap ? rng(428) : R, half = (s.gap || .5) / 2; if (s.gap) for (let i = 0; i < 4; i++) R();
     let lastStile = -Infinity;
-    for (let i = 0; i < n; i++) { const x0 = -w / 2 + uw * i, x1 = x0 + uw, sd = R() * 99, dw = 1.02, f = R(), dx = uw < 2.2 ? x0 + uw / 2 : f < .4 ? x0 + .18 + dw / 2 : f < .8 ? x1 - .18 - dw / 2 : (x0 + x1) / 2; G.set(s.wood, .62, 0, 0, 5); if (i) { s.pier || L > 11 ? P(x0, .5) : G.set(s.wood, .62, 0, 0, 5).box(x0, (tb - sl) / 2, D * .55, .26, tb + sl, D * 1.1); G.set(s.wood, .62, 0, 0, 5); }
-      G.box((x0 + x1) / 2, tb + .06, .2, uw, .13, .3); pane(x0, tb + .1, x1, g - .74, .09, x0, 0, uw, g, sd, s.prism ? 2 : 1); if (fine) { const m = Math.max(2, Math.round(uw / .44)); for (let k = 1; k < m; k++) G.box(x0 + uw * k / m, tb + .5, .13, .028, .8, .05); G.box((x0 + x1) / 2, tb + .5, .13, uw, .028, .05); }
-      pane(x0, -.02, x1, tb, .09, x0, 0, uw, g, sd, 1); for (const [a, b] of [[x0, dx - dw / 2], [dx + dw / 2, x1]]) if (b - a > .3) { const m = Math.max(1, Math.round((b - a) / 1.7)); G.box((a + b) / 2, (.55 - sl) / 2, .19, b - a, .55 + sl, .22).box((a + b) / 2, .57, .23, b - a, .06, .3); for (let k = 0; k <= m; k++) {
+    for (let i = 0; i < n; i++) { const left = -w / 2 + uw * i, x0 = left + (s.gap && i ? half : 0), x1 = left + uw - (s.gap && i < n - 1 ? half : 0), sd = r() * 99, dw = 1.02, f = r(), open = !s.doors || s.doors.includes(i), dx = !open ? x1 + dw / 2 : uw < 2.2 || s.gap ? (x0 + x1) / 2 : f < .4 ? x0 + .18 + dw / 2 : f < .8 ? x1 - .18 - dw / 2 : (x0 + x1) / 2; G.set(s.wood, .62, 0, 0, 5); if (i) { s.pier || L > 11 ? P(left, half * 2) : G.set(s.wood, .62, 0, 0, 5).box(x0, (tb - sl) / 2, D * .55, .26, tb + sl, D * 1.1); G.set(s.wood, .62, 0, 0, 5); }
+      // Round the corner the street climbs or falls. The sills stay level and each door goes down or up to the walk.
+      const dy = s.turn && open ? gy(dx, .6) + .02 : 0;
+      G.box((x0 + x1) / 2, tb + .06, .2, x1 - x0, .13, .3); pane(x0, tb + .1, x1, g - .74, .09, x0, 0, uw, g, sd, s.prism ? 2 : 1); if (fine) { const m = Math.max(2, Math.round(uw / .44)); for (let k = 1; k < m; k++) G.box(x0 + (x1 - x0) * k / m, tb + .5, .13, .028, .8, .05); G.box((x0 + x1) / 2, tb + .5, .13, x1 - x0, .028, .05); }
+      pane(x0, Math.min(-.02, dy - .02), x1, tb, .09, x0, 0, uw, g, sd, 1); for (const [a, b] of [[x0, dx - dw / 2], [dx + dw / 2, x1]]) if (b - a > .3) { const m = Math.max(1, Math.round((b - a) / 1.7)); G.box((a + b) / 2, (.55 - sl) / 2, .19, b - a, .55 + sl, .22).box((a + b) / 2, .57, .23, b - a, .06, .3); for (let k = 0; k <= m; k++) {
         const u = a + (b - a) * k / m;
         if (u > lastStile + .001) G.box(u, tb / 2, .15, .07, tb, .12);
         lastStile = u;
       } }
-      G.box(dx, 2.42, .15, dw, .1, .12); for (const e of [-1, 1]) G.box(dx + e * (dw / 2 - .05), 1.2, .17, .13, 2.4, .1); G.box(dx, .16 - sl / 2, .17, dw, .32 + sl, .1).box(dx, 1.02, .19, dw - .1, .07, .05).set('#a5843c', .35, .9).bar([dx + dw / 2 - .15, .85, .27], [dx + dw / 2 - .15, 1.25, .27], .014, 5); } }
+      if (!open) continue;
+      G.box(dx, 2.42 + dy, .15, dw, .1, .12); for (const e of [-1, 1]) G.box(dx + e * (dw / 2 - .05), 1.2 + dy, .17, .13, 2.4, .1); G.box(dx, (.32 + dy - sl) / 2, .17, dw, .32 + dy + sl, .1).box(dx, 1.02 + dy, .19, dw - .1, .07, .05).set('#a5843c', .35, .9).bar([dx + dw / 2 - .15, .85 + dy, .27], [dx + dw / 2 - .15, 1.25 + dy, .27], .014, 5); } }
 
-  for (const s of FRONTS) { F = s; s.wood = mute(s.wood, .25, .6); s.fas = mute(s.fas, .2, .8); const L = s.L, e = [-.46, -.2, 0, .2, .46].map(t => W.walkAt(s.m[0] + s.dx * L * t - s.dz * 1.6, s.m[1] + s.dz * L * t + s.dx * 1.6)).sort((a, b) => a - b); s.y = s.L > 30 ? 35.4 : e[3] + .02; s.sl = Math.min(2.6, s.y - e[0] + .35); const H = s.top - s.y, n = s.n, wall = () => G.set(s.c, .93, 0, 0, s.k), trim = () => G.set(s.t, .82, 0, 0, 15), fr = s.win || (s.k === 23 ? '#3a352c' : pk(['#cdc6b4', '#d5cfc0', '#2b2a28', '#c0b79f'])); G.push(s.m[0], s.y, s.m[1], 0, Math.atan2(-s.dz, s.dx)); shop(s);
+  for (const s of FRONTS) { F = s; s.wood = mute(s.wood, .25, .6); s.fas = mute(s.fas, .2, .8); const L = s.L, e = [-.46, -.2, 0, .2, .46].map(t => W.walkAt(s.m[0] + s.dx * L * t - s.dz * 1.6, s.m[1] + s.dz * L * t + s.dx * 1.6)).sort((a, b) => a - b); s.y = s.turn ? FRONTS[FRONTS.indexOf(s) - 1].y : e[3] + .02; s.sl = Math.min(2.6, s.y - e[0] + .35); const H = s.top - s.y, n = s.n, wall = () => G.set(s.c, .93, 0, 0, s.k), trim = () => G.set(s.t, .82, 0, 0, 15), fr = s.win || (s.k === 23 ? '#3a352c' : pk(['#cdc6b4', '#d5cfc0', '#2b2a28', '#c0b79f'])); G.push(s.m[0], s.y, s.m[1], 0, Math.atan2(-s.dz, s.dx)); shop(s);
     const mg = s.margin ?? Math.min(.5, L * .05), bw = (L - mg * 2) / Math.max(1, n), X = i => -L / 2 + mg + (i + .5) * bw, body = rect(-L / 2, s.g, L / 2, H), z1 = D + .02; for (const [y, h, w, ar] of s.f) for (let i = 0; i < n; i++) body.holes.push(hole(X(i), y, Math.min(w, bw - .3), h, ar)); wall(); solid(G, body, .02, D);
     s.f.forEach(([y, h, w0, ar, hd], fi) => { const w = Math.min(w0, bw - .3); for (let i = 0; i < n; i++) { const x = X(i), sd = i * 7.3 + fi * 31 + L * 5 + R() * 9; if (s.loggia) { pane(x - w / 2, y, x + w / 2, y + h, .04, x - w / 2, y, w, h, sd, 1); G.set('#6b6350', .7); for (const e of [-.5, -.18, .18, .5]) G.box(x + e * w, y + h / 2, .08, .06, h, .05); G.box(x, y + h * .62, .08, w, .08, .05).set(BK, .5, .6).bar([x - w / 2, y + 1.02, D - .05], [x + w / 2, y + 1.02, D - .05], .025, 4); for (let k = 1; k < 12; k++) G.bar([x - w / 2 + w * k / 12, y + .05, D - .05], [x - w / 2 + w * k / 12, y + 1.02, D - .05], .01, 3); if (i !== 1) { G.set('#8c4a2c', .95).box(x, y + .92, D + .1, .95, .2, .22); for (let k = -1; k < 2; k++) tuft(x + k * .3, y + 1, D + .1, .34, 16, .4); } trim(); hood(G, x, y, w, h, ar, .17, .04, z1 - .02, .1); G.box(x, y + h + .1, z1 + .04, .24, .42, .2); for (const e of [-1, 1]) G.box(x + e * (w / 2 + .09), y + h - w / 2 - .12, D / 2 + .04, .32, .24, D + .1); continue; }
         pane(x - w / 2, y, x + w / 2, y + h, .1, x - w / 2 - .4, y - .8, w + .8, Math.max(h + 1.3, 2.4), sd, 0); { const ring = new T.Shape(hole(x, y, w, h, ar).getPoints(7)); ring.holes.push(hole(x, y + .07, w - .14, h - .14, ar)); G.set(s.sign === 'e15' ? '#bcbab0' : fr, .7); solid(G, ring, .1, .1); } if (s.pair) G.box(x, y + h / 2, .17, .15, h, .14); if (hd !== 6) { G.box(x, y + h * .5, .14, w - .1, .07, .07); const m = s.sign === 'e15' ? [] : s.pair ? [-.25, .25] : w > 1.3 ? [0] : []; if (hd === 5) for (const e of m) for (const k of [-.11, 0, .11]) G.box(x + (e + k) * w, y + h * .75, .125, .025, h * .5, .03); else for (const e of m) G.box(x + e * w, y + h / 2, .13, .035, h, .05); } else for (const e of [-.25, .25]) G.bar([x + e * w - w * .2, y + .1, .14], [x + e * w + w * .2, y + h - .1, .14], .014, 3).bar([x + e * w - w * .2, y + h - .1, .14], [x + e * w + w * .2, y + .1, .14], .014, 3);
@@ -217,17 +255,17 @@ export function buildMarket(W, scene, q, kit) {
     G.pop(); }
 
   // ---- the stage at the north end: four brick towers with stepped stone caps and steel lanterns, a shallow arched roof between them
-  F = { m: [64.6, -338.2], dx: .912, dz: -.41, y: 0, L: 12 }; { const y = Math.max(W.walkAt(58, -332), W.walkAt(70, -342), W.walkAt(64, -338)); F.y = y; G.push(F.m[0], y, F.m[1], 0, Math.atan2(-F.dz, F.dx)); const PALE = '#cdbd97', X0 = 6.15, Z0 = 5.8;
+  F = { ...STAGE, y: 0 }; { const y = Math.max(W.walkAt(58, -332), W.walkAt(70, -342), W.walkAt(64, -338)); F.y = y; G.push(F.m[0], y, F.m[1], 0, Math.atan2(-F.dz, F.dx)); const PALE = '#cdbd97', { X0, Z0 } = STAGE;
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx * X0, z = sz * Z0, g = gy(x, z) - .5; G.set('#a34d2f', .93, 0, 0, 16).box(x, (7.05 + g) / 2, z, 2.25, 7.05 - g, 2.25).set('#8f8370', .92, 0, 0, 15).box(x, g + .62, z, 2.34, .34, 2.34).set(STONE, .9, 0, 0, 15).box(x, 7.12, z, 2.42, .2, 2.42).box(x, 7.45, z, 2.32, .5, 2.32); G.push(x, 0, z, 0, Math.PI / 4).lathe([[1.64, 7.7], [1.5, 7.74], [1.12, 8.2], [1.12, 8.28], [.98, 8.31], [.98, 8.66], [.9, 8.7], [.02, 8.72]], 4).pop();
       G.set(PALE, .5, .25, 0, 5); for (const [h0, h1, r, w, m] of [[8.7, 12.7, .56, .08, 4], [12.7, 15, .33, .06, 2]]) { for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) G.box(x + i * r, (h0 + h1) / 2, z + j * r, w * 1.5, h1 - h0, w * 1.5); for (let k = 0; k <= m; k++) { const h = h0 + (h1 - h0) * k / m; for (const e of [-1, 1]) G.box(x, h, z + e * r, r * 2, w, w).box(x + e * r, h, z, w, w, r * 2); } for (const e of [-1, 1]) G.box(x, (h0 + h1) / 2, z + e * r, w * .8, h1 - h0, w * .8).box(x + e * r, (h0 + h1) / 2, z, w * .8, h1 - h0, w * .8); }
       G.cyl(x, 12.72, z, .86, .1, 20).cyl(x, 15.04, z, .92, .1, 24).cyl(x, 15.28, z, 1.16, .1, 24).cyl(x, 15.16, z, .42, .16, 12); G.set('#e9e2cc', .5, 0, .12).cyl(x, 10.7, z, .15, 3.6, 8); for (const [ax, az] of [[sx, 0], [0, sz]]) { G.push(x + ax * 1.16, 4.9, z + az * 1.16, 0, ax ? Math.PI / 2 : 0).set('#e6dfc9', .5, 0, .18).box(0, 0, 0, .24, .95, .16).set(BK, .5, .6); for (const h of [-.46, 0, .46]) G.box(0, h, 0, .32, .05, .26); G.pop(); } if (sx > 0) G.set('#8d8f8c', .6, .4, 0, 5).box(x, 1.02 + gy(x, z), z - sz * 1.14, 1, 2.1, .06); }
-    G.set('#6f4a3e', .9, 0, 0, 16).box(0, gy(0, 0) + .015, 0, X0 * 2 - 1.6, .05, Z0 * 2 + 1.4); const n = 14, w = X0 - .2, zz = Z0 - .7, A = i => { const t = -1 + 2 * i / n; return [t * w, 7.95 + 1.45 * (1 - t * t)]; }; for (let i = 0; i < n; i++) { const [a, ya] = A(i), [b, yb] = A(i + 1); G.set('#d9d6cb', .6, 0, 0, 5).quad([a, ya, zz], [b, yb, zz], [b, yb, -zz], [a, ya, -zz]); for (let k = 1; k < 17; k++) { const z = -zz + zz * 2 * k / 17; G.set('#bdbab0', .6).bar([a, ya + .03, z], [b, yb + .03, z], .035, 3, 1, true); } G.set('#a19b88', .85, 0, 0, 5).quad([a, ya - .3, -zz], [b, yb - .3, -zz], [b, yb - .3, zz], [a, ya - .3, zz]).set('#d8d4c4', .7, 0, 0, 5).quad([a, ya - .42, zz + .05], [b, yb - .42, zz + .05], [b, yb + .06, zz + .05], [a, ya + .06, zz + .05]).quad([b, yb - .42, -zz - .05], [a, ya - .42, -zz - .05], [a, ya + .06, -zz - .05], [b, yb + .06, -zz - .05]); if (i % 2) G.set('#8f8a79', .7, .2).box(a, ya - .42, 0, .12, .26, zz * 2); }
+    stageFloor(G, gy); const n = 14, w = X0 - .2, zz = Z0 - .7, A = i => { const t = -1 + 2 * i / n; return [t * w, 7.95 + 1.45 * (1 - t * t)]; }; for (let i = 0; i < n; i++) { const [a, ya] = A(i), [b, yb] = A(i + 1); G.set('#d9d6cb', .6, 0, 0, 5).quad([a, ya, zz], [b, yb, zz], [b, yb, -zz], [a, ya, -zz]); for (let k = 1; k < 17; k++) { const z = -zz + zz * 2 * k / 17; G.set('#bdbab0', .6).bar([a, ya + .03, z], [b, yb + .03, z], .035, 3, 1, true); } G.set('#a19b88', .85, 0, 0, 5).quad([a, ya - .3, -zz], [b, yb - .3, -zz], [b, yb - .3, zz], [a, ya - .3, zz]).set('#d8d4c4', .7, 0, 0, 5).quad([a, ya - .42, zz + .05], [b, yb - .42, zz + .05], [b, yb + .06, zz + .05], [a, ya + .06, zz + .05]).quad([b, yb - .42, -zz - .05], [a, ya - .42, -zz - .05], [a, ya + .06, -zz - .05], [b, yb + .06, -zz - .05]); if (i % 2) G.set('#8f8a79', .7, .2).box(a, ya - .42, 0, .12, .26, zz * 2); }
     G.set('#74382b', .93, 0, 0, 16).box(X0 + 1.9, .1 + gy(X0 + 1.9, 0), 0, 1.5, .5, 6.4).set(BK, .5, .6).bar([X0 + 1.2, 1.15, -3.2], [X0 + 1.2, 1.15, 3.2], .03, 5).bar([X0 + 1.2, .2, -3.2], [X0 + 1.2, 1.15, -3.2], .03, 5).bar([X0 + 1.2, .2, 3.2], [X0 + 1.2, 1.15, 3.2], .03, 5);
     for (let i = -4; i <= 4; i++) if (i % 3) { const x = i * 3.1, z = -11.5; G.set(BK, .5, .5).cyl(x, gy(x, z) + .46, z, .065, .95, 8).cyl(x, gy(x, z) + .8, z, .072, .06, 8); }
     for (const [x, z] of [[-10, -8.6], [9.6, -9.4], [-8.6, 9.6], [9.4, 9.8], [-1.6, 12.8], [2.8, 40.5], [-3.4, 47], [3.4, 62]]) if (W.surfAt(...[world(x, 0, z)].flatMap(p => [p[0], p[2]])) < y + 2) planter(x, z, .82, .78, .3); G.pop(); }
 
   // ---- a low arched gateway across the alley mouth
-  F = { m: [118.3, -264.6], dx: .419, dz: .908, y: W.walkAt(117, -264) + .02, L: 7.9 }; { G.push(F.m[0], F.y, F.m[1], 0, Math.atan2(-F.dz, F.dx)); const b = rect(-3.95, -.5, 3.95, 4.9); b.holes.push(hole(-1.7, 0, 2.3, 3.5, 2), hole(1.9, 1, 1.5, 2.4, 2)); G.set('#8d5a3c', .93, 0, 0, 16); solid(G, b, -.25, .5); G.set('#a58d6c', .85, 0, 0, 15); mould(G, -4, 4, 4.5, [[.25, 0], [.34, .03], [.36, .2], [.52, .3], [.55, .46], [-.3, .52]]); mould(G, -4, 4, 3.75, [[.25, 0], [.32, .03], [.32, .16], [.25, .2]]); hood(G, -1.7, 0, 2.3, 3.5, 2, .24, .1, .24, .08); hood(G, 1.9, 1, 1.5, 2.4, 2, .2, .1, .24, .08); G.box(1.9, .94, .3, 1.9, .13, .2).set(BK, .5, .5); for (let k = -5; k < 6; k++) G.bar([-1.7 + k * .19, .05, 0], [-1.7 + k * .19, Math.sqrt(Math.max(0, 1.32 - (k * .19) ** 2)) + 2.34, 0], .014, 4); G.set('#1b1a19', .4).box(1.9, 2.2, -.05, 1.5, 2.4, .04); G.pop(); }
+  F = { ...GATEWAY, y: W.walkAt(117, -264) + .02 }; { G.push(F.m[0], F.y, F.m[1], 0, Math.atan2(-F.dz, F.dx)); const b = rect(-3.95, -.5, 3.95, 4.9); b.holes.push(hole(-1.7, 0, 2.3, 3.5, 2), hole(1.9, 1, 1.5, 2.4, 2)); G.set('#8d5a3c', .93, 0, 0, 16); solid(G, b, -.25, .5); G.set('#a58d6c', .85, 0, 0, 15); mould(G, -4, 4, 4.5, [[.25, 0], [.34, .03], [.36, .2], [.52, .3], [.55, .46], [-.3, .52]]); mould(G, -4, 4, 3.75, [[.25, 0], [.32, .03], [.32, .16], [.25, .2]]); hood(G, -1.7, 0, 2.3, 3.5, 2, .24, .1, .24, .08); hood(G, 1.9, 1, 1.5, 2.4, 2, .2, .1, .24, .08); G.box(1.9, .94, .3, 1.9, .13, .2).set(BK, .5, .5); for (let k = -5; k < 6; k++) G.bar([-1.7 + k * .19, .05, 0], [-1.7 + k * .19, Math.sqrt(Math.max(0, 1.32 - (k * .19) ** 2)) + 2.34, 0], .014, 4); G.set('#1b1a19', .4).box(1.9, 2.2, -.05, 1.5, 2.4, .04); G.pop(); }
 
   // ---- the grove at the south end: a flagstone path between lawn and hedges, edged with cobbles
   { const G = flat; F = { m: [0, 0], dx: 1, dz: 0, y: 0, L: 1 }; const P = (u, o) => { const t = u + .001, k = (groveV(t + .5) - groveV(t - .5)), n = Math.hypot(1, k), [x, z] = sq(u - o * k / n, groveV(u) + o / n); return [x, z]; }, V = (p, h) => [p[0], W.walkAt(p[0], p[1]) + h, p[1]], A = 66, B = 105.4, w = 1.55, rows = Math.round((B - A) / .5), g = []; for (let i = 0; i <= rows; i++) { g.push([]); for (let j = 0; j <= 6; j++) g[i].push(P(A + (B - A) * i / rows + (R() - .5) * .4, (j / 3 - 1) * w + (j % 6 ? (R() - .5) * .38 : (R() - .5) * .12))); }

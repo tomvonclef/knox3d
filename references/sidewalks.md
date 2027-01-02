@@ -56,6 +56,20 @@ The west lot opens onto Clark between two grass verges. USDA NAIP shows the gap 
 
 The 2016 USGS Eastern Tennessee LiDAR (Del2) has 120 ground returns across that width, from 2 m into the street to 3 m into the lot. The median absolute difference from the terrain triangles is 4.9 cm and the largest is 11.7 cm. The terrain grade is unchanged.
 
+## Walked at eye height
+
+The streets and squares below were walked in the model on January 2, 2027, with the camera 1.65 m above the walking height and a picture every 5 to 20 m:
+
+- Market Square and Wall, Union, Clinch and Church Avenues, Gay Street and Market Street, on both sides. In the square: along every front, down the middle, across, round the stage, the fountain and the patios, and behind the buildings
+- Krutch Park
+
+Shop floors, the stage and its walls were corrected: see [Market Square](market-square.md#36-market-square). These remain:
+
+- **No sidewalk in the ground map:** both sides of Clinch between Gay and State, and the garage side of Market Street's east block. The buildings stand 4 to 5 m from the middle of the street there.
+- **Ragged edges between grass, brick and concrete:** along Wall, parts of Union, Clinch and Church, and the court at (150, −283). They come from the land map.
+- **Shop floors above a sloping walk:** the generic fronts on the north side of Union near (175, −245) show a tall base under their doors.
+- **Krutch Park:** someone who wades through the upper pond can go in under the planted bank near (146, −206).
+
 ## Estimates
 
 - **Where one paving gives way to another** within a street is set at the nearest corner, not surveyed.
