@@ -14,6 +14,7 @@ const OPENED = set([
   [-4855, -2064], // beside the bed of a track (railBeds.js)
   // under a mound that is gone from the street
   [4059, -8253], [4056, -8364], [4067, -8381], [-5234, -2262], [-4575, -3796],
+  [5096, -1889], [-2460, -2014], [-2470, -2147], [-4593, -1742], // under a bank that streetBeds.js moves
   // the same, for street lamps
   [-8563, -9509], [4086, -8158], [3598, -5850], [3970, -8303], [-8331, -6983],
 ]);
@@ -21,6 +22,7 @@ const OPENED = set([
 const CLOSED = set([
   [-5895, 576], [992, 3623], [906, 3662], [-1788, -4080], [-1873, -4043], [974, 3635],
   [-1724, -4112], [-5725, 501],
+  [-4760, -3420], [-4704, -3589], [5067, -1864], [5147, -1912], // on or beside a bank that streetBeds.js moves
   [-8463, -9591], // a mast on top of a mound, now under the ramp
 ]);
 // Cars in the 2025 photograph that stood under an old roof. They are parked

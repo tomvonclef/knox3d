@@ -119,6 +119,7 @@ import { lowerDuncanGround } from './duncanSteps.js';
 import { lowerNeylandGround } from './neylandRamp.js';
 import { gradeRiverBanks } from './riverBanks.js';
 import { railBedLevels } from './railBeds.js';
+import { streetBedLevels } from './streetBeds.js';
 import { riverfrontGarages } from './riverfrontGarages.js';
 import { gradeRiverfrontParking } from './riverfrontParking.js';
 import { blountLevels, blountWalk } from './blountCourt.js';
@@ -436,6 +437,7 @@ export async function loadWorld(read) {
   alignHenley(W);
   jonesPierLevels(W);
   jonesQuayLevels(W);
+  streetBedLevels(W, HALF, lawnCells);
   railBedLevels(W, HALF, lawnCells);
   for (let z = 798; z <= 822; z += 4) for (let x = -258; x <= -226; x += 4) {
     const k = W.cell(x, z);
