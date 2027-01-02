@@ -66,16 +66,3 @@ export function conventionFittingLevels(W) {
     }
   }
 }
-
-// The lounge storey on the Farragut Hotel is newer than the survey, so the
-// surface still has its open deck. The corners are those of farragutRoof.js,
-// in the hotel's frame (farragut.js).
-export function farragutLoungeLevels(W) {
-  const a = Math.atan2(.4075, .9132), cos = Math.cos(a), sin = Math.sin(a);
-  for (let x = 271; x <= 317; x += 2) for (let z = -211; z <= -175; z += 2) {
-    const dx = x - 271.2, dz = z + 152.4, u = cos * dx - sin * dz, v = sin * dx + cos * dz;
-    const k = (z + 1023) / 2 * 1024 + (x + 1023) / 2;
-    if (u > 14.2 && u < 39.8 && v > -38.5 && v < -26.4 || u > 31.1 && u < 40.3 && v > -46.95 && v < -38.5)
-      W.surf[k] = Math.max(W.surf[k], 71.25);
-  }
-}

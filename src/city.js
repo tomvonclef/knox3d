@@ -88,7 +88,7 @@ import { kaoWalls, kaoWing } from './kaoWalls.js';
 import { kaoGrounds, kaoSign } from './kaoGrounds.js';
 import { kaoEquipment, surveyedRoofs } from './roofProfiles.js';
 import { roofTierAnchor } from './roofSites.js';
-import { farragutRoofRoom } from './farragutRoof.js';
+import { farragutRoofRoom } from './farragutPlan.js';
 import { hallDetail } from './hallDetail.js';
 import { civicRoof } from './civicRoof.js';
 import { stagePart, stage, podium } from './stateStreet.js';

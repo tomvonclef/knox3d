@@ -64,7 +64,7 @@ The refit of the 102 mm view up Gay Street puts all 16 theatre, Holston and skyl
 
 ### The Farragut Hotel's roof
 
-The map had four skewed rooms here, all at one height. They came from fitting outlines to coarse LiDAR, and were dressed with windows, skylights and chimneys. `src/farragutRoof.js` replaces them. Distances are in the hotel's frame: x east along Clinch from the Gay corner, z south, in meters.
+The map had four skewed rooms here, all at one height. They came from fitting outlines to coarse LiDAR, and were dressed with windows, skylights and chimneys. `src/farragutRoof.js` replaces them, from the measurements in `src/farragutPlan.js`. Distances are in the hotel's frame: x east along Clinch from the Gay corner, z south, in meters.
 
 These follow the 2016 LiDAR:
 
@@ -80,6 +80,8 @@ These follow the 2016 LiDAR:
 The lounge is newer than the LiDAR. USDA NAIP aerials from 2018, 2021, 2023 and 2025 give its outline, its white plant and the two terraces. Gay Street 2025c shows its thin, flat roof with a pale edge over a dark soffit, and a string of lights on short posts behind the Gay parapet. In three aerials its edge leans as far as that of the old plant room beside it (70.96 in the LiDAR), so its roof is at 71.25, good to about half a meter.
 
 Estimated: the glass and its mullions, the posts under the overhang, the heights of the white units, ducts and terrace housings, and the depth of the shafts, drawn down to the court. The housings are plain brick because no photograph shows their walls. The aerials show the umbrellas, but they move from year to year, so a few stand for them. The chairs and tables are left out.
+
+The surface grid, the walking decks, the fences and the map's outlines follow these same shapes. The grid's cells are 2 m wide, so near an edge one can be up to 1.4 m off. Two things are missing from it on purpose: the ducts, which are less than a step high, and the umbrellas.
 
 ### The Holston's roof
 
