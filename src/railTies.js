@@ -12,7 +12,7 @@ import { roadIndex } from './street.js';
 // only the top is drawn, with a side where it stands CLEAR of the ground. The
 // rail heads are at HEAD, in two lines GAUGE either side of the middle.
 export const TIE = { step: .62, width: .25, half: 1.27, top: .05 }, HEAD = .245;
-const GAUGE = .75, FOOT = .03, FACE = .035, FLUSH = .018, EASE = 4, STEP = .25, CLEAR = .08;
+const GAUGE = .75, FOOT = .03, FACE = .035, FLUSH = .018, EASE = 4, STEP = .25, CLEAR = .08, RUNOUT = .5;
 // The modeled crossing at Central keeps its surveyed rails, LIFT higher. The
 // mapped tracks climb to them over the last RAMP meters before its cuts.
 const LIFT = .08, LEVEL = 2, RAMP = 10;
@@ -49,6 +49,7 @@ export function trackBed(W) {
         // reach it on both sides. Ties do so only at a joint with a bridge.
         const joint = from.joint || to.joint, on = (o, d, line) => { const p = mix(o, d); if (!line) p[1] = W.groundAt(p[0], p[2]) + (dead ? 0 : lift(p[0], p[2])); return p; };
         const level = (o, d) => on(o, d, from.set || to.set);
+        const head = (off, d) => .045 + (HEAD - .045) * Math.min(1, off(d) / EASE);
         for (const [o, off] of sides) {
           const cuts = [a, b]; for (let d = (Math.floor(a / STEP) + 1) * STEP; d < b; d += STEP) if ((off(d) > 0) !== (off(d - STEP) > 0)) cuts.push(d);
           const split = (p, q) => { const m = (p + q) / 2; if (q - p < 1.3) return; const near = Math.min(off(p), off(q), off(m)) < EASE, P = level(o, p), Q = level(o, q); if (near || [.25, .5, .75].some(t => Math.abs(level(o, p + (q - p) * t)[1] - P[1] - (Q[1] - P[1]) * t) > .03)) { cuts.push(m); split(p, m); split(m, q); } };
@@ -62,15 +63,22 @@ export function trackBed(W) {
               const s = Math.sign(o), e = [.61, .71, .79].map(v => line(s * v - o, () => v < .7 ? FLUSH / 2 : FLUSH)); if (s < 0) e.reverse();
               const dark = () => g.set('#33302b', .94); (s > 0 ? dark : steel)(); strip(e[0], e[1]); (s > 0 ? steel : dark)(); strip(e[1], e[2]); continue;
             }
-            const k = d => Math.min(1, off(d) / EASE), head = d => .045 + (HEAD - .045) * k(d), [l, r] = [-FACE, FACE].map(e => line(e, head)), [u, v] = [-FACE, FACE].map(e => line(e, () => FOOT));
+            const [l, r] = [-FACE, FACE].map(e => line(e, d => head(off, d))), [u, v] = [-FACE, FACE].map(e => line(e, () => FOOT));
             steel(); strip(u, l); strip(l, r); strip(r, v);
+            // Where the rail meets the pavement, its end slopes down into it.
+            for (const [d, s, next] of [[p, -1, cuts[i - 2]], [q, 1, cuts[i + 1]]]) {
+              const stop = d + s * RUNOUT; if (stop < 0 || stop > L || off((d + (next ?? d + s * STEP)) / 2) >= STEP / 2) continue;
+              const spot = (e, at, h) => { const v = level(o + e, at); return [v[0], v[1] + h, v[2]]; }, [A, B] = [-FACE, FACE].map(e => spot(e * s, d, head(off, d))), [C, D] = [-FACE, FACE].map(e => spot(e * s, stop, 0)), [E, F] = [-FACE, FACE].map(e => spot(e * s, d, 0));
+              quad(g, A, B, D, C); g.tri(E, A, C); g.tri(B, F, D);
+            }
           }
         }
         for (let i = Math.ceil(a / TIE.step - .5); (i + .5) * TIE.step < b; i++) {
           const d = (i + .5) * TIE.step, h = chance(i, id); if (dead && h > .93) continue; // a few have rotted away
           if (to.set && !joint && b - d < 1) continue; // under the slab at Second Creek
+          if (sides.some(([, off]) => off(d) < .7)) continue; // the edge of the pavement is ragged
           const [dx, dz] = [to[0] - from[0], to[1] - from[1]], l = Math.hypot(dx, dz) || 1, shift = (h - .5) * .12;
-          wood.push({ x: dx / l, z: dz / l, dead, shade: WOOD[chance(id, i) * 3 | 0], point: o => { const p = on(o + shift, d, joint); p[1] += FOOT + (TIE.top - FOOT) * rise(d); return p; }, bed: joint });
+          wood.push({ x: dx / l, z: dz / l, dead, shade: WOOD[chance(id, i) * 3 | 0], bed: joint, heads: sides.map(([o, off]) => [o - shift, level(o, d)[1] + head(off, d)]), point: o => { const p = on(o + shift, d, joint); p[1] += FOOT + (TIE.top - FOOT) * rise(d); return p; } });
         }
       };
     },
@@ -86,8 +94,9 @@ export function trackBed(W) {
           if (free) run ? run[1] = o + size : run = [o, o + size]; else { if (run && (!best || run[1] - run[0] > best[1] - best[0])) best = run; run = null; }
         }
         if (!best || best[1] - best[0] < .6) continue;
-        // Over a hump, lie on its top rather than in it.
-        const [A, B] = best.map(t.point), M = t.point((best[0] + best[1]) / 2), up = Math.max(0, M[1] - (A[1] + B[1]) / 2), e = (p, s, y = 0) => [p[0] + t.x * s, p[1] + up - y, p[2] + t.z * s];
+        // Over a hump, lie on its top rather than in it. Stay below both rails
+        // where the ground between the ends is lower, as on a steep cross slope.
+        const [A, B] = best.map(t.point), M = t.point((best[0] + best[1]) / 2), under = t.heads.filter(([o]) => o > best[0] && o < best[1]).map(([o, y]) => y - .06 - A[1] - (B[1] - A[1]) * (o - best[0]) / (best[1] - best[0])), up = Math.min(Math.max(0, M[1] - (A[1] + B[1]) / 2), ...under), e = (p, s, y = 0) => [p[0] + t.x * s, p[1] + up - y, p[2] + t.z * s];
         t.half = (best[1] - best[0]) / 2; t.c = [(A[0] + B[0]) / 2, (A[2] + B[2]) / 2]; const k = key(...t.c); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); laid.push(t);
         g.set(t.shade, .95); quad(g, e(A, -w), e(B, -w), e(B, w), e(A, w));
         const clear = s => !t.bed && [A, M, B].some(p => { const [x, y, z] = e(p, s); return y - W.groundAt(x, z) > CLEAR; });

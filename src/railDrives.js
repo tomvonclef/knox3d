@@ -7,7 +7,7 @@ export const DRIVES = {
   'Drive under the Broadway viaduct': [[-292, -687.8], [-288.6, -687.6], [-284.2, -687.7]],
   'Service drive on World’s Fair Park Drive': [[-405.4, -2], [-400.4, 12]],
   'Drive into the riverside lot': [[339.2, 398.7], [345.7, 395.8], [351.6, 393.1]],
-  'Lot at Basler Boathouse': [[-189.3, 842], [-187.8, 839.6], [-159.9, 795.4]],
+  'Lot at Basler Boathouse': [[-189.3, 842], [-187.8, 839.6], [-160.3, 796]],
   'Jones Street and its crossing of Sevier Avenue': [[912.6, 452], [913.6, 465.8], [918, 479.8], [923.7, 494.1], [935.8, 521.2], [958.9, 572], [969.4, 592.6], [982.3, 613.3], [989.3, 622.5], [1001, 637.6], [1016, 650.9], [1024, 659]]
 };
 // How far a point is from a line. Past either end counts as far off.
