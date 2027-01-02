@@ -38,6 +38,8 @@ const line = p => { const P = [], s = [0]; for (let i = 0; i < p.length; i += 2)
 export function measure({ W, solid }, paved) {
   const cell = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2), near = new Set(), ties = new Map(), onPavement = [], tops = [], wood = new Map(), steel = new Map(), covered = [], tracks = W.extra.rails.map(([p, dead]) => ({ ...line(p), dead: !!dead }));
   for (const t of tracks) for (let d = 0; d <= t.L; d++) { const [x, z] = t.at(d); for (const a of [-2, 0, 2]) for (const b of [-2, 0, 2]) near.add(cell(x + a, z + b)); }
+  // In front of a bridge the ties lie on fill that stands above the ground.
+  const ends = (W.extra.railbridges || []).flatMap(b => [b[0], b.at(-1)]), atBridge = (x, z) => ends.some(e => Math.hypot(e[0] / 10 - x, e[1] / 10 - z) < 7);
   const v = [0, 1, 2].map(() => new T.Vector3()), RAIL = ['#8d8a84', '#6b4a35'].map(c => new T.Color(c)), put = (m, P) => { const [x0, x1, z0, z1] = [0, 1].flatMap(k => [Math.min(...P.map(p => p[k])), Math.max(...P.map(p => p[k]))].map(e => Math.floor(e / 2))); for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const h = i * 4096 + j; let l = m.get(h); if (!l) m.set(h, l = []); l.push(P); } };
   for (const m of solid) {
     const g = m.geometry, p = g.attributes.position, c = g.attributes.color, n = (g.index ?? p).count; if (!c) continue; m.updateWorldMatrix(true, false);
@@ -45,15 +47,23 @@ export function measure({ W, solid }, paved) {
       const k = [0, 1, 2].map(j => g.index ? g.index.getX(i + j) : i + j); const rail = RAIL.some(q => Math.abs(c.getX(k[0]) - q.r) + Math.abs(c.getY(k[0]) - q.g) + Math.abs(c.getZ(k[0]) - q.b) < .004); if (!rail && !wooden(c.getX(k[0]), c.getZ(k[0]))) continue;
       k.forEach((q, j) => v[j].fromBufferAttribute(p, q).applyMatrix4(m.matrixWorld)); const [a, b, e] = v, x = (a.x + b.x + e.x) / 3, z = (a.z + b.z + e.z) / 3; if (!near.has(cell(x, z))) continue;
       const facesUp = (b.z - a.z) * (e.x - a.x) - (b.x - a.x) * (e.z - a.z) > .0001; const face = [a, b, e].map(q => [q.x, q.z, q.y]); if (rail) { if (facesUp) put(steel, face); continue; }
-      const long = Math.max(a.distanceTo(b), b.distanceTo(e), e.distanceTo(a)), up = Math.abs((b.z - a.z) * (e.x - a.x) - (b.x - a.x) * (e.z - a.z)) / 2, y = (a.y + b.y + e.y) / 3 - W.groundAt(x, z); if (long > 4.5 || 2 * up / long < .15 || up > .5 || y < -.3 || y > .6) continue;
+      const long = Math.max(a.distanceTo(b), b.distanceTo(e), e.distanceTo(a)), up = Math.abs((b.z - a.z) * (e.x - a.x) - (b.x - a.x) * (e.z - a.z)) / 2, y = (a.y + b.y + e.y) / 3 - W.groundAt(x, z); if (long > 4.5 || 2 * up / long < .15 || up > .5 || y < -.3 || y > (atBridge(x, z) ? 4 : .6)) continue;
       const P = [[a.x, a.z], [b.x, b.z], [e.x, e.z]]; if (y > .015) for (const q of [Math.min(a.x, b.x, e.x), x, Math.max(a.x, b.x, e.x)]) for (const r of [Math.min(a.z, b.z, e.z), z, Math.max(a.z, b.z, e.z)]) { const h = cell(q, r); let l = ties.get(h); if (!l) ties.set(h, l = []); if (l.at(-1) !== P) l.push(P); }
       // the top of a tie: how far its lowest and highest spots are above the ground
       if (long > .9 && long < 3 && facesUp) { put(wood, face); const over = [a, b, e, ...[[a, b], [b, e], [e, a]].map(([p, q]) => p.clone().lerp(q, .5))].map(q => q.y - W.groundAt(q.x, q.z)); tops.push({ at: [x, z], low: Math.min(...over), high: Math.max(...over) }); }
-      if (y > -.02) for (const [q, r] of [...P, [x, z]]) if (paved(q, r)) { onPavement.push([q, r]); break; }
+      if (y > -.02 && y < .6) for (const [q, r] of [...P, [x, z]]) if (paved(q, r)) { onPavement.push([q, r]); break; }
     }
   }
   const height = (m, x, z) => Math.max(-99, ...(m.get(cell(x, z)) || []).filter(P => inside(x, z, P)).map(([a, b, c]) => { const k = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]), u = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (z - a[1])) / k, v = ((b[0] - a[0]) * (z - a[1]) - (x - a[0]) * (b[1] - a[1])) / k; return a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v; }));
   for (const t of tracks) for (let d = .1; d < t.L; d += .2) { const [x, z, dx, dz] = t.at(d); const [s, u] = toCorner(x, z); if (s > TRACK.from && s < TRACK.to && u > 52 && u < 70) continue; for (const o of [-.75, .75]) { const q = [x - dz * o, z + dx * o], top = height(steel, ...q), over = height(wood, ...q) - top; if (top > -99 && over > 0) covered.push({ at: q, over }); } }
+  // Every half meter: how much the rails lean (rise across over the distance),
+  // how far their middle leaves a straight line fitted to 6 m either way, and
+  // how high the two heads stand above the ground.
+  const level = tracks.flatMap(({ L, at }) => {
+    const list = Array.from({ length: Math.floor((L - .1) * 2) }, (_, i) => { const [x, z, dx, dz] = at(.1 + i / 2), [a, b] = [-.75, .75].map(o => height(steel, x - dz * o, z + dx * o)), over = [-.75, .75].map((o, k) => [a, b][k] - W.groundAt(x - dz * o, z + dx * o)); return { at: [x, z], y: Math.max(...over) < 4 && Math.min(a, b) > -40 ? (a + b) / 2 : null, lean: Math.abs(a - b) / 1.5, over }; }); // a post can stand over a rail
+    for (const [i, p] of list.entries()) { let n = 0, a = 0, b = 0, aa = 0, ab = 0; for (let j = Math.max(0, i - 12); j <= Math.min(list.length - 1, i + 12); j++) if (list[j].y !== null) { const e = j - i; n++; a += e; b += list[j].y; aa += e * e; ab += e * list[j].y; } p.bump = n > 4 ? Math.abs(p.y - (b * aa - a * ab) / (n * aa - a * a)) : 0; }
+    return list.filter(p => p.y !== null);
+  });
   const tie = (x, z) => (ties.get(cell(x, z)) || []).some(P => inside(x, z, P)), STEP = .5;
   const runs = tracks.map(({ L, at, dead }, id) => {
     const list = [], n = Math.ceil(L / STEP);
@@ -66,5 +76,5 @@ export function measure({ W, solid }, paved) {
     }
     return { id, dead, length: L, runs: list };
   });
-  return { tracks: runs, onPavement, tops, covered };
+  return { tracks: runs, onPavement, tops, covered, level };
 }

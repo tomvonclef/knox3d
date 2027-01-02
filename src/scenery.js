@@ -10,7 +10,8 @@ import { HALF } from './world.js';
 import { yardStock, freightBody } from './freight.js';
 import { shoreWalls } from './shore.js';
 import { neylandSignals } from './neylandCrossing.js';
-import { HEAD, trackBed } from './railTies.js';
+import { trackBed } from './railTies.js';
+import { bridgeEnd } from './railBeds.js';
 import { baslerFleet } from './baslerFleet.js';
 import { baslerDecks } from './baslerDecks.js';
 import { jonesPier } from './jonesPier.js';
@@ -46,27 +47,26 @@ function court(W, G, cx, cz, R0, jets) {
 // ---- railway: rails and ties (railTies.js), and freight standing in the yard
 function buildRailways(W, R, X, add, inst, out) {
   const g = new Geo(), bed = trackBed(W), cars = [[], [], []], used = [], freight = new Map();
-  // The ground grid slopes into Second Creek at both abutments beside the
-  // boathouse. Meet the rail centers from railbridge.js at the survey heights.
-  const creek = X.railbridges?.find(b => b[0][0] === -1564 && b[0][1] === 7898);
-  function meetCreekBridge(row) {
-    if (!creek) return;
-    for (const i of [0, creek.length - 1]) {
-      const [x, z, y] = creek[i];
-      if (Math.hypot(row[0] - x / 10, row[1] - z / 10) > .01) continue;
-      const q = creek[i ? i - 1 : 1], dx = q[0] - x, dz = q[1] - z;
-      const l = Math.hypot(dx, dz) * (dx * row[2] + dz * row[3] < 0 ? -1 : 1);
-      row[2] = dx / l; row[3] = dz / l;
-      row.h = () => y / 10 + .045 - HEAD; // level with the heads on the bridge
-      row.joint = row.set = true;
-    }
+  const creek = X.railbridges?.find(b => b[0][0] === -1564 && b[0][1] === 7898); // Second Creek
+  // The ground falls away in front of a bridge. Meet the rails of
+  // railbridge.js at the height and in the direction they have there.
+  function meetBridge(row) {
+    const e = bridgeEnd(W, row[0], row[1]); if (!e) return;
+    const q = e.bridge.at(e.end === e.bridge[0] ? 1 : -2), dx = q[0] - e.end[0], dz = q[1] - e.end[1];
+    const l = Math.hypot(dx, dz) * (dx * row[2] + dz * row[3] < 0 ? -1 : 1);
+    row[2] = dx / l; row[3] = dz / l;
+    row.h = () => e.y;
+    row.joint = row.set = true;
   }
   function fillBallast(a, b) {
     const edge = (r, o, base) => {
       const x = r[0] - r[3] * o, z = r[1] + r[2] * o;
       return [x, base ? Math.min(r.h(o), W.groundAt(x, z)) - .08 : r.h(o) - .02, z];
     };
-    g.set('#685e51', .98, 0, 0, 15).quad(edge(a, -1.36), edge(a, 1.36), edge(b, 1.36), edge(b, -1.36));
+    // Where a street keeps the ground low, a wall like the abutment's holds the fill.
+    const wall = ![a, b].some(r => bridgeEnd(W, r[0], r[1])?.creek) && [a, b].some(r => [-1.36, 1.36].some(o => r.h(o) - W.groundAt(r[0] - r[3] * o, r[1] + r[2] * o) > .6));
+    g.set(wall ? '#8b857b' : '#685e51', .98, 0, 0, 15).quad(edge(a, -1.36), edge(a, 1.36), edge(b, 1.36), edge(b, -1.36));
+    if (wall) g.set('#a7a194', .95, 0, 0, 13);
     for (const o of [-1.36, 1.36]) {
       const [p0, q0] = o < 0 ? [a, b] : [b, a];
       g.quad(edge(p0, o), edge(q0, o), edge(q0, o, true), edge(p0, o, true));
@@ -83,7 +83,7 @@ function buildRailways(W, R, X, add, inst, out) {
       const [x, z, dx, dz] = at(d), row = [x, z, dx, dz, d];
       row.h = o => W.groundAt(x - dz * o, z + dx * o);
       if (south && i === n) { row.h = () => 3.13; row.set = true; }
-      else if (i === 0 || i >= n) meetCreekBridge(row);
+      else if (i === 0 || i >= n) meetBridge(row);
       // The paved crossing on Central draws its own rails between two cuts.
       const cut = k => { if (k <= 0) return last; if (k >= 1) return row; const e = last[4] + (d - last[4]) * k, [a, b, c, f] = at(e), r = [a, b, c, f, e]; r.h = o => W.groundAt(a - f * o, b + c * o); return r; };
       if (last && !lostTrack(x, z)) for (const [from, to] of crossingSpans(last, row).map(k => k.map(cut))) {

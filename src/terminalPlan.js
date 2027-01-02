@@ -69,3 +69,6 @@ export function terminalWalk(x,z) {
     return westDock.top;
   if (u >= westDock.right && u <= 64 && v >= 75.8 && v <= 78.95) return 24.9;
 }
+
+// lostTrack: true on mislocated map tracks (one under the parking lot, and the siding 1.3 m off in LiDAR) so scenery.js omits rails there.
+export const lostTrack = (x, z) => { const [u, v] = terminalUV(x, z); return u > -112 && u < 80 && v > -22 && v < -13 || u > -62 && u < 134 && v > -9 && v < -5.5; };

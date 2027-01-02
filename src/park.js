@@ -1,5 +1,6 @@
 // World's Fair Park. All heights are relative to the river.
 import { Geo, rng } from './common.js';
+import { offBed } from './railBeds.js';
 export const SITE = [-254,101];
 const X=-253.15, Z=101.62, R=19.35, base=15.36;
 const at=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r];
@@ -138,6 +139,7 @@ export function shrubs(W, edge, banks) {
       }
     }
   }
+  for (const s of out) [s[0], s[1]] = offBed(W, s);
   // The number of riverside shrubs depends on the shoreline. Resume
   // the plaza's own sequence so a new bank cannot move its plantings.
   const plaza = banks ? rng(1889610237) : r;
