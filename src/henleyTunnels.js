@@ -149,15 +149,37 @@ function pickets(W, g, { a, b, l, n }) {
   for (let i = 0, c = Math.round(l / .16); i <= c; i++) { const post = i % 15 === 0; g.bar(P(l * i / c, 0), P(l * i / c, 1.1), post ? .07 : .022, post ? 4 : 3, 1, true); }
 }
 
+// The floor's corners at both mouths, left and right sides matched.
+function floorEnds(W, ends) {
+  const gap = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]);
+  const [A, B] = ends.map(([c, w, from, to]) => { const wall = CUTS[c].walls[w]; return [from, to].map(s => { const [x, z] = on(wall, s, -.06, wall.n); return [x, W.groundAt(x, z) - .02, z]; }); });
+  if (gap(A[0], B[0]) + gap(A[1], B[1]) > gap(A[0], B[1]) + gap(A[1], B[0])) B.reverse();
+  return [A, B];
+}
+
+// The height of a tunnel's floor, for tools that look for holes. Undefined
+// outside the tunnels.
+export function tunnelFloor(W, x, z) {
+  if (x < -390 || x > -235 || z < -310 || z > -205) return;
+  for (const { ends } of TUNNELS) {
+    const [A, B] = floorEnds(W, ends), [a, b] = [A, B].map(([p, q]) => p.map((v, i) => (v + q[i]) / 2));
+    const L = Math.hypot(b[0] - a[0], b[2] - a[2]), u = (b[0] - a[0]) / L, v = (b[2] - a[2]) / L, s = (x - a[0]) * u + (z - a[2]) * v;
+    if (s > -6 && s < L + 6 && Math.abs((x - a[0]) * v - (z - a[2]) * u) < 7) return Math.min(a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, s / L)), W.groundAt(x, z));
+  }
+}
+
 // A plain box from mouth to mouth, as the traffic goes. No lamps are known, so
 // it is dark between the two ends, where daylight fades within about 30 m.
 function bore(W, g, { ends, line, dash }) {
   const gap = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]), mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
-  const [A, B] = ends.map(([c, w, from, to]) => { const wall = CUTS[c].walls[w]; return [from, to].map(s => { const [x, z] = on(wall, s, -.06, wall.n); return [x, W.groundAt(x, z) - .02, z]; }); });
-  if (gap(A[0], B[0]) + gap(A[1], B[1]) > gap(A[0], B[1]) + gap(A[1], B[0])) B.reverse();
+  const [A, B] = floorEnds(W, ends);
   const L = gap(A[0], B[0]), near = [0, 2, 5, 9, 14, 20, 28, 38], S = [...near, ...near.map(s => L - s).reverse()];
   const up = (p, y = CLEAR) => [p[0], p[1] + y, p[2]], turn = (A[1][0] - A[0][0]) * (B[0][2] - A[0][2]) - (A[1][2] - A[0][2]) * (B[0][0] - A[0][0]) > 0;
   const light = s => .02 + .98 * Math.exp(-Math.max(0, Math.min(s, L - s)) / 8);
+  // The ramps sag up to 30 cm between their two walls. The floor follows them at
+  // each mouth, or a slit would open below its edge, and is level after 9 m.
+  const ACROSS = 8, sag = [A, B].map(E => Array.from({ length: ACROSS + 1 }, (_, k) => { const [x, y, z] = mix(E[0], E[1], k / ACROSS); return k % ACROSS ? W.groundAt(x, z) - .02 - y : 0; }));
+  const dip = (f, s) => { const k = Math.min(ACROSS - 1, Math.max(0, Math.floor(f * ACROSS))), t = f * ACROSS - k; return sag.reduce((sum, a, e) => sum + (a[k] + (a[k + 1] - a[k]) * t) * Math.max(0, 1 - (e ? L - s : s) / 9), 0); };
   // a and b are at s, d and e at t. Each corner has its own share of daylight.
   const face = (c, s, t, a, b, d, e) => {
     g.set('#fff', .95); const from = g.c.length;
@@ -166,7 +188,8 @@ function bore(W, g, { ends, line, dash }) {
   };
   for (let i = 1; i < S.length; i++) {
     const s = S[i - 1], t = S[i], [p, q] = [s, t].map(s => [0, 1].map(k => mix(A[k], B[k], s / L)));
-    face(ROAD, s, t, p[0], p[1], q[1], q[0]);
+    const floor = (e, k, s) => up(mix(e[0], e[1], k / ACROSS), dip(k / ACROSS, s));
+    for (let k = 0; k < ACROSS; k++) face(ROAD, s, t, floor(p, k, s), floor(p, k + 1, s), floor(q, k + 1, t), floor(q, k, t));
     face(INSIDE, s, t, up(p[0]), p[0], q[0], up(q[0]));
     face(INSIDE, s, t, p[1], up(p[1]), up(q[1]), q[1]);
     face(INSIDE.map(v => v * .7), s, t, up(p[1]), up(p[0]), up(q[0]), up(q[1]));
@@ -181,7 +204,8 @@ function bore(W, g, { ends, line, dash }) {
   const [[x0, z0, w0], [x1, z1, w1]] = line, l = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / l, dz = (z1 - z0) / l;
   const y = (s, x, z) => {
     const [P, Q] = [0, 1].map(k => mix(A[k], B[k], Math.min(1, Math.max(0, s / l)))), u = Q[0] - P[0], v = Q[2] - P[2];
-    return P[1] + (Q[1] - P[1]) * ((x - P[0]) * u + (z - P[2]) * v) / (u * u + v * v) + .06;
+    const f = ((x - P[0]) * u + (z - P[2]) * v) / (u * u + v * v);
+    return P[1] + (Q[1] - P[1]) * f + dip(Math.min(1, Math.max(0, f)), s * L / l) + .06;
   };
   const strip = (c, s, t, side) => {
     const at = (s, o) => { const d = (w0 + (w1 - w0) * s / l) * side + o, x = x0 + dx * s - dz * d, z = z0 + dz * s + dx * d; return [x, y(s, x, z), z]; };

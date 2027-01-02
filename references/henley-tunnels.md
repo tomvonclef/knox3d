@@ -11,7 +11,7 @@ Two one-way tunnels with two lanes each pass under the crossing of Henley Street
 **Estimated.**
 
 - The mouths are 5.2 m high. The survey gives only the ramp and the street above, which leave at least 1 m between ceiling and street.
-- Each tunnel is straight and its floor falls evenly from mouth to mouth. No survey sees inside.
+- Each tunnel is straight and its floor falls evenly from mouth to mouth. Over the first 9 m it dips with the ramp, whose middle lies up to 30 cm below its edges. No survey sees inside.
 - No lamps are known, so the inside goes dark within about 30 m of each mouth.
 - The caps of the walls, the low curbs on those without a parapet and the spacing of the pickets.
 
