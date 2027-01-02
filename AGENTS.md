@@ -78,7 +78,7 @@ These hold rules, not background. Before you inspect, photograph or change somet
 - [Downtown and Old City landmarks](docs/landmarks-downtown.md): per-file rules for [Gay Street](docs/landmarks-downtown/gay-street.md), [Market Square, Locust and Walnut](docs/landmarks-downtown/market-square.md), [Main Street](docs/landmarks-downtown/main-street.md), and [Old City and Summit Hill](docs/landmarks-downtown/old-city.md).
 - [Park, campus and riverfront landmarks](docs/landmarks-park-and-campus.md): per-file rules for World's Fair Park, Convention Center, UT campus, Neyland Stadium, the riverfront and east side.
 - [Pipeline README](pipeline/README.md): how the map data is generated from OpenStreetMap, USGS LiDAR and USDA NAIP.
-- [Model a new city](docs/new-city/README.md): the whole method for another city, in eight parts. Its [streets and ground](docs/new-city/streets-and-ground.md) and [checks](docs/new-city/checks.md) parts also list the common faults here, how to recognize them and what to test. Add a lesson there when it would help in any city.
+- [Model a new city](docs/new-city/README.md): the whole method for another city, in nine parts. Its [streets and ground](docs/new-city/streets-and-ground.md) and [checks](docs/new-city/checks.md) parts also list the common faults here, how to recognize them and what to test. Add a lesson there when it would help in any city.
 
 ## Map coordinates
 

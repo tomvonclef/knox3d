@@ -2,13 +2,16 @@
 
 How to build a detailed, walkable 3D model of a real city from open data, the way this repository does it for Knoxville. It is for a person or a coding agent who starts with nothing but a place on the map. It covers what worked, what went wrong, how to recognize each fault and how to fix it.
 
-Knoxville's code won't run on another city unchanged. Coordinates, file names and hundreds of hand corrections are written into it. Use this guide for the method, and the linked scripts as worked examples to copy from and adapt.
+**Want to see your city first? Go to [First run](first-run.md).** It leads from a chosen place to its plain streets and buildings on the screen.
+
+Knoxville's code won't run on another city unchanged. Coordinates, file names and hundreds of hand corrections are written into it, and many of them fail silently. [This table](first-run.md#what-is-tied-to-knoxville) lists them. Use this guide for the method, and the linked scripts as worked examples to copy from and adapt. Nobody has modeled a second real city with them yet.
 
 ## The parts
 
 | Part | Read it when |
 |---|---|
 | [Plan and sources](plan-and-sources.md) | Before anything else: area, frame, grids, budgets, data, licenses, photographs |
+| [First run](first-run.md) | You have a place and want to see it: the fewest steps, and everything that is tied to Knoxville |
 | [The pipeline](pipeline.md) | You turn downloads into map data: order, files, hand corrections, rebuilding |
 | [Streets and ground](streets-and-ground.md) | You build ground, roads, bridges, rails, water, curbs, paint and street furniture |
 | [Buildings and photographs](buildings-and-photos.md) | You fit roofs, generate fronts, or model a landmark by hand |
@@ -17,7 +20,7 @@ Knoxville's code won't run on another city unchanged. Coordinates, file names an
 | [Checks](checks.md) | You want to know which tests pay off, and how to drive, walk and audit the city |
 | [Working with several agents](working-with-agents.md) | More than one person or agent edits the model |
 
-**How to read the tips.** Examples are from Knoxville unless they say otherwise. Figures come from this repository's docs, tests and pull requests. Measured times and memory come from single machines, so use them for scale only. A tip marked *advice* is a judgment drawn from what happened here. It hasn't been tried on a second city.
+**How to read the tips.** Examples are from Knoxville unless they say otherwise. Most figures come from this repository's docs, tests and pull requests. Some are notes from the work that no public page repeats, so take those as rough. Measured times and memory come from single machines, so use them for scale only. A tip marked *advice* is a judgment drawn from what happened here. It hasn't been tried on a second city.
 
 ## What is general and what is Knoxville's
 

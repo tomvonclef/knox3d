@@ -25,13 +25,13 @@ The ground has one height every 4 m. Triangles join the heights. Where a wall or
 - **Recognize it:** drive at eye height, in both directions. The lane tilts toward a wall, a bank covers the edge line, or the road falls away from a bridge end. From above and from the sidewalk views used for buildings it looks fine.
 - **Measure it:** compare the drawn pavement with raw ground returns across the whole street, from curb to curb. The centerline alone hides it.
 - **Cause:** the grid, not the survey.
-- **Knoxville:** 17 stretches. Neyland Drive climbed up to 8.7 m under a transit station, and one side of World's Fair Park Drive was up to 3.8 m too low. [Pull request #260](https://github.com/tomvonclef/knox3d/pull/260) has the repair. It was still in review when this was written.
+- **Knoxville:** 17 stretches. Neyland Drive climbed up to 8.7 m under a transit station, and one side of World's Fair Park Drive was up to 3.8 m too low. [Pull request #260](https://github.com/tomvonclef/knox3d/pull/260) has the repair. On January 2, 2027 it was still in review.
 
 **The fix: give each street a bed.**
 
 1. Take cross sections of the raw ground returns every few meters along the street.
 2. Set the pavement to the surveyed height from curb to curb, smooth along the street.
-3. Put the whole step outside the curb. Draw the wall, or let a bank rise from there.
+3. Put the whole step outside the curb. On a grid: find every triangle that touches the pavement, and set *all* of its corners to the street's height, also those that lie outside the curb. The step then falls in the next cell. Leave corners alone that belong to another street. Draw the wall there, or let a bank rise.
 4. Do it in one place while the map loads, and leave the surveyed height file as it is. The rule then stays visible and reversible.
 5. Seat everything else on the result: walking, trees, lamps, doors, exports.
 
@@ -66,7 +66,7 @@ Surveys classify parts of bridge decks as ground. They have no returns under a d
   2. Carry each street through the gap at its own level, from good ground on both sides.
   3. Don't let the abutment of one bridge protect the deck of another.
   4. Protect the real approaches. Digging out a true ramp leaves a dip before the bridge (2.8 m in one version). Test two or three approaches by name.
-- **Expect false alarms.** Only 5 of 25 steep places in one review were faults. The rest were real walls and ramps. Keep those in a list with reasons.
+- **Expect false alarms.** Many steep places are real walls and ramps. Keep those in a list with reasons.
 
 ## Bridges
 
@@ -86,7 +86,7 @@ Generated piers land in the streets below. Cut the finished city 1.5 m above the
 
 ## Roads over roads, underpasses and tunnels
 
-- **List every `tunnel`, `layer` and `bridge` tag at the start,** and decide each one: a deck above lowered ground, or portals and a wall. A height map can't show a passage. Two tunnels here were skipped by the pipeline, and their ramps ended at a bank of earth until somebody drove there.
+- **List every `tunnel`, `layer` and `bridge` tag at the start,** and decide each one: a deck above lowered ground, or portals and a wall. A height map can't show a passage. `2_city.py` skips every way tagged `tunnel=yes` or `tunnel=building_passage` and doesn't report it. So two tunnels are missing in Knoxville, and their ramps end at a bank of earth. Somebody noticed it only when they drove there. On January 2, 2027 both were still unsolved, so there is no worked example to copy.
 - **Keep the height of each road, not only of each place.** A top-surface grid knows the highest road. Walkers, paint and cars on the lower one then use the wrong height. A median over nearby decks mixes the two.
 - **Paint follows its own road.** At the map's edge, lane lines of an overpass were matched to the wrong deck and lay on the ground below.
 - **Clear what doesn't belong below.** Four trees stood in the road under a station, as second copies of trees on the platform above.
@@ -125,7 +125,7 @@ Use two checks, because each finds what the other misses.
 
 Neither sees a hole that shows only from the air, one under a bridge, or one that exists only in exported blocks. Look at a few blocks from above and below.
 
-Don't trust the first list of "known holes". It had about 50 groups here and only 17 were real. An empty list makes the strictest test.
+Don't trust the first list of "known holes". Look at each entry first, because many may be no holes at all. An empty list makes the strictest test.
 
 ## Curbs, lanes and paint
 
@@ -142,7 +142,8 @@ Don't trust the first list of "known holes". It had about 50 groups here and onl
 
 - **Each street has its own sidewalk.** A table per street and side (pattern, joint spacing, tone, wear, curb) is cheap and makes places recognizable. See [`src/sidewalks.js`](../../src/sidewalks.js).
 - **One slab has one color across its width.** If the curb strip and the walk pick colors separately, a line appears where there is no joint.
-- **Seat each door, sill and awning on the walk in front of it.** One floor height for a whole building fails on a slope. Awnings hung at chest height, and shopfronts stood about 2 m below the sidewalk. Found again and again, last on the first sidewalk walk ([issue #263](https://github.com/tomvonclef/knox3d/issues/263)).
+- **Seat each door, sill and awning on the walk in front of it.** One floor height for a whole building fails on a slope. Awnings hung at chest height, and two shopfronts lay 1.5 to 2.5 m below the sidewalk. Found again and again, last on the first sidewalk walk ([issue #263](https://github.com/tomvonclef/knox3d/issues/263), open on January 2, 2027).
+  - The repair in [pull request #265](https://github.com/tomvonclef/knox3d/pull/265) (merged) is the example to copy. Both sides of a corner building share one level floor, and the sills run level round the corner. Each door moves to the walk in front of it, and the base takes up the slope. `test/marketFloors.test.js` checks it.
   - A test for broad surfaces between knee and head height over a walk finds most of them. Make its range wide: one that began at 1.25 m missed an awning at 0.6 to 1.0 m.
   - When a detail hangs at a silly height, measure the thing it is attached to. That awning was fixed to a front that stood 2.5 m too low.
 - **A level slab on sloping ground floats at one side and sinks at the other.** Let plazas, stages and floors follow the ground, or give them a visible base.

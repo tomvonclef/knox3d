@@ -23,7 +23,7 @@ An exported city is a second model. Each of these looked right in the viewer.
 | Towers with fine parts | Holes, after the simplifier joined what doesn't belong together | Turn off fallbacks that ignore color and connection. Fail if a triangle spans two colors. |
 | Lane lines in the ground texture | Smeared | Draw them as thin shapes 2 cm above the ground |
 
-**Compare in numbers.** `tools/bake-check.mjs` compares thousands of spots on landmarks with the viewer, by day and at night. All unit tests had passed while lamplight was in the wrong place. Let the check also report how much of each landmark it compared.
+**Compare in numbers.** `tools/bake-check.mjs` compares thousands of spots on landmarks with the viewer, by day and at night. Unit tests can't see whether light lands in the right place. Let the check also report how much of each landmark it compared.
 
 **Look at the coarsest level.** People see it first, until finer pieces arrive. Doors and shopfronts may look folded there. Keep full detail for the few triangles around important doors.
 
@@ -73,7 +73,7 @@ A shader that runs fast can still take very long to *prepare*. On Windows a firs
 3. **Count the pipelines requested after play begins.** It should be zero.
 4. **Use separate shaders for ground, decks, roads and walls.** One program with 50 wall patterns is mostly unused code at each wall. Call a large function once, and never in a loop.
 5. **Draw pattern shaders with one sample per pixel.** With four, Apple's graphics processors took six to eight times as long.
-6. Make shaders smaller only after steps 1 to 3. Here a rewrite that made them much smaller showed no clear gain, and was dropped ([pull request #215](https://github.com/tomvonclef/knox3d/pull/215)).
+6. Make shaders smaller only after steps 1 to 3, and measure again first. A rewrite here made them up to 60% smaller, and Microsoft's compiler then took about half as long. It was closed all the same, because by then the freeze no longer showed on Windows, and a Mac showed no clear gain ([pull request #215](https://github.com/tomvonclef/knox3d/pull/215)).
 
 Recognize the freeze: the picture stands still on the first visit and not on the second, because browsers keep compiled shaders. Clear that cache before each test.
 
@@ -103,7 +103,7 @@ A phone browser has a hard memory limit, and graphics memory counts toward it. S
 - **Keep files in the browser's own storage** (Cache storage). The ordinary cache may be smaller than the city. Safari can clear it after seven days of use without a visit.
 - Check the hash when you read a stored file. Delete and fetch a bad one in the same visit, or it breaks every visit from then on.
 - An open page must never mix two releases. If an old file is gone, ask for a reload.
-- Test storage code once in real WebKit. Node tests passed where files came out empty.
+- Test storage code in each real browser engine that you support, and read back what was written. A test outside a browser can't stand in for its storage.
 
 ## Measure so that you can believe it
 

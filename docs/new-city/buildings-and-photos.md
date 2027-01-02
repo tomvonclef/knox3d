@@ -54,7 +54,7 @@ Small roof parts also get windows and doors as if they were houses. A rule by si
 
 - **Find crowns in the survey and check them in the four-band aerial.** One tree per detected crown leaves woods bare: canopy cover was 68%. Filling the surveyed canopy with 737 more trees brought it to about 84%.
 - **Green isn't a tree.** Grass and brush pass too. Plant only where the survey shows a crown *and* no later aerial shows bare earth, mown grass or lawn.
-- **Very tall trees may be wires.** The returns of a wire form a line, and those of a crown spread out. The first repair lowered 72 trees and about half of those were real. It had asked only whether a gap lay under the highest returns.
+- **Very tall trees may be wires.** The returns of a wire form a line, and those of a crown spread out. The first repair lowered 72 trees, and 37 of those were wrong: 25 had only estimated heights, ten were real tall crowns and two weren't trees ([pull request #193](https://github.com/tomvonclef/knox3d/pull/193)). It had asked only whether a gap lay under the highest returns.
 - **Doubtful trees:** put several years of aerials and the survey heights on one sheet. Let someone judge it who doesn't know the earlier verdict, and mix in cases with a known answer. Keep each decision in a file.
 - **Give trees seasons from the start,** landmark trees included.
 

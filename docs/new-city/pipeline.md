@@ -1,6 +1,6 @@
 # The pipeline
 
-Part of [Model a new city](README.md). Before: [Plan and sources](plan-and-sources.md). Next: [Streets and ground](streets-and-ground.md).
+Part of [Model a new city](README.md). Before: [First run](first-run.md). Next: [Streets and ground](streets-and-ground.md).
 
 The pipeline turns downloads into a small set of files that the viewer loads. Photographs are only measured: no picture from an aerial is in the result. Knoxville's scripts and their exact order are in [the pipeline README](../../pipeline/README.md).
 
@@ -16,7 +16,7 @@ The pipeline turns downloads into a small set of files that the viewer loads. Ph
 
 | Step | What it does | Knoxville's script |
 |---|---|---|
-| 1. Fetch and pin | Download, check checksums, set the frame | `0_inputs.py`, `0_fetch_core.py`, `0b_naip.py` |
+| 1. Fetch and pin | Download, check checksums, set the frame | `0_inputs.py`, which calls [`00_fetch.py`](../../tools/audit/scripts/00_fetch.py) |
 | 2. Grid the survey | 1 m grids of bare ground, top surface, bridge decks, building returns | `1_lidar.py` |
 | 3. Measure the rim | Ground and bridges just outside the square | `1d_rim.py` |
 | 4. Fuse | Outlines, heights, roofs, bridges, routes, water | `2_city.py`, `roofs.py`, `osm.py` |
@@ -76,7 +76,7 @@ Storing the *distance to an edge* instead of a mask keeps curbs sharp at a modes
 Parked cars, lamps, plain buildings and tree shapes need random choices. At first all came from one seeded sequence, so each item took the next number in line. Removing one item then shifts every later one, all over the city.
 
 - One new pole changed 462 later poles.
-- Dropping five false detections would have moved 128 to 146 parked cars.
+- Dropping five false detections would have moved well over a hundred parked cars.
 - Hand corrections that name "the lamp at x, z" then point at nothing.
 
 **For a new city, seed each object by its own id or position** (*advice*). Then you can add and remove things freely.
@@ -105,7 +105,7 @@ Open data is wrong in hundreds of places, and you will fix them by hand. Where y
 
 - **Pin each input by date and checksum.** [The input list](../../pipeline/INPUTS.md) shows how. Overpass writes its download time into the file, so leave that line out of the checksum. Pin the small sources too: here the far land and the materials aren't pinned.
 - **With a newer map extract the pipeline may stop with an error,** as it did here. Update the extract as a task of its own.
-- **Apply the difference, not the rebuild.** Build twice from the same inputs, before and after your change, and patch the shipped map with the difference. [`patch_data.py`](../../pipeline/patch_data.py) does it for the height grids. It refuses when more than 3% of cells don't match the "before" build, and when the change is already in. An early version could apply a change twice. In tests that left ground up to 15.4 m off.
+- **Apply the difference, not the rebuild.** Build twice from the same inputs, before and after your change, and patch the shipped map with the difference. [`patch_data.py`](../../pipeline/patch_data.py) does it for the height grids. It refuses when more than 3% of cells don't match the "before" build, and when the change is already in. An early version could apply a change twice.
 - **Expect a rebuild to move things you didn't touch.** Compare the whole of each file before and after, and explain every changed area.
 - **Compare the survey year with today.** [`find_changes.py`](../../pipeline/find_changes.py) lists buildings that may have been built, altered or pulled down since. It listed 111 of 1,131, and each one still needs a person's look.
 

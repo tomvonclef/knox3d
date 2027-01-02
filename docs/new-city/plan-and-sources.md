@@ -1,6 +1,6 @@
 # Plan and sources
 
-Part of [Model a new city](README.md). Next: [The pipeline](pipeline.md).
+Part of [Model a new city](README.md). Next: [First run](first-run.md).
 
 ## Decide these first
 
@@ -36,7 +36,7 @@ Also decide how many heights one place can have. You need at least three answers
 
 ### Quality to aim for
 
-Say which distance the model must survive. Here it is a person standing on the sidewalk. This is what open data with moderate hand work reached, measured for [the audit](../../tools/audit/README.md) on about December 31, 2026:
+Say which distance the model must survive. Here it is a person standing on the sidewalk. This is what open data with moderate hand work reached, from runs of [the audit](../../tools/audit/README.md) at the end of December 2026. The figures are rounded notes from those runs. The stored scores use other measures.
 
 | Measure | Result |
 |---|---|
@@ -61,12 +61,15 @@ Set numbers for a street-level view (here under 340 draw calls and 5 million tri
 | USGS 3DEP lidar | Ground, roofs, bridge decks, trees | [Planetary Computer](https://planetarycomputer.microsoft.com/dataset/3dep-lidar-copc), [National Map](https://apps.nationalmap.gov/downloader/), [AWS](https://registry.opendata.aws/usgs-lidar/) | Public domain |
 | USDA NAIP aerials | Surfaces, roofs, paint, cars. Four bands, with near infrared. | [Planetary Computer](https://planetarycomputer.microsoft.com/dataset/naip), EarthExplorer | Public domain |
 | National Bridge Inventory | Spans, widths, year built | [FHWA](https://www.fhwa.dot.gov/bridge/nbi.cfm) | Federal data |
-| Microsoft building outlines | A second opinion on outlines | [GitHub](https://github.com/microsoft/GlobalMLBuildingFootprints) | ODbL |
+| Microsoft building outlines | A second opinion on outlines | [GitHub](https://github.com/microsoft/GlobalMLBuildingFootprints) | [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/) since March 2026, ODbL before. The older US-only repository is still ODbL. |
 | USA Structures (FEMA, ORNL) | A second opinion on outlines | [FEMA](https://gis-fema.hub.arcgis.com/pages/usa-structures) | Check its terms |
-| Terrain tiles | Far hills and the horizon | [AWS](https://registry.opendata.aws/terrain-tiles/) | Mixed public sources, with required credits |
+| Terrain tiles | Far hills and the horizon | [AWS](https://registry.opendata.aws/terrain-tiles/) | Mixed public sources. [Credits are required](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). |
+| USGS imagery service | A quick color picture of the land around the city | [National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) | Public domain |
 | City, county and state GIS, state DOT plans | Curbs, parcels, zoning cases, lane drawings | Each office's portal | Varies. Many are "free to view" only. |
 
-Knoxville's map data uses the first three. The next three only checked it. Keep it that way for anything you don't want to inherit a license from.
+**What Knoxville's map data is made from:** OpenStreetMap, the lidar and the NAIP aerials, for the city itself. The land outside the square also uses the terrain tiles, for far hills and the horizon, and USGS's imagery service, to tell woods, grass and built-up land apart. The picture isn't kept. See [`3_surround.py`](../../pipeline/3_surround.py). So the terrain tiles need their credit even in the finished model.
+
+**What only checked it:** the bridge inventory and both sets of building outlines. Keep it that way for anything you don't want to inherit a license from. Look at a license again each time you download: Microsoft's changed in 2026.
 
 ### Elsewhere
 
@@ -76,7 +79,7 @@ Without lidar you can still use a public elevation model for the land. Building 
 
 ### Find the tiles for a place
 
-This lists the lidar and NAIP tiles over a box. It needs no account.
+This lists the lidar and NAIP tiles over a box. It needs no account. It returns 100 results per collection at most and doesn't say so. If you get exactly 100, search smaller boxes.
 
 ```python
 import json, urllib.request
@@ -88,7 +91,13 @@ for c in ('3dep-lidar-copc', 'naip'):
         p = f['properties']; print(c, f['id'], p.get('datetime') or p.get('start_datetime'), p.get('gsd', ''))
 ```
 
-[`00_fetch.py`](../../tools/audit/scripts/00_fetch.py) then downloads them: six lidar tiles, a window of each aerial, two dates of OpenStreetMap and both sets of check outlines. It is the best single file to adapt. Change the center, the box, the UTM zone and the tile names.
+[`00_fetch.py`](../../tools/audit/scripts/00_fetch.py) then downloads them: six lidar tiles, a window of each aerial, two dates of OpenStreetMap and both sets of check outlines. It is the best single file to adapt. [What is tied to Knoxville](first-run.md#what-is-tied-to-knoxville) lists what to change in it.
+
+### Lidar: check projection, units and date
+
+- **Projection and units.** Planetary Computer's tiles were converted to UTM meters. Tiles from the National Map or AWS may use another projection, or feet. Read both from the file's header. `1_lidar.py` converts nothing: it takes the frame's own meters for granted. Feet put heights outside its limits, and the points vanish without a message.
+- **Newer surveys.** Planetary Computer lists lidar only up to January 2022. Look in the National Map for a later one before you settle for an old survey.
+- **Compressed tiles** (`.laz`) need the `lazrs` package next to `laspy`. [`requirements.txt`](../../tools/audit/requirements.txt) has both.
 
 Tips:
 
@@ -141,7 +150,7 @@ This is how this project handles them. It isn't legal advice.
 |---|---|---|
 | Public domain (USGS, USDA) | Nothing. A credit is polite. | Credit with project and year |
 | CC0 | Nothing | Credit anyway. Use it for scanned materials. |
-| ODbL (OpenStreetMap) | Credit. A database made from it, if published, must be ODbL too. | All map data is ODbL, in files of its own |
+| ODbL (OpenStreetMap) | Credit. A database made from it, if published, must be ODbL too. A picture or render made from it needs the credit, but not the same license. | All map data is ODbL, in files of its own |
 | CC BY, CC BY-SA | Credit, and for SA the same license on adaptations | Look only. Nothing of the picture is copied. |
 | MIT, Apache 2.0 code | Keep the notice | Put the license in `LICENSES/` |
 | Murals, sculptures, logos | They belong to their artists and owners | Left out of CC0, with the artist named |

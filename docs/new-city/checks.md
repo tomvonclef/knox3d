@@ -26,6 +26,7 @@ Build these early, roughly in this order. None needs a browser unless the table 
 | Zero normals, collapsed and repeated triangles | Black specks, waste | `test/meshNormals.test.js`, `test/meshBuffers.test.js` |
 | Roof color against the aerial | Wrong roofs | `tools/roofs.mjs`, `test/roofs.test.js` |
 | Trees without evidence | Ghost trees | `test/treeCover.test.js` |
+| Shop floors against the walk outside | Sunken shopfronts | `test/marketFloors.test.js` |
 | Simulated walks on roofs, seats and courts | Falls, traps, hovering | `test/farragutRoof.test.js`, `test/seatHeights.test.js` |
 | Wall culling on and off | Missing objects and shadows | `test/visibility.test.js` |
 | Derived files match the scene | Stale GIS and walking data | `test/gisTrees.test.js` |
@@ -42,7 +43,7 @@ A first run finds hundreds of old faults. Store them in a file, with a reason fo
 
 ### Prove that the test can fail
 
-Break the code on purpose, see the test fail, then restore it. Do it for every new test. Here one suite caught 9 of 16 planted faults, and ten deliberate breaks in night light passed every unit test. Plant faults above all where the check skips something: on bridges, at block edges, below decks.
+Break the code on purpose, see the test fail, then restore it. Do it for every new test. Expect surprises: a suite that looks thorough may miss many planted faults, above all in things that are only drawn, such as light. Plant faults above all where the check skips something: on bridges, at block edges, below decks.
 
 ## Tests of low value
 
@@ -125,7 +126,7 @@ Pass what it prints to `node tools/photo.mjs out/drive_ 960x540 …`, a few doze
 Fixed views confirm what is already fixed. Choose places by a seed, and write the seed down *before* you look.
 
 - Judge each place from pictures, before you read what others found there.
-- An audit of 42 random places here found 22 good, 19 faulty and 1 doubtful. With all its comparisons it listed 26 faults, and most came from eight causes.
+- Look for shared causes. The audit here listed 26 faults ([`findings.csv`](../../tools/audit/baseline/findings.csv)), and many of them had a cause in common.
 - After repairs, test places where the repair applies but that nobody reported.
 - `node tools/spot.mjs --inspect` picks a little-visited place, prints its cameras and looks up openly licensed photographs near it. A log keeps what was checked.
 
